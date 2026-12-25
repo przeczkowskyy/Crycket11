@@ -4,18 +4,19 @@ tags: [wygląd, ui]
 ---
 # Ekrany
 
-Układ rysuje agent, elementy wymienił Paweł.
+Układ rysuje agent, elementy wymienił Paweł. Wygląd wszystkich ekranów przechodzi teraz na [[Styl MIX]].
 
 | Ekran | Elementy | Stan |
 |---|---|---|
 | **Plac** | monety bez tła i przycisk plecaka po lewej, siła w lewym dolnym rogu, sloty na dole (tylko zajęte), nad nimi pasek poziomu | działa w Studio |
+| **Próba w treningu** | koło wokół kotka ze złotym polem, „PERFECT! ×2”, znaczek ×2 przy sile | działa w Studio |
 | **Sklep** (3) | cztery karty na stronę, przewijanie, cena, BUY / EQUIP | działa w Studio |
-| **Ekwipunek** | zakładki: skille, notatniki, buty, bramki, zwierzaki; wszystko w kafelkach; w zwierzakach zakup miejsca w zagrodzie | działa w Studio |
+| **Ekwipunek** | zakładki: skille (tylko zdobyte), notatniki, buty, bramki, zwierzaki; wszystko w kafelkach; w zwierzakach zakup miejsca w zagrodzie | działa w Studio |
 | **Boisko** | wskaźnik szczęścia u góry, przycisk strzału, wymagana siła nad bramkarzem | działa w Studio |
-| **Notatnik** | baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N” | działa w Studio |
-| **Kapsuła** | rosnące „1 in N”, nazwa, wariant, wielkość, monety na sekundę | działa w Studio |
+| **Notatnik** | biegnące żarówki, litery z kartek, baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N” | działa w Studio |
+| **Kapsuła** | czarne pasy i zbliżenie na bramkarza, zmieniające się sylwetki, rosnące „1 in N”, nazwa, wariant, wielkość, monety na sekundę | działa w Studio |
 
-Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone: klawiatura, a w symulatorze dwa telefony i iPad (25.12.2026). Niesprawdzone: prawdziwy telefon i pad.
+Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone: klawiatura, a w symulatorze dwa telefony i iPad (25.12.2026). Niesprawdzone: prawdziwy telefon i pad. „Reset Character” w menu Robloxa jest wyłączone, bo psuło sterowanie.
 
 - Pasek pokazuje tylko zajęte sloty; na telefonie najwyżej sześć, reszta jest w plecaku.
 - Na dole zawsze jedno zdanie, co teraz zrobić, a na placu strzałka nad celem.

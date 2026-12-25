@@ -6,6 +6,17 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-25 · Claude Code u Pawła (uwagi po drugim graniu: próby, notatnik, kapsuła, plecak, pasek)
+- **Polecenie Pawła:** [[Uwagi Pawła po drugim graniu 25.12.2026]].
+- **Trening:** próba przy bramce ze złotym polem, trafienie daje sześć podwójnych kopnięć ([[Trening i siła]]). Moduł `Interfejs/Proba.luau`, akcja `traf` na serwerze.
+- **Notatnik i kapsuła:** nowe sceny ([[Notatniki i skille]], [[Zwierzaki]]). „1 in N” jest wszędzie całkowite.
+- **Ekran:** plecak pokazuje tylko zdobyte skille, nowy pasek poziomu nad slotami (`Interfejs/Poziom.luau`).
+- **Przy okazji:** pełna zagroda mówi, za ile sprzedał się zwierzak; „Reset Character” wyłączone; notatnik zamyka się sam, gdy serwer nie odpowie przez 15 s; przy zaciętym łączu nie giną kopnięcia.
+- **Fundament stylu MIX:** klocki z osobnym atlasem dla każdej strefy, modele z małych kostek, podglądy plansz i modeli poza Studio, zasady w [[Styl MIX]].
+- **Sprawdzone:** 58 621 testów serwera bez błędu, testy ekranu, próby, kapsuły i zagród; w Studio: trening z kołem, gol, kapsuła, notatnik, plecak, 60 klatek na sekundę, konsola bez błędów.
+- **Nie sprawdzone:** prawdziwy telefon i pad, dwóch graczy naraz, dźwięki na słuch.
+- **Do decyzji Pawła:** trafianie prób przyspiesza grę. W symulacji Candy Stadium pada po ok. 2,6 godziny bez klikania i po 1,9 godziny, gdy trafia się zawsze.
+
 ## 2026-12-25 · Claude Code u Pawła (własny folder i własne repo)
 - **Polecenie Pawła:** wszystko, co powstało dla Crycket 11, do osobnego folderu, żeby nie kolidowało z BLOCKY & CRYCKET.
 - **Jest:** folder `Crycket11` na Pulpicie z własnym repo git (27 wcześniejszych zapisów historii przeniesionych), sejfem, źródłami, grafikami, dźwiękami, szkicami strzałów, narzędziami i skillami. Zasady dla agentów są w `CLAUDE.md` i nie odsyłają już do tamtego projektu.

@@ -52,6 +52,10 @@ Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 - `Notatnik.graj({ id, m = model z Rzeczy.notatnik }) → n`; `n:wynik(w)`; `n:ustaw(t, dt, cf) → pozy` (`cf`: kotek w świecie; wynik trafia wprost do `Postac:ustaw`, np. `{ czyta = 0–1 }`); `n:rysuj(R)` po ustawieniu kotka; `n:kamera() → CFrame, FOV`; `n:usun()`. Napisy: `ksiega:notatnik(t, w, skad, koniec)` jak dotąd.
 - Banery skilli: `B.obraz(rodzic, "baner_" .. id, …)`; numery wpisze sesja główna. Dopóki ich nie ma, baner składa się z barw i ikony skilla (`Skille.A[id]`).
 
+- `Akcja "traf"`: trafiona próba w treningu, najwyżej raz na 4 kopnięcia i tylko na placu. Pole stanu `podwojne`: ile kopnięć liczy się jeszcze podwójnie (nie zapisuje się).
+- `Wzory.napisSzansy(n)`: jedyne miejsce, które pisze „1 in N” (plecak, notatnik, kapsuła, panel).
+- `Interfejs/Poziom.luau`: pasek poziomu; `Interfejs/Proba.luau`: koło próby w treningu.
+
 ### Okno Studio
 Gdy w oknie gra Paweł, `okno.py` kończy się **kodem 4** i niczego nie rusza. Nie obchodź tego, pracuj poza Studio: `narzedzia/podglad` rysuje moduły bez niego, a testy czystych funkcji idą w `luau.exe`.
 
@@ -125,8 +129,8 @@ python -B narzedzia/zamek.py oddaj studio <KTO>
 Tak samo `blender`. Zamek sam wygasa po 6 minutach; nie trzymaj go podczas pisania kodu.
 - Okno Studio: tylko `Crycket11.rbxl`, przez `narzedzia/okno.py` (`wgraj`, `luau`, `zrzut`…). Okna CatCraftia nie dotykać.
 - Swój moduł pokazuj w trybie Edit w folderze `workspace.Podglad_<KTO>` i kasuj go po sobie. Kamera i zrzut: `zrzut_edit` w `okno.py`.
-- Sprawdzenie składni: `luau-compile.exe --null <plik>` (ścieżka w zleceniu).
+- Sprawdzenie całości: `python -B narzedzia/sprawdz.py` (składnia, 1 s) i `--testy` (serwer, ekran, próba, kapsuła, zagrody, ok. 35 s).
 - Polecenia do ok. minuty. Obrazy oglądaj na jednej planszy zbiorczej, nie po jednym.
 
 ## Styl
-Candy Sky: gładkie, błyszczące, grube kształty jak zabawki, czyste plamy barw. Bez kolczastych gwiazdek. Żółty wychodzi w Roblox zielonkawo, a krem szaro, więc palety o ton cieplejsze. Budżet na telefon: lobby do ok. 2500 części, strefa do ok. 900, zwierzak do 1500 trójkątów, but do 900, bramka do 2000.
+MIX, czyli klocki w pixel arcie: [[Styl MIX]] (zasady, wielkość piksela, limity, narzędzia). Żółty wychodzi w Roblox zielonkawo, a krem szaro, więc palety o ton cieplejsze.

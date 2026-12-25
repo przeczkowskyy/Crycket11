@@ -24,12 +24,12 @@ Klocki w pixel arcie, jak plac startowy. **Kotków nie ruszamy:** gracz, bramkar
 
 Reszta uwag:
 - [ ] Plac podobny do łąki, szersze zagrody, większe zwierzaki; zmieszczą się też te największe
-- [ ] Ekwipunek pokazuje tylko zdobyte skille
-- [ ] Pasek poziomu: okrągłe rogi, z lewej level, z prawej postęp, na przykład 1/10
+- [x] Ekwipunek pokazuje tylko zdobyte skille ✅ 2026-12-25
+- [x] Pasek poziomu: okrągłe rogi, z lewej level, z prawej postęp, na przykład 1/10 ✅ 2026-12-25
 - [x] Głowa kotka na pierwszej arenie przed pierwszym strzałem: usunięta 25.12
-- [ ] Skill checki przy kopaniu bramki: trafiony daje postęp razy 2
-- [ ] Notatnik: światła, wyskakujące litery, odgłosy
-- [ ] Kapsuła: bramkarz bierze piłkę i rzuca ją przed kamerę, kadr bez gracza, najazd; sylwetka zmienia się razem z losowaniem; „1 in N” rośnie i jest zawsze liczbą całkowitą
+- [x] Skill checki przy kopaniu bramki: trafiony daje postęp razy 2 ✅ 2026-12-25
+- [x] Notatnik: światła, wyskakujące litery, odgłosy ✅ 2026-12-25
+- [x] Kapsuła: bramkarz bierze piłkę i rzuca ją przed kamerę, kadr bez gracza, najazd; sylwetka zmienia się razem z losowaniem; „1 in N” rośnie i jest zawsze liczbą całkowitą ✅ 2026-12-25
 
 ## Teraz: poprawki po pierwszym graniu ([[Uwagi Pawła po pierwszym graniu 25.12.2026]])
 - [x] Mapa: rząd sześciu zagród, pusty plac, ściany, trzy pasy jeden za drugim zamiast portali ✅ 2026-12-25

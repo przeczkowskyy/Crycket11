@@ -4,7 +4,7 @@ tags: [wygląd]
 ---
 # Styl i grafika
 
-**Cała gra ma styl MIX: klocki, a na każdej ściance piksele** (C-08, Paweł 25.12.2026). Kotki zostają takie, jakie są.
+**Cała gra ma styl MIX: klocki, a na każdej ściance piksele** (C-08, Paweł 25.12.2026). Kotki zostają takie, jakie są. Zasady, wzory i limity: [[Styl MIX]].
 
 ## Cztery wyglądy, z których Paweł wybrał MIX
 Plac startowy stoi w czterech wyglądach, w Studio przełącza je klawisz L.
@@ -18,7 +18,10 @@ Plac startowy stoi w czterech wyglądach, w Studio przełącza je klawisz L.
 | PIXEL | sam pixel art | ok. 88 tys. |
 | CANDY | dotychczasowy, gładki | ok. 237 tys. |
 
-## Arkusze (Higgsfield, Nano Banana 2.1)
+## Arkusze MIX (Higgsfield, GPT Image 2.6, 25.12.2026)
+Dziewięć arkuszy `mix1_ui` … `mix9_plansze`: opis i podglądy w [[Styl MIX]].
+
+## Starsze arkusze (Higgsfield, Nano Banana 2.1)
 Oryginały leżą lokalnie w `assets/raw/Crycket11/` (poza GitHubem), wycięte części w `assets/processed/Crycket11/`.
 
 | Plik | Co na nim jest |
@@ -31,7 +34,7 @@ Oryginały leżą lokalnie w `assets/raw/Crycket11/` (poza GitHubem), wycięte c
 | `gra5_okna` | okno sklepu, karty w pięciu kolorach, paski, sloty |
 
 ## Zasady
-- Modele z Blendera, wzór z arkusza, gładko, bez drobnicy.
+- Modele z małych kostek (`modele/woksele.py`), wzór z arkusza. Z Blendera są już tylko kotki.
 - Żółty wychodzi w Roblox zielonkawo, a krem szaro: palety o ton cieplejsze.
 - Bez kolczastych gwiazdek i rozbłysków.
 - Duże liczby z literą: 12.3K.
