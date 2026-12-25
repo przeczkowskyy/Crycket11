@@ -539,13 +539,14 @@ function B.klocki(dom, barwy, C, osobne, wzory)
 	end
 	return k
 end
--- napis na ścianie części
+-- napis na ścianie części; czcionka ta sama co w oknach (Silkscreen)
 function B.napis(p, sciana, tekst, kolor, wys, obrys)
 	local g = Instance.new("SurfaceGui")
 	g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence = sciana, Enum.SurfaceGuiSizingMode.PixelsPerStud, 40, 0
 	local t = Instance.new("TextLabel")
 	t.BackgroundTransparency, t.Size, t.Position, t.AnchorPoint = 1, UDim2.fromScale(0.94, wys or 0.8), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5)
-	t.Font, t.TextScaled, t.Text, t.TextColor3 = Enum.Font.FredokaOne, true, tekst, kolor
+	t.FontFace = Font.new("rbxassetid://12187371840", Enum.FontWeight.Bold)
+	t.TextScaled, t.Text, t.TextColor3 = true, tekst, kolor
 	if obrys then
 		local u = Instance.new("UIStroke")
 		u.Color, u.Thickness, u.Parent = obrys, 5, t

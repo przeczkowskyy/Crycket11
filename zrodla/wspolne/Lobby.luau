@@ -685,7 +685,6 @@ local STROJE = { -- pol: pół szerokości szyldu w polach; bok: szyld przesuni�
 	bramki = { kol = S.ziel, pas = S.t_ziel, mur = S.krem, podest = S.ziel, pol = 4.375, napis = napis("GQALS"), towar = { "pilka", "bramka" }, barwy = table.create(4, RGB(96, 156, 226)) },
 	notatniki = { kol = S.blekit, pas = S.t_blekit, mur = S.lila, podest = S.fiolet, pol = 4.95, napis = napis("notebooks"), towar = { "zeszyt" }, barwy = { S.ziel, S.czerw, S.roz, S.zloto, S.blekit } },
 }
-local function czcionka(t) t.Font = Enum.Font.Arcade return t end
 function M.nowe(rodzic)
 	local dom = Instance.new("Folder")
 	dom.Name = "Lobby"
@@ -849,7 +848,7 @@ function M.nowe(rodzic)
 		przod *= CF(0, 0, -1) -- brama stoi w osi płotu, więc słupy nie wystają do środka zagrody
 		local cz = daj("brama" .. i, przod).cz
 		local t = k.b(V3(NAPIS.X, NAPIS.Y, 0.8 * P), ATRAMENT, przod * CF(0, 13 * W, P / 2), nil, nil, 1) -- niewidoczna, niesie tylko napis
-		s.tabl[i] = { czcionka(B.napis(t, Enum.NormalId.Front, "", BIEL, 0.92)), czcionka(B.napis(t, Enum.NormalId.Back, "", BIEL, 0.92)) }
+		s.tabl[i] = { B.napis(t, Enum.NormalId.Front, "", BIEL, 0.92), B.napis(t, Enum.NormalId.Back, "", BIEL, 0.92) }
 		local tp, we = (przod * CF(0, 0, 1)).Position, D.WEJSCIE / 2
 		local bryly = { { tp + V3(-POL_SZYLDU, 5, -1.8), tp + V3(POL_SZYLDU, 15.8, 1.8) } } -- od wysokości 5: tędy patrzy kamera na głowę kotka stojącego tuż przed bramą
 		for _, x in { -we - 2, we } do table.insert(bryly, { tp + V3(x - 0.5, 0, -1.6), tp + V3(x + 2.5, 7.5, 1.6) }) end
@@ -902,13 +901,13 @@ function M.nowe(rodzic)
 	return s
 end
 function M:tabliczka(nr, tekst) -- nil: wolna zagroda
-	-- litery są kwadratowe, więc długa nazwa dostaje niższe płótno rozciągnięte na całą tablicę: 20 znaków ma litery 0.70 × 1.1 studa zamiast 0.70 × 0.6
+	-- litery są szerokie, więc długa nazwa dostaje niższe płótno rozciągnięte na całą tablicę i jej litery są wyższe
 	local napis = tekst or "FREE SPOT"
 	local ile = math.clamp((utf8.len(napis) or #napis) / 11, 1, 1.8)
 	for _, n in self.tabl[nr] do
 		local g = n.Parent
 		g.SizingMode, g.CanvasSize = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(40 * NAPIS.X, floor(40 * NAPIS.Y / ile + 0.5))
-		n.Size, n.Text = UDim2.fromScale(0.97, 0.74), napis
+		n.Size, n.Text = UDim2.fromScale(0.94, 1.3), napis -- wyższe niż tablica: ta czcionka ma nad i pod literami dużo pustego miejsca
 		n.TextTransparency = if tekst then 0 else 0.45
 	end
 end
