@@ -23,12 +23,13 @@ local function klocek(dom, rozm, kolor)
 	p.CFrame, p.Parent = POD, dom
 	return p
 end
-function P.nowa(dane, rodzic, szalik)
+function P.nowa(dane, rodzic, szalik) -- dane.bez = { LeftFoot = true, … }: kości, których i tak nie widać; gra szybciej się zaczyna
 	local dom = Instance.new("Folder")
 	dom.Name = "Kotek"
 	local s = setmetatable({ dom = dom, k = P.SKALA, cz = {}, st = {}, oczy = {}, konce = {}, mrug = 2 }, P)
 	for _, d in dane.kosci do s.st[d[1]] = V3(d[3], d[4], d[5]) end
 	for _, d in dane.siatki do
+		if dane.bez and dane.bez[d.kosc] then continue end
 		local em = L.siatka()
 		local r = 0
 		for _, x in d.v do r = max(r, abs(x) / 1000) end

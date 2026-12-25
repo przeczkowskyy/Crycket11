@@ -13,6 +13,8 @@ local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local sin, pi, abs, max, min, exp = math.sin, math.pi, math.abs, math.max, math.min, math.exp
 local TAU = 2 * pi
 local WIEKSZY = 1.25 -- sprzedawca jest większy od gracza, żeby było go widać z placu
+local ZA_LADA = { Tail = true, TailTip = true } -- tego nie widać zza lady, więc tych części nie ma
+for _, n in { "Left", "Right" } do for _, c in { "UpperLeg", "LowerLeg", "Foot" } do ZA_LADA[n .. c] = true end end
 local M = {}
 
 ---------------------------------------------------------------- wygląd
@@ -52,7 +54,7 @@ function M.nowy(dom, kl, id)
 	local p
 	local stara = Postac.SKALA
 	Postac.SKALA = stara * WIEKSZY -- skala jest czytana od razu, na początku budowy, więc zaraz wraca zwykła
-	task.spawn(function() p = Postac.nowa({ kosci = DaneKota.kosci, siatki = DaneKota.siatki, barwy = barwy }, dom, false) end)
+	task.spawn(function() p = Postac.nowa({ kosci = DaneKota.kosci, siatki = DaneKota.siatki, barwy = barwy, bez = ZA_LADA }, dom, false) end)
 	Postac.SKALA = stara
 	while not p do task.wait() end
 	p.cien.Transparency = 1
