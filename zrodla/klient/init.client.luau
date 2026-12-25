@@ -1065,7 +1065,21 @@ task.spawn(function() for nr = 1, #Katalog.STREFY do budujPas(nr, if nr == 1 the
 task.spawn(robotnik)
 
 ---------------------------------------------------------------- pętla: przed kamerą Robloxa, żeby w lobby krążyła wokół świeżej pozycji kotka
-RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, function(dt)
+-- Klatka nie może czekać (budować siatek, pytać serwera): następne ruszają wtedy obok niej i każda robi to samo jeszcze raz. Tak powstawało 80 piłek jednego gracza.
+local function pilnuj(nazwa, f)
+	local nr, zglosil = 0, false
+	return function(dt)
+		nr += 1
+		local moja = nr
+		shared.C11Klatka = coroutine.running() -- Klocki.siatka pokaże po nim miejsce w kodzie
+		f(dt)
+		if nr ~= moja and not zglosil then
+			zglosil = true
+			warn("Klatka " .. nazwa .. " czekała w połowie, minęło w tym czasie klatek: " .. nr - moja)
+		end
+	end
+end
+RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, pilnuj("Crycket11", function(dt)
 	dt = min(dt, if g.tryb == "scena" then 0.1 else 0.05)
 	g.t += dt
 	if pas > 0 then
@@ -1131,7 +1145,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, f
 	workspace:SetAttribute("Ma", g.ma)
 	workspace:SetAttribute("LuaMB", math.round(gcinfo() / 1024)) -- do pomiarów: pamięć skryptów u gracza
 	workspace:SetAttribute("CzasSceny", if g.tryb == "scena" then czasSceny else 0)
-end)
+end))
 -- siła nad bramkarzami, których widać z tego miejsca
 local listaSil = {}
 local function zaSklepem(p) -- z placu napis widać tylko w przejściu między sklepami, nie przez ich dachy
@@ -1152,7 +1166,7 @@ local function sily()
 	return listaSil
 end
 -- napisy przyklejone do świata: już po ruchu kamery
-RunService:BindToRenderStep("Crycket11Napisy", Enum.RenderPriority.Camera.Value + 2, function(dt)
+RunService:BindToRenderStep("Crycket11Napisy", Enum.RenderPriority.Camera.Value + 2, pilnuj("Crycket11Napisy", function(dt)
 	local t = g.t
 	local C = uklad()
 	local swobodnie = not Interfejs.wOknie() and (g.tryb == "boisko" or g.tryb == "zamach" or g.tryb == "lobby" or g.tryb == "trening")
@@ -1167,4 +1181,4 @@ RunService:BindToRenderStep("Crycket11Napisy", Enum.RenderPriority.Camera.Value 
 		hud:strzalka(nil)
 	end
 	Interfejs.klatka(t, dt)
-end)
+end))

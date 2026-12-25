@@ -107,6 +107,7 @@ local function wolne()
 	return n < shared.C11Naraz
 end
 function Klocki.siatka()
+	if shared.C11Klatka and shared.C11Klatka == coroutine.running() then warn(debug.traceback("Siatka powstaje w środku klatki gry")) end
 	local od = os.clock()
 	while not wolne() and os.clock() - od < 4 do task.wait() end
 	local em = AssetService:CreateEditableMesh()

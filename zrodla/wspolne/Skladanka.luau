@@ -63,6 +63,15 @@ function S.zwolnij(para) -- po kawałku, żeby gra nie stanęła
 		if i % 40 == 0 then task.wait() end
 	end
 	para.stan:usun()
+	-- Skrypt modułu trzyma to, co zwrócił, a jego funkcje trzymają skrypt, więc usunięty klon nigdy nie znikał z pamięci: ok. 4 MB na każdą parę
+	-- (pomiar w Play 25.12.2026). Pusta tabela rozrywa to koło. Nic z tej pary nie może już potem zagrać.
+	local moduly = { para.klon }
+	for _, x in para.klon:GetDescendants() do if x:IsA("ModuleScript") then table.insert(moduly, x) end end
+	for _, x in moduly do
+		local ok, w = pcall(require, x)
+		if ok and type(w) == "table" and not table.isfrozen(w) then table.clear(w) end
+		task.wait()
+	end
 	para.klon:Destroy()
 end
 return S
