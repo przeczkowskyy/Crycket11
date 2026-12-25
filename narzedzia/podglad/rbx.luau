@@ -178,7 +178,7 @@ local function typeof(x)
 end
 local UDim2 = { fromScale = function() return 0 end, new = function() return 0 end } -- napisów na szyldach podgląd nie rysuje
 local Enum = setmetatable({}, { __index = function(_, a) return setmetatable({}, { __index = function(_, b) return a .. "." .. b end }) end })
-local ColorSequence = { new = function(a, b) return { a, b or a } end }
+local ColorSequence = { new = function(a, b) return { a, b or a, Keypoints = { { Value = a }, { Value = b or a } } } end }
 local NumberSequence = { new = function(a, b) return { a, b or a } end }
 local NumberRange = { new = function(a, b) return { a, b or a } end }
 

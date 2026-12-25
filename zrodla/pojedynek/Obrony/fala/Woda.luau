@@ -1,300 +1,169 @@
 --!native
 --!optimize 2
--- Woda bramkarza („Tidal Claw”): łapa z piany z poduszkami i pazurami, ciało fali, para, fala-deska, czapka z wody.
--- Wszystko z obłych brył o barwach w wierzchołkach (światło i połysk są narysowane). Przód każdego modelu patrzy w +Z.
-local AssetService = game:GetService("AssetService")
+-- Woda bramkarza („Tidal Claw”): ciało fali z klocków (jedna żywa siatka), kręgi i tafle na murawie, barwy kropel.
+-- Łapa, kłęby piany, mała fala, wiadro i czapka to rzeźby z DaneLapy.luau, DanePiany.luau i DaneWody.luau (robi je modele/fala.py).
 local L = require(script.Parent.Klocki)
-local gladko, mix, los = L.gladko, L.mix, L.los
-local V3, CF, RGB = Vector3.new, CFrame.new, Color3.fromRGB
-local sin, cos, abs, pi, min, max, rad = math.sin, math.cos, math.abs, math.pi, math.min, math.max, math.rad
-local TAU = 2 * pi
+local Mix = require(script.Parent.Mix)
+local Cegielki = require(script.Parent.Cegielki)
+local DaneWody, DanePiany = require(script.Parent.DaneWody), require(script.Parent.DanePiany)
+local mix, los, E = L.mix, L.los, L.E
+local V3, V2, RGB = Vector3.new, Vector2.new, Color3.fromRGB
+local sin, abs, min, max, sqrt = math.sin, math.abs, math.min, math.max, math.sqrt
 local W = {}
-W.BIEL, W.PIANA_C, W.GLEBIA, W.MORSKI, W.TURKUS, W.JASNY = RGB(255, 255, 255), RGB(158, 186, 236), RGB(6, 82, 116), RGB(10, 142, 164), RGB(40, 204, 208), RGB(178, 255, 246)
-W.KOSC, W.KOSC_C = RGB(255, 250, 232), RGB(226, 196, 178)
-local SW = V3(-0.45, 0.66, 0.60).Unit -- skąd pada światło na rysowany połysk
+-- tony kropel i piany (kostki świecą, więc to barwy z ekranu): 1–4 woda od jasnej do ciemnej, 5–6 piana
+W.TONY = { RGB(178, 255, 244), RGB(74, 226, 226), RGB(20, 166, 190), RGB(12, 108, 150), RGB(252, 254, 255), RGB(196, 212, 248) }
 
-local function piana(n)
-	local s = n:Dot(SW)
-	return W.PIANA_C:Lerp(RGB(232, 246, 255), gladko(-0.75, 0.25, s)):Lerp(W.BIEL, gladko(0.15, 0.75, s))
-end
-local function woda(n) -- gruba, szklista: ciemna od spodu, jasny brzeg i ostry odblask
-	local s = n:Dot(SW)
-	local c = W.GLEBIA:Lerp(W.MORSKI, gladko(-0.8, 0.0, s)):Lerp(W.TURKUS, gladko(-0.1, 0.75, s))
-	return c:Lerp(W.JASNY, 0.40 * gladko(0.55, 0.98, 1 - abs(n.Z))):Lerp(W.BIEL, 0.95 * gladko(0.90, 0.965, s))
-end
-local function krople(n) -- luźna woda (krople, jęzory, wiadro): jaśniejsza od fali, żeby odcinała się od nocnego nieba
-	local s = n:Dot(SW)
-	local c = RGB(26, 146, 178):Lerp(RGB(40, 196, 210), gladko(-0.8, -0.1, s)):Lerp(RGB(104, 238, 236), gladko(-0.1, 0.65, s))
-	return c:Lerp(W.JASNY, 0.55 * gladko(0.50, 0.98, 1 - abs(n.Z))):Lerp(W.BIEL, gladko(0.86, 0.93, s))
-end
-W.piana, W.woda = piana, woda
+function W.bryla(nazwa) return Mix.czesc(if nazwa:find("^P") then DanePiany else DaneWody, nazwa):Clone() end -- Piana1, Piana2, Para1, Kula, Grzbiet, Czapka
 
-local function siatka(r) local em = L.siatka() L.naroza(em, r) return em end
-local function gotowa(em) return L.czesc(em, Enum.Material.SmoothPlastic, 0) end
-local function moc(x, p) return if x < 0 then -((-x) ^ p) else x ^ p end
--- obła bryła: promienie r, p = 2 kula, więcej = zaokrąglona kostka; barwa(normalna, położenie); fald(kierunek) → mnożnik promienia
-local function bryla(em, cf, r, p, barwa, nu, nv, fald)
-	nu, nv = nu or 24, nv or 14
-	local v, k = {}, {}
-	local function punkt(f, g)
-		local d = V3(cos(g) * cos(f), sin(g), cos(g) * sin(f))
-		local q = (abs(d.X) ^ p + abs(d.Y) ^ p + abs(d.Z) ^ p) ^ (-1 / p) * (if fald then fald(d) else 1)
-		local n = V3(moc(d.X, p - 1) / r.X, moc(d.Y, p - 1) / r.Y, moc(d.Z, p - 1) / r.Z).Unit
-		local w = cf * (d * q * r)
-		return em:AddVertex(w), em:AddColor(barwa(cf:VectorToWorldSpace(n), w), 1)
-	end
-	for j = 0, nv do
-		v[j], k[j] = {}, {}
-		local g = -pi / 2 + pi * j / nv
-		if j == 0 or j == nv then
-			v[j][0], k[j][0] = punkt(0, g)
-			for i = 1, nu - 1 do v[j][i], k[j][i] = v[j][0], k[j][0] end
-		else
-			for i = 0, nu - 1 do v[j][i], k[j][i] = punkt(i / nu * TAU, g) end
-		end
-	end
-	for j = 0, nv - 1 do
-		for i = 0, nu - 1 do
-			local q = (i + 1) % nu
-			if j > 0 then em:SetFaceColors(em:AddTriangle(v[j][i], v[j + 1][i], v[j][q]), { k[j][i], k[j + 1][i], k[j][q] }) end
-			if j < nv - 1 then em:SetFaceColors(em:AddTriangle(v[j][q], v[j + 1][i], v[j + 1][q]), { k[j][q], k[j + 1][i], k[j + 1][q] }) end
-		end
-	end
+---------------------------------------------------------------- na murawie: płaskie pola w XZ, promień 1
+local GLEBIA, FALKA, BRZEG, PIANA = E(RGB(14, 92, 118)), E(RGB(22, 118, 142)), E(RGB(62, 206, 214)), E(RGB(226, 252, 255))
+function W.tafla(n) -- mokry ślad: dwa płaskie tony, krótkie falki i brzeg z kostek
+	local kr = 2 / n
+	return L.plaskorzezba(n, 1, function(x, y)
+		local q = sqrt(x * x + y * y)
+		if q > 1 then return nil end
+		if q > 1 - 1.5 * kr then return if (x * 3.1 + y * 2.3) // 0.5 % 3 == 0 then PIANA else BRZEG, 0.55 * kr end
+		local i, j = (x / kr) // 1, (y / kr) // 1
+		return if (i // 3 + 2 * j) % 7 == 0 and j % 3 == 0 then FALKA else GLEBIA, 0
+	end, { lezy = true, tyl = 0 })
 end
-local function kepa(em, p, r, barwa, ziarno) -- kępa piany: kula z kilkoma łagodnymi garbami
-	bryla(em, CF(p), if typeof(r) == "Vector3" then r else V3(r, r, r), 2, barwa or piana, 16, 10, function(d)
-		return 1 + 0.07 * sin(4.2 * d.X + (ziarno or 0)) * cos(3.7 * d.Y + 2 * (ziarno or 0)) + 0.05 * sin(6 * d.Z + 3 * (ziarno or 0))
-	end)
-end
-local function rog(em, pkt, prom, barwa) -- zakrzywiony róg z kółek wzdłuż łamanej
-	local n, m = #pkt, 12
-	local v, k = {}, {}
-	local bok = Vector3.xAxis
-	for i = 1, n do
-		local st = (pkt[min(n, i + 1)] - pkt[max(1, i - 1)]).Unit
-		local g = bok:Cross(st).Unit
-		v[i], k[i] = {}, {}
-		for j = 0, m - 1 do
-			local f = j / m * TAU
-			local nn = bok * cos(f) + g * sin(f)
-			v[i][j], k[i][j] = em:AddVertex(pkt[i] + nn * prom[i]), em:AddColor(barwa(nn, i / n), 1)
-		end
-	end
-	for i = 1, n - 1 do
-		for j = 0, m - 1 do
-			local q = (j + 1) % m
-			em:SetFaceColors(em:AddTriangle(v[i][j], v[i][q], v[i + 1][j]), { k[i][j], k[i][q], k[i + 1][j] })
-			em:SetFaceColors(em:AddTriangle(v[i + 1][j], v[i][q], v[i + 1][q]), { k[i + 1][j], k[i][q], k[i + 1][q] })
-		end
-	end
+function W.krag(n) -- rozchodzący się krąg: rząd kostek, co trzecia z piany
+	local kr = 2 / n
+	return L.plaskorzezba(n, 1, function(x, y)
+		local q = sqrt(x * x + y * y)
+		if q > 1 or q < 1 - 1.45 * kr then return nil end
+		return if ((x + y) / kr) // 2 % 3 == 0 then PIANA else BRZEG, 0.8 * kr
+	end, { lezy = true, tyl = 0 })
 end
 
----------------------------------------------------------------- łapa: nadgarstek w zerze, palce w +Y, poduszki ku +Z; wysokość ok. 2
-W.PALCE = { { -0.66, 1.12, 24, 0.94 }, { -0.24, 1.36, 8, 1.06 }, { 0.24, 1.36, -8, 1.06 }, { 0.66, 1.12, -24, 0.94 } } -- staw palca x, y, rozchylenie, wielkość
-function W.dlon()
-	local em = siatka(1.9)
-	bryla(em, CF(0, 0.74, -0.06), V3(0.86, 0.72, 0.40), 2.5, piana, 40, 22, function(d) return 1 + 0.035 * sin(7 * d.X + 1) * cos(6 * d.Y) end)
-	for i = 1, 11 do -- piana na brzegach dłoni
-		local f = mix(-0.12, 1.12, (i - 1) / 10) * pi
-		kepa(em, V3(-cos(f) * 0.78, 0.60 + sin(f) * 0.56, -0.10 + 0.10 * los(i, 3)), 0.20 + 0.09 * los(i, 4), piana, i)
-	end
-	for i = 1, 9 do -- mankiet z piany przykrywa złączenie z falą
-		local f = i / 9 * TAU
-		kepa(em, V3(cos(f) * 0.62, 0.02 + 0.10 * los(i, 5), sin(f) * 0.34 - 0.05), 0.24 + 0.10 * los(i, 6), piana, i + 20)
-	end
-	-- wielka poduszka z trzech płatów
-	bryla(em, CF(0, 0.76, 0.26), V3(0.42, 0.34, 0.20), 2.2, woda, 30, 16)
-	for _, z in { -1, 1 } do bryla(em, CF(0.27 * z, 0.55, 0.25) * CFrame.Angles(0, 0, rad(-18 * z)), V3(0.27, 0.27, 0.19), 2.1, woda, 24, 14) end
-	return gotowa(em)
+---------------------------------------------------------------- ciało fali: klocki płyną po krzywej od stopy fali do nadgarstka łapy
+-- Każdy klocek stoi równo z bramką, więc łuk sam układa się w schody. Grubość klocka rośnie i maleje w rytmie fali.
+local N, J = 26, 7 -- rzędów wzdłuż fali i klocków w rzędzie
+W.N, W.J = N, J
+local PROFIL = { 0.62, 0.86, 1, 1.04, 1, 0.86, 0.62 } -- grubość w poprzek: na brzegach cieńsza
+local WODA = { RGB(190, 255, 246), RGB(84, 240, 236), RGB(34, 190, 204), RGB(16, 134, 166), RGB(8, 78, 118) }
+local PIANA_W = RGB(255, 255, 255)
+-- brzegi fali są jasne, środek ciemny, a wzdłuż biegną długie smugi prądu; każda kolumna zmienia ton w innym miejscu
+local KOL = { 2, 2, 4, 4, 4, 2, 2 }
+local function tonKlocka(i, j)
+	local s = (i + ({ 0, 5, 2, 9, 6, 11, 3 })[j]) % 13
+	return WODA[math.clamp(KOL[j] + (if s < 3 then -1 elseif s < 8 then 0 else 1), 1, 5)]
 end
-function W.palec() -- staw w zerze
-	local em = siatka(1.15)
-	bryla(em, CF(0, 0.26, -0.02), V3(0.285, 0.42, 0.31), 2.3, piana, 28, 18, function(d) return 1 + 0.03 * sin(8 * d.X + 2) * cos(7 * d.Y) end)
-	for i, p in { V3(-0.21, 0.12, 0.05), V3(0.21, 0.14, 0.05), V3(-0.12, 0.60, 0.06), V3(0.13, 0.59, 0.05), V3(0, 0.42, -0.22) } do kepa(em, p, 0.15 + 0.04 * los(i, 9), piana, i * 3) end
-	bryla(em, CF(0, 0.20, 0.23), V3(0.195, 0.235, 0.15), 2.1, woda, 24, 14)
-	local pkt, prom = {}, {}
-	for i = 0, 9 do -- pazur: wychodzi z czubka palca i zagina się w dół
-		local s = i / 9
-		local f = mix(0.35, 2.35, s)
-		pkt[i + 1] = V3(0, 0.40 + 0.34 * sin(f), 0.16 + 0.36 * (1 - cos(f)) * 0.62 + 0.10 * s)
-		prom[i + 1] = 0.108 * (1 - s) ^ 0.75 + 0.004
-	end
-	rog(em, pkt, prom, function(n, s) return W.KOSC_C:Lerp(W.KOSC, gladko(-0.5, 0.4, n:Dot(SW)) * (0.55 + 0.45 * s)):Lerp(W.BIEL, 0.8 * gladko(0.75, 0.97, n:Dot(SW))) end)
-	return gotowa(em)
-end
-
----------------------------------------------------------------- piana i para
-function W.kepka(ziarno)
-	local em = siatka(1.25)
-	kepa(em, V3(0, 0, 0), V3(0.86, 0.74, 0.80), piana, ziarno)
-	for i = 1, 5 do
-		local f = (i + 0.4 * los(i, ziarno)) / 5 * TAU
-		kepa(em, V3(cos(f) * 0.58, -0.05 + 0.30 * (los(i, ziarno + 1) - 0.4), sin(f) * 0.50), 0.40 + 0.14 * los(i, ziarno + 2), piana, ziarno + i)
-	end
-	return gotowa(em)
-end
-function W.klab(ziarno) -- kłąb pary: ciepła biel u góry, liliowy cień na dole
-	local em = siatka(1.35)
-	local function para(n) return RGB(186, 182, 228):Lerp(RGB(240, 238, 254), gladko(-0.9, 0.0, n:Dot(SW))):Lerp(RGB(255, 254, 255), gladko(0.0, 0.6, n:Dot(SW))) end
-	kepa(em, V3(0, 0, 0), 0.72, para, ziarno)
-	for i = 1, 8 do
-		local a, b, c = los(i, ziarno), los(i, ziarno + 1), los(i, ziarno + 2)
-		local f, z = (i + a) / 8 * TAU, b * 1.5 - 0.6
-		local s = math.sqrt(max(0, 1 - z * z))
-		kepa(em, V3(cos(f) * s, z * 0.8, sin(f) * s) * 0.66, 0.30 + 0.24 * c, para, ziarno + i)
-	end
-	return gotowa(em)
-end
-
----------------------------------------------------------------- mała fala z grzywą: x od −1 do 1, wysokość 1, sunie ku −X... profil w ZY, grzywa zawija się ku +Z
-function W.grzbiet()
-	local em = siatka(1.6)
-	local PR = { { -1.10, 0 }, { -0.86, 0.16 }, { -0.62, 0.42 }, { -0.36, 0.72 }, { -0.06, 0.93 }, { 0.22, 1.00 }, { 0.44, 0.93 }, { 0.54, 0.78 }, { 0.46, 0.66 }, { 0.28, 0.62 }, { 0.12, 0.50 }, { 0.08, 0.34 }, { 0.18, 0.18 }, { 0.40, 0.07 }, { 0.72, 0 } }
-	local N = 30
-	local v, k = {}, {}
-	for i = 0, N do
-		local x = 2 * i / N - 1
-		local e = (1 - abs(x) ^ 2.6) ^ 0.75
-		v[i], k[i] = {}, {}
-		for j, p in PR do
-			local y = p[2] * e * (1 + 0.06 * sin(x * 9))
-			v[i][j] = em:AddVertex(V3(x, y, p[1] * (0.45 + 0.55 * e)))
-			local sm = 0.5 + 0.5 * sin(x * 21 + 3 * p[2] + 1.5 * sin(x * 8))
-			local c = W.GLEBIA:Lerp(W.TURKUS, gladko(0.0, 0.85, p[2])):Lerp(W.JASNY, 0.65 * sm ^ 6)
-			if j >= 5 and j <= 9 then c = c:Lerp(W.BIEL, 0.9) end
-			k[i][j] = em:AddColor(c, 1)
-		end
-	end
-	for i = 0, N - 1 do
-		for j = 1, #PR - 1 do
-			em:SetFaceColors(em:AddTriangle(v[i][j], v[i][j + 1], v[i + 1][j]), { k[i][j], k[i][j + 1], k[i + 1][j] })
-			em:SetFaceColors(em:AddTriangle(v[i + 1][j], v[i][j + 1], v[i + 1][j + 1]), { k[i + 1][j], k[i][j + 1], k[i + 1][j + 1] })
-		end
-	end
-	for i = 1, 15 do -- grzywa i piana u stóp
-		local x = mix(-0.90, 0.90, (i - 0.5) / 15)
-		local e = (1 - abs(x) ^ 2.6) ^ 0.75
-		kepa(em, V3(x, 0.92 * e, 0.38 * (0.45 + 0.55 * e)), 0.10 + 0.07 * los(i, 7), piana, i)
-		kepa(em, V3(x + 0.04, 0.04, 0.66 * (0.45 + 0.55 * e)), 0.09 + 0.07 * los(i, 8), piana, i + 30)
-	end
-	local m = gotowa(em)
-	m.DoubleSided = true
-	return m
-end
-
----------------------------------------------------------------- woda na głowie po wiadrze: płaska czapka z naciekami; środek nad czołem, jednostka = kość głowy kota
-function W.czapka()
-	local em = siatka(1.5)
-	bryla(em, CF(0, 0.05, 0), V3(1.12, 0.34, 1.04), 2.5, krople, 34, 12)
-	for i = 1, 11 do
-		local f = (i + 0.3 * los(i, 5)) / 11 * TAU
-		local x, z = cos(f) * 1.06, sin(f) * 0.99
-		if z < -0.35 and abs(x) < 0.62 then continue end -- nos i oczy zostają odkryte
-		local dl = if z < -0.35 then 0.13 + 0.12 * los(i, 6) else 0.30 + 0.42 * los(i, 6) -- z przodu krótkie, żeby było widać minę
-		bryla(em, CF(x, -dl * 0.75, z), V3(0.17, dl, 0.15), 2, krople, 12, 10)
-		bryla(em, CF(x, -dl * 1.55, z), V3(0.20, 0.22, 0.19), 2, krople, 12, 10)
-	end
-	return gotowa(em)
-end
-function W.kula() -- wielka kropla: wiadro wody i krople unoszące się do księżyca
-	local em = siatka(1.05)
-	bryla(em, CF(), V3(1, 1, 1), 2, krople, 26, 16)
-	return gotowa(em)
-end
--- gruba łza rozbryzgu: ostry ogon w zerze, okrągły koniec w +Y, lekko zagięta ku +Z; długość ok. 1
-function W.lza()
-	local em = siatka(1.2)
-	local pkt, prom = {}, {}
-	local p, kat = V3(0, 0, 0), -0.12
-	for i = 1, 24 do
-		local s = (i - 1) / 23
-		pkt[i] = p
-		kat += 0.62 / 23
-		p += V3(0, cos(kat), sin(kat)) / 23
-		prom[i] = if s < 0.72 then 0.27 * (0.02 + 0.98 * (s / 0.72) ^ 1.5) else 0.27 * math.sqrt(max(0.0001, 1 - ((s - 0.72) / 0.28) ^ 2))
-	end
-	rog(em, pkt, prom, function(n, u) return krople((n + V3(0, 1.6 * gladko(0.72, 1, u), 0)).Unit) end)
-	return gotowa(em)
-end
-function W.perla()
-	local em = siatka(1.05)
-	bryla(em, CF(), V3(1, 1, 1), 2, function(n)
-		local s = n:Dot(SW)
-		return RGB(150, 196, 226):Lerp(RGB(236, 246, 255), gladko(-0.7, 0.2, s)):Lerp(RGB(255, 236, 240), 0.5 * gladko(0.3, 0.9, 1 - abs(n.Z))):Lerp(W.BIEL, gladko(0.80, 0.95, s))
-	end, 18, 12)
-	return gotowa(em)
-end
-
----------------------------------------------------------------- ciało fali: gruby strumień po krzywej, jedyna żywa siatka wody
-local N, M = 30, 40
+-- narożnik klocka: numer 1 + (x > 0) + 2 (y > 0) + 4 (z > 0); ściana: normalna, mnożnik barwy, cztery narożniki od lewego dolnego patrzącego
+local SCIANY = {
+	{ V3(0, 1, 0), 1.1, { 7, 8, 4, 3 } }, { V3(0, 0, 1), 1, { 5, 6, 8, 7 } }, { V3(0, 0, -1), 0.80, { 2, 1, 3, 4 } },
+	{ V3(1, 0, 0), 0.88, { 6, 2, 4, 8 } }, { V3(-1, 0, 0), 0.92, { 1, 5, 7, 3 } }, { V3(0, -1, 0), 0.62, { 1, 2, 6, 5 } },
+}
 local Cialo = {}
 Cialo.__index = Cialo
-function W.cialo(dom)
-	local em = L.siatka()
+function W.cialo(dom, osie) -- osie: obrót bramki; klocki stoją równo z nią
+	local em, ATR = L.siatka(), Enum.MeshAttribute
 	L.naroza(em, 100)
-	local v = {}
-	local k = {}
-	for i = 0, N do
-		v[i], k[i] = {}, {}
-		local u = i / N
-		for j = 0, M - 1 do
-			local f = j / M * TAU
-			v[i][j] = em:AddVertex(V3(i * 0.01, j * 0.01, 0))
-			-- smugi prądu biegną wzdłuż fali i lekko się wiją
-			local a = sin(5 * f + 2.4 * sin(u * 5 + 1) + 0.8 * sin(3 * f - u * 9))
-			local b = sin(9 * f - 3.0 * sin(u * 4) + u * 7)
-			local przod = 0.5 + 0.5 * sin(f) -- strona widoczna z boiska
-			local c = W.GLEBIA:Lerp(W.MORSKI, gladko(-0.6, 0.5, a + 0.6 * przod - 0.2))
-			c = c:Lerp(W.TURKUS, 0.85 * gladko(0.25, 0.95, a) * (0.4 + 0.6 * przod) + 0.35 * u)
-			c = c:Lerp(W.JASNY, 0.95 * gladko(0.86, 0.99, a)):Lerp(W.JASNY, 0.75 * gladko(0.90, 1.0, b))
-			c = c:Lerp(W.BIEL, math.clamp(gladko(0.80, 1.0, u + 0.05 * a) + 0.95 * gladko(0.09, 0.0, u + 0.03 * a), 0, 1))
-			k[i][j] = em:AddColor(c, 1)
+	local v, f, c, fc, fn, fuv = {}, {}, {}, {}, {}, {}
+	for i = 1, N do
+		for j = 1, J do
+			local kol = tonKlocka(i, j)
+			local b = #v
+			for q = 0, 7 do v[b + q + 1] = V3(i + q % 2, j + q // 2 % 2, q // 4) * 0.02 end
+			for nr, s in SCIANY do
+				local m, r = s[2], s[3]
+				table.insert(c, if nr == 6 then kol:Lerp(WODA[5], 0.55) elseif m > 1 then kol:Lerp(PIANA_W, 0.32) else Color3.new(kol.R * m, kol.G * m, kol.B * m))
+				for _, q in { { 1, 2, 3 }, { 1, 3, 4 } } do
+					table.insert(f, { b + r[q[1]], b + r[q[2]], b + r[q[3]] })
+					table.insert(fc, { #c, #c, #c })
+					table.insert(fn, { nr, nr, nr })
+					table.insert(fuv, q)
+				end
+			end
 		end
 	end
-	for i = 0, N - 1 do
-		for j = 0, M - 1 do
-			local q = (j + 1) % M
-			em:SetFaceColors(em:AddTriangle(v[i][j], v[i][q], v[i + 1][j]), { k[i][j], k[i][q], k[i + 1][j] })
-			em:SetFaceColors(em:AddTriangle(v[i + 1][j], v[i][q], v[i + 1][q]), { k[i + 1][j], k[i][q], k[i + 1][q] })
-		end
+	local function numery(lista, id)
+		local w = table.create(#lista)
+		for i, x in lista do w[i] = { id[x[1]], id[x[2]], id[x[3]] } end
+		return w
 	end
-	local s = setmetatable({ em = L.zywa(em), v = v, C = {}, W = {}, G = {}, A = {}, B = {} }, Cialo)
-	s.m = L.czesc(s.em, Enum.Material.SmoothPlastic, 1, true)
-	s.m.Name, s.m.DoubleSided, s.m.Parent = "Fala", true, dom
+	local vi = em:BatchAdd(ATR.Vertex, v)
+	local fi = em:BatchAdd(ATR.Face, numery(f, vi))
+	local normalne = {}
+	for nr, s in SCIANY do normalne[nr] = osie * s[1] end
+	em:BatchSetFaceAttributes(fi, numery(fn, em:BatchAdd(ATR.Normal, normalne)))
+	em:BatchSetFaceAttributes(fi, numery(fc, em:BatchAdd(ATR.Color, c, table.create(#c, 1))))
+	em:BatchSetFaceAttributes(fi, numery(fuv, em:BatchAdd(ATR.UV, { V2(0, 0.125), V2(0.25, 0.125), V2(0.25, 0), V2(0, 0) }))) -- klocek to jedna cegiełka: jasny brzeg u góry, spoina u dołu
+	local s = setmetatable({ em = L.zywa(em), v = vi, os = osie, kl = {} }, Cialo)
+	for i = 1, N * J do s.kl[i] = { p = Vector3.zero, h = Vector3.zero } end -- środek i połowa boków każdego klocka
+	s.m = L.czesc(s.em, Enum.Material.Plaster, 1, true)
+	s.m.Name, s.m.TextureID, s.m.Parent = "Fala", Cegielki.OBRAZ, dom
 	return s
 end
 function Cialo:schowaj() if self.m.Transparency < 1 then self.m.Transparency = 1 end end
--- tor(u) → środek; szer(u) → pół szerokości, pół grubości; bok: kierunek szerokości; t: czas (woda faluje)
-function Cialo:pokaz(tor, szer, bok, t)
+function Cialo:_oddaj()
 	self.m.Transparency = 0
-	local C, Wb, G, A, B = self.C, self.W, self.G, self.A, self.B
-	for i = 0, N do
-		C[i] = tor(i / N)
-		A[i], B[i] = szer(i / N)
+	local em, v, o = self.em, self.v, self.os
+	local X, Y, Z = o.XVector, o.YVector, o.ZVector
+	for i, k in self.kl do
+		local x, y, z, p, b = X * k.h.X, Y * k.h.Y, Z * k.h.Z, k.p, (i - 1) * 8
+		local a, c = p - y - z, p + y - z
+		local d, e = p - y + z, p + y + z
+		em:SetPosition(v[b + 1], a - x)
+		em:SetPosition(v[b + 2], a + x)
+		em:SetPosition(v[b + 3], c - x)
+		em:SetPosition(v[b + 4], c + x)
+		em:SetPosition(v[b + 5], d - x)
+		em:SetPosition(v[b + 6], d + x)
+		em:SetPosition(v[b + 7], e - x)
+		em:SetPosition(v[b + 8], e + x)
 	end
-	for i = 0, N do
-		local st = (C[min(N, i + 1)] - C[max(0, i - 1)])
-		st = if st.Magnitude > 1e-4 then st.Unit else Vector3.yAxis
-		local w = (bok - st * bok:Dot(st)).Unit
-		Wb[i], G[i] = w, w:Cross(st)
-	end
-	local em, v = self.em, self.v
-	for i = 0, N do
-		local u = i / N
-		for j = 0, M - 1 do
-			local f = j / M * TAU
-			local c, s = cos(f), sin(f)
-			local r = 1 + 0.055 * sin(5 * f + 2.4 * sin(u * 5 + 1)) + 0.045 * sin(3 * f + u * 11 - t * 6.5)
-			em:SetPosition(v[i][j], C[i] + Wb[i] * (A[i] * r * c) + G[i] * (B[i] * r * s))
+end
+-- tor(u) → środek fali; szer(u) → pół szerokości, pół grubości; bieg: o ile rzędów woda już spłynęła; t: czas
+function Cialo:_licz(tor, szer, bieg, t)
+	local X, Y, Z = self.os.XVector, self.os.YVector, self.os.ZVector
+	for i = 1, N do
+		local w = (i - 1 + bieg) / N
+		local u = w % 1
+		local p = tor(u)
+		local st = tor(min(1, u + 0.02)) - tor(max(0, u - 0.02))
+		local dl = st.Magnitude * 0.5 / (min(1, u + 0.02) - max(0, u - 0.02)) / N -- połowa odstępu między rzędami
+		st = if st.Magnitude > 1e-4 then st.Unit else Y
+		local bok = (X - st * X:Dot(st)).Unit
+		local g = bok:Cross(st) -- na zewnątrz: ku widzowi
+		local A, B = szer(u)
+		local zy, zz = abs(st:Dot(Y)), abs(st:Dot(Z))
+		local gy, gz = abs(g:Dot(Y)), abs(g:Dot(Z))
+		local konc = L.gladko(0, 0.035, u) * (1 - 0.6 * L.gladko(0.93, 1, u)) -- klocek rodzi się pod ziemią i chowa w łapie
+		local a = A / J
+		for j = 1, J do
+			local k = self.kl[(i - 1) * J + j]
+			local r = 0.07 * ((i * 2 + j * 3) % 4) + 0.24 * sin(13 * u - 6 * t + 0.9 * j) -- stały relief i fala, która po nim biegnie
+			local gr = (B * PROFIL[j] + r * min(1, B)) * konc
+			local dd = dl * (1.16 + 0.05 * (i % 3)) * min(1, 0.3 + konc)
+			k.p = p + bok * (a * (2 * j - 1 - J)) + g * (0.35 * r)
+			k.h = V3(a * (1.03 + 0.05 * ((i + j) % 3)) * konc, zy * dd + gy * gr, zz * dd + gz * gr)
 		end
 	end
 end
--- punkt na powierzchni: u wzdłuż, f kąt (π/2 = strona boiska)
-function Cialo:punkt(u, f, od)
-	local x = math.clamp(u, 0, 1) * N
-	local i = min(N - 1, x // 1)
-	x -= i
-	local function p(q) return self.C[q] + self.W[q] * ((self.A[q] + (od or 0)) * cos(f)) + self.G[q] * ((self.B[q] + (od or 0)) * sin(f)) end
-	return p(i):Lerp(p(i + 1), x)
+function Cialo:pokaz(tor, szer, bieg, t)
+	self:_licz(tor, szer, bieg, t)
+	self:_oddaj()
+end
+-- FALA PĘKA: te same klocki rozlatują się i maleją. Najpierw _licz z chwili pęknięcia, e = sekundy od niej, srodek = skąd idzie siła.
+function Cialo:rozpad(tor, szer, bieg, t, e, srodek, sila)
+	self:_licz(tor, szer, bieg, t)
+	for i, k in self.kl do
+		local a, b, c = los(i, 1.3), los(i, 2.7), los(i, 4.9)
+		local x = min(1, e / (0.85 + 0.55 * a))
+		local bk = mix(0.34, 0.74, b * b) * (1 - L.gladko(0.55, 1, x)) -- z płyty robi się kostka
+		local q = L.gladko(0, 0.16, e)
+		local d = k.p - srodek
+		local kier = (d.Unit + V3(a - 0.5, 0.55 + 0.5 * c, b - 0.3)).Unit
+		local p = k.p + kier * (sila * (0.5 + 0.9 * c) * (1 - math.exp(-1.6 * e)) / 1.6) - V3(0, 9 * e * e, 0)
+		k.p = if p.Y < bk then V3(p.X, bk, p.Z) else p
+		k.h = k.h:Lerp(V3(bk, bk, bk), q)
+	end
+	self:_oddaj()
+end
+-- miejsce dla piany na klocku fali (rząd, kolumna) → punkt, 0–1: jak duży jest teraz ten klocek
+function Cialo:grzbiet(i, j)
+	local k = self.kl[(i - 1) * J + j]
+	return k.p + self.os.YVector * (0.8 * k.h.Y) + self.os.ZVector * (0.5 * k.h.Z), min(1, k.h.X / 0.35)
 end
 return W

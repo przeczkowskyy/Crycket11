@@ -1,13 +1,12 @@
 --!native
 --!optimize 2
--- Klocki do szkiców efektów (kopia z atak_dziewieciu_zyc: każdy szkic jest samodzielny): krzywe, losowość z numeru,
--- wstęgi i smugi z Beam oraz języki (pioruny, płomienie, macki mroku) z jednej siatki; `profil` ustala ich przekrój.
+-- Klocki do efektów: krzywe, losowość z numeru, przełożenie sceny na boisko, siatki, a z kostek (styl MIX): Wstega, Smuga i dysk, Siec (pioruny,
+-- płomienie, macki) oraz plaskorzezba (kręgi, tarcze i odciski z pikseli). Większe rzeczy (rój, dym, płomień, wybuch, rzeźby, napisy): Mix.luau.
 -- Zasady i pułapki: .claude/skills/animacje-i-efekty/references/plynny-efekt.md
 local AssetService = game:GetService("AssetService")
 local V3, CF = Vector3.new, CFrame.new
 local sin, cos, abs, max, min, pi = math.sin, math.cos, math.abs, math.max, math.min, math.pi
 local TAU = 2 * pi
-local MIEKKA = "rbxasset://textures/particles/explosion01_implosion_main.dds"
 
 local Klocki = {}
 ---------------------------------------------------------------- krzywe
@@ -87,148 +86,16 @@ function Klocki.kameraSceny(p, kcf) -- gdzie stoi kamera, gdy patrzeć na nią z
 	if not prz then return kcf end
 	return CF(p) * obrot(p):Inverse() * CF(-PP(p)) * kcf
 end
-Klocki.P, Klocki.W = PP, WW
-
----------------------------------------------------------------- wstęgi i smugi (Beam)
-local function nowyBeam(o, a0, a1, c0, c1, z, dysk, tex)
-	local b = Instance.new("Beam")
-	b.Attachment0, b.Attachment1 = a0, a1
-	b.FaceCamera = true
-	b.LightEmission, b.LightInfluence = 1, 0
-	b.Texture = tex or MIEKKA
-	b.TextureSpeed = 0
-	if dysk then
-		b.TextureMode, b.TextureLength = Enum.TextureMode.Stretch, 1
-	else
-		b.TextureMode, b.TextureLength = Enum.TextureMode.Wrap, 1000
-		b:SetTextureOffset(0.5)
-	end
-	b.Color = ColorSequence.new(c0, c1)
-	b.ZOffset = z or 0
-	b.Enabled = false
-	b.Parent = o
-	return b
-end
--- W Play przesunięcie tekstury ginie przy wyłączeniu wstęgi, więc ustawiamy je przy każdym włączeniu.
-local function wlacz(b)
-	if b.Enabled then return end
-	b.Enabled = true
-	if b.TextureMode == Enum.TextureMode.Wrap then b:SetTextureOffset(0.5) end
-end
-local function zaczep(o)
-	local a = Instance.new("Attachment")
-	a.Parent = o
-	return a
+Klocki.P, Klocki.W, Klocki.obrot = PP, WW, function(p) return if prz then obrot(p) else CFrame.identity end
+-- Rysowanie rzeczy, której punkty są już policzone na boisku (smok: stała długość z każdego miejsca): w środku f() nic się nie przekłada.
+function Klocki.naBoisku(f)
+	local bylo = prz
+	prz = nil
+	f()
+	prz = bylo
 end
 
--- Łańcuch krzywych Béziera ze wspólnymi stycznymi: gładka wstęga przez dowolną krzywą f(s).
-local kameraPoz = V3(0, 10, 30) -- prawdziwa kamera
-local kameraSc = kameraPoz -- ta sama kamera w układzie sceny (różni się tylko po przełożeniu na boisko)
-local Wstega = {}
-Wstega.__index = Wstega
-function Wstega.nowa(o, n, warstwy, plaska)
-	local w = setmetatable({ n = n, at = {}, warstwy = {}, plaska = plaska, wl = false }, Wstega)
-	for i = 0, n do w.at[i] = zaczep(o) end
-	for _, d in warstwy do
-		local seg = {}
-		for i = 1, n do
-			local c0 = d.k0:Lerp(d.k1 or d.k0, (i - 1) / n)
-			local c1 = d.k0:Lerp(d.k1 or d.k0, i / n)
-			local b = nowyBeam(o, w.at[i - 1], w.at[i], c0, c1, d.z)
-			b.Segments = 12
-			b.FaceCamera = false -- szerokość liczymy sami, żeby sąsiednie odcinki stykały się bez klinów
-			b.Brightness = d.j or 1
-			b.LightEmission = d.le or 1 -- poniżej 1 barwa bardziej kryje i nie miesza się z tłem
-			seg[i] = b
-		end
-		table.insert(w.warstwy, { seg = seg, w = d.w, a = d.a or 1 })
-	end
-	return w
-end
-function Wstega:schowaj()
-	if not self.wl then return end
-	self.wl = false
-	for _, d in self.warstwy do for _, b in d.seg do b.Enabled = false end end
-end
--- f(s) → pozycja; g(s) → szerokość, krycie
-function Wstega:pokaz(f0, g)
-	local n, e = self.n, 0.004
-	local f = if prz then function(s) return PP(f0(s)) end else f0
-	local dl, sz, kr = {}, {}, {}
-	local najw = 0
-	for i = 0, n do
-		local s = i / n
-		local d = (f(s + e) - f(s - e)) / (2 * e)
-		local m = d.Magnitude
-		local x = if m > 1e-4 then d / m else Vector3.xAxis
-		local y
-		if self.plaska then
-			y = Vector3.yAxis:Cross(x).Unit
-		else
-			y = (kameraPoz - f(s)):Cross(x)
-			y = if y.Magnitude > 1e-3 then y.Unit else Vector3.yAxis
-		end
-		self.at[i].CFrame = CFrame.fromMatrix(f(s), x, y)
-		dl[i] = m / (3 * n)
-		sz[i], kr[i] = g(s)
-		najw = max(najw, kr[i])
-	end
-	if najw < 0.004 then return self:schowaj() end
-	self.wl = true
-	for _, d in self.warstwy do
-		for i, b in d.seg do
-			local a0, a1 = min(1, kr[i - 1] * d.a), min(1, kr[i] * d.a)
-			if a0 < 0.004 and a1 < 0.004 then
-				b.Enabled = false
-			else
-				b.CurveSize0, b.CurveSize1 = dl[i - 1], dl[i]
-				b.Width0, b.Width1 = sz[i - 1] * d.w, sz[i] * d.w
-				b.Transparency = NumberSequence.new(1 - a0, 1 - a1)
-				wlacz(b)
-			end
-		end
-	end
-end
-
-local Smuga = {}
-Smuga.__index = Smuga
-function Smuga.nowa(o, c0, c1, z, dysk, jasnosc, tex)
-	local a0, a1 = zaczep(o), zaczep(o)
-	local b = nowyBeam(o, a0, a1, c0, c1, z, dysk, tex)
-	b.Segments = 10
-	b.Brightness = jasnosc or 1
-	return setmetatable({ a0 = a0, a1 = a1, b = b }, Smuga)
-end
-function Smuga:schowaj() if self.b.Enabled then self.b.Enabled = false end end
--- d0, d1: prędkości na końcach (wygięcie toru)
-function Smuga:pokaz(p0, p1, w0, w1, k0, k1, d0, d1)
-	if prz then
-		if d0 then d0, d1 = wektor(p0, d0), wektor(p1, d1) end
-		p0, p1 = PP(p0), PP(p1)
-	end
-	self:_pokaz(p0, p1, w0, w1, k0, k1, d0, d1)
-end
-function Smuga:_pokaz(p0, p1, w0, w1, k0, k1, d0, d1)
-	if (k0 < 0.004 and k1 < 0.004) or (p1 - p0).Magnitude < 0.01 then return self:schowaj() end
-	local b = self.b
-	if d0 then
-		local m0, m1 = d0.Magnitude, d1.Magnitude
-		self.a0.CFrame = if m0 > 1e-3 then CFrame.lookAlong(p0, d0) * CFrame.Angles(0, pi / 2, 0) else CF(p0)
-		self.a1.CFrame = if m1 > 1e-3 then CFrame.lookAlong(p1, d1) * CFrame.Angles(0, pi / 2, 0) else CF(p1)
-		b.CurveSize0, b.CurveSize1 = m0 / 3, m1 / 3
-	else
-		self.a0.CFrame, self.a1.CFrame = CF(p0), CF(p1)
-	end
-	b.Width0, b.Width1 = w0, w1
-	b.Transparency = NumberSequence.new(1 - min(k0, 1), 1 - min(k1, 1))
-	wlacz(b)
-end
-function Smuga:dysk(p, prawo, r, k)
-	if prz then p, prawo = PP(p), obrot(p) * prawo end -- przekłada się środek, tarcza zostaje okrągła
-	self:naBoisku(p, prawo, r, k)
-end
-function Smuga:naBoisku(p, prawo, r, k) self:_pokaz(p - prawo * r, p + prawo * r, 2 * r, 2 * r, k, k) end -- punkt już przełożony
-
+---------------------------------------------------------------- siatki
 -- Edytowalnych siatek może być u gracza naraz tylko kilka (pomiar w Play: 8), dlatego wszyscy biorą je z tej kolejki.
 -- Miejsce zwalnia czesc() albo zywa(). Po 4 s czekania siatka i tak powstaje, żeby dwie budowy nie zablokowały się nawzajem.
 shared.C11Siatki = shared.C11Siatki or {} -- wspólne także dla kopii modułów, które robi Skladanka
@@ -287,41 +154,339 @@ function Klocki.czesc(em, material, przezr, zywa)
 end
 
 
----------------------------------------------------------------- pioruny
--- Wszystkie pioruny efektu to jedna siatka Neon: każdy ma swój kawałek, a co klatkę ruszamy tylko te widoczne.
+---------------------------------------------------------------- barwy i kostki (styl MIX)
+-- Neon z bloomem rozjaśnia barwy (pomiar w references/walka.md): podajemy kolor z ekranu, tu liczymy ten do wpisania.
+local EKRAN = { { 0, 0 }, { 17, 20 }, { 38, 42 }, { 68, 62 }, { 165, 98 }, { 205, 112 }, { 226, 140 }, { 242, 154 }, { 255, 184 } }
+local function skladowa(x)
+	x *= 255
+	for i = 2, #EKRAN do
+		local a, b = EKRAN[i - 1], EKRAN[i]
+		if x <= b[1] then return mix(mix(a[2], b[2], (x - a[1]) / (b[1] - a[1])), x, 0.40) / 255 end
+	end
+	return 0.8
+end
+local function E(c) return Color3.new(skladowa(c.R), skladowa(c.G), skladowa(c.B)) end
+Klocki.E = E
+
+-- Ruch wielu części naraz: między zbieraj() a oddaj() (robi to init.luau) `L.stan(część, cf)` tylko zapisuje miejsce, a oddaj() przesuwa wszystkie
+-- jednym BulkMoveTo. Poza tym czasem stan() to zwykłe przypisanie CFrame. cf jest już na boisku: L.stan(m, L.W(cf)).
+local zbiera, ileRuch = false, 0
+local ruch, gdzieRuch = {}, {}
+function Klocki.zbieraj() zbiera, ileRuch = true, 0 end
+function Klocki.stan(m, cf)
+	if not zbiera then
+		m.CFrame = cf
+		return
+	end
+	ileRuch += 1
+	ruch[ileRuch], gdzieRuch[ileRuch] = m, cf
+end
+function Klocki.oddaj()
+	zbiera = false
+	for i = #ruch, ileRuch + 1, -1 do ruch[i], gdzieRuch[i] = nil, nil end
+	if ileRuch > 0 then workspace:BulkMoveTo(ruch, gdzieRuch, Enum.BulkMoveMode.FireCFrameChanged) end
+end
+
+-- PIKSELOWA PŁASKORZEŹBA: siatka z kostek o boku 2r / n. f(x, y) w środku pola → barwa (gotowa dla materiału), wysokość, krycie albo nil (puste pole).
+-- o: { lezy = w XZ, przodem w górę (inaczej w XY, przodem do +Z), tyl = głębokość tyłu (domyślnie −wysokość, więc widać z obu stron; false = bez tyłu),
+--      mat, ny = pól w pionie (domyślnie n), polowa = pół boku całej siatki (domyślnie r) }
+local BOKI4 = { { 1, 0, 0.74 }, { -1, 0, 0.70 }, { 0, 1, 1 }, { 0, -1, 0.56 } }
+local function numer(c, a) return ((c.R * 255 // 1 * 256 + c.G * 255 // 1) * 256 + c.B * 255 // 1) * 128 + a * 100 // 1 end
+function Klocki.plaskorzezba(n, r, f, o)
+	o = o or {}
+	local em, kr, m = Klocki.siatka(), 2 * r / n, o.ny or n
+	Klocki.naroza(em, o.polowa or r)
+	local function pkt(x, y, z) return if o.lezy then V3(x, z, -y) else V3(x, y, z) end
+	local pole, barwy, przezr = {}, {}, 0
+	local function barwa(c, a, m)
+		local id = numer(c, a) + m
+		if not barwy[id] then barwy[id] = em:AddColor(Color3.new(c.R * m, c.G * m, c.B * m), a) end
+		return barwy[id]
+	end
+	local function sciana(a, b, c, d, k, ku)
+		if (b - a):Cross(c - a):Dot(ku) < 0 then b, d = d, b end
+		local va, vb, vc, vd = em:AddVertex(a), em:AddVertex(b), em:AddVertex(c), em:AddVertex(d)
+		em:SetFaceColors(em:AddTriangle(va, vb, vc), { k, k, k })
+		em:SetFaceColors(em:AddTriangle(va, vc, vd), { k, k, k })
+	end
+	local od = os.clock()
+	for i = 1, n do
+		if os.clock() - od > 0.006 then -- długa budowa oddaje klatkę
+			task.wait()
+			od = os.clock()
+		end
+		pole[i] = {}
+		for j = 1, m do
+			local c, h, a = f(-r + (i - 0.5) * kr, (j - 0.5 - m / 2) * kr)
+			if c then
+				a = a or 1
+				if a < 1 then przezr = 0.02 end
+				pole[i][j] = { c = c, h = h or 0, a = a, id = numer(c, a) * 16384 + (h or 0) * 1000 // 1 }
+			end
+		end
+	end
+	local function X(i) return -r + (i - 1) * kr end
+	local function Y(j) return (j - 1 - m / 2) * kr end
+	local function dol(p) return if o.tyl == nil then -p.h elseif o.tyl == false then 0 else o.tyl end
+	-- przód (i tył): sąsiednie pola tej samej barwy łączą się w prostokąty
+	local zajete = {}
+	for j = 1, m do
+		for i = 1, n do
+			local p = pole[i][j]
+			if p and not zajete[i * 1000 + j] then
+				local i1, j1 = i, j
+				local function wolne(a, b) local q = pole[a] and pole[a][b] return q and q.id == p.id and not zajete[a * 1000 + b] end
+				while wolne(i1 + 1, j) do i1 += 1 end
+				while j1 < m do
+					local ok = true
+					for a = i, i1 do if not wolne(a, j1 + 1) then ok = false break end end
+					if not ok then break end
+					j1 += 1
+				end
+				for a = i, i1 do for b = j, j1 do zajete[a * 1000 + b] = true end end
+				local x0, x1, y0, y1, d = X(i), X(i1 + 1), Y(j), Y(j1 + 1), dol(p)
+				sciana(pkt(x0, y0, p.h), pkt(x1, y0, p.h), pkt(x1, y1, p.h), pkt(x0, y1, p.h), barwa(p.c, p.a, if o.lezy then 1 else 0.90), pkt(0, 0, 1))
+				if o.tyl ~= false then sciana(pkt(x0, y0, d), pkt(x1, y0, d), pkt(x1, y1, d), pkt(x0, y1, d), barwa(p.c, p.a, if o.lezy then 0.56 else 0.80), pkt(0, 0, -1)) end
+			end
+		end
+	end
+	-- boki: paski między polem a niższym sąsiadem
+	for nr, s in BOKI4 do
+		local wzdluzJ = s[1] ~= 0
+		for u = 1, if wzdluzJ then n else m do
+			local v, vn = 1, if wzdluzJ then m else n
+			while v <= vn do
+				local i, j = if wzdluzJ then u else v, if wzdluzJ then v else u
+				local p = pole[i][j]
+				local q = p and pole[i + s[1]] and pole[i + s[1]][j + s[2]]
+				local z0 = p and (if q then max(q.h, dol(p)) else dol(p))
+				if not p or p.h - z0 < 1e-4 then
+					v += 1
+				else
+					local w = v
+					while w < vn do -- przedłuża pasek, póki barwa i sąsiad są takie same
+						local i2, j2 = if wzdluzJ then u else w + 1, if wzdluzJ then w + 1 else u
+						local p2 = pole[i2][j2]
+						local q2 = p2 and pole[i2 + s[1]] and pole[i2 + s[1]][j2 + s[2]]
+						if not p2 or p2.id ~= p.id or (if q2 then max(q2.h, dol(p2)) else dol(p2)) ~= z0 then break end
+						w += 1
+					end
+					local W, D = if wzdluzJ then X else Y, if wzdluzJ then Y else X -- osie: w poprzek i wzdłuż paska
+					local g = W(if s[1] + s[2] > 0 then u + 1 else u)
+					local a, b = D(v), D(w + 1)
+					local ton = if o.lezy then 0.72 + 0.03 * nr else s[3]
+					local k = barwa(p.c, p.a, ton)
+					if wzdluzJ then
+						sciana(pkt(g, a, z0), pkt(g, b, z0), pkt(g, b, p.h), pkt(g, a, p.h), k, pkt(s[1], 0, 0))
+					else
+						sciana(pkt(a, g, z0), pkt(b, g, z0), pkt(b, g, p.h), pkt(a, g, p.h), k, pkt(0, s[2], 0))
+					end
+					v = w + 1
+				end
+			end
+		end
+	end
+	return Klocki.czesc(em, o.mat or Enum.Material.Neon, przezr)
+end
+
+-- WZORY: kostka (każda ściana ma swój ton, więc świecąca kostka dalej wygląda jak bryła), krzyżyk z pięciu kostek i kanciasta tarcza (dysk).
+-- Każdy wzór powstaje raz na moduł, części to jego kopie.
+local wzory = {}
+local BUDUJ = {
+	kostka = function()
+		local em = Klocki.siatka()
+		local k = {}
+		for _, s in { { V3(0, 1, 0), 1 }, { V3(0, 0, 1), 0.86 }, { V3(0, 0, -1), 0.80 }, { V3(1, 0, 0), 0.72 }, { V3(-1, 0, 0), 0.68 }, { V3(0, -1, 0), 0.54 } } do
+			local d = s[1]
+			local a = if d.Y ~= 0 then Vector3.xAxis else Vector3.yAxis
+			local b = d:Cross(a)
+			local c = em:AddColor(Color3.new(s[2], s[2], s[2]), 1)
+			for i, q in { { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } } do k[i] = em:AddVertex((d + a * q[1] + b * q[2]) / 2) end
+			em:SetFaceColors(em:AddTriangle(k[1], k[2], k[3]), { c, c, c })
+			em:SetFaceColors(em:AddTriangle(k[1], k[3], k[4]), { c, c, c })
+		end
+		return Klocki.czesc(em, Enum.Material.Neon, 0)
+	end,
+	krzyz = function()
+		local a, b = Color3.new(1, 1, 1), Color3.new(0.80, 0.80, 0.80)
+		return Klocki.plaskorzezba(3, 0.5, function(x, y)
+			if abs(x) > 0.2 and abs(y) > 0.2 then return nil end
+			return if abs(x) + abs(y) < 0.2 then a else b, 0.17
+		end)
+	end,
+	dysk = function() -- promień 0,5: dwanaście jasnych pól w ośmiokącie i cztery ciemniejsze bliżej środka; to, co jest za tarczą, dalej widać
+		local a, b = Color3.new(1, 1, 1), Color3.new(0.80, 0.80, 0.80)
+		return Klocki.plaskorzezba(11, 0.5, function(x, y)
+			local u, v = math.round(abs(x) * 11), math.round(abs(y) * 11)
+			if u < v then u, v = v, u end
+			if (u == 5 and v <= 1) or (u == 4 and v == 3) or (u == 3 and v == 3) then return a, 0 end
+			return if u == 3 and v == 0 then b else nil, 0
+		end, { tyl = 0 })
+	end,
+}
+function Klocki.wzor(nazwa)
+	while wzory[nazwa] == "budowa" do task.wait() end
+	if not wzory[nazwa] then
+		wzory[nazwa] = "budowa"
+		wzory[nazwa] = BUDUJ[nazwa]()
+	end
+	return wzory[nazwa]
+end
+function Klocki.kopia(nazwa, dom)
+	local m = Klocki.wzor(nazwa):Clone()
+	m.Name, m.Transparency, m.Parent = "Kostka", 1, dom
+	return m
+end
+local BIEL = Color3.new(1, 1, 1)
+-- Stary kod przebarwia smugi tak, jakby były wstęgami Beam: x.b.Color = ColorSequence.new(c0, c1).
+local function udawanyBeam(barwa)
+	return setmetatable({}, { __newindex = function(_, k, v)
+		if k == "Color" then
+			local q = v.Keypoints
+			barwa(q[1].Value, q[#q].Value)
+		end
+	end })
+end
+local function pokaz(x, m, jest) -- x.wl pamięta, czy część widać
+	if x.wl ~= jest then
+		x.wl = jest
+		m.Transparency = if jest then 0 else 1
+	end
+	return jest
+end
+local function zaczep(o)
+	local a = Instance.new("Attachment")
+	a.Parent = o
+	return a
+end
+
+---------------------------------------------------------------- wstęgi i smugi z kostek
+-- Zamiast blednąć, wszystko cienieje i znika: kostki są nieprzezroczyste, a krycie z dawnych wywołań zmienia się w grubość.
+local kameraPoz = V3(0, 10, 30) -- prawdziwa kamera
+local kameraSc = kameraPoz -- ta sama kamera w układzie sceny (różni się tylko po przełożeniu na boisko)
+local function grubosc(k) return if k < 0.06 then 0 else math.sqrt(min(1, k / 0.55)) end
+
+-- Łańcuch kostek wzdłuż dowolnej krzywej f(s). Wszystkie stoją równo z kierunkiem strzału, więc skos wychodzi schodkami, a ruch zostaje płynny.
+-- warstwy: najszersza daje barwę większości kostek, ostatnia (rdzeń) co trzeciej.
+local Wstega = {}
+Wstega.__index = Wstega
+function Wstega.nowa(o, n, warstwy)
+	local w = setmetatable({ n = math.ceil(1.5 * n), k = {}, warstwy = {} }, Wstega)
+	local gr, wag = 0, 0
+	for i, d in warstwy do
+		local x = { k0 = d.k0, k1 = d.k1 or d.k0, w = d.w }
+		x.seg = { udawanyBeam(function(a, b)
+			x.k0, x.k1 = a, b
+			w:_barwy()
+		end) }
+		w.warstwy[i] = x
+		gr += d.w * (d.a or 1)
+		wag += d.a or 1
+	end
+	w.szer = 0.8 * gr / wag
+	for i = 1, w.n do w.k[i] = { m = Klocki.kopia("kostka", o), wl = false } end
+	w:_barwy()
+	return w
+end
+function Wstega:_barwy()
+	for i, k in self.k do
+		local d = self.warstwy[if i % 3 == 0 then #self.warstwy else 1]
+		k.m.Color = E(d.k0:Lerp(d.k1, (i - 1) / self.n))
+	end
+end
+function Wstega:schowaj() for _, k in self.k do pokaz(k, k.m, false) end end
+-- f(s) → pozycja; g(s) → szerokość, krycie
+function Wstega:pokaz(f, g)
+	local n = self.n
+	local baza = if prz then CFrame.lookAlong(Vector3.zero, prz.F) else CFrame.identity
+	local p0 = PP(f(0))
+	for i, k in self.k do
+		local p1 = PP(f(i / n))
+		local s = (i - 0.5) / n
+		local sz, kr = g(s)
+		local w = sz * self.szer * grubosc(kr)
+		if pokaz(k, k.m, w > 0.015) then
+			w = min(0.8, w)
+			w = max(w, min((p1 - p0).Magnitude, 2.2 * w)) * (1.06 - 0.08 * (i % 3)) -- kostki się stykają, ale ich ścianki nie leżą w jednej płaszczyźnie (migotanie)
+			local q = f(s)
+			k.m.Size = V3(w, w, w)
+			Klocki.stan(k.m, (if prz then obrot(q) * baza else baza) + PP(q))
+		end
+		p0 = p1
+	end
+end
+
+-- Jedna kostka rozciągnięta od p0 do p1 (iskra, promień) albo kanciasta tarcza zwrócona do kamery (dysk).
+local Smuga = {}
+Smuga.__index = Smuga
+function Smuga.nowa(o, c0, c1, _, dysk)
+	local s = setmetatable({ m = Klocki.kopia(if dysk then "dysk" else "kostka", o), wl = false, tarcza = dysk }, Smuga)
+	local function barwa(a, b)
+		s.c0, s.c1, s.x = a, b, nil
+		if dysk then s.m.Color = E(a:Lerp(b, 0.3):Lerp(BIEL, 0.25)) end
+	end
+	barwa(c0, c1)
+	s.b = udawanyBeam(barwa)
+	return s
+end
+function Smuga:schowaj() pokaz(self, self.m, false) end
+function Smuga:pokaz(p0, p1, w0, w1, k0, k1) self:_pokaz(PP(p0), PP(p1), w0, w1, k0, k1) end
+function Smuga:_pokaz(p0, p1, w0, w1, k0, k1)
+	local d, suma = p1 - p0, max(1e-3, k0 + k1)
+	local w = 0.5 * (w0 * k0 + w1 * k1) / suma * grubosc(max(k0, k1))
+	local dl = d.Magnitude
+	if not pokaz(self, self.m, w > 1e-4 and dl > 1e-3 and grubosc(max(k0, k1)) > 0) then return end
+	local x = math.round(4 * k1 / suma) / 4 -- w którą stronę smuga gaśnie: tam jest krótsza i stamtąd ma mniej barwy
+	if self.x ~= x then
+		self.x = x
+		self.m.Color = E(self.c0:Lerp(self.c1, x))
+	end
+	local a, b = p0 + d * (0.3 * min(1, max(0, 1 - 2 * k0 / suma))), p1 - d * (0.3 * min(1, max(0, 1 - 2 * k1 / suma)))
+	self.m.Size = V3(w, w, max(w, (b - a).Magnitude))
+	Klocki.stan(self.m, CFrame.lookAlong((a + b) / 2, d))
+end
+function Smuga:dysk(p, prawo, r, k)
+	if prz then p, prawo = PP(p), obrot(p) * prawo end -- przekłada się środek, tarcza zostaje kanciastym kołem
+	self:naBoisku(p, prawo, r, k)
+end
+function Smuga:naBoisku(p, prawo, r, k) -- punkt już przełożony
+	local g = 1.2 * r * grubosc(k)
+	if not pokaz(self, self.m, g > 1e-3) then return end
+	local gora = (kameraPoz - p):Cross(prawo)
+	gora = if gora.Magnitude > 1e-4 then gora.Unit else Vector3.yAxis
+	prawo = gora:Cross(kameraPoz - p).Unit
+	self.m.Size = V3(g, g, g)
+	Klocki.stan(self.m, CFrame.fromMatrix(p, prawo, gora))
+end
+
+---------------------------------------------------------------- pioruny, płomienie, macki
+-- Wszystkie języki efektu to jedna żywa siatka Neon. Każdy język to rząd prostych klocków: jeden na odcinek, coraz węższych, więc brzeg idzie schodkami.
 local Siec = {}
 Siec.__index = Siec
 local Piorun = {}
 Piorun.__index = Piorun
-local BOK = { -1, -0.30, 0, 0.30, 1 }
-local KRYCIE = { 0, 0.62, 1, 0.62, 0 }
-local PROFIL = { bok = BOK, kr = KRYCIE }
--- `prz`: gdzie leży środek części. Przezroczyste siatki rysują się od najdalszego środka, więc dalszy środek = ogień za łapą.
-function Siec.nowa(polowa, prz)
-	local em = AssetService:CreateEditableMesh()
+local SCIANY = { { 1, 2, 3, 4 }, { 1, 5, 6, 2 }, { 3, 7, 8, 4 }, { 4, 8, 5, 1 }, { 2, 6, 7, 3 } } -- przód, oba boki, oba końce; tył zawsze jest odwrócony od kamery
+function Siec.nowa(polowa) -- dalsze argumenty dawnych wywołań (kolejność rysowania) nie są już potrzebne: siatka jest nieprzezroczysta
+	local em = Klocki.siatka()
 	Klocki.naroza(em, polowa)
-	return setmetatable({ em = em, lista = {}, prz = prz or Vector3.zero }, Siec)
+	return setmetatable({ em = em, lista = {} }, Siec)
 end
 function Siec:piorun(n, poswiata, rdzen, ziemia, profil, koniec) -- koniec: barwa, w którą język przechodzi ku czubkowi
-	local pocz, sr = poswiata, rdzen
 	local em = self.em
-	local p = setmetatable({ em = em, n = n, v = {}, k = {}, wl = false, prz = self.prz, ziemia = ziemia, profil = profil or PROFIL }, Piorun)
-	for i = 0, n do
-		p.v[i], p.k[i] = {}, {}
-		if koniec then poswiata, rdzen = pocz:Lerp(koniec, (i / n) ^ 0.8), sr:Lerp(koniec, 0.85 * (i / n) ^ 1.3) end
-		for j = 1, 5 do
-			p.v[i][j] = em:AddVertex(V3(i * 0.01, j * 0.01, 0))
-			p.k[i][j] = em:AddColor(if j == 3 then rdzen elseif j == 2 or j == 4 then poswiata:Lerp(rdzen, if profil then profil.mieszaj else 0.35) else poswiata, 0)
+	local p = setmetatable({ em = em, n = n, v = {}, wl = false, ziemia = ziemia }, Piorun)
+	for i = 1, n do
+		local a, b, s = poswiata, rdzen, (i - 0.5) / n
+		if koniec then a, b = a:Lerp(koniec, s ^ 0.8), b:Lerp(koniec, 0.85 * s ^ 1.3) end
+		local ton = if i % 2 == 0 then 0.90 else 1
+		local function barwa(c, m) return em:AddColor(Color3.new(c.R * m * ton, c.G * m * ton, c.B * m * ton), 1) end
+		local k = { barwa(b:Lerp(a, 0.25), 1), barwa(a, 0.92), barwa(a, 0.72), barwa(a, 0.60), barwa(a, 0.82) }
+		local v = {}
+		for j = 1, 8 do v[j] = em:AddVertex(Vector3.zero) end
+		for j, f in SCIANY do
+			em:SetFaceColors(em:AddTriangle(v[f[1]], v[f[2]], v[f[3]]), { k[j], k[j], k[j] })
+			em:SetFaceColors(em:AddTriangle(v[f[1]], v[f[3]], v[f[4]]), { k[j], k[j], k[j] })
 		end
-	end
-	-- tylko przednia strona: wstęga i tak zawsze patrzy w kamerę (limit siatki to 20 tys. trójkątów)
-	for i = 0, n - 1 do
-		for j = 1, 4 do
-			local a, b, c, d = p.v[i][j], p.v[i + 1][j], p.v[i][j + 1], p.v[i + 1][j + 1]
-			local ka, kb, kc, kd = p.k[i][j], p.k[i + 1][j], p.k[i][j + 1], p.k[i + 1][j + 1]
-			em:SetFaceColors(em:AddTriangle(a, b, c), { ka, kb, kc })
-			em:SetFaceColors(em:AddTriangle(b, d, c), { kb, kd, kc })
-		end
+		p.v[i] = v
 	end
 	table.insert(self.lista, p)
 	return p
@@ -329,37 +494,49 @@ end
 function Siec:gotowe(nazwa, dom)
 	self.em = Klocki.zywa(self.em)
 	for _, p in self.lista do p.em = self.em end
-	local m = Klocki.czesc(self.em, Enum.Material.Neon, 0.02, true)
-	m.Name, m.CFrame, m.Parent = nazwa, CF(self.prz), dom
+	local m = Klocki.czesc(self.em, Enum.Material.Neon, 0, true)
+	m.Name, m.CFrame, m.Parent = nazwa, CFrame.identity, dom
 	return m
+end
+function Piorun:_zwin(i)
+	for _, x in self.v[i] do self.em:SetPosition(x, Vector3.zero) end
 end
 function Piorun:schowaj()
 	if not self.wl then return end
 	self.wl = false
-	for i = 0, self.n do for j = 2, 4 do self.em:SetColorAlpha(self.k[i][j], 0) end end
+	for i = 1, self.n do self:_zwin(i) end
 end
--- pkt[0..n], szerokość, krycie(s)
+-- pkt[0..n], szerokość, krycie(s) → krycie (zmienia się w grubość), zwężenie
 function Piorun:pokaz(pkt, szer, krycie)
 	self.wl = true
 	local n, em = self.n, self.em
-	local BK, KR = self.profil.bok, self.profil.kr
-	if prz then
-		local q = {}
-		for i = 0, n do q[i] = PP(pkt[i]) end
-		pkt = q
-	end
-	for i = 0, n do
-		local p = pkt[i]
-		local st = pkt[min(n, i + 1)] - pkt[max(0, i - 1)]
-		local bok = if self.ziemia then Vector3.yAxis:Cross(st) else (kameraPoz - p):Cross(st)
-		bok = if bok.Magnitude > 1e-4 then bok.Unit else Vector3.xAxis
-		local s = i / n
+	local a = PP(pkt[0])
+	for i = 1, n do
+		local b = PP(pkt[i])
+		local st, s = b - a, (i - 0.5) / n
 		local k, zw = krycie(s)
-		local w = szer * (zw or 1) * (if self.pelny then 1 else (0.35 + 0.65 * gladko(0, 0.12, s)) * (0.12 + 0.88 * (1 - gladko(0.72, 1, s)))) -- ostre końce
-		for j = 1, 5 do
-			em:SetPosition(self.v[i][j], p + bok * (BK[j] * w) - self.prz)
-			if j > 1 and j < 5 then em:SetColorAlpha(self.k[i][j], min(1, KR[j] * k)) end
+		local dl = st.Magnitude
+		local w = 0.72 * szer * (zw or 1) * grubosc(k) * (if self.pelny then 1 else (0.35 + 0.65 * gladko(0, 0.12, s)) * (0.12 + 0.88 * (1 - gladko(0.72, 1, s)))) -- ostre końce
+		w = min(w, 0.45) -- klocek ma najwyżej 0,9 studa
+		if w < 0.004 or dl < 1e-4 then
+			self:_zwin(i)
+		else
+			local T = st / dl
+			local bok = if self.ziemia then Vector3.yAxis:Cross(T) else (kameraPoz - a):Cross(T)
+			bok = if bok.Magnitude > 1e-4 then bok.Unit * w else Vector3.xAxis * w
+			local gl = bok:Cross(T) * 0.8 -- odcinki zachodzą na siebie, żeby na załamaniu nie było szpary
+			local p, q, v = a - T * (0.35 * w), b + T * (0.35 * w), self.v[i]
+			if gl:Dot(if self.ziemia then Vector3.yAxis else kameraPoz - a) < 0 then gl = -gl end
+			em:SetPosition(v[1], p - bok + gl)
+			em:SetPosition(v[2], q - bok + gl)
+			em:SetPosition(v[3], q + bok + gl)
+			em:SetPosition(v[4], p + bok + gl)
+			em:SetPosition(v[5], p - bok - gl)
+			em:SetPosition(v[6], q - bok - gl)
+			em:SetPosition(v[7], q + bok - gl)
+			em:SetPosition(v[8], p + bok - gl)
 		end
+		a = b
 	end
 end
 -- Szum o trzech wielkościach załamań: duże zakręty, średnie i drobne. Równy zygzak wygląda jak piła.

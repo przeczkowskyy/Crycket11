@@ -10,6 +10,7 @@ local ATR = Enum.MeshAttribute
 local C = {
 	OBRAZ = "rbxassetid://134510544368111", -- numer z assets/manifest.json
 	POLE = 16, -- tyle kostek ma bok obrazka
+	GLADKO = V2(3.5 / 64, 3.5 / 64), -- środek jednej cegiełki: ścianka z tym UV jest płaska, bez spoin (para, piana)
 }
 -- Światło na cegiełce ma być z lewej u góry patrzącego, dlatego na każdej ścianie u rośnie w jego prawo, a v w dół.
 function C.uv(p, n, krok)

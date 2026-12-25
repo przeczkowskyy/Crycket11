@@ -1,8 +1,8 @@
 --!native
 --!optimize 2
 -- OBRONA „CARDBOARD TITAN”: arkusze tektury składają się w wielkiego kota-robota, łapy łapią kłębek, a potem pudło (obrona) albo rozpad (gol).
--- Właściciel: agent od obrony (razem z Bramkarz.luau, DaneBramkarza.luau, bramkarz_dane.py i SiatkiObrony.luau). Umowa z init.luau:
---   nowy(dom, sc) → obiekt; ustaw(t, r) gdy widać boisko; schowaj() raz, gdy wjadą plansze; plansza(t, uk, kcf) pod planszami; sila(t) 0–1 do bloom
+-- Wszystko z kostek: rzeźby z modele/tytan.py (SiatkiObrony.luau), a strzępy, kurz i iskry z jednego roju (Mix.luau). Umowa z init.luau:
+--   nowy(dom, sc) → obiekt; ustaw(t, r) gdy widać boisko; schowaj() raz, gdy wjadą plansze; sila(t) 0–1 do bloom
 --   Obrona.pilka(t, bramkarz) → środek piłki od SM do WRACA (tylko obrona); Obrona.WSTRZASY
 --   Dla strzału, wszystko w świecie: lapy(t) → {prawa, lewa} CFrame dłoni; nadgarstki(t) → {{cf, bok, dl}, …} przedramion; tulow(t) → CFrame tułowia
 -- Wszystko liczy się w układzie bramki (U.BRAMA): +X w prawo na ekranie, +Z ku strzelcowi. „Prawa” dłoń tytana jest po lewej stronie ekranu.
@@ -10,12 +10,13 @@ local L = require(script.Parent.Klocki)
 local Czas = require(script.Parent.Czas)
 local U = require(script.Parent.Uklad)
 local S = require(script.Parent.SiatkiObrony)
-local Sceneria = require(script.Parent.Sceneria)
+local Mix = require(script.Parent.Mix)
 local udzial, gladko, klucze, mix, los, wyjscie = L.udzial, L.gladko, L.klucze, L.mix, L.los, L.wyjscie
-local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
+local V3, CF, KAT, RGB = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB
 local sin, cos, rad, max, min, abs, exp, pi, sqrt = math.sin, math.cos, math.rad, math.max, math.min, math.abs, math.exp, math.pi, math.sqrt
 local Y, TAU, ZERO = Vector3.yAxis, 2 * math.pi, Vector3.zero
-local BRAMA, K = U.BRAMA, U.KARTON
+local BRAMA = U.BRAMA
+local TONY = { RGB(244, 200, 144), RGB(214, 160, 104), RGB(164, 112, 68), RGB(255, 240, 206), RGB(238, 212, 164), RGB(92, 248, 180) } -- trzy tony tektury, dwa taśmy, mięta oczu
 local M = {}
 M.__index = M
 M.BRYLA = U.TYTAN.tulow -- wymiary tułowia: strzał owija go nitkami
@@ -37,14 +38,14 @@ local PRZED_BOK, PRZED_DL = 1.22, 3.0 -- pudło przedramienia: pół boku i dłu
 
 -- Pudła tytana: wymiary i chwila, w której wskakują na miejsce; str: z której strony nadlatuje arkusz
 local BRYLY = {
-	biodra = { r = V3(7.2, 3.2, 3.8), T = 2.98, str = 1, wz = "tulow", waga = 1, lot = 0.54 },
+	biodra = { r = V3(7.2, 3.2, 3.8), T = 2.98, str = 1, wz = "biodra", waga = 1, lot = 0.54 },
 	tulow = { r = U.TYTAN.tulow, T = 3.20, str = -1, wz = "tulow", waga = 1, lot = 0.72 },
-	bark1 = { r = V3(2.9, 2.9, 3.1), T = 3.36, str = -1, wz = "male1", waga = 0.5 },
-	bark2 = { r = V3(2.9, 2.9, 3.1), T = 3.44, str = 1, wz = "male3", waga = 0.5 },
-	ramie1 = { r = V3(2.1, 2.9, 2.1), T = 3.52, str = -1, wz = "male2", waga = 0.25 },
-	ramie2 = { r = V3(2.1, 2.9, 2.1), T = 3.58, str = 1, wz = "male2", waga = 0.25 },
-	przed1 = { r = V3(2 * PRZED_BOK, PRZED_DL, 2 * PRZED_BOK), T = 3.66, str = -1, wz = "male3", waga = 0.25 },
-	przed2 = { r = V3(2 * PRZED_BOK, PRZED_DL, 2 * PRZED_BOK), T = 3.72, str = 1, wz = "male1", waga = 0.25 },
+	bark1 = { r = V3(2.9, 2.9, 3.1), T = 3.36, str = -1, wz = "bark1", waga = 0.5 },
+	bark2 = { r = V3(2.9, 2.9, 3.1), T = 3.44, str = 1, wz = "bark2", waga = 0.5 },
+	ramie1 = { r = V3(2.1, 2.9, 2.1), T = 3.52, str = -1, wz = "ramie", waga = 0.25 },
+	ramie2 = { r = V3(2.1, 2.9, 2.1), T = 3.58, str = 1, wz = "ramie", waga = 0.25 },
+	przed1 = { r = V3(2 * PRZED_BOK, PRZED_DL, 2 * PRZED_BOK), T = 3.66, str = -1, wz = "przed", waga = 0.25 },
+	przed2 = { r = V3(2 * PRZED_BOK, PRZED_DL, 2 * PRZED_BOK), T = 3.72, str = 1, wz = "przed", waga = 0.25 },
 	dlon1 = { r = V3(2.0, 1.5, 0.9) * DLON, T = 3.80, str = -1, wz = "dlon", waga = 0.3 },
 	dlon2 = { r = V3(2.0, 1.5, 0.9) * DLON, T = 3.86, str = 1, wz = "dlon", waga = 0.3 },
 	glowa = { r = U.TYTAN.glowa, T = 4.02, str = -1, wz = "glowa", waga = 1.2 },
@@ -200,13 +201,12 @@ end
 M.WSTRZASY = { { BRYLY.biodra.T, 0.07 }, { BRYLY.tulow.T, 0.08 }, { BRYLY.glowa.T, 0.13 } }
 dodaj(M.WSTRZASY, if GOL then { { Czas.KR, 0.36 }, { Czas.PUDLO, 0.12 } } else { { LAD, 0.36 }, { Czas.WIEKO, 0.12 } })
 
----------------------------------------------------------------- części: pokazanie, chowanie, odbicie w posadzce
--- Bryły są nieprzezroczyste: rosną i maleją, nigdy nie bledną. `s` to skala: liczba albo Vector3.
+---------------------------------------------------------------- części: pokazanie i chowanie
+-- Bryły rosną i maleją, nigdy nie bledną. `s` to skala: liczba albo Vector3.
 local function ukryj(x)
 	if not x.wid then return end
 	x.wid = false
 	x.m.Transparency = 1
-	if x.odb then x.odb.Transparency = 1 end
 end
 local function pokaz(x, cf, s) -- cf w układzie bramki
 	s = s or 1
@@ -214,15 +214,12 @@ local function pokaz(x, cf, s) -- cf w układzie bramki
 	if x.s ~= s then
 		x.s = s
 		x.m.Size = x.b * s
-		if x.odb then x.odb.Size = x.b * s end
 	end
-	local w = BRAMA * cf
-	x.m.CFrame = w
-	if x.odb then x.odb.CFrame = Sceneria.odbij(w) end
+	x.cf = cf
+	L.stan(x.m, BRAMA * cf)
 	if not x.wid then
 		x.wid = true
 		x.m.Transparency = 0
-		if x.odb then x.odb.Transparency = 0 end
 	end
 end
 local function skoki(y, vy, g, r, cz, odb) -- pionowy ruch z odbiciami od posadzki
@@ -246,77 +243,51 @@ end
 
 ---------------------------------------------------------------- budowa
 function M.nowy(dom, sc)
-	local s = setmetatable({ sc = sc, pole = {}, pl = {}, dom = dom }, M)
-	local wzory = {
-		tulow = S.tulow(), glowa = S.glowa(), male1 = S.male(1), male2 = S.male(2), male3 = S.male(3), dlon = S.dlon(), palec = S.palec(), ucho = S.ucho(),
-		arkusz = S.arkusz(), oko = S.oko(), otwor = S.otwor(), tasma = S.tasma(), wst1 = S.wstazka(1), wst2 = S.wstazka(2), skr1 = S.skrawek(1), skr2 = S.skrawek(2),
-	}
-	local function daj(m, lista, odb)
+	local s = setmetatable({ sc = sc, pole = {} }, M)
+	local function daj(n)
+		local m, b = S.daj(n)
 		m.Transparency, m.Parent = 1, dom
-		local x = { m = m, b = m.Size, wid = false, s = 1 }
-		if odb then
-			x.odb = m:Clone()
-			x.odb.Name, x.odb.Parent = "KartonOdbicie", dom
-		end
-		table.insert(lista or s.pole, x)
+		local x = { m = m, b = b, wid = false }
+		table.insert(s.pole, x)
 		return x
-	end
-	local function kopia(n, odb, lista) return daj(wzory[n]:Clone(), lista, odb) end
-	local function klocek(kolor, lista)
-		local p = Instance.new("Part")
-		p.Name, p.Material, p.Color, p.Size = "Karton", Enum.Material.SmoothPlastic, kolor, V3(1, 1, 1)
-		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
-		return daj(p, lista)
 	end
 	local function kilka(n, f)
 		local w = {}
-		for i = 1, n do w[i] = f(i) end
+		for i = 1, n do w[i] = if type(f) == "string" then daj(f) else daj(f(i)) end
 		return w
 	end
-	local function palce(lista) return kilka(10, function() return kopia("palec", false, lista) end) end -- cztery palce po dwa człony i kciuk
+	s.roj = Mix.roj(dom, 64, TONY)
 	s.bryly, s.siatki = {}, {}
 	for n, b in BRYLY do
-		s.bryly[n] = kopia(b.wz, n == "biodra" or n == "tulow" or n == "glowa")
-		s.siatki[n] = kilka(6, function() return kopia("arkusz") end)
+		s.bryly[n] = daj(b.wz)
+		s.siatki[n] = kilka(6, if b.waga < 1 then "arkuszMaly" else "arkusz")
 	end
-	s.pas = kopia("tulow")
-	s.rekawy = kilka(4, function() return klocek(K.ciemny) end) -- węższe pudła wsunięte w ramię i przedramię
-	s.lokcie = kilka(2, function(i) return kopia("male" .. i + 1) end)
-	s.palce = { palce(), palce() }
-	s.uszy = kilka(2, function() return kopia("ucho", true) end)
-	s.oczy = kilka(2, function() return kopia("oko", true) end)
-	s.otwory = kilka(2, function() return kopia("otwor") end)
-	s.usta = kilka(16, function() return klocek(K.marker) end)
-	s.wasy = kilka(6, function() return klocek(K.marker) end)
-	s.tasmy = kilka(6, function() return kopia("tasma") end)
-	s.wstazki = kilka(22, function(i) return kopia("wst" .. i % 2 + 1) end)
-	s.skrawki = kilka(28, function(i) return kopia("skr" .. i % 2 + 1) end)
-	s.krazace = kilka(10, function(i) return kopia("skr" .. i % 2 + 1) end)
-	s.blaski = kilka(2, function() return L.Smuga.nowa(sc.kotwica, K.mieta, K.mieta, 0, true, 1) end)
-	s.kurz = kilka(9, function() return L.Smuga.nowa(sc.kotwica, K.jasny, K.jasny, 0, true, 0.5) end)
+	s.pas = daj("pas")
+	s.rekawy = kilka(4, "rekaw") -- węższe pudła wsunięte w ramię i przedramię
+	s.lokcie = kilka(2, "lokiec")
+	s.palce = { kilka(10, "palec"), kilka(10, "palec") } -- cztery palce po dwa człony i kciuk
+	s.uszy = kilka(2, "ucho")
+	s.oczy = kilka(2, "oko")
+	s.usta, s.ustaO = daj("usta"), daj("ustaO")
+	s.wasy = kilka(2, "wasy")
+	s.tasmy = kilka(if GOL then 4 else 6, "tasma")
+	s.wstazki = kilka(12, "wstazka")
+	s.krazace = kilka(8, "skrawek")
 	local wloczka = require(script.Parent.Strzal).NITKI == true -- resztki włóczki zostają tylko po strzale, który leci na nitkach
 	if GOL then
 		s.pudla = {}
-		s:_rozpad(function(cf, r, zm) -- pudło z rozpadu: skąd rusza, wymiary, do jakiej części maleje w locie
-			table.insert(s.pudla, { x = kopia("male" .. #s.pudla % 3 + 1), cf = cf, r = r, zm = zm })
+		s:_rozpad(function(wz, cf, r, zm) -- pudło z rozpadu: wzór, skąd rusza, wymiary, do jakiej części maleje w locie
+			table.insert(s.pudla, { x = daj(wz), cf = cf, r = r, baza = r / S.wym(wz), zm = zm })
 		end)
-		s.czapka = daj(S.czapka(), nil, true)
-		s.petle = kilka(if wloczka then 4 else 0, function(i) return daj(S.petla(i)) end)
-		s.konce = kilka(if wloczka then 2 else 0, function() return daj(S.nitka(2)) end)
+		s.czapka = daj("czapka")
+		s.petle = kilka(if wloczka then 3 else 0, function(i) return "petla" .. i end)
+		s.konce = kilka(if wloczka then 2 else 0, "lezy")
 	else
-		s.wielkie = daj(S.wielkie(), nil, true)
-		s.klapy = kilka(2, function() return kopia("arkusz") end)
-		s.oslony = kilka(4, function() return kopia("arkusz") end)
-		s.szpara = klocek(K.marker) -- otwór na oczy w rozłożonej ścianie
-		s.nitki = {}
-		if wloczka then
-			wzory.nitka = S.nitka(1)
-			s.nitki = kilka(4, function() return kopia("nitka") end)
-			table.insert(s.nitki, daj(S.nitka(2)))
-		end
+		s.wielkie, s.sciana = daj("wielkie"), daj("sciana")
+		s.klapy = kilka(2, "arkusz")
+		s.oslony = kilka(4, function(i) return if i < 3 then "oslona" else "oslonaMala" end)
+		s.nitki = kilka(if wloczka then 5 else 0, function(i) return if i < 5 then "zwis" else "lezy" end)
 	end
-	-- łapa na planszy: ta sama dłoń w innej wielkości, z przedramieniem i taśmą
-	s.lapa = { dlon = kopia("dlon", false, s.pl), palce = palce(s.pl), przed = kopia("male2", false, s.pl), rekaw = klocek(K.ciemny, s.pl), tasma = kopia("tasma", false, s.pl) }
 	return s
 end
 
@@ -375,65 +346,51 @@ end
 local function siada(e) return if e < 0 or e > 0.6 then 0 else 0.15 * exp(-9 * e) * cos(27 * e) end -- zgniot i dobicie po uderzeniu
 local function wyskok(a, b, t) return L.sprezyscie(udzial(a, b, t)) end -- wysuwa się z przestrzeleniem
 
----------------------------------------------------------------- twarz: miętowe oczy i markerowy pyszczek, który przechodzi od uśmiechu do „o”
-function M:_twarz(t, r)
+---------------------------------------------------------------- twarz: miętowe oczy w oczodołach i pyszczek z kostek, który przechodzi od uśmiechu do „o”
+function M:_twarz(t)
 	local gl, tu = szkielet(t).gl, szkielet(t).tul
 	local koniec = GOL and t >= PCHA
 	local zdz = if GOL then gladko(10.50, 10.66, t) else 0 -- zdziwienie
 	local wys = gladko(4.62, 4.9, t) * (1 - zdz) * (if GOL then 1 else 1 - gladko(10.86, 11.0, t)) -- wysiłek
-	local rys = gladko(4.30, 4.52, t) -- marker rysuje się od lewej do prawej
+	local rys = gladko(4.30, 4.52, t)
 	local zap = if t < Czas.OCZY then 0 else wyskok(Czas.OCZY, Czas.OCZY + 0.16, t)
 	local mrug = 1 - 0.95 * max(0, 1 - abs(t - 4.52) / 0.06)
-	local PR = 2.33 -- przód głowy
+	local PR = 2.3 -- przód głowy
 	local wsz = if GOL then 0 else gladko(PCHA + 0.06, PCHA + 0.24, t) -- oczy zjeżdżają do otworu pudła
 	for i, z in { -1, 1 } do
-		local o = gl * CF(1.72 * z, 0.45, PR)
-		if t >= BRYLY.glowa.T and wsz < 0.4 and not koniec then pokaz(self.otwory[i], o, 0.80 * (0.92 + 0.12 * zdz) * (1 - 2.4 * wsz)) else ukryj(self.otwory[i]) end
 		if zap <= 0 or koniec then
 			ukryj(self.oczy[i])
-			self.blaski[i]:schowaj()
 			continue
 		end
-		local sx = 0.74 * zap * (1 + 0.16 * zdz)
-		local sy = sx * mrug * (1 - 0.38 * wys)
-		local cf = o * CF(0, 0, 0.03) * KAT(0, 0, rad(-13 * z * wys))
+		local sx = 0.94 * zap * (1 + 0.12 * zdz)
+		local sy = sx * mrug * (1 - 0.18 * wys)
+		local cf = gl * CF(1.8 * z, 0.4, PR - 0.26) * KAT(0, 0, rad(-9 * z * wys))
 		if wsz > 0 then
 			-- w pudle: mruga po zatrzaśnięciu, potem zerka na boki i w górę
 			local m = 1
 			for _, c in { 11.45, 11.62, 12.55, 13.30, 13.42 } do m = min(m, 1 - max(0, 1 - abs(t - c) / 0.06)) end
 			m *= 1 - gladko(14.36, 14.50, t)
 			local pat = 0.34 * gladko(11.9, 12.1, t) * (1 - gladko(12.5, 12.6, t)) - 0.34 * gladko(12.6, 12.8, t) * (1 - gladko(13.2, 13.35, t))
-			cf = cf:Lerp(tu * CF(0.95 * z + pat, S.OTWOR.y + 0.10 * gladko(11.9, 12.2, t) * (1 - gladko(13.2, 13.3, t)), U.PUDLO.bryla.Z / 2 - 0.42), wsz)
-			sx, sy = mix(sx, 0.50, wsz), mix(sy, 0.50, wsz) * m * (1 - 0.98 * gladko(0.02, 0.22, wsz) * (1 - gladko(0.80, 1, wsz)))
+			cf = cf:Lerp(tu * CF(1.0 * z + pat, S.OTWOR.y + 0.12 * gladko(11.9, 12.2, t) * (1 - gladko(13.2, 13.3, t)), U.PUDLO.bryla.Z / 2 - 0.5), wsz)
+			sx, sy = mix(sx, 0.64, wsz), mix(sy, 0.64, wsz) * m * (1 - 0.98 * gladko(0.02, 0.22, wsz) * (1 - gladko(0.80, 1, wsz)))
 		end
 		pokaz(self.oczy[i], cf, V3(sx, sy, max(0.05, sx)))
-		r.przod(self.blaski[i], BRAMA * cf.Position, (if wsz > 0 then 1.3 else 2.0) * (1 + 0.6 * exp(-7 * (t - Czas.OCZY))), 0.34 * min(1, zap) * (if wsz > 0 then sy / 0.5 else 1), 0.4)
 	end
 	local widac = rys > 0 and wsz < 0.4 and not koniec
-	local function pkt(s)
-		local x, y = (s * 2 - 1) * 0.98, -0.40 * abs(sin(TAU * s)) ^ 0.8 * (1 - 0.45 * wys) + 0.05 * wys * sin(s * 25) -- „ω”
-		local a = PI2 + TAU * s
-		return V3(mix(x, 0.42 * cos(a), zdz), mix(y, 0.52 * sin(a) - 0.2, zdz) - 0.80, PR + 0.02)
-	end
-	for i, x in self.usta do
-		local a, b = (i - 1) / #self.usta, min(i / #self.usta, rys)
-		if not widac or a >= b then
-			ukryj(x)
-		else
-			local p, q = pkt(a), pkt(b)
-			local d = q - p
-			local m = d.Magnitude
-			local u = if m > 1e-3 then d / m else Vector3.xAxis
-			pokaz(x, gl * CFrame.fromMatrix((p + q) / 2, u, V3(-u.Y, u.X, 0)), V3(m + 0.10, 0.15, 0.05))
-		end
+	local usm, o = rys * (1 - gladko(0, 0.7, zdz)), gladko(0.3, 1, zdz)
+	if widac then
+		pokaz(self.usta, gl * CF(0, -0.95, PR - 0.1), V3(usm * (1 + 0.06 * wys * sin(t * 23)), usm * (1 - 0.35 * wys), 1))
+		pokaz(self.ustaO, gl * CF(0, -1.1, PR - 0.08), V3(o, o, 1))
+	else
+		ukryj(self.usta)
+		ukryj(self.ustaO)
 	end
 	for i, x in self.wasy do
-		local z, j = if i <= 3 then -1 else 1, (i - 1) % 3 - 1
-		local d = 1.0 * gladko(4.36 + 0.03 * i, 4.44 + 0.03 * i, t)
-		if not widac or d <= 0.02 then
-			ukryj(x)
+		local d = gladko(4.36 + 0.05 * i, 4.50 + 0.05 * i, t)
+		if widac then
+			pokaz(x, gl * CF(if i == 1 then -2.35 else 2.35, -1.15, PR + (if i == 1 then 0.1 else -0.1)) * KAT(0, if i == 1 then pi else 0, rad(3 * sin(t * 6 + i))), V3(d, d, 1))
 		else
-			pokaz(x, gl * CF(2.42 * z, -0.62 - 0.34 * j, PR + 0.02) * KAT(0, 0, rad(z * (-11 * j + 3 * sin(t * 6 + i)))) * CF(d / 2 * z, 0, 0), V3(d, 0.10, 0.05))
+			ukryj(x)
 		end
 	end
 end
@@ -444,7 +401,7 @@ local function uchoTytana(t, i, gl, lot)
 	local strz = 5 * sin(t * 5.1 + i) + 16 * exp(-12 * abs(t - 5.02)) - (if GOL then 22 * gladko(10.5, 10.62, t) else 0)
 	return gl * CF(2.25 * z + 5 * z * lot, 2.30 + 7 * lot, -0.3) * KAT(lot * 7, lot * 5 * z, rad(-9 * z - z * strz * 0.35))
 end
-function M:_tytan(t, r)
+function M:_tytan(t)
 	local s = szkielet(t)
 	local tu, gl = s.tul, s.gl
 	local jest = t < (if GOL then PCHA else LAD) -- uszy jadą z pudłem do lądowania
@@ -463,13 +420,13 @@ function M:_tytan(t, r)
 	end
 	for n, b in BRYLY do
 		local x, cel = self.bryly[n], miejsce[n]
-		if t < 5 or self.skladane then self:_nadlot(n, b, cel, t) end
+		self:_nadlot(n, b, cel, t)
 		if not cialo or t < b.T or (n == "tulow" and not GOL and t >= PCHA + 0.16) then -- od PCHA + 0.16 rysuje się wielkie pudło
 			ukryj(x)
 			continue
 		end
 		local e = siada(t - b.T)
-		local baza = if b.wz == "tulow" then b.r / U.TYTAN.tulow elseif b.wz == "glowa" then V3(1, 1, 1) elseif b.wz == "dlon" then V3(DLON, DLON, DLON) else b.r / 2
+		local baza = if b.wz == "dlon" then V3(DLON, DLON, DLON) else V3(1, 1, 1)
 		if n == "tulow" then
 			if not GOL then baza = baza:Lerp(U.PUDLO.bryla / U.TYTAN.tulow, gladko(PCHA, PCHA + 0.16, t)) end
 		else
@@ -477,12 +434,11 @@ function M:_tytan(t, r)
 		end
 		pokaz(x, cel * CF(0, -b.r.Y * e / 2, 0), baza * V3(1 + 0.5 * e, 1 - e, 1 + 0.5 * e))
 	end
-	self.skladane = t < 5
 	-- pas: pudło wsunięte między biodra a tułów, zakrywa szczelinę, gdy tytan się podnosi
 	if cialo and t > BRYLY.tulow.T and zw < 0.6 then
 		local a, b = bio * V3(0, 0.4, 0), tu * V3(0, -2.4, 0)
 		local w = wzdluz(a, b, tu.XVector)
-		pokaz(self.pas, CF(w.Position) * (if zw > 0.12 then tu.Rotation else w.Rotation:Lerp(tu.Rotation, zw / 0.12)), V3(6.3 / 8.2, max(3.4, (b - a).Magnitude + 1.6) / 6.4, 3.4 / 4.6) * (1 - 0.4 * zw))
+		pokaz(self.pas, CF(w.Position) * (if zw > 0.12 then tu.Rotation else w.Rotation:Lerp(tu.Rotation, zw / 0.12)), V3(6.3, max(3.4, (b - a).Magnitude + 1.6), 3.4) * (1 - 0.4 * zw))
 	else
 		ukryj(self.pas)
 	end
@@ -491,7 +447,7 @@ function M:_tytan(t, r)
 		local w1 = wyskok(BRYLY["ramie" .. i].T, BRYLY["ramie" .. i].T + 0.14, t)
 		local w2 = wyskok(BRYLY["przed" .. i].T, BRYLY["przed" .. i].T + 0.12, t)
 		if cialo and w1 > 0 then
-			pokaz(self.lokcie[i], CF(a.lok) * przedramie(a).Rotation, 1.16 * w1 * sk)
+			pokaz(self.lokcie[i], CF(a.lok) * przedramie(a).Rotation, w1 * sk)
 			pokaz(self.rekawy[2 * i - 1], wzdluz(a.bark, a.lok, a.bok), V3(1.55 * sk, max(0.1, (a.lok - a.bark).Magnitude * w1), 1.55 * sk))
 		else
 			ukryj(self.lokcie[i])
@@ -524,14 +480,14 @@ function M:_tytan(t, r)
 			pokaz(u, cf, V3(1.08 * (1 + 0.5 * e), 1.08 * (1 - e), 1.08 * mix(0.12, 1, gladko(0.55, 1, q))) * gladko(0, 0.2, q))
 		end
 	end
-	self:_twarz(t, r)
+	self:_twarz(t)
 	-- taśma przyklejana w biegu: tułów (szew i w poprzek), głowa (przez wierzch i kawałek czoła)
-	local ZT = 2.35
+	local ZT = 2.36
 	for i, d in {
-		{ tu, V3(0, 3.0, ZT), KAT(0, 0, 0), 0.95, 5.4, 3.40, 3.54 },
-		{ tu, V3(-2.6, 0.5, ZT + 0.02), KAT(0, 0, rad(94)), 0.85, 5.2, 3.60, 3.74 },
-		{ gl, V3(0, 2.43, -2.2), KAT(-PI2, 0, 0) * KAT(0, 0, pi), 0.85, 4.5, 4.10, 4.20 },
-		{ gl, V3(0, 2.36, ZT - 0.02), KAT(0, 0, 0), 0.85, 1.05, 4.20, 4.26 },
+		{ tu, V3(0, 3.0, ZT), KAT(0, 0, 0), 0.8, 2.2, 3.40, 3.54 },
+		{ tu, V3(-2.6, -1.9, ZT + 0.02), KAT(0, 0, rad(94)), 0.8, 5.2, 3.60, 3.74 },
+		{ gl, V3(0, 2.45, -2.2), KAT(-PI2, 0, 0) * KAT(0, 0, pi), 0.8, 4.5, 4.10, 4.20 },
+		{ gl, V3(0, 2.4, ZT - 0.02), KAT(0, 0, 0), 0.8, 1.2, 4.20, 4.26 },
 	} do
 		local w = wyjscie(udzial(d[6], d[7], t), 2)
 		if jest and w > 0.02 and zw < 0.5 and t < PCHA + (if GOL then 0 else 0.12) then
@@ -547,7 +503,7 @@ function M:_wielkiePudlo(t)
 	local od, ro = PCHA + 0.16, Czas.ROZKLAD
 	local net = self.siatki.tulow
 	if t < od then
-		for _, w in { { self.wielkie, self.szpara }, self.klapy, self.oslony, self.nitki } do for _, x in w do ukryj(x) end end
+		for _, w in { { self.wielkie, self.sciana }, self.klapy, self.oslony, self.nitki } do for _, x in w do ukryj(x) end end
 		for i = 5, 6 do ukryj(self.tasmy[i]) end
 		return
 	end
@@ -592,7 +548,7 @@ if roz then -- klapa otwiera się na zawiasie ściany, kładzie się z nią na p
 			p = CF(U.PUDLO.stoi + V3(b[1].X / kk.X, 0, b[1].Z / kk.Z)) * KAT(0, b[2], 0) * KAT(otw, 0, 0) * CF(0, r.Y, 0) * KAT(rad(-mix(84, 180, gladko(ro, ro + 0.2, t))), 0, 0) * CF(0, -wy / 2, 0.05)
 			p, s2 = odlot(p, max(0, t - ro - 0.34 - 0.04 * i), 70 + i)
 		end
-		pokaz(self.oslony[i], p, V3(b[3] / 4, wy / 4 * ros, 1) * s2)
+		pokaz(self.oslony[i], p, V3(b[3], ros, 1) * s2)
 	end
 	if t >= LAD then -- uszy na wieku
 		for i, u in self.uszy do
@@ -627,19 +583,22 @@ if roz then -- klapa otwiera się na zawiasie ściany, kładzie się z nią na p
 	end
 	-- rozłożenie: ściany padają na boki, podskakują i kolejno odlatują
 	if roz then
-		self.skladane = true -- arkusze trzeba potem schować
 		rozloz(net, CF(U.PUDLO.stoi + V3(0, r.Y / 2, 0)), r, plask, 1, true)
 		for j, i in { 4, 5, 2, 3, 1 } do
 			local q = t - (ro + 0.30 + 0.055 * j)
 			if q > 0 then
-				local p, s2 = odlot(lokCF(net[i].m.CFrame), q, 90 + i, true)
+				local p, s2 = odlot(net[i].cf, q, 90 + i, true)
 				pokaz(net[i], p, net[i].s * s2)
 			end
 		end
-		local f, s2 = lokCF(net[2].m.CFrame), if net[2].wid then net[2].s.X * 4 / r.X else 0
-		pokaz(self.szpara, f * CF(0, S.OTWOR.y * s2, 0.03), V3(S.OTWOR.sz, S.OTWOR.wy, 0.12) * s2)
-		pokaz(self.tasmy[1], f * CF(-2.9 * s2, -1.5 * s2, 0.09) * KAT(0, 0, rad(-7)), V3(0.62, 1.9 / 3, 1) * s2)
-		pokaz(self.tasmy[2], f * CF(3.2 * s2, -0.25 * s2, 0.09) * KAT(0, 0, rad(86)), V3(0.60, 0.5, 1) * s2)
+		if net[2].wid then -- przednia ściana ma otwór i napis
+			pokaz(self.sciana, net[2].cf, net[2].s.X * 4 / r.X)
+			ukryj(net[2])
+		else
+			ukryj(self.sciana)
+		end
+	else
+		ukryj(self.sciana)
 	end
 end
 
@@ -648,30 +607,30 @@ function M:_rozpad(pudlo)
 	local s = szkielet(Czas.KR - 1e-3)
 	local tu = s.tul
 	self.ucho0 = { uchoTytana(Czas.KR - 1e-3, 1, s.gl, 0), uchoTytana(Czas.KR - 1e-3, 2, s.gl, 0) }
-	local function siatka(cf, r, nx, ny, nz, zm)
+	local function siatka(wz, cf, r, nx, ny, nz, zm)
 		for a = 0, nx - 1 do
 			for b = 0, ny - 1 do
 				for c = 0, nz - 1 do
-					pudlo(cf * CF(((a + 0.5) / nx - 0.5) * r.X, ((b + 0.5) / ny - 0.5) * r.Y, ((c + 0.5) / nz - 0.5) * r.Z), V3(r.X / nx, r.Y / ny, r.Z / nz), zm)
+					pudlo(wz, cf * CF(((a + 0.5) / nx - 0.5) * r.X, ((b + 0.5) / ny - 0.5) * r.Y, ((c + 0.5) / nz - 0.5) * r.Z), V3(r.X / nx, r.Y / ny, r.Z / nz), zm)
 				end
 			end
 		end
 	end
-	siatka(tu, U.TYTAN.tulow, 2, 2, 2, 0.56)
-	siatka(s.gl, U.TYTAN.glowa, 2, 2, 2, 0.58)
-	siatka(CF(1.2, 1.6, -5.4), BRYLY.biodra.r, 2, 1, 1, 0.54)
+	siatka("duze", tu, U.TYTAN.tulow, 2, 2, 2, 0.60)
+	siatka("duze", s.gl, U.TYTAN.glowa, 2, 2, 2, 0.62)
+	siatka("male1", CF(1.2, 1.6, -5.4), BRYLY.biodra.r, 2, 1, 1, 0.56)
 	for i = 1, 2 do
 		local a = s[i]
-		pudlo(CF(a.bark) * tu.Rotation, BRYLY.bark1.r, 0.66)
-		pudlo(wzdluz(a.bark, a.lok, a.bok), BRYLY.ramie1.r, 0.72)
-		pudlo(CF(a.lok), V3(2.3, 2.3, 2.3), 0.75)
-		pudlo(przedramie(a), BRYLY.przed1.r, 0.70)
-		pudlo(a.dlon, BRYLY.dlon1.r, 0.8)
+		pudlo("bark" .. i, CF(a.bark) * tu.Rotation, BRYLY.bark1.r, 0.70)
+		pudlo("ramie", wzdluz(a.bark, a.lok, a.bok), BRYLY.ramie1.r, 0.76)
+		pudlo("male" .. i, CF(a.lok), V3(2.3, 2.3, 2.3), 0.78)
+		pudlo("przed", przedramie(a), BRYLY.przed1.r, 0.74)
+		pudlo("male" .. 3 - i, a.dlon, V3(2.6, 2.2, 1.7), 0.8)
 	end
-	for i = 1, 14 do -- drobne pudełka ze środka
+	for i = 1, 8 do -- drobne pudełka ze środka
 		local a, b, c = los(i, 51), los(i, 52), los(i, 53)
-		local w = mix(0.8, 1.5, los(i, 54))
-		pudlo(tu * CF((a - 0.5) * 6, (b - 0.3) * 8, (c - 0.5) * 3), V3(w, w * mix(0.7, 1.1, a), w * mix(0.8, 1.2, b)), 1)
+		local w = mix(0.9, 1.5, los(i, 54))
+		pudlo("male" .. i % 2 + 1, tu * CF((a - 0.5) * 6, (b - 0.3) * 8, (c - 0.5) * 3), V3(w, w * mix(0.8, 1.1, a), w * mix(0.8, 1.2, b)), 1)
 	end
 	local ile = #self.pudla
 	for i, p in self.pudla do
@@ -723,12 +682,12 @@ function M:_rozpadKlatka(t)
 			local pl = gladko(0, 0.24, e)
 			local cf, s2 = CF(p.cel.X, mix(h.Y, 0.08, pl), p.cel.Z) * KAT(0, p.yaw, 0) * KAT(p.obr, 0, 0), 1
 			if e > 0.24 then cf, s2 = odlot(cf, e - 0.24, i) end
-			pokaz(p.x, cf, V3(h.X * (1 + 0.16 * pl), max(0.05, h.Y * (1 - 0.95 * pl)), h.Z * (1 + 0.16 * pl)) * s2)
+			pokaz(p.x, cf, p.baza * V3(1 + 0.16 * pl, 1 - 0.93 * pl, 1 + 0.16 * pl) * (p.zm * s2))
 		else
 			local pod = h.Y * abs(cos(th)) + h.Z * abs(sin(th)) -- jak wysoko stoi środek obracającego się pudła
 			local u = (1 - exp(-2.0 * min(q, p.stan))) / (1 - exp(-2.0 * p.stan))
 			local rot = p.cf.Rotation:Lerp(KAT(0, p.yaw, 0), gladko(0, 0.5, q)) * KAT(th, 0, 0)
-			pokaz(p.x, CF(mix(p0.X, p.cel.X, u), skoki(p0.Y, p.vy, 25, pod, q, 0.40), mix(p0.Z, p.cel.Z, u)) * rot, p.r * (mix(1, p.zm, gladko(0, 0.22, q)) / 2))
+			pokaz(p.x, CF(mix(p0.X, p.cel.X, u), skoki(p0.Y, p.vy, 25, pod, q, 0.40), mix(p0.Z, p.cel.Z, u)) * rot, p.baza * mix(1, p.zm, gladko(0, 0.22, q)))
 		end
 	end
 	if q >= 0 then -- uszy lecą osobno i spadają jak liście
@@ -803,27 +762,28 @@ end
 
 ---------------------------------------------------------------- drobiny: skrawki tektury i wstążki taśmy
 -- chwila, skąd, rozrzut, w górę, ile skrawków
-local WYBUCHY = { { Czas.KON, PKL, 7, 4, 28 } }
+local WYBUCHY = { { Czas.KON, PKL, 7, 4, 24 } }
 if GOL then
-	dodaj(WYBUCHY, { { Czas.KR, V3(0.6, 8.5, 0.5), 11, 7, 28 }, { Czas.PUDLO, V3(3.6, 4.6, 1.6), 4, 3, 9 } })
+	dodaj(WYBUCHY, { { Czas.KR, V3(0.6, 8.5, 0.5), 11, 7, 26 }, { Czas.PUDLO, V3(3.6, 4.6, 1.6), 4, 3, 9 } })
 else
-	dodaj(WYBUCHY, { { Czas.SM, PKL, 5, 3, 10 }, { LAD, V3(0.6, 0.3, 3.4), 12, 2.0, 28 }, { Czas.ROZKLAD, V3(0.6, 3.5, 2.8), 9, 5, 22 } })
+	dodaj(WYBUCHY, { { Czas.SM, PKL, 5, 3, 10 }, { LAD, V3(0.6, 0.3, 3.4), 12, 2.0, 24 }, { Czas.ROZKLAD, V3(0.6, 3.5, 2.8), 9, 5, 22 } })
 end
 function M:_drobiny(t)
 	local w = nil
 	for _, d in WYBUCHY do if t >= d[1] and t < d[1] + 1.7 then w = d end end
-	for i, x in self.skrawki do
-		local zy = mix(0.9, 1.6, los(i, 74))
-		if not w or i > w[5] or t - w[1] >= zy then
-			ukryj(x)
-			continue
-		end
+	if w then
 		local q = t - w[1]
-		local a, b, c = los(i, 71 + w[4]), los(i, 72 + w[4]), los(i, 73)
 		local h = (1 - exp(-3.0 * q)) / 3.0
-		local zas = w[3] * 1.9 * h
-		local y = max(0.12, w[2].Y + w[4] * mix(0.3, 2.4, c) * h * 1.6 - 2.6 * q * q + 0.25 * sin(q * 9 + i) * q)
-		pokaz(x, CF(w[2].X + cos(a * TAU) * mix(0.5, 1, b) * zas, y, w[2].Z + sin(a * TAU) * mix(0.3, 0.8, b) * zas) * KAT(q * mix(3, 9, a) + i, q * mix(-6, 6, b), q * mix(2, 7, c)), mix(0.55, 1.15, c) * min(1, q * 14) * (1 - gladko(zy - 0.4, zy, q)))
+		self.roj:grupa(BRAMA * w[2], KAT(0.5 * q, 1.1 * q, 0)) -- wszystkie strzępy obracają się razem, powoli
+		for i = 1, w[5] do
+			local zy = mix(0.9, 1.6, los(i, 74))
+			if q < zy then
+				local a, b, c = los(i, 71 + w[4]), los(i, 72 + w[4]), los(i, 73)
+				local zas = w[3] * 1.9 * h
+				local y = max(0.2, w[2].Y + w[4] * mix(0.3, 2.4, c) * h * 1.6 - 2.6 * q * q)
+				self.roj:kostka(BRAMA * V3(w[2].X + cos(a * TAU) * mix(0.5, 1, b) * zas, y, w[2].Z + sin(a * TAU) * mix(0.3, 0.8, b) * zas), mix(0.28, 0.6, c) * min(1, q * 14) * (1 - gladko(zy - 0.5, zy, q)), i % 4 + 1)
+			end
+		end
 	end
 	-- skrawki krążące wokół tytana, zanim stanie i gdy stoi
 	for i, x in self.krazace do
@@ -833,9 +793,9 @@ function M:_drobiny(t)
 			ukryj(x)
 			continue
 		end
-		local f = TAU * (a + i / 10) + t * mix(0.35, 0.8, b) * (if i % 2 == 0 then 1 else -1)
+		local f = TAU * (a + i / 8) + t * mix(0.35, 0.8, b) * (if i % 2 == 0 then 1 else -1)
 		local pr = mix(7.0, 10.0, c)
-		pokaz(x, CF(1.2 + cos(f) * pr, mix(3.5, 14.5, (i * 0.618) % 1) + 0.7 * sin(t * 1.3 + i), -3.5 + sin(f) * pr * 0.55) * KAT(t * mix(1, 2.4, a), i + t * 0.8, t * mix(0.6, 1.8, b)), mix(0.7, 1.2, a) * zyje)
+		pokaz(x, CF(1.2 + cos(f) * pr, mix(3.5, 14.5, (i * 0.618) % 1) + 0.7 * sin(t * 1.3 + i), -3.5 + sin(f) * pr * 0.55) * KAT(0.5 * sin(t * 0.7 + i), i + t * mix(0.5, 1.1, b), 0.4 * sin(t * 0.9 + 2 * i)), mix(0.7, 1.2, a) * zyje)
 	end
 	-- wstążki: najpierw kilka owija się wokół rosnącego tytana, po rozstrzygnięciu sypią się jak konfetti
 	local T, P0 = if GOL then Czas.KR else HOP, if GOL then V3(0.8, 9, -1) else V3(0.8, 5.8, 3.2)
@@ -853,7 +813,7 @@ function M:_drobiny(t)
 			continue
 		end
 		local q = t - T - 0.25 * d * d - (if GOL then 0 else 0.10 * (i % 3))
-		if (GOL and i > 12) or q <= 0 or t > 14.5 then
+		if q <= 0 or t > 14.5 then
 			ukryj(x)
 			continue
 		end
@@ -863,59 +823,40 @@ function M:_drobiny(t)
 		pokaz(x, CF(p) * KAT(q * mix(1.2, 2.8, a) + i, q * mix(-2, 2, b) + 2 * i, 0.8 * sin(q * 2.6 + i)), mix(0.62, 1.0, a) * min(1, q * 7) * gladko(0.05, 1.3, y) * (1 - gladko(14.1, 14.45, t)))
 	end
 end
--- obłoczek kurzu przy ciężkich uderzeniach o dach
+-- kłęby kurzu z kostek przy ciężkich uderzeniach o ziemię i iskry, gdy zapalają się oczy
 local KURZ = { { BRYLY.biodra.T, V3(1.2, 0.3, -4.6), 4.6 } }
-dodaj(KURZ, if GOL then { { Czas.KR + 0.95, V3(-1, 0.3, 0), 8 } } else { { LAD, V3(0.6, 0.3, 3.0), 6.4 } })
-function M:_kurz(t, r)
-	local w = nil
-	for _, d in KURZ do if t >= d[1] and t < d[1] + 0.9 then w = d end end
-	for i, b in self.kurz do
-		if not w then
-			b:schowaj()
-			continue
+dodaj(KURZ, if GOL then { { Czas.KR + 0.95, V3(-1, 0.3, 0), 7 } } else { { LAD, V3(0.6, 0.3, 3.0), 5.8 } })
+local KLABY = 5
+function M:_kurz(t)
+	for _, d in KURZ do
+		local q = (t - d[1]) / 0.9
+		if q > 0 and q < 1 then
+			for i = 1, KLABY do
+				local f = i / KLABY * TAU + 0.4
+				local pr = d[3] * mix(0.6, 1.15, wyjscie(q, 3))
+				Mix.klab(self.roj, 6, BRAMA * (d[2] + V3(cos(f) * pr, 0.3, sin(f) * 0.6 * pr)), 1.1, q, 10 * i, { 4, 5, 1 })
+			end
 		end
-		local q = (t - w[1]) / 0.9
-		local f = i / #self.kurz * TAU + 0.4
-		local h = wyjscie(q, 3)
-		local pr = w[3] * mix(0.55, 1.15, h)
-		r.przod(b, BRAMA * (w[2] + V3(cos(f) * pr, 0.5 + 0.9 * h, sin(f) * 0.55 * pr)), mix(0.9, 2.3, h), 0.30 * (1 - q) ^ 1.6 * min(1, q * 12), 0.3)
+	end
+	local e = t - Czas.OCZY
+	if e > 0 and e < 0.7 then
+		local gl = szkielet(t).gl
+		for i, z in { -1, 1 } do Mix.wybuch(self.roj, 8, BRAMA * (gl * V3(1.8 * z, 0.4, 2.6)), e, { zas = 1.9, zyc = 0.5, bok = 0.30, spad = 0, dol = false, ziarno = i, ton = { 6 } }) end
 	end
 end
 
 ---------------------------------------------------------------- jedna chwila
-function M:ustaw(t, r)
-	if self.naPlanszy then
-		self.naPlanszy = false
-		for _, x in self.pl do ukryj(x) end
-	end
-	self:_tytan(t, r)
+function M:ustaw(t)
+	self.roj:zacznij()
+	self:_tytan(t)
 	if GOL then self:_rozpadKlatka(t) else self:_wielkiePudlo(t) end
 	self:_drobiny(t)
-	self:_kurz(t, r)
+	self:_kurz(t)
+	self.roj:skoncz()
 end
 function M:schowaj()
 	for _, x in self.pole do ukryj(x) end
-	for _, w in { self.blaski, self.kurz } do for _, b in w do b:schowaj() end end
-end
--- wielka łapa z pudeł na planszy bramkarza
-function M:plansza(t, uk, kcf)
-	local cf, sk, jest = U.lapaNaPlanszy(1, t, uk, kcf, Czas)
-	self.naPlanszy = true
-	if not jest then
-		for _, x in self.pl do ukryj(x) end
-		return
-	end
-	sk *= 0.68
-	cf = lokCF(cf * CF(0, -0.42 * sk, 0)) -- niżej niż łapa z włóczki, żeby palce mieściły się w kadrze
-	local e = max(0, t - Czas.WALKA)
-	local zg = 0.16 + 0.54 * gladko(Czas.WALKA - 0.05, Czas.WALKA + 0.08, t) + 0.10 * uk.zryw + 0.05 * sin(t * 6.3) + 0.12 * exp(-6 * e) * sin(24 * e)
-	local l = self.lapa
-	pokaz(l.dlon, cf, sk)
-	rysujDlon(l.palce, cf, sk, zg, 1)
-	local p = cf * CF(0, -1.08 * sk, 0) * KAT(rad(-7 + 2 * sin(t * 5)), 0, 0)
-	pokaz(l.rekaw, p * CF(0, -0.35 * sk, 0), V3(1.25, 0.9, 0.95) * sk)
-	pokaz(l.przed, p * CF(0, -1.62 * sk, 0), V3(0.92, 1.0, 0.72) * sk)
-	pokaz(l.tasma, p * CF(-0.30 * sk, -1.5 * sk, 0.75 * sk) * KAT(0, 0, PI2), V3(0.42, 0.52, 1) * sk)
+	self.roj:schowaj()
 end
 function M:sila(t)
 	local function imp(T, h, k) return if t < T then 0 else h * exp(-k * (t - T)) end

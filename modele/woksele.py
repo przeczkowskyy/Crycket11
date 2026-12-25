@@ -226,7 +226,8 @@ class Woksele:
         open(plik, "w", encoding="utf-8", newline="\n").write("\n".join(w))
         return tr
 
-    def model(self, nazwa, dodatki="", plik=None):
+    def model(self, nazwa, dodatki="", plik=None, gladkie=(), spoina=1):
+        """gladkie: kości bez spoin (para, piana, ogień); spoina: ile razy większa cegiełka niż zwykle (4 × 2 kostki)"""
         barwy, siatki = [], []
         for k, _, staw in self.kosci:
             v, t, nr, ma = [], [], 0, {}
@@ -242,9 +243,9 @@ class Woksele:
                 t += [i[0], i[1], i[2], c, i[0], i[2], i[3], c]
             if nr:
                 n = "" if len(self.kosci) == 1 and not k else "kosc = \"%s\", " % k
-                siatki.append("\t\t{ %sneon = %s, v = { %s }, t = { %s } }," % (n, "true" if k in self.neon else "false", ",".join(map(str, v)), ",".join(map(str, t))))
+                siatki.append("\t\t{ %sneon = %s, %sv = { %s }, t = { %s } }," % (n, "true" if k in self.neon else "false", "gladka = true, " if k in gladkie else "", ",".join(map(str, v)), ",".join(map(str, t))))
         w = ["-- Wygenerowane przez modele/ (kostki, woksele.py). Trójkątów: %d. Nie poprawiaj ręcznie." % self.trojkaty(), "return {",
-             "\tkrok = %.4g, -- bok kostki: z niego liczą się spoiny cegiełek" % self.krok, "\tbarwy = { %s }," % ", ".join("\"%s\"" % b for b in barwy)]
+             "\tkrok = %.4g, -- %s" % (self.krok * spoina, "bok kostki: z niego liczą się spoiny cegiełek" if spoina == 1 else "z niego liczą się spoiny cegiełek: %g razy większe niż zwykle (kostka ma %.4g)" % (spoina, self.krok)), "\tbarwy = { %s }," % ", ".join("\"%s\"" % b for b in barwy)]
         if dodatki:
             w.append("\t" + dodatki)
         if len(self.kosci) > 1 or self.kosci[0][1] or any(self.kosci[0][2]):

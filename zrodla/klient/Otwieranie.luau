@@ -62,6 +62,7 @@ end
 function O.przygotuj(strefa)
 	for _, id in { "kapsula", "orb", "znak" } do Zwierzaki.przygotuj(id) end
 	if not wzorKr then krag():Destroy() end
+	for _, n in { "kostka", "dysk" } do L.wzor(n) end -- wzory smug: graj() nie może czekać na ich budowę
 	for _, p in Katalog.PETY do if not strefa or p.strefa == strefa then Zwierzaki.przygotuj(p.id, "cien") end end
 end
 

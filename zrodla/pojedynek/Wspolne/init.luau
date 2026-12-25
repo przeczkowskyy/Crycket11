@@ -143,23 +143,9 @@ function Atak:ustaw(t, kamera)
 	local kcf = kamera or U.KAM
 	L.przeloz(nil)
 	L.kamera(kcf.Position)
+	L.zbieraj() -- kostki strzału i obrony przesuwają się razem na końcu klatki
 	local gra = self.gra
 	local uk = self.starcie:ustaw(t, kcf, if gra then math.tan(math.rad(workspace.CurrentCamera.FieldOfView / 2)) else U.TG)
-	local zakryte = Starcie.zakryte(t)
-	if zakryte ~= self.bylo then -- pod planszami boisko stoi; krople i błyski mogłyby wyjść przed nie
-		self.bylo = zakryte
-		if zakryte then
-			self:_czesc("strzal", "schowaj")
-			self:_czesc("obrona", "schowaj")
-		end
-	end
-	if zakryte then
-		self:_czesc("strzal", "plansza", t, uk, kcf)
-		self:_czesc("obrona", "plansza", t, uk, kcf)
-		local sila = max(0.25 * uk.zryw, 0.30 * exp(-6 * (t - Czas.ZD)))
-		self.bloom.Intensity, self.bloom.Size, self.bloom.Threshold = 0.10 + 0.16 * sila, 18 + 8 * sila, 1.8
-		return
-	end
 	local r = { uk = uk }
 	r.p = pilka(t, self) or U.B0
 	r.p0 = pilka((t - 1 / 60) % D, self) or r.p -- klatkę wcześniej: kierunek lotu
@@ -176,7 +162,7 @@ function Atak:ustaw(t, kamera)
 	local prawo = kcf.RightVector
 	r.kcf, r.prawo = kcf, prawo
 	r.naKamere = CFrame.lookAlong(ZERO, -(kcf.Position - V3(0, 5, 0)).Unit) -- +Z patrzy w kamerę
-	function r.przod(b, q, wielkosc, k, bliz) -- miękka poświata (Smuga) w punkcie q, wysunięta ku kamerze o `bliz`
+	function r.przod(b, q, wielkosc, k, bliz) -- kanciasta tarcza (Smuga) w punkcie q, wysunięta ku kamerze o `bliz`
 		local s, bok = L.P(q), prawdziwa.RightVector -- przesuwamy już na boisku: w rozciągniętej drodze poświata uciekałaby od piłki
 		local ku = prawdziwa.Position - s
 		local m = ku.Magnitude
@@ -203,6 +189,7 @@ function Atak:ustaw(t, kamera)
 	self:_czesc("strzal", "ustaw", t, r)
 	self:_czesc("obrona", "ustaw", t, r)
 	L.przeloz(nil)
+	L.oddaj()
 	local sila = max(self:_czesc("strzal", "sila", t) or 0, self:_czesc("obrona", "sila", t) or 0) -- 0–1: jak mocno świeci ta chwila
 	self.bloom.Intensity, self.bloom.Size, self.bloom.Threshold = 0.12 + 0.18 * sila, 20 + 9 * sila, 1.7
 end

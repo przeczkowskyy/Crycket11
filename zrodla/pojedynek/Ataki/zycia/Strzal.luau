@@ -1,16 +1,16 @@
 --!native
 --!optimize 2
--- STRZAŁ „NINE LIVES”: dziewięć ognistych duchów wpada w piłkę, kometa z dziewięcioma ogonami, płonąca łapa na planszy.
+-- STRZAŁ „NINE LIVES”: dziewięć ognistych duchów wpada w piłkę, leci kometa z klocków, a za nią dziewięć żyć. Wszystko z kostek (Mix.luau).
 -- Po golu łapa wbija piłkę do siatki i zostaje jako odcisk nad bramką, po obronie ogień gaśnie i wyskakują obrażone duchy.
 -- Umowa jest w KONTRAKT.md. Z obrony strzał bierze tylko lapy(t) i znacznik WODA (woda: duchy mokną, a piłkę po golu niesie fala).
 local L = require(script.Parent.Klocki)
-local S = require(script.Parent.Siatki)
 local Czas = require(script.Parent.Czas)
 local U = require(script.Parent.Uklad)
 local Kot = require(script.Parent.Kot)
-local Zycia = require(script.Parent.SiatkiZyc)
+local Mix = require(script.Parent.Mix)
+local N = require(script.Parent.SiatkiZyc)
+local Dane = require(script.Parent.DaneZyc) -- rzeźby z kostek: modele/zycia.py
 local gladko, udzial, wyjscie, sprezyscie, mix, los, klucze = L.gladko, L.udzial, L.wyjscie, L.sprezyscie, L.mix, L.los, L.klucze
-local Wstega, Smuga = L.Wstega, L.Smuga
 local V3, CF, RGB = Vector3.new, CFrame.new, Color3.fromRGB
 local sin, cos, abs, max, min, exp, pi, sqrt, rad = math.sin, math.cos, math.abs, math.max, math.min, math.exp, math.pi, math.sqrt, math.rad
 local X, Y, Z, ZERO = Vector3.xAxis, Vector3.yAxis, Vector3.zAxis, Vector3.zero
@@ -26,10 +26,7 @@ local N9 = 9
 local LS = 4.4 -- wielkość ognistej łapy
 local RP, B0, T, F, R, O, PK, HIT, BRAMA, KAM = U.RP, U.B0, U.T, U.F, U.R, U.O, U.PK, U.HIT, U.BRAMA, U.KAM
 local IMP = if GOL then BRAMA * V3(HIT.X, HIT.Y + 0.2, 0.2) else PK
-local ODC = BRAMA * V3(-1.2, 10.9, 2.0) -- odcisk łapy nad bramką
-local K = { -- barwy wstęg i smug (świecą dodawaniem)
-	biel = RGB(255, 246, 214), krem = RGB(255, 226, 140), zloto = RGB(255, 184, 70), pomar = RGB(255, 116, 34), czerw = RGB(240, 54, 30), karmin = RGB(206, 24, 60), mag = RGB(196, 26, 84),
-}
+local ODC = BRAMA * V3(-3.1, 4.7, 0.9) -- odcisk łapy w bramce, pod poprzeczką, bo wyżej kamera już nie sięga
 local Obr, WODA -- obrona, wczytana dopiero w `nowy`: kolejność wczytywania zostaje dowolna
 
 ---------------------------------------------------------------- tor komety: łuk w górę, zawahanie przed obroną, uderzenie w nią (PK) i dalej do siatki
@@ -114,49 +111,46 @@ M.WSTRZASY = if GOL then { { U1, 0.16 }, { KON, 0.36 }, { TE, 0.30 }, { PIEC, 0.
 ---------------------------------------------------------------- dziewięć żyć
 local function T1(i) return 1.32 + 0.08 * i end -- rusza do piłki
 local WPAD = 0.86 -- tyle leci
-local function T2(i) return if GOL then 13.12 + 0.075 * i else 13.42 + 0.06 * i end -- wraca do strzelca (z odcisku albo spod księżyca)
+local function T2(i) return if GOL then 13.12 + 0.075 * i else 13.42 + 0.06 * i end -- wraca do strzelca (z poprzeczki albo znad boiska)
 local function ZAP(i) return 14.90 + 0.075 * i end -- zgaszony duch znów staje w ogniu
 local function orbita(i, t)
 	local a = i / N9 * TAU + 5 * TAU * t / D
 	local c = O + F * Kot.przod(t) + V3(0, 3.35 + 0.16 * sin(TAU * t / D * 8 + i * 2.1), 0)
 	return c + X * (3.65 * cos(a)) + (Y * 0.74 - Z * 0.67) * (3.9 * sin(a))
 end
-local LAPKI = S.PALCE
-local function miejsceOdcisku(i) -- życie rodzi się w jednej z pięciu poduszek
-	local k = i % 5
-	if k == 0 then return V3(0, -0.2, 0.3) end
-	return V3(LAPKI[k][1], LAPKI[k][2], 0.3)
-end
 local ODC_CF = CFrame.lookAt(ODC, KAM.Position) * CFrame.Angles(0, pi, 0) * CFrame.Angles(0, 0, rad(7))
-local ODC_SK = 2.95
--- ogon komety: s = 0 przy piłce, 1 na końcu
-local function ogon(i, s, t)
-	local d1 = t - U1
-	local tt = tau(t)
-	local dlug = 0.01 + min(0.95, 0.96 * max(0, d1))
-	local s0 = droga(tt)
-	local xx = droga(math.clamp(tt - dlug * s, U1, KON + 1))
-	if t > KON then xx = min(xx, s0 - 7.5 * s * gladko(KON, KON + 0.3, t)) end -- przy siłowaniu ogień wciąż ciągnie się za piłką
-	xx = max(0, xx)
-	local pt, n = tor(xx), kierunek(xx)
+local ODC_SK = 2.3
+local KU = (KAM.Position - PK).Unit -- od bramki do widza
+-- Życia lecą wokół komety: d studów boiska za piłką, każde na swojej śrubie. m: miarka toru (Mix.miarka), bez niej liczy się droga w scenie.
+local function przy(i, d, t, m)
+	local s0 = droga(tau(t))
+	local xx = if m then m(d) else s0 - d
+	local pt, n = tor(xx) + (if xx < 0 then F * xx else ZERO), kierunek(max(0, xx))
 	local bok = n:Cross(Y).Unit
-	local gora = bok:Cross(n)
-	local od = min(1, (s0 - xx) / 8) -- ogony rozchodzą się dopiero za piłką
-	local f = i / N9 * TAU + 1.5 * d1 + (if i % 2 == 0 then 1.7 else -1.5) * s
-	local r = od ^ 1.15 * (1.9 + 1.9 * los(i, 12)) + 0.30 * od * sin(7 * s - t * 9 + i * 2)
-	return pt + (bok * cos(f) + gora * sin(f)) * r + Y * (0.5 * od)
+	local f = i / N9 * TAU + 1.5 * (t - U1) - 0.16 * d
+	local r = gladko(0, 5, d) * (2.7 + 0.7 * (i % 2)) + 0.15 * sin(t * 5 + i * 2)
+	local p = pt + (bok * cos(f) + bok:Cross(n) * sin(f)) * r
+	return V3(p.X, max(0.9, p.Y), p.Z)
 end
-local function obrazony(i, t) -- obrażone duchy odpływają w lewo i w górę, kiwając się
-	local a, b = los(i, 201), los(i, 202)
-	local q = (i - 0.5) / N9
-	local wol = t - PCHA
-	return V3(mix(5.2, -7.6, q) - 0.42 * wol, 3.0 + 3.3 * ((i * 4) % N9) / N9 + 0.7 * b + 0.26 * wol + 0.28 * sin(1.9 * t + i * 1.7), 0.4 - 2.2 * a)
+local function GDZIE(i) return 4.0 + 0.62 * ((i * 5) % N9) end -- tyle za piłką leci życie i
+local function obrazony(i, t) -- obrażone duchy wiszą obok bramki w dwóch rzędach, więc widać wszystkie dziewięć
+	local nr = (i * 4) % N9
+	return BRAMA * V3(-7.4 - 1.45 * nr - 0.10 * (t - PCHA), (if nr % 2 == 0 then 2.0 else 4.3) + 0.08 * (t - PCHA) + 0.28 * sin(1.9 * t + i * 1.7), 1.6)
 end
 -- gdy piłki nie niesie woda, z bramki do strzelca przenoszą ją dwa duchy, po jednym z każdej strony
 local NOSI = { [1] = -1, [2] = 1 }
 local function niesie(i, t) return M.pilka(t) + (R * 0.2 + X) * (1.22 * NOSI[i]) + V3(0, 0.62 + 0.10 * sin(t * 15 + 2 * i), 0.35) end
+local PRAWO, DOKAM, NAWPROST = X, KU, 0 -- z każdej klatki: prawa strona kamery, kierunek do niej i 0–1: czy kamera patrzy wzdłuż ogona komety
+local function zOsi(q, t) -- gdy kamera patrzy wzdłuż lotu, życia w siłowaniu rozstępują się, żeby nie zasłonić piłki
+	local w = 3.6 * NAWPROST * gladko(KON, KON + 0.4, t)
+	if w < 0.01 then return q end
+	local d = q - PK
+	local v = d - DOKAM * d:Dot(DOKAM)
+	local ile = max(0.05, v.Magnitude)
+	return q + v * (sqrt(ile * ile + w * w) / ile - 1)
+end
 -- położenie, wielkość, wersja (1 ognisty, 2 uszy po sobie, 3 zgaszony)
-local function duch(i, t)
+local function duch(i, t, m)
 	t %= D
 	local a = T1(i)
 	if t < a then return orbita(i, t), 1, 1 end
@@ -171,37 +165,35 @@ local function duch(i, t)
 	local z = USZY + 0.018 * ((i * 4) % N9) -- każdy zauważa obronę o ułamek później
 	if t < TE + (if GOL then 0.12 else 0) then -- biegną na ogonach komety
 		local wyl = U1 + 0.16 + 0.035 * i
-		local s = mix(0.14, 0.62, ((i * 5) % N9) / (N9 - 1))
-		s += 0.16 * gladko(z, z + 0.18, t) * (1 - gladko(4.58, 4.86, t)) -- hamują
-		s *= 1 - 0.30 * gladko(4.60, KON, t)
-		local strach = if t > z then exp(-9 * (t - z)) else 0
-		local koniec = if GOL then 1 - gladko(TE - 0.10, TE + 0.10, t) else 1 - gladko(PCHA - 0.14, PCHA, t)
-		local q = ogon(i, s, t)
-		local stop = gladko(z - 0.10, z + 0.10, t) * (1 - gladko(4.66, 4.90, t)) -- rozsypują się w wachlarz za piłką, żeby było widać położone uszy
+		local d = GDZIE(i) * (1 + 0.35 * gladko(z, z + 0.18, t) * (1 - gladko(4.58, 4.86, t))) * gladko(U1, U1 + 0.6, t) * (1 - 0.35 * gladko(KON, KON + 0.3, t)) -- hamują, gdy zobaczą obronę
+		local strach = if t > z then exp(-9 * (t - z)) * min(1, (t - z) * 25) else 0
+		local koniec = if GOL then 1 - gladko(TE - 0.10, TE + 0.10, t) else 1 - gladko(PCHA - 0.04, PCHA + 0.14, t)
+		local q = przy(i, d, t, m)
+		local stop = gladko(z - 0.10, z + 0.10, t) * (1 - gladko(4.66, 4.90, t)) -- stają dookoła piłki, przodem do kamery: widać położone uszy i da się policzyć do dziewięciu
 		if stop > 0 then
-			local f = mix(0.44, 1.56, ((i * 5) % N9) / (N9 - 1)) * pi
-			local r = if i % 2 == 0 then 2.8 else 4.5
-			q = q:Lerp(M.pilka(t) + V3(cos(f) * r * 1.15 - 0.5, sin(f) * r * 0.86, 0.6), stop)
+			local nr = (i * 5) % N9
+			local f = nr / N9 * TAU + 0.6 * (t - z)
+			q = q:Lerp(M.pilka(t) + PRAWO * (4.1 * cos(f)) + Y * (3.9 * sin(f)) + KU * 2.4, stop)
 		end
-		return q + Y * (0.55 * strach * sin(min(pi, (t - z) * 16))), 0.98 * sprezyscie(udzial(wyl, wyl + 0.34, t)) * (1 - 0.35 * strach) * (1 + 0.55 * stop) * koniec, if t < z then 1 else 2
+		return zOsi(q, t) + Y * (0.55 * strach * sin(min(pi, (t - z) * 16))), 0.98 * sprezyscie(udzial(wyl, wyl + 0.34, t)) * (1 - 0.35 * strach) * koniec, if t < z then 1 else 2
 	end
 	local b = T2(i)
 	if GOL then
-		local zr = ODC_CF * (miejsceOdcisku(i) * ODC_SK)
-		if t < b then return zr, 0, 1 end
+		local zr, sk0 = BRAMA * V3(-5.4 + 1.35 * (i - 1), 8.3 + 0.10 * sin(t * 5 + i), 0.1), 0.74 -- po odcisku dziewięć żyć siada rzędem na poprzeczce
+		if t < b then return zr, sk0 * sprezyscie(udzial(PIEC + 0.05 * i, PIEC + 0.05 * i + 0.3, t)), 1 end
 		if NOSI[i] and not WODA then
 			local w, w2 = gladko(b, NIES0 - 0.04, t), gladko(NIES1 + 0.04, 15.85, t)
-			return zr:Lerp(niesie(i, t), w):Lerp(orbita(i, t), w2) + V3(0, 0, 2.2) * sin(pi * w) + Y * (0.9 * sin(pi * w2)), sprezyscie(udzial(b, b + 0.45, t)), 1
+			return zr:Lerp(niesie(i, t), w):Lerp(orbita(i, t), w2) + V3(0, 0, 2.2) * sin(pi * w) + Y * (0.9 * sin(pi * w2)), mix(sk0, 1, gladko(b, b + 0.45, t)), 1
 		end
 		local w = gladko(b, b + 1.25, t)
-		return zr:Lerp(orbita(i, t), w) + V3(0, 1.9 * sin(pi * w), 3.0 * sin(pi * w)), sprezyscie(udzial(b, b + 0.45, t)), 1
+		return zr:Lerp(orbita(i, t), w) + V3(0, 1.9 * sin(pi * w), 3.0 * sin(pi * w)), mix(sk0, 1, gladko(b, b + 0.45, t)), 1
 	end
 	local wy = PCHA + 0.10 + 0.05 * ((i * 4) % N9) -- wyskakuje z obrony
 	if t < wy then return PK, 0, 3 end
 	local p = PK:Lerp(obrazony(i, t), wyjscie(udzial(wy, wy + 1.15, t), 3)) + Y * (0.9 * sin(pi * udzial(wy, wy + 0.8, t)))
 	if t > b then
 		local w = gladko(b, b + 1.35, t)
-		p = p:Lerp(orbita(i, t), w)
+		p = p:Lerp(orbita(i, t), w) + Y * (6 * sin(pi * w)) -- górą, nie przed kamerą
 	end
 	local zp = ZAP(i)
 	return p, 0.92 * sprezyscie(udzial(wy, wy + 0.40, t)) * (1 + (if t > zp then 0.45 * exp(-7 * (t - zp)) else 0)) / (if t > zp then mix(0.92, 1, 1 - exp(-7 * (t - zp))) else 1), if t < zp then 3 else 1
@@ -212,114 +204,54 @@ local function moc(t) -- ile żyć jest już w piłce, 0–1
 	return m
 end
 
----------------------------------------------------------------- dym: przy zgaszeniu komety (nie w wodzie, tam jest para obrony) i po kłębku za każdym zgaszonym duchem
-local DYM = {}
+---------------------------------------------------------------- dym: przy zgaszeniu komety (nie w wodzie, tam jest para obrony) i mały kłębek za każdym zgaszonym duchem
+local DYM = {} -- chwila, miejsce, dokąd, promień, czas życia, kostek
 if not GOL then
-	for i = 1, N9 do
-		local wy = PCHA + 0.55 + 0.05 * ((i * 4) % N9)
-		DYM[i] = { wy, obrazony(i, wy + 0.2) + V3(0.75, -0.15, -0.5), V3(0.9, 0.5, 0), 0.42 + 0.2 * los(i, 153), 1.5 }
-	end
-	for i = 1, 8 do
+	for i = 1, 5 do
 		local a, b, c = los(i, 141), los(i, 142), los(i, 143)
-		DYM[N9 + i] = { PCHA + 0.02 + 0.03 * i * b, PK + V3(2.0 * (a - 0.7), 1.6 * (b - 0.3), 0.6), V3(-8.0 + 7 * a, 2.5 + 5.0 * b, 1.0 * c), 0.62 + 0.62 * c, 0.75 + 0.50 * b }
+		DYM[i] = { PCHA - 0.02 + 0.07 * (i - 1), PK + V3(-0.2 - 0.9 * i, 1.1 * (i % 2) + 0.6 * b, 0.6), V3(-1.0 - 1.2 * a, 1.6 + 1.2 * b, 0.6 * c), 1.15 + 0.25 * c, 1.1, 12 }
+	end
+	for i = 1, N9 do
+		local wy = PCHA + 0.75 + 0.05 * ((i * 4) % N9)
+		DYM[5 + i] = { wy, obrazony(i, wy + 0.2) + V3(0.75, -0.15, -0.5), V3(0.9, 0.5, 0), 0.6, 0.9, 5 }
 	end
 end
 
 ---------------------------------------------------------------- budowa
-local PROFIL = { bok = { -1, -0.52, 0, 0.52, 1 }, kr = { 0, 0.52, 0.92, 0.52, 0 }, mieszaj = 0.45 }
-local TASMA = { bok = { -1, -0.62, 0, 0.62, 1 }, kr = { 0, 0.78, 0.96, 0.78, 0 }, mieszaj = 0.30 }
-local NZAR, NISK = 24, 90
+local TONY = { -- ogień od najjaśniejszego, dym (6–8) i para (9–11): góra, środek, dół
+	RGB(255, 246, 184), RGB(255, 214, 80), RGB(255, 154, 40), RGB(244, 90, 38), RGB(204, 42, 60),
+	RGB(190, 178, 214), RGB(146, 132, 180), RGB(104, 92, 144), RGB(255, 255, 255), RGB(228, 234, 255), RGB(188, 200, 240),
+}
+local DUCH = { "Ognisty", "Strach", "Zgasly" }
+local PRZESWIT = 0.14 -- duchy lekko prześwitują
+local KOM, DLK = 4, 0.6 -- kawałki komety i długość jednego w modelu
+local KW = 3.8 -- wielkość komety: kostka 0,38 studa
 function M.nowy(dom, sc)
 	Obr = require(script.Parent.Obrona)
 	WODA = Obr.WODA == true
 	local s = setmetatable({ sc = sc }, M)
-	local o = sc.kotwica
-	local function siatka(m, nazwa)
-		m.Name, m.Transparency, m.Parent = nazwa, 1, dom
-		return { m = m, b = m.Size }
+	local function bryla(m, przezr)
+		m.Transparency, m.Parent = 1, dom
+		return { m = m, b = m.Size, wl = false, przezr = przezr or 0 }
 	end
-	local function kopie(wz, nazwa, n)
-		local t = {}
-		for i = 1, n do t[i] = siatka(wz:Clone(), nazwa .. i) end
-		wz:Destroy()
-		return t
-	end
-	-- DUCHY: ognisty, przestraszony i zgaszony
-	s.duchy = {}
-	for w = 1, if GOL then 2 else 3 do s.duchy[w] = kopie(if w == 3 and not WODA then Zycia.zgaszony() else S.duch(w), "Duch" .. w .. "_", N9) end
-	s.ogony = {} -- wstęga każdego życia: na orbicie jego ślad, w locie jeden z dziewięciu ogonów
-	for i = 1, N9 do
-		local c = ({ K.pomar, K.czerw, K.karmin })[i % 3 + 1]
-		s.ogony[i] = Wstega.nowa(o, 9, {
-			{ w = 3.6, k0 = c, k1 = K.mag, a = 0.62, z = -0.4, le = 0.55 },
-			{ w = 1.9, k0 = K.zloto, k1 = c, a = 0.85, z = -0.2, le = 0.6 },
-			{ w = 0.42, k0 = K.krem, k1 = K.pomar, a = 0.95, j = 1.2, le = 0.8 },
-		})
-	end
-	s.pKrag = siatka(S.kragPieczeci(), "PieczecKrag")
-	s.pLapa = { [0] = siatka(S.odcisk(0), "PieczecPoduszka") }
-	for i, m in kopie(S.odcisk(1), "PieczecPalec", 4) do s.pLapa[i] = m end
-	s.pZar = kopie(S.odcisk(1), "PieczecZycie", N9)
-
-	-- OGNISTA ŁAPA: na planszy strzelca, a po golu na boisku
-	s.dlon, s.podu = siatka(S.dlon(), "LapaDlon"), siatka(S.poduszka(), "LapaPoduszka")
-	s.palce, s.opus = kopie(S.palec(), "LapaPalec", 4), {}
-	for i = 1, 4 do s.opus[i] = siatka(S.opuszek(i), "LapaOpuszek" .. i) end
-
-	-- DYM za zgaszonymi duchami; w wodzie to para
-	s.dym = {}
-	if not GOL then
-		local kl = { Zycia.klab(1, WODA), Zycia.klab(5, WODA), Zycia.klab(9, WODA) }
-		for i = 1, if WODA then N9 else #DYM do s.dym[i] = siatka(kl[(i + 2) % 3 + 1]:Clone(), "Dym" .. i) end
-		for _, w in kl do w:Destroy() end
-	end
-
-	-- PŁOMIENIE: osobne siatki dla rzeczy, które ruszają się w innym czasie
-	local OG = { { K.czerw, K.zloto }, { K.karmin, K.pomar }, { K.pomar, K.krem }, { K.mag, K.czerw } }
-	local function jezyki(siec, n, tab, pkt, profil)
+	local function kostki(nazwa, n, przezr)
 		local t = {}
 		for i = 1, n do
-			local b = tab[i % #tab + 1]
-			t[i] = siec:piorun(pkt or 8, S.E(b[1]), S.E(b[2]), false, profil or PROFIL)
+			t[i] = bryla(Mix.czesc(Dane, nazwa):Clone(), przezr)
+			t[i].m.Name = nazwa
 		end
 		return t
 	end
-	local s1, s2, s3 = L.Siec.nowa(100, V3(0, 0, -60)), L.Siec.nowa(100, (KAM * CF(0, 0, -6.6)).Position), L.Siec.nowa(100, V3(0, 0, -58))
-	s.jPil = jezyki(s1, 12, OG)
-	s1:gotowe("OgienPilki", dom)
-	s.jLap = jezyki(s2, 26, OG)
-	s2:gotowe("OgienLapy", dom)
-	s.jWyb, s.jOdc = jezyki(s3, 20, OG), jezyki(s3, if GOL then 20 else 0, OG)
-	s3:gotowe("OgienWybuchu", dom)
-	local siecT = L.Siec.nowa(100, V3(0, 0, -66)) -- płomienne taśmy dziewięciu ogonów
-	s.tasmy = {}
-	for i = 1, N9 do
-		local b = ({ { K.pomar, K.krem }, { K.czerw, K.zloto }, { RGB(255, 90, 30), RGB(255, 200, 90) } })[i % 3 + 1]
-		s.tasmy[i] = siecT:piorun(16, S.E(b[1]), S.E(b[2]), false, TASMA, S.E(RGB(206, 28, 62)))
-		s.tasmy[i].pelny = true
-	end
-	siecT:gotowe("Tasmy", dom)
-
-	s.luki = {}
-	for i = 1, 3 do s.luki[i] = siatka(S.luk(i), "Luk" .. i) end
-	s.fale = kopie(S.falaOgnia(), "FalaOgnia", 4)
-	s.plamy = kopie(S.plama(), "Plama", 3)
-	s.chm = kopie(S.chmura(200, 1), "Chmura", 2)
-	local wk2 = { S.krysztal(1), S.krysztal(2), S.krysztal(3) }
-	s.zar, s.tlo = {}, {}
-	for i = 1, NZAR do s.zar[i] = siatka(wk2[i % 3 + 1]:Clone(), "Zar" .. i) end
-	for i = 1, 14 do s.tlo[i] = siatka(wk2[i % 3 + 1]:Clone(), "ZarTla" .. i) end
-	for _, w in wk2 do w:Destroy() end
-	s.noga = Wstega.nowa(o, 10, { { w = 3.6, k0 = K.czerw, k1 = K.karmin, a = 0.5, z = -0.3 }, { w = 1.8, k0 = K.zloto, k1 = K.pomar, a = 0.7 }, { w = 0.7, k0 = K.biel, k1 = K.krem, a = 1, z = 0.2, j = 1.3 } })
-	s.blask = {}
-	for i, c in { K.krem, K.pomar, K.czerw, K.krem, K.pomar, K.zloto } do s.blask[i] = Smuga.nowa(o, c, c, 0.5, true, 1.1) end
-	s.blaskD = {}
-	for i = 1, N9 do s.blaskD[i] = Smuga.nowa(o, K.pomar, K.pomar, -0.3, true, 1) end
-	s.iskry = {}
-	for i = 1, NISK do s.iskry[i] = Smuga.nowa(o, K.biel, ({ K.zloto, K.pomar, K.krem, K.czerw })[i % 4 + 1], 0.1, false, 1.4) end
+	s.roj = Mix.roj(dom, 150, TONY, { obr = CFrame.lookAlong(ZERO, F) })
+	s.duchy = {}
+	for w = 1, if GOL then 2 else 3 do s.duchy[w] = kostki(if w == 3 and WODA then "Mokry" else DUCH[w], N9, PRZESWIT) end
+	s.kometa = {}
+	for i = 1, KOM do s.kometa[i] = kostki("Kometa" .. i, 1)[1] end
+	s.krag, s.odcisk = bryla(N.krag()), bryla(N.odcisk())
+	s.lapa = if GOL then { dlon = kostki("Dlon", 1)[1], palce = kostki("Palec", 4), podu = kostki("Poduszka", 1)[1], opus = kostki("Opuszek", 4) } else nil
 	s.lampy = {}
 	for i = 1, 2 do
-		local a = L.zaczep(o)
+		local a = L.zaczep(sc.kotwica)
 		local l = Instance.new("PointLight")
 		l.Color, l.Shadows, l.Brightness, l.Range, l.Parent = RGB(255, 150, 70), false, 0, 14, a
 		s.lampy[i] = { a = a, l = l }
@@ -328,406 +260,232 @@ function M.nowy(dom, sc)
 end
 
 ---------------------------------------------------------------- pomocnicze
-local function widac(x, w)
-	x.m.Transparency = if w < 0.01 then 1 else 1 - 0.98 * min(1, w)
-	return w >= 0.01
-end
-local function pelny(x, w, r, cf) -- bryła nieprzezroczysta: rośnie i maleje, nigdy nie blednie
-	x.m.Transparency = if w then 0 else 1
-	if w then x.m.Size, x.m.CFrame = x.b * r, L.W(cf) end
-end
-local function wzdluz(p, kier) return CF(p) * CFrame.fromRotationBetweenVectors(Y, kier) end
-local function zanik(y, a) return min(1, y * 14) * (1 - gladko(a, 1, y)) end
-local function okruch(x, cf, dl, gr)
-	if dl < 0.02 then
-		x.m.Transparency = 1
-		return
+local function poloz(k, skala, cf) -- bryła z kostek (cf już na boisku): skala 0 ją chowa
+	local jest = skala > 0.02
+	if k.wl ~= jest then
+		k.wl = jest
+		k.m.Transparency = if jest then k.przezr else 1
 	end
-	x.m.Transparency = 0.02
-	x.m.Size, x.m.CFrame = V3(x.b.X * gr, x.b.Y * dl, x.b.Z * gr), L.W(cf)
-end
--- język ognia: fala biegnie od podstawy ku czubkowi
-local function jezyk(j, A, kier, dl, szer, kr, faza, t, ku)
-	if kr < 0.01 or dl < 0.05 then return j:schowaj() end
-	local u = kier:Cross(ku)
-	u = if u.Magnitude > 0.05 then u.Unit else X
-	local pkt = {}
-	for q = 0, 8 do
-		local s = q / 8
-		pkt[q] = A + kier * (dl * s) + u * (dl * 0.17 * s ^ 0.9 * sin(5.0 * s - t * 9.5 + faza)) + Y * (dl * 0.12 * s * s)
+	if not jest then return end
+	if k.skala ~= skala then
+		k.skala = skala
+		k.m.Size = k.b * skala
 	end
-	j:pokaz(pkt, szer, function(s) return kr * (1 - s) ^ 0.7 * min(1, 0.35 + s * 5), (1 - s) ^ 0.6 * (0.75 + 0.45 * sin(pi * min(1, s * 1.6))) end)
+	L.stan(k.m, cf)
 end
-
--- ognista łapa: środek dłoni w `cf`; `pod` może zabrać poduszkę w inne miejsce (odcisk nad bramką)
-function M:_lapaOgnia(cf, sk, cialo, rozst, pod)
-	if widac(self.dlon, cialo) then self.dlon.m.Size, self.dlon.m.CFrame = self.dlon.b * sk, L.W(cf) end
-	for i, k in self.palce do
-		local l = LAPKI[i]
-		if widac(k, cialo) then
-			k.m.Size = k.b * (sk * l[4])
-			k.m.CFrame = L.W(cf * CF(V3(l[1] * rozst, l[2] * rozst, 0.03) * sk) * CFrame.Angles(0, 0, rad(l[3])))
-		end
-	end
-	for i = 0, 4 do
-		local k = if i == 0 then self.podu else self.opus[i]
-		local l = if i == 0 then { 0, -0.17, 0, 1.12 } else LAPKI[i]
-		local mr = if i == 0 then 1 else rozst
-		local zl = cf * CF(V3(l[1] * mr, l[2] * mr, 0.27) * sk) * CFrame.Angles(0, 0, rad(l[3]))
-		local kr, w, q = cialo, sk * l[4] * 0.80, zl
-		if pod then kr, w, q = pod(i, l, zl) end
-		if widac(k, kr) then k.m.Size, k.m.CFrame = k.b * w, L.W(q) end
+-- płomień z kostek najwyżej o boku `bok` (Mix.plomien przy szerokim ogniu robi bloki większe od piłki); szer: promień przy nasadzie
+local function plomien(roj, n, p, kier, dl, szer, bok, t, ziarno, ton)
+	kier = kier.Unit
+	local u = (if abs(kier.Y) < 0.9 then Y else X):Cross(kier).Unit
+	local v = kier:Cross(u)
+	roj:grupa(p)
+	for i = 1, n do
+		local a, b = los(i, ziarno), los(i, ziarno + 2.3)
+		local x = (t * (0.9 + 0.4 * b) + i / n) % 1
+		local f, ro = a * TAU + 0.6 * sin(t * 2 + i), szer * (0.25 + 0.75 * b) * (1 - x) ^ 0.7
+		roj:kostka(p + kier * (dl * x) + (u * cos(f) + v * sin(f)) * ro, bok * (0.7 + 0.45 * a) * gladko(0, 0.12, x) * (1 - x) ^ 0.6, ton[min(#ton, x * #ton // 1 + 1)])
 	end
 end
--- ogień wokół ognistej łapy; `wiatr` to kierunek, w który go zwiewa
-function M:_ogienLapy(cf, sk, m, wiatr, t, oko)
-	local ku = (oko - cf.Position).Unit
-	for i, j in self.jLap do
-		if m < 0.01 then
-			j:schowaj()
-		else
-			local a, b, c = los(i, 51), los(i, 52), los(i, 53)
-			local f = mix(0.10, 1.32, (i - 0.5) / 26) * pi + 0.15 * a -- od czubków palców przez tył do nadgarstka
-			local od = cf.RightVector * cos(f) + cf.UpVector * sin(f)
-			local r = (0.95 + 0.12 * b) * sk * (0.80 + 0.20 * sin(f))
-			jezyk(j, cf.Position + od * (r * 0.86) - ku * (0.10 * sk), (od * 0.45 + wiatr).Unit, m * sk * (0.55 + 0.75 * b), (0.62 + 0.5 * c) * sk / 4.7, 0.85 * m, a * 9 + i, t, ku)
-		end
-	end
-end
-
--- Plansza strzelca: płonąca łapa napiera na krawędź.
-function M:plansza(t, uk, kcf)
-	local cf, sk, jest = U.lapaNaPlanszy(-1, t, uk, kcf, Czas)
-	sk *= 0.957
-	self:_lapaOgnia(cf, sk, if jest then 0.96 else 0, 1 - 0.10 * uk.zryw, nil)
-	self:_ogienLapy(cf, sk, if jest then 1 else 0, kcf:VectorToWorldSpace(V3(-0.95, 0.45, 0)), t, kcf.Position)
-end
-
+local function sciezka(s) return if s >= 0 then tor(s) else B0 + F * s end
 local function blysk(d, szybko) return if d < 0 then gladko(-0.05, 0, d) else exp(-d * szybko) end
 
----------------------------------------------------------------- jedna chwila
-local POD_PLANSZA = { "dym", "iskry", "blask", "blaskD", "jPil", "jWyb", "jOdc", "tasmy", "ogony", "zar", "tlo", "luki", "chm", "fale" }
 function M:schowaj()
-	for _, n in POD_PLANSZA do
-		for _, k in self[n] do
-			if k.m then k.m.Transparency = 1 else k:schowaj() end
-		end
-	end
-	for _, w in self.duchy do for _, k in w do k.m.Transparency = 1 end end
+	self.roj:schowaj()
+	for _, g in self.duchy do for _, k in g do poloz(k, 0) end end
+	for _, k in self.kometa do poloz(k, 0) end
+	for _, k in { self.krag, self.odcisk } do poloz(k, 0) end
+	if self.lapa then self:_lapa(CF(), 0, 0) end
 	for _, l in self.lampy do l.l.Brightness = 0 end
-	self.noga:schowaj()
 end
-local PSB -- (gol) ognista łapa w chwili przebicia obrony
--- Gdzie strzał napiera: jedna wielka łapa obrony (oba układy te same) prowadzi ognistą łapę, a między dwiema stoi ona przodem do kamery.
-local function napiera(t, twarz)
-	local l = Obr.lapy(t)
-	if (l[1].Position - l[2].Position).Magnitude < 0.01 then return l[1] end
-	return CF((l[1].Position + l[2].Position) / 2) * twarz
+
+-- Ognista łapa: środek dłoni w `cf`, sk = połowa jej wysokości, cialo = 0–1 wielkość dłoni i palców; `pod` zabiera poduszki w inne miejsce (odcisk nad bramką).
+function M:_lapa(cf, sk, cialo, pod)
+	local l, w = self.lapa, sk / 0.9 -- w danych połowa dłoni ma 0,9
+	poloz(l.dlon, w * cialo, cf)
+	for i, k in l.palce do
+		local p = N.PALCE[i]
+		poloz(k, w * p[4] * cialo, cf * CF(V3(p[1], p[2], 0.03) * (sk * cialo)) * CFrame.Angles(0, 0, rad(p[3])))
+	end
+	for i = 0, 4 do
+		local p = if i == 0 then { 0, -0.17, 0, 1.05 } else N.PALCE[i]
+		local q, wp = cf * CF(V3(p[1], p[2], 0.27) * (sk * cialo)) * CFrame.Angles(0, 0, rad(p[3])), sk * p[4] * cialo
+		if pod then q, wp = pod(i, p, q, sk * p[4]) end
+		poloz(if i == 0 then l.podu else l.opus[i], wp / 0.9, q)
+	end
 end
+
+---------------------------------------------------------------- jedna chwila
 function M:ustaw(t, r)
-	local kcf, prawo, p, naKamere, przod = r.kcf, r.prawo, r.p, r.naKamere, r.przod
+	local p, roj = r.p, self.roj
+	PRAWO, DOKAM = r.prawo, (r.kcf.Position - PK).Unit
+	NAWPROST = gladko(0.68, 0.92, abs(kierunek(droga(min(t, KON)) - 1.5):Dot(DOKAM))) * gladko(U1 + 0.3, U1 + 0.7, t)
 	local d1, d2, dk = t - U1, t - TE, t - KON
-	local x = droga(tau(t))
+	local glowa = droga(tau(t))
 	local en = moc(t)
 	local grzeje = en * (1 - gladko(U1, U1 + 0.15, t)) -- ogień w stojącej piłce
-	local leci = gladko(U1, U1 + 0.08, t) * (1 - (if GOL then gladko(TE, TE + 0.25, t) else gladko(TE - 0.06, TE + 0.06, t)))
+	local leci = gladko(U1, U1 + 0.08, t) * (1 - (if GOL then gladko(TE, TE + 0.25, t) else gladko(PCHA, PCHA + 0.28, t)))
+	local wLocie = t > U1 and leci > 0
+	local m = if wLocie then Mix.miarka(sciezka, glowa, 15) else nil
+	roj:zacznij()
 
 	-- 0. PIŁKA I BRAMKA
+	self.sc.pilka.m.Color = Color3.new(1, 1, 1):Lerp(RGB(255, 206, 120), max(grzeje, leci) * 0.8)
 	do
-		self.sc.pilka.m.Color = Color3.new(1, 1, 1):Lerp(RGB(255, 206, 120), max(grzeje, leci) * 0.8)
 		local gol, br = GOL and d2 >= 0, self.sc.bramka
 		br:ustaw(HIT, if gol then klucze(M.UGI, t, 2) else 0, if gol then 0.26 * min(1, d2 * 12) * exp(-2.0 * d2) * (1 - gladko(1.7, 2.6, d2)) else 0, d2 * 13)
 		br:swiec(if gol then exp(-2.2 * d2) * (1 - gladko(1.5, 2.2, d2)) + 0.25 * gladko(PIEC - 0.1, PIEC, t) * (1 - gladko(ZNIKA, ZNIKA + 0.6, t)) else 0, RGB(255, 169, 84))
 	end
 
-	-- 1. DZIEWIĘĆ ŻYĆ i ich wstęgi
+	-- 1. DZIEWIĘĆ ŻYĆ, za każdym smużka z kostek
 	for i = 1, N9 do
-		local q, sk, wer = duch(i, t)
-		local a, b = los(i, 11), los(i, 12)
-		for w, tab in self.duchy do
-			local k = tab[i]
-			if widac(k, if w == wer and sk > 0.02 then 1 else 0) then
-				local smutny = w == 3
-				k.m.Size = k.b * (1.18 * sk * (1 + (if smutny then 0.03 else 0.05) * sin(TAU * t / D * 18 + i)))
-				k.m.CFrame = L.W(CF(q) * naKamere * CFrame.Angles((if smutny then 0.16 else 0) + 0.12 * sin(TAU * t / D * 10 + i * 1.7), 0.42 * sin(TAU * t / D * 6 + i * 1.3) * (if wer == 2 then 0.35 else 1), (if smutny then 0.20 else 0.16) * sin(TAU * t / D * 11 + i * 2.3)))
-			end
+		local q, sk, wer = duch(i, t, m)
+		local smutny = wer == 3
+		for w, g in self.duchy do
+			local jest = w == wer and sk > 0.05
+			poloz(g[i], if jest then 1.75 * sk * (1 + 0.04 * sin(TAU * t / D * 18 + i)) else 0, if jest
+				then L.W(CF(q) * r.naKamere * CFrame.Angles((if smutny then 0.16 else 0) + 0.10 * sin(TAU * t / D * 10 + i * 1.7), 0.30 * sin(TAU * t / D * 6 + i * 1.3) * (if wer == 2 then 0.35 else 1), 0.14 * sin(TAU * t / D * 11 + i * 2.3)))
+				else nil)
 		end
-		przod(self.blaskD[i], q, 1.25 * sk, if wer == 3 then 0 else 0.40 * min(1, sk), -0.4)
-
-		local t1, t2 = T1(i), if GOL then T2(i) else ZAP(i)
-		local wLocie = t >= U1 and t < TE + 0.6
-		local w, ta = self.ogony[i], self.tasmy[i]
-		if wLocie then
-			local kr = gladko(U1 + 0.02, U1 + 0.18, t) * (1 - (if GOL then gladko(TE + 0.02, TE + 0.55, t) else gladko(TE - 0.05, TE + 0.12, t)))
-			if kr < 0.01 then
-				ta:schowaj()
-				w:schowaj()
-			else
-				local pkt = {}
-				for q2 = 0, 16 do pkt[q2] = ogon(i, q2 / 16, t) end
-				ta:pokaz(pkt, 0.62 + 0.30 * a, function(s)
-					return kr * gladko(-0.03, 0.12, s) * (1 - s) ^ 0.45, sin(pi * min(1, 0.08 + 0.92 * s)) ^ 0.8 * (1 + 0.22 * sin(9 * s - t * 8 + i))
-				end)
-				w:pokaz(function(s) return ogon(i, s, t) end, function(s)
-					s = math.clamp(s, 0, 1)
-					return (1.55 + 0.6 * a) * sin(pi * min(1, 0.10 + 0.90 * s)) ^ 0.75, 0.50 * kr * gladko(-0.05, 0.08, s) * (1 - s) ^ 0.7
-				end)
-			end
-		else
-			ta:schowaj()
-			local dlug, kr = 0, 0
-			if t < U1 then
-				dlug = 0.03 + 0.38 * (1 - gladko(t1 + WPAD - 0.10, t1 + WPAD + 0.16, t))
-				kr = 0.85 * (1 - gladko(t1 + WPAD - 0.10, t1 + WPAD + 0.12, t))
-			else
-				dlug = 0.03 + 0.38 * gladko(t2, t2 + 0.6, t)
-				kr = 0.85 * gladko(t2 + 0.06, t2 + 0.36, t)
-			end
-			if kr < 0.01 then
-				w:schowaj()
-			else
-				local od = if t < U1 then -9 else t2
-				w:pokaz(function(s) return (duch(i, max(od, t - 0.03 - dlug * s))) end, function(s)
-					s = math.clamp(s, 0, 1)
-					return 0.46 * (1 - 0.72 * s) * (0.5 + 0.5 * gladko(0, 0.2, s)), kr * gladko(0.04, 0.24, s) * (1 - s) ^ 0.6
-				end)
+		if not smutny and sk > 0.05 then
+			local od, ton = if t < U1 then -9 elseif t < TE + 0.6 then U1 else T2(i), i % 3
+			for j = 1, 4 do
+				local s = if m then q + przy(i, GDZIE(i) + 0.75 * j, t, m) - przy(i, GDZIE(i), t, m) else duch(i, max(od, t - 0.055 * j))
+				roj:grupa(s)
+				roj:kostka(s - Y * 0.1, 0.50 * sk * (1 - 0.19 * j) * (if m then 1 else gladko(od, od + 0.3, t)), min(5, 1 + j + (if ton == 0 then 1 else 0)))
 			end
 		end
 	end
 
-	-- 2. PIECZĘĆ Z ŁAPĄ pod piłką; każde życie zapala jeden odcisk na kręgu
+	-- 2. PIECZĘĆ Z ŁAPĄ pod piłką: każde życie, które wpadło w piłkę, zapala jeden z dziewięciu płomyków
 	do
-		local m = gladko(0.2, 1.0, t) * (1 - gladko(U1 + 0.02, U1 + 0.42, t))
-		local roz = 2.75 * (0.6 + 0.4 * gladko(0.2, 1.2, t)) * (1 + 0.9 * wyjscie(udzial(U1, U1 + 0.42, t), 3))
-		local puls = 0.82 + 0.18 * sin(t * 5)
+		local je = gladko(0.2, 1.0, t) * (1 - gladko(U1 + 0.02, U1 + 0.35, t))
+		local roz = 2.75 * je * (1 + 0.5 * wyjscie(udzial(U1, U1 + 0.35, t), 3))
 		local c = CF(B0.X, 0.06, B0.Z + 0.7)
-		if widac(self.pKrag, m * (0.70 + 0.30 * en)) then self.pKrag.m.Size, self.pKrag.m.CFrame = self.pKrag.b * roz, L.W(c * CFrame.Angles(0, t * 0.5, 0)) end
-		for i = 0, 4 do
-			local k = self.pLapa[i]
-			local ml = m * gladko(0.3 + 0.12 * i, 0.8 + 0.12 * i, t)
-			if widac(k, ml * puls) then
-				local w = if i == 0 then V3(0, 0, 0.18) else V3(LAPKI[i][1] * 0.86, 0, -LAPKI[i][2] * 0.86)
-				k.m.Size = k.b * (roz * 0.62 * (if i == 0 then 1 else LAPKI[i][4]) * mix(0.6, 1, ml))
-				k.m.CFrame = L.W(c * CF(w * roz * 0.62 + V3(0, 0.01 + 0.004 * i, 0)) * CFrame.Angles(0, if i == 0 then 0 else rad(LAPKI[i][3]), 0))
-			end
-		end
-		for i, k in self.pZar do
-			local zap = gladko(T1(i) + WPAD - 0.12, T1(i) + WPAD + 0.10, t)
-			if widac(k, m * zap) then
-				local f = i / N9 * TAU + t * 0.5
-				k.m.Size = k.b * (roz * mix(0.9, 0.42, zap))
-				k.m.CFrame = L.W(c * CF(cos(f) * roz * 0.885, 0.03, sin(f) * roz * 0.885) * CFrame.Angles(0, -f - pi / 2, 0))
-			end
-		end
-	end
-
-	-- 3. OGIEŃ PIŁKI
-	do
-		local n = if t > U1 then kierunek(x) else Y
-		local moj = max(grzeje, leci)
-		local stoi = 1 - gladko(U1 - 0.02, U1 + 0.12, t)
-		for i, j in self.jPil do
-			local a, b, c = los(i, 21), los(i, 22), los(i, 23)
-			local f = i / 12 * TAU + a
-			local ku = (kcf.Position - p).Unit
-			local od = (prawo * cos(f) + Y * sin(f)) * 0.86 + ku * (0.5 * (c - 0.3))
-			local kier = ((Y * 1.0 + od * 0.55) * stoi + (-n + od * 0.42) * (1 - stoi)).Unit
-			jezyk(j, p + od * (RP * 0.72) - V3(0, 0.25 * stoi, 0), kier, moj * mix(2.2 + 1.7 * b, 2.3 + 2.0 * b, 1 - stoi) * (0.85 + 0.15 * sin(t * 8 + i * 2)), 0.52 + 0.26 * c, 0.95 * min(1, moj * 1.4), a * TAU + i, t, ku)
-		end
-	end
-
-	-- 4. KOPNIĘCIE: ognisty sierp za nogą, płomienne łuki, okruchy żaru
-	local nm = gladko(U1 - 0.24, U1 - 0.12, t) * (1 - gladko(U1 + 0.22, U1 + 0.60, t))
-	if nm < 0.01 then
-		self.noga:schowaj()
-	else
-		self.noga:pokaz(function(q) return self.sc.kot:but(max(U1 - 0.26, min(t, U1 + 0.24) - 0.22 * q)) end, function(q)
-			q = math.clamp(q, 0, 1)
-			return 0.80 * (1 - 0.7 * q), nm * (1 - q) ^ 0.8
-		end)
-	end
-	for i, k in self.luki do
-		local y = (d1 - 0.07 * (i - 1)) / (0.62 + 0.10 * i)
-		if widac(k, if y <= 0 or y >= 1 then 0 else zanik(y, 0.25) * 0.95) then
-			local h = wyjscie(y, 4)
-			k.m.Size = k.b * (1.2 + (2.2 + 0.95 * i) * h)
-			k.m.CFrame = L.W(wzdluz(B0 + V3(0, 0.8 + 0.25 * i, 0) + F * ((0.4 + 1.55 * i) * h), (F + V3(0, 0.12, 0)).Unit) * CFrame.Angles(0, -pi / 2 + 0.5 - 1.1 * h + 0.35 * i, 0))
-		end
-	end
-	for i, k in self.chm do
-		local st = (if i == 1 then U1 elseif GOL then TE else KON) + 0.01
-		local y = udzial(st, st + 1.0, t)
-		if widac(k, if y <= 0 then 0 else min(1, y * 26) * (1 - gladko(0.30, 1, y))) then
-			k.m.Size = k.b * (0.8 + (if i == 1 then 5.5 elseif GOL then 8.0 else 6.0) * wyjscie(y, 3.4)) * V3(1, 0.85, 0.85)
-			k.m.CFrame = L.W(CF((if i == 1 then B0 + F * (4.5 * wyjscie(y, 3)) elseif GOL then IMP else PK - X * (3 * wyjscie(y, 3))) + V3(0, 0.6 - 0.8 * y * y, 0)) * CFrame.Angles(0.3 * i, i + 0.6 * wyjscie(y, 2), 0))
-		end
-	end
-	for i, k in self.zar do -- żar: przy kopnięciu do przodu, przy uderzeniu w lewo, po golu z siatki
-		local a, b, c, e = los(i, 31), los(i, 32), los(i, 33), los(i, 34)
-		local grupa = if i <= 10 then 1 else 2
-		local dd = if grupa == 1 then d1 elseif GOL and t > PCHA - 1 then d2 else dk
-		local y = dd / (0.9 + 0.9 * b)
-		if y <= 0 or y >= 1 then
-			okruch(k, CFrame.identity, 0, 0)
-		else
-			local z, f = c * 1.5 - 0.4, a * TAU
-			local s = sqrt(max(0, 1 - z * z))
-			local pchn = if grupa == 1 then F * 0.8 elseif GOL and t > PCHA - 1 then BRAMA.ZVector * 0.7 else V3(-1.3, 0.4, 0.5)
-			local kier = (V3(cos(f) * s, z, sin(f) * s) + pchn).Unit
-			local h = (1.6 + 5 * e + 6 * b) * (1 - exp(-3.6 * y))
-			local dl = (0.45 + 1.1 * e * e) * min(1, y * 14) * (1 - gladko(0.45, 1, y))
-			okruch(k, wzdluz((if grupa == 1 then B0 elseif GOL and t > PCHA - 1 then IMP else PK) + kier * (1.2 + h) - V3(0, 2.0 * y * y, 0), kier) * CFrame.Angles(2.2 * y * a, 4 * y, 2 * y * c), dl, dl * 0.34)
-		end
-	end
-
-	-- 5. UDERZENIA: ogień w lewo, po golu z siatki
-	do
-		local gol = GOL and t > PCHA - 1
-		local cel, dd = if gol then IMP else PK, if gol then d2 else dk
-		local ku = (kcf.Position - cel).Unit
-		for i, j in self.jWyb do
-			local a, b = los(i, 71), los(i, 72)
-			local m = if dd <= 0 then 0 else min(1, dd * 16) * (1 - gladko(0.18 + 0.25 * a, 0.75 + 0.35 * b, dd))
-			local f = (i + 0.7 * a) / 20 * TAU
-			local kier = if gol then (prawo * cos(f) + Y * sin(f) + ku * 0.2).Unit else (prawo * (-0.75 + 0.62 * cos(f)) + Y * (0.95 * sin(f)) + ku * 0.35).Unit
-			jezyk(j, cel + kier * (1.2 + (if gol then 5.5 else 3.6) * wyjscie(udzial(0, 0.8, dd), 3)), kier, (2.2 + 3.4 * b) * m ^ 0.5, 0.75 + 0.4 * a, m, a * 9, t, ku)
-		end
-		for i, k in self.fale do -- 1–2 przodem do kamery, 3–4 na torze lotu
-			local naTorze = i > 2
-			local t0 = if naTorze then U1 + 0.10 + 0.16 * (i - 3) elseif gol then TE + 0.12 * (i - 1) else KON + 0.10 * (i - 1)
-			local y = (t - t0) / (if naTorze then 0.8 else 0.9)
-			if widac(k, if y <= 0 or y >= 1 then 0 else zanik(y, 0.22) * 0.8) then
-				local h = wyjscie(y, 3.4)
-				if naTorze then
-					local x0 = droga(t0)
-					k.m.Size = k.b * (0.9 + (2.2 + 0.5 * (i - 3)) * h)
-					k.m.CFrame = L.W(wzdluz(tor(x0) + kierunek(x0) * (1.2 * h), kierunek(x0)))
-				else
-					k.m.Size = k.b * (1 + ((if gol then 9.5 else 7.0) - 2.2 * i) * h)
-					k.m.CFrame = L.W(wzdluz(cel, (ku + V3(0.18 * i, 0.1, 0)).Unit))
+		poloz(self.krag, roz, L.W(c * CFrame.Angles(0, t * 0.5, 0)))
+		poloz(self.odcisk, roz * 0.66 * (1 + 0.03 * sin(t * 5)), L.W(c * CF(0, 0.02, 0)))
+		if je > 0.05 and t < U1 + 0.35 then
+			for i = 1, N9 do
+				local zap = gladko(T1(i) + WPAD - 0.12, T1(i) + WPAD + 0.14, t) * je
+				if zap > 0.02 then
+					local f = i / N9 * TAU + t * 0.5
+					local q = c * V3(cos(f) * roz * 0.95, 0, sin(f) * roz * 0.95)
+					roj:grupa(q)
+					for j, b in { 0.50, 0.36, 0.22 } do
+						roj:kostka(q + V3(0.05 * j * sin(t * 6 + i + j), 0.10 + 0.36 * j * zap, 0), b * zap * (1 + 0.12 * sin(t * 7 + 2 * i + j)), 4 - j)
+					end
 				end
 			end
 		end
 	end
-	for i, k in self.dym do
-		local d = DYM[i]
-		local y = (t - d[1]) / d[5]
-		local w = if y <= 0 or y >= 1 then 0 else d[4] * wyjscie(min(1, y * 2.6), 2.6) * (1 - gladko(0.42, 1, y))
-		pelny(k, w > 0.03, w, CF(d[2] + d[3] * (0.62 * wyjscie(math.clamp(y, 0, 1), 2.4)) + Y * (1.1 * y * y)) * CFrame.Angles(0.4 * (i + 20), 1.3 * (i + 20) + 0.9 * y, 0.5 * y))
-	end
 
-	-- 6. PO GOLU: ognista łapa prześwieca przez obronę, wbija piłkę i zostaje jako odcisk nad bramką
-	if GOL then
-		local jest = t > PEK - 0.1
-		local lot = udzial(PCHA, TE, t) ^ 1.25
-		local bx = CFrame.fromMatrix(ZERO, Y:Cross((KAM.Position - IMP).Unit).Unit, Y)
-		local ps = napiera(min(t, PCHA), bx)
-		if not PSB then
-			PSB = napiera(PCHA, bx)
-		end
-		local fcf = if t < PCHA then ps else PSB:Lerp(CF(IMP - F * 0.9) * bx, gladko(0, 1, lot))
-		local spala = gladko(TE + 0.25, TE + 0.95, t)
-		local cialo = (if t < PCHA then 0.72 * gladko(PEK - 0.05, PCHA - 0.05, t) * (0.85 + 0.15 * sin(t * 39)) else 0.94) * (1 - gladko(TE + 0.32, TE + 0.95, t))
-		local sk = LS * mix(0.80, 1.04, gladko(PCHA, TE, t)) * (1 + 0.28 * spala) * (1 + (if d2 > 0 then 0.12 * exp(-7 * d2) * sin(26 * d2) else 0))
-		local odcf = ODC_CF * CFrame.Angles(0, 0, 0.05 * sin(t * 2.2)) + V3(0, 0.25 * sin(t * 1.7), 0)
-		local zapal = if t > PIEC then exp(-5 * (t - PIEC)) else 0
-		self:_lapaOgnia(fcf, sk, if jest then cialo else 0, mix(0.9, 1.05, gladko(PEK, PCHA, t)), function(i, l, zl)
-			local a = los(i + 1, 41)
-			local w = gladko(TE + 0.36 + 0.05 * i, PIEC - 0.16 + 0.04 * i, t)
-			local g = gladko(ZNIKA + 0.05 * i, ZNIKA + 0.55 + 0.05 * i, t)
-			local kr = if not jest then 0 elseif t < PCHA then min(1, 1.3 * cialo) else 1 - g
-			local zo = odcf * CF(V3(l[1], l[2], 0) * ODC_SK) * CFrame.Angles(0, 0, rad(l[3]) + 0.05 * sin(t * 3 + a * 9))
-			return kr, mix(LS, ODC_SK, w) * l[4] * mix(0.80, 1.08, w) * (1 + 0.06 * sin(t * 6 + a * 9) * w + 0.22 * zapal) * (1 - 0.55 * g), zl:Lerp(zo, w) + V3(0, 0.8, 1.2) * sin(pi * w)
-		end)
-		self:_ogienLapy(fcf, sk, if jest then gladko(PCHA - 0.1, PCHA + 0.1, t) * (1 - gladko(TE + 0.25, TE + 0.8, t)) else 0, (Y * 0.3 - F * 0.9), t, kcf.Position)
-		local ku = (kcf.Position - odcf.Position).Unit
-		for i, j in self.jOdc do
-			local a, b, c = los(i, 61), los(i, 62), los(i, 63)
-			local m = gladko(PIEC - 0.10 + 0.12 * a, PIEC + 0.12 + 0.2 * a, t) * (1 - gladko(ZNIKA - 0.2 + 0.4 * b, ZNIKA + 0.35 + 0.35 * b, t))
-			local f = i / 20 * TAU + 0.3 * a
-			local od = odcf.RightVector * (cos(f) * 1.02) + odcf.UpVector * (sin(f) * 0.98 + 0.12)
-			jezyk(j, odcf.Position + od * (ODC_SK * 0.92) - ku * 0.6, (od * 0.5 + Y * 0.9).Unit, m * (2.0 + 2.2 * b) * (1 + 0.5 * zapal), 0.46 + 0.28 * c, 0.92 * m, a * 9 + i, t, ku)
-		end
-	else
-		self:_lapaOgnia(CF(), 1, 0, 1, nil)
-		for _, j in self.jLap do j:schowaj() end
-	end
-
-	-- 7. ŁUNY NA POSADZCE, ŻAR W POWIETRZU, ISKRY
+	-- 3. OGIEŃ PIŁKI: stojąca płonie do góry, w locie zmienia się w kometę z czterech kawałków
+	if grzeje > 0.05 then plomien(roj, 16, p - Y * 0.5, Y, 1.6 + 1.6 * grzeje, 1.0, 0.55 * grzeje, t, 3, { 2, 3, 4, 5 }) end
 	do
-		local krazy = 1 - gladko(1.9, 2.9, t) + (if GOL then gladko(14.0, 15.2, t) else gladko(15.0, 15.7, t))
-		local kx = O + F * Kot.przod(t)
-		local plon = if GOL then max(if d2 < 0 then 0 else exp(-1.8 * d2), 0.7 * gladko(PIEC - 0.1, PIEC, t) * (1 - gladko(ZNIKA, ZNIKA + 0.6, t))) else 0
-		for i, d in {
-			{ V3(p.X, 0.044, p.Z + 0.6), 4.2 + 2.0 * leci, 0.75 * max(grzeje, 0.8 * leci) }, { V3(IMP.X, 0.046, IMP.Z + 1.0), 11, 0.8 * plon }, { V3(kx.X, 0.048, kx.Z + 0.8), 6.0, 0.36 * krazy },
-		} do
-			local k = self.plamy[i]
-			if widac(k, d[3]) then k.m.Size, k.m.CFrame = V3(k.b.X, k.b.Y, k.b.Z * 1.25) * d[2], L.W(CF(d[1])) end
+		local w = if wLocie then gladko(U1 + 0.02, U1 + 0.50, t) * (if GOL then (1 - 0.35 * gladko(PCHA, TE, t)) * (1 - gladko(TE, TE + 0.25, t)) else 1) else 0
+		local waski = 1 - 0.38 * NAWPROST -- od czoła ogon jest węższy i odchyla się w górę, żeby było widać kierunek, piłkę i obronę
+		local function wgore(d) return Y * (0.55 * NAWPROST * d) end
+		local dl = DLK * KW * w
+		local a = if w > 0.02 then L.P(p) else nil
+		for i, k in self.kometa do
+			if not a then
+				poloz(k, 0)
+			else
+				local b = L.P(sciezka(m(dl * i))) + wgore(dl * i)
+				local fala = 1 + 0.05 * sin(t * 8 - 1.3 * i)
+				poloz(k, KW * w * fala * waski * (if GOL then 1 else 1 - gladko(PCHA + 0.05 * (KOM - i), PCHA + 0.10 + 0.05 * (KOM - i), t)), CFrame.lookAlong(a, a - b) * CFrame.Angles(0, 0, 0.25 * sin(t * 4 - 0.9 * i)))
+				a = b
+			end
+		end
+		if a then
+			local q0, q1 = sciezka(m(dl * 1.4)) + wgore(dl * 1.4), sciezka(m(dl * 2.2)) + wgore(dl * 2.2)
+			if not GOL then w *= 1 - gladko(PCHA, PCHA + 0.22, t) end
+			plomien(roj, 22, q0, q1 - q0, 9 * w, 2.2 * w * waski, 0.62 * w, t, 7, { 3, 3, 4, 4, 5 })
 		end
 	end
-	for i, k in self.tlo do -- kilka iskier żaru zawsze unosi się nad boiskiem
+
+	-- 4. KOPNIĘCIE: ognisty sierp za nogą; pierścienie i wybuchy przy kopnięciu, uderzeniu i golu
+	local nm = gladko(U1 - 0.24, U1 - 0.12, t) * (1 - gladko(U1 + 0.22, U1 + 0.50, t))
+	if nm > 0.02 then
+		Mix.wstega(roj, 10, function(q) return self.sc.kot:but(max(U1 - 0.26, min(t, U1 + 0.24) - 0.22 * q)) end, function(q) return 0.62 * nm * (1 - 0.8 * q) end, function(q) return math.floor(1 + 4.5 * q) end)
+	end
+	local function uderzenie(d, cel, os, R, n, kier, ziarno)
+		if d <= 0 or d > 1.3 then return end
+		local y = d / 0.60
+		if y < 1 then Mix.pierscien(roj, 20, CFrame.lookAlong(cel, os) * CFrame.Angles(pi / 2, 0, 0), mix(0.8, R, wyjscie(y, 3)), 0.72 * (1 - gladko(0.35, 1, y)), function(_, i) return 2 + i % 3 end, { kat = 4 }) end
+		Mix.wybuch(roj, n, cel, d, { zas = R, zyc = 0.9, bok = 0.56, kier = kier, ziarno = ziarno, ton = { 1, 3, 2, 4, 3, 5 } })
+	end
+	uderzenie(d1, B0, F + Y * 0.45, 3.4, 14, F * 3, 1)
+	uderzenie(dk, PK, BRAMA.ZVector + Y * 0.25, 5.0, 20, V3(-3, 1.6, 1), 2)
+	if not GOL then Mix.wybuch(roj, 16, PK, t - PCHA, { zas = 4.2, zyc = 0.8, bok = 0.60, spad = 5, ziarno = 8, odRazu = true, ton = { 3, 2, 4 } }) end -- ogień pryska na boki
+	if GOL then uderzenie(d2, IMP, BRAMA.ZVector + Y * 0.2, 5.6, 22, BRAMA.ZVector * 3, 3) end
+
+	-- 5. DYM za zgaszoną kometą i duchami
+	for i, d in DYM do
+		if WODA and i <= 5 then continue end
+		local y = (t - d[1]) / d[5]
+		if y > 0 and y < 1 then Mix.klab(roj, d[6], d[2] + d[3] * wyjscie(y, 2), d[4], y, i, if WODA then { 9, 10, 11 } else { 6, 7, 8 }) end
+	end
+
+	-- 6. PO GOLU: ognista łapa wbija piłkę do siatki, a jej poduszki zostają jako odcisk nad bramką
+	if GOL then
+		if t < PEK - 0.05 or t > ZNIKA + 1 then
+			self:_lapa(CF(), 0, 0)
+		else
+			local bx = CFrame.fromMatrix(ZERO, Y:Cross((KAM.Position - IMP).Unit).Unit, Y)
+			local za = CF(PK - F * 2.4 + KU * 1.4 + Y * 1.0) * bx -- wyrasta za piłką i pcha ją przez obronę
+			local fcf = za:Lerp(CF(IMP - F * 0.9 + KU * 0.8) * bx, udzial(PCHA, TE, t) ^ 1.25)
+			local cialo = gladko(PEK - 0.05, PCHA - 0.05, t) * (1 + 0.03 * sin(t * 24) * (1 - gladko(PCHA, TE, t))) * (1 - gladko(TE + 0.34, TE + 0.62, t))
+			local sk = LS * mix(0.72, 1.0, gladko(PCHA, TE, t)) * (1 + (if d2 > 0 then 0.12 * exp(-7 * d2) * sin(26 * d2) else 0))
+			local odcf = ODC_CF * CFrame.Angles(0, 0, 0.05 * sin(t * 2.2)) + V3(0, 0.25 * sin(t * 1.7), 0)
+			local zapal = if t > PIEC then exp(-5 * (t - PIEC)) * min(1, (t - PIEC) * 20) else 0
+			self:_lapa(fcf, sk, cialo, if t > TE + 0.30 then function(i, l, zl, wp)
+				local w = gladko(TE + 0.32 + 0.05 * i, PIEC - 0.16 + 0.04 * i, t)
+				local g = gladko(ZNIKA + 0.05 * i, ZNIKA + 0.55 + 0.05 * i, t)
+				local zo = odcf * CF(V3(l[1], l[2], 0) * ODC_SK) * CFrame.Angles(0, 0, rad(l[3]) + 0.04 * sin(t * 3 + i * 2))
+				local z0 = fcf * CF(V3(l[1], l[2], 0.27) * sk) * CFrame.Angles(0, 0, rad(l[3]))
+				return z0:Lerp(zo, w) + V3(0, 0.8, 1.2) * sin(pi * w), mix(wp, ODC_SK * l[4] * 1.08, w) * (1 + 0.04 * sin(t * 6 + i * 2) * w + 0.22 * zapal) * (1 - g)
+			end else nil)
+			plomien(roj, 24, fcf.Position - KU * 0.8, V3(-0.6, 0.8, 0) - F * 0.4, 6.5 * cialo, 3.4 * cialo, 0.75 * cialo, t, 11, { 2, 3, 4, 5 }) -- ogień za łapą
+			Mix.wybuch(roj, 26, fcf.Position, t - TE - 0.40, { zas = 3.2, zyc = 0.9, bok = 0.62, spad = 3, ziarno = 6, dol = false, ton = { 3, 4, 2, 5 }, skad = function(i) -- dłoń rozsypuje się w żar
+				local a = i * 2.4
+				return fcf:VectorToWorldSpace(V3(cos(a), sin(a) - 0.2, 0) * (sk * 0.85 * sqrt(i / 26)))
+			end })
+			local pl = gladko(PIEC - 0.10, PIEC + 0.25, t) * (1 - gladko(ZNIKA - 0.1, ZNIKA + 0.6, t))
+			if pl > 0.02 then plomien(roj, 24, odcf.Position - KU * 1.0 - Y * 1.6, Y, 4.6 * (1 + 0.3 * zapal), 2.6, 0.60 * pl, 0.7 * t, 13, { 4, 4, 5 }) end
+		end
+	end
+
+	-- 7. ŻAR W POWIETRZU i iskry, które sypią się z komety
+	for i = 1, 7 do
 		local a, b, c = los(i, 91), los(i, 92), los(i, 93)
 		local y = (t / D * (2 + i % 2) + a) % 1
-		local dl = (0.16 + 0.20 * c) * sin(pi * y) ^ 0.6
-		okruch(k, CF((b - 0.5) * 32 + 1.6 * sin(TAU * y + a * 9), 0.6 + 9 * los(i, 94) + 3.4 * y, 2 - 13 * c) * CFrame.Angles(TAU * y * 2 + a, a * 6, TAU * y), dl, dl * 0.42)
+		local q = V3((b - 0.5) * 32 + 1.6 * sin(TAU * y + a * 9), 0.6 + 6 * los(i, 94) + 3.4 * y, 2 - 7 * c)
+		roj:grupa(q)
+		roj:kostka(q, (0.20 + 0.14 * c) * sin(pi * y) ^ 0.6, 2 + i % 3)
 	end
-	local function iskra(i, tt)
-		local a, b, c, e = los(i, 101), los(i, 102), los(i, 103), los(i, 104)
-		if i <= 20 then -- ładowanie: spiralą do piłki
-			local y = (tt - 1.7 - 0.9 * a) / (0.38 + 0.18 * b)
-			if y <= 0 or y >= 1 then return nil end
-			local f = c * TAU + 2.6 * y * y
-			local r = (3.2 + 2.0 * e) * (1 - y ^ 1.6) + 0.6
-			return V3(B0.X, B0.Y, B0.Z) + V3(cos(f) * r, 0.2 + abs(sin(f)) * r * 0.8, (b - 0.5) * r), sin(pi * y), 0.17
-		elseif i <= 40 then -- kopnięcie: stożek do przodu
-			local y = (tt - U1 - 0.04 * a) / (0.4 + 0.5 * b)
-			if y <= 0 or y >= 1 then return nil end
-			local f = c * TAU
-			local h = (5 + 9 * e) * (1 - exp(-3.4 * y))
-			return B0 + (F * (0.75 + 0.4 * a) + (R * cos(f) + V3(0, abs(sin(f)), 0)) * (0.25 + 0.95 * b)).Unit * h, (1 - y) ^ 1.2 * min(1, y * 14), 0.24
-		elseif i <= 60 then -- sypią się z komety
-			local t0 = U1 + 0.1 + (KON - U1 - 0.15) * (i - 40.5) / 20
-			local y = (tt - t0) / (0.6 + 0.7 * b)
-			if y <= 0 or y >= 1 then return nil end
+	for i = 1, 12 do
+		local a, b, c = los(i, 101), los(i, 102), los(i, 103)
+		local t0 = U1 + 0.12 + (KON - U1 - 0.15) * (i - 0.5) / 12
+		local y = (t - t0) / (0.7 + 0.5 * b)
+		if y > 0 and y < 1 then
 			local x0 = droga(t0)
 			local n = kierunek(x0)
-			local bok = n:Cross(Y).Unit
-			local f = c * TAU
-			return tor(x0) + (bok * cos(f) + Y * sin(f)) * (0.7 + 2.4 * e * wyjscie(y, 2)) + n * (3.4 * wyjscie(y, 2)) - V3(0, 2.2 * y * y, 0), (1 - y) * min(1, y * 10), 0.20
+			local bok, f = n:Cross(Y).Unit, c * TAU
+			local q = tor(x0) + (bok * cos(f) + Y * sin(f)) * (1.4 + 2.2 * a * wyjscie(y, 2)) + n * (3.4 * wyjscie(y, 2)) - Y * (2.2 * y * y)
+			roj:grupa(q)
+			roj:kostka(q, 0.40 * min(1, y * 8) * (1 - gladko(0.4, 1, y)), 2 + i % 3)
 		end
-		-- uderzenie w obronę: w lewo; po golu z siatki
-		local gol = GOL and tt > PCHA - 1
-		local y = (tt - (if gol then TE else KON) - 0.06 * a) / (0.6 + 0.8 * b)
-		if y <= 0 or y >= 1 then return nil end
-		local f = c * TAU
-		local h = (5 + 8 * los(i, 105)) * (1 - exp(-3.2 * y))
-		return (if gol then IMP else PK) + (V3(cos(f), sin(f) * 0.9 + 0.2, (e - 0.2) * 0.9) + (if gol then ZERO else V3(-1.1, 0.2, 0.3))).Unit * h - V3(0, 2.4 * y * y, 0), (1 - y) ^ 1.2 * min(1, y * 14), 0.28
 	end
-	for i, b in self.iskry do
-		local q, kr, w = iskra(i, t)
-		local q2 = if q then iskra(i, t - 0.035) else nil
-		if q and q2 then b:pokaz(q2, q, w * 0.3, w, 0, kr) else b:schowaj() end
-	end
+	roj:skoncz()
 
-
-	-- 8. POŚWIATY I ŚWIATŁO
-	local Q = self.blask
-	local wyb1, wybK = blysk(d1, 10), blysk(dk, 6)
-	local wybG = if GOL then blysk(d2, 6) else 0
-	local pcha = gladko(KON, KON + 0.1, t) * (1 - gladko(PCHA - 0.05, PCHA + 0.05, t))
-	przod(Q[1], p, 1.9 + 0.12 * sin(t * 13), 0.62 * max(grzeje, leci), -0.9)
-	przod(Q[2], p, 3.6 + 0.2 * sin(t * 9), 0.40 * max(grzeje, leci), -1.0)
-	przod(Q[3], B0 + F * 0.5, 1.0 + 2.4 * wyb1, if d1 > -0.05 and d1 < 0.7 then 0.85 * wyb1 else 0, 1.2)
-	przod(Q[4], PK, 1.8 + 3.4 * wybK + 0.3 * sin(t * 31) * pcha, max(if dk > -0.05 then 0.95 * wybK else 0, 0.60 * pcha), 1.4)
-	przod(Q[5], IMP, 2.0 + 4.0 * wybG, if GOL and d2 > -0.05 and d2 < 1 then 0.9 * wybG else 0, 1.6)
-	przod(Q[6], ODC, 6.5, if GOL then 0.42 * gladko(PIEC - 0.1, PIEC + 0.05, t) * (1 - gladko(ZNIKA, ZNIKA + 0.6, t)) + 0.4 * (if t > PIEC then exp(-5 * (t - PIEC)) else 0) else 0, -1.2)
+	-- 8. ŚWIATŁO
 	self.lampy[1].a.CFrame, self.lampy[1].l.Brightness = L.W(CF(p + V3(0, 0.3, 1.8))), 1.1 * max(grzeje, leci)
-	self.lampy[2].a.CFrame, self.lampy[2].l.Brightness = L.W(CF(ODC + V3(0, -2, 3))), if GOL then 1.0 * gladko(PIEC - 0.1, PIEC, t) * (1 - gladko(ZNIKA, ZNIKA + 0.6, t)) + 1.4 * (if d2 > -0.05 then wybG else 0) else 0
+	self.lampy[2].a.CFrame, self.lampy[2].l.Brightness = L.W(CF(ODC + V3(0, -2, 3))), if GOL then 1.0 * gladko(PIEC - 0.1, PIEC, t) * (1 - gladko(ZNIKA, ZNIKA + 0.6, t)) + 1.4 * (if d2 > -0.05 then blysk(d2, 6) else 0) else 0
 end
 
 function M:sila(t)
 	local d1, dk, d2 = t - U1, t - KON, t - TE
-	local leci = gladko(U1, U1 + 0.08, t) * (1 - (if GOL then gladko(TE, TE + 0.25, t) else gladko(TE - 0.06, TE + 0.06, t)))
+	local leci = gladko(U1, U1 + 0.08, t) * (1 - (if GOL then gladko(TE, TE + 0.25, t) else gladko(PCHA, PCHA + 0.28, t)))
 	return max(if d1 > -0.05 then blysk(d1, 10) else 0, 0.35 * leci, if dk > -0.05 then blysk(dk, 6) else 0, if GOL and d2 > -0.05 then blysk(d2, 6) else 0)
 end
 return M
