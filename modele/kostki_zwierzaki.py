@@ -48,7 +48,7 @@ def lis():
     m.obraz("Glowa", "przod", -2, 8, ["k..k", ".kk."], {"k": LINIA})
     # uszy
     m.pudlo("UchoL", BRAZ, -5, -1, 13, 16, -2, 0); m.pudlo("UchoL", BRAZ, -5, -2, 16, 18, -2, 0)
-    m.obraz("UchoL", "przod", -4, 16, ["cc", "cc", "cc"], {"c": KREMOWY})
+    m.obraz("UchoL", "przod", 2, 16, ["cc", "cc", "cc"], {"c": KREMOWY})  # UchoL leży przy x < 0, a patrzący na przód ma je po prawej, więc u > 0
     m.lustro("UchoL", "UchoP")
     # łapy z ciemnymi skarpetkami
     for n in ("NogaL1", "NogaL2"):
