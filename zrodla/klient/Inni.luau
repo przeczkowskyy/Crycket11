@@ -1,4 +1,4 @@
--- Inni gracze na placu i na pasach: ich kotki w strojach i butach (z piłką, gdy ją prowadzą), tabliczki z nazwami oraz sześć zagród ze zwierzakami (także nasza).
+-- Inni gracze na placu i na pasach: ich kotki w strojach i butach (z piłką, gdy ją prowadzą albo trenują), tabliczki z nazwami oraz sześć zagród ze zwierzakami (także nasza).
 -- Obrońców i skilli innych graczy nie widać: na boisku każdy ma swoją piłkę.
 local Players = game:GetService("Players")
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
@@ -122,14 +122,21 @@ function N:ustaw(t, dt, ja) -- ja: nasz kotek w układzie lobby; nil w czasie sk
 		})
 		k.buty:ustaw(k.post.R)
 		k.napis.CFrame = C * CF(k.p + V3(0, 6.6, 0))
+		local dal, wys, obrot
 		if m[4] == 3 or m[4] == 4 then -- prowadzi piłkę
+			dal, wys, obrot = 2.4, RP, -k.faza
+		elseif kop >= 0 then -- trenuje: jego bramki nie widać, więc podbija piłkę w rytm kopnięć, zamiast machać łapą w powietrzu
+			local u = (kop - 0.4) % 1
+			dal, wys, obrot = 2, RP + 13 * u * (1 - u), -2 * pi * u
+		end
+		if dal then
 			if not k.pilka then
 				k.pilka = Siatki.pilka()
 				k.pilka.Size *= 2 * RP
 				k.pilka.Name = "PilkaGracza"
 			end
 			k.pilka.Parent = dom
-			k.pilka.CFrame = C * CF(k.p + V3(-sin(k.kat) * 2.4, RP, -math.cos(k.kat) * 2.4)) * KAT(0, k.kat, 0) * KAT(-k.faza, 0, 0)
+			k.pilka.CFrame = C * CF(k.p + V3(-sin(k.kat) * dal, wys, -math.cos(k.kat) * dal)) * KAT(0, k.kat, 0) * KAT(obrot, 0, 0)
 		elseif k.pilka then
 			k.pilka.Parent = nil
 		end

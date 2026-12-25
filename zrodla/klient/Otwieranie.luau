@@ -1,15 +1,23 @@
 --!native
 --!optimize 2
 -- Otwieranie kapsuły po golu. Cała scena jest funkcją czasu:
--- piłka odskakuje i zmienia się w kapsułę z uszami → trzy coraz mocniejsze szarpnięcia (toczy się po ziemi bez poślizgu) → skobel puszcza, wieko
--- odskakuje na zawiasie → wypływa orb → siada na ziemi i staje się bańką, w której losują się sylwetki → odsłonięcie → (duże rosną skokami)
--- → zwierzak zmienia się w iskry i małym orbem odlatuje do zagrody (+Z boiska). Po końcu nic nie zostaje.
+-- bramkarz bierze piłkę z siatki → kinowe zbliżenie: unosi ją nad głowę → rzuca w stronę kamery → piłka odbija się raz, ląduje przed kamerą
+-- i zmienia się w kapsułę z uszami → trzy coraz mocniejsze szarpnięcia (toczy się po ziemi bez poślizgu) → skobel puszcza, wieko
+-- odskakuje na zawiasie → wypływa orb → siada na ziemi i staje się bańką: pod dużym pytajnikiem zmieniają się sylwetki → odsłonięcie, bramkarz w tle
+-- reaguje → (duże rosną skokami) → zwierzak zmienia się w iskry i małym orbem odlatuje do zagrody (+Z boiska). Po końcu nic nie zostaje.
+-- MIEJSCE: zawsze to samo, na wolnej murawie przed bramką pasa, który stoi w BoiskoDane.CF. Kamera jest między graczem a bramką, więc gracza nie widać.
 -- SZCZERY ORB: barwa = Wzory.klasa wyniku (1 szary, 2 zielony, 3 niebieski, 4 fioletowy, 5 złoty), wielkość = wielkość zwierzaka, siła efektów = klasa (MOC).
+-- Do otwarcia kapsuły nic nie zdradza klasy: piłka w łapach i szpara pod wiekiem świecą neutralnie, barwa wybucha dopiero z orbem.
 --   Otwieranie.przygotuj(strefa)          -- wcześniej, np. przy wejściu na boisko: buduje siatki, potem graj startuje od razu
---   local o = Otwieranie.graj({ wynik, pilka = CFrame, kotek = CFrame, kamera, napis = function(co, dane) end, powrot = nil | CFrame | function() → CFrame, FOV })
---       -- nie oddaje klatek; powrot: dokąd kamera wraca pod koniec (np. kamera gracza), bez tego zostaje przy zwierzaku
---       -- napis: "tasma" { szansa, nazwa = "???", nr, ile, klasa } przy każdej sylwetce, "wynik" (wynik) przy odsłonięciu, "koniec"
---   o:ustaw(dt) → koniec?    o:kamera() → CFrame, FOV    o:przyspiesz()    o:usun()    o.CH: chwile (sekundy z o.t), np. do dźwięku    o.klasa: 1–5
+--   local o = Otwieranie.graj({ wynik, pilka = nil | CFrame w świecie, bramkarz = nil | { kot = Postac, od = Klocki.pozy, t = czas }, kamera, napis = function(co, dane) end,
+--       powrot = nil | CFrame | function() → CFrame, FOV })
+--       -- nie oddaje klatek; bramkarz: kto podaje piłkę (od: poza, z której płynnie rusza); bez niego scena rusza od lądowania piłki
+--       -- pilka: gdzie leży po golu (nil: w siatce); powrot: dokąd kamera wraca pod koniec (np. za kotka), bez tego zostaje przy zwierzaku
+--       -- napis: "tasma" { szansa, nr, ile, klasa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się między nimi, "wynik" (wynik), "koniec"
+--       -- szansa w "tasma" i "licznik" jest zawsze całkowita; 1 znaczy „jeszcze nie wiadomo” (napis „1 IN ?”)
+--   o:ustaw(dt) → koniec?    o:kamera() → CFrame, FOV    o:kino() → jak bardzo wsunięte są czarne pasy (0–1), nil po początku
+--   o:przyspiesz(poczatek)   -- true: tylko początek z bramkarzem (o.szybkoP), bez tego cała reszta sceny (o.szybko)    o:usun()    o.klasa: 1–5
+--   o.CH: chwile (sekundy z o.t); o.CH.dzwieki = { { chwila, co } } po kolei, nazwy dla Dzwiek.kapsula
 local Lighting = game:GetService("Lighting")
 local RS = game:GetService("ReplicatedStorage")
 local Wspolne = RS:WaitForChild("Pojedynek"):WaitForChild("Wspolne")
@@ -31,7 +39,7 @@ O.__index = O
 
 -- barwa klasy: odcienie z Katalog.RZADKOSCI, ale nasycone, bo dzienne światło i poświata je rozjaśniają. Części z Neonu dostają ją przez S.E.
 local ORB = { RGB(166, 172, 190), RGB(36, 190, 78), RGB(28, 126, 255), RGB(180, 66, 250), RGB(255, 178, 16) }
-local NIC = RGB(226, 232, 246) -- światło w szparze, zanim cokolwiek zdradzi
+local NIC = RGB(226, 232, 246) -- światło przed otwarciem: dla każdej klasy takie samo
 local WIELKOSC = { small = 0.42, normal = 0.58, big = 0.82, huge = 1.12, colossal = 1.50 } -- promień orbu
 -- ile czego dostaje klasa. zawis: jak długo orb wisi nad kapsułą
 local MOC = {
@@ -59,13 +67,29 @@ end
 
 ---------------------------------------------------------------- oś czasu
 local SRED = 2.9 -- średnica kapsuły; piłka ma 2 × Boisko.RP
-local ZAT, LAD = 0.36, 0.52 -- zatrzask krawędzi, lądowanie
-local WST = { { 0.82, 0.34, 0.27 }, { 1.31, 0.38, 0.44 }, { 1.84, 0.46, 0.66 } } -- szarpnięcia: start, długość, przechył (radiany)
-local ZAM, OTW, ORBT = 2.46, 2.54, 2.60 -- skobel, wieko, wylot orbu
+local RP = Boisko.RP
+-- początek: bramkarz chwyta piłkę, staje z nią przed bramką, unosi ją nad głowę, bierze zamach, rzuca; odbicie i lądowanie
+local CHWYT, STOI, GORA, ZAMACH, RZUT, ODB, LAD = 0.52, 1.02, 1.24, 1.84, 2.20, 2.68, 2.88
+local POCZ = LAD - 0.52 -- stąd rusza scena, gdy nie ma bramkarza
+local ZAT = LAD - 0.02 -- zatrzask krawędzi
+local WST = { { LAD + 0.26, 0.34, 0.27 }, { LAD + 0.71, 0.38, 0.44 }, { LAD + 1.20, 0.46, 0.66 } } -- szarpnięcia: start, długość, przechył (radiany)
+local ZAM, OTW, ORBT = LAD + 1.80, LAD + 1.88, LAD + 1.94 -- skobel, wieko, wylot orbu
 local KIWNIECIE = { { 0, 0 }, { 0.12, -0.13 }, { 0.36, 1 }, { 0.63, -0.40 }, { 0.83, 0.12 }, { 1, 0 } } -- zamach, przechył, odbicie z powrotem, spokój
 local SZPARA = { 0.08, 0.13, 0.21 } -- o ile radianów uchyla się wieko
+-- „1 IN N” w kolejnych krokach: najpierw 1, czyli „1 IN ?” (Wzory.napisSzansy), potem rośnie do prawdziwej liczby, zawsze całkowite, każdy skok nie mniejszy
+-- od poprzedniego; gdy N jest za małe na tyle kroków, pytajnik się powtarza
+local function liczby(n, ile)
+	local w = { [1] = if ile > 1 then 1 else n }
+	local d = 1
+	for i = 2, ile do
+		local v = if i == ile then n else max(w[i - 1], min(n - (ile - i), max(w[i - 1] + d, floor(n ^ (((i - 1) / (ile - 1)) ^ 1.6) + 0.5))))
+		d = max(d, if i < ile then min(v - w[i - 1], (n - v) // (ile - i)) else 0)
+		w[i] = v
+	end
+	return w
+end
 local function osCzasu(s, w)
-	local n = max(1, w.szansa or 1)
+	local n = max(1, floor((w.szansa or 1) + 0.5))
 	local kl = s.klasa
 	local kon = Katalog.wg.ROZMIARY[w.rozmiar] or Katalog.wg.ROZMIARY.normal
 	s.kk = kon.skala
@@ -75,14 +99,14 @@ local function osCzasu(s, w)
 	end
 	s.WYL = ORBT + 0.24 + 0.02 * kl + MOC[kl].zawis -- koniec zawisu
 	s.SPAD = s.WYL + 0.36
-	-- kroki losowania: na początku wszystkie wyniki wyglądają podobnie, potem szansa ucieka w górę coraz większymi skokami
-	local ile = 7 + 2 * kl
-	local D = 0.70 + 0.19 * kl - 0.14 * max(0, #wzr - 1)
+	-- kroki losowania: na początku wszystkie wyniki wyglądają podobnie, potem liczba ucieka w górę, a kroki zwalniają; przed ostatnim wszystko na chwilę zawisa
+	local ile, D, zawis = 5 + kl, 0.72 + 0.20 * kl, 0.36 + 0.05 * kl
+	if n <= 6 then ile, D, zawis = 5, 0.52, 0.32 end -- najzwyklejszy: nie ma do czego rosnąć, więc krócej
+	local N = liczby(n, ile)
 	s.kroki = {}
 	local ost
 	for i = 1, ile do
-		local u = i / ile
-		local v = if i == ile then n else max(1, floor(n ^ (u ^ 1.6) + 0.5))
+		local u = min(1, (i - 1) / (ile - 2))
 		local id
 		if i == ile then
 			id = w.id
@@ -94,7 +118,10 @@ local function osCzasu(s, w)
 			end
 		end
 		ost = id
-		s.kroki[i] = { t = s.SPAD + 0.06 + D * (0.32 * (u - 1 / ile) + 0.68 * (u - 1 / ile) ^ 2.4), szansa = v, id = id, klasa = if i == ile then kl else min(kl, Wzory.klasaSzansy(s.strefa, v)) }
+		s.kroki[i] = {
+			t = s.SPAD + 0.10 + D * (0.45 * u + 0.55 * u * u) + (if i == ile then zawis else 0),
+			szansa = N[i], id = id, klasa = if i == ile then kl else min(kl, Wzory.klasaSzansy(s.strefa, N[i])),
+		}
 	end
 	s.LK = s.kroki[ile].t
 	s.ODS = s.LK + 0.30 + 0.055 * kl
@@ -105,12 +132,20 @@ local function osCzasu(s, w)
 		table.insert(s.wzrost, { t = t, k = k })
 		t += 0.26
 	end
-	s.KY = max(s.ODS + 0.74 + 0.13 * kl, (if #wzr > 0 then s.wzrost[#wzr].t + 0.56 + 0.04 * kl else 0)) -- zwierzak zmienia się w iskry
-	s.KON = s.KY + 0.66
+	s.KY = max(s.ODS + 1.25 + 0.25 * kl, (if #wzr > 0 then s.wzrost[#wzr].t + (if kon.skala > 1 then 1.35 else 1.10) else 0)) -- zwierzak zmienia się w iskry; przedtem jest czas nacieszyć się nim i przeczytać trzy linijki
+	s.KON = s.KY + 0.66 -- przy dalekim powrocie kamery trochę później (ulozenie)
 	s.ZNIK = s.ODS + 0.12 -- kapsuła robi miejsce zwierzakowi
+end
+local function chwile(s) -- to, co ma swój dźwięk
+	local d = {}
+	if s.bram then d = { { CHWYT, "podnosi" }, { GORA, "unosi" }, { ZAMACH + 0.08, "zamach" }, { RZUT, "rzut" }, { ODB, "odbicie" } } end
+	table.insert(d, { LAD, "ladowanie" })
+	for _, w in WST do table.insert(d, { w[1], "drga" }) end
+	table.insert(d, { OTW, "otwarcie" })
 	s.CH = {
-		zatrzask = ZAT, ladowanie = LAD, wstrzasy = { WST[1][1], WST[2][1], WST[3][1] }, zamek = ZAM, otwarcie = OTW, spadek = s.SPAD,
-		kroki = s.kroki, odsloniecie = s.ODS, wzrost = s.wzrost, powrot = s.KY, koniec = s.KON,
+		poczatek = s.t, podniesienie = CHWYT, gora = GORA, zamach = ZAMACH, rzut = RZUT, odbicie = ODB, zatrzask = ZAT, ladowanie = LAD,
+		wstrzasy = { WST[1][1], WST[2][1], WST[3][1] }, zamek = ZAM, otwarcie = OTW, spadek = s.SPAD,
+		kroki = s.kroki, odsloniecie = s.ODS, wzrost = s.wzrost, powrot = s.KY, koniec = s.KON, dzwieki = d,
 	}
 end
 -- przechył kapsuły (radiany, + od kotka), uchylenie wieka i światło w szparze
@@ -129,161 +164,161 @@ local function kiwa(t)
 	return kat, szp, moc, nr
 end
 
----------------------------------------------------------------- kadry. u: 0–1 postęp w obrębie kadru; s: scena albo sprawdzane ułożenie (te same pola)
--- Górna trzecia część ekranu jest na szansę i nazwę: zwraca wysokość, na którą patrzy kamera z wysokości h i odległości dal,
--- żeby czubek zwierzaka (wys) był najwyżej 25% połowy ekranu nad środkiem.
-local function celuj(h, dal, wys, fov)
+---------------------------------------------------------------- miejsca. Układ bramki BR: zero na środku linii bramkowej, +X w prawo na ekranie, +Z na boisko
+local BR = Boisko.CF * Boisko.BRAMKA
+local W_SIATCE = V3(0.5, RP, -1.75) -- piłka po golu, gdy nikt nie powie, gdzie leży
+local RZUCA = V3(2.2, 0, 2.4) -- stąd bramkarz rzuca: krok przed bramką, żeby piłka nad głową minęła poprzeczkę
+local SKOS_KAM = math.rad(20) -- kamera stoi trochę z prawej i patrzy w lewo w głąb: bramka i bramkarz są w tle po prawej, zwierzak na środku
+local BOK, GLAB = 8.0, 12.0 -- o ile bramkarz jest w prawo i dalej od zwierzaka
+local BANKA, SYLW, PYT = 2.3, 2.75, 1.4 -- promień bańki, wysokość sylwetki i pytajnika nad nią
+-- Górna trzecia część ekranu jest na liczbę i nazwę: zwraca wysokość, na którą patrzy kamera z wysokości h i odległości dal,
+-- żeby czubek (wys) był najwyżej `gora` połowy ekranu nad środkiem.
+local function celuj(h, dal, wys, fov, gora)
 	local tg = math.tan(math.rad(fov / 2))
-	local czubek = math.atan((wys - h) / dal) - math.atan(0.25 * tg)
+	local czubek = math.atan((wys - h) / dal) - math.atan(gora * tg)
 	local srodek = math.atan((0.5 * wys - h) / dal) + math.atan(0.24 * tg)
 	return h + dal * math.tan(max(czubek, srodek))
 end
-local BANKA = 0.52 -- promień bańki względem najwyższej sylwetki
+-- u: 0–1 postęp w obrębie kadru → skąd, na co, FOV. 1: kapsuła w dolnej połowie ekranu, 2: bańka z sylwetkami, 3: zwierzak
 local function kadr(s, nr, u)
 	local cel, dal, h, y, fov
 	if nr == 1 then
-		cel, dal, h, y, fov = s.C - s.R * (s.st * 0.5), mix(10.6, 9.5, u), 3.3, 2.30, 50
+		cel, dal, h, y, fov = s.C + s.R * 1.7, mix(7.7, 7.2, u), 3.3, 3.0, 50
 	elseif nr == 2 then
-		dal, h, fov = mix(9.4, 8.7, u), 2.7, 50
-		cel, y = s.Q - s.R * (s.st * 0.7), celuj(h, dal, s.wysL * BANKA * 2 + 0.25, 50)
+		dal, h, fov = mix(8.4, 8.0, u), 2.9, 50
+		cel, y = s.Q - s.R * 0.35, celuj(h, dal, 2 * BANKA, 50, 0.40)
 	else
 		dal, h, fov = s.dal, 2.0 + 0.30 * s.wysK, s.fovK
-		cel, y = s.Q2 - s.R * (s.st * 0.06 * dal), celuj(h, dal, s.wysK, fov)
+		cel, y = s.Q2 + s.R * (0.085 * dal), celuj(h, dal, s.wysK, fov, 0.25)
 	end
 	return cel + s.F * dal + Y * h, cel + Y * y, fov
 end
-
----------------------------------------------------------------- ustawienie sceny: gdzie stanie kapsuła, zwierzak i kamera
--- F: od sceny do widza, R: w prawo na ekranie, st: po której stronie kapsuły stanie zwierzak (kotek jest po drugiej).
--- Każde ułożenie jest rzutowane na ekran i dostaje karę za zasłanianie, za oczy kotka pod napisami, za wyjście poza boisko i za długi obrót kamery.
-local KOT_W, KOT_H = 1.75, 6.0 -- połowa szerokości, wysokość
-local OCZY = { V3(-0.89, 4.65, -1.5), V3(0.89, 4.65, -1.5) } -- w układzie kotka
-local NAPIS_X, NAPIS_Y = 0.66, 0.30 -- od jakiej wysokości i do jakiej szerokości ekranu (połówki) sięgają napisy
-local SKOS = 16 / 9
-local function rzut(p, v, r, u, tg, X)
-	local d = X - p
-	local z = max(0.3, d:Dot(v))
-	return d:Dot(r) / (z * tg * SKOS), d:Dot(u) / (z * tg), z
-end
-local function prostokat(p, v, r, u, tg, X, w, h) -- słup o połowie szerokości w i wysokości h, stojący w X → lewo, prawo, dół, góra, głębokość
-	local x, y0, z = rzut(p, v, r, u, tg, X)
-	local x1, y1 = rzut(p, v, r, u, tg, X + Y * h)
-	local s = w / (z * tg * SKOS)
-	return { min(x, x1) - s, max(x, x1) + s, y0, y1, z }
-end
-local function nachodzi(a, b) -- jaka część węższego jest zasłonięta (0–1)
-	local x = min(a[2], b[2]) - max(a[1], b[1])
-	local y = min(a[4], b[4]) - max(a[3], b[3])
-	if x <= -0.03 or y <= 0 then return 0 end
-	return (x + 0.03) / min(a[2] - a[1], b[2] - b[1])
-end
-local function dojazd(s, kam, x, dl) -- wejście kamery: łuk dookoła kapsuły → kąt, promień, wysokość, długość łuku; dl: 1 krótszą stroną, −1 dłuższą
-	local p = kadr(s, 1, 0)
-	local v0, v1 = kam.Position - s.C, p - s.C
-	local r0, r1 = sqrt(v0.X * v0.X + v0.Z * v0.Z), sqrt(v1.X * v1.X + v1.Z * v1.Z)
-	local k0, k1 = math.atan2(v0.X, v0.Z), math.atan2(v1.X, v1.Z)
-	if r0 < 1 then k0 = k1 end
-	local d = (k1 - k0 + pi) % TAU - pi
-	if dl < 0 then d -= TAU * (if d > 0 then 1 else -1) end
-	return k0 + d * x, mix(r0, r1, x), mix(v0.Y, v1.Y, x), abs(d)
-end
+-- F: od sceny do widza, R: w prawo na ekranie, st: po której stronie kapsuły stanie zwierzak
 local function ulozenie(s, a, kam)
-	local B, K = a.pilka.Position, a.kotek.Position
-	s.y = K.Y
-	s.B, s.K, s.kam0 = B, K, kam
+	local BI = BR:Inverse()
+	s.y = BR.Y
+	s.kam0, s.st = kam, 1
+	s.F = BR:VectorToWorldSpace(V3(sin(SKOS_KAM), 0, cos(SKOS_KAM)))
+	s.R = Y:Cross(s.F)
 	local dane = Zwierzaki.dane(a.wynik.id)
 	s.rk, s.wysK = dane.r * s.kk, dane.wys * s.kk
-	s.wysL = 0 -- najwyższa sylwetka w losowaniu
-	for _, id in s.losowe do s.wysL = max(s.wysL, Zwierzaki.dane(id).wys) end
-	s.fovK = if s.kk > 3 then 56 else 50 -- kolosalny: trochę szerszy kadr zamiast cofania się za trybuny
-	s.dal = clamp(s.wysK / (1.04 * math.tan(math.rad(s.fovK / 2))) + 0.75 * s.rk, 8.8, 21)
-	local CI = Boisko.CF:Inverse()
-	local bk = CI * K
-	local naBoisku = abs(bk.X) < Boisko.SZER + 4 and bk.Z > -Boisko.DL - 4 and bk.Z < Boisko.TYL + 4
-	local function poza(p, m) -- o ile studów punkt wystaje poza murawę albo wchodzi w bramkę
-		if not naBoisku then return 0 end
-		local q = CI * p
-		local w = max(0, abs(q.X) - (Boisko.SZER - m)) + max(0, q.Z - (Boisko.TYL - m)) + max(0, 3 + m - Boisko.DL - q.Z)
-		if abs(q.X) < 9 + m then w += max(0, -28 + m - q.Z) end
-		return w
+	s.fovK = if s.kk > 3 then 56 else 50 -- kolosalny: trochę szerszy kadr zamiast cofania się
+	s.dal = clamp(s.wysK / (1.04 * math.tan(math.rad(s.fovK / 2))) + 0.75 * s.rk, 7.8, 21)
+	s.K2 = BR * RZUCA
+	s.Q = s.K2 - s.R * BOK + s.F * GLAB
+	s.C = s.Q - s.R * 4.2 - s.F * 0.8
+	s.Q2 = s.Q + s.R * ((s.rk - dane.r) * 0.55) - s.F * ((s.rk - dane.r) * 0.45)
+	s.przod = CFrame.lookAlong(Vector3.zero, s.F).Rotation -- przodem do widza
+	-- piłka po golu
+	local p = if a.pilka then BI * a.pilka.Position else W_SIATCE
+	if not a.pilka or p.Magnitude > 16 or p.Z < -3.4 then p = W_SIATCE end
+	s.obrB = if a.pilka then a.pilka.Rotation else s.przod
+	s.B = BR * V3(p.X, max(RP, p.Y), p.Z)
+	s.B1 = s.C - (s.C - s.K2).Unit * 3.4 -- tu odbija się od murawy
+	local b = a.bramkarz
+	if b and b.kot then
+		local cf = b.od and b.od.kosci.LowerTorso or BR * CF(3, 1, 1.4) * KAT(0, pi, 0)
+		local k0, d0 = BI * cf.Position, BI:VectorToWorldSpace(cf.LookVector)
+		k0 = V3(clamp(k0.X, -8, 8), 0, clamp(k0.Z, -2, 9))
+		-- staje obok piłki, bokiem do kamery i jak najmniej w siatce; gdy piłka leży przed bramką, staje za nią, żeby jej nie zasłonić
+		local przed = p.Z > 0.4
+		local k1 = p * PLASKO + V3(if k0.X >= p.X then 1 else -1, 0, if przed then -0.8 else 0.25).Unit * 2.05
+		k1 = V3(clamp(k1.X, -4.7, 4.7), 0, max(-0.9, k1.Z))
+		local function kat(v) return math.atan2(-v.X, -v.Z) end
+		local h0, h1 = kat(d0), kat(p - k1)
+		local h2 = kat(BI:VectorToWorldSpace(s.C + s.F * 6 - s.K2)) -- do kamery
+		h1 = h0 + (h1 - h0 + pi) % TAU - pi
+		h2 = h1 + (h2 - h1 + pi) % TAU - pi
+		s.bram = { kot = b.kot, od = b.od, t = b.t or 0, k0 = k0, k1 = k1, h0 = h0, h1 = h1, h2 = h2, kamX = if przed then 0.5 * p.X else p.X + (if k1.X >= p.X then -5.5 else 5.5), kroki = max(1, floor((k1 - k0).Magnitude / 2.2 + 0.5)), poza = { ped = Vector3.zero }, pilka = { r = RP } }
+		s.wyrzut = s:_wLapach(RZUT)
 	end
-	local function ziemia(p) return V3(p.X, s.y, p.Z) end
-	local f0 = (kam.Position - K) * PLASKO
-	f0 = if f0.Magnitude > 0.5 then f0.Unit else (-kam.LookVector * PLASKO).Unit
-	local naj, wyn = 1e9, nil
-	local w = { y = s.y, wysL = s.wysL, wysK = s.wysK, dal = s.dal, fovK = s.fovK }
-	for kat = -168, 168, 24 do
-		local F = KAT(0, math.rad(kat), 0) * f0
-		local R = Y:Cross(F)
-		for _, st in { 1, -1 } do
-			for _, d in { { 4.6, 1.2 }, { 5.8, -0.6 }, { 5.0, 3.0 } } do -- kapsuła od kotka: w bok i ku widzowi
-				w.F, w.R, w.st = F, R, st
-				w.C = ziemia(K + R * (st * d[1]) + F * d[2])
-				w.Q = ziemia(w.C + R * (st * 3.9) + F * 0.8)
-				w.Q2 = ziemia(w.Q + R * (st * (s.rk - dane.r) * 0.55) - F * ((s.rk - dane.r) * 0.45))
-				local P = { { kadr(w, 1, 1) }, { kadr(w, 2, 1) }, { kadr(w, 3, 1) } }
-				local kara = abs(kat) * 0.013 + 0.12 * d[1] + 3 * poza(w.C, 2.5) + 3 * poza(w.Q, 2) + 3 * poza(w.Q2, s.rk + 0.8)
-				for _, q in P do kara += 2.2 * poza(q[1], 0.8) end
-				-- piłka nie przelatuje przez kotka
-				local e = (w.C - B) * PLASKO
-				local x = clamp((K - B):Dot(e) / max(0.01, e:Dot(e)), 0, 1)
-				kara += 5 * max(0, 1.9 - ((B + e * x - K) * PLASKO).Magnitude)
-				if kara >= naj then continue end
-				for nr, q in P do
-					local p = q[1]
-					local v = (q[2] - p).Unit
-					local r = v:Cross(Y).Unit
-					local u = r:Cross(v)
-					local tg = math.tan(math.rad(q[3] / 2))
-					local kot = prostokat(p, v, r, u, tg, K, KOT_W, KOT_H)
-					local kap = prostokat(p, v, r, u, tg, w.C, 0.60 * SRED, 1.55 * SRED)
-					local pet = if nr == 2 then prostokat(p, v, r, u, tg, w.Q, s.wysL * BANKA, s.wysL * BANKA * 2) else prostokat(p, v, r, u, tg, w.Q2, s.rk + 0.1, s.wysK)
-					if (K - p):Dot(v) > 0.8 then -- kotek przed kamerą
-						if nr < 3 then kara += 9 * nachodzi(kot, kap) end
-						if nr > 1 then
-							kara += 12 * nachodzi(kot, pet)
-							if (p - K):Dot(a.kotek.LookVector) > 0 then -- twarzą do kamery: oczy nie mogą być pod napisami
-								local pod = 0
-								for _, o in OCZY do
-									local ex, ey = rzut(p, v, r, u, tg, a.kotek * o)
-									pod = max(pod, min(NAPIS_X + 0.03 - abs(ex), ey + 0.06 - NAPIS_Y, 1.05 - ey))
-								end
-								if pod > 0 then kara += 3 + 8 * pod end
-							end
-						end
-						if kot[5] < 6 then kara += 1.5 * (6 - kot[5]) end -- wielki kotek tuż przed kamerą
-						if nr == 1 then kara += 2 * max(0, max(kot[1], -kot[2]) - 0.7) end -- na początku kotek ma być na ekranie
-					else
-						kara += 2
-					end
-					if nr == 2 then kara += 7 * nachodzi(kap, pet) end
-				end
-				if kara >= naj then continue end
-				-- kamera w drodze omija kotka i nie zatacza pełnego koła
-				local dr, ruch = 1, 1e9
-				for _, dl in { 1, -1 } do
-					local z, dd = 0, 0
-					for i = 1, 7 do
-						local k, ra, h, dk = dojazd(w, kam, i / 8, dl)
-						dd = dk
-						local q = w.C + V3(sin(k) * ra, h, cos(k) * ra)
-						local o = ((q - K) * PLASKO).Magnitude
-						if q.Y - s.y < KOT_H + 1.2 and (kam.Position - K).Magnitude > 4 then z += max(0, 3.2 - o) * 1.6 end
-						z += 0.4 * poza(q, -2)
-					end
-					z += dd * 0.55
-					if z < ruch then dr, ruch = dl, z end
-				end
-				kara += ruch
-				if kara < naj then naj, wyn = kara, { F = F, R = R, st = st, C = w.C, Q = w.Q, Q2 = w.Q2, dr = dr } end
-			end
+	-- skąd rusza kamera; gdy patrzyła z daleka (pominięty skill, panel admina), ekran jest zasłonięty pasami, więc od razu staje na swoim miejscu
+	s.ciecie = (kam.Position - (BR * V3(0, 5, 15))).Magnitude > 24
+	local q = a.powrot
+	if type(q) == "function" then q = q() end
+	if q then s.KON += clamp(((q.Position - (s.Q2 + s.F * s.dal)).Magnitude - 25) * 0.006, 0, 0.4) end
+end
+
+---------------------------------------------------------------- bramkarz: idzie po piłkę, schyla się, unosi ją nad głowę, rzuca, potem patrzy i reaguje na wynik
+-- { chwila, pochylenie (stopnie), o ile niżej biodra }
+local SKLON = { { 0, 4, 0 }, { 0.24, 12, 0.10 }, { CHWYT, 60, 0.42 }, { CHWYT + 0.10, 56, 0.38 }, { 0.88, 4, 0.02 }, { GORA, -5, 0 }, { ZAMACH, -4, 0.02 }, { ZAMACH + 0.23, -25, 0.18 }, { RZUT, 30, 0 }, { RZUT + 0.16, 40, 0.10 }, { RZUT + 0.52, 4, 0 } }
+-- piłka w łapach, w układzie bramkarza: { chwila, wysokość, do przodu }
+local LAPY = { { CHWYT, 0.95, 2.0 }, { 0.68, 1.75, 2.05 }, { 0.90, 2.55, 1.95 }, { 1.06, 4.5, 2.35 }, { GORA + 0.02, 6.08, 0.72 }, { ZAMACH, 6.10, 0.70 }, { ZAMACH + 0.23, 5.9, -0.75 }, { RZUT, 6.0, 2.1 } }
+function O:_stoi(t) -- → gdzie stoi bramkarz (świat, przodem w −Z), siła kroku, faza kroku
+	local b = self.bram
+	local x1, x2 = gladko(0, CHWYT - 0.14, t), gladko(CHWYT + 0.06, STOI + 0.06, t)
+	local p = b.k0:Lerp(b.k1, x1):Lerp(RZUCA, x2)
+	local h = mix(mix(b.h0, b.h1, gladko(0, 0.30, t)), b.h2, gladko(CHWYT + 0.04, 0.94, t))
+	local idzie = 4 * max(x1 * (1 - x1), x2 * (1 - x2))
+	return BR * CF(p) * KAT(0, h, 0), 0.42 * idzie, TAU * (b.kroki * x1 + 1.5 * x2)
+end
+function O:_wLapach(t) -- środek piłki, dopóki nie wyleci z łap
+	local s = self
+	local r = s.y + RP
+	local lezy = V3(s.B.X, r + max(0, s.B.Y - r) * (1 - clamp(t / 0.24, 0, 1) ^ 2), s.B.Z) -- po golu mogła jeszcze być w powietrzu
+	if t <= CHWYT then return lezy end
+	local p = (s:_stoi(t)) * V3(0, klucze(LAPY, t, 2), -klucze(LAPY, t, 3))
+	if t > GORA and t < ZAMACH then p += Y * (0.05 * sin((t - GORA) * 40)) end
+	return lezy:Lerp(p, gladko(CHWYT, CHWYT + 0.20, t))
+end
+function O:_bramkarz(t)
+	local s, b = self, self.bram
+	if not b then return end
+	local cf, bieg, faza = s:_stoi(t)
+	local q = b.poza
+	local skok, rad_, gl, wz, sm, kol = 0, 0, 0, 0, gladko(0.05, 0.35, t) * (1 - gladko(GORA - 0.02, GORA + 0.14, t)), 0 -- smutny tylko, gdy podnosi piłkę
+	local wzrok = 0.10 * sin(s.zegar * 0.9)
+	if t > ZAMACH then skok = 0.55 * sin(pi * clamp((t - ZAMACH - 0.22) / 0.34, 0, 1)) end
+	for i, w in WST do -- podskakuje razem z kapsułą, coraz bardziej ciekawy
+		skok += (0.12 + 0.12 * i) * sin(pi * clamp((t - w[1] - 0.12) / 0.26, 0, 1))
+	end
+	local e = t - s.ODS - 0.12
+	if e > 0 then
+		local kon = 1 - gladko(s.KON - 0.20, s.KON - 0.02, t)
+		local w = gladko(0, 0.20, e) * kon
+		if s.klasa == 5 then
+			rad_, skok = w, 1.5 * abs(sin(e * 7.2)) * kon
+		elseif s.klasa == 4 then -- nie wierzy własnym oczom
+			gl, kol = w, w * 0.16 * sin(e * 11)
+			skok = 0.7 * sin(pi * clamp(e / 0.34, 0, 1))
+		elseif s.klasa == 3 then
+			rad_ = w * (1 - gladko(0.75, 1.05, e))
+			skok = 0.9 * abs(sin(pi * min(e, 0.9) / 0.45))
+		else -- „no cóż”
+			wz = w * (1 - gladko(0.85, 1.15, e))
+			skok = 0.16 * wz * abs(sin(e * 9))
+			wzrok += 0.35 * wz
 		end
 	end
-	for k, v in wyn do s[k] = v end
-	s.kara = naj
-	s.przod = CFrame.lookAlong(Vector3.zero, s.F).Rotation -- przodem do widza
-	local _, _, _, dk = dojazd(s, kam, 0, s.dr)
-	s.WJAZD = 0.95 + 0.16 * dk -- dłuższy obrót trwa dłużej
+	q.t, q.dt, q.bieg, q.faza = b.t + s.zegar, 1 / 60, bieg, faza
+	q.sklon, q.kuca = klucze(SKLON, t, 2) - 6 * gl, klucze(SKLON, t, 3) + 0.10 * gl
+	q.skok, q.radosc, q.smutek, q.wzrok = skok, rad_, sm, wzrok
+	q.zaGlowe, q.wzrusza = if gl > 0 then gl else nil, if wz > 0 then wz else nil
+	local w = gladko(CHWYT - 0.22, CHWYT, t) * (1 - gladko(RZUT, RZUT + 0.16, t))
+	if w > 0 then
+		b.pilka.p, b.pilka.w = if t < RZUT then s:_wLapach(t) else s.wyrzut, w
+		q.pilka = b.pilka
+	else
+		q.pilka = nil
+	end
+	b.kot:ustaw(cf * KAT(0, 0, kol), q)
+	if b.od and t < 0.30 then L.przenikaj(b.kot, b.od, gladko(0, 0.30, t)) end -- z pozy, w której skończył skill
+end
+-- środek piłki aż do lądowania i jak daleko jest w locie (0–1)
+function O:_tor(t)
+	local s = self
+	local na, cel = s.B1 + Y * RP, s.C + Y * (0.5 * SRED)
+	if not s.bram then -- jeden łuk z miejsca, w którym leży
+		local x = clamp((t - POCZ) / (LAD - POCZ), 0, 1)
+		return s.B:Lerp(cel, x) + Y * (4 * x * (1 - x) * 3.2), x
+	elseif t <= RZUT then
+		return s:_wLapach(t), 0
+	elseif t < ODB then
+		local x = (t - RZUT) / (ODB - RZUT)
+		return s.wyrzut:Lerp(na, x) + Y * (4 * x * (1 - x) * 2.6), 0.78 * x
+	end
+	local x = min(1, (t - ODB) / (LAD - ODB))
+	return na:Lerp(cel, x) + Y * (4 * x * (1 - x) * 1.1), mix(0.78, 1, x)
 end
 
 ---------------------------------------------------------------- budowa
@@ -332,7 +367,7 @@ local function zbuduj(s)
 			m.Material, m.Color = NEON, S.E(kl:Lerp(BIEL, x))
 		end
 	end
-	s.zar = czesc(dom, WALEC, s.zary[1], NEON) -- światło w środku kapsuły
+	s.zar = czesc(dom, WALEC, s.nic, NEON) -- światło w środku kapsuły
 	s.cienie = {}
 	for i = 1, 2 do s.cienie[i] = czesc(dom, WALEC, RGB(38, 62, 96)) end
 	s.kregi = {} -- 1–2: krąg pod bańką i zwierzakiem, dalej fale
@@ -342,6 +377,7 @@ local function zbuduj(s)
 		s.kregi[i] = { m = m, b = m.Size }
 	end
 	s.szpara = { smuga(s, NIC, 0.6, false, 0.35), smuga(s, NIC, 0.6, false, 0.35) } -- dwie połówki, gasną ku końcom
+	s.blask, s.slad = smuga(s, NIC, -0.5, true, 0.40), smuga(s, NIC, -0.4, false, 0.30) -- piłka w łapach i jej ślad w locie: dla każdej klasy takie same
 	s.pyl, s.prom, s.isk, s.konf, s.slup = {}, {}, {}, {}, {}
 	for i = 1, 2 * NA_PYL do s.pyl[i] = czesc(dom, KULA, s.pylK) end
 	for i = 1, max(ZNIKA, M.isk) do s.isk[i] = smuga(s, kl, 0.5, false, 0.30) end
@@ -359,11 +395,17 @@ local function zbuduj(s)
 		s.lampa = Instance.new("PointLight")
 		s.lampa.Range, s.lampa.Brightness, s.lampa.Shadows, s.lampa.Color, s.lampa.Parent = 16, 0, false, kl, s.latarnia
 	end
-	s.syl = {}
+	s.syl, s.skS = {}, {}
 	for _, id in s.losowe do
 		if s.po then return end
 		s.syl[id] = Zwierzaki.sama(id)
+		s.syl[id].znak.Transparency = 1 -- pytajnik jest jeden, wspólny, nad sylwetką
+		local d = Zwierzaki.dane(id)
+		s.skS[id] = min(SYLW / d.wys, 1.62 / d.r) -- wszystkie podobnie duże
 	end
+	local z = Siatka.wzor(Zwierzaki.dane("znak"), "zwykly")[1].m:Clone()
+	z.Name, z.Material, z.Color, z.Transparency, z.Parent = "Pytajnik", NEON, RGB(236, 234, 246), 1, dom
+	s.znak = { m = z, b = z.Size }
 	if s.po then return end -- usunięte w trakcie budowy: nic nie może zostać w Lighting ani w Workspace
 	if M.noc > 0 then
 		s.cc = Instance.new("ColorCorrectionEffect")
@@ -375,7 +417,7 @@ end
 
 function O.graj(a)
 	local w = a.wynik
-	local s = setmetatable({ t = 0, wynik = w, napis = a.napis or function() end, dom = Instance.new("Folder"), z = (os.clock() * 7.13) % 50, nrKroku = 0, czeka = 0, brak = 0, zegar = 0 }, O)
+	local s = setmetatable({ t = 0, wynik = w, napis = a.napis or function() end, dom = Instance.new("Folder"), z = (os.clock() * 7.13) % 50, nrKroku = 0, czeka = 0, brak = 0, zegar = 0, licznik = {} }, O)
 	s.dom.Name = "Otwieranie"
 	s.strefa = Katalog.wg.PETY[w.id].strefa
 	s.klasa = clamp(Wzory.klasa(w.id, w.wariant, w.rozmiar), 1, 5)
@@ -384,10 +426,8 @@ function O.graj(a)
 	s.jasny = kl:Lerp(BIEL, 0.45)
 	s.swiatlo = if s.klasa == 5 then RGB(255, 222, 84) else kl -- słup i promienie: pomarańcz na tle błękitnego nieba robi się różowy
 	s.neon, s.neonJ = S.E(kl), S.E(s.jasny)
-	s.wSzparze = { NIC, NIC:Lerp(kl, 0.35), kl } -- światło w szczelinie przy kolejnych szarpnięciach
-	s.zary = { S.E(NIC), S.E(s.wSzparze[2]), s.neon }
+	s.nic = S.E(NIC)
 	s.pylK = PYL[s.strefa] or PYL.trawa
-	s.powrot = a.powrot
 	s.losowe = {} -- legenda miga wśród sylwetek tylko przy złotym orbie: przy innym na pewno jej nie ma
 	for _, p in Katalog.PETY do
 		if p.strefa == s.strefa and (p.id == w.id or s.klasa == 5 or p.rzadkosc ~= "legendary") then table.insert(s.losowe, p.id) end
@@ -395,8 +435,12 @@ function O.graj(a)
 	osCzasu(s, w)
 	local kam = a.kamera
 	kam = if typeof(kam) == "Instance" then kam.CFrame elseif typeof(kam) == "CFrame" then kam else workspace.CurrentCamera.CFrame
+	s.fov0 = if typeof(a.kamera) == "Instance" then a.kamera.FieldOfView else 50
 	ulozenie(s, a, kam)
-	s.pilka = a.pilka
+	s.powrot = a.powrot
+	if not s.bram then s.t = POCZ end
+	s.t0 = s.t
+	chwile(s)
 	task.spawn(function()
 		zbuduj(s)
 		if s.po then s:usun() end
@@ -417,8 +461,8 @@ function O:usun() -- można wołać wiele razy i w dowolnej chwili, także w tra
 	if self.syl then table.clear(self.syl) end
 	self.dom:Destroy()
 end
-function O:przyspiesz() -- reszta w ok. 1,5 s: krótko do wyniku, a sam wynik da się jeszcze przeczytać
-	self.szybko = true
+function O:przyspiesz(poczatek) -- reszta w ok. 1,5 s: krótko do wyniku, a sam wynik da się jeszcze przeczytać; true: tylko początek, piłka zaraz ląduje
+	if poczatek then self.szybkoP = true else self.szybko = true end
 end
 
 ---------------------------------------------------------------- kapsuła
@@ -431,21 +475,27 @@ end
 local function krycie(m, x) if m.Transparency ~= x then m.Transparency = x end end
 function O:_kapsula(t)
 	local s, st = self, self.kst
-	local x = min(1, t / LAD)
-	local k = mix(2 * Boisko.RP, SRED, gladko(0.10, LAD, t))
-	-- lot: łuk i pełny obrót w przód (w kierunku lotu), lądowanie przodem do widza; potem jedno niskie odbicie
-	local p0, p1 = s.B, s.C
-	local lot = (p1 - p0) * PLASKO
-	local os = if lot.Magnitude > 0.1 then Y:Cross(lot.Unit) else s.R
-	local rot = CFrame.fromAxisAngle(os, -TAU * (1 - x) ^ 1.5) * s.pilka.Rotation:Lerp(s.przod, gladko(0.05, 0.75, x))
-	local px = p0:Lerp(p1, x)
-	local wys = mix(p0.Y - s.y, 0.5 * SRED, x) + 4 * x * (1 - x) * 2.6
+	local k = mix(2 * RP, SRED, gladko(if s.bram then ODB else POCZ + 0.10, LAD + 0.03, t))
+	-- lot: pełne obroty w przód (w kierunku lotu), lądowanie przodem do widza; potem jedno niskie odbicie
+	local px, x = s:_tor(t)
+	local lot = (s.C - (s.wyrzut or s.B)) * PLASKO
+	local os = Y:Cross(lot.Unit)
+	local rot = s.przod
+	if t < LAD then
+		rot = CFrame.fromAxisAngle(os, -1.5 * TAU * (1 - x) ^ 1.3) * s.obrB:Lerp(s.przod, gladko(0.05, 0.75, x))
+		if s.bram and t < RZUT then rot *= KAT(0.35 * gladko(CHWYT, GORA, t), 0, 0) end
+	end
+	local wys = px.Y - s.y
 	local e = t - LAD
 	if e > 0 then
 		local q = e / 0.20
 		wys = 0.5 * k + (if q < 1 then 4 * q * (1 - q) * 0.34 else 0)
 	end
-	local zgn = if e > 0 then 0.24 * exp(-16 * e) + (if e > 0.20 then 0.12 * exp(-9 * (e - 0.20)) * cos((e - 0.20) * 24) else 0) else -0.10 * sin(pi * x)
+	local eo = t - ODB -- spłaszcza się także przy odbiciu, a w locie wydłuża
+	local zgn = if e > 0 then 0.24 * exp(-16 * e) + (if e > 0.20 then 0.12 * exp(-9 * (e - 0.20)) * cos((e - 0.20) * 24) else 0)
+		elseif s.bram and eo > 0 then 0.26 * exp(-18 * eo)
+		elseif s.bram and t <= RZUT then 0
+		else -0.10 * sin(pi * min(1, x / 0.78))
 	-- szarpnięcia: środek kuli jedzie o kąt × promień, więc punkt styku nie ślizga się po ziemi
 	local kat, szp, moc, nr = kiwa(t)
 	kat *= s.st -- od teraz + w prawo ekranu
@@ -472,7 +522,7 @@ function O:_kapsula(t)
 	end
 	local function staw(a, b) return CF((st[b] - st[a]) * sy * k) end
 	-- złote krawędzie zjeżdżają z biegunów i zatrzaskują się na równiku
-	local u = clamp((t - 0.12) / (ZAT - 0.12), 0, 1)
+	local u = clamp((t - ZAT + 0.24) / 0.24, 0, 1)
 	local kr = (1 + 0.42 * (1 - u) ^ 2) * gladko(0, 0.18, u)
 	local zj = 0.42 * (1 - u) ^ 1.6 * k
 	local wieko = szp + (if od > 0 then 1.95 * (1 - exp(-6.5 * od) * cos(od * 12)) else 0)
@@ -492,14 +542,14 @@ function O:_kapsula(t)
 	local skb = max(0, 1.9 * (1 - wyjscie(v, 2)) - 0.10 * exp(-9 * ez) * sin(ez * 34)) + 0.35 * abs(kat) + (if za > 0 then 2.5 * (1 - exp(-13 * za) * cos(za * 16)) else 0)
 	daj("Skobel", Z * staw("Gora", "Skobel") * KAT(skb, 0, 0), if v <= 0 then 0 else sprezyscie(min(1, v * 1.6)))
 	-- światło w środku: w szparze pod wiekiem, po otwarciu na dnie miski
-	local b = max(1, nr)
 	local sw = if od > 0 then (0.35 + 0.13 * s.klasa) * (1 - 0.6 * gladko(0.4, 1.3, od)) * skz else moc
 	krycie(s.zar, if sw > 0.02 and jest then 1 - min(0.95, sw) else 1)
-	if s.zar.Color ~= s.zary[b] then s.zar.Color = s.zary[b] end
+	local zk = if od > 0 then s.neon else s.nic -- barwa klasy dopiero po otwarciu
+	if s.zar.Color ~= zk then s.zar.Color = zk end
 	local gr = if od > 0 then 0.03 * k else (0.05 + 0.5 * sin(szp)) * k
 	s.zar.Size = V3(gr, 0.80 * k, 0.80 * k)
 	s.zar.CFrame = (if od > 0 then G * CF(0, -0.055 * k * sy.Y, 0) else G * CF(0, 0.5 * gr - 0.02 * k, 0) * KAT(0.5 * szp, 0, 0)) * KAT(0, 0, pi / 2)
-	return G, k, kat, moc, s.wSzparze[b], nr, skz
+	return G, k, kat, moc, nr, skz
 end
 
 ---------------------------------------------------------------- orb
@@ -507,7 +557,7 @@ function O:_orb(t) -- wypływa z miski, wisi nad kapsułą, potem łukiem siada 
 	local s, r = self, self.rO
 	local a = s.C + Y * (0.42 * SRED)
 	local h = s.C + s.F * 0.35 + Y * (0.62 * SRED + 0.9 + r)
-	local b = s.Q + Y * (s.wysL * BANKA)
+	local b = s.Q + Y * BANKA
 	local w = wyjscie(clamp((t - ORBT) / (0.34 + 0.02 * s.klasa), 0, 1), 3)
 	local p = a:Lerp(h, w) + Y * (0.10 * sin((t - ORBT) * 7) * w)
 	local x = clamp((t - s.WYL) / (s.SPAD - s.WYL), 0, 1)
@@ -536,7 +586,8 @@ function O:_rysuj(t)
 	local kam = s:kamera()
 	L.kamera(kam.Position)
 	local bok, gora, patrz = kam.RightVector, kam.UpVector, kam.LookVector
-	local G, kk, kat, mocS, kolS, nrS, skz = s:_kapsula(t)
+	s:_bramkarz(t)
+	local G, kk, kat, mocS, nrS, skz = s:_kapsula(t)
 	local M, kl = MOC[s.klasa], ORB[s.klasa]
 	local ODS, KY, SPAD = s.ODS, s.KY, s.SPAD
 	local od, eo = t - OTW, t - ODS
@@ -551,9 +602,9 @@ function O:_rysuj(t)
 	local Qt = s.Q:Lerp(s.Q2, if s.kk ~= 1 then clamp((kP - 1) / (s.kk - 1), 0, 1) else 0)
 	local napiecie = gladko(s.LK + 0.08, ODS - 0.06, t)
 
-	-- przygaszenie świata od klasy: przy szarym orbie nic się nie dzieje
+	-- przygaszenie świata od klasy, od otwarcia: przy szarym orbie nic się nie dzieje
 	if s.cc then
-		local c = M.noc * gladko(WST[3][1], OTW + 0.1, t) * (1 - gladko(KY - 0.1, s.KON - 0.15, t))
+		local c = M.noc * gladko(OTW - 0.04, OTW + 0.30, t) * (1 - gladko(KY - 0.1, s.KON - 0.15, t))
 		s.cc.Enabled = c > 0.01
 		s.cc.Brightness, s.cc.Contrast, s.cc.Saturation = -0.07 * c, 0.05 * c, 0.08 * c
 		s.cc.TintColor = BIEL:Lerp(RGB(222, 216, 250), c)
@@ -566,16 +617,30 @@ function O:_rysuj(t)
 		local c = G.Position + s.F * (0.50 * kk) + Y * (0.02 * kk)
 		local d = CFrame.fromAxisAngle(s.F, -kat) * s.R
 		for i, x in s.szpara do
-			barwa(x, kolS)
 			x:pokaz(c, c + d * ((if i == 1 then 0.85 else -0.85) * kk), 0.22 + 0.55 * a, 0.12 + 0.30 * a, 0.9 * a, 0)
 		end
 	else
 		for _, x in s.szpara do x:schowaj() end
 	end
 
+	-- piłka w łapach pulsuje neutralnym światłem, w locie zostawia krótki ślad
+	local pu = if s.bram then gladko(GORA - 0.14, GORA + 0.08, t) * (1 - gladko(RZUT, RZUT + 0.14, t)) else 0
+	if pu > 0.01 then
+		local f = 0.5 - 0.5 * cos((t - GORA) * TAU / 0.36) -- niecałe trzy łagodne oddechy na sekundę
+		s.blask:dysk(G.Position + patrz * 0.4, bok, RP * (2.3 + 0.7 * f), pu * (0.42 + 0.30 * f))
+	else
+		s.blask:schowaj()
+	end
+	local le = if s.bram and t > RZUT and t < LAD then sin(pi * clamp((t - RZUT) / (LAD - RZUT), 0, 1)) ^ 0.6 else 0
+	if le > 0.01 then
+		s.slad:pokaz(G.Position, (s:_tor(max(RZUT, t - 0.09))), 1.5 * RP, 0.3, 0.55 * le, 0)
+	else
+		s.slad:schowaj()
+	end
+
 	-- orb: kula z łapką. Najpierw leci, potem jest bańką dookoła sylwetek, na końcu mały odlatuje do zagrody
 	local op, ore, okr, wid, leci = nil, 0, 0, 1, nil -- miejsce, promień, przezroczystość, widoczność dodatków, tor ogona
-	local RB = s.wysL * BANKA
+	local RB = BANKA
 	if t >= ORBT and t < SPAD then
 		op, leci = s:_orb(t), function(q) return s:_orb(q) end
 		ore = s.rO * mix(0.30, 1, sprezyscie(clamp((t - ORBT) / 0.36, 0, 1))) * (1 + 0.035 * sin((t - ORBT) * 11))
@@ -702,6 +767,7 @@ function O:_rysuj(t)
 	-- pył: lądowanie, szarpnięcia (po stronie, na którą się toczy), zniknięcie kapsuły, odsłonięcie, zniknięcie zwierzaka
 	local grupa = {}
 	local function pyl(t0, p, daleko, duzy, dl, strona) if t > t0 and t < t0 + dl then table.insert(grupa, { t0, p, daleko, duzy, dl, strona }) end end
+	if s.bram then pyl(ODB, s.B1, 1.0, 0.20, 0.30) end
 	pyl(LAD, s.C, 1.3, 0.26, 0.34)
 	for i, w in WST do pyl(w[1] + 0.08, s.C + s.R * (s.st * STRONA[i] * (0.5 + 0.3 * i)), 0.55 + 0.22 * i, 0.13 + 0.05 * i, 0.34, s.st * STRONA[i]) end
 	pyl(ODS, s.Q, 1.3, 0.22, 0.42)
@@ -723,16 +789,26 @@ function O:_rysuj(t)
 		p.CFrame = CF(z[2] + d * (z[3] * (0.45 + 0.55 * wyjscie(q, 3))) + Y * (r * 0.7 + 0.5 * q * (0.4 + los(j, 7))))
 	end
 
-	-- sylwetki w bańce
+	-- w bańce: na dole sylwetka, inna w każdym kroku, a nad nią jeden duży pytajnik
 	local jaki = if t >= SPAD and eo < 0 then (krok or s.kroki[1]).id else nil
+	local wejZ = 0
 	if jaki then
 		local z = s.syl[jaki]
 		local wej = sprezyscie(clamp((t - SPAD - 0.04) / 0.22, 0, 1))
 		local pod = if krok then exp(-11 * ek) else 0
-		z:rozmiar(max(0.05, 0.96 * wej * (1 + 0.14 * pod * (if nr == #s.kroki then 1.6 else 1) - 0.12 * napiecie)))
+		local ostatni = nr == #s.kroki
+		wejZ = wej
+		z:rozmiar(max(0.05, s.skS[jaki] * wej * (1 + 0.12 * pod * (if ostatni then 1.6 else 1) - 0.10 * napiecie)))
 		local dr = napiecie * 0.05
-		z:ustaw(CF(s.Q + s.R * (dr * sin(zg * 71)) + Y * (0.12 + 0.22 * pod)) * s.przod * KAT(0, -0.30 * s.st + 0.5 * pod * (if nr % 2 == 0 then 1 else -1), dr * 0.8 * sin(zg * 63)), { t = zg, oko = kam.Position })
+		z:ustaw(CF(s.Q + s.R * (dr * sin(zg * 71)) + Y * (0.12 + 0.20 * pod)) * s.przod * KAT(0, -0.30 * s.st + 0.45 * pod * (if nr % 2 == 0 then 1 else -1), dr * 0.8 * sin(zg * 63)), { t = zg, oko = kam.Position })
+		local k = PYT * wej * (1 + 0.16 * pod + 0.10 * napiecie)
+		local p = s.Q + Y * (0.12 + SYLW + 0.5 * PYT + 0.12 * pod + 0.04 * sin(zg * 3.4)) - s.R * (dr * sin(zg * 71))
+		s.znak.m.Size = s.znak.b * max(0.05, k)
+		local doK = ((kam.Position - p) * PLASKO).Unit
+		p += doK * 1.5 -- na przedniej ściance bańki: jest większy i nie barwi się od niej
+		s.znak.m.CFrame = CFrame.lookAlong(p, doK) * KAT(0, 0, 0.09 * sin(zg * 2.6) + 0.16 * pod * (if nr % 2 == 0 then 1 else -1))
 	end
+	krycie(s.znak.m, if wejZ > 0.02 then 0 else 1)
 	if s.bylS ~= jaki then
 		if s.bylS then s.syl[s.bylS]:pokaz(false) end
 		if jaki then s.syl[jaki]:pokaz(true, s.dom) end
@@ -887,49 +963,77 @@ function O:_rysuj(t)
 	end
 end
 
----------------------------------------------------------------- kamera: łuk do kapsuły, przejście na bańkę, odjazd przy odsłonięciu dużego, na końcu powrót do gracza
+---------------------------------------------------------------- kamera: siatka → kinowe zbliżenie → odskok przed rzutem → kapsuła → bańka → zwierzak → powrót do gracza
+-- Cały czas jest nad wolną murawą przed bramką, więc nie przelatuje przez siatkę, płot ani ozdoby.
+function O:kino() -- czarne pasy: 0–1, nil po początku
+	local s, t = self, self.t
+	if not s.bram or t >= LAD then return nil end
+	return gladko(0.78, 1.10, t) * (1 - gladko(ZAMACH + 0.06, RZUT + 0.02, t))
+end
 function O:kamera()
 	local s, t = self, self.t
-	local a = s.kam0
-	local p1, c1 = kadr(s, 1, gladko(0.5, OTW, t))
-	local p2, c2 = kadr(s, 2, gladko(s.SPAD, s.ODS, t))
-	local p3, c3, f3 = kadr(s, 3, 0)
+	local p, c, fov
 	local w2 = gladko(s.WYL - 0.10, s.SPAD + 0.22, t)
 	local w3 = gladko(s.ODS - 0.02, s.ODS + (if s.kk > 1.2 then 0.40 + 0.26 * #s.wzrost else 0.45), t)
-	local p, c = p1:Lerp(p2, w2):Lerp(p3, w3), c1:Lerp(c2, w2):Lerp(c3, w3)
+	local p1, c1, f1 = kadr(s, 1, gladko(LAD, OTW, t))
+	local p2, c2 = kadr(s, 2, gladko(s.SPAD, s.ODS, t))
+	local p3, c3, f3 = kadr(s, 3, 0)
+	p, c, fov = p1:Lerp(p2, w2):Lerp(p3, w3), c1:Lerp(c2, w2):Lerp(c3, w3), mix(f1, f3, w3)
 	c += Y * (0.9 * sin(pi * clamp((t - ORBT) / (s.SPAD - ORBT), 0, 1)) ^ 2) -- za orbem w powietrzu
-	-- drgnięcie: lądowanie, każde szarpnięcie, otwarcie i odsłonięcie rzadkiego
+	local w0 = if s.bram then gladko(ZAMACH, RZUT + 0.16, t) else 1
+	if w0 < 1 then
+		-- siatka: patrzy na piłkę i bramkarza i wyraźnie się od nich odsuwa, żeby zbliżenie miało się od czego odbić; zbliżenie: nisko, coraz bliżej, węższy kąt
+		local b = s.bram
+		local mx = 0.5 * (b.k1.X + (BR:PointToObjectSpace(s.B)).X)
+		local x = gladko(CHWYT + 0.10, STOI, t)
+		local pa, ca = V3(b.kamX, 5.4, 18.5 + 5.0 * gladko(0.05, 0.85, t)), V3(mix(mx, RZUCA.X, x), 2.6, mix(-0.4, RZUCA.Z, x))
+		local z = gladko(0.80, 1.28, t)
+		local bl = 9.4 - 1.0 * gladko(1.10, ZAMACH + 0.1, t)
+		local d = BR:VectorToObjectSpace((s.C + s.F * 9 - s.K2) * PLASKO).Unit
+		local pb, cb = RZUCA + d * bl + V3(-0.7, 2.2, 0), RZUCA + V3(0, 5.0, 0)
+		p, c = (BR * pa:Lerp(pb, z)):Lerp(p, w0), (BR * ca:Lerp(cb, z)):Lerp(c, w0)
+		fov = mix(mix(50, 40, z), fov, w0)
+	end
+	-- drgnięcie: rzut, odbicie, lądowanie, każde szarpnięcie, otwarcie i odsłonięcie rzadkiego
 	local d = 0
 	local function uderz(t0, sila)
 		local e = t - t0
 		if e > 0 and e < 0.4 then d += sila * exp(-12 * e) * sin(e * 46) end
 	end
-	uderz(LAD, 0.05)
+	if s.bram then uderz(ODB, 0.05) end
+	uderz(LAD, 0.06)
 	for i, w in WST do uderz(w[1] + 0.05, 0.03 + 0.025 * i) end
 	uderz(OTW, 0.04 + 0.015 * s.klasa)
 	if s.klasa >= 3 then uderz(s.ODS, 0.02 * s.klasa) end
-	p, c = p + Y * d, c + Y * (0.6 * d)
-	local w1 = gladko(0, s.WJAZD, t)
-	if w1 < 1 then -- dojazd po łuku dookoła kapsuły, żeby nie przejechać przez kotka
-		local k, r, h = dojazd(s, a, w1, s.dr)
-		p = s.C + V3(sin(k) * r, h + (p.Y - p1.Y), cos(k) * r)
-		c = (a.Position + a.LookVector * (a.Position - s.C).Magnitude):Lerp(c, gladko(0, 0.85 * s.WJAZD, t))
-	end
-	local fov = mix(50, f3, w3) - (if t > s.ODS then (0.6 + 0.35 * s.klasa) * exp(-7 * (t - s.ODS)) else 0)
-	local cf = CFrame.lookAt(p, c)
+	fov -= if t > s.ODS then (0.6 + 0.35 * s.klasa) * exp(-7 * (t - s.ODS)) else 0
+	local cf = CFrame.lookAt(p + Y * d, c + Y * (0.6 * d))
+	local od = if s.ciecie then 1 else gladko(s.t0, s.t0 + 0.72, t)
+	if od < 1 then cf, fov = s.kam0:Lerp(cf, od), mix(s.fov0, fov, od) end
 	local wr = if s.powrot then gladko(s.KY + 0.06, s.KON, t) else 0
 	if wr > 0 then
 		local q, f = s.powrot, nil
 		if type(q) == "function" then q, f = q() end
-		if q then cf, fov = cf:Lerp(q, wr), mix(fov, f or 50, wr) end
+		if q then -- prosto w tył, a nad kotkiem łukiem
+			local dl = (q.Position - cf.Position).Magnitude
+			cf, fov = cf:Lerp(q, wr) + Y * (min(5, 0.12 * dl) * sin(pi * wr)), mix(fov, f or 50, wr)
+		end
 	end
 	return cf, fov
+end
+-- „1 IN N” w tej chwili: na każdym kroku staje na jego liczbie, a potem przewija się do następnej; przed ostatnim krokiem prawie zawisa
+function O:_liczba(t, nr)
+	local a, b = self.kroki[nr], self.kroki[nr + 1]
+	if not b then return a.szansa end
+	local q = clamp((t - a.t) / (b.t - a.t), 0, 1)
+	local u = if nr == #self.kroki - 1 then 0.14 * wyjscie(q, 2) else clamp((q - 0.22) / 0.78, 0, 1) ^ 1.5
+	return floor(a.szansa + (b.szansa - a.szansa) * u + 1e-6)
 end
 
 local CZEKA_SCENA, CZEKA_PET = 5, 4 -- najdłuższe czekanie na siatki; potem gra idzie dalej bez nich
 function O:ustaw(dt)
 	local s = self
 	if s.po then return true end
+	if not s.gotowe then s:_bramkarz(s.t0) end -- stoi tam, gdzie skończył
 	if not s.gotowe then -- pierwsze użycie: siatki jeszcze się budują, scena czeka na pierwszej klatce
 		s.czeka += dt
 		if s.czeka > CZEKA_SCENA then
@@ -947,6 +1051,10 @@ function O:ustaw(dt)
 		tempo = if s.t < s.ODS then max(1, (s.ODS - s.tS) / 0.5) else max(1, (s.KON - max(s.ODS, s.tS)) / 0.95)
 	end
 	local t = s.t + dt * tempo
+	if s.szybkoP and not s.szybko and s.t < LAD then
+		s.tP = s.tP or s.t
+		t = min(LAD, s.t + dt * max(1, (LAD - s.tP) / 0.45)) -- ląduje co do klatki, choćby krok był długi
+	end
 	if s.t < s.ODS and t >= s.ODS and not s.pet and not s.bezPeta then -- zwierzak jeszcze się buduje: bańka drży dalej
 		s.brak += dt
 		if s.brak > CZEKA_PET then s.bezPeta = true else t = s.ODS - 0.001 end
@@ -958,7 +1066,14 @@ function O:ustaw(dt)
 	if nr > s.nrKroku then
 		s.nrKroku = nr
 		local k = s.kroki[nr]
-		if t < s.ODS then s.napis("tasma", { szansa = k.szansa, nazwa = "???", nr = nr, ile = #s.kroki, klasa = k.klasa }) end
+		s.liczba = k.szansa
+		if t < s.ODS then s.napis("tasma", { szansa = k.szansa, nr = nr, ile = #s.kroki, klasa = k.klasa }) end
+	elseif nr > 0 and t < s.ODS then
+		local n = s:_liczba(t, nr)
+		if n ~= s.liczba then
+			s.liczba, s.licznik.szansa = n, n
+			s.napis("licznik", s.licznik)
+		end
 	end
 	if t >= s.ODS and not s.bylWynik then
 		s.bylWynik = true

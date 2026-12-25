@@ -1,6 +1,8 @@
 """Podgląd otwierania notatnika poza Studio: kotek, książka, kamera i napisy z tych samych modułów co w grze.
-python -B narzedzia/podglad/podglad_notatnik.py <folder poza repo> <notes1|notes2|notes3> <strój> <skill> czasy... [--roz SZERxWYS] [--kol n] [--kat stopnie] [--szansa n] [--odp s] [--but id] [--kamera x,y,z,x,y,z] [--ruch 0-1] [--zamknij s] [--bez-ui]
-czasy mogą być zakresem od:do:co, np. 0:5.1:0.3. --odp: po ilu sekundach odpowiada serwer. --kamera: własny kadr w układzie kotka (skąd, na co).
+python -B narzedzia/podglad/podglad_notatnik.py <folder poza repo> <notes1|notes2|notes3> <strój> <skill> czasy... [--roz SZERxWYS] [--kol n] [--kat stopnie] [--szansa n] [--odp s] [--but id] [--kamera x,y,z,x,y,z] [--ruch 0-1] [--zamknij s] [--dotyk s] [--stary] [--bez-ui] [--migot]
+czasy mogą być zakresem od:do:co, np. 0:5.1:0.3. --odp: po ilu sekundach odpowiada serwer. --dotyk: kiedy gracz dotyka ekranu, żeby przyspieszyć. --stary: skill już był, bez NEW!. --kamera: własny kadr w układzie kotka (skąd, na co).
+--migot: zamiast planszy liczy, jaka część ekranu błyska częściej niż 3 razy na sekundę (czasy co 0.03 i --roz 240x140).
+Wypisuje chwile sceny (os), chwile dźwięków (DZWIEK) i ile elementów ekranu ruszało się naraz.
 Czas ujemny: chwila przed otwarciem, notatnik pod pachą (z --ruch kotek biegnie). Potrzebny node i program luau (narzedzia/bin)."""
 import json, math, os, re, subprocess, sys, time
 import numpy as np
@@ -189,7 +191,7 @@ local Skille, Katalog = require({ _mod = "Skille" }), require({ _mod = "Katalog"
 local SZER, WYS, PASEK = %(szer)d, %(wys)d, %(pasek)d
 shared.pasek = PASEK
 CurrentCamera.ViewportSize = { X = SZER, Y = WYS }
-local skala = math.clamp(math.min(WYS / 580, SZER / 960), 0.62, 1.6)
+local skala = math.clamp(math.min(WYS / 580, SZER / 960), %(skmin)s, 1.6)
 local swiat = nowy("Folder")
 local function plyta(x, z, sx, sz, k, y)
 	local p = nowy("Part")
@@ -216,10 +218,32 @@ ks.dom._p.AbsoluteSize, ks.dom._p.AbsolutePosition = Vector2.new(SZER, WYS - PAS
 ks.dom._p.Size = UDim2.fromScale(1, 1)
 print(("ZBUDOWANE, siatek %%d, trojkatow %%d"):format(LICZ.siatki, LICZ.trojkaty))
 local czasy = { %(czasy)s }
-local W = { skill = "%(skill)s", rzadkosc = Katalog.wg.SKILLE["%(skill)s"].rzadkosc, szansa = %(szansa)s, nowy = true }
-local RUCH, ODP, ZAM = %(ruch)s, %(odp)s, %(zamknij)s
+local W = { skill = "%(skill)s", rzadkosc = Katalog.wg.SKILLE["%(skill)s"].rzadkosc, szansa = %(szansa)s, nowy = %(nowy)s }
+local RUCH, ODP, ZAM, DOTYK = %(ruch)s, %(odp)s, %(zamknij)s, %(dotyk)s
+local TERAZ, NAJ, NAJT, BYLO = 0, 0, 0, {}
+ks.dzwiek = function(co, klasa, i) print(("DZWIEK|%%.3f|%%s|%%s|%%s"):format(TERAZ, co, tostring(klasa), tostring(i))) end
+local function ruchome() -- ile elementów ekranu zmieniło miejsce, obrót albo rozmiar od poprzedniej klatki (dzieci jadą z rodzicem)
+	local n = 0
+	local function idz(o)
+		for _, d in o._dz do
+			if d.Position and d._p.Visible ~= nil then
+				if d.Visible then
+					local s = d:FindFirstChildOfClass("UIScale")
+					local k = ("%%.2f %%.3f %%.2f %%.3f %%.2f %%.2f %%.3f"):format(d.Position.X.Offset, d.Position.X.Scale, d.Position.Y.Offset, d.Rotation or 0, d.Size.X.Offset, d.Size.Y.Offset, if s then s.Scale else 1)
+					if BYLO[d] and BYLO[d] ~= k then n += 1 end
+					BYLO[d] = k
+					idz(d)
+				else
+					BYLO[d] = nil
+				end
+			end
+		end
+	end
+	idz(ks.dom)
+	if n > NAJ then NAJ, NAJT = n, TERAZ end
+end
 local wlasna = { %(kamera)s }
-local n, wyslane
+local n, wyslane, GOT
 local nr = 1
 local DT = 1 / 60
 local start = -1.2
@@ -227,6 +251,7 @@ local function kadr(t)
 	local kam, fov = CurrentCamera.CFrame, CurrentCamera.FieldOfView
 	if #wlasna == 6 then kam, fov = CK * CFrame.lookAt(v3(wlasna[1], wlasna[2], wlasna[3]), v3(wlasna[4], wlasna[5], wlasna[6])), 50 end
 	zrzut({ swiat, workspace }, t + 10, kam, fov)
+	if n and n.cc.Enabled then print(("S|%%.3f|%%.4f %%.4f %%.4f %%.4f %%.4f %%.4f"):format(t + 10, n.cc.Brightness, n.cc.Contrast, n.cc.Saturation, n.cc.TintColor.R, n.cc.TintColor.G, n.cc.TintColor.B)) end
 	if ks.dom.Visible then zrzutUI(t + 10, ks.dom, SZER, WYS, skala, PASEK) end
 end
 local LOB = CK * CFrame.new(0, 4.2, 0) * CFrame.Angles(0, math.rad(%(orbita)s), 0) * CFrame.Angles(math.rad(-22), 0, 0) * CFrame.new(0, 0, 25)
@@ -238,7 +263,11 @@ for k = 0, 9000 do
 		kot:ustaw(CK, { t = t + 20, dt = DT, bieg = RUCH, faza = t * 17, niesie = 1, ped = CK.LookVector * 17 * RUCH })
 		m:niesiony(kot.R)
 	else
-		if not n then n = Notatnik.graj({ m = m }) end
+		TERAZ = t
+		if not n then
+			n = Notatnik.graj({ m = m })
+			ks:otworz(n)
+		end
 		local s = n:ustaw(t + 20, DT, CK)
 		s.t, s.dt = t + 20, DT
 		kot:ustaw(CK, s)
@@ -246,12 +275,22 @@ for k = 0, 9000 do
 		CurrentCamera.CFrame, CurrentCamera.FieldOfView = n:kamera()
 		if t >= ODP and not wyslane then
 			wyslane = true
-			local za = n:wynik(W)
-			ks:notatnik(t + za, W, function() return n:skad() end, function() end)
-			print(("odpowiedz %%.2f, literki od %%.2f"):format(t, t + za))
+			n:wynik(W)
+			ks:wynik(W, function() end)
+			local o = n.os
+			print(("odpowiedz %%.2f, beben staje %%.2f, wybuch %%.2f, znaki siadaja %%.2f, liczba pelna %%.2f, przyciski %%.2f"):format(t, o.STAJE, o.WYBUCH, o.SIADA, o.PELNA, o.GUZIKI))
+		end
+		if DOTYK and t >= DOTYK then
+			DOTYK = nil
+			n:przyspiesz()
+		end
+		if ks.gotowe and not GOT then
+			GOT = true
+			print(("PRZYCISKI po %%.2f s"):format(t))
 		end
 		if ZAM and t >= ZAM and not n.zo then n:zamknij() ks:koniecNotatnika(false) end
 		ks:klatka(t)
+		ruchome()
 	end
 	buty:ustaw(kot.R)
 	while nr <= #czasy and t + DT / 2 >= czasy[nr] do
@@ -260,6 +299,7 @@ for k = 0, 9000 do
 	end
 	if SPRAWDZ and t >= 0 then SPRAWDZ(t, kot, m, n) end
 end
+print(("RUCHOME najwiecej %%d elementow ekranu naraz (po %%.2f s)"):format(NAJ, NAJT))
 '''
 
 
@@ -287,29 +327,33 @@ def sklej(o):
 
 
 def rob(folder, notes, stroj, skill, czasy, **op):
-    o = dict(szer=960, wys=540, pasek=0, kat="35", but="", szansa="0", odp="0.35", kamera="", ruch="0", zamknij="nil", orbita="150", dodatek="")
+    o = dict(szer=960, wys=540, pasek=0, kat="35", but="", szansa="0", odp="0.35", kamera="", ruch="0", zamknij="nil", dotyk="nil", nowy="true", orbita="150", skmin="0.62", dodatek="")
     o["bez-banera"] = False
     o.update(op)
     o.update(notes=notes, stroj=stroj, skill=skill, czasy=", ".join("%.3f" % c for c in czasy))
-    if o["szansa"] == "0":
-        o["szansa"] = {"dzwiek": "1.4", "klebek": "4", "czas": "37", "zycia": "357", "smok": "5000"}[skill]
+    if o["szansa"] == "0":  # taka sama liczba jak z serwera
+        o["szansa"] = 'require({ _mod = "Wzory" }).szansaSkilla("%s", "%s")' % (notes, skill)
     os.makedirs(folder, exist_ok=True)
     p, d = os.path.join(folder, "_n.luau"), os.path.join(folder, "_n.txt")
     open(p, "w", encoding="utf-8", newline="\n").write(sklej(o))
     b = P.luau(p, d)
     if b:
         print("BLAD", b[:3000])
-    ui, reszta, info = {}, [], []
+    ui, reszta, info, swiatlo = {}, [], [], {}
     for l in open(d, encoding="utf-8"):
         if l.startswith("U|"):
             _, t, e = l.split("|", 2)
             ui.setdefault(round(float(t) * 100), []).append(json.loads(e))
+        elif l.startswith("S|"):
+            _, t, e = l.split("|")
+            swiatlo[round(float(t) * 100)] = [float(v) for v in e.split()]
         else:
             reszta.append(l)
             if l[:2] not in ("P|", "B|", "M|", "F|", "E|"):
                 info.append(l.rstrip())
     open(d, "w", encoding="utf-8").writelines(reszta)
-    print("\n".join(info[-40:]))
+    if not o.get("cicho"):
+        print("\n".join(info[0 if o.get("wszystko") else -60:]))
     subprocess.run(["node", os.path.join(TU, "maluj.js"), d, folder, str(o["szer"]), str(o["wys"])], capture_output=True)
     im = []
     for c in czasy:
@@ -319,6 +363,8 @@ def rob(folder, notes, stroj, skill, czasy, **op):
             continue
         x = Image.open(f).convert("RGB")
         os.remove(f)
+        if nr in swiatlo:
+            x = przygas(x, swiatlo[nr])
         if nr in ui and not o.get("bez_ui"):
             ma = Malarz(x, GRAF)
             for e in ui[nr]:
@@ -326,6 +372,13 @@ def rob(folder, notes, stroj, skill, czasy, **op):
             x = ma.im
         im.append((c, x))
     return im
+
+
+def przygas(x, s):  # ColorCorrectionEffect: jasność, kontrast, nasycenie, odcień
+    a = np.asarray(x).astype(float) / 255 * np.array(s[3:6])
+    a = (a - 0.5) * (1 + s[1]) + 0.5 + s[0]
+    g = (a @ [0.299, 0.587, 0.114])[..., None]
+    return Image.fromarray((np.clip(g + (a - g) * (1 + s[2]), 0, 1) * 255).astype("uint8"))
 
 
 def plansza(im, kol, plik, skala=1.0):
@@ -342,10 +395,40 @@ def plansza(im, kol, plik, skala=1.0):
     print(plik, A.size)
 
 
+def migot(im):  # błysk = para przeciwnych zmian jasności o co najmniej 10%, gdy ciemniejszy stan jest poniżej 0.8 (WCAG 2.3.1); liczone w polach 10 × 10 pikseli
+    def jasnosc(x):
+        a = np.asarray(x.resize((x.width // 10, x.height // 10), Image.BOX)).astype(float) / 255
+        a = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+        return a @ [0.2126, 0.7152, 0.0722]
+    cz, L = [c for c, _ in im], np.stack([jasnosc(x) for _, x in im])
+    _, h, w = L.shape
+    zm = [[[] for _ in range(w)] for _ in range(h)]  # chwile zmian w każdym polu
+    for y in range(h):
+        for x in range(w):
+            v = L[:, y, x]
+            skraj, kier = v[0], 0
+            for i in range(1, len(v)):
+                if kier >= 0 and v[i] > skraj or kier <= 0 and v[i] < skraj:
+                    if kier != 0:
+                        skraj = v[i]
+                    elif abs(v[i] - v[0]) >= 0.1:
+                        kier, skraj = (1 if v[i] > v[0] else -1), v[i]
+                        zm[y][x].append(cz[i])
+                elif abs(v[i] - skraj) >= 0.1 and min(v[i], skraj) < 0.8:
+                    kier, skraj = -kier, v[i]
+                    zm[y][x].append(cz[i])
+    naj, kiedy = 0, 0
+    for t in cz:
+        ile = sum(1 for r in zm for p in r if sum(t <= q < t + 1 for q in p) > 6)
+        if ile / (h * w) > naj:
+            naj, kiedy = ile / (h * w), t
+    print("MIGOT najwiecej %.1f%% ekranu blyska czesciej niz 3 razy na sekunde (od %.2f s); srednia jasnosc %.2f-%.2f" % (100 * naj, kiedy, L.mean((1, 2)).min(), L.mean((1, 2)).max()))
+
+
 def main():
     a = sys.argv[1:]
-    op = {"--roz": "960x540", "--kol": "4", "--kat": "35", "--szansa": "0", "--odp": "0.35", "--but": "", "--kamera": "", "--ruch": "0", "--zamknij": "nil", "--orbita": "150", "--skala": "1", "--pasek": "0", "--plik": "plansza.jpg"}
-    flagi = {f: f in a for f in ("--bez-ui", "--bez-banera")}
+    op = {"--roz": "960x540", "--kol": "4", "--kat": "35", "--szansa": "0", "--odp": "0.35", "--but": "", "--kamera": "", "--ruch": "0", "--zamknij": "nil", "--dotyk": "nil", "--orbita": "150", "--skala": "1", "--pasek": "0", "--plik": "plansza.jpg"}
+    flagi = {f: f in a for f in ("--bez-ui", "--bez-banera", "--stary", "--migot")}
     a = [x for x in a if x not in flagi]
     for k in list(op):
         if k in a:
@@ -359,8 +442,12 @@ def main():
             czasy.append(float(c))
     sz, wy = map(int, op["--roz"].split("x"))
     t0 = time.time()
-    im = rob(a[0], a[1], a[2], a[3], czasy, szer=sz, wys=wy, bez_ui=flagi["--bez-ui"], **{"bez-banera": flagi["--bez-banera"]},
-             **{k[2:]: op[k] for k in ("--kat", "--szansa", "--odp", "--but", "--kamera", "--ruch", "--zamknij", "--orbita")}, pasek=int(op["--pasek"]))
+    im = rob(a[0], a[1], a[2], a[3], czasy, szer=sz, wys=wy, bez_ui=flagi["--bez-ui"], nowy="false" if flagi["--stary"] else "true", skmin="0" if flagi["--migot"] else "0.62", **{"bez-banera": flagi["--bez-banera"]},
+             **{k[2:]: op[k] for k in ("--kat", "--szansa", "--odp", "--but", "--kamera", "--ruch", "--zamknij", "--dotyk", "--orbita")}, pasek=int(op["--pasek"]))
+    if flagi["--migot"]:
+        migot(im)
+        print("%.1f s" % (time.time() - t0))
+        return
     plansza(im, int(op["--kol"]), os.path.join(a[0], op["--plik"]), float(op["--skala"]))
     print("%.1f s" % (time.time() - t0))
 

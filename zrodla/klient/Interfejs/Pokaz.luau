@@ -28,7 +28,7 @@ function P.nowy(gui, swiat)
 	s.kapT = B.napis(s.kapO, { Text = "", Position = US(0.5, 0.22), Size = US(1, 0.40), Obrys = 6 })
 	s.kapN = B.napis(s.kapO, { Text = "", Position = US(0.5, 0.55), Size = US(1, 0.23), Obrys = 4 })
 	s.kapD = B.napis(s.kapO, { Text = "", Position = US(0.5, 0.79), Size = US(1, 0.17), Obrys = 3, TextColor3 = B.ZIELEN })
-	s.kapW = B.napis(s.kapO, { Text = "NEW!", Position = US(0.90, 0.40), Size = UO(110, 42), Obrys = 4, Rotation = 12, TextColor3 = B.ZIELEN, Visible = false })
+	s.kapW = B.napis(s.kapO, { Text = "NEW!", Size = UO(110, 42), Obrys = 4, Rotation = 12, TextColor3 = B.ZIELEN, Visible = false })
 	s.kapSk = B.nowy("UIScale", {}, s.kapT)
 	return s
 end
@@ -111,24 +111,47 @@ end
 -- ta sama barwa co orb: klasa liczby N w strefie, z której jest zwierzak
 local function barwaSzansy(strefa, n) return Okna.KLASY[Wzory.klasaSzansy(strefa, n)] end
 P.barwaSzansy = barwaSzansy
--- wywołuje Otwieranie: "tasma" { szansa, nazwa }, "wynik" pet, "koniec"; strefa zwierzaka jest potrzebna przy taśmie, wynik ma ją w swoim id
+-- czarne pasy kinowego zbliżenia i dotknięcie ekranu, które przyspiesza początek; x: 0–1, nil chowa
+function P:kino(x)
+	local k = self.kinoG
+	if not x then
+		if k and k.Enabled then k.Enabled = false end
+		return
+	end
+	if not k then
+		k = B.nowy("ScreenGui", { Name = "Kino", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.None, ClipToDeviceSafeArea = false, DisplayOrder = 1, Enabled = false }, nil)
+		local guzik = B.nowy("TextButton", { Name = "Dotknij", Size = US(1, 1), Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Selectable = false }, k)
+		self.kinoP = {}
+		for i = 0, 1 do self.kinoP[i + 1] = B.nowy("Frame", { Name = "Pas" .. i, AnchorPoint = V2(0, i), Position = US(0, i), Size = US(1, 0), BackgroundColor3 = RGB(0, 0, 0), BorderSizePixel = 0 }, k) end
+		B.akcja(B.konteksty.Scena, "Dotknij", {}, guzik):Connect(function() if self.naDotyk then self.naDotyk() end end)
+		k.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+		self.kinoG = k
+	end
+	if not k.Enabled then k.Enabled = true end
+	for _, p in self.kinoP do p.Size = US(1, 0.115 * x) end
+end
+-- wywołuje Otwieranie: "tasma" { szansa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się do następnej, "wynik" pet, "koniec";
+-- strefa zwierzaka jest potrzebna przy taśmie, wynik ma ją w swoim id
 function P:kapsula(co, dane, strefa)
 	if co == "koniec" then
 		self.kapO.Visible = false
 		return
 	end
 	self.kapO.Visible = true
-	local n = dane.szansa or 1
+	self.kapO.Position = U2(0.5, 0, 0, 12 - 44 / self.skala()) -- w pasku Robloxa na środku nic nie ma, a na telefonie napisy nie wchodzą na zwierzaka
+	local n = dane.szansa or 1 -- napis jest ten sam co w plecaku i notatniku
 	strefa = if co == "wynik" then Katalog.wg.PETY[dane.id].strefa else strefa
 	self.kapT.Text, self.kapT.TextColor3 = Wzory.napisSzansy(n):upper(), if strefa then barwaSzansy(strefa, n) else B.BIEL
-	if co == "tasma" then
-		self.kapN.Text, self.kapN.TextColor3, self.kapD.Text, self.kapW.Visible = dane.nazwa or "???", B.BIEL, "", false
+	if co == "licznik" then return end
+	if co == "tasma" then -- pod liczbą nic: w bańce jest pytajnik i sylwetka
+		self.kapN.Text, self.kapD.Text, self.kapW.Visible = "", "", false
 		self.kapSk.Scale = 1.10
 		self.kapPuls = os.clock()
 	else
 		self.kapN.Text, self.kapN.TextColor3 = Okna.nazwaPeta(dane), Okna.WAR[dane.wariant]:Lerp(B.BIEL, 0.2)
 		self.kapD.Text = "+" .. Liczby.skrot(dane.dochod) .. " PAWS / SEC"
 		self.kapW.Visible = dane.nowy == true
+		self.kapW.Position = U2(0.5, B.szerokosc(self.kapT.Text, 76) / 2 + 66, 0.20, 0) -- tuż za liczbą; na końcu nazwy zasłaniało jej litery
 		self.kapPuls = nil
 		B.podskok(self.kapT, 1.7)
 		B.podskok(self.kapN, 0.4)

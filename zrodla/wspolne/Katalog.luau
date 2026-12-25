@@ -98,6 +98,10 @@ K.ROZMIARY = {
 
 K.GRACZ = { szybkosc = 17 } -- studów na sekundę bez butów
 K.TRENING = { odstep = 0.9 } -- sekundy między kopnięciami
+-- próba przy bramce („skill check”): co = ile kopnięć pada między jednym klikiem a następnym; po trafieniu `podwojne` kolejnych kopnięć daje `razy` tyle siły i postępu poziomu
+-- (tyle, ile trwa najdłuższa przerwa, więc kto trafia zawsze, ma ×2 bez dziur); czas = sekundy na obieg koła; pole = jaką część koła zajmuje złote pole, luz = o ile dalej klik się jeszcze liczy;
+-- latwa = pierwsza próba, po `ile` trafieniach robi się zwykła
+K.TRENING.proba = { co = { 4, 6 }, podwojne = 6, razy = 2, czas = 1.1, pole = 0.24, luz = 0.025, latwa = { ile = 2, czas = 1.9, pole = 0.36 } }
 K.POZIOM = { xp = 10, przyrost = 5, sila = 0.01 } -- kopnięcia do 2. poziomu, o ile więcej na każdy następny, dodatek do siły za poziom
 -- odstep: najmniej sekund między strzałami (od tylu sekund po strzale liczy się też nowy bieg); zapas: o ile serwer wybacza różnice w pomiarze drogi
 K.STRZAL = { odstep = 3, zapas = 1.1, sekundy = 0.75 }

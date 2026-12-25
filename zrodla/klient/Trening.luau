@@ -1,5 +1,6 @@
 -- Trening w lobby: kotek stawia bramkę, staje naprzeciwko i sam w nią kopie. Każde kopnięcie zgłasza serwerowi init.client.
 -- Wszystko w układzie lobby (Swiat.lobby()). Rytm: zamach → kop → piłka w siatce → odbita wraca pod łapę.
+-- Koło próby („PERFECT! ×2”) rysuje Interfejs/Proba.luau; stąd bierze chwilę następnego kopnięcia (nastepny) i swoje miejsce w świecie (miejsca).
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
 local Swiat = require(Crycket:WaitForChild("Swiat"))
@@ -14,7 +15,7 @@ local RP = Boisko.RP
 local T = {}
 T.__index = T
 local DAL, PILKA = 9.5, 2.0 -- bramka i piłka przed kotkiem
-local KOP, LOT, WRACA = 0.36, 0.20, 0.42 -- chwile w cyklu (s)
+local START, KOP, LOT, WRACA = 0.45, 0.36, 0.20, 0.42 -- najpierw spada bramka; chwile w cyklu (s)
 
 local function gladko(a, b, x)
 	local u = math.clamp((x - a) / (b - a), 0, 1)
@@ -27,6 +28,14 @@ function T.nowy(rodzic)
 	s.pilka = S.pilka()
 	s.pilka.Size *= 2 * RP
 	s.pilka.Name, s.pilka.Parent = "Pilka", dom
+	-- złote iskry przy podwójnych kopnięciach: zwykła cząstka wbudowana w Roblox (domyślny obrazek)
+	local i = Instance.new("ParticleEmitter")
+	i.Name, i.Enabled, i.Rate, i.Lifetime, i.Speed = "Zlote", false, 16, NumberRange.new(0.35, 0.7), NumberRange.new(2, 5)
+	i.SpreadAngle, i.Acceleration, i.LightEmission = Vector2.new(180, 180), V3(0, 5, 0), 0.5
+	i.Color = ColorSequence.new(Color3.fromRGB(255, 214, 84), Color3.fromRGB(255, 160, 40))
+	i.Size = NumberSequence.new(0.75, 0)
+	i.Parent = s.pilka
+	s.iskry = i
 	return s
 end
 local function wolne(p, d) -- czy na bramkę jest tu miejsce
@@ -65,14 +74,21 @@ function T:model(id)
 end
 function T:stop()
 	self.trwa = false
+	self:zloto(false)
 	self.dom.Parent = nil
 end
+function T:nastepny() return self.od + START + self.kopy * Katalog.TRENING.odstep + KOP end -- chwila następnego kopnięcia
+function T:miejsca() -- w świecie: środek koła próby (między kotkiem a piłką), leżąca piłka i jej promień
+	local C = Swiat.lobby()
+	return C * (self.p + self.d * (0.5 * PILKA) + V3(0, 2.6, 0)), C * (self.p + self.d * PILKA + V3(0, RP, 0)), RP
+end
+function T:zloto(tak) if self.iskry.Enabled ~= tak then self.iskry.Enabled = tak end end
+function T:blysk() self.iskry:Emit(18) end
 -- → { zamach, kop, skok }, czy właśnie padło kopnięcie, punkt siatki w świecie (gdy piłka właśnie doleciała)
 function T:ustaw(t)
 	local C = Swiat.lobby()
 	local e = t - self.od
 	local okres = Katalog.TRENING.odstep
-	local start = 0.45 -- najpierw spada bramka
 	local przod = CFrame.lookAlong(self.p, self.d)
 	local bram = CFrame.lookAlong(self.p + self.d * DAL, -self.d) * KAT(0, pi, 0) -- otwarta strona (+Z) do kotka
 	local spad = if e < 0.35 then 9 * (1 - (e / 0.35) ^ 2) else 0.35 * exp(-6 * (e - 0.35)) * math.abs(cos(18 * (e - 0.35)))
@@ -84,7 +100,7 @@ function T:ustaw(t)
 		for _, c in m.cz do c.m.CFrame = cf end
 	end
 	local w = { zamach = 0, kop = 0, skok = 0 }
-	local x = e - start
+	local x = e - START
 	local kopnal, trafil = false, nil
 	local lezy = self.p + self.d * PILKA + V3(0, RP, 0)
 	local pil, obr = lezy, 0

@@ -41,8 +41,13 @@ end
 
 function Stan.trening(g)
 	local s = g.stan
-	Stan.ustaw(g, "sila", min(NAJWIECEJ, s.sila + W.zaKopniecie(s)))
-	local xp, poziom = s.xp + 1, s.poziom
+	local razy = 1
+	if s.podwojne > 0 then -- po trafionej próbie (Akcje.luau: traf)
+		razy = K.TRENING.proba.razy
+		Stan.ustaw(g, "podwojne", s.podwojne - 1)
+	end
+	Stan.ustaw(g, "sila", min(NAJWIECEJ, s.sila + razy * W.zaKopniecie(s)))
+	local xp, poziom = s.xp + razy, s.poziom
 	while xp >= W.xpMax(poziom) do
 		xp -= W.xpMax(poziom)
 		poziom += 1
@@ -139,9 +144,11 @@ function Stan.nowy(los)
 			notesy = {}, skille = {}, skill = "zwykly",
 			zagroda = {}, plecak = {}, miejsca = K.MIEJSCA, nrZagrody = 0, strefa = false, dochod = 0,
 			odkryte = {}, gole = 0,
+			podwojne = 0, -- ile następnych kopnięć liczy się podwójnie; nie trafia do zapisu
 		},
 		zmiany = {}, uid = 0, reszta = 0, los = los,
 		tempo = {}, bieg = { od = 0, droga = 0 }, strzalOd = 0,
+		odTrafu = 0, -- kopnięcia od ostatniej trafionej próby
 	}
 	for _, b in K.BRAMKI do
 		if b.cena == 0 then g.stan.bramki[b.id] = true end

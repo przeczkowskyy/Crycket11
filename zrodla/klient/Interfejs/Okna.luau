@@ -154,7 +154,7 @@ local function szanse(rodzic, n, px, y, krok)
 		local w = n.szanse[k.id]
 		if w and w > 0 then
 			B.obraz(rodzic, Skille.A[k.id].ikona, { AnchorPoint = V2(0, 0.5), Position = UO(px, y), Size = UO(32, 32), ZIndex = 2 })
-			B.napis(rodzic, { Text = tostring(floor(w * 100 + 0.5) / 100) .. "%", AnchorPoint = V2(0, 0.5), Position = UO(px + 34, y), Size = UO(krok - 38, 18), Obrys = 2.5, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 2, TextColor3 = Katalog.RZADKOSCI[k.rzadkosc].kolor:Lerp(B.BIEL, 0.45) })
+			B.napis(rodzic, { Text = tostring(floor(w * 100 + 0.5) / 100) .. "%", AnchorPoint = V2(0, 0.5), Position = UO(px + 35, y), Size = UO(krok - 39, 21), Obrys = 2.5, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 2, TextColor3 = Katalog.RZADKOSCI[k.rzadkosc].kolor:Lerp(B.BIEL, 0.45) })
 			px += krok
 		end
 	end
@@ -176,7 +176,10 @@ function O:_sklepNotesow()
 	end
 	return #Katalog.NOTATNIKI
 end
-function O:pusto(t) B.napis(self.lista, { Name = "Pusto", Text = t, Position = UO(LISTA / 2, 96), Size = UO(600, 28), Obrys = 3, TextColor3 = RGB(206, 190, 255) }) end
+function O:pusto(t, y, ikona) -- zachęta zamiast kafelków albo pod nimi
+	local n = B.napis(self.lista, { Name = "Pusto", Text = t, Position = UO(LISTA / 2 + (if ikona then 26 else 0), y or 96), Size = UO(640, 26), Obrys = 3, TextColor3 = RGB(206, 190, 255) })
+	if ikona then B.obraz(n, ikona, { Position = U2(0.5, -B.szerokosc(t, 26) * 0.54 - 40, 0.5, 0), Size = UO(60, 60) }) end
+end
 local function nazwaPeta(p)
 	local w, r = Katalog.wg.WARIANTY[p.wariant], Katalog.wg.ROZMIARY[p.rozmiar]
 	return (if r.nazwa ~= "" then r.nazwa .. " " else "") .. (if w.nazwa ~= "" then w.nazwa .. " " else "") .. Katalog.wg.PETY[p.id].nazwa:upper()
@@ -185,15 +188,14 @@ O.nazwaPeta = nazwaPeta
 O.WAR, O.KLASY = WAR, KLASY
 
 ---------------------------------------------------------------- plecak: co leży w zakładce
--- rzecz: { id, ikona, barwa, stat, statI (ikona obok), rog (napis u góry), rogB, zal, brak (kłódka), odcien (barwa obrazka) } i to, czego potrzebuje opis: k, n, b, p, ile, z
+-- rzecz: { id, ikona, barwa, stat, statI (ikona obok), rog (napis u góry), rogB, zal, odcien (barwa obrazka) } i to, czego potrzebuje opis: k, n, b, p, ile, z
 local RZ = {}
-function RZ.skille(st) -- najmocniejsze pierwsze
+function RZ.skille(st) -- tylko zdobyte, najmocniejsze pierwsze; zwykłe kopnięcie ma każdy
 	local w = {}
 	for nr = #Katalog.SKILLE, 1, -1 do
 		local k = Katalog.SKILLE[nr]
-		local rz = Katalog.RZADKOSCI[k.rzadkosc]
-		local brak = not k.zawsze and (st.skille[k.id] or 0) == 0
-		table.insert(w, { id = k.id, k = k, ikona = Skille.A[k.id].ikona, barwa = rz.kolor, brak = brak, zal = (st.skill or "zwykly") == k.id, stat = "×" .. tostring(k.szczescie), statI = "koniczyna" })
+		if not k.zawsze and (st.skille[k.id] or 0) == 0 then continue end
+		table.insert(w, { id = k.id, k = k, ikona = Skille.A[k.id].ikona, barwa = Katalog.RZADKOSCI[k.rzadkosc].kolor, zal = (st.skill or "zwykly") == k.id, stat = "×" .. tostring(k.szczescie), statI = "koniczyna" })
 	end
 	return w
 end
@@ -242,7 +244,6 @@ function O:_nowyKafel(nr)
 	x.sti = B.obraz(x.b, "moneta", { Size = UO(25, 25), ZIndex = 4 })
 	x.rog = B.napis(x.b, { Text = "", AnchorPoint = V2(0, 0), Position = UO(7, 4), Size = UO(70, 17), Obrys = 2.5, ZIndex = 4, TextXAlignment = Enum.TextXAlignment.Left })
 	x.pt = B.obraz(x.b, "ptaszek", { Position = UO(84, 14), Size = UO(32, 32), ZIndex = 5 })
-	x.kl = B.obraz(x.b, "klodka", { Position = UO(49, 37), Size = UO(40, 40), ZIndex = 5 })
 	x.b.Activated:Connect(function() if x.w then self:wybierz(x.w.id) end end)
 	return x
 end
@@ -267,9 +268,9 @@ function O:_przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie
 			if x.w == w then continue end
 			x.w = w
 			x.b.Position, x.b.Visible = UO(3 + KAF_X * (q - 0.5), KAF_Y * r + KAF_Y / 2 + 1), true
-			x.b.ImageColor3 = if w.brak then Color3.new(w.barwa.R * 0.58, w.barwa.G * 0.56, w.barwa.B * 0.62) else w.barwa
+			x.b.ImageColor3 = w.barwa
 			B.dajObraz(x.ik, w.ikona)
-			x.ik.ImageColor3 = if w.brak then RGB(96, 84, 140) else w.odcien or B.BIEL
+			x.ik.ImageColor3 = w.odcien or B.BIEL
 			local lewy = if w.statI then 27 else 0
 			local szer = min(88 - lewy, B.szerokosc(w.stat, 21))
 			x.st.Text, x.st.TextColor3 = w.stat, w.statB or B.BIEL
@@ -279,8 +280,8 @@ function O:_przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie
 				B.dajObraz(x.sti, w.statI)
 				x.sti.Position = UO(49.5 - szer / 2 - 1, 74)
 			end
-			x.rog.Text, x.rog.TextColor3, x.rog.Size = w.rog or "", w.rogB or B.BIEL, UO(if w.zal then 60 else 84, 17)
-			x.pt.Visible, x.kl.Visible = w.zal == true, w.brak == true
+			x.rog.Text, x.rog.TextColor3, x.rog.Size = w.rog or "", w.rogB or B.BIEL, UO(86, 17)
+			x.pt.Visible, x.pt.Position = w.zal == true, UO(84, if B.szerokosc(x.rog.Text, 17) > 56 then 34 else 14) -- długi napis u góry zostaje cały, ptaszek schodzi pod niego
 		end
 	end
 end
@@ -333,15 +334,6 @@ function OPIS.skille(s, w)
 		s:_wiersz(18, 56, { { nil, "NO SKILL, JUST A GOOD OLD KICK", 420 } })
 	else
 		s:_wiersz(16, 56, { { "koniczyna", "×" .. tostring(k.szczescie) .. " LUCK", 104 }, { "kop", "+" .. skrot(k.sila) .. " POWER", 140 }, { nil, rz.nazwa, 130, barwa } })
-	end
-	if w.brak then -- najlepszy notatnik na ten skill
-		local n, p = nil, math.huge
-		for _, x in Katalog.NOTATNIKI do
-			if (x.szanse[k.id] or 0) > 0 and Wzory.szansaSkilla(x, k.id) < p then n, p = x, Wzory.szansaSkilla(x, k.id) end
-		end
-		B.napis(s.info, { Text = n.nazwa:upper(), Position = UO(630, 25), Size = UO(190, 19), Obrys = 2.5, ZIndex = 2, TextColor3 = B.BLEKIT })
-		B.napis(s.info, { Text = Wzory.napisSzansy(p):upper(), Position = UO(630, 55), Size = UO(190, 25), Obrys = 3, ZIndex = 2, TextColor3 = B.ZLOTO })
-		return "??? " .. rz.nazwa .. " SKILL", barwa
 	end
 	return k.nazwa:upper(), barwa, "skille"
 end
@@ -421,7 +413,12 @@ function O:odswiez()
 	self:_monety()
 	if plecak then
 		self.rzeczy = RZ[self.zakl](self.st)
-		if #self.rzeczy == 0 then self:pusto(PUSTO[self.zakl]) end
+		if #self.rzeczy == 0 then
+			self:pusto(PUSTO[self.zakl])
+		elseif self.zakl == "skille" and #self.rzeczy == 1 then -- sam zwykły strzał: skąd wziąć nowe
+			local n = self.st.notesy[1]
+			self:pusto((if n then "OPEN YOUR NOTEBOOK" else "BUY A NOTEBOOK") .. " TO GET A NEW SKILL!", KAF_Y + 50, n or "notes1")
+		end
 		self.lista.CanvasSize = UO(0, ceil(#self.rzeczy / W_RZEDZIE) * KAF_Y + 2)
 		self:_przewin()
 		self:_opis()
@@ -476,7 +473,7 @@ function O:otworz(co, zakl) -- "buty" | "bramki" | "notatniki" | "plecak"
 	self.tytul.Text, self.uwaga.Text = TYTULY[co], ""
 	local pl = co == "plecak"
 	for _, b in self.zakladki do b.Visible = pl end
-	self.lista.Position, self.lista.Size = UO(64, if pl then 148 else 114), UO(LISTA, if pl then 195 else 314)
+	self.lista.Position, self.lista.Size = UO(64, if pl then 148 else 114), UO(LISTA, if pl then 2 * KAF_Y + 2 else 314)
 	self.zazn.Visible, self.info.Visible = false, false
 	for _, x in self.kafle do x.w, x.b.Visible = nil, false end
 	for _, x in self.lista:GetChildren() do if x:GetAttribute("Karta") or x.Name == "Pusto" then x:Destroy() end end

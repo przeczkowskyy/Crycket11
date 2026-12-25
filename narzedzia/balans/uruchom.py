@@ -3,6 +3,7 @@
 """Uruchamia poza Studio prawdziwe moduły gry (Katalog, Wzory, serwer) razem ze skryptem próby.
 
 python -B narzedzia/balans/uruchom.py symulacja [ile_ziaren = 60] [godziny = 24] [tempo]   # „tempo”: bez porównania stylów
+python -B narzedzia/balans/uruchom.py symulacja 60 24 proby   # ile daje trafianie w próby przy bramce
 python -B narzedzia/balans/uruchom.py testy
 """
 import os, subprocess, sys, tempfile

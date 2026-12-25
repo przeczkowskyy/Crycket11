@@ -5,7 +5,7 @@
 --   Zwierzak: losujemy od najrzadszego. Zwierzak „1 in N” wypada z szansą S/N (najwyżej 1); gdy nie wypadnie żaden rzadszy, zostaje najzwyklejszy.
 --             Szczęście ×10 daje więc legendę dziesięć razy częściej.
 --   Wariant i wielkość: tak samo, ale działa tylko S^WYKLADNIK (K.LOSOWANIE), czyli dużo słabiej: przy ×100 kilka razy częściej, nie sto.
--- POKAZYWANA SZANSA „1 in N” jest zawsze BAZOWA: dokładna szansa na taki rodzaj, wariant i wielkość razem przy szczęściu ×1.
+-- POKAZYWANA SZANSA „1 in N” jest zawsze BAZOWA: szansa na taki rodzaj, wariant i wielkość razem przy szczęściu ×1, zaokrąglona do najbliższej całkowitej (jedenNa).
 --   Ten sam zwierzak ma więc zawsze ten sam napis, można go porównać z cudzym, a większe szczęście widać po tym, że wypadają większe liczby.
 --   Szansę przy konkretnym szczęściu daje ten sam wzór z czwartym argumentem.
 local K = require(script.Parent.Katalog)
@@ -114,17 +114,26 @@ function W.prawdopodobienstwo(id, wariant, rozmiar, szczescie)
 	local s = max(1, szczescie or 1)
 	return szansaZ(petyStrefy[K.wg.PETY[id].strefa], id, s) * szansaZ(K.WARIANTY, wariant, szWariantu(s)) * szansaZ(K.ROZMIARY, rozmiar, szRozmiaru(s))
 end
-local function jedenNa(p) -- poniżej 10 z jedną cyfrą po przecinku, żeby „1 in 1.4” nie udawało pewniaka
+local function jedenNa(p) -- najbliższa liczba całkowita, ale najmniej 2, gdy wynik nie jest pewny: 72% to „1 in 2”, nigdy „1 in 1”
 	if p <= 0 then return math.huge end
-	local n = 1 / p
-	return if n < 9.95 then floor(n * 10 + 0.5) / 10 else floor(n + 0.5)
+	return if p > 1 - 1e-9 then 1 else max(2, floor(1 / p + 0.5))
 end
 -- N z napisu „1 in N”
 function W.szansa(id, wariant, rozmiar, szczescie)
 	return jedenNa(W.prawdopodobienstwo(id, wariant or "zwykly", rozmiar or "normal", szczescie))
 end
+-- Zawsze liczba całkowita, także ze skrótem (Paweł 25.12): 12 345 → 12K, 1 234 567 → 1235K, 84 990 000 → 85M.
+-- Mniej niż 2 to „1 in ?”: tylko w czasie losowania, zanim liczba ruszy. Zwierzak ani skill nigdy tak nie wygląda, bo nic w grze nie jest pewne (pilnują tego testy).
+local LITERY = { [0] = "", "K", "M", "B", "T" }
 function W.napisSzansy(n)
-	return "1 in " .. (if n < 10 and n % 1 ~= 0 then string.format("%.1f", n) else Liczby.skrot(n))
+	n = floor(n + 0.5)
+	if n < 2 then return "1 in ?" end
+	local v, i = n, 0
+	while v >= Liczby.PROG and i < #LITERY do -- ten sam próg co w Liczby.skrot, tylko bez ułamków
+		i += 1
+		v = floor(n / 1000 ^ i + 0.5)
+	end
+	return "1 in " .. tostring(v) .. LITERY[i]
 end
 
 -- klasa całego zwierzaka 1–5 (nr z K.RZADKOSCI). Od niej zależy barwa orbu z kapsuły. Liczy się z tego samego N, które gracz widzi w napisie „1 in N”:

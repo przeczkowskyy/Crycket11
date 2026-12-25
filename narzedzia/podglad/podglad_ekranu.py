@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Podgląd ekranu gry (interfejs) bez Studio: uruchamia prawdziwe moduły Interfejs/* na namiastce GUI (gui.luau) i rysuje je z wgranych obrazów.
-PYTHONUTF8=1 python -B narzedzia/podglad/podglad_ekranu.py <scena.luau> <folder poza repo> [--plansza kolumny] [--tlo obraz.jpg]
+PYTHONUTF8=1 python -B narzedzia/podglad/podglad_ekranu.py <scena.luau> <folder poza repo> [--plansza kolumny] [--tlo obraz.jpg] [--lupa n]
 Scena to kod Luau: ma `Interfejs`, `Katalog`, `Wzory`, `ekran(szer, wys, dotyk)`, `klatki(ile)` i `zdjecie("nazwa")`; przykład: ekran_scena.luau obok.
+Przykłady: ekran_rozmiary.luau (HUD i plecak na trzech ekranach), ekran_pasek.luau (pasek poziomu z bliska: --lupa 3). --lupa: obrazy n razy większe niż ekran.
 Pokazuje układ, nachodzenie i czytelność. Nie pokazuje ruchu przycisków, świata 3D ani prawdziwych czcionek zastępczych Robloxa."""
 import json, os, subprocess, sys
 import numpy as np
@@ -42,11 +43,12 @@ def sklej(scena):
     out.append('''local Interfejs, Katalog, Wzory = require(INT), require(CR.Katalog), require(CR.Wzory)
 local function ekran(szer, wys, dotyk, pad)
 	EKRAN.w, EKRAN.h = szer, wys
+	EKRAN.bok, EKRAN.dol = if szer == 844 then 47 else 0, if szer == 844 then 21 else 0 -- 844 × 390: telefon z wcięciem
 	UIS.PreferredInput = if pad then "PreferredInput.Gamepad" elseif dotyk then "PreferredInput.Touch" else "PreferredInput.KeyboardAndMouse"
 	kamera.ViewportSize = Vector2.new(szer, wys)
 end
 local function klatki(ile) for _ = 1, ile or 60 do czas(1 / 60) Interfejs.klatka(T, 1 / 60) end end
-local function zdjecie(nazwa) zrzut(nazwa, { PG:FindFirstChild("Swiat"), PG:FindFirstChild("Crycket11") }) end''')
+local function zdjecie(nazwa) zrzut(nazwa, { PG:FindFirstChild("Kino"), PG:FindFirstChild("Swiat"), PG:FindFirstChild("Crycket11") }) end''')
     out.append(tekst(scena))
     return "\n".join(out)
 
@@ -177,6 +179,10 @@ def grafika(o, r, typ, ss, sc, w, h, c, a):
 
 def tlo(plotno, n, x, y, w, h, sk):
     r = n.get("rog")
+    if w > 4000 and not (r or n.get("gr") or n.get("ob")):  # przyciemnienie za oknem wystaje daleko poza ekran: wystarczy to, co widać
+        x2, y2 = min(x + w, plotno.width), min(y + h, plotno.height)
+        x, y = max(0, x), max(0, y)
+        w, h = x2 - x, y2 - y
     pr = min(w, h) * r[0] + r[1] * sk if r else 0
     pr = min(pr, w / 2, h / 2)
     ob = n.get("ob")
@@ -197,11 +203,17 @@ def tlo(plotno, n, x, y, w, h, sk):
     if n["bt"] < 1:
         l = Image.new("L", (W, H))
         ImageDraw.Draw(l).rounded_rectangle([m, m, m + w - 1, m + h - 1], pr, fill=round(255 * (1 - n["bt"])))
-        if n.get("gr"):
-            ts, vs = [q[0] for q in n["gr"]], [1 - q[1] for q in n["gr"]]
-            pas = np.interp(np.linspace(0, 1, H), ts, vs)[:, None]
-            l = Image.fromarray((np.asarray(l) * pas).astype(np.uint8), "L")
         k = Image.new("RGBA", (W, H), tuple(round(q * 255) for q in n["bc"]) + (0,))
+        gr = n.get("gr")
+        if gr:  # gradient idzie przez środek elementu, od krawędzi do krawędzi (jak w Robloxie)
+            si, co = np.sin(np.radians(gr["rot"])), np.cos(np.radians(gr["rot"]))
+            dl = min(w / max(1e-6, abs(co)), h / max(1e-6, abs(si)))
+            yy, xx = np.mgrid[0:H, 0:W]
+            tt = ((xx + 0.5 - m - w / 2) * co + (yy + 0.5 - m - h / 2) * si) / max(1, dl) + 0.5
+            l = Image.fromarray((np.asarray(l) * np.interp(tt, [q[0] for q in gr["a"]], [1 - q[1] for q in gr["a"]])).astype(np.uint8), "L")
+            if gr["c"]:
+                kk = np.dstack([np.interp(tt, [q[0] for q in gr["c"]], [q[1][i] for q in gr["c"]]) * n["bc"][i] * 255 for i in range(3)] + [np.zeros((H, W))])
+                k = Image.fromarray(kk.round().clip(0, 255).astype(np.uint8), "RGBA")
         k.putalpha(l)
         naloz(plotno, k, x - m, y - m)
 
@@ -263,14 +275,16 @@ def tlo_gry(w, h, plik=None):
 
 
 def main():
+    global S
     a = sys.argv[1:]
-    op = {"--plansza": "2", "--tlo": None}
+    op = {"--plansza": "2", "--tlo": None, "--lupa": "1"}
     for k in list(op):
         if k in a:
             i = a.index(k)
             op[k] = a[i + 1]
             del a[i:i + 2]
-    scena, out = a[0], a[1]
+    scena, out, lupa = a[0], a[1], int(op["--lupa"])
+    S = 2 * lupa
     os.makedirs(out, exist_ok=True)
     kod = os.path.join(out, "ekran_kod.luau")
     open(kod, "w", encoding="utf-8").write(sklej(scena))
@@ -287,6 +301,7 @@ def main():
         im = tlo_gry(w * S, h * S, op["--tlo"])
         for k in json.loads(j):
             rysuj(im, k)
+        w, h = w * lupa, h * lupa
         im = im.convert("RGB").resize((w, h), Image.LANCZOS)
         ImageDraw.Draw(im).text((w // 2 - 60, h - 12), nazwa, fill=(255, 0, 0))
         im.save(os.path.join(out, nazwa + ".png"))

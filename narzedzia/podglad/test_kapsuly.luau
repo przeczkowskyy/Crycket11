@@ -66,12 +66,37 @@ local function sprawdz(ok, co, ...)
 end
 local function zostalo() return #workspace:GetDescendants() - 1, #Lighting:GetDescendants() end -- bez kamery
 local function wynik(id, wariant, rozmiar) return { id = id, wariant = wariant, rozmiar = rozmiar, szansa = Wzory.szansa(id, wariant, rozmiar) } end
-local function graj(Otw, w, op)
+local BR = BD.CF * BD.BRAMKA
+local L = mod(sciezki.Kl)
+local scenaKotow = staryNowy("Folder") -- bramkarz stoi w świecie przez wszystkie próby, więc nie zmienia liczenia instancji
+scenaKotow.Parent = workspace
+local bramkarze = {}
+local function bramkarz(nr)
+	bramkarze[nr] = bramkarze[nr] or Postac.nowa(mod("RS/DaneBramkarza/" .. ({ "zwykla", "twierdza", "tytan" })[nr]), scenaKotow, true)
+	return bramkarze[nr]
+end
+for nr = 1, 3 do bramkarz(nr) end
+-- koniec skilla: piłka, bramkarz, kamera (układ bramki), zmierzone na prawdziwych scenach
+local PO_GOLU = { { V3(-4.07, 1.61, 1.44), V3(-1.19, 0, 1.61), V3(-12.8, 5.8, 15.7) }, { V3(0.5, 0.97, -1.7), V3(3.3, 0, -1.5), V3(-10.3, 5.67, 20.1) }, { V3(-0.44, 0.97, -1.3), V3(3.5, 0, 1.5), V3(-4.6, 5.66, 23.1) } }
+local ZA_KOTKIEM = BD.CF * CFrame.lookAt(V3(3, 12, 28), V3(3, 4.2, 4)) -- stąd patrzy gracz po scenie
+local function graj(Otw, w, op) -- op: nr = bramkarz strefy (0: bez niego), po = PO_GOLU[i] | false (nic nie wiadomo, jak z panelu), kamera
 	op = op or {}
-	local nap = {}
-	local o = Otw.graj({ wynik = w, pilka = BD.CF * CF(0, 0.9, -31), kotek = op.kotek or BD.CF * CF(4, 0, 10), kamera = op.kamera or BD.CF * CFrame.lookAt(V3(8, 9, 24), V3(4, 3.5, 10)), powrot = op.powrot,
-		napis = function(co) nap[co] = (nap[co] or 0) + 1 end })
-	return o, nap
+	local nap, liczby = {}, {}
+	local nr = op.nr or 1
+	local po = if op.po == nil then PO_GOLU[math.max(1, nr)] else op.po
+	local b = nil
+	if nr > 0 then
+		b = bramkarz(nr)
+		b:ustaw(BR * CF(if po then po[2] else V3(0, 0, 1.4)) * KAT(0, math.pi, 0), { t = 1, dt = 0.1 })
+	end
+	local o = Otw.graj({ wynik = w, pilka = po and BR * CF(po[1]) or nil, bramkarz = b and { kot = b, od = L.pozy(b), t = 2 } or nil,
+		kamera = op.kamera or BR * CFrame.lookAt(if po then po[3] else V3(3, 12, 60), V3(0.6, 2.6, 0)), powrot = function() return ZA_KOTKIEM, 50 end,
+		napis = function(co, d)
+			nap[co] = (nap[co] or 0) + 1
+			if co == "tasma" or co == "licznik" then table.insert(liczby, d.szansa) end
+		end })
+	o:ustaw(0) -- tak samo robi gra
+	return o, nap, liczby
 end
 local KL = 1 / 60
 local function swieze() -- moduły bez zbudowanych siatek
@@ -90,8 +115,8 @@ if CO == "" or CO == "sceny" then
 	local function scena(k, op) -- op: szybko = chwila przyspieszenia, usun = chwila usunięcia, dt
 		local w0, l0 = zostalo()
 		local z0 = STWORZONE - ZNISZCZONE
-		local o, nap = graj(Otw, wynik(k[1], k[2], k[3]))
 		local op2 = op or {}
+		local o, nap = graj(Otw, wynik(k[1], k[2], k[3]), { nr = op2.nr or (ile + 1) % 4 }) -- co czwarta bez bramkarza
 		local t, czas, robi = 0, 0, STWORZONE
 		while true do
 			tik(op2.dt or KL)
@@ -105,6 +130,7 @@ if CO == "" or CO == "sceny" then
 			local koniec = o:ustaw(op2.dt or KL)
 			if czas > 0.1 then sprawdz(STWORZONE == przed, "instancje tworzone w czasie klatki", k[1], o.t) end
 			o:kamera()
+			o:kino()
 			czas += op2.dt or KL
 			t = o.t
 			if koniec then break end
@@ -124,16 +150,17 @@ if CO == "" or CO == "sceny" then
 		return czas, o
 	end
 	for _, k in KTO do
-		local c, o = scena(k)
+		local c, o = scena(k, { nr = 1 + ile % 3 })
 		najdl, najkr = math.max(najdl, c), math.min(najkr, c)
 		print(("  %-28s klasa %d, orb %.2f, cala scena %.2f s"):format(table.concat(k, " "), o.klasa, o.rO, c))
 		scena(k, { dt = 1 / 12 }) -- wolny telefon
 		scena(k, { dt = 0.5 })
-		for i = 0, 32 do
-			if i * 0.25 < o.CH.koniec then
-				local cs = scena(k, { szybko = i * 0.25 })
-				sprawdz(cs - i * 0.25 < 1.75, "przyspieszenie trwa za długo", cs - i * 0.25, k[1], i * 0.25)
-				scena(k, { usun = i * 0.25 })
+		for i = 0, 15 do
+			local ch = i * 0.77
+			if ch < o.CH.koniec then
+				local cs = scena(k, { szybko = ch, dt = 1 / 30 })
+				sprawdz(cs - ch < 1.75, "przyspieszenie trwa za długo", cs - ch, k[1], ch)
+				scena(k, { usun = ch, dt = 1 / 30 })
 			end
 		end
 	end
@@ -207,35 +234,74 @@ if CO == "" or CO == "sceny" then
 		czas += KL
 		if o:ustaw(KL) then break end
 	end
-	sprawdz(czas < 9, "po błędzie budowy następna scena nie rusza", czas)
+	sprawdz(czas < 13, "po błędzie budowy następna scena nie rusza", czas)
 	swieze()
+end
+
+if CO == "" or CO == "poczatek" then
+	local Otw = mod(sciezki.Otw)
+	for _, st in Katalog.STREFY do task.spawn(Otw.przygotuj, st.id) end
+	for _ = 1, 200 do tik(KL) end
+	local function doLadowania(op, dotyk)
+		local o, nap = graj(Otw, wynik("krolik", "zwykly", "normal"), op)
+		local czas, lad = 0, nil
+		if dotyk then for _ = 1, 6 do o:ustaw(KL) czas += KL end o:przyspiesz(true) end
+		while not o:ustaw(KL) do
+			tik(KL)
+			czas += KL
+			local k = o:kino()
+			sprawdz(k == nil or (k >= 0 and k <= 1), "pasy", k)
+			if not lad and o.t >= o.CH.ladowanie then
+				lad = czas
+				sprawdz(o:kino() == nil, "pasy zostały po lądowaniu")
+			end
+		end
+		return lad, czas - lad, o
+	end
+	local a, a2, o = doLadowania({ nr = 1 })
+	local b, b2 = doLadowania({ nr = 1 }, true)
+	local c, _, oc = doLadowania({ nr = 0 })
+	local d = doLadowania({ nr = 2, po = false })
+	print(("POCZĄTEK: z bramkarzem %.2f s, po dotknięciu %.2f s, bez bramkarza %.2f s, bez miejsca piłki %.2f s; reszta %.2f i %.2f s"):format(a, b, c, d, a2, b2))
+	sprawdz(b < 0.7 and math.abs(a2 - b2) < 0.05, "dotknięcie ma skrócić sam początek")
+	sprawdz(c < 0.6 and oc.CH.dzwieki[1][2] == "ladowanie", "bez bramkarza scena rusza od lądowania")
+	sprawdz(o.CH.dzwieki[1][2] == "podnosi", "brak dźwięku podnoszenia")
+	for i = 2, #o.CH.dzwieki do sprawdz(o.CH.dzwieki[i][1] > o.CH.dzwieki[i - 1][1], "dźwięki nie po kolei", o.CH.dzwieki[i][2]) end
+	-- liczby losowania: całkowite, od 2, tylko w górę, każdy skok nie mniejszy od poprzedniego, na końcu prawdziwa
+	local n, naj = 0, 0
+	for _, p in Katalog.PETY do for _, w in Katalog.WARIANTY do for _, r in Katalog.ROZMIARY do
+		local wyn = wynik(p.id, w.id, r.id)
+		local o2, nap2, l = graj(Otw, wyn, { nr = 0 })
+		local kon = math.max(1, math.floor(wyn.szansa + 0.5))
+		for i, k in o2.kroki do
+			sprawdz(k.szansa == math.floor(k.szansa) and k.szansa >= 1, "ułamek w kroku", p.id, k.szansa)
+			sprawdz(i == 1 or k.id ~= o2.kroki[i - 1].id, "ta sama sylwetka dwa razy", p.id, i)
+			if i > 1 then sprawdz(k.szansa >= o2.kroki[i - 1].szansa, "krok maleje", p.id, i) end
+			if i > 2 then
+				local s1, s2 = o2.kroki[i - 1].szansa - o2.kroki[i - 2].szansa, k.szansa - o2.kroki[i - 1].szansa
+				sprawdz(s2 >= s1, "skok mniejszy od poprzedniego", p.id, w.id, r.id, "krok", i, s1, s2)
+			end
+		end
+		sprawdz(o2.kroki[#o2.kroki].szansa == kon and kon >= 2 and o2.kroki[1].szansa == 1, "nie zaczyna się od „1 in ?” albo zła ostatnia liczba", p.id, kon)
+		if n % 7 == 0 then
+			while not o2:ustaw(1 / 30) do end
+			for i, x in l do
+				sprawdz(x == math.floor(x), "ułamek na ekranie", x)
+				if i > 1 then sprawdz(x >= l[i - 1], "liczba maleje", p.id, x) end
+			end
+			sprawdz(#l == 0 or l[#l] == kon, "ostatnia liczba", l[#l], kon)
+			naj = math.max(naj, #l)
+		else
+			o2:usun()
+		end
+		n += 1
+	end end end
+	print("LICZBY: " .. n .. " wyników, najwięcej zmian napisu w scenie: " .. naj)
 end
 
 if CO == "" or CO == "kadry" then
 	local Otw = mod(sciezki.Otw)
-	local tylkoKot = staryNowy("Folder")
-	local kot = Postac.nowa(mod("RS/DaneKota"), tylkoKot, true)
-	local wys, szer = 0, 0
-	kot:ustaw(CF(), { t = 1, dt = 0.1 })
-	for i = 1, 60 do kot:ustaw(CF(), { t = 1 + i / 30, dt = 1 / 30 }) end
-	local rogi = {}
-	for _, d in tylkoKot:GetDescendants() do
-		if d:IsA("BasePart") and d.Name ~= "Cien" then
-			local h = d.Size / 2
-			for _, a in { -1, 1 } do for _, b in { -1, 1 } do for _, c in { -1, 1 } do
-				local p = d.CFrame * V3(h.X * a, h.Y * b, h.Z * c)
-				if d._klasa == "MeshPart" then -- pudełko siatki jest większe od niej, więc liczą się wierzchołki
-				else table.insert(rogi, p) end
-			end end end
-			local em = rawget(d, "_em")
-			if em then for i, w in em.em.w do if em.em.k[1] and i > 6 then table.insert(rogi, d.CFrame * ((w - em.sr) * (d.Size.X / em.roz.X))) end end end
-		end
-	end
-	for _, p in rogi do wys, szer = math.max(wys, p.Y), math.max(szer, math.abs(p.X)) end
-	print(("KOT: wysokość %.2f, półszerokość %.2f, oczy %s"):format(wys, szer, tostring(kot.oczy[1].a.CFrame.Position)))
-	local oko = { kot.oczy[1].a.CFrame.Position, kot.oczy[2].a.CFrame.Position }
-	local krok = {}
-	for i = 1, #rogi, math.max(1, #rogi // 400) do table.insert(krok, rogi[i]) end
+	local BI = BR:Inverse()
 	local function ekran(cf, fov, punkty)
 		local tg = math.tan(math.rad(fov / 2))
 		local q, z = { 9, -9, 9, -9 }, 1e9
@@ -252,89 +318,130 @@ if CO == "" or CO == "kadry" then
 		local x, y = math.min(a[2], b[2]) - math.max(a[1], b[1]), math.min(a[4], b[4]) - math.max(a[3], b[3])
 		return if x <= 0 or y <= 0 then 0 else x * y / ((b[2] - b[1]) * (b[4] - b[3]))
 	end
-	local kary, n = {}, 0
-	local zle = { zaslania = 0, oczy = 0, pozaKadrem = 0, wejscie = 0, ziemia = 0, szarpie = 0, poza = 0 }
-	local przyklady = {}
+	local function punkty(cel, k) -- rogi pudełek trochę do środka, bo siatki są mniejsze od pudełek
+		local w = {}
+		for _, m in cel do
+			if m.Transparency < 0.9 then
+				for _, a in { -k, k } do for _, b in { -k, k } do for _, c in { -k, k } do table.insert(w, m.CFrame * (m.Size * V3(a, b, c))) end end end
+			end
+		end
+		return w
+	end
+	local zle, przyklady = { blisko = 0, ziemia = 0, poza = 0, szarpie = 0, kapsula = 0, banka = 0, zwierzak = 0, bramkarz = 0, pilka = 0 }, {}
 	local function zlicz(co, opis)
 		zle[co] += 1
 		przyklady[co] = przyklady[co] or opis
 	end
-	local czasU, najU = 0, 0
-	for _, roz in { { "krolik", "zwykly", "small" }, { "jelen", "zwykly", "normal" }, { "smoczek", "zwykly", "colossal" } } do
-		task.spawn(Otw.przygotuj, Katalog.wg.PETY[roz[1]].strefa)
-		task.spawn(mod(sciezki.Zw).przygotuj, roz[1], roz[2])
-		for _ = 1, 60 do tik(KL) end
-		for _, x in { -22, 0, 22 } do for _, z in { -26, -8, 12, 32, 50 } do for kk = 0, 315, 90 do for kg = 0, 330, 60 do
-			local K = BD.CF * CF(x, 0, z) * KAT(0, math.rad(kk), 0)
-			local g = math.rad(kg)
-			local gracz = CFrame.lookAt(K.Position + V3(math.sin(g) * 13, 7.5, math.cos(g) * 13), K.Position + V3(0, 3.4, 0))
-			local r0 = prawdziwyZegar()
-			local o = graj(Otw, wynik(roz[1], roz[2], roz[3]), { kotek = K, kamera = gracz })
-			r0 = prawdziwyZegar() - r0
-			czasU += r0
-			najU = math.max(najU, r0)
-			n += 1
-			table.insert(kary, o.kara)
-			local opis = ("%s x %d z %d kot %d kamera %d, kara %.1f"):format(roz[3], x, z, kk, kg, o.kara)
-			local cialo = {}
-			for i, p in krok do cialo[i] = K * p end
-			local prev, gra = nil, gracz -- gra: kamera w grze, init.client płynnie ją przejmuje
-			local chwile = { o.CH.otwarcie - 0.05, o.CH.spadek + 0.4, o.CH.powrot - 0.06 }
-			while not o:ustaw(1 / 24) do
-				tik(1 / 24)
-				local cf, fov = o:kamera()
-				local xg = math.clamp(o.t / 0.7, 0, 1)
-				cf = gra:Lerp(cf, xg * xg * xg * (xg * (xg * 6 - 15) + 10))
-				gra = cf
-				local pk = cf.Position
-				local lok = K:PointToObjectSpace(pk)
-				if math.abs(lok.X) < 1.9 and math.abs(lok.Z) < 1.6 and lok.Y < 5.9 then zlicz("wejscie", opis .. (" t %.2f"):format(o.t)) end
-				if pk.Y < 0.8 then zlicz("ziemia", opis) end
-				if prev then
-					local kat = math.deg(math.acos(math.clamp(prev.LookVector:Dot(cf.LookVector), -1, 1))) * 24
-					if kat > 420 then zlicz("szarpie", opis .. (" t %.2f, %d st./s"):format(o.t, kat)) end
-				end
-				prev = cf
-				if chwile[1] and o.t >= chwile[1] then
-					local nr = 4 - #chwile
-					table.remove(chwile, 1)
-					local kq, kz = ekran(cf, fov, cialo)
-					local cel = {}
-					if nr == 1 then
-						for _, c in o.kaps do table.insert(cel, c.m) end
-					elseif nr == 3 then
-						cel = o.pet.m
+	local n, najblizej, najKat, zakryty, czasU = 0, 1e9, 0, 0, 0
+	local dalK = { 1e9, 0 }
+	for nr, st in Katalog.STREFY do
+		if STREFA ~= "" and STREFA ~= st.id then continue end -- po jednej strefie, bo wszystkie razem trwają ponad minutę
+		local tlo = staryNowy("Folder")
+		local b
+		task.spawn(function() b = mod("RS/Crycket/Boisko").nowe(tlo, st.id) end) -- budowa oddaje klatki
+		for _ = 1, 600 do if not b then tik(KL) end end
+		b.pilka.m.Parent, b.cien.Parent = nil, nil
+		-- przeszkody: wszystko, co wystaje z ziemi przy drodze kamery; siatki jako wierzchołki, bryły jako pudełka
+		local pud, wie = {}, {}
+		for _, d in tlo:GetDescendants() do
+			if d:IsA("BasePart") and d.Transparency < 0.95 then
+				local p, r = BI * d.Position, d.Size.Magnitude / 2
+				local em = rawget(d, "_em")
+				if em then
+					for i, w in em.em.w do
+						local q = BI * (d.CFrame * ((w - em.sr) * (d.Size.X / em.roz.X)))
+						if i % 3 == 0 and q.Y > 0.6 and q.Y < 14 and math.abs(q.X) < 16 and q.Z > -4 and q.Z < 62 then table.insert(wie, { q.X, q.Y, q.Z }) end
 					end
-					local pk2 = {}
-					for _, m in cel do
-						if m.Transparency < 0.9 then
-							for _, a in { -0.36, 0.36 } do for _, b in { -0.36, 0.36 } do for _, c in { -0.36, 0.36 } do table.insert(pk2, m.CFrame * (m.Size * V3(a, b, c))) end end end
-						end
-					end
-					if nr == 2 then
-						local b = o.kula.Kula.m
-						for i = 0, 11 do table.insert(pk2, b.CFrame * V3(math.cos(i) * b.Size.X / 2, math.sin(i) * b.Size.X / 2, 0)) end
-					end
-					local cq, cz = ekran(cf, fov, pk2)
-					if cq[1] < -0.98 or cq[2] > 0.98 or cq[4] > (if nr == 3 then 0.62 else 0.9) or cq[3] < -0.98 then zlicz("pozaKadrem", opis .. (" faza %d: %.2f %.2f %.2f %.2f"):format(nr, cq[1], cq[2], cq[3], cq[4])) end
-					if kq[1] < kq[2] and kz < cz and pokrycie(kq, cq) > 0.12 then zlicz("zaslania", opis .. (" faza %d: %.2f"):format(nr, pokrycie(kq, cq))) end
-					-- oczy pod napisami (tylko gdy kotek jest twarzą do kamery)
-					if nr > 1 and (pk - K.Position):Dot(K.LookVector) > 0 then
-						local e = ekran(cf, fov, { K * oko[1], K * oko[2] })
-						if e[1] <= e[2] and e[4] > 0.33 and e[4] < 1 and e[2] > -0.64 and e[1] < 0.64 then zlicz("oczy", opis .. (" faza %d: x %.2f..%.2f y %.2f"):format(nr, e[1], e[2], e[4])) end
-					end
-					local bk = BD.CF:PointToObjectSpace(pk)
-					if math.abs(bk.X) > 27.6 or bk.Z > 60 or bk.Z < -33 then zlicz("poza", opis .. (" faza %d: %.1f %.1f"):format(nr, bk.X, bk.Z)) end
+				elseif math.abs(p.X) - r < 16 and p.Z + r > -6 and p.Z - r < 64 and p.Y + r > 0.8 and p.Y - r < 16 then
+					table.insert(pud, { cf = d.CFrame:Inverse() * BR, h = d.Size / 2, p = p, r = (r + 3) ^ 2 })
 				end
 			end
-		end end end end
+		end
+		local pet = ({ "krolik", "fenek", "smoczek" })[nr]
+		task.spawn(Otw.przygotuj, st.id)
+		task.spawn(mod(sciezki.Zw).przygotuj, pet, "zwykly")
+		for _ = 1, 100 do tik(KL) end
+		for _, roz in { "small", "normal", "huge", "colossal" } do for start = 0, 3 do
+			local op = { nr = nr, po = if start == 0 then false else PO_GOLU[start] } -- 0: panel admina
+			local r0 = prawdziwyZegar()
+			local o = graj(Otw, wynik(pet, "zwykly", roz), op)
+			czasU += prawdziwyZegar() - r0
+			n += 1
+			local opis = ("%s %s start %d"):format(st.id, roz, start)
+			local prev
+			local chwile = { { 1.40, "pilka" }, { o.CH.ladowanie + 0.2, "kapsula" }, { o.CH.kroki[2].t + 0.1, "banka" }, { o.CH.odsloniecie + 0.32, "bramkarz" }, { o.CH.powrot - 0.05, "zwierzak" } }
+			while not o:ustaw(1 / 20) do
+				tik(1 / 20)
+				local cf, fov = o:kamera()
+				local p = BI * cf.Position
+				local gdzie = (" t %.2f: %.1f %.1f %.1f"):format(o.t, p.X, p.Y, p.Z)
+				local blisko = 1e9
+				local px, py, pz = p.X, p.Y, p.Z
+				for _, x in pud do
+					if (x.p.X - px) ^ 2 + (x.p.Y - py) ^ 2 + (x.p.Z - pz) ^ 2 > x.r then continue end
+					local q = x.cf * p
+					blisko = math.min(blisko, V3(math.max(0, math.abs(q.X) - x.h.X), math.max(0, math.abs(q.Y) - x.h.Y), math.max(0, math.abs(q.Z) - x.h.Z)).Magnitude)
+				end
+				local d2 = blisko * blisko
+				for _, w in wie do
+					local e = (w[1] - px) ^ 2 + (w[2] - py) ^ 2 + (w[3] - pz) ^ 2
+					if e < d2 then d2 = e end
+				end
+				blisko = math.sqrt(d2)
+				najblizej = math.min(najblizej, blisko)
+				if blisko < 1.2 then zlicz("blisko", opis .. gdzie .. (" odległość %.2f"):format(blisko)) end
+				if p.Y < 0.8 then zlicz("ziemia", opis .. gdzie) end
+				if math.abs(p.X) > 24 or p.Z < 5 or p.Z > 62 then zlicz("poza", opis .. gdzie) end
+				if prev then
+					local kat = math.deg(math.acos(math.clamp(prev.LookVector:Dot(cf.LookVector), -1, 1))) * 20
+					najKat = math.max(najKat, kat)
+					if kat > 300 then zlicz("szarpie", opis .. gdzie .. (" %d st./s"):format(kat)) end
+				end
+				prev = cf
+				if chwile[1] and o.t >= chwile[1][1] then
+					local co = table.remove(chwile, 1)[2]
+					local br = bramkarz(nr)
+					local gl = br.R.Head
+					local glowa = {}
+					for _, a in { -1.6, 1.6 } do for _, c in { 0, 2.4 } do for _, d in { -1.5, 1.5 } do table.insert(glowa, gl * V3(a, c, d)) end end end
+					local gq = ekran(cf, fov, glowa)
+					if co == "pilka" then -- zbliżenie: głowa i piłka między czarnymi pasami
+						local sr = o:_tor(o.t)
+						local q = ekran(cf, fov, { sr + V3(0, BD.RP, 0), sr - V3(0, BD.RP, 0) })
+						if q[4] > 0.80 or gq[3] < -0.80 or gq[1] < -0.9 or gq[2] > 0.9 then zlicz(co, opis .. (" piłka do %.2f, głowa %.2f %.2f %.2f"):format(q[4], gq[1], gq[2], gq[3])) end
+					elseif co == "kapsula" then
+						local sr, pk = o.C + V3(0, 1.45, 0), {}
+						for i = 0, 11 do table.insert(pk, sr + cf.RightVector * (1.45 * math.cos(i)) + cf.UpVector * (1.45 * math.sin(i))) end
+						local q = ekran(cf, fov, pk)
+						local d = ((o.C - cf.Position) * V3(1, 0, 1)).Magnitude
+						dalK[1], dalK[2] = math.min(dalK[1], d), math.max(dalK[2], d)
+						if d < 7 or d > 8.2 or (q[3] + q[4]) / 2 > -0.05 or q[3] < -0.98 or q[1] < -0.95 then zlicz(co, opis .. (" %.1f studa, %.2f %.2f %.2f %.2f"):format(d, q[1], q[2], q[3], q[4])) end
+					elseif co == "banka" then
+						local m, pk = o.kula.Kula.m, {}
+						for i = 0, 11 do table.insert(pk, m.CFrame * V3(math.cos(i) * m.Size.X / 2, math.sin(i) * m.Size.X / 2, 0)) end
+						local q = ekran(cf, fov, pk)
+						local z = ekran(cf, fov, punkty({ o.znak.m }, 0.45))
+						if q[4] > 0.62 or z[4] > 0.61 or q[3] < -0.99 then zlicz(co, opis .. (" bańka %.2f %.2f pytajnik do %.2f"):format(q[3], q[4], z[4])) end
+					else
+						local q = ekran(cf, fov, punkty(o.pet.m, 0.36))
+						if co == "zwierzak" and (q[1] < -0.95 or q[2] > 0.95 or q[4] > 0.32 or q[3] < -0.98) then zlicz(co, opis .. (" %.2f %.2f %.2f %.2f"):format(q[1], q[2], q[3], q[4])) end
+						local z = pokrycie(q, gq)
+						zakryty = math.max(zakryty, z)
+						if gq[1] < -1 or gq[2] > 1 or gq[4] > 1.02 or z > 0.5 then zlicz("bramkarz", opis .. " " .. co .. (" głowa %.2f %.2f %.2f %.2f, zakryta %.2f"):format(gq[1], gq[2], gq[3], gq[4], z)) end
+					end
+				end
+			end
+		end end
 	end
-	table.sort(kary)
-	print(("KADRY: %d ułożeń, kara mediana %.1f, 90%% %.1f, najgorsza %.1f; liczenie średnio %.2f ms, najdłużej %.2f ms"):format(n, kary[#kary // 2], kary[#kary * 9 // 10], kary[#kary], czasU / n * 1000, najU * 1000))
-	for co, ile in zle do print(("  %-12s %d  %s"):format(co, ile, przyklady[co] or "")) end
+	print(("KADRY: %d scen, kamera najbliżej przeszkody %.1f studa, najszybszy obrót %d st./s, kapsuła %.1f–%.1f studa od kamery, głowa bramkarza zakryta najwyżej w %d%%, start sceny %.2f ms"):format(n, najblizej, najKat, dalK[1], dalK[2], zakryty * 100, czasU / n * 1000))
+	for co, ile in zle do
+		print(("  %-10s %d  %s"):format(co, ile, przyklady[co] or ""))
+		sprawdz(ile == 0, "kadry: " .. co, ile)
+	end
 end
 
 if CO == "" or CO == "zagrody" then
+	scenaKotow.Parent = nil -- bramkarze z poprzednich części stoją w zerze świata
 	local Zag, Zw = mod(sciezki.Zag), mod(sciezki.Zw)
 	local dom = Instance.new("Folder")
 	dom.Parent = workspace

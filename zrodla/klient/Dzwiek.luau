@@ -5,7 +5,8 @@
 -- Dopóki nagranie z torami nie jest wgrane (NAGRANIE puste) albo się nie wczyta, gra poprzednie nagranie KOTKI pocięte na kawałki, a gdy i jego
 -- brak, dźwięki wbudowane w Roblox. Wgranie i wpisanie numeru: python swiat/strzaly_dzwiek/wgraj_gre.py. Zwykły strzał gra zawsze z wbudowanych.
 --   D.przygotuj(atak, obrona, gol, tempo, za)   układa plan (za: za ile sekund ruszy scena, można pominąć);  D.graj(g) — g to czas GRY, co klatkę;  D.cisza()
---   D.poziom(i), D.dotyk(siła), D.kop(siła), D.kup(), D.litera(i), D.koniczynka(i), D.kapsula("drga" | "otwarcie" | "orb" | "tasma" | "wynik", klasa 1–5 | nil)
+--   D.poziom(i), D.dotyk(siła), D.kop(siła), D.kup(), D.koniczynka(i), D.proba(co, seria), D.notatnik(co, klasa, i), D.kapsula("drga" | "otwarcie" | "orb" | "tasma" | "wynik", klasa 1–5 | nil, u)
+--   początek tej sceny: D.kapsula("podnosi" | "unosi" | "zamach" | "rzut" | "odbicie" | "ladowanie"); u (0–1): jak daleko jest losowanie, wyższe tyknięcia
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local D = {}
@@ -366,6 +367,23 @@ function D.kop(sila) -- mocne kopnięcie: trening, wykop obrońcy
 	zagraj("kop", 6 * sila, 1.15 + 0.2 * math.random())
 	zagraj("huk", 0.25 * sila, 2.4, 0.04, 0.14)
 end
+-- próba przy bramce: "kolo" (pojawia się), "traf" (z każdym kolejnym trafieniem z rzędu wyżej), "zlote" (podwójne kopnięcie), "pudlo"
+local STOPNIE = { 0, 2, 4, 7, 9 } -- półtony, które w każdej kolejności brzmią zgodnie
+function D.proba(co, seria)
+	if co == "traf" then
+		local n = math.clamp(seria or 1, 1, 9) - 1
+		local w = 2 ^ ((STOPNIE[n % 5 + 1] + 12 * (n // 5)) / 12)
+		zagraj("kop", 5, 1.7)
+		for i, x in { 1, 1.26, 1.5, 2 } do zagraj("ton", 0.34 + 0.06 * i, w * x, 0, nil, 0.055 * (i - 1)) end
+	elseif co == "kolo" then
+		zagraj("ton", 0.24, 1, 0, 0.1)
+		zagraj("ton", 0.24, 1.5, 0, 0.12, 0.09)
+	elseif co == "zlote" then
+		zagraj("ton", 0.13, 2.24, 0, 0.12)
+	else
+		zagraj("krok", 1.1, 0.7, 0, 0.12)
+	end
+end
 
 ---------------------------------------------------------------- okna
 local GAMA = { 1, 1.125, 1.26, 1.5, 1.68, 2 } -- pentatonika: dowolna kolejność brzmi zgodnie
@@ -375,9 +393,6 @@ end
 function D.kup() -- zakup: brzdęk i dwie nuty w górę
 	zagraj("krok", 1.6, 1.8, 0, 0.1)
 	nuty(0.55, 0.08, 0, { 1.5, 2, 2.52 })
-end
-function D.litera(i) -- kolejna litera w notatniku: cicho, każda na innej nucie
-	zagraj("ton", 0.16, 1.5 * GAMA[(math.max(1, i or 1) * 2 - 1) % #GAMA + 1], 0, 0.09)
 end
 local listekOd = 0
 function D.koniczynka(i) -- mała koniczynka wpada w licznik: krótka nuta, z każdą kolejną wyżej (i od 1)
@@ -398,7 +413,19 @@ local function orb(klasa, za)
 	nuty(0.26 + 0.06 * klasa, 0.10 - 0.008 * klasa, za, AKORD, klasa) -- tyle nut, ile wynosi klasa
 	if klasa == 5 then zagraj("ton", 0.5, 3.02, 0, nil, za + 0.34) end
 end
-function D.kapsula(co, klasa)
+local POCZATEK = { -- bramkarz i piłka, zanim zacznie się kapsuła: { co, siła, szybkość, od, długość, za ile }
+	podnosi = { { "krok", 1.1, 0.95, 0, 0.12 }, { "skok", 0.35, 0.8, 0, 0.16, 0.10 } },
+	unosi = { { "ton", 0.30, 1.0 }, { "ton", 0.30, 1.5, 0, nil, 0.12 } },
+	zamach = { { "swist", 0.30, 1.7, 0.1, 0.24 } },
+	rzut = { { "kop", 1.6, 1.15 }, { "skok", 0.7, 1.25, 0, 0.25 } },
+	odbicie = { { "kop", 1.5, 1.35 }, { "krok", 1.0, 0.8, 0, 0.12 } },
+	ladowanie = { { "kop", 2.2, 0.95 }, { "krok", 1.6, 0.7, 0, 0.14 } },
+}
+function D.kapsula(co, klasa, u)
+	if POCZATEK[co] then
+		for _, d in POCZATEK[co] do zagraj(d[1], d[2], d[3], d[4], d[5], d[6]) end
+		return
+	end
 	klasa = math.clamp(math.floor(tonumber(klasa) or 2), 1, 5)
 	if co == "drga" then -- trzy szarpnięcia, każde mocniejsze i wyższe
 		local t = os.clock()
@@ -416,9 +443,43 @@ function D.kapsula(co, klasa)
 	elseif co == "orb" then -- sam orb; tuż po otwarciu już zagrał
 		if os.clock() - orbOd > 0.8 then orb(klasa, 0) end
 	elseif co == "tasma" then -- jedno tyknięcie przesuwającej się taśmy
-		zagraj("ton", 0.22, 2.4, 0, 0.05)
+		zagraj("ton", 0.22 + 0.10 * (u or 0), 1.5 * 2 ^ (u or 0.7), 0, 0.05)
 	elseif co == "wynik" then
 		nuty(0.40 + 0.05 * klasa, 0.10, 0, { 1.26, 1.5, 2, 2.52, 3.02 }, klasa + 1)
+	end
+end
+
+---------------------------------------------------------------- notatnik; klasa 1–5 = rzadkość skilla (przy kartce: barwa tej kartki)
+-- D.notatnik("kartka" | "staje" | "wybuch" | "litera" | "liczba" | "zarowki" | "final", klasa, i); woła Interfejs/Ksiega.luau
+-- Rzadszy skill brzmi bogaciej (więcej nut, głębszy wybuch), a tylko trochę głośniej. Naraz słychać najwyżej sześć dźwięków.
+local NUTA_KLASY = { 1, 1.125, 1.26, 1.5, 1.68 } -- każda rzadkość ma swoją nutę: światło i dźwięk wspinają się razem
+local ZNAKI = { 1, 1.26, 1.5, 2 }
+local tykOd = 0
+function D.notatnik(co, klasa, i)
+	klasa = math.clamp(math.floor(tonumber(klasa) or 1), 1, 5)
+	if co == "kartka" then -- i: która kartka; pierwsze okrążenie bębna niżej, każde następne o oktawę wyżej
+		if os.clock() - tykOd < 0.06 then return end -- przyspieszone kartki nie terkoczą
+		tykOd = os.clock()
+		zagraj("krok", 1.2, 1.7 + 0.05 * math.min(i, 12), 0.6 * (i % 4), 0.06)
+		zagraj("ton", 0.17, (if i <= 5 then 0.95 else 1.9) * NUTA_KLASY[klasa], 0, 0.07)
+	elseif co == "staje" then -- bęben stanął na prawdziwej rzadkości
+		zagraj("kop", 5, 1.35)
+		zagraj("ton", 0.34, 1.9 * NUTA_KLASY[klasa], 0, 0.16)
+	elseif co == "wybuch" then
+		zagraj("huk", 0.24 + 0.025 * klasa, 2.1 - 0.22 * klasa, 0.04, 0.30 + 0.10 * klasa)
+		zagraj("kop", 6, 1.05)
+		zagraj("swist", 5, 2.3, 0.5, 0.30) -- litery przelatują obok kamery
+	elseif co == "litera" then -- i-ty znak wbija się w baner: nuta wyżej i stuk
+		zagraj("ton", 0.36 + 0.02 * klasa, 1.12 * ZNAKI[math.clamp(i, 1, 4)], 0, 0.22)
+		zagraj("krok", 1.9, 1.15 + 0.08 * i, 0.6 * (i % 4), 0.09)
+	elseif co == "liczba" then -- i: 0–1, jak blisko pełnej liczby
+		zagraj("ton", 0.11, 2.0 + 0.9 * i, 0, 0.04)
+	elseif co == "zarowki" then -- mrugnięcie wszystkich naraz; pierwsze ginie w finale, więc gra dopiero od drugiego
+		if i > 1 then zagraj("ton", 0.18, if i == 2 then 2.24 else 2.82, 0, 0.08) end
+	elseif co == "final" then -- pełna liczba: tyle nut, ile wynosi klasa i jedna, od epickich z hukiem
+		nuty(0.34 + 0.03 * klasa, 0.075, 0, { 1.12, 1.41, 1.68, 2.24, 2.82, 3.36 }, klasa + 1)
+		if klasa >= 4 then zagraj("huk", 0.20 + 0.03 * (klasa - 3), 1.3, 0.04, 0.45) end
+		if klasa == 5 then task.delay(0.55, nuty, 0.16, 0.15, 0, { 3.36, 2.24, 2.82, 3.78, 2.52, 3.36 }) end -- deszcz złota
 	end
 end
 return D

@@ -1,6 +1,7 @@
--- Stałe elementy ekranu: monety, plecak i siła po lewej, sloty z paskiem poziomu na dole, wskaźnik szczęścia, przycisk strzału, zachęta „E”, napisy przyklejone do świata.
+-- Stałe elementy ekranu: monety, plecak i siła po lewej, sloty z paskiem poziomu (Poziom.luau) na dole, wskaźnik szczęścia, przycisk strzału, zachęta „E”, napisy przyklejone do świata.
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
+local Poziom = require(script.Parent:WaitForChild("Poziom"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
 local Skille = require(Crycket:WaitForChild("Skille"))
@@ -17,7 +18,7 @@ function H.mnoznik(x) -- „×2.4”, „×12”, „×1.2K”
 end
 
 function H.nowy(gui, swiat)
-	local s = setmetatable({ dotyk = false, gdzie = "", monety = 0, sila = 0, xp = 0, fart = {} }, { __index = H })
+	local s = setmetatable({ dotyk = false, gdzie = "", monety = 0, sila = 0, fart = {} }, { __index = H })
 	local dom = B.ramka(gui, { Name = "Hud", Size = US(1, 1), Visible = false })
 	s.dom, s.gui, s.swiat = dom, gui, swiat
 	s.kLobby, s.kBoisko = B.kontekst("Lobby", 2000), B.kontekst("Boisko", 2000)
@@ -48,11 +49,7 @@ function H.nowy(gui, swiat)
 		B.akcja(s.kLobby, "Slot" .. i, { K[({ "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" })[i]] }, b):Connect(function() s.naSlot(i) end)
 	end
 	B.akcja(s.kLobby, "TrenujPad", { K.ButtonY }):Connect(function() s.naSlot(1) end)
-	local p = B.obraz(dom, "pasek", { Name = "Pasek", Tnij = 0.5, AnchorPoint = V2(0.5, 1), Size = UO(PASEK_MIN, 28) })
-	local srodek = B.ramka(p, { Position = UO(6, 5), Size = U2(1, -12, 1, -11), ClipsDescendants = true })
-	s.xpP = B.obraz(srodek, "pasekZ", { AnchorPoint = V2(0, 0), Tnij = 0.46, Size = US(0, 1) })
-	s.poziomT = B.napis(p, { Text = "LEVEL 1", Position = US(0.5, 0.48), Size = US(0.9, 0.64), Obrys = 2.5, ZIndex = 4 })
-	s.pasekO = p
+	s.pasek = Poziom.nowy(dom)
 
 	-- zachęta przy sklepie, bramie, notatniku
 	local z = B.guzik(dom, "guzG", { Name = "Zacheta", Tnij = 0.62, Size = UO(260, 58), Visible = false })
@@ -109,6 +106,7 @@ function H.nowy(gui, swiat)
 	s.celT = B.nowy("Frame", { Name = "Trzon", AnchorPoint = V2(0.5, 1), Position = US(0.5, 0.36), Size = US(0.26, 0.42), BackgroundColor3 = B.ZLOTO, BorderSizePixel = 0, ZIndex = -1, Visible = false }, s.cel)
 	B.nowy("UICorner", { CornerRadius = UDim.new(0.3, 0) }, s.celT)
 	B.nowy("UIStroke", { Thickness = 4, Color = B.ATRAMENT }, s.celT)
+	s.napisy = { s.krzykT } -- pod nimi cyferki stają; Interfejs dopisuje tu napisy próby
 	s.cyfry, s.nrCyfry = {}, 0
 	for i = 1, 12 do
 		s.cyfry[i] = { n = B.napis(swiat, { Name = "Plus" .. i, Text = "", Size = UO(150, 44), Obrys = 3.5, Visible = false }), od = -9 }
@@ -121,7 +119,7 @@ end
 function H:stan(st)
 	self.st = st
 	self.razem = Wzory.silaRazem(st)
-	self.poziomT.Text = "LEVEL " .. st.poziom
+	self.pasek:stan(st.poziom, st.xp, st.xpMax)
 	self.dochodT.Text = if (st.dochod or 0) > 0 then "+" .. skrot(st.dochod) .. "/s" else "NO PETS YET"
 	local skill = Skille.A[st.skill or "zwykly"]
 	B.dajObraz(self.strzalI, skill.ikona)
@@ -144,10 +142,10 @@ function H:uloz()
 	end
 	local sk = if dotyk then 1.45 else 1 -- kratka ma mieć na telefonie co najmniej 42 piksele
 	self.slotyO.Size, self.slotySk.Scale = UO(SLOT * n, 56), sk
-	self.pasekO.Size = UO(if lobby then max(PASEK_MIN, (SLOT * n - 3) * sk) else 300, 28)
+	self.pasek:szerokosc(if lobby then max(PASEK_MIN, (SLOT * n - 3) * sk) else 300)
 	local y = if lobby then 8 + 56 * sk + 3 else 14
-	self.pasekO.Position = U2(0.5, 0, 1, -y)
-	self.radaT.Position, self.zacheta.Position = U2(0.5, 0, 1, -y - 46), U2(0.5, 0, 1, -y - 96)
+	self.pasek.dom.Position = U2(0.5, 0, 1, -y)
+	self.radaT.Position, self.zacheta.Position = U2(0.5, 0, 1, -y - Poziom.WYS - 18), U2(0.5, 0, 1, -y - Poziom.WYS - 68)
 	-- na dotyku lewy dolny róg należy do gałki, więc wszystko stoi w górnym pasie
 	self.silaO.AnchorPoint, self.silaO.Position = V2(0, if dotyk then 0 else 1), if dotyk then UO(12, 64) else U2(0, 12, 1, -10)
 	self.plecakO.Position = if dotyk then UO(240, 40) else U2(0, 52, 0.5, -10)
@@ -292,10 +290,11 @@ function H:strzalka(p, t, skad) -- p: cel, skad: gdzie stoi kotek (świat); nil 
 	o.Size, o.Position = UO(r, r), UO(e.X * (0.5 + 0.34 * d * k.X), e.Y * (0.5 + 0.24 * d * k.Y) + r / 2)
 	o.Rotation = math.deg(math.atan2(k.Y, k.X)) - 90
 end
-function H:plus(tekst, p, kolor, t) -- cyferka wyskakuje ze świata i odlatuje
+function H:plus(tekst, p, kolor, t, razy) -- cyferka wyskakuje ze świata i odlatuje; razy: 2 = podwójna, większa
 	self.nrCyfry = self.nrCyfry % #self.cyfry + 1
 	local c = self.cyfry[self.nrCyfry]
 	c.n.Text, c.n.TextColor3, c.p, c.od, c.bok = tekst, kolor or B.BIEL, p, t, (math.random() - 0.5) * 2.6
+	c.r = (if (razy or 1) > 1 then 1.35 else 1) * (if workspace.CurrentCamera.ViewportSize.Y < 500 then 0.75 else 1) -- na telefonie te same piksele to dużo więcej ekranu
 end
 
 ---------------------------------------------------------------- jedna klatka
@@ -309,18 +308,17 @@ function H:klatka(t, dt)
 		local a, b = skrot(floor(self.monety + 0.5)), skrot(floor(self.sila + 0.5))
 		if a ~= self.monetyT.Text then self.monetyT.Text = a end
 		if b ~= self.silaT.Text then self.silaT.Text = b end
-		local cel = st.xp / max(1, st.xpMax)
-		if self.poz ~= st.poziom then
-			if self.poz and st.poziom > self.poz then
-				self.xp = 0
-				B.podskok(self.pasekO, 1.25)
-				if self.gdzie == "lobby" then self:krzycz("LEVEL " .. st.poziom .. "!", B.ZLOTO, 1.0) end
+		self.awans = self.pasek:klatka(dt) or self.awans
+		local wolne = not (self.zajete and self.zajete()) -- koło próby i „PERFECT! ×2” stoją w tym samym miejscu: awans czeka, aż znikną
+		if self.awans and wolne then
+			if self.gdzie == "lobby" then
+				self:krzycz("LEVEL " .. self.awans .. "!", B.ZLOTO, 1.0)
+				self.awansNr = self.krzykNr
 			end
-			self.poz = st.poziom
+			self.awans = nil
+		elseif not wolne and self.awansNr == self.krzykNr then
+			self.krzykT.Visible = false -- koło wyskoczyło, zanim napis zgasł
 		end
-		self.xp += (cel - self.xp) * k
-		self.xpP.Size = US(self.xp, 1)
-		self.xpP.Visible = self.xp > 0.01
 	end
 	local f = self.fart
 	if self.fartO.Visible and f.x then
@@ -340,6 +338,10 @@ function H:klatka(t, dt)
 		end
 		self.fartO.Rotation = if u >= 0.999 then 0.8 * sin(t * 9) else 0
 	end
+	local pod = 0 -- pod „LEVEL 2!” i „PERFECT!” cyferka staje, bo złote „+8” na napisie czytało się „LEVEL 82!”
+	for _, n in self.napisy do
+		if n.Visible and (n ~= self.krzykT or self.awansNr == self.krzykNr) then pod = max(pod, n.AbsolutePosition.Y + n.AbsoluteSize.Y - self.swiat.AbsolutePosition.Y) end
+	end
 	for _, c in self.cyfry do
 		local e = t - c.od
 		if e < 0 or e > 0.95 then
@@ -349,8 +351,8 @@ function H:klatka(t, dt)
 		local q, widac = naEkran(c.p + Vector3.new(c.bok * e, 1.0 + 3.6 * (1 - (1 - min(1, e / 0.8)) ^ 2), 0))
 		c.n.Visible = widac
 		if widac then
-			local r = math.clamp(1300 / max(10, q.Z), 24, 62) * (1 + 0.5 * exp(-9 * e))
-			c.n.Size, c.n.Position = UO(r * 4, r), UO(q.X, q.Y)
+			local r = math.clamp(1300 / max(10, q.Z), 24, 62) * (1 + 0.5 * exp(-9 * e)) * (c.r or 1)
+			c.n.Size, c.n.Position = UO(r * 4, r), UO(q.X, max(q.Y, pod + 0.45 * r))
 			c.n.TextTransparency = max(0, (e - 0.65) / 0.3)
 			c.n.UIStroke.Transparency = c.n.TextTransparency
 		end
@@ -359,7 +361,7 @@ end
 
 ---------------------------------------------------------------- dotyk, klawiatura, pad
 function H:sterowanie(dotyk, pad)
-	self.dotyk = dotyk
+	self.dotyk, self.pad = dotyk, pad
 	self.zachK.Visible, self.strzalK.Visible, self.plecakK.Visible = not dotyk, not dotyk, not dotyk and not pad
 	self.zachKT.Text, self.strzalKT.Text = if pad then "X" else "E", if pad then "X" else "E"
 	self:_ulozZachete()

@@ -1,4 +1,4 @@
--- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Okna (sklepy i plecak), Pokaz (szczęście w locie, kapsuła), Ksiega (notatnik), Admin (panel właściciela), Baza (klocki).
+-- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Poziom (pasek poziomu), Proba (koło w treningu), Okna (sklepy i plecak), Pokaz (szczęście w locie, kapsuła), Ksiega (notatnik), Admin (panel właściciela), Baza (klocki).
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
@@ -8,6 +8,7 @@ local Okna = require(script:WaitForChild("Okna"))
 local Pokaz = require(script:WaitForChild("Pokaz"))
 local Ksiega = require(script:WaitForChild("Ksiega"))
 local Admin = require(script:WaitForChild("Admin"))
+local Proba = require(script:WaitForChild("Proba"))
 local UO, US, U2, V2, RGB = UDim2.fromOffset, UDim2.fromScale, UDim2.new, Vector2.new, Color3.fromRGB
 local min = math.min
 local K = Enum.KeyCode
@@ -24,6 +25,9 @@ przejscie.Parent = Players.LocalPlayer:WaitForChild("PlayerGui") -- od razu, bo 
 local hud, pokaz, ksiega = Hud.nowy(gui, swiat), Pokaz.nowy(gui, swiat), Ksiega.nowy(gui)
 local okna, admin -- admin: tylko gdy serwer pozwala
 I.hud, I.pokaz, I.ksiega = hud, pokaz, ksiega
+I.proba = Proba.nowa(gui, swiat, hud) -- koło w treningu
+hud.zajete = function() return I.proba.o.Visible or I.proba.brawo.Visible or I.proba.podpis.Visible end
+for _, n in { I.proba.brawo, I.proba.podpis } do table.insert(hud.napisy, n) end
 
 ---------------------------------------------------------------- pomijanie skilla i losowania
 local scena = B.ramka(gui, { Name = "Scena", Size = US(1, 1), Visible = false })
@@ -32,11 +36,15 @@ local pomin = B.nowy("TextButton", { Name = "Pomin", AnchorPoint = V2(1, 0), Pos
 B.rogi(pomin, UDim.new(0.5, 0))
 B.nowy("UIStroke", { Color = B.BIEL, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, pomin)
 B.napis(pomin, { Text = "SKIP", Position = US(0.5, 0.5), Size = US(0.8, 0.5), Obrys = 2 })
+local pominSk = B.nowy("UIScale", {}, pomin)
 I.pomin = B.akcja(kScena, "Pomin", { K.Q, K.ButtonB }, pomin)
+-- palec łapie też miejsce dookoła: na najmniejszym telefonie ok. 110 × 60 pikseli
+B.nowy("InputBinding", { UIButton = B.nowy("TextButton", { Name = "Palec", Text = "", BackgroundTransparency = 1, Selectable = false, AnchorPoint = V2(0.5, 0.5), Position = US(0.5, 0.5), Size = U2(1, 40, 1, 32) }, pomin) }, kScena.Pomin)
 
 ---------------------------------------------------------------- ekrany
 local ekran = ""
 function I.wOknie() return (okna ~= nil and okna.otwarte ~= nil) or (admin ~= nil and admin.otwarte) end
+function I.dopieroZamkniete() return okna ~= nil and os.clock() - (okna.zmiana or 0) < 0.2 end -- to samo naciśnięcie nie zamyka okna i nie robi jeszcze czegoś pod nim
 local function ustaw()
 	local wOknie = I.wOknie()
 	hud:ekran(if wOknie or ekran == "scena" or ekran == "notatnik" then "" else ekran)
@@ -90,9 +98,11 @@ local function dopasuj()
 end
 pokaz.skala = function() return skalaS end
 ksiega.skala = pokaz.skala
+I.proba.skala = pokaz.skala
 local function sterowanie()
 	local p = UserInputService.PreferredInput
 	hud:sterowanie(p == Enum.PreferredInput.Touch, p == Enum.PreferredInput.Gamepad)
+	pominSk.Scale = if p == Enum.PreferredInput.Touch then 1.35 else 1
 	ksiega.zalK.Visible = p ~= Enum.PreferredInput.Touch
 	ksiega.zalKT.Text = if p == Enum.PreferredInput.Gamepad then "X" else "E"
 	ksiega.zalT.Position = US(if p == Enum.PreferredInput.Touch then 0.5 else 0.56, 0.46)
@@ -127,5 +137,6 @@ function I.klatka(t, dt)
 	hud:klatka(t, dt)
 	pokaz:klatka(t)
 	ksiega:klatka(t)
+	I.proba:klatka(t, not I.wOknie())
 end
 return I

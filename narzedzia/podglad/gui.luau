@@ -42,7 +42,14 @@ local UDim2 = { new = u2, fromOffset = function(x, y) return u2(0, x, 0, y) end,
 local Rect = { new = function(a, b, c, d) return { a, b, c, d } end }
 local TweenInfo = { new = function(...) return { ... } end }
 local NumberSequenceKeypoint = { new = function(t, v) return { t, v } end }
-local NumberSequence = { new = function(a, b) return if type(a) == "table" then a else { { 0, a }, { 1, b or a } } end }
+local NumberSequence = { new = function(a, b)
+	if type(a) ~= "table" then return { { 0, a }, { 1, b or a } } end
+	assert(#a >= 2 and #a <= 20 and a[1][1] == 0 and a[#a][1] == 1, "klucze gradientu od 0 do 1, najwyżej 20")
+	for i = 2, #a do assert(a[i][1] >= a[i - 1][1], "klucze gradientu nie po kolei") end
+	return a
+end }
+local ColorSequenceKeypoint = { new = function(t, v) return { t, v } end }
+local ColorSequence = { new = function(a, b) return if b or a.R then { { 0, a }, { 1, b or a } } else a end }
 
 local function sygnal()
 	local s = { l = {} }
@@ -53,7 +60,7 @@ local function sygnal()
 	function s:Fire(...) for _, f in table.clone(self.l) do f(...) end end
 	return s
 end
-local ZDARZENIA = { Activated = 1, MouseEnter = 1, MouseLeave = 1, InputBegan = 1, InputEnded = 1, SelectionGained = 1, SelectionLost = 1, Pressed = 1 }
+local ZDARZENIA = { Activated = 1, MouseEnter = 1, MouseLeave = 1, InputBegan = 1, InputChanged = 1, InputEnded = 1, SelectionGained = 1, SelectionLost = 1, Pressed = 1 }
 local GUI = { Frame = 1, TextLabel = 1, TextButton = 1, ImageLabel = 1, ImageButton = 1, ScrollingFrame = 1 }
 local G, GM = {}, {}
 local function wzor(klasa)
@@ -68,13 +75,14 @@ local function wzor(klasa)
 	return p
 end
 local function nowyG(klasa) return setmetatable({ _klasa = klasa, _p = wzor(klasa), _dz = {}, _at = {}, _sy = {}, _zm = {} }, G) end
-local EKRAN = { x = 0, y = 0, w = 1280, h = 720, gora = 58 }
+local EKRAN = { x = 0, y = 0, w = 1280, h = 720, gora = 58, bok = 0, dol = 0 } -- bok, dol: wcięcia telefonu (aparat, kreska na dole)
 -- prostokąt na ekranie: x, y, szerokość, wysokość, skala; tak jak w Robloxie: UIScale mnoży rozmiar obiektu i wszystko w środku, ale nie jego pozycję
 local function skalaW(o) for _, d in o._dz do if d._klasa == "UIScale" then return d._p.Scale end end return 1 end
 local function prost(o)
 	if o._klasa == "ScreenGui" then
 		local g = if o._p.ScreenInsets == "ScreenInsets.CoreUISafeInsets" then EKRAN.gora else 0
-		return 0, g, EKRAN.w, EKRAN.h - g, skalaW(o)
+		if g == 0 then return 0, 0, EKRAN.w, EKRAN.h, skalaW(o) end
+		return EKRAN.bok, g, EKRAN.w - 2 * EKRAN.bok, EKRAN.h - g - EKRAN.dol, skalaW(o)
 	end
 	local r = o._p.Parent
 	if not r or not (GUI[r._klasa] or r._klasa == "ScreenGui") then return 0, 0, 0, 0, 1 end
@@ -201,7 +209,10 @@ local function wezel(o)
 		local q = d._p
 		if d._klasa == "UICorner" then n.rog = { q.CornerRadius.Scale, q.CornerRadius.Offset }
 		elseif d._klasa == "UIStroke" then n.ob = { g = q.Thickness, c = barwa(q.Color), a = q.Transparency, ramka = q.ApplyStrokeMode == "ApplyStrokeMode.Border" }
-		elseif d._klasa == "UIGradient" and q.Transparency then n.gr = q.Transparency
+		elseif d._klasa == "UIGradient" and (q.Transparency or q.Color) then
+			local kol = {}
+			for i, e in q.Color or {} do kol[i] = { e[1], barwa(e[2]) } end
+			n.gr = { rot = q.Rotation or 0, a = q.Transparency or { { 0, 0 }, { 1, 0 } }, c = kol }
 		else
 			local w2 = wezel(d)
 			if w2 then table.insert(n.d, w2) end

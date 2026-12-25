@@ -157,6 +157,70 @@ function P:_ksiazka(R, s, czy, nie)
 	end
 end
 
+-- POZY BRAMKARZA ZE SCENY KAPSUŁY (klient/Otwieranie.luau). Rękawice sięgają do celu, a ręce wydłużają się rysunkowo, więc nic się nie rozłącza.
+-- s.pilka = { p = środek w świecie, r = promień, w = 0–1 }: trzyma piłkę w obu łapach, nisko z boków, a wysoko opiera ją o czubek głowy;
+-- s.zaGlowe 0–1: łapie się za głowę; s.wzrusza 0–1: rozkłada łapki; s.sklon: stopnie w przód (ujemne: odchyla się); s.kuca: o ile studów niżej ma biodra
+function P:_siega(R, n, z, W, pal, luk, w) -- W: nadgarstek, pal: kierunek palców, luk: o ile co najmniej łokieć odstaje w bok
+	local K, tul = self.k, R.UpperTorso
+	local g, l, h = n .. "UpperArm", n .. "LowerArm", n .. "Hand"
+	local a, b = (self.st[l] - self.st[g]).Magnitude * K, (self.st[h] - self.st[l]).Magnitude * K
+	local A, y = R[g].Position, -pal.Unit
+	local x = tul.XVector
+	local H = R[h]:Lerp(CFrame.fromMatrix(W, (x - y * x:Dot(y)).Unit, y), w)
+	local d = H.Position - A
+	local D = max(0.05, d.Magnitude)
+	local e = d / D
+	local x0, od = D * a / (a + b), 0
+	if D < a + b then
+		x0 = math.clamp((a * a - b * b + D * D) / (2 * D), -a, a)
+		od = sqrt(max(0, a * a - x0 * x0))
+	end
+	local bok = tul.XVector * z - tul.YVector * 0.25
+	bok = (bok - e * bok:Dot(e)).Unit
+	local E = R[l].Position:Lerp(A + e * x0 + bok * max(od, luk), w)
+	local function kosc(p, q, wz)
+		local yy = p - q
+		yy = if yy.Magnitude > 1e-3 then yy.Unit else wz.YVector
+		local xx = wz.XVector
+		return CFrame.fromMatrix(p, (xx - yy * xx:Dot(yy)).Unit, yy)
+	end
+	R[g], R[l], R[h] = kosc(A, E, R[g]), kosc(E, H.Position, R[l]), H
+	self.siega[g], self.siega[l] = max(1, (E - A).Magnitude / a), max(1, (H.Position - E).Magnitude / b)
+end
+function P:_pozyBramkarza(R, s)
+	local K, tul = self.k, R.UpperTorso
+	local pi_, gl, wz = s.pilka, s.zaGlowe or 0, s.wzrusza or 0
+	local w = if pi_ then pi_.w else 0
+	self.siega = self.siega or {}
+	for _, n in { "RightUpperArm", "RightLowerArm", "LeftUpperArm", "LeftLowerArm" } do self.siega[n] = 1 end
+	for i, n in { "Right", "Left" } do
+		local z = if i == 1 then 1 else -1
+		local x, y = tul.XVector * z, tul.YVector
+		if wz > 0 then self:_siega(R, n, z, tul * V3(z * 1.62 * K, 0.52 * K, -0.42 * K), x * 0.62 + y * 0.72 + tul.LookVector * 0.35, 0, wz) end
+		if gl > 0 then
+			local G = R.Head
+			self:_siega(R, n, z, G * V3(z * 1.42 * K, 0.42 * K, -0.30 * K), G.YVector * 0.93 - G.XVector * (z * 0.36), 0.35, gl)
+		end
+		if w > 0 then
+			local c = pi_.p
+			local d = c - (R.RightUpperArm.Position + R.LeftUpperArm.Position) / 2
+			local fd = d - x * d:Dot(x)
+			fd = if fd.Magnitude > 0.05 then fd.Unit else tul.LookVector
+			local u = gladko(1.9, 3.1, d:Dot(y)) -- 0: rękawice z boków piłki, 1: nad głową podpierają ją od dołu
+			local W = (c + x * (pi_.r + 0.46) - fd * 0.62):Lerp(c + x * (pi_.r + 1.08) - y * 1.22, u)
+			self:_siega(R, n, z, W, fd:Lerp((y * 0.84 - x * 0.62).Unit, u), 0.15 + 0.45 * u, w)
+		end
+	end
+	for _, c in self.cz do
+		local x = self.siega[c.k]
+		if x and x ~= (c.dl or 1) then
+			c.dl = x
+			c.m.Size = V3(c.b.X, c.b.Y * x, c.b.Z)
+		end
+	end
+	if w <= 0 and gl <= 0 and wz <= 0 then self.siega = nil end -- ręce znów zwykłe
+end
+
 -- s.t czas (s), s.dt; s.bieg 0–1 siła biegu; s.faza faza kroku (rad); s.stopa 0–1 dreptanie przy piłce w miejscu;
 -- s.skret −1…1 pochylenie w zakręcie; s.bok −1…1 krok w bok (bramkarz); s.skok wysokość; s.zamach 0–1 zamach prawą nogą, s.kop 0–1 kopnięcie;
 -- s.radosc, s.smutek, s.broni, s.trzyma 0–1 pozy; s.wzrok kąt głowy w poziomie (rad); s.ped wektor prędkości w świecie (szalik)
@@ -168,11 +232,12 @@ function P:ustaw(cf, s)
 	local bok = s.bok or 0
 	local spok = 1 - max(b, ra)
 	local od = sin(t * 2.6)
-	local kucki = 0.10 * br + 0.10 * za + 0.06 * dr * abs(cos(a))
+	local kucki = 0.10 * br + 0.10 * za + 0.06 * dr * abs(cos(a)) + (s.kuca or 0)
+	local sklon = s.sklon or 0
 	local wys = 1.12 - kucki + 0.02 * od * spok + b * 0.13 * abs(sin(a)) + 0.05 * abs(bok) * abs(sin(a))
-	local pochyl = 5 + 13 * b + 10 * br - 16 * za + 6 * ko + 10 * sm - 8 * ra
+	local pochyl = 5 + 13 * b + 10 * br - 16 * za + 6 * ko + 10 * sm - 8 * ra + sklon
 	local barki = 11 * b * cos(a) + 26 * za - 30 * ko + 4 * br * sin(t * 3.1)
-	local mied = cf * CF(0.10 * bok * sin(a) + 0.07 * dr * cos(a), wys + sk, 0) * KAT(0, rad(-7 * b * cos(a)), rad(-9 * (s.skret or 0) - 6 * bok)) * KAT(rad(-pochyl * 0.35), 0, 0)
+	local mied = cf * CF(0.10 * bok * sin(a) + 0.07 * dr * cos(a), wys + sk, 0.010 * sklon) * KAT(0, rad(-7 * b * cos(a)), rad(-9 * (s.skret or 0) - 6 * bok)) * KAT(rad(-pochyl * 0.35), 0, 0)
 	local R = { LowerTorso = mied }
 	R.UpperTorso = mied * self:_od("LowerTorso", "UpperTorso") * KAT(rad(-pochyl * 0.75), rad(barki), 0) * CF(0, 0.015 * od, 0)
 	local wzrok = math.clamp(math.deg(s.wzrok or 0), -55, 55)
@@ -194,6 +259,7 @@ function P:ustaw(cf, s)
 	end
 	local czy, nie = s.czyta or 0, s.niesie or 0
 	if czy > 0 or nie > 0 or self.dlugie then self:_ksiazka(R, s, czy, nie) end
+	if s.pilka or s.zaGlowe or s.wzrusza or self.siega then self:_pozyBramkarza(R, s) end
 	-- uszy i ogon
 	for i, n in { "LeftEar", "RightEar" } do
 		local z = if i == 1 then 1 else -1

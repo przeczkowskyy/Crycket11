@@ -47,10 +47,11 @@ end
 
 -- jedno kopnięcie treningowe; za szybkie przepada bez słowa. Kto trenuje, ten nie biega: czas kopnięcia nie liczy się do biegu po strefie
 function Akcje.kop(g, t)
-	if t < g.strzalOd or not tempo(g, t, "kop", 1.05 / K.TRENING.odstep, 3) then return false end
+	if t < g.strzalOd or not tempo(g, t, "kop", 1.05 / K.TRENING.odstep, 6) then return false end -- 6: po zacięciu łącza kopnięcia przychodzą naraz
 	dolicz(g, t)
 	g.bieg.droga = max(0, g.bieg.droga - K.TRENING.odstep * W.ladowanie(W.szybkosc(g.stan)))
 	Stan.trening(g)
+	g.odTrafu += 1
 	return true
 end
 
@@ -104,6 +105,17 @@ function A.zaloz(g, t, co, id)
 	return true, { id = id }
 end
 
+-- trafiona próba przy bramce (u klienta Interfejs/Proba.luau). Klient mówi tylko „trafiłem”: ile kopnięć jest za to podwójnych, liczy serwer (Stan.trening),
+-- a następne trafienie przyjmie dopiero po tylu kopnięciach, ile trwa najkrótsza przerwa między próbami. Trafienia się nie sumują: oszust ma najwyżej ×2, jak ten, kto trafia zawsze
+function A.traf(g)
+	local proba = K.TRENING.proba
+	if g.stan.strefa then return false, "Train in the lobby" end
+	if g.odTrafu < proba.co[1] then return false, "Too fast" end
+	g.odTrafu = 0
+	Stan.ustaw(g, "podwojne", proba.podwojne)
+	return true, { podwojne = proba.podwojne }
+end
+
 -- nr: miejsce na liście `notesy` → { skill, rzadkosc, szansa, nowy }
 function A.otworzNotatnik(g, _, nr)
 	local s = g.stan
@@ -128,6 +140,7 @@ function A.strefa(g, t, id)
 	if nowa ~= g.stan.strefa then
 		nowyBieg(g, max(t, g.strzalOd))
 		Stan.ustaw(g, "strefa", nowa)
+		if g.stan.podwojne > 0 then Stan.ustaw(g, "podwojne", 0) end -- podwójne kopnięcia są tylko na placu
 	end
 	return true, { strefa = g.stan.strefa, wymagana = if x then x.sila else nil, sila = W.silaRazem(g.stan) }
 end

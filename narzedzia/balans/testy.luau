@@ -48,6 +48,13 @@ for _, p in { { "trawa", 1 }, { "trawa", 3 }, { "pustynia", 18 }, { "candy", 120
 	print(string.format("%-8s x%-4d %s\n               diamond %.3f%% | %.3f%%   colossal %.3f%% | %.3f%%", strefa, S, table.concat(opis, "   "),
 		(war.diamond or 0) / N * 100, brzW.diamond * 100, (roz.colossal or 0) / N * 100, brzR.colossal * 100))
 end
+-- N z napisu „1 in N”: liczba całkowita, najbliższa prawdziwej, i nigdy „1 in 1”, bo nic w grze nie jest pewne
+local function uczciwe(n, p, co)
+	spr(p > 0 and p < 1 - 1e-9 and n % 1 == 0 and n >= 2 and (math.abs(n - 1 / p) <= 0.5 + 1e-9 or n == 2 and 1 / p < 2), co, "1 in " .. n, "prawdziwa", 1 / p)
+	local cyfry, litera = W.napisSzansy(n):match("^1 in (%d+)([KMBT]?)$") -- bez przecinka, najwyżej cztery cyfry; skrót myli się najwyżej o 5%
+	local z = cyfry and tonumber(cyfry) * 1000 ^ ((("KMBT"):find(litera ~= "" and litera or "-", 1, true)) or 0)
+	spr(cyfry ~= nil and #cyfry <= 4 and math.abs(z - n) <= 0.05 * n, co .. ": napis", W.napisSzansy(n), n)
+end
 for _, n in K.NOTATNIKI do
 	local los, ile = losowe(n.nr), {}
 	for _ = 1, N do
@@ -59,7 +66,8 @@ for _, n in K.NOTATNIKI do
 	spr(math.abs(suma - 100) < 1e-9, n.id .. ": szanse w procentach dają 100", suma)
 	for id, w in n.szanse do
 		zgodne(ile[id] or 0, w / suma, N, n.id .. " " .. id)
-		spr(math.abs(1 / W.szansaSkilla(n.id, id) - w / suma) < 0.06 * w / suma, "szansaSkilla " .. id)
+		uczciwe(W.szansaSkilla(n.id, id), w / suma, "szansaSkilla " .. n.id .. " " .. id)
+		blisko(math.floor(w * 100 + 0.5) / 100, w, "procent w sklepie pokazany dokładnie: " .. n.id .. " " .. id) -- lista szans ma dwa miejsca po przecinku
 	end
 end
 -- napis to zawsze szansa bazowa
@@ -67,8 +75,11 @@ for _, p in K.PETY do
 	local z = W.losujZwierzaka(p.strefa, 500, losowe(p.nr))
 	rowne(z.szansa, W.szansa(z.id, z.wariant, z.rozmiar, 1), "szansa bazowa")
 end
-rowne(W.napisSzansy(1.4), "1 in 1.4", "napis")
-rowne(W.napisSzansy(12345), "1 in 12.34K", "napis")
+for _, p in K.PETY do for _, w in K.WARIANTY do for _, r in K.ROZMIARY do for _, S in { 1, 3, 18, 120 } do
+	local q = W.prawdopodobienstwo(p.id, w.id, r.id, S)
+	if S == 1 or q > 0 then uczciwe(W.szansa(p.id, w.id, r.id, S), q, p.id .. "/" .. w.id .. "/" .. r.id .. " ×" .. S) end -- duże szczęście wyklucza najzwyklejsze
+end end end end
+for n, napis in { [0] = "1 in ?", [1] = "1 in ?", [1.4] = "1 in ?", [1.6] = "1 in 2", [2.2] = "1 in 2", [2.5] = "1 in 3", [9.4] = "1 in 9", [37] = "1 in 37", [9999] = "1 in 9999", [10000] = "1 in 10K", [12345] = "1 in 12K", [1234567] = "1 in 1235K", [9999600] = "1 in 10M", [84990000] = "1 in 85M", [1e15] = "1 in 1000T" } do rowne(W.napisSzansy(n), napis, "napis") end
 
 ---------------------------------------------------------------- katalog: porządek liczb
 local function rosnie(lista, pole) for i = 2, #lista do spr(lista[i][pole] > lista[i - 1][pole], lista[i].id .. "." .. pole .. " rośnie") end end
@@ -211,7 +222,7 @@ g = nowy()
 s = g.stan
 n = 0
 for i = 0, 9999 do if Akcje.kop(g, i * 0.01) then n += 1 end end -- 100 s klikania sto razy na sekundę
-spr(n <= 100 / 0.9 * 1.06 + 3 and n >= 100 / 0.9, "tempo kopnięć", n)
+spr(n <= 100 / 0.9 * 1.06 + 6 and n >= 100 / 0.9, "tempo kopnięć", n)
 rowne(s.sila, n, "siła = kopnięcia")
 local razem, p = 0, 1
 while razem + W.xpMax(p) <= n do razem += W.xpMax(p) p += 1 end
@@ -220,6 +231,143 @@ g = nowy()
 n = 0
 for i = 1, 500 do if Akcje.kop(g, i * 0.9 + 0.1 * math.sin(i * 7)) then n += 1 end end
 rowne(n, 500, "uczciwe kopnięcia z drżeniem sieci przechodzą wszystkie")
+-- próba przy bramce („skill check”): trafienie zgłasza klient, ale podwójne kopnięcia liczy serwer
+do
+	local P, OD = K.TRENING.proba, K.TRENING.odstep
+	spr(P.razy == 2 and P.podwojne == P.co[2] and P.co[1] < P.co[2] and P.pole + 3 * P.luz < 0.4, "próba: mnożnik ×2, złote kopnięcia starczają do następnej próby")
+	local function traf(h, t, ...) return Akcje.wykonaj(h, t, "traf", ...) end
+	-- co[1] kopnięć przed pierwszym trafieniem; odmowa niczego nie zmienia
+	local h, t = nowy(), 10
+	for i = 1, P.co[1] do
+		local ok, w = traf(h, t)
+		spr(ok == false and w == "Too fast" and h.stan.podwojne == 0, "za wcześnie na trafienie", i, w)
+		t += OD
+		Akcje.kop(h, t)
+	end
+	rowne(h.stan.sila, P.co[1], "bez trafienia zwykłe kopnięcia")
+	Stan.zmienione(h)
+	local ok, w = traf(h, t + 0.5, 1e9, { podwojne = 1e9 }) -- argumenty klienta nic nie znaczą
+	spr(ok and w.podwojne == P.podwojne and h.stan.podwojne == P.podwojne and Stan.zmienione(h).podwojne == P.podwojne, "trafienie przyjęte i wysłane do gracza")
+	spr(not traf(h, t + 0.6) and h.stan.podwojne == P.podwojne, "drugie trafienie od razu: odmowa, pierwsze zostaje")
+	local przed, xp = h.stan.sila, h.stan.xp
+	for i = 1, P.podwojne do
+		t += OD
+		Akcje.kop(h, t)
+		rowne(h.stan.sila, przed + 2 * i, "złote kopnięcie " .. i)
+	end
+	t += OD
+	Akcje.kop(h, t)
+	spr(h.stan.sila == przed + 2 * P.podwojne + 1 and h.stan.podwojne == 0, "po ostatnim złotym znów zwykłe", h.stan.sila - przed)
+	rowne((h.stan.poziom - 1) * W.xpMax(1) + h.stan.xp, xp + 2 * P.podwojne + 1, "postęp poziomu też razy dwa") -- jeden próg po drodze
+	-- lepsza bramka: podwaja się jej liczba, a siła strzału liczy się zwyczajnie
+	h.stan.bramka = "bramka03"
+	traf(h, t + 0.1)
+	przed = h.stan.sila
+	Akcje.kop(h, t + OD)
+	rowne(h.stan.sila - przed, 2 * K.wg.BRAMKI.bramka03.kop, "razy dwa z lepszą bramką")
+	rowne(W.silaRazem(h.stan), W.silaRazem({ sila = h.stan.sila, poziom = h.stan.poziom, but = false, skill = "zwykly" }), "złote kopnięcia nie mnożą siły strzału")
+	rowne(Stan.doZapisu(h).podwojne, nil, "złote kopnięcia nie idą do zapisu") rowne(Stan.wczytaj(Stan.doZapisu(h), losowe(1)).stan.podwojne, 0, "po wczytaniu nie ma złotych")
+
+	-- cały trening jak u klienta (Interfejs/Proba.luau): klik tuż przed kopnięciem, co 4–6 kopnięć; kto: jaka część prób trafiona
+	local function trening(co, ziarno)
+		local h, t, los, za, suma, trafien, przyjete = nowy(), 0, losowe(ziarno), P.co[1], 0, 0, 0
+		for i = 1, 3000 do
+			t += OD
+			if za == 0 then
+				suma += co
+				if suma >= 1 then
+					suma -= 1
+					trafien += 1
+					if traf(h, t - 0.26 * los:NextNumber() - 0.01) then przyjete += 1 end
+				end
+				za = P.co[1] + math.floor(los:NextNumber() * (P.co[2] - P.co[1] + 1))
+			end
+			za -= 1
+			Akcje.kop(h, t)
+		end
+		return h.stan.sila / 3000, trafien, przyjete
+	end
+	local zawsze, ile, przyjete = trening(1, 3)
+	spr(ile > 500 and przyjete == ile and zawsze * 3000 == 2 * 3000 - P.co[1], "kto trafia zawsze, ma ×2 bez dziur", zawsze, ile, przyjete)
+	local polowa, ile2, przyjete2 = trening(0.5, 4)
+	spr(przyjete2 == ile2 and polowa > 1.5 and polowa < 1.65, "kto trafia co drugi raz, ma około ×1.6", polowa)
+	rowne((trening(0, 5)), 1, "kto nie klika, nic nie traci")
+	print(string.format("\npróba przy bramce: siła z treningu ×%.3f przy samych trafieniach, ×%.3f przy co drugim", zawsze, polowa))
+
+	-- oszust: trafienie przy każdym kopnięciu i setki trafień naraz
+	h, t = nowy(), 0
+	local kopnal, hitow = 0, 0
+	for _ = 1, 2000 do
+		t += OD
+		for _ = 1, 5 do if traf(h, t) then hitow += 1 end end
+		if Akcje.kop(h, t) then kopnal += 1 end
+		spr(h.stan.podwojne <= P.podwojne, "złote się nie sumują", h.stan.podwojne)
+	end
+	spr(h.stan.sila <= 2 * kopnal and h.stan.sila == 2 * kopnal - P.co[1], "oszust ma najwyżej ×2", h.stan.sila / kopnal)
+	spr(hitow <= kopnal / P.co[1], "najwyżej jedno trafienie na najkrótszą przerwę", hitow, kopnal)
+	-- oszust: sto kopnięć i sto trafień na sekundę
+	h, kopnal, hitow = nowy(), 0, 0
+	for i = 0, 9999 do
+		if traf(h, i * 0.01) then hitow += 1 end
+		if Akcje.kop(h, i * 0.01) then kopnal += 1 end
+	end
+	spr(kopnal <= 100 / OD * 1.06 + 6 and h.stan.sila <= 2 * kopnal and hitow <= kopnal / P.co[1], "za szybkie kopnięcia: tempo to samo, najwyżej ×2", kopnal, h.stan.sila, hitow)
+	-- za szybkie kopnięcie przepada i nie zużywa złotego
+	h, t = nowy(), 100
+	for _ = 1, P.co[1] do t += OD Akcje.kop(h, t) end
+	traf(h, t)
+	h.tempo.kop.ile = 0
+	spr(not Akcje.kop(h, t) and h.stan.podwojne == P.podwojne, "za szybkie kopnięcie nie zjada złotego")
+
+	-- przerwany trening: reszta złotych czeka, ale nie przybywa ich, a na następne trafienie znów trzeba kopać
+	t += OD
+	for _ = 1, 2 do t += OD Akcje.kop(h, t) end
+	t += 600
+	spr(not traf(h, t), "przerwa nie zastępuje kopnięć")
+	przed = h.stan.sila
+	for _ = 1, 10 do t += OD Akcje.kop(h, t) end
+	rowne(h.stan.sila - przed, 10 + P.podwojne - 2, "po przerwie zostaje dokładnie reszta złotych")
+	-- zejście z placu: złote przepadają, na boisku próby nie ma, po powrocie wszystko działa od nowa
+	spr(traf(h, t), "znów trafienie") rowne(h.stan.podwojne, P.podwojne, "złote przed zejściem z placu")
+	Akcje.wykonaj(h, t + 1, "strefa", "trawa")
+	rowne(h.stan.podwojne, 0, "na boisku nie ma złotych")
+	t += 2
+	for _ = 1, 8 do t += OD Akcje.kop(h, t) end
+	ok, w = traf(h, t)
+	spr(not ok and w == "Train in the lobby" and h.stan.podwojne == 0, "na boisku nie ma próby", w)
+	Akcje.wykonaj(h, t, "strefa", "pustynia") Akcje.wykonaj(h, t + 1, "strefa", nil)
+	przed = h.stan.sila
+	t += OD * 2
+	Akcje.kop(h, t)
+	rowne(h.stan.sila - przed, 2 ^ 0, "po powrocie zwykłe kopnięcie")
+	spr(traf(h, t + 0.1), "po powrocie próba działa")
+	Akcje.wykonaj(h, t + 0.2, "strefa", nil) -- powtórka tego samego miejsca
+	rowne(h.stan.podwojne, P.podwojne, "powtórzone wejście na plac nie zabiera złotych")
+
+	-- przypadkowa mieszanina: siła zawsze równa temu, co wynika z przyjętych kopnięć
+	h, t = nowy(), 0
+	local los, suma, zlote = losowe(77), 0, 0
+	for i = 1, 20000 do
+		t += los:NextNumber() * 1.2
+		local x = los:NextNumber()
+		if x < 0.7 then
+			if Akcje.kop(h, t) then
+				suma += if zlote > 0 then 2 else 1
+				zlote = math.max(0, zlote - 1)
+			end
+		elseif x < 0.97 then
+			if traf(h, t) then zlote = P.podwojne end
+		else
+			local dokad = if h.stan.strefa then nil else "trawa"
+			if Akcje.wykonaj(h, t, "strefa", dokad) then zlote = 0 end
+		end
+		if h.stan.sila ~= suma or h.stan.podwojne ~= zlote then
+			spr(false, "mieszanina po kroku " .. i, h.stan.sila, suma, h.stan.podwojne, zlote)
+			break
+		end
+	end
+	spr(suma > 5000, "mieszanina: padały kopnięcia", suma)
+end
 -- strzał i szczęście
 local BEZ = W.ladowanie(17) -- droga na sekundę bez butów
 g, t = nowy(), 1000

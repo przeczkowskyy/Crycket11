@@ -17,15 +17,42 @@ KON.Lobby.Slot3.Pressed:Fire() rowne(ost(), "slot 3", "slot")
 KON.Lobby.Plecak.Pressed:Fire() rowne(G.okno.Visible, true, "plecak otwarty") rowne(G.Hud.Visible, false, "hud schowany")
 rowne(INF.Guzik ~= nil, true, "opis domyślnie: zwykłe kopnięcie") zamknij() rowne(G.okno.Visible, false, "zamknięty")
 Interfejs.ekran("boisko") KON.Boisko.Plecak.Pressed:Fire() rowne(G.okno.Visible, true, "plecak z boiska") zamknij() Interfejs.ekran("lobby")
--- skille: założenie, kłódka bez przycisku
-Interfejs.otworz("plecak", "skille")
-L.Kafel5.Activated:Fire() rowne(INF.Nazwa.Text:sub(1, 3), "???", "brakujący skill") rowne(INF:FindFirstChild("Guzik"), nil, "bez przycisku")
-L.Kafel4.Activated:Fire() INF.Guzik.Activated:Fire() rowne(ost(), "zaloz skille klebek", "EQUIP skilla")
+-- skille: widać tylko zdobyte i zwykłe kopnięcie, na końcu; założenie
+local function kafli() local n = 0 for _, x in L:GetChildren() do if x.Name:sub(1, 5) == "Kafel" and x.Visible then n += 1 end end return n end
+Interfejs.otworz("plecak", "skille") rowne(kafli(), 2, "zdobyty skill i zwykłe kopnięcie") rowne(L:FindFirstChild("Pusto"), nil, "bez zachęty, gdy jest skill")
+L.Kafel2.Activated:Fire() rowne(INF.Nazwa.Text, "PLAIN KICK", "zwykłe na końcu")
+L.Kafel1.Activated:Fire() INF.Guzik.Activated:Fire() rowne(ost(), "zaloz skille klebek", "EQUIP skilla")
 st.skill = "klebek" Interfejs.stan(st, { skill = "klebek" }) rowne(INF.Guzik.Activated ~= nil, true, "") local ile = #dziennik INF.Guzik.Activated:Fire() rowne(#dziennik, ile, "EQUIPPED nic nie robi")
 -- notatniki: jeden kafelek z ×2, HOLD zamyka okno
 Interfejs.otworz("plecak", "notesy") -- otwarte już: nic
-KON.Okno.ZaklPrawo.Pressed:Fire() rowne(L.Kafel1.Visible and L.Kafel2.Visible and not L.Kafel3.Visible, true, "dwa rodzaje notatników")
+KON.Okno.ZaklPrawo.Pressed:Fire() rowne(kafli(), 2, "dwa rodzaje notatników")
 rowne(INF.Nazwa.Text, "SCHOOL NOTEBOOK ×2", "liczba") klatki(20) INF.Guzik.Activated:Fire() rowne(ost(), "trzymaj notes1", "HOLD") rowne(G.okno.Visible, false, "HOLD zamyka")
+-- sam zwykły strzał: jeden kafelek i zachęta zależna od tego, czy notatnik już jest; nowy skill od razu dochodzi
+local ma, mial = st.skille, st.notesy
+klatki(20) st.skille, st.skill = {}, "zwykly" Interfejs.stan(st, { skille = true }) Interfejs.otworz("plecak", "skille") rowne(kafli(), 1, "sam zwykły strzał") rowne(L.Pusto.Text, "OPEN YOUR NOTEBOOK TO GET A NEW SKILL!", "zachęta z notatnikiem")
+st.notesy = {} Interfejs.stan(st, { notesy = true }) rowne(L.Pusto.Text, "BUY A NOTEBOOK TO GET A NEW SKILL!", "zachęta bez notatnika")
+st.skille = { klebek = 1, smok = 1, dzwiek = 3 } Interfejs.stan(st, { skille = true }) rowne(kafli(), 4, "trzy zdobyte i zwykły") rowne(L:FindFirstChild("Pusto"), nil, "zachęta znika") rowne(INF.Nazwa.Text, "PLAIN KICK", "opis założonego")
+st.skille, st.notesy, st.skill = ma, mial, "klebek" Interfejs.stan(st, st) zamknij()
+-- pasek poziomu: napisy, płynny postęp, awans dobija do końca i rusza od zera
+local PAS = G.Hud.Pasek
+rowne(PAS.Poziom.Text .. " " .. PAS.Postep.Text, "LEVEL 7 22/40", "napisy paska")
+st.poziom, st.xp, st.xpMax = 8, 3, 45 Interfejs.stan(st, { poziom = 8, xp = 3, xpMax = 45 }) rowne(PAS.Poziom.Text .. " " .. PAS.Postep.Text, "LEVEL 7 40/40", "napis czeka na koniec paska")
+klatki(2) st.monety += 1 Interfejs.stan(st, { monety = st.monety }) rowne(PAS.Poziom.Text .. " " .. PAS.Postep.Text, "LEVEL 7 40/40", "monety w trakcie awansu nic nie psują")
+local px, zera, awans = hud.pasek.x, 0, nil
+for i = 1, 90 do klatki(1) if hud.pasek.x < px then zera += 1 awans = i rowne(px, 1, "przed zerem pełny") rowne(hud.pasek.x, 0, "od zera") end px = hud.pasek.x end
+rowne(zera, 1, "jeden awans") rowne(PAS.Postep:FindFirstChildOfClass("UIScale"), nil, "awans to nie zwykłe kopnięcie") hud.pasek:stan(8, 3, 45) rowne(PAS.Postep:FindFirstChildOfClass("UIScale"), nil, "ten sam stan: bez podskoku") rowne(PAS.Poziom.Text .. " " .. PAS.Postep.Text, "LEVEL 8 3/45", "napisy po awansie") rowne(px, 3 / 45, "postęp po awansie") rowne(PAS.Blask.Visible, false, "poświata zgasła") print("awans trwa klatek:", awans)
+-- żadna warstwa wypełnienia nie wychodzi poza tor: lewy koniec każdej pastylki mieści się w lewym końcu toru (prawy jest lustrzany), przy każdej szerokości
+for _, szer in { 60, 240, 300, 447, 900 } do
+	hud.pasek:szerokosc(szer)
+	local function koniec(n) local h = 32 + n.Size.Y.Offset return n.Position.X.Offset + h / 2, n.Position.Y.Offset + h / 2, h / 2, n.Position.X.Offset + szer + n.Size.X.Offset end
+	local tx, ty, tr, tp = koniec(PAS.Tor)
+	for _, w in { "Spod", "Wypelnienie", "Polysk", "Blask" } do
+		local x, y, r, p = koniec(PAS[w])
+		rowne(math.sqrt((x - tx) ^ 2 + (y - ty) ^ 2) + r <= tr + 0.01 and math.abs(p - (szer - (x - r))) < 0.01 and p <= tp, true, w .. " w torze przy " .. szer)
+	end
+	for _, u in { 0, 0.0001, 0.01, 0.5, 0.99, 0.9999, 1 } do hud.pasek.x = u hud.pasek:_rysuj() rowne(PAS.Spod.Visible, u > 0.001, "wypełnienie przy " .. u) end
+end
+hud.pasek:stan(1, 0, 10) hud.pasek:stan(st.poziom, st.xp, st.xpMax) klatki(120) hud:uloz()
 -- puste buty
 klatki(20) Interfejs.otworz("plecak", "buty") rowne(L.Pusto.Text, "NO BOOTS YET. VISIT THE SHOP!", "pusto") rowne(INF.Visible, false, "bez opisu")
 -- zwierzaki: wybór, do zagrody, sprzedaż, przewijanie, ulepszenie

@@ -3,10 +3,10 @@
 local K, W = require(RS.Crycket.Katalog), require(RS.Crycket.Wzory)
 local Stan, Akcje = require(SERWER.Stan), require(SERWER.Akcje)
 local ZIARNA, GODZIN = tonumber(ARG[1]) or 60, tonumber(ARG[2]) or 24
-local TYLKO = ARG[3] -- "tempo": bez porównania stylów gry
+local TYLKO = ARG[3] -- "tempo": bez porównania stylów gry; "proby": tylko porównanie, ile daje trafianie w próby przy bramce
 
 ---------------------------------------------------------------- założenia o graczu
-local STRZAL, KAPSULA, POWROT = 9, 6, 2 -- sekundy: animacja strzału, losowanie zwierzaka, ustawienie się do nowego biegu
+local STRZAL, KAPSULA, POWROT = 9, 10, 2 -- sekundy: animacja strzału, kapsuła (z podglad_kapsuly.py --test sceny: 9–12 s, w nich rzut bramkarza), ustawienie się do nowego biegu
 local PLAC_DO = { trawa = 80, pustynia = 205, candy = 330 } -- studów pieszo z placu (sklepy, trening, zagroda) na środek pasa; z LobbyDane.Z
 local SKLEP, KARTA = 6, 3 -- sekundy: dojście do sklepu już na placu, jeden zakup
 local POCZATEK = 20 -- rozglądanie się po wejściu do gry
@@ -35,7 +35,8 @@ local function mediana(l, q)
 	return l[math.clamp(math.ceil(#l * (q or 0.5)), 1, #l)]
 end
 
--- styl: { trening = jaka część czasu to trening (gdy siła jest potrzebna), ulamek = przy jakiej części szczęścia strzela, buty, zagroda = czy kupuje, strefa = najdalsza }
+-- styl: { trening = jaka część czasu to trening (gdy siła jest potrzebna), ulamek = przy jakiej części szczęścia strzela, buty, zagroda = czy kupuje, strefa = najdalsza,
+--         proby = jaką część prób przy bramce trafia (nil: nie klika) }
 local function gra(ziarno, styl, koniec)
 	local los = losowe(ziarno)
 	local g = Stan.nowy(los)
@@ -80,10 +81,24 @@ local function gra(ziarno, styl, koniec)
 		wStrefie = strefa
 		akcja("strefa", strefa)
 	end
+	local trafSuma = 0
 	local function trenuj(sek) -- tylko na placu
 		idz(nil)
 		local n = math.max(1, math.floor(sek / K.TRENING.odstep))
+		local co = K.TRENING.proba.co
+		local za = co[1] -- kopnięcia do następnej próby
 		for _ = 1, n do
+			if styl.proby then
+				if za <= 0 then
+					trafSuma += styl.proby
+					if trafSuma >= 1 then
+						trafSuma -= 1
+						assert(akcja("traf"), "serwer odmówił uczciwemu trafieniu")
+					end
+					za = co[1] + math.floor(los:NextNumber() * (co[2] - co[1] + 1))
+				end
+				za -= 1
+			end
 			mija(K.TRENING.odstep)
 			table.clear(g.tempo)
 			Akcje.kop(g, t)
@@ -212,6 +227,33 @@ local function kiedy(gry, co, q) -- mediana z tych, którym się udało, i ilu
 	local l = {}
 	for _, r in gry do if r.kiedy[co] then table.insert(l, r.kiedy[co]) end end
 	return mediana(l, q), #l
+end
+
+---------------------------------------------------------------- próby przy bramce: ile szybciej dochodzi do stref ten, kto trafia
+if TYLKO == "proby" then
+	print(string.format("PRÓBY PRZY BRAMCE: %d gier po %d h (mediany)\n%-30s %-12s %-12s %-12s %-12s %-12s siła po 10 min / 30 min / 1 h / 2 h", ZIARNA, GODZIN, "", "gol trawa", "bramka05", "gol pustynia", "bramka07", "gol candy"))
+	for _, tr in { 0.4, 0.6 } do
+		local baza
+		for _, x in { { "nie klika", nil }, { "trafia co drugą", 0.5 }, { "trafia zawsze", 1 } } do
+			local r = wiele({ trening = tr, proby = x[2] }, GODZIN * 3600)
+			local w, czasy = {}, {}
+			for i, co in { "gol trawa", "bramka05", "gol pustynia", "bramka07", "gol candy" } do
+				czasy[i] = kiedy(r, co)
+				w[i] = string.format("%-12s", if czasy[i] then godzina(czasy[i]) else "nikt")
+			end
+			baza = baza or czasy
+			local sily = {}
+			for _, m in { 10, 30, 60, 120 } do
+				local l = {}
+				for i, q in r do l[i] = q.wykres[m].sila end
+				table.insert(sily, require(RS.Crycket.Liczby).skrot(mediana(l)))
+			end
+			local skrocone = {}
+			for _, i in { 1, 3, 5 } do table.insert(skrocone, if czasy[i] and baza[i] then string.format("%.0f%%", (1 - czasy[i] / baza[i]) * 100) else "?") end
+			print(string.format("trening %2.0f%%, %-17s %s %s   krócej o %s", tr * 100, x[1], table.concat(w, " "), table.concat(sily, " / "), table.concat(skrocone, " / ")))
+		end
+	end
+	return
 end
 
 ---------------------------------------------------------------- tempo
