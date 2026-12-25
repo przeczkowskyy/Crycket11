@@ -27,7 +27,7 @@ Gol pada, gdy siła dorównuje liczbie nad bramkarzem. Szczęście decyduje, jak
 - `zrodla/klient/init.client.luau` — pętla gry; `Interfejs/` — HUD, okna, wielkie chwile; `Trening`, `Obroncy`, `Otwieranie`, `Inni`, `Dzwiek`.
 - `zrodla/wspolne/` — lobby, boisko w trzech wystrojach (`Strefy/`), modele butów, bramek i notatników (`Modele/`), zwierzaki.
 - `zrodla/pojedynek/` — strzały (`Ataki/`), obrony (`Obrony/`) i wspólny silnik. Zasady dla nowego skilla: [KONTRAKT.md](KONTRAKT.md).
-- `modele/` — skrypty Blendera, z których powstały modele.
+- `modele/` — skrypty Pythona (bez Blendera), z których powstają modele z małych kostek: `woksele.py` to narzędzie, `kostki_*.py` to modele.
 - `narzedzia/okno.py` — wgranie źródeł do otwartego okna, Play, zrzuty; `zamek.py` — kto teraz używa Studio albo Blendera.
 - `narzedzia/balans/uruchom.py` — testy serwera (`testy`) i symulacja tempa gry (`symulacja`), bez Studio.
 - `narzedzia/podglad/podglad_gry.py` — podgląd skilla bez Studio. `ui_tnij3.py` — cięcie arkuszy UI na atlasy.

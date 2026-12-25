@@ -8,8 +8,9 @@ local L = require(script.Parent:WaitForChild("Klocki"))
 local V2, abs, max = Vector2.new, math.abs, math.max
 local ATR = Enum.MeshAttribute
 local C = {
-	OBRAZ = "rbxassetid://134510544368111", -- numer z assets/manifest.json
+	OBRAZ = "rbxassetid://C11Cegielki", -- numer z assets/manifest.json
 	POLE = 16, -- tyle kostek ma bok obrazka
+	GLADKO = V2(8 / 64, 4 / 64), -- środek cegiełki: UV dla ścianek bez spoin (papier)
 }
 -- Światło na cegiełce ma być z lewej u góry patrzącego, dlatego na każdej ścianie u rośnie w jego prawo, a v w dół.
 function C.uv(p, n, krok)

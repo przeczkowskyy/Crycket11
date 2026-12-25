@@ -1,7 +1,9 @@
 --!native
 --!optimize 2
 -- Zagroda w lobby: do 20 zwierzaków różnej wielkości (na start 5) chodzi w podskokach, zatrzymuje się, rozgląda i czasem podskakuje z radości.
+-- Wielkości w zagrodzie są w Katalogu (ROZMIARY, wZagrodzie). Gdy zwierzaków jest mało, trzymają się przodu zagrody, blisko gracza; im więcej miejsca zajmują, tym dalej w głąb chodzą.
 --   local g = Zagroda.nowa(rodzic, LobbyDane.ZAGRODY[nr])   g:pety({ { uid, id, wariant, rozmiar }, … })   g:ustaw(t, dt)   g:usun()
+-- Przy małej liczbie najczęściej stają w pasie, który widać z placu między słupami bramy. Przy tylnym płotku stoją miska, piłka i legowisko: tam nie wchodzą.
 -- Zwierzaki to koła na płaskiej ziemi: odpychają się od siebie i nie dotykają płotka.
 -- Koszt: zagroda poza kadrem nie liczy się wcale, dalsza liczy się rzadziej, a z innego pasa jest schowana. Świat jeździ (Swiat.kotwicz),
 -- więc miejsce zagrody bierze się co klatkę ze Swiat.lobby(), a zwierzaki, których akurat nikt nie liczy, przesuwa Swiat.
@@ -12,10 +14,15 @@ local sin, cos, pi, max, min, clamp, sqrt, abs, exp = math.sin, math.cos, math.p
 local G = {}
 G.__index = G
 local PLOT = 0.9 -- wolne miejsce przy płotku
-local TLOK = 0.40 -- jaką część podłogi mogą zająć zwierzaki; gdy jest ciaśniej, wszystkie są odrobinę mniejsze
-local CO = { { 38, 1 }, { 65, 2 }, { 110, 3 }, { 1e9, 6 } } -- { studa od kamery, co która klatka }; pełna zagroda liczy się tak, jakby była 1,4 raza dalej
+local TYL = 4.6 -- pas z ozdobami przy tylnym płotku (LobbyMieszany, LobbyDane.OZDOBY)
+local OBRYS = 1.14 -- koło zwierzaka w zagrodzie: z.r to 0,8 najdalszego rogu, więc zostaje poza nim tylko koniuszek ucha albo ogona
+local TLOK = 0.71 -- jaką część podłogi mogą zająć zwierzaki; gdy jest ciaśniej, wszystkie są odrobinę mniejsze
+local LUZNO, PRZOD = 0.12, 24 -- jaką część zajmują, gdy miejsca jest dużo; najmniejsza głębokość, po której chodzą
+local CO = { { 38, 1 }, { 65, 2 }, { 110, 3 }, { 1e9, 6 } } -- { studa od kamery do najbliższego zwierzaka + BLISKO, co która klatka }; pełna zagroda liczy się tak, jakby była 1,4 raza dalej
+local BLISKO = 13
 local CHOWA, WRACA = 240, 225 -- dalej zwierzak ma kilka pikseli
 
+local function wielkosc(rozmiar) return (Katalog.wg.ROZMIARY[rozmiar or "normal"] or Katalog.wg.ROZMIARY.normal).wZagrodzie end
 local function losuj(a, b) return a + (b - a) * math.random() end
 local function roznica(a, b) return (b - a + pi) % (2 * pi) - pi end
 
@@ -25,7 +32,7 @@ function G.nowa(rodzic, zagroda)
 	dom.Name = "Zwierzaki"
 	dom.Parent = rodzic
 	return setmetatable({
-		dom = dom, rodzic = rodzic, Swiat = Swiat, miejsce = zagroda.cf, hx = zagroda.szer / 2 - PLOT, hz = zagroda.gl / 2 - PLOT,
+		dom = dom, rodzic = rodzic, Swiat = Swiat, miejsce = zagroda.cf, hx = zagroda.szer / 2 - PLOT, hz = zagroda.gl / 2 - PLOT, tyl = zagroda.gl / 2 - TYL, gleb = PRZOD,
 		zasieg = sqrt(zagroda.szer ^ 2 + zagroda.gl ^ 2) / 2 + 3, -- promień zagrody razem z wystającym zwierzakiem
 		p = {}, dlug = 0, nr = math.random(0, 11), klatka = 0, odlacz = Swiat.dodaj(dom),
 	}, G)
@@ -60,11 +67,11 @@ function G:pety(lista)
 		for uid, w in chce do
 			if self.koniec or self.zmiana ~= moja then return end
 			if not Katalog.wg.PETY[w.id] then continue end
-			local z = Zwierzaki.nowy(w.id, w.wariant, w.rozmiar)
+			local z = Zwierzaki.nowy(w.id, w.wariant, wielkosc(w.rozmiar))
 			if self.koniec or self.zmiana ~= moja then return z:usun() end
 			local p = { z = z, uid = uid, id = w.id, wariant = w.wariant, rozmiar = w.rozmiar, k0 = z.k, kat = losuj(-pi, pi), stan = "stoi", czas = losuj(0.2, 2), faza = 0, bieg = 0, skok = 0, patrz = 0, styl = z.styl, wejscie = 0 }
 			z:rozmiar(p.k0 * self.sc)
-			p.r = z.r
+			p.r = z.r * OBRYS
 			p.x, p.y = self:_miejsce(p)
 			table.insert(self.p, p)
 			self:_ustaw(p, self.Swiat.lobby() * self.miejsce, os.clock()) -- od razu na swoim miejscu, bo zagroda może się teraz nie liczyć
@@ -78,21 +85,26 @@ function G:_scisk(lista)
 	local pole = 0
 	for _, w in lista do
 		if Katalog.wg.PETY[w.id] then
-			local r = Zwierzaki.dane(w.id).r * Zwierzaki.skala(w.rozmiar)
+			local r = Zwierzaki.dane(w.id).r * OBRYS * wielkosc(w.rozmiar)
 			pole += pi * r * r
 		end
 	end
-	self.sc = min(1, sqrt(TLOK * 4 * self.hx * self.hz / max(pole, 1)))
+	local dl = self.hz + self.tyl
+	self.sc = min(1, sqrt(TLOK * 2 * self.hx * dl / max(pole, 1)))
+	self.gleb = clamp(pole / (LUZNO * 2 * self.hx), PRZOD, dl)
 	for _, p in self.p do
 		p.z:rozmiar(p.k0 * self.sc)
-		p.r = p.z.r
+		p.r = p.z.r * OBRYS
 	end
 end
 function G:_miejsce(p, blisko) -- wolne miejsce: najlepsze z kilku losowych
 	local nx, nz, naj = 0, 0, -1e9
-	local gx, gz = max(0, self.hx - p.r), max(0, self.hz - p.r)
+	local gx, z0 = max(0, self.hx - p.r), p.r - self.hz -- wejście jest w −Z
+	local z1 = max(z0, self.gleb - p.r - self.hz)
 	for _ = 1, 9 do
-		local x, z = losuj(-gx, gx), losuj(-gz, gz)
+		local z = losuj(z0, z1)
+		local bok = if self.gleb == PRZOD and math.random() < 0.7 then min(gx, 3.6 + 0.27 * (z + self.hz)) else gx -- kamera za graczem przy wejściu widzi taki klin
+		local x = losuj(-bok, bok)
 		local luz = 1e9
 		for _, q in self.p do
 			if q ~= p then luz = min(luz, sqrt((q.x - x) ^ 2 + (q.y - z) ^ 2) - q.r - p.r) end
@@ -150,7 +162,7 @@ function G:_ruch(p, dt)
 	p.wejscie = min(1, p.wejscie + dt * 2.5)
 end
 function G:_rozsun() -- nikt nie stoi w nikim ani w płotku: lżejszy ustępuje bardziej
-	local pp, hx, hz = self.p, self.hx, self.hz
+	local pp, hx, hz, tyl = self.p, self.hx, self.hz, self.tyl
 	local n = #pp
 	for _ = 1, 4 do -- w tłoku jedno odepchnięcie wpycha na sąsiada, więc powtarza się, dopóki ktoś mocno na kogoś wchodzi
 		local ciasno = false
@@ -178,8 +190,8 @@ function G:_rozsun() -- nikt nie stoi w nikim ani w płotku: lżejszy ustępuje 
 			end
 		end
 		for _, p in pp do
-			local gx, gz = max(0, hx - p.r), max(0, hz - p.r)
-			p.x, p.y = clamp(p.x, -gx, gx), clamp(p.y, -gz, gz)
+			local gx, z0 = max(0, hx - p.r), p.r - hz
+			p.x, p.y = clamp(p.x, -gx, gx), clamp(p.y, z0, max(z0, tyl - p.r))
 		end
 		if not ciasno then break end
 	end
@@ -207,6 +219,8 @@ function G:ustaw(t, dt)
 	local tg = math.tan(math.rad(kam.FieldOfView / 2)) * v.X / max(1, v.Y)
 	if -od.Z < -r or abs(od.X) > -od.Z * tg + r * sqrt(1 + tg * tg) then return end
 	self.klatka += 1
+	local q = cf:PointToObjectSpace(kam.CFrame.Position) -- zagroda jest długa, więc liczy się odległość do jej zajętej części, a nie do środka
+	d = BLISKO + sqrt(max(0, abs(q.X) - self.hx) ^ 2 + max(0, -self.hz - q.Z, q.Z + self.hz - self.gleb) ^ 2 + q.Y ^ 2)
 	local licz = d * (0.6 + 0.04 * #self.p)
 	for _, c in CO do
 		if licz < c[1] then
