@@ -4,6 +4,7 @@
 -- a jeden mały obrazek (rysuje go narzedzia/mix/cegielki.py) powtarza się po całym modelu, więc duża ściana to dalej dwa trójkąty.
 --   Cegielki.uv(p, n, krok)      p: punkt w układzie modelu, n: normalna ścianki, krok: bok kostki w studach
 --   Cegielki.siatka(v, n, c, t, uv, opcje)   → MeshPart; v punkty, n normalne, c barwy, t trójki numerów; opcje: { bez = true (bez obrazka), neon, przezr, zywa, ciasna = true (rozmiar części to sama bryła, która musi mieć środek w zerze) }
+--   Cegielki.trojkaty(d)         rozwija zapis siatki z modele/woksele.py
 --   Cegielki.barwa(m, kolor)     barwi całą część w trakcie gry (zwykłe m.Color na części z obrazkiem nic nie zmienia)
 local L = require(script.Parent:WaitForChild("Klocki"))
 local V2, abs, max = Vector2.new, math.abs, math.max
@@ -25,6 +26,15 @@ local function przepisz(lista, id)
 	local w = table.create(#lista)
 	for i, x in lista do w[i] = { id[x[1]], id[x[2]], id[x[3]] } end
 	return w
+end
+-- Zapis modeli z modele/woksele.py: v = cztery rogi na ściankę, q = numer barwy każdej ścianki → lista { róg, róg, róg, barwa, … }
+function C.trojkaty(d)
+	local t = table.create(8 * #d.q)
+	for i, c in d.q do
+		local n, k = 4 * i, 8 * i
+		t[k - 7], t[k - 6], t[k - 5], t[k - 4], t[k - 3], t[k - 2], t[k - 1], t[k] = n - 3, n - 2, n - 1, c, n - 3, n - 1, n, c
+	end
+	return t
 end
 function C.siatka(v, n, c, t, uv, o)
 	o = o or {}

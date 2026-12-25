@@ -1,0 +1,47 @@
+# -*- coding: utf-8 -*-
+"""Próba skilli poza Studio: każdy strzał i każda obrona zagra całą scenę na boisku, z golem i z obroną, w każdej strefie.
+python -B narzedzia/podglad/skille_test.py <folder poza repo> [--wszystkie]
+Błąd to wyjątek w kodzie, za mało kostek w puli albo barwa ustawiona na części z obrazkiem (w grze by jej nie było). Bez --wszystkie idzie 8 par zamiast 48."""
+import concurrent.futures as cf, itertools, os, subprocess, sys
+TU = os.path.dirname(os.path.abspath(__file__))
+sys.stdout.reconfigure(encoding="utf-8")
+ATAKI, OBRONY = ("klebek", "smok", "zycia", "dzwiek", "czas", "zwykly"), ("zwykla", "tytan", "twierdza", "fala")
+MIEJSCA, STREFY = ("0,28", "16,4", "-7,13", "20,-6"), ("trawa", "pustynia", "candy")
+CZASY = "1.6 2.6 3.4 4.6 5.4 7 9 10.3 10.9 11.4 12.2 13.6 15".split()
+
+
+def scena(q):
+    i, (a, o, k), fol = q
+    d = os.path.join(fol, "%s_%s_%s" % (a, o, k))
+    r = subprocess.run([sys.executable, "-B", os.path.join(TU, "podglad_gry.py"), a, o, k, d, MIEJSCA[i % 4], *CZASY, "--roz", "320x148", "--kol", "7",
+                        "--strefa", STREFY[i % 3], "--nastroj", "papier" if a == "smok" else "noc"], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       env=dict(os.environ, PYTHONUTF8="1"))
+    w = r.stdout + r.stderr
+    zle = sorted({x.strip()[:200] for x in w.splitlines() if x.startswith(("BLAD", "UWAGA", "Traceback")) or "zabrak" in x.lower()})
+    if r.returncode and not zle:
+        zle = ["kod %d: %s" % (r.returncode, w.strip()[-200:])]
+    if not zle and not os.path.exists(os.path.join(d, "arkusz.jpg")):
+        zle = ["nie ma arkusza"]
+    return a, o, k, zle
+
+
+def main():
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    if not a:
+        sys.exit(__doc__)
+    if "--wszystkie" in sys.argv:
+        pary = list(itertools.product(ATAKI, OBRONY, ("Gol", "Obrona")))
+    else:
+        pary = [(ATAKI[i % 6], OBRONY[(i + i // 4) % 4], "Obrona" if i % 2 else "Gol") for i in range(8)]
+    zle = 0
+    with cf.ThreadPoolExecutor(4) as ex:
+        for at, ob, k, w in ex.map(scena, [(i, p, os.path.abspath(a[0])) for i, p in enumerate(pary)]):
+            zle += bool(w)
+            for x in w:
+                print("ŹLE %s + %s (%s): %s" % (at, ob, k, x))
+    print("skille: %d scen, złych %d | %s" % (len(pary), zle, "BŁĘDY" if zle else "WSZYSTKO DOBRZE"))
+    sys.exit(1 if zle else 0)
+
+
+if __name__ == "__main__":
+    main()

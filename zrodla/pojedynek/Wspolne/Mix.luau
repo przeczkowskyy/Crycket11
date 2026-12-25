@@ -229,10 +229,11 @@ function Mix.czesc(dane, kosc)
 			local od = w.staw[nazwa] or ZERO -- spoiny idą przez całą rzeźbę jednym rytmem
 			local v, n, c, uv, tr = {}, {}, {}, {}, {}
 			local function punkt(i) return V3(d.v[i * 3 - 2], d.v[i * 3 - 1], d.v[i * 3]) / 1000 end
-			for i = 1, #d.t, 4 do
-				local p = { punkt(d.t[i]), punkt(d.t[i + 1]), punkt(d.t[i + 2]) }
+			local t = Cegielki.trojkaty(d)
+			for i = 1, #t, 4 do
+				local p = { punkt(t[i]), punkt(t[i + 1]), punkt(t[i + 2]) }
 				local N, ile = (p[2] - p[1]):Cross(p[3] - p[1]).Unit, #v
-				local kol = w.barwy[d.t[i + 3]]
+				local kol = w.barwy[t[i + 3]]
 				for q = 1, 3 do v[ile + q], n[ile + q], c[ile + q], uv[ile + q] = p[q], N, if d.neon then E(kol) else kol, if d.gladka then Cegielki.GLADKO else Cegielki.uv(p[q] + od, N, dane.krok) end
 				table.insert(tr, { ile + 1, ile + 2, ile + 3 })
 			end
@@ -254,7 +255,7 @@ function Mix.rzezba(dom, dane)
 		local x = s.k[d.kosc or ""]
 		x.m = Mix.czesc(dane, d.kosc):Clone()
 		x.b, x.m.Name, x.m.Transparency, x.m.Parent = x.m.Size, "Rzezba" .. x.nazwa, 1, dom
-		x.v, x.t = d.v, d.t
+		x.v = d.v
 	end
 	return s
 end

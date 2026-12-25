@@ -236,20 +236,16 @@ class Woksele:
         """gladkie: kości bez spoin (para, piana, ogień), self.gladkie: barwy bez spoin (kartki); spoina: ile razy większa cegiełka niż zwykle (4 × 2 kostki)"""
         barwy, siatki = [], []
         for k, _, staw in self.kosci:
-            v, t, nr, ma = [], [], 0, {}
+            v, t = [], []
             for rogi, d, kol in self.czworokaty(k):
                 if kol not in barwy:
                     barwy.append(kol)
-                i = []
-                for q in rogi:  # każda ścianka ma własne rogi, więc kanty są ostre
+                for q in rogi:  # każda ścianka ma własne cztery rogi, więc kanty są ostre
                     v += [int(round((q[j] * self.krok - staw[j]) * 1000)) for j in range(3)]
-                    nr += 1
-                    i.append(nr)
-                c = barwy.index(kol) + 1
-                t += [i[0], i[1], i[2], c, i[0], i[2], i[3], c]
-            if nr:
+                t.append(barwy.index(kol) + 1)
+            if t:
                 n = "" if len(self.kosci) == 1 and not k else "kosc = \"%s\", " % k
-                siatki.append("\t\t{ %sneon = %s, %sv = { %s }, t = { %s } }," % (n, "true" if k in self.neon else "false", "gladka = true, " if k in gladkie else "", ",".join(map(str, v)), ",".join(map(str, t))))
+                siatki.append("\t\t{ %sneon = %s, %sv = { %s }, q = { %s } }," % (n, "true" if k in self.neon else "false", "gladka = true, " if k in gladkie else "", ",".join(map(str, v)), ",".join(map(str, t))))
         w = ["-- Wygenerowane przez modele/ (kostki, woksele.py). Trójkątów: %d. Nie poprawiaj ręcznie." % self.trojkaty(), "return {",
              "\tkrok = %.4g, -- %s" % (self.krok * spoina, "bok kostki: z niego liczą się spoiny cegiełek" if spoina == 1 else "z niego liczą się spoiny cegiełek: %g razy większe niż zwykle (kostka ma %.4g)" % (spoina, self.krok)), "\tbarwy = { %s }," % ", ".join("\"%s\"" % b for b in barwy)]
         gl = [str(i + 1) for i, b in enumerate(barwy) if b in self.gladkie]

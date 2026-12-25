@@ -1,8 +1,8 @@
 --!optimize 2
--- Siatki z tabel (format DaneKota.luau): kształt buduje się raz, potem jest kopiowany, więc drugi taki sam model nic nie kosztuje.
+-- Siatki z tabel, które zapisuje modele/woksele.py: kształt buduje się raz, potem jest kopiowany, więc drugi taki sam model nic nie kosztuje.
 -- Modele są z małych kostek (modele/woksele.py): ostre ścianki i spoiny cegiełek (Cegielki.luau). krok: bok kostki, z niego liczą się spoiny.
 -- gladkie: numery barw, które leżą bez spoin (kartki notatnika).
--- dane = { barwy = { "RRGGBB", … }, kosci = { { nazwa, rodzic, x, y, z }, … }?, siatki = { { kosc =, v = { x,y,z w tysięcznych … }, t = { a,b,c,barwa … }, neon = bool? }, … } }
+-- dane = { barwy = { "RRGGBB", … }, kosci = { { nazwa, rodzic, x, y, z }, … }?, siatki = { { kosc =, v = { x,y,z w tysięcznych … cztery rogi na ściankę }, q = { barwa każdej ścianki … }, neon = bool? }, … } }
 local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
 local Cegielki = require(Wspolne:WaitForChild("Cegielki"))
 local M = {}
@@ -13,12 +13,13 @@ local function zKostek(dane, d, od) -- od: staw kości, żeby spoiny szły przez
 	local barwy = {}
 	for i, b in dane.barwy do barwy[i] = Color3.fromHex(b) end
 	local function punkt(i) return Vector3.new(d.v[i * 3 - 2], d.v[i * 3 - 1], d.v[i * 3]) / 1000 end
-	for i = 1, #d.t, 4 do
-		local p = { punkt(d.t[i]), punkt(d.t[i + 1]), punkt(d.t[i + 2]) }
+	local t = Cegielki.trojkaty(d)
+	for i = 1, #t, 4 do
+		local p = { punkt(t[i]), punkt(t[i + 1]), punkt(t[i + 2]) }
 		local N = (p[2] - p[1]):Cross(p[3] - p[1]).Unit
-		local ile, gladka = #v, dane.gladkie and table.find(dane.gladkie, d.t[i + 3])
+		local ile, gladka = #v, dane.gladkie and table.find(dane.gladkie, t[i + 3])
 		for q = 1, 3 do
-			v[ile + q], n[ile + q], c[ile + q], uv[ile + q] = p[q], N, barwy[d.t[i + 3]], if gladka then Cegielki.GLADKO else Cegielki.uv(p[q] + od, N, dane.krok)
+			v[ile + q], n[ile + q], c[ile + q], uv[ile + q] = p[q], N, barwy[t[i + 3]], if gladka then Cegielki.GLADKO else Cegielki.uv(p[q] + od, N, dane.krok)
 		end
 		table.insert(tr, { ile + 1, ile + 2, ile + 3 })
 	end

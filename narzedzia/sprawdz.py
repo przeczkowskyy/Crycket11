@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Szybkie sprawdzenie całej gry poza Studio: kompilacja wszystkich plików .luau, a z „--testy” także testy serwera, ekranu, próby i kapsuły (równolegle).
+"""Szybkie sprawdzenie całej gry poza Studio: kompilacja wszystkich plików .luau, a z „--testy” także testy serwera, ekranu, próby, kapsuły i skilli (równolegle).
 python -B narzedzia/sprawdz.py [--testy] [folder gry]"""
 import concurrent.futures as cf, os, subprocess, sys, tempfile, time
 TU = os.path.dirname(os.path.abspath(__file__))
@@ -11,6 +11,9 @@ NISKI = {"creationflags": 0x4000} if os.name == "nt" else {}  # niższy prioryte
 
 def kompiluj(p):
     k = os.path.join(os.path.dirname(luau()), "luau-compile.exe")
+    dl = len(open(p, encoding="utf-8").read())
+    if dl >= 199000 and os.sep + "zrodla" + os.sep in p:
+        return p, False, "plik ma %d znaków, a skrypt w Roblox może mieć najwyżej 199 999" % dl
     r = subprocess.run([k, "--null", p], capture_output=True, text=True, encoding="utf-8", errors="replace", **NISKI)
     return p, r.returncode == 0 and not r.stderr.strip(), (r.stdout + r.stderr).strip()
 
@@ -36,7 +39,8 @@ def main():
         prace = {"serwer i liczby": ["balans/uruchom.py", "testy"], "ekran": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_test.luau"), tmp + "/e"],
                  "kapsuła, sceny": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k1", "sceny"], "kapsuła, początek": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k2", "poczatek"],
                  "kapsuła, kadry": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k4", "kadry"],
-                 "zagrody": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k3", "zagrody"]}
+                 "zagrody": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k3", "zagrody"],
+                 "skille": ["podglad/skille_test.py", tmp + "/s"]}
         if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):
             prace["próba"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "proba_test.luau"), tmp + "/p"]
 
