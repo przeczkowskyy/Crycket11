@@ -301,9 +301,9 @@ function O.nowe(rodzic, strefa)
 	end)
 	return s
 end
-local function czesc(dom, ksztalt, rozm, kolor, neon)
+local function kostka(dom, rozm, kolor, neon)
 	local p = Instance.new("Part")
-	p.Name, p.Shape, p.Size, p.Color, p.Material, p.Transparency = "Znak", ksztalt, rozm, Color3.fromHex(kolor), if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic, 1
+	p.Name, p.Size, p.Color, p.Material, p.Transparency = "Znak", rozm, Color3.fromHex(kolor), if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic, 1
 	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
 	p.Parent = dom
 	return p
@@ -312,11 +312,11 @@ function S:_ozdoby(kot, i)
 	local d = self.dom
 	local w = { kot = kot, faza = i * 1.7, bieg = 0, skret = 0, prz = 0, kur = {}, gw = {}, nrK = 0, kurOd = 0, kuca = 0, broni = 0, zam = 0, kop = 0, ra = 0, sm = 0 }
 	local V3 = Vector3.new
-	w.kreska = czesc(d, Enum.PartType.Cylinder, V3(1.3, 0.62, 0.62), "FF5A48", true) -- wykrzyknik: walec i kulka wyglądają tak samo z każdej strony
-	w.kropka = czesc(d, Enum.PartType.Ball, V3(0.66, 0.66, 0.66), "FF5A48", true)
-	w.pas = czesc(d, Enum.PartType.Block, V3(1.8, 0.05, 4), "FF7A5C", true) -- pas na murawie: tędy pojedzie wślizg
-	for j = 1, 8 do w.kur[j] = { p = czesc(d, Enum.PartType.Ball, V3(0.5, 0.5, 0.5), if j % 2 == 0 then "FFEED0" else "FFFCF4"), od = -9 } end
-	for j = 1, 3 do w.gw[j] = czesc(d, Enum.PartType.Ball, V3(0.36, 0.36, 0.36), if j == 2 then "9FE8FF" else "FFD35A", true) end
+	w.kreska = kostka(d, V3(0.7, 1.4, 0.7), "FF5A48", true) -- wykrzyknik z klocków, obrócony razem z kotkiem
+	w.kropka = kostka(d, V3(0.7, 0.7, 0.7), "FF5A48", true)
+	w.pas = kostka(d, V3(1.8, 0.05, 4), "FF7A5C", true) -- pas na murawie: tędy pojedzie wślizg
+	for j = 1, 8 do w.kur[j] = { p = kostka(d, V3(0.5, 0.5, 0.5), if j % 2 == 0 then "FFEED0" else "FFFCF4"), od = -9 } end
+	for j = 1, 3 do w.gw[j] = kostka(d, V3(0.36, 0.36, 0.36), if j == 2 then "9FE8FF" else "FFD35A", true) end
 	kot:pokaz(self.widac, d)
 	return w
 end
@@ -378,9 +378,9 @@ function S:_rysuj(w, k, t, dt, g)
 	end
 	for _, p in { w.kreska, w.kropka } do p.Transparency = if zn > 0.03 then 0 else 1 end
 	if zn > 0.03 then
-		local gora = baza * V3(0, 6.5, 0)
-		w.kreska.Size, w.kreska.CFrame = V3(1.35, 0.62, 0.62) * zn, CF(gora + V3(0, 0.95 * zn, 0)) * KAT(0, 0, pi / 2)
-		w.kropka.Size, w.kropka.CFrame = V3(0.66, 0.66, 0.66) * zn, CF(gora - V3(0, 0.28 * zn, 0))
+		local gora = baza * CF(0, 6.5, 0)
+		w.kreska.Size, w.kreska.CFrame = V3(0.7, 1.4, 0.7) * zn, gora * CF(0, zn, 0)
+		w.kropka.Size, w.kropka.CFrame = V3(0.7, 0.7, 0.7) * zn, gora * CF(0, -0.35 * zn, 0)
 	end
 	-- pas na murawie w kierunku wślizgu
 	local P = self.u.P
@@ -408,10 +408,10 @@ function S:_rysuj(w, k, t, dt, g)
 			q.p.Transparency = 1
 		else
 			local r = q.w * min(1, d / 0.2 + 0.2) * (1 - max(0, (d - 0.35) / 0.65) ^ 2)
-			q.p.Transparency, q.p.Size, q.p.CFrame = 0, V3(r, r, r), CF(q.x + V3(0, 0.9 * d, 0))
+			q.p.Transparency, q.p.Size, q.p.CFrame = 0, V3(r, r, r), CF(q.x + V3(0, 0.9 * d, 0)) * KAT(0, q.w * 9, 0)
 		end
 	end
-	-- kulki krążą nad ogłuszoną głową
+	-- kostki krążą nad ogłuszoną głową
 	local ogl = if lezy then min(1, e / 0.2) * (1 - max(0, e - P.lezy + 0.2) / 0.2) else 0
 	for j, p in w.gw do
 		p.Transparency = if ogl > 0.05 then 0 else 1
@@ -419,7 +419,7 @@ function S:_rysuj(w, k, t, dt, g)
 			local f = t * 5.5 + j / 3 * 2 * pi
 			local gl = baza * V3(0, 0, 4.3)
 			p.Size = V3(0.38, 0.38, 0.38) * ogl
-			p.CFrame = CF(gl + V3(cos(f) * 1.5, 2.6 + 0.2 * sin(f * 2), sin(f) * 1.5))
+			p.CFrame = CF(gl + V3(cos(f) * 1.5, 2.6 + 0.2 * sin(f * 2), sin(f) * 1.5)) * KAT(0, -f, 0)
 		end
 	end
 end

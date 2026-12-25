@@ -16,6 +16,7 @@ local T = {}
 T.__index = T
 local DAL, PILKA = 9.5, 2.0 -- bramka i piłka przed kotkiem
 local START, KOP, LOT, WRACA = 0.45, 0.36, 0.20, 0.42 -- najpierw spada bramka; chwile w cyklu (s)
+local ISKIER, GASNIE = 24, 0.6 -- złote kostki przy podwójnych kopnięciach; po ilu sekundach znika każda
 
 local function gladko(a, b, x)
 	local u = math.clamp((x - a) / (b - a), 0, 1)
@@ -28,14 +29,14 @@ function T.nowy(rodzic)
 	s.pilka = S.pilka()
 	s.pilka.Size *= 2 * RP
 	s.pilka.Name, s.pilka.Parent = "Pilka", dom
-	-- złote iskry przy podwójnych kopnięciach: zwykła cząstka wbudowana w Roblox (domyślny obrazek)
-	local i = Instance.new("ParticleEmitter")
-	i.Name, i.Enabled, i.Rate, i.Lifetime, i.Speed = "Zlote", false, 16, NumberRange.new(0.35, 0.7), NumberRange.new(2, 5)
-	i.SpreadAngle, i.Acceleration, i.LightEmission = Vector2.new(180, 180), V3(0, 5, 0), 0.5
-	i.Color = ColorSequence.new(Color3.fromRGB(255, 214, 84), Color3.fromRGB(255, 160, 40))
-	i.Size = NumberSequence.new(0.75, 0)
-	i.Parent = s.pilka
-	s.iskry = i
+	s.iskry, s.nrI, s.sypie, s.nast, s.t = {}, 0, false, 0, 0
+	for i = 1, ISKIER do
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = "Iskra", true, false, false, false, false
+		p.Material, p.Color, p.Transparency = if i % 3 == 0 then Enum.Material.Neon else Enum.Material.SmoothPlastic, Color3.fromRGB(255, if i % 2 == 0 then 214 else 170, if i % 2 == 0 then 84 else 44), 1
+		p.Parent = dom
+		s.iskry[i] = { p = p, od = -9 }
+	end
 	return s
 end
 local function wolne(p, d) -- czy na bramkę jest tu miejsce
@@ -82,8 +83,31 @@ function T:miejsca() -- w świecie: środek koła próby (między kotkiem a pił
 	local C = Swiat.lobby()
 	return C * (self.p + self.d * (0.5 * PILKA) + V3(0, 2.6, 0)), C * (self.p + self.d * PILKA + V3(0, RP, 0)), RP
 end
-function T:zloto(tak) if self.iskry.Enabled ~= tak then self.iskry.Enabled = tak end end
-function T:blysk() self.iskry:Emit(18) end
+function T:zloto(tak) self.sypie = tak end -- piłka sypie złotymi kostkami
+function T:_iskra(t, moc)
+	self.nrI = self.nrI % ISKIER + 1
+	local q, f = self.iskry[self.nrI], math.random() * 2 * pi
+	q.od, q.x, q.r = t, self.pilka.Position, 0.28 + 0.24 * math.random()
+	q.v = V3(cos(f), 0.6 + 0.9 * math.random(), sin(f)) * moc * (0.7 + 0.6 * math.random())
+	q.k = KAT(0, f, 0)
+end
+function T:blysk() for _ = 1, 16 do self:_iskra(self.t, 6) end end
+function T:_iskry(t)
+	if self.sypie and t >= self.nast then
+		self.nast = t + 1 / 16
+		self:_iskra(t, 2.6)
+	end
+	for _, q in self.iskry do
+		local d = (t - q.od) / GASNIE
+		if d >= 0 and d < 1 then
+			local r = q.r * (1 - d * d) -- maleje, zamiast przezroczyścieć
+			q.p.Transparency, q.p.Size = 0, V3(r, r, r)
+			q.p.CFrame = CF(q.x + q.v * (d * GASNIE) - V3(0, 5 * (d * GASNIE) ^ 2, 0)) * q.k
+		elseif q.p.Transparency == 0 then
+			q.p.Transparency = 1
+		end
+	end
+end
 -- → { zamach, kop, skok }, czy właśnie padło kopnięcie, punkt siatki w świecie (gdy piłka właśnie doleciała)
 function T:ustaw(t)
 	local C = Swiat.lobby()
@@ -134,6 +158,8 @@ function T:ustaw(t)
 		end
 	end
 	self.pilka.CFrame = C * CFrame.lookAlong(pil, self.d) * KAT(-obr, 0, 0)
+	self.t = t
+	self:_iskry(t)
 	return w, kopnal, trafil, przod
 end
 return T
