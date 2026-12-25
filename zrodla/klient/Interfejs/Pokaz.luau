@@ -18,22 +18,23 @@ function P.nowy(gui, swiat)
 	local s = setmetatable({}, P)
 	-- szczęście w locie i szansa nad kapsułą
 	s.swiat = swiat
-	s.lotO = B.obraz(gui, "tablK", { Name = "Lot", AnchorPoint = V2(0.5, 0), Position = U2(0.5, 0, 0, 12), Size = UO(304, 72), Visible = false, ZIndex = 6 })
+	s.lotO = B.ramka(gui, { Name = "Lot", AnchorPoint = V2(0.5, 0), Position = U2(0.5, 0, 0, 12), Size = UO(304, 72), Visible = false, ZIndex = 6 })
 	s.lotF = {} -- kostki, które rozlatują się po ostatnim trafieniu
 	for i = 1, KOSTEK do s.lotF[i] = B.obraz(s.lotO, "kostkaM", { Name = "Kostka" .. i, ImageColor3 = B.ZIELEN, Visible = false }) end
 	s.lotK = B.obraz(s.lotO, "koniczyna", { Name = "Listek", ZIndex = 2 })
 	s.lotKS = B.nowy("UIScale", {}, s.lotK)
-	s.lotT = B.napis(s.lotO, { Px = 7, Szer = 236, Do = "Left", Obrys = 0, ZIndex = 2 })
+	s.lotT = B.napis(s.lotO, { Px = 8, Szer = 300, Do = "Left", Obrys = 5, ZIndex = 2 }) -- bez tła (Paweł): sama koniczynka i liczba z obrysem
 	s.lotTS = B.nowy("UIScale", {}, s.lotT)
 	s.male = {}
 	for i = 1, MALYCH do s.male[i] = { n = B.obraz(swiat, "koniczyna_m", { Name = "Listek" .. i, Visible = false }) } end
-	-- kapsuła: wielka liczba, pod nią nazwa na tablicy z klocków i dochód
+	-- kapsuła: wielka liczba, pod nią nazwa na tablicy w barwie rzadkości i dochód
 	s.kapO = B.ramka(gui, { Name = "Szansa", AnchorPoint = V2(0.5, 0), Position = U2(0.5, 0, 0, 12), Size = UO(640, 180), Visible = false, ZIndex = 6 })
 	s.kapT = B.napis(s.kapO, { Px = 8, Szer = 640, Position = U2(0.5, 0, 0, 34), ZIndex = 2 })
-	s.kapTab = B.obraz(s.kapO, "tablK", { Name = "Tablica", Position = U2(0.5, 0, 0, 98), Size = UO(400, 72) })
-	s.kapN = B.napis(s.kapTab, { Name = "Nazwa", Px = 5, Szer = 440, Obrys = 0, ZIndex = 2 })
-	s.kapWar = B.napis(s.kapTab, { Name = "Wariant", Px = 3, Szer = 440, Position = UO(248, 32), Obrys = 0, ZIndex = 2 }) -- mały wiersz nad nazwą: wielkość i wariant
-	s.kapD = B.napis(s.kapO, { Px = 4, Szer = 640, Position = U2(0.5, 0, 0, 152), TextColor3 = B.ZIELEN, BackgroundColor3 = B.ATRAMENT, BackgroundTransparency = 0, Visible = false, ZIndex = 0 }) -- na ciemnej płytce wsuniętej pod tablicę
+	s.kapTab = B.obraz(s.kapO, "tablR", { Name = "Tablica", Position = U2(0.5, 0, 0, 98), Size = UO(400, 72) })
+	s.kapTlo = B.ramka(s.kapTab, { Name = "Tlo", Position = UO(12, 20), Size = U2(1, -24, 1, -32), BackgroundTransparency = 0, ZIndex = 0 }) -- widać je przez dziurę w ramie
+	s.kapN = B.napis(s.kapTab, { Name = "Nazwa", Px = 5, Szer = 440, ZIndex = 2 })
+	s.kapWar = B.napis(s.kapTab, { Name = "Wariant", Px = 3, Szer = 440, Position = UO(248, 32), ZIndex = 2 }) -- mały wiersz nad nazwą: wielkość i wariant
+	s.kapD = B.napis(s.kapO, { Px = 4, Szer = 640, Position = U2(0.5, 0, 0, 152), TextColor3 = B.ZIELEN, Visible = false, ZIndex = 2 }) -- bez tła (Paweł)
 	s.kapW = B.obraz(s.kapO, "guzG", { Name = "Nowy", Size = UO(120, 56), Visible = false, ZIndex = 3 })
 	B.napis(s.kapW, { Text = "NEW!", Px = 4, Position = US(0.5, 0.53) })
 	s.kapSk = B.nowy("UIScale", {}, s.kapT)
@@ -61,12 +62,11 @@ function P:lot(x, u, kolor, skad, baza)
 		for _, f in self.lotF do f.Visible = false end
 		self.lotT.Text, self.lotT.TextColor3 = Hud.mnoznik(baza), B.BIEL
 		for _, m in self.male do m.p, m.n.Visible = nil, false end
-		local razem = KONICZYNA + B.szer(Hud.mnoznik(x), 7)
+		local razem = KONICZYNA + B.szer(Hud.mnoznik(x), 8)
 		self.lotO.Size = UO(if razem > 270 then 400 else 304, 72)
 		local ek = workspace.CurrentCamera.ViewportSize -- na tablecie tablice starcia stoją bliżej siebie: licznik odsuwa się od lewej ikony skilla
 		self.lotO.Position = U2(0.5 + math.clamp(0.2 * (1.6 - ek.X / max(1, ek.Y)), 0, 0.06), 0, 0, 12)
-		B.dajObraz(self.lotO, "tablK")
-		l.x = floor((self.lotO.Size.X.Offset - razem) / 2) + 27 -- koniczynka z końcową liczbą stoi na środku tablicy
+		l.x = floor((self.lotO.Size.X.Offset - razem) / 2) + 27 -- koniczynka z końcową liczbą stoi na środku
 		self.lotK.Position, self.lotT.Position = UO(l.x, 38), UO(l.x + KONICZYNA - 27, 40)
 	end
 	-- trafienia: i-ta koniczynka dolatuje przy u = LECI + (1 − LECI) · (i − 1) / (ile − 1), ostatnia dokładnie przy 1
@@ -126,6 +126,8 @@ end
 -- ta sama barwa co orb: klasa liczby N w strefie, z której jest zwierzak
 local function barwaSzansy(strefa, n) return Okna.KLASY[Wzory.klasaSzansy(strefa, n)] end
 P.barwaSzansy = barwaSzansy
+-- tło tablicy z nazwą zwierzaka: ta sama rzadkość co orb i liczba, tylko ciemniejsza, żeby biała nazwa była czytelna (samo przyciemnienie złota dawało błoto)
+local TLO = { RGB(104, 100, 128), RGB(44, 138, 48), RGB(30, 104, 200), RGB(122, 50, 200), RGB(216, 122, 10) }
 -- czarne pasy kinowego zbliżenia i dotknięcie ekranu, które przyspiesza początek; x: 0–1, nil chowa
 local PAS, WYPUSTEK, CZERN = 0.115, 24, RGB(10, 4, 22)
 function P:kino(x)
@@ -171,13 +173,14 @@ function P:kapsula(co, dane, strefa)
 		local nazwa, d = Katalog.wg.PETY[dane.id].nazwa:upper(), Okna.dodatek(dane)
 		local s = B.szer(nazwa, 1) + 2
 		local px = if s * 5 <= (if d ~= "" then 440 else 370) then 5 else 4
-		self.kapN.Text, self.kapN.Size, self.kapN.Position = nazwa, UO(s * px, 12.5 * px), if d ~= "" then UO(248, 62) else US(0.5, 0.54)
+		self.kapN.Text, self.kapN.Size, self.kapN.Position = nazwa, UO(s * px, B.WIERSZ * px), if d ~= "" then UO(248, 62) else US(0.5, 0.54)
 		self.kapWar.Text, self.kapWar.TextColor3 = d, Okna.WAR[dane.wariant]:Lerp(B.BIEL, 0.2)
 		self.kapTab.Visible, self.kapTab.Size, self.kapTab.Position = true, if d ~= "" then UO(496, 96) else UO(400, 72), U2(0.5, 0, 0, if d ~= "" then 110 else 98)
-		B.dajObraz(self.kapTab, "tablK")
+		B.dajObraz(self.kapTab, "tablR")
+		self.kapTlo.BackgroundColor3 = TLO[Wzory.klasaSzansy(strefa, n)]
 		self.kapD.Position = U2(0.5, 0, 0, if d ~= "" then 176 else 152)
 		B.pisz(self.kapD, "+" .. Liczby.skrot(dane.dochod) .. " PAWS / SEC")
-		self.kapD.Visible, self.kapD.Size = true, UO(B.szer(self.kapD.Text, 4) + 28, 50)
+		self.kapD.Visible, self.kapD.Size = true, UO(B.szer(self.kapD.Text, 4) + 28, 4 * B.WIERSZ)
 		self.kapW.Visible = false
 		self.kapW.Position = U2(0.5, B.szer(self.kapT.Text, 8) / 2 + 76, 0, 32) -- tuż za liczbą; na końcu nazwy zasłaniało jej litery
 		local nr = (self.kapNr or 0) + 1

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Podgląd modeli z gry poza Studio: dokładnie te moduły, które budują je u gracza (Zwierzaki, Modele), z obrazkami i wariantami.
 python -B narzedzia/podglad/podglad_modeli.py <wynik.jpg> <co> … [--widok 3/4|przod|bok|tyl|gora|gra] [--roz 420x420] [--kol 4] [--t 1] [--bieg 0] [--kot]
-  co: zwierzak:<id>[:zwykly|gold|rainbow|diamond|cien[:normal|big|huge…]], but:<id>, bramka:<id>, notatnik:<id>, dane:<plik.luau> (format Modele)
+  co: zwierzak:<id>[:zwykly|gold|rainbow|diamond|cien[:normal|big|huge…]], but:<id>, bramka:<id>, notatnik:<id>, dane:<plik.luau> (format Modele),
+      kapsula:<trawa|pustynia|candy>[:uchylenie wieka w radianach, 0–2]
   albo jedno słowo: zwierzaki, buty, bramki, notatniki (wszystkie z katalogu). --widok gra: z kamery gracza, 25 studów; --kot: obok stoi kotek dla skali.
 Światło jak w dzień na placu. Pod każdym modelem liczba trójkątów. Potrzebny node i program luau (narzedzia/bin)."""
 import os, re, subprocess, sys, tempfile, time
@@ -32,6 +33,18 @@ for nr, q in RZECZY do
 		if q.wariant == "cien" then z:sylwetka(true) z:ustaw(CFrame.new(), { t = %(t)s, oko = Vector3.new(0, 3, -20) }) end
 		z.dom.Parent = dom
 		r, sr = math.max(z.wys * 0.62, z.r * 1.15), Vector3.new(0, z.wys * 0.48, 0)
+	elseif q.rodzaj == "kapsula" then -- wielkość jak w scenie (klient/Otwieranie.luau, SRED)
+		local d, k, wie = Zw.dane("kapsula_" .. q.id), 2.9, CFrame.identity
+		local st = {}
+		for _, x in d.kosci do st[x[1]] = Vector3.new(x[3], x[4], x[5]) * k end
+		wie = CFrame.new(st.Gora) * CFrame.Angles(q.kat, 0, 0) * CFrame.new(-st.Gora)
+		for _, x in require(wezel("RS/Crycket/Zwierzaki/Siatka")).wzor(d, "zwykly") do
+			if x.kosc == "Zar" then continue end
+			local m = x.m:Clone()
+			m.Size, m.Parent = m.Size * k, dom
+			m.CFrame = (if x.kosc == "Dol" or x.kosc == "KrawD" then CFrame.identity else wie) * CFrame.new(st[x.kosc])
+		end
+		r, sr = 2.75, Vector3.new(0, 2.25, 0)
 	else
 		local d = if q.dane then q.dane() else require(wezel("RS/Crycket/Modele/" .. q.kat .. "/" .. q.id))
 		local m = Modele.nowy(d, 1)
@@ -92,6 +105,9 @@ def main():
         if r == "zwierzak":
             q = (id_.split(":") + ["", ""])[:3]
             rz.append('{ rodzaj = "zwierzak", id = "%s", wariant = "%s", rozmiar = "%s" }' % (q[0], q[1] or "zwykly", q[2] or "normal"))
+        elif r == "kapsula":
+            q = id_.split(":")
+            rz.append('{ rodzaj = "kapsula", id = "%s", kat = %s }' % (q[0], q[1] if len(q) > 1 else "0"))
         elif r == "dane":
             n = "RS/Crycket/Modele/_" + str(len(rz))
             podmien[n] = os.path.abspath(id_)

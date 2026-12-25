@@ -30,8 +30,8 @@ local DZ = D.DZIEDZINIEC -- szeroka część z zagrodami
 local Y0 = -0.05 -- ziemia razem z liniami boiska
 
 ---------------------------------------------------------------- ziemia
-local BO = { x0 = -46, x1 = 46, z0 = -14, z1 = 30 } -- boisko do treningu
-local KOLA = { { 0, 8 }, { -27, 4.5 }, { 27, 4.5 } } -- { x, promień }: w środku zaczyna gracz, po bokach ćwiczą goście
+local BO = { x0 = -60, x1 = 60, z0 = -14, z1 = 30 } -- boisko do treningu
+local KOLA = { { 0, 8 }, { -35, 5.5 }, { 35, 5.5 } } -- { x, promień }: w środku zaczyna gracz, po bokach ćwiczą goście
 local FURTKA = { x = D.PLOT.wejscie[1] + 0.6, z = D.Z[1] + D.PLOT.z1 } -- koniec płotu łąki przy wejściu z placu
 local PRZERWA = D.ZAGRODY[2].cf.X - D.ZAGRODY[1].cf.X - D.ZAGRODY[1].szer -- między płotami dwóch zagród
 local cienie = {} -- { cf, pół x, pół z, rozmycie, siła }: cień rzeczy na ziemi, schodkami po 1 studzie
@@ -59,6 +59,10 @@ local function rodzaj(x, z) -- co leży w tym miejscu (środek pola klocka)
 		if ((V3(x, 0, z) - s.p) * V3(1, 0, 1)).Magnitude < 7.4 or (abs(p.X) < 7 and p.Z < 0 and p.Z > -11) then return "bruk" end
 	end
 	if ((V3(x, 0, z) - D.POMNIK.Position) * V3(1, 0, 1)).Magnitude < 10.5 then return "bruk" end
+	for _, k in D.KLOMBY do -- plac z kostki wokół klombu i ścieżka do boiska
+		local p = k.cf:PointToObjectSpace(V3(x, 0, z))
+		if p.X * p.X + p.Z * p.Z < k.bruk * k.bruk or (abs(p.X) < 4 and p.Z < 0 and abs(x) > BO.x1) then return "bruk" end
+	end
 	return "trawa"
 end
 local function linia(x, z) -- co jest namalowane na murawie: linie szerokie na 1 stud, łuki schodkami po pół studa
@@ -263,6 +267,20 @@ local function rabaty(z) -- luźne kwiaty i kępy trawy bez podstawek (kotek mo�
 			z:krzyz(KW[(e + s) % 4 + 1], s * x, Y0, r[2], e, 0.76):krzyz(if e % 2 == 0 then "kepa1" else "kepa2", s * (x + 1.5), Y0, r[2] + 1.6, e, 0.9)
 		end
 	end
+end
+local function klomb(z) -- dwa stopnie kamiennego kręgu z trawą w środku, na brzegu kwiaty z małych klocków; drzewo i kwiaty sadzi M.nowe
+	z:bryla(function(x, y, q)
+		local r = x * x + q * q
+		if r > 9.5 then return nil end
+		if r > 4.6 then return if y < 2 then S.kamien elseif r <= 6.6 then S.lisc else nil end
+		return S.lisc2
+	end, -3, 3, 0, 3, -3, 3)
+	for e = 0, 3 do for i, x in { -1.6, 1.6 } do kwiatek(z, e + 2 * i, CF() * KAT(0, e * pi / 2, 0) * CF(x, 0.05, -3 * P), 0.35) end end
+end
+local function lawka(z) -- 6 studów, przód w −Z; siedzisko z drewna, nogi i boki białe
+	for _, x in { -1.5, 1 } do z:klocek(S.biel, x, 0, -0.5, 0.5, 2, 1, true):klocek(S.biel, x, 2, 0.25, 0.5, 2, 0.25, true) end
+	z:klocek(S.drewno, -1.5, 2, -0.5, 1.5, 0.7, 0.75, true):klocek(S.drewno, 0, 2, -0.5, 1.5, 0.7, 0.75, true)
+	z:klocek(S.drewno, -1.5, 3.4, 0.2, 1.5, 1.6, 0.3, true):klocek(S.drewno, 0, 3.4, 0.2, 1.5, 1.6, 0.3, true)
 end
 local function lampa(z, i, b) -- latarnia, wys. ok. 12.5: kaptur zwęża się ku górze stopniami; b: bok stopy w polach
 	local c = WESOLE[i]
@@ -524,14 +542,20 @@ local function zagroda(z, i) -- w studach co do joty z LobbyDane: płot kończy 
 		slupek(s * (a + we + 1) / 2 - 0.5, 0)
 	end
 	listwa(-a + 1, dl - 1, 2 * a - 2, 1)
-	for e = 1, 4 do slupek(-a + (2 * a - 1) * e / 5, dl - 1) end
-	-- przy tylnym płotku: legowisko, miska z wodą i piłka (miejsca z LobbyDane.OZDOBY)
+	local tyl = math.round(a / 2.6)
+	for e = 1, tyl - 1 do slupek(-a + (2 * a - 1) * e / tyl, dl - 1) end
+	-- przy tylnym płotku: legowisko, miska z wodą, drapak i piłka (miejsca z LobbyDane.OZDOBY)
 	local O = D.OZDOBY
 	local x, q = (O.legowisko.x - 3.5) / P, (dl - 4.6) / P
 	z:klocek(S.krem, x, 0, q, 3.5, 1, 1.75, true)
 	z:klocek(kol, x, 1, q + 1.25, 3.5, 2, 0.5):klocek(kol, x, 1, q, 0.5, 1, 1.25):klocek(kol, x + 3, 1, q, 0.5, 1, 1.25)
 	x = (O.miska.x - 1.5) / P
 	z:klocek(kol, x, 0, q + 0.25, 1.5, 1, 1.5, true):klocek(S.blekit, x + 0.25, 1, q + 0.5, 1, 0.3, 1, true)
+	x = O.drapak.x / P -- słupek owinięty sznurem, na nim półka do spania, obok niższa
+	z:klocek(kol, x - 1, 0, q, 2, 1, 1.75, true)
+	for e = 0, 2 do z:walec(if e == 1 then S.krem else S.drewno, x - 0.75, 1 + 3 * e, q + 0.4, 3, 0.8, true) end
+	z:walec(S.drewno, x + 0.05, 1, q + 0.4, 3, 0.8, true):klocek(kol, x, 4, q + 0.25, 1, 1, 1.25)
+	z:klocek(S.krem, x - 1, 10, q + 0.1, 1.5, 1, 1.5):klocek(kol, x - 1, 11, q + 1.35, 1.5, 1, 0.25, true)
 	x = O.pilka.x / P
 	z:klocek(S.biel, x - 0.75, 1, q + 0.25, 1.5, 2, 1.5, true):klocek(S.biel, x - 0.5, 0, q + 0.5, 1, 4, 1, true)
 	for _, w in { { V3(0, 1.5, -1.5), V3(1, 1, 0.3) }, { V3(0, 3, 0), V3(1, 0.3, 1) }, { V3(-1.5, 1.5, 0), V3(0.3, 1, 1) }, { V3(1.5, 1.5, 0), V3(0.3, 1, 1) } } do z:pret(S.grafit, V3(O.pilka.x, 0, dl - 2.6) + w[1], w[2]) end
@@ -724,16 +748,16 @@ function M.nowe(rodzic)
 		local obok = if x > 0 then 3 else 0
 		posadz("lampa" .. 1 + obok, x * 71.9, -12.4, 0, 1.8) -- dalej od buta na daszku
 		for i, z in { 4, 22, 40 } do
-			posadz("lampa" .. (i + 1 + obok) % 6 + 1, x * 89.9, z + 0.1, 0, 1.8)
+			posadz("lampa" .. (i + 1 + obok) % 6 + 1, x * (DZ.x - 1.1), z + 0.1, 0, 1.8)
 			if i < 3 then
 				local a, b = "krzak", "kwiaty" .. ((if i % 2 == 0 then i else i + 1) % 4 + 1)
 				if i % 2 == 0 then a, b = b, a end
-				posadz(a, x * (if a == "krzak" then 92.3 else 90), z + 6.15, i, 2.6)
-				posadz(b, x * (if b == "krzak" then 92.3 else 90), z + 12.15, i + 1, 2.6)
+				posadz(a, x * (DZ.x + (if a == "krzak" then 1.3 else -1)), z + 6.15, i, 2.6)
+				posadz(b, x * (DZ.x + (if b == "krzak" then 1.3 else -1)), z + 12.15, i + 1, 2.6)
 			end
 		end
 		for e = 1, floor(ZG.gl / 6) do
-			posadz(if e % 2 == 0 then "krzaczek" else "kwiaty" .. (e // 2 % 4 + 1), x * 89.5, przodZ + 6 * e - 3, e, 1.6, 0.7)
+			posadz(if e % 2 == 0 then "krzaczek" else "kwiaty" .. (e // 2 % 4 + 1), x * (DZ.x - 1.5), przodZ + 6 * e - 3, e, 1.6, 0.7)
 		end
 		-- za sklepami: tu nikt nie wchodzi
 		for i, q in { { 70, -42.2, "choinka" }, { 50, -45, "drzewo" } } do posadz(q[3], x * q[1], q[2], i, 5) end
@@ -745,6 +769,10 @@ function M.nowe(rodzic)
 		for i, q in { { 17.4, -40.6 }, { 21.8, -42.2 }, { 24.4, -40.2 }, { 30, -42.6 }, { 36.5, -41 }, { 45, -42.4 }, { 57, -41.6 } } do posadz("kepka" .. (i % 2 + 1), x * q[1], q[2], i, 0.1) end -- na schodkach przed łąką
 	end
 	table.clear(cienie)
+	for _, q in D.KLOMBY do
+		table.insert(cienie, { q.cf, 4, 4, 4.5, 0.4 })
+		for _, l in q.lawki do table.insert(cienie, { l, 2.6, 0.6, 1.6, 0.3 }) end
+	end
 	for _, q in D.SKLEPY do table.insert(cienie, { q.cf * CF(0, 0, -1), 10, 7, 5, 0.42 }) end
 	table.insert(cienie, { D.POMNIK, 5, 5, 5, 0.42 })
 	for _, q in ROSLINY do table.insert(cienie, { CF(q[2], 0, q[3]), q[5] * 0.35, q[5] * 0.35, q[5], 0.36 }) end
@@ -761,6 +789,8 @@ function M.nowe(rodzic)
 	wz("linie", linie, PLASKO)
 	for i = 1, 2 do wz("mur" .. i, function(z) mur(z, i) end, { cien = { 0.72, 1, 6.5 }, rozrzut = 0.03 }) end
 	wz("baszta", wieza)
+	wz("klomb", klomb, { cien = { 0.85, 1, 2 } })
+	wz("lawka", lawka, { cien = { 0.82, 1, 2 } })
 	for i, n in { "drzewo", "sad", "choinka", "wisnia" } do wz(n, function(z) drzewo(z, i) end, { cien = if n == "wisnia" then { 0.8, 1, 12 } else { 0.62, 1, 15 }, rozrzut = 0.03 }) end
 	for n, r in { krzak = 2, krzaczek = 1 } do wz(n, function(z) krzak(z, r) end, { cien = { 0.72, 1, 2.6 }, rozrzut = 0.03 }) end
 	for i = 1, 2 do wz("kepka" .. i, function(z) z:krzyz("kepa" .. i, 0, 0, 0, 0.5) end, { cien = { 1, 1, 1 } }) end
@@ -789,7 +819,7 @@ function M.nowe(rodzic)
 	Mi.oddech()
 	-- ziemia pod spodem, na niej płytki placu
 	local TYL = D.TYL + 8
-	k.b(V3(230, 3, TYL - WEJSCIE), ZIEMIA, CF(0, -1.9, (TYL + WEJSCIE) / 2))
+	k.b(V3(2 * DZ.x + 48, 3, TYL - WEJSCIE), ZIEMIA, CF(0, -1.9, (TYL + WEJSCIE) / 2))
 	daj("ziemia", CF())
 	daj("linie", CF())
 	wz("start", start, PLASKO)
@@ -807,13 +837,13 @@ function M.nowe(rodzic)
 	end
 	for _, x in { -1, 1 } do
 		for i = 0, 1 do sciana(x * D.HX, WEJSCIE + 10 + 20 * i, x * pi / 2, i + (if x > 0 then 1 else 0), false) end
-		sciana(x * (D.HX + 10), DZ.z, pi, 0, true) -- uskok: stąd korytarz jest szerszy
+		for i = 0, math.ceil((DZ.x - D.HX) / 20) - 1 do sciana(x * (D.HX + 10 + 20 * i), DZ.z, pi, i, true) end -- uskok: stąd korytarz jest szerszy; koniec ostatniego odcinka chowa się za ścianą boczną
 		for i = 0, 5 do sciana(x * DZ.x, DZ.z + 10 + 20 * i, x * pi / 2, i + (if x > 0 then 1 else 0), false) end -- ostatni wystaje za tylną ścianę, tam nikt nie zagląda
 		for _, bp in { V3(x * (D.HX + 1), 0, DZ.z - 0.9), V3(x * (DZ.x + 1), 0, D.TYL + 0.9) } do -- cofnięte o włos: inaczej ich ściany leżą w płaszczyźnie kwiatka z muru
 			Swiat.zaslona(daj("baszta", CF(bp)).cz, { { bp - V3(4.3, 0, 4.3), bp + V3(4.3, 17, 4.3) } })
 		end
 	end
-	for i = -4, 4 do sciana(20 * i, D.TYL, 0, i, true) end
+	for i = 0, 11 do sciana(20 * i - 110, D.TYL, 0, i, true) end
 
 	-- sklepy: cały robi się przezroczysty, gdy zasłania kotka
 	local RZEZBY = { -- b: środek dachu, q: sklep
@@ -875,6 +905,15 @@ function M.nowe(rodzic)
 		if w then wysokie(cz, V3(q[2], 0, q[3]), w[1] * sk, w[2] * sk, w[3] * sk, w[4] * sk) end
 	end
 
+	-- klomby: z lewej jabłoń, z prawej wiśnia; dookoła pnia kwiaty
+	for i, q in D.KLOMBY do
+		daj("klomb", q.cf)
+		for _, l in q.lawki do daj("lawka", l) end
+		local n = if i == 1 then "sad" else "wisnia"
+		local w, p = WYSOKIE[n], q.cf.Position + V3(0, 3 * W, 0)
+		wysokie(daj(n, CF(p)).cz, V3(p.X, 0, p.Z), 6, 2 + w[2], w[3], 2 + w[4])
+	end
+
 	-- krąg ulepszania: jeden, przestawiany pod zagrodę gracza
 	s.krag = { od = #k.cz + 1, o = daj("ulepsz", CF(0, -50, 0)) }
 	for _, p in daj("zaslona", CF(0, -50, 0), ZG.ulepsz.r / 3.4).cz do table.insert(s.krag.o.cz, p) end
@@ -882,17 +921,17 @@ function M.nowe(rodzic)
 	table.insert(s.neony, { p = s.krag.o.obrecz, f = 0 })
 
 	-- dookoła: pagórki z drzewami za ścianami, chmury, balony
-	for i, q in { { -128, 52, 1 }, { -122, -22, 2 }, { 130, 34, 2 }, { 120, -34, 1 }, { -66, 144, 2 }, { 22, 152, 1 }, { 92, 142, 2 } } do
+	for i, q in { { -152, 52, 1 }, { -128, -38, 2 }, { 154, 34, 2 }, { 126, -38, 1 }, { -86, 148, 2 }, { 18, 156, 1 }, { 112, 147, 2 } } do
 		Mi.oddech()
 		local cf = CF(q[1], -8 + 4 * (i % 2), q[2] + 0.1 * i) * KAT(0, i * pi / 2, 0) -- 0.1: ściana pagórka nie wypada w płaszczyźnie brzegu ziemi
 		daj("pagorek" .. q[3], cf)
 		daj(({ "drzewo", "choinka", "sad" })[i % 3 + 1], cf * CF(if i % 2 == 0 then 2.1 else -2.1, 23.9, 2.1))
 		daj(({ "choinka", "sad", "drzewo" })[i % 3 + 1], cf * CF(if i % 2 == 0 then -13.9 else 13.9, 15.9, -1.9))
 	end
-	for i, q in { { -130, 40, 70, 2 }, { 136, 46, 30, 2 }, { -60, 52, 170, 2.5 }, { 66, 44, 176, 2.5 }, { -168, 62, -20, 2.5 }, { 172, 66, -60, 2.5 }, { 4, 70, 210, 3 } } do
+	for i, q in { { -156, 40, 74, 2 }, { 160, 46, 30, 2 }, { -72, 52, 174, 2.5 }, { 78, 44, 180, 2.5 }, { -188, 62, -20, 2.5 }, { 192, 66, -60, 2.5 }, { 4, 70, 210, 3 } } do
 		daj("chmura", CF(q[1], q[2], q[3]) * KAT(0, floor(i % 4) * pi / 2, 0), q[4])
 	end
-	for i, q in { { -52, 34, 132 }, { 112, 40, 72 } } do
+	for i, q in { { -58, 34, 138 }, { 140, 40, 76 } } do
 		local bc = CF(q[1], q[2], q[3])
 		rusza(daj("balon", bc), function(t) return bc * CF(0, 1.6 * sin(t * 0.5 + i * 2), 0) * KAT(0, t * 0.08, 0) end)
 	end

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Zwierzaki z małych kostek, druga część (sfinks i cała kraina cukierków) oraz trzy rzeczy ze sceny losowania: kapsuła, orb, znak zapytania.
+"""Zwierzaki z małych kostek, druga część (sfinks i cała kraina cukierków) oraz dwie rzeczy ze sceny losowania: orb i znak zapytania (kapsuły: kostki_kapsuly.py).
 Wzory: arkusze mix5_zwierzaki i mix2_ikony. Układ i zasady jak w kostki_zwierzaki.py, kości te same co w gładkich modelach.
 
 python -B modele/kostki_candy.py [id …]   → zrodla/wspolne/Zwierzaki/Dane/<id>.luau
-Podgląd: narzedzia/podglad/podglad_modeli.py (zwierzaki), narzedzia/podglad/podglad_kapsuly.py (kapsuła, orb i znak w scenie)
+Podgląd: narzedzia/podglad/podglad_modeli.py (zwierzaki), narzedzia/podglad/podglad_kapsuly.py (orb i znak w scenie)
 """
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -227,59 +227,7 @@ def smoczek():
 
 
 # ---------------------------------------------------------------- scena losowania: średnica i wysokość 1, skalę daje Otwieranie.luau
-CZERN = zywa("6c6a80 524f66 3c3a50 2c2a40 201e34 181628")
-BIALY = zywa("ffffff fcfaff f0ecf6 d4cee4 b0a8c8 8c84a8")
 LAPA = ["..bb..bb..", "..bb..bb..", "bb......bb", "bb..bb..bb", "...bbbb...", "..bbbbbb..", "..bbbbbb..", "...bbbb..."]
-FI = (1 + math.sqrt(5)) / 2
-IKO = [tuple(q / math.sqrt(1 + FI * FI) for q in w) for a in (-1, 1) for b in (-FI, FI) for w in ((0, a, b), (a, b, 0), (b, 0, a))]
-SZESC = []  # środki białych łat: tam, gdzie spotykają się trzy ciemne
-for i in range(12):
-    for j in range(i + 1, 12):
-        for k in range(j + 1, 12):
-            if min(sum(a * b for a, b in zip(IKO[p], IKO[q])) for p, q in ((i, j), (i, k), (j, k))) > .4:
-                w = [sum(q) for q in zip(IKO[i], IKO[j], IKO[k])]
-                SZESC.append(tuple(q / math.sqrt(sum(e * e for e in w)) for q in w))
-
-
-def lata(x, y, z):  # układ łat jak w Siatki.pilka: piłkę można podmienić na kapsułę bez skoku
-    l = math.sqrt(x * x + y * y + z * z)
-    return max((x * a + y * b + z * c) / l for a, b, c in IKO) / 2.327 > max((x * a + y * b + z * c) / l for a, b, c in SZESC) / 2.267
-
-
-def kapsula():
-    """Piłka z dwóch połówek. Dol: miska, KrawD i KrawG: złoty pas (każda połowa ma swój), Gora: wieko na zawiasie z tyłu, Uszy: wyskakują skalą od środka
-    kuli, Skobel: klamra z łapką (staw to jej górna oś), Zar: krążek światła, scena zmienia jego barwę, krycie i grubość."""
-    m = Zwierz(.05, brzeg=0)
-    m.kosc("Dol", "", (0, .5, 0)).kosc("KrawD", "Dol", (0, .5, 0)).kosc("Gora", "Dol", (0, .5, .59)).kosc("KrawG", "Gora", (0, .5, 0))
-    m.kosc("Uszy", "Gora", (0, .5, 0)).kosc("Skobel", "Gora", (0, .74, -.60)).kosc("Zar", "Dol", (0, .475, 0), neon=True)
-    def kula(x, y, z, r=10):
-        return x * x + (y - 10) ** 2 + z * z < r * r
-    def skorupa(x, y, z):
-        if not kula(x, y, z) or (kula(x, y, z, 8) and 7 < y < 17):
-            return None
-        if kula(x, y, z, 9) and 6 < y < 18:
-            return ZLOTY if y < 7 else CZEKO
-        return CZERN if lata(x, y - 10, z) else BIALY
-    m.bryla("Dol", skorupa, -10, 10, 0, 10, -10, 10).bryla("Gora", skorupa, -10, 10, 10, 20, -10, 10)
-    for k, y, d in (("Dol", 9, 1), ("Gora", 10, -1)):  # brzegi połówek od środka są złote, a nie w łaty
-        for p in m.pola[k]:
-            if p[1] == y:
-                m.sciany[k][p, (0, d, 0)] = ZLOTY
-    def pas(x, y, z):
-        return ZLOTY if x * x + z * z < 128 and not kula(x, 9.5, z) else None
-    m.bryla("KrawD", pas, -12, 12, 8, 10, -12, 12).pudlo("KrawD", (ZLOTY, 3), -2, 2, 8, 10, 11, 13)
-    m.bryla("KrawG", pas, -12, 12, 10, 12, -12, 12).pudlo("KrawG", (ZLOTY, 3), -2, 2, 10, 12, 11, 13)
-    for a, b, c, d in ((3, 8, 16, 19), (4, 8, 19, 21), (5, 7, 21, 22)):
-        for q in ((a, b), (-b, -a)):
-            m.bryla("Uszy", lambda x, y, z: None if kula(x, y, z, 9) else CZERN, q[0], q[1], c, d, -2, 1)
-    for u in (-7, 4):
-        m.obraz("Uszy", "przod", u, 20, [".r.", "rrr", "rrr"], {"r": "FF7CAC"})
-    def osmiokat(r, b):  # kwadrat bez narożnych kostek
-        return lambda x, y, z: b if max(abs(x), abs(y - 10)) < r and abs(x) + abs(y - 10) < 2 * r - 1 else None
-    m.bryla("Skobel", osmiokat(4, CZEKO), -5, 5, 5, 15, -13, -11).bryla("Skobel", osmiokat(3, ZLOTY), -5, 5, 5, 15, -14, -13)
-    m.naklejka("Skobel", "przod", -2.66, 11.7, -14, ["....kk..kk....", "....kk..kk....", "kk..kk..kk..kk", "kk..........kk", "kk...kkkk...kk", "....kkkkkk....", "...kkkkkkkk...", "..kkkkkkkkkk..", "...kkkkkkkk..."], {"k": (CZEKO, 3)}, .38)
-    m.bryla("Zar", lambda x, y, z: "FFFFFF" if x * x + z * z < 64 else None, -8, 8, 9, 10, -8, 8)
-    return m.zwierzak("kapsula", wys=1.1, r=.6, zakres=1.3)
 
 
 def orb():
@@ -311,7 +259,7 @@ def znak():
     return m.zwierzak("znak", wys=1, r=.3)
 
 
-WSZYSTKIE = {"sfinks": sfinks, "mis": mis, "chomik": chomik, "owca": owca, "smoczek": smoczek, "kapsula": kapsula, "orb": orb, "znak": znak}
+WSZYSTKIE = {"sfinks": sfinks, "mis": mis, "chomik": chomik, "owca": owca, "smoczek": smoczek, "orb": orb, "znak": znak}
 if __name__ == "__main__":
     for n in sys.argv[1:] or WSZYSTKIE:
         print(n, WSZYSTKIE[n](), "trójkątów")

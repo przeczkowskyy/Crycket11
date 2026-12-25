@@ -235,8 +235,8 @@ def karta(p, szer, wys):
     return obrys(c.a)
 
 
-def tablica(p, szer, wys, srodek=GRANAT, wneka=WNEKA, wyp=True):
-    """Rama z klocków i ciemne (albo jasne) pole; p: W, J, C, D."""
+def tablica(p, szer, wys, srodek=GRANAT, wneka=WNEKA, wyp=True, dziura=False):
+    """Rama z klocków i ciemne (albo jasne) pole; p: W, J, C, D. dziura: środek przezroczysty, barwę podkłada kod."""
     g = 2 if wyp else 0
     w, h = szer - 2, wys - 2
     c = Plotno(w, h)
@@ -261,19 +261,23 @@ def tablica(p, szer, wys, srodek=GRANAT, wneka=WNEKA, wyp=True):
         c.pole(-2, sr, 2, 1, p["C"])
     c.pole(0, h - 3, 1, 1, p["C"])
     c.pole(-1, h - 3, 1, 1, p["C"])
-    return obrys(c.a)
+    w = obrys(c.a)
+    if dziura:
+        w[g + 4:h - 2, 4:-4] = 0
+    return w
 
 
-FIOLET = dict(W=(209, 138, 250), J=(188, 108, 245), M=(160, 73, 229), C=(113, 35, 190), D=(68, 18, 120))
+FIOLET = dict(W=(209, 138, 250), J=(188, 108, 245), M=(160, 73, 229), C=(113, 35, 190), D=(68, 18, 120))  # barwa ram na arkuszu
+ZLOTA = dict(W=(255, 242, 158), J=(255, 220, 92), M=(255, 194, 36), C=(224, 138, 14), D=(134, 70, 8))  # w grze wszystkie ramy są złote (Paweł, 25.12.2026)
 KREMOWA = dict(W=BIEL, J=KREM, M=KREM, C=(222, 192, 168), D=(193, 162, 142))
 
 
 def okno(szer, wys):
-    f, k = FIOLET, KREMOWA
+    f, k = ZLOTA, KREMOWA
     w, h = szer - 2, wys - 2
     c = Plotno(w, h)
     wypustki(c, 7, w - 7, 15, 6, dict(f, M=f["J"], J=f["J"]))
-    # fioletowa rama: korpus ze ściętymi rogami
+    # złota rama: korpus ze ściętymi rogami
     c.pole(2, 3 - 1, w - 4, h - 2, f["M"])
     c.pole(1, 3, w - 2, h - 5, f["M"])
     c.pole(0, 4, w, h - 7, f["M"])
@@ -426,8 +430,12 @@ def szczescie(p, szer):  # złoty pasek z gniazdem na ikonę po lewej
     return obrys(c.a)
 
 
-def zakladka(nr, p):  # wprost z arkusza, na szerokość 37
+def zakladka(nr, p, na_zloto=False):  # wprost z arkusza, na szerokość 37; na_zloto: fioletowe tony arkusza na złote
     w = pixele(czesc("mix1_ui", nr), p, 14)
+    if na_zloto:
+        tony = np.array([FIOLET[z] for z in "WJMC"], int)
+        m = (w[..., 3] > 0) & (w[..., :3].astype(int).sum(-1) > 230)
+        w[m, :3] = np.array([ZLOTA[z] for z in "WJMC"], np.uint8)[np.abs(w[m][:, None, :3].astype(int) - tony).sum(-1).argmin(1)]
     return w
 
 
@@ -837,7 +845,7 @@ def ikony(obrecze):
 # ---------------------------------------------------------------- wszystkie części
 GUZIKI = {  # barwa: rozmiary w pikselach rysunku
     "G": "46x11 30x14 38x14 44x14 50x14 66x14 84x14 108x14 50x17", "S": "46x11 30x14 38x14 44x14 50x14 66x14 84x14 108x14 40x17",
-    "O": "38x14 44x14 66x14", "C": "38x14 44x14", "B": "34x14 38x14 44x14", "F": "39x11 38x14 44x14 50x14 66x14", "Z": "38x14 44x14 50x14",
+    "O": "38x14 44x14 66x14", "C": "38x14 44x14", "B": "34x14 38x14 44x14", "Z": "39x11 38x14 44x14 50x14 66x14",
 }
 
 
@@ -852,10 +860,12 @@ def czesci():
     for z, rozmiary in GUZIKI.items():
         for r in rozmiary.split():
             o["guz%s_%s" % (z, r)] = guzik(G[z], *map(int, r.split("x")))
-    fi = dict(FIOLET)
+    ra = dict(ZLOTA)
     for s, h in ((76, 18), (100, 18), (160, 15), (124, 24)):
         o["tablK_%dx%d" % (s, h)] = tablica(KREMOWA, s, h)  # kremowa rama, granat w środku: tytuły
-    o["licznik_44x12"] = pasek(fi, 44, 12)
+    for s, h in ((100, 18), (124, 24)):  # tablica zwierzaka z kapsuły: złota rama, w środku barwa rzadkości z kodu
+        o["tablR_%dx%d" % (s, h)] = tablica(ZLOTA, s, h, dziura=True)
+    o["licznik_44x12"] = pasek(ra, 44, 12)
     szary = dict(W=(150, 144, 178), J=(116, 108, 146), M=(86, 78, 116), C=(62, 54, 90), D=(48, 40, 74))
     for s, h in ((80, 73), (134, 23), (68, 14)):
         o["plyta_%dx%d" % (s, h)] = plyta(szary, s, h)
@@ -869,9 +879,8 @@ def czesci():
     o["war_gold"] = wariant(lambda x, y: ((255, 250, 200), (255, 226, 84), (232, 160, 20)))
     o["war_diamond"] = wariant(lambda x, y: ((240, 255, 255), (134, 236, 255), (52, 160, 232)))
     o["war_rainbow"] = wariant(lambda x, y: (TECZA[(x + y) // 4 % 6],) * 3)
-    zl = dict(G["Z"])
     for b in (14, 18, 22):
-        o["slot_%dx%d" % (b, b)], o["slotG_%dx%d" % (b, b)] = kafel(dict(fi, M=fi["M"]), b, b, GRANAT), kafel(zl, b, b, (92, 58, 12))
+        o["slot_%dx%d" % (b, b)], o["slotG_%dx%d" % (b, b)] = kafel(ra, b, b, GRANAT), kafel(KREMOWA, b, b, (186, 106, 14))  # wybrany: jasna rama i bursztynowy środek
     o["ramaB"] = kafel(jasny, 209, 55, "dziura")
     o["kostka"] = kafel(jasny, 7, 7)
     kl6 = Plotno(6, 6)  # klocek bez obrysu, do barwienia: stoją ciasno jeden przy drugim (koło próby)
@@ -888,14 +897,13 @@ def czesci():
     o["zarowka"], o["zarowka0"], o["kostkaM"], o["promien"], o["polysk"] = zarowka(), np.pad(kafel(jasny, 7, 7), ((1, 1), (1, 1), (0, 0))), kostka_mala(), promien(), polysk()
     o["plytaB_44x9"] = plyta(dict(J=(255, 255, 255), M=(246, 246, 246), C=(196, 196, 196)), 44, 9)
     # paski: rama (lewy koniec i długi środek) z osobnym prawym końcem, wypełnienie przycina okienko
-    for z, p in {"F": fi, "Z": G["Z"]}.items():
-        w = pasek(p, 176, 10)
-        o["pasek" + z], o["pasek%sk" % z] = w[:, :-4], w[:, -4:]
+    w = pasek(ra, 176, 10)
+    o["pasek"], o["pasekk"] = w[:, :-4], w[:, -4:]
     for z in "GZ":
         o["wyp" + z] = wypelnienie(G[z], 170, 6)
     o["fart"] = szczescie(G["Z"], 84)
     o["fartZ"] = wypelnienie(G["Z"], 65, 7)
-    o["zakl"], o["zakl2"] = wymiar(zakladka(39, 12.5), 37, 13), wymiar(zakladka(40, 12.5), 37, 13)
+    o["zakl"], o["zakl2"] = wymiar(zakladka(39, 12.5, True), 37, 13), wymiar(zakladka(40, 12.5), 37, 13)
     kl = pixele(czesc("mix1_ui", 37), 12.5, 10)
     o["klawisz"] = kl
     o["klawiszD"] = np.concatenate([kl[:, :7]] + [kl[:, 7:8]] * 14 + [kl[:, 8:]], 1)

@@ -308,8 +308,8 @@ function D.graj(g)
 	local rozjazd = false
 	for _, k in kawalki do
 		if g < k.od - rozruch then continue end
-		if k.wyj and g >= k.do_ then -- koniec kawałka z KOTKI; tor kończy się sam
-			for _, x in { k.o or false, k.nowy or false } do if x then wycisz(x, k.wyj) end end
+		if g >= k.do_ then -- koniec kawałka. Tor też trzeba zatrzymać: w pliku 0,4 s dalej zaczyna się następny (po obronionym Inkborn Dragon było słychać okrzyk „Zero Hour”)
+			for _, x in { k.o or false, k.nowy or false } do if x then wycisz(x, k.wyj or 0.12) end end
 			k.o, k.nowy = nil, nil
 			continue
 		end
@@ -350,7 +350,7 @@ end
 function D.cisza()
 	if kawalki then for _, k in kawalki do k.o, k.nowy = nil, nil end end
 	kawalki, stuki = nil, nil
-	for _, o in glosy do if o.ma then wycisz(o, 0.45) end end -- koniec toru wybrzmiewa, nie urywa się
+	for _, o in glosy do if o.ma then wycisz(o, 0.3) end end -- koniec toru wybrzmiewa, nie urywa się; dłużej nie można, bo 0,4 s za nim leży w pliku następny
 	if PULE.swist[1].a.IsPlaying then wycisz(PULE.swist[1], 0.05) end
 end
 
@@ -450,32 +450,57 @@ function D.kapsula(co, klasa, u)
 end
 
 ---------------------------------------------------------------- notatnik; klasa 1–5 = rzadkość skilla (przy kartce: barwa tej kartki)
--- D.notatnik("kartka" | "staje" | "wybuch" | "litera" | "liczba" | "zarowki" | "final", klasa, i); woła Interfejs/Ksiega.luau
+-- D.notatnik(co, klasa, i); woła Interfejs/Ksiega.luau, każde dokładnie w chwili, w której to widać. Kolejno:
+--   początek "budzi" | "skok" | "lapie" | "otwiera"; bęben "kartka" (szelest) | "barwa" (nuta, gdy zmienia się światło; i = 0: wspinaczka) | "staje";
+--   strzał "wciaga" | "wybuch" | "baner" | "litera"; finał "liczba" | "zarowki" | "final"; "zamyka"
+-- Napięcie rośnie wysokością i gęstością, a nie głośnością: szybkie kartki ledwo szeleszczą, dopiero wspinaczka śpiewa pełną nutą, a przed wybuchem jest cisza.
 -- Rzadszy skill brzmi bogaciej (więcej nut, głębszy wybuch), a tylko trochę głośniej. Naraz słychać najwyżej sześć dźwięków.
 local NUTA_KLASY = { 1, 1.125, 1.26, 1.5, 1.68 } -- każda rzadkość ma swoją nutę: światło i dźwięk wspinają się razem
 local ZNAKI = { 1, 1.26, 1.5, 2 }
-local tykOd = 0
+local tykOd, nutaOd = 0, 0
+local STALE = { -- { co, siła, szybkość, od, długość, za ile }
+	budzi = { { "krok", 0.8, 1.9, 0, 0.05 }, { "krok", 0.9, 2.1, 0.6, 0.05, 0.06 }, { "krok", 1.0, 2.3, 1.2, 0.05, 0.12 } }, -- drży pod pachą
+	skok = { { "skok", 0.45, 1.35, 0, 0.22 } },
+	lapie = { { "kop", 2.2, 1.5 }, { "krok", 0.8, 1.5, 0.6, 0.05, 0.07 }, { "krok", 1.0, 1.8, 1.2, 0.05, 0.13 } }, -- w łapkach i jeszcze się szarpie
+	otwiera = { { "kop", 3.2, 1.9 }, { "krok", 1.5, 1.2, 0, 0.09 }, { "ton", 0.24, 1.26, 0, 0.14, 0.03 }, { "ton", 0.24, 1.88, 0, 0.18, 0.10 } }, -- klap i dwie nuty w górę
+	wciaga = { { "swist", 1.8, 2.8, 0.5, 0.13 } }, -- literki wpadają do książki; milknie przed wybuchem
+	zamyka = { { "kop", 2.0, 1.7 }, { "krok", 1.2, 1.0, 0, 0.09 }, { "ton", 0.18, 1.88, 0, 0.10, 0.16 }, { "ton", 0.18, 2.52, 0, 0.12, 0.26 } }, -- klap i światło wpada w kotka
+}
 function D.notatnik(co, klasa, i)
 	klasa = math.clamp(math.floor(tonumber(klasa) or 1), 1, 5)
-	if co == "kartka" then -- i: która kartka; pierwsze okrążenie bębna niżej, każde następne o oktawę wyżej
+	if STALE[co] then
+		for _, x in STALE[co] do zagraj(x[1], x[2], x[3], x[4], x[5], x[6]) end
+	elseif co == "kartka" then -- i: która kartka; sam szelest
 		if os.clock() - tykOd < 0.06 then return end -- przyspieszone kartki nie terkoczą
 		tykOd = os.clock()
-		zagraj("krok", 1.2, 1.7 + 0.05 * math.min(i, 12), 0.6 * (i % 4), 0.06)
-		zagraj("ton", 0.17, (if i <= 5 then 0.95 else 1.9) * NUTA_KLASY[klasa], 0, 0.07)
+		zagraj("krok", 1.0, 1.7 + 0.05 * math.min(i, 12), 0.6 * (i % 4), 0.06)
+	elseif co == "barwa" then -- i: która kartka na oślep, coraz pewniej; 0: szczebel wspinaczki, wyżej i dłużej
+		if os.clock() - nutaOd < 0.06 then return end
+		nutaOd = os.clock()
+		if i > 0 then
+			zagraj("ton", 0.09 + 0.010 * math.min(i, 7), 0.95 * NUTA_KLASY[klasa], 0, 0.07)
+		else
+			zagraj("ton", 0.24 + 0.035 * klasa, 1.9 * NUTA_KLASY[klasa], 0, 0.16)
+			if klasa >= 3 then zagraj("ton", 0.14 + 0.02 * klasa, 0.95 * NUTA_KLASY[klasa], 0, 0.14) end
+		end
 	elseif co == "staje" then -- bęben stanął na prawdziwej rzadkości
 		zagraj("kop", 5, 1.35)
-		zagraj("ton", 0.34, 1.9 * NUTA_KLASY[klasa], 0, 0.16)
+		zagraj("ton", 0.34, 1.9 * NUTA_KLASY[klasa], 0, 0.14)
 	elseif co == "wybuch" then
 		zagraj("huk", 0.24 + 0.025 * klasa, 2.1 - 0.22 * klasa, 0.04, 0.30 + 0.10 * klasa)
 		zagraj("kop", 6, 1.05)
-		zagraj("swist", 5, 2.3, 0.5, 0.30) -- litery przelatują obok kamery
-	elseif co == "litera" then -- i-ty znak wbija się w baner: nuta wyżej i stuk
+		zagraj("swist", 5, 2.3, 0.5, 0.24) -- baner spada, a litery przelatują obok kamery
+	elseif co == "baner" then -- klocek uderza
+		zagraj("kop", 4.5 + 0.3 * klasa, 0.95 - 0.04 * klasa)
+		zagraj("krok", 1.8, 0.7, 0, 0.12)
+	elseif co == "litera" then -- i-ty znak wbija się w baner: nuta wyżej i stuk, ostatni najmocniej
 		zagraj("ton", 0.36 + 0.02 * klasa, 1.12 * ZNAKI[math.clamp(i, 1, 4)], 0, 0.22)
 		zagraj("krok", 1.9, 1.15 + 0.08 * i, 0.6 * (i % 4), 0.09)
+		if i == 4 then zagraj("kop", 3.0 + 0.4 * klasa, 1.25) end
 	elseif co == "liczba" then -- i: 0–1, jak blisko pełnej liczby
-		zagraj("ton", 0.11, 2.0 + 0.9 * i, 0, 0.04)
+		zagraj("ton", 0.07 + 0.06 * i, 2.0 + 0.9 * i, 0, 0.04)
 	elseif co == "zarowki" then -- mrugnięcie wszystkich naraz; pierwsze ginie w finale, więc gra dopiero od drugiego
-		if i > 1 then zagraj("ton", 0.18, if i == 2 then 2.24 else 2.82, 0, 0.08) end
+		if i > 1 then zagraj("ton", 0.13, if i == 2 then 2.24 else 2.82, 0, 0.08) end
 	elseif co == "final" then -- pełna liczba: tyle nut, ile wynosi klasa i jedna, od epickich z hukiem
 		nuty(0.34 + 0.03 * klasa, 0.075, 0, { 1.12, 1.41, 1.68, 2.24, 2.82, 3.36 }, klasa + 1)
 		if klasa >= 4 then zagraj("huk", 0.20 + 0.03 * (klasa - 3), 1.3, 0.04, 0.45) end

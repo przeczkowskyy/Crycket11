@@ -393,7 +393,7 @@ function OPIS.pety(s, w)
 	s:_glowa(Katalog.wg.PETY[p.id].nazwa:upper(), nil, if d ~= "" then d else nil, if p.wariant == "zwykly" then B.ZLOTO else WAR[p.wariant]:Lerp(B.BIEL, 0.25))
 	s:_kafel(w, 62, 112)
 	s:_wiersze(214, 94, 36, 194, { { nil, "+" .. skrot(p.dochod) .. "/s", B.ZIELEN }, { nil, Wzory.napisSzansy(Wzory.szansa(p.id, p.wariant, p.rozmiar)):upper(), B.ZLOTO } })
-	s:_guzik({ Name = "Guzik", Tekst = if w.z then "TAKE OUT" else "TO PEN", Barwa = if w.z then "F" else "G" }, SR, 192, function() return s.f.akcja("zagroda", if w.z then "zdejmij" else "wstaw", p.uid) end)
+	s:_guzik({ Name = "Guzik", Tekst = if w.z then "TAKE OUT" else "TO PEN", Barwa = if w.z then "Z" else "G" }, SR, 192, function() return s.f.akcja("zagroda", if w.z then "zdejmij" else "wstaw", p.uid) end)
 	local pewny = -9 -- epicki i legendarny zwierzak idzie dopiero po drugim stuknięciu, bo palec łatwo zjeżdża tu z TO PEN
 	local b = s:_guzik({ Name = "Sprzedaj", Tekst = "SELL", Barwa = "O" }, SR, 256, function()
 		if Wzory.klasa(p.id, p.wariant, p.rozmiar) >= 4 and os.clock() - pewny > 2 then

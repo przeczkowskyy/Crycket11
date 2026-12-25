@@ -1,6 +1,6 @@
 -- Zestaw interfejsu w stylu MIX: części z arkusza (Atlas), napisy, przyciski, paski, okno, sterowanie.
 -- Piksel rysunku = 4 jednostki (B.U), w ikonach 2. Część bez podanego Size ma swój wymiar; rodzina (guzG, karta…, okno, slot) dobiera rozmiar najbliższy Size.
--- Napis: Px = ile jednostek ma piksel litery (3 treść, 4 nazwy i przyciski, 5–6 tytuły); wysokość pola to zawsze 12.5 × Px.
+-- Napis: Px = ile jednostek ma piksel litery (3 treść, 4 nazwy i przyciski, 5–6 tytuły); wysokość pola to zawsze B.WIERSZ × Px. Wszystkie litery zmniejsza naraz PISMO.
 local TweenService = game:GetService("TweenService")
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local OBR = require(Crycket:WaitForChild("Grafiki"))
@@ -12,7 +12,9 @@ local CZCIONKA = "rbxassetid://12187371840" -- Silkscreen
 B.FONT, B.FONTB = Font.new(CZCIONKA, Enum.FontWeight.Regular), Font.new(CZCIONKA, Enum.FontWeight.Bold)
 B.BIEL, B.ATRAMENT, B.SZARY, B.LILA = RGB(255, 252, 244), RGB(36, 26, 78), RGB(150, 144, 178), RGB(206, 190, 255)
 B.ZLOTO, B.ZIELEN, B.CZERWIEN, B.BLEKIT = RGB(255, 222, 96), RGB(150, 240, 110), RGB(255, 128, 120), RGB(150, 220, 255)
-local WIERSZ = 12.5 -- wysokość pola napisu w pikselach litery (Silkscreen: wiersz 10.24, wielka litera 5; reszta to zapas na dole, dzięki któremu wielkie litery stoją na środku)
+local PISMO = 8 / 9 -- wszystkie litery o jedną dziewiątą mniejsze (Paweł, 25.12.2026); Px w kodzie zostaje umowne, szerokości i wysokości pól już to uwzględniają
+local WIERSZ = 12.5 * PISMO -- wysokość pola napisu w pikselach litery (Silkscreen: wiersz 10.24, wielka litera 5; reszta to zapas na dole, dzięki któremu wielkie litery stoją na środku)
+B.WIERSZ = WIERSZ
 
 function B.nowy(klasa, wl, rodzic)
 	local x = Instance.new(klasa)
@@ -37,7 +39,7 @@ function B.szer(tekst, px, grube) -- szerokość napisu w jednostkach, bez czeka
 		local z = utf8.char(c)
 		s += (ZNAK[z] or 6) + (if grube and z ~= " " then 1 else 0)
 	end
-	return s * px
+	return s * px * PISMO
 end
 function B.szerokosc(tekst, wys, grube) return B.szer(tekst, wys / WIERSZ, grube) end -- dla pola o tej wysokości
 -- najmniejsza szerokość (w pikselach litery), przy której tekst łamie się na dwa wiersze
@@ -59,7 +61,7 @@ function B.napis(rodzic, wl)
 	if wl.Px then n.Size = UO(wl.Szer or B.szer(wl.Text or "", wl.Px, wl.Grube) + 2 * wl.Px, WIERSZ * wl.Px) end
 	if wl.Do then n.AnchorPoint, n.TextXAlignment = V2(if wl.Do == "Left" then 0 else 1, 0.5), Enum.TextXAlignment[wl.Do] end
 	for k, v in wl do if k ~= "Px" and k ~= "Szer" and k ~= "Do" and k ~= "Grube" and k ~= "Obrys" then n[k] = v end end
-	local px = n.Size.Y.Offset / WIERSZ -- grubszy obrys niż piksel litery zlałby litery
+	local px = n.Size.Y.Offset / WIERSZ * PISMO -- grubszy obrys niż piksel litery zlałby litery
 	local g = if px > 0 then min(wl.Obrys or px, px) else wl.Obrys or 3
 	if g > 0 then nowy("UIStroke", { Color = B.ATRAMENT, Thickness = g, LineJoinMode = Enum.LineJoinMode.Miter }, n) end
 	return n
@@ -67,14 +69,14 @@ end
 
 -- napis w warstwie świata, której nic nie skaluje: px to piksel litery w punktach ekranu; obrys idzie za nim
 function B.pismo(n, px)
-	px = math.min(px, 9.7) -- Roblox nie rysuje pisma większego niż 100, a obrys rósłby dalej
+	px = math.min(px, 9.7 / PISMO) -- Roblox nie rysuje pisma większego niż 100, a obrys rósłby dalej
 	n.Size = UO(B.szer(n.Text, px) + 4 * px, WIERSZ * px)
-	n.UIStroke.Thickness = px
+	n.UIStroke.Thickness = px * PISMO
 end
 
 -- jak B.napis z Px, ale piksel litery ma zawsze dokładnie Px jednostek: szersze pole (Szer) nie powiększa liter, a za wąskie ich nie zmniejsza
 function B.rowny(rodzic, wl)
-	wl.TextScaled, wl.TextSize = false, 10.24 * wl.Px -- Silkscreen: piksel to 1/8 em, a TextSize to cały wiersz, 1.28 em
+	wl.TextScaled, wl.TextSize = false, 10.24 * PISMO * wl.Px -- Silkscreen: piksel to 1/8 em, a TextSize to cały wiersz, 1.28 em
 	return B.napis(rodzic, wl)
 end
 
@@ -168,7 +170,7 @@ end
 
 ---------------------------------------------------------------- gotowe elementy
 local function reszta(n, w, bez) for k, v in w do if not bez[k] then n[k] = v end end return n end -- przepisuje zwykłe pola, bez naszych
--- { Name, Barwa = "G" zielony | "O" pomarańczowy | "C" czerwony | "B" niebieski | "F" fioletowy | "Z" złoty | "S" szary, Szer, Wys (14 = średni, 11 niski, 17 wysoki; piksele rysunku),
+-- { Name, Barwa = "G" zielony | "O" pomarańczowy | "C" czerwony | "B" niebieski | "Z" złoty | "S" szary, Szer, Wys (14 = średni, 11 niski, 17 wysoki; piksele rysunku),
 --   Tekst, Px, Ikona, Klawisz, Klik, reszta jak w ImageButton } → przycisk; dzieci: Napis, Ikona, Klawisz. Ikona i napis stoją razem na środku.
 function B.przycisk(rodzic, w)
 	local wl = reszta({}, w, { Barwa = 1, Szer = 1, Wys = 1, Tekst = 1, Px = 1, Ikona = 1, Klawisz = 1, Klik = 1 })
@@ -196,16 +198,15 @@ function B.klawisz(rodzic, tekst, wl)
 	local t = B.napis(k, { Text = tekst, Px = if #tekst > 1 then 2 else 3, Szer = k.Size.X.Offset, Obrys = 0, TextColor3 = B.ATRAMENT, Position = US(0.5, 0.39), ZIndex = k.ZIndex + 1 })
 	return k, t
 end
--- pasek postępu wysoki na 40: { Szer (jednostki, wielokrotność 4, od 60 do 704), Barwa = "G"|"Z", Rama = "F"|"Z", reszta jak w Frame }
+-- pasek postępu wysoki na 40: { Szer (jednostki, wielokrotność 4, od 60 do 704), Barwa = "G"|"Z", reszta jak w Frame }
 -- → { dom, ustaw(x od 0 do 1), szerokosc(jednostki) }. Nic się nie rozciąga: długie obrazki przycina okienko.
 function B.pasek(rodzic, w)
 	local p = { x = 0 }
 	local dom = B.ramka(rodzic, { AnchorPoint = V2(0.5, 0.5) })
-	reszta(dom, w, { Szer = 1, Barwa = 1, Rama = 1 })
-	local rama = "pasek" .. (w.Rama or "F")
+	reszta(dom, w, { Szer = 1, Barwa = 1 })
 	local l = B.ramka(dom, { Name = "Rama", Size = U2(1, -16, 1, 0), ClipsDescendants = true })
-	B.obraz(l, rama, { AnchorPoint = V2(0, 0) })
-	B.obraz(dom, rama .. "k", { Name = "Koniec", AnchorPoint = V2(1, 0), Position = US(1, 0) })
+	B.obraz(l, "pasek", { AnchorPoint = V2(0, 0) })
+	B.obraz(dom, "pasekk", { Name = "Koniec", AnchorPoint = V2(1, 0), Position = US(1, 0) })
 	local o = B.ramka(dom, { Name = "Wypelnienie", Position = UO(8, 8), ClipsDescendants = true, ZIndex = 2 })
 	B.obraz(o, "wyp" .. (w.Barwa or "G"), { AnchorPoint = V2(0, 0) })
 	p.dom, p.wyp = dom, o
@@ -272,7 +273,7 @@ function B.okno(rodzic, w)
 	return o
 end
 function B.przewijana(rodzic, wl) -- lista z kwadratowym suwakiem; wymiar i Position podaje wołający
-	local l = nowy("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 8, ScrollBarImageColor3 = RGB(196, 140, 255), ElasticBehavior = Enum.ElasticBehavior.WhenScrollable, Selectable = false }, rodzic)
+	local l = nowy("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 8, ScrollBarImageColor3 = RGB(255, 204, 40), ElasticBehavior = Enum.ElasticBehavior.WhenScrollable, Selectable = false }, rodzic)
 	for _, k in { "TopImage", "MidImage", "BottomImage" } do l[k] = "rbxasset://textures/ui/Scroll/scroll-middle.png" end -- bez zaokrąglonych końców
 	for k, v in wl do l[k] = v end
 	return l

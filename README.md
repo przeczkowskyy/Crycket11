@@ -34,7 +34,7 @@ Gol pada, gdy siła dorównuje liczbie nad bramkarzem. Szczęście decyduje, jak
 - `odlozone/` — dawne osobne światy skilli i trzy odrzucone wyglądy placu (klocki, piksele, cukierkowy), już nieużywane.
 
 - `narzedzia/bieg.py` — próba w działającej grze krok po kroku (klawisze, kliknięcia, kamera, pomiary); `telefon.py` — udawany telefon w Studio; `czujka.py` — czeka, aż Paweł skończy grać.
-- `narzedzia/podglad/podglad_ekranu.py`, `podglad_placu.py`, `podglad_notatnik.py`, `podglad_kapsuly.py` — ekran, plac, notatnik i kapsuła narysowane bez Studio.
+- `narzedzia/podglad/podglad_ekranu.py`, `podglad_placu.py`, `podglad_notatnik.py`, `podglad_kapsuly.py`, `podglad_zagrod.py` — ekran, plac, notatnik, kapsuła i zagrody narysowane bez Studio.
 - `swiat/` — szkice, z których powstały strzały, obrony i dźwięki (`strzaly_dzwiek/README.md`); `swiat/ogladarka` pokazuje je razem w jednym pliku Studio (`tools/szkic_vfx.py`).
 - `tools/` — Studio z terminala, rejestr grafik (`assets/manifest.json`), wgrywanie grafik i dźwięków do Roblox.
 

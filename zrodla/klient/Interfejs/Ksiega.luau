@@ -1,8 +1,9 @@
 -- Notatnik na ekranie, trzy akty:
---   1 NAPIĘCIE  dookoła ekranu biegnie rząd kolorowych żarówek, coraz szybciej; z każdą kartką ze stron wyskakują literki jak popcorn, w barwie tej kartki
---   2 STRZAŁ    żarówki gasną, literki wpadają z powrotem do książki, wybuch; znaki nazwy przelatują blisko kamery i wbijają się w baner,
+--   1 NAPIĘCIE  dookoła ekranu biegnie rząd kolorowych żarówek, coraz szybciej; z każdą kartką ze stron tryskają łukiem dwie literki, w lewo i w prawo, w barwie tej kartki.
+--               Gdy bęben zwalnia, żarówki są miernikiem: każdy szczebel rzadkości zapala następną piątą część ekranu, od dołu do góry
+--   2 STRZAŁ    żarówki gasną, literki wirem wpadają do książki, wybuch; baner spada jak klocek i uderza, znaki nazwy przelatują blisko kamery i wbijają się w niego,
 --               każdy zapala kolejną część żarówek na jego ramie
---   3 FINAŁ     „1 IN ?” zaczyna rosnąć aż do „1 IN N”, wszystkie żarówki mrugają razem trzy razy; od EPIC konfetti, LEGENDARY: drugi wybuch, deszcz złota, promienie
+--   3 FINAŁ     „1 IN ?” zaczyna rosnąć aż do „1 IN N”, znaki podskakują falą, wszystkie żarówki mrugają razem trzy razy; od RARE konfetti, LEGENDARY: drugi wybuch, deszcz złota, promienie
 -- Książkę, kotka i kamerę prowadzi klient/Notatnik.luau; stamtąd jest też czas (sc.e) i wszystkie chwile (sc.os), więc nic się nie rozjeżdża.
 --   ksiega:otworz(sc)          od razu po otwarciu: akt pierwszy; ksiega:wynik(w, koniec) po sc:wynik(w); koniec(zakładamy?); ksiega:porzuc() gdy serwer odmówił
 --   ksiega.dzwiek(co, klasa, i) woła przy każdym uderzeniu (Dzwiek.notatnik)
@@ -18,6 +19,7 @@ local K = Enum.KeyCode
 local P = {}
 P.__index = P
 
+local NAOTW = 6 -- tyle literek wyskakuje, gdy strzela okładka; potem po dwie na kartkę
 local LITER, ULOTNE, SKRAWKI, ISKRY, PROMIENI, FAL = 4, 16, 40, 18, 12, 2 -- pule: tyle elementów powstaje raz; naraz rusza się najwyżej ok. 60
 local BRZEG, RAMY = 40, 32 -- żarówki dookoła ekranu i na ramie banera (stoją, zmieniają tylko obrazek i barwę)
 local MRUG = 0.36 -- okres mrugania: najwyżej trzy razy na sekundę (dzieci, padaczka światłoczuła)
@@ -27,6 +29,7 @@ local BW, BH = RW - 32, RH - 32
 local IW = BH * 1024 / 289 -- obraz skilla: cała wysokość, dosunięty do prawej; resztę wypełnia jego gładkie tło
 local BY = 142 -- tyle od góry ekranu do środka banera
 local TLO = { dzwiek = RGB(41, 13, 78), klebek = RGB(43, 15, 82), czas = RGB(5, 58, 78), zycia = RGB(76, 1, 27), smok = RGB(249, 235, 217) }
+local ODGLOSY = { "budzi", "skok", "lapie", "otwiera" } -- chwile z Notatnik.POCZATEK
 local ZNAK = 104 -- znak nazwy z atlasu, razem z obrysem
 local ZNAKI_X, ZNAKI_CO, ZNAKI_Y = -342, 92, -42
 local LEWA = -388 -- lewy brzeg napisów
@@ -84,7 +87,7 @@ function P.nowy(gui)
 		s.brzegi[i] = f
 	end
 	s.szyna = B.ramka(d, { Name = "Szyna", AnchorPoint = V2(0.5, 0.5), Position = US(0.5, 0.5), Size = U2(1, -36, 1, -36), ZIndex = 2, Visible = false }) -- ciemna listwa z jasną żyłką
-	for _, w in { { 12, RGB(24, 8, 48) }, { 4, RGB(113, 35, 190) } } do
+	for _, w in { { 12, RGB(24, 8, 48) }, { 4, RGB(214, 150, 34) } } do
 		local f = B.ramka(s.szyna, { AnchorPoint = V2(0.5, 0.5), Position = US(0.5, 0.5), Size = U2(1, -w[1], 1, -w[1]) })
 		B.nowy("UIStroke", { Color = w[2], Thickness = w[1], LineJoinMode = Enum.LineJoinMode.Miter }, f)
 	end
@@ -190,7 +193,7 @@ end
 function P:otworz(sc) -- sc: scena z Notatnik.graj
 	self.sc, self.nt, self.wyj = sc, nil, nil
 	self:_schowaj()
-	self.byla, self.gotowe, self.ban.Visible, self.polysk.Visible = 0, false, false, false
+	self.byla, self.swieci, self.odgl, self.gotowe, self.ban.Visible, self.polysk.Visible = 0, 0, {}, false, false, false
 	self.zapal = -1
 	self.luna.BackgroundTransparency = 1
 	self.dom.Visible, self.kD.Enabled = true, true
@@ -254,6 +257,7 @@ function P:koniecNotatnika(zaloz)
 	self.lit = {} -- znaki zostają na banerze, gdy ten odjeżdża
 	self:_schowaj()
 	self.lit = lit
+	if self.dzwiek then self.dzwiek("zamyka", n.nr) end
 	n.koniec(zaloz)
 end
 function P:_graj(co, i) if self.dzwiek then self.dzwiek(co, if self.nt then self.nt.nr else 1, i) end end
@@ -262,9 +266,10 @@ function P:_graj(co, i) if self.dzwiek then self.dzwiek(co, if self.nt then self
 local function bieg(x) return if x < 1.8 then 4 * x + 3.1 * x * x else 17.2 + 15 * (x - 1.8) end -- ile kroków zrobił rząd żarówek: coraz szybciej, potem równo
 function P:_brzegi(sc, e, W, H)
 	local start = 0.40 -- żarówki wskakują jedna za drugą z dołu w górę, obiema stronami
-	local gaz = sc.os and e >= sc.os.STAJE + 0.09 -- cisza: wszystko gaśnie
+	local gaz = sc.os and e >= sc.os.STAJE + 0.16 -- cisza: wszystko gaśnie
 	local krok = floor(1.8 * bieg(max(0, e - start - 0.2))) -- cztery światła po cztery żarówki: biegną do 27 na sekundę, a jedna żarówka mruga najwyżej trzy razy
 	local staje = sc.os and (e >= sc.os.STAJE or sc.tempo > 1.6)
+	local stop = sc:stopien() -- 1–5: bęben zwolnił i wspina się po rzadkościach
 	if self.wymE ~= W * 10000 + H then -- miejsca liczą się raz na rozmiar ekranu, w równych odstępach po prostokącie szyny
 		self.wymE = W * 10000 + H
 		local w, h = W - 36, H - 36
@@ -276,11 +281,11 @@ function P:_brzegi(sc, e, W, H)
 			z.kolej = math.abs((i - 0.5) / BRZEG * 2 - 1) -- 1 przy dolnym środku, 0 u góry
 		end
 	end
-	local kr = if staje then self.nt.kolor else nil
+	local kr = if staje then self.nt.kolor elseif stop > 0 then sc:barwaKartki(stop) else nil
 	for i, z in self.zarE do
 		local jest = e > start + 0.36 * (1 - z.kolej)
 		if z.n.Visible ~= jest then z.n.Visible = jest end
-		if jest then swiec(z, not gaz and (staje or (i + krok) % 10 < 4), kr or CUKIERKI[i % #CUKIERKI + 1]) end
+		if jest then swiec(z, not gaz and (if staje then true elseif stop > 0 then z.kolej > 1 - stop / 5 else (i + krok) % 10 < 4), kr or CUKIERKI[i % #CUKIERKI + 1]) end
 	end
 	self.szyna.Visible = e > start
 end
@@ -294,37 +299,49 @@ function P:_literki(sc, e, sk, poz)
 	local wyb = if sc.os then e - sc.os.WYBUCH else -1
 	local moc = if self.nt then self.nt.nr else 1
 	local ost = if sc.os then sc.ost else math.huge
-	-- numery literek idą po dwie na kartkę; każde miejsce w puli ma swoją najnowszą
-	local naj = 2 * min(sc.kartka, ost)
+	-- numery literek: najpierw NAOTW z otwarcia, potem po dwie na kartkę; każde miejsce w puli ma swoją najnowszą
+	local naj = (if e >= sc.BUCH then NAOTW else 0) + 2 * min(sc.kartka, ost)
+	local ileW = min(ULOTNE, 6 + 2 * moc)
+	local wir = if wyb < 0 then sc.cisza else 0 -- w ciszy wirem wpadają z powrotem do książki
+	local kw, sw, zost = cos(3.6 * wir ^ 1.5), sin(3.6 * wir ^ 1.5), 1 - wir ^ 2
 	for m, u in self.ulot do
 		local od, dl, k, kolor
-		if wyb >= 0 then -- wybuch: wszystkie naraz, bliżej kamery
-			k, od, dl = 1000 + m, sc.os.WYBUCH + 0.012 * m, 0.85 + 0.35 * los(m, 8)
-			kolor = if m <= 6 + 2 * moc then self.nt.kolor else nil
+		if wyb >= 0 then -- wybuch: rozlatują się wieńcem na wszystkie strony i nie zasłaniają znaków nazwy
+			if m <= ileW then k, od, dl, kolor = 1000 + m, sc.os.WYBUCH, 0.44 + 0.14 * los(m, 8), self.nt.kolor end
 		else
 			k = naj - (naj - m) % ULOTNE
-			if k >= 1 then
-				local i = (k + 1) // 2
-				od, dl, kolor = sc:strona(i) + (if k % 2 == 0 then 0.07 else 0), 1.05, sc:barwaKartki(i)
+			if k > NAOTW then
+				local i = (k - NAOTW + 1) // 2
+				od, dl, kolor = sc:strona(i) + (if k % 2 == 0 then 0.05 else 0), 1.05, sc:barwaKartki(i)
+			elseif k >= 1 then
+				od, dl, kolor = sc.BUCH + 0.05 * (k - 1), 0.95, CUKIERKI[k % #CUKIERKI + 1]
 			end
 		end
 		local x = if kolor then (e - od) / dl else -1
 		local n = u.n
-		local widac = x > 0 and x < 1
+		local widac = x > 0 and x < 1 and wir < 0.9 -- na chwilę przed wybuchem zostaje tylko światło
 		if widac then
-			local wys = (if wyb >= 0 then 3.1 + 1.9 * los(k, 1) else 1.9 + 2.6 * los(k, 1)) * (1 - (1 - x) ^ 2.2)
-			local bok = (los(k, 2) - 0.5) * 2.7 + (los(k, 3) - 0.5) * (if wyb >= 0 then 6.4 else 3.6) * x
-			local gora = (los(k, 4) - 0.5) * 1.6 + (1.7 + 1.1 * los(k, 5)) * x - 4.3 * x * x
-			local z = if wyb < 0 then sc.cisza ^ 2 else 0 -- w ciszy wpadają z powrotem do książki
-			local p = STRONY + (NORM * (0.15 + wys) + V3(bok, 0, 0) + WGORE * gora) * (1 - z)
+			local wys, bok, gora
+			if wyb >= 0 then
+				local kat, r = 2 * pi * (m + 0.5 * los(m, 2)) / ileW, 0.3 + (3.6 + 1.6 * los(m, 4)) * (1 - (1 - x) ^ 2.6)
+				wys, bok, gora = 1.6 * x, 1.25 * r * cos(kat), r * sin(kat) - 1.2 * x * x
+			else -- fontanna: raz w lewo, raz w prawo; sąsiednie łuki mają różny rozstaw, więc literki się nie zlepiają
+				local a = (k // 2 * 0.618) % 1
+				bok = (if k % 2 == 0 then 1 else -1) * (0.25 + (1.5 + 2.5 * a) * (1 - (1 - x) ^ 1.5))
+				gora = (4.9 - 1.5 * a) * x - 6.2 * x * x
+				wys = 0.15 + (1.5 + 0.9 * los(k, 1)) * x ^ 0.8
+				bok, gora, wys = (bok * kw - gora * sw) * zost, (bok * sw + gora * kw) * zost, wys * zost
+			end
+			local p = STRONY + NORM * wys + V3(bok, 0, 0) + WGORE * gora
 			local q = kam:WorldToScreenPoint(sc.cf * p)
 			widac = q.Z > 0.6
 			if widac then
 				n.Position = UO((q.X - poz.X) / sk, (q.Y - poz.Y + (self.przes or 0)) / sk)
-				local r = max(8, 0.58 * f / q.Z * min(1, x * 9) * (1 + 0.5 * exp(-14 * x) * sin(20 * x)) * (1 - 0.8 * z))
+				local r = max(8, 0.58 * f / q.Z * min(1, x * 9) * (1 + 0.5 * exp(-14 * x) * sin(20 * x)) * (1 - 0.8 * wir * wir))
 				n.Size = UO(r, r)
 				if u.k ~= k then
 					u.k = k
+					n.ZIndex = if wyb >= 0 then 2 else 5 -- po wybuchu lecą za banerem
 					B.dajObraz(n, znaki[floor(los(k, 9) * #znaki) + 1])
 					n.ImageColor3 = kolor:Lerp(B.BIEL, 0.12)
 				end
@@ -390,8 +407,9 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 	local wyb = e - o.WYBUCH
 	self.luna.BackgroundTransparency = 1 - 0.62 * gladko(0.1, 0.7, wyb) * (1 - odj)
 
-	-- baner: wjeżdża z lewej z rozmachem, uderza przy każdym znaku, najmocniej przy ostatnim i przy pełnej liczbie
-	local b = wyb - 0.12
+	-- baner: spada z góry jak klocek, uderza i odbija; potem ugina się przy każdym znaku, najmocniej przy ostatnim i przy pełnej liczbie
+	local SPADA = 0.20
+	local b = e - o.BANER + SPADA
 	local kop = 0
 	for i = 1, #n.lit do
 		local q = e - o.ZNAK_OD - (i - 1) * o.ZNAK_CO - o.LOT
@@ -400,15 +418,27 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 	local q5 = e - o.PELNA
 	if q5 > 0 then kop += (0.6 + 0.45 * moc) * exp(-11 * q5) * cos(17 * q5) end
 	local bx, by = floor(W / 2), BY
-	local wjazd = 0
 	self.ban.Visible = b > 0
 	if b > 0 then
-		local r = exp(-13 * b) * (1 + 13 * b)
-		if r < 0.002 then r = 0 end
-		local za = max(0, b - 0.30)
-		wjazd = -(W * 0.62 + BW / 2) * r
-		bx += wjazd + (5 + 4 * moc) * exp(-9 * za) * sin(24 * za) * (if za > 0 then 1 else 0)
-		by += 3.6 * kop - (by + RH) * odj ^ 2
+		local za = b - SPADA
+		if za < 0 then
+			by -= (BY + RH) * (1 - (b / SPADA) ^ 2)
+		else
+			kop += (2.2 + 0.7 * moc) * exp(-9 * za) * cos(20 * za)
+			bx += (2 + 2 * moc) * exp(-9 * za) * sin(31 * za)
+			if not n.upadl then
+				n.upadl = true
+				self:_graj("baner")
+			end
+		end
+		by += 3.6 * kop - (by + RH) * odj * odj * (2.6 * odj - 1.6) -- przed odjazdem najpierw lekko w dół
+		local zs = self.ban:FindFirstChildOfClass("UIScale") or B.nowy("UIScale", {}, self.ban)
+		local pch = 0 -- rama puchnie, gdy siada ostatni znak i gdy liczba jest pełna
+		for _, od in { o.SIADA, o.PELNA } do
+			local q = e - od
+			if q > 0 and q < 0.6 then pch += (0.018 + 0.010 * moc) * exp(-9 * q) * cos(14 * q) end
+		end
+		if zs.Scale ~= 1 + pch then zs.Scale = 1 + pch end
 		self.ban.Position = UO(floor(bx + 0.5), floor(by + 0.5))
 		for i, f in self.smugi do -- smugi pędu płyną przez spokojną lewą stronę
 			local x = (t * (0.35 + 0.35 * los(i, 7)) + los(i, 8)) % 1
@@ -436,20 +466,22 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 		if x > 0 then
 			local y = min(1, x)
 			local cx, cy = naBanerze(ZNAKI_X + (i - 1) * ZNAKI_CO, ZNAKI_Y)
-			cx -= wjazd -- leci tam, gdzie baner stanie
+			if e < o.BANER then cy = BY + ZNAKI_Y end -- leci tam, gdzie baner stanie
 			local px, py = W / 2 + (i - 2.5) * 150, H * 0.60
 			local A = 0.58
 			local u1, u2 = 1 - (1 - min(1, y / A)) ^ 2.6, max(0, (y - A) / (1 - A)) ^ 2.1
 			local ox, oy = sx + (i - 2.5) * 30, sy
 			local ax, ay = ox + (px - ox) * u1, oy + (py - oy) * u1
-			l.Position = UO(floor(ax + (cx - ax) * u2 + 0.5), floor(ay + (cy - ay) * u2 + 0.5))
+			local luk = sin(pi * u2 ^ 0.6) -- najpierw odchodzi w bok i w dół, potem łukiem w baner
 			local po = (x - 1) * o.LOT
+			local fala = (e - o.PELNA - 0.05 * (i - 1)) / 0.34 -- przy pełnej liczbie znaki podskakują jeden po drugim
+			local hop = if fala > 0 and fala < 1 then (8 + 3 * moc) * sin(pi * fala) else 0
+			l.Position = UO(floor(ax + (cx - ax) * u2 + (i - 2.5) * 34 * luk + 0.5), floor(ay + (cy - ay) * u2 + 26 * luk - hop + 0.5))
 			if po > 0 and n.byly < i then -- znak siadł na banerze
 				n.byly = i
 				n.traf = n.traf or {}
 				n.traf[i] = { x = ZNAKI_X + (i - 1) * ZNAKI_CO, od = o.ZNAK_OD + (i - 1) * o.ZNAK_CO + o.LOT }
 				self:_graj("litera", i)
-				if i == ile then self:_graj("baner") end
 			end
 			local s = 0.12 + (duzy - 0.12) * u1
 			local r = ZNAK * (if po > 0.6 then 1 elseif po > 0 then 1 + 0.30 * exp(-10 * po) * cos(19 * po) else s + (1.30 - s) * u2)
@@ -458,20 +490,37 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 	end
 	if odj > 0 then return end
 
-	-- iskry spod każdego znaku
-	local naZnak = ISKRY // 3
+	-- iskry: kurz spod banera, gdy uderza, potem spod każdego znaku, a na końcu spod pełnej liczby
+	local naZnak, ileI = ISKRY // 3, min(12, 5 + 2 * moc)
 	for i, f in self.iskry do
 		local nr = (i - 1) // naZnak + 1
 		if nr == 1 and n.byly >= 4 then nr = 4 end
 		local tr = n.traf and n.traf[nr]
-		local y = if tr then (e - tr.od) / 0.40 else -1
-		f.Visible = y > 0 and y < 1 and (i - 1) % naZnak < 2 + moc
-		if f.Visible then
-			local a = 2 * pi * ((i - 1) % naZnak + los(i, 3)) / naZnak
-			local r = (46 + 34 * los(i, 4) + 8 * moc) * (1 - (1 - y) ^ 2.4)
-			local ix, iy = naBanerze(tr.x, ZNAKI_Y)
-			f.Position = UO(ix + 1.25 * r * cos(a), iy + r * sin(a) + 50 * y * y)
-			local w = 14 * (1 - y) ^ 0.7
+		local y, ix, iy, a, r, spad = -1, 0, 0, 0, 0, 50
+		if q5 > 0 then
+			y = q5 / 0.55
+			if i <= ileI and y < 1 then
+				a, r = 2 * pi * (i + los(i, 3)) / ileI, 60 + (50 + 60 * los(i, 4) + 14 * moc) * (1 - (1 - y) ^ 2.6)
+				ix, iy, spad = LEWA + 192 + 0.4 * B.szer(n.napis, 6), 70, 80
+				ix, iy = naBanerze(ix, iy)
+			else
+				y = -1
+			end
+		elseif tr then
+			y = if (i - 1) % naZnak < 2 + moc then (e - tr.od) / 0.40 else -1
+			a, r = 2 * pi * ((i - 1) % naZnak + los(i, 3)) / naZnak, (46 + 34 * los(i, 4) + 8 * moc) * (1 - (1 - y) ^ 2.4)
+			ix, iy = naBanerze(tr.x, ZNAKI_Y)
+		elseif e > o.BANER then
+			y = (e - o.BANER) / (0.36 + 0.14 * los(i, 5))
+			local u = (i - 0.5) / ISKRY * 2 - 1
+			ix, iy = naBanerze(u * RW / 2, RH / 2)
+			a, r, spad = pi / 2 - 1.1 * u, (30 + 50 * los(i, 4) + 10 * moc) * (1 - (1 - min(1, y)) ^ 2.2), 30
+		end
+		local widac = y > 0 and y < 1
+		if f.Visible ~= widac then f.Visible = widac end
+		if widac then
+			f.Position = UO(ix + 1.25 * r * cos(a), iy + r * sin(a) + spad * y * y)
+			local w = (if q5 > 0 then 18 else 14) * (1 - y) ^ 0.7
 			f.Size = UO(w, w)
 		end
 	end
@@ -558,8 +607,8 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 			f.Position, f.Rotation, f.ImageTransparency = UO(px + PROMIEN / 2 * cos(rad(kat)), py + PROMIEN / 2 * sin(rad(kat))), kat, 1 - min(1, w)
 		end
 	end
-	-- konfetti od epickich; u legendy pierwsza część leci od razu, reszta to deszcz złota po drugim wybuchu
-	local ileK = if moc == 5 then 12 elseif moc == 4 then 18 else 0
+	-- konfetti od rzadkich; u legendy pierwsza część leci od razu, reszta to deszcz złota po drugim wybuchu
+	local ileK = if moc == 5 then 12 elseif moc == 4 then 20 elseif moc == 3 then 10 else 0
 	for i, f in self.skrawki do
 		local deszcz = i > ileK
 		if deszcz then
@@ -576,7 +625,7 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 			continue
 		end
 		local z2 = 1.15 + 0.7 * los(i, 3)
-		local x = ((if moc == 4 then q5 else s4) - 0.05 * los(i, 4)) / z2
+		local x = ((if moc < 5 then q5 else s4) - 0.05 * los(i, 4)) / z2
 		f.Visible = x > 0 and x < 1
 		if f.Visible then
 			local bok = if i % 2 == 0 then 1 else -1
@@ -605,6 +654,23 @@ function P:klatka(t)
 	if self.byla < sc.kartka then -- kartka ruszyła
 		self.byla = sc.kartka
 		if not self.wyj and wyb < 0 and self.dzwiek then self.dzwiek("kartka", sc:nrKartki(self.byla), self.byla) end
+	end
+	if self.dzwiek and not self.wyj and wyb < 0 then
+		for _, co in ODGLOSY do
+			if not self.odgl[co] and e >= sc.POCZATEK[co] then
+				self.odgl[co] = true
+				self.dzwiek(co, 1)
+			end
+		end
+		local sw = sc:swieci() -- zmieniło się światło: nuta dokładnie w tej chwili; na ostatniej kartce gra już „staje”
+		if self.swieci < sw then
+			self.swieci = sw
+			if sw ~= sc.ost then self.dzwiek("barwa", sc:nrKartki(sw), if sc:stopien() > 0 then 0 else sw) end
+		end
+		if o and e >= o.WYBUCH - 0.26 and not self.odgl.wciaga then
+			self.odgl.wciaga = true
+			self:_graj("wciaga")
+		end
 	end
 	if o and self.nt and not self.wyj then
 		if e >= o.STAJE and not self.nt.stoi then

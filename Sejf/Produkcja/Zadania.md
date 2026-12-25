@@ -4,7 +4,18 @@ tags: [produkcja]
 ---
 # Zadania
 
-## Teraz: cała gra w stylu MIX ([[Decyzja Pawła o stylu 25.12.2026]])
+## Teraz: uwagi po trzecim graniu ([[Uwagi Pawła po trzecim graniu 25.12.2026]])
+- [x] ADMIN po prawej, monety w lewym górnym rogu, HOME pod plecakiem ✅ 2026-12-26
+- [x] Szczęście i „PAWS / SEC” bez tła, tablica zwierzaka w innym kolorze ✅ 2026-12-26
+- [x] Złoty pasek poziomu i zakładki, mniejsza czcionka ✅ 2026-12-26
+- [x] Każda kraina ma swoją kapsułę ✅ 2026-12-26
+- [x] Obcy dźwięk przy Cardboard Titan ✅ 2026-12-26
+- [x] Lepsza animacja notatnika, z odgłosami ✅ 2026-12-26
+- [x] Większy plac i zagrody, monety na sekundę nad zwierzakami ✅ 2026-12-26
+- [x] Nowy układ ekranu na udawanym iPhonie 7 ✅ 2026-12-26
+- [ ] Obejrzenie przez Pawła
+
+## Cała gra w stylu MIX ([[Decyzja Pawła o stylu 25.12.2026]])
 Klocki w pixel arcie, jak plac startowy. **Kotków nie ruszamy:** gracz, bramkarze, obrońcy, sprzedawcy.
 - [x] Trzy plansze: łąka, pustynia, candy, z bramkami, trybunami i przejściami ✅ 2026-12-25
 - [x] Nowe UI: wszystkie przyciski, ikony, okna, sklepy, plecak, paski, notatnik, wynik, panel admina ✅ 2026-12-25

@@ -240,6 +240,50 @@ end
 
 if CO == "" or CO == "poczatek" then
 	local Otw = mod(sciezki.Otw)
+	-- skin krainy: przygotowanie boiska buduje tylko swoją kapsułę; w scenie jest kapsuła ze strefy zwierzaka, a piłka zmienia się w nią nad głową bramkarza
+	do
+		local O2 = swieze()
+		local Zw, Sia = mod(sciezki.Zw), mod(sciezki.Sia)
+		local budowane, wzorS = {}, Sia.wzor
+		Sia.wzor = function(d, w)
+			budowane[d.id] = true
+			return wzorS(d, w)
+		end
+		local ile = {}
+		for nr, st in Katalog.STREFY do
+			table.clear(budowane)
+			task.spawn(O2.przygotuj, st.id)
+			for _ = 1, 100 do tik(KL) end
+			for _, x in Katalog.STREFY do sprawdz((budowane["kapsula_" .. x.id] == true) == (x.id == st.id), "przygotowanie buduje złą kapsułę", st.id, x.id) end
+			local d = Zw.dane("kapsula_" .. st.id)
+			table.insert(ile, st.id .. " " .. d.trojkaty)
+			sprawdz(d.trojkaty <= 1700, "kapsuła ma za dużo trójkątów", st.id, d.trojkaty)
+			for _, k in { "Dol", "KrawD", "Gora", "KrawG", "Uszy", "Skobel", "Zar" } do
+				local jest = false
+				for _, x in d.siatki do jest = jest or x.kosc == k end
+				sprawdz(jest, "w kapsule brakuje części", st.id, k)
+			end
+			for _, bram in { nr, 0 } do
+				local pet
+				for _, p in Katalog.PETY do if p.strefa == st.id then pet = p.id end end
+				local o = graj(O2, wynik(pet, "zwykly", "normal"), { nr = bram })
+				for _ = 1, 30 do tik(KL) end
+				sprawdz(o.gotowe and o.kst.Uszy ~= nil, "scena nie ma kapsuły krainy", st.id)
+				local zmiana, byla = nil, true
+				while o.t < o.CH.ladowanie + 0.3 and not o:ustaw(KL) do
+					local pil, kul = o.pilka.m.Transparency < 1, o.kaps.Dol.m.Transparency < 1
+					sprawdz(pil ~= kul and kul == (o.kaps.Gora.m.Transparency < 1), "widać naraz piłkę i kulę krainy albo nic", st.id, o.t)
+					sprawdz(byla or not pil, "piłka wróciła po zmianie", st.id, o.t)
+					if byla and not pil then zmiana = o.t end
+					byla = pil
+				end
+				sprawdz(zmiana and zmiana < (if bram > 0 then o.CH.zamach else o.CH.ladowanie - 0.3), "kula krainy pojawia się za późno", st.id, zmiana)
+				o:usun()
+			end
+		end
+		Sia.wzor = wzorS
+		print("KAPSUŁY: " .. table.concat(ile, ", ") .. " trójkątów")
+	end
 	for _, st in Katalog.STREFY do task.spawn(Otw.przygotuj, st.id) end
 	for _ = 1, 200 do tik(KL) end
 	local function doLadowania(op, dotyk)
@@ -635,6 +679,53 @@ if CO == "" or CO == "zagrody" then
 		z:usun()
 	end
 	sprawdz(poza == 0, "zwierzak wystaje za płotek", poza)
+	do -- napisy z zarobkiem: dobry tekst, tuż nad głową, bez nakładania się na ekranie; z daleka i na czas skilla znikają
+		local function widoczne()
+			local w = {}
+			for nr, z in zag do for _, p in z.p do if p.napis and p.napis.jest then table.insert(w, { nr = nr, p = p }) end end end
+			return w
+		end
+		cam.ViewportSize = { X = 667, Y = 375 }
+		for _, q in { { "przed bramą", LD.ZAGRODY[3].cf.X, 14, 38, 4 }, { "w zagrodzie", LD.ZAGRODY[6].cf.X, 50, 74, 6 }, { "przed skrajną", LD.ZAGRODY[1].cf.X, 14, 38, 4 } } do
+			cam.CFrame = Swiat.lobby() * CFrame.lookAt(V3(q[2], 12, q[3]), V3(q[2], 4.2, q[4]))
+			local zachodza, suma, zmian, byly = 0, 0, 0, {}
+			for k = 1, 60 * 20 do
+				klatki(1, KL)
+				if k % 30 ~= 0 then continue end
+				local w, sa = widoczne(), {}
+				suma += #w
+				local stud = 375 / 2 / math.tan(math.rad(25))
+				for i, a in w do
+					local p = a.p
+					sa[p] = true
+					if not byly[p] then zmian += 1 end
+					local g = zag[a.nr]
+					local at = p.napis.at.CFrame.Position
+					sprawdz(p.zarobek == "+" .. require(wezel("RS/Crycket/Liczby")).skrot(Wzory.dochod(p.id, p.wariant, p.rozmiar)) .. "/s", "tekst napisu", p.zarobek)
+					sprawdz(math.abs(at.X - p.x) < 0.01 and math.abs(at.Z - p.y) < 0.01 and at.Y > p.z.wys and at.Y < p.z.wys + 0.6 + p.skok, "napis nie stoi nad głową", at, p.z.wys)
+					local e = cam.CFrame:PointToObjectSpace(Swiat.lobby() * g.miejsce * at)
+					a.x, a.y, a.w, a.h = e.X * stud / -e.Z, -e.Y * stud / -e.Z, p.szer * p.napis.px / 2, 3.5 * p.napis.px
+					sprawdz(p.napis.px >= 1.5 and p.napis.px <= 2.5, "wielkość liter na telefonie", p.napis.px)
+					for j = 1, i - 1 do
+						local b = w[j]
+						if math.abs(a.x - b.x) < 0.7 * (a.w + b.w) and math.abs(a.y - b.y) < 0.7 * (a.h + b.h) then zachodza += 1 end
+					end
+				end
+				byly = sa
+			end
+			print(("  napisy %s: średnio %.0f, wyraźnie zachodzi na siebie %.2f pary naraz, nowych na sekundę %.1f"):format(q[1], suma / 40, zachodza / 40, zmian / 20))
+			sprawdz(suma / 40 >= q[5] and suma / 40 <= 40, "ile napisów", suma / 40)
+			sprawdz(zachodza / 40 < 0.5, "napisy zachodzą na siebie", zachodza / 40)
+		end
+		Zag.bezNapisow()
+		sprawdz(#widoczne() == 0, "napisy zostały na czas skilla")
+		klatki(1, KL)
+		sprawdz(#widoczne() > 0, "napisy nie wróciły po skillu")
+		cam.CFrame = Swiat.lobby() * CFrame.lookAt(V3(0, 12, -40), V3(0, 4.2, -10))
+		klatki(20, KL)
+		sprawdz(#widoczne() == 0, "z daleka widać napisy", #widoczne())
+		cam.ViewportSize = { X = 1280, Y = 592 }
+	end
 	-- 3: koszt
 	local L = Swiat.lobby()
 	cam.CFrame = L * CFrame.lookAt(V3(0, 16, 30), V3(0, 3, 57))
@@ -674,6 +765,7 @@ if CO == "" or CO == "zagrody" then
 	klatki(12, KL)
 	sprawdz(gdzie() < 1, "po powrocie", gdzie())
 	for _, z in zag do z:usun() end
+	Zag.bezNapisow()
 	sprawdz(#dom:GetDescendants() == 0, "po usunięciu zagród zostało", #dom:GetDescendants())
 	sprawdz(Swiat.kotwicz(2).Magnitude > 0, "kotwica")
 end

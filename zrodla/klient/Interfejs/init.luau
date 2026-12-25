@@ -39,7 +39,7 @@ for _, n in { I.proba.brawo, I.proba.podpis } do table.insert(hud.napisy, n) end
 ---------------------------------------------------------------- pomijanie skilla i losowania
 local scena = B.ramka(gui, { Name = "Scena", Size = US(1, 1), Visible = false })
 local kScena = B.kontekst("Scena", 2000)
-local pomin = B.przycisk(scena, { Name = "Pomin", Barwa = "F", Szer = 38, Tekst = "SKIP", Ikona = "dalej_m", AnchorPoint = V2(1, 0), Position = U2(1, -14, 0, 10) })
+local pomin = B.przycisk(scena, { Name = "Pomin", Barwa = "Z", Szer = 38, Tekst = "SKIP", Ikona = "dalej_m", AnchorPoint = V2(1, 0), Position = U2(1, -14, 0, 10) })
 B.palec(pomin, 190, 96) -- palec łapie też miejsce dookoła: na najmniejszym telefonie ok. 120 × 60 punktów
 I.pomin = B.akcja(kScena, "Pomin", { K.Q, K.ButtonB }, pomin)
 

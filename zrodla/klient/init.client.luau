@@ -875,7 +875,8 @@ local function krok(dt)
 		if czyta then skok += czyta.skok end
 		kotek:ustaw(cf, {
 			t = t, dt = dt, bieg = g.bieg * (1 - max(zam, kop)), faza = g.faza, stopa = g.stopa, skret = g.skret, ped = C:VectorToWorldSpace(g.v),
-			zamach = zam, kop = kop, radosc = g.ra, smutek = g.sm, skok = skok, wzrok = g.wz,
+			zamach = zam, kop = kop, radosc = max(g.ra, czyta and czyta.radosc or 0), smutek = max(g.sm, czyta and czyta.smutek or 0), skok = skok, wzrok = g.wz,
+			kuca = czyta and czyta.kuca, sklon = czyta and czyta.sklon,
 			niesie = if czyta then czyta.niesie else g.tr, czyta = czyta and czyta.czyta, lapy = czyta and czyta.lapy, glowa = czyta and czyta.glowa,
 		})
 		if zanik then -- z pozy skilla kotek i bramkarz płynnie przechodzą do zwykłego ruchu
@@ -1165,10 +1166,18 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 		local nr = Swiat.gdzie(cel)
 		if nr ~= g.nr and (nr == 0 or pola[nr]) then przejdz(nr, cel) else g.p = cel - przesuniecie() end
 	end
-	local scena = workspace:GetAttribute("Pokaz") -- do prób: "klebek|fala|gol" gra scenę tak samo jak panel admina
+	local scena = workspace:GetAttribute("Pokaz") -- do prób, tak samo jak panel admina: "klebek|fala|gol", "kapsula|lis|gold|big" albo "notatnik|smok"
 	if scena then
 		local q = scena:split("|")
-		if Pokazy.strzal({ atak = q[1], obrona = q[2], gol = q[3] == "gol" }) then workspace:SetAttribute("Pokaz", nil) end
+		local ok
+		local zna = if q[1] == "kapsula" then Katalog.wg.PETY[q[2]] else Skille.A[if q[1] == "notatnik" then q[2] else q[1]]
+		if not zna then
+			ok = true -- zła nazwa: jedno ostrzeżenie zamiast błędu w każdej klatce
+			warn("Pokaz: nie ma takiej nazwy: " .. scena)
+		elseif q[1] == "kapsula" then ok = Pokazy.kapsula({ id = q[2], wariant = q[3], rozmiar = q[4] })
+		elseif q[1] == "notatnik" then ok = Pokazy.notatnik(q[2])
+		else ok = Pokazy.strzal({ atak = q[1], obrona = q[2], gol = q[3] == "gol" }) end
+		if ok then workspace:SetAttribute("Pokaz", nil) end
 	end
 	kotwicz()
 	if g.tryb == "scena" then

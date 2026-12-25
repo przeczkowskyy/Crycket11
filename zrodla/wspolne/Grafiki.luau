@@ -1,10 +1,10 @@
 -- Obrazy interfejsu (rejestr: assets/manifest.json). Co gdzie leży w UIMix: Atlas.luau; oba pliki pisze narzedzia/mix/ui.py.
 return {
-	UIMix1 = "rbxassetid://138827393132766",
+	UIMix1 = "rbxassetid://98921917264334",
 	UIMix2 = "rbxassetid://117312324669389",
 	UIMix3 = "rbxassetid://125349729959854",
-	UIMix4 = "rbxassetid://72315635252930",
-	UIMix5 = "rbxassetid://86807812428736",
+	UIMix4 = "rbxassetid://103035829321189",
+	UIMix5 = "rbxassetid://137892657449720",
 	baner_czas = "rbxassetid://79714314964939", -- baner skilla w notatniku
 	baner_dzwiek = "rbxassetid://105891609939095", -- baner skilla w notatniku
 	baner_klebek = "rbxassetid://138310858653829", -- baner skilla w notatniku

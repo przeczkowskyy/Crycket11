@@ -5,9 +5,11 @@
 --   local g = Zagroda.nowa(rodzic, LobbyDane.ZAGRODY[nr])   g:pety({ { uid, id, wariant, rozmiar }, … })   g:ustaw(t, dt)   g:usun()
 -- Przy małej liczbie najczęściej stają w pasie, który widać z placu między słupami bramy. Przy tylnym płotku stoją miska, piłka i legowisko: tam nie wchodzą.
 -- Zwierzaki to koła na płaskiej ziemi: odpychają się od siebie i nie dotykają płotka.
+-- Napisy z zarobkiem nad głowami robi Zarobki.luau.
 -- Koszt: zagroda poza kadrem nie liczy się wcale, dalsza liczy się rzadziej, a z innego pasa jest schowana. Świat jeździ (Swiat.kotwicz),
 -- więc miejsce zagrody bierze się co klatkę ze Swiat.lobby(), a zwierzaki, których akurat nikt nie liczy, przesuwa Swiat.
 local Zwierzaki = require(script.Parent)
+local Zarobki = require(script.Parent:WaitForChild("Zarobki"))
 local Katalog = require(script.Parent.Parent:WaitForChild("Katalog"))
 local CF, KAT = CFrame.new, CFrame.Angles
 local sin, cos, pi, max, min, clamp, sqrt, abs, exp = math.sin, math.cos, math.pi, math.max, math.min, math.clamp, math.sqrt, math.abs, math.exp
@@ -20,7 +22,7 @@ local TLOK = 0.71 -- jaką część podłogi mogą zająć zwierzaki; gdy jest c
 local LUZNO, PRZOD = 0.12, 24 -- jaką część zajmują, gdy miejsca jest dużo; najmniejsza głębokość, po której chodzą
 local CO = { { 38, 1 }, { 65, 2 }, { 110, 3 }, { 1e9, 6 } } -- { studa od kamery do najbliższego zwierzaka + BLISKO, co która klatka }; pełna zagroda liczy się tak, jakby była 1,4 raza dalej
 local BLISKO = 13
-local CHOWA, WRACA = 240, 225 -- dalej zwierzak ma kilka pikseli
+local CHOWA, WRACA = 256, 241 -- dalej zwierzak ma kilka pikseli
 
 local function wielkosc(rozmiar) return (Katalog.wg.ROZMIARY[rozmiar or "normal"] or Katalog.wg.ROZMIARY.normal).wZagrodzie end
 local function losuj(a, b) return a + (b - a) * math.random() end
@@ -31,16 +33,19 @@ function G.nowa(rodzic, zagroda)
 	local dom = Instance.new("Folder")
 	dom.Name = "Zwierzaki"
 	dom.Parent = rodzic
-	return setmetatable({
+	local g = setmetatable({
 		dom = dom, rodzic = rodzic, Swiat = Swiat, miejsce = zagroda.cf, hx = zagroda.szer / 2 - PLOT, hz = zagroda.gl / 2 - PLOT, tyl = zagroda.gl / 2 - TYL, gleb = PRZOD,
 		zasieg = sqrt(zagroda.szer ^ 2 + zagroda.gl ^ 2) / 2 + 3, -- promień zagrody razem z wystającym zwierzakiem
 		p = {}, dlug = 0, nr = math.random(0, 11), klatka = 0, odlacz = Swiat.dodaj(dom),
 	}, G)
+	Zarobki.dodaj(g)
+	return g
 end
 function G:usun()
 	if self.koniec then return end
 	self.koniec = true
 	self.odlacz()
+	Zarobki.zabierz(self)
 	for _, p in self.p do p.z:usun() end
 	self.p = {}
 	self.dom:Destroy()
@@ -57,6 +62,7 @@ function G:pety(lista)
 			chce[p.uid] = nil
 		else
 			p.z:usun()
+			Zarobki.zdejmij(p)
 			table.remove(self.p, i)
 		end
 	end
@@ -73,6 +79,7 @@ function G:pety(lista)
 			z:rozmiar(p.k0 * self.sc)
 			p.r = z.r * OBRYS
 			p.x, p.y = self:_miejsce(p)
+			Zarobki.nowy(p)
 			table.insert(self.p, p)
 			self:_ustaw(p, self.Swiat.lobby() * self.miejsce, os.clock()) -- od razu na swoim miejscu, bo zagroda może się teraz nie liczyć
 			z:pokaz(true, self.dom)
@@ -200,8 +207,11 @@ end
 function G:_ustaw(p, cf, t)
 	local w = 1 - p.wejscie
 	p.z:ustaw(cf * CF(p.x, 0, p.y) * KAT(0, p.kat + (p.kreci or 0), 0), { t = t, bieg = p.bieg, faza = p.faza, zgniot = p.zgniot, skok = p.skok + w * w * 2.2 })
+	Zarobki.ustaw(p)
 end
+function G.bezNapisow() Zarobki.schowaj() end -- czysty kadr na czas skilla, kapsuły i notatnika; wracają przy następnym `ustaw`
 function G:ustaw(t, dt)
+	Zarobki.klatka(t) -- raz na klatkę dla wszystkich zagród
 	if #self.p == 0 then return end
 	local kam = workspace.CurrentCamera
 	local cf = self.Swiat.lobby() * self.miejsce

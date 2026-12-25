@@ -17,6 +17,7 @@ Starsze zasoby, już nieużywane: `100879512869430` (sześć ścieżek, słabszy
 | `arkusz.py <nazwa>` | jeden plik do Roblox z kilku ścieżek w `assets/audio/arkusz/`: `kotki_komplet` (wszystkie dziesięć; tak wgrywać kolejne wersje). `strzaly_kotka_glos` i `pojedynek` to pliki już wgrane, nie przebudowywać; `arkusz.json` mówi, gdzie zaczyna się która |
 | `gra.py` | tory do gry Crycket 11: osobno strzelec i osobno bramkarz, od razu w czasie gry; robi `crycket11_pojedynki.ogg` i `gra.json` |
 | `test_gry.py <luau.exe>` | bez Studio: czy każda para strzał + obrona ma okrzyki, kopnięcie, lot, uderzenie i wynik, i czy nagranie pasuje do `Tempo.luau` |
+| `test_ogona.py` | bez Studio: czy przy żadnej parze odtwarzacz nie wchodzi w następny okrzyk z tego samego nagrania; uruchamia go też `sprawdz.py --testy` |
 | `wgraj_gre.py` | wgranie torów przez okno Crycket11 (tryb Edit) i wpisanie numeru do `Dzwiek.luau` |
 | `film.py` | podkłada ścieżki pod nagrania szkiców (`podglad/`, lokalnie) |
 | `pobierz.py` | pobiera oryginały do `oryginaly/` (lokalnie; adresy zawierają numer konta) |

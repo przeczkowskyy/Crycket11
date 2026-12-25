@@ -73,8 +73,8 @@ function H.nowy(gui, swiat)
 	s.fartT = B.napis(f, { Text = "x1.0", Px = 4, Szer = 116, Position = UO(132, 35), ZIndex = 4 })
 	s.fartM = B.napis(f, { Text = "", Px = 3, Szer = 134, Do = "Right", Position = UO(320, 35), ZIndex = 4, TextColor3 = RGB(255, 236, 170) })
 	-- obok, nie pod nim (tam stoi siła bramkarza): mnożnik skilla i o ile szybciej ładują buty
-	s.fartS = B.napis(f, { Text = "", Px = 3, Szer = 230, Do = "Left", TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4, TextColor3 = B.ZIELEN, BackgroundColor3 = B.ATRAMENT }) -- na ciemnej płytce, bo mały tekst ginął na tle świata
-	s.fartB = B.ramka(f, { Name = "Tempo", AnchorPoint = V2(0, 0.5), Size = UO(180, 24), Visible = false, ZIndex = 4, BackgroundColor3 = B.ATRAMENT, BackgroundTransparency = 0 })
+	s.fartS = B.napis(f, { Text = "", Px = 4, Szer = 230, Do = "Left", ZIndex = 4, TextColor3 = B.ZIELEN }) -- bez tła (Paweł), za to większe litery niż reszta wskaźnika
+	s.fartB = B.ramka(f, { Name = "Tempo", AnchorPoint = V2(0, 0.5), Size = UO(180, 24), Visible = false, ZIndex = 4 })
 	B.obraz(s.fartB, "szybkosc_m", { Position = UO(17, 11) })
 	s.fartBT = B.napis(s.fartB, { Text = "", Px = 3, Szer = 160, Do = "Left", Position = UO(38, 12), TextColor3 = B.BLEKIT })
 	s.fartO = f
@@ -151,12 +151,11 @@ function H:uloz()
 	self.pasek.dom.Position = U2(0.5, 0, 1, -y)
 	self.dol = y + Poziom.WYS -- odległość góry paska od dołu ekranu
 	self:_ulozRade()
-	-- na dotyku lewy dolny róg należy do gałki, więc wszystko stoi u góry: na placu niżej, pod szyldem GOALS, na boisku obok wskaźnika szczęścia
-	local gora = if dotyk and lobby then 40 else 4
-	self.monetyO.AnchorPoint, self.monetyO.Position = V2(0, if dotyk then 0 else 1), if dotyk then UO(4, gora) else U2(0, 4, 1, -72) -- na komputerze nad siłą: u góry leżały na szyldach sklepów
-	self.silaO.AnchorPoint, self.silaO.Position = V2(0, if dotyk then 0 else 1), if dotyk then UO(4, gora + 62) else U2(0, 4, 1, -10)
+	-- monety w lewym górnym rogu, pod nimi siła (Paweł); plecak z HOME pod spodem na komputerze niżej z lewej, a na dotyku obok, bo tam dół należy do gałki
+	local gora = if dotyk and lobby then 40 else 4 -- na telefonie na placu niżej, pod szyldem GOALS
+	self.monetyO.Position, self.silaO.Position = UO(4, gora), UO(4, gora + 62)
 	self.plecakO.Position = if dotyk then UO(296, gora + 34) else U2(0, 44, 0.5, -10)
-	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 118, 0.5, -10) -- na dotyku pod plecakiem: obok, na tablecie, stykał się ze szczęściem; na komputerze obok, bo pod plecakiem stoją monety
+	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 44, 0.5, 84) -- zawsze pod plecakiem, na komputerze także pod jego klawiszem TAB
 end
 function H:zaznacz(i) -- świecący slot: trening albo notatnik w łapce
 	if i == self.zazn then return end
@@ -205,11 +204,11 @@ function H:_ulozZachete() -- klawisz, napis, moneta i cena stoją razem na środ
 	B.dajObraz(z, self.zachBarwa)
 	local x, y = (z.Size.X.Offset - razem) / 2, 0.51
 	self.zachK.Position = U2(0, x + 15, y, 0)
-	self.zachT.Text, self.zachT.Size, self.zachT.Position = self.zachB, UO(tS, 12.5 * px), U2(0, x + kS + tS / 2, y, 0)
+	self.zachT.Text, self.zachT.Size, self.zachT.Position = self.zachB, UO(tS, B.WIERSZ * px), U2(0, x + kS + tS / 2, y, 0)
 	self.zachM.Visible, self.zachC.Visible = cena ~= nil, cena ~= nil
 	self.zachM.Position = U2(0, x + kS + tS + 23, y, 0)
 	B.pisz(self.zachC, c)
-	self.zachC.Size, self.zachC.Position = UO(cS, 12.5 * px), U2(0, x + kS + tS + 42, y, 0)
+	self.zachC.Size, self.zachC.Position = UO(cS, B.WIERSZ * px), U2(0, x + kS + tS + 42, y, 0)
 end
 function H:rada(t)
 	if self.radaB == t then return end
@@ -220,9 +219,9 @@ function H:_ulozRade() -- jeden wiersz, a gdy się nie mieści (na boisku także
 	local n = self.radaT
 	local s = B.szer(n.Text, 3) + 12
 	local boisko = self.gdzie == "boisko"
-	local wolne = self.miejsce - (if not self.dotyk then (if boisko then 480 else 400) elseif boisko then 2 * (self.strzalO.Size.X.Offset + 20) else 24) -- na komputerze po lewej u dołu stoją monety i siła
+	local wolne = self.miejsce - (if boisko then 2 * (self.strzalO.Size.X.Offset + 20) else 24)
 	local dwa = s > wolne
-	n.Size = UO(if dwa then min(wolne, s * 0.66) else s, if dwa then 75 else 37.5)
+	n.Size = UO(if dwa then min(wolne, s * 0.66) else s, (if dwa then 6 else 3) * B.WIERSZ)
 	n.Position = U2(0.5, 0, 1, -(self.dol or 60) + 6)
 	self.zacheta.Position = U2(0.5, 0, 1, -(self.dol or 60) - (if n.Text == "" then 4 elseif dwa then 66 else 32) - 32)
 end
@@ -398,9 +397,9 @@ function H:klatka(t, dt)
 		if f.skill ~= f.skillB or f.tempo ~= f.tempoB then
 			f.skillB, f.tempoB = f.skill, f.tempo
 			local szybki = f.tempo > 1.05
-			self.fartS.Text = if f.skill > 1 then "SKILL LUCK x" .. tostring(f.skill) else ""
+			self.fartS.Text = if f.skill > 1 then "LUCK x" .. tostring(f.skill) else ""
 			self.fartS.Position = UO(344, if szybki then 20 else 34)
-			self.fartS.Size, self.fartS.BackgroundTransparency = UO(B.szer(self.fartS.Text, 3) + 16, 37.5), if f.skill > 1 then 0 else 1
+			self.fartS.Size = UO(B.szer(self.fartS.Text, 4) + 16, 4 * B.WIERSZ)
 			self.fartB.Visible, self.fartB.Position = szybki, UO(344, if f.skill > 1 then 50 else 34)
 			if szybki then self.fartBT.Text = H.mnoznik(f.tempo) .. " FAST" end
 			self.fartB.Size = UO(B.szer(self.fartBT.Text, 3) + 46, 24)

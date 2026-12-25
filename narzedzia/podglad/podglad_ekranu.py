@@ -269,7 +269,7 @@ def rysuj(plotno, n, dx=0, dy=0):
         if b and b[1] * S > h + 1:
             u = h / (b[1] * S)
             g = b[2] * S * n["s"]
-            ImageDraw.Draw(plotno).rounded_rectangle([x + w - g, y + b[0] * S * u, x + w, y + b[0] * S * u + h * u], 0, fill=(196, 140, 255, 255))
+            ImageDraw.Draw(plotno).rounded_rectangle([x + w - g, y + b[0] * S * u, x + w, y + b[0] * S * u + h * u], 0, fill=(255, 204, 40, 255))
 
 
 def tlo_gry(w, h, plik=None):

@@ -6,8 +6,8 @@ tags: [gra, skille]
 
 - Notatniki w trzech tierach, kupowane za monety. Lądują w slotach 2–9, nadmiar w ekwipunku.
 - Klawisz slotu: kotek trzyma notatnik w łapce. Tylko na placu; na boisku HOLD w plecaku mówi „HOLD IT IN THE LOBBY!”.
-- **E: kotek czyta go jak książkę.** Kamera staje za nim, kotek wyciąga łapki, zeszyt się otwiera i przewraca strony. Wylatują znaki w kolorze rzadkości, a strony błyskają jej barwą.
-- **Napięcie, strzał, finał:** kartki lecą coraz szybciej, wyskakują z nich litery, dookoła ekranu biegną kolorowe żarówki. Potem cisza i wybuch światła. Rzadszy skill to dłuższa scena i więcej konfetti. Dotknięcie przyspiesza, ale nie zamknie strony przed wynikiem. Żarówki mrugają najwyżej trzy razy na sekundę (grają dzieci); przy wybuchu światła ekran rozjaśnia się raz, u legendy dwa razy.
+- **E: kotek czyta go jak książkę.** Zeszyt budzi się pod pachą, z obrotem wskakuje w łapki, szarpie się i strzela okładką. Kamera staje za kotkiem, strony lecą. Wylatują znaki w kolorze rzadkości, a strony błyskają jej barwą.
+- **Napięcie, strzał, finał:** kartki lecą coraz szybciej, wyskakują z nich litery, dookoła ekranu biegną kolorowe żarówki, a barwa stron wspina się po rzadkościach. Potem kamera zamiera, kotek się kuli, książka się zamyka i wybucha światłem. Na koniec kotek unosi zeszyt nad głowę, a od epickich podskakuje. Każdy krok ma swój odgłos. Rzadszy skill to dłuższa scena i więcej konfetti. Dotknięcie przyspiesza, ale nie zamknie strony przed wynikiem. Żarówki mrugają najwyżej trzy razy na sekundę (grają dzieci); przy wybuchu światła ekran rozjaśnia się raz, u legendy dwa razy.
 - **Baner skilla:** znaki siadają w jego górnej części, pod nimi pojawia się angielska nazwa, na końcu „1 in N”.
 - **Plecak pokazuje tylko zdobyte skille** i Plain Kick. Czego jeszcze można szukać, widać w sklepie z notatnikami, z dokładnymi szansami.
 - Zakłada się jeden skill naraz.

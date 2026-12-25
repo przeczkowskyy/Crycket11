@@ -1,0 +1,155 @@
+--!optimize 2
+-- Napisy „+1.2K/s” nad zwierzakami w zagrodach: sam tekst z obrysem, bez tła. Zarobek liczy się z rodzaju, wariantu i wielkości (Wzory.dochod), więc widać go u wszystkich graczy.
+-- Woła to tylko Zagroda.luau; klient/Inni.luau chowa napisy na czas skilla, kapsuły i notatnika.
+--   Zarobki.dodaj(g), Zarobki.zabierz(g)   -- zagroda (g.p: jej zwierzaki)     Zarobki.klatka(t)   -- co klatkę, liczy się 8 razy na sekundę
+--   Zarobki.ustaw(p)                       -- napis za zwierzakiem             Zarobki.zdejmij(p)  Zarobki.schowaj()
+-- Tanio na telefonie: napis powstaje dopiero wtedy, gdy ma być widoczny, naraz widać najwyżej MAKS, a dalej niż ZASIEG nie ma żadnego. Wielkość liter zmienia się skokami,
+-- bo każda zmiana maluje napis od nowa. Napis wisi na punkcie przy ziemi, a nie na zwierzaku, więc nie drży przy każdym kroku.
+-- Gdy dwa napisy zachodzą na siebie na ekranie, zostaje bliższy.
+local Wspolne = script.Parent.Parent
+local Liczby = require(Wspolne:WaitForChild("Liczby"))
+local Wzory = require(Wspolne:WaitForChild("Wzory"))
+local Swiat = require(Wspolne:WaitForChild("Swiat"))
+local V3, V2, UO = Vector3.new, Vector2.new, UDim2.fromOffset
+local min, max, clamp, abs, floor, tan, rad = math.min, math.max, math.clamp, math.abs, math.floor, math.tan, math.rad
+local N = { MAKS = 40, ZASIEG = 66 } -- ZASIEG: studa od kamery (kamera stoi 24 za kotkiem)
+local CO, WRACA = 0.12, 0.35 -- co ile sekund liczy się, który widać; po jakim czasie wraca zasłonięty
+local ZNAKI = { ["1"] = 5, ["."] = 3, ["+"] = 7, ["/"] = 5, M = 7, T = 5 } -- szerokość znaków w pikselach litery, reszta 6 (to samo co w Interfejs/Baza.luau)
+local WIERSZ, LITERA, OD, DO = 12.5, 0.13, 1.5, 4 -- pole napisu w pikselach litery; piksel litery w studach i jego granice w punktach ekranu (na telefonie górna jest niższa)
+local CZCIONKA = Font.new("rbxassetid://12187371840", Enum.FontWeight.Regular) -- Silkscreen; barwy jak B.ZIELEN i B.ATRAMENT
+local ZIELEN, ATRAMENT = Color3.fromRGB(150, 240, 110), Color3.fromRGB(36, 26, 78)
+
+local zagrody = {}
+local ost, ukryte = nil, true
+function N.dodaj(g) table.insert(zagrody, g) end
+function N.zabierz(g)
+	local i = table.find(zagrody, g)
+	if i then table.remove(zagrody, i) end
+end
+function N.zdejmij(p)
+	if p.napis then p.napis.at:Destroy() end
+	p.napis = nil
+end
+function N.tekst(p) return "+" .. Liczby.skrot(Wzory.dochod(p.id, p.wariant, p.rozmiar)) .. "/s" end
+local function szer(tekst)
+	local s = 0
+	for i = 1, #tekst do s += ZNAKI[string.sub(tekst, i, i)] or 6 end
+	return s
+end
+
+local function kotwica(g) -- niewidoczna część na środku zagrody; punkty napisów są w jej układzie, a sama jedzie razem ze światem
+	if g.kotwica then return g.kotwica end
+	local k = Instance.new("Part")
+	k.Name, k.Size, k.Transparency = "Napisy", V3(1, 1, 1), 1
+	k.Anchored, k.CanCollide, k.CanTouch, k.CanQuery, k.CastShadow = true, false, false, false, false
+	k.CFrame = Swiat.lobby() * g.miejsce
+	k.Parent = g.dom
+	g.kotwica = k
+	return k
+end
+local function zrob(g, p)
+	local at = Instance.new("Attachment")
+	at.Name = "Zarobek"
+	local b = Instance.new("BillboardGui")
+	b.LightInfluence, b.MaxDistance, b.ResetOnSpawn, b.Enabled = 0, N.ZASIEG + 15, false, false
+	b.SizeOffset = V2(0, 0.28) -- dół liter, a nie dół pola, stoi w punkcie nad głową
+	local n = Instance.new("TextLabel")
+	n.BackgroundTransparency, n.Size, n.FontFace, n.TextColor3 = 1, UDim2.fromScale(1, 1), CZCIONKA, ZIELEN
+	n.RichText, n.Text = true, string.gsub(p.zarobek, "([KMBT])/", '<font color="#FFDE60">%1</font>/') -- złota litera skrótu, bo B wygląda prawie jak 8
+	local o = Instance.new("UIPadding")
+	o.PaddingBottom, o.Parent = UDim.new(0.18, 0), n
+	local s = Instance.new("UIStroke")
+	s.Color, s.LineJoinMode, s.Parent = ATRAMENT, Enum.LineJoinMode.Miter, n
+	n.Parent, b.Parent, at.Parent = b, at, kotwica(g)
+	p.napis = { at = at, b = b, n = n, s = s, jest = false }
+	return p.napis
+end
+local function wysokosc(p) return p.z.wys + 0.15 + 0.1 * p.z.k + p.skok end
+function N.ustaw(p)
+	local w = p.napis
+	if w and w.jest then w.at.Position = V3(p.x, wysokosc(p), p.y) end
+end
+local function pokaz(g, p, px)
+	local w = p.napis or zrob(g, p)
+	if w.px ~= px then
+		w.px = px
+		w.b.Size = UO(p.szer * px + 4 * px, WIERSZ * px)
+		w.n.TextSize, w.s.Thickness = 10.24 * px, px
+	end
+	if not w.jest then
+		w.jest, w.b.Enabled = true, true
+		N.ustaw(p)
+	end
+end
+local function skryj(p)
+	local w = p.napis
+	if w and w.jest then w.jest, w.b.Enabled = false, false end
+end
+function N.schowaj()
+	if ukryte then return end
+	ukryte, ost = true, nil
+	for _, g in zagrody do for _, p in g.p do skryj(p) end end
+end
+
+local lista = {}
+local function blizej(a, b) return a.kolej < b.kolej end
+function N.klatka(t)
+	if ost and t >= ost and t - ost < CO then return end
+	ost, ukryte = t, false
+	local kam = workspace.CurrentCamera
+	local ek = kam.ViewportSize
+	local stud = ek.Y / 2 / tan(rad(kam.FieldOfView / 2)) -- ile punktów ekranu ma stud w odległości 1
+	local px, py = ek.X / 2, ek.Y / 2
+	local naj = clamp(floor(ek.Y / 75) / 2, 2, DO)
+	table.clear(lista)
+	local C = kam.CFrame:Inverse() * Swiat.lobby()
+	for _, g in zagrody do
+		if g.schowana then continue end -- razem z zagrodą nie ma jej w świecie
+		local M = C * g.miejsce
+		for _, p in g.p do
+			local q = M * V3(p.x, wysokosc(p), p.y)
+			local z = -q.Z
+			local jest = p.napis ~= nil and p.napis.jest
+			local x, y = q.X * stud / max(z, 1), -q.Y * stud / max(z, 1)
+			if z < 4 or z > N.ZASIEG + (if jest then 4 else 0) or abs(x) > px + 40 or abs(y) > py + 20 then
+				skryj(p)
+				continue
+			end
+			local lit = LITERA * stud / z
+			local kr = jest and p.napis.px or 0
+			if abs(lit - kr) > 0.35 then kr = floor(2 * lit + 0.5) / 2 end -- z zapasem, żeby wielkość nie skakała tam i z powrotem
+			kr = clamp(kr, OD, naj)
+			table.insert(lista, { g = g, p = p, x = x, y = y, px = kr, w = (p.szer + 2) * kr / 2, h = 4 * kr, kolej = z - (if jest then 2 else 0) }) -- widoczny ma pierwszeństwo: dwa równie bliskie nie migają na zmianę
+		end
+	end
+	table.sort(lista, blizej)
+	local n = 0 -- lista[1 … n] to już pokazane
+	for i, a in lista do
+		local p = a.p
+		local zapas = if p.napis and p.napis.jest then 0.95 else 1.15 -- zasłonięty wraca dopiero z odstępem
+		if n >= N.MAKS then
+			p.kryj = t + WRACA
+		else
+			for j = 1, n do
+				local b = lista[j]
+				if abs(a.x - b.x) < zapas * (a.w + b.w) and abs(a.y - b.y) < zapas * (a.h + b.h) then
+					p.kryj = t + WRACA
+					break
+				end
+			end
+		end
+		if t >= (p.kryj or 0) then
+			n += 1
+			lista[i], lista[n] = lista[n], a
+			pokaz(a.g, p, a.px)
+		else
+			skryj(p)
+		end
+	end
+end
+-- zwierzak dostaje napis; samo pole tekstowe powstaje dopiero w `pokaz`
+function N.nowy(p)
+	p.zarobek = N.tekst(p)
+	p.szer = szer(p.zarobek)
+end
+return N

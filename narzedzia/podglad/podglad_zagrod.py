@@ -1,0 +1,167 @@
+# -*- coding: utf-8 -*-
+"""Podgląd zagród ze zwierzakami i napisami „+1.2K/s” poza Studio: prawdziwy plac, prawdziwe Zagroda.luau i Zarobki.luau. Litery są z małych klocków w tych miejscach i wielkościach,
+w których rysuje je gra, więc widać też, co je zasłania.
+python -B narzedzia/podglad/podglad_zagrod.py <wynik.jpg> <kamera> … [--ile 20,5,20,12,20,20] [--roz 667x375] [--kol 2] [--sek 8] [--kolosy 1]
+  kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] (układ lobby); --ile: zwierzaki w zagrodach 1–6; --kolosy: ile pierwszych jest colossal; --sek: ile sekund chodzą przed zdjęciem
+Wynik: arkusz, a obok osobne pliki <wynik>_<kamera>.jpg w pełnym rozmiarze. Potrzebny node i program luau (narzedzia/bin)."""
+import os, shutil, subprocess, sys, tempfile, time
+from PIL import Image, ImageDraw, ImageFont
+TU = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, TU)
+import podglad as P
+import podglad_kapsuly as K
+sys.stdout.reconfigure(encoding="utf-8")
+KAMERY = {  # kamera gracza: 24 studa za kotkiem i 12 nad ziemią
+    "przed": "-19,12,14:-19,4.2,38",       # przed zagrodą nr 3
+    "wejscie": "-19,12,24:-19,4.2,48",     # w bramie zagrody nr 3
+    "srodek": "-19,12,44:-19,4.2,68",      # w środku zagrody nr 3
+    "skrajna": "95,12,14:95,4.2,38",       # przed ostatnią zagrodą
+    "daleko": "0,12,-18:0,4.2,6",          # ze środka placu
+    "bok": "30,12,26:8,4.2,40",            # ukosem wzdłuż bram
+}
+KOD = '''
+local RSW = function(n) return require(wezel("RS/Crycket/" .. n)) end
+local Swiat, LD, Postac, Katalog, Zag = RSW("Swiat"), RSW("LobbyDane"), RSW("Postac"), RSW("Katalog"), RSW("Zwierzaki/Zagroda")
+local cam = workspace.CurrentCamera
+cam.ViewportSize, cam.FieldOfView, cam.CFrame = { X = %(w)d, Y = %(h)d }, 50, Swiat.lobby() * CFrame.new(0, 12, 20)
+local swiat, litery = nowy("Folder"), nowy("Folder")
+swiat.Parent = workspace
+local lobby = RSW("Lobby").nowe(swiat)
+lobby:mojaZagroda(3)
+lobby:ustaw(1, 1 / 60, { gracz = LD.START })
+math.randomseed(5)
+local ROZ = { "normal", "small", "normal", "big", "normal", "normal", "huge", "normal", "small", "big" }
+local zag = {}
+for nr, ile in { %(ile)s } do
+	local w = {}
+	for i = 1, ile do w[i] = { uid = nr .. "_" .. i, id = Katalog.PETY[(i * 5 + nr) %% 12 + 1].id, wariant = Katalog.WARIANTY[(i // 2 + nr) %% 4 + 1].id, rozmiar = if i <= %(kolosy)d then "colossal" else ROZ[(i + nr) %% 10 + 1] } end
+	zag[nr] = Zag.nowa(swiat, LD.ZAGRODY[nr])
+	zag[nr]:pety(w)
+	lobby:tabliczka(nr, "PLAYER " .. nr)
+end
+local dk = require(wezel("RS/DaneKota"))
+local kot = Postac.nowa({ kosci = dk.kosci, siatki = dk.siatki, barwy = dk.barwy }, swiat, false)
+local ZN = { %(znaki)s } -- [znak] = { szerokość, { rząd, od, do }, … }
+local GR = { %(grube)s } -- to samo z obrysem
+local t = 0
+for i, q in { %(kam)s } do
+	local C = Swiat.lobby()
+	cam.CFrame, cam.FieldOfView = CFrame.lookAt(C * q[1], C * q[2]), q[3]
+	kot:ustaw(C * CFrame.lookAlong(Vector3.new(q[2].X, 0, q[2].Z), (q[2] - q[1]) * Vector3.new(1, 0, 1)), { t = 1, dt = 1 / 60 })
+	for _ = 1, %(sek)d * 30 do
+		t += 1 / 30
+		for _, z in zag do z:ustaw(t, 1 / 30) end
+	end
+	for _ = 1, 30 do Swiat.ustaw(q[2], 1 / 30) end
+	for _, d in litery:GetChildren() do d.Parent = nil end
+	local stud, ile, naj = cam.ViewportSize.Y / 2 / math.tan(math.rad(cam.FieldOfView / 2)), 0, {}
+	for nr, g in zag do
+		for _, p in g.p do
+			local n = p.napis
+			if not (n and n.jest) then continue end
+			ile += 1
+			naj[n.px] = (naj[n.px] or 0) + 1
+			local sr = C * g.miejsce * n.at._p.CFrame.Position
+			local gl = -cam.CFrame:PointToObjectSpace(sr).Z
+			local m = n.px * gl / stud -- piksel litery w studach
+			local dol = cam.CFrame.Rotation + sr
+			local function rysuj(zb, barwa, przod, x)
+				for j = 1, #p.zarobek do
+					local zn = string.upper(string.sub(p.zarobek, j, j))
+					local d = zb[zn]
+					for e = 2, #d do
+						local b = nowy("Part")
+						b.Material, b.Color = "Material.Neon", if barwa and string.find("KMBT", zn, 1, true) then Color3.fromRGB(255, 222, 96) else barwa or Color3.fromRGB(36, 26, 78)
+						b.Size = Vector3.new((d[e][3] - d[e][2]) * m, m, 0.01)
+						b.CFrame = dol * CFrame.new((x + (d[e][2] + d[e][3]) / 2) * m, (5.2 - d[e][1]) * m, przod)
+						b.Parent = litery
+					end
+					x += d[1]
+				end
+			end
+			rysuj(GR, nil, 0, -p.szer / 2)
+			rysuj(ZN, Color3.fromRGB(150, 240, 110), 0.03, -p.szer / 2)
+		end
+	end
+	local o = {}
+	for px, c in naj do table.insert(o, c .. " × " .. px) end
+	print(("KADR %%d: napisów %%d (ile × piksel litery): %%s"):format(i, ile, table.concat(o, ", ")))
+	zrzut({ swiat, litery }, i / 100, cam.CFrame, q[3])
+end
+'''
+
+
+def znaki():
+    f = ImageFont.truetype(os.path.join(TU, "czcionki", "Silkscreen-Regular.ttf"), 8)
+    zw, gr = [], []
+    for z in "0123456789.+/SKMBT":
+        w = round(f.getlength(z))
+        im = Image.new("1", (w + 2, 14), 0)
+        d = ImageDraw.Draw(im)
+        d.fontmode = "1"
+        d.text((1, 1), z, font=f, fill=1)
+        pk = {(x - 1, y) for y in range(14) for x in range(w + 2) if im.getpixel((x, y))}
+        dol = 8  # rząd tuż pod wielkimi literami
+        for lista, zb in ((zw, pk), (gr, {(x + a, y + b) for x, y in pk for a in (-1, 0, 1) for b in (-1, 0, 1)})):
+            od = []
+            for y in sorted({q[1] for q in zb}):
+                xs = sorted(q[0] for q in zb if q[1] == y)
+                a = b = xs[0]
+                for x in xs[1:] + [999]:
+                    if x != b + 1:
+                        od.append("{ %d, %d, %d }" % (y - dol + 5, a, b + 1))
+                        a = x
+                    b = x
+            lista.append('["%s"] = { %d, %s }' % (z, w, ", ".join(od)))
+    return ", ".join(zw), ", ".join(gr)
+
+
+def main():
+    a = sys.argv[1:]
+    op = {"--ile": "20,5,20,12,20,20", "--roz": "667x375", "--kol": "2", "--sek": "8", "--kolosy": "1"}
+    for k in list(op):
+        if k in a:
+            i = a.index(k); op[k] = a[i + 1]; del a[i:i + 2]
+    if len(a) < 2:
+        sys.exit(__doc__)
+    wy, kam, kol = os.path.abspath(a[0]), a[1:], int(op["--kol"])
+    roz = tuple(map(int, op["--roz"].split("x")))
+    cams = []
+    for c in kam:
+        q = KAMERY.get(c, c).split(":")
+        cams.append("{ Vector3.new(%s), Vector3.new(%s), %s }" % (q[0], q[1], q[2] if len(q) > 2 else "50"))
+    zw, gr = znaki()
+    kod = KOD % dict(w=roz[0], h=roz[1], ile=op["--ile"], kolosy=int(op["--kolosy"]), sek=int(op["--sek"]), kam=", ".join(cams), znaki=zw, grube=gr)
+    tmp = tempfile.mkdtemp(prefix="c11_zagrody_")
+    p, d = os.path.join(tmp, "g.luau"), os.path.join(tmp, "g.txt")
+    open(p, "w", encoding="utf-8", newline="\n").write(K.sklej(kod, podmien={"RS/Pojedynek/Ataki/klebek/DaneKota": K.moduly()["RS/DaneKota"]}))
+    t0 = time.time()
+    b = P.luau(p, d, 280)
+    if b:
+        print("BLAD (numery wierszy dotyczą %s)\n%s" % (p, b[:2500]))
+    for l in open(d, encoding="utf-8"):
+        if l.startswith("KADR"):
+            print(l.rstrip())
+    r = subprocess.run(["node", "--max-old-space-size=6000", os.path.join(TU, "maluj.js"), d, tmp, str(roz[0]), str(roz[1]), "laka"], capture_output=True, text=True, encoding="utf-8")
+    if r.stderr:
+        print(r.stderr[:800])
+    im = []
+    for i, c in enumerate(kam):
+        f = os.path.join(tmp, "k%04d.ppm" % (i + 1))
+        if os.path.exists(f):
+            x = Image.open(f).convert("RGB")
+            x.save("%s_%s.jpg" % (os.path.splitext(wy)[0], c if c in KAMERY else "k%d" % (i + 1)), quality=94)
+            im.append(x)
+    if im:
+        A = Image.new("RGB", (roz[0] * min(kol, len(im)), roz[1] * ((len(im) + kol - 1) // kol)))
+        for i, x in enumerate(im):
+            A.paste(x, (i % kol * roz[0], i // kol * roz[1]))
+        A.save(wy, quality=92)
+    print("%.1f s → %s" % (time.time() - t0, wy))
+    if not b:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return 1 if b or not im else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

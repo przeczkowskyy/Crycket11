@@ -6,8 +6,8 @@ tags: [gra, lobby]
 
 Wspólne dla graczy na serwerze. Cały świat to jeden korytarz między ścianami, pas za pasem ([[Uwagi Pawła po pierwszym graniu 25.12.2026]]):
 
-1. **Rząd sześciu zagród**, obok siebie, w odstępach. Każda ma 26 × 56 studów, a dziedziniec jest przy nich szerszy od reszty korytarza, żeby zmieściły się największe zwierzaki. Pierwszy gracz dostaje zagrodę na środku, następni coraz dalej od niego.
-2. **Pusty plac** do treningu, tu kotek zaczyna.
+1. **Rząd sześciu zagród**, obok siebie, w odstępach. Każda ma 34 × 60 studów (od 25.12.2026, wcześniej 26 × 56), a dziedziniec jest przy nich szerszy od reszty korytarza, żeby zmieściły się największe zwierzaki. Pierwszy gracz dostaje zagrodę na środku, następni coraz dalej od niego.
+2. **Pusty plac** do treningu, tu kotek zaczyna. Po bokach po jednym klombie z drzewem i ławkami.
 3. **Trzy sklepy** po bokach wejścia na łąkę (`propozycja` agenta; w ich dawnym miejscu stoją teraz zagrody).
 4. **Trzy pasy z boiskami**: łąka, pustynia, candy. Portali nie ma, przechodzi się po bokach bramki → [[Strefy i bramkarze]]
 

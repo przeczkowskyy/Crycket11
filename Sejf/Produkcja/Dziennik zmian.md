@@ -6,6 +6,19 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-26 · Claude Code u Pawła (uwagi po trzecim graniu)
+Wszystkie punkty z [[Uwagi Pawła po trzecim graniu 25.12.2026]] są zrobione i czekają na obejrzenie.
+- **Ekran:** ADMIN po prawej, monety i siła w lewym górnym rogu, HOME pod plecakiem. Pasek poziomu, okna, sloty i zakładki są złote, czcionka mniejsza o jedną dziewiątą. „LUCK X10” od skilla stoi bez tła ([[Ekrany]]).
+- **Animacja strzału i kapsuły:** szczęście w locie to sama koniczynka z rosnącą liczbą, „PAWS / SEC” też bez tła. Tablica z nazwą zwierzaka ma złotą ramę i tło zależne od rzadkości.
+- **Kapsuła:** każda kraina ma swój wygląd ([[Zwierzaki]]).
+- **Dźwięk przy Cardboard Titan:** wszystkie okrzyki leżą w jednym nagraniu i odtwarzacz wchodził w następny, na przykład po Inkborn Dragon w Zero Hour. Teraz zatrzymuje się na końcu swojego kawałka. Pilnuje tego test `swiat/strzaly_dzwiek/test_ogona.py`: 46 par, w starym kodzie 79 błędów, teraz 0.
+- **Notatnik:** nowa scena z dopasowanymi odgłosami ([[Notatniki i skille]]).
+- **Plac:** zagrody 34 × 60 zamiast 26 × 56, dalej odsunięte ściany, a nad każdym zwierzakiem napis, ile monet na sekundę daje ([[Lobby i sklepy]]).
+- **Narzędzia:** `bieg.py` pokazuje też kapsułę i notatnik (`pokaz:kapsula|lis|gold|big`, `pokaz:notatnik|smok`), a `podglad_zagrod.py` rysuje zagrody bez Studio.
+- **Sprawdzone w Play:** plac, boisko, plecak, po jednej kapsule z każdej krainy, notatnik z legendą, gol i obrona; plac, boisko i strzał także na udawanym iPhonie 7. Z pięcioma udawanymi graczami 59 klatek na sekundę.
+- **Nie sprawdzone:** prawdziwy telefon, dźwięki na słuch, dwie prawdziwe osoby naraz.
+- **Do obejrzenia:** na komputerze monety w lewym górnym rogu nachodzą z miejsca startu na szyld sklepu GOALS.
+
 ## 2026-12-25 · Claude Code u Pawła (przegląd całej gry i poprawki)
 Po zmianie stylu grę przejrzało niezależnie czterech agentów: kod, okna, styl i pierwsze minuty gracza. Prawie wszystkie uwagi są naprawione, a poprawki po złożeniu sprawdziło jeszcze dwóch następnych agentów.
 - **Pamięć:** każdy zagrany skill zostawiał ok. 4 MB, więc po długiej grze telefon mógł wyrzucić gracza. Teraz pamięć stoi w miejscu (15–23 MB).

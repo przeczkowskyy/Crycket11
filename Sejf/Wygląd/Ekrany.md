@@ -15,14 +15,14 @@ Układ rysuje agent, elementy wymienił Paweł. Wszystkie ekrany są w stylu MIX
 | Ekran | Elementy | Stan |
 |---|---|---|
 | **Start i przejścia** | cztery pasy z klocków ze schodkowym brzegiem zakrywają ekran; na starcie napis CRYCKET 11, potem LOADING z ruszającymi się kropkami | działa w Studio |
-| **Plac** | w lewym dolnym rogu monety bez tła i pod nimi siła, nad nimi przycisk plecaka, sloty na dole (tylko zajęte), nad nimi pasek poziomu; przy sklepie zielony przycisk | działa w Studio |
+| **Plac** | w lewym górnym rogu monety bez tła i pod nimi siła, niżej przycisk plecaka, sloty na dole (tylko zajęte), nad nimi pasek poziomu; przy sklepie zielony przycisk | działa w Studio |
 | **Próba w treningu** | koło z klocków wokół kotka ze złotym polem, „PERFECT! x2”, znaczek x2 przy sile | działa w Studio |
 | **Sklep** (3) | cztery karty na stronę, przewijanie; na karcie przycisk z ceną, po zakupie EQUIP albo EQUIPPED | działa w Studio |
 | **Ekwipunek** | zakładki: skille (tylko zdobyte), notatniki, buty, bramki, zwierzaki; po lewej kafelki, po prawej opis i przyciski; w zwierzakach zakup miejsca w zagrodzie | działa w Studio |
-| **Boisko** | wskaźnik szczęścia u samej góry (w pasku Robloxa, żeby nie zasłaniał siły bramkarza), HOME obok plecaka, przycisk strzału z obrazkiem skilla, wymagana siła nad bramkarzem | działa w Studio |
-| **Strzał** | plansze starcia z liczbami ATTACK i DEFENSE, szczęście rosnące w locie, GOAL! albo SAVED!, przycisk SKIP | działa w Studio |
+| **Boisko** | wskaźnik szczęścia u samej góry (w pasku Robloxa, żeby nie zasłaniał siły bramkarza), HOME pod plecakiem, przycisk strzału z obrazkiem skilla, wymagana siła nad bramkarzem | działa w Studio |
+| **Strzał** | plansze starcia z liczbami ATTACK i DEFENSE, koniczynka i rosnące szczęście bez tła, GOAL! albo SAVED!, przycisk SKIP | działa w Studio |
 | **Notatnik** | biegnące żarówki, znaki wyskakujące z kartek, baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N” | działa w Studio |
-| **Kapsuła** | czarne pasy i zbliżenie na bramkarza, zmieniające się sylwetki, rosnące „1 in N”, nazwa, wariant, wielkość, monety na sekundę | działa w Studio |
+| **Kapsuła** | czarne pasy i zbliżenie na bramkarza, zmieniające się sylwetki, rosnące „1 in N”, nazwa na tablicy w złotej ramie i w barwie rzadkości, wariant, wielkość, monety na sekundę bez tła | działa w Studio |
 
 Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie stylu (25.12.2026) w Studio: klawiatura oraz udawane Galaxy A06, iPhone 7, iPhone 13 i iPad 9. Pad tylko w podglądzie. Niesprawdzone: prawdziwy telefon i pad. „Reset Character” w menu Robloxa jest wyłączone, bo psuło sterowanie.
 
@@ -32,7 +32,8 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 - Gałka na telefonie to dalej gałka Robloxa, tylko w naszych obrazkach: ramka slotu i biały klocek (`GALKA` w `klient/init.client.luau`).
 - Na padzie: Y trening, X strzał i otwieranie, B dom i zamknięcie, Select plecak. Pierwszy slot ma znak Y, reszta slotów nie ma cyfr.
 - Slot, o którym mówi podpowiedź, podskakuje.
-- „SKILL LUCK x2” i „x1.8 FAST” (tempo z butów) stoją po prawej stronie wskaźnika szczęścia.
+- „LUCK x2” (mnożnik skilla) i „x1.8 FAST” (tempo z butów) stoją bez tła po prawej stronie wskaźnika szczęścia.
+- **Ramy są złote** ([[Uwagi Pawła po trzecim graniu 25.12.2026]]): okna, zakładki, sloty, pasek poziomu, liczniki, ADMIN i SKIP. Wybrany slot ma jasną ramę i bursztynowy środek. Fioletowe zostało tylko to, co znaczy rzadkość, i sam plecak.
 - Siła bramkarza to sama ikona, liczba i nazwa, przyklejone nad nim. Poza ekranem znika.
 - Przycisk strzału ma tym bogatszą obręcz, im rzadszy skill.
 - Kogo nie stać, widzi szary przycisk z czerwoną ceną.
@@ -48,15 +49,15 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 | Okno sklepu | 220 × 108 pikseli rysunku |
 | Plecak i panel admina | 240 × 108 |
 | Karta w sklepie | 190 × 20, karta notatnika 190 × 27 |
-| Przyciski | wysokość 11, 14 albo 17, siedem barw |
-| Litery (Silkscreen) | piksel litery: 3 jednostki w opisach, 4 w nazwach i na przyciskach, 5–6 w tytułach |
+| Przyciski | wysokość 11, 14 albo 17, sześć barw |
+| Litery (Silkscreen) | umowny piksel litery (`Px`): 3 w opisach, 4 w nazwach i na przyciskach, 5–6 w tytułach; na ekranie wszystko razy 8/9 (`PISMO` w `Baza.luau`) |
 
 - **Nowy rozmiar:** dopisz go w `czesci()` (przyciski w `GUZIKI`), uruchom `ui.py`, obejrzyj w `narzedzia/podglad/podglad_ekranu.py`, wgraj przez `narzedzia/wgraj_obrazki.py --wgraj`.
 - **Mnożnik to litera x**, nie znak ×, bo × zlewał się z obrysem. Litera skrótu (K, M, B, T) jest złota, bo B wyglądało jak 8.
 - **Wciśnięty przycisk** zjeżdża o jeden piksel rysunku i ciemnieje. Na telefonie niskie przyciski mają większe, niewidoczne pole dotyku.
 
 ## Panel admina (polecenie Pawła, 25.12.2026)
-- **Otwieranie:** klawisz P albo przycisk ADMIN po lewej, na placu i na boisku.
+- **Otwieranie:** klawisz P albo przycisk ADMIN po prawej, na placu i na boisku.
 - **Kto go widzi:** w Studio każdy, w opublikowanej grze tylko jej właściciel. Pilnuje tego serwer (`g.proby` w `serwer/Siec.luau`).
 - **Zakładka PLAY:** skill, bramkarz, wynik (GOAL albo SAVED), zwierzak z wielkością i wariantem. PLAY SHOT i CAPSULE tylko pokazują animację, bez nagród. NOTEBOOK, GIVE SKILL i GIVE PET dają rzecz naprawdę.
 - **Zakładka GIVE:** PAW COINS i KICK POWER (dodaj albo ZERO), SKILLS, BOOTS, GOALS, 20 SLOTS, RESET ALL.

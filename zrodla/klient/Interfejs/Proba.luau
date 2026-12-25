@@ -32,7 +32,7 @@ local function sprezyna(x) return if x >= 1 then 1 else 1 - exp(-6 * x) * cos(9 
 
 ---------------------------------------------------------------- budowa: wszystko raz, potem tylko zmienia miejsce
 local function znaczek(rodzic, nazwa) -- „×2”, które ubywa jak bateria: ile podwójnych kopnięć zostało
-	local p = B.pasek(rodzic, { Name = nazwa, Szer = 72, Barwa = "Z", Rama = "Z", Visible = false, ZIndex = 5 })
+	local p = B.pasek(rodzic, { Name = nazwa, Szer = 72, Barwa = "Z", Visible = false, ZIndex = 5 })
 	B.napis(p.dom, { Text = "x" .. Q.razy, Px = 4, Position = US(0.5, 0.52), ZIndex = 3 })
 	return { o = p.dom, p = p, sk = B.nowy("UIScale", {}, p.dom) }
 end

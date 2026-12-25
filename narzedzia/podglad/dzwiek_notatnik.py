@@ -111,7 +111,7 @@ def main():
     for s in skille:
         b = io.StringIO()
         with redirect_stdout(b):
-            N.rob(folder, "notes1", "dzwiek", s, [8.0], szer=64, wys=36, bez_ui=True, wszystko=True)
+            N.rob(folder, "notes1", "dzwiek", s, [9.0], zamknij="8.0", szer=64, wys=36, bez_ui=True, wszystko=True)
         z = []
         for l in b.getvalue().splitlines():
             if l.startswith("DZWIEK|"):

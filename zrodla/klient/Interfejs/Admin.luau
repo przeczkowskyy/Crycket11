@@ -22,7 +22,7 @@ local HINT = "P: CLOSE  ·  R: PLAY LAST AGAIN"
 
 function A.nowy(gui, f)
 	local s = setmetatable({ f = f, otwarte = false, zakl = "pokaz", atak = "dzwiek", obrona = 2, gol = true, pet = 1, wariant = 1, rozmiar = 2 }, A)
-	s.maly = B.przycisk(gui, { Name = "AdminGuzik", Barwa = "F", Szer = 39, Wys = 11, Tekst = "ADMIN", Px = 3, Klawisz = "P", AnchorPoint = V2(0, 0), Visible = false })
+	s.maly = B.przycisk(gui, { Name = "AdminGuzik", Barwa = "Z", Szer = 39, Wys = 11, Tekst = "ADMIN", Px = 3, Klawisz = "P", AnchorPoint = V2(1, 0.5), Position = UDim2.new(1, -12, 0.5, -60), Visible = false })
 	B.palec(s.maly, 0, 72)
 	s.k = B.kontekst("Admin", 2200)
 	B.akcja(s.k, "Panel", { K.P }, s.maly):Connect(function() s:przelacz() end)
@@ -107,7 +107,7 @@ function A.nowy(gui, f)
 	B.obraz(pokaz, "lapka", { Position = UO(72, 270), ZIndex = 3 })
 	s.petT = { pet = przewijak(270, "pet", #Katalog.PETY) }
 	for i, w in { { "rozmiar", "ROZMIARY", 44 }, { "wariant", "WARIANTY", 50 } } do -- każde kliknięcie daje następny
-		local g = guzik(pokaz, X0 + 424 + 184 * (i - 1), 270, { Name = w[1], Barwa = "F", Szer = w[3], Tekst = "NO VARIANT" }, function() s:_wybierz(w[1], s[w[1]] % #Katalog[w[2]] + 1) end)
+		local g = guzik(pokaz, X0 + 424 + 184 * (i - 1), 270, { Name = w[1], Barwa = "Z", Szer = w[3], Tekst = "NO VARIANT" }, function() s:_wybierz(w[1], s[w[1]] % #Katalog[w[2]] + 1) end)
 		s.petT[w[1]] = g.Napis
 	end
 	s.szansaT = B.rowny(pokaz, { Name = "Szansa", Text = "", Px = 3, Szer = 800, Do = "Left", Position = UO(X0, 316), ZIndex = 3 })
@@ -189,7 +189,6 @@ function A:dopasuj(wysokosc, szerokosc, dotyk)
 	self.okno.sk.Scale = math.min(1, wysokosc / self.okno.pelna, szerokosc / (SZER * B.U + 24))
 	self.dotyk, self.maly.Klawisz.Visible = dotyk, not dotyk
 	self.maly.Napis.Position = UDim2.new(if dotyk then 0.5 else 0.63, 0, 0.52, 0)
-	self.maly.Position = UO(12, if dotyk then 168 else 70) -- na dotyku pod siłą, która stoi tam wtedy u góry
 end
 function A:przelacz()
 	if self.otwarte then return self:zamknij() end

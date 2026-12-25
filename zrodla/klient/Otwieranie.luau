@@ -2,10 +2,13 @@
 --!optimize 2
 -- Otwieranie kapsuły po golu. Cała scena jest funkcją czasu:
 -- bramkarz bierze piłkę z siatki → kinowe zbliżenie: unosi ją nad głowę → rzuca w stronę kamery → piłka odbija się raz, ląduje przed kamerą
--- i zmienia się w kapsułę z uszami → trzy coraz mocniejsze szarpnięcia (toczy się po ziemi bez poślizgu) → skobel puszcza, wieko
+-- i zamyka się w kapsułę z uszami → trzy coraz mocniejsze szarpnięcia (toczy się po ziemi bez poślizgu) → skobel puszcza, wieko
 -- odskakuje na zawiasie → wypływa orb → siada na ziemi i staje się bańką: pod dużym pytajnikiem zmieniają się sylwetki → odsłonięcie, bramkarz w tle
 -- reaguje → (duże rosną skokami) → zwierzak zmienia się w iskry i małym orbem odlatuje do zagrody (+Z boiska). Po końcu nic nie zostaje.
 -- MIEJSCE: zawsze to samo, na wolnej murawie przed bramką pasa, który stoi w BoiskoDane.CF. Kamera jest między graczem a bramką, więc gracza nie widać.
+-- SKIN KRAINY: każda strefa ma własną kapsułę (Dane/kapsula_<strefa>, modele/kostki_kapsuly.py), strefę mówi zwierzak. Bramkarz podnosi zwykłą piłkę;
+-- nad głową, w pierwszym rozbłysku zbliżenia (SKIN), piłka zmienia się w kulę krainy, więc widać ją już w zamachu i w całym rzucie.
+-- Uszy, pas, zamek i ozdoby krainy wyskakują jak dotąd przy lądowaniu. Skin mówi tylko o krainie, nigdy o rzadkości.
 -- SZCZERY ORB: barwa = Wzory.klasa wyniku (1 szary, 2 zielony, 3 niebieski, 4 fioletowy, 5 złoty), wielkość = wielkość zwierzaka, siła efektów = klasa (MOC).
 -- Do otwarcia kapsuły nic nie zdradza klasy: piłka w łapach i szpara pod wiekiem świecą neutralnie, barwa wybucha dopiero z orbem.
 --   Otwieranie.przygotuj(strefa)          -- wcześniej, np. przy wejściu na boisko: buduje siatki, potem graj startuje od razu
@@ -130,6 +133,7 @@ local WZORY = {
 		end
 		return siatka(w)
 	end,
+	pilka = S.pilka, -- ta sama, którą gracz strzelał
 }
 local wzory = {}
 local function wzor(n)
@@ -137,7 +141,8 @@ local function wzor(n)
 	return wzory[n]
 end
 function O.przygotuj(strefa)
-	for _, id in { "kapsula", "orb", "znak" } do Zwierzaki.przygotuj(id) end
+	for _, s in Katalog.STREFY do if not strefa or s.id == strefa then Zwierzaki.przygotuj("kapsula_" .. s.id) end end -- tylko skin tej krainy
+	for _, id in { "orb", "znak" } do Zwierzaki.przygotuj(id) end
 	for n in WZORY do wzor(n) end
 	for _, p in Katalog.PETY do if not strefa or p.strefa == strefa then Zwierzaki.przygotuj(p.id, "cien") end end
 end
@@ -147,6 +152,7 @@ local SRED = 2.9 -- średnica kapsuły; piłka ma 2 × Boisko.RP
 local RP = Boisko.RP
 -- początek: bramkarz chwyta piłkę, staje z nią przed bramką, unosi ją nad głowę, bierze zamach, rzuca; odbicie i lądowanie
 local CHWYT, STOI, GORA, ZAMACH, RZUT, ODB, LAD = 0.52, 1.02, 1.24, 1.84, 2.20, 2.68, 2.88
+local SKIN = GORA + 0.18 -- szczyt pierwszego rozbłysku nad głową: piłka zmienia się w kulę krainy
 local POCZ = LAD - 0.52 -- stąd rusza scena, gdy nie ma bramkarza
 local ZAT = LAD - 0.02 -- zatrzask krawędzi
 local WST = { { LAD + 0.26, 0.34, 0.27 }, { LAD + 0.71, 0.38, 0.44 }, { LAD + 1.20, 0.46, 0.66 } } -- szarpnięcia: start, długość, przechył (radiany)
@@ -427,7 +433,8 @@ local function zbuduj(s)
 		end
 		return w, st
 	end
-	s.kaps, s.kst = model("kapsula")
+	s.kaps, s.kst = model("kapsula_" .. s.strefa)
+	s.pilka = kopia(s, "pilka", BIEL)
 	s.kula = model("orb")
 	-- klasa 1 to matowa kulka, reszta świeci własną barwą
 	for n, x in { Kula = 0, Lapka = 0.45, Blik = 0.88 } do
@@ -568,14 +575,16 @@ end
 function O:_kapsula(t)
 	local s, st = self, self.kst
 	local k = mix(2 * RP, SRED, gladko(if s.bram then ODB else POCZ + 0.10, LAD + 0.03, t))
-	-- lot: pełne obroty w przód (w kierunku lotu), lądowanie przodem do widza; potem jedno niskie odbicie
+	local sk = t - (if s.bram then SKIN else POCZ + 0.06) -- ile czasu minęło od zmiany piłki w kulę krainy
+	-- lot: obrót w przód (w kierunku lotu), lądowanie przodem do widza; potem jedno niskie odbicie
 	local px, x = s:_tor(t)
 	local lot = (s.C - (s.wyrzut or s.B)) * PLASKO
 	local os = Y:Cross(lot.Unit)
 	local rot = s.przod
 	if t < LAD then
-		rot = CFrame.fromAxisAngle(os, -1.5 * TAU * (1 - x) ^ 1.3) * s.obrB:Lerp(s.przod, gladko(0.05, 0.75, x))
-		if s.bram and t < RZUT then rot *= KAT(0.35 * gladko(CHWYT, GORA, t), 0, 0) end
+		-- jeden pełny obrót: kula krainy jest w łapach wiekiem do góry i tak samo ląduje, a w locie zdąży się pokazać
+		rot = CFrame.fromAxisAngle(os, -TAU * (1 - x) ^ 1.3) * (if sk < 0 then s.obrB else s.przod)
+		if s.bram then rot *= KAT(0.35 * gladko(CHWYT, GORA, t) * (1 - gladko(RZUT, RZUT + 0.20, t)), 0, 0) end
 	end
 	local wys = px.Y - s.y
 	local e = t - LAD
@@ -612,6 +621,13 @@ function O:_kapsula(t)
 		c.m.CFrame = cf
 		rozmiar(c, sy * (k * sk))
 	end
+	-- zwykła piłka aż do rozbłysku: trochę się ściska, a kula krainy wyskakuje z niej z lekkim przestrzeleniem
+	krycie(s.pilka.m, if sk < 0 then 0 else 1)
+	if sk < 0 then
+		s.pilka.m.CFrame = G
+		rozmiar(s.pilka, sy * (k * (1 - 0.14 * gladko(-0.10, 0, sk))))
+	end
+	local kula = if sk < 0 then 0 elseif sk < 0.30 then 1 + 0.20 * exp(-9 * sk) * cos(sk * 21) else 1
 	local function staw(a, b) return CF((st[b] - st[a]) * sy * k) end
 	-- złote krawędzie zjeżdżają z biegunów i zatrzaskują się na równiku
 	local u = clamp((t - ZAT + 0.24) / 0.24, 0, 1)
@@ -619,9 +635,9 @@ function O:_kapsula(t)
 	local zj = 0.42 * (1 - u) ^ 1.6 * k
 	local wieko = szp + (if od > 0 then 1.95 * (1 - exp(-6.5 * od) * cos(od * 12)) else 0)
 	local Z = G * staw("Dol", "Gora") * KAT(wieko, 0, 0)
-	daj("Dol", G, 1)
+	daj("Dol", G, kula)
 	daj("KrawD", G * CF(0, -zj, 0), kr)
-	daj("Gora", Z, 1)
+	daj("Gora", if kula == 1 then Z else G * CF((st.Gora - st.Dol) * sy * (k * kula)), kula)
 	local ZK = Z * staw("Gora", "KrawG")
 	daj("KrawG", ZK * CF(0, zj, 0), kr)
 	-- uszy wyskakują przy zatrzasku i potem spóźniają się za ruchem
@@ -715,9 +731,18 @@ function O:_rysuj(t)
 	-- piłka w łapach pulsuje neutralnym światłem, w locie zostawia krótki ślad
 	local pu = if s.bram then gladko(GORA - 0.14, GORA + 0.08, t) * (1 - gladko(RZUT, RZUT + 0.14, t)) else 0
 	local f = 0.5 - 0.5 * cos((t - GORA) * TAU / 0.36) -- niecałe trzy łagodne oddechy na sekundę
-	tarcza(s.blask, G.Position + patrz * 0.4, patrz, RP * (1.7 + 0.5 * f), pu * (0.42 + 0.30 * f))
+	local sk = if s.bram then (t - SKIN) / 0.34 else -1 -- 0–1: piłka właśnie zmieniła się w kulę krainy
+	local bl = if sk > 0 and sk < 1 then (1 - sk) ^ 1.5 else 0
+	tarcza(s.blask, G.Position + patrz * 0.4, patrz, RP * (1.7 + 0.5 * f + 0.9 * bl), pu * (0.42 + 0.30 * f + 0.25 * bl))
 	local le = if s.bram and t > RZUT and t < LAD then sin(pi * clamp((t - RZUT) / (LAD - RZUT), 0, 1)) ^ 0.6 else 0
-	for i, m in s.slad do kostka(m, s:_tor(max(RZUT, t - 0.045 * i)), (1.0 - 0.18 * i) * RP * le, 0.75, KAT(i, zg * 5 + i, 0)) end
+	for i, m in s.slad do
+		if sk > 0 and sk < 1 then -- te same kostki rozpryskują się na boki i w górę, z dala od pyszczka
+			local a = pi * (i - 0.5) / #s.slad
+			kostka(m, G.Position + (bok * cos(a) + gora * (0.25 + 0.75 * sin(a))) * (RP * (1.0 + 1.3 * wyjscie(sk, 3))), 0.34 * RP * (1 - sk) ^ 0.7, 1, KAT(i, zg * 5 + i, 0))
+			continue
+		end
+		kostka(m, s:_tor(max(RZUT, t - 0.045 * i)), (1.0 - 0.18 * i) * RP * le, 0.75, KAT(i, zg * 5 + i, 0))
+	end
 
 	-- orb: kula z łapką. Najpierw leci, potem jest bańką dookoła sylwetek, na końcu mały odlatuje do zagrody
 	local op, ore, okr, wid, leci = nil, 0, 0, 1, nil -- miejsce, promień, przezroczystość, widoczność dodatków, tor ogona

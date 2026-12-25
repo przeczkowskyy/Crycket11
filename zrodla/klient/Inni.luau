@@ -99,7 +99,7 @@ function N:wpis(id, w)
 end
 function N:ustaw(t, dt, ja) -- ja: nasz kotek w układzie lobby; nil w czasie skilla
 	local C = Swiat.lobby()
-	if ja then for _, z in self.zagrody do z.m:ustaw(t, dt) end end
+	if ja then for _, z in self.zagrody do z.m:ustaw(t, dt) end elseif self.Zagroda then self.Zagroda.bezNapisow() end
 	for id, k in self.koty do
 		local m = Stan.poz[id]
 		local jest = ja ~= nil and m ~= nil and k.post ~= nil and (m[1] - ja).Magnitude < DALEKO

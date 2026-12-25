@@ -12,20 +12,20 @@ D.KROK = 126 -- od początku pasa do początku następnego
 D.Z = { -116, -242, -368 } -- łąka, pustynia, candy (kolejność jak Katalog.STREFY)
 D.CF = B.CF * CF(0, 0, -D.Z[1])
 D.HX = 73 -- wewnętrzna strona ścian: |x|
-D.DZIEDZINIEC = { z = -4, x = 91 } -- plac jest szerszy: od tego z ściany stoją przy |x| = 91, żeby zmieściło się sześć zagród, a za kotkiem przy skrajnej była kamera
+D.DZIEDZINIEC = { z = -4, x = 115 } -- plac jest szerszy: od tego z ściany stoją przy |x| = 115, żeby zmieściło się sześć zagród, a za kotkiem przy skrajnej była kamera (x + 1 dzieli się przez 4: tak leżą płytki w Lobby)
 -- w układzie boiska:
 D.OD, D.DO = 72, -54 -- pas zajmuje z od OD (wejście) do DO (tu zaczyna się następny)
 D.PLOT = { x = 27.6, z0 = -35.1, z1 = 59.4, wejscie = { 17, 23.6, 23.6 } } -- linie płotu wokół murawy; wejscie: połowa szerokiej przerwy z tyłu (dalej mieszczą się w niej obie ścieżki spod łuków)
 D.PRZEJSCIE = { x = 18, szer = 10, luk = -53.5 } -- przerwy po obu stronach bramki i łuki nad nimi
 D.PODWORKO = { x = 9.5, z = -51.6 } -- puste miejsce za bramką dla obron skilli: |x| i dokąd sięga
 D.KONIEC = -80 -- ściana za ostatnim pasem
-D.TYL = 106 -- ściana za zagrodami (układ lobby)
+D.TYL = 110 -- ściana za zagrodami (układ lobby)
 
 ---------------------------------------------------------------- plac
 D.START = V3(0, 0, 6)
 D.KAT = 0 -- na starcie kotek patrzy w −Z, na pasy
 D.KAMERA = { V3(0, 12, 30), V3(0, 4.2, 6), 50 } -- podpowiedź na start: skąd, na co, FOV
-D.PLAC = { x0 = -62, x1 = 62, z0 = -20, z1 = 34 } -- wolne miejsce na trening: bez kolizji, wszystko płaskie
+D.PLAC = { x0 = -64, x1 = 64, z0 = -20, z1 = 34 } -- wolne miejsce na trening: bez kolizji, wszystko płaskie
 D.GRANICE = { x0 = 3 - D.DZIEDZINIEC.x, x1 = D.DZIEDZINIEC.x - 3, z0 = D.Z[#D.Z] + D.PLOT.z0, z1 = D.TYL - 4 } -- dokąd w ogóle dojdzie kotek
 
 local function przod(cf, d) return (cf * CF(0, 0, -d)).Position end
@@ -42,13 +42,20 @@ for id, w in { buty = { -60.2, -30.5, PI + 0.34 }, bramki = { -39.2, -36, PI + 0
 end
 D.POMNIK = CF(59.5, 0, -30.5) * KAT(0, PI - 0.34, 0) -- złoty kotek z piłką, na czwartym miejscu
 
+---------------------------------------------------------------- klomby: po jednym z lewej i z prawej strony boiska, w przerwie między bramami dwóch skrajnych zagród (dokładnie za kotkiem przy bramie stoi kamera, a tam korona drzewa zasłaniałaby wszystko): kamienny krąg z drzewem, przed nim i za nim ławka
+D.KLOMBY = {}
+for i, x in { -1, 1 } do
+	local cf = CF(x * 78, 0, 14) * KAT(0, x * PI / 2, 0) -- przód (−Z) na środek placu
+	D.KLOMBY[i] = { cf = cf, r = 6, bruk = 12, lawki = { cf * CF(-9.5, 0, 0) * KAT(0, -PI / 2, 0), cf * CF(9.5, 0, 0) * KAT(0, PI / 2, 0) } } -- lawki: tyłem do drzewa
+end
+
 ---------------------------------------------------------------- zagrody: cf to środek podłoża, −Z to wejście (na plac)
 D.ZAGRODY = {}
-D.WEJSCIE = 8 -- szerokość wejścia do zagrody
-D.OZDOBY = { legowisko = { x = -7.5, sz = 7 }, miska = { x = 0.5, sz = 3 }, pilka = { x = 7.5, sz = 3 } } -- przy tylnym płotku: środek i szerokość; stoją w pasie 1–5 studów od końca zagrody
-for i = 1, 6 do -- 26 × 56 studów co 30: dwadzieścia kolosalnych zwierzaków chodzi tu prawie w pełnej wielkości (liczy to Zwierzaki/Zagroda.luau)
-	local szer, gl = 26, 56
-	local cf = CF(-75 + 30 * (i - 1), 0, 44 + gl / 2)
+D.WEJSCIE = 10 -- szerokość wejścia do zagrody
+D.OZDOBY = { legowisko = { x = -10.5, sz = 7 }, miska = { x = -2, sz = 3 }, drapak = { x = 4.5, sz = 4 }, pilka = { x = 11.5, sz = 3 } } -- przy tylnym płotku: środek i szerokość; stoją w pasie 1–5 studów od końca zagrody
+for i = 1, 6 do -- 34 × 60 studów co 38: dwadzieścia kolosalnych zwierzaków chodzi tu w pełnej wielkości (liczy to Zwierzaki/Zagroda.luau); brzegi na parzystych studach, bo tak leżą płytki placu
+	local szer, gl = 34, 60
+	local cf = CF(38 * (i - 3.5), 0, 44 + gl / 2)
 	D.ZAGRODY[i] = {
 		cf = cf, szer = szer, gl = gl, -- szer wzdłuż wejścia, gl w głąb
 		tabliczka = cf * CF(0, 0, -gl / 2), -- szyld nad wejściem
@@ -66,6 +73,10 @@ end
 local function pole(x0, x1, z0, z1) prost(CF((x0 + x1) / 2, 0, (z0 + z1) / 2), x1 - x0, z1 - z0) end
 for _, s in D.SKLEPY do prost(s.cf, s.szer, s.gl + 1.6) end
 kolo(D.POMNIK.X, D.POMNIK.Z, 6.6)
+for _, k in D.KLOMBY do
+	kolo(k.cf.X, k.cf.Z, k.r + 0.4)
+	for _, l in k.lawki do prost(l, 6, 2.2) end
+end
 for _, z in D.ZAGRODY do
 	local s, g = z.szer / 2, z.gl / 2
 	prost(z.cf * CF(0, 0, g), z.szer + 1, 1.2)
@@ -83,8 +94,8 @@ for _, x in { -1, 1 } do
 	local function bok(x0, x1, z0, z1) pole(min(x * x0, x * x1), max(x * x0, x * x1), z0, z1) end
 	bok(28.2, 90, -66, -36) -- zieleń za sklepami: na łąkę wchodzi się tylko środkiem
 	bok(69, 90, -40, -18)
-	bok(70, 100, -50, D.DZIEDZINIEC.z + 2.6) -- ściany węższej części placu i to, co przy nich rośnie; róg dziedzińca
-	bok(D.GRANICE.x1, 100, D.DZIEDZINIEC.z, D.TYL)
+	bok(70, D.DZIEDZINIEC.x + 9, -50, D.DZIEDZINIEC.z + 2.6) -- ściany węższej części placu i to, co przy nich rośnie; róg dziedzińca
+	bok(D.GRANICE.x1, D.DZIEDZINIEC.x + 9, D.DZIEDZINIEC.z, D.TYL)
 	local P, J, G = D.PLOT, D.PRZEJSCIE, D.PODWORKO
 	for nr, z in D.Z do
 		local ost = nr == #D.Z
