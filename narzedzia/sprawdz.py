@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Szybkie sprawdzenie całej gry poza Studio: kompilacja wszystkich plików .luau, a z „--testy” także testy serwera, ekranu, próby, kapsuły i skilli (równolegle).
+"""Szybkie sprawdzenie całej gry poza Studio: kompilacja wszystkich plików .luau, a z „--testy” także testy serwera, ekranu, próby, kapsuły, skilli i budowy świata (równolegle).
 python -B narzedzia/sprawdz.py [--testy] [folder gry]"""
 import concurrent.futures as cf, os, subprocess, sys, tempfile, time
 TU = os.path.dirname(os.path.abspath(__file__))
@@ -40,7 +40,8 @@ def main():
                  "kapsuła, sceny": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k1", "sceny"], "kapsuła, początek": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k2", "poczatek"],
                  "kapsuła, kadry": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k4", "kadry"],
                  "zagrody": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k3", "zagrody"],
-                 "skille": ["podglad/skille_test.py", tmp + "/s"]}
+                 "skille": ["podglad/skille_test.py", tmp + "/s"],
+                 "świat": ["podglad/podglad_strefy.py", tmp + "/swiat.jpg", "trawa", "0,12,30:0,4.2,6", "--plac", "--obok", "pustynia,candy", "--roz", "320x148"]}
         if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):
             prace["próba"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "proba_test.luau"), tmp + "/p"]
 
@@ -48,7 +49,7 @@ def main():
             n, c = q
             t = time.time()
             for f in c:
-                if f.startswith(tmp):
+                if f.startswith(tmp) and not f.endswith(".jpg"):
                     os.makedirs(f, exist_ok=True)
             r = subprocess.run([sys.executable, "-B", os.path.join(P, c[0])] + c[1:], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONUTF8="1", LUAU=luau()), **NISKI)
             return n, r.returncode, (r.stdout + r.stderr).strip(), time.time() - t
@@ -58,6 +59,8 @@ def main():
                 print("== %s (kod %d, %.0f s): %s" % (n, k, t, " | ".join(w[-3:])[:600]))
                 if k:
                     kod = 1
+                    for x in [x for x in w if x.startswith(("BLAD", "ŹLE", "Traceback"))][:8]:
+                        print("   ", x[:300])
     sys.exit(kod)
 
 

@@ -47,17 +47,6 @@ local znaki = {} -- części atlasu: „zn” i numer znaku
 local function nazwaZnaku(c) return ("zn%x"):format(c) end
 for _, s in Skille.ATAKI do for _, c in utf8.codes(s.jp) do table.insert(znaki, nazwaZnaku(c)) end end
 
--- cień schodkami: { dokąd sięga stopień, przezroczystość }, …
-local function schodki(st)
-	local k = { NumberSequenceKeypoint.new(0, st[1][2]) }
-	for i, w in st do
-		table.insert(k, NumberSequenceKeypoint.new(w[1], w[2]))
-		table.insert(k, NumberSequenceKeypoint.new(w[1] + 0.001, if st[i + 1] then st[i + 1][2] else 1))
-	end
-	table.insert(k, NumberSequenceKeypoint.new(1, 1))
-	return NumberSequence.new(k)
-end
-
 -- żarówka: zapalona ma jasną obwódkę i biały środek, zgaszona jest ciemną kostką. Pisze tylko przy zmianie.
 local function zarowka(rodzic, nazwa, zi)
 	local n = B.obraz(rodzic, "zarowka0", { Name = nazwa, ZIndex = zi })
@@ -86,15 +75,13 @@ function P.nowy(gui)
 		s.sc:przyspiesz()
 	end)
 	-- brzegi ekranu ciemnieją, więc żarówki i światło książki są wyraźne także w pełnym słońcu
-	s.brzegi = {} -- trzy ramki ze schodków, coraz jaśniejsze do środka
-	for i, moc in { 0.95, 0.62, 0.30 } do
-		local a, b = 0.042 * (i - 1), 0.042 * i
-		for _, w in { { a, a, 1 - 2 * a, b - a }, { a, 1 - b, 1 - 2 * a, b - a }, { a, b, b - a, 1 - 2 * b }, { 1 - b, b, b - a, 1 - 2 * b } } do
-			local z = if i == 1 then 200 else 0 -- pierwszy stopień sięga też pod pasek Robloxa i pod wcięcie telefonu
-			local lewo, gora, prawo, dol = w[1] == 0, w[2] == 0, w[1] + w[3] > 0.99, w[2] + w[4] > 0.99
-			local f = B.ramka(d, { Name = "Brzegi" .. i, Position = U2(w[1], if lewo then -z else 0, w[2], if gora then -z else 0), Size = U2(w[3], (if lewo then z else 0) + (if prawo then z else 0), w[4], (if gora then z else 0) + (if dol then z else 0)), BackgroundColor3 = RGB(24, 10, 50), ZIndex = 1 })
-			table.insert(s.brzegi, { f = f, moc = moc })
-		end
+	s.brzegi = {} -- cztery cienie od krawędzi do środka; miękkie, bo to światło, a nie rysunek
+	for i, w in { { 0, 0, 1, 0.34, 90 }, { 0, 0.72, 1, 0.28, -90 }, { 0, 0, 0.20, 1, 0 }, { 0.80, 0, 0.20, 1, 180 } } do
+		local z = 200 -- sięgają też pod pasek Robloxa i pod wcięcie telefonu
+		local lewo, gora, prawo, dol = w[1] == 0, w[2] == 0, w[1] + w[3] > 0.99, w[2] + w[4] > 0.99
+		local f = B.ramka(d, { Name = "Brzeg" .. i, Position = U2(w[1], if lewo then -z else 0, w[2], if gora then -z else 0), Size = U2(w[3], (if lewo then z else 0) + (if prawo then z else 0), w[4], (if gora then z else 0) + (if dol then z else 0)), BackgroundColor3 = RGB(24, 10, 50), ZIndex = 1 })
+		B.nowy("UIGradient", { Rotation = w[5], Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.45, 0.25), NumberSequenceKeypoint.new(1, 1) }) }, f)
+		s.brzegi[i] = f
 	end
 	s.szyna = B.ramka(d, { Name = "Szyna", AnchorPoint = V2(0.5, 0.5), Position = US(0.5, 0.5), Size = U2(1, -36, 1, -36), ZIndex = 2, Visible = false }) -- ciemna listwa z jasną żyłką
 	for _, w in { { 12, RGB(24, 8, 48) }, { 4, RGB(113, 35, 190) } } do
@@ -108,7 +95,7 @@ function P.nowy(gui)
 	end
 	-- przyciemnienie góry ekranu, żeby baner odcinał się od jasnego placu
 	s.luna = B.ramka(d, { Name = "Cien", AnchorPoint = V2(0.5, 0), Position = U2(0.5, 0, 0, -120), Size = U2(1.4, 0, 0.58, 120), BackgroundColor3 = RGB(24, 10, 50), ZIndex = 1 })
-	B.nowy("UIGradient", { Rotation = 90, Transparency = schodki({ { 0.55, 0 }, { 0.68, 0.3 }, { 0.80, 0.55 }, { 0.91, 0.8 } }) }, s.luna)
+	B.nowy("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.05), NumberSequenceKeypoint.new(1, 1) }) }, s.luna)
 	s.blysk = B.ramka(d, { Name = "Blysk", AnchorPoint = V2(0.5, 0.5), Position = US(0.5, 0.5), Size = U2(1.4, 0, 1, 260), BackgroundColor3 = B.BIEL, ZIndex = 9, Visible = false })
 
 	-- poświata (trzy stopnie światła), promienie i fale za banerem
@@ -614,7 +601,7 @@ function P:klatka(t)
 	local o = sc.os
 	local wyb = if o then e - o.WYBUCH else -1
 	local cien = if self.wyj then 0 else gladko(0.35, 1.1, e) * (if wyb > 0 then exp(-3.2 * wyb) else 1)
-	for _, x in self.brzegi do x.f.BackgroundTransparency = 1 - 0.72 * x.moc * cien end
+	for _, f in self.brzegi do f.BackgroundTransparency = 1 - 0.70 * cien end
 	if self.byla < sc.kartka then -- kartka ruszyła
 		self.byla = sc.kartka
 		if not self.wyj and wyb < 0 and self.dzwiek then self.dzwiek("kartka", sc:nrKartki(self.byla), self.byla) end

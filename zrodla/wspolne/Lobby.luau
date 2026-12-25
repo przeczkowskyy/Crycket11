@@ -289,6 +289,8 @@ local LITERY = { -- duże: kreska 2 klocki; małe: kreska 1, na długi napis
 	Q = { ".####.", "##..##", "##..##", "##..##", "##..##", "##..##", ".####." }, -- O w szerszym napisie
 	A = { ".####.", "##..##", "##..##", "######", "##..##", "##..##", "##..##" },
 	L = { "##...", "##...", "##...", "##...", "##...", "##...", "#####" },
+	B = { "####.", "##.##", "##.##", "####.", "##.##", "##.##", "####." },
+	T = { "####", ".##.", ".##.", ".##.", ".##.", ".##.", ".##." },
 	n = { "#..#", "##.#", "##.#", "#.##", "#.##", "#..#", "#..#" },
 	o = { "###", "#.#", "#.#", "#.#", "#.#", "#.#", "###" },
 	t = { "###", ".#.", ".#.", ".#.", ".#.", ".#.", ".#." },
@@ -681,7 +683,7 @@ end
 -- zasłona rzeczy szerszej u góry (latarnia, drzewo, pomnik): do wysokości h1 pół szerokości r1, wyżej do h2 pół szerokości r2
 local function wysokie(cz, p, r1, h1, r2, h2) Swiat.zaslona(cz, { { p - V3(r1, 0, r1), p + V3(r1, h1, r1) }, { p + V3(-r2, h1, -r2), p + V3(r2, h2, r2) } }) end
 local STROJE = { -- pol: pół szerokości szyldu w polach; bok: szyld przesunięty, bo na rogu stoi but
-	buty = { kol = S.czerw, pas = S.t_czerw, mur = S.morski, podest = S.zloto, pol = 3.875, bok = -2.9, napis = napis("SHOES"), towar = { "but" }, barwy = { S.czerw, S.blekit, S.zloto, S.fiolet } },
+	buty = { kol = S.czerw, pas = S.t_czerw, mur = S.morski, podest = S.zloto, pol = 3.875, bok = -2.9, napis = napis("BOOTS"), towar = { "but" }, barwy = { S.czerw, S.blekit, S.zloto, S.fiolet } },
 	bramki = { kol = S.ziel, pas = S.t_ziel, mur = S.krem, podest = S.ziel, pol = 4.375, napis = napis("GQALS"), towar = { "pilka", "bramka" }, barwy = table.create(4, RGB(96, 156, 226)) },
 	notatniki = { kol = S.blekit, pas = S.t_blekit, mur = S.lila, podest = S.fiolet, pol = 4.95, napis = napis("notebooks"), towar = { "zeszyt" }, barwy = { S.ziel, S.czerw, S.roz, S.zloto, S.blekit } },
 }

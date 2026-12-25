@@ -87,9 +87,14 @@ for i = 1, 4 do
 	pasy[i] = p
 end
 local wczyt = B.napis(przejscie, { Text = "", Px = 6, Position = US(0.5, 0.5), ZIndex = 9 })
+local function wielkoscPodpisu() -- tuż po wejściu do gry kamera nie zna jeszcze rozmiaru ekranu, więc liczy się od nowa po każdej zmianie
+	local v = workspace.CurrentCamera.ViewportSize
+	B.pismo(wczyt, math.min(14 * B.skala(v), v.X * 0.8 / (B.szer(wczyt.Text, 1) + 4)))
+end
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(wielkoscPodpisu)
 function I.podpis(tekst) -- duży napis na pasach
 	wczyt.Text = tekst or ""
-	B.pismo(wczyt, math.min(14 * B.skala(workspace.CurrentCamera.ViewportSize), workspace.CurrentCamera.ViewportSize.X * 0.8 / (B.szer(wczyt.Text, 1) + 4)))
+	wielkoscPodpisu()
 end
 function I.pas(x, s) -- x: 0 pusto, 1 ekran zakryty, 2 pusto; s: { a, b, ciemny }
 	wczyt.Visible = x > 0.75 and x < 1.25

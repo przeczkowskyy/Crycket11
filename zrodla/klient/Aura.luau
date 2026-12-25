@@ -9,7 +9,7 @@ local TAU, BIEL = 2 * pi, Color3.new(1, 1, 1)
 local gladko, los, wyjscie = L.gladko, L.los, L.wyjscie
 local A = {}
 A.__index = A
-local KRAG, WSTEGI, OGNIWA, LECI, ODLAMKI, FALA = 16, 3, 10, 14, 14, 16 -- ile klocków ma co: 90 razem
+local KRAG, WSTEGI, OGNIWA, LECI, ODLAMKI, FALA = 16, 3, 10, 14, 14, 22 -- ile klocków ma co: 96 razem
 local SCHOWANA = CF(0, 3000, 0)
 
 function A.nowa(rodzic)
@@ -96,7 +96,7 @@ function A:ustaw(t, G, moc, poziom, kolor, widac)
 		local bok = (0.16 + 0.26 * los(i, 6)) * min(1, sila * 1.6) * sin(pi * min(1, 1.15 * u + 0.05)) * (if i <= 6 + 4 * poziom then 1 else 0)
 		kostka(G + V3(cos(f) * r, 0.1 + h * u, sin(f) * r), bok, f)
 	end
-	-- wybuch przy nowym poziomie: odłamki i kwadratowa fala po trawie
+	-- wybuch przy nowym poziomie: odłamki i pierścień kostek, który rozjeżdża się po trawie
 	for i = 1, ODLAMKI do
 		local d = (e - 0.03 * los(i, 21)) / 0.6
 		if d < 0 or d > 1 then
@@ -108,11 +108,11 @@ function A:ustaw(t, G, moc, poziom, kolor, widac)
 		end
 	end
 	local x = max(0, e) / 0.7
-	local pol = 1.6 + 4.2 * wyjscie(min(1, x), 4) -- połowa boku kwadratu; na każdym boku stoją cztery klocki
-	for i = 0, FALA - 1 do
-		local b = if e >= 0 and x < 1 then 0.5 * (1 - x) ^ 0.8 else 0
-		local obrot = pi / 2 * math.floor(i / 4)
-		klocek(G + KAT(0, obrot, 0) * V3(pol, b / 2 + 0.02, pol * (i % 4 - 1.5) / 2), b, b, pol / 2, obrot)
+	local r = 1.6 + 4.6 * wyjscie(min(1, x), 4)
+	for i = 1, FALA do
+		local f = i / FALA * TAU
+		local b = if e >= 0 and x < 1 then (if i % 2 == 0 then 0.62 else 0.42) * (1 - x) ^ 0.6 else 0
+		kostka(G + V3(cos(f) * r, b / 2 + 0.02 + 0.5 * sin(pi * min(1, x * 1.6)), sin(f) * r), b, -f)
 	end
 	workspace:BulkMoveTo(self.cz, self.cf, Enum.BulkMoveMode.FireCFrameChanged)
 end

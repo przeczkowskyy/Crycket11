@@ -135,7 +135,8 @@ def main():
     print("luau %.1f s, rysowanie %.1f s → %s" % (t1 - t0, time.time() - t1, wy))
     if not b:
         shutil.rmtree(tmp, ignore_errors=True)
+    return 1 if b or not im else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
