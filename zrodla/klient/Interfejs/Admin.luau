@@ -3,119 +3,137 @@
 --   Admin.nowy(gui, f) → a;  a:pokazGuzik(tak);  a:przelacz();  a:zamknij();  a.otwarte
 --   f: { proba(tabela) → ok, powód; strzal({ atak, obrona, gol, pet }); kapsula(pet); notatnik(skill); stan() → stan gracza; zmiana() po otwarciu i zamknięciu }
 --   strzal, kapsula i notatnik zwracają false, "powód po angielsku", gdy teraz się nie da
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Skille = require(Crycket:WaitForChild("Skille"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
 local Liczby = require(Crycket:WaitForChild("Liczby"))
-local UO, US, U2, V2, RGB = UDim2.fromOffset, UDim2.fromScale, UDim2.new, Vector2.new, Color3.fromRGB
+local UO, US, V2 = UDim2.fromOffset, UDim2.fromScale, Vector2.new
 local K = Enum.KeyCode
 local A = {}
 A.__index = A
-local SZER, WYS = 800, 520
-local TLO, POLE, WYBOR = RGB(48, 30, 92), RGB(88, 64, 150), RGB(255, 196, 64)
+local SZER, WYS = 240, 108 -- okno w pikselach rysunku, tak jak plecak
+local X0 = 104 -- lewy brzeg przycisków; na lewo od niego stoi ikona rzędu
 local BRAMKARZE = { { "zwykla", "ROOKIE" }, { "twierdza", "LUCKY FORTRESS" }, { "fala", "TIDAL CLAW" }, { "tytan", "CARDBOARD TITAN" } }
-
-local function opis(rodzic, tekst, y)
-	return B.napis(rodzic, { Text = tekst, AnchorPoint = V2(0, 0.5), Position = UO(22, y), Size = UO(120, 19), Obrys = 2, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = RGB(214, 196, 255) })
-end
-local function guzik(rodzic, tekst, x, y, szer, wys, barwa, f)
-	local g = B.nowy("TextButton", { Name = tekst, Text = "", AutoButtonColor = true, AnchorPoint = V2(0, 0.5), Position = UO(x, y), Size = UO(szer, wys), BackgroundColor3 = barwa, BorderSizePixel = 0 }, rodzic)
-	B.rogi(g, UDim.new(0, 10))
-	local t = B.napis(g, { Text = tekst, Position = US(0.5, 0.5), Size = U2(1, -14, 0, math.min(20, wys * 0.56)), Obrys = 2 })
-	g.Activated:Connect(f)
-	return g, t
-end
+local HINT = "P: CLOSE  ·  R: PLAY LAST AGAIN"
 
 function A.nowy(gui, f)
-	local s = setmetatable({ f = f, otwarte = false, atak = "dzwiek", obrona = "twierdza", gol = true, pet = 1, wariant = 1, rozmiar = 2 }, A)
-	s.maly = B.nowy("TextButton", { Name = "AdminGuzik", Text = "", Position = UO(14, 68), Size = UO(104, 28), BackgroundColor3 = TLO, BackgroundTransparency = 0.15, BorderSizePixel = 0, Visible = false }, gui)
-	B.rogi(s.maly, UDim.new(0, 9))
-	B.napis(s.maly, { Text = "ADMIN  [P]", Position = US(0.5, 0.5), Size = US(0.86, 0.6), Obrys = 2, TextColor3 = B.ZLOTO })
+	local s = setmetatable({ f = f, otwarte = false, zakl = "pokaz", atak = "dzwiek", obrona = 2, gol = true, pet = 1, wariant = 1, rozmiar = 2 }, A)
+	s.maly = B.przycisk(gui, { Name = "AdminGuzik", Barwa = "F", Szer = 39, Wys = 11, Tekst = "ADMIN", Px = 3, Klawisz = "P", AnchorPoint = V2(0, 0), Visible = false })
+	B.palec(s.maly, 0, 72)
 	s.k = B.kontekst("Admin", 2200)
 	B.akcja(s.k, "Panel", { K.P }, s.maly):Connect(function() s:przelacz() end)
 	B.akcja(s.k, "Powtorz", { K.R }):Connect(function() if not s.otwarte and s.ostatnie then s:_graj(s.ostatnie) end end)
 
-	local o = B.nowy("Frame", { Name = "Admin", AnchorPoint = V2(0.5, 0.5), Position = US(0.5, 0.5), Size = UO(SZER, WYS), BackgroundColor3 = TLO, BorderSizePixel = 0, Visible = false, Active = true, ZIndex = 20 }, gui)
-	B.rogi(o, UDim.new(0, 22))
-	B.nowy("UIStroke", { Color = WYBOR, Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
-	s.okno, s.skala = o, B.nowy("UIScale", {}, o)
-	B.napis(o, { Text = "ADMIN PANEL", Position = UO(SZER / 2, 26), Size = UO(300, 32), Obrys = 3 })
-	guzik(o, "X", SZER - 52, 26, 36, 34, RGB(236, 84, 100), function() s:zamknij() end)
-	s.uwaga = B.napis(o, { Text = "", Position = UO(SZER / 2, WYS - 16), Size = UO(SZER - 60, 18), Obrys = 2 })
+	local dom = B.ramka(gui, { Name = "Admin", Size = US(1, 1), Visible = false, ZIndex = 20 })
+	s.dom, s.okno = dom, B.okno(dom, { Tytul = "ADMIN PANEL", Szer = SZER, Wys = WYS })
+	local o = s.okno.rama
+	B.klik(s.okno.zamknij, function() s:zamknij() end)
+	s.uwaga = B.napis(o, { Name = "Uwaga", Text = "", Px = 3, Szer = 540, Do = "Left", Position = UO(372, 58), ZIndex = 3 })
+	local function guzik(rodzic, x, y, w, klik) -- x: lewy brzeg
+		w.AnchorPoint, w.Position, w.Px, w.ZIndex = V2(0, 0.5), UO(x, y), w.Px or 3, 3
+		local g = B.przycisk(rodzic, w)
+		B.palec(g, 0, 70)
+		return B.klik(g, klik)
+	end
 
-	-- liczby i rzeczy
-	local function liczba(y, tekst, pole, kwoty)
-		local n = opis(o, tekst, y)
-		n.Size = UO(120, 17)
-		s[pole .. "T"] = B.napis(o, { Text = "0", AnchorPoint = V2(0, 0.5), Position = UO(146, y), Size = UO(110, 24), Obrys = 2.5, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.ZLOTO })
+	-- dwie zakładki, żeby na telefonie każdy przycisk mieścił palec
+	s.strony, s.zakladki = {}, {}
+	for i, z in { { "pokaz", "PLAY" }, { "daj", "GIVE" } } do
+		s.strony[z[1]] = B.ramka(o, { Name = "Strona_" .. z[1], Size = US(1, 1), ZIndex = 2 })
+		local b = B.guzik(o, "zakl2", { Name = "Zakl_" .. z[1], Position = UO(130 + (i - 1) * 156, 70), ZIndex = 3 })
+		B.napis(b, { Text = z[2], Px = 4, Position = US(0.5, 0.52) })
+		B.palec(b)
+		B.klik(b, function() s:_zakladka(z[1]) end)
+		s.zakladki[z[1]] = b
+	end
+
+	-- GIVE: liczby i rzeczy
+	local daj = s.strony.daj
+	local function rzad(y, tekst, ikona)
+		B.obraz(daj, ikona, { Position = UO(72, y + 14), ZIndex = 3 })
+		B.rowny(daj, { Text = tekst, Px = 3, Do = "Left", Position = UO(X0, y - 24), ZIndex = 3, TextColor3 = B.LILA })
+	end
+	local function liczba(y, tekst, ikona, pole, kwoty)
+		rzad(y, tekst, ikona)
+		s[pole .. "T"] = B.rowny(daj, { Name = pole, Text = "0", Px = 4, Szer = 220, Do = "Left", Position = UO(X0 + B.szer(tekst, 3) + 24, y - 24), ZIndex = 3, TextColor3 = B.ZLOTO })
 		for i, ile in kwoty do
-			guzik(o, if ile == 0 then "ZERO" else "+" .. Liczby.skrot(ile):gsub("^(%d)000$", "%1K"), 262 + 88 * (i - 1), y, 82, 34, if ile == 0 then RGB(150, 70, 110) else RGB(66, 158, 90), function()
+			guzik(daj, X0 + 160 * (i - 1), y + 20, { Name = tekst .. ile, Szer = 38, Px = 4, Barwa = if ile == 0 then "C" else "G", Tekst = if ile == 0 then "ZERO" else "+" .. Liczby.skrot(ile):gsub("^(%d)000$", "%1K") }, function()
 				s:_proba({ [pole] = if ile == 0 then 0 else f.stan()[pole] + ile })
 			end)
 		end
 	end
-	liczba(68, "PAW COINS", "monety", { 1000, 1e6, 1e9, 1e12, 0 })
-	liczba(108, "KICK POWER", "sila", { 100, 10000, 1e6, 1e9, 0 })
-	opis(o, "GET", 148)
-	for i, w in {
-		{ "ALL SKILLS", { wszystko = "skille" } }, { "ALL BOOTS", { wszystko = "buty" } }, { "ALL GOALS", { wszystko = "bramki" } },
-		{ "PEN 20 SLOTS", { miejsca = Katalog.MIEJSCA_MAKS } }, { "RESET ALL", { reset = true } },
+	liczba(138, "PAW COINS", "monety", "monety", { 1000, 1e6, 1e9, 1e12, 0 })
+	liczba(236, "KICK POWER", "kop", "sila", { 100, 10000, 1e6, 1e9, 0 })
+	rzad(334, "GET ALL", "puchar")
+	local x = X0
+	for _, w in {
+		{ "SKILLS", 34, { wszystko = "skille" } }, { "BOOTS", 34, { wszystko = "buty" } }, { "GOALS", 34, { wszystko = "bramki" } },
+		{ "20 SLOTS", 44, { miejsca = Katalog.MIEJSCA_MAKS } }, { "RESET ALL", 44, { reset = true } },
 	} do
-		guzik(o, w[1], 146 + 128 * (i - 1), 148, 122, 34, if w[2].reset then RGB(190, 60, 70) else RGB(70, 130, 214), function() s:_proba(w[2]) end)
+		guzik(daj, x, 354, { Name = w[1], Szer = w[2], Barwa = if w[3].reset then "C" else "B", Tekst = w[1] }, function() s:_proba(w[3]) end)
+		x += w[2] * B.U + 8
 	end
-	B.nowy("Frame", { Position = UO(20, 174), Size = UO(SZER - 40, 3), BackgroundColor3 = POLE, BorderSizePixel = 0 }, o)
 
-	-- animacje
-	opis(o, "SKILL", 222)
+	-- PLAY: skill, bramkarz i wynik, zwierzak
+	local pokaz = s.strony.pokaz
+	B.rowny(pokaz, { Text = "ANIMATIONS HERE GIVE NO REWARDS", Px = 3, Do = "Left", Position = UO(372, 82), ZIndex = 3, TextColor3 = B.SZARY })
+	B.obraz(pokaz, "blyskawica", { Position = UO(72, 130), ZIndex = 3 })
 	s.skille = {}
-	for i, x in Katalog.SKILLE do
-		local g = B.nowy("TextButton", { Name = x.id, Text = "", AnchorPoint = V2(0, 0.5), Position = UO(146 + 106 * (i - 1), 222), Size = UO(100, 82), BackgroundColor3 = POLE, BorderSizePixel = 0 }, o)
-		B.rogi(g, UDim.new(0, 12))
-		B.obraz(g, Skille.A[x.id].ikona, { Position = US(0.5, 0.40), Size = UO(52, 52) })
-		B.napis(g, { Text = x.nazwa:upper(), Position = US(0.5, 0.86), Size = US(0.94, 0.19), Obrys = 1.5 })
-		g.Activated:Connect(function() s:_wybierz("atak", x.id) end)
-		s.skille[x.id] = g
+	for i, k in Katalog.SKILLE do
+		local g = B.guzik(pokaz, "slot", { Name = k.id, Size = UO(72, 72), Position = UO(X0 + 36 + 76 * (i - 1), 130), ZIndex = 3 })
+		B.obraz(g, Skille.A[k.id].ikona .. "_m", { Position = US(0.5, 0.49), ZIndex = 2 })
+		B.klik(g, function() s:_wybierz("atak", k.id) end)
+		s.skille[k.id] = g
 	end
-	opis(o, "KEEPER", 288)
-	s.bramkarze = {}
-	for i, x in BRAMKARZE do
-		s.bramkarze[x[1]] = guzik(o, x[2], 146 + 160 * (i - 1), 288, 154, 34, POLE, function() s:_wybierz("obrona", x[1]) end)
-	end
-	opis(o, "RESULT", 328)
-	s.wyniki = {}
-	for i, x in { { true, "GOAL + CAPSULE" }, { false, "SAVED" } } do
-		s.wyniki[x[1]] = guzik(o, x[2], 146 + 160 * (i - 1), 328, 154, 34, POLE, function() s:_wybierz("gol", x[1]) end)
-	end
-	opis(o, "PET", 370)
-	s.petT = {}
-	for i, x in { { "pet", "PETY", 230 }, { "rozmiar", "ROZMIARY", 186 }, { "wariant", "WARIANTY", 186 } } do
-		local lewy = ({ 146, 384, 578 })[i]
-		local pole = B.nowy("Frame", { AnchorPoint = V2(0, 0.5), Position = UO(lewy, 370), Size = UO(x[3], 34), BackgroundColor3 = POLE, BorderSizePixel = 0 }, o)
-		B.rogi(pole, UDim.new(0, 10))
-		s.petT[x[1]] = B.napis(pole, { Text = "", Position = US(0.5, 0.5), Size = U2(1, -76, 0, 18), Obrys = 2 })
-		for _, w in { { "<", 3, -1 }, { ">", x[3] - 35, 1 } } do
-			guzik(pole, w[1], w[2], 17, 32, 28, TLO, function()
-				local n = #Katalog[x[2]]
-				s:_wybierz(x[1], (s[x[1]] - 1 + w[3]) % n + 1)
-			end)
+	s.skillT = B.rowny(pokaz, { Name = "Skill", Text = "", Px = 4, Szer = 340, Do = "Left", Position = UO(570, 130), ZIndex = 3 })
+	local function przewijak(y, pole, ile) -- „< nazwa >” → napis
+		for i, w in { { "BtnBack", "Wstecz", -1 }, { "BtnNext", "Dalej", 1 } } do
+			local g = B.guzik(pokaz, w[1], { Name = pole .. w[2], Position = UO(X0 + 34 + (i - 1) * 348, y), ZIndex = 3 })
+			B.palec(g, 70, 70)
+			B.klik(g, function() s:_wybierz(pole, (s[pole] - 1 + w[3]) % ile + 1) end)
 		end
+		return B.rowny(B.obraz(pokaz, "plyta_68x14", { Position = UO(X0 + 208, y), ZIndex = 3 }), { Text = "", Px = 3, Szer = 268, Position = US(0.5, 0.52) })
 	end
-	s.szansaT = B.napis(o, { Text = "", AnchorPoint = V2(0, 0.5), Position = UO(146, 402), Size = UO(620, 18), Obrys = 2, TextXAlignment = Enum.TextXAlignment.Left })
-	for i, w in {
-		{ "PLAY SHOT", RGB(240, 140, 40), function() s:_graj({ "strzal", { atak = s.atak, obrona = s.obrona, gol = s.gol, pet = if s.gol then s:_pet() else nil } }) end },
-		{ "PLAY CAPSULE", RGB(240, 140, 40), function() s:_graj({ "kapsula", s:_pet() }) end },
-		{ "READ NOTEBOOK", RGB(240, 140, 40), function() s:_graj({ "notatnik", s.atak }) end },
-		{ "GIVE SKILL", RGB(70, 130, 214), function() if s.atak == "zwykly" then s:_powiedz("PLAIN KICK IS ALWAYS YOURS") else s:_proba({ skill = s.atak }) end end },
-		{ "GIVE PET", RGB(70, 130, 214), function() s:_proba({ pet = s:_pet() }) end },
+	B.obraz(pokaz, "rekawica", { Position = UO(72, 200), ZIndex = 3 })
+	s.obronaT = przewijak(200, "obrona", #BRAMKARZE)
+	s.wyniki = {}
+	for i, w in { { true, "GOAL", 44, "kapsula_m" }, { false, "SAVED", 50, "rekawica_m" } } do
+		s.wyniki[w[1]] = guzik(pokaz, X0 + 424 + 184 * (i - 1), 200, { Name = w[2], Barwa = "S", Szer = w[3], Tekst = w[2], Ikona = w[4] }, function() s:_wybierz("gol", w[1]) end)
+	end
+	B.obraz(pokaz, "lapka", { Position = UO(72, 270), ZIndex = 3 })
+	s.petT = { pet = przewijak(270, "pet", #Katalog.PETY) }
+	for i, w in { { "rozmiar", "ROZMIARY", 44 }, { "wariant", "WARIANTY", 50 } } do -- każde kliknięcie daje następny
+		local g = guzik(pokaz, X0 + 424 + 184 * (i - 1), 270, { Name = w[1], Barwa = "F", Szer = w[3], Tekst = "NO VARIANT" }, function() s:_wybierz(w[1], s[w[1]] % #Katalog[w[2]] + 1) end)
+		s.petT[w[1]] = g.Napis
+	end
+	s.szansaT = B.rowny(pokaz, { Name = "Szansa", Text = "", Px = 3, Szer = 800, Do = "Left", Position = UO(X0, 316), ZIndex = 3 })
+	x = 50
+	for _, w in {
+		{ "PLAY SHOT", 44, "O", function() s:_graj({ "strzal", { atak = s.atak, obrona = BRAMKARZE[s.obrona][1], gol = s.gol, pet = if s.gol then s:_pet() else nil } }) end },
+		{ "CAPSULE", 38, "O", function() s:_graj({ "kapsula", s:_pet() }) end },
+		{ "NOTEBOOK", 44, "O", function() s:_graj({ "notatnik", s.atak }) end },
+		{ "GIVE SKILL", 44, "B", function() if s.atak == "zwykly" then s:_powiedz("PLAIN KICK IS ALWAYS YOURS") else s:_proba({ skill = s.atak }) end end },
+		{ "GIVE PET", 38, "B", function() s:_proba({ pet = s:_pet() }) end },
 	} do
-		guzik(o, w[1], 22 + 153 * (i - 1), 448, 145, 48, w[2], w[3])
+		guzik(pokaz, x, 358, { Name = w[1], Barwa = w[3], Szer = w[2], Tekst = w[1] }, w[4])
+		x += w[2] * B.U + 7
 	end
+	s:_zakladka(s.zakl)
 	s:_odswiez()
 	return s
 end
 
+function A:_zakladka(z)
+	self.zakl = z
+	for id, b in self.zakladki do
+		B.dajObraz(b, if id == z then "zakl" else "zakl2")
+		self.strony[id].Visible = id == z
+	end
+end
 function A:_pet()
 	return { id = Katalog.PETY[self.pet].id, wariant = Katalog.WARIANTY[self.wariant].id, rozmiar = Katalog.ROZMIARY[self.rozmiar].id }
 end
@@ -127,16 +145,16 @@ function A:_wybierz(pole, x)
 	self:_odswiez()
 end
 function A:_odswiez()
-	for id, g in self.skille do g.BackgroundColor3 = if id == self.atak then WYBOR else POLE end
-	for id, g in self.bramkarze do g.BackgroundColor3 = if id == self.obrona then WYBOR else POLE end
-	for w, g in self.wyniki do g.BackgroundColor3 = if w == self.gol then WYBOR else POLE end
+	for id, g in self.skille do B.dajObraz(g, if id == self.atak then "slotG" else "slot") end
+	for w, g in self.wyniki do B.dajObraz(g, if w == self.gol then "guzZ" else "guzS") end
 	local p, r, w = Katalog.PETY[self.pet], Katalog.ROZMIARY[self.rozmiar], Katalog.WARIANTY[self.wariant]
+	self.skillT.Text, self.obronaT.Text = Katalog.wg.SKILLE[self.atak].nazwa:upper(), BRAMKARZE[self.obrona][2]
 	self.petT.pet.Text = p.nazwa:upper()
 	self.petT.rozmiar.Text = if r.nazwa == "" then "NORMAL" else r.nazwa
 	self.petT.wariant.Text = if w.nazwa == "" then "NO VARIANT" else w.nazwa
 	local klasa = Wzory.klasa(p.id, w.id, r.id)
 	for _, x in Katalog.RZADKOSCI do
-		if x.nr == klasa then self.szansaT.Text, self.szansaT.TextColor3 = Wzory.napisSzansy(Wzory.szansa(p.id, w.id, r.id)) .. "  ·  " .. x.nazwa .. " CAPSULE", x.kolor end
+		if x.nr == klasa then self.szansaT.Text, self.szansaT.TextColor3 = Wzory.napisSzansy(Wzory.szansa(p.id, w.id, r.id)):upper() .. "  ·  " .. x.nazwa .. " CAPSULE", x.kolor:Lerp(B.BIEL, 0.3) end
 	end
 end
 function A:_proba(x)
@@ -159,7 +177,8 @@ function A:_graj(co) -- { "strzal" | "kapsula" | "notatnik", dane }; R powtarza 
 end
 
 function A:stan(st)
-	self.monetyT.Text, self.silaT.Text = Liczby.skrot(st.monety), Liczby.skrot(st.sila)
+	B.pisz(self.monetyT, Liczby.skrot(st.monety))
+	B.pisz(self.silaT, Liczby.skrot(st.sila))
 end
 function A:pokazGuzik(tak) -- tylko na placu i na boisku, nie w czasie scen
 	self.k.Enabled = tak
@@ -167,21 +186,25 @@ function A:pokazGuzik(tak) -- tylko na placu i na boisku, nie w czasie scen
 	if not tak and self.otwarte then self:zamknij() end
 end
 function A:dopasuj(wysokosc, szerokosc, dotyk)
-	self.skala.Scale = math.min(1, wysokosc / (WYS + 16), szerokosc / (SZER + 30))
-	self.maly.Position = UO(14, if dotyk then 132 else 68) -- na dotyku pod siłą, która stoi tam wtedy u góry
+	self.okno.sk.Scale = math.min(1, wysokosc / self.okno.pelna, szerokosc / (SZER * B.U + 24))
+	self.dotyk, self.maly.Klawisz.Visible = dotyk, not dotyk
+	self.maly.Napis.Position = UDim2.new(if dotyk then 0.5 else 0.63, 0, 0.52, 0)
+	self.maly.Position = UO(12, if dotyk then 168 else 70) -- na dotyku pod siłą, która stoi tam wtedy u góry
 end
 function A:przelacz()
 	if self.otwarte then return self:zamknij() end
 	self.otwarte = true
-	self:_powiedz("P: CLOSE   ·   R: PLAY LAST AGAIN   ·   ANIMATIONS HERE GIVE NO REWARDS", RGB(214, 196, 255))
+	self:_powiedz(if self.dotyk then "" else HINT, B.LILA)
 	self:stan(self.f.stan())
-	self.okno.Visible, self.maly.Visible = true, false
+	self.dom.Visible, self.maly.Visible = true, false
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then GuiService.SelectedObject = self.zakladki[self.zakl] end
 	self.f.zmiana()
 end
 function A:zamknij()
 	if not self.otwarte then return end
 	self.otwarte = false
-	self.okno.Visible, self.maly.Visible = false, self.k.Enabled
+	self.dom.Visible, self.maly.Visible = false, self.k.Enabled
+	GuiService.SelectedObject = nil
 	self.f.zmiana()
 end
 return A

@@ -12,7 +12,7 @@ local function zamknij() klatki(20) KON.Okno.Zamknij.Pressed:Fire() klatki(20) e
 Interfejs.ekran("lobby") klatki(30)
 -- sloty tylko zajęte, plecak z klawisza, dotyku i na boisku
 local n = 0 for i = 1, 9 do if G.Hud.Sloty["Slot" .. i].Visible then n += 1 end end
-rowne(n, 4, "sloty") rowne(G.Hud.Pasek.Size.X.Offset, 240, "pasek przy 4 slotach")
+rowne(n, 4, "sloty") rowne(G.Hud.Pasek.Size.X.Offset, 300, "pasek przy 4 slotach")
 KON.Lobby.Slot3.Pressed:Fire() rowne(ost(), "slot 3", "slot")
 KON.Lobby.Plecak.Pressed:Fire() rowne(G.okno.Visible, true, "plecak otwarty") rowne(G.Hud.Visible, false, "hud schowany")
 rowne(INF.Guzik ~= nil, true, "opis domyślnie: zwykłe kopnięcie") zamknij() rowne(G.okno.Visible, false, "zamknięty")
@@ -26,11 +26,11 @@ st.skill = "klebek" Interfejs.stan(st, { skill = "klebek" }) rowne(INF.Guzik.Act
 -- notatniki: jeden kafelek z ×2, HOLD zamyka okno
 Interfejs.otworz("plecak", "notesy") -- otwarte już: nic
 KON.Okno.ZaklPrawo.Pressed:Fire() rowne(kafli(), 2, "dwa rodzaje notatników")
-rowne(INF.Nazwa.Text, "SCHOOL NOTEBOOK ×2", "liczba") klatki(20) INF.Guzik.Activated:Fire() rowne(ost(), "trzymaj notes1", "HOLD") rowne(G.okno.Visible, false, "HOLD zamyka")
+rowne(INF.Nazwa.Text .. " " .. INF.Nazwa2.Text .. " " .. INF.Ile.Text, "SCHOOL NOTEBOOK x2", "liczba") klatki(20) INF.Guzik.Activated:Fire() rowne(ost(), "trzymaj notes1", "HOLD") rowne(G.okno.Visible, false, "HOLD zamyka")
 -- sam zwykły strzał: jeden kafelek i zachęta zależna od tego, czy notatnik już jest; nowy skill od razu dochodzi
 local ma, mial = st.skille, st.notesy
-klatki(20) st.skille, st.skill = {}, "zwykly" Interfejs.stan(st, { skille = true }) Interfejs.otworz("plecak", "skille") rowne(kafli(), 1, "sam zwykły strzał") rowne(L.Pusto.Text, "OPEN YOUR NOTEBOOK TO GET A NEW SKILL!", "zachęta z notatnikiem")
-st.notesy = {} Interfejs.stan(st, { notesy = true }) rowne(L.Pusto.Text, "BUY A NOTEBOOK TO GET A NEW SKILL!", "zachęta bez notatnika")
+klatki(20) st.skille, st.skill = {}, "zwykly" Interfejs.stan(st, { skille = true }) Interfejs.otworz("plecak", "skille") rowne(kafli(), 1, "sam zwykły strzał") rowne(L.Pusto.Text .. " " .. L.Pusto2.Text, "OPEN YOUR NOTEBOOK TO GET A NEW SKILL!", "zachęta z notatnikiem")
+st.notesy = {} Interfejs.stan(st, { notesy = true }) rowne(L.Pusto.Text .. " " .. L.Pusto2.Text, "BUY A NOTEBOOK TO GET A NEW SKILL!", "zachęta bez notatnika")
 st.skille = { klebek = 1, smok = 1, dzwiek = 3 } Interfejs.stan(st, { skille = true }) rowne(kafli(), 4, "trzy zdobyte i zwykły") rowne(L:FindFirstChild("Pusto"), nil, "zachęta znika") rowne(INF.Nazwa.Text, "PLAIN KICK", "opis założonego")
 st.skille, st.notesy, st.skill = ma, mial, "klebek" Interfejs.stan(st, st) zamknij()
 -- pasek poziomu: napisy, płynny postęp, awans dobija do końca i rusza od zera
@@ -41,20 +41,18 @@ klatki(2) st.monety += 1 Interfejs.stan(st, { monety = st.monety }) rowne(PAS.Po
 local px, zera, awans = hud.pasek.x, 0, nil
 for i = 1, 90 do klatki(1) if hud.pasek.x < px then zera += 1 awans = i rowne(px, 1, "przed zerem pełny") rowne(hud.pasek.x, 0, "od zera") end px = hud.pasek.x end
 rowne(zera, 1, "jeden awans") rowne(PAS.Postep:FindFirstChildOfClass("UIScale"), nil, "awans to nie zwykłe kopnięcie") hud.pasek:stan(8, 3, 45) rowne(PAS.Postep:FindFirstChildOfClass("UIScale"), nil, "ten sam stan: bez podskoku") rowne(PAS.Poziom.Text .. " " .. PAS.Postep.Text, "LEVEL 8 3/45", "napisy po awansie") rowne(px, 3 / 45, "postęp po awansie") rowne(PAS.Blask.Visible, false, "poświata zgasła") print("awans trwa klatek:", awans)
--- żadna warstwa wypełnienia nie wychodzi poza tor: lewy koniec każdej pastylki mieści się w lewym końcu toru (prawy jest lustrzany), przy każdej szerokości
-for _, szer in { 60, 240, 300, 447, 900 } do
-	hud.pasek:szerokosc(szer)
-	local function koniec(n) local h = 32 + n.Size.Y.Offset return n.Position.X.Offset + h / 2, n.Position.Y.Offset + h / 2, h / 2, n.Position.X.Offset + szer + n.Size.X.Offset end
-	local tx, ty, tr, tp = koniec(PAS.Tor)
-	for _, w in { "Spod", "Wypelnienie", "Polysk", "Blask" } do
-		local x, y, r, p = koniec(PAS[w])
-		rowne(math.sqrt((x - tx) ^ 2 + (y - ty) ^ 2) + r <= tr + 0.01 and math.abs(p - (szer - (x - r))) < 0.01 and p <= tp, true, w .. " w torze przy " .. szer)
+for _, szer in { 240, 300, 396, 520 } do -- wypełnienie nie wychodzi z ramy paska
+	hud.pasek:szerokosc(szer) rowne(PAS.Size.X.Offset, szer, "szerokość paska")
+	for _, u in { 0, 0.0001, 0.01, 0.5, 0.99, 1 } do
+		hud.pasek.x = u hud.pasek:_rysuj()
+		local w = hud.pasek.wyp
+		rowne(w.Visible, u * (szer - 16) >= 1, "wypełnienie widać przy " .. u)
+		rowne(w.Position.X.Offset, 8, "lewy brzeg wypełnienia") rowne(w.Size.X.Offset <= szer - 16, true, "prawy brzeg wypełnienia") rowne(w.Position.Y.Offset + w.Size.Y.Offset <= PAS.Size.Y.Offset - 8, true, "dół wypełnienia")
 	end
-	for _, u in { 0, 0.0001, 0.01, 0.5, 0.99, 0.9999, 1 } do hud.pasek.x = u hud.pasek:_rysuj() rowne(PAS.Spod.Visible, u > 0.001, "wypełnienie przy " .. u) end
 end
 hud.pasek:stan(1, 0, 10) hud.pasek:stan(st.poziom, st.xp, st.xpMax) klatki(120) hud:uloz()
 -- puste buty
-klatki(20) Interfejs.otworz("plecak", "buty") rowne(L.Pusto.Text, "NO BOOTS YET. VISIT THE SHOP!", "pusto") rowne(INF.Visible, false, "bez opisu")
+klatki(20) Interfejs.otworz("plecak", "buty") rowne(L.Pusto.Text .. " " .. L.Pusto2.Text, "NO BOOTS YET. VISIT THE SHOP!", "pusto") rowne(INF.Visible, false, "bez opisu")
 -- zwierzaki: wybór, do zagrody, sprzedaż, przewijanie, ulepszenie
 KON.Okno.ZaklPrawo.Pressed:Fire() KON.Okno.ZaklPrawo.Pressed:Fire()
 rowne(L:FindFirstChild("Pusto"), nil, "bez pustego") rowne(INF.Zagroda.Text, "IN PEN 5/5", "zagroda")
@@ -65,12 +63,12 @@ st.miejsca, st.monety = 6, 50 Interfejs.stan(st, { miejsca = 6, monety = 50 }) r
 ile = #dziennik INF.Powieksz.Activated:Fire() rowne(#dziennik, ile, "za mało monet") rowne(G.okno.Rama.Uwaga.Text, "YOU NEED 700 MORE PAWS", "uwaga")
 st.miejsca = 20 Interfejs.stan(st, { miejsca = 20 }) ile = #dziennik INF.Powieksz.Activated:Fire() rowne(#dziennik, ile, "MAX nic nie robi")
 odp = false INF.Najlepsze.Activated:Fire() rowne(G.okno.Rama.Uwaga.Text, "NOT ENOUGH COINS", "odmowa") odp = true
-local sk = L.AbsoluteSize.X / 742
-for _, r in { 3, 9, 13, 2, 0 } do -- przewijanie: w kadrze zawsze właściwe zwierzaki
-	L.CanvasPosition = Vector2.new(0, r * 97 * sk)
+local sk = L.AbsoluteSize.X / L.Size.X.Offset
+for _, r in { 3, 11, 18, 2, 0 } do -- przewijanie: w kadrze zawsze właściwe zwierzaki
+	L.CanvasPosition = Vector2.new(0, r * 96 * sk)
 	local w = {}
-	for _, x in L:GetChildren() do if x.Name:sub(1, 5) == "Kafel" and x.Visible then w[math.floor((x.Position.Y.Offset - 1) / 97) * 7 + math.floor((x.Position.X.Offset - 3) / 105) + 1] = x end end
-	for i = r * 7 + 1, math.min(100, r * 7 + 14) do rowne(w[i] ~= nil, true, "kafelek " .. i) w[i].Activated:Fire() INF.Guzik.Activated:Fire() rowne(ost():match("u%d+"), "u" .. i, "zwierzak " .. i) end
+	for _, x in L:GetChildren() do if x.Name:sub(1, 5) == "Kafel" and x.Visible then w[math.floor((x.Position.Y.Offset - 2) / 96) * 5 + math.floor((x.Position.X.Offset - 2) / 104) + 1] = x end end
+	for i = r * 5 + 1, math.min(100, r * 5 + 10) do rowne(w[i] ~= nil, true, "kafelek " .. i) w[i].Activated:Fire() INF.Guzik.Activated:Fire() rowne(ost():match("u%d+"), "u" .. i, "zwierzak " .. i) end
 end
 local ileInst = 0 local function licz(o) for _, d in o._dz do ileInst += 1 licz(d) end end licz(L) print("instancje listy przy 100 zwierzakach:", ileInst)
 table.remove(st.plecak, 1) Interfejs.stan(st, { plecak = true }) zamknij()
@@ -87,7 +85,7 @@ local traf = {} pokaz.naTraf = function(i, n) table.insert(traf, i) end
 for _, sek in { 1, 2.5, 0.1 } do for _, w in { { 7.4, 3.7 }, { 360, 12 }, { 3, 3 }, { 1.5, 1 } } do
 	traf = {} local kl = math.max(1, math.floor(sek * 60)) local pop = 0
 	for i = 0, kl do pokaz:lot(w[1], i / kl, Interfejs.B.ZLOTO, Vector3.new(0, 3, -20), w[2]) klatki(1)
-		local x = tonumber((G.Lot:FindFirstChildOfClass("TextLabel").Text:gsub("×", ""))) if x < pop then error("liczba spada") end pop = x end
+		local x = tonumber((G.Lot:FindFirstChildOfClass("TextLabel").Text:gsub("x", ""))) if x < pop then error("liczba spada") end pop = x end
 	rowne(G.Lot:FindFirstChildOfClass("TextLabel").Text, hud.mnoznik and Interfejs.mnoznik(w[1]) or "", "koniec lotu") pokaz:lot(nil) rowne(G.Lot.Visible, false, "lot schowany")
 	for i = 1, 16 do rowne(PG.Swiat["Listek" .. i].Visible, false, "listek " .. i) end
 	print(("lot %.1f s, %s→%s: trafień %d, ostatnie %s"):format(sek, w[2], w[1], #traf, tostring(traf[#traf])))

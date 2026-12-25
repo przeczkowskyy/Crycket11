@@ -1,133 +1,119 @@
 --!native
 --!optimize 2
--- Aura mocy wokół kotka: rośnie z ładunkiem, a na każdym poziomie (1, 2, 3) zmienia barwę i wybucha. Wszystko jest funkcją czasu.
-local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
-local L = require(Wspolne:WaitForChild("Klocki"))
-local S = require(Wspolne:WaitForChild("Siatki"))
+-- Aura mocy wokół kotka, cała z klocków: pierścień pod łapami, schodkowe wstęgi i kostki lecące w górę. Rośnie z ładunkiem, a na każdym poziomie (1, 2, 3) zmienia barwę i wybucha.
+-- Wszystko jest funkcją czasu. Kostki nie są przezroczyste: pojawiają się i znikają samą wielkością.
+local L = require(game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne"):WaitForChild("Klocki"))
 local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
-local sin, cos, pi, min, max, exp = math.sin, math.cos, math.pi, math.min, math.max, math.exp
+local sin, cos, pi, min, max, exp, abs = math.sin, math.cos, math.pi, math.min, math.max, math.exp, math.abs
 local TAU, BIEL = 2 * pi, Color3.new(1, 1, 1)
 local gladko, los, wyjscie = L.gladko, L.los, L.wyjscie
 local A = {}
 A.__index = A
-local WSTEGI, JEZYKI, ISKRY = 3, 12, 14
+local KRAG, WSTEGI, OGNIWA, LECI, ODLAMKI, FALA = 16, 3, 10, 14, 14, 16 -- ile klocków ma co: 90 razem
+local SCHOWANA = CF(0, 3000, 0)
 
 function A.nowa(rodzic)
 	local dom = Instance.new("Folder")
 	dom.Name = "Aura"
-	local o = Instance.new("Part")
-	o.Name, o.Anchored, o.CanCollide, o.CanQuery, o.CanTouch, o.Transparency, o.Size, o.Parent = "Kotwica", true, false, false, false, 1, V3(1, 1, 1), dom
-	local s = setmetatable({ dom = dom, kregi = {}, wstegi = {}, jezyki = {}, iskry = {}, promienie = {}, wyb = -9, sila = 0, kolor = nil }, A)
-	for i, w in { { 0.16, 0.45 }, { 0.09, 0.75 }, { 0.22, 0 } } do -- dwa kręgi pod łapami i fala wybuchu
-		local m = S.obrecz(BIEL, w[1], w[2])
-		m.Name, m.Transparency, m.Parent = "KragMocy", 1, dom
-		s.kregi[i] = { m = m, b = m.Size }
+	local s = setmetatable({ dom = dom, cz = {}, cf = {}, miara = {}, ton = {}, wyb = -9, sila = 0, kolor = nil }, A)
+	local function ton(i) -- 0 pełna barwa, 1 jasna, 2 ciemniejsza
+		if i <= KRAG then return i % 2 end
+		i -= KRAG
+		if i <= WSTEGI * OGNIWA then return if math.ceil(i / OGNIWA) == 2 then 1 else i % 2 * 2 end
+		return i % 2
 	end
-	for i = 1, WSTEGI do s.wstegi[i] = L.Wstega.nowa(o, 5, { { k0 = BIEL, w = 1.0, a = 0.34, z = -0.2 }, { k0 = BIEL, w = 0.34, a = 0.95 } }) end
-	for i = 1, JEZYKI do s.jezyki[i] = L.Smuga.nowa(o, BIEL, BIEL, -0.6) end
-	for i = 1, ISKRY do s.iskry[i] = L.Smuga.nowa(o, BIEL, BIEL, 0.4) end
-	for i = 1, 12 do s.promienie[i] = L.Smuga.nowa(o, BIEL, BIEL, 0.6) end
-	s.luna, s.blysk = L.Smuga.nowa(o, BIEL, BIEL, -3, true), L.Smuga.nowa(o, BIEL, BIEL, 1.5, true)
+	for i = 1, KRAG + WSTEGI * OGNIWA + LECI + ODLAMKI + FALA do
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Material = "Kostka", true, false, false, false, false, Enum.Material.SmoothPlastic
+		p.Size, p.CFrame, p.Parent = Vector3.one, SCHOWANA, dom
+		s.cz[i], s.cf[i], s.miara[i], s.ton[i] = p, SCHOWANA, Vector3.one, ton(i)
+	end
 	dom.Parent = rodzic
 	return s
 end
 function A:_barwa(k)
 	if k == self.kolor then return end
 	self.kolor = k
-	local jasny = k:Lerp(BIEL, 0.55)
-	local zwykla, srodek = ColorSequence.new(k), ColorSequence.new(jasny)
-	for _, w in self.wstegi do
-		for q, d in w.warstwy do for _, b in d.seg do b.Color = if q == 1 then zwykla else srodek end end
-	end
-	for _, x in self.jezyki do x.b.Color = zwykla end
-	for _, x in self.promienie do x.b.Color = srodek end
-	for _, x in self.iskry do x.b.Color = srodek end
-	self.luna.b.Color, self.blysk.b.Color = zwykla, srodek
-	self.kregi[1].m.Color, self.kregi[2].m.Color, self.kregi[3].m.Color = k, jasny, jasny
+	local tony = { [0] = k, k:Lerp(BIEL, 0.45), Color3.new(0.9 * k.R, 0.78 * k.G, 0.84 * k.B) }
+	for i, p in self.cz do p.Color = tony[self.ton[i]] end
 end
 function A:wybuch(t) self.wyb = t end
 function A:schowaj()
 	if self.sila == 0 then return end
 	self.sila = 0
-	for _, k in self.kregi do k.m.Transparency = 1 end
-	for _, gr in { self.wstegi, self.jezyki, self.iskry, self.promienie, { self.luna, self.blysk } } do for _, x in gr do x:schowaj() end end
+	for i in self.cf do self.cf[i] = SCHOWANA end
+	workspace:BulkMoveTo(self.cz, self.cf, Enum.BulkMoveMode.FireCFrameChanged)
 end
--- G: miejsce kotka (stopy, bez obrotu), moc 0–1, poziom 0–3, widac 0–1 (z piłką pełna, bez piłki przygasa), kam: kamera
-function A:ustaw(t, G, moc, poziom, kolor, widac, kam)
-	L.kamera(kam.Position)
+-- G: miejsce kotka (stopy, bez obrotu), moc 0–1, poziom 0–3, widac 0–1 (z piłką pełna, bez piłki przygasa)
+function A:ustaw(t, G, moc, poziom, kolor, widac)
 	self:_barwa(kolor)
 	local e = t - self.wyb
 	local buch = if e >= 0 then exp(-3.2 * e) else 0
-	local sila = widac * gladko(0.0, 0.10, moc) * (0.34 + 0.22 * poziom)
+	local sila = widac * gladko(0.0, 0.10, moc) * (0.45 + 0.18 * poziom)
 	if sila < 0.01 and buch < 0.02 then return self:schowaj() end
 	self.sila = 1
+	local nr = 0
+	local function klocek(p, x, y, z, obrot) -- następny klocek: środek, wymiary, obrót wokół pionu
+		nr += 1
+		if min(x, y, z) < 0.04 then
+			self.cf[nr] = SCHOWANA
+			return
+		end
+		local m = V3(x, y, z)
+		if (m - self.miara[nr]).Magnitude > 0.02 then self.miara[nr], self.cz[nr].Size = m, m end
+		self.cf[nr] = CF(p) * KAT(0, obrot, 0)
+	end
+	local function kostka(p, bok, obrot) klocek(p, bok, bok, bok, obrot) end
 	local r0 = 1.9 + 0.35 * poziom + 0.5 * moc
-	-- kręgi na trawie
-	for i = 1, 2 do
-		local k = self.kregi[i]
-		local r = (if i == 1 then 1.35 else 1.0) * r0 * (1 + 0.04 * sin(t * 5 + i)) * (1 + 0.35 * buch)
-		k.m.Transparency = 1 - min(1, 0.25 * widac * min(1, moc * 8) + sila)
-		k.m.Size = V3(k.b.X * r, k.b.Y, k.b.Z * r)
-		k.m.CFrame = CF(G + V3(0, 0.09 + 0.02 * i, 0)) * KAT(0, t * (if i == 1 then 1.2 else -1.9) * (1 + 0.5 * poziom), 0)
+	-- pierścień na trawie: pierwszy znak, że szczęście rośnie
+	for i = 1, KRAG do
+		local f = i / KRAG * TAU + t * (0.9 + 0.3 * poziom)
+		local r = 1.15 * r0 * (1 + 0.35 * buch)
+		local x = min(1, 0.7 * widac * min(1, moc * 8) + sila)
+		local y = (0.16 + 0.07 * poziom) * x * (if i % 2 == 0 then 1 else 1.7) -- co drugi wyższy, jak wypustki
+		klocek(G + V3(cos(f) * r, y / 2 + 0.02, sin(f) * r), 0.36 * x, y, TAU * r / KRAG * 1.02, -f)
 	end
-	do
-		local k, x = self.kregi[3], wyjscie(min(1, max(0, e) / 0.7), 4)
-		local kr = if e >= 0 and e < 0.7 then (1 - e / 0.7) ^ 1.5 else 0
-		k.m.Transparency = 1 - 0.95 * kr
-		local r = 1.5 + 6.5 * x
-		k.m.Size, k.m.CFrame = V3(k.b.X * r, k.b.Y, k.b.Z * r), CF(G + V3(0, 0.16, 0))
-	end
-	-- wstęgi owijają się wokół kotka od ziemi w górę; na wyższym poziomie są szybsze i wyższe
+	-- wstęgi ze schodków owijają się wokół kotka od ziemi w górę; na wyższym poziomie jest ich więcej, są szybsze i wyższe
 	local wys = 2.6 + 0.9 * poziom + 1.4 * buch
-	for i, w in self.wstegi do
-		local f0 = i / WSTEGI * TAU + t * (2.2 + 0.6 * poziom)
-		local czynna = if i <= max(1, poziom) or buch > 0.1 then 1 else 0
-		local od = 0.5 + 0.5 * sin(t * 1.3 + i * 2.1)
-		w:pokaz(function(u)
-			local f = f0 + u * 3.6
-			local r = r0 * (1.0 - 0.28 * u) * (1 + 0.5 * buch) + 0.12 * sin(t * 4 + u * 6 + i)
-			return G + V3(cos(f) * r, 0.25 + u * wys + 0.25 * sin(t * 2.1 + i), sin(f) * r)
-		end, function(u)
-			local x = sin(pi * u)
-			return 0.12 + 0.52 * x, czynna * min(1, sila * (1.0 + 0.4 * od)) * x ^ 1.4
-		end)
-	end
-	-- języki energii bijące w górę spod łap: każdy ma własny tor i tempo
-	for i, x in self.jezyki do
-		local zyc = 0.55 + 0.4 * los(i, 1)
-		local q = t / zyc + los(i, 2)
-		local nr, u = math.floor(q), q % 1
-		local f = TAU * (i / JEZYKI + 0.13 * los(nr + i, 3))
-		local r = r0 * (0.92 + 0.16 * los(nr + i, 4))
-		local h = (1.1 + 1.7 * los(nr + i, 5)) * (0.55 + 0.32 * poziom)
-		local p0 = G + V3(cos(f) * r, 0.05 + h * 0.5 * u, sin(f) * r)
-		local kr = sila * sin(pi * u) ^ 0.8 * (if i <= 4 + 3 * poziom then 1 else 0)
-		x:pokaz(p0, p0 + V3(-cos(f) * 0.35 * u, h * (0.35 + 0.65 * sin(pi * min(1, u * 1.2))), -sin(f) * 0.35 * u), 0.75, 0.08, kr * 0.9, 0)
-	end
-	-- iskry unoszą się i gasną
-	for i, x in self.iskry do
-		local zyc = 0.9 + 0.8 * los(i, 11)
-		local q = t / zyc + los(i, 12)
-		local nr, u = math.floor(q), q % 1
-		local f = TAU * los(nr * 3 + i, 13) + 1.5 * u
-		local r = r0 * (0.6 + 0.6 * los(nr + i, 14))
-		local p = G + V3(cos(f) * r, 0.3 + (2.2 + 2.6 * los(nr + i, 15)) * u, sin(f) * r)
-		x:pokaz(p, p + V3(0, 0.28, 0), 0.16, 0.05, sila * 1.2 * sin(pi * u) * (if i <= 5 + 3 * poziom then 1 else 0), 0)
-	end
-	-- wybuch przy nowym poziomie
-	for i, x in self.promienie do
-		local d = e - 0.03 * los(i, 21)
-		if d < 0 or d > 0.55 then
-			x:schowaj()
-		else
-			local f = i / 12 * TAU + 0.3 * los(i, 22)
-			local k = V3(cos(f) * (0.8 + 0.4 * los(i, 23)), 0.35 + 0.8 * los(i, 24), sin(f) * (0.8 + 0.4 * los(i, 23)))
-			local a, b = 1.0 + 5.0 * wyjscie(d / 0.55, 3), 0.6 + 3.8 * wyjscie(d / 0.55, 2)
-			x:pokaz(G + V3(0, 1.8, 0) + k * a, G + V3(0, 1.8, 0) + k * b, 0.34, 0.06, 1 - d / 0.55, 0)
+	for w = 1, WSTEGI do
+		local f0 = w / WSTEGI * TAU + t * (2.2 + 0.6 * poziom)
+		local czynna = if w <= poziom or buch > 0.1 then min(1, sila + buch) else 0
+		for i = 1, OGNIWA do
+			local u = (i - 0.5) / OGNIWA
+			local f = f0 + u * 2.7
+			local r = r0 * (1.0 - 0.28 * u) * (1 + 0.5 * buch)
+			local x = czynna * sin(pi * u) ^ 0.6
+			klocek(G + V3(cos(f) * r, 0.3 + u * wys, sin(f) * r), 0.28 * x, wys / OGNIWA * 1.15 * x, r * 2.7 / OGNIWA * 1.05 * min(1, x * 3), -f)
 		end
 	end
-	local bok = kam.RightVector
-	self.luna:dysk(G + V3(0, 2.2, 0), bok, 3.2 + 0.5 * poziom + 1.5 * buch, 0.30 * sila + 0.35 * buch)
-	self.blysk:dysk(G + V3(0, 2.2, 0), bok, 2.0 + 3.0 * wyjscie(min(1, max(0, e) / 0.35), 3), if e >= 0 and e < 0.35 then 0.8 * (1 - e / 0.35) ^ 1.5 else 0)
+	-- kostki lecą w górę spod łap; każda ma własny tor i tempo
+	for i = 1, LECI do
+		local q = t / (0.9 + 0.7 * los(i, 1)) + los(i, 2)
+		local obieg, u = math.floor(q), q % 1
+		local f = TAU * (i / LECI + 0.13 * los(obieg + i, 3)) + 0.8 * u
+		local r = r0 * (0.75 + 0.45 * los(obieg + i, 4))
+		local h = (1.6 + 2.2 * los(obieg + i, 5)) * (0.7 + 0.3 * poziom)
+		local bok = (0.16 + 0.26 * los(i, 6)) * min(1, sila * 1.6) * sin(pi * min(1, 1.15 * u + 0.05)) * (if i <= 6 + 4 * poziom then 1 else 0)
+		kostka(G + V3(cos(f) * r, 0.1 + h * u, sin(f) * r), bok, f)
+	end
+	-- wybuch przy nowym poziomie: odłamki i kwadratowa fala po trawie
+	for i = 1, ODLAMKI do
+		local d = (e - 0.03 * los(i, 21)) / 0.6
+		if d < 0 or d > 1 then
+			kostka(G, 0, 0)
+		else
+			local f = i / ODLAMKI * TAU + 0.3 * los(i, 22)
+			local a, b = 0.8 + 0.4 * los(i, 23), 0.35 + 0.8 * los(i, 24)
+			kostka(G + V3(0, 1.8, 0) + V3(cos(f) * a, b, sin(f) * a) * (0.8 + 4.6 * wyjscie(d, 3)), 0.46 * (1 - d) ^ 0.7, f + 3 * d)
+		end
+	end
+	local x = max(0, e) / 0.7
+	local pol = 1.6 + 4.2 * wyjscie(min(1, x), 4) -- połowa boku kwadratu; na każdym boku stoją cztery klocki
+	for i = 0, FALA - 1 do
+		local b = if e >= 0 and x < 1 then 0.5 * (1 - x) ^ 0.8 else 0
+		local obrot = pi / 2 * math.floor(i / 4)
+		klocek(G + KAT(0, obrot, 0) * V3(pol, b / 2 + 0.02, pol * (i % 4 - 1.5) / 2), b, b, pol / 2, obrot)
+	end
+	workspace:BulkMoveTo(self.cz, self.cf, Enum.BulkMoveMode.FireCFrameChanged)
 end
 return A

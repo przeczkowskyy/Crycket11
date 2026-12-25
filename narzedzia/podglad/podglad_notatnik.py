@@ -6,27 +6,23 @@ Wypisuje chwile sceny (os), chwile dźwięków (DZWIEK) i ile elementów ekranu 
 Czas ujemny: chwila przed otwarciem, notatnik pod pachą (z --ruch kotek biegnie). Potrzebny node i program luau (narzedzia/bin)."""
 import json, math, os, re, subprocess, sys, time
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU)
 import podglad as P
 Z = os.path.dirname(P.P)
 REPO = os.path.dirname(Z)
 GRAF = os.path.join(REPO, "assets", "processed", "Crycket11")
-BANERY = {"baner_dzwiek": "BanerDzwiek", "baner_klebek": "BanerKlebek", "baner_czas": "BanerCzas", "baner_zycia": "BanerZycia", "baner_smok": "BanerSmok"}
+BANERY = {"baner_dzwiek": "BanerMixDzwiek", "baner_klebek": "BanerMixKlebek", "baner_czas": "BanerMixCzas", "baner_zycia": "BanerMixZycia", "baner_smok": "BanerMixSmok"}
 
 
-def czcionki():
+def japonska():  # znaków japońskich nie ma w czcionce gry, więc Roblox bierze zastępczą
     d = os.path.join(os.environ["LOCALAPPDATA"], "Roblox", "Versions")
-    lat = jp = None
-    for v in sorted(os.listdir(d)):
-        a = os.path.join(d, v, "content", "fonts", "FredokaOne-Regular.ttf")
-        b = os.path.join(d, v, "PlatformContent", "pc", "fonts", "NotoSansCJKjp-Regular.otf")
-        lat, jp = (a if os.path.exists(a) else lat), (b if os.path.exists(b) else jp)
-    return lat, jp or r"C:\Windows\Fonts\YuGothB.ttc"
+    jp = [os.path.join(d, v, "PlatformContent", "pc", "fonts", "NotoSansCJKjp-Regular.otf") for v in sorted(os.listdir(d))] if os.path.isdir(d) else []
+    return next((p for p in reversed(jp) if os.path.exists(p)), r"C:\Windows\Fonts\YuGothB.ttc")
 
 
-LAT, JP = czcionki()
+LAT, JP = [os.path.join(TU, "czcionki", "Silkscreen-%s.ttf" % n) for n in ("Regular", "Bold")], japonska()
 _f = {}
 
 
@@ -107,10 +103,10 @@ class Malarz:
                         out.paste(im.crop((X[i], Y[j], X[i + 1], Y[j + 1])).resize((U[i + 1] - U[i], V[j + 1] - V[j]), Image.LANCZOS), (U[i], V[j]))
         elif e["st"].endswith("Fit") or e["st"].endswith("Crop"):
             f = (min if e["st"].endswith("Fit") else max)(w / im.width, h / im.height)
-            k = im.resize((max(1, round(im.width * f)), max(1, round(im.height * f))), Image.LANCZOS)
+            k = im.resize((max(1, round(im.width * f)), max(1, round(im.height * f))), Image.NEAREST if e.get("pix") else Image.LANCZOS)
             out.paste(k, ((w - k.width) // 2, (h - k.height) // 2))
         else:
-            out = im.resize((w, h), Image.LANCZOS)
+            out = im.resize((w, h), Image.NEAREST if e.get("pix") else Image.LANCZOS)
         return np.asarray(out).astype(float) / 255
 
     def element(self, e):
@@ -150,9 +146,9 @@ class Malarz:
             self.napis(e, q)
 
     def napis(self, e, q):
-        t, w, h = e["tekst"], e["w"], e["h"]
+        t, w, h = e["tekst"], e["w"], e["h"] * (1 - e.get("pd", 0))
         jp = any(ord(c) > 0x2E80 for c in t)
-        p = JP if jp else LAT
+        p = JP if jp else LAT[1 if e.get("gruba") else 0]
         f = font(p, 100)
         dl = f.getlength(t) / 100
         sk = math.sqrt(abs(e["M"][0] * e["M"][3] - e["M"][1] * e["M"][2]))
@@ -172,7 +168,9 @@ class Malarz:
             x = kw - mg * q - sz
         for o in ob:
             m = Image.new("L", (kw, kh))
-            ImageDraw.Draw(m).text((x, kh / 2), t, font=F, fill=255, anchor="lm", stroke_width=round(o["g"] * q), stroke_fill=255)
+            ImageDraw.Draw(m).text((x, kh / 2), t, font=F, fill=255, anchor="lm", stroke_width=0 if o.get("miter") else round(o["g"] * q), stroke_fill=255)
+            if o.get("miter") and round(o["g"] * q) > 0:  # kwadratowe rogi obrysu; filtr o boku 1 wywraca Pillow
+                m = m.filter(ImageFilter.MaxFilter(2 * round(o["g"] * q) + 1))
             m = np.asarray(m) / 255
             self.naloz(np.ones((kh, kw, 3)) * o["k"], m * (1 - o["t"]), e["M"], -mg, -mg, q)
         m = Image.new("L", (kw, kh))

@@ -10,6 +10,7 @@ local Skladanka = require(Crycket:WaitForChild("Skladanka"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Siatki = require(game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne"):WaitForChild("Siatki"))
 local RP = require(Crycket:WaitForChild("BoiskoDane")).RP
+local B = require(script.Parent:WaitForChild("Interfejs"):WaitForChild("Baza"))
 local Rzeczy = require(script.Parent:WaitForChild("Rzeczy"))
 local Stan = require(script.Parent:WaitForChild("Stan"))
 local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
@@ -82,11 +83,8 @@ function N:wpis(id, w)
 				local kot = Instance.new("Part")
 				kot.Name, kot.Anchored, kot.CanCollide, kot.CanQuery, kot.CanTouch, kot.Transparency, kot.Size = "Nazwa", true, false, false, false, 1, V3(1, 1, 1)
 				local b = Instance.new("BillboardGui")
-				b.Size, b.MaxDistance, b.Parent = UDim2.fromScale(7, 1.1), 90, kot
-				local n = Instance.new("TextLabel")
-				n.BackgroundTransparency, n.Size, n.Font, n.TextScaled, n.TextColor3, n.Text, n.Parent = 1, UDim2.fromScale(1, 1), Enum.Font.FredokaOne, true, Color3.new(1, 1, 1), w.nazwa, b
-				local o = Instance.new("UIStroke")
-				o.Color, o.Thickness, o.Parent = Color3.fromRGB(42, 20, 80), 2, n
+				b.Size, b.MaxDistance, b.Parent = UDim2.fromScale(9, 1.2), 90, kot
+				B.napis(b, { Text = w.nazwa, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Obrys = 2 })
 				k.napis = kot
 			end
 		end)

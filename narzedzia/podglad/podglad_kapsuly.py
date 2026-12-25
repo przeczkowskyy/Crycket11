@@ -167,8 +167,8 @@ def scena(a):
             if y1 - y0 > 0.001:
                 d_.rectangle((0, y0 * H, W, y1 * H), fill="black")
         if nap:
-            for w, y, r in zip(nap.split("~"), (0.135, 0.24, 0.32), (0.12, 0.075, 0.05)):  # miejsca jak na telefonie 667 x 375
-                c = ImageFont.truetype("arialbd.ttf", max(7, int(H * r)))
+            for w, y, r in zip(nap.split("~"), (0.115, 0.23, 0.32), (0.12, 0.055, 0.055)):  # miejsca jak na telefonie 667 x 375
+                c = ImageFont.truetype(os.path.join(TU, "czcionki", "Silkscreen-Bold.ttf"), max(7, int(H * r)))
                 d_.text((W / 2, H * y), w, font=c, fill=BARWY.get(klasa, "white"), stroke_width=max(1, H // 130), stroke_fill="#1b1230", anchor="mm")
         d_.text((4, H - 13), "%s %s" % (id_, t), fill="white", stroke_width=1, stroke_fill="black")
         if ost is None or float(t) < ost or (int(op["--kol"]) and len(wiersze[-1]) >= int(op["--kol"])):

@@ -4,10 +4,11 @@
 PYTHONUTF8=1 python -B narzedzia/podglad/podglad_ekranu.py <scena.luau> <folder poza repo> [--plansza kolumny] [--tlo obraz.jpg] [--lupa n]
 Scena to kod Luau: ma `Interfejs`, `Katalog`, `Wzory`, `ekran(szer, wys, dotyk)`, `klatki(ile)` i `zdjecie("nazwa")`; przykład: ekran_scena.luau obok.
 Przykłady: ekran_rozmiary.luau (HUD i plecak na trzech ekranach), ekran_pasek.luau (pasek poziomu z bliska: --lupa 3). --lupa: obrazy n razy większe niż ekran.
+Rysuje jak Roblox: Pixelated bez wygładzania, czcionka z pliku, obrazek jeszcze niewgrany („rbxassetid://C11Nazwa”) z assets/processed po nazwie.
 Pokazuje układ, nachodzenie i czytelność. Nie pokazuje ruchu przycisków, świata 3D ani prawdziwych czcionek zastępczych Robloxa."""
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 from functools import lru_cache
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(TU))
@@ -15,12 +16,8 @@ from gdzie_luau import luau  # noqa: E402
 C11 = os.path.dirname(os.path.dirname(TU))
 ZR = os.path.join(C11, "zrodla")
 OBR = os.path.join(C11, "assets", "processed", "Crycket11")
-S = 2  # rysowanie w podwójnej wielkości
-FONTY = []
-for d in (os.path.expandvars(r"%LOCALAPPDATA%\Roblox\Versions"), r"C:\Program Files (x86)\Roblox\Versions"):
-    if os.path.isdir(d):
-        FONTY += [os.path.join(d, v, "content", "fonts", "FredokaOne-Regular.ttf") for v in os.listdir(d)]
-FONT = next(f for f in FONTY if os.path.exists(f))
+S = 2  # rysowanie w podwójnej wielkości (telefon ma kilka pikseli na punkt); komputer 1:1
+FONT = {False: os.path.join(TU, "czcionki", "Silkscreen-Regular.ttf"), True: os.path.join(TU, "czcionki", "Silkscreen-Bold.ttf")}
 ZAST = r"C:\Windows\Fonts\seguisym.ttf"
 
 
@@ -53,22 +50,22 @@ local function zdjecie(nazwa) zrzut(nazwa, { PG:FindFirstChild("Kino"), PG:FindF
     return "\n".join(out)
 
 
-GRAF = {}
-for l in tekst(os.path.join(ZR, "wspolne", "Grafiki.luau")).splitlines():
-    c = l.split('"')
-    if "rbxassetid" in l:
-        GRAF[c[1]] = l.split("=")[0].strip()
+REJESTR = {str(v["roblox_image"]): v["processed"] for v in json.loads(tekst(os.path.join(C11, "assets", "manifest.json")))["assets"].values() if v.get("roblox_image") and v.get("processed")}
 
 
 @lru_cache(None)
-def obraz(ident):
-    p = os.path.join(OBR, "C11" + GRAF.get(ident, "?") + ".png")
-    return Image.open(p).convert("RGBA") if os.path.exists(p) else None
+def obraz(ident):  # numer z rejestru albo sama nazwa pliku
+    n = ident.replace("rbxassetid://", "")
+    p = os.path.join(C11, REJESTR[n]) if n in REJESTR else os.path.join(OBR, n + ".png")
+    if os.path.exists(p):
+        return Image.open(p).convert("RGBA")
+    print("BRAK OBRAZKA", ident)
+    return None
 
 
 @lru_cache(None)
-def font(px, zast=False):
-    return ImageFont.truetype(ZAST if zast else FONT, px)
+def font(px, zast=False, gr=False):
+    return ImageFont.truetype(ZAST if zast else FONT[gr], px)
 
 
 @lru_cache(None)
@@ -80,16 +77,16 @@ def ma_znak(z):
 EM = sum(font(1000).getmetrics()) / 1000  # wielkość tekstu w Robloxie to wysokość wiersza
 
 
-def szer(t, px):
-    f, z = font(px), font(px, True)
+def szer(t, px, gr=False):
+    f, z = font(px, False, gr), font(px, True)
     return sum((f if ma_znak(c) else z).getlength(c) for c in t) if not all(map(ma_znak, t)) else f.getlength(t)
 
 
-def lam(t, px, w):
+def lam(t, px, w, gr=False):
     wiersze, b = [], ""
     for s in t.split(" "):
         n = (b + " " + s) if b else s
-        if b and szer(n, px) > w:
+        if b and szer(n, px, gr) > w:
             wiersze.append(b)
             b = s
         else:
@@ -99,13 +96,21 @@ def lam(t, px, w):
 
 def napis(plotno, n, x, y, w, h, sk):
     t = n["t"]
+    h, gr = h * (1 - n.get("pd", 0)), t["gr"]
     if w < 2 or h < 2:
         return
+    kolory, czysty = [], ""  # RichText: tylko <font color="#…">
+    for q in re.split(r'(<font color="#\w{6}">.*?</font>)', t["t"]) if t.get("rt") else [t["t"]]:
+        m = re.fullmatch(r'<font color="#(\w{6})">(.*?)</font>', q)
+        q, k = (m[2], tuple(bytes.fromhex(m[1]))) if m else (q, tuple(round(v * 255) for v in t["c"]))
+        czysty += q
+        kolory += [k] * len(q)
+    t = dict(t, t=czysty)
     rozm = int(min(100 * S, h)) if t["sk"] else int(t["ts"] * sk)
     while rozm > 4:
         px = max(4, round(rozm / EM))
-        wi = lam(t["t"], px, w)
-        if not t["sk"] or (len(wi) * rozm <= h + 0.5 and max(szer(a, px) for a in wi) <= w):
+        wi = lam(t["t"], px, w, gr)
+        if not t["sk"] or (len(wi) * rozm <= h + 0.5 and max(szer(a, px, gr) for a in wi) <= w):
             break
         rozm -= 1
     ob = n.get("ob")
@@ -113,21 +118,27 @@ def napis(plotno, n, x, y, w, h, sk):
     lay = Image.new("RGBA", (int(w + 4 * g + 8), int(len(wi) * rozm + 4 * g + 8)), (0, 0, 0, 0))
     maska, mob = Image.new("L", lay.size), Image.new("L", lay.size)
     d, do = ImageDraw.Draw(maska), ImageDraw.Draw(mob)
-    asc = font(px).getmetrics()[0]
+    asc = font(px, False, gr).getmetrics()[0]
     for i, a in enumerate(wi):
-        dl = szer(a, px)
+        dl = szer(a, px, gr)
         xx = 2 * g + 4 + {"Left": 0, "Right": w - dl}.get(t["x"], (w - dl) / 2)
         yy = 2 * g + 4 + i * rozm
         for c in ([a] if all(map(ma_znak, a)) else a):
-            f = font(px, not ma_znak(c[0]) if len(c) == 1 else False)
+            f = font(px, not ma_znak(c[0]) if len(c) == 1 else False, gr)
             pol = (xx, yy + asc)
             d.text(pol, c, font=f, fill=255, anchor="ls")
-            if g:
+            if g and not ob.get("miter"):
                 do.text(pol, c, font=f, fill=255, anchor="ls", stroke_width=g)
             xx += f.getlength(c)
     if g:
+        if ob.get("miter"):  # kwadratowe rogi obrysu
+            mob = maska.filter(ImageFilter.MaxFilter(2 * g + 1))
         lay.paste(tuple(round(q * 255) for q in ob["c"]) + (255,), (0, 0), mob.point(lambda v: round(v * (1 - ob["a"]))))
     kol = Image.new("RGBA", lay.size, tuple(round(q * 255) for q in t["c"]) + (0,))
+    if len(set(kolory)) > 1 and len(wi) == 1:
+        x0 = 2 * g + 4 + {"Left": 0, "Right": w - szer(czysty, px, gr)}.get(t["x"], (w - szer(czysty, px, gr)) / 2)
+        for i, k in enumerate(kolory):
+            kol.paste(k + (0,), (round(x0 + szer(czysty[:i], px, gr)), 0, round(x0 + szer(czysty[:i + 1], px, gr)), lay.height))
     kol.putalpha(maska.point(lambda v: round(v * (1 - t["a"]))))
     lay.alpha_composite(kol)
     naloz(plotno, lay, x - 2 * g - 4, y + (h - len(wi) * rozm) / 2 - 2 * g - 4)
@@ -140,13 +151,15 @@ def naloz(plotno, im, x, y):
         plotno.alpha_composite(im.crop((a - x, b - y, c - x, d - y)), (a, b))
 
 
-def zmniejsz(im, w, h):
+def zmniejsz(im, w, h, px=False):
     w, h = max(1, round(w)), max(1, round(h))
+    if px:
+        return im.resize((w, h), Image.NEAREST)
     return im.convert("RGBa").resize((w, h), Image.LANCZOS if w < im.width else Image.BICUBIC).convert("RGBA")
 
 
 @lru_cache(4000)
-def grafika(o, r, typ, ss, sc, w, h, c, a):
+def grafika(o, r, typ, ss, sc, w, h, c, a, pix):
     im = obraz(o)
     if im is None:
         im = Image.new("RGBA", (64, 64), (255, 0, 255, 255))
@@ -164,13 +177,13 @@ def grafika(o, r, typ, ss, sc, w, h, c, a):
         for i in range(3):
             for j in range(3):
                 if xs[i + 1] > xs[i] and ys[j + 1] > ys[j] and zx[i + 1] > zx[i] and zy[j + 1] > zy[j]:
-                    wy.paste(zmniejsz(im.crop((int(zx[i]), int(zy[j]), int(zx[i + 1]), int(zy[j + 1]))), xs[i + 1] - xs[i], ys[j + 1] - ys[j]), (xs[i], ys[j]))
+                    wy.paste(zmniejsz(im.crop((int(zx[i]), int(zy[j]), int(zx[i + 1]), int(zy[j + 1]))), xs[i + 1] - xs[i], ys[j + 1] - ys[j], pix), (xs[i], ys[j]))
         im = wy
     elif typ == "Fit":
         f = min(w / im.width, h / im.height)
-        im = zmniejsz(im, im.width * f, im.height * f)
+        im = zmniejsz(im, im.width * f, im.height * f, pix)
     else:
-        im = zmniejsz(im, w, h)
+        im = zmniejsz(im, w, h, pix)
     if c != (1, 1, 1) or a > 0:
         q = np.asarray(im).astype(np.float32) * np.array([c[0], c[1], c[2], 1 - a], np.float32)
         im = Image.fromarray(q.round().clip(0, 255).astype(np.uint8), "RGBA")
@@ -194,7 +207,7 @@ def tlo(plotno, n, x, y, w, h, sk):
     if g:
         l = Image.new("L", (W, H))
         d = ImageDraw.Draw(l)
-        d.rounded_rectangle([m - g, m - g, m + w + g, m + h + g], pr + g, fill=255)
+        d.rounded_rectangle([m - g, m - g, m + w + g, m + h + g], 0 if ob.get("miter") and not pr else pr + g, fill=255)
         if n["bt"] > 0:
             d.rounded_rectangle([m, m, m + w, m + h], pr, fill=0)
         k = Image.new("RGBA", (W, H), tuple(round(q * 255) for q in ob["c"]) + (0,))
@@ -238,7 +251,7 @@ def rysuj(plotno, n, dx=0, dy=0):
         i = n.get("i")
         if i and w >= 1 and h >= 1:
             sc = i.get("sc")
-            im = grafika(i["o"], tuple(i["r"]), i["typ"], i["ss"] * sk, tuple(sc) if sc else None, round(w), round(h), tuple(i["c"]), i["a"])
+            im = grafika(i["o"], tuple(i["r"]), i["typ"], i["ss"] * sk, tuple(sc) if sc else None, round(w), round(h), tuple(i["c"]), i["a"], i["px"])
             naloz(plotno, im, x + (w - im.width) / 2, y + (h - im.height) / 2)
         if n.get("t"):
             napis(plotno, n, x, y, w, h, sk)
@@ -256,7 +269,7 @@ def rysuj(plotno, n, dx=0, dy=0):
         if b and b[1] * S > h + 1:
             u = h / (b[1] * S)
             g = b[2] * S * n["s"]
-            ImageDraw.Draw(plotno).rounded_rectangle([x + w - g, y + b[0] * S * u, x + w, y + b[0] * S * u + h * u], g / 2, fill=(196, 140, 255, 255))
+            ImageDraw.Draw(plotno).rounded_rectangle([x + w - g, y + b[0] * S * u, x + w, y + b[0] * S * u + h * u], 0, fill=(196, 140, 255, 255))
 
 
 def tlo_gry(w, h, plik=None):
@@ -284,7 +297,6 @@ def main():
             op[k] = a[i + 1]
             del a[i:i + 2]
     scena, out, lupa = a[0], a[1], int(op["--lupa"])
-    S = 2 * lupa
     os.makedirs(out, exist_ok=True)
     kod = os.path.join(out, "ekran_kod.luau")
     open(kod, "w", encoding="utf-8").write(sklej(scena))
@@ -298,6 +310,7 @@ def main():
             continue
         _, nazwa, w, h, j = l.split("|", 4)
         w, h = int(w), int(h)
+        S = lupa * (2 if w < 1600 else 1)
         im = tlo_gry(w * S, h * S, op["--tlo"])
         for k in json.loads(j):
             rysuj(im, k)

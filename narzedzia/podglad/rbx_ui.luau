@@ -90,6 +90,7 @@ local function js(x)
 	return "{" .. table.concat(w, ",") .. "}"
 end
 local function mno(a, b) return { a[1] * b[1] + a[2] * b[3], a[1] * b[2] + a[2] * b[4], a[3] * b[1] + a[4] * b[3], a[3] * b[2] + a[4] * b[4], a[1] * b[5] + a[2] * b[6] + a[5], a[3] * b[5] + a[4] * b[6] + a[6] } end
+local Font = { new = function(_, waga) return { gruba = waga == "FontWeight.Bold" } end }
 local function zrzutUI(t, dom, W, H, skala, dy)
 	local function idz(o, M, pw, ph)
 		if o.Visible == false then return end
@@ -104,7 +105,7 @@ local function zrzutUI(t, dom, W, H, skala, dy)
 		local N = mno(M, { c, -z, z, c, x - c * w / 2 + z * h / 2, y - z * w / 2 - c * h / 2 })
 		local g, st, ro = o:FindFirstChildOfClass("UIGradient"), nil, o:FindFirstChildOfClass("UICorner")
 		local obrysy = {}
-		for _, d in o._dz do if d._klasa == "UIStroke" and d.Enabled ~= false then table.insert(obrysy, { k = d.Color or Color3.new(), g = d.Thickness or 1, t = d.Transparency or 0, ramka = o.Text == nil or d.ApplyStrokeMode == "ApplyStrokeMode.Border" }) end end
+		for _, d in o._dz do if d._klasa == "UIStroke" and d.Enabled ~= false then table.insert(obrysy, { k = d.Color or Color3.new(), g = d.Thickness or 1, t = d.Transparency or 0, miter = d.LineJoinMode == "LineJoinMode.Miter", ramka = o.Text == nil or d.ApplyStrokeMode == "ApplyStrokeMode.Border" }) end end
 		local gr
 		if g and g.Enabled ~= false then
 			local k, q = {}, {}
@@ -118,9 +119,12 @@ local function zrzutUI(t, dom, W, H, skala, dy)
 		if gr then e.gr = gr end
 		if o.Text ~= nil and o.Text ~= "" and (o.TextTransparency or 0) < 0.99 then
 			e.tekst, e.tk, e.ttr, e.wyr, e.stala = o.Text, o.TextColor3, o.TextTransparency or 0, o.TextXAlignment or "", if o.TextScaled then 0 else o.TextSize or 14
+			local pd = o:FindFirstChildOfClass("UIPadding")
+			e.pd, e.gruba = if pd then pd.PaddingBottom.Scale else 0, o.FontFace ~= nil and o.FontFace.gruba
 		end
 		if o.Image and o.Image ~= "" then
 			e.obraz, e.ik, e.it, e.st, e.ss = o.Image, o.ImageColor3 or Color3.new(1, 1, 1), o.ImageTransparency or 0, o.ScaleType or "", o.SliceScale or 1
+			e.pix = o.ResampleMode == "ResamplerMode.Pixelated"
 			if o.ImageRectSize and o.ImageRectSize.X > 0 then e.wyc = { o.ImageRectOffset.X, o.ImageRectOffset.Y, o.ImageRectSize.X, o.ImageRectSize.Y } end
 			if o.SliceCenter then e.sc = o.SliceCenter end
 		end

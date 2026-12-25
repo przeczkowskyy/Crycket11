@@ -8,27 +8,34 @@ local Wzory = require(Crycket:WaitForChild("Wzory"))
 local Liczby = require(Crycket:WaitForChild("Liczby"))
 local UO, US, U2, V2, RGB = UDim2.fromOffset, UDim2.fromScale, UDim2.new, Vector2.new, Color3.fromRGB
 local sin, min, max, exp, floor = math.sin, math.min, math.max, math.exp, math.floor
+local MALA_X, MALA_Y = B.rozmiar("koniczyna_m")
 local P = {}
 P.__index = P
+local KOSTEK, KONICZYNA = 12, 62 -- ile kostek rozlatuje się po ostatnim trafieniu; szerokość koniczyny z odstępem
 local MALYCH, LECI = 16, 0.30 -- najwięcej małych koniczynek; jaką część lotu piłki leci jedna
 
 function P.nowy(gui, swiat)
 	local s = setmetatable({}, P)
 	-- szczęście w locie i szansa nad kapsułą
 	s.swiat = swiat
-	s.lotO = B.ramka(gui, { Name = "Lot", AnchorPoint = V2(0.5, 0), Position = U2(0.5, 0, 0, 10), Size = UO(300, 84), Visible = false, ZIndex = 6 })
-	s.lotF = B.obraz(s.lotO, "koniczyna", { Name = "Fala", Position = UO(62, 42), Size = UO(78, 78), Visible = false }) -- rozchodzi się po ostatnim trafieniu
-	s.lotK = B.obraz(s.lotO, "koniczyna", { Name = "Listek", Position = UO(62, 42), Size = UO(78, 78), ZIndex = 2 })
+	s.lotO = B.obraz(gui, "tablK", { Name = "Lot", AnchorPoint = V2(0.5, 0), Position = U2(0.5, 0, 0, 12), Size = UO(304, 72), Visible = false, ZIndex = 6 })
+	s.lotF = {} -- kostki, które rozlatują się po ostatnim trafieniu
+	for i = 1, KOSTEK do s.lotF[i] = B.obraz(s.lotO, "kostkaM", { Name = "Kostka" .. i, ImageColor3 = B.ZIELEN, Visible = false }) end
+	s.lotK = B.obraz(s.lotO, "koniczyna", { Name = "Listek", ZIndex = 2 })
 	s.lotKS = B.nowy("UIScale", {}, s.lotK)
-	s.lotT = B.napis(s.lotO, { Text = "", AnchorPoint = V2(0, 0.5), Position = UO(110, 42), Size = UO(190, 60), Obrys = 5, ZIndex = 2, TextXAlignment = Enum.TextXAlignment.Left })
+	s.lotT = B.napis(s.lotO, { Px = 7, Szer = 236, Do = "Left", Obrys = 0, ZIndex = 2 })
 	s.lotTS = B.nowy("UIScale", {}, s.lotT)
 	s.male = {}
-	for i = 1, MALYCH do s.male[i] = { n = B.obraz(swiat, "koniczyna", { Name = "Listek" .. i, Visible = false }) } end
-	s.kapO = B.ramka(gui, { Name = "Szansa", AnchorPoint = V2(0.5, 0), Position = U2(0.5, 0, 0, 12), Size = UO(640, 190), Visible = false, ZIndex = 6 })
-	s.kapT = B.napis(s.kapO, { Text = "", Position = US(0.5, 0.22), Size = US(1, 0.40), Obrys = 6 })
-	s.kapN = B.napis(s.kapO, { Text = "", Position = US(0.5, 0.55), Size = US(1, 0.23), Obrys = 4 })
-	s.kapD = B.napis(s.kapO, { Text = "", Position = US(0.5, 0.79), Size = US(1, 0.17), Obrys = 3, TextColor3 = B.ZIELEN })
-	s.kapW = B.napis(s.kapO, { Text = "NEW!", Size = UO(110, 42), Obrys = 4, Rotation = 12, TextColor3 = B.ZIELEN, Visible = false })
+	for i = 1, MALYCH do s.male[i] = { n = B.obraz(swiat, "koniczyna_m", { Name = "Listek" .. i, Visible = false }) } end
+	-- kapsuła: wielka liczba, pod nią nazwa na tablicy z klocków i dochód
+	s.kapO = B.ramka(gui, { Name = "Szansa", AnchorPoint = V2(0.5, 0), Position = U2(0.5, 0, 0, 12), Size = UO(640, 180), Visible = false, ZIndex = 6 })
+	s.kapT = B.napis(s.kapO, { Px = 8, Szer = 640, Position = U2(0.5, 0, 0, 34), ZIndex = 2 })
+	s.kapTab = B.obraz(s.kapO, "tablK", { Name = "Tablica", Position = U2(0.5, 0, 0, 98), Size = UO(400, 72) })
+	s.kapN = B.napis(s.kapTab, { Name = "Nazwa", Px = 5, Szer = 440, Obrys = 0, ZIndex = 2 })
+	s.kapWar = B.napis(s.kapTab, { Name = "Wariant", Px = 3, Szer = 440, Position = UO(248, 32), Obrys = 0, ZIndex = 2 }) -- mały wiersz nad nazwą: wielkość i wariant
+	s.kapD = B.napis(s.kapO, { Px = 4, Szer = 640, Position = U2(0.5, 0, 0, 152), TextColor3 = B.ZIELEN })
+	s.kapW = B.obraz(s.kapO, "guzG", { Name = "Nowy", Size = UO(120, 56), Visible = false, ZIndex = 3 })
+	B.napis(s.kapW, { Text = "NEW!", Px = 4, Position = US(0.5, 0.53) })
 	s.kapSk = B.nowy("UIScale", {}, s.kapT)
 	return s
 end
@@ -50,11 +57,15 @@ function P:lot(x, u, kolor, skad, baza)
 		baza = baza or x
 		local razy = x / max(0.01, baza)
 		l = { ile = if razy < 1.01 then 4 else math.clamp(floor(8 + 3.5 * math.log(razy, 2) + 0.5), 9, MALYCH), trafione = 0, od = -9, baza = baza }
-		self.lotS, self.lotO.Visible, self.lotF.Visible = l, true, false
+		self.lotS, self.lotO.Visible = l, true
+		for _, f in self.lotF do f.Visible = false end
 		self.lotT.Text, self.lotT.TextColor3 = Hud.mnoznik(baza), B.BIEL
 		for _, m in self.male do m.p, m.n.Visible = nil, false end
-		local lewy = max(0, 150 - (86 + B.szerokosc(Hud.mnoznik(x), 60)) / 2) -- koniczynka z końcową liczbą stoi na środku ekranu
-		self.lotK.Position, self.lotF.Position, self.lotT.Position = UO(lewy + 39, 42), UO(lewy + 39, 42), UO(lewy + 86, 42)
+		local razem = KONICZYNA + B.szer(Hud.mnoznik(x), 7)
+		self.lotO.Size = UO(if razem > 270 then 400 else 304, 72)
+		B.dajObraz(self.lotO, "tablK")
+		l.x = floor((self.lotO.Size.X.Offset - razem) / 2) + 27 -- koniczynka z końcową liczbą stoi na środku tablicy
+		self.lotK.Position, self.lotT.Position = UO(l.x, 38), UO(l.x + KONICZYNA - 27, 40)
 	end
 	-- trafienia: i-ta koniczynka dolatuje przy u = LECI + (1 − LECI) · (i − 1) / (ile − 1), ostatnia dokładnie przy 1
 	local n = l.ile
@@ -64,19 +75,22 @@ function P:lot(x, u, kolor, skad, baza)
 		local q = traf / n
 		self.lotT.Text = Hud.mnoznik(if traf == n then x else l.baza + (x - l.baza) * q ^ 1.4)
 		self.lotT.TextColor3 = B.BIEL:Lerp(kolor or B.ZLOTO, q)
-		self.lotF.Visible = traf == n
 		if self.naTraf then self.naTraf(traf, n) end
 	end
 	-- duża koniczynka podskakuje przy trafieniu, a z każdym jest trochę większa
 	local e, q = teraz - l.od, l.trafione / n
 	local ostatni = l.trafione == n
 	self.lotKS.Scale = 0.82 + 0.18 * q + (if ostatni then 0.42 else 0.24) * exp(-11 * e)
-	self.lotK.Rotation = (if ostatni then 16 else 9) * exp(-7 * e) * sin(26 * e)
 	self.lotTS.Scale = 0.84 + 0.16 * q + (if ostatni then 0.32 else 0.13) * exp(-12 * e)
-	if self.lotF.Visible then
-		local f = min(1, e / 0.45)
-		local r = 78 * (1 + 1.1 * (1 - (1 - f) ^ 2))
-		self.lotF.Size, self.lotF.ImageTransparency = UO(r, r), 0.35 + 0.65 * f
+	local f = e / 0.45
+	for i, k in self.lotF do
+		k.Visible = ostatni and f < 1
+		if k.Visible then
+			local a, r = 2 * math.pi * i / KOSTEK, 30 + 80 * (1 - (1 - f) ^ 2)
+			local kx, ky = math.cos(a), sin(a)
+			local bok = max(math.abs(kx), math.abs(ky)) -- po kwadracie, nie po kole
+			k.Position, k.ImageTransparency = UO(l.x + r * kx / bok, 38 + 0.7 * r * ky / bok), f ^ 3
+		end
 	end
 	-- małe: tor zapamiętuje punkt startu na ekranie, więc przeskok kamery go nie zrywa
 	local kam = workspace.CurrentCamera
@@ -101,9 +115,8 @@ function P:lot(x, u, kolor, skad, baza)
 		local a = w ^ 1.7 -- rusza wolno, potem przyspiesza jak do magnesu
 		local s1, s2, s3 = (1 - a) ^ 2, 2 * a * (1 - a), a * a
 		m.n.Position = UO(m.p.X * s1 + ((m.p.X + cel.X) / 2 + m.lukX) * s2 + cel.X * s3, m.p.Y * s1 + (m.p.Y * 0.6 + cel.Y * 0.4 + m.lukY) * s2 + cel.Y * s3)
-		local r = sk * 40 * min(1, w / 0.18) * (1 - 0.35 * a)
-		m.n.Size = UO(r, r)
-		m.n.Rotation = (if i % 2 == 0 then 220 else -220) * a
+		local r = sk * min(1, w / 0.18)
+		m.n.Size = UO(MALA_X * r, MALA_Y * r)
 	end
 end
 
@@ -112,6 +125,7 @@ end
 local function barwaSzansy(strefa, n) return Okna.KLASY[Wzory.klasaSzansy(strefa, n)] end
 P.barwaSzansy = barwaSzansy
 -- czarne pasy kinowego zbliżenia i dotknięcie ekranu, które przyspiesza początek; x: 0–1, nil chowa
+local PAS, WYPUSTEK, CZERN = 0.115, 24, RGB(10, 4, 22)
 function P:kino(x)
 	local k = self.kinoG
 	if not x then
@@ -122,13 +136,17 @@ function P:kino(x)
 		k = B.nowy("ScreenGui", { Name = "Kino", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.None, ClipToDeviceSafeArea = false, DisplayOrder = 1, Enabled = false }, nil)
 		local guzik = B.nowy("TextButton", { Name = "Dotknij", Size = US(1, 1), Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Selectable = false }, k)
 		self.kinoP = {}
-		for i = 0, 1 do self.kinoP[i + 1] = B.nowy("Frame", { Name = "Pas" .. i, AnchorPoint = V2(0, i), Position = US(0, i), Size = US(1, 0), BackgroundColor3 = RGB(0, 0, 0), BorderSizePixel = 0 }, k) end
+		for i = 0, 1 do -- pas z rzędem wypustek na brzegu od strony obrazu
+			local pas = B.nowy("Frame", { Name = "Pas" .. i, AnchorPoint = V2(0, 1 - i), Size = US(1, PAS), BackgroundColor3 = CZERN, BorderSizePixel = 0, Visible = false }, k)
+			for j = 0, WYPUSTEK - 1 do B.nowy("Frame", { AnchorPoint = V2(0, i), Position = US((j + 0.25) / WYPUSTEK, 1 - i), Size = US(0.5 / WYPUSTEK, 0.12), BackgroundColor3 = CZERN, BorderSizePixel = 0 }, pas) end
+			self.kinoP[i + 1] = pas
+		end
 		B.akcja(B.konteksty.Scena, "Dotknij", {}, guzik):Connect(function() if self.naDotyk then self.naDotyk() end end)
 		k.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 		self.kinoG = k
 	end
 	if not k.Enabled then k.Enabled = true end
-	for _, p in self.kinoP do p.Size = US(1, 0.115 * x) end
+	for i, p in self.kinoP do p.Visible, p.Position = x > 0.001, US(0, if i == 1 then PAS * 1.12 * x - 0.12 * PAS else 1 - PAS * 1.12 * x + 0.12 * PAS) end
 end
 -- wywołuje Otwieranie: "tasma" { szansa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się do następnej, "wynik" pet, "koniec";
 -- strefa zwierzaka jest potrzebna przy taśmie, wynik ma ją w swoim id
@@ -144,17 +162,24 @@ function P:kapsula(co, dane, strefa)
 	self.kapT.Text, self.kapT.TextColor3 = Wzory.napisSzansy(n):upper(), if strefa then barwaSzansy(strefa, n) else B.BIEL
 	if co == "licznik" then return end
 	if co == "tasma" then -- pod liczbą nic: w bańce jest pytajnik i sylwetka
-		self.kapN.Text, self.kapD.Text, self.kapW.Visible = "", "", false
+		self.kapTab.Visible, self.kapD.Text, self.kapW.Visible = false, "", false
 		self.kapSk.Scale = 1.10
 		self.kapPuls = os.clock()
 	else
-		self.kapN.Text, self.kapN.TextColor3 = Okna.nazwaPeta(dane), Okna.WAR[dane.wariant]:Lerp(B.BIEL, 0.2)
-		self.kapD.Text = "+" .. Liczby.skrot(dane.dochod) .. " PAWS / SEC"
+		local nazwa, d = Katalog.wg.PETY[dane.id].nazwa:upper(), Okna.dodatek(dane)
+		local s = B.szer(nazwa, 1) + 2
+		local px = if s * 5 <= (if d ~= "" then 440 else 370) then 5 else 4
+		self.kapN.Text, self.kapN.Size, self.kapN.Position = nazwa, UO(s * px, 12.5 * px), if d ~= "" then UO(248, 62) else US(0.5, 0.54)
+		self.kapWar.Text, self.kapWar.TextColor3 = d, Okna.WAR[dane.wariant]:Lerp(B.BIEL, 0.2)
+		self.kapTab.Visible, self.kapTab.Size, self.kapTab.Position = true, if d ~= "" then UO(496, 96) else UO(400, 72), U2(0.5, 0, 0, if d ~= "" then 110 else 98)
+		B.dajObraz(self.kapTab, "tablK")
+		self.kapD.Position = U2(0.5, 0, 0, if d ~= "" then 176 else 152)
+		B.pisz(self.kapD, "+" .. Liczby.skrot(dane.dochod) .. " PAWS / SEC")
 		self.kapW.Visible = dane.nowy == true
-		self.kapW.Position = U2(0.5, B.szerokosc(self.kapT.Text, 76) / 2 + 66, 0.20, 0) -- tuż za liczbą; na końcu nazwy zasłaniało jej litery
+		self.kapW.Position = U2(0.5, B.szer(self.kapT.Text, 8) / 2 + 76, 0, 32) -- tuż za liczbą; na końcu nazwy zasłaniało jej litery
 		self.kapPuls = nil
 		B.podskok(self.kapT, 1.7)
-		B.podskok(self.kapN, 0.4)
+		B.podskok(self.kapTab, 0.4)
 	end
 end
 
