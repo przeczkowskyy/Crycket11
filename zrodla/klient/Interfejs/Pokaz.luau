@@ -175,8 +175,17 @@ function P:kapsula(co, dane, strefa)
 		B.dajObraz(self.kapTab, "tablK")
 		self.kapD.Position = U2(0.5, 0, 0, if d ~= "" then 176 else 152)
 		B.pisz(self.kapD, "+" .. Liczby.skrot(dane.dochod) .. " PAWS / SEC")
-		self.kapW.Visible = dane.nowy == true
+		self.kapW.Visible = false
 		self.kapW.Position = U2(0.5, B.szer(self.kapT.Text, 8) / 2 + 76, 0, 32) -- tuż za liczbą; na końcu nazwy zasłaniało jej litery
+		local nr = (self.kapNr or 0) + 1
+		self.kapNr = nr
+		if dane.nowy == true then
+			task.delay(0.45, function() -- dopiero gdy liczba zmaleje po podskoku, bo wcześniej plakietka wchodzi na jej koniec
+				if self.kapNr ~= nr or not self.kapO.Visible or not self.kapTab.Visible then return end
+				self.kapW.Visible = true
+				B.podskok(self.kapW, 1.4)
+			end)
+		end
 		self.kapPuls = nil
 		B.podskok(self.kapT, 1.7)
 		B.podskok(self.kapTab, 0.4)
