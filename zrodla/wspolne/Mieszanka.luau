@@ -824,10 +824,15 @@ local czeka = 0
 local pobrane = {} -- obraz → true, gdy jest już u gracza; false, gdy właśnie się pobiera
 local function wczytaj(lista, wazne) -- ważne: na te obrazki czeka początek gry, bo siatka bez obrazka jest szara
 	if wazne then czeka += 1 end
-	for _, id in lista do pobrane[id] = pobrane[id] or false end
+	local nosniki = {} -- PreloadAsync odrzuca sam numer obrazka (Failure); pobiera go dopiero wtedy, gdy numer jest w obiekcie
+	for i, id in lista do
+		pobrane[id] = pobrane[id] or false
+		nosniki[i] = Instance.new("MeshPart")
+		nosniki[i].TextureID = id
+	end
 	task.spawn(function()
 		pcall(function()
-			game:GetService("ContentProvider"):PreloadAsync(lista, function(id, stan)
+			game:GetService("ContentProvider"):PreloadAsync(nosniki, function(id, stan)
 				if stan == Enum.AssetFetchStatus.Success then pobrane[id] = true end
 			end)
 		end)

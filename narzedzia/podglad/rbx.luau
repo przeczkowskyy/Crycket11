@@ -317,7 +317,7 @@ local Instance = { new = function(k, r)
 	return o
 end }
 local Content = { fromObject = function(em) return { em = em } end }
-local uslugi = { AssetService = nowy("AssetService"), Lighting = nowy("Lighting"), RunService = nowy("RunService"), ContentProvider = { PreloadAsync = function(_, l, f) if f then for _, id in l do f(id, Enum.AssetFetchStatus.Success) end end end } }
+local uslugi = { AssetService = nowy("AssetService"), Lighting = nowy("Lighting"), RunService = nowy("RunService"), ContentProvider = { PreloadAsync = function(_, l, f) if f then for _, o in l do f(if type(o) == "string" then o else o.TextureID, if type(o) == "string" then Enum.AssetFetchStatus.Failure else Enum.AssetFetchStatus.Success) end end end } }
 local game = { GetService = function(_, n) return uslugi[n] or error("brak usługi " .. n) end }
 local workspace = nowy("Workspace")
 local CurrentCamera = nowy("Camera")

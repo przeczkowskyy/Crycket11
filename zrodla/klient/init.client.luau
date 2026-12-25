@@ -63,7 +63,11 @@ local kamera = workspace.CurrentCamera
 -- grafiki okien ładują się od razu, żeby pierwsze otwarcie sklepu nie pokazało pustych kart
 task.spawn(function()
 	local g = {}
-	for _, id in require(Crycket:WaitForChild("Grafiki")) do table.insert(g, id) end
+	for _, id in require(Crycket:WaitForChild("Grafiki")) do
+		local o = Instance.new("ImageLabel") -- sam numer nie wystarcza: PreloadAsync pobiera obrazek dopiero z obiektu
+		o.Image = id
+		table.insert(g, o)
+	end
 	game:GetService("ContentProvider"):PreloadAsync(g)
 end)
 
