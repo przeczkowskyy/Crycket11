@@ -1,14 +1,14 @@
 --!native
 --!optimize 2
--- ZWYKŁY STRZAŁ (gracz bez skilla): kurz spod łap, miękka smuga za piłką i białe kreski pędu. Bez mocy, ma być po prostu przyjemny.
+-- ZWYKŁY STRZAŁ (gracz bez skilla): kostki kurzu i trawy spod łap, krótka smuga z kostek za piłką. Bez mocy, ma być po prostu przyjemny.
 -- Pasuje do każdej obrony: pod piłką w siłowaniu sypie się pył, a po golu piłka wpada do siatki i wraca do kotka.
 -- Przeciw zwykłemu bramkarzowi (Czas.SZYBKO) nie ma siłowania, a po golu piłka zostaje przed bramką.
 local L = require(script.Parent.Klocki)
-local S = require(script.Parent.Siatki)
+local Mix = require(script.Parent.Mix)
 local Czas = require(script.Parent.Czas)
 local U = require(script.Parent.Uklad)
 local gladko, udzial, wyjscie, mix, los, klucze = L.gladko, L.udzial, L.wyjscie, L.mix, L.los, L.klucze
-local V3, CF, RGB = Vector3.new, CFrame.new, Color3.fromRGB
+local V3, RGB = Vector3.new, Color3.fromRGB
 local sin, cos, max, min, exp, pi, sqrt = math.sin, math.cos, math.max, math.min, math.exp, math.pi, math.sqrt
 local TAU, Y = 2 * pi, Vector3.yAxis
 local M = {}
@@ -20,7 +20,8 @@ local PCHA = if GOL then Czas.KR else Czas.SM -- koniec siłowania
 local TE = if GOL then Czas.U2 else 99 -- piłka w siatce
 local NIES = 13.85 -- po golu piłka odbija się z bramki do kotka
 local RP, B0, T, F, R, PK, BRAMA, HIT = U.RP, U.B0, U.T, U.F, U.R, U.PK, U.BRAMA, U.HIT
-local KREM, BIEL, KORAL = RGB(255, 238, 208), RGB(255, 252, 244), RGB(255, 142, 112)
+local TONY = { RGB(255, 252, 244), RGB(255, 226, 184), RGB(255, 142, 112), RGB(120, 206, 84), RGB(66, 150, 70) }
+local BIEL, KREM, KORAL, TRAWA, CIEMNA = 1, 2, 3, 4, 5 -- numery tonów roju
 
 ---------------------------------------------------------------- tor piłki: 0–1 do obrony, 1–2 do siatki
 local DL = ((PK - B0) * V3(1, 0, 1)).Magnitude
@@ -99,29 +100,29 @@ function M.obrot(t) return CFrame.fromAxisAngle(R, -klucze(OBR, t, 2)) * CFrame.
 M.WSTRZASY = { { U1, 0.12 }, { KON, if SZYBKO then 0.10 else 0.18 } }
 if GOL then table.insert(M.WSTRZASY, { TE, 0.20 }) end
 
----------------------------------------------------------------- kurz: kremowe kulki, które rosną, zwalniają i kurczą się do zera
+---------------------------------------------------------------- kurz i trawa: kostki, które rosną, zwalniają i kurczą się do zera
 local PYL = {} -- { chwila, miejsce, prędkość, wielkość, życie, barwa, opór }
 do
 	local ziarno = 0
-	local function pyl(ile, t0, p, kier, rozrzut, w, zyje, barwa)
-		for _ = 1, ile do
+	local function pyl(ile, t0, p, kier, rozrzut, w, zyje, trawa)
+		for i = 1, ile do
 			ziarno += 1
 			local a, b, c = los(ziarno, 1.3), los(ziarno, 2.7), los(ziarno, 4.1)
 			local f = a * TAU
-			table.insert(PYL, { t0 + 0.05 * b, p + V3(cos(f), 0.2 * c, sin(f)) * (0.25 * w), kier + V3(cos(f) * rozrzut, (0.35 + 0.65 * b) * rozrzut, sin(f) * rozrzut), w * (0.65 + 0.6 * c), zyje * (0.75 + 0.5 * b), if barwa then barwa elseif c > 0.5 then KREM else BIEL })
+			table.insert(PYL, { t0 + 0.05 * b, p + V3(cos(f), 0.2 * c, sin(f)) * (0.25 * w), kier + V3(cos(f) * rozrzut, (0.35 + 0.65 * b) * rozrzut, sin(f) * rozrzut), w * (0.65 + 0.6 * c), zyje * (0.75 + 0.5 * b), if trawa and i % 2 == 0 then (if i % 4 == 0 then TRAWA else CIEMNA) elseif c > 0.5 then KREM else BIEL })
 		end
 	end
 	local K = require(script.Parent.Kot).SKALA
 	local wsp = if SZYBKO then 0.967 else 1
-	local function krok(klucz, x, z) pyl(3, U1 - (3.0 - klucz) * wsp, U.O + F * x + R * (0.3 * K * z) + V3(0, 0.12, 0), F * -1.8, 1.3, 0.50, 0.50) end
+	local function krok(klucz, x, z) pyl(3, U1 - (3.0 - klucz) * wsp, U.O + F * x + R * (0.3 * K * z) + V3(0, 0.12, 0), F * -1.8, 1.3, 0.42, 0.50) end
 	krok(2.42, if SZYBKO then -3.05 else -3.62, 1)
 	krok(2.74, -2.5, -1)
-	pyl(11, U1, V3(B0.X, 0.18, B0.Z), F * -2.6, 3.4, 0.86, 0.62) -- kopnięcie: obłok zostaje tam, gdzie leżała piłka
-	pyl(3, U1 + 0.02, V3(B0.X, 0.4, B0.Z) + F * 0.6, F * 7, 1.6, 0.52, 0.50)
+	pyl(14, U1, V3(B0.X, 0.18, B0.Z), F * -2.6, 6.4, 0.72, 0.85, true) -- kopnięcie: kurz i trawa zostają tam, gdzie leżała piłka
+	pyl(3, U1 + 0.02, V3(B0.X, 0.4, B0.Z) + F * 0.6, F * 7, 1.6, 0.44, 0.50)
 	pyl(if SZYBKO then 5 else 7, KON, PK - N * 0.6, N * -3, 4.2, 0.46, 0.50)
-	if GOL then pyl(6, TE + (if SZYBKO then 0.72 else 0.86), BRAMA * V3(HIT.X + 0.8, 0.15, -0.2), Vector3.zero, 2.2, 0.55, 0.55) end -- piłka uderza o murawę w bramce
+	if GOL then pyl(6, TE + (if SZYBKO then 0.72 else 0.86), BRAMA * V3(HIT.X + 0.8, 0.15, -0.2), Vector3.zero, 2.6, 0.46, 0.55, true) end -- piłka uderza o murawę w bramce
 end
-local ILE_SIL = if SZYBKO then 0 else 9 -- pył w siłowaniu: każda kulka wraca w kółko
+local ILE_SIL = if SZYBKO then 0 else 9 -- pył w siłowaniu: każda kostka wraca w kółko
 local function pylek(i, t) -- → miejsce, wielkość, barwa
 	if i <= #PYL then
 		local x = PYL[i]
@@ -144,101 +145,53 @@ local function pylek(i, t) -- → miejsce, wielkość, barwa
 end
 
 ---------------------------------------------------------------- budowa
+local ILE_SMUGI, DL2 = 13, max(0.1, (T - PK).Magnitude)
+local function torD(d) return tor(if d <= DL then max(0, d) / DL else min(KRES, 1 + (d - DL) / DL2)) end -- ten sam tor mierzony w studach
 function M.nowy(dom, sc)
-	local s = setmetatable({ sc = sc }, M)
-	local o = sc.kotwica
-	do -- cukierkowa piłka z łatami, ta sama co na boisku
-		s.kulki = {}
-		for i = 1, #PYL + ILE_SIL do
-			local p = Instance.new("Part")
-			p.Name, p.Shape, p.Size, p.Color, p.Material, p.Transparency = "Kurz" .. i, Enum.PartType.Ball, V3(0.5, 0.5, 0.5), if i <= #PYL then PYL[i][6] else KREM, Enum.Material.SmoothPlastic, 1
-			p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Parent = true, false, false, false, false, dom
-			s.kulki[i] = p
-		end
-	end
-	s.obr = {}
-	for i = 1, 3 do
-		local m = S.krag({ { 0.70, KREM, 0 }, { 0.86, KREM, 0.34 }, { 0.945, BIEL, 0.80 }, { 1, KREM, 0 } }, 48)
-		m.Name, m.Transparency, m.Parent = "Krag" .. i, 1, dom
-		s.obr[i] = { m = m, b = m.Size }
-	end
-	s.smuga = L.Wstega.nowa(o, 12, { { w = 1.9, k0 = KORAL, k1 = RGB(255, 190, 160), a = 0.30, z = -0.3 }, { w = 0.9, k0 = BIEL, k1 = KREM, a = 0.55 } })
-	s.kreski = {}
-	for i = 1, 4 do s.kreski[i] = L.Wstega.nowa(o, 5, { { w = 1, k0 = BIEL, k1 = KREM, a = 0.7 } }) end
-	s.blask = { L.Smuga.nowa(o, BIEL, KREM, 0.3, true, 0.8), L.Smuga.nowa(o, BIEL, KORAL, 0.3, true, 0.7) }
-	return s
+	return setmetatable({ sc = sc, roj = Mix.roj(dom, #PYL + ILE_SIL + ILE_SMUGI + 42, TONY, { obr = CFrame.lookAlong(Vector3.zero, F) }) }, M)
 end
-function M:schowaj()
-	for _, k in self.kulki do k.Transparency = 1 end
-	for _, k in self.obr do k.m.Transparency = 1 end
-	self.smuga:schowaj()
-	for _, w in self.kreski do w:schowaj() end
-	for _, b in self.blask do b:schowaj() end
-end
-function M:plansza() end
+function M:schowaj() self.roj:schowaj() end
 
 ---------------------------------------------------------------- jedna chwila
+local KREGI = { { U1, B0 + F * 0.4, kierunek(0.02), 1.9, 10 }, { KON, PK - N * 0.7, N, 1.9, 12 } } -- chwila, środek, oś, promień, kostek
+if GOL then table.insert(KREGI, { TE, T, BRAMA.ZVector, 2.1, 12 }) end
 function M:ustaw(t, r)
-	for i, k in self.kulki do
-		local p, w, barwa = pylek(i, t)
-		if not p or w < 0.02 then
-			k.Transparency = 1
-		else
-			k.Transparency, k.Size, k.Color = 0, V3(w, w, w), barwa
-			k.CFrame = L.W(CF(p.X, max(p.Y, 0.3 * w), p.Z))
+	local roj = self.roj
+	roj:zacznij()
+	for i = 1, #PYL + ILE_SIL do
+		local p, w, ton = pylek(i, t)
+		if p and w > 0.03 then
+			roj:grupa(p)
+			roj:kostka(V3(p.X, max(p.Y, 0.5 * w), p.Z), w, ton)
 		end
 	end
-	-- smuga: ciągnie się za piłką, przy obronie wsiąka w piłkę
+	-- smuga: krótki rząd kostek za piłką; przy obronie chowa się w piłkę
 	local lot = gladko(U1 + 0.02, U1 + 0.16, t) * (1 - gladko(KON - 0.02, KON + 0.22, t))
 	local lot2 = if GOL then gladko(PCHA, PCHA + 0.08, t) * (1 - gladko(TE + 0.02, TE + 0.26, t)) else 0
 	local kr = if SZYBKO and GOL then gladko(U1 + 0.02, U1 + 0.16, t) * (1 - gladko(TE + 0.02, TE + 0.26, t)) else max(lot, lot2)
-	if kr > 0.01 then
-		local od = if lot2 > lot and not SZYBKO then PCHA else U1
-		local dl = if SZYBKO then 0.34 else 0.40
-		self.smuga:pokaz(function(x)
-			local q = t - dl * x
-			return tor(math.clamp(gdzie(min(max(q, od), TE)), 0, KRES))
-		end, function(x) return RP * (1.15 - 0.95 * x), kr * (1 - x) ^ 1.2 * 0.95 end)
-		for i, w in self.kreski do -- kreski pędu dookoła toru
-			local f = i / 4 * TAU + 0.5
-			local op = 0.10 + 0.16 * los(i, 3.3) + 0.03 * sin(t * 9 + i)
-			w:pokaz(function(x)
-				local q = max(od, t - op - 0.17 * x)
-				local u = math.clamp(gdzie(min(q, TE)), 0, KRES)
-				local n = kierunek(u)
-				local b = n:Cross(Y).Unit
-				return tor(u) + (b * cos(f) + b:Cross(n) * sin(f)) * (RP * (1.25 + 0.2 * los(i, 8.8)))
-			end, function(x) return 0.10, kr * (if t - op < od then 0 else gladko(0, 0.3, x) * (1 - gladko(0.6, 1, x))) * 0.8 end)
-		end
-	else
-		self.smuga:schowaj()
-		for _, w in self.kreski do w:schowaj() end
+	if kr > 0.02 then
+		local u = gdzie(min(t, TE))
+		local glowa, od = if u <= 1 then u * DL else DL + (u - 1) * DL2, if lot2 > lot and not SZYBKO then DL else 0
+		local dl = 5.6 * kr
+		local m = Mix.miarka(torD, glowa, dl + 1)
+		Mix.wstega(roj, ILE_SMUGI, function(x) return torD(m(0.5 + dl * x)) end, function(x)
+			return kr * mix(0.86, 0.16, x) * gladko(od - 0.2, od + 0.8, m(0.5 + dl * x))
+		end, function(x, i) return if x < 0.30 then BIEL elseif x > 0.68 or i % 3 == 0 then KORAL else KREM end)
 	end
-	-- kręgi: kopnięcie, uderzenie w obronę, siatka
-	local KR = { { U1, B0 + F * 0.4, kierunek(0.02), 2.6, 0.42 }, { KON, PK - N * 0.7, N, 2.4, 0.42 }, { TE, T, BRAMA.ZVector, 2.4, 0.45 } }
-	for i, k in self.obr do
-		local a = KR[i]
-		local x = (t - a[1]) / a[5]
-		if x <= 0 or x >= 1 or (i == 3 and not GOL) then
-			k.m.Transparency = 1
-		else
-			local w = 0.6 + a[4] * wyjscie(x, 3)
-			local n = a[3]
-			local b = n:Cross(Y).Unit
-			k.m.Transparency = max(0.02, gladko(0.25, 1, x))
-			k.m.Size = V3(k.b.X * w, k.b.Y, k.b.Z * w)
-			k.m.CFrame = L.W(CFrame.fromMatrix(a[2] + n * (0.8 * x), b, n))
+	-- kopnięcie, uderzenie w obronę, siatka: pierścień z kostek, który rośnie i maleje
+	for _, a in KREGI do
+		local x = (t - a[1]) / 0.42
+		if x > 0 and x < 1 then
+			local b = a[3]:Cross(Y).Unit
+			Mix.pierscien(roj, a[5], CFrame.fromMatrix(a[2] + a[3] * (0.8 * x), b, a[3]), 0.9 + a[4] * wyjscie(x, 3), 0.42 * gladko(0, 0.12, x) * (1 - gladko(0.35, 1, x)), function(_, i) return if i % 2 == 0 then BIEL else KREM end, { kat = 4 })
 		end
 	end
-	local function blysk(d) return if d < -0.04 then 0 elseif d < 0 then gladko(-0.04, 0, d) else exp(-d * 9) end
-	r.przod(self.blask[1], B0, 1.6 + 1.2 * blysk(t - U1), if t < U1 + 0.6 then 0.55 * blysk(t - U1) else 0, 1.0)
-	local wal = if SZYBKO then 0 else gladko(KON, KON + 0.2, t) * (1 - gladko(PCHA, PCHA + 0.15, t))
-	r.przod(self.blask[2], PK, 1.5 + 1.1 * blysk(t - KON) + 0.12 * sin(t * 11), max(if t < KON + 0.8 then 0.55 * blysk(t - KON) else 0, 0.30 * wal), 1.1)
+	roj:skoncz()
 	do -- siatka
 		local ug, fala, faza = 0, 0, 0
 		if t > TE then ug, fala, faza = klucze(UGI, t, 2), 0.16 * gladko(TE, TE + 0.1, t) * exp(-3 * (t - TE)), 14 * (t - TE) end
 		self.sc.bramka:ustaw(HIT, ug, fala, faza)
-		self.sc.bramka:swiec(0, KREM)
+		self.sc.bramka:swiec(0, TONY[KREM])
 	end
 end
 function M:sila(t)

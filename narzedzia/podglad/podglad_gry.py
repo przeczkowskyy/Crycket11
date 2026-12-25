@@ -1,5 +1,6 @@
 """Podgląd skilla NA BOISKU poza Studio: boisko, gracz w dowolnym miejscu, wąskie plansze i kamera gry. Bez poświaty i świateł.
 python -B narzedzia/podglad/podglad_gry.py <atak> <obrona> <Gol|Obrona> <folder poza repo> <x,z gracza> czasy... [--roz SZERxWYS] [--kol n] [--nastroj noc|papier] [--strefa trawa|pustynia|candy]
+Wypisuje też, ile trójkątów i ruchomych części ma w tej chwili skill z obroną (SKILL …, a w nawiasie grupa trójkąty/ruchome).
 x,z: miejsce gracza w układzie boiska (0,-33 to bramka, 0,34 to przeciwny koniec)."""
 import os, re, subprocess, sys, time
 from PIL import Image, ImageDraw
@@ -19,12 +20,45 @@ local G = Dane.CF * Vector3.new(%(x)s, 0, %(z)s)
 b:nastroj("%(nastroj)s", G, (Dane.CF * Dane.BRAMKA).Position)
 local a = Atak.nowy(swiat)
 a:naBoisku({ G = G })
+-- trójkąty i części, które ruszyły się od poprzedniej klatki, osobno dla strzału, obrony i reszty (KONTRAKT.md: limit strzał + obrona + smugi)
+local function liczby(t, bylo)
+	local w = {}
+	for _, g in a.dom:GetChildren() do
+		local n = if g:IsA("Folder") or g.Name == "Kotwica" then g.Name else "wspolne"
+		local x = w[n] or { 0, 0 }
+		w[n] = x
+		local lista = g:GetDescendants()
+		table.insert(lista, g)
+		for _, d in lista do
+			if d:IsA("BasePart") and d.Transparency < 0.985 and d.CFrame.Position.Y > -200 then
+				local e = rawget(d, "_em")
+				if not e then x[1] += 12 else
+					for _, f in e.em.t do
+						local p, q, r = e.em.w[f[1]], e.em.w[f[2]], e.em.w[f[3]]
+						if (q - p):Cross(r - p).Magnitude > 1e-9 then x[1] += 1 end
+					end
+				end
+				local c = bylo[d]
+				if not c or (c.Position - d.CFrame.Position).Magnitude > 1e-4 or (c.XVector - d.CFrame.XVector).Magnitude > 1e-4 then x[2] += 1 end
+			end
+		end
+	end
+	local s, o = { 0, 0 }, {}
+	for _, n in { "strzal", "obrona", "Kotwica" } do for i = 1, 2 do s[i] += (w[n] or { 0, 0 })[i] end end
+	for n, x in w do table.insert(o, ("%%s %%d/%%d"):format(n, x[1], x[2])) end
+	table.sort(o)
+	print(("SKILL %%.2f s: trojkatow %%d, ruchomych %%d   (%%s)"):format(t, s[1], s[2], table.concat(o, ", ")))
+end
 print(("ZBUDOWANE, siatek %%d, trojkatow %%d"):format(LICZ.siatki, LICZ.trojkaty))
 for _, t in { %(czasy)s } do
 	b:fala(300 * math.clamp((t - 0.05) / 1.1, 0, 1) ^ 2, 300 * math.clamp((t - 12.9) / 1.2, 0, 1) ^ 2)
 	b:ustaw(t, 0)
 	local kam = a:ujecie(t)
+	a:ustaw(t - 1 / 60, kam)
+	local bylo = {}
+	for _, d in swiat:GetDescendants() do if d:IsA("BasePart") and d.Transparency < 0.985 then bylo[d] = d.CFrame end end
 	a:ustaw(t, kam)
+	liczby(t, bylo)
 	zrzut({ tlo, swiat }, t, kam, 43)
 end
 '''

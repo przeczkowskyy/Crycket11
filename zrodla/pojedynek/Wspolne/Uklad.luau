@@ -31,15 +31,4 @@ U.KARTON = { -- barwy bramkarza (materiał matowy, światło rysowane w wierzcho
 U.TG = math.tan(math.rad(U.KAMERA[3] / 2))
 U.KAM = CFrame.lookAt(U.KAMERA[1], U.KAMERA[2])
 
--- Łapa na planszy w starciu: zwraca CFrame i wielkość (połowa wysokości dłoni w studach). Obie strony liczą tak samo, więc łapy spotykają się na krawędzi.
--- Układ łapy: +Y ku czubkom palców, wewnętrzna strona dłoni ku krawędzi. s: −1 włóczka, +1 karton; uk daje Starcie, kcf to kamera.
-function U.lapaNaPlanszy(s, t, uk, kcf, Czas)
-	local wj = 1 - L.udzial(Czas.WALKA - 0.42, Czas.WALKA, t) ^ 2 -- wpadają z obu stron i zderzają się na krawędzi
-	local n = uk.walka * (0.010 * math.sin(t * 43) + 0.007 * math.sin(t * 71 + 1))
-	local e = math.max(0, t - Czas.WALKA)
-	local odb = 0.10 * math.exp(-7 * e) * math.sin(26 * e)
-	local x = (if s < 0 then uk.eA else uk.eB) + s * (0.36 * uk.ks + 1.7 * wj + odb) + n
-	local cf = CF(uk.M(x, 0.33 - s * n, 4.7 + 2.4 * wj ^ 0.6)) * kcf.Rotation * CFrame.Angles(0, math.rad(-40 * s), 0) * CFrame.Angles(math.rad(4 + 5 * uk.zryw), 0, math.rad(7 * s + 2 * math.sin(t * 5 + s)))
-	return cf, 0.94 * uk.ks, t > Czas.WALKA - 0.42 and t < Czas.PEK
-end
 return U

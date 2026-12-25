@@ -48,6 +48,10 @@ const TX = [0, 0, 0];
   M.kula = f(w, t);
 })();
 const num = s => s.split(' ').map(Number);
+// Neon świeci: siatki mają wpisaną barwę przyciemnioną (L.E w pojedynek/Wspolne/Klocki.luau), a tu wracamy do tej, którą widać na ekranie gry
+const EKRAN = [[0, 0], [17, 20], [38, 42], [68, 62], [165, 98], [205, 112], [226, 140], [242, 154], [255, 184]];
+const SWIECI = (() => { const w = new Float64Array(1025); let x = 0; const wpis = x => { let i = 1; while (x > EKRAN[i][0]) i++; const a = EKRAN[i - 1], b = EKRAN[i]; return (a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])) * .6 + x * .4 }; for (let i = 0; i <= 1024; i++) { while (x < 255 && wpis(x) < i / 1024 * 255) x += .05; w[i] = x / 255 } return w })();
+const swieci = v => SWIECI[Math.max(0, Math.min(1024, Math.round(v * 1024)))];
 let F = null;
 const SL = (() => { const v = LAKA ? [0.25, 0.68, 0.68] : [0.25, 0.80, 0.55]; const m = Math.hypot(...v); return v.map(x => x / m) })();
 const AMB = LAKA ? [.65, .65, .65] : [132 / 255 * 1.12, 112 / 255 * 1.12, 146 / 255 * 1.12], DIF = LAKA ? 0.29 : 0.62, NASYC = LAKA ? 1.25 : 1; // laka: góra i +Z ok. 0.85, −Z 0.65, nasycenie +25%
@@ -95,7 +99,7 @@ function rysuj(F) {
       const l = Math.hypot(nx, ny, nz); if (l < 1e-12) continue; nx /= l; ny /= l; nz /= l;
       if ((kx - A[0]) * nx + (ky - A[1]) * ny + (kz - A[2]) * nz <= 0) { if (!p.dw && !m.dwie) continue; nx = -nx; ny = -ny; nz = -nz }
       let L = [1, 1, 1]; if (!p.neon && m.roz[0] < 400) { const e = Math.max(0, nx * SL[0] + ny * SL[1] + nz * SL[2]) * DIF; L = [AMB[0] + e, AMB[1] + e, AMB[2] + e] }
-      const kk = q => { const o = m.t[i + 3 + q] * 4; return [m.k[o] * p.k[0] * L[0], m.k[o + 1] * p.k[1] * L[1], m.k[o + 2] * p.k[2] * L[2], m.k[o + 3]].concat(TEX ? [m.u[i + q * 2], m.u[i + q * 2 + 1]] : []) };
+      const kk = q => { const o = m.t[i + 3 + q] * 4; const b = [m.k[o] * p.k[0] * L[0], m.k[o + 1] * p.k[1] * L[1], m.k[o + 2] * p.k[2] * L[2]]; return (p.neon && m.roz[0] < 400 ? b.map(swieci) : b).concat(m.k[o + 3], TEX ? [m.u[i + q * 2], m.u[i + q * 2 + 1]] : []) };
       troj(k[a], k[b], k[d], kk(0), kk(1), kk(2), alfa, 0, alfa > .97);
     }
   };

@@ -4,13 +4,14 @@
 -- a jeden mały obrazek (rysuje go narzedzia/mix/cegielki.py) powtarza się po całym modelu, więc duża ściana to dalej dwa trójkąty.
 --   Cegielki.uv(p, n, krok)      p: punkt w układzie modelu, n: normalna ścianki, krok: bok kostki w studach
 --   Cegielki.siatka(v, n, c, t, uv, opcje)   → MeshPart; v punkty, n normalne, c barwy, t trójki numerów; opcje: { bez = true (bez obrazka), neon, przezr, zywa, ciasna = true (rozmiar części to sama bryła, która musi mieć środek w zerze) }
+--   Cegielki.barwa(m, kolor)     barwi całą część w trakcie gry (zwykłe m.Color na części z obrazkiem nic nie zmienia)
 local L = require(script.Parent:WaitForChild("Klocki"))
 local V2, abs, max = Vector2.new, math.abs, math.max
-local ATR = Enum.MeshAttribute
+local ATR, BIEL = Enum.MeshAttribute, Color3.new(1, 1, 1)
 local C = {
 	OBRAZ = "rbxassetid://93033479095893", -- numer z assets/manifest.json
 	POLE = 16, -- tyle kostek ma bok obrazka
-	GLADKO = V2(8 / 64, 4 / 64), -- środek cegiełki: UV dla ścianek bez spoin (papier)
+	GLADKO = V2(8 / 64, 4 / 64), -- środek cegiełki: UV dla ścianek bez spoin (papier, para, piana)
 }
 -- Światło na cegiełce ma być z lewej u góry patrzącego, dlatego na każdej ścianie u rośnie w jego prawo, a v w dół.
 function C.uv(p, n, krok)
@@ -40,4 +41,6 @@ function C.siatka(v, n, c, t, uv, o)
 	if uv and not o.bez and not o.neon then m.TextureID = C.OBRAZ end
 	return m
 end
+-- Barwa całej części. Na części z obrazkiem Roblox nie słucha Part.Color, więc poza bielą obrazek znika razem ze spoinami.
+function C.barwa(m, kolor) m.TextureID, m.Color = if kolor == BIEL then C.OBRAZ else "", kolor end
 return C

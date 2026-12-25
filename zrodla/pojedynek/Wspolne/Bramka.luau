@@ -50,7 +50,7 @@ function B.nowa(dom, cf)
 		p.Name, p.CastShadow = "Bramka", false
 		p.CFrame = cf * CFrame.lookAt((a + b) / 2, b, if math.abs(b.Y - a.Y) > 1 then Vector3.zAxis else Vector3.yAxis) * CFrame.Angles(0, math.pi / 2, 0) * CF(0, if wyp then WYP / 2 else 0, 0)
 		p.Parent = dom
-		table.insert(s.slupki, { p = p, k = Color3.new(1, 1, 1) })
+		table.insert(s.slupki, p)
 	end
 	local BI, SZ, G = RGB(255, 252, 244), RGB(206, 212, 236), 0.44
 	for _, x in { -SZER, SZER } do
@@ -109,8 +109,9 @@ function B:swiec(x, kolor) -- kolor: barwa, w którą przechodzą słupki i siat
 	x = math.floor(x * 50 + 0.5) / 50
 	if x == self.zar then return end
 	self.zar = x
-	for _, r in self.slupki do r.p.TextureID, r.p.Color = if x > 0 then "" else Ceg.OBRAZ, r.k:Lerp(kolor, x) end -- w łunie słupki są gładkie
-	self.siatka.Color = Color3.new(1, 1, 1):Lerp(kolor, x)
+	local k = Color3.new(1, 1, 1):Lerp(kolor, x)
+	for _, p in self.slupki do Ceg.barwa(p, k) end
+	self.siatka.Color = k
 end
 -- punkt: miejsce trafienia w układzie bramki, moc: ugięcie w studach (ujemne = odbicie), fala: drobne drżenie po trafieniu
 function B:ustaw(punkt, moc, fala, faza)
