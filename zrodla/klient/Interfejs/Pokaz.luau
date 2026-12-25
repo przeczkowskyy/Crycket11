@@ -63,6 +63,8 @@ function P:lot(x, u, kolor, skad, baza)
 		for _, m in self.male do m.p, m.n.Visible = nil, false end
 		local razem = KONICZYNA + B.szer(Hud.mnoznik(x), 7)
 		self.lotO.Size = UO(if razem > 270 then 400 else 304, 72)
+		local ek = workspace.CurrentCamera.ViewportSize -- na tablecie tablice starcia stoją bliżej siebie: licznik odsuwa się od lewej ikony skilla
+		self.lotO.Position = U2(0.5 + math.clamp(0.2 * (1.6 - ek.X / max(1, ek.Y)), 0, 0.06), 0, 0, 12)
 		B.dajObraz(self.lotO, "tablK")
 		l.x = floor((self.lotO.Size.X.Offset - razem) / 2) + 27 -- koniczynka z końcową liczbą stoi na środku tablicy
 		self.lotK.Position, self.lotT.Position = UO(l.x, 38), UO(l.x + KONICZYNA - 27, 40)
