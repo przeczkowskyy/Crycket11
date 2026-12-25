@@ -1,4 +1,4 @@
--- Wygenerowane przez Crycket11/modele (modele/buty.py). Nie poprawiaj ręcznie.
+-- Wygenerowane przez modele (modele/buty.py). Nie poprawiaj ręcznie.
 return {
 	barwy = { "78CC46", "55B832", "2F7426", "3A2A3C", "2C6430", "B4EA62" },
 	przesun = { 0, -0.288, 0 }, -- m.CFrame = kość stopy * CFrame.new(przesun * skala)

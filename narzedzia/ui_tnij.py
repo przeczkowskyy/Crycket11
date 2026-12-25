@@ -2,14 +2,14 @@
 # -*- coding: utf-8 -*-
 """Tnie arkusze UI (assets/raw/Crycket11/arkusz*.png) na części z przezroczystym tłem: assets/processed/Crycket11/C11*.png.
 
-python -B Crycket11/narzedzia/ui_tnij.py            # tnie, zapisuje wpisy w assets/manifest.json i podgląd na ciemnym tle
+python -B narzedzia/ui_tnij.py            # tnie, zapisuje wpisy w assets/manifest.json i podgląd na ciemnym tle
 Kolejność części to kolejność na arkuszu: rzędami od góry, w rzędzie od lewej (przy arkuszu 2: według środka części).
 """
 import json, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
-KORZEN = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+KORZEN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW, WY = os.path.join(KORZEN, "assets", "raw", "Crycket11"), os.path.join(KORZEN, "assets", "processed", "Crycket11")
 OBRYS = np.array([34, 14, 72], float)
 # nazwa: (dłuższy bok w pikselach, rodzaj)
@@ -113,7 +113,7 @@ def main():
     podglad(zrob, os.path.join(WY, "_podglad.jpg"))
     for n in zrob:
         subprocess.run([sys.executable, os.path.join(KORZEN, "tools", "manifest.py"), "upsert", n, "category=button", "status=processed",
-                        "processed=assets/processed/Crycket11/%s.png" % n, "usage=Crycket 11 (prototyp): UI z arkuszy z 25.12.2026, Crycket11/narzedzia/ui_tnij.py"],
+                        "processed=assets/processed/Crycket11/%s.png" % n, "usage=Crycket 11 (prototyp): UI z arkuszy z 25.12.2026, narzedzia/ui_tnij.py"],
                        cwd=KORZEN, check=True, stdout=subprocess.DEVNULL)
     print(len(zrob), "części")
 

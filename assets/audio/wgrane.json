@@ -1,0 +1,83 @@
+{
+  "opis": "Pliki audio wgrane do Roblox (tools/roblox_upload_audio.py). Identyfikatory zasobów nie są tajne.",
+  "wgrane": [
+    {
+      "plik": "assets/audio/arkusz/strzaly_kotka.ogg",
+      "sha256": "e4797a2c226f4a0cc4dd5c5f2112f09c010f3ce5178dfc4e76afb32ef9ced4c2",
+      "nazwa": "Strzaly kotka - cztery sciezki",
+      "droga": "studio",
+      "kiedy": "2026-12-24 18:21",
+      "etap": "gotowe",
+      "operacja": "67f2ce45-faa2-4fa7-9517-583ce839855a",
+      "gotowe": true,
+      "assetId": "134887974120675",
+      "moderacja": "Reviewing",
+      "blad": null
+    },
+    {
+      "plik": "assets/audio/arkusz/strzaly_kotka_glos.ogg",
+      "sha256": "b8b0ac093434e181fbdd9c469d7f7a7cea716c71d2cc85a491bbb8efe24fdf05",
+      "nazwa": "Strzaly kotka z glosem",
+      "droga": "studio",
+      "kiedy": "2026-12-24 18:47",
+      "etap": "gotowe",
+      "operacja": "3a5f434f-cc1e-4fd1-a9db-029743ddf0b3",
+      "gotowe": true,
+      "assetId": "136223659477602",
+      "moderacja": "Reviewing",
+      "blad": null
+    },
+    {
+      "plik": "assets/audio/arkusz/pojedynek.ogg",
+      "sha256": "77ac3d36e5db736cc74c45d090b8e0050b301f3137c2865954fe7d7e8f600f12",
+      "nazwa": "Pojedynek kotkow",
+      "droga": "studio",
+      "kiedy": "2026-12-24 19:15",
+      "etap": "gotowe",
+      "operacja": "eb7e1bbd-e657-45b0-afa0-f0d82fae24b1",
+      "gotowe": true,
+      "assetId": "78606464129902",
+      "moderacja": "Reviewing",
+      "blad": null
+    },
+    {
+      "plik": "assets/audio/arkusz/kotki_komplet.ogg",
+      "sha256": "4f08e4711a0499505893723f2754dbf4e07738093f833fee6493c053964575dc",
+      "nazwa": "Strzaly kotka komplet",
+      "droga": "studio",
+      "kiedy": "2026-12-24 19:45",
+      "etap": "gotowe",
+      "operacja": "39f9aecc-3ba8-4f23-8d8e-8af87ac3cfd0",
+      "gotowe": true,
+      "assetId": "100879512869430",
+      "moderacja": "Reviewing",
+      "blad": null
+    },
+    {
+      "plik": "assets/audio/arkusz/kotki_komplet.ogg",
+      "sha256": "f445a99c03500f52de59e684236bb64266b1a85a224ddd77faf9e4fb84561cae",
+      "nazwa": "Kotki komplet 2",
+      "droga": "studio",
+      "kiedy": "2026-12-24 22:23",
+      "etap": "gotowe",
+      "operacja": "aa7b0354-850b-4b5f-995d-760ace7df369",
+      "gotowe": true,
+      "assetId": "98242704767304",
+      "moderacja": "Reviewing",
+      "blad": null
+    },
+    {
+      "plik": "assets/audio/arkusz/crycket11_pojedynki.ogg",
+      "sha256": "6650bff8abcbebea99c9b0f6b28f7860f3dbaac652b0fdac16781a2bfbac44d9",
+      "nazwa": "Crycket 11 pojedynki",
+      "droga": "studio",
+      "kiedy": "2026-12-25 10:17",
+      "etap": "gotowe",
+      "operacja": "47ab2d24-3ab9-4b09-b8be-59ac0f993940",
+      "gotowe": true,
+      "assetId": "118194305715774",
+      "moderacja": "Reviewing",
+      "blad": null
+    }
+  ]
+}

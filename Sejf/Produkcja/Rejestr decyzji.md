@@ -8,6 +8,8 @@ Najnowsze na górze. `zdecydował` wpisuje się tylko wtedy, gdy człowiek napra
 
 | Nr | Decyzja | Status |
 |---|---|---|
+| C-08 | Cała gra w stylu MIX, czyli klocki w pixel arcie: plansze, UI i okna, strzały i obrony, modele. Modele kotków zostają bez zmian ([[Decyzja Pawła o stylu 25.12.2026]]) | zdecydował: Paweł 2026-12-25 |
+| C-07 | Osobny folder, osobne repo git i osobne okno VS Code, poza BLOCKY & CRYCKET | zdecydował: Paweł 2026-12-25 |
 | C-06 | Crycket 11 ma własny sejf Obsidian | zdecydował: Paweł 2026-12-25 |
 | C-05 | Buty dają szybkość i ewentualnie siłę, nie szczęście | zdecydował: Paweł 2026-12-25 |
 | C-04 | Pętla: trening → szczęście na boisku → strzał skillem → zwierzak z piłki → monety → sklepy | zdecydował: Paweł 2026-12-25 |

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Dwanaście zwierzaków Crycket 11 według arkusza gra3_zwierzaki (kolejność jak w Katalog.luau): kształty, barwy, kości.
 
-    blender -b --factory-startup --python-exit-code 1 --python Crycket11/modele/zwierzaki.py -- [--plansza <folder poza repo>] [id …]
-Bez id: wszystkie. Wynik: Crycket11/zrodla/wspolne/Zwierzaki/Dane/<id>.luau; plansza: <folder>/<id>.png (kąt jak na arkuszu).
+    blender -b --factory-startup --python-exit-code 1 --python modele/zwierzaki.py -- [--plansza <folder poza repo>] [id …]
+Bez id: wszystkie. Wynik: zrodla/wspolne/Zwierzaki/Dane/<id>.luau; plansza: <folder>/<id>.png (kąt jak na arkuszu).
 Bryły i zapis: zwierzaki_bryly.py. Kości L są po lewej stronie zwierzaka (−X); na wzorze to prawa strona obrazka.
 """
 import math

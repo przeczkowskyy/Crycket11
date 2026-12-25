@@ -1,4 +1,4 @@
--- Wygenerowane przez Crycket11/modele (modele/bramki.py). Nie poprawiaj ręcznie.
+-- Wygenerowane przez modele (modele/bramki.py). Nie poprawiaj ręcznie.
 return {
 	barwy = { "DDF4FF", "9CDCFF", "74C4F4", "CDF0FF", "FFFFFF", "F0FCFF" },
 	siatki = {

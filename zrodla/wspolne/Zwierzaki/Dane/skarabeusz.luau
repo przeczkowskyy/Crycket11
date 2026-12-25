@@ -1,4 +1,4 @@
--- Wygenerowane przez Crycket11/modele/zwierzaki.py. Trójkątów: 1492.
+-- Wygenerowane przez modele/zwierzaki.py. Trójkątów: 1492.
 -- v: 12 znaków na wierzchołek (położenie od stawu 3×2, normalna 3, barwa 3), t: 6 znaków na trójkąt. Czyta to Siatka.luau.
 return {
 	id = "skarabeusz", wys = 1.950, r = 1.194, zakres = 2.5, trojkaty = 1492,

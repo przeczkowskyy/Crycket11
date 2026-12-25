@@ -1,8 +1,8 @@
 """Podgląd otwierania kapsuły poza Studio (bez poświaty i lamp) oraz testy sceny i zagród.
-python -B Crycket11/narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 9] [--gdzie x,z,kat] [--kam kat] [--roz 480x270] [--kol n]
+python -B narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 9] [--gdzie x,z,kat] [--kam kat] [--roz 480x270] [--kol n]
     jeden wiersz planszy na zwierzaka; gdzie: miejsce kotka na boisku i kąt (stopnie, 0 = patrzy na bramkę); kam: kąt, z którego patrzyła kamera gracza
-python -B Crycket11/narzedzia/podglad/podglad_kapsuly.py --test <folder poza repo> [sceny|kadry|zagrody]
-Potrzebny program luau w PATH albo w zmiennej LUAU i node."""
+python -B narzedzia/podglad/podglad_kapsuly.py --test <folder poza repo> [sceny|kadry|zagrody]
+Potrzebny node i program luau (narzedzia/bin)."""
 import os, subprocess, sys, tempfile, time
 from PIL import Image, ImageDraw
 TU = os.path.dirname(os.path.abspath(__file__))

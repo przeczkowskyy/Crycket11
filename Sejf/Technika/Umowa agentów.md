@@ -5,7 +5,7 @@ tags: [technika]
 # Umowa agentów
 
 Techniczna strona gry z [[Polecenie Pawła 25.12.2026]]: co budujemy, kto co robi, jak części się łączą. Gra po angielsku, kod i komentarze po polsku.
-Zasady skilli: plik `Crycket11/KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
+Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 
 ## Druga runda ([[Uwagi Pawła po pierwszym graniu 25.12.2026]])
 **Ta część ma pierwszeństwo przed resztą notatki.**
@@ -83,7 +83,7 @@ Gdy w oknie gra Paweł, `okno.py` kończy się **kodem 4** i niczego nie rusza. 
 | **MECZ** | `pojedynek/Ataki/zwykly/**`, `pojedynek/Obrony/zwykla/**`, `klient/Obroncy.luau`, `wspolne/Skladanka.luau`, `pojedynek/Wspolne/**` |
 | **sesja główna** | `klient/init.client.luau`, `klient/Interfejs*`, trening, notatnik, okna, grafiki, złożenie całości, dokumenty, git |
 
-Cudzego pliku nie zmieniasz. Potrzebna zmiana → napisz w raporcie końcowym. Nikt poza sesją główną nie robi commitów, nie rusza sejfu `B&C/`, panelu ani `assets/manifest.json`.
+Cudzego pliku nie zmieniasz. Potrzebna zmiana → napisz w raporcie końcowym. Nikt poza sesją główną nie robi commitów ani nie rusza sejfu i `assets/manifest.json`.
 
 ## Wspólne części
 - `Katalog.luau` — wszystkie przedmioty, skille, strefy, zwierzaki. **`id` są stałe**; liczby stroi LOGIKA.
@@ -119,8 +119,8 @@ Cudzego pliku nie zmieniasz. Potrzebna zmiana → napisz w raporcie końcowym. N
 ## Praca na jednym komputerze
 Komputer jest obciążony: **jedno okno Studio i jeden Blender naraz.** Przed użyciem weź zamek, po użyciu oddaj:
 ```
-python -B Crycket11/narzedzia/zamek.py wez studio <KTO>      # kod 3 = zajęte, rób coś innego i wróć
-python -B Crycket11/narzedzia/zamek.py oddaj studio <KTO>
+python -B narzedzia/zamek.py wez studio <KTO>      # kod 3 = zajęte, rób coś innego i wróć
+python -B narzedzia/zamek.py oddaj studio <KTO>
 ```
 Tak samo `blender`. Zamek sam wygasa po 6 minutach; nie trzymaj go podczas pisania kodu.
 - Okno Studio: tylko `Crycket11.rbxl`, przez `narzedzia/okno.py` (`wgraj`, `luau`, `zrzut`…). Okna CatCraftia nie dotykać.

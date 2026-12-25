@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 """Zamek na wspólne narzędzia (jedno okno Studio, jeden Blender naraz).
 
-python -B Crycket11/narzedzia/zamek.py wez studio|blender <KTO>     # czeka do 40 s; kod 3 = dalej zajęte
-python -B Crycket11/narzedzia/zamek.py oddaj studio|blender <KTO>
-python -B Crycket11/narzedzia/zamek.py kto
+python -B narzedzia/zamek.py wez studio|blender <KTO>     # czeka do 40 s; kod 3 = dalej zajęte
+python -B narzedzia/zamek.py oddaj studio|blender <KTO>
+python -B narzedzia/zamek.py kto
 Zamek starszy niż 6 minut uznaje się za porzucony. Ponowne „wez” tej samej osoby go odnawia.
 """
 import json, os, sys, tempfile, time

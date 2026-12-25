@@ -1,4 +1,4 @@
--- Pisze Crycket11/narzedzia/ui_tnij3.py. Część: { obraz, x, y, szerokość, wysokość, brzegi do rozciągania }
+-- Pisze narzedzia/ui_tnij3.py. Część: { obraz, x, y, szerokość, wysokość, brzegi do rozciągania }
 return {
 	okno = { "AWindow", 0, 0, 1024, 704, { 500, 340, 500, 344 } },
 	kartaGreen = { "ACards", 4, 2, 1016, 190, { 190, 60, 60, 60 } },

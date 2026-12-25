@@ -1,4 +1,4 @@
--- Wygenerowane przez Crycket11/modele/zwierzaki.py. Trójkątów: 1490.
+-- Wygenerowane przez modele/zwierzaki.py. Trójkątów: 1490.
 -- v: 12 znaków na wierzchołek (położenie od stawu 3×2, normalna 3, barwa 3), t: 6 znaków na trójkąt. Czyta to Siatka.luau.
 return {
 	id = "sfinks", wys = 2.300, r = 1.037, zakres = 2.5, trojkaty = 1490,

@@ -46,13 +46,13 @@ Każdy strzał ma działać z każdą obroną i z obydwoma wynikami. `Skladanka.
 
 ## Podgląd bez Studio (ok. 7 s)
 ```
-LUAU=<ścieżka do luau.exe> PYTHONUTF8=1 python -B Crycket11/narzedzia/podglad/podglad_gry.py klebek tytan Gol <folder poza repo> -7,13 1.8 2.9 3.4 4.2 5.0 7.6 11.6 12.6 --roz 640x296 --kol 3
+PYTHONUTF8=1 python -B narzedzia/podglad/podglad_gry.py klebek tytan Gol <folder poza repo> -7,13 1.8 2.9 3.4 4.2 5.0 7.6 11.6 12.6 --roz 640x296 --kol 3
 ```
 `-7,13` to miejsce gracza na boisku. Sprawdź kilka: `16,4`, `0,28`, `20,-6`. Wystrój: `--strefa trawa|pustynia|candy`.
 
 Sam ekran (HUD, sklepy, plecak) też da się narysować bez Studio; przykładowa scena: `narzedzia/podglad/ekran_scena.luau`, test przycisków: `ekran_test.luau`.
 ```
-LUAU=<ścieżka do luau.exe> PYTHONUTF8=1 python -B Crycket11/narzedzia/podglad/podglad_ekranu.py <scena.luau> <folder poza repo>
+PYTHONUTF8=1 python -B narzedzia/podglad/podglad_ekranu.py <scena.luau> <folder poza repo>
 ```
 
 ## Tempo w grze

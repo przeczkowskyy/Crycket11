@@ -20,6 +20,6 @@ Wspólne dla graczy na serwerze. Cały świat to jeden korytarz między ścianam
 - Podejście do kręgu przed ladą i **E** otwiera okno. Cztery karty na stronę, reszta w dół.
 - Co trzy przedmioty inny kolor karty: zielony, niebieski, różowy, złoty.
 - Kupione buty od razu widać na łapach. Bramkę widać przy treningu.
-- Ceny i liczby: `Crycket11/zrodla/wspolne/Katalog.luau`, opis w [[Ekonomia i balans]].
+- Ceny i liczby: `zrodla/wspolne/Katalog.luau`, opis w [[Ekonomia i balans]].
 
 Buty nie dają szczęścia (poprawka Pawła z tego samego nagrania).

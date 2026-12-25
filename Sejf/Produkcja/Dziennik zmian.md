@@ -6,6 +6,12 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-25 · Claude Code u Pawła (własny folder i własne repo)
+- **Polecenie Pawła:** wszystko, co powstało dla Crycket 11, do osobnego folderu, żeby nie kolidowało z BLOCKY & CRYCKET.
+- **Jest:** folder `Crycket11` na Pulpicie z własnym repo git (27 wcześniejszych zapisów historii przeniesionych), sejfem, źródłami, grafikami, dźwiękami, szkicami strzałów, narzędziami i skillami. Zasady dla agentów są w `CLAUDE.md` i nie odsyłają już do tamtego projektu.
+- **Zmienione narzędzia:** `okno.py` i reszta liczą ścieżki od tego folderu; wgrywanie grafik i dźwięków bierze tylko okno `Crycket11.rbxl`; doszły `bieg.py` (próba w grze krok po kroku), `podglad/podglad_placu.py`, `telefon.py`, `czujka.py`.
+- **Sprawdzone:** testy serwera (55 071 dobrze, 0 źle), obrońcy, dźwięk, podgląd ekranu i placu, kompilacja wszystkich skryptów. Atlasy i modele kotków z generatorów wychodzą identyczne jak w starym folderze.
+
 ## 2026-12-25 · Claude Code u Pawła (plac z klocków w pixel arcie, na próbę)
 - **Polecenie Pawła:** „zrób jeszcze połączenie klocków i pixelartu”.
 - **Jest:** czwarty wygląd placu, w grze jako MIX i na razie widoczny po wejściu. Wszystko zbudowane z klocków, a każda ścianka klocka ma skórę z pikseli. Ziemia jest płaska, prawdziwe wypustki mają dachy, szyldy, bramy i pomnik. Miejsca i kolizje bez zmian. W Studio klawisz L przechodzi przez MIX, BRICKS, PIXEL i CANDY. Porównanie z tych samych miejsc: [[Styl i grafika]].

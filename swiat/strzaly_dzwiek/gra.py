@@ -27,7 +27,7 @@ from kiedy import nazwa, w
 from miks import SR
 
 TU = pathlib.Path(__file__).resolve().parent
-TEMPO = TU.parents[1] / "Crycket11" / "zrodla" / "pojedynek" / "Wspolne" / "Tempo.luau"
+TEMPO = TU.parents[1] / "zrodla" / "pojedynek" / "Wspolne" / "Tempo.luau"
 CEL = TU.parents[1] / "assets" / "audio" / "arkusz" / "crycket11_pojedynki.ogg"
 SPIS = TU / "gra.json"
 CISZA_PRZED = 0.40  # tyle ciszy przed każdym torem w pliku

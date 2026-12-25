@@ -1,4 +1,4 @@
--- Wygenerowane przez Crycket11/modele (modele/notatniki.py). Nie poprawiaj ręcznie.
+-- Wygenerowane przez modele (modele/notatniki.py). Nie poprawiaj ręcznie.
 return {
 	barwy = { "2F8CF0", "FFFBF0", "E6E2EE", "E8CFA0", "F0526E", "4A6FB4", "1C62C4", "FFFFFF", "173E80", "D9DEEA" },
 	siatki = {

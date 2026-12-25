@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Plansza: wycinek arkusza wzorów obok renderów. python -B Crycket11/modele/plansza.py KATALOG_RENDEROW [plik.jpg]"""
+"""Plansza: wycinek arkusza wzorów obok renderów. python -B modele/plansza.py KATALOG_RENDEROW [plik.jpg]"""
 import os
 import sys
 from PIL import Image, ImageDraw
 
 C11 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WZ = os.path.join(os.path.dirname(C11), "assets", "raw", "Crycket11")
+WZ = os.path.join(C11, "assets", "raw", "Crycket11")
 
 
 def wytnij(plik, kol, rzad, nk, nr, xs=None, ys=None):

@@ -1,4 +1,4 @@
--- Wygenerowane przez Crycket11/modele/zwierzaki_kapsula.py. Trójkątów: 5434.
+-- Wygenerowane przez modele/zwierzaki_kapsula.py. Trójkątów: 5434.
 -- v: 12 znaków na wierzchołek (położenie od stawu 3×2, normalna 3, barwa 3), t: 6 znaków na trójkąt. Czyta to Siatka.luau.
 return {
 	id = "kapsula", wys = 1.092, r = 0.624, zakres = 1.3, trojkaty = 5434,

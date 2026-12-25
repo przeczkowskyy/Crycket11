@@ -4,7 +4,7 @@
 -- tunel zegarów, a wskazówka goni piłkę i wbija ją w obronę jak młot, po jednym uderzeniu na każde tyknięcie.
 -- Gol: dwunaste tyknięcie przebija obronę, wskazówka rozbija wielki zegar za bramką, a drugi klik cofa czas (zegar się składa, piłka wraca tą samą drogą).
 -- Obrona: zegar staje minutę przed dwunastą, wskazówka odpada i leży na boisku.
--- Umowa jest w Crycket11/KONTRAKT.md. Z obrony strzał bierze tylko znacznik WODA (piłkę po golu niesie mała fala, więc leci nisko).
+-- Umowa jest w KONTRAKT.md. Z obrony strzał bierze tylko znacznik WODA (piłkę po golu niesie mała fala, więc leci nisko).
 local L = require(script.Parent.Klocki)
 local Czas = require(script.Parent.Czas)
 local U = require(script.Parent.Uklad)

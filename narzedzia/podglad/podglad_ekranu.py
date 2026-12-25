@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Podgląd ekranu gry (interfejs) bez Studio: uruchamia prawdziwe moduły Interfejs/* na namiastce GUI (gui.luau) i rysuje je z wgranych obrazów.
-LUAU=<luau.exe> PYTHONUTF8=1 python -B Crycket11/narzedzia/podglad/podglad_ekranu.py <scena.luau> <folder poza repo> [--plansza kolumny] [--tlo obraz.jpg]
+PYTHONUTF8=1 python -B narzedzia/podglad/podglad_ekranu.py <scena.luau> <folder poza repo> [--plansza kolumny] [--tlo obraz.jpg]
 Scena to kod Luau: ma `Interfejs`, `Katalog`, `Wzory`, `ekran(szer, wys, dotyk)`, `klatki(ile)` i `zdjecie("nazwa")`; przykład: ekran_scena.luau obok.
 Pokazuje układ, nachodzenie i czytelność. Nie pokazuje ruchu przycisków, świata 3D ani prawdziwych czcionek zastępczych Robloxa."""
 import json, os, subprocess, sys
@@ -9,9 +9,11 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 from functools import lru_cache
 TU = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(TU))
+from gdzie_luau import luau  # noqa: E402
 C11 = os.path.dirname(os.path.dirname(TU))
 ZR = os.path.join(C11, "zrodla")
-OBR = os.path.join(os.path.dirname(C11), "assets", "processed", "Crycket11")
+OBR = os.path.join(C11, "assets", "processed", "Crycket11")
 S = 2  # rysowanie w podwójnej wielkości
 FONTY = []
 for d in (os.path.expandvars(r"%LOCALAPPDATA%\Roblox\Versions"), r"C:\Program Files (x86)\Roblox\Versions"):
@@ -272,7 +274,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     kod = os.path.join(out, "ekran_kod.luau")
     open(kod, "w", encoding="utf-8").write(sklej(scena))
-    r = subprocess.run([os.environ.get("LUAU") or "luau", kod], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    r = subprocess.run([luau(), kod], capture_output=True, text=True, encoding="utf-8", timeout=60)
     if r.stderr or r.returncode:
         print("BŁĄD:", (r.stderr or r.stdout)[-1500:])
     zdj = []

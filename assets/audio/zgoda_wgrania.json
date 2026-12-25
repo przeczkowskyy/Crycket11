@@ -1,0 +1,41 @@
+{
+  "opis": "Zgody ludzi na wgranie plików audio do Roblox. Wpis dotyczy dokładnie jednego pliku (sha256). Dodaje je tools/roblox_upload_audio.py zgoda — tylko po wyraźnym „tak” Karola albo Pawła.",
+  "zgody": [
+    {
+      "plik": "assets/audio/arkusz/strzaly_kotka.ogg",
+      "sha256": "e4797a2c226f4a0cc4dd5c5f2112f09c010f3ce5178dfc4e76afb32ef9ced4c2",
+      "kto": "Paweł",
+      "kiedy": "2026-12-24 18:21",
+      "dlugosc_s": 43.6
+    },
+    {
+      "plik": "assets/audio/arkusz/strzaly_kotka_glos.ogg",
+      "sha256": "b8b0ac093434e181fbdd9c469d7f7a7cea716c71d2cc85a491bbb8efe24fdf05",
+      "kto": "Paweł",
+      "kiedy": "2026-12-24 18:47",
+      "dlugosc_s": 43.6
+    },
+    {
+      "plik": "assets/audio/arkusz/pojedynek.ogg",
+      "sha256": "77ac3d36e5db736cc74c45d090b8e0050b301f3137c2865954fe7d7e8f600f12",
+      "kto": "Paweł",
+      "kiedy": "2026-12-24 19:14",
+      "dlugosc_s": 34.0
+    },
+    {
+      "plik": "assets/audio/arkusz/kotki_komplet.ogg",
+      "sha256": "f445a99c03500f52de59e684236bb64266b1a85a224ddd77faf9e4fb84561cae",
+      "kto": "Paweł",
+      "kiedy": "2026-12-24 22:23",
+      "dlugosc_s": 111.6
+    },
+    {
+      "plik": "assets/audio/arkusz/crycket11_pojedynki.ogg",
+      "sha256": "6650bff8abcbebea99c9b0f6b28f7860f3dbaac652b0fdac16781a2bfbac44d9",
+      "kto": "Paweł",
+      "kiedy": "2026-12-25 04:45",
+      "dlugosc_s": 153.15,
+      "podstawa": "stała zgoda Pawła na dźwięki Crycket 11 z 25.12.2026 (Crycket11/CLAUDE.md); wpis zrobił agent"
+    }
+  ]
+}

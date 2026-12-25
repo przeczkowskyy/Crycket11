@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 """Obrazki placu z klocków w pixel arcie: jeden atlas rysowany w kodzie (własne wzory, bez cudzych grafik).
 
-python -B Crycket11/narzedzia/mieszanka_atlas.py [--podglad <plik.png>]
+python -B narzedzia/mieszanka_atlas.py [--podglad <plik.png>]
   → assets/processed/Crycket11/C11AMix.png              (1024 × 1024, każdy piksel powiększony 4 razy bez wygładzania)
-  → Crycket11/zrodla/wspolne/MieszankaAtlas.luau        (gdzie leży każdy obrazek i która barwa klocka ma którą skórę)
+  → zrodla/wspolne/MieszankaAtlas.luau        (gdzie leży każdy obrazek i która barwa klocka ma którą skórę)
 Potem: tools/asset_wgraj_serie.py C11AMix, a numer obrazu wpisuje się w Mieszanka.luau (OBRAZ).
 Kwiaty, kępy, siatka bramki i flaga są takie same jak w pikselowym placu; skóry klocków zaczynają się od KLOCEK Z PIKSELOWĄ SKÓRĄ.
 Nowa barwa klocka: dopisz wiersz w SKORY (nazwa, rampa, materiał p/d/l/k/c/t/f, który ton jest bazą, przesunięcie klucza barwy).
@@ -15,7 +15,7 @@ from PIL import Image
 
 TU = os.path.dirname(os.path.abspath(__file__))
 C11 = os.path.dirname(TU)
-WY = os.path.join(os.path.dirname(C11), "assets", "processed", "Crycket11", "C11AMix.png")
+WY = os.path.join(C11, "assets", "processed", "Crycket11", "C11AMix.png")
 LUA = os.path.join(C11, "zrodla", "wspolne", "MieszankaAtlas.luau")
 S, BOK, G, N = 4, 256, 2, 16  # powiększenie, bok atlasu w pikselach, zapas, bok pola
 

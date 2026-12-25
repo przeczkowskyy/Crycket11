@@ -1,4 +1,4 @@
--- Składa pojedynek z trzech folderów: Wspolne + Ataki/<strzał> + Obrony/<obrona> (umowa: Crycket11/KONTRAKT.md).
+-- Składa pojedynek z trzech folderów: Wspolne + Ataki/<strzał> + Obrony/<obrona> (umowa: KONTRAKT.md).
 -- Każda para to świeży klon, więc moduły nie pamiętają poprzedniego wyniku, a nazwa „…Gol” albo „…Obrona” ustala wynik (Czas.luau).
 local Pojedynek = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek")
 local S = {}

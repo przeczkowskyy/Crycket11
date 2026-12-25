@@ -1,6 +1,6 @@
 --!native
 --!optimize 2
--- Siatki zwierzaków z Dane/*.luau (zapis: Crycket11/modele/zwierzaki_bryly.py): gładkie normalne i barwa na każdym wierzchołku.
+-- Siatki zwierzaków z Dane/*.luau (zapis: modele/zwierzaki_bryly.py): gładkie normalne i barwa na każdym wierzchołku.
 -- Każdy kształt w danym wariancie buduje się raz; potem jest kopiowany. Wariant to inne barwy wierzchołków i jeden mały
 -- wspólny obrazek (połysk złota, płynąca tęcza, migotanie diamentu), więc ruch barw kosztuje tyle samo dla 1 i dla 60 zwierzaków.
 local AssetService = game:GetService("AssetService")

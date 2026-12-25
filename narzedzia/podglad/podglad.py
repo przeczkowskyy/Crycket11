@@ -1,9 +1,11 @@
 """Wspólna część podglądu poza Studio: składa parę modułów z namiastką API (rbx.luau) i uruchamia Luau CLI. Uruchamiaj podglad_gry.py.
-Potrzebny program luau (github.com/luau-lang/luau, wydanie) w PATH albo w zmiennej LUAU."""
-import os, subprocess
+Program luau: narzedzia/bin/luau.exe albo zmienna LUAU."""
+import os, subprocess, sys
 TU = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(TU))
+from gdzie_luau import luau as gdzie  # noqa: E402
 P = os.path.join(os.path.dirname(os.path.dirname(TU)), "zrodla", "pojedynek")
-LUAU = os.environ.get("LUAU") or "luau"
+LUAU = gdzie()
 
 
 def pliki(atak, obrona):  # tak samo składa parę Skladanka.luau: wspólne, potem strzał, potem obrona

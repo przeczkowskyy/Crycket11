@@ -241,7 +241,7 @@ class Model:
             for x in t:
                 if x[3] not in barwy:
                     barwy.append(x[3])
-        out = ["-- Wygenerowane przez Crycket11/modele (%s). Nie poprawiaj ręcznie." % naglowek,
+        out = ["-- Wygenerowane przez modele (%s). Nie poprawiaj ręcznie." % naglowek,
                "return {", "\tbarwy = { %s }," % ", ".join('"%s"' % b for b in barwy)]
         if dodatkowo:
             out.append("\t" + dodatkowo)

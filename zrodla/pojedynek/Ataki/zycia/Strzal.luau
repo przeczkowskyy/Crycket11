@@ -2,7 +2,7 @@
 --!optimize 2
 -- STRZAŁ „NINE LIVES”: dziewięć ognistych duchów wpada w piłkę, kometa z dziewięcioma ogonami, płonąca łapa na planszy.
 -- Po golu łapa wbija piłkę do siatki i zostaje jako odcisk nad bramką, po obronie ogień gaśnie i wyskakują obrażone duchy.
--- Umowa jest w Crycket11/KONTRAKT.md. Z obrony strzał bierze tylko lapy(t) i znacznik WODA (woda: duchy mokną, a piłkę po golu niesie fala).
+-- Umowa jest w KONTRAKT.md. Z obrony strzał bierze tylko lapy(t) i znacznik WODA (woda: duchy mokną, a piłkę po golu niesie fala).
 local L = require(script.Parent.Klocki)
 local S = require(script.Parent.Siatki)
 local Czas = require(script.Parent.Czas)

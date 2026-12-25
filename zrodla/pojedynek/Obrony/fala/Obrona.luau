@@ -2,7 +2,7 @@
 --!optimize 2
 -- OBRONA „TIDAL CLAW”: bramkarz wyciąga rękawice do księżyca, zza bramki wyrasta fala, a jej grzywa jest kocią łapą, która łapie piłkę.
 -- Po obronie łapa zamyka się na piłce, opada i niesie bramkarza jak deskę; po golu pęka, a bramkarz dostaje wiadrem wody.
--- Umowa jest w Crycket11/KONTRAKT.md. Obrona nie wie, co leci: bierze tylko położenie piłki (r.p).
+-- Umowa jest w KONTRAKT.md. Obrona nie wie, co leci: bierze tylko położenie piłki (r.p).
 local L = require(script.Parent.Klocki)
 local S = require(script.Parent.Siatki)
 local Czas = require(script.Parent.Czas)

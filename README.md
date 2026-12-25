@@ -5,7 +5,7 @@ Osobna gra na Roblox (pomysł Pawła, 24–25.12.2026). Rudy kotek trenuje kopni
 Opis gry, zadania i decyzje: sejf Obsidian [`Sejf/`](Sejf/00%20Start.md). Status: gra w Studio, **nieopublikowana**. Niczego nie zmienia w BLOCKY & CRYCKET.
 
 ## Jak zagrać
-Otwórz `Crycket11/Crycket11.rbxl` w Studio i naciśnij Play.
+Otwórz `Crycket11.rbxl` w Studio i naciśnij Play.
 
 | Co | Klawiatura | Pad | Dotyk |
 |---|---|---|---|
@@ -33,7 +33,15 @@ Gol pada, gdy siła dorównuje liczbie nad bramkarzem. Szczęście decyduje, jak
 - `narzedzia/podglad/podglad_gry.py` — podgląd skilla bez Studio. `ui_tnij3.py` — cięcie arkuszy UI na atlasy.
 - `odlozone/` — dawne osobne światy skilli, już nieużywane.
 
-Plik `.rbxl` nie jest w repozytorium: `rojo build Crycket11 -o Crycket11/Crycket11.rbxl`.
+- `narzedzia/bieg.py` — próba w działającej grze krok po kroku (klawisze, kliknięcia, kamera, pomiary); `telefon.py` — udawany telefon w Studio; `czujka.py` — czeka, aż Paweł skończy grać.
+- `narzedzia/podglad/podglad_ekranu.py`, `podglad_placu.py`, `podglad_notatnik.py`, `podglad_kapsuly.py` — ekran, plac, notatnik i kapsuła narysowane bez Studio.
+- `swiat/` — szkice, z których powstały strzały, obrony i dźwięki (`strzaly_dzwiek/README.md`); `swiat/ogladarka` pokazuje je razem w jednym pliku Studio (`tools/szkic_vfx.py`).
+- `tools/` — Studio z terminala, rejestr grafik (`assets/manifest.json`), wgrywanie grafik i dźwięków do Roblox.
+
+Plik `.rbxl` nie jest w repozytorium: `rojo build . -o Crycket11.rbxl`. Program `luau` do testów: `narzedzia/bin/` (też lokalnie); skąd go wziąć, mówi `narzedzia/gdzie_luau.py`.
+
+## Skąd ten folder
+Do 25.12.2026 gra leżała w repo BLOCKY & CRYCKET jako `Crycket11/`. Historia zmian jest przeniesiona. Szkice strzałów zostały też tam, jako wzór dla efektów tamtej gry; rozwijamy je tylko tutaj.
 
 ## Pułapki
 - U gracza może istnieć naraz tylko 8 edytowalnych siatek (w trybie Edit limitu nie ma). Siatki bierz z `L.siatka()` w `Klocki.luau`, nie wprost z `AssetService`.

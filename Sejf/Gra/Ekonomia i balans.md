@@ -4,7 +4,7 @@ tags: [gra, balans]
 ---
 # Ekonomia i balans
 
-Jedyne źródło liczb: `Crycket11/zrodla/wspolne/Katalog.luau`. Tu jest cel i wynik, a nie kopia tabel.
+Jedyne źródło liczb: `zrodla/wspolne/Katalog.luau`. Tu jest cel i wynik, a nie kopia tabel.
 
 ## Cel tempa
 | Kiedy | Co |
@@ -54,4 +54,4 @@ Od 5 do 20, po jednym za monety. Szóste wypada ok. 6. minuty, dziesiąte ok. 15
 - **Trening leci sam,** więc zostawiona gra nabija siłę.
 - Między trawą a pustynią ceny skaczą ok. 25 razy, bo tak skacze dochód.
 
-Powtórzenie: `python -B Crycket11/narzedzia/balans/uruchom.py symulacja` (wymaga zmiennej `LUAU` ze ścieżką do `luau.exe`).
+Powtórzenie: `python -B narzedzia/balans/uruchom.py symulacja` (wymaga zmiennej `LUAU` ze ścieżką do `luau.exe`).

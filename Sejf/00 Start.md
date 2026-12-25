@@ -20,17 +20,17 @@ Osobna gra na Roblox, nie część BLOCKY & CRYCKET. Ten sejf jest jej mózgiem:
 - [[Ekonomia i balans]] — liczby i tempo
 
 ## Wygląd
-- [[Styl i grafika]] — arkusze, modele, interfejs
+- [[Styl i grafika]] — styl MIX, arkusze, modele, interfejs
 - [[Ekrany]] — HUD, sklepy, ekwipunek
 
 ## Technika
 - [[Umowa agentów]] — kto które pliki robi i jak moduły się łączą
 - [[Zapis i serwer]]
-- Zasady skilli: plik `Crycket11/KONTRAKT.md`
+- Zasady skilli: plik `KONTRAKT.md`
 
 ## Produkcja
 - [[Zadania]] · [[Rejestr decyzji]] · [[Pytania otwarte]] · [[Dziennik zmian]]
-- [[Polecenie Pawła 25.12.2026]] — oryginalny opis gry
+- [[Polecenie Pawła 25.12.2026]] — oryginalny opis gry; [[Decyzja Pawła o stylu 25.12.2026]] — cała gra w MIX
 
 ## Statusy
 - `polecenie` — tak powiedział Paweł albo Karol; robimy.

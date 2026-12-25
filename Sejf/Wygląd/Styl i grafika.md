@@ -4,10 +4,10 @@ tags: [wygląd]
 ---
 # Styl i grafika
 
-Candy Sky: gładkie, błyszczące, grube kształty jak zabawki, czyste plamy barw, ciemnogranatowy obrys na grafikach.
+**Cała gra ma styl MIX: klocki, a na każdej ściance piksele** (C-08, Paweł 25.12.2026). Kotki zostają takie, jakie są.
 
-## Styl do wyboru (czeka na Pawła)
-Plac startowy stoi w czterech wyglądach, w Studio przełącza je klawisz L. Wybrany styl obejmie potem całą grę.
+## Cztery wyglądy, z których Paweł wybrał MIX
+Plac startowy stoi w czterech wyglądach, w Studio przełącza je klawisz L.
 
 ![[Cztery wyglądy placu.jpg]]
 

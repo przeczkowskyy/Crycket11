@@ -1,7 +1,7 @@
 """Podgląd otwierania notatnika poza Studio: kotek, książka, kamera i napisy z tych samych modułów co w grze.
-python -B Crycket11/narzedzia/podglad/podglad_notatnik.py <folder poza repo> <notes1|notes2|notes3> <strój> <skill> czasy... [--roz SZERxWYS] [--kol n] [--kat stopnie] [--szansa n] [--odp s] [--but id] [--kamera x,y,z,x,y,z] [--ruch 0-1] [--zamknij s] [--bez-ui]
+python -B narzedzia/podglad/podglad_notatnik.py <folder poza repo> <notes1|notes2|notes3> <strój> <skill> czasy... [--roz SZERxWYS] [--kol n] [--kat stopnie] [--szansa n] [--odp s] [--but id] [--kamera x,y,z,x,y,z] [--ruch 0-1] [--zamknij s] [--bez-ui]
 czasy mogą być zakresem od:do:co, np. 0:5.1:0.3. --odp: po ilu sekundach odpowiada serwer. --kamera: własny kadr w układzie kotka (skąd, na co).
-Czas ujemny: chwila przed otwarciem, notatnik pod pachą (z --ruch kotek biegnie). Potrzebny program luau (zmienna LUAU) i node."""
+Czas ujemny: chwila przed otwarciem, notatnik pod pachą (z --ruch kotek biegnie). Potrzebny node i program luau (narzedzia/bin)."""
 import json, math, os, re, subprocess, sys, time
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -9,7 +9,7 @@ TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU)
 import podglad as P
 Z = os.path.dirname(P.P)
-REPO = os.path.dirname(os.path.dirname(Z))
+REPO = os.path.dirname(Z)
 GRAF = os.path.join(REPO, "assets", "processed", "Crycket11")
 BANERY = {"baner_dzwiek": "BanerDzwiek", "baner_klebek": "BanerKlebek", "baner_czas": "BanerCzas", "baner_zycia": "BanerZycia", "baner_smok": "BanerSmok"}
 

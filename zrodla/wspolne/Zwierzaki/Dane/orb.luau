@@ -1,4 +1,4 @@
--- Wygenerowane przez Crycket11/modele/zwierzaki_kapsula.py. Trójkątów: 554.
+-- Wygenerowane przez modele/zwierzaki_kapsula.py. Trójkątów: 554.
 -- v: 12 znaków na wierzchołek (położenie od stawu 3×2, normalna 3, barwa 3), t: 6 znaków na trójkąt. Czyta to Siatka.luau.
 return {
 	id = "orb", wys = 1.000, r = 0.510, zakres = 1.3, trojkaty = 554,

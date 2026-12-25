@@ -548,7 +548,7 @@ def luau(z, w, opis="", zakres=2.5):
     il = sum(len(x[3]) for x in w.values())
     P = np.vstack([x[0] + z.staw(n) for n, x in w.items()])
     r = float(np.quantile(np.hypot(P[:, 0], P[:, 2]), 0.93))
-    o = ["-- Wygenerowane przez Crycket11/modele/zwierzaki.py%s. Trójkątów: %d." % (opis, il),
+    o = ["-- Wygenerowane przez modele/zwierzaki.py%s. Trójkątów: %d." % (opis, il),
          "-- v: 12 znaków na wierzchołek (położenie od stawu 3×2, normalna 3, barwa 3), t: 6 znaków na trójkąt. Czyta to Siatka.luau.",
          "return {", '\tid = "%s", wys = %.3f, r = %.3f, zakres = %s, trojkaty = %d,' % (z.id, z.wys, r, zakres, il), "\tkosci = {"]
     for n, ro, p in z.kosci:

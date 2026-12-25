@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Buduje siatki (i opcjonalnie rendery do planszy). Uruchamiać w Blenderze bez okna:
 
-blender -b --factory-startup --python Crycket11/modele/zbuduj.py -- [--tylko but01,bramka01] [--render KATALOG] [--nie-zapisuj]
-Potem plansza: python -B Crycket11/modele/plansza.py KATALOG
+blender -b --factory-startup --python modele/zbuduj.py -- [--tylko but01,bramka01] [--render KATALOG] [--nie-zapisuj]
+Potem plansza: python -B modele/plansza.py KATALOG
 """
 import math
 import os

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Tnie arkusze pełnej gry (assets/raw/Crycket11/gra1…gra5) na kilka wspólnych obrazów, żeby telefon pobierał mało plików.
 
-python -B Crycket11/narzedzia/ui_tnij3.py     # zapisuje assets/processed/Crycket11/C11A*.png, Crycket11/zrodla/wspolne/Atlas.luau i podgląd
+python -B narzedzia/ui_tnij3.py     # zapisuje assets/processed/Crycket11/C11A*.png, zrodla/wspolne/Atlas.luau i podgląd
 Atlas.luau mówi, gdzie w obrazie leży każda część: { obraz, x, y, szerokość, wysokość, { lewy, górny, prawy, dolny brzeg do rozciągania } }.
 """
 import os, subprocess, sys
@@ -10,9 +10,9 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-KORZEN = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+KORZEN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW, WY = os.path.join(KORZEN, "assets", "raw", "Crycket11"), os.path.join(KORZEN, "assets", "processed", "Crycket11")
-LUA = os.path.join(KORZEN, "Crycket11", "zrodla", "wspolne", "Atlas.luau")
+LUA = os.path.join(KORZEN, "zrodla", "wspolne", "Atlas.luau")
 SIATKI = {  # arkusz: (nazwa obrazu, kolumny, rzędy, bok komórki, nazwy)
     "gra1_buty": ("C11ABoots", 4, 3, 256, ["but%02d" % i for i in range(1, 13)]),
     "gra2_bramki": ("C11AGoals", 3, 3, 340, ["bramka%02d" % i for i in range(1, 10)]),
@@ -230,7 +230,7 @@ def main():
             w.update(r)
     w["kafel"] = ["C11ATile", 0, 0, 256, 256, [74, 74, 74, 80]]  # ten obraz nie pochodzi z arkuszy: jasny kafelek do barwienia i biała obwódka
     w["kafelO"] = ["C11ATile", 256, 0, 256, 256, [80, 80, 80, 80]]
-    lin = ["-- Pisze Crycket11/narzedzia/ui_tnij3.py. Część: { obraz, x, y, szerokość, wysokość, brzegi do rozciągania }", "return {"]
+    lin = ["-- Pisze narzedzia/ui_tnij3.py. Część: { obraz, x, y, szerokość, wysokość, brzegi do rozciągania }", "return {"]
     for k, v in w.items():
         lin.append('\t%s = { "%s", %d, %d, %d, %d%s },' % (k, v[0][3:], *v[1:5], ", { %d, %d, %d, %d }" % tuple(v[5]) if len(v) > 5 else ""))
     open(LUA, "w", encoding="utf8", newline="\n").write("\n".join(lin + ["}", ""]))
@@ -240,7 +240,7 @@ def main():
         im = Image.open(os.path.join(WY, n + ".png"))
         t.paste(im, ((i % 2) * 1040, (i // 2) * 1030), im)
         subprocess.run([sys.executable, os.path.join(KORZEN, "tools", "manifest.py"), "upsert", n, "category=button", "status=processed", "processed=assets/processed/Crycket11/%s.png" % n,
-                        "usage=Crycket 11: UI pełnej gry z arkuszy z 25.12.2026, Crycket11/narzedzia/ui_tnij3.py"], cwd=KORZEN, check=True, stdout=subprocess.DEVNULL)
+                        "usage=Crycket 11: UI pełnej gry z arkuszy z 25.12.2026, narzedzia/ui_tnij3.py"], cwd=KORZEN, check=True, stdout=subprocess.DEVNULL)
         print(n, im.size, os.path.getsize(os.path.join(WY, n + ".png")) // 1024, "KB")
     t.crop((0, 0, 2080, 1030 * ((len(ob) + 1) // 2))).resize((1300, 644 * ((len(ob) + 1) // 2))).save(os.path.join(WY, "_podglad3.jpg"), quality=88)
 

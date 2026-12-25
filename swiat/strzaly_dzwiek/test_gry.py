@@ -20,7 +20,7 @@ import miks
 from miks import SR
 
 TU = pathlib.Path(__file__).resolve().parent
-ZR = TU.parents[1] / "Crycket11" / "zrodla"
+ZR = TU.parents[1] / "zrodla"
 ATAKI, OBRONY = ("dzwiek", "zycia", "smok", "czas", "klebek", "zwykly"), ("twierdza", "fala", "tytan", "zwykla")
 ODTWARZACZE, ROZRUCH = 5, 0.16
 KOTKI = TU.parents[1] / "assets" / "audio" / "arkusz" / "kotki_komplet.ogg"

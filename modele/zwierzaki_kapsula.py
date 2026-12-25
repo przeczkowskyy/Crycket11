@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Kapsuła z piłki, kula orbu i znak zapytania na sylwetkę zwierzaka.
 
-    blender -b --factory-startup --python-exit-code 1 --python Crycket11/modele/zwierzaki_kapsula.py -- [--plansza <folder poza repo>] [--stara <stary kapsula.luau>]
+    blender -b --factory-startup --python-exit-code 1 --python modele/zwierzaki_kapsula.py -- [--plansza <folder poza repo>] [--stara <stary kapsula.luau>]
 Wynik: Zwierzaki/Dane/kapsula.luau (kula o średnicy 1, łaty tam, gdzie w Siatki.pilka: zwykłą piłkę można podmienić bez skoku), orb.luau, a z --znak także znak.luau.
 
 Kapsuła to piłka-kotek: wypukłe łaty, dwie połówki z grubymi złotymi krawędziami (razem robią pas), kocie uszy na wieku, skobel z różową łapką,

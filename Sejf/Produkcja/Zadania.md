@@ -4,15 +4,25 @@ tags: [produkcja]
 ---
 # Zadania
 
-## Teraz: uwagi po drugim graniu ([[Uwagi Pawła po drugim graniu 25.12.2026]])
+## Teraz: cała gra w stylu MIX ([[Decyzja Pawła o stylu 25.12.2026]])
+Klocki w pixel arcie, jak plac startowy. **Kotków nie ruszamy:** gracz, bramkarze, obrońcy, sprzedawcy.
+- [ ] Trzy plansze: łąka, pustynia, candy, z bramkami, trybunami i przejściami
+- [ ] Nowe UI: wszystkie przyciski, ikony, okna, sklepy, plecak, paski, notatnik, wynik, panel admina
+- [ ] Pięć strzałów i zwykłe kopnięcie
+- [ ] Trzy obrony i zwykła obrona
+- [ ] Modele: buty, bramki, notatniki, zwierzaki, kapsuła, piłka
+- [ ] Próba całości w Studio, także na małym telefonie
+- [ ] Obejrzenie przez Pawła
+
+## Uwagi po drugim graniu ([[Uwagi Pawła po drugim graniu 25.12.2026]])
 **Kolejność ustalił Paweł:** najpierw plac na próbę w stylu klocków, potem jego decyzja, potem reszta.
 - [x] Plac startowy w stylu klocków, na próbę, z przełącznikiem wyglądu (klawisz L) ✅ 2026-12-25
 - [x] Ten sam plac w pixel arcie, do porównania (Paweł, czat 25.12.2026) — gotowy 25.12, w grze jako PIXEL
 - [x] Czwarty wygląd: klocki połączone z pixel artem, do porównania (Paweł, czat 25.12.2026) — gotowy 25.12, w grze jako MIX
-- [ ] Decyzja Pawła: klocki, pixel art, mieszanka czy zostaje cukierkowy; dopiero potem przebudowa całej gry
+- [x] Decyzja Pawła: MIX na całą grę ✅ 2026-12-25
 - [x] Panel admina: monety, siła, skille i każda animacja na życzenie (klawisz P) ✅ 2026-12-25
 
-Po decyzji, niezależnie od niej:
+Reszta uwag:
 - [ ] Plac podobny do łąki, szersze zagrody, większe zwierzaki; zmieszczą się też te największe
 - [ ] Ekwipunek pokazuje tylko zdobyte skille
 - [ ] Pasek poziomu: okrągłe rogi, z lewej level, z prawej postęp, na przykład 1/10

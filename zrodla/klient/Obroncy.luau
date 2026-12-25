@@ -6,7 +6,7 @@
 --   local s = Obroncy.nowe(rodzic, strefa)                  strefa: id z Katalog.STREFY; koty budują się w tle
 --   s:ustaw(t, dt, { p, v, pilka, ma }) → nil | { co = "wybita", v = Vector3 } | { co = "wykopana" }     wszystko w układzie boiska
 --   s:reset()  s:pokaz(tak)  s:usun()
--- Część z logiką liczy na zwykłych liczbach i nie dotyka gry, więc test Crycket11/narzedzia/obroncy_test/uruchom.py uruchamia dokładnie ten kod.
+-- Część z logiką liczy na zwykłych liczbach i nie dotyka gry, więc test narzedzia/obroncy_test/uruchom.py uruchamia dokładnie ten kod.
 local O = {}
 local sin, cos, max, min, exp, abs, sqrt, pi = math.sin, math.cos, math.max, math.min, math.exp, math.abs, math.sqrt, math.pi
 
