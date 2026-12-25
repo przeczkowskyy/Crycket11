@@ -47,11 +47,16 @@ Oryginały w pełnym rozmiarze leżą na komputerze Pawła w `assets/raw/Crycket
 - Ziemia i murawa: płaskie, dwa spokojne pasy, linie schodkami. Ozdoby stoją poza murawą.
 - Trzy strefy różnią się barwą i jednym wielkim znakiem widocznym z daleka: łąka (zieleń, wiatrak i stodoła), pustynia (piasek i turkus, piramida), candy (róż i lila, tęcza).
 - Szyldy: granatowa tablica w ramce z klocków, kremowe litery z małych klocków.
+- **Każda barwa siedzi w obrazku albo w wierzchołkach.** Roblox nie miesza `Part.Color` z obrazkiem na siatce: barwiona kopia wychodzi w grze biała (zmierzone 25.12). Odmiana barwy to osobny wzór ze skórą z atlasu. Podgląd poza Studio liczy to już tak samo.
+- **Nastroje skilli mają własne obrazki.** Każda strefa ma atlas w trzech wersjach: dzień, noc (Galaxy Yarn i inne) i papier (Inkborn Dragon). Robi je `nastroje()` w `rysuj.py`, a boisko podmienia je, gdy przechodzi fala. Bramka i piłka zostają w nocy jasne.
+- Ekran startowy czeka na obrazki świata (najwyżej 6 s), bo bez obrazka klocki są szare. Przed jego odsłonięciem powstaje tylko plac i łąka; reszta w tle.
 - Między bramką a wejściem następnego pasa nic nie zasłania kotka: przy |x| < 28 i z od 47 do 72 najwyżej 2,5 studa.
 
 ## Modele
 - Duża głowa, duże oczy 2 × 3 kostki z jednym jasnym pikselem, różowe policzki, mały pyszczek.
 - Wariant (gold, rainbow, diamond) to te same kostki w innych barwach i ruchomy obrazek cegiełek.
+- Spoiny na modelach są słabe, żeby nie kłóciły się z rysunkiem. Kartki notatników i twarze ich nie mają.
+- Biały odblask w oku musi stać na ciemnym tle ze wszystkich stron, inaczej z daleka oko wygląda na puste.
 
 ## Strzały i obrony
 - Czas, kamera, kotki i dźwięki zostają takie, jakie są. Zmienia się to, z czego zrobiony jest efekt.

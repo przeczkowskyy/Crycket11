@@ -6,11 +6,11 @@ tags: [produkcja]
 
 ## Teraz: cała gra w stylu MIX ([[Decyzja Pawła o stylu 25.12.2026]])
 Klocki w pixel arcie, jak plac startowy. **Kotków nie ruszamy:** gracz, bramkarze, obrońcy, sprzedawcy.
-- [ ] Trzy plansze: łąka, pustynia, candy, z bramkami, trybunami i przejściami
+- [x] Trzy plansze: łąka, pustynia, candy, z bramkami, trybunami i przejściami ✅ 2026-12-25
 - [ ] Nowe UI: wszystkie przyciski, ikony, okna, sklepy, plecak, paski, notatnik, wynik, panel admina
 - [ ] Pięć strzałów i zwykłe kopnięcie
 - [ ] Trzy obrony i zwykła obrona
-- [ ] Modele: buty, bramki, notatniki, zwierzaki, kapsuła, piłka
+- [x] Modele: buty, bramki, notatniki, zwierzaki, kapsuła, piłka ✅ 2026-12-25
 - [ ] Próba całości w Studio, także na małym telefonie
 - [ ] Obejrzenie przez Pawła
 
@@ -23,7 +23,7 @@ Klocki w pixel arcie, jak plac startowy. **Kotków nie ruszamy:** gracz, bramkar
 - [x] Panel admina: monety, siła, skille i każda animacja na życzenie (klawisz P) ✅ 2026-12-25
 
 Reszta uwag:
-- [ ] Plac podobny do łąki, szersze zagrody, większe zwierzaki; zmieszczą się też te największe
+- [x] Plac podobny do łąki, szersze zagrody, większe zwierzaki; zmieszczą się też te największe ✅ 2026-12-25
 - [x] Ekwipunek pokazuje tylko zdobyte skille ✅ 2026-12-25
 - [x] Pasek poziomu: okrągłe rogi, z lewej level, z prawej postęp, na przykład 1/10 ✅ 2026-12-25
 - [x] Głowa kotka na pierwszej arenie przed pierwszym strzałem: usunięta 25.12

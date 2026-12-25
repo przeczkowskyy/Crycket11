@@ -25,4 +25,6 @@ Liczba na start to `propozycja`: Paweł powiedział „na początek masz max 10�
 
 Gdy zagroda i plecak są pełne, najsłabszy zwierzak sprzedaje się sam, a gracz widzi za ile.
 
+Zwierzaki stoją w zagrodzie w swojej wielkości (`K.ROZMIARY` w Katalogu). Gdy nie mieszczą się bez ścisku, maleją wszystkie razem: dwadzieścia kolosalnych do ok. 85%.
+
 Inni gracze widzą zagrodę, więc duży i rzadki zwierzak jest powodem do dumy.

@@ -36,8 +36,8 @@ Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 | **MAPA** | `wspolne/LobbyDane`, `Lobby`, `Boisko`, `BoiskoDane`, `Swiat` (nowy), `Strefy/*` |
 | **LOGIKA** | `wspolne/Katalog`, `wspolne/Wzory`, `serwer/**`, `narzedzia/balans/**` |
 | **EKRAN** | `klient/Interfejs/{init,Hud,Okna,Pokaz,Baza}`, `wspolne/{Atlas,Grafiki}` (bez banerów) |
-| **NOTATNIK** | `klient/Interfejs/Ksiega`, `klient/Notatnik` (nowy), `klient/Rzeczy`, `wspolne/Postac`, `modele/notatniki.py`, `wspolne/Modele/Notatniki/*` |
-| **KAPSULA** | `klient/Otwieranie`, `wspolne/Zwierzaki/**`, `modele/zwierzaki*.py` |
+| **NOTATNIK** | `klient/Interfejs/Ksiega`, `klient/Notatnik` (nowy), `klient/Rzeczy`, `wspolne/Postac`, `modele/kostki_notatniki.py`, `wspolne/Modele/Notatniki/*` |
+| **KAPSULA** | `klient/Otwieranie`, `wspolne/Zwierzaki/**`, `modele/kostki_{zwierzaki,laka,candy}.py` |
 | **DZWIEK** | `klient/Dzwiek`, `swiat/strzaly_dzwiek/**` |
 | **sesja główna** | `klient/init.client`, `Inni`, `Trening`, `Podpowiedzi`, `Aura`, `Obroncy`, banery skilli, złożenie, dokumenty, git |
 
@@ -83,7 +83,7 @@ Gdy w oknie gra Paweł, `okno.py` kończy się **kodem 4** i niczego nie rusza. 
 | **MAPA** | `wspolne/LobbyDane.luau`, `wspolne/Lobby.luau`, `wspolne/Boisko.luau`, `wspolne/BoiskoDane.luau`, `wspolne/Strefy/*.luau` |
 | **LOGIKA** | `wspolne/Katalog.luau` (liczby), `wspolne/Wzory.luau`, `serwer/**`, `narzedzia/balans/**` |
 | **MODELE** | `modele/*.py`, `wspolne/Modele/**` (oprócz `init.luau`) |
-| **ZWIERZAKI** | `modele/zwierzaki*.py`, `wspolne/Zwierzaki/**`, `klient/Otwieranie.luau` |
+| **ZWIERZAKI** | `modele/kostki_{zwierzaki,laka,candy}.py`, `wspolne/Zwierzaki/**`, `klient/Otwieranie.luau` |
 | **MECZ** | `pojedynek/Ataki/zwykly/**`, `pojedynek/Obrony/zwykla/**`, `klient/Obroncy.luau`, `wspolne/Skladanka.luau`, `pojedynek/Wspolne/**` |
 | **sesja główna** | `klient/init.client.luau`, `klient/Interfejs*`, trening, notatnik, okna, grafiki, złożenie całości, dokumenty, git |
 
