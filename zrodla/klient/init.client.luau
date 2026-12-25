@@ -32,7 +32,7 @@ local Liczby = require(Crycket:WaitForChild("Liczby"))
 local Skladanka = require(Crycket:WaitForChild("Skladanka"))
 local Postac = require(Crycket:WaitForChild("Postac"))
 local Boisko = require(Crycket:WaitForChild("Boisko"))
-local Plac = require(Crycket:WaitForChild("Plac")) -- lobby w dwóch wyglądach: klocki i cukierkowe
+local Lobby = require(Crycket:WaitForChild("Lobby"))
 local Swiat = require(Crycket:WaitForChild("Swiat"))
 local Mieszanka = require(Crycket:WaitForChild("Mieszanka")) -- od razu, bo pobiera obrazki klocków
 Mieszanka.szybko(true)
@@ -1014,7 +1014,7 @@ end
 aura = Aura.nowa(workspace)
 Dzwiek.cisza()
 -- Silnik zamienia siatki na części w stałym tempie (ok. 40 na sekundę), więc przed odsłonięciem ekranu powstaje tylko to, co widać ze startu.
-lobby = Plac.nowe(workspace)
+lobby = Lobby.nowe(workspace)
 local laka = Boisko.nowe(workspace, Katalog.STREFY[1].id)
 st = Stan.czekaj()
 lobby:mojaZagroda(st.nrZagrody)

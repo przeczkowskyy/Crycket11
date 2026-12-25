@@ -31,7 +31,7 @@ Gol pada, gdy siła dorównuje liczbie nad bramkarzem. Szczęście decyduje, jak
 - `narzedzia/okno.py` — wgranie źródeł do otwartego okna, Play, zrzuty; `zamek.py` — kto teraz używa Studio albo Blendera.
 - `narzedzia/balans/uruchom.py` — testy serwera (`testy`) i symulacja tempa gry (`symulacja`), bez Studio.
 - `narzedzia/podglad/podglad_gry.py` — podgląd skilla bez Studio. `ui_tnij3.py` — cięcie arkuszy UI na atlasy.
-- `odlozone/` — dawne osobne światy skilli, już nieużywane.
+- `odlozone/` — dawne osobne światy skilli i trzy odrzucone wyglądy placu (klocki, piksele, cukierkowy), już nieużywane.
 
 - `narzedzia/bieg.py` — próba w działającej grze krok po kroku (klawisze, kliknięcia, kamera, pomiary); `telefon.py` — udawany telefon w Studio; `czujka.py` — czeka, aż Paweł skończy grać.
 - `narzedzia/podglad/podglad_ekranu.py`, `podglad_placu.py`, `podglad_notatnik.py`, `podglad_kapsuly.py` — ekran, plac, notatnik i kapsuła narysowane bez Studio.

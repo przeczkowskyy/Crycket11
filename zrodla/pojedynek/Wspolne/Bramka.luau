@@ -9,12 +9,12 @@ B.__index = B
 local SZER, WYS, GL_D, GL_G = 6.2, 7.4, 3.6, 1.5 -- pół szerokości, wysokość, głębokość na dole i na górze
 function B.tyl(y) return -(GL_D + (GL_G - GL_D) * y / WYS) end
 
--- belka z klocków: długość wzdłuż X, przekrój g × g, środek w zerze; wyp: wypustki na górze. Każdy rodzaj buduje się raz, potem idą kopie.
+-- belka z klocków: długość wzdłuż X, przekrój g × g, środek w zerze; wyp: wypustki na górze. Każdy rodzaj buduje się raz, potem idą kopie. Barwa siedzi w wierzchołkach, bo na części z obrazkiem Part.Color nie działa.
 local WYP = 0.12 -- wysokość wypustki
 local OSIE = { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis }
 local wzory = {}
-local function belka(dl, g, wyp)
-	local klucz = ("%.2f %.2f"):format(dl, g)
+local function belka(dl, g, wyp, kolor)
+	local klucz = ("%.2f %.2f %.2f"):format(dl, g, kolor.B)
 	if not wzory[klucz] then
 		local v, n, c, t, uv = {}, {}, {}, {}, {}
 		local function klocek(sr, r, bezSpodu)
@@ -24,7 +24,7 @@ local function belka(dl, g, wyp)
 					local A = V3(math.abs(N.Y), math.abs(N.Z), math.abs(N.X))
 					local C, nr = N:Cross(A), #v
 					for q, e in { -A - C, A - C, A + C, C - A } do
-						v[nr + q], n[nr + q], c[nr + q] = sr + (N + e) * r / 2, N, Color3.new(1, 1, 1)
+						v[nr + q], n[nr + q], c[nr + q] = sr + (N + e) * r / 2, N, kolor
 						uv[nr + q] = Ceg.uv(v[nr + q], N, g)
 					end
 					table.insert(t, { nr + 1, nr + 2, nr + 3 })
@@ -46,11 +46,11 @@ end
 function B.nowa(dom, cf)
 	local s = setmetatable({ cf = cf, slupki = {}, spokoj = false, zar = -1 }, B)
 	local function daj(a, b, g, kolor, wyp)
-		local p = belka((b - a).Magnitude, g, wyp)
-		p.Name, p.Color, p.CastShadow = "Bramka", kolor, false
+		local p = belka((b - a).Magnitude, g, wyp, kolor)
+		p.Name, p.CastShadow = "Bramka", false
 		p.CFrame = cf * CFrame.lookAt((a + b) / 2, b, if math.abs(b.Y - a.Y) > 1 then Vector3.zAxis else Vector3.yAxis) * CFrame.Angles(0, math.pi / 2, 0) * CF(0, if wyp then WYP / 2 else 0, 0)
 		p.Parent = dom
-		table.insert(s.slupki, { p = p, k = kolor })
+		table.insert(s.slupki, { p = p, k = Color3.new(1, 1, 1) })
 	end
 	local BI, SZ, G = RGB(255, 252, 244), RGB(206, 212, 236), 0.44
 	for _, x in { -SZER, SZER } do
@@ -109,7 +109,7 @@ function B:swiec(x, kolor) -- kolor: barwa, w którą przechodzą słupki i siat
 	x = math.floor(x * 50 + 0.5) / 50
 	if x == self.zar then return end
 	self.zar = x
-	for _, r in self.slupki do r.p.Color = r.k:Lerp(kolor, x) end
+	for _, r in self.slupki do r.p.TextureID, r.p.Color = if x > 0 then "" else Ceg.OBRAZ, r.k:Lerp(kolor, x) end -- w łunie słupki są gładkie
 	self.siatka.Color = Color3.new(1, 1, 1):Lerp(kolor, x)
 end
 -- punkt: miejsce trafienia w układzie bramki, moc: ugięcie w studach (ujemne = odbicie), fala: drobne drżenie po trafieniu

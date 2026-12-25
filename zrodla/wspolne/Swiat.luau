@@ -69,7 +69,6 @@ end
 ---------------------------------------------------------------- niebo: jedno na cały świat, barwa zależy od pasa. Pod światem morze chmur w barwie horyzontu.
 -- barwy z ekranu; jasne: przeliczone na Neon, inaczej wychodzą białe
 local NIEBA = {
-	[0] = { jasne = true, { 0, RGB(178, 116, 224) }, { 0.34, RGB(222, 126, 214) }, { 0.49, RGB(246, 158, 212) }, { 0.55, RGB(170, 176, 248) }, { 0.64, RGB(96, 152, 246) }, { 1, RGB(56, 98, 222) } },
 	{ jasne = true, { 0, RGB(150, 200, 230) }, { 0.46, RGB(178, 218, 236) }, { 0.5, RGB(190, 230, 252) }, { 0.56, RGB(124, 198, 252) }, { 0.68, RGB(74, 160, 246) }, { 1, RGB(40, 108, 224) } },
 	{ jasne = true, { 0, RGB(238, 176, 104) }, { 0.45, RGB(250, 200, 136) }, { 0.5, RGB(255, 222, 160) }, { 0.535, RGB(255, 206, 140) }, { 0.59, RGB(166, 212, 204) }, { 0.70, RGB(74, 180, 220) }, { 1, RGB(34, 116, 204) } },
 	{ jasne = true, { 0, RGB(196, 168, 240) }, { 0.44, RGB(226, 190, 246) }, { 0.5, RGB(236, 206, 250) }, { 0.56, RGB(150, 206, 252) }, { 0.68, RGB(84, 170, 250) }, { 1, RGB(48, 116, 230) } },
@@ -77,18 +76,18 @@ local NIEBA = {
 	papier = { { 0, RGB(150, 128, 98) }, { 0.46, RGB(176, 152, 116) }, { 0.5, RGB(204, 180, 142) }, { 0.58, RGB(186, 160, 122) }, { 1, RGB(140, 114, 84) } },
 }
 for _, n in NIEBA do if n.jasne then for _, q in n do if type(q) == "table" then q[2] = S.E(q[2]) end end end end
-local SWIATLO = { [0] = { 1.35, RGB(158, 146, 168) }, { 1.4, RGB(156, 158, 158) }, { 1.4, RGB(166, 150, 150) }, { 1.35, RGB(158, 146, 168) } }
+local SWIATLO = { { 1.4, RGB(156, 158, 158) }, { 1.4, RGB(166, 150, 150) }, { 1.35, RGB(158, 146, 168) } }
 local R, DYM = 920, -17 -- promień nieba i wysokość morza chmur
-local GDZIE = { -52, D.Z[1] + D.DO, D.Z[2] + D.DO } -- między którymi pasami zmienia się barwa (z lobby)
+local GDZIE = { D.Z[1] + D.DO, D.Z[2] + D.DO } -- między którymi pasami zmienia się barwa; plac ma niebo łąki
 local function miks(z) -- → numer nieba, ile już następnego (0–1)
 	for i = #GDZIE, 1, -1 do
 		local x = (GDZIE[i] + 26 - z) / 52
 		if x > 0 then
 			x = min(1, x)
-			return i - 1, x * x * (3 - 2 * x)
+			return i, x * x * (3 - 2 * x)
 		end
 	end
-	return 0, 0
+	return 1, 0
 end
 local function barwa(n, x)
 	local c = n[1][2]
@@ -117,7 +116,7 @@ function W.niebo(z) -- niebo dla gracza stojącego na z (układ lobby)
 	end
 	gnoc = nocx
 	local i, x = miks(z)
-	for j = 0, 3 do kopuly[j].Transparency = 1 - (1 - (if j == i then x elseif j == i + 1 and x > 0 then 0 else 1)) * (1 - nocx) end
+	for j = 1, 3 do kopuly[j].Transparency = 1 - (1 - (if j == i then x elseif j == i + 1 and x > 0 then 0 else 1)) * (1 - nocx) end
 	for _, n in { "noc", "papier" } do kopuly[n].Transparency = if n == nocr and nocx > 0 then 0 else 1 end
 	local d, g = dymy[i]:Lerp(dymy[min(3, i + 1)], x), gory[i]:Lerp(gory[min(3, i + 1)], x)
 	if nocr then d, g = d:Lerp(dymy[nocr], nocx), g:Lerp(gory[nocr], nocx) end

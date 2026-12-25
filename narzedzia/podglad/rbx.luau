@@ -380,7 +380,7 @@ end
 local barwione = {}
 local function sprawdzBarwe(d) -- w Roblox Part.Color nie działa na części z obrazkiem: taka barwa zniknie w grze
 	local c = d.Color
-	if not barwione[d.Name] and math.min(c.R, c.G, c.B) < 0.97 and obrazek(d) ~= "" then
+	if not barwione[d.Name] and math.min(c.R, c.G, c.B) < 0.9 and obrazek(d) ~= "" then
 		barwione[d.Name] = true
 		print(("UWAGA: barwa %d,%d,%d na części z obrazkiem nie zadziała w grze: %s"):format(c.R * 255, c.G * 255, c.B * 255, d.Name))
 	end

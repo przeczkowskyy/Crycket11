@@ -7,7 +7,7 @@ tags: [wygląd]
 **Cała gra ma styl MIX: klocki, a na każdej ściance piksele** (C-08, Paweł 25.12.2026). Kotki zostają takie, jakie są. Zasady, wzory i limity: [[Styl MIX]].
 
 ## Cztery wyglądy, z których Paweł wybrał MIX
-Plac startowy stoi w czterech wyglądach, w Studio przełącza je klawisz L.
+Plac startowy stał na próbę w czterech wyglądach. W grze został jeden, MIX; kod pozostałych leży w `odlozone/wspolne/`.
 
 ![[Cztery wyglądy placu.jpg]]
 

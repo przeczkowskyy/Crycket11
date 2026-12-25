@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Podgląd placu startowego poza Studio, z tych samych kamer dla każdego wyglądu.
-python -B narzedzia/podglad/podglad_placu.py <wynik.jpg> <kamera> … [--wzor mieszany|klocki|piksele|candy] [--wariant <folder>] [--roz 1600x740] [--kol 2] [--bez]
+"""Podgląd placu startowego poza Studio, zawsze z tych samych kamer.
+python -B narzedzia/podglad/podglad_placu.py <wynik.jpg> <kamera> … [--wariant <folder>] [--roz 1600x740] [--kol 2] [--bez]
   kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] (układ lobby); wynik: arkusz, a obok osobne pliki <wynik>_<kamera>.jpg w pełnym rozmiarze
   --wariant: folder z podmienionymi plikami (*.luau, atlas.png), żeby porównać pomysł bez ruszania źródeł gry; nowe pliki dochodzą jako nowe moduły
   --bez: bez boiska łąki w tle (szybciej). Kotek stoi zawsze w punkcie, na który patrzy kamera. Potrzebny node i program luau (narzedzia/bin)."""
@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(TU))
 from gdzie_luau import luau
 C11 = os.path.dirname(os.path.dirname(TU))
 B, LUAU = os.path.join(C11, "zrodla"), luau()
-ATLASY = {"mieszany": "85606399906873", "piksele": "C11APixel"}  # czyj obraz podmienia atlas.png z --wariant
+ATLAS = "85606399906873"  # obraz placu, który podmienia atlas.png z --wariant
 KAMERY = {
     "start": "0,12,30:0,4.2,6:50",            # to widzi gracz zaraz po wejściu (na łąkę)
     "zagrody": "-12,12,10:-12,4.2,34:50",     # gracz przed zagrodą nr 3
@@ -26,13 +26,13 @@ KAMERY = {
 }
 a = sys.argv[1:]
 if len(a) < 2: sys.exit(__doc__)
-op = {"--roz": "1600x740", "--kol": "2", "--wzor": "mieszany", "--wariant": ""}
+op = {"--roz": "1600x740", "--kol": "2", "--wariant": ""}
 bez = "--bez" in a
 if bez: a.remove("--bez")
 for k in list(op):
     if k in a:
         i = a.index(k); op[k] = a[i + 1]; del a[i:i + 2]
-roz, kol, wzor = tuple(map(int, op["--roz"].split("x"))), int(op["--kol"]), op["--wzor"]
+roz, kol = tuple(map(int, op["--roz"].split("x"))), int(op["--kol"])
 wy, kam, fol = os.path.abspath(a[0]), a[1:], op["--wariant"] and os.path.abspath(op["--wariant"])
 if not kam: sys.exit(__doc__)
 tmp = tempfile.mkdtemp(prefix="c11_plac_")
@@ -40,27 +40,22 @@ def czytaj(p): return open(os.path.join(B, p), encoding="utf-8").read()
 out = [open(os.path.join(TU, "rbx.luau"), encoding="utf-8").read(),
  'local MOD, WCZ = {}, {}\nlocal require\nlocal KORZEN = setmetatable({ Name = "K" }, { __index = function(_, k) return { _mod = k } end })',
  'function require(m) local n = m._mod if WCZ[n] == nil then assert(MOD[n], "brak modułu " .. tostring(n)) WCZ[n] = MOD[n]({ Parent = KORZEN, Name = n }) end return WCZ[n] end']
-def dodaj(nazwa, zr, nowe=False):
+def dodaj(nazwa, zr):
     s = "\n".join(l for l in zr.split("\n") if not l.startswith(("local Wspolne =", "local Strefy =")))
     s = re.sub(r'script\.Parent:WaitForChild\("(\w+)"\):WaitForChild\("(\w+)"\)', r'{ _mod = "\2" }', s)
     s = re.sub(r'RS:WaitForChild\("Pojedynek"\)(?::WaitForChild\("\w+"\))*:WaitForChild\("(\w+)"\)', r'{ _mod = "\1" }', s)
-    if nowe: s = re.sub(r'script\.Parent(?::WaitForChild\("Klocki"\)|\.Klocki\b)', '{ _mod = "KlockiNowe" }', s)  # obok leży też Klocki z pojedynku
     s = re.sub(r'(?:Wspolne|Strefy):(?:WaitForChild|FindFirstChild)\(("?\w+"?|if [^()]+)(?:, \d+)?\)', r"{ _mod = \1 }", s)
     s = re.sub(r'script\.Parent(?:\.Parent)?:WaitForChild\("(\w+)"\)', r'{ _mod = "\1" }', s)
     s = s.replace("script.Parent.Parent.", "script.Parent.").replace('game:GetService("ReplicatedStorage")', "nil")
     out.append('MOD["%s"] = function(script)\n%s\nend' % (nazwa, s))
-dodaj("Klocki", czytaj("pojedynek/Wspolne/Klocki.luau")); dodaj("Siatki", czytaj("pojedynek/Wspolne/Siatki.luau")); dodaj("Cegielki", czytaj("pojedynek/Wspolne/Cegielki.luau"))
-for n in ("BoiskoDane", "LobbyDane", "Swiat", "Postac", "Strefy/Bryly", "Strefy/Ozdoby", "Strefy/Korytarz", "Strefy/Czesci", "MieszankaAtlasLaka"): dodaj(n.split("/")[-1], czytaj("wspolne/" + n + ".luau"))
-dodaj("Bramka", czytaj("pojedynek/Wspolne/Bramka.luau"))
-for n in ("Katalog", "Liczby", "Strefy/trawa", "Boisko", "Lobby"): dodaj(n.split("/")[-1], czytaj("wspolne/" + n + ".luau"))
-dodaj("DaneKota", czytaj("pojedynek/Ataki/zwykly/DaneKota.luau"))
-moje = {}
-if fol:
-    for f in sorted(os.listdir(fol)):
-        if f.endswith(".luau"): moje[f[:-5]] = open(os.path.join(fol, f), encoding="utf-8").read()
-for n in ("Klocki", "PikseleAtlas", "Piksele", "Mieszanka", "MieszankaAtlas", "LobbyKlocki", "LobbyPiksele", "LobbyMieszany"): moje.setdefault(n, czytaj("wspolne/" + n + ".luau"))
-for n, t in moje.items(): dodaj("KlockiNowe" if n == "Klocki" else n, t, True)
-modul = {"klocki": "LobbyKlocki", "piksele": "LobbyPiksele", "candy": "Lobby", "mieszany": "LobbyMieszany"}[wzor]
+PLIKI = {n: "pojedynek/Wspolne/" + n for n in ("Klocki", "Siatki", "Cegielki", "Bramka")}
+PLIKI |= {n: "wspolne/" + n for n in ("BoiskoDane", "LobbyDane", "Swiat", "Postac", "Katalog", "Liczby", "Mieszanka", "MieszankaAtlas", "MieszankaAtlasLaka", "Boisko", "Sprzedawcy", "Lobby")}
+PLIKI |= {n: "wspolne/Strefy/" + n for n in ("Bryly", "Czesci", "trawa")}
+PLIKI["DaneKota"] = "pojedynek/Ataki/zwykly/DaneKota"
+moje = {f[:-5]: os.path.join(fol, f) for f in sorted(os.listdir(fol)) if f.endswith(".luau")} if fol else {}
+for n, p in PLIKI.items():
+    if n not in moje: dodaj(n, czytaj(p + ".luau"))
+for n, p in moje.items(): dodaj(n, open(p, encoding="utf-8").read())
 cams = []
 for c in kam:
     q = KAMERY.get(c, c).split(":")
@@ -70,11 +65,7 @@ local Swiat, D, Postac = require({ _mod = "Swiat" }), require({ _mod = "LobbyDan
 workspace.CurrentCamera.ViewportSize = { X = %d, Y = %d }
 local t0 = os.clock()
 local swiat = nowy("Folder")
-if %s then
-	local n0 = Swiat.niebo
-	Swiat.niebo = function(z) return n0(math.min(z, -78)) end
-end
-local s = require({ _mod = "%s" }).nowe(swiat)
+local s = require({ _mod = "Lobby" }).nowe(swiat)
 local czesci, naMapie = 0, 0
 do
 	local t = {}
@@ -108,7 +99,7 @@ for i, q in { %s } do
 	Swiat.ustaw(q[2], 1 / 60)
 	zrzut({ swiat }, i / 100, CFrame.lookAt(C * q[1], C * q[2]), q[3])
 end
-''' % (roz[0], roz[1], "false" if wzor == "candy" else "true", modul, "false" if bez else "true", ", ".join(cams)))
+''' % (roz[0], roz[1], "false" if bez else "true", ", ".join(cams)))
 p, d = os.path.join(tmp, "g.luau"), os.path.join(tmp, "g.txt")
 open(p, "w", encoding="utf-8", newline="\n").write("\n".join(out))
 t0 = time.time()
@@ -118,7 +109,7 @@ if r.stderr: print("BLAD (numery wierszy dotyczą %s)\n%s" % (p, r.stderr[:2500]
 t1 = time.time()
 at = os.path.join(fol, "atlas.png") if fol else ""
 srod = dict(os.environ)
-if os.path.exists(at): srod["C11_TEKSTURY"] = ATLASY[wzor] + "=" + at
+if os.path.exists(at): srod["C11_TEKSTURY"] = ATLAS + "=" + at
 w = bieg(["node", "--max-old-space-size=6000", os.path.join(TU, "maluj.js"), d, tmp, str(roz[0]), str(roz[1]), "laka"], capture_output=True, text=True, encoding="utf-8", env=srod)
 print("\n".join(l for l in w.stdout.splitlines() if not l.startswith("t "))[-3500:], w.stderr[-800:])
 im = []

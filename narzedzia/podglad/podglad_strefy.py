@@ -58,9 +58,7 @@ do
 	print("najcięższe: " .. table.concat(o, "; "))
 end
 if %(plac)s then
-	local n0 = Swiat.niebo
-	Swiat.niebo = function(z) return n0(math.min(z, -78)) end
-	local pl = RSW("LobbyMieszany").nowe(swiat)
+	local pl = RSW("Lobby").nowe(swiat)
 	pl:ustaw(1, 1 / 60, { gracz = LD.START })
 end
 s:czynne(true)

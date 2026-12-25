@@ -16,7 +16,13 @@
 --   z:mozaika(wiersze, barwy, cf, opcje)           -- obrazek z małych klocków 0.5 studa z wypustkami ku patrzącemu: litery, buzia, łapki
 --   z:gladz(barwa, x0, x1, z0, z1, y)              -- gładki prostokąt na ziemi w jednej barwie (studa): linie boiska
 -- Długie pętle we własnych wzorach wołają Mieszanka.oddech(): oddaje klatkę, gdy budowa zajęła już 8 ms.
--- OBRAZKI (studa): z:sciana, z:szesc, z:kostki, z:obraz, z:krzyz, z:wytlocz, z:obszar jak w Piksele.luau
+-- OBRAZKI (studa); tex: nazwa pola, lista odmian (bierze jedną na pole) albo { gora = , dol = , bok = , przod = , tyl = , lewo = , prawo = }:
+--   z:szesc(tex, x0, x1, y0, y1, z0, z1, opcje)    -- prostopadłościan; pola tekstury trzymają się siatki co 4 study
+--   z:kostki(f, x0, x1, y0, y1, z0, z1, c)         -- z sześcianów o boku c; f(x, y, z środka) → tex albo nil
+--   z:obraz(n, cf, opcje)                          -- płaska wycinanka: środek dołu w cf, przodem w −Z
+--   z:krzyz(n, x, y, z, kat)                       -- dwie wycinanki na krzyż (kwiaty, trawa)
+--   z:wytlocz(n, cf, grubosc)                      -- wycinanka z bokami (but, chorągiewka)
+--   z:obszar(n, cf, szer, wys)                     -- cały prostokątny obrazek (szyld, okładka)
 -- z.w = "nazwa": dalsze bryły idą do osobnej warstwy bez tekstury (opcje.barwy[nazwa] = { barwa, materiał }), np. neon.
 -- opcje budowy: cien = { przy ziemi, wyżej, wysokość } idzie stopniami co płytkę; wyp = "rys" (wypustki tylko narysowane, zero trójkątów) albo nil (prawdziwe);
 --   rozrzut = różnice jasności klocków, dno = true rysuje też spody, skala = Vector3
