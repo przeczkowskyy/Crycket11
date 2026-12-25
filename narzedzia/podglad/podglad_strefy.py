@@ -112,7 +112,7 @@ def main():
                      kam=", ".join(cams), kot="false" if fl["--bezkota"] else "true", nastroj=op["--nastroj"])
     tmp = tempfile.mkdtemp(prefix="c11_strefa_")
     p, d = os.path.join(tmp, "g.luau"), os.path.join(tmp, "g.txt")
-    open(p, "w", encoding="utf-8", newline="\n").write(K.sklej(kod))
+    open(p, "w", encoding="utf-8", newline="\n").write(K.sklej(kod, podmien={"RS/Pojedynek/Ataki/klebek/DaneKota": K.moduly()["RS/DaneKota"]}))
     t0 = time.time()
     b = P.luau(p, d, 280)
     if b:

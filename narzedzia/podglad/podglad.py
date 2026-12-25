@@ -19,7 +19,7 @@ def pliki(atak, obrona):  # tak samo składa parę Skladanka.luau: wspólne, pot
 def sklej(atak, obrona, kon, kod):
     out = [open(os.path.join(TU, "rbx.luau"), encoding="utf-8").read()]
     out.append('local MOD, WCZ = {}, {}\nlocal require')
-    out.append('local KORZEN = setmetatable({ Name = "Para%s" }, { __index = function(_, k) return { _mod = k } end })' % kon)
+    out.append('local KORZEN = setmetatable({ Name = "Para%s", WaitForChild = function(_, k) return { _mod = k } end }, { __index = function(_, k) return { _mod = k } end })' % kon)
     out.append('function require(m) local n = m._mod if WCZ[n] == nil then assert(MOD[n], "brak modułu " .. tostring(n)) WCZ[n] = MOD[n]({ Parent = KORZEN, Name = n }) end return WCZ[n] end')
     for n, f in pliki(atak, obrona).items():
         s = open(f, encoding="utf-8").read()

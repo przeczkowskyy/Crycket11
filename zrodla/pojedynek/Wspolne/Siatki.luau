@@ -4,6 +4,7 @@
 -- Barwy są w wierzchołkach. Wzory płaskie leżą w XZ i mają promień 1; łapa i duszki leżą w XY, przodem do +Z.
 local AssetService = game:GetService("AssetService")
 local L = require(script.Parent.Klocki)
+local Ceg = require(script.Parent.Cegielki)
 local gladko, mix, los = L.gladko, L.mix, L.los
 local V3, RGB = Vector3.new, Color3.fromRGB
 local sin, cos, pi, min, max = math.sin, math.cos, math.pi, math.min, math.max
@@ -47,7 +48,7 @@ end
 local BIEL = RGB(255, 250, 232)
 local ROZ = BIEL -- domyślny rdzeń linii
 
----------------------------------------------------------------- piłka: 12 pięciokątów i 20 sześciokątów na kuli o średnicy 1
+---------------------------------------------------------------- piłka o średnicy 1; łaty leżą w wierzchołkach dwudziestościanu
 local PHI = (1 + math.sqrt(5)) / 2
 local IKO = {}
 for _, a in { -1, 1 } do
@@ -57,59 +58,50 @@ for _, a in { -1, 1 } do
 		table.insert(IKO, V3(b, 0, a).Unit)
 	end
 end
-S.IKO = IKO
-local IKO_KR, IKO_SC = {}, {}
-for i = 1, 12 do
-	for j = i + 1, 12 do
-		if IKO[i]:Dot(IKO[j]) > 0.4 then
-			table.insert(IKO_KR, { i, j })
-			for k = j + 1, 12 do
-				if IKO[i]:Dot(IKO[k]) > 0.4 and IKO[j]:Dot(IKO[k]) > 0.4 then table.insert(IKO_SC, { i, j, k }) end
+local KOSTEK = 12 -- tyle kostek ma średnica piłki
+function S.pilka() -- schodkowa kula z kostek z dwunastoma ciemnymi łatami; ścianki tej samej barwy sklejone w prostokąty
+	local n, bialy, lata = KOSTEK, RGB(255, 249, 236), RGB(92, 52, 48)
+	local v, nn, c, t, uv = {}, {}, {}, {}, {}
+	local function kostka(x, y, z) -- numery od 1; barwa albo nil
+		local p = V3(x, y, z) - V3(1, 1, 1) * (n + 1) / 2
+		if p.Magnitude > n / 2 + 0.05 then return nil end
+		for _, o in IKO do if o:Dot(p.Unit) > 0.95 then return lata end end
+		return bialy
+	end
+	local OSIE = { { V3(1, 0, 0), V3(0, 1, 0), V3(0, 0, 1) }, { V3(0, 1, 0), V3(0, 0, 1), V3(1, 0, 0) }, { V3(0, 0, 1), V3(1, 0, 0), V3(0, 1, 0) } }
+	for _, os in OSIE do
+		local W, A, B = os[1], os[2], os[3]
+		for _, znak in { -1, 1 } do
+			for w = 1, n do
+				local pole = {}
+				for a = 1, n do for b = 1, n do
+					local p = W * w + A * a + B * b
+					local q = p + W * znak
+					pole[a * 100 + b] = if kostka(q.X, q.Y, q.Z) then nil else kostka(p.X, p.Y, p.Z)
+				end end
+				for a = 1, n do for b = 1, n do
+					local k = pole[a * 100 + b]
+					if k then
+						local d, s = 1, 1
+						while pole[a * 100 + b + d] == k do d += 1 end
+						local function pas(e) for i = 0, d - 1 do if pole[e * 100 + b + i] ~= k then return false end end return true end
+						while pas(a + s) do s += 1 end
+						for i = 0, s - 1 do for j = 0, d - 1 do pole[(a + i) * 100 + b + j] = nil end end
+						local nr, r = #v, W * (w - n / 2 - (if znak > 0 then 0 else 1))
+						local a0, a1, b0, b1 = A * (a - 1 - n / 2), A * (a - 1 + s - n / 2), B * (b - 1 - n / 2), B * (b - 1 + d - n / 2)
+						for i, p in { r + a0 + b0, r + a1 + b0, r + a1 + b1, r + a0 + b1 } do
+							v[nr + i], nn[nr + i], c[nr + i] = p / n, W * znak, k
+							uv[nr + i] = Ceg.uv(v[nr + i], W * znak, 1 / n)
+						end
+						table.insert(t, if znak > 0 then { nr + 1, nr + 2, nr + 3 } else { nr + 1, nr + 3, nr + 2 })
+						table.insert(t, if znak > 0 then { nr + 1, nr + 3, nr + 4 } else { nr + 1, nr + 4, nr + 3 })
+					end
+				end end
 			end
 		end
 	end
+	return Ceg.siatka(v, nn, c, t, uv, { ciasna = true })
 end
-S.IKO_KRAWEDZIE = IKO_KR
-function S.pilka()
-	local em = L.siatka()
-	local srodki = {}
-	for _, p in IKO do table.insert(srodki, { p, 2.327, true }) end
-	for _, f in IKO_SC do table.insert(srodki, { (IKO[f[1]] + IKO[f[2]] + IKO[f[3]]).Unit, 2.267, false }) end
-	local bialy, szary, granat = RGB(255, 246, 226), RGB(150, 96, 70), RGB(74, 36, 40)
-	local N, pam = 18, {}
-	local function punkt(p)
-		p = p.Unit
-		local id = string.format("%.4f,%.4f,%.4f", p.X, p.Y, p.Z)
-		if not pam[id] then
-			local b1, b2, pi5 = -9, -9, false
-			for _, s in srodki do
-				local w = p:Dot(s[1]) / s[2]
-				if w > b1 then b1, b2, pi5 = w, b1, s[3] elseif w > b2 then b2 = w end
-			end
-			local szew = 1 - gladko(0.0008, 0.0060, b1 - b2)
-			local c = (if pi5 then granat else bialy):Lerp(if pi5 then RGB(255, 170, 80) else szary, szew)
-			pam[id] = { em:AddVertex(p * (0.5 - 0.006 * szew)), em:AddColor(c, 1) }
-		end
-		return pam[id]
-	end
-	for _, f in IKO_SC do
-		local A, B, C = IKO[f[1]], IKO[f[2]], IKO[f[3]]
-		if (B - A):Cross(C - A):Dot(A) < 0 then B, C = C, B end
-		local function q(i, j) return punkt(A + (B - A) * (i / N) + (C - A) * (j / N)) end
-		for i = 0, N - 1 do
-			for j = 0, N - 1 - i do
-				local a, b, c = q(i, j), q(i + 1, j), q(i, j + 1)
-				em:SetFaceColors(em:AddTriangle(a[1], b[1], c[1]), { a[2], b[2], c[2] })
-				if i + j < N - 1 then
-					local d = q(i + 1, j + 1)
-					em:SetFaceColors(em:AddTriangle(b[1], d[1], c[1]), { b[2], d[2], c[2] })
-				end
-			end
-		end
-	end
-	return L.czesc(em, Enum.Material.SmoothPlastic, 0)
-end
-
 
 ---------------------------------------------------------------- żar: szlifowany okruch o dwóch czubkach, jasne krawędzie
 local PAL = {
