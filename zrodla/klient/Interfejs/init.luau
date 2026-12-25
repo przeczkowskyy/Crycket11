@@ -13,6 +13,7 @@ local US, U2, V2 = UDim2.fromScale, UDim2.new, Vector2.new
 local min = math.min
 local K = Enum.KeyCode
 local I = { mnoznik = Hud.mnoznik, B = B }
+GuiService.AutoSelectGuiEnabled = false -- Select na padzie otwiera plecak; Roblox zaznaczałby nim pierwszy przycisk na ekranie. Okna same ustawiają zaznaczenie
 
 local function warstwa(nazwa, wciecia, kolejnosc)
 	return B.nowy("ScreenGui", { Name = nazwa, ResetOnSpawn = false, ScreenInsets = wciecia, ClipToDeviceSafeArea = false, DisplayOrder = kolejnosc, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, nil)
