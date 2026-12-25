@@ -41,7 +41,7 @@ end
 local zajete = { pisze = false } -- naraz jedna siatka wpisuje swoje dane, niezależnie od zestawu
 
 -- Zestaw = te same klocki z jednym atlasem: własne skóry (K.B), własny obraz. Kod jest jeden.
-local function zestaw(A, OBRAZ)
+local function zestaw(A, OBRAZ, papier) -- papier: zestaw ma drugi obraz w barwach papieru, więc barwę wierzchów i wypustek też daje obrazek (barwa wierzchołka by na papierze została)
 	local K = {
 		OBRAZ = OBRAZ, los = los, oddech = oddech,
 		T = 4, G = 4, -- bok pola obrazków w studach, pikseli na stud
@@ -337,6 +337,11 @@ local function zestaw(A, OBRAZ)
 		local sw, sh = if w > 16 then 4 elseif w > 8 then 2 else 1, if h > 8 then 2 else 1
 		plaski(z, O[rodz .. sw .. "x" .. sh], odcinki(w, sw * 8), odcinki(h, sh * 8), o, r, d, W, H, ku, kol)
 	end
+	local function wierzchSkory(z, sk, o, r, d, W, H, ku, kol) -- wierzch narysowany skórą boku: rzędy po jednym polu
+		if px(H) > px(W) then W, H, r, d = H, W, d, r end
+		local n = max(1, math.round(H / K.P))
+		for i = 0, n - 1 do bok(z, sk, o + d * (H * i / n), r, d, W, H / n, ku, kol) end
+	end
 	-- jeden klocek od a do b; zakryte: { +X, −X, +Y, −Y, +Z, −Z }; rodz: jaki wierzch (g, w, r)
 	local function kostka(z, cf, a, b, kol, zakryte, rodz, j)
 		local sk = A.skory[klucz(kol)]
@@ -348,6 +353,11 @@ local function zestaw(A, OBRAZ)
 		local function p(x, y, w) return cf * V3(x, y, w) end
 		if not zakryte[1] then bok(z, sk, p(b.X, b.Y, b.Z), -rZ, -rY, dz, dy, rX, kb) end
 		if not zakryte[2] then bok(z, sk, p(a.X, b.Y, a.Z), rZ, -rY, dz, dy, -rX, kb) end
+		if papier and sk ~= "n" and rodz ~= "r" then
+			if not zakryte[3] then wierzchSkory(z, sk, p(a.X, b.Y, a.Z), rX, rZ, dx, dz, rY, kb) end
+			if not zakryte[4] then wierzchSkory(z, sk, p(a.X, a.Y, a.Z), rX, rZ, dx, dz, -rY, razy(kb, z.spod)) end
+			zakryte = { zakryte[1], zakryte[2], true, true, zakryte[5], zakryte[6] }
+		end
 		if not zakryte[3] then wierzch(z, rodz, p(a.X, b.Y, a.Z), rX, rZ, dx, dz, rY, kg) end
 		if not zakryte[4] then wierzch(z, "g", p(a.X, a.Y, a.Z), rX, rZ, dx, dz, -rY, razy(kg, z.spod)) end
 		if not zakryte[5] then bok(z, sk, p(a.X, b.Y, b.Z), rX, -rY, dx, dy, rZ, kb) end
@@ -360,7 +370,12 @@ local function zestaw(A, OBRAZ)
 		local pk = { V3(b, 0, a), V3(-b, 0, a), V3(-a, 0, b), V3(-a, 0, -b), V3(-b, 0, -a), V3(b, 0, -a), V3(a, 0, -b), V3(a, 0, b) }
 		local g = cf.YVector
 		local neut = razy(kol, j * NEUTR)
-		local wb = O.wb
+		local wb, wt, wlasna = O.wb, zGory and O[zGory], nil
+		local ws = A.skory[klucz(kol)]
+		if papier and ws then -- wypustka i wierzch okrągłego klocka z kawałka skóry
+			local q = skorka(ws, 2, "b") or skorka(ws, 2, "p")
+			wlasna, wb, neut = q, { q[1] + 6, q[2] + q[4] - 2 }, KOL(min(1, j), min(1, j), min(1, j))
+		end
 		for i = 1, 8 do
 			local q, r = pk[i], pk[i % 8 + 1]
 			local ku = cf:VectorToWorldSpace((q + r).Unit)
@@ -378,9 +393,8 @@ local function zestaw(A, OBRAZ)
 			end
 		end
 		if not zGory then return end
-		local wt = O[zGory]
 		local s = wt[3] / (if zGory == "wt" then 2 else 2 * a)
-		local function uv(q) return V2(wt[1] + wt[3] / 2 + q.X * s, wt[2] + wt[4] / 2 + q.Z * s) end
+		local function uv(q) if wlasna then return V2(wlasna[1] + 9.5, wlasna[2] + 3.5) end return V2(wt[1] + wt[3] / 2 + q.X * s, wt[2] + wt[4] / 2 + q.Z * s) end
 		for _, q in { { 1, 2, 3, 8 }, { 3, 4, 7, 8 }, { 4, 5, 6, 7 } } do
 			local t = {}
 			for i, n in q do t[i] = pk[n] end
@@ -501,7 +515,7 @@ local function zestaw(A, OBRAZ)
 	---------------------------------------------------------------- mozaika: jeden znak = mały klocek 0.5 studa (2 × 2 piksele) z wypustką ku patrzącemu
 	-- wiersze: napisy od góry ("." puste) albo f(i, j) → barwa (wtedy o.w i o.h to rozmiar w małych klockach); barwy: { znak = Color3 }
 	-- cf: środek dołu tylnej ściany mozaiki, przód w −Z; opcje: gr (grubość w studach), m (bok małego klocka w studach),
-	--   wyp (true: wypustka na każdym klocku; napis: tylko na tych znakach; nil: gładko), tyl (rysuj też tył), boki (false: bez krawędzi), n (normalna do światła, gdy mozaika leży)
+	--   wyp (true: wypustka na każdym klocku; napis: tylko na tych znakach; nil: gładko), tyl (rysuj też tył), boki (false: bez krawędzi, Color3: krawędzie w tej barwie), n (normalna do światła, gdy mozaika leży)
 	function Z:mozaika(wiersze, barwy, cf, o)
 		o = o or {}
 		local m, gr, nn = o.m or 0.5, o.gr or 0.5, o.n
@@ -577,6 +591,7 @@ local function zestaw(A, OBRAZ)
 		end
 		if o.boki == false then return self end
 		local g = gr / m -- krawędzie: grubość liczona w małych klockach
+		local brzeg = if typeof(o.boki) == "Color3" then o.boki else nil
 		for _, k in { { 0, -1, rY }, { 0, 1, -rY }, { -1, 0, rX }, { 1, 0, -rX } } do
 			local poz = k[1] == 0
 			for a = 0, (if poz then H else W) - 1 do
@@ -597,10 +612,10 @@ local function zestaw(A, OBRAZ)
 						while ma(e) == c do e += 1 end
 						if poz then
 							local p = rog + pr * (i * m) + dl * ((a + (if k[2] > 0 then 1 else 0)) * m)
-							pas(p, pr, rZ, e - i, g, i, 0, k[3], barwa(c, p, if k[2] > 0 then self.spod else 1))
+							pas(p, pr, rZ, e - i, g, i, 0, k[3], barwa(brzeg or c, p, if k[2] > 0 then self.spod else 1))
 						else
 							local p = rog + pr * ((a + (if k[1] > 0 then 1 else 0)) * m) + dl * (i * m)
-							pas(p, rZ, dl, g, e - i, 0, i, k[3], barwa(c, p))
+							pas(p, rZ, dl, g, e - i, 0, i, k[3], barwa(brzeg or c, p))
 						end
 					end
 					i = e
@@ -794,8 +809,11 @@ local gotowe = {}
 M.PAPIER = {} -- obraz → ten sam atlas w barwach papieru (nastrój Inkborn Dragon); Boisko podmienia TextureID, gdy przechodzi fala
 -- local Mi = Mieszanka.zestaw(require(…MieszankaAtlasLaka), "rbxassetid://…", "rbxassetid://…"): strefy, modele i efekty mają własne atlasy (narzedzia/mix/rysuj.py)
 function M.zestaw(A, obraz, papier)
-	if papier then M.PAPIER[obraz] = papier end
-	gotowe[A] = gotowe[A] or zestaw(A, obraz)
+	if papier and not M.PAPIER[obraz] then
+		M.PAPIER[obraz] = papier
+		task.spawn(function() game:GetService("ContentProvider"):PreloadAsync({ papier }) end) -- inaczej w pierwszej chwili nastroju pas stałby bez obrazków
+	end
+	gotowe[A] = gotowe[A] or zestaw(A, obraz, papier)
 	return gotowe[A]
 end
 return M

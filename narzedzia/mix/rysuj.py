@@ -7,7 +7,8 @@ Każdy atlas ma własny krótki skrypt (plac: narzedzia/mieszanka_atlas.py), kt�
     atlas("C11AMixLaka", "MieszankaAtlasLaka")      # obraz w assets/processed/Crycket11/, spis w zrodla/wspolne/
     skory([("drewno", DREWNO, "d", 2, 0), …])       # barwa klocka → rampa i materiał (p q d l k c t f g)
     wierzchy()                                       # wierzchy klocków, wypustki i mozaika: potrzebne w każdym atlasie
-    moj("piasek1", tablica, "pole", 2)               # własne obrazki
+    boisko(JASNA, CIEMNA, PIASEK)                    # tylko strefy: pasA i pasB murawy, płytki ścieżek „droga” i koty z trybun (barwi je część)
+    moj("piasek1", trawnik(PIASEK, 3), "pole", 2)    # własne obrazki: trawnik = spokojna ziemia bez wypustek, murawa = z wypustkami
     zloz()                                           # układa i zapisuje PNG oraz .luau; --podglad <plik.png> daje powiększenie
     papier()                                         # tylko strefy z boiskiem: drugi obraz w barwach papieru, dla nastroju Inkborn Dragon
 Potem: tools/asset_wgraj_serie.py <obraz>, a w kodzie: Mieszanka.zestaw(require(…Atlas), "rbxassetid://…").
@@ -288,6 +289,36 @@ def chodnik(z):  # gładkie płytki 2 × 1 pole, rzędy przesunięte
             x = (R.randrange(3, 12) + 8 * j) % N
             pt(a, x, j * 8 + R.randrange(2, 6), r[2 if j else 1])
     return a
+
+# ---------------------------------------------------------------- strefy z boiskiem (Strefy/Czesci.luau)
+def trawnik(r, z, kepki=3):  # płaska, spokojna ziemia: ledwo widoczne spoiny płyt 4 × 2 study i parę źdźbeł albo ziaren
+    a, R, sp = pusty(k=r[2]), los(z), mie(r[3], r[2], .34)
+    for j in range(2):
+        for x in range(N):
+            if R.random() < .8: pt(a, x, j * 8 + 7, sp)
+        for v in range(7):
+            if R.random() < .7: pt(a, 8 * j + 7, j * 8 + v, sp)
+    for _ in range(kepki):
+        x, y = R.randrange(N), R.choice((1, 2, 3, 4, 9, 10, 11, 12))
+        pt(a, x, y, mie(r[1], r[2], .45)); pt(a, x + 1, y, mie(r[1], r[2], .45)); pt(a, x, y + 1, mie(r[3], r[2], .3))
+    return a
+KOT = {"A": (1, 1, 1), "B": (.93, .93, .94), "C": (.80, .78, .84), "D": (.70, .67, .78), "K": (.17, .13, .2), "N": (.52, .36, .42), "R": (.98, .74, .78)}
+def kot_obraz(n, w):  # neutralny, barwę futra i koszulki daje Part.Color
+    a = pusty(len(w[0]), len(w))
+    for y, q in enumerate(w):
+        for x, c in enumerate(q): pt(a, x, y, tuple(int(255 * v) for v in KOT[c]), False)
+    moj(n, a)
+def boisko(pasA, pasB, droga):  # wspólne obrazki strefy; rampy: jasny i ciemny pas murawy, płytki ścieżek
+    moj("pasA", trawnik(pasA, 51), "pole", 2); moj("pasB", trawnik(pasB, 61), "pole", 2)
+    a = pusty(k=droga[1])  # duże płytki 2 × 2 study
+    for y in range(N):
+        for x in range(N):
+            if x % 8 == 7 or y % 8 == 7: pt(a, x, y, mie(droga[2], droga[1], .8))
+            elif x % 8 == 0 or y % 8 == 0: pt(a, x, y, mie(droga[0], droga[1], .7))
+    moj("droga", a, "pole", 2)
+    kot_obraz("k_buzia", ["AAAAAAAAAAAA", "ABBBBBBBBBBC", "ABBBBBBBBBBC", "ABKKBBBBKKBC", "ABKKBBBBKKBC", "ABKKBAABKKBC", "ABRBKNNKBRBC", "ABBBAKKABBBC", "CDDDDDDDDDDD"])
+    kot_obraz("k_bok", ["AAAAAAAAAAAA", "ABBBBCABBBBC", "ABBBBCABBBBC", "ABBBBCABBBBC", "ACCCCCCCCCCC", "ABBCABBBBCAB", "ABBCABBBBCAB", "ABBCABBBBCAB", "CDDDDDDDDDDD"])
+    kot_obraz("k_ucho", ["AAAA", "ANNC", "ANNC", "BNNC"])
 
 # ---------------------------------------------------------------- układanie i zapis
 def zapas(a, rodzaj, G):

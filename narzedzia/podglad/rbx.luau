@@ -316,7 +316,7 @@ local Instance = { new = function(k, r)
 	return o
 end }
 local Content = { fromObject = function(em) return { em = em } end }
-local uslugi = { AssetService = nowy("AssetService"), Lighting = nowy("Lighting"), RunService = nowy("RunService") }
+local uslugi = { AssetService = nowy("AssetService"), Lighting = nowy("Lighting"), RunService = nowy("RunService"), ContentProvider = { PreloadAsync = function() end } }
 local game = { GetService = function(_, n) return uslugi[n] or error("brak usługi " .. n) end }
 local workspace = nowy("Workspace")
 local CurrentCamera = nowy("Camera")

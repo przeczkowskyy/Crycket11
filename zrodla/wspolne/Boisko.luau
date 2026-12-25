@@ -1,10 +1,27 @@
 --!optimize 2
--- BOISKO JEDNEGO PASA. Tu jest wszystko, co wspólne: ziemia, murawa z liniami, płot z przejściami, trybuny z kotami, ściany, bramka, piłka i nastroje skilli.
--- Wystrój, barwy i ozdoby każdego pasa leżą w Strefy/<id>.luau (trawa, pustynia, candy). Rysuje klient. Wszystkie trzy pasy stoją naraz.
+-- BOISKO JEDNEGO PASA: składa pas z części, trzyma bramkę, piłkę i nastroje skilli. Rysuje klient. Wszystkie trzy pasy stoją naraz.
 --   local s = Boisko.nowe(workspace, "trawa")   -- oddaje klatki w czasie budowy; staje w miejscu swojego pasa (Swiat.pas(nr))
 --   s:czynne(tak)                               -- piłka gracza i żywa siatka bramki; naraz tylko na jednym pasie
 --   s:ustaw(t, radosc), s:ustawPilke(p, obr), s:oddaj(tak), s:nastroj(rodzaj, skad, dokad), s:fala(r1, r2)
 --   s:pokaz(tak): chowa pas, s:usun(): zwalnia wszystko
+--
+-- JAK ZROBIĆ STREFĘ Z KLOCKÓW (wzór: Strefy/trawa.luau + narzedzia/mix/laka.py). Ziemię, murawę, linie, płot, trybuny z kotami, ściany, łuki, ścieżki i szyldy
+-- stawia Strefy/Czesci.luau, a strefa daje barwy i swoje bryły. Miejsca są w układzie boiska: bramka z = −33, wejście z = 72, ściany |x| = 73.
+-- 1. Atlas: narzedzia/mix/<strefa>.py (opis na górze rysuj.py): atlas(…), skory(…), wierzchy(), boisko(jasny pas, ciemny pas, płytki ścieżek), obrazki ziemi, zloz(), papier().
+-- 2. Plik strefy: local Mi = require(Mieszanka).zestaw(require(MieszankaAtlas…), "rbxassetid://C11AMix…", "rbxassetid://C11AMix…Papier"); local S = Mi.B  (S.drewno: barwa ze skórą)
+--    st = { Mi = Mi,                                     -- klocki z atlasem strefy
+--      ziemia, cien, linie = RGB(…),                     -- płyta pod całym pasem, cień piłki, linie boiska
+--      odmiany = { ziemia = { "piasek1", … } },          -- rodzaj pola → obrazki z atlasu, losowane
+--      pole = function(x, z) → rodzaj pola albo nil,     -- co leży na ziemi poza murawą (bez tej funkcji wszędzie „ziemia”)
+--      trybuna = { S.przód, S.siedzenie }, futra, koszulki = { RGB… }, flaga = S.…, biel = S.biel,
+--      sciezka = { RGB brzegu, RGB łapek }, szyld = { y, z, rama = S.…, rama2, tlo, szer, m } }   -- tylko pasy 2 i 3
+--    st.slupek(z, q, i), st.przeslo(z, q, dl)            -- płot wzdłuż Z: słupek na z = q, przęsło o środku q; najwyżej 2.5 studa
+--    st.mur(z, i)                                        -- odcinek ściany: 9 pól wzdłuż X, przód w −Z na z = 0, dwie odmiany i = 1, 2
+--    st.wieza(z), st.brama(z)                            -- wieżyczka na granicy pasów; łuk: nogi na x = ±6.7 (4 × 4 study), przód w −Z, szyldy dokłada Czesci
+--    st.wzory(c): c.b("nazwa", function(z) … end, opcje) -- własne wzory (opcje jak w Mieszanka.budowa)
+--    st.buduj(c): c.daj("nazwa", x, z, { sk, kat, y, kol, cien, male, wys }), c.k.daj("nazwa", cf, skala, { pix1 = barwa }), c.rusza(o, f), c.cien(…), C.chmury, C.pagorki, C.sciana
+--    W nastroju „papier” cały pas dostaje drugi obrazek, więc duże bryły rób ze skór (S.…): barwa spoza atlasu (mozaika, litery, RGB) zostaje kolorowa.
+-- 3. Podgląd: narzedzia/podglad/podglad_strefy.py <wynik.jpg> <strefa> wejscie strzal bok przejscie, potem --nastroj noc i papier.
 -- UWAGA dla stref: kamera stoi ok. 25 za kotkiem i obraca się dowolnie, więc między z = 47 a łukami (z = 72) przy |x| < 28 nic nie może być wyższe niż płot (2.5).
 local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
 local L = require(Wspolne:WaitForChild("Klocki"))
@@ -14,132 +31,16 @@ local D = require(script.Parent.BoiskoDane)
 local LD = require(script.Parent.LobbyDane)
 local Swiat = require(script.Parent.Swiat)
 local Katalog = require(script.Parent.Katalog)
-local Liczby = require(script.Parent.Liczby)
+local Mieszanka = require(script.Parent:WaitForChild("Mieszanka"))
 local Strefy = script.Parent:WaitForChild("Strefy")
 local Bryly = require(Strefy:WaitForChild("Bryly"))
-local O = require(Strefy:WaitForChild("Ozdoby"))
-local K = require(Strefy:WaitForChild("Korytarz"))
-local los = L.los
-local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
+local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
 local sin, pi, max, min, abs = math.sin, math.pi, math.max, math.min, math.abs
 local WALEC, GLAD = Enum.PartType.Cylinder, Enum.Material.SmoothPlastic
-local SZ, DL, TYL = D.SZER, D.DL, D.TYL
-local PL, PR, PO = LD.PLOT, LD.PRZEJSCIE, LD.PODWORKO
-local ATRAMENT = RGB(62, 40, 120)
 local B = {}
 B.__index = B
-local WZORY = {} -- wzory wspólne dla trzech pasów, liczone raz
+local WZORY = {} -- wzory każdej strefy, liczone raz
 local wszystkie = {} -- nr pasa → boisko
-
----------------------------------------------------------------- murawa
-local GR = 0.018 -- wysokość linii nad murawą
-local function wzoryMurawy(k)
-	k.wzor("linieBramki", function(w) w("l"):plama(CF(0, GR, 0), Bryly.prost(SZ, 0.18, 0.02, 1)):luk(CF(0, GR + 0.004, 0), 10.5, 0.36, 0, pi, 36) end)
-	k.wzor("linieSrodka", function(w) w("l"):plama(CF(0, GR, 0), Bryly.prost(SZ, 0.18, 0.02, 1)):luk(CF(0, GR + 0.004, 0), 7.6, 0.36, 0, 2 * pi, 48) end)
-	k.wzor("linieStartu", function(w) w("l"):luk(CF(0, GR + 0.004, 0), 7, 0.36, 0, 2 * pi, 44) end)
-	k.wzor("rogP", function(w) -- chorągiewka w rogu murawy
-		w("kij", RGB(255, 250, 244)):cien(0.8, 1):walec(CF(0, 1.5, 0), 0.09, 3.2, 0.04, 7):kula(CF(0, 3.15, 0), V3(0.3, 0.3, 0.3), 7, 5)
-		w("flaga"):cien(0.86, 1):plachta(CF(0, 2.5, 0), { { V3(0, -0.5, 0), V3(0.6, -0.3, 0.12), V3(1.25, -0.06, 0) }, { V3(0, 0.5, 0), V3(0.6, 0.34, 0.12), V3(1.25, 0.06, 0) } })
-	end)
-	k.wzor("trybuna", function(w) w("t"):cien(0.78, 1):pudlo(CF(0, 0.5, 0), V3(3.1, 1.2, 66), 0.3) end)
-end
-local function murawa(k, st)
-	local n = 14 -- pasy z dwóch kawałków, żeby fala barw szła płynnie
-	local dz = (TYL + DL) / n
-	for i = 0, n - 1 do
-		for _, x in { -1, 1 } do k.b(V3(SZ, 0.2, dz), st.pasy[i % 2 + 1], CF(x * SZ / 2, -0.1, -DL + dz * (i + 0.5))) end
-	end
-	local kol = { l = st.linie }
-	k.daj("linieBramki", CF(0, 0, -DL + 1), nil, kol)
-	k.daj("linieSrodka", CF(0, 0, (TYL - DL) / 2), nil, kol)
-	k.daj("linieStartu", CF(D.PILKA * V3(1, 0, 1)), nil, kol)
-	k.b(V3(2 * SZ, 0.03, 0.36), st.linie, CF(0, GR - 0.015, TYL - 1))
-	local dl = (TYL + DL - 2) / 4
-	for _, x in { -1, 1 } do for i = 0, 3 do k.b(V3(0.36, 0.03, dl), st.linie, CF(x * (SZ - 0.2), GR - 0.015, -DL + 1 + dl * (i + 0.5))) end end
-	for i, kolor in st.punkt do k.b(V3(0.05 + 0.02 * i, 2.6 - 0.7 * i, 2.6 - 0.7 * i), kolor, CF(D.PILKA.X, 0.01, D.PILKA.Z) * KAT(0, 0, pi / 2), WALEC) end
-	for _, x in { -1, 1 } do for _, z in { -DL + 1, TYL - 1 } do k.daj("rogP", CF(x * (SZ - 0.2), 0, z) * KAT(0, if x > 0 then pi - 0.4 else 0.4, 0), if z > 0 then 0.72 else nil, { flaga = st.flaga or st.koszulki[1] }) end end
-end
-
----------------------------------------------------------------- płot: gotowe odcinki (słupki i przęsła w jednej siatce), długość wzdłuż Z
--- st.slupek(w, cf, nr) i st.przeslo(w, a, b) rysują do warstw; plotX3 to trzy przęsła ze słupkami na obu końcach, plotB: cztery bez ostatniego słupka
-local function wzoryPlotu(k, id, st)
-	for nazwa, q in { B = { 4, 6.3, false }, X1 = { 1, 4, true }, X2 = { 2, 5.3, true }, X3 = { 3, 6, true } } do
-		k.wzor("plot" .. nazwa .. id, function(w)
-			local n, d = q[1], q[2]
-			local z0 = n * d / 2
-			for i = 0, n do
-				if i < n or q[3] then st.slupek(w, CF(0, 0, z0 - i * d), i) end
-				if i < n then st.przeslo(w, V3(0, 0, z0 - i * d), V3(0, 0, z0 - (i + 1) * d)) end
-			end
-		end)
-	end
-end
-local PLOTY = { B = 25.2, X1 = 4, X2 = 10.6, X3 = 18 }
-local function plot(k, id, nr, zl) -- odcinki gasną z daleka, każdy osobno
-	local ostatni = nr == #LD.Z
-	local function daj(co, a, b)
-		Swiat.drobne(k.daj("plot" .. co .. id, CFrame.lookAt((a + b) / 2, b), V3(1, 1, (b - a).Magnitude / PLOTY[co])).cz, (a.Z + b.Z) / 2 + zl)
-		k.cien(CFrame.lookAt((a + b) / 2, b), 0.9, (b - a).Magnitude / 2 + 0.6, 0.26)
-	end
-	for _, x in { -1, 1 } do
-		for i = 0, 4 do daj("B", V3(x * PL.x, 0, LD.OD - 25.2 * i), V3(x * PL.x, 0, LD.OD - 25.2 * (i + 1))) end
-		daj(if nr == 1 then "X2" else "X1", V3(x * PL.x, 0, PL.z1), V3(x * PL.wejscie[nr], 0, PL.z1))
-		if ostatni then
-			daj("X3", V3(x * PL.x, 0, PL.z0), V3(x * PO.x, 0, PL.z0))
-		else
-			daj("X1", V3(x * PL.x, 0, PL.z0), V3(x * (PR.x + PR.szer / 2), 0, PL.z0))
-			daj("X1", V3(x * (PR.x - PR.szer / 2), 0, PL.z0), V3(x * PO.x, 0, PL.z0))
-		end
-		daj("X3", V3(x * PO.x, 0, PL.z0), V3(x * PO.x, 0, PO.z))
-	end
-	daj("X3", V3(-PO.x, 0, PO.z), V3(PO.x, 0, PO.z))
-end
-
----------------------------------------------------------------- trybuny
-local function trybuny(s, k, st)
-	local koty = k.zbierz(function()
-		for _, x in { -1, 1 } do
-			for rz = 0, 1 do
-				for i = 1, 11 do
-					local nr = #s.kibice + 1
-					local cf = CF(x * (SZ + 5.4 + 3 * rz), if rz == 0 then 1.05 else 2.45, 12 + (i - 6) * 5.8 + 1.4 * los(nr, 5) + 2.2 * rz - 1.1) * KAT(0, x * pi / 2, 0)
-					local o = k.daj("kibic", cf, 0.94 + 0.14 * los(nr, 8), { futro = st.futra[(nr * 5) % #st.futra + 1], koszulka = st.koszulki[nr % #st.koszulki + 1] })
-					s.kibice[nr] = { baza = cf, cz = o.cz, f = los(nr, 9) * 6, w = 0.8 + 0.5 * los(nr, 10) }
-				end
-			end
-		end
-	end)
-	Swiat.drobne(koty, LD.Z[s.nr] + 12)
-	for _, x in { -1, 1 } do
-		for rz = 0, 1 do k.daj("trybuna", CF(x * (SZ + 5.6 + 3 * rz), 0, 12), V3(1, 1 + 1.3 * rz, 1), { t = st.trybuny[rz + 1] }) end
-		k.cien(CF(x * (SZ + 7), 0, 12), 5.4, 35, 0.3)
-	end
-end
-
----------------------------------------------------------------- wejście na pas: łuki obok bramki poprzedniego pasa, nad każdym nazwa i wymagana siła
-local function wejscie(s, k, st, nr)
-	local wpis, zl = Katalog.STREFY[nr], LD.Z[nr]
-	local z = LD.KROK + PR.luk -- łuk stoi za bramką poprzedniego pasa, czyli z tyłu tego
-	for _, x in { -1, 1 } do
-		local cf = CF(x * PR.x, 0, z) * KAT(0, pi, 0) -- przodem do gracza, który nadchodzi z +Z
-		local gui
-		local cz = k.zbierz(function()
-			k.daj("brama" .. wpis.id, cf)
-			gui = K.szyld(k, cf * CF(0, st.szyld.y, st.szyld.z), 12.4, 2.3, st.szyld.tlo, wpis.nazwa, RGB(255, 250, 250), nil)
-			table.move(K.szyld(k, cf * CF(0, st.szyld.y - 2.35, st.szyld.z + 0.1), 7.4, 1.6, ATRAMENT, "POWER " .. Liczby.skrot(wpis.sila), RGB(255, 226, 150), "POWER " .. Liczby.skrot(Katalog.STREFY[nr - 1].sila)), 1, 2, 2, gui)
-			-- z powrotem: dokąd prowadzi przejście od tej strony
-			table.move(K.szyld(k, cf * CF(0, st.szyld.y - 0.4, -st.szyld.z) * KAT(0, pi, 0), 11, 2.0, ATRAMENT, Katalog.STREFY[nr - 1].nazwa, RGB(255, 250, 250), nil), 1, 1, 4, gui)
-		end)
-		local p = V3(x * PR.x, 0, z + zl)
-		local bryly = { { p + V3(-9, 7.6, -2.6), p + V3(9, 15, 2.6) } }
-		for _, n in { -6.6, 6.6 } do table.insert(bryly, { p + V3(n - 2, -1, -2.2), p + V3(n + 2, 9, 2.2) }) end
-		Swiat.zaslona(cz, bryly, gui)
-		for _, n in { -6.6, 6.6 } do k.cien(cf * CF(n, 0, 0), 3.2, 3, 0.36) end
-		-- ścieżka: od przerwy w płocie poprzedniego pasa, pod łukiem, na nowe boisko
-		k.daj("sciezka", CF(x * PR.x, 0, LD.KROK - 44.5), nil, { brzeg = st.sciezka[1], droga = st.sciezka[2], lapy = st.sciezka[3] })
-		k.daj("sciezka", CF(x * PR.x, 0, 63.4), V3(1, 1, 0.8), { brzeg = st.sciezka[1], droga = st.sciezka[2], lapy = st.sciezka[3] })
-	end
-end
 
 ---------------------------------------------------------------- bramka: na czynnym pasie jedna żywa (edytowalna siatka), na pozostałych takie same, tylko zapieczone
 local zywa, stala
@@ -167,8 +68,6 @@ local function postawZywa(s) -- żywa bramka na pasie s
 	for _, q in zywa.cz do q.p.CFrame = cf * q.cf end
 end
 
-local WYSOKIE = { drzewo = { 1.9, 6.2 }, wata = { 1.6, 4.7 }, palma = { 2, 7.4 } } -- połowa szerokości i wysokość: gdy zasłonią kotka, robią się przezroczyste
-local MALE = { kwiaty = true, trawka = true, pianka = true, krzak = true, siano = true, owca = true, skala = true, kaktus = true, parasol = true, jablka = true, lizak = true, pochodnia = true }
 function B.nowe(rodzic, strefa)
 	local wpis = Katalog.wg.STREFY[strefa]
 	if not wpis then
@@ -182,49 +81,17 @@ function B.nowe(rodzic, strefa)
 	dom.Name = "Boisko_" .. id
 	local function uklad() return Swiat.pas(nr) end
 	local s = setmetatable({ dom = dom, rodzic = rodzic, strefa = id, nr = nr, kibice = {}, ruch = {}, barwy = {}, radosc = 0 }, B)
-	local k = Bryly.klocki(dom, s.barwy, uklad, nil, WZORY)
+	WZORY[id] = WZORY[id] or {}
+	local k = Bryly.klocki(dom, s.barwy, uklad, nil, WZORY[id])
 	s.kl = k
 	s.odlacz = { Swiat.dodaj({ cz = k.cz, cf = k.cf, uklad = uklad }) } -- od razu, bo świat może się przesunąć w trakcie budowy
-	wzoryMurawy(k)
-	wzoryPlotu(k, id, st)
-	K.wzory(k, { st.mur, "wieza", "krawedz", "sciezka", "ramka" })
-	O.daj(k, { "kibic", "chmura", "wzgorze" })
-	O.daj(k, st.ozdoby)
-	st.wzory(k)
-
 	local ostatni = nr == #LD.Z
 	local z0 = if ostatni then LD.KONIEC - 4 else LD.DO
 	k.b(V3(230, 3, LD.OD - z0), st.ziemia, CF(0, -1.62, (LD.OD + z0) / 2)) -- ziemia całego pasa, także za ścianami
-	k.daj("krawedz", CF(0, 0, LD.OD), nil, { ziemia = st.ziemia, brzeg = st.brzeg })
-	murawa(k, st)
-	plot(k, id, nr, LD.Z[nr])
-	trybuny(s, k, st)
-	K.boki(k, st.mur, LD.DO, LD.OD, LD.Z[nr])
-	for _, x in { -1, 1 } do k.daj("wieza", CF(x * (LD.HX + 1), 0, LD.OD), nil, st.wieza) end
-	if nr > 1 then wejscie(s, k, st, nr) end
-	local drobne = {} -- małe ozdoby w pasmach co 40 studów, żeby gasły po kolei
-	st.buduj({
-		s = s, k = k, D = D, LD = LD, K = K, wpis = wpis, sila = Liczby.skrot(wpis.sila), zl = LD.Z[nr], -- zl: o ile dodać do z, żeby dostać układ lobby
-		rusza = function(o, f) table.insert(s.ruch, { cz = o.cz, f = f }) end, -- f(t) → CFrame w układzie boiska
-		-- drobiazgi widać tylko z bliska: f stawia je w okolicy z
-		drobne = function(z, f) Swiat.drobne(k.zbierz(f), LD.Z[nr] + z) end,
-		-- ozdoba na ziemi z cieniem
-		daj = function(n, x, z, sk, obr, kol, cien, y)
-			if cien then k.cien(CF(x, 0, z), cien * sk, cien * sk) end
-			local o = k.daj(n, CF(x, (y or 0) - 0.1, z) * KAT(0, obr or 0, 0), sk, kol)
-			if MALE[n] and (sk or 1) < 2.2 then
-				local i = math.floor(z / 40)
-				drobne[i] = drobne[i] or {}
-				table.move(o.cz, 1, #o.cz, #drobne[i] + 1, drobne[i])
-			elseif WYSOKIE[n] and abs(x) < LD.HX then
-				local q = WYSOKIE[n]
-				K.zaslona(o.cz, V3(x, y or 0, z + LD.Z[nr]), q[1] * sk, q[2] * sk, q[1] * sk)
-			end
-			return o
-		end,
-	})
-	for i, cz in drobne do Swiat.drobne(cz, LD.Z[nr] + 40 * i + 20) end
-	k.cienie(st.cien, "cienie" .. id)
+	local Czesci = require(Strefy:WaitForChild("Czesci"))
+	local c = Czesci.postaw(s, k, st)
+	st.buduj(c)
+	Czesci.koniec(c)
 
 	-- bramka i piłka z miękkim cieniem
 	bramki()
@@ -307,6 +174,7 @@ local NASTROJE = {
 		return Color3.new(min(1, 0.96 * j), min(1, 0.87 * j), min(1, 0.70 * j)):Lerp(k, 0.06)
 	end,
 }
+local KARTKA = NASTROJE.papier(Color3.new(1, 1, 1))
 local BRZEG = 14 -- szerokość brzegu fali barw
 local DALEKO = 150 -- dalej fala przyspiesza: następne pasy przebarwiają się tuż po niebie
 local function odl(p, q)
@@ -323,6 +191,11 @@ function B:nastroj(rodzaj, skad, dokad) -- skad, dokad: punkty w świecie, z kt�
 		for _, b in s.barwy do
 			local p = b.p.Position
 			b.a, b.b, b.n = odl(p, skad), odl(p, dokad), f(b.k)
+			b.obraz = b.obraz or (if b.p:IsA("MeshPart") then b.p.TextureID else "")
+			b.kartka = rodzaj == "papier" and Mieszanka.PAPIER[b.obraz]
+			if b.kartka then -- papier jest już w obrazku, więc biała część zostaje biała, a barwna szarzeje
+				b.n = Color3.new(min(1, b.n.R / KARTKA.R), min(1, b.n.G / KARTKA.G), min(1, b.n.B / KARTKA.B))
+			end
 		end
 	end
 end
@@ -334,6 +207,7 @@ function B:fala(r1, r2) -- promień nocy i promień powrotu dnia
 			if b.a then
 				local x = math.clamp((r1 - b.a) / BRZEG, 0, 1) * (1 - math.clamp((r2 - b.b) / BRZEG, 0, 1))
 				if abs(x - b.x) > 0.012 or (x ~= b.x and (x == 0 or x == 1)) then
+					if b.kartka and (x > 0.5) ~= (b.x > 0.5) then b.p.TextureID = if x > 0.5 then b.kartka else b.obraz end -- w połowie brzegu fali
 					b.x = x
 					b.p.Color = b.k:Lerp(b.n, x)
 				end

@@ -3,7 +3,7 @@
 -- CEGIEŁKI: spoiny i piksele na modelach z małych kostek (zwierzaki, buty, bramki, kapsuła, rzeczy w skillach). Barwę daje wierzchołek,
 -- a jeden mały obrazek (rysuje go narzedzia/mix/cegielki.py) powtarza się po całym modelu, więc duża ściana to dalej dwa trójkąty.
 --   Cegielki.uv(p, n, krok)      p: punkt w układzie modelu, n: normalna ścianki, krok: bok kostki w studach
---   Cegielki.siatka(v, n, c, t, uv, opcje)   → MeshPart; v punkty, n normalne, c barwy, t trójki numerów; opcje: { bez = true (bez obrazka), neon, przezr, zywa }
+--   Cegielki.siatka(v, n, c, t, uv, opcje)   → MeshPart; v punkty, n normalne, c barwy, t trójki numerów; opcje: { bez = true (bez obrazka), neon, przezr, zywa, ciasna = true (rozmiar części to sama bryła, która musi mieć środek w zerze) }
 local L = require(script.Parent:WaitForChild("Klocki"))
 local V2, abs, max = Vector2.new, math.abs, math.max
 local ATR = Enum.MeshAttribute
@@ -29,7 +29,7 @@ function C.siatka(v, n, c, t, uv, o)
 	local em = L.siatka()
 	local r = 0
 	for _, p in v do r = max(r, abs(p.X), abs(p.Y), abs(p.Z)) end
-	L.naroza(em, r + 0.01)
+	if not o.ciasna then L.naroza(em, r + 0.01) end
 	local vi = em:BatchAdd(ATR.Vertex, v)
 	local fi = em:BatchAdd(ATR.Face, przepisz(t, vi))
 	em:BatchSetFaceAttributes(fi, przepisz(t, em:BatchAdd(ATR.Normal, n)))

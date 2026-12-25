@@ -1,43 +1,75 @@
 --!native
--- Bramka: słupki i siatka, która naprawdę ugina się od piłki. Układ bramki: +Z wychodzi z bramki w stronę boiska.
-local AssetService = game:GetService("AssetService")
+-- Bramka: słupki z białych klocków i siatka w kwadratowe oczka, która naprawdę ugina się od piłki. Układ bramki: +Z wychodzi z bramki w stronę boiska.
 local L = require(script.Parent.Klocki)
+local Ceg = require(script.Parent.Cegielki)
 local V3, CF, RGB = Vector3.new, CFrame.new, Color3.fromRGB
-local exp, max = math.exp, math.max
+local exp, max, min = math.exp, math.max, math.min
 local B = {}
 B.__index = B
 local SZER, WYS, GL_D, GL_G = 6.2, 7.4, 3.6, 1.5 -- pół szerokości, wysokość, głębokość na dole i na górze
 function B.tyl(y) return -(GL_D + (GL_G - GL_D) * y / WYS) end
 
+-- belka z klocków: długość wzdłuż X, przekrój g × g, środek w zerze; wyp: wypustki na górze. Każdy rodzaj buduje się raz, potem idą kopie.
+local WYP = 0.12 -- wysokość wypustki
+local OSIE = { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis }
+local wzory = {}
+local function belka(dl, g, wyp)
+	local klucz = ("%.2f %.2f"):format(dl, g)
+	if not wzory[klucz] then
+		local v, n, c, t, uv = {}, {}, {}, {}, {}
+		local function klocek(sr, r, bezSpodu)
+			for i = 0, 5 do
+				local N = OSIE[i // 2 + 1] * (if i % 2 == 0 then 1 else -1)
+				if not (bezSpodu and N.Y < 0) then
+					local A = V3(math.abs(N.Y), math.abs(N.Z), math.abs(N.X))
+					local C, nr = N:Cross(A), #v
+					for q, e in { -A - C, A - C, A + C, C - A } do
+						v[nr + q], n[nr + q], c[nr + q] = sr + (N + e) * r / 2, N, Color3.new(1, 1, 1)
+						uv[nr + q] = Ceg.uv(v[nr + q], N, g)
+					end
+					table.insert(t, { nr + 1, nr + 2, nr + 3 })
+					table.insert(t, { nr + 1, nr + 3, nr + 4 })
+				end
+			end
+		end
+		local dol = if wyp then -WYP / 2 else 0
+		klocek(V3(0, dol, 0), V3(dl, g, g))
+		if wyp then
+			local ile = math.round(dl / 0.9)
+			for i = 1, ile do klocek(V3(dl * ((i - 0.5) / ile - 0.5), g / 2, 0), V3(0.4, WYP, 0.28), true) end
+		end
+		wzory[klucz] = Ceg.siatka(v, n, c, t, uv, { ciasna = true })
+	end
+	return wzory[klucz]:Clone()
+end
+
 function B.nowa(dom, cf)
 	local s = setmetatable({ cf = cf, slupki = {}, spokoj = false, zar = -1 }, B)
-	local function rura(a, b, r, kolor)
-		local p = Instance.new("Part")
-		p.Name, p.Shape, p.Material, p.Color = "Bramka", Enum.PartType.Cylinder, Enum.Material.SmoothPlastic, kolor
-		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
-		a, b = cf * a, cf * b
-		p.Size = V3((b - a).Magnitude + r, 2 * r, 2 * r)
-		p.CFrame = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0)
+	local function daj(a, b, g, kolor, wyp)
+		local p = belka((b - a).Magnitude, g, wyp)
+		p.Name, p.Color, p.CastShadow = "Bramka", kolor, false
+		p.CFrame = cf * CFrame.lookAt((a + b) / 2, b, if math.abs(b.Y - a.Y) > 1 then Vector3.zAxis else Vector3.yAxis) * CFrame.Angles(0, math.pi / 2, 0) * CF(0, if wyp then WYP / 2 else 0, 0)
 		p.Parent = dom
 		table.insert(s.slupki, { p = p, k = kolor })
 	end
-	local BI, SZ = RGB(236, 242, 255), RGB(176, 192, 228)
+	local BI, SZ, G = RGB(255, 252, 244), RGB(206, 212, 236), 0.44
 	for _, x in { -SZER, SZER } do
-		rura(V3(x, 0, 0), V3(x, WYS, 0), 0.22, BI)
-		rura(V3(x, WYS, 0), V3(x, WYS, -GL_G), 0.11, SZ)
-		rura(V3(x, WYS, -GL_G), V3(x, 0, -GL_D), 0.11, SZ)
-		rura(V3(x, 0, 0), V3(x, 0, -GL_D), 0.11, SZ)
+		daj(V3(x, 0, 0), V3(x, WYS - G / 2, 0), G, BI)
+		daj(V3(x, WYS, 0), V3(x, WYS, -GL_G), 0.22, SZ)
+		daj(V3(x, WYS, -GL_G), V3(x, 0, -GL_D), 0.20, SZ) -- cieńsze o włos, żeby ścianki w rogach się nie pokrywały
+		daj(V3(x, 0.11, 0), V3(x, 0.11, -GL_D), 0.22, SZ)
 	end
-	rura(V3(-SZER, WYS, 0), V3(SZER, WYS, 0), 0.22, BI)
-	rura(V3(-SZER, 0, -GL_D), V3(SZER, 0, -GL_D), 0.11, SZ)
+	daj(V3(-SZER - G / 2, WYS, 0), V3(SZER + G / 2, WYS, 0), G, BI, true)
+	daj(V3(-SZER, WYS, -GL_G), V3(SZER, WYS, -GL_G), 0.18, SZ)
+	daj(V3(-SZER, 0.10, -GL_D), V3(SZER, 0.10, -GL_D), 0.20, SZ)
 
 	-- siatka: każda nitka to łamana, której punkty odsuwa uderzenie
 	local em = L.siatka()
 	L.naroza(em, 9)
-	local kol = em:AddColor(RGB(214, 226, 255), 0.80)
+	local kol = em:AddColor(RGB(246, 248, 255), 0.88)
 	s.nitki = {}
 	local function nitka(n, f, bok)
-		local t = { bok = bok * 0.028, p = {}, a = {}, b = {} }
+		local t = { bok = bok * 0.045, p = {}, a = {}, b = {} }
 		for i = 0, n do
 			local p = f(i / n)
 			t.p[i], t.a[i], t.b[i] = p, em:AddVertex(p - t.bok), em:AddVertex(p + t.bok)
@@ -49,19 +81,21 @@ function B.nowa(dom, cf)
 		table.insert(s.nitki, t)
 	end
 	local X, Y, Z = Vector3.xAxis, Vector3.yAxis, Vector3.zAxis
-	for i = 0, 22 do
-		local x = -SZER + 2 * SZER * i / 22
+	local NX, NY, OKO = 16, 10, 2 * SZER / 16 -- oczka ok. 0.77 studa
+	for i = 0, NX do
+		local x = -SZER + OKO * i
 		nitka(18, function(q) return V3(x, WYS * q, B.tyl(WYS * q)) end, X)
-		nitka(4, function(q) return V3(x, WYS, -GL_G * q) end, X)
+		nitka(2, function(q) return V3(x, WYS, -GL_G * q) end, X)
 	end
-	for i = 0, 13 do
-		local y = WYS * i / 13
-		nitka(30, function(q) return V3(-SZER + 2 * SZER * q, y, B.tyl(y)) end, Y)
+	for i = 0, NY do
+		local y = WYS * i / NY
+		nitka(24, function(q) return V3(-SZER + 2 * SZER * q, y, B.tyl(y)) end, Y)
 		for _, x in { -SZER, SZER } do nitka(4, function(q) return V3(x, y, B.tyl(y) * q) end, Y) end
 	end
-	for i = 1, 2 do nitka(22, function(q) return V3(-SZER + 2 * SZER * q, WYS, -GL_G * i / 3) end, Z) end
-	for i = 1, 5 do
-		for _, x in { -SZER, SZER } do nitka(8, function(q) return V3(x, WYS * q, B.tyl(WYS * q) * i / 6) end, Z) end
+	nitka(16, function(q) return V3(-SZER + 2 * SZER * q, WYS, -GL_G / 2) end, Z)
+	for i = 1, 4 do -- na bokach pionowe nitki kończą się na skosie
+		local h = WYS * min(1, (GL_D - OKO * i) / (GL_D - GL_G))
+		for _, x in { -SZER, SZER } do nitka(8, function(q) return V3(x, h * q, -OKO * i) end, Z) end
 	end
 	s.em = L.zywa(em)
 	local m = L.czesc(s.em, Enum.Material.SmoothPlastic, 0.02, true)
@@ -89,7 +123,7 @@ function B:ustaw(punkt, moc, fala, faza)
 			local od = p - punkt
 			local r2 = od:Dot(od)
 			-- brzegi trzymają się słupków
-			local luz = max(0, 1 - (math.abs(p.X) / SZER) ^ 4) * max(0, 1 - (p.Y / WYS) ^ 6) * math.min(1, -p.Z / 1.2)
+			local luz = max(0, 1 - (math.abs(p.X) / SZER) ^ 4) * max(0, 1 - (p.Y / WYS) ^ 6) * min(1, -p.Z / 1.2)
 			local d = moc * exp(-r2 / 5.5) + fala * math.sin(math.sqrt(r2) * 1.7 - faza) * exp(-r2 / 30)
 			local q = p + V3(0, 0, -d * luz) - (if r2 > 0.01 then od * (0.10 * moc * exp(-r2 / 7) * luz) else Vector3.zero)
 			em:SetPosition(n.a[i], q - n.bok)

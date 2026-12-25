@@ -402,9 +402,9 @@ end
 -- siatkę z barwami w wierzchołkach: kilka razy mniej siatek do policzenia i części do rysowania.
 function B.klocki(dom, barwy, C, osobne, wzory)
 	-- ile części i trójkątów stoi na mapie; cz, cf: wszystkie części i ich miejsca w układzie mapy
-	local k = { ile = 0, troj = 0, dom = dom, cz = {}, cf = {} }
 	local wspolne = wzory ~= nil
 	wzory = wzory or {}
+	local k = { ile = 0, troj = 0, dom = dom, cz = {}, cf = {}, wzory = wzory }
 	local uklad = if type(C) == "function" then C else function() return C end
 	local zbior -- dokąd dopisywać stawiane części (k.zbierz)
 	local kolejka, robotnicy = {}, 0 -- siatki liczy czterech robotników: gracz może mieć naraz tylko kilka edytowalnych (Klocki.siatka)

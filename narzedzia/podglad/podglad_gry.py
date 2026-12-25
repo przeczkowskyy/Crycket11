@@ -12,6 +12,7 @@ local Boisko, Dane = require({ _mod = "Boisko" }), require({ _mod = "BoiskoDane"
 workspace.CurrentCamera.FieldOfView = 43
 workspace.CurrentCamera.ViewportSize = { X = %(szer)d, Y = %(wys)d }
 local swiat, tlo = nowy("Folder"), nowy("Folder")
+require({ _mod = "Swiat" }).kotwicz(require({ _mod = "Katalog" }).wg.STREFY["%(strefa)s"].nr) -- tak jak gra przed strzałem: pas gracza staje w miejscu pojedynku
 local b = Boisko.nowe(tlo, "%(strefa)s")
 b:oddaj(true)
 local G = Dane.CF * Vector3.new(%(x)s, 0, %(z)s)
@@ -39,10 +40,12 @@ def main():
     atak, obrona, kon, out, xz, czasy = a[0], a[1], a[2], a[3], a[4].split(","), a[5:]
     os.makedirs(out, exist_ok=True)
     s = P.sklej(atak, obrona, kon, "")
-    for n in ("BoiskoDane", "Katalog", "Liczby", "LobbyDane", "Swiat", "Strefy/Bryly", "Strefy/Ozdoby", "Strefy/Korytarz", "Strefy/" + op["--strefa"], "Boisko"):
+    atlasy = sorted(f[:-5] for f in os.listdir(WSP) if f.startswith("MieszankaAtlas"))
+    for n in ("BoiskoDane", "Katalog", "Liczby", "LobbyDane", "Swiat", "Mieszanka", *atlasy, "Strefy/Bryly", "Strefy/Ozdoby", "Strefy/Korytarz", "Strefy/Czesci", "Strefy/" + op["--strefa"], "Boisko"):
         m = open(os.path.join(WSP, n + ".luau"), encoding="utf-8").read()
         m = "\n".join(l for l in m.split("\n") if not l.startswith(("local Wspolne =", "local Strefy =")))
-        m = re.sub(r'(?:Wspolne|Strefy):(?:WaitForChild|FindFirstChild)\(("?\w+"?)(?:, \d+)?\)', r"{ _mod = \1 }", m)
+        m = re.sub(r'script\.Parent(?:\.Parent)?:WaitForChild\(("\w+")\)', r"{ _mod = \1 }", m)
+        m = re.sub(r'(?:Wspolne|Strefy):(?:WaitForChild|FindFirstChild)\(("?\w+"?|if [^()]+)(?:, \d+)?\)', r"{ _mod = \1 }", m)
         m = m.replace("script.Parent.Parent.", "script.Parent.")  # tu wszystkie moduły leżą obok siebie
         n = n.split("/")[-1]
         assert 'MOD["%s"]' % n not in s, "dwa moduły o nazwie " + n
