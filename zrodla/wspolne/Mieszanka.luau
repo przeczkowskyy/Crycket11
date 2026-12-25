@@ -821,12 +821,23 @@ local gotowe = {}
 -- Boisko podmienia TextureID, gdy przechodzi fala.
 M.PAPIER, M.NOC = {}, {}
 local czeka = 0
+local pobrane = {} -- obraz → true, gdy jest już u gracza; false, gdy właśnie się pobiera
 local function wczytaj(lista, wazne) -- ważne: na te obrazki czeka początek gry, bo siatka bez obrazka jest szara
 	if wazne then czeka += 1 end
+	for _, id in lista do pobrane[id] = pobrane[id] or false end
 	task.spawn(function()
-		pcall(function() game:GetService("ContentProvider"):PreloadAsync(lista) end)
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync(lista, function(id, stan)
+				if stan == Enum.AssetFetchStatus.Success then pobrane[id] = true end
+			end)
+		end)
+		for _, id in lista do if not pobrane[id] then pobrane[id] = nil end end
 		if wazne then czeka -= 1 end
 	end)
+end
+function M.pobrany(obraz) -- nieudane pobranie zaczyna się od nowa, żeby obrazek był na następny raz
+	if pobrane[obraz] == nil then wczytaj({ obraz }) end
+	return pobrane[obraz] == true
 end
 wczytaj({ M.OBRAZ, require(Wspolne:WaitForChild("Cegielki")).OBRAZ }, true)
 function M.czekaj(limit) -- aż obrazki świata się pobiorą, najwyżej `limit` sekund

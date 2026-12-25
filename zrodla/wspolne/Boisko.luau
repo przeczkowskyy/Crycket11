@@ -193,7 +193,8 @@ function B:nastroj(rodzaj, skad, dokad) -- skad, dokad: punkty w świecie, z kt�
 			local p = b.p.Position
 			b.a, b.b = odl(p, skad), odl(p, dokad)
 			b.obraz = b.obraz or (if b.p:IsA("MeshPart") then b.p.TextureID else "")
-			b.kartka = KARTKI[rodzaj][b.obraz]
+			local kartka = KARTKI[rodzaj][b.obraz]
+			b.kartka = if kartka and Mieszanka.pobrany(kartka) then kartka else nil -- niepobrana dałaby szarą siatkę, więc ten kawałek zostaje w zwykłych barwach
 			b.n = if b.obraz == "" then f(b.k) else nil -- część z obrazkiem nie słucha Part.Color: zmienia się cały obrazek
 		end
 	end
