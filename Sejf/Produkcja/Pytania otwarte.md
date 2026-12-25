@@ -25,3 +25,23 @@ tags: [produkcja]
 - (Na razie nic; w symulacji dochodzi się tam po ok. 2 godzinach.)
 
 **Odpowiedź:**
+
+### 4. Epicki skill: fioletowy czy różowy?
+- W nagraniu padł przykład z różowym.
+- W grze jest fioletowy, tak samo jak orb w kapsule.
+- (Na razie fioletowy.)
+
+**Odpowiedź:**
+
+### 5. Czy lepszy zwierzak ma sam wchodzić do pełnej zagrody?
+- Sam: wygodniej, najsłabszy wraca do plecaka.
+- Ręcznie: gracz wybiera, kogo pokazuje innym.
+- (Na razie ręcznie: podpowiedź każe nacisnąć BEST PETS.)
+
+**Odpowiedź:**
+
+### 6. Czy trafianie prób w treningu ma tak przyspieszać grę?
+- Candy Stadium pada w symulacji po 2,6 godziny bez klikania, a po 1,9 godziny, gdy trafia się zawsze.
+- (Na razie zostaje.)
+
+**Odpowiedź:**

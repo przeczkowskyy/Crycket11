@@ -13,13 +13,15 @@ Wspólne dla graczy na serwerze. Cały świat to jeden korytarz między ścianam
 
 | Sklep | Co daje | Karta |
 |---|---|---|
-| **Buty** (12) | szybkość, od czwartej pary też mnożnik siły | ikona bucika, `+n` speed |
-| **Bramki** (9) | więcej siły za każde kopnięcie | ikona siły kopnięcia, `+n` |
-| **Notatniki** (3) | losują skill | tier, szanse na skille |
+| **Buty** (12) | szybkość, od czwartej pary też mnożnik siły | obrazek butów, szybkość `+5%`, siła `x1.05` |
+| **Bramki** (9) | więcej siły za każde kopnięcie | obrazek bramki, `+1 PER KICK` |
+| **Notatniki** (3) | losują skill | obrazek notatnika, szansa na każdy skill w procentach |
 
 - Podejście do kręgu przed ladą i **E** otwiera okno. Cztery karty na stronę, reszta w dół.
-- Co trzy przedmioty inny kolor karty: zielony, niebieski, różowy, złoty.
+- Co trzy przedmioty inny kolor karty: zielony, niebieski, różowy, złoty. Notatniki mają każdy swój.
+- Cena stoi na zielonym przycisku. Kogo nie stać, widzi szary przycisk i czerwoną cenę; kupiona rzecz ma EQUIP albo EQUIPPED.
 - Kupione buty od razu widać na łapach. Bramkę widać przy treningu.
 - Ceny i liczby: `zrodla/wspolne/Katalog.luau`, opis w [[Ekonomia i balans]].
+- **Wygląd:** plac jest z klocków w pixel arcie ([[Styl MIX]]). Nad sklepami szyldy BOOTS, GOALS i NOTEBOOKS, nad zagrodą nazwa gracza albo FREE SPOT. Sprzedawcy to dalej gładkie kotki. Zdjęcia okien: [[Ekrany]].
 
 Buty nie dają szczęścia (poprawka Pawła z tego samego nagrania).

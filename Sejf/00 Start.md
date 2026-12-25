@@ -20,11 +20,12 @@ Osobna gra na Roblox, nie część BLOCKY & CRYCKET. Ten sejf jest jej mózgiem:
 - [[Ekonomia i balans]] — liczby i tempo
 
 ## Wygląd
-- [[Styl i grafika]] — styl MIX, arkusze, modele, interfejs
-- [[Ekrany]] — HUD, sklepy, ekwipunek
+- [[Styl MIX]] — jak wygląda cała gra: zasady, wzory, limity, narzędzia
+- [[Styl i grafika]] — skąd ten styl, arkusze
+- [[Ekrany]] — HUD, sklepy, ekwipunek, miary okien
 
 ## Technika
-- [[Umowa agentów]] — kto które pliki robi i jak moduły się łączą
+- [[Umowa agentów]] — kto które pliki robi, jak moduły się łączą, czym robi się próby
 - [[Zapis i serwer]]
 - Zasady skilli: plik `KONTRAKT.md`
 

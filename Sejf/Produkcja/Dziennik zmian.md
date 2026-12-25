@@ -6,6 +6,30 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-25 · Claude Code u Pawła (przegląd całej gry i poprawki)
+Po zmianie stylu grę przejrzało niezależnie czterech agentów: kod, okna, styl i pierwsze minuty gracza. Prawie wszystkie uwagi są naprawione.
+- **Pamięć:** każdy zagrany skill zostawiał ok. 4 MB, więc po długiej grze telefon mógł wyrzucić gracza. Teraz pamięć stoi w miejscu (15–23 MB).
+- **Inni gracze:** ich piłka powstawała od nowa w każdej klatce, po chwili było ponad 80 piłek. Teraz jest jedna.
+- **Wolny internet:** obrazki nie pobierały się przed startem i świat byłby na początku szary. Teraz się pobierają.
+- **Brak pamięci na siatkę:** jedna odmowa potrafiła zatrzymać ekran startowy na zawsze albo zabrać skill. Teraz gra próbuje jeszcze raz.
+- **Ekran:** wskaźnik szczęścia nie zasłania już siły bramkarza, monety na komputerze stoją nad siłą kopnięcia, gałka na telefonie jest z klocków, liczby z kropką na planszach starcia czyta się poprawnie ([[Ekrany]]).
+- **Podpowiedzi:** prowadzą do następnej nagrody (zakupy, zagroda, skill w plecaku), nie polecają już słabszej bramki niż ta, którą gracz ma, a na padzie mówią o przyciskach pada. Po dojściu do progu siły jest napis „YOU CAN BEAT …!”.
+- **Zabezpieczenia:** sprzedaż epickiego i legendarnego zwierzaka trzeba potwierdzić, a otwarty plecak zatrzymuje obrońców.
+- **Porządki:** 47 nieużywanych grafik zniknęło z gry.
+- **Narzędzia:** `narzedzia/boty.luau` (pięciu udawanych graczy) i krok `splik` w `bieg.py`; strażnik, który pisze w konsoli, gdy coś zatrzymuje klatkę ([[Umowa agentów]]).
+- **Sprawdzone w Play:** wszystkie 48 scen (każdy strzał z każdą obroną, gol i obrona), pięciu udawanych graczy naraz, udawane telefony (Galaxy A06, iPhone 7, iPhone 13) i iPad 9, 60 klatek na sekundę.
+- **Nie sprawdzone:** prawdziwy telefon i pad, prawdziwe dwie osoby naraz, dźwięki na słuch.
+- **Do decyzji Pawła:** [[Pytania otwarte]] 4–6.
+
+## 2026-12-25 · Claude Code u Pawła (cała gra w stylu MIX)
+- **Polecenie Pawła:** wszystko w stylu MIX oprócz modeli kotków ([[Decyzja Pawła o stylu 25.12.2026]]).
+- **Świat i modele:** plac, trzy strefy, zwierzaki, buty, bramki, notatniki, kapsuła i piłka są z klocków w pixel arcie. Noc i papier na boisku to osobne obrazki.
+- **Skille:** pięć strzałów, zwykłe kopnięcie, cztery obrony i plansze starcia są z kostek i pikseli. Czas scen i dźwięki bez zmian ([[Notatniki i skille]]).
+- **Ekran:** nowe okna, przyciski, ikony, HUD, kapsuła, notatnik i przejścia ([[Ekrany]]).
+- **Porządki:** odrzucone wyglądy placu i dawne światy skilli leżą w `odlozone/`, stare grafiki zniknęły z repo, dane modeli są o jedną trzecią krótsze, a testy obejmują też skille i budowę świata ([[Umowa agentów]]).
+- **Sprawdzone w Play:** 60 klatek na sekundę we wszystkich obejrzanych scenach, start ok. 8 s w Studio. Obejrzane: plac, trening, sklepy, plecak, trzy strefy, każdy strzał i każda obrona, kapsuła, notatnik, udawany telefon Galaxy A06.
+- **Czeka na Pawła:** obejrzenie gry w nowym stylu → [[Zadania]].
+
 ## 2026-12-25 · Claude Code u Pawła (uwagi po drugim graniu: próby, notatnik, kapsuła, plecak, pasek)
 - **Polecenie Pawła:** [[Uwagi Pawła po drugim graniu 25.12.2026]].
 - **Trening:** próba przy bramce ze złotym polem, trafienie daje sześć podwójnych kopnięć ([[Trening i siła]]). Moduł `Interfejs/Proba.luau`, akcja `traf` na serwerze.

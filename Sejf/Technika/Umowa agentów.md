@@ -35,7 +35,7 @@ Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 |---|---|
 | **MAPA** | `wspolne/LobbyDane`, `Lobby`, `Boisko`, `BoiskoDane`, `Swiat` (nowy), `Strefy/*` |
 | **LOGIKA** | `wspolne/Katalog`, `wspolne/Wzory`, `serwer/**`, `narzedzia/balans/**` |
-| **EKRAN** | `klient/Interfejs/{init,Hud,Okna,Pokaz,Baza}`, `wspolne/{Atlas,Grafiki}` (bez banerów) |
+| **EKRAN** | `klient/Interfejs/{init,Hud,Okna,Pokaz,Baza}`, `wspolne/{Atlas,Grafiki}` (pisze je `narzedzia/mix/ui.py`) |
 | **NOTATNIK** | `klient/Interfejs/Ksiega`, `klient/Notatnik` (nowy), `klient/Rzeczy`, `wspolne/Postac`, `modele/kostki_notatniki.py`, `wspolne/Modele/Notatniki/*` |
 | **KAPSULA** | `klient/Otwieranie`, `wspolne/Zwierzaki/**`, `modele/kostki_{zwierzaki,laka,candy}.py` |
 | **DZWIEK** | `klient/Dzwiek`, `swiat/strzaly_dzwiek/**` |
@@ -50,7 +50,7 @@ Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 - `hud:bramkarze(lista | nil)` — `{ { p = Vector3 w świecie, nazwa, sila, ma = czy gracz go pokona }, … }`; zastępuje `hud:bramkarz`.
 - `pokaz:lot(x, u, kolor, skad)` — `skad`: miejsce piłki w świecie; stamtąd lecą małe koniczynki. `pokaz:lot(nil)` chowa.
 - `Notatnik.graj({ id, m = model z Rzeczy.notatnik }) → n`; `n:wynik(w)`; `n:ustaw(t, dt, cf) → pozy` (`cf`: kotek w świecie; wynik trafia wprost do `Postac:ustaw`, np. `{ czyta = 0–1 }`); `n:rysuj(R)` po ustawieniu kotka; `n:kamera() → CFrame, FOV`; `n:usun()`. Napisy: `ksiega:notatnik(t, w, skad, koniec)` jak dotąd.
-- Banery skilli: `B.obraz(rodzic, "baner_" .. id, …)`; numery wpisze sesja główna. Dopóki ich nie ma, baner składa się z barw i ikony skilla (`Skille.A[id]`).
+- Banery skilli: `B.obraz(rodzic, "baner_" .. id, …)`; obrazy robi `narzedzia/mix/ui.py` razem z resztą ekranu. Skill bez banera dostaje barwy i ikonę z `Skille.A[id]`.
 
 - `Akcja "traf"`: trafiona próba w treningu, najwyżej raz na 4 kopnięcia i tylko na placu. Pole stanu `podwojne`: ile kopnięć liczy się jeszcze podwójnie (nie zapisuje się).
 - `Wzory.napisSzansy(n)`: jedyne miejsce, które pisze „1 in N” (plecak, notatnik, kapsuła, panel).
@@ -60,7 +60,7 @@ Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 Gdy w oknie gra Paweł, `okno.py` kończy się **kodem 4** i niczego nie rusza. Nie obchodź tego, pracuj poza Studio: `narzedzia/podglad` rysuje moduły bez niego, a testy czystych funkcji idą w `luau.exe`.
 
 ## Pętla gry
-1. **Lobby:** zagrody graczy, trzy sklepy, trzy bramy stref. Gracz biega rudym kotkiem.
+1. **Lobby:** zagrody graczy, plac, trzy sklepy; dalej prosto łąka, pustynia i candy. Gracz biega rudym kotkiem.
 2. **Trening:** klawisz 1 → kotek stawia bramkę, staje naprzeciwko i sam w nią kopie. Każde kopnięcie: +siła i pasek poziomu. Lepsza bramka = więcej siły.
 3. **Strefa (boisko):** od każdego kroku rośnie szczęście, od ×1 do maksimum strefy. Koci obrońcy gonią: lekko wybijają piłkę albo ją przejmują i wykopują na początek strefy (szczęście wraca do ×1).
 4. **Strzał** (można wcześniej, ale to się nie opłaca): gra animacja skilla. W locie piłki szczęście dolicza się aż do `szczęście strefy × szczęście skilla`.
@@ -71,7 +71,8 @@ Gdy w oknie gra Paweł, `okno.py` kończy się **kodem 4** i niczego nie rusza. 
 ## Jak stoi świat
 - **Wszystko rysuje klient.** Serwer trzyma stan gracza i liczy wyniki.
 - **Lobby** jest wspólne: `LobbyDane.CF`, daleko od boiska. Widać innych graczy i ich zagrody.
-- **Strefa jest prywatna:** każdy klient rysuje swoje boisko zawsze w tym samym miejscu (`BoiskoDane.CF`), tylko w innym wystroju. Skille grają na nim bez zmian. W pamięci jest najwyżej jedna strefa.
+- **Trzy pasy z boiskami** stoją za placem jeden za drugim (`Swiat.luau`, `LobbyDane.Z`) i wszystkie są naraz w pamięci. Kotki innych graczy widać, ale piłkę, bramkarza i obrońców każdy ma swoich.
+- **Skill gra zawsze w tym samym miejscu świata.** Gdy gracz bierze piłkę na innym pasie, przesuwa się cały świat, a na ekranie nic się nie zmienia.
 - Układ boiska: bramka przy z = −33, tył boiska z = `TYL` (+58), gracz startuje przy z = 50. Układ lobby: opisuje go `LobbyDane`.
 - Kamera wszędzie krąży wokół kotka tak, jak obróci ją gracz (`klient/Kamera.luau`). Skill, kapsuła i notatnik przejmują ją na chwilę: `Kamera.scena()`, potem `Kamera.wroc` albo `Kamera.postaw`.
 - Scena strzału (`gotowa` w `init.client.luau`) buduje się w tle ok. 5 s. Na placu powstaje od razu ta dla najdalszego bramkarza, którego gracz już pokona.
@@ -91,11 +92,18 @@ Cudzego pliku nie zmieniasz. Potrzebna zmiana → napisz w raporcie końcowym. N
 
 ## Wspólne części
 - `Katalog.luau` — wszystkie przedmioty, skille, strefy, zwierzaki. **`id` są stałe**; liczby stroi LOGIKA.
-- `Modele/init.luau` — siatki z tabel: `Modele.nowy(dane, skala) → { dom = Folder, cz = { { m = MeshPart, kosc = "..." } }, st = { [kosc] = Vector3 } }`. Format danych jest ten sam co w `DaneKota.luau` (tysięczne części studa, trójkąty z numerem barwy). Kształty wczytują się raz, potem są kopiowane.
+- `Modele/init.luau` — siatki z tabel: `Modele.nowy(dane, skala) → { dom = Folder, cz = { { m = MeshPart, kosc = "..." } }, st = { [kosc] = Vector3 } }`. Dane pisze `modele/woksele.py` w zapisie „v + q”: `v` to cztery rogi każdej ścianki w tysięcznych studa, `q` to jeden numer barwy na ściankę; rozwija je `Cegielki.trojkaty`. Trójkąty z numerem barwy mają już tylko kotki (`DaneKota.luau`, `DaneBramkarza.luau`), a zwierzaki mają własny zapis w napisach (`Zwierzaki/Siatka.luau`). Kształty wczytują się raz, potem są kopiowane.
+- `Mix.luau` (w `pojedynek/Wspolne`) — efekty strzałów i obron z kostek. Zasady i limity: `KONTRAKT.md`, „Efekty w stylu MIX”.
+- **Jeden skrypt ma najwyżej 199 999 znaków** (granica Roblox). `sprawdz.py` zgłasza błąd już od 199 000.
 - `Liczby.luau` — `skrot(n)`: duże liczby z literą (12.3K).
-- `L.siatka()` (w `pojedynek/Wspolne/Klocki.luau`) — **jedyny sposób na nową siatkę.** U gracza w Play działa naraz tylko 8 edytowalnych siatek; dziewiąta kończy się błędem „memory budget limits” i lobby się nie wczytuje. Kolejka daje najwyżej 5 i zwalnia miejsce po upieczeniu. Nie wołaj wprost `AssetService:CreateEditableMesh()`. W Edit tego limitu nie widać.
-- `Grafiki.luau` — numery wgranych obrazów (sesja główna).
-- Arkusze wzorów (Higgsfield, 25.12): `assets/raw/Crycket11/gra1_buty.png` (12 butów), `gra2_bramki.png` (9 bramek), `gra3_zwierzaki.png` (12 zwierzaków), `gra4_ikony.png`, `gra5_okna.png`. Kolejność na arkuszu = kolejność w `Katalog.luau`, rzędami od lewej.
+- `L.siatka()` (w `pojedynek/Wspolne/Klocki.luau`) — **jedyny sposób na nową siatkę.** U gracza w Play działa naraz tylko 8 edytowalnych siatek; dziewiąta kończy się błędem „memory budget limits” i lobby się nie wczytuje. Kolejka daje najwyżej 5 i zwalnia miejsce po upieczeniu, a gdy silnik odmówi, próbuje do sześciu razy. Nie wołaj wprost `AssetService:CreateEditableMesh()`. W Edit tego limitu nie widać.
+- **Siatki nie buduje się w funkcji klatki** (`BindToRenderStep`): budowa oddaje klatki, więc funkcja rusza od nowa i buduje jeszcze raz. Pilnuje tego strażnik: „Siatka powstaje w środku klatki gry” albo „Klatka … czekała w połowie” w konsoli.
+- **Barwa części z obrazkiem:** samo `Color` nic nie zmienia. Używaj `Cegielki.barwa` albo `Mix.barwa`.
+- **Wczytywanie obrazków z wyprzedzeniem** działa tylko przez obiekty (`MeshPart.TextureID`, `ImageLabel.Image`). Same numery podane do `PreloadAsync` niczego nie pobierają.
+- **Kopia skryptu po `require` nie znika z pamięci,** dopóki nie wyczyści się tabeli, którą zwróciła. Robi to `Skladanka.zwolnij` po każdym skillu.
+- **Opublikowana gra** potrzebuje włączonego „Enable Mesh / Image APIs” ([[Zadania]]).
+- `Atlas.luau` i `Grafiki.luau` — części ekranu i numery wgranych obrazów. Pisze je `narzedzia/mix/ui.py` ([[Ekrany]]), numery wstawia `narzedzia/wgraj_obrazki.py`.
+- Arkusze wzorów: `assets/raw/Crycket11/mix1_ui.png` … `mix9_plansze.png` (podglądy: [[Styl MIX]]). Kolejność na arkuszu jest inna niż w `Katalog.luau`; która część to która rzecz, mówią listy w `narzedzia/mix/ui.py`. Starsze `gra1` … `gra6` są sprzed stylu MIX ([[Styl i grafika]]).
 
 ## Moduły i ich funkcje
 **LobbyDane** (MAPA): `CF`; `START` (Vector3 w układzie lobby); `SKLEPY = { buty, bramki, notatniki }`, każdy `{ p = Vector3, r = promień wejścia, kasa = CFrame sprzedawcy }`; `BRAMY = { trawa, pustynia, candy }`, każda `{ p, r }`; `ZAGRODY[1..6] = { cf = CFrame środka (−Z to wejście), szer, gl }`; `KOLIZJE = { { x, z, r } | { x, z, sx, sz, kat } }`; `GRANICE = { x0, x1, z0, z1 }`.
@@ -129,8 +137,19 @@ python -B narzedzia/zamek.py oddaj studio <KTO>
 Tak samo `blender`. Zamek sam wygasa po 6 minutach; nie trzymaj go podczas pisania kodu.
 - Okno Studio: tylko `Crycket11.rbxl`, przez `narzedzia/okno.py` (`wgraj`, `luau`, `zrzut`…). Okna CatCraftia nie dotykać.
 - Swój moduł pokazuj w trybie Edit w folderze `workspace.Podglad_<KTO>` i kasuj go po sobie. Kamera i zrzut: `zrzut_edit` w `okno.py`.
-- Sprawdzenie całości: `python -B narzedzia/sprawdz.py` (składnia, 1 s) i `--testy` (serwer, ekran, próba, kapsuła, zagrody, ok. 35 s).
+- Sprawdzenie całości: `python -B narzedzia/sprawdz.py` (składnia i długość skryptów) i `--testy` (ok. 40 s, co w nich jest: „Próby i pomiary”).
 - Polecenia do ok. minuty. Obrazy oglądaj na jednej planszy zbiorczej, nie po jednym.
+
+## Próby i pomiary
+- **Testy poza Studio** (`sprawdz.py --testy`): serwer i liczby, ekran, próba w treningu, kapsuła, zagrody, osiem par skilli i budowa świata (plac z trzema strefami). Wszystkie 48 scen skilli: `python -B narzedzia/podglad/skille_test.py <folder> --wszystkie`.
+- **Próba w Play krok po kroku:** `python -B narzedzia/bieg.py <folder na zrzuty> krok krok …`. Wszystkie kroki są opisane na górze pliku. Nowe:
+  - `pokaz:klebek|tytan|gol` — zagra dowolną scenę tak jak panel admina: strzał, obrona, na końcu `gol` albo `obrona`,
+  - `klatki`, a po scenie `klatki:koniec` — czas klatki w każdej sekundzie sceny i najdłuższe klatki,
+  - `pam` — pamięć skryptów gry u gracza i całego Studio,
+  - `splik:<plik>` — uruchamia plik na serwerze próby.
+- **Udawani gracze:** `bieg.py <folder> graj czekaj:9 splik:narzedzia/boty.luau czekaj:6 zrzut:a`. Pięć kotków biega, zmienia buty i skille i ma pełne zagrody.
+- **Udawany telefon:** `narzedzia/telefon.py`. Prawdziwego telefonu nie zastępuje.
+- **Nowe obrazki:** kod woła je po nazwie (`rbxassetid://C11Nazwa`). `python -B narzedzia/wgraj_obrazki.py` pokazuje, co czeka na numer, a z `--wgraj` wgrywa i wpisuje numery.
 
 ## Styl
 MIX, czyli klocki w pixel arcie: [[Styl MIX]] (zasady, wielkość piksela, limity, narzędzia). Żółty wychodzi w Roblox zielonkawo, a krem szaro, więc palety o ton cieplejsze.

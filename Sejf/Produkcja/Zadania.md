@@ -7,12 +7,15 @@ tags: [produkcja]
 ## Teraz: cała gra w stylu MIX ([[Decyzja Pawła o stylu 25.12.2026]])
 Klocki w pixel arcie, jak plac startowy. **Kotków nie ruszamy:** gracz, bramkarze, obrońcy, sprzedawcy.
 - [x] Trzy plansze: łąka, pustynia, candy, z bramkami, trybunami i przejściami ✅ 2026-12-25
-- [ ] Nowe UI: wszystkie przyciski, ikony, okna, sklepy, plecak, paski, notatnik, wynik, panel admina
-- [ ] Pięć strzałów i zwykłe kopnięcie
-- [ ] Trzy obrony i zwykła obrona
+- [x] Nowe UI: wszystkie przyciski, ikony, okna, sklepy, plecak, paski, notatnik, wynik, panel admina ✅ 2026-12-25
+- [x] Pięć strzałów i zwykłe kopnięcie ✅ 2026-12-25
+- [x] Trzy obrony i zwykła obrona ✅ 2026-12-25
 - [x] Modele: buty, bramki, notatniki, zwierzaki, kapsuła, piłka ✅ 2026-12-25
-- [ ] Próba całości w Studio, także na małym telefonie
+- [x] Próba całości w Studio, także na udawanych telefonach i iPadzie ✅ 2026-12-25
+- [x] Niezależny przegląd całej gry i poprawki po nim ✅ 2026-12-25
 - [ ] Obejrzenie przez Pawła
+
+Czego nie da się sprawdzić samym Studio, stoi niżej w „Potem”: prawdziwy telefon, pad na żywo, dwie osoby naraz, odsłuch dźwięków.
 
 ## Uwagi po drugim graniu ([[Uwagi Pawła po drugim graniu 25.12.2026]])
 **Kolejność ustalił Paweł:** najpierw plac na próbę w stylu klocków, potem jego decyzja, potem reszta.
@@ -59,9 +62,11 @@ Reszta uwag:
 - [x] Wgranie nagrania z własnymi okrzykami dla Galaxy Yarn i Cardboard Titan ✅ 2026-12-25
 - [ ] Własne nagrania dla sklepów i kapsuły (dziś grają dźwięki wbudowane w Roblox)
 - [ ] Próba zapisu postępu po umieszczeniu gry na Roblox
-- [ ] Próba w kilka osób na jednym serwerze
-- [ ] Próba na prawdziwym telefonie i na padzie
+- [ ] Próba w kilka osób na jednym serwerze (dotąd tylko pięciu udawanych graczy)
+- [ ] Próba na prawdziwym telefonie i na padzie (dotąd udawane telefony i iPad w Studio; pad tylko w podglądzie)
+- [ ] Odsłuch dźwięków przez człowieka: skille, kapsuła, notatnik, sklepy (dotąd sprawdzał je tylko miernik)
 - [ ] Nazwa bez „11” przed publikacją
+- [ ] Przed publikacją włączyć w ustawieniach gry **Enable Mesh / Image APIs** (Creator Dashboard → Configure → Settings). Bez tego Roblox blokuje w opublikowanej grze siatki budowane w kodzie i świat byłby pusty
 - [ ] Sprawdzenie japońskich napisów przez kogoś, kto zna język
 
 ## Zrobione wcześniej
