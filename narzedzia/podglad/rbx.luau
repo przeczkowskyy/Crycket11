@@ -377,6 +377,14 @@ local function obrazek(d) -- nazwa obrazu części: numer z Roblox, nazwa pliku 
 	end
 	return if type(d.TextureID) == "string" then (string.gsub(d.TextureID, "^rbxassetid://", "")) else ""
 end
+local barwione = {}
+local function sprawdzBarwe(d) -- w Roblox Part.Color nie działa na części z obrazkiem: taka barwa zniknie w grze
+	local c = d.Color
+	if not barwione[d.Name] and math.min(c.R, c.G, c.B) < 0.97 and obrazek(d) ~= "" then
+		barwione[d.Name] = true
+		print(("UWAGA: barwa %d,%d,%d na części z obrazkiem nie zadziała w grze: %s"):format(c.R * 255, c.G * 255, c.B * 255, d.Name))
+	end
+end
 local function zrzut(korzenie, t, kam, fov)
 	local wiersze = {}
 	local ile = 0
@@ -389,6 +397,7 @@ local function zrzut(korzenie, t, kam, fov)
 					local roz = d.Size
 					if d._klasa == "MeshPart" then
 						id = siatkaId(rawget(d, "_em"))
+						sprawdzBarwe(d)
 					else
 						local sm = d._dz[1]
 						id = if (sm and sm._klasa == "SpecialMesh") or d.Shape == "PartType.Ball" then "kula" elseif d.Shape == "PartType.Cylinder" then "walec" else "blok"
