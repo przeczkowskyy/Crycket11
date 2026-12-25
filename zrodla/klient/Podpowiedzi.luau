@@ -23,7 +23,7 @@ local function nastepny(lista, mam) -- następna po najlepszej, którą gracz ma
 	return lista[od + 1]
 end
 local function lepszyWPlecaku(st) -- zagroda pełna, a w plecaku leży zwierzak, który zarabiałby więcej
-	if #st.zagroda < st.miejsca then return false end
+	if #st.zagroda < st.miejsca then return #st.plecak > 0 end
 	local slaby = math.huge
 	for _, p in st.zagroda do slaby = math.min(slaby, p.dochod) end
 	for _, p in st.plecak do if p.dochod > slaby then return true end end
@@ -79,7 +79,7 @@ function P.boisko(st, strefa, u, ma, dotyk, pad) -- u 0–1: ile szczęścia ju�
 	local dalej = Katalog.STREFY[strefa.nr + 1]
 	if dalej and Wzory.czyGol(st, dalej) and u < 0.05 then return "YOU CAN BEAT " .. dalej.bramkarz:upper() .. "! RUN PAST THIS GOAL" end
 	if not mocny then return "TOO WEAK FOR " .. strefa.bramkarz:upper() .. (if dotyk then "! TAP THE HOUSE TO TRAIN" elseif pad then "! PRESS B TO TRAIN" else "! PRESS H TO TRAIN") end -- także bez piłki: po co biec po przegrany strzał
-	if not ma and zakup(st) then return "NEW STUFF IN THE SHOP! " .. (if dotyk then "TAP THE HOUSE" elseif pad then "PRESS B" else "PRESS H") end
+	if not ma and u < 0.05 and pokonana(st, strefa.id) and zakup(st) then return "NEW STUFF IN THE SHOP! " .. (if dotyk then "TAP THE HOUSE" elseif pad then "PRESS B" else "PRESS H") end
 	if not ma then return "GET THE BALL!" end
 	if u < 0.05 then return "RUN WITH THE BALL TO GROW YOUR LUCK" end
 	if u < 0.999 then return "MORE LUCK = RARER PETS. KEEP RUNNING!" end

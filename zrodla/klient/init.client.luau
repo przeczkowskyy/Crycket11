@@ -955,7 +955,7 @@ local function krokLobby()
 	else
 		hud:zachec(nil)
 	end
-	if g.umie and not hud.zajete() and not hud.krzykT.Visible and hud.pasek.cel == hud.pasek.poziom then -- próg siły; czeka, aż znikną koło próby i napis o awansie
+	if g.umie and not Interfejs.wOknie() and not hud.zajete() and not hud.awans and not hud.krzykT.Visible and hud.pasek.cel == hud.pasek.poziom then -- próg siły; czeka, aż znikną okno, koło próby i napis o awansie
 		hud:krzycz("YOU CAN BEAT " .. g.umie.bramkarz:upper() .. "!", B.ZIELEN, 2.5)
 		Dzwiek.poziom(3)
 		g.umie = nil
@@ -1092,6 +1092,7 @@ Stan.zmiana(function(s, klucze)
 	Interfejs.stan(s, klucze)
 	local sila = Wzory.silaRazem(s)
 	for _, x in Katalog.STREFY do if g.silaByla < x.sila and sila >= x.sila then g.umie = x end end
+	if g.umie and sila < g.umie.sila then g.umie = nil end -- słabszy skill założony, zanim napis się pokazał
 	g.silaByla = sila
 	if klucze.but ~= nil then
 		buty:zaloz(s.but or nil)

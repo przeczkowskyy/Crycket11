@@ -77,7 +77,11 @@ end
 function O:_zrob(f) -- akcja z przycisku: jedna naraz, odmowa serwera jako czerwony napis
 	if self.zajete then return nil end
 	self.zajete = true
-	local ok, w = f()
+	local bezBledu, ok, w = pcall(f)
+	if not bezBledu then -- np. brak pamięci na siatkę notatnika przy HOLD: przyciski okien mają dalej działać
+		warn("Przycisk: " .. tostring(ok))
+		ok, w = false, nil
+	end
 	self.zajete = false
 	if ok == false then self:powiedz(w or "TRY AGAIN", B.CZERWIEN) end
 	return ok

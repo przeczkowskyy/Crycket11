@@ -150,6 +150,7 @@ function Klocki.czesc(em, material, przezr, zywa)
 			task.wait(0.25 * i)
 		end
 		otwarte[em] = nil
+		if wynik ~= Enum.CreateContentResult.Success then em:Destroy() end -- odrzucona siatka też zwalnia miejsce od razu, a nie dopiero przy sprzątaniu
 		assert(wynik == Enum.CreateContentResult.Success, "siatka: " .. tostring(wynik))
 		em:Destroy()
 		zrodlo = zawartosc

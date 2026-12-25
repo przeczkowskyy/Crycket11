@@ -45,7 +45,7 @@ local function ekran(szer, wys, dotyk, pad)
 	kamera.ViewportSize = Vector2.new(szer, wys)
 end
 local function klatki(ile) for _ = 1, ile or 60 do czas(1 / 60) Interfejs.klatka(T, 1 / 60) end end
-local function zdjecie(nazwa) zrzut(nazwa, { PG:FindFirstChild("Kino"), PG:FindFirstChild("Swiat"), PG:FindFirstChild("Crycket11") }) end''')
+local function zdjecie(nazwa) zrzut(nazwa, { PG:FindFirstChild("Kino"), PG:FindFirstChild("Swiat"), PG:FindFirstChild("Crycket11"), PG:FindFirstChild("Strzalka") }) end''')
     out.append(tekst(scena))
     return "\n".join(out)
 

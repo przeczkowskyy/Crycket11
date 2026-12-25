@@ -7,13 +7,13 @@ tags: [produkcja, dziennik]
 Najnowsze na górze: data, kto, co się zmieniło.
 
 ## 2026-12-25 · Claude Code u Pawła (przegląd całej gry i poprawki)
-Po zmianie stylu grę przejrzało niezależnie czterech agentów: kod, okna, styl i pierwsze minuty gracza. Prawie wszystkie uwagi są naprawione.
+Po zmianie stylu grę przejrzało niezależnie czterech agentów: kod, okna, styl i pierwsze minuty gracza. Prawie wszystkie uwagi są naprawione, a poprawki po złożeniu sprawdziło jeszcze dwóch następnych agentów.
 - **Pamięć:** każdy zagrany skill zostawiał ok. 4 MB, więc po długiej grze telefon mógł wyrzucić gracza. Teraz pamięć stoi w miejscu (15–23 MB).
 - **Inni gracze:** ich piłka powstawała od nowa w każdej klatce, po chwili było ponad 80 piłek. Teraz jest jedna.
-- **Wolny internet:** obrazki nie pobierały się przed startem i świat byłby na początku szary. Teraz się pobierają.
+- **Wolny internet:** obrazki nie pobierały się przed startem i świat byłby na początku szary. Teraz się pobierają, a ekran startowy na nie czeka (ok. 8,5 s w Studio).
 - **Brak pamięci na siatkę:** jedna odmowa potrafiła zatrzymać ekran startowy na zawsze albo zabrać skill. Teraz gra próbuje jeszcze raz.
 - **Ekran:** wskaźnik szczęścia nie zasłania już siły bramkarza, monety na komputerze stoją nad siłą kopnięcia, gałka na telefonie jest z klocków, liczby z kropką na planszach starcia czyta się poprawnie ([[Ekrany]]).
-- **Podpowiedzi:** prowadzą do następnej nagrody (zakupy, zagroda, skill w plecaku), nie polecają już słabszej bramki niż ta, którą gracz ma, a na padzie mówią o przyciskach pada. Po dojściu do progu siły jest napis „YOU CAN BEAT …!”.
+- **Podpowiedzi:** prowadzą do następnej nagrody (zakupy, zagroda, skill w plecaku), nie polecają już słabszej bramki niż ta, którą gracz ma, a na padzie mówią o przyciskach pada. Po dojściu do progu siły jest napis „YOU CAN BEAT …!”, a koło próby czeka, aż zgaśnie.
 - **Zabezpieczenia:** sprzedaż epickiego i legendarnego zwierzaka trzeba potwierdzić, a otwarty plecak zatrzymuje obrońców.
 - **Porządki:** 47 nieużywanych grafik zniknęło z gry.
 - **Narzędzia:** `narzedzia/boty.luau` (pięciu udawanych graczy) i krok `splik` w `bieg.py`; strażnik, który pisze w konsoli, gdy coś zatrzymuje klatkę ([[Umowa agentów]]).

@@ -19,14 +19,14 @@ Układ rysuje agent, elementy wymienił Paweł. Wszystkie ekrany są w stylu MIX
 | **Próba w treningu** | koło z klocków wokół kotka ze złotym polem, „PERFECT! x2”, znaczek x2 przy sile | działa w Studio |
 | **Sklep** (3) | cztery karty na stronę, przewijanie; na karcie przycisk z ceną, po zakupie EQUIP albo EQUIPPED | działa w Studio |
 | **Ekwipunek** | zakładki: skille (tylko zdobyte), notatniki, buty, bramki, zwierzaki; po lewej kafelki, po prawej opis i przyciski; w zwierzakach zakup miejsca w zagrodzie | działa w Studio |
-| **Boisko** | wskaźnik szczęścia u samej góry (w pasku Robloxa, żeby nie zasłaniał siły bramkarza), HOME z klawiszem H, przycisk strzału z obrazkiem skilla, wymagana siła nad bramkarzem | działa w Studio |
+| **Boisko** | wskaźnik szczęścia u samej góry (w pasku Robloxa, żeby nie zasłaniał siły bramkarza), HOME obok plecaka, przycisk strzału z obrazkiem skilla, wymagana siła nad bramkarzem | działa w Studio |
 | **Strzał** | plansze starcia z liczbami ATTACK i DEFENSE, szczęście rosnące w locie, GOAL! albo SAVED!, przycisk SKIP | działa w Studio |
 | **Notatnik** | biegnące żarówki, znaki wyskakujące z kartek, baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N” | działa w Studio |
 | **Kapsuła** | czarne pasy i zbliżenie na bramkarza, zmieniające się sylwetki, rosnące „1 in N”, nazwa, wariant, wielkość, monety na sekundę | działa w Studio |
 
 Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie stylu (25.12.2026) w Studio: klawiatura oraz udawane Galaxy A06, iPhone 7, iPhone 13 i iPad 9. Pad tylko w podglądzie. Niesprawdzone: prawdziwy telefon i pad. „Reset Character” w menu Robloxa jest wyłączone, bo psuło sterowanie.
 
-- Pasek pokazuje tylko zajęte sloty; na telefonie najwyżej sześć, reszta jest w plecaku.
+- Pasek pokazuje tylko zajęte sloty; na telefonie najwyżej sześć, na wąskim ekranie komputera tyle, ile się mieści. Reszta jest w plecaku.
 - Na dole zawsze jedno zdanie, co teraz zrobić, a cel pokazuje złota strzałka.
 - Na telefonie monety i siła stoją u góry po lewej, plecak obok nich, a Home pod plecakiem, z dala od gałki.
 - Gałka na telefonie to dalej gałka Robloxa, tylko w naszych obrazkach: ramka slotu i biały klocek (`GALKA` w `klient/init.client.luau`).

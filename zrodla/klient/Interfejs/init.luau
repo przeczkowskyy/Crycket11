@@ -173,6 +173,6 @@ function I.klatka(t, dt)
 	hud:klatka(t, dt)
 	pokaz:klatka(t)
 	ksiega:klatka(t)
-	I.proba:klatka(t, not I.wOknie())
+	I.proba:klatka(t, not I.wOknie() and (not hud.krzykT.Visible or hud.awansNr == hud.krzykNr)) -- „YOU CAN BEAT …!” stoi w miejscu koła: następne koło czeka, aż zgaśnie
 end
 return I

@@ -42,6 +42,7 @@ local B = {}
 B.__index = B
 local WZORY = {} -- wzory każdej strefy, liczone raz
 local wszystkie = {} -- nr pasa → boisko
+local niegotowe = {} -- strefa → boisko w budowie; zostaje tu, gdy budowa się nie uda
 
 ---------------------------------------------------------------- bramka: na czynnym pasie jedna żywa (edytowalna siatka), na pozostałych takie same, tylko zapieczone
 local zywa, stala
@@ -86,7 +87,14 @@ function B.nowe(rodzic, strefa)
 	for n, w in WZORY[id] do if w.blad then WZORY[id][n] = nil end end -- wzory, które się nie udały, powstaną jeszcze raz
 	local k = Bryly.klocki(dom, s.barwy, uklad, nil, WZORY[id])
 	s.kl = k
+	local stare = niegotowe[id] -- poprzednia, nieudana próba: jej części nie mogą zostać w Swiat ani w pamięci
+	if stare then
+		for _, f in stare.odlacz do f() end
+		stare.dom:Destroy()
+		Swiat.sprzataj()
+	end
 	s.odlacz = { Swiat.dodaj({ cz = k.cz, cf = k.cf, uklad = uklad }) } -- od razu, bo świat może się przesunąć w trakcie budowy
+	niegotowe[id] = s
 	local ostatni = nr == #LD.Z
 	local z0 = if ostatni then LD.KONIEC - 4 else LD.DO
 	k.b(V3(230, 3, LD.OD - z0), st.ziemia, CF(0, -1.62, (LD.OD + z0) / 2)) -- ziemia całego pasa, także za ścianami
@@ -118,7 +126,7 @@ function B.nowe(rodzic, strefa)
 		if s.gra then postawZywa(s) end
 		if s.t then s:ustaw(s.t, s.radosc) end -- kibice i ruchome ozdoby w tej samej chwili ruchu, bez mrugnięcia
 	end))
-	wszystkie[nr] = s
+	wszystkie[nr], niegotowe[id] = s, nil
 	dom.Parent = rodzic
 	return s
 end

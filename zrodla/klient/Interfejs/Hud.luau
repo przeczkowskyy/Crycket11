@@ -136,7 +136,7 @@ function H:uloz()
 	local bok = if dotyk then 88 else 56 -- na telefonie slot ma co najmniej 44 punkty i dużą ikonę
 	local krok = bok + 4
 	for i, x in self.sloty do
-		local jest = x.id ~= nil and (not dotyk or i <= 6) -- na telefonie najwyżej sześć, reszta w plecaku
+		local jest = x.id ~= nil and i <= (if dotyk then 6 else (self.miejsce - 550) // 60) -- na telefonie najwyżej sześć, reszta w plecaku
 		x.b.Visible = jest
 		if not jest then continue end
 		n += 1
@@ -156,7 +156,7 @@ function H:uloz()
 	self.monetyO.AnchorPoint, self.monetyO.Position = V2(0, if dotyk then 0 else 1), if dotyk then UO(4, gora) else U2(0, 4, 1, -72) -- na komputerze nad siłą: u góry leżały na szyldach sklepów
 	self.silaO.AnchorPoint, self.silaO.Position = V2(0, if dotyk then 0 else 1), if dotyk then UO(4, gora + 62) else U2(0, 4, 1, -10)
 	self.plecakO.Position = if dotyk then UO(296, gora + 34) else U2(0, 44, 0.5, -10)
-	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 44, 0.5, 84) -- na dotyku pod plecakiem: obok, na tablecie, stykał się ze szczęściem
+	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 118, 0.5, -10) -- na dotyku pod plecakiem: obok, na tablecie, stykał się ze szczęściem; na komputerze obok, bo pod plecakiem stoją monety
 end
 function H:zaznacz(i) -- świecący slot: trening albo notatnik w łapce
 	if i == self.zazn then return end
