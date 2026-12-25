@@ -9,7 +9,7 @@ local Pokaz = require(script:WaitForChild("Pokaz"))
 local Ksiega = require(script:WaitForChild("Ksiega"))
 local Admin = require(script:WaitForChild("Admin"))
 local Proba = require(script:WaitForChild("Proba"))
-local UO, US, U2, V2, RGB = UDim2.fromOffset, UDim2.fromScale, UDim2.new, Vector2.new, Color3.fromRGB
+local US, U2, V2 = UDim2.fromScale, UDim2.new, Vector2.new
 local min = math.min
 local K = Enum.KeyCode
 local I = { mnoznik = Hud.mnoznik, B = B }
@@ -26,20 +26,19 @@ local hud, pokaz, ksiega = Hud.nowy(gui, swiat), Pokaz.nowy(gui, swiat), Ksiega.
 local okna, admin -- admin: tylko gdy serwer pozwala
 I.hud, I.pokaz, I.ksiega = hud, pokaz, ksiega
 I.proba = Proba.nowa(gui, swiat, hud) -- koło w treningu
+hud.kolo = function()
+	if I.proba.o.Visible then return I.proba.x, I.proba.d end
+	return nil
+end
 hud.zajete = function() return I.proba.o.Visible or I.proba.brawo.Visible or I.proba.podpis.Visible end
 for _, n in { I.proba.brawo, I.proba.podpis } do table.insert(hud.napisy, n) end
 
 ---------------------------------------------------------------- pomijanie skilla i losowania
 local scena = B.ramka(gui, { Name = "Scena", Size = US(1, 1), Visible = false })
 local kScena = B.kontekst("Scena", 2000)
-local pomin = B.nowy("TextButton", { Name = "Pomin", AnchorPoint = V2(1, 0), Position = U2(1, -14, 0, 10), Size = UO(88, 38), Text = "", AutoButtonColor = false, BackgroundColor3 = RGB(40, 24, 70), BackgroundTransparency = 0.45 }, scena)
-B.rogi(pomin, UDim.new(0.5, 0))
-B.nowy("UIStroke", { Color = B.BIEL, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, pomin)
-B.napis(pomin, { Text = "SKIP", Position = US(0.5, 0.5), Size = US(0.8, 0.5), Obrys = 2 })
-local pominSk = B.nowy("UIScale", {}, pomin)
+local pomin = B.przycisk(scena, { Name = "Pomin", Barwa = "F", Szer = 38, Tekst = "SKIP", Ikona = "dalej_m", AnchorPoint = V2(1, 0), Position = U2(1, -14, 0, 10) })
+B.palec(pomin, 190, 96) -- palec łapie też miejsce dookoła: na najmniejszym telefonie ok. 120 × 60 punktów
 I.pomin = B.akcja(kScena, "Pomin", { K.Q, K.ButtonB }, pomin)
--- palec łapie też miejsce dookoła: na najmniejszym telefonie ok. 110 × 60 pikseli
-B.nowy("InputBinding", { UIButton = B.nowy("TextButton", { Name = "Palec", Text = "", BackgroundTransparency = 1, Selectable = false, AnchorPoint = V2(0.5, 0.5), Position = US(0.5, 0.5), Size = U2(1, 40, 1, 32) }, pomin) }, kScena.Pomin)
 
 ---------------------------------------------------------------- ekrany
 local ekran = ""
@@ -47,7 +46,7 @@ function I.wOknie() return (okna ~= nil and okna.otwarte ~= nil) or (admin ~= ni
 function I.dopieroZamkniete() return okna ~= nil and os.clock() - (okna.zmiana or 0) < 0.2 end -- to samo naciśnięcie nie zamyka okna i nie robi jeszcze czegoś pod nim
 local function ustaw()
 	local wOknie = I.wOknie()
-	hud:ekran(if wOknie or ekran == "scena" or ekran == "notatnik" then "" else ekran)
+	hud:ekran(if wOknie or ekran == "scena" or ekran == "notatnik" then "" else ekran, wOknie)
 	scena.Visible = ekran == "scena"
 	kScena.Enabled = scena.Visible
 	local galka = not wOknie and (ekran == "lobby" or ekran == "boisko")
@@ -65,33 +64,61 @@ function I.ekran(n) -- "lobby" | "boisko" | "scena" | "notatnik" | ""
 end
 function I.otworz(co, zakl) okna:otworz(co, zakl) end
 
----------------------------------------------------------------- przejście: skośne pasy zakrywają ekran, a potem odjeżdżają
+---------------------------------------------------------------- przejście: pasy ze schodkowym brzegiem zakrywają ekran, a potem odjeżdżają
+local RZEDY = 10 -- schodki jednego pasa
 local pasy = {}
 for i = 1, 4 do
-	pasy[i] = B.nowy("Frame", { AnchorPoint = V2(0.5, 0.5), Size = US(0.62, 2.2), Rotation = 16, BorderSizePixel = 0, Visible = false }, przejscie)
-	B.nowy("Frame", { AnchorPoint = V2(0.5, 0), Position = US(1, 0), Size = U2(0, 10, 1, 0), BorderSizePixel = 0, BackgroundColor3 = B.BIEL }, pasy[i])
+	local p = { o = B.ramka(przejscie, { Name = "Pas" .. i, AnchorPoint = V2(0.5, 0), Size = US(0.62, 1), Visible = false, ZIndex = 6 - i }), rzedy = {} }
+	for r = 1, RZEDY do
+		local n = B.ramka(p.o, { Position = US(0.045 * (RZEDY / 2 + 0.5 - r), (r - 1) / RZEDY), Size = U2(1, 0, 1 / RZEDY, 1), BackgroundTransparency = 0 })
+		local x = { n = n, ciemne = {} }
+		x.gora = B.ramka(n, { Size = U2(1, 0, 0.09, 0), BackgroundTransparency = 0 }) -- jasny i ciemny brzeg klocka
+		x.ciemne[1] = B.ramka(n, { AnchorPoint = V2(0, 1), Position = US(0, 1), Size = U2(1, 0, 0.09, 0), BackgroundTransparency = 0 })
+		for f = 1, 4 do x.ciemne[f + 1] = B.ramka(n, { Position = US((f - 0.5 * (r % 2)) / 4.5, 0), Size = US(0.006, 1), BackgroundTransparency = 0 }) end -- fugi co drugi rząd przesunięte, jak w murze
+		-- brzeg jak w ramie okna: ciemny obrys, jasna krawędź i dwie wypustki
+		B.ramka(n, { AnchorPoint = V2(1, 0), Position = US(1, 0), Size = US(0.009, 1), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT, ZIndex = 2 })
+		x.jasne = { B.ramka(n, { AnchorPoint = V2(1, 0), Position = US(0.991, 0), Size = US(0.014, 1), BackgroundTransparency = 0, ZIndex = 2 }) }
+		for w = 0, 1 do
+			local o = B.ramka(n, { Position = US(0.997, 0.14 + 0.48 * w), Size = US(0.030, 0.24), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT, ZIndex = 3 })
+			x.jasne[w + 2] = B.ramka(o, { Position = US(0, 0.16), Size = US(0.72, 0.68), BackgroundTransparency = 0 })
+		end
+		p.rzedy[r] = x
+	end
+	pasy[i] = p
 end
-local wczyt = B.napis(przejscie, { Text = "", Position = US(0.5, 0.5), Size = US(0.6, 0.13), Obrys = 5, ZIndex = 5 })
-function I.podpis(tekst) wczyt.Text = tekst or "" end -- duży napis na pasach
+local wczyt = B.napis(przejscie, { Text = "", Px = 6, Position = US(0.5, 0.5), ZIndex = 9 })
+function I.podpis(tekst) -- duży napis na pasach
+	wczyt.Text = tekst or ""
+	B.pismo(wczyt, math.min(14 * B.skala(workspace.CurrentCamera.ViewportSize), workspace.CurrentCamera.ViewportSize.X * 0.8 / (B.szer(wczyt.Text, 1) + 4)))
+end
 function I.pas(x, s) -- x: 0 pusto, 1 ekran zakryty, 2 pusto; s: { a, b, ciemny }
 	wczyt.Visible = x > 0.75 and x < 1.25
 	for i, p in pasy do
-		p.Visible = x > 0 and x < 2
-		p.BackgroundColor3 = ({ s.ciemny, s.b, s.a, s.ciemny })[i]
+		p.o.Visible = x > 0 and x < 2
+		local kol = ({ s.ciemny, s.b, s.a, s.ciemny })[i]
+		if p.kol ~= kol then
+			p.kol = kol
+			for _, r in p.rzedy do
+				r.n.BackgroundColor3, r.gora.BackgroundColor3 = kol, kol:Lerp(B.BIEL, 0.28)
+				for _, c in r.jasne do c.BackgroundColor3 = kol:Lerp(B.BIEL, 0.4) end
+				for _, c in r.ciemne do c.BackgroundColor3 = kol:Lerp(B.ATRAMENT, 0.3) end
+			end
+		end
 		local cel = (i - 0.5) / 4 * 1.5 - 0.25
 		local o = 0.10 * i
 		local w = math.clamp((x - 0.35 * (1 - i / 4)) / 0.65, 0, 1)
 		local z = math.clamp((x - 1 - 0.35 * (1 - i / 4)) / 0.65, 0, 1)
-		p.Position = US(if x <= 1 then cel - (1 - w) ^ 2 * (2.0 + o) else cel + z ^ 2 * (2.0 + o), 0.5)
+		p.o.Position = US(if x <= 1 then cel - (1 - w) ^ 2 * (2.0 + o) else cel + z ^ 2 * (2.0 + o), 0)
 	end
 end
 
 ---------------------------------------------------------------- dopasowanie do ekranu i sterowania
 local skala, skalaS = B.nowy("UIScale", {}, nil), 1
 local function dopasuj()
-	local v = workspace.CurrentCamera.ViewportSize
-	skalaS = math.clamp(min(v.Y / 580, v.X / 960), 0.62, 1.6)
+	skalaS = B.skala(workspace.CurrentCamera.ViewportSize)
 	skala.Scale = skalaS
+	hud.miejsce = gui.AbsoluteSize.X / skalaS
+	hud:uloz()
 	okna:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS)
 	if admin then admin:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS, hud.dotyk) end
 	ksiega.przes = 0
@@ -102,7 +129,7 @@ I.proba.skala = pokaz.skala
 local function sterowanie()
 	local p = UserInputService.PreferredInput
 	hud:sterowanie(p == Enum.PreferredInput.Touch, p == Enum.PreferredInput.Gamepad)
-	pominSk.Scale = if p == Enum.PreferredInput.Touch then 1.35 else 1
+	if admin then dopasuj() end -- na dotyku przycisk ADMIN stoi gdzie indziej i nie ma klawisza
 	ksiega.zalK.Visible = p ~= Enum.PreferredInput.Touch
 	ksiega.zalKT.Text = if p == Enum.PreferredInput.Gamepad then "X" else "E"
 	ksiega.zalT.Position = US(if p == Enum.PreferredInput.Touch then 0.5 else 0.56, 0.46)

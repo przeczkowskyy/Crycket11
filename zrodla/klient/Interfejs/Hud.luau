@@ -10,41 +10,45 @@ local UO, US, U2, V2, RGB = UDim2.fromOffset, UDim2.fromScale, UDim2.new, Vector
 local sin, min, max, exp, floor = math.sin, math.min, math.max, math.exp, math.floor
 local K = Enum.KeyCode
 local skrot = Liczby.skrot
-local SLOT, PASEK_MIN = 50, 240 -- odstęp slotów; pasek poziomu nie robi się węższy
+local PASEK_MIN = 300 -- pasek poziomu nie robi się węższy
+local ZACHETY = { 50, 66, 84, 108 } -- szerokości zielonego przycisku w pikselach rysunku
+local OBRECZE = { "Slot1", "Slot2", "Slot2", "Slot3", "Slot3" } -- obręcz przycisku strzału według rzadkości skilla
 local H = {}
 
-function H.mnoznik(x) -- „×2.4”, „×12”, „×1.2K”
-	return "×" .. (if x < 9.95 then string.format("%.1f", x) elseif x < 100 then string.format("%d", floor(x + 0.5)) else skrot(floor(x + 0.5)))
+function H.mnoznik(x) -- „x2.4”, „x12”, „x1.2K”; mały znak × zlewał się z obrysem w kratkę, a „x” Silkscreen rysuje jak wielkie X
+	return "x" .. (if x < 9.95 then string.format("%.1f", x) elseif x < 100 then string.format("%d", floor(x + 0.5)) else skrot(floor(x + 0.5)))
 end
 
 function H.nowy(gui, swiat)
-	local s = setmetatable({ dotyk = false, gdzie = "", monety = 0, sila = 0, fart = {} }, { __index = H })
+	local s = setmetatable({ dotyk = false, miejsce = 960, gdzie = "", monety = 0, sila = 0, fart = {} }, { __index = H })
 	local dom = B.ramka(gui, { Name = "Hud", Size = US(1, 1), Visible = false })
 	s.dom, s.gui, s.swiat = dom, gui, swiat
 	s.kLobby, s.kBoisko = B.kontekst("Lobby", 2000), B.kontekst("Boisko", 2000)
 
-	-- lewa strona: monety i zarobek zwierzaków, plecak, siła kopnięcia
-	local m = B.ramka(dom, { Name = "Monety", Position = UO(12, 4), Size = UO(200, 58) })
-	B.obraz(m, "moneta", { Position = UO(27, 29), Size = UO(52, 52) })
-	s.monetyT = B.napis(m, { Text = "0", AnchorPoint = V2(0, 0.5), Position = UO(59, 20), Size = UO(136, 36), Obrys = 4, TextXAlignment = Enum.TextXAlignment.Left })
-	s.dochodT = B.napis(m, { Text = "", AnchorPoint = V2(0, 0.5), Position = UO(60, 47), Size = UO(136, 20), Obrys = 3, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.ZIELEN })
-	local w = B.ramka(dom, { Name = "Sila", Size = UO(200, 62) })
-	B.obraz(w, "kop", { Position = UO(27, 32), Size = UO(62, 62), ZIndex = 3 })
-	B.napis(w, { Text = "KICK POWER", AnchorPoint = V2(0, 0.5), Position = UO(61, 11), Size = UO(136, 16), Obrys = 2.5, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = RGB(255, 214, 160) })
-	s.silaT = B.napis(w, { Text = "0", AnchorPoint = V2(0, 0.5), Position = UO(60, 39), Size = UO(136, 38), Obrys = 4, TextXAlignment = Enum.TextXAlignment.Left })
+	-- lewa strona: monety i zarobek zwierzaków, plecak, siła kopnięcia; bez tła (Paweł)
+	local m = B.ramka(dom, { Name = "Monety", Size = UO(236, 58) })
+	B.obraz(m, "moneta", { Position = UO(34, 28) })
+	s.monetyT = B.napis(m, { Text = "0", Px = 4, Szer = 180, Do = "Left", Position = UO(68, 17) })
+	s.dochodT = B.napis(m, { Text = "", Px = 3, Szer = 200, Do = "Left", Position = UO(68, 45), TextColor3 = B.ZIELEN })
+	s.monetyO = m
+	local w = B.ramka(dom, { Name = "Sila", Size = UO(236, 58) })
+	B.obraz(w, "kop", { Position = UO(32, 30), ZIndex = 3 })
+	B.napis(w, { Text = "KICK POWER", Px = 3, Do = "Left", Position = UO(68, 11), TextColor3 = RGB(255, 214, 160) })
+	s.silaT = B.napis(w, { Text = "0", Px = 4, Szer = 180, Do = "Left", Position = UO(68, 39) })
 	s.silaO = w
-	local e = B.guzik(dom, "plecak", { Name = "Plecak", Size = UO(76, 76) })
-	s.plecakK = B.klawisz(e, "TAB", { Position = US(0.5, 0.99), Size = UO(42, 22), ZIndex = 4 })
+	local e = B.guzik(dom, "plecak", { Name = "Plecak" })
+	s.plecakK = B.klawisz(e, "TAB", { Position = U2(0.5, 0, 1, 8), ZIndex = 4 })
 	s.plecakO = e
+	B.palec(e, 76, 76)
 	s.plecak = B.akcja(s.kLobby, "Plecak", { K.Tab, K.ButtonSelect }, e)
 
 	-- dół: sloty (bramka i notatniki) i pasek poziomu
-	local r = B.ramka(dom, { Name = "Sloty", AnchorPoint = V2(0.5, 1), Position = U2(0.5, 0, 1, -8), Size = UO(SLOT, 56) })
-	s.sloty, s.slotyO, s.slotySk = {}, r, B.nowy("UIScale", {}, r)
+	local r = B.ramka(dom, { Name = "Sloty", AnchorPoint = V2(0.5, 1), Position = U2(0.5, 0, 1, -8) })
+	s.sloty, s.slotyO = {}, r
 	for i = 1, Katalog.PASEK do
-		local b = B.guzik(r, "slot", { Name = "Slot" .. i, Tnij = 0.30, Position = UO(SLOT * (i - 0.5), 28), Size = UO(47, 47), Visible = false })
-		local ik = B.obraz(b, "bramka", { Position = US(0.5, 0.5), Size = US(0.82, 0.82), ZIndex = 2 })
-		local n = B.napis(b, { Text = tostring(i), Position = US(0.16, 0.14), Size = UO(16, 16), Obrys = 2, ZIndex = 3 })
+		local b = B.guzik(r, "slot", { Name = "Slot" .. i, Size = UO(56, 56), Visible = false })
+		local ik = B.obraz(b, "bramka_m", { Position = US(0.5, 0.5), ZIndex = 2 })
+		local n = B.napis(b, { Text = tostring(i), Px = 3, Position = UO(9, 10), ZIndex = 3 })
 		s.sloty[i] = { b = b, ik = ik, n = n }
 		B.akcja(s.kLobby, "Slot" .. i, { K[({ "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" })[i]] }, b):Connect(function() s.naSlot(i) end)
 	end
@@ -52,64 +56,62 @@ function H.nowy(gui, swiat)
 	s.pasek = Poziom.nowy(dom)
 
 	-- zachęta przy sklepie, bramie, notatniku
-	local z = B.guzik(dom, "guzG", { Name = "Zacheta", Tnij = 0.62, Size = UO(260, 58), Visible = false })
-	s.zachK, s.zachKT = B.klawisz(z, "E", { Position = U2(0, 34, 0.47, 0), Size = UO(32, 30), ZIndex = 3 })
-	s.zachT = B.napis(z, { Text = "", Obrys = 3, ZIndex = 3 })
-	s.zachM = B.obraz(z, "moneta", { Size = UO(34, 34), ZIndex = 3, Visible = false })
-	s.zachC = B.napis(z, { Text = "", AnchorPoint = V2(0, 0.5), Obrys = 3, ZIndex = 3, TextXAlignment = Enum.TextXAlignment.Left, Visible = false })
+	local z = B.guzik(dom, "guzG", { Name = "Zacheta", Size = UO(264, 56), Visible = false })
+	B.palec(z)
+	s.zachK, s.zachKT = B.klawisz(z, "E", { ZIndex = 3 })
+	s.zachT = B.napis(z, { Text = "", Px = 4, ZIndex = 3 })
+	s.zachM = B.obraz(z, "moneta_m", { ZIndex = 3, Visible = false })
+	s.zachC = B.napis(z, { Text = "", Px = 4, Do = "Left", ZIndex = 3, Visible = false })
 	s.zacheta = z
 	s.uzyj = B.akcja(s.kLobby, "Uzyj", { K.E, K.ButtonX }, z)
 
-	-- boisko: wskaźnik szczęścia; gniazdo koniczynki ma środek w 101, 104 i promień 59 pikseli na obrazie 880 × 208
-	local f = B.obraz(dom, "fart", { Name = "Szczescie", AnchorPoint = V2(0.5, 0), Position = U2(0.5, 0, 0, 2), Size = UO(310, 73), Visible = false })
-	B.obraz(f, "koniczyna", { Position = U2(0.1148, 0.8, 0.5, 0.8), Size = UO(37, 37), ZIndex = 3 })
-	local tor = B.ramka(f, { Position = US(0.212, 0.262), Size = US(0.732, 0.47), ClipsDescendants = true })
-	s.fartP = B.obraz(tor, "fartZ", { Tnij = 0.46, AnchorPoint = V2(0, 0), Size = US(0, 1) })
-	s.fartT = B.napis(f, { Text = "×1.0", Position = US(0.50, 0.49), Size = US(0.36, 0.52), Obrys = 3.5, ZIndex = 4 })
-	s.fartM = B.napis(f, { Text = "", Position = US(0.81, 0.49), Size = US(0.23, 0.28), Obrys = 2.5, ZIndex = 4, TextColor3 = RGB(255, 236, 170) })
+	-- boisko: wskaźnik szczęścia; pole na klocki zaczyna się w (68, 20)
+	local f = B.obraz(dom, "fart", { Name = "Szczescie", AnchorPoint = V2(0.5, 0), Position = U2(0.5, 0, 0, 2), Visible = false })
+	B.obraz(f, "koniczyna_m", { Position = UO(34, 33), ZIndex = 3 })
+	s.fartP = B.ramka(f, { Name = "Pelne", Position = UO(68, 20), ClipsDescendants = true })
+	B.obraz(s.fartP, "fartZ", { AnchorPoint = V2(0, 0) })
+	s.fartT = B.napis(f, { Text = "x1.0", Px = 4, Szer = 116, Position = UO(132, 35), ZIndex = 4 })
+	s.fartM = B.napis(f, { Text = "", Px = 3, Szer = 134, Do = "Right", Position = UO(320, 35), ZIndex = 4, TextColor3 = RGB(255, 236, 170) })
 	-- obok, nie pod nim (tam stoi siła bramkarza): mnożnik skilla i o ile szybciej ładują buty
-	s.fartS = B.napis(f, { Text = "", AnchorPoint = V2(0, 0.5), Size = UO(160, 21), Obrys = 3, ZIndex = 4, TextColor3 = B.ZIELEN, TextXAlignment = Enum.TextXAlignment.Left })
-	s.fartB = B.ramka(f, { Name = "Tempo", AnchorPoint = V2(0, 0.5), Size = UO(132, 24), Visible = false, ZIndex = 4 })
-	B.obraz(s.fartB, "szybkosc", { Position = UO(15, 11), Size = UO(32, 32) })
-	s.fartBT = B.napis(s.fartB, { Text = "", AnchorPoint = V2(0, 0.5), Position = UO(34, 12), Size = UO(98, 21), Obrys = 3, TextColor3 = B.BLEKIT, TextXAlignment = Enum.TextXAlignment.Left })
+	s.fartS = B.napis(f, { Text = "", Px = 3, Szer = 230, Do = "Left", ZIndex = 4, TextColor3 = B.ZIELEN })
+	s.fartB = B.ramka(f, { Name = "Tempo", AnchorPoint = V2(0, 0.5), Size = UO(180, 24), Visible = false, ZIndex = 4 })
+	B.obraz(s.fartB, "szybkosc_m", { Position = UO(17, 11) })
+	s.fartBT = B.napis(s.fartB, { Text = "", Px = 3, Szer = 160, Do = "Left", Position = UO(38, 12), TextColor3 = B.BLEKIT })
 	s.fartO = f
 
-	-- boisko: strzał i powrót
-	local g = B.guzik(dom, "Slot3", { Name = "Strzal", AnchorPoint = V2(1, 1), Position = U2(1, -24, 1, -30), Size = UO(150, 128), Visible = false })
-	s.strzalI = B.obraz(g, "IconBall", { Position = US(0.5, 0.47), Size = US(0.60, 0.70), ZIndex = 2 })
-	B.napis(g, { Text = "SHOOT", Position = US(0.5, 0.93), Size = US(0.72, 0.26), Obrys = 4, ZIndex = 4 })
-	s.strzalK, s.strzalKT = B.klawisz(g, "E", { Position = US(0.82, 0.18), Size = UO(32, 30), ZIndex = 4 })
+	-- boisko: strzał (kafel skilla w obręczy) i powrót
+	local g = B.guzik(dom, "Slot3", { Name = "Strzal", AnchorPoint = V2(1, 1), Position = U2(1, -12, 1, -48), Visible = false })
+	s.strzalI = B.obraz(g, "SkillZwykly_o", { Position = U2(0.5, 0, 0.5, 4), ZIndex = 2 }) -- wypełnia obręcz po jej brzeg
+	B.napis(g, { Text = "SHOOT", Px = 5, Position = U2(0.5, 0, 1, 14), ZIndex = 4 })
+	s.strzalK, s.strzalKT = B.klawisz(g, "E", { Position = U2(0.5, 60, 0, 12), ZIndex = 4 })
 	s.strzalO = g
 	s.strzal = B.akcja(s.kBoisko, "Strzal", { K.E, K.Space, K.ButtonX }, g)
-	local d = B.guzik(dom, "BtnHome", { Name = "Dom", Size = UO(56, 56), Visible = false })
+	local d = B.guzik(dom, "BtnHome", { Name = "Dom", Visible = false })
 	s.domO = d
+	B.palec(d)
 	s.domA = B.akcja(s.kBoisko, "Dom", { K.H, K.ButtonB }, d)
 	s.plecak2 = B.akcja(s.kBoisko, "Plecak", { K.Tab, K.ButtonSelect }, e)
 
 	-- rada i krzyk
-	s.radaT = B.napis(dom, { Name = "Rada", Size = UO(560, 24), Text = "", Obrys = 3 })
-	s.krzykT = B.napis(gui, { Name = "Krzyk", Position = US(0.5, 0.30), Size = UO(620, 66), Text = "", Obrys = 5, Visible = false, ZIndex = 8 })
+	s.radaT = B.napis(dom, { Name = "Rada", AnchorPoint = V2(0.5, 1), Px = 3, Text = "" })
+	s.krzykT = B.napis(gui, { Name = "Krzyk", Position = US(0.5, 0.30), Px = 6, Text = "", Visible = false, ZIndex = 8 })
 
 	-- napisy przyklejone do świata: siła bramkarzy, strzałka celu, cyferki treningu
 	s.bram = {}
 	for i = 1, 3 do
-		local o = B.ramka(swiat, { Name = "Bramkarz" .. i, Size = UO(200, 60), AnchorPoint = V2(0.5, 1), Visible = false })
+		local o = B.ramka(swiat, { Name = "Bramkarz" .. i, Size = UO(200, 62), AnchorPoint = V2(0.5, 1), Visible = false })
 		s.bram[i] = {
 			o = o, sk = B.nowy("UIScale", {}, o), kryc = 0,
-			ik = B.obraz(o, "kop", { Size = UO(42, 42), ZIndex = 2 }),
-			t = B.napis(o, { Text = "", AnchorPoint = V2(0, 0.5), Size = UO(140, 38), Obrys = 4, ZIndex = 2, TextXAlignment = Enum.TextXAlignment.Left }),
-			n = B.napis(o, { Text = "", Position = UO(100, 9), Size = UO(200, 18), Obrys = 3, ZIndex = 2 }),
+			ik = B.obraz(o, "kop_m", { ZIndex = 2 }),
+			t = B.napis(o, { Text = "", Px = 4, Szer = 170, Do = "Left", ZIndex = 2 }),
+			n = B.napis(o, { Text = "", Px = 3, Szer = 300, Position = UO(100, 12), ZIndex = 2 }),
 		}
 	end
-	s.cel = B.napis(swiat, { Name = "Cel", Text = "▼", Size = UO(54, 54), AnchorPoint = V2(0.5, 1), Obrys = 4, TextColor3 = B.ZLOTO, Visible = false })
-	-- trzon: sam trójkąt po obrocie nie mówi, w którą stronę pokazuje (jest równoboczny)
-	s.celT = B.nowy("Frame", { Name = "Trzon", AnchorPoint = V2(0.5, 1), Position = US(0.5, 0.36), Size = US(0.26, 0.42), BackgroundColor3 = B.ZLOTO, BorderSizePixel = 0, ZIndex = -1, Visible = false }, s.cel)
-	B.nowy("UICorner", { CornerRadius = UDim.new(0.3, 0) }, s.celT)
-	B.nowy("UIStroke", { Thickness = 4, Color = B.ATRAMENT }, s.celT)
+	s.cel = B.obraz(swiat, "strzalka", { Name = "Cel", Visible = false })
 	s.napisy = { s.krzykT } -- pod nimi cyferki stają; Interfejs dopisuje tu napisy próby
 	s.cyfry, s.nrCyfry = {}, 0
 	for i = 1, 12 do
-		s.cyfry[i] = { n = B.napis(swiat, { Name = "Plus" .. i, Text = "", Size = UO(150, 44), Obrys = 3.5, Visible = false }), od = -9 }
+		s.cyfry[i] = { n = B.napis(swiat, { Name = "Plus" .. i, Text = "", Px = 3, Visible = false }), od = -9 }
 	end
 	return s
 end
@@ -120,49 +122,51 @@ function H:stan(st)
 	self.st = st
 	self.razem = Wzory.silaRazem(st)
 	self.pasek:stan(st.poziom, st.xp, st.xpMax)
-	self.dochodT.Text = if (st.dochod or 0) > 0 then "+" .. skrot(st.dochod) .. "/s" else "NO PETS YET"
+	B.pisz(self.dochodT, if (st.dochod or 0) > 0 then "+" .. skrot(st.dochod) .. "/s" else "NO PETS YET")
 	local skill = Skille.A[st.skill or "zwykly"]
-	B.dajObraz(self.strzalI, skill.ikona)
-	for i, x in self.sloty do
-		local id = if i == 1 then st.bramka else st.notesy[i - 1]
-		if id and x.id ~= id then B.dajObraz(x.ik, id) end
-		x.id = id
-	end
+	B.dajObraz(self.strzalI, (if skill.id == "zwykly" then "SkillZwykly" else skill.ikona) .. "_o", true)
+	B.dajObraz(self.strzalO, OBRECZE[Katalog.RZADKOSCI[Katalog.wg.SKILLE[skill.id].rzadkosc].nr], true)
+	for i, x in self.sloty do x.id = if i == 1 then st.bramka else st.notesy[i - 1] end
 	self:uloz()
 end
 -- układ zależy od urządzenia i miejsca: na dole pasek nad slotami (tylko zajętymi), wyżej rada i zachęta; po lewej monety, plecak, siła
 function H:uloz()
 	local dotyk, lobby, n = self.dotyk, self.gdzie == "lobby", 0
+	local bok = if dotyk then 88 else 56 -- na telefonie slot ma co najmniej 44 punkty i dużą ikonę
+	local krok = bok + 4
 	for i, x in self.sloty do
-		x.b.Visible = x.id ~= nil and (not dotyk or i <= 6) -- na telefonie najwyżej sześć, reszta w plecaku
-		if x.b.Visible then
-			n += 1
-			x.b.Position = UO(SLOT * (n - 0.5), 28)
-		end
+		local jest = x.id ~= nil and (not dotyk or i <= 6) -- na telefonie najwyżej sześć, reszta w plecaku
+		x.b.Visible = jest
+		if not jest then continue end
+		n += 1
+		local ten = i == self.zazn -- świeci i stoi o dwa piksele wyżej
+		x.b.Size, x.b.Position = UO(bok, bok), UO(krok * (n - 0.5), bok / 2 - (if ten then 8 else 0))
+		B.dajObraz(x.b, if ten then "slotG" else "slot")
+		B.dajObraz(x.ik, if dotyk then x.id else x.id .. "_m", true)
 	end
-	local sk = if dotyk then 1.45 else 1 -- kratka ma mieć na telefonie co najmniej 42 piksele
-	self.slotyO.Size, self.slotySk.Scale = UO(SLOT * n, 56), sk
-	self.pasek:szerokosc(if lobby then max(PASEK_MIN, (SLOT * n - 3) * sk) else 300)
-	local y = if lobby then 8 + 56 * sk + 3 else 14
+	self.slotyO.Size = UO(krok * n, bok)
+	self.pasek:szerokosc(max(PASEK_MIN, self.pasek:potrzeba(), if lobby then krok * n - 4 else 0))
+	local y = if lobby then 8 + bok + (if self.zazn then 12 else 5) else 10
 	self.pasek.dom.Position = U2(0.5, 0, 1, -y)
-	self.radaT.Position, self.zacheta.Position = U2(0.5, 0, 1, -y - Poziom.WYS - 18), U2(0.5, 0, 1, -y - Poziom.WYS - 68)
-	-- na dotyku lewy dolny róg należy do gałki, więc wszystko stoi w górnym pasie
-	self.silaO.AnchorPoint, self.silaO.Position = V2(0, if dotyk then 0 else 1), if dotyk then UO(12, 64) else U2(0, 12, 1, -10)
-	self.plecakO.Position = if dotyk then UO(240, 40) else U2(0, 52, 0.5, -10)
-	self.domO.Position = if dotyk then UO(240, 112) else U2(0, 52, 0.5, 80) -- na dotyku pod plecakiem: obok, na tablecie, stykał się ze szczęściem
+	self.dol = y + Poziom.WYS -- odległość góry paska od dołu ekranu
+	self:_ulozRade()
+	-- na dotyku lewy dolny róg należy do gałki, więc wszystko stoi u góry: na placu niżej, pod szyldem GOALS, na boisku obok wskaźnika szczęścia
+	local gora = if dotyk and lobby then 40 else 4
+	self.monetyO.Position = UO(4, gora)
+	self.silaO.AnchorPoint, self.silaO.Position = V2(0, if dotyk then 0 else 1), if dotyk then UO(4, gora + 62) else U2(0, 4, 1, -10)
+	self.plecakO.Position = if dotyk then UO(296, gora + 34) else U2(0, 44, 0.5, -10)
+	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 44, 0.5, 84) -- na dotyku pod plecakiem: obok, na tablecie, stykał się ze szczęściem
 end
 function H:zaznacz(i) -- świecący slot: trening albo notatnik w łapce
 	if i == self.zazn then return end
 	self.zazn = i
-	for q, x in self.sloty do
-		B.dajObraz(x.b, if q == i then "slotG" else "slot", 0.30)
-		x.b.Size = if q == i then UO(56, 56) else UO(47, 47)
-	end
+	self:uloz()
 end
 
 ---------------------------------------------------------------- ekrany
-function H:ekran(n) -- "lobby" | "boisko" | "" (nic)
-	self.gdzie = n
+function H:ekran(n, okno) -- "lobby" | "boisko" | "" (nic); okno: zasłania je okno, więc krzyk czeka na jego zamknięcie
+	self.gdzie, self.okno = n, okno
+	if n == "" then self:_ucisz() end
 	self.dom.Visible = n ~= ""
 	local l, b = n == "lobby", n == "boisko"
 	self.kLobby.Enabled, self.kBoisko.Enabled = l, b
@@ -171,41 +175,78 @@ function H:ekran(n) -- "lobby" | "boisko" | "" (nic)
 	if not l then self:zachec(nil) end
 	if n == "" then self:bramkarze(nil) end
 	self:uloz()
+	local c = self.krzykC
+	if c and not okno then
+		self.krzykC = nil
+		if n ~= "" and os.clock() - c.od < 15 then self:krzycz(c[1], c[2], c[3]) end
+	end
 end
 function H:zachec(tekst, cena) -- nil chowa; z ceną: moneta i liczba, a gdy na to nie stać, szary przycisk
 	local barwa = if cena and self.st and self.st.monety < cena then "guzS" else "guzG"
 	if self.zachB == tekst and self.zachCB == cena and self.zachBarwa == barwa then return end
 	local nowe = self.zachB ~= tekst
-	self.zachB, self.zachCB = tekst, cena
+	self.zachB, self.zachCB, self.zachBarwa = tekst, cena, barwa
 	self.zacheta.Visible = tekst ~= nil
 	if not tekst then return end
-	if self.zachBarwa ~= barwa then
-		self.zachBarwa = barwa
-		B.dajObraz(self.zacheta, barwa, 0.62)
-	end
-	self.zachT.Text = tekst
 	self:_ulozZachete()
 	if nowe then B.podskok(self.zacheta, 0.7) end
 end
-function H:_ulozZachete()
-	local cena = self.zachCB
-	local lewy, W = if self.dotyk then 24 else 60, if cena then 330 else 260
+function H:_ulozZachete() -- klawisz, napis, moneta i cena stoją razem na środku przycisku, który dobiera szerokość do nich
+	local z, cena = self.zacheta, self.zachCB
+	if not self.zachB then return end
+	local c = if cena then skrot(cena) else ""
+	local px = if self.dotyk then 3 else 4 -- telefon ma mało miejsca nad paskiem
+	local tS, cS, kS = B.szer(self.zachB, px) + 8, B.szer(c, px) + 8, if self.dotyk then 0 else 38
+	local razem = kS + tS + (if cena then 42 + cS else 0)
+	local szer = ZACHETY[#ZACHETY]
+	for _, x in ZACHETY do if x * B.U >= razem + 28 then szer = x break end end
+	z.Size = UO(szer * B.U, 56)
+	B.dajObraz(z, self.zachBarwa)
+	local x, y = (z.Size.X.Offset - razem) / 2, 0.51
+	self.zachK.Position = U2(0, x + 15, y, 0)
+	self.zachT.Text, self.zachT.Size, self.zachT.Position = self.zachB, UO(tS, 12.5 * px), U2(0, x + kS + tS / 2, y, 0)
 	self.zachM.Visible, self.zachC.Visible = cena ~= nil, cena ~= nil
-	local prawy = 20
-	if cena then
-		local t = skrot(cena)
-		prawy = min(130, 62 + B.szerokosc(t, 27))
-		self.zachC.Text = t
-		self.zachM.Position = U2(1, 18 - prawy, 0.46, 0)
-		self.zachC.Position, self.zachC.Size = U2(1, 40 - prawy, 0.46, 0), UO(prawy - 52, 27)
-	end
-	self.zacheta.Size = UO(W, 58)
-	self.zachT.Position, self.zachT.Size = U2(0, (lewy + W - prawy) / 2, 0.46, 0), UO(W - prawy - lewy - 4, 27)
+	self.zachM.Position = U2(0, x + kS + tS + 23, y, 0)
+	B.pisz(self.zachC, c)
+	self.zachC.Size, self.zachC.Position = UO(cS, 12.5 * px), U2(0, x + kS + tS + 42, y, 0)
 end
-function H:rada(t) if self.radaB ~= t then self.radaB, self.radaT.Text = t, t or "" end end
-function H:krzycz(tekst, kolor, ile)
+function H:rada(t)
+	if self.radaB == t then return end
+	self.radaB, self.radaT.Text = t, t or ""
+	self:_ulozRade()
+end
+function H:_ulozRade() -- jeden wiersz, a gdy się nie mieści (na boisku także obok przycisku strzału), dwa; nad nią zachęta
+	local n = self.radaT
+	local s = B.szer(n.Text, 3) + 12
+	local wolne = self.miejsce - (if self.gdzie == "boisko" then 2 * (self.strzalO.Size.X.Offset + 20) else 24)
+	local dwa = s > wolne
+	n.Size = UO(if dwa then min(wolne, s * 0.66) else s, if dwa then 75 else 37.5)
+	n.Position = U2(0.5, 0, 1, -(self.dol or 60) + 6)
+	self.zacheta.Position = U2(0.5, 0, 1, -(self.dol or 60) - (if n.Text == "" then 4 elseif dwa then 66 else 32) - 32)
+end
+function H:_ucisz()
+	self.krzykNr = (self.krzykNr or 0) + 1
+	self.krzykT.Visible = false
+end
+function H:krzycz(tekst, kolor, ile) -- duży napis; za długi na jeden wiersz łamie się na dwa, zamiast wchodzić na liczby i przyciski po lewej
+	if self.okno then
+		self.krzykC = { tekst, kolor, ile, od = os.clock() }
+		return
+	end
 	local n = self.krzykT
 	n.Text, n.TextColor3, n.Visible = tekst, kolor or B.BIEL, true
+	local wolne = self.miejsce - (if not self.dotyk then 180 elseif self.gdzie == "boisko" then 680 else 510)
+	local px = floor(wolne / (B.szer(tekst, 1) + 4))
+	local raz = px >= 4 or not tekst:find(" ", 1, true)
+	n.Position = U2(0.5, 0, 0.30, if raz then 0 else 14) -- dwa wiersze stoją niżej, pod plecakiem
+	if raz then
+		B.pismo(n, math.clamp(px, 3, 6))
+	else
+		local s = B.dwa(tekst) + 4
+		px = math.clamp(floor(wolne / s), 3, 5)
+		B.pismo(n, px) -- grubość obrysu
+		n.Size = UO(s * px, 2 * n.Size.Y.Offset)
+	end
 	B.podskok(n, 0.4)
 	local nr = (self.krzykNr or 0) + 1
 	self.krzykNr = nr
@@ -235,14 +276,15 @@ function H:bramkarze(lista)
 			local q, widac, kam = naEkran(w.p)
 			if widac then
 				b.x, b.y, b.z = q.X, q.Y, q.Z
-				b.s = max(0.52, kam.ViewportSize.Y / 580 * math.clamp(42 / q.Z, 0.6, 1.5)) -- na telefonie daleka nazwa ma być jeszcze czytelna
+				b.s = max(0.56, kam.ViewportSize.Y / 580 * math.clamp(42 / q.Z, 0.6, 1.5)) -- na telefonie daleka nazwa ma być jeszcze czytelna
 				b.sk.Scale, b.o.Position = b.s, UO(q.X, q.Y)
 				if b.sila ~= w.sila or b.ma ~= w.ma or b.nazwa ~= w.nazwa then
 					b.sila, b.ma, b.nazwa = w.sila, w.ma, w.nazwa
 					local t = skrot(w.sila)
-					local lewy = 100 - (46 + B.szerokosc(t, 36)) / 2
-					b.t.Text, b.n.Text, b.t.TextColor3 = t, w.nazwa:upper(), if w.ma then B.ZIELEN else B.CZERWIEN
-					b.ik.Position, b.t.Position = UO(lewy + 21, 39), UO(lewy + 46, 39)
+					local lewy = 100 - (36 + B.szer(t, 4)) / 2
+					B.pisz(b.t, t)
+					b.n.Text, b.t.TextColor3 = w.nazwa:upper(), if w.ma then B.ZIELEN else B.CZERWIEN
+					b.ik.Position, b.t.Position = UO(lewy + 15, 43), UO(lewy + 36, 43)
 				end
 			end
 		end
@@ -257,7 +299,7 @@ function H:bramkarze(lista)
 		for _, c in self.bram do
 			if c ~= b and c.z then
 				if c.z > b.z then nad += 1
-				elseif math.abs(c.x - b.x) < 75 * (b.s + c.s) and b.y > c.y - 60 * c.s and c.y > b.y - 60 * b.s then cel = 0 end
+				elseif math.abs(c.x - b.x) < 95 * (b.s + c.s) and b.y > c.y - 60 * c.s and c.y > b.y - 60 * b.s then cel = 0 end
 			end
 		end
 		b.o.ZIndex = nad
@@ -276,19 +318,31 @@ function H:strzalka(p, t, skad) -- p: cel, skad: gdzie stoi kotek (świat); nil 
 		return
 	end
 	local q, widac, kam = naEkran(p + Vector3.yAxis * (0.7 * sin(t * 5)))
-	o.Visible, self.celT.Visible = true, not widac
+	o.Visible = true
+	local function wielkosc(r, skos) -- cała liczba punktów na piksel rysunku: prosta 14 × 12, skośna 14 × 14
+		local k = max(2, floor(r / 14 + 0.5))
+		if self.celS ~= skos then
+			self.celS = skos
+			B.dajObraz(o, if skos then "strzalka2" else "strzalka")
+		end
+		o.Size = UO(14 * k, (if skos then 14 else 12) * k)
+		return 12 * k
+	end
 	if widac then
-		local r = math.clamp(1500 / max(12, q.Z), 26, 70)
-		o.Size, o.Position, o.Rotation = UO(r, r), UO(q.X, q.Y), 0
+		local h = wielkosc(math.clamp(1700 / max(12, q.Z), 28, 84), false)
+		o.Position, o.Rotation = UO(q.X, q.Y - h / 2), 0
 		return
 	end
 	-- cel poza kadrem (piłka za plecami): strzałka na owalu wokół środka ekranu pokazuje, w którą stronę biec
 	local e, prawo, w = kam.ViewportSize, kam.CFrame.RightVector, p - (skad or kam.CFrame.Position)
 	local k = V2(w:Dot(prawo), w:Dot(prawo:Cross(Vector3.yAxis))) -- za plecami kamery = w dół ekranu
 	k = if k.Magnitude > 0.01 then k.Unit else V2(0, 1)
-	local r, d = e.Y / 580 * 52, 1 + 0.05 * sin(t * 8)
-	o.Size, o.Position = UO(r, r), UO(e.X * (0.5 + 0.34 * d * k.X), e.Y * (0.5 + 0.24 * d * k.Y) + r / 2)
-	o.Rotation = math.deg(math.atan2(k.Y, k.X)) - 90
+	local d = 1 + 0.05 * sin(t * 8)
+	local osma = floor(math.deg(math.atan2(k.Y, k.X)) / 45 + 0.5) -- osiem kierunków, bo obrót o inny kąt psuje kratkę pikseli
+	local skos = osma % 2 == 1
+	wielkosc(e.Y / 580 * 56, skos)
+	o.Position = UO(e.X * (0.5 + 0.34 * d * k.X), e.Y * (0.5 + (if k.Y > 0 then 0.15 else 0.24) * d * k.Y)) -- na dole niżej stoi rada
+	o.Rotation = 45 * osma - (if skos then 45 else 90) -- prosta celuje w dół, skośna w prawo i w dół
 end
 function H:plus(tekst, p, kolor, t, razy) -- cyferka wyskakuje ze świata i odlatuje; razy: 2 = podwójna, większa
 	self.nrCyfry = self.nrCyfry % #self.cyfry + 1
@@ -306,8 +360,14 @@ function H:klatka(t, dt)
 		local function dolicz(ma, cel) return if math.abs(cel - ma) < max(0.6, cel * 0.0005) then cel else ma + (cel - ma) * k end
 		self.monety, self.sila = dolicz(self.monety, st.monety), dolicz(self.sila, self.razem)
 		local a, b = skrot(floor(self.monety + 0.5)), skrot(floor(self.sila + 0.5))
-		if a ~= self.monetyT.Text then self.monetyT.Text = a end
-		if b ~= self.silaT.Text then self.silaT.Text = b end
+		if a ~= self.monetyB then
+			self.monetyB = a
+			B.pisz(self.monetyT, a)
+		end
+		if b ~= self.silaB then
+			self.silaB = b
+			B.pisz(self.silaT, b)
+		end
 		self.awans = self.pasek:klatka(dt) or self.awans
 		local wolne = not (self.zajete and self.zajete()) -- koło próby i „PERFECT! ×2” stoją w tym samym miejscu: awans czeka, aż znikną
 		if self.awans and wolne then
@@ -323,7 +383,7 @@ function H:klatka(t, dt)
 	local f = self.fart
 	if self.fartO.Visible and f.x then
 		local u = (f.x - 1) / max(0.01, f.maks - 1)
-		self.fartP.Size, self.fartP.Visible = US(math.clamp(u, 0, 1), 1), u > 0.01
+		self.fartP.Size, self.fartP.Visible = UO(260 * math.clamp(u, 0, 1), 28), u > 0.01
 		local tx = H.mnoznik(f.x)
 		if tx ~= self.fartT.Text then self.fartT.Text = tx end
 		self.fartT.TextColor3 = B.BIEL:Lerp(B.ZIELEN, math.clamp(u, 0, 1))
@@ -331,12 +391,12 @@ function H:klatka(t, dt)
 		if f.skill ~= f.skillB or f.tempo ~= f.tempoB then
 			f.skillB, f.tempoB = f.skill, f.tempo
 			local szybki = f.tempo > 1.05
-			self.fartS.Text = if f.skill > 1 then "SKILL LUCK ×" .. tostring(f.skill) else ""
-			self.fartS.Position = UO(316, if szybki then 24 else 37)
-			self.fartB.Visible, self.fartB.Position = szybki, UO(314, if f.skill > 1 then 50 else 37)
+			self.fartS.Text = if f.skill > 1 then "SKILL LUCK x" .. tostring(f.skill) else ""
+			self.fartS.Position = UO(344, if szybki then 20 else 34)
+			self.fartB.Visible, self.fartB.Position = szybki, UO(340, if f.skill > 1 then 50 else 34)
 			if szybki then self.fartBT.Text = H.mnoznik(f.tempo) .. " FAST" end
 		end
-		self.fartO.Rotation = if u >= 0.999 then 0.8 * sin(t * 9) else 0
+		self.fartO.Position = U2(0.5, 0, 0, if u >= 0.999 then 4 + 2 * sin(t * 9) else 2) -- pełny lekko podskakuje
 	end
 	local pod = 0 -- pod „LEVEL 2!” i „PERFECT!” cyferka staje, bo złote „+8” na napisie czytało się „LEVEL 82!”
 	for _, n in self.napisy do
@@ -352,7 +412,10 @@ function H:klatka(t, dt)
 		c.n.Visible = widac
 		if widac then
 			local r = math.clamp(1300 / max(10, q.Z), 24, 62) * (1 + 0.5 * exp(-9 * e)) * (c.r or 1)
-			c.n.Size, c.n.Position = UO(r * 4, r), UO(q.X, max(q.Y, pod + 0.45 * r))
+			B.pismo(c.n, r / 11)
+			local kx, kd = nil, 0
+			if self.kolo then kx, kd = self.kolo() end -- przy kole próby cyferka leci obok niego, bo na nim zasłaniała piłkę
+			c.n.Position = UO(if kx then max(q.X, kx + kd / 2 + 0.55 * c.n.Size.X.Offset) else q.X, max(q.Y, pod + 0.6 * r))
 			c.n.TextTransparency = max(0, (e - 0.65) / 0.3)
 			c.n.UIStroke.Transparency = c.n.TextTransparency
 		end

@@ -38,7 +38,9 @@ U2M.__index = U2M
 local function u2(a, b, c, d) return setmetatable({ X = { Scale = a, Offset = b }, Y = { Scale = c, Offset = d } }, U2M) end
 U2M.__add = function(a, b) return u2(a.X.Scale + b.X.Scale, a.X.Offset + b.X.Offset, a.Y.Scale + b.Y.Scale, a.Y.Offset + b.Y.Offset) end
 U2M.__sub = function(a, b) return u2(a.X.Scale - b.X.Scale, a.X.Offset - b.X.Offset, a.Y.Scale - b.Y.Scale, a.Y.Offset - b.Y.Offset) end
+U2M.__eq = function(a, b) return a.X.Scale == b.X.Scale and a.X.Offset == b.X.Offset and a.Y.Scale == b.Y.Scale and a.Y.Offset == b.Y.Offset end
 local UDim2 = { new = u2, fromOffset = function(x, y) return u2(0, x, 0, y) end, fromScale = function(x, y) return u2(x, 0, y, 0) end }
+local Font = { new = function(plik, waga) return { plik = plik, gruba = waga == "FontWeight.Bold" } end }
 local Rect = { new = function(a, b, c, d) return { a, b, c, d } end }
 local TweenInfo = { new = function(...) return { ... } end }
 local NumberSequenceKeypoint = { new = function(t, v) return { t, v } end }
@@ -199,16 +201,21 @@ local function wezel(o)
 	local n = { k = o._klasa, n = p.Name, r = { x, y, w, h }, s = s, d = {} }
 	if GUI[o._klasa] then
 		n.z, n.rot, n.clip, n.bt, n.bc = p.ZIndex, p.Rotation, p.ClipsDescendants == true, p.BackgroundTransparency, barwa(p.BackgroundColor3)
-		if p.Text and p.Text ~= "" and p.TextTransparency < 1 then n.t = { t = p.Text, c = barwa(p.TextColor3), a = p.TextTransparency, x = p.TextXAlignment:sub(16), sk = p.TextScaled, ts = p.TextSize } end
+		if GS.SelectedObject == o and p.SelectionImageObject then -- zaznaczenie z pada
+			local w2 = p.SelectionImageObject
+			w2.Parent, w2.ZIndex = o, 99
+		end
+		if p.Text and p.Text ~= "" and p.TextTransparency < 1 then n.t = { t = p.Text, c = barwa(p.TextColor3), a = p.TextTransparency, x = p.TextXAlignment:sub(16), rt = p.RichText == true, sk = p.TextScaled, ts = p.TextSize, gr = p.FontFace and p.FontFace.gruba == true, sil = p.FontFace ~= nil } end
 		if p.Image and p.Image ~= "" and p.ImageTransparency < 1 then
-			n.i = { o = p.Image, c = barwa(p.ImageColor3), a = p.ImageTransparency, typ = p.ScaleType:sub(11), ss = p.SliceScale, r = { p.ImageRectOffset.X, p.ImageRectOffset.Y, p.ImageRectSize.X, p.ImageRectSize.Y }, sc = p.SliceCenter }
+			n.i = { o = p.Image, c = barwa(p.ImageColor3), a = p.ImageTransparency, typ = p.ScaleType:sub(11), ss = p.SliceScale, r = { p.ImageRectOffset.X, p.ImageRectOffset.Y, p.ImageRectSize.X, p.ImageRectSize.Y }, sc = p.SliceCenter, px = p.ResampleMode == "ResamplerMode.Pixelated" }
 		end
 		if o._klasa == "ScrollingFrame" then n.bar = { p.CanvasPosition.Y, p.CanvasSize.Y.Offset * s, p.ScrollBarThickness } end
 	end
 	for _, d in o._dz do
 		local q = d._p
 		if d._klasa == "UICorner" then n.rog = { q.CornerRadius.Scale, q.CornerRadius.Offset }
-		elseif d._klasa == "UIStroke" then n.ob = { g = q.Thickness, c = barwa(q.Color), a = q.Transparency, ramka = q.ApplyStrokeMode == "ApplyStrokeMode.Border" }
+		elseif d._klasa == "UIStroke" then n.ob = { g = q.Thickness, c = barwa(q.Color), a = q.Transparency, miter = q.LineJoinMode == "LineJoinMode.Miter", ramka = q.ApplyStrokeMode == "ApplyStrokeMode.Border" }
+		elseif d._klasa == "UIPadding" then n.pd = q.PaddingBottom.Scale
 		elseif d._klasa == "UIGradient" and (q.Transparency or q.Color) then
 			local kol = {}
 			for i, e in q.Color or {} do kol[i] = { e[1], barwa(e[2]) } end
@@ -218,6 +225,7 @@ local function wezel(o)
 			if w2 then table.insert(n.d, w2) end
 		end
 	end
+	if GS.SelectedObject == o and p.SelectionImageObject then p.SelectionImageObject.Parent = nil end
 	return n
 end
 local function zrzut(nazwa, korzenie)
