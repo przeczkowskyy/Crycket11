@@ -120,18 +120,21 @@ function C.wysoki_kwiat(z, lodyga, platki, srodek) -- kwiat z klocków do pasa k
 	z:pret(platki, V3(0, 2.0, 0), V3(1.8, 0.6, 0.45)):pret(platki, V3(0, 2.6, 0), V3(0.6, 0.6, 0.45)):pret(platki, V3(0, 1.4, 0), V3(0.6, 0.6, 0.45)):pret(srodek, V3(0, 2.0, -0.02), V3(0.62, 0.62, 0.7))
 end
 
----------------------------------------------------------------- kot z trybuny: przód w −Z, wys. 4; futro i koszulka to dwa wzory, barwę daje każdej kopii Part.Color
-local function futro(z)
-	pudlo(z, { przod = "k_buzia", bok = "k_bok" }, -1.5, 1.5, 1.3, 3.5, -1.15, 1.05)
-	z:obszar("mp", CF(0, 1.3, -1.15) * KAT(-pi / 2, 0, 0) * CF(0, -2.2, 0), 3, 2.2, RGB(150, 140, 165)) -- spód głowy
+---------------------------------------------------------------- kot z trybuny: przód w −Z, wys. 4; futro i koszulka to dwa wzory, każda barwa ma własny (obrazki k_… z boisko() w rysuj.py)
+local FUTER, KOSZULEK = 6, 5
+local function futro(z, i)
+	local bok, ucho = "k_bok" .. i, "k_ucho" .. i
+	pudlo(z, { przod = "k_buzia" .. i, bok = bok }, -1.5, 1.5, 1.3, 3.5, -1.15, 1.05)
+	z:obszar(bok, CF(0, 1.3, -1.15) * KAT(-pi / 2, 0, 0) * CF(0, -2.2, 0), 3, 2.2, RGB(150, 140, 165)) -- spód głowy
 	for _, x in { -1, 1 } do
-		pudlo(z, { przod = "k_ucho", bok = "k_bok" }, min(x * 0.6, x * 1.4), max(x * 0.6, x * 1.4), 3.5, 4.3, -0.35, 0.35)
-		pudlo(z, { bok = "k_bok" }, min(x * 0.35, x * 0.95), max(x * 0.35, x * 0.95), 0, 0.45, -1.25, -0.6)
+		pudlo(z, { przod = ucho, bok = bok }, min(x * 0.6, x * 1.4), max(x * 0.6, x * 1.4), 3.5, 4.3, -0.35, 0.35)
+		pudlo(z, { bok = bok }, min(x * 0.35, x * 0.95), max(x * 0.35, x * 0.95), 0, 0.45, -1.25, -0.6)
 	end
 end
-local function koszulka(z)
-	pudlo(z, { bok = "k_bok" }, -0.95, 0.95, 0, 1.3, -0.65, 0.65)
-	for _, x in { -1, 1 } do pudlo(z, { bok = "k_bok" }, min(x * 0.95, x * 1.4), max(x * 0.95, x * 1.4), 0.25, 1.1, -0.75, 0.3) end
+local function koszulka(z, i)
+	local bok = { bok = "k_kosz" .. i }
+	pudlo(z, bok, -0.95, 0.95, 0, 1.3, -0.65, 0.65)
+	for _, x in { -1, 1 } do pudlo(z, bok, min(x * 0.95, x * 1.4), max(x * 0.95, x * 1.4), 0.25, 1.1, -0.75, 0.3) end
 end
 local RZAD = { { x = 31.5, y = 1.5 }, { x = 34.5, y = 3 } } -- środek rzędu i wysokość siedzenia
 local function trybuna(z, st) -- odcinek 22 studów, boisko w −X, środek w zerze między rzędami
@@ -143,7 +146,7 @@ local function trybuna(z, st) -- odcinek 22 studów, boisko w −X, środek w ze
 	end
 end
 local function trybuny(c)
-	local k, st, s = c.k, c.st, c.s
+	local k, s = c.k, c.s
 	Swiat.drobne(k.zbierz(function()
 		for _, x in { -1, 1 } do
 			for rz, r in RZAD do
@@ -151,8 +154,8 @@ local function trybuny(c)
 					local nr = #s.kibice + 1
 					local cf = CF(x * r.x, r.y, 12 + (i - 6) * 5.8 + 1.4 * los(nr, 5, 0) + 2.2 * rz - 3.3) * KAT(0, x * pi / 2, 0)
 					local sk = 0.9 + 0.12 * los(nr, 8, 0)
-					local cz = k.daj("kibic", cf, sk, { pix1 = st.futra[(nr * 5) % #st.futra + 1] }).cz
-					table.insert(cz, k.daj("koszulka", cf, sk, { pix1 = st.koszulki[nr % #st.koszulki + 1] }).cz[1])
+					local cz = k.daj("kibic" .. (nr * 5) % FUTER + 1, cf, sk).cz
+					table.insert(cz, k.daj("koszulka" .. nr % KOSZULEK + 1, cf, sk).cz[1])
 					s.kibice[nr] = { baza = cf, cz = cz, f = los(nr, 9, 0) * 6, w = 0.8 + 0.5 * los(nr, 10, 0) }
 				end
 			end
@@ -165,8 +168,8 @@ local function trybuny(c)
 end
 
 ---------------------------------------------------------------- murawa i linie
-local function linia(z, x0, x1, z0, z1) z:gladz(BIEL, x0, x1, z0, z1, GR) end
-local function luk(z, r, od) -- pierścień szeroki na 1 stud, schodkami po pół studa; od: tylko z ≥ od
+local function linia(z, barwa, x0, x1, z0, z1) z:gladz(barwa, x0, x1, z0, z1, GR) end
+local function luk(z, barwa, r, od) -- pierścień szeroki na 1 stud, schodkami po pół studa; od: tylko z ≥ od
 	for j = -2 * r, 2 * r - 1 do
 		local q = (j + 0.5) / 2
 		if q > (od or -r) then
@@ -175,7 +178,7 @@ local function luk(z, r, od) -- pierścień szeroki na 1 stud, schodkami po pó�
 				local d = sqrt(((i + 0.5) / 2) ^ 2 + q * q)
 				if d < r and d > r - 1 then a, b = a or i / 2, (i + 1) / 2 end
 			end
-			if a == 0 then linia(z, -b, b, q - 0.25, q + 0.25) elseif a then linia(z, a, b, q - 0.25, q + 0.25) linia(z, -b, -a, q - 0.25, q + 0.25) end
+			if a == 0 then linia(z, barwa, -b, b, q - 0.25, q + 0.25) elseif a then linia(z, barwa, a, b, q - 0.25, q + 0.25) linia(z, barwa, -b, -a, q - 0.25, q + 0.25) end
 		end
 	end
 end
@@ -189,17 +192,17 @@ local function murawa(c)
 		for _, x in { -1, 1 } do k.daj(n .. d, CF(x * SZ / 2, 0, zw + d / 2) * KAT(0, if x < 0 then pi else 0, 0)) end
 		zw += d
 	end
-	b("linieBramki", function(z) linia(z, -SZ, SZ, -0.5, 0.5) luk(z, 11, 0.5) end, c.PLASKO)
-	b("linieSrodka", function(z) linia(z, -SZ, SZ, -0.5, 0.5) luk(z, 8) end, c.PLASKO)
-	b("linieStartu", function(z) luk(z, 7) linia(z, -0.5, 0.5, -1, 1) linia(z, -1, -0.5, -0.5, 0.5) linia(z, 0.5, 1, -0.5, 0.5) end, c.PLASKO)
-	b("linieBoku", function(z) linia(z, -0.5, 0.5, -11.125, 11.125) end, c.PLASKO)
-	b("linieTylu", function(z) linia(z, -SZ, SZ, -0.5, 0.5) end, c.PLASKO)
-	local kol = { pix1 = st.linie }
-	k.daj("linieBramki", CF(0, 0, -DL + 1), nil, kol)
-	k.daj("linieSrodka", CF(0, 0, 12), nil, kol)
-	k.daj("linieStartu", CF(D.PILKA * V3(1, 0, 1)), nil, kol)
-	k.daj("linieTylu", CF(0, 0, TYL - 1), nil, kol)
-	for _, x in { -1, 1 } do for i = 0, 3 do k.daj("linieBoku", CF(x * (SZ - 0.5), 0.003, -DL + 1 + 11.25 + 22.5 * i), V3(1, 1, 22.5 / 22.25), kol) end end -- 0.003: w rogach leżą na sobie
+	local L = st.linie
+	b("linieBramki", function(z) linia(z, L, -SZ, SZ, -0.5, 0.5) luk(z, L, 11, 0.5) end, c.PLASKO)
+	b("linieSrodka", function(z) linia(z, L, -SZ, SZ, -0.5, 0.5) luk(z, L, 8) end, c.PLASKO)
+	b("linieStartu", function(z) luk(z, L, 7) linia(z, L, -0.5, 0.5, -1, 1) linia(z, L, -1, -0.5, -0.5, 0.5) linia(z, L, 0.5, 1, -0.5, 0.5) end, c.PLASKO)
+	b("linieBoku", function(z) linia(z, L, -0.5, 0.5, -11.125, 11.125) end, c.PLASKO)
+	b("linieTylu", function(z) linia(z, L, -SZ, SZ, -0.5, 0.5) end, c.PLASKO)
+	k.daj("linieBramki", CF(0, 0, -DL + 1))
+	k.daj("linieSrodka", CF(0, 0, 12))
+	k.daj("linieStartu", CF(D.PILKA * V3(1, 0, 1)))
+	k.daj("linieTylu", CF(0, 0, TYL - 1))
+	for _, x in { -1, 1 } do for i = 0, 3 do k.daj("linieBoku", CF(x * (SZ - 0.5), 0.003, -DL + 1 + 11.25 + 22.5 * i), V3(1, 1, 22.5 / 22.25)) end end -- 0.003: w rogach leżą na sobie
 	b("rog", function(z) -- chorągiewka w rogu murawy: drzewce i schodkowa flaga w +X
 		z:pret(st.biel, V3(0, 1.6, 0), V3(0.3, 3.2, 0.3)):pret(st.flaga, V3(0, 3.35, 0), V3(0.5, 0.4, 0.5))
 		for i, d in { 1.6, 1.2, 0.7 } do z:pret(st.flaga, V3(0.15 + d / 2, 3.25 - 0.42 * i, 0), V3(d, 0.42, 0.2)) end
@@ -375,28 +378,32 @@ function C.koniec(c) -- na końcu, gdy strefa podała już wszystkie cienie
 	if c.ostatni then for _, x in { -78, -26, 26 } do daj(x, x + 52, -82, -54, 0) end end
 end
 
----------------------------------------------------------------- dookoła: chmury i pagórki, barwę daje każdej kopii Part.Color
-local function chmura(z)
+---------------------------------------------------------------- dookoła: chmury i pagórki
+local function chmura(z, barwa)
 	z:bryla(function(x, y, q)
 		for _, c in { { 0, 3, 0, 4.4, 6 }, { -4, 2, 0.4, 3.2, 4 }, { 4.2, 2, -0.3, 3.4, 4.5 } } do
-			if y > 0 and ((x - c[1]) / c[4]) ^ 2 + ((y - c[2]) / c[5]) ^ 2 + ((q - c[3]) / (c[4] * 0.8)) ^ 2 < 1 then return BIEL end
+			if y > 0 and ((x - c[1]) / c[4]) ^ 2 + ((y - c[2]) / c[5]) ^ 2 + ((q - c[3]) / (c[4] * 0.8)) ^ 2 < 1 then return barwa end
 		end
 		return nil
 	end, -8, 8, 0, 10, -4, 4, { maks = 6, szer = 3, gladki = true })
 end
-local function pagorek(z, w) -- promień 22, wys. 18; z daleka wypustki tylko narysowane
-	local A, B = BIEL, RGB(228, 230, 232)
+local function pagorek(z, w, A, B) -- promień 22, wys. 18, dwie skóry na przemian (albo jedna); z daleka wypustki tylko narysowane
 	z:bryla(function(x, y, q)
 		local r = sqrt(x * x + q * q * 1.25) * (1 + 0.10 * math.sin(math.atan2(q, x) * 3 + w))
 		if y > 3 * floor(8.4 * max(0, 1 - (r / 11) ^ 1.7) + 0.5) then return nil end
-		return if floor(y / 3) % 2 == 0 then A else B
+		return if floor(y / 3) % 2 == 0 then A else B or A
 	end, -11, 11, 0, 24, -10, 10, { maks = 4 })
 end
-function C.chmury(c, lista, barwa) for i, q in lista do c.k.daj("chmura", CF(q[1], q[2], q[3]) * KAT(0, floor(i % 4) * pi / 2, 0), q[4], { pix1 = q[5] or barwa }) end end -- { x, y, z, skala }
-function C.pagorki(c, lista) -- { x, z, promień, wysokość nad ziemią, barwa, dno }: wyrasta z morza chmur (dno −20)
+function C.chmury(c, lista, barwa) -- { x, y, z, skala }
+	c.b("chmura", function(z) chmura(z, barwa) end, { cien = { 0.94, 1, 4 }, spod = 0.95, rozrzut = 0.02, zGory = true, dno = true })
+	for i, q in lista do c.k.daj("chmura", CF(q[1], q[2], q[3]) * KAT(0, floor(i % 4) * pi / 2, 0), q[4]) end
+end
+function C.pagorki(c, lista) -- { x, z, promień, wysokość nad ziemią, { nazwa skóry, nazwa drugiej }, dno }: wyrasta z morza chmur (dno −20)
 	for i, q in lista do
-		local dno = q[6] or -20
-		c.k.daj("pagorek" .. (i % 2 + 1), CF(q[1], dno + 0.1 * i, q[2]) * KAT(0, i * pi / 2, 0), V3(q[3] / 22, (q[4] - dno) / 18, q[3] / 22), { pix1 = q[5] })
+		local dno, S = q[6] or -20, q[5]
+		local n = "pagorek" .. (i % 2 + 1) .. "_" .. table.concat(S, "_")
+		c.b(n, function(z) pagorek(z, (i % 2 + 1) * 2, c.S[S[1]], c.S[S[2]]) end, { cien = { 0.84, 1, 16 }, wyp = "rys" })
+		c.k.daj(n, CF(q[1], dno + 0.1 * i, q[2]) * KAT(0, i * pi / 2, 0), V3(q[3] / 22, (q[4] - dno) / 18, q[3] / 22))
 	end
 end
 
@@ -413,11 +420,11 @@ function C.postaw(s, k, st)
 	}
 	-- cień na ziemi: środek, połowy boków, rozmycie, siła 0–1
 	function c.cien(x, z, px, pz, roz, moc) table.insert(c.cienie, { x, z, px, pz, roz, moc or 0.36 }) end
-	-- rzecz na ziemi. o: { sk, kat, y, kol, cien = promień, male = true (gaśnie z daleka), wys = { r1, h1, r2, h2 } (robi się przezroczysta, gdy zasłoni kotka: do h1 pół szerokości r1, wyżej r2) }
+	-- rzecz na ziemi. o: { sk, kat, y, cien = promień, male = true (gaśnie z daleka), wys = { r1, h1, r2, h2 } (robi się przezroczysta, gdy zasłoni kotka: do h1 pół szerokości r1, wyżej r2) }
 	function c.daj(n, x, z, o)
 		o = o or {}
 		local sk = o.sk or 1
-		local w = k.daj(n, CF(x, o.y or 0, z) * KAT(0, o.kat or 0, 0), o.sk, o.kol)
+		local w = k.daj(n, CF(x, o.y or 0, z) * KAT(0, o.kat or 0, 0), o.sk)
 		if o.cien then c.cien(x, z, o.cien * sk * 0.35, o.cien * sk * 0.35, o.cien * sk) end
 		if o.male then Swiat.drobne(w.cz, z + c.zl) end
 		if o.wys then
@@ -427,13 +434,11 @@ function C.postaw(s, k, st)
 		return w
 	end
 	local b = c.b
-	b("kibic", futro, { cien = { 1, 1, 1 } })
-	b("koszulka", koszulka, { cien = { 0.9, 1, 1 } })
+	for i = 1, FUTER do b("kibic" .. i, function(z) futro(z, i) end, { cien = { 1, 1, 1 } }) end
+	for i = 1, KOSZULEK do b("koszulka" .. i, function(z) koszulka(z, i) end, { cien = { 0.9, 1, 1 } }) end
 	b("trybuna", function(z) trybuna(z, st) end, { cien = { 0.8, 1, 4 }, rozrzut = 0.05 })
 	for i = 1, 2 do b("mur" .. i, function(z) st.mur(z, i) end, { cien = { 0.72, 1, 6.5 }, rozrzut = 0.03 }) end
 	b("wieza", st.wieza)
-	b("chmura", chmura, { cien = { 0.94, 1, 4 }, spod = 0.95, rozrzut = 0.02, zGory = true, dno = true })
-	for i = 1, 2 do b("pagorek" .. i, function(z) pagorek(z, i * 2) end, { cien = { 0.84, 1, 16 }, wyp = "rys" }) end
 	st.wzory(c)
 	murawa(c)
 	plot(c)

@@ -3,7 +3,7 @@
 -- Wejście to dwa łuki z laskami w pasy, a nad szyldem wielki pączek i babeczki. Różowa jest tylko murawa: ziemia i doły są fioletowe, płot, wata i galaretki miętowe, a ławki z piernika.
 local C = require(script.Parent.Czesci)
 local Swiat = require(script.Parent.Parent.Swiat)
-local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(require(script.Parent.Parent:WaitForChild("MieszankaAtlasCandy")), "rbxassetid://C11AMixCandy", "rbxassetid://C11AMixCandyPapier")
+local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(require(script.Parent.Parent:WaitForChild("MieszankaAtlasCandy")), "rbxassetid://136337300542388", "rbxassetid://86469630213124", "rbxassetid://87831881800761")
 local S = Mi.B
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, abs, max, min, floor, sqrt, sin = math.pi, math.abs, math.max, math.min, math.floor, math.sqrt, math.sin
@@ -18,8 +18,6 @@ local st = {
 	Mi = Mi, ziemia = RGB(170, 144, 232), cien = RGB(110, 40, 92), linie = RGB(255, 253, 250), biel = S.biel, flaga = S.jagoda,
 	odmiany = { ziemia = { "ziemia1", "ziemia1", "ziemia1", "ziemia2", "ziemia2", "posypka" }, plac = { "droga" } },
 	trybuna = { S.piernik, S.wafel },
-	futra = { RGB(250, 160, 72), RGB(255, 246, 232), RGB(126, 118, 150), RGB(250, 212, 142), RGB(150, 196, 246), RGB(206, 148, 100) },
-	koszulki = { RGB(72, 214, 178), RGB(255, 196, 64), RGB(122, 84, 226), RGB(255, 250, 244), RGB(240, 74, 142) },
 	sciezka = { S.malina, RGB(255, 140, 190) }, szyld = { y = 13.2, z = -3, rama = S.lila, rama2 = S.zloto },
 }
 function st.pole(x, z) -- przed tortem plac z płytek lukrowych
@@ -162,20 +160,21 @@ local function galaretka(z, k) -- z formy: trzy stopnie, na czubku śmietana z w
 	kostka(z, "malina", V3(0, 4.8, 0), V3(1.1, 1.1, 1.1))
 	for _, x in { -1, 1 } do kostka(z, "biel", V3(x * 1.7, 3.3, 0.6 * x), V3(1, 0.8, 1.2)) end
 end
-local function mis(z) -- żelek, przód w −Z, wys. 4.6; biały, bo barwę daje każdej kopii Part.Color
-	kostka(z, "biel", V3(0, 1.6, 0), V3(2.2, 2.2, 1.6))
-	kostka(z, "biel", V3(0, 1.5, -0.85), V3(1.3, 1.4, 0.4))
-	kostka(z, "biel", V3(0, 3.4, 0), V3(1.9, 1.6, 1.6))
-	kostka(z, "biel", V3(0, 3.15, -0.95), V3(0.9, 0.7, 0.5))
+local ZELKI = { "mieta", "zloto", "roz", "niebo", "pomar" }
+local function mis(z, n) -- żelek, przód w −Z, wys. 4.6; n: skóra
+	kostka(z, n, V3(0, 1.6, 0), V3(2.2, 2.2, 1.6))
+	kostka(z, n, V3(0, 1.5, -0.85), V3(1.3, 1.4, 0.4))
+	kostka(z, n, V3(0, 3.4, 0), V3(1.9, 1.6, 1.6))
+	kostka(z, n, V3(0, 3.15, -0.95), V3(0.9, 0.7, 0.5))
 	for _, x in { -1, 1 } do
-		kostka(z, "biel", V3(x * 0.8, 4.3, 0), V3(0.7, 0.7, 0.8))
-		kostka(z, "biel", V3(x * 1.25, 2.1, -0.5), V3(0.8, 0.8, 1.6))
-		kostka(z, "biel", V3(x * 0.8, 0.45, -0.5), V3(1, 0.9, 2.2))
+		kostka(z, n, V3(x * 0.8, 4.3, 0), V3(0.7, 0.7, 0.8))
+		kostka(z, n, V3(x * 1.25, 2.1, -0.5), V3(0.8, 0.8, 1.6))
+		kostka(z, n, V3(x * 0.8, 0.45, -0.5), V3(1, 0.9, 2.2))
 	end
 end
-local function zelka(z)
-	kostka(z, "biel", V3(0, 0.9, 0), V3(2.4, 1.8, 2.4))
-	kostka(z, "biel", V3(0, 1.95, 0), V3(1.6, 0.4, 1.6))
+local function zelka(z, n)
+	kostka(z, n, V3(0, 0.9, 0), V3(2.4, 1.8, 2.4))
+	kostka(z, n, V3(0, 1.95, 0), V3(1.6, 0.4, 1.6))
 end
 local function makaronik(z, k)
 	z:walec(k, -0.5, 0, -0.5, 1.4, 2.2, true):walec(S.krem, -0.5, 1.4, -0.5, 0.8, 1.9, true):walec(k, -0.5, 2.2, -0.5, 1.6, 2.2, true)
@@ -241,8 +240,10 @@ function st.wzory(c)
 	b("lody2", function(z) lody(z, S.mieta, S.piernik) end, LAS)
 	for _, n in { "r", "n", "l" } do b("lizak_" .. n, function(z) lizak(z, "lizak_" .. n) end, { cien = { 0.8, 1, 5 } }) end
 	for i, n in { "roz", "zloto", "lila" } do b("galaretka" .. i, function(z) galaretka(z, n) end, SLODKIE) end
-	b("mis", mis, SLODKIE)
-	b("zelka", zelka, SLODKIE)
+	for i, n in ZELKI do
+		b("mis" .. i, function(z) mis(z, n) end, SLODKIE)
+		b("zelka" .. i, function(z) zelka(z, n) end, SLODKIE)
+	end
 	b("makaronik1", function(z) makaronik(z, S.mieta) end, SLODKIE)
 	b("makaronik2", function(z) makaronik(z, S.roz) end, SLODKIE)
 	b("cukierek1", function(z) cukierek(z, S.malina, S.biel) end, SLODKIE)
@@ -257,12 +258,11 @@ function st.wzory(c)
 	b("krzyzyk", krzyzyk, { cien = { 1, 1, 1 }, zGory = true, dno = true })
 end
 local W1, L1 = { 1.2, 6.5, 6.8, 18 }, { 1, 4, 3.8, 11.5 } -- zasłony: drzewko, lizak
-local G1, G2 = RGB(196, 168, 246), RGB(168, 140, 232)
+local G1, G2 = { "lila" }, { "taras" } -- skóry pagórków
 function st.buduj(c)
 	local k, daj, zl = c.k, c.daj, c.zl
-	local BARWY = { RGB(112, 226, 190), RGB(255, 206, 84), RGB(255, 120, 178), RGB(116, 190, 252), RGB(255, 158, 84) }
 	local function zel(co, x, z, sk, i, y, kat) -- żelek w jednej z pięciu barw
-		daj(co, x, z, { sk = sk, y = y, kat = kat or i * 1.3, kol = { pix1 = BARWY[i % 5 + 1] }, cien = if y then nil else 2, male = true })
+		daj(co .. i % 5 + 1, x, z, { sk = sk, y = y, kat = kat or i * 1.3, cien = if y then nil else 2, male = true })
 	end
 	local function galaretka(x, z, sk, i) daj("galaretka" .. (i % 3 + 1), x, z, { sk = sk, kat = i * 0.7, cien = 3 }) end
 	local function lizak(n, x, z, sk, kat, y) daj("lizak_" .. n, x, z, { sk = sk, y = y, kat = kat, cien = if y then nil else 1.6, wys = L1 }) end
@@ -333,7 +333,7 @@ function st.buduj(c)
 		k.daj(({ "wata_r", "wata_n", "wata_l" })[i % 3 + 1], cf * CF(-3 * sk, 0, sk), sk * 0.9)
 		k.daj(({ "lizak_n", "lizak_l", "lizak_r" })[i % 3 + 1], cf * CF(4 * sk, 0, 0) * KAT(0, if q[1] > 0 then -0.9 else 0.9, 0), sk * 0.75)
 	end
-	c.C.pagorki(c, { { -122, 48, 46, 16, G1 }, { 122, -44, 46, 17, G2 }, { -205, -40, 88, 38, RGB(182, 156, 240) }, { 212, 24, 88, 40, RGB(160, 196, 244) } })
+	c.C.pagorki(c, { { -122, 48, 46, 16, G1 }, { 122, -44, 46, 17, G2 }, { -205, -40, 88, 38, G2 }, { 212, 24, 88, 40, { "puch_n" } } })
 	k.daj("lody1", CF(118, 14, 44) * KAT(0, 0.5, 0), 2.4)
 	k.daj("lody2", CF(-120, 12, -28), 2.4)
 	c.C.chmury(c, { { -150, 60, 40, 2.6 }, { 150, 70, -60, 2.8 }, { -86, 58, -170, 2.6 }, { -40, -14, -150, 3 }, { 46, -14, -154, 3 } }, RGB(250, 236, 255))

@@ -232,11 +232,12 @@ function Smuga:naBoisku(p, prawo, r, k) self:_pokaz(p - prawo * r, p + prawo * r
 -- Edytowalnych siatek może być u gracza naraz tylko kilka (pomiar w Play: 8), dlatego wszyscy biorą je z tej kolejki.
 -- Miejsce zwalnia czesc() albo zywa(). Po 4 s czekania siatka i tak powstaje, żeby dwie budowy nie zablokowały się nawzajem.
 shared.C11Siatki = shared.C11Siatki or {} -- wspólne także dla kopii modułów, które robi Skladanka
-local otwarte, ILE_NARAZ = shared.C11Siatki, 5
+shared.C11Naraz = shared.C11Naraz or 5 -- na starcie gry, gdy ekran jest zasłonięty, więcej (Mieszanka.szybko)
+local otwarte = shared.C11Siatki
 local function wolne()
 	local n = 0
 	for em, od in otwarte do if os.clock() - od > 6 then otwarte[em] = nil else n += 1 end end
-	return n < ILE_NARAZ
+	return n < shared.C11Naraz
 end
 function Klocki.siatka()
 	local od = os.clock()

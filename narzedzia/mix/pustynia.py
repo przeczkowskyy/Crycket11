@@ -3,7 +3,7 @@
 """Atlas pustyni (pas 2): piaskowiec, terakota i turkus, do tego palmy, kaktusy, woda i piasek w trzech jasnościach.
 
 python -B narzedzia/mix/pustynia.py [--podglad <plik.png>]
-  → assets/processed/Crycket11/C11AMixPustynia.png, C11AMixPustyniaPapier.png i zrodla/wspolne/MieszankaAtlasPustynia.luau
+  → assets/processed/Crycket11/C11AMixPustynia.png (do tego …Papier.png i …Noc.png) i zrodla/wspolne/MieszankaAtlasPustynia.luau
 """
 from rysuj import *
 ZIEMIA = rampa("fff8dc fff0c0 fce4aa eccb8a cca26c 947258")  # najjaśniejszy piasek: dookoła murawy
@@ -26,10 +26,11 @@ PIEN = rampa("e6b074 c88c52 a86a3c 885030 683a32 482634")
 skory([("piaskowiec", PIASKOWIEC, "k", 2, 0), ("pomar", POMARANCZ, "k", 2, 0), ("jasny", JASNY, "k", 2, 0), ("terak", TERAKOTA, "k", 2, 0), ("terak2", TERAKOTA2, "k", 2, 0),
        ("wydma", WYDMA, "l", 2, 0), ("wydma2", WYDMA2, "l", 2, 0), ("turkus", TURKUS, "p", 2, 0), ("zloto", ZLOTO, "p", 2, 0), ("koral", KORAL, "p", 2, 0), ("biel", BIEL, "p", 1, 0),
        ("roz", ROZ, "p", 2, 0), ("grafit", GRAFIT, "p", 3, 0), ("kaktus", KAKTUS, "t", 2, 0), ("palma", PALMA, "l", 2, 0), ("palma2", PALMA2, "l", 2, 0), ("pien", PIEN, "d", 2, 0),
-       ("woda", WODA, "q", 2, 0), ("futro", rampa("fff0c8 f2d49c dcb272 bc8c52 926646 66443e"), "f", 2, 0)])
+       ("woda", WODA, "q", 2, 0), ("futro", rampa("fff0c8 f2d49c dcb272 bc8c52 926646 66443e"), "f", 2, 0),
+       ("dal", rampa("ffe8cc fddcb4 facca0 e8b088 c28c74 8e6460"), "k", 2, 0), ("dal2", rampa("ffd2b0 ffc298 fbae86 e49474 bc7462 864e54"), "k", 2, 0)])  # dalekie pagórki i stoliwa: blade, w róż
 wierzchy()
 # ubity piasek boiska jest ciemniejszy od piasku dookoła, żeby białe linie było widać z daleka
-boisko(rampa("fff0c8 fee6b0 fcdc98 ecc47e c49a62 8e6a50"), rampa("fee2a8 fad694 f4c880 e0ae68 b08052 805a4a"), JASNY)
+boisko(rampa("fff0c8 fee6b0 fcdc98 ecc47e c49a62 8e6a50"), rampa("fee2a8 fad694 f4c880 e0ae68 b08052 805a4a"), JASNY, "f49642 faf0e6 786482 c48c5c fad696 625068".split(), "2cbebe f4624e fffaee ffc846 6078e6".split())
 
 def fale(r, z):  # piasek zmarszczony wiatrem: dwa krótkie grzbiety schodkami
     a = trawnik(r, z, 0)
@@ -48,4 +49,4 @@ moj("piasek1", trawnik(ZIEMIA, 3), "pole", 2); moj("piasek2", fale(ZIEMIA, 5), "
 kl = {"a": rampa("e8e884")[0], "b": h("c4cc5c"), "c": h("98a848"), "d": h("6c8444")}
 rysunek("kepa1", ["...a.......a....", "...a...a...ab...", "a..ab..a..ab..a.", "ab..b..ab.ab.ab.", ".b..bb.ab.b..b..", ".bc.bb.bb.bc.bc.", ".cc.bc.bc.cc.cc.", "..cc.cc.cccd.cd.", "..cd.cdcd.cdcd.."], kl)
 zloz()
-papier()
+nastroje()

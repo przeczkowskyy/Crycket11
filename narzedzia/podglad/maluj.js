@@ -85,6 +85,7 @@ function rysuj(F) {
   }
   const zas = p => {
     const m = M[p.id]; if (!m) return; TEX = m.u ? tekstura(p.tex) : null; const n = m.w.length / 3, sx = p.s[0] / m.roz[0], sy = p.s[1] / m.roz[1], sz = p.s[2] / m.roz[2], c = p.c;
+    if (TEX) p = { ...p, k: [1, 1, 1, p.k[3]] }; // jak w Roblox (zmierzone 25.12): na części z obrazkiem Part.Color nie działa, barwią tylko wierzchołki
     const w = new Array(n), k = new Array(n);
     for (let i = 0; i < n; i++) { const x = m.w[i * 3] * sx, y = m.w[i * 3 + 1] * sy, z = m.w[i * 3 + 2] * sz; w[i] = [c[0] + c[3] * x + c[4] * y + c[5] * z, c[1] + c[6] * x + c[7] * y + c[8] * z, c[2] + c[9] * x + c[10] * y + c[11] * z]; k[i] = wid(...w[i]) }
     const alfa = 1 - p.k[3];

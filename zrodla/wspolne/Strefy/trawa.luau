@@ -3,7 +3,7 @@
 -- Za trybunami trawa rośnie tarasami aż do żywopłotu, na tarasach jabłonie i owce; wejście z placu to dwa wielkie drzewa, a między nimi wisi drewniany szyld.
 local C = require(script.Parent.Czesci)
 local Swiat = require(script.Parent.Parent.Swiat)
-local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(require(script.Parent.Parent:WaitForChild("MieszankaAtlasLaka")), "rbxassetid://C11AMixLaka", "rbxassetid://C11AMixLakaPapier")
+local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(require(script.Parent.Parent:WaitForChild("MieszankaAtlasLaka")), "rbxassetid://115967376543003", "rbxassetid://108261207172557", "rbxassetid://105665831077941")
 local S = Mi.B
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, abs, max, min, floor, sqrt = math.pi, math.abs, math.max, math.min, math.floor, math.sqrt
@@ -15,8 +15,6 @@ local st = {
 	Mi = Mi, ziemia = RGB(112, 200, 84), cien = RGB(30, 84, 52), linie = RGB(255, 253, 244), biel = S.biel, flaga = S.czerw,
 	odmiany = { trawa = { "trawa1", "trawa1", "trawa1", "trawa1", "trawa1", "trawa2", "trawa2", "trawa3" }, kwiaty = { "laka1", "laka2" }, bruk = { "bruk1" } },
 	trybuna = { S.deski, S.drewno },
-	futra = { RGB(250, 160, 72), RGB(255, 246, 232), RGB(134, 126, 150), RGB(206, 148, 100), RGB(250, 212, 142), RGB(112, 102, 132) },
-	koszulki = { RGB(240, 76, 66), RGB(62, 142, 240), RGB(255, 196, 64), RGB(255, 250, 240), RGB(70, 186, 92) },
 }
 function st.pole(x, z)
 	if abs(x) < 14 and z > 74.5 - 1.5 * floor(abs(x) / 5) and z > 72 then return "bruk" end -- ścieżka z placu kończy się schodkami
@@ -192,7 +190,7 @@ function st.wzory(c)
 	local sila = "POWER " .. require(script.Parent.Parent.Liczby).skrot(c.wpis.sila)
 	b("szyld", function(z) szyld(z, string.upper(c.wpis.nazwa), sila) end, { cien = c.PLASKO.cien, dno = true })
 end
-local D1, D2, G1, G2 = { 1.6, 5.6, 6.4, 16 }, { 1.6, 7.9, 6.6, 18.5 }, RGB(126, 210, 94), RGB(108, 194, 84) -- zasłony drzew, barwy pagórków
+local D1, D2, G1, G2, DAL = { 1.6, 5.6, 6.4, 16 }, { 1.6, 7.9, 6.6, 18.5 }, { "trawa2", "trawa" }, { "trawa", "trawa2" }, { "dal" } -- zasłony drzew, skóry pagórków
 function st.buduj(c)
 	local k, daj, zl = c.k, c.daj, c.zl
 	-- wejście z placu
@@ -247,8 +245,7 @@ function st.buduj(c)
 	end
 
 	-- za ścianami pagórki z drzewami, wszystko wystaje z morza chmur
-	local DAL = { { -118, 44, 44, 17, G1 }, { -122, -22, 46, 21, G2 }, { 116, 32, 46, 19, G2 }, { 122, -30, 44, 16, G1 }, { -205, 24, 84, 40, RGB(116, 200, 116) }, { 212, 4, 88, 42, RGB(132, 208, 110) }, { -310, -70, 120, 58, RGB(128, 204, 170) }, { 316, 50, 120, 56, RGB(138, 208, 178) } }
-	c.C.pagorki(c, DAL)
+	c.C.pagorki(c, { { -118, 44, 44, 17, G1 }, { -122, -22, 46, 21, G2 }, { 116, 32, 46, 19, G2 }, { 122, -30, 44, 16, G1 }, { -205, 24, 84, 40, DAL }, { 212, 4, 88, 42, DAL }, { -310, -70, 120, 58, DAL }, { 316, 50, 120, 56, DAL } })
 	for i, q in { { -112, 17.5, 44, 1.3 }, { -122, 21.5, -22, 1.4 }, { -100, 5, 14, 1.3 }, { 114, 19.5, 32, 1.3 }, { 120, 16.5, -30, 1.4 }, { 100, 5, 4, 1.3 } } do
 		k.daj(if i % 2 == 1 then "dab_d" else "choinka_d", CF(q[1], q[2], q[3]) * KAT(0, i * pi / 2, 0), q[4])
 	end

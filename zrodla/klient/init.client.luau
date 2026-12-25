@@ -3,6 +3,7 @@
 -- Na boisku: szczęście, obrońcy, strzał skillem → zwierzak. Układ kotka (g.p) to układ pasa, na którym stoi, albo układ lobby na placu (Swiat.luau).
 -- Ten plik prowadzi kotka i przełącza tryby; wyniki, monety i losowania liczy serwer (Stan.luau rozmawia z nim).
 -- Tryby (g.tryb): lobby → trening | notatnik → lobby; boisko → zamach → scena → otwieranie → boisko; pasy (ekran zasłonięty).
+local START = os.clock()
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
@@ -33,6 +34,8 @@ local Postac = require(Crycket:WaitForChild("Postac"))
 local Boisko = require(Crycket:WaitForChild("Boisko"))
 local Plac = require(Crycket:WaitForChild("Plac")) -- lobby w dwóch wyglądach: klocki i cukierkowe
 local Swiat = require(Crycket:WaitForChild("Swiat"))
+local Mieszanka = require(Crycket:WaitForChild("Mieszanka")) -- od razu, bo pobiera obrazki klocków
+Mieszanka.szybko(true)
 local Kamera = require(script:WaitForChild("Kamera"))
 local Stan = require(script:WaitForChild("Stan"))
 local Aura = require(script:WaitForChild("Aura"))
@@ -316,9 +319,10 @@ end
 local SKLEP = { buty = "OPEN BOOT SHOP", bramki = "OPEN GOAL SHOP", notatniki = "OPEN NOTEBOOKS" }
 
 ---------------------------------------------------------------- pasy: kotek przechodzi z placu na łąkę, z łąki na pustynię, z pustyni na candy
-local function budujPas(nr) -- oddaje klatki
+local function budujPas(nr, b) -- oddaje klatki; b: gotowe boisko tego pasa
 	local s = Katalog.STREFY[nr]
-	local b, o = Boisko.nowe(workspace, s.id), Obroncy.nowe(workspace, s.id)
+	b = b or Boisko.nowe(workspace, s.id)
+	local o = Obroncy.nowe(workspace, s.id)
 	local k = kot("Obrony", if Skladanka.jest("Obrony", s.obrona) then s.obrona else "tytan")
 	k:pokaz(true, workspace)
 	Swiat.dodaj(o.dom) -- daleki pas stoi bez ruchu, więc przy przesunięciu świata musi pojechać razem z nim
@@ -1009,11 +1013,11 @@ end
 ---------------------------------------------------------------- start
 aura = Aura.nowa(workspace)
 Dzwiek.cisza()
-st = Stan.czekaj()
+-- Silnik zamienia siatki na części w stałym tempie (ok. 40 na sekundę), więc przed odsłonięciem ekranu powstaje tylko to, co widać ze startu.
 lobby = Plac.nowe(workspace)
+local laka = Boisko.nowe(workspace, Katalog.STREFY[1].id)
+st = Stan.czekaj()
 lobby:mojaZagroda(st.nrZagrody)
-budujPas(1) -- ten widać od razu; pozostałe dwa budują się w tle
-task.spawn(function() for nr = 2, #Katalog.STREFY do budujPas(nr) end end)
 inni = Inni.nowi(workspace, lobby)
 trening = Trening.nowy(workspace)
 buty:zaloz(st.but or nil)
@@ -1048,8 +1052,12 @@ Stan.zmiana(function(s, klucze)
 	if klucze.bramka and g.tryb == "trening" then trening:model(s.bramka) end
 	if klucze.notesy and notes and g.tryb ~= "notatnik" and not table.find(s.notesy, notes.id) then schowajNotes() end
 end)
+Mieszanka.czekaj(6)
+Mieszanka.szybko(false)
 doLobby()
 pas = 1.001
+workspace:SetAttribute("StartCzas", math.round((os.clock() - START) * 10) / 10) -- do pomiarów: ile sekund stał zasłonięty ekran
+task.spawn(function() for nr = 1, #Katalog.STREFY do budujPas(nr, if nr == 1 then laka else nil) end end) -- koty z łąki i dalsze pasy
 task.spawn(robotnik)
 
 ---------------------------------------------------------------- pętla: przed kamerą Robloxa, żeby w lobby krążyła wokół świeżej pozycji kotka

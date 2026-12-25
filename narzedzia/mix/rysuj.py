@@ -7,11 +7,12 @@ Każdy atlas ma własny krótki skrypt (plac: narzedzia/mieszanka_atlas.py), kt�
     atlas("C11AMixLaka", "MieszankaAtlasLaka")      # obraz w assets/processed/Crycket11/, spis w zrodla/wspolne/
     skory([("drewno", DREWNO, "d", 2, 0), …])       # barwa klocka → rampa i materiał (p q d l k c t f g)
     wierzchy()                                       # wierzchy klocków, wypustki i mozaika: potrzebne w każdym atlasie
-    boisko(JASNA, CIEMNA, PIASEK)                    # tylko strefy: pasA i pasB murawy, płytki ścieżek „droga” i koty z trybun (barwi je część)
+    boisko(JASNA, CIEMNA, PIASEK, FUTRA, KOSZULKI)   # tylko strefy: pasA i pasB murawy, płytki ścieżek „droga” i koty z trybun: k_buzia1…, k_bok1…, k_ucho1…, k_kosz1…
     moj("piasek1", trawnik(PIASEK, 3), "pole", 2)    # własne obrazki: trawnik = spokojna ziemia bez wypustek, murawa = z wypustkami
     zloz()                                           # układa i zapisuje PNG oraz .luau; --podglad <plik.png> daje powiększenie
-    papier()                                         # tylko strefy z boiskiem: drugi obraz w barwach papieru, dla nastroju Inkborn Dragon
-Potem: tools/asset_wgraj_serie.py <obraz>, a w kodzie: Mieszanka.zestaw(require(…Atlas), "rbxassetid://…").
+    nastroje()                                       # tylko strefy z boiskiem: te same obrazki w barwach nocy i papieru (nastroje skilli)
+Potem: narzedzia/wgraj_obrazki.py --wgraj, a w kodzie: Mieszanka.zestaw(require(…Atlas), "rbxassetid://…").
+Roblox NIE miesza Part.Color z obrazkiem na siatce, więc każda barwa musi być w atlasie (skóra, obrazek) albo w barwie wierzchołka.
 Skóra: przód 4 i 2 pola szeroki (32 i 16 pikseli), wysokość pełnego klocka 9, płytki 3. Rampa ma sześć tonów od światła do cienia, cień idzie w fiolet.
 """
 import math, os, random, sys
@@ -303,12 +304,12 @@ def trawnik(r, z, kepki=3):  # płaska, spokojna ziemia: ledwo widoczne spoiny p
         pt(a, x, y, mie(r[1], r[2], .45)); pt(a, x + 1, y, mie(r[1], r[2], .45)); pt(a, x, y + 1, mie(r[3], r[2], .3))
     return a
 KOT = {"A": (1, 1, 1), "B": (.93, .93, .94), "C": (.80, .78, .84), "D": (.70, .67, .78), "K": (.17, .13, .2), "N": (.52, .36, .42), "R": (.98, .74, .78)}
-def kot_obraz(n, w):  # neutralny, barwę futra i koszulki daje Part.Color
+def kot_obraz(n, w, barwa):  # barwa futra albo koszulki; oczy, nos i policzki zostają swoje
     a = pusty(len(w[0]), len(w))
     for y, q in enumerate(w):
-        for x, c in enumerate(q): pt(a, x, y, tuple(int(255 * v) for v in KOT[c]), False)
+        for x, c in enumerate(q): pt(a, x, y, tuple(int((255 if c in "KNR" else b) * v) for v, b in zip(KOT[c], barwa)), False)
     moj(n, a)
-def boisko(pasA, pasB, droga):  # wspólne obrazki strefy; rampy: jasny i ciemny pas murawy, płytki ścieżek
+def boisko(pasA, pasB, droga, futra, koszulki):  # wspólne obrazki strefy; rampy: jasny i ciemny pas murawy, płytki ścieżek; barwy kotów z trybun (6 futer, 5 koszulek)
     moj("pasA", trawnik(pasA, 51), "pole", 2); moj("pasB", trawnik(pasB, 61), "pole", 2)
     a = pusty(k=droga[1])  # duże płytki 2 × 2 study
     for y in range(N):
@@ -316,9 +317,12 @@ def boisko(pasA, pasB, droga):  # wspólne obrazki strefy; rampy: jasny i ciemny
             if x % 8 == 7 or y % 8 == 7: pt(a, x, y, mie(droga[2], droga[1], .8))
             elif x % 8 == 0 or y % 8 == 0: pt(a, x, y, mie(droga[0], droga[1], .7))
     moj("droga", a, "pole", 2)
-    kot_obraz("k_buzia", ["AAAAAAAAAAAA", "ABBBBBBBBBBC", "ABBBBBBBBBBC", "ABKKBBBBKKBC", "ABKKBBBBKKBC", "ABKKBAABKKBC", "ABRBKNNKBRBC", "ABBBAKKABBBC", "CDDDDDDDDDDD"])
-    kot_obraz("k_bok", ["AAAAAAAAAAAA", "ABBBBCABBBBC", "ABBBBCABBBBC", "ABBBBCABBBBC", "ACCCCCCCCCCC", "ABBCABBBBCAB", "ABBCABBBBCAB", "ABBCABBBBCAB", "CDDDDDDDDDDD"])
-    kot_obraz("k_ucho", ["AAAA", "ANNC", "ANNC", "BNNC"])
+    bok = ["AAAAAAAAAAAA", "ABBBBCABBBBC", "ABBBBCABBBBC", "ABBBBCABBBBC", "ACCCCCCCCCCC", "ABBCABBBBCAB", "ABBCABBBBCAB", "ABBCABBBBCAB", "CDDDDDDDDDDD"]
+    assert len(futra) == 6 and len(koszulki) == 5, "Strefy/Czesci.luau liczy na 6 futer i 5 koszulek"
+    for i, k in enumerate(futra, 1):
+        kot_obraz("k_buzia%d" % i, ["AAAAAAAAAAAA", "ABBBBBBBBBBC", "ABBBBBBBBBBC", "ABKKBBBBKKBC", "ABKKBBBBKKBC", "ABKKBAABKKBC", "ABRBKNNKBRBC", "ABBBAKKABBBC", "CDDDDDDDDDDD"], h(k))
+        kot_obraz("k_bok%d" % i, bok, h(k)); kot_obraz("k_ucho%d" % i, ["AAAA", "ANNC", "ANNC", "BNNC"], h(k))
+    for i, k in enumerate(koszulki, 1): kot_obraz("k_kosz%d" % i, bok, h(k))
 
 # ---------------------------------------------------------------- układanie i zapis
 def zapas(a, rodzaj, G):
@@ -422,10 +426,9 @@ def zloz(nie=None):  # nie = { "2b": "nazwy skór", "2p": …, "4b": …, "4p": 
     print("zapas skór %d, obrazków %d, zajęte %.0f%% atlasu, prostokątów w wycinankach %d, %s %d KB" % (zs, len(KOL), 100 * zajete.mean(), razem, os.path.basename(CEL["png"]), os.path.getsize(CEL["png"]) // 1024))
     if "--podglad" in sys.argv:
         Image.fromarray(kartka).resize((BOK * 5, BOK * 5), Image.NEAREST).save(sys.argv[sys.argv.index("--podglad") + 1])
-def papier(cel=None):  # ten sam atlas w barwach papieru (nastrój Inkborn Dragon): <obraz>Papier.png, układ bez zmian
+def nastroje():  # ten sam atlas w barwach nocy i papieru: <obraz>Noc.png, <obraz>Papier.png, układ bez zmian; wzory barw takie same jak NASTROJE w Boisko.luau
     a = np.asarray(Image.open(CEL["png"]).convert("RGB")).astype(float) / 255
     j = .52 + .5 * (a * (.30, .55, .15)).sum(2, keepdims=True)
-    b = np.minimum(1, j * (.96, .87, .70)) * .94 + a * .06
-    w = cel or CEL["png"][:-4] + "Papier.png"
-    Image.fromarray((b * 255 + .5).astype(np.uint8)).save(w, optimize=True)
-    print("papier:", os.path.basename(w))
+    for n, b in (("Papier", np.minimum(1, j * (.96, .87, .70)) * .94 + a * .06), ("Noc", (.030, .024, .085) + a * (.30, .25, .50))):
+        Image.fromarray((b * 255 + .5).astype(np.uint8)).save(CEL["png"][:-4] + n + ".png", optimize=True)
+        print("nastrój:", os.path.basename(CEL["png"])[:-4] + n)

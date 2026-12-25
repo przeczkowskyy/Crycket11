@@ -7,20 +7,21 @@
 --
 -- JAK ZROBIĆ STREFĘ Z KLOCKÓW (wzór: Strefy/trawa.luau + narzedzia/mix/laka.py). Ziemię, murawę, linie, płot, trybuny z kotami, ściany, łuki, ścieżki i szyldy
 -- stawia Strefy/Czesci.luau, a strefa daje barwy i swoje bryły. Miejsca są w układzie boiska: bramka z = −33, wejście z = 72, ściany |x| = 73.
--- 1. Atlas: narzedzia/mix/<strefa>.py (opis na górze rysuj.py): atlas(…), skory(…), wierzchy(), boisko(jasny pas, ciemny pas, płytki ścieżek), obrazki ziemi, zloz(), papier().
--- 2. Plik strefy: local Mi = require(Mieszanka).zestaw(require(MieszankaAtlas…), "rbxassetid://C11AMix…", "rbxassetid://C11AMix…Papier"); local S = Mi.B  (S.drewno: barwa ze skórą)
+-- 1. Atlas: narzedzia/mix/<strefa>.py (opis na górze rysuj.py): atlas(…), skory(…), wierzchy(), boisko(jasny pas, ciemny pas, płytki ścieżek, futra, koszulki), obrazki ziemi, zloz(), nastroje().
+-- 2. Plik strefy: local Mi = require(Mieszanka).zestaw(require(MieszankaAtlas…), "rbxassetid://<obraz>", "rbxassetid://<obraz>Papier", "rbxassetid://<obraz>Noc"); local S = Mi.B  (S.drewno: barwa ze skórą)
 --    st = { Mi = Mi,                                     -- klocki z atlasem strefy
 --      ziemia, cien, linie = RGB(…),                     -- płyta pod całym pasem, cień piłki, linie boiska
 --      odmiany = { ziemia = { "piasek1", … } },          -- rodzaj pola → obrazki z atlasu, losowane
 --      pole = function(x, z) → rodzaj pola albo nil,     -- co leży na ziemi poza murawą (bez tej funkcji wszędzie „ziemia”)
---      trybuna = { S.przód, S.siedzenie }, futra, koszulki = { RGB… }, flaga = S.…, biel = S.biel,
+--      trybuna = { S.przód, S.siedzenie }, flaga = S.…, biel = S.biel,
 --      sciezka = { RGB brzegu, RGB łapek }, szyld = { y, z, rama = S.…, rama2, tlo, szer, m } }   -- tylko pasy 2 i 3
 --    st.slupek(z, q, i), st.przeslo(z, q, dl)            -- płot wzdłuż Z: słupek na z = q, przęsło o środku q; najwyżej 2.5 studa
 --    st.mur(z, i)                                        -- odcinek ściany: 9 pól wzdłuż X, przód w −Z na z = 0, dwie odmiany i = 1, 2
 --    st.wieza(z), st.brama(z)                            -- wieżyczka na granicy pasów; łuk: nogi na x = ±6.7 (4 × 4 study), przód w −Z, szyldy dokłada Czesci
 --    st.wzory(c): c.b("nazwa", function(z) … end, opcje) -- własne wzory (opcje jak w Mieszanka.budowa)
---    st.buduj(c): c.daj("nazwa", x, z, { sk, kat, y, kol, cien, male, wys }), c.k.daj("nazwa", cf, skala, { pix1 = barwa }), c.rusza(o, f), c.cien(…), C.chmury, C.pagorki, C.sciana
---    W nastroju „papier” cały pas dostaje drugi obrazek, więc duże bryły rób ze skór (S.…): barwa spoza atlasu (mozaika, litery, RGB) zostaje kolorowa.
+--    st.buduj(c): c.daj("nazwa", x, z, { sk, kat, y, cien, male, wys }), c.k.daj("nazwa", cf, skala), c.rusza(o, f), c.cien(…), C.chmury, C.pagorki, C.sciana
+--    Part.Color NIE działa na częściach z obrazkiem: każda odmiana barwy to osobny wzór ze skórą (pętla po S.…), nie barwa kopii.
+--    W nastrojach „noc” i „papier” cały pas dostaje inny obrazek, więc duże bryły rób ze skór (S.…): barwa spoza atlasu (mozaika, litery, RGB) zostaje na papierze kolorowa.
 -- 3. Podgląd: narzedzia/podglad/podglad_strefy.py <wynik.jpg> <strefa> wejscie strzal bok przejscie, potem --nastroj noc i papier.
 -- UWAGA dla stref: kamera stoi ok. 25 za kotkiem i obraca się dowolnie, więc między z = 47 a łukami (z = 72) przy |x| < 28 nic nie może być wyższe niż płot (2.5).
 local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
@@ -174,7 +175,7 @@ local NASTROJE = {
 		return Color3.new(min(1, 0.96 * j), min(1, 0.87 * j), min(1, 0.70 * j)):Lerp(k, 0.06)
 	end,
 }
-local KARTKA = NASTROJE.papier(Color3.new(1, 1, 1))
+local KARTKI = { papier = Mieszanka.PAPIER, noc = Mieszanka.NOC } -- nastrój → obraz atlasu → ten sam obraz w barwach nastroju
 local BRZEG = 14 -- szerokość brzegu fali barw
 local DALEKO = 150 -- dalej fala przyspiesza: następne pasy przebarwiają się tuż po niebie
 local function odl(p, q)
@@ -190,12 +191,10 @@ function B:nastroj(rodzaj, skad, dokad) -- skad, dokad: punkty w świecie, z kt�
 		table.insert(self.grupy, s.barwy)
 		for _, b in s.barwy do
 			local p = b.p.Position
-			b.a, b.b, b.n = odl(p, skad), odl(p, dokad), f(b.k)
+			b.a, b.b = odl(p, skad), odl(p, dokad)
 			b.obraz = b.obraz or (if b.p:IsA("MeshPart") then b.p.TextureID else "")
-			b.kartka = rodzaj == "papier" and Mieszanka.PAPIER[b.obraz]
-			if b.kartka then -- papier jest już w obrazku, więc biała część zostaje biała, a barwna szarzeje
-				b.n = Color3.new(min(1, b.n.R / KARTKA.R), min(1, b.n.G / KARTKA.G), min(1, b.n.B / KARTKA.B))
-			end
+			b.kartka = KARTKI[rodzaj][b.obraz]
+			b.n = if b.obraz == "" then f(b.k) else nil -- część z obrazkiem nie słucha Part.Color: zmienia się cały obrazek
 		end
 	end
 end
@@ -208,8 +207,8 @@ function B:fala(r1, r2) -- promień nocy i promień powrotu dnia
 				local x = math.clamp((r1 - b.a) / BRZEG, 0, 1) * (1 - math.clamp((r2 - b.b) / BRZEG, 0, 1))
 				if abs(x - b.x) > 0.012 or (x ~= b.x and (x == 0 or x == 1)) then
 					if b.kartka and (x > 0.5) ~= (b.x > 0.5) then b.p.TextureID = if x > 0.5 then b.kartka else b.obraz end -- w połowie brzegu fali
+					if b.n then b.p.Color = b.k:Lerp(b.n, x) end
 					b.x = x
-					b.p.Color = b.k:Lerp(b.n, x)
 				end
 			end
 		end

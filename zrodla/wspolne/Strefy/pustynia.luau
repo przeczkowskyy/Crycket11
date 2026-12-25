@@ -3,7 +3,7 @@
 -- Przy bramce siedzą dwa kamienne koty, nad trybunami wiszą pasiaste płachty, po lewej z piaskowych skał spada woda do oazy, po prawej wydmy, kaktusy i ruiny.
 local C = require(script.Parent.Czesci)
 local Swiat = require(script.Parent.Parent.Swiat)
-local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(require(script.Parent.Parent:WaitForChild("MieszankaAtlasPustynia")), "rbxassetid://C11AMixPustynia", "rbxassetid://C11AMixPustyniaPapier")
+local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(require(script.Parent.Parent:WaitForChild("MieszankaAtlasPustynia")), "rbxassetid://119483250745649", "rbxassetid://117552389346802", "rbxassetid://137561707010289")
 local S = Mi.B
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, abs, max, min, floor, sqrt = math.pi, math.abs, math.max, math.min, math.floor, math.sqrt
@@ -13,8 +13,6 @@ local st = {
 	Mi = Mi, ziemia = RGB(249, 220, 152), cien = RGB(120, 62, 52), linie = RGB(255, 254, 248), biel = S.biel, flaga = S.turkus,
 	odmiany = { piasek = { "piasek1", "piasek1", "piasek1", "piasek1", "piasek1", "piasek3" }, fale = { "piasek2" } },
 	trybuna = { S.terak2, S.pomar },
-	futra = { RGB(244, 150, 66), RGB(250, 240, 230), RGB(120, 100, 130), RGB(196, 140, 92), RGB(250, 214, 150), RGB(98, 80, 104) },
-	koszulki = { RGB(44, 190, 190), RGB(244, 98, 78), RGB(255, 250, 238), RGB(255, 200, 70), RGB(96, 120, 230) },
 	sciezka = { RGB(40, 186, 186), RGB(232, 156, 88) },
 	szyld = { y = 12.5, z = -2.75, rama = S.turkus, rama2 = S.jasny, m = 0.225 },
 }
@@ -96,10 +94,9 @@ local function piramida(z) -- 44 × 44, wys. 24.8: z kamery gracza przy piłce m
 	end, -11, 11, 0, 33, -12, 11, { gladki = function(k) return k ~= S.zloto end })
 	z:pret(S.turkus, V3(0, 17.2, -8.1), V3(4, 3, 0.5)):pret(S.grafit, V3(0, 16.9, -8.3), V3(2, 2.25, 0.4))
 end
-local BIEL, SZARY = RGB(255, 255, 255), RGB(226, 222, 228)
-local function mesa(z, R, H, w0, daleko) -- stoliwo: piętra pasami, R: promień w polach, H: ile klocków w górę; dalekie barwi Part.Color
+local function mesa(z, R, H, w0, daleko) -- stoliwo: piętra pasami, R: promień w polach, H: ile klocków w górę; dalekie ma blade skóry
 	local B = math.ceil(R * 1.15)
-	local PASY = if daleko then { BIEL, SZARY, BIEL, SZARY, SZARY } else { S.terak, S.terak2, S.terak, S.pomar, S.terak }
+	local PASY = if daleko then { S.dal2, S.dal, S.dal2, S.dal, S.dal } else { S.terak, S.terak2, S.terak, S.pomar, S.terak }
 	z:bryla(function(x, y, w)
 		local n = floor(y / 3)
 		local t = n / H
@@ -349,11 +346,11 @@ function st.buduj(c)
 	end
 
 	-- za ścianami: piramidy, stoliwa i wydmy wystają z morza chmur, im dalej, tym jaśniej i bardziej w róż
-	for _, q in { { "piramida", -168, -20, 24, 2.3, 0.2, RGB(255, 236, 226) }, { "piramida", 186, -18, 46, 2, 0.3, RGB(255, 228, 226) }, { "mesa_d", -122, -14, 62, 2, 1, RGB(255, 180, 138) }, { "mesa_d", 126, -14, -14, 2.4, 2, RGB(255, 174, 138) }, { "mesa_d", 146, -16, -58, 2.8, 4, RGB(255, 186, 156) } } do
-		k.daj(q[1], CF(q[2], q[3], q[4]) * KAT(0, q[6], 0), q[5], { pix1 = q[7] })
+	for _, q in { { "piramida", -168, -20, 24, 2.3, 0.2 }, { "piramida", 186, -18, 46, 2, 0.3 }, { "mesa_d", -122, -14, 62, 2, 1 }, { "mesa_d", 126, -14, -14, 2.4, 2 }, { "mesa_d", 146, -16, -58, 2.8, 4 } } do
+		k.daj(q[1], CF(q[2], q[3], q[4]) * KAT(0, q[6], 0), q[5])
 	end
-	local J1, J2 = RGB(255, 226, 160), RGB(255, 212, 142)
-	c.C.pagorki(c, { { -112, -34, 44, 13, J1 }, { 116, 36, 46, 15, J2 }, { -108, 24, 34, 9, J2 }, { -270, 10, 120, 40, RGB(250, 200, 150) }, { 290, -30, 124, 42, RGB(248, 194, 150) } })
+	local J1, J2, DAL = { "jasny" }, { "wydma" }, { "dal" }
+	c.C.pagorki(c, { { -112, -34, 44, 13, J1 }, { 116, 36, 46, 15, J2 }, { -108, 24, 34, 9, J2 }, { -270, 10, 120, 40, DAL }, { 290, -30, 124, 42, DAL } })
 	c.C.chmury(c, { { -150, 66, -60, 2.6 }, { 148, 62, -30, 2.8 }, { -90, 74, 90, 2.4 }, { 250, 88, 60, 4 } }, RGB(255, 246, 232))
 	local cz = k.daj("slonce", CF(), 40).cz
 	for _, p in cz do -- słońce prowadzi Swiat razem z niebem

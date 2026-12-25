@@ -3,7 +3,7 @@
 """Atlas candy (pas 3): lukier, biszkopt, wata cukrowa, sześć barw tęczy oraz obrazki lizaków i kociego pierniczka.
 
 python -B narzedzia/mix/candy.py [--podglad <plik.png>]
-  → assets/processed/Crycket11/C11AMixCandy.png, C11AMixCandyPapier.png i zrodla/wspolne/MieszankaAtlasCandy.luau
+  → assets/processed/Crycket11/C11AMixCandy.png (do tego …Papier.png i …Noc.png) i zrodla/wspolne/MieszankaAtlasCandy.luau
 """
 from rysuj import *
 atlas("C11AMixCandy", "MieszankaAtlasCandy", h("b69ef4"))
@@ -25,7 +25,8 @@ skory([("biel", BIEL, "p", 1, 0), ("krem", KREM, "p", 1, 0), ("wafel", WAFEL, "c
        ("puch_r", WATA_R, "l", 1, 0), ("puch_l", LILA, "l", 1, 0), ("puch_n", WATA_N, "l", 1, 0), ("puch_m", WATA_M, "l", 1, 0),
        ("taras", ZIEMIA, "l", 2, 0), ("taras2", JAGODA, "l", 1, 0)])
 wierzchy()
-boisko(rampa("ffc6e0 fba8ce f79cc7 ee8dbb c4649a 924c86"), rampa("fcb4d4 f094c0 ea88b8 de7aac b4588e 864680"), rampa("fff6fa ffe8f2 ffd6e8 f6b8d4 da94b8 a86c98"))
+boisko(rampa("ffc6e0 fba8ce f79cc7 ee8dbb c4649a 924c86"), rampa("fcb4d4 f094c0 ea88b8 de7aac b4588e 864680"), rampa("fff6fa ffe8f2 ffd6e8 f6b8d4 da94b8 a86c98"),
+       "faa048 fff6e8 7e7696 fad48e 96c4f6 ce9464".split(), "48d6b2 ffc440 7a54e2 fffaf4 f04a8e".split())
 
 # ziemia: spokojny lukier, a na niektórych polach posypka
 moj("ziemia1", trawnik(ZIEMIA, 3), "pole", 2); moj("ziemia2", trawnik(ZIEMIA, 8, 2), "pole", 2)
@@ -75,4 +76,4 @@ z_klockow("brama_tortu", ["...PPPPPP...", "..PPDDDDPP..", ".PPDDDDDDPP.", ".PDDD
 z_klockow("lapa", ["..ZZ.ZZ..", "..ZZ.ZZ..", "ZZ.....ZZ", "ZZ.ZZZ.ZZ", "..ZZZZZ..", ".ZZZZZZZ.", ".ZZZ.ZZZ."], {"Z": ZLOTO})
 z_klockow("okno", [".BBBB.", "BNNNNB", "BNNNNB", "BBBBBB", "BNNNNB", "BNNNNB", "BBBBBB"], {"B": BIEL, "N": NIEBO})
 zloz()
-papier()
+nastroje()

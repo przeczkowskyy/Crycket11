@@ -30,9 +30,10 @@ local function los(x, y, z) -- 0–1, stałe dla miejsca
 	local q = sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453
 	return q - floor(q)
 end
-local klatka, zegar = 0, os.clock() -- wspólne dla budowania wzorów i czterech robotników, żeby razem nie brali więcej niż 8 ms na klatkę
+local LICZY, PISZE, ROBOTY = 0.008, 0.003, 4 -- ile sekund każdej klatki wolno zająć: liczenie wzorów i wpisywanie siatek; ile siatek naraz czeka na silnik (ok. 0.07 s każda)
+local klatka, zegar = 0, os.clock() -- wspólne dla budowania wzorów i czterech robotników, żeby razem nie przekroczyli LICZY
 local function oddech()
-	while os.clock() - zegar > 0.008 do
+	while os.clock() - zegar > LICZY do
 		local k = klatka
 		task.wait()
 		if klatka == k then klatka, zegar = k + 1, os.clock() end -- pierwszy wątek w tej klatce zaczyna liczyć od nowa
@@ -686,7 +687,7 @@ local function zestaw(A, OBRAZ, papier) -- papier: zestaw ma drugi obraz w barwa
 	local function wpisz(em, s, r)
 		local zegarek = os.clock()
 		local function oddech()
-			if os.clock() - zegarek > 0.003 then
+			if os.clock() - zegarek > PISZE then
 				task.wait()
 				zegarek = os.clock()
 			end
@@ -766,7 +767,7 @@ local function zestaw(A, OBRAZ, papier) -- papier: zestaw ma drugi obraz w barwa
 		end
 		return function(nazwa, f, opcje)
 			opcje = opcje or {}
-			while #kolejka > 8 do task.wait() end -- robotnicy nadążają: gotowe rzeczy pojawiają się po kolei, a w pamięci nie rośnie stos
+			while #kolejka > 2 * ROBOTY do task.wait() end -- robotnicy nadążają: gotowe rzeczy pojawiają się po kolei, a w pamięci nie rośnie stos
 			local z = nowy(opcje)
 			f(z)
 			z:rysuj()
@@ -789,7 +790,7 @@ local function zestaw(A, OBRAZ, papier) -- papier: zestaw ma drugi obraz w barwa
 						end
 						w.czeka -= 1
 					end)
-					if ilu < 4 then
+					if ilu < ROBOTY then
 						ilu += 1
 						task.spawn(robotnik)
 					end
@@ -805,13 +806,33 @@ local function zestaw(A, OBRAZ, papier) -- papier: zestaw ma drugi obraz w barwa
 	return K
 end
 local M = zestaw(require(script.Parent:WaitForChild("MieszankaAtlas")), "rbxassetid://85606399906873") -- plac: C11AMix, wgrane 25.12.2026
+function M.szybko(tak) -- na starcie ekran stoi zasłonięty, więc klatka może trwać dłużej, a siatek buduje się naraz więcej
+	LICZY, PISZE, ROBOTY = if tak then 0.030 else 0.008, if tak then 0.012 else 0.003, if tak then 8 else 4
+	shared.C11Naraz = if tak then 7 else 5
+end
 local gotowe = {}
-M.PAPIER = {} -- obraz → ten sam atlas w barwach papieru (nastrój Inkborn Dragon); Boisko podmienia TextureID, gdy przechodzi fala
--- local Mi = Mieszanka.zestaw(require(…MieszankaAtlasLaka), "rbxassetid://…", "rbxassetid://…"): strefy, modele i efekty mają własne atlasy (narzedzia/mix/rysuj.py)
-function M.zestaw(A, obraz, papier)
+-- Roblox nie miesza Part.Color z obrazkiem na siatce, więc nastroje mają własne obrazki: obraz → ten sam atlas w barwach papieru (Inkborn Dragon) i nocy.
+-- Boisko podmienia TextureID, gdy przechodzi fala.
+M.PAPIER, M.NOC = {}, {}
+local czeka = 0
+local function wczytaj(lista, wazne) -- ważne: na te obrazki czeka początek gry, bo siatka bez obrazka jest szara
+	if wazne then czeka += 1 end
+	task.spawn(function()
+		pcall(function() game:GetService("ContentProvider"):PreloadAsync(lista) end)
+		if wazne then czeka -= 1 end
+	end)
+end
+wczytaj({ M.OBRAZ, require(Wspolne:WaitForChild("Cegielki")).OBRAZ }, true)
+function M.czekaj(limit) -- aż obrazki świata się pobiorą, najwyżej `limit` sekund
+	local od = os.clock()
+	while czeka > 0 and os.clock() - od < limit do task.wait() end
+end
+-- local Mi = Mieszanka.zestaw(require(…MieszankaAtlasLaka), dzień, papier, noc): strefy, modele i efekty mają własne atlasy (narzedzia/mix/rysuj.py)
+function M.zestaw(A, obraz, papier, noc)
 	if papier and not M.PAPIER[obraz] then
-		M.PAPIER[obraz] = papier
-		task.spawn(function() game:GetService("ContentProvider"):PreloadAsync({ papier }) end) -- inaczej w pierwszej chwili nastroju pas stałby bez obrazków
+		M.PAPIER[obraz], M.NOC[obraz] = papier, noc
+		wczytaj({ obraz }, true)
+		wczytaj({ noc, papier }) -- inaczej w pierwszej chwili nastroju pas stałby bez obrazków
 	end
 	gotowe[A] = gotowe[A] or zestaw(A, obraz, papier)
 	return gotowe[A]
