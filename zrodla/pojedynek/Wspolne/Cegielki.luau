@@ -8,7 +8,7 @@ local L = require(script.Parent:WaitForChild("Klocki"))
 local V2, abs, max = Vector2.new, math.abs, math.max
 local ATR = Enum.MeshAttribute
 local C = {
-	OBRAZ = "rbxassetid://C11Cegielki", -- numer z assets/manifest.json
+	OBRAZ = "rbxassetid://93033479095893", -- numer z assets/manifest.json
 	POLE = 16, -- tyle kostek ma bok obrazka
 	GLADKO = V2(8 / 64, 4 / 64), -- środek cegiełki: UV dla ścianek bez spoin (papier)
 }

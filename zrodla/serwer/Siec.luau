@@ -57,9 +57,11 @@ local function otworzSklep() -- DataStore albo nil, gdy go tu nie ma
 	return sklep
 end
 
+local KOLEJ = { 3, 4, 2, 5, 1, 6 } -- zagrody od środka: samotny gracz ma swoją naprzeciw startu, a nie na końcu placu
+assert(#KOLEJ == K.GRACZE, "KOLEJ: tyle zagród, ilu graczy")
 local function wejdz(gracz)
 	local nr = 0
-	for i = 1, K.GRACZE do
+	for _, i in KOLEJ do
 		if not zagrody[i] then
 			nr = i
 			zagrody[i] = gracz

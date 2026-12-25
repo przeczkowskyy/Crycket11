@@ -471,7 +471,13 @@ local function zbuduj(s)
 	end
 	local z = Siatka.wzor(Zwierzaki.dane("znak"), "zwykly")[1].m:Clone()
 	z.Name, z.Material, z.Color, z.Transparency, z.Parent = "Pytajnik", NEON, RGB(236, 234, 246), 1, dom
-	s.znak = { m = z, b = z.Size }
+	z.TextureID = "" -- z obrazkiem spoin barwa części nie działa, a obrys ma być ciemny
+	s.znak = { m = z, b = z.Size, obrys = {} }
+	for i = 1, 4 do -- ciemny obrys z czterech kopii: biały pytajnik ma być czytelny na jasnej bańce i na niebie
+		local o = z:Clone()
+		o.Name, o.Material, o.Color, o.Parent = "PytajnikObrys", Enum.Material.SmoothPlastic, RGB(36, 26, 78), dom
+		s.znak.obrys[i] = o
+	end
 	if s.po then return end -- usunięte w trakcie budowy: nic nie może zostać w Lighting ani w Workspace
 	if M.noc > 0 then
 		s.cc = Instance.new("ColorCorrectionEffect")
@@ -723,7 +729,7 @@ function O:_rysuj(t)
 		local q = clamp((t - SPAD) / 0.22, 0, 1)
 		ore = mix(s.rO, RB, sprezyscie(q)) * (1 + 0.05 * exp(-10 * ek) - 0.07 * napiecie + (if eo > 0 then 0.09 + 1.6 * eo else 0))
 		op = s.Q + Y * max(ore, RB) + s.R * (0.05 * napiecie * sin(zg * 68))
-		okr, wid = mix(0, 0.66, gladko(0, 0.8, q)), 1 - gladko(0, 0.6, q)
+		okr, wid = mix(0, 0.78, gladko(0, 0.8, q)), 1 - gladko(0, 0.6, q)
 		if eo > 0 then okr = mix(okr, 1, eo / 0.12) end
 	elseif s.bezPeta and eo >= 0 and t < KY + 0.16 then -- model się nie zbudował: zamiast zwierzaka orb jego klasy
 		op, ore = Qt + Y * (0.5 * s.wysK + 0.15 * sin(zg * 3)), s.rO * 1.3 * sprezyscie(clamp(eo / 0.25, 0, 1))
@@ -870,10 +876,16 @@ function O:_rysuj(t)
 		local p = s.Q + Y * (0.12 + SYLW + 0.5 * PYT + 0.12 * pod + 0.04 * sin(zg * 3.4)) - s.R * (dr * sin(zg * 71))
 		s.znak.m.Size = s.znak.b * max(0.05, k)
 		local doK = ((kam.Position - p) * PLASKO).Unit
-		p += doK * 1.5 -- na przedniej ściance bańki: jest większy i nie barwi się od niej
-		s.znak.m.CFrame = CFrame.lookAlong(p, doK) * KAT(0, 0, 0.09 * sin(zg * 2.6) + 0.16 * pod * (if nr % 2 == 0 then 1 else -1))
+		p += doK * (BANKA + 0.15) -- przed bańką: nic go nie barwi ani nie rozjaśnia
+		local cf = CFrame.lookAlong(p, doK) * KAT(0, 0, 0.09 * sin(zg * 2.6) + 0.16 * pod * (if nr % 2 == 0 then 1 else -1))
+		s.znak.m.CFrame = cf
+		for i, o in s.znak.obrys do
+			o.Size = s.znak.m.Size
+			o.CFrame = cf * CF(0.075 * k * (if i <= 2 then 1 else -1), 0.075 * k * (if i % 2 == 0 then 1 else -1), 0.12)
+		end
 	end
 	krycie(s.znak.m, if wejZ > 0.02 then 0 else 1)
+	for _, o in s.znak.obrys do krycie(o, if wejZ > 0.02 then 0 else 1) end
 	if s.bylS ~= jaki then
 		if s.bylS then s.syl[s.bylS]:pokaz(false) end
 		if jaki then s.syl[jaki]:pokaz(true, s.dom) end
