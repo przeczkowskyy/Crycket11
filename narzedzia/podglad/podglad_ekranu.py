@@ -327,6 +327,8 @@ def main():
             pl.paste(im, (i % kol * (W + 6), i // kol * (H + 6)))
         pl.save(os.path.join(out, "plansza.jpg"), quality=90)
         print("plansza: %d zdjęć, %s" % (len(zdj), pl.size))
+    if r.stderr or r.returncode:
+        sys.exit(1)  # test zatrzymany na błędzie nie może udawać dobrego
 
 
 if __name__ == "__main__":

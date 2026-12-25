@@ -197,10 +197,11 @@ def test(a):
     p, d = os.path.join(out, "_test.luau"), os.path.join(out, "_test.txt")
     open(p, "w", encoding="utf-8", newline="\n").write(sklej('local CO, STREFA = "%s", "%s"\n%s' % (a[1] if len(a) > 1 else "", a[2] if len(a) > 2 else "", kod), przed))
     b = P.luau(p, d)
-    print(open(d, encoding="utf-8").read()[-6000:])
+    o = open(d, encoding="utf-8").read()
+    print(o[-6000:])
     if b:
         print("BLAD", b[:2500])
-    sys.exit(1 if b else 0)
+    sys.exit(0 if not b and "WSZYSTKO DOBRZE" in o else 1)  # niespełniony warunek testu to też błąd, nie tylko awaria
 
 
 if __name__ == "__main__":

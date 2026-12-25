@@ -242,7 +242,7 @@ function P:wynik(w, koniec)
 	self.enT.Text = k.nazwa:upper()
 	n.napis = Wzory.napisSzansy(w.szansa):upper()
 	self.szT.Text = n.napis
-	self.enO.Size, self.szO.Size = UO(B.szer(self.enT.Text, 5) + 40, 40), UO(192 + B.szer(n.napis, 6) + 36, 46)
+	self.enO.Size, self.szO.Size = UO(B.szer(self.enT.Text, 5) + 40, 40), UO(192 + B.szer(n.napis, 6) + 64, 46)
 	for _, x in { self.zal, self.ok, self.nowT, self.enT, self.enO, self.rzO, self.szO, self.szT } do x.Visible = false end
 end
 function P:koniecNotatnika(zaloz)

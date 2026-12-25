@@ -59,7 +59,7 @@ def main():
                 print("== %s (kod %d, %.0f s): %s" % (n, k, t, " | ".join(w[-3:])[:600]))
                 if k:
                     kod = 1
-                    for x in [x for x in w if x.startswith(("BLAD", "ŹLE", "Traceback"))][:8]:
+                    for x in [x for x in w if x.startswith(("BLAD", "BŁĄD", "ŹLE", "Traceback"))][:8]:
                         print("   ", x[:300])
     sys.exit(kod)
 

@@ -14,9 +14,11 @@ Po zmianie stylu grę przejrzało niezależnie czterech agentów: kod, okna, sty
 - **Brak pamięci na siatkę:** jedna odmowa potrafiła zatrzymać ekran startowy na zawsze albo zabrać skill. Teraz gra próbuje jeszcze raz.
 - **Ekran:** wskaźnik szczęścia nie zasłania już siły bramkarza, monety na komputerze stoją nad siłą kopnięcia, gałka na telefonie jest z klocków, liczby z kropką na planszach starcia czyta się poprawnie ([[Ekrany]]).
 - **Podpowiedzi:** prowadzą do następnej nagrody (zakupy, zagroda, skill w plecaku), nie polecają już słabszej bramki niż ta, którą gracz ma, a na padzie mówią o przyciskach pada. Po dojściu do progu siły jest napis „YOU CAN BEAT …!”, a koło próby czeka, aż zgaśnie.
+- **Baner notatnika:** ciemny pasek pod „1 IN …” jest dłuższy, więc obrazek skilla nie dokleja się już do ostatniej cyfry.
 - **Zabezpieczenia:** sprzedaż epickiego i legendarnego zwierzaka trzeba potwierdzić, a otwarty plecak zatrzymuje obrońców.
 - **Porządki:** 47 nieużywanych grafik zniknęło z gry.
 - **Narzędzia:** `narzedzia/boty.luau` (pięciu udawanych graczy) i krok `splik` w `bieg.py`; strażnik, który pisze w konsoli, gdy coś zatrzymuje klatkę ([[Umowa agentów]]).
+- **Testy:** niespełniony warunek w teście kapsuły, zagród i ekranu zatrzymuje teraz `sprawdz.py` (wcześniej pokazywał „kod 0”), a zwierzaki w teście zagród chodzą zawsze tak samo. W pełnej zagrodzie dwa zwierzaki potrafią na chwilę zajść na siebie uchem albo ogonem; próbowane poprawki nic nie dały, więc gra zostaje bez zmian.
 - **Sprawdzone w Play:** wszystkie 48 scen (każdy strzał z każdą obroną, gol i obrona), pięciu udawanych graczy naraz, udawane telefony (Galaxy A06, iPhone 7, iPhone 13) i iPad 9, 60 klatek na sekundę.
 - **Nie sprawdzone:** prawdziwy telefon i pad, prawdziwe dwie osoby naraz, dźwięki na słuch.
 - **Do decyzji Pawła:** [[Pytania otwarte]] 4–6.
