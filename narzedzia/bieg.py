@@ -61,6 +61,8 @@ with SM.StudioMCP(timeout=90) as s:
         elif r == "idz": o.luau("workspace:SetAttribute('Przenies',Vector3.new(%s)) return 1" % w)
         elif r == "bieg": o.luau("workspace:SetAttribute('Idz',%s) return 1" % (("Vector3.new(%s)" % w) if w else "nil"))
         elif r == "klik":
+            moje += 1
+            o.luau("workspace:SetAttribute('Moje',(workspace:GetAttribute('Moje') or 0)+1) return 1")  # kliknięcie też liczy się jako naciśnięcie
             xy = o.luau("local pg=game.Players.LocalPlayer.PlayerGui local x=pg.Crycket11 for n in ('%s'):gmatch('[^.]+') do x=x:FindFirstChild(n) end local c=x.AbsolutePosition+x.AbsoluteSize/2-pg.Przejscie.AbsolutePosition-Vector2.new(0,58) return math.floor(c.X)..' '..math.floor(c.Y)" % w).split()
             print(w, xy, o.s.call("user_mouse_input", dict(actions=[dict(action="moveTo", x=int(xy[0]), y=int(xy[1])), dict(action="wait", wait_time_ms=60), dict(action="mouseButtonClick", mouse_button="left")], datamodel_type="Client", studio_id=o.id))["text"][:160])
         elif r == "scena":
