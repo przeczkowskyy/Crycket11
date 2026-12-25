@@ -1,0 +1,60 @@
+# -*- coding: utf-8 -*-
+"""Szybkie sprawdzenie całej gry poza Studio: kompilacja wszystkich plików .luau, a z „--testy” także testy serwera, ekranu, próby i kapsuły (równolegle).
+python -B narzedzia/sprawdz.py [--testy] [folder gry]"""
+import concurrent.futures as cf, os, subprocess, sys, tempfile, time
+TU = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, TU)
+from gdzie_luau import luau  # noqa: E402
+sys.stdout.reconfigure(encoding="utf-8")
+NISKI = {"creationflags": 0x4000} if os.name == "nt" else {}  # niższy priorytet: obok ktoś może grać
+
+
+def kompiluj(p):
+    k = os.path.join(os.path.dirname(luau()), "luau-compile.exe")
+    r = subprocess.run([k, "--null", p], capture_output=True, text=True, encoding="utf-8", errors="replace", **NISKI)
+    return p, r.returncode == 0 and not r.stderr.strip(), (r.stdout + r.stderr).strip()
+
+
+def main():
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    gra = os.path.abspath(a[0]) if a else os.path.dirname(TU)
+    pl = []
+    for d in ("zrodla", "narzedzia", "swiat"):
+        for k, ds, fs in os.walk(os.path.join(gra, d)):
+            ds[:] = [x for x in ds if x not in ("bin", "__pycache__", "podglad_wyniki")]
+            pl += [os.path.join(k, f) for f in fs if f.endswith(".luau")]
+    t0 = time.time()
+    with cf.ThreadPoolExecutor(8) as ex:
+        zle = [(p, t) for p, ok, t in ex.map(kompiluj, pl) if not ok]
+    for p, t in zle:
+        print("BŁĄD", os.path.relpath(p, gra), t[:400])
+    print("kompilacja: %d plików, błędów %d (%.1f s)" % (len(pl), len(zle), time.time() - t0))
+    kod = 1 if zle else 0
+    if "--testy" in sys.argv:
+        P = os.path.join(gra, "narzedzia")
+        tmp = tempfile.mkdtemp(prefix="c11_testy_")
+        prace = {"serwer i liczby": ["balans/uruchom.py", "testy"], "ekran": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_test.luau"), tmp + "/e"],
+                 "kapsuła, sceny": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k1", "sceny"], "kapsuła, początek": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k2", "poczatek"],
+                 "zagrody": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k3", "zagrody"]}
+        if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):
+            prace["próba"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "proba_test.luau"), tmp + "/p"]
+
+        def test(q):
+            n, c = q
+            t = time.time()
+            for f in c:
+                if f.startswith(tmp):
+                    os.makedirs(f, exist_ok=True)
+            r = subprocess.run([sys.executable, "-B", os.path.join(P, c[0])] + c[1:], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONUTF8="1", LUAU=luau()), **NISKI)
+            return n, r.returncode, (r.stdout + r.stderr).strip(), time.time() - t
+        with cf.ThreadPoolExecutor(4) as ex:
+            for n, k, o, t in ex.map(test, prace.items()):
+                w = [x for x in o.splitlines() if x.strip()]
+                print("== %s (kod %d, %.0f s): %s" % (n, k, t, " | ".join(w[-3:])[:600]))
+                if k:
+                    kod = 1
+    sys.exit(kod)
+
+
+if __name__ == "__main__":
+    main()

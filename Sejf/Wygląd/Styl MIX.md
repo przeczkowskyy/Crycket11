@@ -1,0 +1,85 @@
+---
+status: polecenie
+tags: [wygląd, styl]
+---
+# Styl MIX
+
+**Świat z klocków, na których ktoś namalował piksele.** Bryła jest prawdziwa i ma wypustki, a każda jej ścianka to mały obrazek z pikseli. Decyzja: C-08 w [[Rejestr decyzji]] (Paweł, 25.12.2026), cała gra oprócz modeli kotków.
+
+![[plac_w_grze.jpg]]
+
+## Wzory
+Oryginały w pełnym rozmiarze leżą na komputerze Pawła w `assets/raw/Crycket11/mix*.png` (GPT Image 2.6, 25.12.2026).
+
+| Arkusz | Do czego |
+|---|---|
+| ![[mix9_plansze.jpg\|300]] | plansze: łąka, pustynia, candy |
+| ![[mix8_efekty.jpg\|300]] | strzały i obrony |
+| ![[mix1_ui.jpg\|300]] | okna, karty, przyciski, paski |
+| ![[mix2_ikony.jpg\|300]] | ikony |
+| ![[mix3_skille.jpg\|300]] | kafle skilli |
+| ![[mix4_banery.jpg\|300]] | banery skilli |
+| ![[mix5_zwierzaki.jpg\|300]] | zwierzaki |
+| ![[mix6_buty.jpg\|300]] | buty |
+| ![[mix7_bramki.jpg\|300]] | bramki |
+
+## Zasady dla wszystkiego
+- **Kotki zostają.** Gracz, bramkarze, obrońcy, sprzedawcy i ich portrety mają te same modele i stroje. Publiczność na trybunach, posągi i Cardboard Titan to dekoracje i efekty, więc są w MIX.
+- **Kształt ze schodków, nie z łuków.** Koło to ośmiokąt albo pierścień z kostek, skos to schodki, wstęga to rząd kostek.
+- **Ruch zostaje płynny.** Kanciasty jest kształt, nie animacja: nic nie przeskakuje po siatce, nie drży i nie miga.
+- **Barwa ma sześć tonów** od światła do cienia, a cień idzie w fiolet. Palety: `narzedzia/mix/rysuj.py`. Nasycone, ale spokojne; duże powierzchnie prawie bez drobnicy.
+- **Światło z lewej u góry:** jasny brzeg u góry i z lewej, ciemny u dołu i z prawej. To jest spoina klocka.
+- **Wypustki tylko na wierzchach** rzeczy, które widać na tle nieba albo z boku: dachy, bramy, posągi, mury, góra przycisku. Nie na ziemi i nie na ścianach.
+- **Żadnych rozmyć, gładkich przejść, okrągłych rogów i lśniących bąbli.** Zamiast blasku jaśniejszy ton i kilka jaśniejszych kostek.
+- **Bez kolczastych gwiazd i rozbłysków.** Krzyżyk z pięciu pikseli jest w porządku.
+- **Własne wzory.** Nic wziętego z innych gier i zestawów: żadnych cudzych znaków, napisów na wypustkach, ludzików.
+- **Najpierw telefon:** kształt ma być czytelny z kamery gracza na małym ekranie, dopiero potem szczegół.
+
+## Wielkość piksela
+| Gdzie | Piksel | Klocek |
+|---|---|---|
+| Świat: plac, plansze, duże rekwizyty | 0,25 studa (4 na stud) | pole 2 study, płytka 0,75, wypustka 1,5 × 1,5 × 0,5 |
+| Modele przy graczu: zwierzaki, buty, bramki, notatniki, kapsuła, piłka | kostka 0,1–0,15 studa | spoina co 4 × 2 kostki, sama z obrazka |
+| Efekty skilli | kostki 0,15–0,9 studa | duże rzeczy z kostek 0,25–0,5 |
+| Ekran | jeden piksel rysunku = ta sama liczba jednostek w całym UI | ramka z klocków, wypustki na górnym brzegu |
+
+## Świat
+- Ziemia i murawa: płaskie, dwa spokojne pasy, linie schodkami. Ozdoby stoją poza murawą.
+- Trzy strefy różnią się barwą i jednym wielkim znakiem widocznym z daleka: łąka (zieleń, wiatrak i stodoła), pustynia (piasek i turkus, piramida), candy (róż i lila, tęcza).
+- Szyldy: granatowa tablica w ramce z klocków, kremowe litery z małych klocków.
+- Między bramką a wejściem następnego pasa nic nie zasłania kotka: przy |x| < 28 i z od 47 do 72 najwyżej 2,5 studa.
+
+## Modele
+- Duża głowa, duże oczy 2 × 3 kostki z jednym jasnym pikselem, różowe policzki, mały pyszczek.
+- Wariant (gold, rainbow, diamond) to te same kostki w innych barwach i ruchomy obrazek cegiełek.
+
+## Strzały i obrony
+- Czas, kamera, kotki i dźwięki zostają takie, jakie są. Zmienia się to, z czego zrobiony jest efekt.
+- Energia: rój kostek w dwóch, trzech tonach, które rosną i maleją. Wstęga: schodkowa z kostek. Fala: kwadratowy pierścień z kostek. Ogień i dym: bryły z kostek w płaskich tonach.
+- Duże rzeczy (smok, kot szczęścia, zegar, fala, tytan z kartonów) to rzeźby z kostek z pikselową skórą.
+- Plansze starcia: schodkowa krawędź zamiast gładkiego skosu, napisy z klocków, pasek mocy z klocków. Kotki na planszach bez zmian.
+
+## Ekran
+- Części wyłącznie z arkusza `mix1_ui` i `mix2_ikony`, przycięte do siatki pikseli. Nie rysujemy przybliżeń ramkami z kodu.
+- Obrys i cień liter: granat `241A4E`. Kremowy tekst na granacie, granatowy na kremie.
+- Czcionka: Silkscreen (`rbxassetid://12187371840`), same wielkie litery. Tytuły okien mogą być z klocków.
+- Kolor znaczy to samo co dotąd: zielony kupuje i zakłada, czerwony zamyka, szary nie działa, złoty nagradza.
+- Wciśnięty przycisk zjeżdża o jeden piksel rysunku i ciemnieje. Bez sprężynowania rozmiaru.
+
+## Limity (telefon)
+| Rzecz | Najwyżej |
+|---|---|
+| Jeden pas z boiskiem | 110 tys. trójkątów na mapie |
+| Zwierzak | 1500 trójkątów |
+| But / bramka / notatnik | 900 / 2000 / 1200 |
+| Jeden skill razem z obroną | 25 tys. trójkątów na ekranie |
+| Atlas | 256 × 256 pikseli rysunku, zapisany jako 1024 × 1024 |
+
+## Narzędzia
+| Do czego | Plik |
+|---|---|
+| Klocki z pikselową skórą, osobny atlas dla każdej strefy | `zrodla/wspolne/Mieszanka.luau` (`Mieszanka.zestaw`) |
+| Rysowanie atlasów | `narzedzia/mix/rysuj.py`, przykład: `narzedzia/mieszanka_atlas.py` |
+| Modele z małych kostek | `modele/woksele.py`, przykład: `modele/kostki_zwierzaki.py` |
+| Spoiny na modelach | `zrodla/pojedynek/Wspolne/Cegielki.luau`, obrazek z `narzedzia/mix/cegielki.py` |
+| Podgląd plansz, modeli, skilli i placu poza Studio | `narzedzia/podglad/podglad_{strefy,modeli,gry,placu}.py` |

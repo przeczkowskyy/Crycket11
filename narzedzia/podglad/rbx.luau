@@ -186,11 +186,15 @@ local NumberRange = { new = function(a, b) return { a, b or a } end }
 local EM = {}
 EM.__index = EM
 local NR = 0
-local function nowaSiatka() NR += 1 return setmetatable({ _nr = NR, w = {}, k = {}, t = {}, f = {} }, EM) end
+local function nowaSiatka() NR += 1 return setmetatable({ _nr = NR, w = {}, k = {}, t = {}, f = {}, u = {}, fu = {} }, EM) end
 function EM:AddVertex(p) assert(p.X == p.X and p.Y == p.Y and p.Z == p.Z, "NaN w wierzchołku") table.insert(self.w, p) return #self.w end
 function EM:AddColor(c, a) assert(c.R == c.R, "NaN w barwie") table.insert(self.k, { c, a }) return #self.k end
 function EM:AddTriangle(a, b, c) assert(self.w[a] and self.w[b] and self.w[c], "zły wierzchołek") table.insert(self.t, { a, b, c }) return #self.t end
 function EM:SetFaceColors(f, k) assert(self.k[k[1]] and self.k[k[2]] and self.k[k[3]], "zła barwa") self.f[f] = { k[1], k[2], k[3] } end
+function EM:AddUV(v) assert(v.X == v.X and v.Y == v.Y, "NaN w UV") table.insert(self.u, v) return 1e7 + #self.u end
+function EM:SetFaceUVs(f, k) self.fu[f] = { k[1] - 1e7, k[2] - 1e7, k[3] - 1e7 } end
+function EM:AddNormal() return -1 end
+function EM:SetFaceNormals() end
 function EM:SetPosition(i, p) self.w[i] = p end
 function EM:SetColor(i, c) self.k[i][1] = c end
 function EM:SetColorAlpha(i, a) self.k[i][2] = a end
@@ -201,12 +205,17 @@ function EM:BatchAdd(co, x, y)
 		w[i] = if co == "MeshAttribute.Vertex" then self:AddVertex(v)
 			elseif co == "MeshAttribute.Color" then self:AddColor(v, if type(y) == "table" then y[i] else y or 1)
 			elseif co == "MeshAttribute.Face" then self:AddTriangle(v[1], v[2], v[3])
+			elseif co == "MeshAttribute.UV" then self:AddUV(v)
 			else -i
 	end
 	return w
 end
 function EM:BatchSetFaceAttributes(f, k)
 	if #k == 0 or k[1][1] < 0 then return end
+	if k[1][1] > 1e7 then
+		for i, nr in f do self:SetFaceUVs(nr, k[i]) end
+		return
+	end
 	for i, nr in f do self:SetFaceColors(nr, k[i]) end
 end
 function EM:Destroy() end
@@ -277,10 +286,15 @@ end
 function Obiekt.CreateEditableMesh() return nowaSiatka() end
 function Obiekt.CreateEditableMeshAsync(_, c)
 	local n = nowaSiatka()
-	n.w, n.k, n.t, n.f = table.clone(c.em.w), {}, c.em.t, table.clone(c.em.f)
+	n.w, n.k, n.t, n.f, n.u, n.fu = table.clone(c.em.w), {}, c.em.t, table.clone(c.em.f), c.em.u, c.em.fu
 	for i, k in c.em.k do n.k[i] = { k[1], k[2] } end
 	n.zywa = true
 	return n
+end
+-- obrazek malowany w grze (złoto, tęcza, diament): podgląd dostaje jego piksele razem z klatką
+function Obiekt.CreateEditableImage(_, o)
+	NR += 1
+	return { _nr = NR, _obraz = true, Size = o.Size, WritePixelsBuffer = function(s, _, roz, b) s.buf, s.roz = buffer.tostring(b), roz end, Destroy = function() end }
 end
 function Obiekt.CreateDataModelContentAsync(_, c) return "CreateContentResult.Success", c end
 function Obiekt.CreateMeshPartAsync(_, c)
@@ -327,22 +341,41 @@ local function siatkaId(e)
 		local q = p - e.sr
 		w[i] = ("%.4f %.4f %.4f"):format(q.X, q.Y, q.Z)
 	end
-	local t = {}
+	local t, uu = {}, {}
+	local zUV = next(em.fu) ~= nil
 	for i, f in em.t do
 		local k = em.f[i]
 		if k and (em.k[k[1]][2] > 0.003 or em.k[k[2]][2] > 0.003 or em.k[k[3]][2] > 0.003) then
 			table.insert(t, ("%d %d %d %d %d %d"):format(f[1] - 1, f[2] - 1, f[3] - 1, k[1] - 1, k[2] - 1, k[3] - 1))
+			if zUV then
+				local fu = em.fu[i]
+				local a, b, c = nil, nil, nil
+				if fu then a, b, c = em.u[fu[1]], em.u[fu[2]], em.u[fu[3]] end
+				table.insert(uu, if a then ("%.5f %.5f %.5f %.5f %.5f %.5f"):format(a.X, a.Y, b.X, b.Y, c.X, c.Y) else "0 0 0 0 0 0")
+			end
 		end
 	end
 	local k = {}
 	for i, c in em.k do k[i] = ("%.4f %.4f %.4f %.3f"):format(c[1].R, c[1].G, c[1].B, c[2]) end
-	print(("M|%d|%.4f %.4f %.4f|%s|%s|%s"):format(id, e.roz.X, e.roz.Y, e.roz.Z, table.concat(w, " "), table.concat(t, " "), table.concat(k, " ")))
+	print(("M|%d|%.4f %.4f %.4f|%s|%s|%s|%s"):format(id, e.roz.X, e.roz.Y, e.roz.Z, table.concat(w, " "), table.concat(t, " "), table.concat(k, " "), table.concat(uu, " ")))
 	return id
 end
 local function cfs(c)
 	local t = {}
 	for i = 1, 12 do t[i] = ("%.5f"):format(c[i]) end
 	return table.concat(t, " ")
+end
+local function obrazek(d) -- nazwa obrazu części: numer z Roblox, nazwa pliku z assets/processed/Crycket11 albo obrazek malowany w grze
+	local c = d.TextureContent
+	if type(c) == "table" and c.em and c.em._obraz then
+		local o = c.em
+		if o.buf and o.pokazany ~= o.buf then
+			o.pokazany = o.buf
+			print(("I|I%d|%d %d|%s"):format(o._nr, o.roz.X, o.roz.Y, (string.gsub(o.buf, ".", function(x) return string.format("%02x", string.byte(x)) end))))
+		end
+		return if o.buf then "I" .. o._nr else ""
+	end
+	return if type(d.TextureID) == "string" then (string.gsub(d.TextureID, "^rbxassetid://", "")) else ""
 end
 local function zrzut(korzenie, t, kam, fov)
 	local wiersze = {}
@@ -361,7 +394,7 @@ local function zrzut(korzenie, t, kam, fov)
 						id = if (sm and sm._klasa == "SpecialMesh") or d.Shape == "PartType.Ball" then "kula" elseif d.Shape == "PartType.Cylinder" then "walec" else "blok"
 						if id == "kula" and sm and sm._klasa == "SpecialMesh" then roz = roz * (sm.Scale or v3(1, 1, 1)) end
 					end
-					table.insert(wiersze, ("P|%s|%.4f %.4f %.4f|%s|%.4f %.4f %.4f %.3f|%s|%s"):format(tostring(id), roz.X, roz.Y, roz.Z, cfs(d.CFrame), d.Color.R, d.Color.G, d.Color.B, d.Transparency, if d.Material == "Material.Neon" then "1" else "0", if d.DoubleSided then "1" else "0"))
+					table.insert(wiersze, ("P|%s|%.4f %.4f %.4f|%s|%.4f %.4f %.4f %.3f|%s|%s|%s"):format(tostring(id), roz.X, roz.Y, roz.Z, cfs(d.CFrame), d.Color.R, d.Color.G, d.Color.B, d.Transparency, if d.Material == "Material.Neon" then "1" else "0", if d.DoubleSided then "1" else "0", obrazek(d)))
 				end
 			elseif d._klasa == "Beam" and d.Enabled then
 				local a, b = d.Attachment0.CFrame, d.Attachment1.CFrame

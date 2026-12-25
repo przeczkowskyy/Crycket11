@@ -1,0 +1,143 @@
+# -*- coding: utf-8 -*-
+"""Podgląd pasa z boiskiem poza Studio: te same moduły co w grze, ze wszystkimi obrazkami, z tych samych kamer dla każdej strefy.
+python -B narzedzia/podglad/podglad_strefy.py <wynik.jpg> <trawa|pustynia|candy> <kamera> … [--obok trawa,candy] [--plac] [--nastroj noc|papier] [--t 1] [--radosc 0] [--roz 1600x740] [--kol 2]
+  kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] w układzie boiska (bramka z = −33, piłka z = 46, wejście na pas z = 72, x od −73 do 73)
+  --obok: zbuduj też sąsiednie pasy (widać je z daleka), --plac: także plac startowy. Kotek stoi w punkcie, na który patrzy kamera (bez niego: --bezkota).
+Wynik: arkusz, a obok osobne pliki <wynik>_<kamera>.jpg w pełnym rozmiarze. Na końcu liczby: części, trójkąty na mapie i najcięższe wzory.
+Potrzebny node i program luau (narzedzia/bin)."""
+import os, shutil, subprocess, sys, tempfile, time
+from PIL import Image
+TU = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, TU)
+import podglad as P
+import podglad_kapsuly as K
+sys.stdout.reconfigure(encoding="utf-8")
+KAMERY = {
+    "wejscie": "0,12,104:0,4.2,79:50",       # gracz wchodzi na pas: z placu albo z poprzedniego boiska
+    "strzal": "0,12,72:0,4.2,47:50",         # gracz przy piłce, przed nim bramka
+    "srodek": "0,12,34:0,4.2,9:50",          # w połowie boiska
+    "bok": "-18,9,22:14,3,-6:50",            # ukosem na trybunę i narożnik
+    "bramka": "10,8,-14:-2,3.4,-33:50",      # bramka z bliska
+    "przejscie": "18,12,-12:18,4.2,-37:50",  # przejście obok bramki na następny pas (na candy: koniec świata)
+    "luk": "4,6,92:18,7,72:50",              # łuk wejściowy z bliska (pustynia i candy)
+    "powrot": "0,12,-8:0,4.2,17:50",         # z powrotem w stronę placu
+    "trybuna": "6,5,14:30,3,8:50",           # publiczność z bliska
+    "gora": "0,96,92:0,0,8:55",              # całość z góry
+}
+KOD = '''
+local RSW = function(n) return require(wezel("RS/Crycket/" .. n)) end
+local Swiat, LD, Boisko, Postac = RSW("Swiat"), RSW("LobbyDane"), RSW("Boisko"), RSW("Postac")
+workspace.CurrentCamera.ViewportSize = { X = %(w)d, Y = %(h)d }
+local NRY = { trawa = 1, pustynia = 2, candy = 3 }
+local swiat = nowy("Folder")
+local t0 = os.clock()
+local pola = {}
+for _, id in { %(strefy)s } do
+	pola[id] = Boisko.nowe(swiat, id)
+	print(("CZAS %%s %%.1f s"):format(id, os.clock() - t0))
+end
+local s, nr = pola["%(strefa)s"], NRY["%(strefa)s"]
+do
+	local czesci, naMapie, t = 0, 0, {}
+	for _, p in s.kl.cz do
+		czesci += 1
+		local e = rawget(p, "_em")
+		local ile = if e then #e.em.t else 12
+		naMapie += ile
+		local n = p.Name .. (if p.TextureID and p.TextureID ~= "" then "" else " (bez obrazka)")
+		t[n] = t[n] or { 0, 0 }
+		t[n][1] += 1
+		t[n][2] += ile
+	end
+	local l = {}
+	for n, q in t do table.insert(l, { n, q[1], q[2] }) end
+	table.sort(l, function(a, b) return a[3] > b[3] end)
+	local o = {}
+	for i = 1, math.min(#l, 34) do o[i] = l[i][1] .. " " .. l[i][2] .. "x = " .. l[i][3] end
+	print(("PAS %(strefa)s: części %%d, trójkąty na mapie %%d (cel: do 110 tys.), siatek %%d"):format(czesci, naMapie, LICZ.siatki))
+	print("najcięższe: " .. table.concat(o, "; "))
+end
+if %(plac)s then
+	local n0 = Swiat.niebo
+	Swiat.niebo = function(z) return n0(math.min(z, -78)) end
+	local pl = RSW("LobbyMieszany").nowe(swiat)
+	pl:ustaw(1, 1 / 60, { gracz = LD.START })
+end
+s:czynne(true)
+for _, q in pola do q:ustaw(%(t)s, %(radosc)s) end
+local dk = require(wezel("RS/DaneKota"))
+local kot = Postac.nowa({ kosci = dk.kosci, siatki = dk.siatki, barwy = dk.barwy }, swiat, false)
+local M = Vector3.new(0, 0, LD.Z[nr])
+for i, q in { %(kam)s } do
+	local C = Swiat.lobby()
+	local oko, cel = q[1] + M, q[2] + M
+	if %(kot)s then
+		kot:ustaw(C * CFrame.lookAlong(Vector3.new(cel.X, 0, cel.Z), (cel - oko) * Vector3.new(1, 0, 1)), { t = 1, dt = 1 / 60 })
+	else
+		kot:ustaw(CFrame.new(0, -500, 0), { t = 1, dt = 1 / 60 })
+	end
+	workspace.CurrentCamera.CFrame = CFrame.lookAt(C * oko, C * cel)
+	for _ = 1, 30 do Swiat.ustaw(cel, 1 / 30) end
+	local nas = "%(nastroj)s"
+	if nas ~= "" then
+		s:nastroj(nas, C * cel, C * cel)
+		s:fala(300, 0)
+	end
+	zrzut({ swiat }, i / 100, CFrame.lookAt(C * oko, C * cel), q[3])
+end
+'''
+
+
+def main():
+    a = sys.argv[1:]
+    op = {"--obok": "", "--nastroj": "", "--t": "1", "--radosc": "0", "--roz": "1600x740", "--kol": "2"}
+    for k in list(op):
+        if k in a:
+            i = a.index(k); op[k] = a[i + 1]; del a[i:i + 2]
+    fl = {}
+    for f in ("--plac", "--bezkota"):
+        fl[f] = f in a
+        if f in a:
+            a.remove(f)
+    if len(a) < 3:
+        sys.exit(__doc__)
+    wy, strefa, kam = os.path.abspath(a[0]), a[1], a[2:]
+    roz, kol = tuple(map(int, op["--roz"].split("x"))), int(op["--kol"])
+    strefy = [strefa] + [x for x in op["--obok"].split(",") if x]
+    cams = []
+    for c in kam:
+        q = KAMERY.get(c, c).split(":")
+        cams.append("{ Vector3.new(%s), Vector3.new(%s), %s }" % (q[0], q[1], q[2] if len(q) > 2 else "50"))
+    kod = KOD % dict(w=roz[0], h=roz[1], strefy=", ".join('"%s"' % x for x in strefy), strefa=strefa, plac="true" if fl["--plac"] else "false", t=op["--t"], radosc=op["--radosc"],
+                     kam=", ".join(cams), kot="false" if fl["--bezkota"] else "true", nastroj=op["--nastroj"])
+    tmp = tempfile.mkdtemp(prefix="c11_strefa_")
+    p, d = os.path.join(tmp, "g.luau"), os.path.join(tmp, "g.txt")
+    open(p, "w", encoding="utf-8", newline="\n").write(K.sklej(kod))
+    t0 = time.time()
+    b = P.luau(p, d, 280)
+    if b:
+        print("BLAD (numery wierszy dotyczą %s)\n%s" % (p, b[:2500]))
+    t1 = time.time()
+    r = subprocess.run(["node", "--max-old-space-size=6000", os.path.join(TU, "maluj.js"), d, tmp, str(roz[0]), str(roz[1]), "laka"], capture_output=True, text=True, encoding="utf-8")
+    print("\n".join(l for l in r.stdout.splitlines() if not l.startswith("t "))[:3500], r.stderr[:800])
+    im = []
+    for i, c in enumerate(kam):
+        f = os.path.join(tmp, "k%04d.ppm" % (i + 1))
+        if os.path.exists(f):
+            x = Image.open(f).convert("RGB")
+            x.save("%s_%s.jpg" % (os.path.splitext(wy)[0], c if c in KAMERY else "k%d" % (i + 1)), quality=92)
+            im.append(x.resize((roz[0] // 2, roz[1] // 2), Image.LANCZOS))
+    if im:
+        w, h = im[0].size
+        kol = min(kol, len(im))
+        A = Image.new("RGB", (w * kol, h * ((len(im) + kol - 1) // kol)))
+        for i, x in enumerate(im):
+            A.paste(x, (i % kol * w, i // kol * h))
+        A.save(wy, quality=90)
+    print("luau %.1f s, rysowanie %.1f s → %s" % (t1 - t0, time.time() - t1, wy))
+    if not b:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()

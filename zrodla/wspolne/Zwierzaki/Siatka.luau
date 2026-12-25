@@ -3,8 +3,12 @@
 -- Siatki zwierzaków z Dane/*.luau (zapis: modele/zwierzaki_bryly.py): gładkie normalne i barwa na każdym wierzchołku.
 -- Każdy kształt w danym wariancie buduje się raz; potem jest kopiowany. Wariant to inne barwy wierzchołków i jeden mały
 -- wspólny obrazek (połysk złota, płynąca tęcza, migotanie diamentu), więc ruch barw kosztuje tyle samo dla 1 i dla 60 zwierzaków.
+-- Zwierzaki z małych kostek (pole krok w danych, zapis: modele/woksele.py) mają na wszystkich ściankach wspólny wzór cegiełek (Cegielki.luau);
+-- wariant to wtedy obrazek 64 × 64 z tymi samymi cegiełkami, po których biegnie blask, tęcza albo migotanie.
 local AssetService = game:GetService("AssetService")
-local L = require(game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne"):WaitForChild("Klocki"))
+local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
+local L = require(Wspolne:WaitForChild("Klocki"))
+local Cegielki = require(Wspolne:WaitForChild("Cegielki"))
 local V3, V2, C3 = Vector3.new, Vector2.new, Color3.new
 local ATR = Enum.MeshAttribute
 local byte, floor, max, min, clamp, sin = string.byte, math.floor, math.max, math.min, math.clamp, math.sin
@@ -77,6 +81,90 @@ function S.ozyw(wariant, t)
 	o.bylo = t
 	MALUJ[wariant](o.buf, t)
 	o.im:WritePixelsBuffer(Vector2.zero, V2(SZER, WYS), o.buf)
+end
+
+---------------------------------------------------------------- warianty z cegiełek: jeden obrazek na wariant, powtarza się co 16 kostek
+local BOK, KOSTKA = 64, 4 -- pikseli obrazka, pikseli na kostkę
+local WZ = table.create(BOK * BOK, 1) -- jasność cegiełek: ten sam układ co w narzedzia/mix/cegielki.py (cegiełka 4 × 2 kostki)
+local NRC = table.create(BOK * BOK, 0) -- która to cegiełka (do migotania)
+for y = 0, BOK - 1 do
+	local rz = y // (2 * KOSTKA)
+	for x = 0, BOK - 1 do
+		local u, v = (x + 2 * KOSTKA * (rz % 2)) % (4 * KOSTKA), y % (2 * KOSTKA)
+		WZ[y * BOK + x + 1] = if v == 2 * KOSTKA - 1 or u == 4 * KOSTKA - 1 then 0.84 elseif v == 0 or u == 0 then 1 else 0.96
+		NRC[y * BOK + x + 1] = rz * 5 + ((x + 2 * KOSTKA * (rz % 2)) % BOK) // (4 * KOSTKA)
+	end
+end
+local RAMPA_T = {} -- tęcza stopniami, jak w pixel arcie
+for i = 0, 23 do
+	local u = i / 24 * 6
+	RAMPA_T[i] = TECZA[floor(u) + 1]:Lerp(TECZA[(floor(u) + 1) % 6 + 1], u - floor(u))
+end
+local MALUJ_C = {
+	gold = function(b, t) -- skośny pas blasku przechodzi po cegiełkach co 3,2 s, schodkami co pół kostki
+		local s = floor((t / 3.2) % 1 * BOK / 2) * 2
+		for y = 0, BOK - 1 do
+			for x = 0, BOK - 1 do
+				local i = y * BOK + x
+				local d = (x // 2 * 2 + y // 2 * 2 - s) % BOK
+				local k = if d < 6 then 1 elseif d < 10 then 0.5 else 0
+				local w = WZ[i + 1] * (0.86 + 0.14 * k)
+				pisz(b, i, 255 * w, 250 * w, (214 + 41 * k) * w)
+			end
+		end
+	end,
+	rainbow = function(b, t)
+		local s = floor(t * 14)
+		for y = 0, BOK - 1 do
+			for x = 0, BOK - 1 do
+				local i = y * BOK + x
+				local c, w = RAMPA_T[((x // KOSTKA + y // KOSTKA) * 24 // 16 - s) % 24], WZ[i + 1]
+				pisz(b, i, 255 * c.R * w, 255 * c.G * w, 255 * c.B * w)
+			end
+		end
+	end,
+	diamond = function(b, t) -- każda cegiełka błyska osobno
+		local jas = {}
+		for q = 0, 44 do jas[q] = max(0, sin(t * (1.1 + 1.3 * los(q, 3)) + 6.28 * los(q, 5))) ^ 14 end
+		for i = 0, BOK * BOK - 1 do
+			local k, w = jas[NRC[i + 1]], WZ[i + 1]
+			pisz(b, i, (206 + 49 * k) * w, (222 + 33 * k) * w, 255 * w)
+		end
+	end,
+}
+local obrazyC = {}
+local function obrazC(wariant)
+	local o = obrazyC[wariant]
+	if not o and MALUJ_C[wariant] then
+		o = { im = AssetService:CreateEditableImage({ Size = V2(BOK, BOK) }), buf = buffer.create(BOK * BOK * 4), bylo = -9 }
+		obrazyC[wariant] = o
+	end
+	return o
+end
+local ozywStare = S.ozyw
+function S.ozyw(wariant, t)
+	local o = obrazyC[wariant]
+	if o and math.abs(t - o.bylo) >= 0.07 then
+		o.bylo = t
+		MALUJ_C[wariant](o.buf, t)
+		o.im:WritePixelsBuffer(Vector2.zero, V2(BOK, BOK), o.buf)
+	end
+	if obrazy[wariant] then ozywStare(wariant, t) end
+end
+-- barwa wierzchołka w wariancie: ton bierze z jasności zwykłej barwy, więc widać te same plamy, brzegi i cienie
+local ZLOTO_C = { { 0.10, hex("6A3410") }, { 0.32, hex("B4600F") }, { 0.55, hex("E8941C") }, { 0.75, hex("FFB92A") }, { 0.9, hex("FFD85A") }, { 1, hex("FFF0B0") } }
+local DIAMENT_C = { { 0.10, hex("2C3E86") }, { 0.32, hex("4E8AE4") }, { 0.55, hex("7CC4FA") }, { 0.75, hex("A8E2FF") }, { 0.9, hex("D6F4FF") }, { 1, hex("FFFFFF") } }
+local function barwaC(wariant, j, n)
+	local lum = jasnosc(j)
+	if wariant == "gold" then return rampa(ZLOTO_C, lum) end
+	if wariant == "diamond" then return rampa(DIAMENT_C, lum) end
+	if wariant == "rainbow" then
+		if lum < 0.22 then return C3(0.20, 0.12, 0.30) end
+		local k = 0.70 + 0.30 * gladko(0.2, 0.95, lum)
+		return C3(k, k, k)
+	end
+	if wariant == "cien" then return rampa(CIEN, n.Y) end
+	return j
 end
 
 ---------------------------------------------------------------- odczyt danych
@@ -164,10 +252,40 @@ local function przemaluj(wariant, v, n, c, tr, od, wys, stale)
 end
 
 local wzory = {} -- [dane][wariant] = { { m, kosc, stale }, … }
+local function budujZKostek(dane, wariant, st)
+	local w = {}
+	local function czesc(v, n, c, tr, od, zwykla)
+		local uv = table.create(#v)
+		for i, p in v do
+			uv[i] = Cegielki.uv(p + od, n[i], dane.krok)
+			c[i] = if zwykla then c[i] else barwaC(wariant, c[i], n[i])
+		end
+		return Cegielki.siatka(v, n, c, tr, uv, { bez = wariant == "cien" })
+	end
+	if wariant == "cien" then -- sylwetka: wszystko w jednej części, bez spoin
+		local v, n, c, tr = {}, {}, {}, {}
+		for _, d in dane.siatki do wczytaj(d, dane.zakres, v, n, c, tr, st[d.kosc]) end
+		local m = czesc(v, n, c, tr, Vector3.zero)
+		m.Name = "Sylwetka"
+		return { { m = m } }
+	end
+	local o = obrazC(wariant)
+	if o then S.ozyw(wariant, os.clock()) end
+	for _, d in dane.siatki do
+		local v, n, c, tr = {}, {}, {}, {}
+		wczytaj(d, dane.zakres, v, n, c, tr, Vector3.zero)
+		local m = czesc(v, n, c, tr, st[d.kosc], d.stale)
+		if o and not d.stale then m.TextureContent = Content.fromObject(o.im) end
+		m.Name = d.kosc
+		table.insert(w, { m = m, kosc = d.kosc, stale = d.stale })
+	end
+	return w
+end
 local function buduj(dane, wariant)
 	local w = {}
 	local st = {}
 	for _, k in dane.kosci do st[k[1]] = V3(k[3], k[4], k[5]) end
+	if dane.krok then return budujZKostek(dane, wariant, st) end
 	if wariant == "cien" then -- sylwetka: wszystko w jednej części
 		local v, n, c, tr = {}, {}, {}, {}
 		for _, d in dane.siatki do wczytaj(d, dane.zakres, v, n, c, tr, st[d.kosc]) end

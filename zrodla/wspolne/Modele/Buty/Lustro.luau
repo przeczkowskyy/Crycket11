@@ -4,7 +4,7 @@ local pamiec = setmetatable({}, { __mode = "k" })
 return function(dane)
 	local l = pamiec[dane]
 	if l then return l end
-	l = { barwy = dane.barwy, przesun = dane.przesun, siatki = {} }
+	l = { barwy = dane.barwy, przesun = dane.przesun, krok = dane.krok, siatki = {} }
 	for i, s in dane.siatki do
 		local v, t = table.clone(s.v), table.clone(s.t)
 		for k = 1, #v, 3 do v[k] = -v[k] end

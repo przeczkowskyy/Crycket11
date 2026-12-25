@@ -20,7 +20,6 @@ function Obiekt.IsDescendantOf(s, r)
 	while p and p ~= r do p = p.Parent end
 	return p ~= nil
 end
-Obiekt.CreateEditableImage = function() return { WritePixelsBuffer = function() end } end
 for _, n in { "Players", "TweenService", "HttpService", "SoundService" } do uslugi[n] = nowy(n) end
 local WEZLY = {}
 local function wezel(sc)

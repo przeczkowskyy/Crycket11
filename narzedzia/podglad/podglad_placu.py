@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(TU))
 from gdzie_luau import luau
 C11 = os.path.dirname(os.path.dirname(TU))
 B, LUAU = os.path.join(C11, "zrodla"), luau()
-ATLASY = {"mieszany": "C11AMix.png", "piksele": "C11APixel.png"}
+ATLASY = {"mieszany": "85606399906873", "piksele": "C11APixel"}  # czyj obraz podmienia atlas.png z --wariant
 KAMERY = {
     "start": "0,12,30:0,4.2,6:50",            # to widzi gracz zaraz po wejściu (na łąkę)
     "zagrody": "-12,12,10:-12,4.2,34:50",     # gracz przed zagrodą nr 3
@@ -37,28 +37,7 @@ wy, kam, fol = os.path.abspath(a[0]), a[1:], op["--wariant"] and os.path.abspath
 if not kam: sys.exit(__doc__)
 tmp = tempfile.mkdtemp(prefix="c11_plac_")
 def czytaj(p): return open(os.path.join(B, p), encoding="utf-8").read()
-def latka(t): # atrapa silnika dostaje UV i Vector2
-    def z(a, b):
-        nonlocal t
-        assert a in t, a
-        t = t.replace(a, b, 1)
-    z("local EM = {}", """local V2M = {}
-V2M.__div = function(a, b) return setmetatable({ X = a.X / b, Y = a.Y / b }, V2M) end
-V2M.__add = function(a, b) return setmetatable({ X = a.X + b.X, Y = a.Y + b.Y }, V2M) end
-V2M.__mul = function(a, b) if type(a) == "number" then a, b = b, a end return setmetatable({ X = a.X * b, Y = a.Y * b }, V2M) end
-local Vector2 = { new = function(x, y) return setmetatable({ X = x or 0, Y = y or 0 }, V2M) end }
-local ContentProvider = {}
-local EM = {}""")
-    z("k = {}, t = {}, f = {} }", "k = {}, t = {}, f = {}, u = {}, fu = {} }")
-    z("\t\t\telse -i", """\t\t\telseif co == "MeshAttribute.UV" then (function() table.insert(self.u, v) return 1e7 + #self.u end)()
-\t\t\telse -i""")
-    z("if #k == 0 or k[1][1] < 0 then return end", "if #k == 0 or k[1][1] < 0 then return end\n\tif k[1][1] > 1e7 then for i, nr in f do self.fu[nr] = { k[i][1] - 1e7, k[i][2] - 1e7, k[i][3] - 1e7 } end return end")
-    z("\tlocal t = {}\n\tfor i, f in em.t do", "\tlocal t, uu = {}, {}\n\tfor i, f in em.t do")
-    z("k[1] - 1, k[2] - 1, k[3] - 1))\n", "k[1] - 1, k[2] - 1, k[3] - 1))\n\t\t\tlocal fu = em.fu[i]\n\t\t\tif fu then local a, b, c = em.u[fu[1]], em.u[fu[2]], em.u[fu[3]] table.insert(uu, (\"%.6f %.6f %.6f %.6f %.6f %.6f\"):format(a.X, a.Y, b.X, b.Y, c.X, c.Y)) end\n")
-    z('print(("M|%d|%.4f %.4f %.4f|%s|%s|%s"):format(', 'print(("M|%d|%.4f %.4f %.4f|%s|%s|%s|%s"):format(')
-    z('table.concat(k, " ")))', 'table.concat(k, " "), table.concat(uu, " ")))')
-    return t
-out = [latka(open(os.path.join(TU, "rbx.luau"), encoding="utf-8").read()),
+out = [open(os.path.join(TU, "rbx.luau"), encoding="utf-8").read(),
  'local MOD, WCZ = {}, {}\nlocal require\nlocal KORZEN = setmetatable({ Name = "K" }, { __index = function(_, k) return { _mod = k } end })',
  'function require(m) local n = m._mod if WCZ[n] == nil then assert(MOD[n], "brak modułu " .. tostring(n)) WCZ[n] = MOD[n]({ Parent = KORZEN, Name = n }) end return WCZ[n] end']
 def dodaj(nazwa, zr, nowe=False):
@@ -138,9 +117,9 @@ with open(d, "w", encoding="utf-8") as f:
 if r.stderr: print("BLAD (numery wierszy dotyczą %s)\n%s" % (p, r.stderr[:2500]))
 t1 = time.time()
 at = os.path.join(fol, "atlas.png") if fol else ""
-if not os.path.exists(at): at = os.path.join(C11, "assets", "processed", "Crycket11", ATLASY.get(wzor, "C11AMix.png"))
-Image.open(at).convert("RGB").save(os.path.join(tmp, "atlas.ppm"))
-w = bieg(["node", "--max-old-space-size=6000", os.path.join(TU, "maluj_placu.js"), d, tmp, str(roz[0]), str(roz[1]), os.path.join(tmp, "atlas.ppm")], capture_output=True, text=True, encoding="utf-8")
+srod = dict(os.environ)
+if os.path.exists(at): srod["C11_TEKSTURY"] = ATLASY[wzor] + "=" + at
+w = bieg(["node", "--max-old-space-size=6000", os.path.join(TU, "maluj.js"), d, tmp, str(roz[0]), str(roz[1]), "laka"], capture_output=True, text=True, encoding="utf-8", env=srod)
 print("\n".join(l for l in w.stdout.splitlines() if not l.startswith("t "))[-3500:], w.stderr[-800:])
 im = []
 for i, c in enumerate(kam):
