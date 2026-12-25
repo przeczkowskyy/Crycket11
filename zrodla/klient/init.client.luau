@@ -1095,6 +1095,11 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, f
 		local nr = Swiat.gdzie(cel)
 		if nr ~= g.nr and (nr == 0 or pola[nr]) then przejdz(nr, cel) else g.p = cel - przesuniecie() end
 	end
+	local scena = workspace:GetAttribute("Pokaz") -- do prób: "klebek|fala|gol" gra scenę tak samo jak panel admina
+	if scena then
+		local q = scena:split("|")
+		if Pokazy.strzal({ atak = q[1], obrona = q[2], gol = q[3] == "gol" }) then workspace:SetAttribute("Pokaz", nil) end
+	end
 	kotwicz()
 	if g.tryb == "scena" then
 		skill(dt)
@@ -1120,6 +1125,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, f
 	wyslijPozycje()
 	workspace:SetAttribute("Tryb", g.tryb)
 	workspace:SetAttribute("Ma", g.ma)
+	workspace:SetAttribute("LuaMB", math.round(gcinfo() / 1024)) -- do pomiarów: pamięć skryptów u gracza
 	workspace:SetAttribute("CzasSceny", if g.tryb == "scena" then czasSceny else 0)
 end)
 -- siła nad bramkarzami, których widać z tego miejsca

@@ -6,8 +6,8 @@ python -B narzedzia/bieg.py <folder na zrzuty> krok krok …
 Studio:   wgraj · graj · stop · konsola[:ile] · edit:<luau> · serwer:<luau> · luau:<luau klienta> · plik:<plik.luau klienta> · czekaj:<s>
 Obraz:    zrzut:<nazwa> · k:<nazwa>=x,y,z:x,y,z[:fov] (wolna kamera w układzie lobby) · g:<nazwa>=x,z,kat (kotek staje w x,z, kamera gracza patrzy kat stopni)
 Gracz:    klawisz:<One|E|Q|L…> · klik:<Ekran.Przycisk> · idz:x,y,z (przeniesienie) · bieg:x,y,z (samo „bieg:” zatrzymuje) · zpilka:<0-1> (czeka na piłkę i ustawia ładunek)
-Gra:      proba:<pola> (akcja „proba” na serwerze, np. monety = 1e6) · wyglad:MIX|BRICKS|PIXEL|CANDY · tryb · czekajna:<tryb> · scena:<sekunda> · gotowa:<skill>
-Pomiar:   fps[:s] · pam · licz[:skąd:dokąd]
+Gra:      proba:<pola> (akcja „proba” na serwerze, np. monety = 1e6) · pokaz:<strzał>|<obrona>|<gol|obrona> (scena jak z panelu admina) · tryb · czekajna:<tryb> · scena:<sekunda> · gotowa:<skill>
+Pomiar:   fps[:s] · klatki … klatki:koniec (czas klatek w scenie) · pam · licz[:skąd:dokąd]
 
 Gdy w oknie gra człowiek, okno.py kończy się kodem 4, a „stop” niczego nie zatrzymuje, jeśli ktoś w tym czasie nacisnął klawisz albo przycisk myszy."""
 import sys, os, time
@@ -22,7 +22,7 @@ def zrzut(o, n):
     for i in range(3):
         try: return o.zrzut(os.path.join(out, n + ".jpg"))
         except SystemExit: time.sleep(1)
-moje = 0
+moje, pomin = 0, False
 def czlowiek(o):
     n, moje_ = [int(float(v)) for v in o.luau("return tostring(workspace:GetAttribute('Ludzkie') or 0)..' '..tostring(workspace:GetAttribute('Moje') or 0)").split()]
     if n > moje_:
@@ -47,7 +47,9 @@ with SM.StudioMCP(timeout=90) as s:
     for k in sys.argv[2:]:
         r, _, w = k.partition(":")
         t0 = time.time()
-        if o.tryb == "Play" and r in ("k", "g", "klawisz", "klik", "zpilka", "idz", "bieg", "wyglad", "proba") and moje >= 0 and czlowiek(o): break
+        if r not in ("scena", "zrzut"): pomin = False
+        if pomin: continue  # scena już się skończyła, więc jej dalsze zdjęcia nie mają sensu
+        if o.tryb == "Play" and r in ("k", "g", "klawisz", "klik", "zpilka", "idz", "bieg", "pokaz", "proba") and moje >= 0 and czlowiek(o): break
         if r == "luau": print(o.luau(w)[:1800])
         elif r == "plik": print(o.luau(open(w, encoding="utf-8").read())[:1800])
         elif r == "edit": print(o.luau(w, "Edit")[:1800])
@@ -61,17 +63,20 @@ with SM.StudioMCP(timeout=90) as s:
         elif r == "klik":
             xy = o.luau("local pg=game.Players.LocalPlayer.PlayerGui local x=pg.Crycket11 for n in ('%s'):gmatch('[^.]+') do x=x:FindFirstChild(n) end local c=x.AbsolutePosition+x.AbsoluteSize/2-pg.Przejscie.AbsolutePosition-Vector2.new(0,58) return math.floor(c.X)..' '..math.floor(c.Y)" % w).split()
             print(w, xy, o.s.call("user_mouse_input", dict(actions=[dict(action="moveTo", x=int(xy[0]), y=int(xy[1])), dict(action="wait", wait_time_ms=60), dict(action="mouseButtonClick", mouse_button="left")], datamodel_type="Client", studio_id=o.id))["text"][:160])
-        elif r == "scena": print(czekajna(o, "local w=workspace return w:GetAttribute('Tryb')=='scena' and (w:GetAttribute('CzasSceny') or 0)>=%s" % w, 12))
+        elif r == "scena":
+            w = czekajna(o, "local w=workspace return w:GetAttribute('Tryb')=='scena' and (w:GetAttribute('CzasSceny') or 0)>=%s" % w, 12)
+            pomin = w.startswith("NIE")
+            print(w)
         elif r == "fps": print(o.luau("local R=game:GetService('RunService') local n,m,t0=0,0,os.clock() while os.clock()-t0<%s do local d=R.RenderStepped:Wait() n+=1 m=math.max(m,d) end return string.format('%%.0f kl/s, najdluzsza %%.0f ms, lua %%.0f MB, czesci %%d',n/(os.clock()-t0),m*1000,gcinfo()/1024,#workspace:GetDescendants())" % (w or 1)))
         elif r == "zpilka": print(o.luau("local w=workspace local t=os.clock() local x=1 while not w:GetAttribute('Ma') and os.clock()-t<9 do task.wait() end w:SetAttribute('Ladunek',%s) task.wait(0.1) return 'pilka '..tostring(w:GetAttribute('Ma'))..string.format(' %%.1f',os.clock()-t)" % (w or 1)))
-        elif r == "pam": print(o.luau("local st=game:GetService('Stats') local T=Enum.DeveloperMemoryTag return string.format('razem %.0f MB, siatki %.0f, instancje %.0f, lua %.0f, czesci %d',st:GetTotalMemoryUsageMb(),st:GetMemoryUsageMbForTag(T.GraphicsMeshParts),st:GetMemoryUsageMbForTag(T.Instances),st:GetMemoryUsageMbForTag(T.LuaHeap),#workspace:GetDescendants())"))
+        elif r == "pam": print(o.luau("local St=game:GetService('Stats') local t={} for _,e in Enum.DeveloperMemoryTag:GetEnumItems() do local ok,m=pcall(St.GetMemoryUsageMbForTag,St,e) if ok and m>8 then t[#t+1]={e.Name,m} end end table.sort(t,function(a,b) return a[2]>b[2] end) local q={} for _,x in t do q[#q+1]=string.format('%s %.0f',x[1],x[2]) end return string.format('skrypty gry u gracza %s MB, części %d | całe Studio %.0f MB: ',tostring(workspace:GetAttribute('LuaMB')),#workspace:GetDescendants(),St:GetTotalMemoryUsageMb())..table.concat(q,', ')"))
         elif r == "gotowa": print(o.luau("local w=workspace local t=os.clock() while not (w:GetAttribute('Gotowa') or ''):find('%s') and os.clock()-t<15 do task.wait() end return (w:GetAttribute('Gotowa') or '?')..string.format(' %%.1f s',os.clock()-t)" % w))
-        elif r == "wyglad":
-            for i in range(5):
-                n = o.luau("return game.Players.LocalPlayer.PlayerGui.WygladPlacu:FindFirstChildOfClass('TextButton').Text")
-                if w in n: break
-                klaw(o, "L")
-                print(o.luau("local b=game.Players.LocalPlayer.PlayerGui.WygladPlacu:FindFirstChildOfClass('TextButton') local t=os.clock() task.wait(0.15) while b.Text:find('LOADING') and os.clock()-t<30 do task.wait() end return b.Text..string.format(' po %.1f s',os.clock()-t)"))
+        elif r == "pokaz":  # scena jak z panelu admina, bez nagród: klebek|fala|gol albo klebek|fala|obrona
+            print(w, o.luau("local w=workspace local t=os.clock() while w:GetAttribute('Tryb')=='scena' and os.clock()-t<20 do task.wait() end w:SetAttribute('Pokaz','%s') t=os.clock() while w:GetAttribute('Tryb')~='scena' and os.clock()-t<40 do task.wait() end return tostring(w:GetAttribute('Tryb'))..string.format(' po %%.1f s',os.clock()-t)" % w))
+        elif r == "klatki" and w != "koniec":  # nagrywa czas każdej klatki razem z czasem sceny
+            print(o.luau("local R=game:GetService('RunService') if shared.C11Kl then shared.C11Kl:Disconnect() end local K={} shared.C11KlT=K shared.C11Kl=R.RenderStepped:Connect(function(d) K[#K+1]={workspace:GetAttribute('CzasSceny') or 0,d} end) return 'nagrywa'"))
+        elif r == "klatki":
+            print(o.luau("local K=shared.C11KlT if shared.C11Kl then shared.C11Kl:Disconnect() shared.C11Kl=nil end local b,naj={}, {} for _,k in K do if k[1]>0 then local i=math.floor(k[1]) b[i]=b[i] or {0,0,0} b[i][1]+=1 b[i][2]+=k[2] b[i][3]=math.max(b[i][3],k[2]) naj[#naj+1]=k end end table.sort(naj,function(x,y) return x[2]>y[2] end) local t={} for i=0,40 do if b[i] then t[#t+1]=string.format('%ds:%.0f/%.0f',i,b[i][1]/b[i][2],b[i][3]*1000) end end local n={} for i=1,math.min(5,#naj) do n[i]=string.format('%.0f ms przy %.2f',naj[i][2]*1000,naj[i][1]) end return 'kl/s i najdluzsza ms w kolejnych sekundach: '..table.concat(t,' ')..' | '..table.concat(n,', ')"))
         elif r in ("k", "g"):
             n, _, q = w.partition("=")
             if r == "k":
