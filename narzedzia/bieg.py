@@ -3,7 +3,7 @@
 
 python -B narzedzia/bieg.py <folder na zrzuty> krok krok …
 
-Studio:   wgraj · graj · stop · konsola[:ile] · edit:<luau> · serwer:<luau> · luau:<luau klienta> · plik:<plik.luau klienta> · czekaj:<s>
+Studio:   wgraj · graj · stop · konsola[:ile] · edit:<luau> · serwer:<luau> · luau:<luau klienta> · plik:<plik.luau klienta> · splik:<plik.luau serwera> · czekaj:<s>
 Obraz:    zrzut:<nazwa> · k:<nazwa>=x,y,z:x,y,z[:fov] (wolna kamera w układzie lobby) · g:<nazwa>=x,z,kat (kotek staje w x,z, kamera gracza patrzy kat stopni)
 Gracz:    klawisz:<One|E|Q|L…> · klik:<Ekran.Przycisk> · idz:x,y,z (przeniesienie) · bieg:x,y,z (samo „bieg:” zatrzymuje) · zpilka:<0-1> (czeka na piłkę i ustawia ładunek)
 Gra:      proba:<pola> (akcja „proba” na serwerze, np. monety = 1e6) · pokaz:<strzał>|<obrona>|<gol|obrona> (scena jak z panelu admina) · tryb · czekajna:<tryb> · scena:<sekunda> · gotowa:<skill>
@@ -52,6 +52,7 @@ with SM.StudioMCP(timeout=90) as s:
         if o.tryb == "Play" and r in ("k", "g", "klawisz", "klik", "zpilka", "idz", "bieg", "pokaz", "proba") and moje >= 0 and czlowiek(o): break
         if r == "luau": print(o.luau(w)[:1800])
         elif r == "plik": print(o.luau(open(w, encoding="utf-8").read())[:1800])
+        elif r == "splik": print(o.luau(open(w, encoding="utf-8").read(), "Server")[:1800])
         elif r == "edit": print(o.luau(w, "Edit")[:1800])
         elif r == "serwer": print(o.luau(w, "Server")[:1800])
         elif r == "czekaj": time.sleep(float(w))

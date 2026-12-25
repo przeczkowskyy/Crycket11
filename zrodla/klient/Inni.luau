@@ -8,7 +8,7 @@ local Postac = require(Crycket:WaitForChild("Postac"))
 local Skille = require(Crycket:WaitForChild("Skille"))
 local Skladanka = require(Crycket:WaitForChild("Skladanka"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
-local Siatki = require(game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne"):WaitForChild("Siatki"))
+local Boisko = require(Crycket:WaitForChild("Boisko"))
 local RP = require(Crycket:WaitForChild("BoiskoDane")).RP
 local B = require(script.Parent:WaitForChild("Interfejs"):WaitForChild("Baza"))
 local Rzeczy = require(script.Parent:WaitForChild("Rzeczy"))
@@ -127,12 +127,12 @@ function N:ustaw(t, dt, ja) -- ja: nasz kotek w układzie lobby; nil w czasie sk
 			local u = (kop - 0.4) % 1
 			dal, wys, obrot = 2, RP + 13 * u * (1 - u), -2 * pi * u
 		end
-		if dal then
-			if not k.pilka then
-				k.pilka = Siatki.pilka()
-				k.pilka.Size *= 2 * RP
-				k.pilka.Name = "PilkaGracza"
-			end
+		if dal and not k.pilka and Boisko.wzorPilki then -- kopia gotowej piłki: budowanie siatki trwa kilka klatek i w każdej powstawałaby następna
+			k.pilka = Boisko.wzorPilki:Clone()
+			k.pilka.Size *= 2 * RP
+			k.pilka.Name = "PilkaGracza"
+		end
+		if dal and k.pilka then
 			k.pilka.Parent = dom
 			k.pilka.CFrame = C * CF(k.p + V3(-sin(k.kat) * dal, wys, -math.cos(k.kat) * dal)) * KAT(0, k.kat, 0) * KAT(obrot, 0, 0)
 		elseif k.pilka then
