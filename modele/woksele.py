@@ -11,7 +11,7 @@ Układ jak w Roblox: X w prawo, Y w górę, przód −Z. Miejsca podaje się w k
     m.usun("Glowa", -1, 1, 15, 16, -6, 3)
     m.obraz("Glowa", "przod", -4, 14, ["..aa..aa", …], {"a": GRAFIT})   # malowanie na widocznej ściance: lewy górny róg (patrząc na nią) i wiersze
     m.lustro("NogaL1", "NogaP1")                        # kopia kości w lustrze (X)
-    m.zwierzak("lis", wys=2.45, r=0.99)                 # → zrodla/wspolne/Zwierzaki/Dane/lis.luau (format dla Siatka.luau)
+    m.zwierzak("lis")                                   # wysokość i promień liczą się same → zrodla/wspolne/Zwierzaki/Dane/lis.luau (format dla Siatka.luau)
     m.model("Buty/but01", dodatki='przesun = { 0, -0.288, 0 },')       # → zrodla/wspolne/Modele/Buty/but01.luau (format dla Modele)
 Cieniowanie robi się samo: wierzch o ton jaśniejszy, spód o ton ciemniejszy, brzeg pod wierzchem jaśniejszy, brzeg przy spodzie ciemniejszy.
 Spoiny cegiełek i drobne piksele dokłada w grze jeden mały obrazek, który się powtarza (narzedzia/mix/cegielki.py, wspolne/Cegielki.luau).
@@ -55,7 +55,7 @@ def ton(barwa, d=0):
 class Woksele:
     def __init__(self, krok=0.15, wierzch=-1, spod=1, brzeg=0.5):
         self.krok, self.c_wierzch, self.c_spod, self.c_brzeg = krok, wierzch, spod, brzeg
-        self.kosci, self.pola, self.sciany, self.neon, self.stale, self.jedno = [], {}, {}, set(), set(), set()
+        self.kosci, self.pola, self.sciany, self.neon, self.stale, self.gladkie = [], {}, {}, set(), set(), set()  # gladkie: barwy "RRGGBB" bez spoin (tylko model())
 
     # ------------------------------------------------------------ budowanie
     def kosc(self, n, rodzic="", staw=(0, 0, 0), neon=False, stale=False):
@@ -186,13 +186,19 @@ class Woksele:
                     out.append((rogi if d[os_] > 0 else rogi[::-1], d, kol))
         return out
 
+    def skaluj(self, k):
+        """cały model k razy większy, razem ze stawami"""
+        self.krok *= k
+        self.kosci = [(n, r, tuple(q * k for q in s)) for n, r, s in self.kosci]
+        return self
+
     def trojkaty(self):
         return sum(2 * len(self.czworokaty(k)) for k, _, _ in self.kosci)
 
     def rozmiar(self):
-        """→ (najniżej, najwyżej, promień na ziemi) w studach"""
-        p = [q for k in self.pola.values() for q in k]
-        return min(q[1] for q in p) * self.krok, (max(q[1] for q in p) + 1) * self.krok, max(math.hypot(q[0] + .5, q[2] + .5) for q in p) * self.krok
+        """→ (najniżej, najwyżej, promień do najdalszego rogu) w studach; liczy też naklejki i klocki spoza siatki"""
+        p = [q for k, _, _ in self.kosci for r, _, _ in self.czworokaty(k) for q in r]
+        return min(q[1] for q in p) * self.krok, max(q[1] for q in p) * self.krok, max(math.hypot(q[0], q[2]) for q in p) * self.krok
 
     # ------------------------------------------------------------ zapis
     def zwierzak(self, id_, wys=None, r=None, zakres=2.5, plik=None):
@@ -245,6 +251,9 @@ class Woksele:
                 siatki.append("\t\t{ %sneon = %s, v = { %s }, t = { %s } }," % (n, "true" if k in self.neon else "false", ",".join(map(str, v)), ",".join(map(str, t))))
         w = ["-- Wygenerowane przez modele/ (kostki, woksele.py). Trójkątów: %d. Nie poprawiaj ręcznie." % self.trojkaty(), "return {",
              "\tkrok = %.4g, -- bok kostki: z niego liczą się spoiny cegiełek" % self.krok, "\tbarwy = { %s }," % ", ".join("\"%s\"" % b for b in barwy)]
+        gl = [str(i + 1) for i, b in enumerate(barwy) if b in self.gladkie]
+        if gl:
+            w.append("\tgladkie = { %s }," % ", ".join(gl))
         if dodatki:
             w.append("\t" + dodatki)
         if len(self.kosci) > 1 or self.kosci[0][1] or any(self.kosci[0][2]):

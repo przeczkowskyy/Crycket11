@@ -62,7 +62,7 @@ end
 -- Zawias to grzbiet; zamknięty pokazuje okładkę w −Z i sięga w −X, otwarty pokazuje strony w −Z. Luźne kartki składają się z kawałków, więc się wyginają.
 local Notes = {}
 Notes.__index = Notes
-local SKALA, KSZER, KILE, ILE_KARTEK = 1.15, 1.44, 7, 3 -- KSZER i KILE jak w modele/notatniki.py
+local SKALA, KSZER, KILE, ILE_KARTEK = 1.15, 1.44, 7, 3 -- KSZER i KILE jak w modele/kostki_notatniki.py
 local LEZY, KONIEC_K = rad(5), rad(175) -- otwarte okładki lekko wznoszą się na boki
 local POD_PACHA = CF(-1.44, -0.52, -0.02) * KAT(0, rad(90), 0) * KAT(0, 0, rad(90)) -- środek zamkniętej książki w układzie tułowia
 Notes.SKALA, Notes.SZER, Notes.WYS = SKALA, 1.55 * SKALA, 2.10 * SKALA

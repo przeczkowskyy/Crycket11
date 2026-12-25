@@ -25,6 +25,7 @@ for _, n in { "ustaw", "pokaz", "mojaZagroda", "_sprzedawcy", "_kot", "_ruchy" }
 local WEJSCIE = D.Z[1] + D.OD -- tu zaczyna się łąka
 local ZP = WEJSCIE + 4 -- tu zaczynają się płytki placu; wcześniej kończą się schodkami na gładkiej trawie łąki
 local HX = 76 -- płyta sięga trochę pod ściany (D.HX = 73)
+local DZ = D.DZIEDZINIEC -- szeroka część z zagrodami
 local Y0 = -0.05 -- ziemia razem z liniami boiska
 
 ---------------------------------------------------------------- ziemia
@@ -91,8 +92,8 @@ local function ziemia(z)
 	local function kladz(r, x0, x1, z0, z1)
 		if r == "linia" then table.insert(namalowane, { x0, x1, z0, z1 }) else z:sciana("y", 1, Y0, x0, x1, z0, z1, r[1], 0, 0, r[2]) end
 	end
-	for a = -HX, HX - 4, 4 do
-		for b = ZP, D.TYL - 1, 4 do
+	for a = -DZ.x - 1, DZ.x - 3, 4 do
+		for b = if abs(a + 2) < HX then ZP else DZ.z, D.TYL - 1, 4 do
 			Mi.oddech()
 			local kwiat = los(a, b, 9) > 0.97 and "laka" .. (if los(b, a, 2) > 0.5 then 1 else 2) or nil
 			local odm = { trawa = if los(a, b, 1) > 0.90 then "trawa3" elseif los(a, b, 1) > 0.76 then "trawa2" else "trawa1", bruk = "bruk" .. 1 + floor(los(a, b, 2) * 2) }
@@ -256,8 +257,9 @@ local function rabaty(z) -- luźne kwiaty i kępy trawy bez podstawek (kotek mo�
 		for e, r in { { 27.2, -33.2 }, { 25.4, -35.6 }, { 26.8, -37.8 }, { 25.2, -40.2 } } do -- między sklepem a drogą na łąkę
 			z:krzyz(KW[(e + s) % 4 + 1], s * r[1], Y0, r[2], e, 0.9):krzyz(if e % 2 == 0 then "kepa1" else "kepa2", s * (r[1] - 1.4), Y0, r[2] + 1, e, 0.9)
 		end
-		for e, r in { { 66.5, -16.6 }, { 65.4, -13.2 }, { 66.8, -3.6 }, { 66.2, 10.4 }, { 66.9, 28.8 } } do
-			z:krzyz(KW[(e + s) % 4 + 1], s * r[1], Y0, r[2], e, 0.76):krzyz(if e % 2 == 0 then "kepa1" else "kepa2", s * (r[1] + 1.5), Y0, r[2] + 1.6, e, 0.9)
+		for e, r in { { 66.5, -16.6 }, { 65.4, -13.2 }, { 66.8, 2.6 }, { 66.2, 10.4 }, { 66.9, 28.8 } } do
+			local x = r[1] + (if r[2] > DZ.z then DZ.x - D.HX else 0)
+			z:krzyz(KW[(e + s) % 4 + 1], s * x, Y0, r[2], e, 0.76):krzyz(if e % 2 == 0 then "kepa1" else "kepa2", s * (x + 1.5), Y0, r[2] + 1.6, e, 0.9)
 		end
 	end
 end
@@ -465,11 +467,8 @@ local function podloga(z, i) -- jedna płaszczyzna: łapka to te same płytki w 
 	local c, a, dl = M.BARWY_ZAGROD[i], ZG.szer / 2, ZG.gl
 	local tlo, jas = c:Lerp(RGB(255, 246, 228), 0.44), c:Lerp(RGB(255, 252, 244), 0.66)
 	local n = #LAPA_Z
-	local z0 = math.round((dl - 2 * n) / 2)
-	local function pas(x0, x1, q0, q1, barwa) z:sciana("y", 1, 0, x0, x1, q0, q1, "posadzka", 1, z0 % 2, barwa) end
-	pas(-a, a, 0, z0, tlo)
-	pas(-a, a, z0 + 2 * n, dl, tlo)
-	for j = 1, n do
+	local function pas(x0, x1, q0, q1, barwa) z:sciana("y", 1, 0, x0, x1, q0, q1, "posadzka", 1, 0, barwa) end
+	local function lapa(z0) for j = 1, n do
 		local q, x = z0 + 2 * (n - j), -a -- palce dalej od wejścia
 		local w, e = LAPA_Z[j], 1
 		while e <= 7 do
@@ -481,7 +480,14 @@ local function podloga(z, i) -- jedna płaszczyzna: łapka to te same płytki w 
 			x = x1
 		end
 		if x < a then pas(x, a, q, q + 2, tlo) end
+	end end
+	local od = 0
+	for _, z0 in { 6, dl - 2 * n - 6 } do -- dwa ślady: jeden przy wejściu, drugi w głębi
+		pas(-a, a, od, z0, tlo)
+		lapa(z0)
+		od = z0 + 2 * n
 	end
+	pas(-a, a, od, dl, tlo)
 end
 local function zagroda(z, i) -- w studach co do joty z LobbyDane: płot kończy się na szer/2 i gl, ma 1 stud grubości (zwierzaki podchodzą na 0.9)
 	local a, dl, we = ZG.szer / 2, ZG.gl, D.WEJSCIE / 2
@@ -506,7 +512,8 @@ local function zagroda(z, i) -- w studach co do joty z LobbyDane: płot kończy 
 	for _, s in { -1, 1 } do
 		local x = if s < 0 then -a else a - 1
 		listwa(x, 1, 1, dl - 2)
-		for e = 1, 4 do slupek(x, 1 + (dl - 3) * e / 5) end
+		local n = math.round(dl / 5)
+		for e = 1, n - 1 do slupek(x, 1 + (dl - 3) * e / n) end
 		for _, q in { 0, dl - 1 } do -- narożniki wyższe
 			z:klocek(S.biel, x / P, 0, q / P, 0.5, 3, 0.5, true):klocek(kol, (x - 0.15) / P, 3, (q - 0.15) / P, 0.65, 1, 0.65, true)
 		end
@@ -514,7 +521,17 @@ local function zagroda(z, i) -- w studach co do joty z LobbyDane: płot kończy 
 		slupek(s * (a + we + 1) / 2 - 0.5, 0)
 	end
 	listwa(-a + 1, dl - 1, 2 * a - 2, 1)
-	for e = 1, 3 do slupek(-a + (2 * a - 1) * e / 4, dl - 1) end
+	for e = 1, 4 do slupek(-a + (2 * a - 1) * e / 5, dl - 1) end
+	-- przy tylnym płotku: legowisko, miska z wodą i piłka (miejsca z LobbyDane.OZDOBY)
+	local O = D.OZDOBY
+	local x, q = (O.legowisko.x - 3.5) / P, (dl - 4.6) / P
+	z:klocek(S.krem, x, 0, q, 3.5, 1, 1.75, true)
+	z:klocek(kol, x, 1, q + 1.25, 3.5, 2, 0.5):klocek(kol, x, 1, q, 0.5, 1, 1.25):klocek(kol, x + 3, 1, q, 0.5, 1, 1.25)
+	x = (O.miska.x - 1.5) / P
+	z:klocek(kol, x, 0, q + 0.25, 1.5, 1, 1.5, true):klocek(S.blekit, x + 0.25, 1, q + 0.5, 1, 0.3, 1, true)
+	x = O.pilka.x / P
+	z:klocek(S.biel, x - 0.75, 1, q + 0.25, 1.5, 2, 1.5, true):klocek(S.biel, x - 0.5, 0, q + 0.5, 1, 4, 1, true)
+	for _, w in { { V3(0, 1.5, -1.5), V3(1, 1, 0.3) }, { V3(0, 3, 0), V3(1, 0.3, 1) }, { V3(-1.5, 1.5, 0), V3(0.3, 1, 1) }, { V3(1.5, 1.5, 0), V3(0.3, 1, 1) } } do z:pret(S.grafit, V3(O.pilka.x, 0, dl - 2.6) + w[1], w[2]) end
 end
 local POL_SZYLDU = D.WEJSCIE / 2 + 4 -- pół szerokości szyldu: 2 study poza słupy
 local UCHO_L = { "KK.....", "KKK....", "KPKK...", "KPPKK..", "KPPPKK.", "KPPPPKK" } -- kocie ucho z lewej strony szyldu (dla patrzącego)
@@ -704,18 +721,23 @@ function M.nowe(rodzic)
 		for e = 1, n do
 			if (e + i) % 2 == 0 then posadz("krzaczek", x, przodZ + 2 + 5 * e, i + e, 1.6, waska) else posadz("kwiaty" .. ((i + e) % 4 + 1), x, przodZ + 2 + 5 * e, i, 1.6, waska) end
 		end
-		posadz(if i % 2 == 0 then "choinka" else "drzewo", x, tylZ + 1, i, 3.6, 0.58)
+		posadz(if i % 2 == 0 then "choinka" else "drzewo", x, tylZ + 3, i, 3.6, 0.58)
 	end
 	for _, x in { -1, 1 } do
-		for i, z in { -14, 4, 22, 38 } do
-			-- dosunięte do muru, bo kotek dochodzi do x = 70; krzaki chowają w nim tył
-			posadz("lampa" .. ((i + (if x > 0 then 3 else 0)) % 6 + 1), x * 71.9, if i == 1 then z + 1.6 else z + 0.1, 0, 1.8) -- pierwsza dalej od buta na daszku
-			if i < 4 then
-				local a, b = "krzak", "kwiaty" .. ((if i % 2 == 0 then i + 1 else i) % 4 + 1)
-				if i % 2 == 1 then a, b = b, a end
-				posadz(a, x * (if a == "krzak" then 74.3 else 72), z + 6.15, i, 2.6)
-				posadz(b, x * (if b == "krzak" then 74.3 else 72), z + 12.15, i + 1, 2.6)
+		-- przy ścianach; dosunięte do muru, bo kotek dochodzi 3 study od niego; krzaki chowają w nim tył
+		local obok = if x > 0 then 3 else 0
+		posadz("lampa" .. 1 + obok, x * 71.9, -12.4, 0, 1.8) -- dalej od buta na daszku
+		for i, z in { 4, 22, 40 } do
+			posadz("lampa" .. (i + 1 + obok) % 6 + 1, x * 89.9, z + 0.1, 0, 1.8)
+			if i < 3 then
+				local a, b = "krzak", "kwiaty" .. ((if i % 2 == 0 then i else i + 1) % 4 + 1)
+				if i % 2 == 0 then a, b = b, a end
+				posadz(a, x * (if a == "krzak" then 92.3 else 90), z + 6.15, i, 2.6)
+				posadz(b, x * (if b == "krzak" then 92.3 else 90), z + 12.15, i + 1, 2.6)
 			end
+		end
+		for e = 1, floor(ZG.gl / 6) do
+			posadz(if e % 2 == 0 then "krzaczek" else "kwiaty" .. (e // 2 % 4 + 1), x * 89.5, przodZ + 6 * e - 3, e, 1.6, 0.7)
 		end
 		-- za sklepami: tu nikt nie wchodzi
 		for i, q in { { 70, -42.2, "choinka" }, { 50, -45, "drzewo" } } do posadz(q[3], x * q[1], q[2], i, 5) end
@@ -731,7 +753,10 @@ function M.nowe(rodzic)
 	table.insert(cienie, { D.POMNIK, 5, 5, 5, 0.42 })
 	for _, q in ROSLINY do table.insert(cienie, { CF(q[2], 0, q[3]), q[5] * 0.35, q[5] * 0.35, q[5], 0.36 }) end
 	for _, g in D.ZAGRODY do table.insert(cienie, { g.cf, g.szer / 2, g.gl / 2, 2.6, 0.24 }) end
-	for _, x in { -1, 1 } do table.insert(cienie, { CF(x * (D.HX + 10), 0, 10), 10, 90, 4, 0.34 }) end
+	for _, x in { -1, 1 } do -- ściany
+		table.insert(cienie, { CF(x * (D.HX + 10), 0, DZ.z - 50), 10, 50, 4, 0.34 })
+		table.insert(cienie, { CF(x * (DZ.x + 10), 0, DZ.z + 60), 10, 60, 4, 0.34 })
+	end
 
 	-- wzory
 	local PLASKO = { cien = { 1, 1, 1 } }
@@ -788,11 +813,14 @@ function M.nowe(rodzic)
 		Swiat.zaslona(cz, { { p - r - V3(0, 1, 0), p + r + V3(0, 9.7, 0) } })
 	end
 	for _, x in { -1, 1 } do
-		for i = 0, 5 do sciana(x * D.HX, WEJSCIE + 10 + 20 * i, x * pi / 2, i + (if x > 0 then 1 else 0), false) end
-		local bp = V3(x * (D.HX + 1), 0, D.TYL + 0.9) -- cofnięta o włos: inaczej jej ściana leży w płaszczyźnie kwiatka z muru
-		K.zaslona(daj("baszta", CF(bp)).cz, bp, 4.3, 17, 4.3)
+		for i = 0, 1 do sciana(x * D.HX, WEJSCIE + 10 + 20 * i, x * pi / 2, i + (if x > 0 then 1 else 0), false) end
+		sciana(x * (D.HX + 10), DZ.z, pi, 0, true) -- uskok: stąd korytarz jest szerszy
+		for i = 0, 5 do sciana(x * DZ.x, DZ.z + 10 + 20 * i, x * pi / 2, i + (if x > 0 then 1 else 0), false) end -- ostatni wystaje za tylną ścianę, tam nikt nie zagląda
+		for _, bp in { V3(x * (D.HX + 1), 0, DZ.z - 0.9), V3(x * (DZ.x + 1), 0, D.TYL + 0.9) } do -- cofnięte o włos: inaczej ich ściany leżą w płaszczyźnie kwiatka z muru
+			K.zaslona(daj("baszta", CF(bp)).cz, bp, 4.3, 17, 4.3)
+		end
 	end
-	for i = 0, 6 do sciana(-60 + 20 * i, D.TYL, 0, i, true) end
+	for i = -4, 4 do sciana(20 * i, D.TYL, 0, i, true) end
 
 	-- sklepy: cały robi się przezroczysty, gdy zasłania kotka
 	local RZEZBY = { -- b: środek dachu, q: sklep
@@ -861,7 +889,7 @@ function M.nowe(rodzic)
 	table.insert(s.neony, { p = s.krag.o.obrecz, f = 0 })
 
 	-- dookoła: pagórki z drzewami za ścianami, chmury, balony
-	for i, q in { { -116, 34, 1 }, { -120, -22, 2 }, { 114, 20, 2 }, { 120, -34, 1 }, { -66, 122, 2 }, { 22, 130, 1 }, { 88, 116, 2 } } do
+	for i, q in { { -128, 52, 1 }, { -122, -22, 2 }, { 130, 34, 2 }, { 120, -34, 1 }, { -66, 144, 2 }, { 22, 152, 1 }, { 92, 142, 2 } } do
 		Mi.oddech()
 		local cf = CF(q[1], -8 + 4 * (i % 2), q[2] + 0.1 * i) * KAT(0, i * pi / 2, 0) -- 0.1: ściana pagórka nie wypada w płaszczyźnie brzegu ziemi
 		daj("pagorek" .. q[3], cf)
@@ -871,7 +899,7 @@ function M.nowe(rodzic)
 	for i, q in { { -130, 40, 70, 2 }, { 136, 46, 30, 2 }, { -60, 52, 170, 2.5 }, { 66, 44, 176, 2.5 }, { -168, 62, -20, 2.5 }, { 172, 66, -60, 2.5 }, { 4, 70, 210, 3 } } do
 		daj("chmura", CF(q[1], q[2], q[3]) * KAT(0, floor(i % 4) * pi / 2, 0), q[4])
 	end
-	for i, q in { { -52, 34, 104 }, { 100, 40, 66 } } do
+	for i, q in { { -52, 34, 132 }, { 112, 40, 72 } } do
 		local bc = CF(q[1], q[2], q[3])
 		rusza(daj("balon", bc), function(t) return bc * CF(0, 1.6 * sin(t * 0.5 + i * 2), 0) * KAT(0, t * 0.08, 0) end)
 	end

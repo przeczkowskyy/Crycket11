@@ -454,6 +454,80 @@ if CO == "" or CO == "zagrody" then
 	end
 	for _, p in Katalog.PETY do for _, w in Katalog.WARIANTY do task.spawn(Zw.przygotuj, p.id, w.id) end end
 	for _ = 1, 100 do tik(KL) end
+	-- Prawdziwy kształt, a nie koło o promieniu r: obrys zwierzaka z góry (otoczka wypukła jego wierzchołków) w układzie zagrody.
+	local rogi = {} -- [siatka] = wierzchołki, których używa choć jeden prawdziwy trójkąt
+	local function wierzcholki(m)
+		local e = rawget(m, "_em")
+		if not rogi[e.em] then
+			local uz, w = {}, {}
+			for _, q in e.em.t do
+				local a, b, c = e.em.w[q[1]], e.em.w[q[2]], e.em.w[q[3]]
+				if a and b and c and (b - a):Cross(c - a).Magnitude > 1e-5 then uz[q[1]], uz[q[2]], uz[q[3]] = true, true, true end
+			end
+			for i in uz do table.insert(w, e.em.w[i] - e.sr) end
+			rogi[e.em] = w
+		end
+		return rogi[e.em], m.Size.X / e.roz.X, m.Size.Y / e.roz.Y
+	end
+	local function obrys(p, inv) -- → otoczka { {x, z}, … }, najdalej w X, najdalej w Z
+		local pkt, mx, mz = {}, 0, 0
+		for _, m in p.z.m do
+			local cf = inv * m.CFrame
+			local w, k, ky = wierzcholki(m)
+			for _, v in w do
+				local q = cf * V3(v.X * k, v.Y * ky, v.Z * k)
+				table.insert(pkt, { q.X, q.Z })
+				mx, mz = math.max(mx, math.abs(q.X)), math.max(mz, math.abs(q.Z))
+			end
+		end
+		table.sort(pkt, function(a, b) return if a[1] == b[1] then a[2] < b[2] else a[1] < b[1] end)
+		local h = {}
+		for _, kier in { 1, -1 } do
+			local od = #h
+			for i = if kier == 1 then 1 else #pkt, if kier == 1 then #pkt else 1, kier do
+				local q = pkt[i]
+				while #h >= od + 2 and (h[#h][1] - h[#h - 1][1]) * (q[2] - h[#h - 1][2]) - (h[#h][2] - h[#h - 1][2]) * (q[1] - h[#h - 1][1]) <= 0 do table.remove(h) end
+				table.insert(h, q)
+			end
+			table.remove(h)
+		end
+		return h, mx, mz
+	end
+	local function wchodzi(a, b) -- o ile trzeba rozsunąć dwa obrysy (studa)
+		local naj = 1e9
+		for _, h in { a, b } do
+			for i, p in h do
+				local q = h[i % #h + 1]
+				local nx, nz = q[2] - p[2], p[1] - q[1]
+				local d = math.sqrt(nx * nx + nz * nz)
+				if d < 1e-6 then continue end
+				local a0, a1, b0, b1 = 1e9, -1e9, 1e9, -1e9
+				for _, v in a do local x = (v[1] * nx + v[2] * nz) / d a0, a1 = math.min(a0, x), math.max(a1, x) end
+				for _, v in b do local x = (v[1] * nx + v[2] * nz) / d b0, b1 = math.min(b0, x), math.max(b1, x) end
+				naj = math.min(naj, a1 - b0, b1 - a0)
+				if naj <= 0 then return 0 end
+			end
+		end
+		return naj
+	end
+	local function zmierz(z, nr, w) -- w: { gleb, wzgl, par, prob, plot }
+		local inv = (Swiat.lobby() * LD.ZAGRODY[nr].cf):Inverse()
+		local ob = {}
+		for i, p in z.p do
+			local h, mx, mz = obrys(p, inv)
+			ob[i] = h
+			w.plot = math.max(w.plot, mx - LD.ZAGRODY[nr].szer / 2, mz - LD.ZAGRODY[nr].gl / 2)
+		end
+		w.prob += 1
+		for i = 1, #ob do for j = i + 1, #ob do
+			local d = wchodzi(ob[i], ob[j])
+			local r = d / math.min(z.p[i].r, z.p[j].r)
+			w.gleb, w.wzgl = math.max(w.gleb, d), math.max(w.wzgl, r)
+			if r > 0.15 then w.par += 1 end
+		end end
+	end
+	local function pomiar() return { gleb = 0, wzgl = 0, par = 0, prob = 0, plot = -1e9 } end
+	local function opis(w) return ("obrysy wchodzą w siebie najwyżej na %.2f studa (%.0f%% promienia), wyraźnie średnio %.2f pary naraz, za linię płotka %.2f studa"):format(w.gleb, w.wzgl * 100, w.par / w.prob, math.max(0, w.plot)) end
 	-- 1: nowy zwierzak, gdy nikt nie liczy zagród (gracz jest na boisku)
 	local g = Zag.nowa(dom, LD.ZAGRODY[2])
 	g:pety(lista(2, 1, 0))
@@ -486,9 +560,9 @@ if CO == "" or CO == "zagrody" then
 	cam.ViewportSize = { X = 1280, Y = 592 }
 	local bylo, droga, zach, poza, ruszyl = {}, {}, 0, 0, 0
 	for nr, z in zag do
-		cam.CFrame = Swiat.lobby() * LD.ZAGRODY[nr].cf * CFrame.lookAt(V3(0, 14, -30), V3())
+		cam.CFrame = Swiat.lobby() * LD.ZAGRODY[nr].cf * CFrame.lookAt(V3(0, 14, -LD.ZAGRODY[nr].gl / 2 - 16), V3())
 		sprawdz(#z.p == 20, "nie wszystkie zwierzaki", nr, #z.p)
-		local najgorzej, stoi = 0, 0
+		local najgorzej, ks = 0, pomiar()
 		local d = {}
 		for i, p in z.p do d[i] = { p.x, p.y, 0 } end
 		for k = 1, 60 * 40 do
@@ -507,6 +581,7 @@ if CO == "" or CO == "zagrody" then
 					end
 				end
 			end
+			if k > 300 and k % 150 == 0 then zmierz(z, nr, ks) end
 			if k <= 300 then for i, p in z.p do d[i][1], d[i][2] = p.x, p.y end end
 		end
 		local suma, malo = 0, 0
@@ -515,7 +590,43 @@ if CO == "" or CO == "zagrody" then
 			if d[i][3] < 2 then malo += 1 end
 		end
 		print(("  zagroda %d: skala %.2f, średnio %.1f studa na 35 s, prawie stoi %d z 20, najgłębiej wchodzą w siebie na %.0f%% promienia"):format(nr, z.sc, suma / #z.p, malo, najgorzej * 100))
+		print("    " .. opis(ks))
+		sprawdz(ks.wzgl < 0.45 and ks.par / ks.prob < 1 and ks.plot < 0.1, "obrysy wchodzą w siebie albo za płotek", opis(ks))
 		sprawdz(najgorzej < 0.35, "zwierzaki wchodzą w siebie", nr, najgorzej)
+		if nr == 6 then -- dwadzieścia kolosalnych: w pełnej wielkości i nikt nie stoi zaklinowany
+			sprawdz(z.sc > 0.82, "kolosalne są za małe", z.sc)
+			sprawdz(malo == 0, "kolosalne nie mają jak chodzić", malo)
+		end
+	end
+	do -- najgorszy przypadek: dwadzieścia kolosalnych z najszerszego gatunku
+		local naj = Katalog.PETY[1].id
+		for _, p in Katalog.PETY do if Zw.dane(p.id).r > Zw.dane(naj).r then naj = p.id end end
+		local w = {}
+		for i = 1, 20 do w[i] = { uid = "n" .. i, id = naj, wariant = "zwykly", rozmiar = "colossal" } end
+		local z = Zag.nowa(dom, LD.ZAGRODY[1])
+		z:pety(w)
+		for _ = 1, 60 do tik(KL) end
+		cam.CFrame = Swiat.lobby() * LD.ZAGRODY[1].cf * CFrame.lookAt(V3(0, 14, -LD.ZAGRODY[1].gl / 2 - 16), V3())
+		local od, dr, wsobie, ks = {}, {}, 0, pomiar()
+		for k = 1, 60 * 40 do
+			t += KL
+			z:ustaw(t, KL)
+			if k > 300 and k % 150 == 0 then zmierz(z, 1, ks) end
+			for i, p in z.p do
+				if k > 300 then dr[i] = (dr[i] or 0) + math.sqrt((p.x - od[i][1]) ^ 2 + (p.y - od[i][2]) ^ 2) end
+				od[i] = { p.x, p.y }
+				if k > 300 and k % 20 == 0 then for j = i + 1, #z.p do
+					local q = z.p[j]
+					wsobie = math.max(wsobie, (p.r + q.r - math.sqrt((p.x - q.x) ^ 2 + (p.y - q.y) ^ 2)) / p.r)
+				end end
+			end
+		end
+		table.sort(dr)
+		print("    " .. opis(ks))
+		sprawdz(ks.wzgl < 0.45 and ks.par / ks.prob < 1 and ks.plot < 0.1, "obrysy wchodzą w siebie albo za płotek", opis(ks))
+		print(("  20 × %s colossal (najszerszy, promień %.1f): skala %.2f, najmniej ruchliwy przeszedł %.1f studa, najgłębiej wchodzą w siebie na %.0f%% promienia"):format(naj, z.p[1].r, z.sc, dr[1], wsobie * 100))
+		sprawdz(#z.p == 20 and z.sc > 0.72 and dr[1] > 2 and wsobie < 0.35, "dwadzieścia największych", #z.p, z.sc, dr[1], wsobie)
+		z:usun()
 	end
 	sprawdz(poza == 0, "zwierzak wystaje za płotek", poza)
 	-- 3: koszt
@@ -539,7 +650,7 @@ if CO == "" or CO == "zagrody" then
 			for _, p in z.p do
 				for _, m in p.z.m do
 					local q = (Swiat.lobby() * LD.ZAGRODY[nr].cf):PointToObjectSpace(m.Position)
-					najg = math.max(najg, math.abs(q.X) - 10, math.abs(q.Z) - 13.5)
+					najg = math.max(najg, math.abs(q.X) - LD.ZAGRODY[nr].szer / 2, math.abs(q.Z) - LD.ZAGRODY[nr].gl / 2)
 				end
 			end
 		end

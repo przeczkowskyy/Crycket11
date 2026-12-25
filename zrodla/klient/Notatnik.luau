@@ -49,7 +49,12 @@ local DLON_SR = 0.304 -- kość dłoni jest w nadgarstku, środek dłoni tyle da
 local PRZELOT = V3(-3.6, 4.4, -3.0) -- tędy zeszyt leci spod pachy w łapki
 local BLYSK, BIEL = RGB(255, 244, 214), Color3.new(1, 1, 1)
 local NOC, MROK = RGB(204, 194, 242), RGB(52, 34, 96) -- odcień przygaszonego świata i zgaszonych stron
-local ISKIER, SNOPOW = 20, 5
+-- światło jest z kostek: iskry z ogonkiem, snopy z grzbietu, kwadratowy pierścień dookoła stron i jedna kostka ciszy
+local ISKIER, SNOPOW, W_SNOPIE, W_PIERSCIENIU = 20, 5, 4, 20
+local OD_SNOPOW = 2 * ISKIER
+local OD_PIERSCIENIA = OD_SNOPOW + SNOPOW * W_SNOPIE
+local PUNKT = OD_PIERSCIENIA + W_PIERSCIENIU + 1
+local DALEKO = CF(0, 4000, 0) -- tu czekają niewidoczne kostki
 
 ---------------------------------------------------------------- barwy: przy szybkich kartkach zmienia się odcień, a jasność zostaje ta sama, więc nic nie miga
 local function jasnosc(c)
@@ -77,11 +82,13 @@ function N.graj(o)
 	local dom = niewidoczna("Notatnik")
 	dom.CFrame = CFrame.identity
 	s.dom = dom
-	s.blysk = L.Smuga.nowa(dom, BLYSK, BLYSK, 0.6, true, 1.2)
-	s.luna = L.Smuga.nowa(dom, BLYSK, BLYSK, 0.2, true, 1)
-	s.snop, s.iskry = {}, {}
-	for i = 1, SNOPOW do s.snop[i] = L.Smuga.nowa(dom, BLYSK, BLYSK, 0.3, false, 1) end
-	for i = 1, ISKIER do s.iskry[i] = L.Smuga.nowa(dom, BLYSK, BLYSK, 0.4, false, 1.4) end
+	s.kostki, s.cfy, s.boki = {}, {}, {}
+	for i = 1, PUNKT do
+		local k = niewidoczna("Kostka")
+		k.Transparency, k.CastShadow, k.Material, k.Color = 0, false, Enum.Material.Neon, BLYSK
+		k.CFrame, k.Parent = DALEKO, dom
+		s.kostki[i], s.cfy[i], s.boki[i] = k, DALEKO, 1
+	end
 	-- lampa barwi łapki i pyszczek, a świat dookoła lekko przygasa
 	s.latarnia, s.lampa = niewidoczna("Latarnia"), Instance.new("PointLight")
 	s.lampa.Range, s.lampa.Brightness, s.lampa.Shadows, s.lampa.Parent = 13, 0, false, s.latarnia
@@ -298,13 +305,12 @@ function N:rysuj()
 	local sr = cf * KSIAZKA
 	local n, wg = cf:VectorToWorldSpace(NORM), cf:VectorToWorldSpace(WGORE)
 	local prawo = cf.XVector
-	local kam = workspace.CurrentCamera.CFrame.XVector
 	local o, moc = self.os, self:_moc()
 	local wyb = if o then e - o.WYBUCH else -1 -- od wybuchu
 	local fin = if o and moc == 5 then e - o.PELNA else -1 -- legenda: drugi wybuch razem z pełną liczbą
 	local ga = (if self.zo then 1 - gladko(0, 0.3, e - self.zo) else 1) * gladko(OTW[1] + 0.12, OTW[2] + 0.12, e)
 
-	-- barwa: strony, lampa i smugi świecą tym samym światłem
+	-- barwa: strony, lampa i kostki świecą tym samym światłem
 	local kol, barwi, puls = self:_swiatlo()
 	if wyb > 0 then barwi = mix(0.30 + 0.09 * moc, 0.85, exp(-3 * wyb)) end
 	barwi *= ga
@@ -315,10 +321,8 @@ function N:rysuj()
 		for _, kart in m.kartki do for _, x in ipairs(kart) do x.Color = k end end
 		for _, c in m.okl do c.m.Color = ok end
 		self.lampa.Color = kol
-		local a, b = ColorSequence.new(kol:Lerp(BLYSK, 0.25), kol), ColorSequence.new(kol)
-		self.luna.b.Color = a
-		for _, x in self.snop do x.b.Color = a end
-		for j, x in self.iskry do x.b.Color = if j % 3 == 0 then ColorSequence.new(BLYSK) else b end
+		local tony = { kol:Lerp(BLYSK, 0.65), kol:Lerp(BLYSK, 0.28), kol }
+		for j, x in self.kostki do x.Color = if j == PUNKT then BLYSK else tony[j % 3 + 1] end
 	end
 	-- siła światła: rośnie z napięciem i mruga z każdą kartką, w ciszy przygasa, przy wybuchu uderza, potem zostaje tym mocniejsza, im rzadszy skill
 	local sila
@@ -338,32 +342,32 @@ function N:rysuj()
 	cc.Enabled = ciemno > 0.01
 	cc.Brightness, cc.Contrast, cc.Saturation, cc.TintColor = -0.09 * ciemno, 0.06 * ciemno, 0.08 * ciemno, BIEL:Lerp(NOC, ciemno)
 
-	-- miękkie błyski: zeszyt wpada w łapki, wybuch, drugi wybuch legendy, zeszyt znika
-	local bl, br, ba = e - SKOK[2] + 0.06, 2.0, 0.55
-	if wyb > 0 then bl, br, ba = wyb, 3.0 + 0.7 * moc, 0.62 + 0.06 * moc end
-	if fin > 0 then bl, br, ba = fin, 6.5, 0.85 end
-	if self.zo then bl, br, ba = e - self.zo - 0.24, 2.0, 0.55 end
-	local x = bl / (if wyb > 0 and not self.zo then 0.55 else 0.42)
-	if wyb < 0 and self.cisza > 0 then -- cisza: całe światło zbiera się w jednym punkcie na grzbiecie
-		self.blysk:dysk(sr + n * 0.5, kam, mix(2.8, 1.05, self.cisza) * (1 + 0.08 * sin(e * 60)), min(1, 1.3 * self.cisza))
-	elseif x > 0 and x < 1 then
-		self.blysk:dysk(sr + n * 0.4, kam, 0.9 + br * L.wyjscie(x), ba * (1 - x) ^ 2)
-	else
-		self.blysk:schowaj()
-	end
+	table.clear(self.cfy)
+	if ga <= 0 and not self.zo then return self:_kostki() end
+	local plasko = CFrame.fromMatrix(sr, prawo, wg, n) -- układ stron: X w prawo, Y w górę strony, Z do czytającego
 
-	if ga <= 0 then
-		if self.swieci then
-			self.luna:schowaj()
-			for _, s in self.snop do s:schowaj() end
-			for _, s in self.iskry do s:schowaj() end
+	-- kwadratowy pierścień: drży dookoła stron, w ciszy zbiega się do jednej kostki na grzbiecie, a przy każdym uderzeniu rozchodzi się falą
+	local bl, br = e - SKOK[2] + 0.06, 2.0
+	if wyb > 0 then bl, br = wyb, 3.0 + 0.7 * moc end
+	if fin > 0 then bl, br = fin, 6.5 end
+	if self.zo then bl, br = e - self.zo - 0.24, 2.0 end
+	local x = bl / (if wyb > 0 and not self.zo then 0.55 else 0.42)
+	local fala = x > 0 and x < 1
+	for i = 1, W_PIERSCIENIU do
+		local u = i / W_PIERSCIENIU * 4 + (if fala then 0 else 0.16 * e) -- obwód kwadratu: bok i miejsce na nim
+		local b, m1 = u // 1 % 4, u % 1 * 2 - 1
+		local q = if b == 0 then V3(m1, 1, 0) elseif b == 1 then V3(1, -m1, 0) elseif b == 2 then V3(-m1, -1, 0) else V3(-1, m1, 0)
+		if fala then
+			self:_kostka(OD_PIERSCIENIA + i, plasko * CF(q * (0.9 + br * L.wyjscie(x)) + V3(0, 0, 0.4)), (0.26 + 0.03 * moc) * (1 - x) ^ 0.8)
+		elseif wyb < 0 then
+			local zbieg = 1 - 0.92 * self.cisza
+			local p = q * V3(2.35, 1.75, 0) * zbieg + V3(0, 0, 0.25 + 0.12 * sin(e * 3 + i * 1.9))
+			self:_kostka(OD_PIERSCIENIA + i, plasko * CF(p), (0.10 + 0.05 * sin(e * 4.4 + i * 2.4)) * min(1.5, 0.5 + sila) * ga)
 		end
-		self.swieci = false
-		return
 	end
-	self.swieci = true
-	self.luna:dysk(sr + n * 0.25, kam, (if wyb < 0 then 2.6 else 1.6) + 0.9 * min(1.5, sila) + 0.07 * sin(e * 4.4), min(0.66, (if wyb < 0 then 0.62 else 0.42) * sila))
-	for i, s in self.snop do -- snopy z grzbietu: w napięciu coraz dłuższe, po wybuchu zostają od rzadkich w górę
+	if wyb < 0 and self.cisza > 0 then self:_kostka(PUNKT, plasko * CF(0, 0, 0.5) * KAT(0, 0, 2.5 * e), mix(0.1, 0.46, self.cisza) * (1 + 0.08 * sin(e * 60))) end
+
+	for i = 1, SNOPOW do -- snopy z grzbietu: w napięciu coraz dłuższe, po wybuchu zostają od rzadkich w górę
 		local dr = 0.75 + 0.25 * sin(e * (2.4 + 0.5 * i) + i * 1.7)
 		local a, dlg
 		if wyb < 0 then
@@ -374,11 +378,19 @@ function N:rysuj()
 			a, dlg = zost + 0.65 * ud, 1.6 + 0.45 * moc + 2.2 * min(1, ud)
 		end
 		local bok = (i - (SNOPOW + 1) / 2) * 0.42
-		local p = sr + prawo * bok + wg * (0.35 * sin(i * 2.4))
-		s:pokaz(p, p + n * dlg + prawo * bok * (0.8 + 0.35 * dlg), 0.4, 1.2 + 0.24 * dlg, a * dr * ga, 0)
+		local od, kier = V3(bok, 0.35 * sin(i * 2.4), 0), V3(bok * (0.8 + 0.35 * dlg), 0, dlg)
+		for j = 1, W_SNOPIE do -- kostki płyną w górę snopa i maleją
+			local y = (j + 1.1 * e + 0.37 * i) % W_SNOPIE / W_SNOPIE
+			self:_kostka(OD_SNOPOW + (i - 1) * W_SNOPIE + j, plasko * CF(od + kier * y), 0.34 * min(1, 1.5 * a * dr) ^ 0.7 * min(1, 6 * y) * (1 - y) ^ 0.6 * ga)
+		end
 	end
 	local od2 = if fin > 0 then fin else wyb
-	for i, s in self.iskry do
+	local function iskra(i, tor, y, ogon, bok) -- kostka i mniejsza za nią
+		local kr = KAT(3 * e + i, 2 * e + 2 * i, 0)
+		self:_kostka(2 * i - 1, CF(tor(y)) * kr, bok)
+		self:_kostka(2 * i, CF(tor(y - ogon)) * kr, 0.55 * bok)
+	end
+	for i = 1, ISKIER do
 		local ZYCIE = 0.7 + 0.5 * los(i, 1)
 		if od2 > 0 and od2 < 0.85 then -- wybuch: na wszystkie strony i ku kamerze
 			local y = od2 / (0.5 + 0.35 * los(i, 1))
@@ -386,27 +398,33 @@ function N:rysuj()
 				local a = 2 * pi * (i + los(i, 2)) / (9 + 2.2 * moc)
 				local kier = prawo * cos(a) + wg * sin(a) + n * (0.5 + 1.1 * los(i, 3))
 				local zas = 2.0 + 0.3 * moc + 1.2 * los(i, 4)
-				local function tor(z) return sr + kier * (0.3 + zas * (1 - (1 - max(0, z)) ^ 3)) end
-				s:pokaz(tor(y - 0.14), tor(y), 0.04, 0.24, 0, ga * (1 - y) ^ 1.2)
-			else
-				s:schowaj()
+				iskra(i, function(z) return sr + kier * (0.3 + zas * (1 - (1 - max(0, z)) ^ 3)) end, y, 0.14, ga * 0.30 * (1 - y) ^ 0.8)
 			end
 			continue
 		end
 		-- stały strumień: w napięciu gęstnieje, potem tyle, ile należy się rzadkości
 		local ile = if wyb < 0 then 3 + 13 * self.nap * (1 - self.cisza) else 1 + 3 * moc
+		if i > ile then continue end
 		local y = ((e + 3 * los(i, 2)) % ZYCIE) / ZYCIE
-		if i <= ile then
-			local nr = (e + 3 * los(i, 2)) // ZYCIE + i * 7
-			local function tor(z)
-				local bok = (los(nr, 3) - 0.5) * 2.8 * (0.55 + 0.6 * z) + 0.22 * sin(z * 5 + i)
-				return sr + prawo * bok + wg * ((los(nr, 4) - 0.5) * 1.8 + 0.8 * z) + n * (0.1 + (1.7 + 1.1 * los(nr, 5)) * (1 - (1 - z) ^ 2))
-			end
-			s:pokaz(tor(max(0, y - 0.09)), tor(y), 0.03, 0.17, 0, ga * min(1, y * 8) * (1 - y) ^ 1.3)
-		else
-			s:schowaj()
-		end
+		local nr = (e + 3 * los(i, 2)) // ZYCIE + i * 7
+		iskra(i, function(z)
+			local bok = (los(nr, 3) - 0.5) * 2.8 * (0.55 + 0.6 * z) + 0.22 * sin(z * 5 + i)
+			return sr + prawo * bok + wg * ((los(nr, 4) - 0.5) * 1.8 + 0.8 * z) + n * (0.1 + (1.7 + 1.1 * los(nr, 5)) * (1 - (1 - z) ^ 2))
+		end, y, 0.09, ga * 0.22 * min(1, y * 8) * (1 - y) ^ 0.8)
 	end
+	self:_kostki()
+end
+function N:_kostka(i, cf, bok) -- od razu ma dobry rozmiar; zbyt mała się nie pokazuje
+	if bok < 0.03 then return end
+	self.cfy[i] = cf
+	if abs(bok - self.boki[i]) > 0.004 then
+		self.boki[i] = bok
+		self.kostki[i].Size = V3(bok, bok, bok)
+	end
+end
+function N:_kostki() -- wszystkie naraz; te bez miejsca w tej klatce czekają daleko
+	for i = 1, PUNKT do self.cfy[i] = self.cfy[i] or DALEKO end
+	workspace:BulkMoveTo(self.kostki, self.cfy, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
 ---------------------------------------------------------------- kamera: okrąża kotka i staje nad jego ramieniem, potem robi miejsce na baner

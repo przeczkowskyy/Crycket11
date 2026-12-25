@@ -311,7 +311,7 @@ def modul(n, f):
 def sklej(o):
     out = [open(os.path.join(TU, "rbx.luau"), encoding="utf-8").read(), open(os.path.join(TU, "rbx_ui.luau"), encoding="utf-8").read(), "local SPRAWDZ"]
     w = lambda *a: os.path.join(Z, *a)
-    pl = {"Klocki": w("pojedynek", "Wspolne", "Klocki.luau"), "Modele": w("wspolne", "Modele", "init.luau"), "DaneKota": w("pojedynek", "Ataki", o["stroj"], "DaneKota.luau"),
+    pl = {"Klocki": w("pojedynek", "Wspolne", "Klocki.luau"), "Cegielki": w("pojedynek", "Wspolne", "Cegielki.luau"), "Modele": w("wspolne", "Modele", "init.luau"), "DaneKota": w("pojedynek", "Ataki", o["stroj"], "DaneKota.luau"),
           "Baza": w("klient", "Interfejs", "Baza.luau"), "Ksiega": w("klient", "Interfejs", "Ksiega.luau"), "Notatnik": w("klient", "Notatnik.luau"), "Rzeczy": w("klient", "Rzeczy.luau"),
           o["notes"]: w("wspolne", "Modele", "Notatniki", o["notes"] + ".luau")}
     for n in ("Postac", "Katalog", "Wzory", "Skille", "Liczby", "Atlas"):
