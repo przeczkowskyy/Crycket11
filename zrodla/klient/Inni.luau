@@ -75,7 +75,14 @@ function N:wpis(id, w)
 		k.skill = skill
 		task.spawn(function()
 			local ok, post = pcall(function() return Postac.nowa(Skladanka.dane("Ataki", skill), nil, Skille.A[skill].szalik) end)
-			if not ok then return end
+			if not ok then -- bez tego gracz byłby niewidoczny, aż zmieni skill
+				task.wait(3)
+				if self.koty[id] == k and k.skill == skill then
+					k.skill = nil
+					self:wpis(id, self.wpisy[id])
+				end
+				return
+			end
 			if self.koty[id] ~= k or k.skill ~= skill then return post:usun() end
 			if k.post then k.post:usun() end
 			k.post = post
@@ -85,7 +92,7 @@ function N:wpis(id, w)
 				local b = Instance.new("BillboardGui")
 				b.Size, b.MaxDistance, b.Parent = UDim2.fromScale(9, 1.2), 90, kot
 				B.napis(b, { Text = w.nazwa, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Obrys = 2 })
-				k.napis = kot
+				k.napis, k.gui, k.szer = kot, b, min(4.5, 0.048 * B.szer(w.nazwa, 1)) -- szer: połowa szerokości napisu w studach
 			end
 		end)
 	end
@@ -138,6 +145,22 @@ function N:ustaw(t, dt, ja) -- ja: nasz kotek w układzie lobby; nil w czasie sk
 		elseif k.pilka then
 			k.pilka.Parent = nil
 		end
+	end
+	-- nazwy, które zachodzą na siebie na ekranie, zlewały się w jeden nieczytelny napis: zostaje bliższa
+	local kam, nazwy = workspace.CurrentCamera, {}
+	local stud = kam.ViewportSize.Y / 2 / math.tan(math.rad(kam.FieldOfView / 2)) -- ile punktów ekranu ma stud w odległości 1
+	for _, k in self.koty do
+		local q = if k.p and k.napis then kam:WorldToViewportPoint(k.napis.CFrame.Position) else nil
+		if q and q.Z > 0 then table.insert(nazwy, { k = k, x = q.X, y = q.Y, m = stud / q.Z, z = q.Z - (if k.gui.Enabled then 1 else 0) }) end -- widoczna ma pierwszeństwo: dwie równie bliskie nie migają na zmianę
+	end
+	table.sort(nazwy, function(a, b) return a.z < b.z end)
+	for i, a in nazwy do
+		local zapas = if a.k.gui.Enabled then 1 else 1.2 -- schowana wraca dopiero z odstępem i po chwili, żeby w tłumie nie migała
+		for j = 1, i - 1 do -- litera ma 0.48 studa wysokości, 6 punktów to dwa obrysy i odstęp
+			local b = nazwy[j]
+			if b.k.gui.Enabled and math.abs(a.x - b.x) < zapas * (a.k.szer * a.m + b.k.szer * b.m + 6) and math.abs(a.y - b.y) < zapas * (0.24 * (a.m + b.m) + 6) then a.k.kryj = t + 0.3 end
+		end
+		a.k.gui.Enabled = t >= (a.k.kryj or 0)
 	end
 end
 return N

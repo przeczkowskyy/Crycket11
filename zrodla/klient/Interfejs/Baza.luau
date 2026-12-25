@@ -291,6 +291,8 @@ function B.podskok(x, od)
 	TweenService:Create(sk, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 end
 function B.drgnij(x)
+	if x:GetAttribute("Drga") then return end -- drugie zapamiętałoby przesunięte miejsce i karta już by tak została
+	x:SetAttribute("Drga", true)
 	local p = x.Position
 	task.spawn(function()
 		for q = 1, 10 do
@@ -298,6 +300,7 @@ function B.drgnij(x)
 			task.wait()
 		end
 		x.Position = p
+		x:SetAttribute("Drga", nil)
 	end)
 end
 

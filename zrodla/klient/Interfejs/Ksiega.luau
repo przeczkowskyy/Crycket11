@@ -174,7 +174,7 @@ function P.nowy(gui)
 	B.palec(s.zal)
 	B.palec(s.ok)
 	B.akcja(s.k, "Zaloz", { K.E, K.ButtonX }, s.zal):Connect(function() if s:_moznaWyjsc() then s:koniecNotatnika(true) end end)
-	B.akcja(s.k, "Ok", { K.Q, K.Space, K.ButtonB }, s.ok):Connect(function() if s:_moznaWyjsc() then s:koniecNotatnika(false) end end)
+	B.akcja(s.k, "Ok", { K.Q, K.ButtonB }, s.ok):Connect(function() if s:_moznaWyjsc() then s:koniecNotatnika(false) end end)
 	return s
 end
 

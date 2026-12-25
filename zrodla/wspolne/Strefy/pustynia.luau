@@ -13,7 +13,7 @@ local st = {
 	Mi = Mi, ziemia = RGB(249, 220, 152), cien = RGB(120, 62, 52), linie = RGB(255, 254, 248), biel = S.biel, flaga = S.turkus,
 	odmiany = { piasek = { "piasek1", "piasek1", "piasek1", "piasek1", "piasek1", "piasek3" }, fale = { "piasek2" } },
 	trybuna = { S.terak2, S.pomar },
-	sciezka = { RGB(40, 186, 186), RGB(232, 156, 88) },
+	sciezka = { S.turkus, S.pomar },
 	szyld = { y = 12.5, z = -2.75, rama = S.turkus, rama2 = S.jasny, m = 0.225 },
 }
 function st.pole(x, z) return if los(floor(x / 8), floor(z / 8), 9) > 0.7 then "fale" else "piasek" end

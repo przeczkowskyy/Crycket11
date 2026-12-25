@@ -264,6 +264,8 @@ function W.nowe(dom, kotA, kotB)
 		end
 		b.koryto, b.ubytek, b.pasek = dodaj(L.kopia("kostka", s.g), "Koryto"), dodaj(L.kopia("kostka", s.g), "Ubytek"), {}
 		b.koryto.m.Color, b.ubytek.m.Color = E(st.pasy[4][2]:Lerp(CZERN, 0.35)), E(st.blysk[1])
+		b.podklad = dodaj(L.kopia("kostka", s.g), "Podklad") -- ciemna płytka pod całą liczbą: bez niej nad kropką prześwitywał portret i „199.2K” czytało się „199!2K”
+		b.podklad.m.Color = E(st.pismo[5])
 		b.sila = st.pismo[3]:Lerp(st.pismo[1], 0.25)
 		for i = 1, SEG do b.pasek[i] = dodaj(segment:Clone(), "Sila" .. i) end
 		b.odpr = {}
@@ -419,7 +421,7 @@ function W:ustaw(t, C, tg)
 		for _, x in b.nazwa do h = min(h, wolne / x.sz) end
 		for i, x in b.nazwa do -- na wąskiej planszy maleją litery razem z odstępem, więc nazwa dalej jest jednym napisem
 			local yy = Y_NAZWA + (1.5 - i) * WIERSZ * h / 0.125
-			napis(x.n, N((miejsce(yy, 0.015)) + od, yy, DN), if t <= nazT then 0 else h * u)
+			napis(x.n, N((miejsce(yy, 0.015)) + od, yy, DN - 0.002 * i), if t <= nazT then 0 else h * u) -- każdy wiersz trochę bliżej: na wspólnej głębokości obrys pierwszego urywał górę liter drugiego
 		end
 		-- 4. pasek siły w listwie cokołu: przy zapowiedzi stoi w nim japońskie czytanie nazwy
 		local sp, dl = miejsce(Y_PASEK)
@@ -469,6 +471,7 @@ function W:ustaw(t, C, tg)
 				x0 += Napisy.krok(zn) * hl
 			end
 		end
+		poloz(b.podklad, N(sr, yl - 0.02 * hl, DN + 0.003), caly * hl * tg * (DN + 0.003), 1.2 * hl * tg * (DN + 0.003), 0.002)
 		for _, p in b.cyfry do for _, c in p do if not uzyte[c] then widac(c, false) end end end
 		local kp = math.clamp(h0 / 0.22, 0.75, 1)
 		napis(b.podpis, N(sr, Y_LICZBA + h0 / 2 + 0.08 * kp, DN - 0.01), if faza == 2 then 0.085 * kp * u * wyjscie(udzial(tl - 0.1, tl + 0.12, t), 3) else 0)

@@ -74,7 +74,7 @@ function A.kup(g, t, sklep, id)
 	elseif #s.notesy >= K.NOTESY then
 		return false, "Too many notebooks"
 	end
-	if s.monety < x.cena then return false, "Not enough coins" end
+	if s.monety < x.cena then return false, "Not enough paws" end
 	Stan.monety(g, -x.cena)
 	local zalozone = false
 	if sk.ma then
@@ -179,8 +179,8 @@ function Z.wstaw(g, gdzie, i)
 	return true, {}
 end
 function Z.zdejmij(g, gdzie, i)
-	if gdzie == "plecak" then return false, "Already in the backpack" end
-	if #g.stan.plecak >= K.PLECAK then return false, "The backpack is full" end
+	if gdzie == "plecak" then return false, "Already in your bag" end
+	if #g.stan.plecak >= K.PLECAK then return false, "Your bag is full" end
 	Stan.przenies(g, gdzie, i, "plecak")
 	return true, {}
 end
@@ -195,7 +195,7 @@ function A.zagroda(g, _, co, uid)
 	elseif co == "powieksz" then
 		local cena = W.cenaMiejsca(g.stan.miejsca)
 		if not cena then return false, "Your pen is already max size" end
-		if g.stan.monety < cena then return false, "Not enough coins" end
+		if g.stan.monety < cena then return false, "Not enough paws" end
 		Stan.monety(g, -cena)
 		Stan.powieksz(g)
 		w.miejsca = g.stan.miejsca

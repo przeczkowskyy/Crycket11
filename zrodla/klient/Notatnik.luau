@@ -14,6 +14,7 @@
 --   kat = Notatnik.kierunek(p, kat, wolne) → najbliższy obrót kotka, przy którym jest miejsce na książkę i kamerę
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local L = require(game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne"):WaitForChild("Klocki"))
+local Cegielki = require(game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne"):WaitForChild("Cegielki"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Lighting = game:GetService("Lighting")
 local gladko, mix, los = L.gladko, L.mix, L.los
@@ -318,8 +319,8 @@ function N:rysuj()
 	if kol ~= self.kolS or abs(barwi - (self.barwiS or -1)) > 0.01 or gasnie ~= self.gasnieS then
 		self.kolS, self.barwiS, self.gasnieS = kol, barwi, gasnie
 		local k, ok = BIEL:Lerp(kol, barwi):Lerp(MROK, gasnie), BIEL:Lerp(kol, 0.45 * barwi):Lerp(MROK, gasnie)
-		for _, kart in m.kartki do for _, x in ipairs(kart) do x.Color = k end end
-		for _, c in m.okl do c.m.Color = ok end
+		for _, kart in m.kartki do for _, x in ipairs(kart) do Cegielki.barwa(x, k) end end -- strony mają obrazek, więc samo Color nic by nie zmieniło
+		for _, c in m.okl do Cegielki.barwa(c.m, ok) end
 		self.lampa.Color = kol
 		local tony = { kol:Lerp(BLYSK, 0.65), kol:Lerp(BLYSK, 0.28), kol }
 		for j, x in self.kostki do x.Color = if j == PUNKT then BLYSK else tony[j % 3 + 1] end

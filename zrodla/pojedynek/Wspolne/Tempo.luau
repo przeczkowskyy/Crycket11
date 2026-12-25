@@ -2,7 +2,7 @@
 -- a rozpęd do kopnięcia, lot, uderzenie i wynik zostają w naturalnym tempie. Prędkość zmienia się płynnie, więc nic nie skacze.
 -- Zwykły strzał kontra zwykły bramkarz (Czas.SZYBKO) ma własną krótką oś czasu, więc tam czas gry = czas sceny.
 --   Tempo.scena(g) → t dla `ustaw(t)` i `ujecie(t)`;  Tempo.gra(t) → chwila gry, w której scena jest w t
---   Tempo.LOT = { start, koniec } lotu piłki do bramkarza, BRAMKA (piłka w siatce albo w rękach), NAPIS, SPOKOJ (od tej chwili wolno uciąć), KONIEC — czas gry
+--   Tempo.LOT = { start, koniec } lotu piłki do bramkarza, BRAMKA (piłka w siatce albo w rękach), BOJ, NAPIS, SPOKOJ (od tej chwili wolno uciąć), KONIEC — czas gry
 --   Dźwięk bez zmiany wysokości: klient/Dzwiek.luau tnie nagranie na kawałki i przypina je przez Tempo.gra
 local L = require(script.Parent.Klocki)
 local Czas = require(script.Parent.Czas)
@@ -42,6 +42,7 @@ function T.scena(g)
 end
 T.LOT = { T.gra(Czas.U1), T.gra(Czas.KON) }
 T.BRAMKA = T.gra(if Czas.GOL then Czas.U2 else Czas.LAP)
+T.BOJ = T.gra(Czas.BOJ) -- siły zaczynają maleć, a plansze przesuwać się na boki
 T.NAPIS = T.gra(Czas.NAPIS)
 T.SPOKOJ = T.gra(if T.SZYBKO then Czas.NAPIS + 0.75 else Czas.NAPIS + 1.0)
 T.KONIEC = T.gra(KONIEC)

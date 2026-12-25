@@ -46,7 +46,7 @@ local wszystkie = {} -- nr pasa → boisko
 ---------------------------------------------------------------- bramka: na czynnym pasie jedna żywa (edytowalna siatka), na pozostałych takie same, tylko zapieczone
 local zywa, stala
 local function bramki() -- wołane w czasie budowy, bo czeka na miejsce na siatkę
-	if stala then return end
+	if zywa then return end -- żywa powstaje na końcu: przerwana budowa zaczyna się od nowa
 	stala = {}
 	local function nowa()
 		local dom = Instance.new("Folder")
@@ -83,6 +83,7 @@ function B.nowe(rodzic, strefa)
 	local function uklad() return Swiat.pas(nr) end
 	local s = setmetatable({ dom = dom, rodzic = rodzic, strefa = id, nr = nr, kibice = {}, ruch = {}, barwy = {}, radosc = 0 }, B)
 	WZORY[id] = WZORY[id] or {}
+	for n, w in WZORY[id] do if w.blad then WZORY[id][n] = nil end end -- wzory, które się nie udały, powstaną jeszcze raz
 	local k = Bryly.klocki(dom, s.barwy, uklad, nil, WZORY[id])
 	s.kl = k
 	s.odlacz = { Swiat.dodaj({ cz = k.cz, cf = k.cf, uklad = uklad }) } -- od razu, bo świat może się przesunąć w trakcie budowy

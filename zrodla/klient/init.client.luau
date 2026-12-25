@@ -21,6 +21,15 @@ end)
 local Interfejs = require(script:WaitForChild("Interfejs"))
 local Skille = require(Crycket:WaitForChild("Skille"))
 Interfejs.podpis("CRYCKET 11")
+local wczytuje = task.spawn(function() -- po nazwie gry ruszające się kropki: gra się wczytuje, a nie wisi
+	task.wait(1.5)
+	while true do
+		for n = 1, 3 do
+			Interfejs.podpis("LOADING" .. ("."):rep(n))
+			task.wait(0.4)
+		end
+	end
+end)
 Interfejs.pas(1, Skille.STREFY.lobby) -- pasy zasłaniają ekran, aż lobby i kotek będą gotowe
 
 local L = require(Wspolne:WaitForChild("Klocki"))
@@ -70,6 +79,17 @@ task.spawn(function()
 	end
 	game:GetService("ContentProvider"):PreloadAsync(g)
 end)
+
+-- gałka ruchu Robloxa dostaje klocki z arkusza zamiast gładkich, szarych kółek; nazwy części nadaje jego skrypt sterowania (PlayerModule, DynamicThumbstick)
+local GALKA = { ThumbstickStart = "slot_22x22", ThumbstickEnd = "kafel", ThumbstickMiddle = "kafel" }
+local function galka(n)
+	if GALKA[n.Name] and n:IsA("ImageLabel") then
+		n.ImageColor3 = B.BIEL -- podstawę Roblox maluje na czarno
+		B.dajObraz(n, GALKA[n.Name])
+	end
+end
+gracz.PlayerGui.DescendantAdded:Connect(galka)
+for _, n in gracz.PlayerGui:GetDescendants() do galka(n) end
 
 ---------------------------------------------------------------- ustawienia
 local KROK = 5.6 -- długość pełnego kroku
@@ -183,10 +203,12 @@ local function klucz() -- jaka para jest teraz potrzebna
 	return skillId() .. "|" .. ob .. "|" .. tostring(gol), skillId(), ob, gol
 end
 local function zbuduj(kl, atak, ob, gol)
-	kot("Ataki", atak)
-	kot("Obrony", ob)
+	if not pcall(kot, "Ataki", atak) or not pcall(kot, "Obrony", ob) then -- bez tego błąd stroju kończył robotnika na całą sesję
+		task.wait(1)
+		return nil
+	end
 	for proba = 1, 4 do -- brak pamięci na siatki mija po sprzątaniu
-		local ok, x = pcall(Skladanka.zbuduj, atak, ob, gol, Wzory.silaRazem(st), g.strefa and g.strefa.sila or 1)
+		local ok, x = pcall(Skladanka.zbuduj, atak, ob, gol, Wzory.silaRazem(st), g.strefa and g.strefa.sila or 1, proba == 4)
 		if ok then
 			x.klucz, x.skill = kl, Skille.A[atak]
 			x.stan.bloom.Enabled = false
@@ -197,6 +219,15 @@ local function zbuduj(kl, atak, ob, gol)
 		end
 		warn("Skill " .. kl .. " nie zbudował się, próba " .. proba .. ": " .. tostring(x))
 		task.wait(proba)
+	end
+	return nil
+end
+local function pewnie(co, f) -- brak pamięci na siatki mija po sprzątaniu, więc budowa w tle próbuje jeszcze raz; po sześciu razach nil
+	for i = 1, 6 do
+		local ok, w = pcall(f)
+		if ok then return w end
+		warn(co .. " nie powstało, próba " .. i .. ": " .. tostring(w))
+		task.wait(i)
 	end
 	return nil
 end
@@ -225,7 +256,9 @@ local function robotnik()
 end
 
 ---------------------------------------------------------------- lobby
+local numerNotes = 0 -- rośnie przy każdym wzięciu i schowaniu notatnika
 local function schowajNotes()
+	numerNotes += 1
 	if notes then
 		if notes.n then notes.n:usun() else notes.m:usun() end
 		notes = nil
@@ -239,12 +272,15 @@ local function stopTrening()
 	g.tryb = "lobby"
 	hud:zaznacz(nil)
 end
-local function wezNotes(id)
-	if g.tryb ~= "lobby" and g.tryb ~= "trening" then return end
+local function wezNotes(id) -- poza placem → false, powód
+	if g.tryb ~= "lobby" and g.tryb ~= "trening" then return false, "Hold it in the lobby!" end
 	stopTrening()
 	schowajNotes()
-	local m = Rzeczy.notatnik(id, workspace)
+	local moj = numerNotes
+	local m = Rzeczy.notatnik(id, nil) -- pierwsza budowa trwa ułamek sekundy
 	if not m then return end
+	if moj ~= numerNotes then return m:usun() end -- w tym czasie gracz wybrał co innego
+	m.m.dom.Parent = workspace
 	notes = { m = m, id = id }
 	local nr = table.find(st.notesy, id)
 	hud:zaznacz(if nr and nr < Katalog.PASEK then nr + 1 else nil)
@@ -325,9 +361,10 @@ local SKLEP = { buty = "OPEN BOOT SHOP", bramki = "OPEN GOAL SHOP", notatniki = 
 ---------------------------------------------------------------- pasy: kotek przechodzi z placu na łąkę, z łąki na pustynię, z pustyni na candy
 local function budujPas(nr, b) -- oddaje klatki; b: gotowe boisko tego pasa
 	local s = Katalog.STREFY[nr]
-	b = b or Boisko.nowe(workspace, s.id)
+	local k = pewnie("Bramkarz " .. s.id, function() return kot("Obrony", if Skladanka.jest("Obrony", s.obrona) then s.obrona else "tytan") end)
+	b = b or k and pewnie("Boisko " .. s.id, function() return Boisko.nowe(workspace, s.id) end)
+	if not (k and b) then return end
 	local o = Obroncy.nowe(workspace, s.id)
-	local k = kot("Obrony", if Skladanka.jest("Obrony", s.obrona) then s.obrona else "tytan")
 	k:pokaz(true, workspace)
 	Swiat.dodaj(o.dom) -- daleki pas stoi bez ruchu, więc przy przesunięciu świata musi pojechać razem z nim
 	Swiat.dodaj(k.dom)
@@ -551,7 +588,7 @@ local function poOtwarciu()
 	elseif w.sprzedany then -- zagroda i plecak pełne: serwer sprzedał najsłabszego, nieraz właśnie tego nowego
 		hud:krzycz((if w.pet.gdzie == "sprzedany" then "BAG FULL! PET SOLD FOR " else "BAG FULL! WEAKEST PET SOLD FOR ") .. skrot(w.sprzedany.monety), B.ZLOTO, 2.6)
 	elseif w.pet.gdzie == "plecak" then
-		hud:krzycz("PEN IS FULL. PET IN YOUR BAG!", B.ZLOTO, 1.8)
+		hud:krzycz("PEN IS FULL. PET IN YOUR BAG!", B.ZLOTO, 3)
 	end
 end
 local function pominSkill() -- gdy już wolno: skill ruszył, a serwer odpowiedział
@@ -732,6 +769,7 @@ local function pozostalePasy(dt)
 	end
 end
 local function krokObroncow(dt)
+	if Interfejs.wOknie() then return end -- otwarte okno to pauza: kotek stoi, więc obrońcy też
 	obroncy.C = Swiat.pas(g.nr)
 	local w = obroncy:ustaw(g.t, dt, { p = g.p, v = g.v, pilka = g.pp, ma = g.ma and not czeka and g.tryb == "boisko" and g.t - g.wejscie > 1.5 }) -- kto już strzelił i czeka na skill, temu nikt nie zabierze piłki
 	if not w or g.tryb ~= "boisko" then return end
@@ -917,11 +955,19 @@ local function krokLobby()
 	else
 		hud:zachec(nil)
 	end
+	if g.umie and not hud.zajete() and not hud.krzykT.Visible and hud.pasek.cel == hud.pasek.poziom then -- próg siły; czeka, aż znikną koło próby i napis o awansie
+		hud:krzycz("YOU CAN BEAT " .. g.umie.bramkarz:upper() .. "!", B.ZIELEN, 2.5)
+		Dzwiek.poziom(3)
+		g.umie = nil
+	end
 	if t - radyOd > 0.25 then
 		radyOd = t
 		local rada
-		rada, celStrzalki = Podpowiedzi.lobby(st, g.tryb, notes and notes.id, hud.dotyk)
+		local z = LobbyDane.ZAGRODY[st.nrZagrody]
+		if z and #st.zagroda > 0 and ((g.p - z.ulepsz.p) * PLASKO).Magnitude < 14 then Podpowiedzi.bylWZagrodzie = true end -- widział swoje zwierzaki
+		rada, celStrzalki = Podpowiedzi.lobby(st, g.tryb, notes and notes.id, hud.dotyk, hud.pad)
 		hud:rada(rada)
+		hud.wskaz = if g.tryb ~= "lobby" or notes or celStrzalki then nil elseif #st.notesy > 0 then (if hud.pad then nil else 2) elseif not next(st.odkryte) then 1 else nil -- slot, o którym mówi rada
 	end
 end
 local function powieksz() -- jeszcze jedno miejsce w zagrodzie
@@ -981,7 +1027,7 @@ local function skill(dt)
 	g.koszt = mix(g.koszt or 0, (os.clock() - t0) * 1000, 0.1)
 	-- w locie piłki szczęście dolicza się od nabitego do nabite × skill; największa liczba pada razem z uderzeniem
 	local od, do_ = T.LOT[1], T.LOT[2]
-	if n >= od and n < T.NAPIS - 0.08 then -- znika tuż przed napisem GOAL! albo SAVED!
+	if n >= od and n < max(do_ + 0.3, T.BOJ) then -- znika, gdy plansze ruszają: silniejszy strzelec przesuwa swoją pod licznik i ikona skilla była zasłonięta
 		local u = math.clamp((n - od) / (do_ - od), 0, 1)
 		local mn = Katalog.wg.SKILLE[para.atak].szczescie
 		local baza = g.szcz
@@ -1041,8 +1087,12 @@ Interfejs.start({
 	end } else nil,
 })
 Interfejs.stan(st, st)
+g.silaByla = Wzory.silaRazem(st)
 Stan.zmiana(function(s, klucze)
 	Interfejs.stan(s, klucze)
+	local sila = Wzory.silaRazem(s)
+	for _, x in Katalog.STREFY do if g.silaByla < x.sila and sila >= x.sila then g.umie = x end end
+	g.silaByla = sila
 	if klucze.but ~= nil then
 		buty:zaloz(s.but or nil)
 		g.wybuch = g.t
@@ -1059,6 +1109,7 @@ end)
 Mieszanka.czekaj(6)
 Mieszanka.szybko(false)
 doLobby()
+task.cancel(wczytuje)
 pas = 1.001
 workspace:SetAttribute("StartCzas", math.round((os.clock() - START) * 10) / 10) -- do pomiarów: ile sekund stał zasłonięty ekran
 task.spawn(function() for nr = 1, #Katalog.STREFY do budujPas(nr, if nr == 1 then laka else nil) end end) -- koty z łąki i dalsze pasy
@@ -1106,7 +1157,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 		Interfejs.pas(pas, pasBarwy)
 	end
 	local cel = workspace:GetAttribute("Przenies") -- do prób: miejsce w układzie lobby, także na pasach
-	if cel then
+	if cel and g.tryb ~= "scena" then
 		workspace:SetAttribute("Przenies", nil)
 		stopTrening()
 		g.v = ZERO
@@ -1173,8 +1224,8 @@ RunService:BindToRenderStep("Crycket11Napisy", Enum.RenderPriority.Camera.Value 
 	hud:bramkarze(if swobodnie then sily() else nil)
 	if g.strefa and (g.tryb == "boisko" or g.tryb == "zamach") then
 		hud:szczescie(g.szcz, g.strefa.maks, Katalog.wg.SKILLE[skillId()].szczescie, Wzory.ladowanie(Wzory.szybkosc(st)) / Katalog.GRACZ.szybkosc)
-		hud:strzalka(if not g.ma and t > g.wolnaOd then C * (g.pp + Y * 2.4) else nil, t, C * g.p)
-		if g.tryb == "boisko" then hud:rada(if czeka then "GET READY..." else Podpowiedzi.boisko(st, g.strefa, g.u or 0, g.ma, hud.dotyk)) end
+		hud:strzalka(if swobodnie and not g.ma and t > g.wolnaOd then C * (g.pp + Y * 2.4) else nil, t, C * g.p)
+		if g.tryb == "boisko" then hud:rada(if czeka then "GET READY..." else Podpowiedzi.boisko(st, g.strefa, g.u or 0, g.ma, hud.dotyk, hud.pad)) end
 	elseif not g.strefa and (g.tryb == "lobby" or g.tryb == "trening") and not Interfejs.wOknie() then
 		hud:strzalka(if celStrzalki then C * (celStrzalki + Y * 7) else nil, t, C * g.p)
 	else

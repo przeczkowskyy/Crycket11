@@ -20,12 +20,14 @@ local function warstwa(nazwa, wciecia, kolejnosc)
 end
 local gui = warstwa("Crycket11", Enum.ScreenInsets.CoreUISafeInsets, 5)
 local swiat = warstwa("Swiat", Enum.ScreenInsets.DeviceSafeInsets, 4) -- ten sam układ co WorldToViewportPoint, także na telefonie z wcięciem
+local nad = warstwa("Strzalka", Enum.ScreenInsets.DeviceSafeInsets, 6) -- strzałka celu nad licznikami i wskaźnikiem
 local przejscie = warstwa("Przejscie", Enum.ScreenInsets.None, 50)
 przejscie.Parent = Players.LocalPlayer:WaitForChild("PlayerGui") -- od razu, bo zasłania też wczytywanie
 
 local hud, pokaz, ksiega = Hud.nowy(gui, swiat), Pokaz.nowy(gui, swiat), Ksiega.nowy(gui)
 local okna, admin -- admin: tylko gdy serwer pozwala
 I.hud, I.pokaz, I.ksiega = hud, pokaz, ksiega
+hud.cel.Parent = nad
 I.proba = Proba.nowa(gui, swiat, hud) -- koło w treningu
 hud.kolo = function()
 	if I.proba.o.Visible then return I.proba.x, I.proba.d end
@@ -139,6 +141,7 @@ local function sterowanie()
 	ksiega.zalK.Visible = p ~= Enum.PreferredInput.Touch
 	ksiega.zalKT.Text = if p == Enum.PreferredInput.Gamepad then "X" else "E"
 	ksiega.zalT.Position = US(if p == Enum.PreferredInput.Touch then 0.5 else 0.56, 0.46)
+	if p == Enum.PreferredInput.Gamepad then okna:odswiez() end -- kto bierze pada przy otwartym oknie, musi mieć w nim coś zaznaczonego
 end
 -- f: { akcja(nazwa, …), trzymaj(id notatnika), slot(nr), admin = funkcje panelu admina (Admin.luau) albo nil }
 function I.start(f)
@@ -156,7 +159,7 @@ function I.start(f)
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(sterowanie)
 	local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
 	for _, x in B.konteksty do x.Parent = pg end
-	gui.Parent, swiat.Parent = pg, pg
+	gui.Parent, swiat.Parent, nad.Parent = pg, pg, pg
 	sterowanie()
 	dopasuj()
 	ustaw()

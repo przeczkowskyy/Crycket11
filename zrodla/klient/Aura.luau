@@ -9,7 +9,7 @@ local TAU, BIEL = 2 * pi, Color3.new(1, 1, 1)
 local gladko, los, wyjscie = L.gladko, L.los, L.wyjscie
 local A = {}
 A.__index = A
-local KRAG, WSTEGI, OGNIWA, LECI, ODLAMKI, FALA = 16, 3, 10, 14, 14, 22 -- ile klocków ma co: 96 razem
+local KRAG, WSTEGI, OGNIWA, LECI, ODLAMKI, FALA = 24, 3, 10, 14, 14, 22 -- ile klocków ma co: 104 razem
 local SCHOWANA = CF(0, 3000, 0)
 
 function A.nowa(rodzic)
@@ -70,8 +70,8 @@ function A:ustaw(t, G, moc, poziom, kolor, widac)
 		local f = i / KRAG * TAU + t * (0.9 + 0.3 * poziom)
 		local r = 1.15 * r0 * (1 + 0.35 * buch)
 		local x = min(1, 0.7 * widac * min(1, moc * 8) + sila)
-		local y = (0.16 + 0.07 * poziom) * x * (if i % 2 == 0 then 1 else 1.7) -- co drugi wyższy, jak wypustki
-		klocek(G + V3(cos(f) * r, y / 2 + 0.02, sin(f) * r), 0.36 * x, y, TAU * r / KRAG * 1.02, -f)
+		local y = (0.16 + 0.07 * poziom) * x * (if i % 2 == 0 then 1 else 2.5) -- co drugi wyższy, jak wypustki
+		klocek(G + V3(cos(f) * r, y / 2 + 0.02, sin(f) * r), 0.36 * x, y, TAU * r / KRAG * 0.6, -f) -- z przerwami: stykające się klocki wyglądały jak gładka rura
 	end
 	-- wstęgi ze schodków owijają się wokół kotka od ziemi w górę; na wyższym poziomie jest ich więcej, są szybsze i wyższe
 	local wys = 2.6 + 0.9 * poziom + 1.4 * buch

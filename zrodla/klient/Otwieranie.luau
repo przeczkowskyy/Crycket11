@@ -440,7 +440,7 @@ local function zbuduj(s)
 		end
 	end
 	s.zar = s.kaps.Zar -- światło w środku kapsuły
-	s.zar.m.Color = s.nic
+	s.zar.m.TextureID, s.zar.m.Material, s.zar.m.Color = "", NEON, s.nic -- z obrazkiem spoin barwa części nie działa
 	s.cienie, s.kregi = {}, {} -- kręgi 1–2: pod bańką i zwierzakiem, dalej fale
 	for i = 1, 2 do s.cienie[i] = kopia(s, "plama", RGB(38, 62, 96)) end
 	for i = 1, 2 + max(1, M.fale) do s.kregi[i] = kopia(s, "krag", s.neon) end

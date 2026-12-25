@@ -434,9 +434,10 @@ local function zestaw(A, OBRAZ, papier) -- papier: zestaw ma drugi obraz w barwa
 	end
 	-- gładki prostokąt na ziemi (studa), bez obrazka i bez boków
 	function Z:gladz(kol, x0, x1, z0, z1, y)
-		local o = O.mp
+		local sk = papier and A.skory[klucz(kol)] -- barwę daje obrazek: barwa wierzchołków zostałaby na papierze
+		local o = if sk then skorka(sk, 2, "b") or skorka(sk, 2, "p") else O.mp
 		local u = V2(o[1] + o[3] / 2, o[2] + o[4] / 2)
-		czworo(self, V3(x0, y, z0), V3(x1, y, z0), V3(x1, y, z1), V3(x0, y, z1), Y, Y, u, u, u, u, kol)
+		czworo(self, V3(x0, y, z0), V3(x1, y, z0), V3(x1, y, z1), V3(x0, y, z1), Y, Y, u, u, u, u, if sk then BIEL else kol)
 		return self
 	end
 	-- sam wierzch płytki leżącej na ziemi: pola, y w studach

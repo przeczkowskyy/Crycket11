@@ -19,7 +19,7 @@ local V3, V2, CF, KOL = Vector3.new, Vector2.new, CFrame.new, Color3.new
 local floor, ceil, min, max, abs, sin = math.floor, math.ceil, math.min, math.max, math.abs, math.sin
 local GLAD, MAT = Enum.Material.SmoothPlastic, Enum.Material.Plaster -- z obrazkiem: tynk nie robi białej plamy od słońca, a deseniu materiału pod obrazkiem nie widać
 local K = {
-	OBRAZ = "rbxassetid://121683791214145", -- C11APixel z assets/manifest.json
+	OBRAZ = "rbxassetid://121683791214145", -- C11APixel, plik leży w odlozone/narzedzia
 	T = 4, G = 4, -- bok pola w studach, pikseli na stud
 	LIMIT = 17000, -- trójkątów na jedną siatkę (Roblox: 20 tys.)
 }

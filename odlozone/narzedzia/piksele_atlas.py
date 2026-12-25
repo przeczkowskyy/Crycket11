@@ -3,7 +3,7 @@
 """Tekstury placu w pixel arcie: jeden atlas rysowany w kodzie (własne wzory, bez cudzych grafik).
 
 python -B narzedzia/piksele_atlas.py [--podglad <plik.png>]
-  → assets/processed/Crycket11/C11APixel.png            (1024 × 1024, każdy piksel powiększony 4 razy bez wygładzania)
+  → odlozone/narzedzia/C11APixel.png            (1024 × 1024, każdy piksel powiększony 4 razy bez wygładzania)
   → zrodla/wspolne/PikseleAtlas.luau          (gdzie w atlasie leży każdy obrazek i jaki ma kształt)
 Potem: tools/asset_wgraj_serie.py C11APixel, a numer obrazu wpisuje się w Piksele.luau.
 
@@ -16,7 +16,7 @@ from PIL import Image
 
 TU = os.path.dirname(os.path.abspath(__file__))
 C11 = os.path.dirname(TU)
-WY = os.path.join(C11, "assets", "processed", "Crycket11", "C11APixel.png")
+WY = os.path.join(TU, "C11APixel.png")
 LUA = os.path.join(C11, "zrodla", "wspolne", "PikseleAtlas.luau")
 S, BOK, G, N = 4, 256, 2, 16  # powiększenie, bok atlasu w pikselach, zapas, bok pola
 

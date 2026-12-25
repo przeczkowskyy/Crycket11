@@ -67,7 +67,7 @@ local function razem(lista)
 	if blad then error(blad, 0) end
 end
 
-function Atak.nowy(rodzic)
+function Atak.nowy(rodzic, bezCzesci) -- bezCzesci: strzał albo obrona, które się nie zbudowały, mogą zostać puste
 	local s = setmetatable({}, Atak)
 	local dom = Instance.new("Folder")
 	dom.Name = "Pojedynek"
@@ -100,7 +100,7 @@ function Atak.nowy(rodzic)
 	for nazwa, modul in { strzal = Strzal, obrona = Obrona } do
 		local f = Instance.new("Folder")
 		f.Name, f.Parent = nazwa, dom
-		table.insert(czesci, function() s[nazwa] = probuj(nazwa .. ".nowy", modul.nowy, f, sc) end)
+		table.insert(czesci, function() s[nazwa] = if bezCzesci then probuj(nazwa .. ".nowy", modul.nowy, f, sc) else modul.nowy(f, sc) end)
 	end
 	razem(czesci)
 	s.cienie = {} -- miękkie cienie na trawie: strzelec, bramkarz, piłka

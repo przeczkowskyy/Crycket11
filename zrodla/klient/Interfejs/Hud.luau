@@ -48,7 +48,7 @@ function H.nowy(gui, swiat)
 	for i = 1, Katalog.PASEK do
 		local b = B.guzik(r, "slot", { Name = "Slot" .. i, Size = UO(56, 56), Visible = false })
 		local ik = B.obraz(b, "bramka_m", { Position = US(0.5, 0.5), ZIndex = 2 })
-		local n = B.napis(b, { Text = tostring(i), Px = 3, Position = UO(9, 10), ZIndex = 3 })
+		local n = B.napis(b, { Text = tostring(i), Px = 3, Szer = 27, Position = UO(9, 10), ZIndex = 3 })
 		s.sloty[i] = { b = b, ik = ik, n = n }
 		B.akcja(s.kLobby, "Slot" .. i, { K[({ "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" })[i]] }, b):Connect(function() s.naSlot(i) end)
 	end
@@ -73,8 +73,8 @@ function H.nowy(gui, swiat)
 	s.fartT = B.napis(f, { Text = "x1.0", Px = 4, Szer = 116, Position = UO(132, 35), ZIndex = 4 })
 	s.fartM = B.napis(f, { Text = "", Px = 3, Szer = 134, Do = "Right", Position = UO(320, 35), ZIndex = 4, TextColor3 = RGB(255, 236, 170) })
 	-- obok, nie pod nim (tam stoi siła bramkarza): mnożnik skilla i o ile szybciej ładują buty
-	s.fartS = B.napis(f, { Text = "", Px = 3, Szer = 230, Do = "Left", ZIndex = 4, TextColor3 = B.ZIELEN })
-	s.fartB = B.ramka(f, { Name = "Tempo", AnchorPoint = V2(0, 0.5), Size = UO(180, 24), Visible = false, ZIndex = 4 })
+	s.fartS = B.napis(f, { Text = "", Px = 3, Szer = 230, Do = "Left", TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4, TextColor3 = B.ZIELEN, BackgroundColor3 = B.ATRAMENT }) -- na ciemnej płytce, bo mały tekst ginął na tle świata
+	s.fartB = B.ramka(f, { Name = "Tempo", AnchorPoint = V2(0, 0.5), Size = UO(180, 24), Visible = false, ZIndex = 4, BackgroundColor3 = B.ATRAMENT, BackgroundTransparency = 0 })
 	B.obraz(s.fartB, "szybkosc_m", { Position = UO(17, 11) })
 	s.fartBT = B.napis(s.fartB, { Text = "", Px = 3, Szer = 160, Do = "Left", Position = UO(38, 12), TextColor3 = B.BLEKIT })
 	s.fartO = f
@@ -89,6 +89,7 @@ function H.nowy(gui, swiat)
 	local d = B.guzik(dom, "BtnHome", { Name = "Dom", Visible = false })
 	s.domO = d
 	B.palec(d)
+	s.domK, s.domKT = B.klawisz(d, "H", { Position = U2(1, -4, 0, 8), ZIndex = 4 })
 	s.domA = B.akcja(s.kBoisko, "Dom", { K.H, K.ButtonB }, d)
 	s.plecak2 = B.akcja(s.kBoisko, "Plecak", { K.Tab, K.ButtonSelect }, e)
 
@@ -152,7 +153,7 @@ function H:uloz()
 	self:_ulozRade()
 	-- na dotyku lewy dolny róg należy do gałki, więc wszystko stoi u góry: na placu niżej, pod szyldem GOALS, na boisku obok wskaźnika szczęścia
 	local gora = if dotyk and lobby then 40 else 4
-	self.monetyO.Position = UO(4, gora)
+	self.monetyO.AnchorPoint, self.monetyO.Position = V2(0, if dotyk then 0 else 1), if dotyk then UO(4, gora) else U2(0, 4, 1, -72) -- na komputerze nad siłą: u góry leżały na szyldach sklepów
 	self.silaO.AnchorPoint, self.silaO.Position = V2(0, if dotyk then 0 else 1), if dotyk then UO(4, gora + 62) else U2(0, 4, 1, -10)
 	self.plecakO.Position = if dotyk then UO(296, gora + 34) else U2(0, 44, 0.5, -10)
 	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 44, 0.5, 84) -- na dotyku pod plecakiem: obok, na tablecie, stykał się ze szczęściem
@@ -218,7 +219,8 @@ end
 function H:_ulozRade() -- jeden wiersz, a gdy się nie mieści (na boisku także obok przycisku strzału), dwa; nad nią zachęta
 	local n = self.radaT
 	local s = B.szer(n.Text, 3) + 12
-	local wolne = self.miejsce - (if self.gdzie == "boisko" then 2 * (self.strzalO.Size.X.Offset + 20) else 24)
+	local boisko = self.gdzie == "boisko"
+	local wolne = self.miejsce - (if not self.dotyk then (if boisko then 480 else 400) elseif boisko then 2 * (self.strzalO.Size.X.Offset + 20) else 24) -- na komputerze po lewej u dołu stoją monety i siła
 	local dwa = s > wolne
 	n.Size = UO(if dwa then min(wolne, s * 0.66) else s, if dwa then 75 else 37.5)
 	n.Position = U2(0.5, 0, 1, -(self.dol or 60) + 6)
@@ -234,6 +236,7 @@ function H:krzycz(tekst, kolor, ile) -- duży napis; za długi na jeden wiersz �
 		return
 	end
 	local n = self.krzykT
+	local nowy = not n.Visible or n.Text ~= tekst -- „LOADING...” przychodzi tu co klatkę, a podskoczyć ma raz
 	n.Text, n.TextColor3, n.Visible = tekst, kolor or B.BIEL, true
 	local wolne = self.miejsce - (if not self.dotyk then 180 elseif self.gdzie == "boisko" then 680 else 510)
 	local px = floor(wolne / (B.szer(tekst, 1) + 4))
@@ -247,7 +250,7 @@ function H:krzycz(tekst, kolor, ile) -- duży napis; za długi na jeden wiersz �
 		B.pismo(n, px) -- grubość obrysu
 		n.Size = UO(s * px, 2 * n.Size.Y.Offset)
 	end
-	B.podskok(n, 0.4)
+	if nowy then B.podskok(n, 0.4) end
 	local nr = (self.krzykNr or 0) + 1
 	self.krzykNr = nr
 	task.delay(ile or 1.3, function() if self.krzykNr == nr then n.Visible = false end end)
@@ -368,6 +371,10 @@ function H:klatka(t, dt)
 			self.silaB = b
 			B.pisz(self.silaT, b)
 		end
+		if self.wskaz and self.slotyO.Visible and t - (self.wskazOd or 0) > 1.4 then -- slot, o którym mówi rada, podskakuje
+			self.wskazOd = t
+			B.podskok(self.sloty[self.wskaz].b, 0.7)
+		end
 		self.awans = self.pasek:klatka(dt) or self.awans
 		local wolne = not (self.zajete and self.zajete()) -- koło próby i „PERFECT! ×2” stoją w tym samym miejscu: awans czeka, aż znikną
 		if self.awans and wolne then
@@ -393,10 +400,13 @@ function H:klatka(t, dt)
 			local szybki = f.tempo > 1.05
 			self.fartS.Text = if f.skill > 1 then "SKILL LUCK x" .. tostring(f.skill) else ""
 			self.fartS.Position = UO(344, if szybki then 20 else 34)
-			self.fartB.Visible, self.fartB.Position = szybki, UO(340, if f.skill > 1 then 50 else 34)
+			self.fartS.Size, self.fartS.BackgroundTransparency = UO(B.szer(self.fartS.Text, 3) + 16, 37.5), if f.skill > 1 then 0 else 1
+			self.fartB.Visible, self.fartB.Position = szybki, UO(344, if f.skill > 1 then 50 else 34)
 			if szybki then self.fartBT.Text = H.mnoznik(f.tempo) .. " FAST" end
+			self.fartB.Size = UO(B.szer(self.fartBT.Text, 3) + 46, 24)
 		end
-		self.fartO.Position = U2(0.5, 0, 0, if u >= 0.999 then 4 + 2 * sin(t * 9) else 2) -- pełny lekko podskakuje
+		local gora = (self.gui.AbsolutePosition.Y - self.swiat.AbsolutePosition.Y) * self.miejsce / max(1, self.gui.AbsoluteSize.X) -- wchodzi w pasek Robloxa (na środku nic tam nie ma), bo niżej zasłaniał siłę bramkarza
+		self.fartO.Position = U2(0.5, 0, 0, (if u >= 0.999 then 4 + 2 * sin(t * 9) else 2) - gora) -- pełny lekko podskakuje
 	end
 	local pod = 0 -- pod „LEVEL 2!” i „PERFECT!” cyferka staje, bo złote „+8” na napisie czytało się „LEVEL 82!”
 	for _, n in self.napisy do
@@ -427,8 +437,10 @@ function H:sterowanie(dotyk, pad)
 	self.dotyk, self.pad = dotyk, pad
 	self.zachK.Visible, self.strzalK.Visible, self.plecakK.Visible = not dotyk, not dotyk, not dotyk and not pad
 	self.zachKT.Text, self.strzalKT.Text = if pad then "X" else "E", if pad then "X" else "E"
+	self.domK.Visible, self.domKT.Text = not dotyk, if pad then "B" else "H"
 	self:_ulozZachete()
-	for _, x in self.sloty do x.n.Visible = not dotyk end
+	for i, x in self.sloty do x.n.Visible = not dotyk and (not pad or i == 1) end -- na padzie trenuje Y, a notatniki bierze się z plecaka
+	self.sloty[1].n.Text = if pad then "Y" else "1"
 	self:uloz()
 end
 return H

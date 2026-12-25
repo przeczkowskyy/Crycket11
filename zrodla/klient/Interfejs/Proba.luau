@@ -370,8 +370,7 @@ function P:_znaczek(t)
 	if not a.o.Visible then return end
 	a.sk.Scale = 1 + 0.3 * exp(-8 * (t - self.puls))
 	a.p.ustaw(self.podw / Q.podwojne)
-	-- na dotyku zaraz za liczbą, a na dole ekranu nad nią: obok zaczynają się sloty
-	a.o.Position = if hud.dotyk then UO(112 + B.szer(hud.silaT.Text, 4), 39) else UO(106, -24)
+	a.o.Position = UO(112 + B.szer(hud.silaT.Text, 4), 39) -- zaraz za liczbą
 end
 function P:klatka(t, wolno)
 	self.t, self.wolno = t, wolno

@@ -183,7 +183,7 @@ local function odmowa(powod, ...) local ok, w = a(...) spr(ok == false and w == 
 rowne(s.bramka, "bramka01", "bramka na start") rowne(s.but, false, "bez butów") rowne(s.skill, "zwykly", "bez skilla") rowne(s.strefa, false, "w lobby")
 rowne(W.silaRazem(s), 0, "siła na start") rowne(W.szybkosc(s), 17, "szybkość na start") rowne(W.zaKopniecie(s), 1, "+1 za kopnięcie")
 odmowa("Unknown action", "proba", { monety = 1e9 }) odmowa("Unknown action", "__index") odmowa("Unknown action", nil) odmowa("Unknown action", {})
-odmowa("Not enough coins", "kup", "buty", "but01") odmowa("Already owned", "kup", "bramki", "bramka01") odmowa("Bad request", "kup", "buty", "bramka01") odmowa("Bad request", "kup", "robux", "but01")
+odmowa("Not enough paws", "kup", "buty", "but01") odmowa("Already owned", "kup", "bramki", "bramka01") odmowa("Bad request", "kup", "buty", "bramka01") odmowa("Bad request", "kup", "robux", "but01")
 odmowa("Not owned", "zaloz", "buty", "but01") odmowa("Not owned", "zaloz", "skille", "smok") odmowa("No notebook here", "otworzNotatnik", 1)
 odmowa("Enter a zone first", "strzal", 3) odmowa("Bad request", "strefa", "ksiezyc")
 for _, x in niespodzianki() do
@@ -507,7 +507,7 @@ a("proba", { pet = { "krolik" }, ile = 9 }) a("proba", { pet = { "jelen", "gold"
 rowne(#s.zagroda, 10, "zagroda pełna") rowne(#s.plecak, 1, "nadmiar w plecaku")
 rowne(s.dochod, 9 * W.dochod("krolik") + W.dochod("jelen", "gold", "big"), "dochód")
 local smok = s.plecak[1].uid
-odmowa("The pen is full", "zagroda", "wstaw", smok) odmowa("Already in the pen", "zagroda", "wstaw", s.zagroda[1].uid) odmowa("Already in the backpack", "zagroda", "zdejmij", smok) odmowa("Not owned", "zagroda", "sprzedaj", 999)
+odmowa("The pen is full", "zagroda", "wstaw", smok) odmowa("Already in the pen", "zagroda", "wstaw", s.zagroda[1].uid) odmowa("Already in your bag", "zagroda", "zdejmij", smok) odmowa("Not owned", "zagroda", "sprzedaj", 999)
 spr(a("zagroda", "zdejmij", s.zagroda[1].uid) and a("zagroda", "wstaw", smok) and #s.zagroda == 10 and #s.plecak == 1, "zamiana")
 rowne(s.dochod, 8 * W.dochod("krolik") + W.dochod("jelen", "gold", "big") + W.dochod("smoczek"), "dochód po zamianie")
 a("proba", { pet = { "owca" } })
@@ -533,9 +533,9 @@ spr(w.gol and w.pet.id == "sfinks" and w.pet.wariant == "diamond" and w.pet.nowy
 ---------------------------------------------------------------- powiększanie zagrody za monety
 g, t = nowy(false), 0
 s = g.stan
-odmowa("Not enough coins", "zagroda", "powieksz")
+odmowa("Not enough paws", "zagroda", "powieksz")
 s.monety = W.cenaMiejsca(5) - 1
-odmowa("Not enough coins", "zagroda", "powieksz")
+odmowa("Not enough paws", "zagroda", "powieksz")
 spr(s.miejsca == 5 and s.monety == W.cenaMiejsca(5) - 1, "odmowa nic nie zabiera")
 for _, x in { "krolik", "krolik", "krolik", "krolik", "krolik", "kaczka", "lis", "kaczka" } do Stan.dodajZwierzaka(g, x, "zwykly", "normal") end
 spr(#s.zagroda == 5 and #s.plecak == 3, "pięć w zagrodzie, reszta w plecaku")
@@ -546,7 +546,7 @@ spr(ok and w.miejsca == 6 and w.dochod == s.dochod and s.miejsca == 6 and s.mone
 spr(#s.zagroda == 6 and s.zagroda[6].id == "lis" and #s.plecak == 2 and s.dochod == 5 * W.dochod("krolik") + W.dochod("lis"), "wolne miejsce bierze najlepszy z plecaka")
 local zm = Stan.zmienione(g)
 spr(zm.miejsca == 6 and zm.monety == 0 and #zm.zagroda == 6 and #zm.plecak == 2 and zm.dochod == s.dochod, "zmiany idą do klienta")
-odmowa("Not enough coins", "zagroda", "powieksz")
+odmowa("Not enough paws", "zagroda", "powieksz")
 s.monety = W.cenaMiejsca(6)
 a("zagroda", "powieksz")
 rowne(s.zagroda[7].uid, 6, "z dwóch takich samych starszy")

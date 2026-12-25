@@ -237,8 +237,10 @@ function Mix.czesc(dane, kosc)
 				for q = 1, 3 do v[ile + q], n[ile + q], c[ile + q], uv[ile + q] = p[q], N, if d.neon then E(kol) else kol, if d.gladka then Cegielki.GLADKO else Cegielki.uv(p[q] + od, N, dane.krok) end
 				table.insert(tr, { ile + 1, ile + 2, ile + 3 })
 			end
-			w[nazwa] = Cegielki.siatka(v, n, c, tr, uv, { neon = d.neon })
-			return w[nazwa]
+			local ok, m = pcall(Cegielki.siatka, v, n, c, tr, uv, { neon = d.neon })
+			w[nazwa] = if ok then m else nil
+			if not ok then error(m, 0) end
+			return m
 		end
 	end
 	error("rzeźba nie ma kości " .. nazwa)

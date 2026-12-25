@@ -25,6 +25,17 @@ local function zKostek(dane, d, od) -- od: staw kości, żeby spoiny szły przez
 	end
 	return Cegielki.siatka(v, n, c, tr, uv, { neon = d.neon })
 end
+local function zbuduj(dane)
+	local w, staw = {}, {}
+	for _, k in dane.kosci or {} do staw[k[1]] = Vector3.new(k[3], k[4], k[5]) end
+	for _, d in dane.siatki do
+		local m = zKostek(dane, d, staw[d.kosc] or Vector3.zero)
+		if d.neon then m.Color = Color3.fromRGB(205, 205, 210) end
+		m.Name = d.kosc or "Czesc"
+		table.insert(w, { m = m, kosc = d.kosc, neon = d.neon })
+	end
+	return w
+end
 local function wzor(dane)
 	local w = wzory[dane]
 	while w == "budowa" do
@@ -33,17 +44,10 @@ local function wzor(dane)
 	end
 	if w then return w end
 	wzory[dane] = "budowa"
-	w = {}
-	local staw = {}
-	for _, k in dane.kosci or {} do staw[k[1]] = Vector3.new(k[3], k[4], k[5]) end
-	for _, d in dane.siatki do
-		local m = zKostek(dane, d, staw[d.kosc] or Vector3.zero)
-		if d.neon then m.Color = Color3.fromRGB(205, 205, 210) end
-		m.Name = d.kosc or "Czesc"
-		table.insert(w, { m = m, kosc = d.kosc, neon = d.neon })
-	end
-	wzory[dane] = w
-	return w
+	local ok, x = pcall(zbuduj, dane)
+	wzory[dane] = if ok then x else nil -- po błędzie następny spróbuje jeszcze raz, zamiast czekać bez końca
+	if not ok then error(x, 0) end
+	return x
 end
 
 function M.przygotuj(dane) wzor(dane) end -- buduje kształt z wyprzedzeniem (oddaje klatki, gdy ktoś już go buduje)

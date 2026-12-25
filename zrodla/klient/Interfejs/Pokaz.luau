@@ -33,7 +33,7 @@ function P.nowy(gui, swiat)
 	s.kapTab = B.obraz(s.kapO, "tablK", { Name = "Tablica", Position = U2(0.5, 0, 0, 98), Size = UO(400, 72) })
 	s.kapN = B.napis(s.kapTab, { Name = "Nazwa", Px = 5, Szer = 440, Obrys = 0, ZIndex = 2 })
 	s.kapWar = B.napis(s.kapTab, { Name = "Wariant", Px = 3, Szer = 440, Position = UO(248, 32), Obrys = 0, ZIndex = 2 }) -- mały wiersz nad nazwą: wielkość i wariant
-	s.kapD = B.napis(s.kapO, { Px = 4, Szer = 640, Position = U2(0.5, 0, 0, 152), TextColor3 = B.ZIELEN })
+	s.kapD = B.napis(s.kapO, { Px = 4, Szer = 640, Position = U2(0.5, 0, 0, 152), TextColor3 = B.ZIELEN, BackgroundColor3 = B.ATRAMENT, BackgroundTransparency = 0, Visible = false, ZIndex = 0 }) -- na ciemnej płytce wsuniętej pod tablicę
 	s.kapW = B.obraz(s.kapO, "guzG", { Name = "Nowy", Size = UO(120, 56), Visible = false, ZIndex = 3 })
 	B.napis(s.kapW, { Text = "NEW!", Px = 4, Position = US(0.5, 0.53) })
 	s.kapSk = B.nowy("UIScale", {}, s.kapT)
@@ -164,7 +164,7 @@ function P:kapsula(co, dane, strefa)
 	self.kapT.Text, self.kapT.TextColor3 = Wzory.napisSzansy(n):upper(), if strefa then barwaSzansy(strefa, n) else B.BIEL
 	if co == "licznik" then return end
 	if co == "tasma" then -- pod liczbą nic: w bańce jest pytajnik i sylwetka
-		self.kapTab.Visible, self.kapD.Text, self.kapW.Visible = false, "", false
+		self.kapTab.Visible, self.kapD.Visible, self.kapW.Visible = false, false, false
 		self.kapSk.Scale = 1.10
 		self.kapPuls = os.clock()
 	else
@@ -177,6 +177,7 @@ function P:kapsula(co, dane, strefa)
 		B.dajObraz(self.kapTab, "tablK")
 		self.kapD.Position = U2(0.5, 0, 0, if d ~= "" then 176 else 152)
 		B.pisz(self.kapD, "+" .. Liczby.skrot(dane.dochod) .. " PAWS / SEC")
+		self.kapD.Visible, self.kapD.Size = true, UO(B.szer(self.kapD.Text, 4) + 28, 50)
 		self.kapW.Visible = false
 		self.kapW.Position = U2(0.5, B.szer(self.kapT.Text, 8) / 2 + 76, 0, 32) -- tuż za liczbą; na końcu nazwy zasłaniało jej litery
 		local nr = (self.kapNr or 0) + 1

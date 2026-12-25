@@ -80,7 +80,7 @@ function A.nowy(gui, f)
 
 	-- PLAY: skill, bramkarz i wynik, zwierzak
 	local pokaz = s.strony.pokaz
-	B.rowny(pokaz, { Text = "ANIMATIONS HERE GIVE NO REWARDS", Px = 3, Do = "Left", Position = UO(372, 82), ZIndex = 3, TextColor3 = B.SZARY })
+	B.rowny(pokaz, { Text = "ONLY THE NOTEBOOK GIVES REWARDS", Px = 3, Do = "Left", Position = UO(372, 82), ZIndex = 3, TextColor3 = B.SZARY })
 	B.obraz(pokaz, "blyskawica", { Position = UO(72, 130), ZIndex = 3 })
 	s.skille = {}
 	for i, k in Katalog.SKILLE do

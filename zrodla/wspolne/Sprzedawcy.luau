@@ -51,12 +51,16 @@ function M.nowy(dom, kl, id)
 	local st, barwy = KOTY[id], table.clone(DaneKota.barwy)
 	barwy[1], barwy[2], barwy[3], barwy[7], barwy[8], barwy[9] = st.futro, st.pregi, st.jasne, st.ucho, st.stroj, st.dodatki
 	barwy[12], barwy[13], barwy[14] = st.szal[1], st.szal[2], st.brwi
-	local p
+	local p, blad
 	local stara = Postac.SKALA
 	Postac.SKALA = stara * WIEKSZY -- skala jest czytana od razu, na początku budowy, więc zaraz wraca zwykła
-	task.spawn(function() p = Postac.nowa({ kosci = DaneKota.kosci, siatki = DaneKota.siatki, barwy = barwy, bez = ZA_LADA }, dom, false) end)
+	task.spawn(function()
+		local ok, x = pcall(Postac.nowa, { kosci = DaneKota.kosci, siatki = DaneKota.siatki, barwy = barwy, bez = ZA_LADA }, dom, false)
+		if ok then p = x else blad = x end
+	end)
 	Postac.SKALA = stara
-	while not p do task.wait() end
+	while not p and not blad do task.wait() end
+	if blad then error(blad, 0) end
 	p.cien.Transparency = 1
 	for _, o in p.oczy do o.lid.Color = Color3.fromHex(st.futro) end
 	-- nakrycie głowy chodzi razem z kotkiem, więc wypada z listy nieruchomych części placu

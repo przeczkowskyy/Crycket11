@@ -314,7 +314,8 @@ function S:_ozdoby(kot, i)
 	local V3 = Vector3.new
 	w.kreska = kostka(d, V3(0.7, 1.4, 0.7), "FF5A48", true) -- wykrzyknik z klocków, obrócony razem z kotkiem
 	w.kropka = kostka(d, V3(0.7, 0.7, 0.7), "FF5A48", true)
-	w.pas = kostka(d, V3(1.8, 0.05, 4), "FF7A5C", true) -- pas na murawie: tędy pojedzie wślizg
+	w.pas = {} -- pas na murawie z płytek: tędy pojedzie wślizg
+	for j = 1, 6 do w.pas[j] = kostka(d, V3(1.7, 0.05, 1), "FF5A48", true) end
 	for j = 1, 8 do w.kur[j] = { p = kostka(d, V3(0.5, 0.5, 0.5), if j % 2 == 0 then "FFEED0" else "FFFCF4"), od = -9 } end
 	for j = 1, 3 do w.gw[j] = kostka(d, V3(0.36, 0.36, 0.36), if j == 2 then "9FE8FF" else "FFD35A", true) end
 	kot:pokaz(self.widac, d)
@@ -382,16 +383,18 @@ function S:_rysuj(w, k, t, dt, g)
 		w.kreska.Size, w.kreska.CFrame = V3(0.7, 1.4, 0.7) * zn, gora * CF(0, zn, 0)
 		w.kropka.Size, w.kropka.CFrame = V3(0.7, 0.7, 0.7) * zn, gora * CF(0, -0.35 * zn, 0)
 	end
-	-- pas na murawie w kierunku wślizgu
+	-- pas na murawie w kierunku wślizgu: pełne płytki wyskakują jedna za drugą, a na koniec maleją (nic nie prześwituje)
 	local P = self.u.P
 	local droga = P.wslizg * P.slizg * 0.78 + 1.5
 	local kr = if s == "znak" then min(1, e / 0.12) elseif jedzie then 1 - min(1, e / 0.25) else 0
-	w.pas.Transparency = if kr > 0.02 then 1 - 0.42 * kr else 1
-	if kr > 0.02 then
-		local ile = droga * (if s == "znak" then 0.35 + 0.65 * min(1, e / P.celuje) else 1)
-		local kier = CFrame.lookAlong(Vector3.zero, V3(k.sx, 0, k.sz))
-		w.pas.Size = V3(1.7, 0.05, ile)
-		w.pas.CFrame = C * CF(k.x, 0.07, k.z) * kier * CF(0, 0, -ile / 2 - 1)
+	local ile, krok = droga * (if s == "znak" then 0.35 + 0.65 * min(1, e / P.celuje) else 1), droga / #w.pas
+	for j, p in w.pas do
+		local widac = kr > 0.02 and (j - 0.5) * krok < ile
+		p.Transparency = if widac then 0 else 1
+		if widac then
+			p.Size = V3(1.7 * kr, 0.05, 0.65 * krok * kr)
+			p.CFrame = C * CF(k.x, 0.07, k.z) * CFrame.lookAlong(Vector3.zero, V3(k.sx, 0, k.sz)) * CF(0, 0, -(j - 0.5) * krok - 1)
+		end
 	end
 	-- kurz spod wślizgu i przy biegu
 	w.kurOd -= dt

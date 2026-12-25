@@ -23,23 +23,42 @@ function S.zloz(atak, obrona, gol)
 	end
 	return m
 end
+-- Skrypt modułu trzyma to, co zwrócił, a jego funkcje trzymają skrypt, więc usunięty klon nigdy nie znikał z pamięci: ok. 4 MB na każdą parę
+-- (pomiar w Play 25.12.2026). Pusta tabela rozrywa to koło. Nic z tej pary nie może już potem zagrać.
+local function zapomnij(klon) -- oddaje klatki
+	local moduly = { klon }
+	for _, x in klon:GetDescendants() do if x:IsA("ModuleScript") then table.insert(moduly, x) end end
+	for _, x in moduly do
+		local ok, w = pcall(require, x)
+		if ok and type(w) == "table" and not table.isfrozen(w) then table.clear(w) end
+		task.wait()
+	end
+	klon:Destroy()
+end
 -- Buduje skill (trwa kilka sekund, oddaje klatki). Zwraca { modul, stan, klon, tempo }.
 -- silaA, silaO: prawdziwa siła gracza i bramkarza, od nich zaczyna się i na nich kończy odliczanie na planszach (bez nich: liczby pokazowe).
 -- tempo: Tempo.luau tej pary, czyli czas gry → czas sceny (`modul.ujecie/ustaw` dostają `tempo.scena(g)`).
-function S.zbuduj(atak, obrona, gol, silaA, silaO)
+function S.zbuduj(atak, obrona, gol, silaA, silaO, bezCzesci)
 	local m = S.zloz(atak, obrona, gol)
-	for _, pocz in { "Czas", "Klocki", "Napisy", "Dane", "Siatki" } do -- duże pliki wczytują się po jednym na klatkę
-		for _, x in m:GetChildren() do
-			if x.Name:sub(1, #pocz) == pocz then
-				require(x)
-				task.wait()
+	local ok, para = pcall(function()
+		for _, pocz in { "Czas", "Klocki", "Napisy", "Dane", "Siatki" } do -- duże pliki wczytują się po jednym na klatkę
+			for _, x in m:GetChildren() do
+				if x.Name:sub(1, #pocz) == pocz then
+					require(x)
+					task.wait()
+				end
 			end
 		end
+		local modul = require(m)
+		if silaA and silaO then modul.sily(silaA, silaO) end
+		local stan = modul.nowy(nil, bezCzesci)
+		return { modul = modul, stan = stan, klon = m, atak = atak, obrona = obrona, gol = gol, tempo = require(m.Tempo) }
+	end)
+	if not ok then -- nieudana próba też oddaje pamięć
+		zapomnij(m)
+		error(para, 0)
 	end
-	local modul = require(m)
-	if silaA and silaO then modul.sily(silaA, silaO) end
-	local stan = modul.nowy(nil)
-	return { modul = modul, stan = stan, klon = m, atak = atak, obrona = obrona, gol = gol, tempo = require(m.Tempo) }
+	return para
 end
 -- Inne liczby w gotowej parze (gracz zdążył potrenować, zanim strzelił): wystarczy zawołać przed kopnięciem.
 function S.sily(para, silaA, silaO) para.modul.sily(silaA, silaO) end
@@ -63,15 +82,6 @@ function S.zwolnij(para) -- po kawałku, żeby gra nie stanęła
 		if i % 40 == 0 then task.wait() end
 	end
 	para.stan:usun()
-	-- Skrypt modułu trzyma to, co zwrócił, a jego funkcje trzymają skrypt, więc usunięty klon nigdy nie znikał z pamięci: ok. 4 MB na każdą parę
-	-- (pomiar w Play 25.12.2026). Pusta tabela rozrywa to koło. Nic z tej pary nie może już potem zagrać.
-	local moduly = { para.klon }
-	for _, x in para.klon:GetDescendants() do if x:IsA("ModuleScript") then table.insert(moduly, x) end end
-	for _, x in moduly do
-		local ok, w = pcall(require, x)
-		if ok and type(w) == "table" and not table.isfrozen(w) then table.clear(w) end
-		task.wait()
-	end
-	para.klon:Destroy()
+	zapomnij(para.klon)
 end
 return S

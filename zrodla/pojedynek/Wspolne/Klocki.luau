@@ -142,7 +142,13 @@ function Klocki.czesc(em, material, przezr, zywa)
 	else
 		-- Limit pamięci EditableMesh u gracza jest mały (w Studio w Edit nie działa, więc błąd widać dopiero w Play).
 		-- Siatka, która się nie zmienia, przechodzi na zwykłą zawartość, a edytowalna kopia jest zwalniana.
-		local wynik, zawartosc = AssetService:CreateDataModelContentAsync(Content.fromObject(em))
+		local wynik, zawartosc
+		for i = 1, 6 do -- brak pamięci mija po sprzątaniu, a jedna nieudana siatka zatrzymuje start gry albo cały skill
+			wynik, zawartosc = AssetService:CreateDataModelContentAsync(Content.fromObject(em))
+			if wynik == Enum.CreateContentResult.Success then break end
+			otwarte[em] = os.clock()
+			task.wait(0.25 * i)
+		end
 		otwarte[em] = nil
 		assert(wynik == Enum.CreateContentResult.Success, "siatka: " .. tostring(wynik))
 		em:Destroy()
@@ -330,7 +336,9 @@ function Klocki.wzor(nazwa)
 	while wzory[nazwa] == "budowa" do task.wait() end
 	if not wzory[nazwa] then
 		wzory[nazwa] = "budowa"
-		wzory[nazwa] = BUDUJ[nazwa]()
+		local ok, x = pcall(BUDUJ[nazwa])
+		wzory[nazwa] = if ok then x else nil -- po błędzie następny spróbuje jeszcze raz, zamiast czekać bez końca
+		if not ok then error(x, 0) end
 	end
 	return wzory[nazwa]
 end

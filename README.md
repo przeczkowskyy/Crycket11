@@ -14,7 +14,7 @@ Otwórz `Crycket11.rbxl` w Studio i naciśnij Play.
 | weź notatnik do łapki | 2–9 | z plecaka: HOLD | slot z notatnikiem |
 | otwórz sklep albo trzymany notatnik | E | X | zielony przycisk |
 | plecak: skille, notatniki, buty, bramki, zwierzaki | Tab | Select | plecak |
-| wejście do strefy | wejdź w bramę | wejdź w bramę | wejdź w bramę |
+| wejście na boisko | biegnij prosto przed siebie: łąka, za nią pustynia, za nią candy | to samo | to samo |
 | strzał | E | X | SHOOT |
 | pominięcie animacji albo losowania | Q | B | SKIP |
 | powrót do lobby | H | B | domek |

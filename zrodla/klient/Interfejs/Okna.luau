@@ -93,7 +93,7 @@ end
 ---------------------------------------------------------------- co jest na kartach
 local function kolorNr(i) return Katalog.KOLORY[(ceil(i / 3) - 1) % #Katalog.KOLORY + 1] end
 local function opisButa(b)
-	local o = { { "szybkosc_m", "+" .. b.szybkosc .. "%" } }
+	local o = { { "szybkosc_m", "+" .. b.szybkosc .. "% SPEED" } }
 	if b.sila > 1 then table.insert(o, { "kop_m", "x" .. tostring(b.sila) }) end
 	return o
 end
@@ -140,7 +140,8 @@ function O:_sklepNotesow()
 			klik = function()
 				if self.st.monety < n.cena then return false, self:brakuje(n.cena) end
 				local ok, w = self.f.akcja("kup", "notatniki", n.id)
-				if ok then self:powiedz("Added! Hold it and press E to open", B.ZIELEN) end
+				local p = UserInputService.PreferredInput
+				if ok then self:powiedz(if p == Enum.PreferredInput.Touch then "Added! Close this and tap it" elseif p == Enum.PreferredInput.Gamepad then "Added! Hold it from your bag" else "Added! Close this, press 2", B.ZIELEN) end
 				return ok, w
 			end,
 		})
@@ -357,17 +358,21 @@ function OPIS.notesy(s, w)
 		B.rowny(s.info, { Text = x[2], Px = 3, Position = UO(px, py + 28), ZIndex = 3 })
 	end
 	s:_guzik({ Name = "Guzik", Tekst = "HOLD", Barwa = "G" }, SR, 256, function()
-		s:zamknij()
-		s.f.trzymaj(w.id)
-		return true
+		local ok, powod = s.f.trzymaj(w.id)
+		if ok ~= false then s:zamknij() end
+		return ok, powod
 	end)
 end
 function OPIS.buty(s, w)
 	local op = { { "szybkosc", "+" .. w.b.szybkosc .. "% SPEED" }, { "koniczyna", "FASTER LUCK" } }
 	local trzy = w.b.sila > 1 -- trzy wiersze: wszystko wyżej i ciaśniej
 	if trzy then table.insert(op, { "kop", "x" .. tostring(w.b.sila) .. " POWER" }) end
-	s:_glowa(w.b.nazwa:upper())
-	if trzy then s.info.Nazwa.Position = UO(SR, 27) end
+	local n = w.b.nazwa:upper()
+	if trzy then -- nazwa zawsze w jednym wierszu: drugi wchodził pod kafelek
+		B.rowny(s.info, { Name = "Nazwa", Text = n, Px = pxDo(n, PANEL - 20, true), Szer = PANEL - 8, Grube = true, Position = UO(SR, 27), ZIndex = 2 })
+	else
+		s:_glowa(n)
+	end
 	s:_kafel(w, SR, if trzy then 96 else 112)
 	s:_wiersze(SR, if trzy then 158 else 180, if trzy then 27 else 32, PANEL - 16, op)
 	return "buty"
@@ -385,7 +390,16 @@ function OPIS.pety(s, w)
 	s:_kafel(w, 62, 112)
 	s:_wiersze(214, 94, 36, 194, { { nil, "+" .. skrot(p.dochod) .. "/s", B.ZIELEN }, { nil, Wzory.napisSzansy(Wzory.szansa(p.id, p.wariant, p.rozmiar)):upper(), B.ZLOTO } })
 	s:_guzik({ Name = "Guzik", Tekst = if w.z then "TAKE OUT" else "TO PEN", Barwa = if w.z then "F" else "G" }, SR, 192, function() return s.f.akcja("zagroda", if w.z then "zdejmij" else "wstaw", p.uid) end)
-	s:_guzik({ Name = "Sprzedaj", Tekst = "SELL", Barwa = "O" }, SR, 256, function() return s.f.akcja("zagroda", "sprzedaj", p.uid) end, Wzory.cenaSprzedazy(p))
+	local pewny = -9 -- epicki i legendarny zwierzak idzie dopiero po drugim stuknięciu, bo palec łatwo zjeżdża tu z TO PEN
+	local b = s:_guzik({ Name = "Sprzedaj", Tekst = "SELL", Barwa = "O" }, SR, 256, function()
+		if Wzory.klasa(p.id, p.wariant, p.rozmiar) >= 4 and os.clock() - pewny > 2 then
+			pewny = os.clock()
+			s:powiedz("Sell it? Press SELL again", B.ZLOTO)
+			return true
+		end
+		return s.f.akcja("zagroda", "sprzedaj", p.uid)
+	end, Wzory.cenaSprzedazy(p))
+	b.Palec.Position = U2(0.5, 0, 0.5, 7) -- niżej, żeby nie wchodziło na pole TO PEN
 end
 function O:_zagroda() -- pole pod kafelkami zwierzaków: ile ich jest w zagrodzie, najlepsze jednym przyciskiem, nowe miejsce
 	local st = self.st

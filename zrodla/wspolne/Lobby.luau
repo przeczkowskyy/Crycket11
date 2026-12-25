@@ -638,14 +638,21 @@ local function krag(z, kol, znak, r, obr) -- r: zasięg z LobbyDane, pierścień
 	end, nil, lezy * CF(0, -n / 2 - 0.75, 0), { w = 2 * n + 3, h = 2 * n + 3, gr = 0, boki = false, n = GORA })
 	z.w = ""
 end
-local function zaslona(w) -- spokojna poświata nad pierścieniem (promień 4, dla r = 3.4): trzy niskie stopnie
-	local s = w("swiatlo", SWIATLO, NEON, 0.02)
+local function zaslona(w) -- spokojna poświata nad pierścieniem (promień 4, dla r = 3.4): trzy niskie stopnie, dookoła po tych samych schodkach co pierścień
+	local s, m, kr = w("swiatlo", SWIATLO, NEON, 0.02), 9, {}
+	local function bok(j) return floor(sqrt(m * m - (j + 0.5) ^ 2) + 0.5) end
+	for j = -m, m - 1 do
+		table.insert(kr, { bok(j), j })
+		table.insert(kr, { bok(j), j + 1 })
+	end
+	for j = m - 1, -m, -1 do
+		table.insert(kr, { -bok(j), j + 1 })
+		table.insert(kr, { -bok(j), j })
+	end
+	table.insert(kr, kr[1])
 	for i, a in { 0.46, 0.28, 0.13 } do
 		local d, g = {}, {}
-		for e = 0, 20 do
-			local x, q = 4 * math.cos(e / 20 * TAU), 4 * sin(e / 20 * TAU)
-			d[e + 1], g[e + 1] = V3(x, 0.1 + 0.5 * (i - 1), q), V3(x, 0.1 + 0.5 * i, q)
-		end
+		for e, p in kr do d[e], g[e] = V3(p[1] / 2, 0.1 + 0.5 * (i - 1), p[2] / 2), V3(p[1] / 2, 0.1 + 0.5 * i, p[2] / 2) end
 		s:krycie(a, a):plachta(CF(), { d, g })
 	end
 end
@@ -893,7 +900,8 @@ function M.nowe(rodzic)
 	table.insert(s.odlacz, Swiat.dodaj(function() if s.t then s:_ruchy() end end)) -- ruchome ozdoby w tej samej chwili ruchu, bez mrugnięcia
 	Mi.oddech()
 	for id, cz in s.czesci do
-		local sp = Sprzedawcy.nowy(dom, k, id)
+		local ok, sp = pcall(Sprzedawcy.nowy, dom, k, id)
+		if not ok then warn("Sprzedawca " .. id .. ": " .. tostring(sp)) continue end -- sklep działa też bez sprzedawcy
 		table.move(sp.czesci, 1, #sp.czesci, #cz + 1, cz) -- przezroczyścieje razem ze sklepem
 		table.insert(s.odlacz, Swiat.dodaj(sp.p.dom))
 		s.koty[id] = sp

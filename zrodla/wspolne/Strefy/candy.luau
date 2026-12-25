@@ -18,7 +18,7 @@ local st = {
 	Mi = Mi, ziemia = RGB(170, 144, 232), cien = RGB(110, 40, 92), linie = RGB(255, 253, 250), biel = S.biel, flaga = S.jagoda,
 	odmiany = { ziemia = { "ziemia1", "ziemia1", "ziemia1", "ziemia2", "ziemia2", "posypka" }, plac = { "droga" } },
 	trybuna = { S.piernik, S.wafel },
-	sciezka = { S.malina, RGB(255, 140, 190) }, szyld = { y = 13.2, z = -3, rama = S.lila, rama2 = S.zloto },
+	sciezka = { S.malina, S.roz }, szyld = { y = 13.2, z = -3, rama = S.lila, rama2 = S.zloto },
 }
 function st.pole(x, z) -- przed tortem plac z płytek lukrowych
 	return if z < -54 and max(abs(x) / 1.7, abs(z + 65)) < 13 then "plac" else "ziemia"

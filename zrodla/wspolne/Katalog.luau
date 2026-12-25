@@ -1,5 +1,5 @@
 -- Wszystko, co można kupić, wylosować i pokonać. `id` są stałe (używają ich modele, grafiki i zapis gracza); liczby stroi balans.
--- Kolejność butów, bramek i zwierzaków jest taka jak na arkuszach wzorów (Sejf/Technika/Umowa agentów.md).
+-- Kolejność butów, bramek i zwierzaków to kolejność w sklepach i w plecaku. Ikony rysuje narzedzia/mix/ui.py, które ma własne listy tych samych `id`.
 local RGB = Color3.fromRGB
 local K = {}
 

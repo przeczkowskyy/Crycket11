@@ -33,7 +33,7 @@ Osobna gra na Roblox (Paweł, od 24.12.2026). Od 25.12.2026 ma własny folder i 
 - Po wgraniu zmian zapisz plik gry. `.rbxl` jest lokalny; odtworzy go `rojo build . -o Crycket11.rbxl`.
 
 ## Zasady kodu
-- **Przed commitem:** `python -B narzedzia/sprawdz.py --testy` (składnia, serwer, ekran, próba, kapsuła, zagrody; ok. 35 s).
+- **Przed commitem:** `python -B narzedzia/sprawdz.py --testy` (składnia, serwer, ekran, próba, kapsuła, zagrody, skille, świat; ok. 45 s).
 - **Wygląd:** styl MIX, zasady i limity w `Sejf/Wygląd/Styl MIX.md`. Modele kotków zostają bez zmian. Zanim wgrasz do Studio, obejrzyj zmianę w podglądzie (`narzedzia/podglad/podglad_{strefy,placu,modeli,gry,ekranu,kapsuly,notatnik}.py`).
 - Liczby gry tylko w `zrodla/wspolne/Katalog.luau`. Duże liczby na ekranie zawsze ze skrótem K, M, B (`Liczby.skrot`).
 - Nowa siatka tylko przez `L.siatka()`: u gracza działa naraz najwyżej 8 edytowalnych siatek, a w Edit tego limitu nie widać.
