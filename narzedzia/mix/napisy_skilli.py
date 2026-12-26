@@ -20,6 +20,7 @@ SKILLE = {  # id: (folder, znaki, czytanie angielskiej nazwy, słowo 1, słowo 2
     "pryzmat": ("Ataki", "虹晶突破", "プリズム・オーバードライブ", "PRISM", "OVERDRIVE"),
     "feniks": ("Ataki", "不死鳳凰", "フェニックス・フレア", "PHOENIX", "FLARE"),
     "lew": ("Ataki", "獅子新星", "スーパーノヴァ・ライオン", "SUPERNOVA", "LION"),
+    "otchlan": ("Ataki", "星海鯨跳", "アビス・ブレイカー", "ABYSS", "BREAKER"),  # morze gwiazd, skok wieloryba
     "paszcza": ("Obrony", "溶岩獣口", "マグマ・モウ", "MAGMA", "MAW"),
     "dziura": ("Obrony", "事象地平", "イベント・ホライズン", "EVENT", "HORIZON"),
 }

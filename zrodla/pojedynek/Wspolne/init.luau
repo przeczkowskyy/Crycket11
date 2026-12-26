@@ -272,6 +272,7 @@ function Atak:ujecie(t)
 		za = 0.5 * (za + math.sqrt(za * za + 0.01)) * gladko(3, 9, -q.Z) -- miękko od zera; piłki tuż przy kamerze i za nią nie goni
 		cf *= CFrame.Angles(0, -math.atan(min(za, 1.2) * pol) * sledzi, 0)
 	end
+	if Strzal.ujecie then cf = Strzal.ujecie(t, cf, cf * odPilki(self, cf, t), U.TG * 1.78 * X) end -- (opcjonalnie) strzał może odsunąć albo unieść kamerę na swoją chwilę
 	local x, y = drgania(t)
 	return cf * CF(x, y, 0) * CFrame.Angles(0, 0, 0.012 * x)
 end

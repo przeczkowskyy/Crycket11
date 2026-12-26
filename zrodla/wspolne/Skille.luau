@@ -14,6 +14,7 @@ local S = {
 		{ id = "pryzmat", jp = "虹晶突破", ikona = "SkillPryzmat", a = RGB(255, 126, 206), b = RGB(66, 196, 255), ciemny = RGB(54, 20, 110), swiatlo = RGB(255, 222, 250) },
 		{ id = "feniks", jp = "不死鳳凰", ikona = "SkillFeniks", a = RGB(255, 208, 78), b = RGB(255, 74, 40), ciemny = RGB(110, 16, 30), swiatlo = RGB(255, 200, 110) },
 		{ id = "lew", jp = "獅子新星", ikona = "SkillLew", a = RGB(255, 216, 110), b = RGB(232, 50, 120), ciemny = RGB(50, 10, 70), swiatlo = RGB(255, 214, 150) },
+		{ id = "otchlan", jp = "星海鯨跳", ikona = "SkillOtchlan", a = RGB(255, 233, 166), b = RGB(58, 98, 236), ciemny = RGB(16, 16, 40), swiatlo = RGB(140, 214, 255) }, -- propozycja: ikony jeszcze nie ma
 	},
 	OBRONY = { { id = "zwykla" }, { id = "twierdza" }, { id = "fala" }, { id = "tytan" }, { id = "paszcza" }, { id = "dziura" } },
 	STREFY = { -- barwy pasów przy wejściu

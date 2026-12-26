@@ -51,7 +51,7 @@ local function liczby(t, bylo)
 end
 print(("ZBUDOWANE, siatek %%d, trojkatow %%d"):format(LICZ.siatki, LICZ.trojkaty))
 for _, t in { %(czasy)s } do
-	b:fala(300 * math.clamp((t - 0.05) / 1.1, 0, 1) ^ 2, 300 * math.clamp((t - 12.9) / 1.2, 0, 1) ^ 2)
+	b:fala(300 * math.clamp((t - 0.05) / 1.1, 0, 1) ^ 2, 300 * math.clamp((t - require({ _mod = "Tempo" }).DZIEN) / 1.2, 0, 1) ^ 2)
 	b:ustaw(t, 0)
 	local kam = a:ujecie(t)
 	a:ustaw(t - 1 / 60, kam)

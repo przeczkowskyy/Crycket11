@@ -54,6 +54,8 @@ K.RZADKOSCI = {
 	epic = { nazwa = "EPIC", kolor = RGB(178, 96, 255), nr = 4 },
 	legendary = { nazwa = "LEGENDARY", kolor = RGB(255, 200, 60), nr = 5 },
 	mythic = { nazwa = "MYTHIC", kolor = RGB(255, 70, 110), nr = 6 },
+	divine = { nazwa = "DIVINE", kolor = RGB(120, 255, 236), nr = 7 },
+	secret = { nazwa = "SECRET", kolor = RGB(255, 244, 214), nr = 8 }, -- w grze czerń ze złotem i bielą; `kolor` to jasna barwa do napisów
 }
 -- Żaden zwierzak nie jest „rare” z rodzaju: tę klasę (Wzory.klasa) ma ten, kto jest co najmniej tyle razy rzadszy od zwykłego „uncommon” swojej strefy
 K.RARE = 3
@@ -72,6 +74,7 @@ K.SKILLE = {
 	{ id = "pryzmat", nazwa = "Prism Overdrive", rzadkosc = "epic", szczescie = 20, sila = 5e6 },
 	{ id = "feniks", nazwa = "Phoenix Flare", rzadkosc = "legendary", szczescie = 30, sila = 1e8 },
 	{ id = "lew", nazwa = "Supernova Lion", rzadkosc = "mythic", szczescie = 60, sila = 2e9 },
+	{ id = "otchlan", nazwa = "Abyss Breaker", rzadkosc = "secret", szczescie = 150, sila = 1e11 }, -- propozycja: czeka na zgodę Pawła, nie ma go jeszcze w żadnym notatniku
 }
 -- szanse: waga każdego skilla w danym notatniku, razem 100, najwyżej dwa miejsca po przecinku i pięć skilli (tyle mieści karta w sklepie). Każdy notatnik ma jedną nagrodę dużo lepszą od reszty
 K.NOTATNIKI = {

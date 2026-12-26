@@ -1103,7 +1103,7 @@ local function skill(dt)
 	kamera.FieldOfView = mix(fov, para.modul.KAMERA[3], x)
 	kamera.CFrame = od:Lerp(para.stan:ujecie(s), x)
 	if para.skill.nastroj ~= "dzien" then
-		local noc = boisko:fala(300 * math.clamp((s - 0.05) / 1.1, 0, 1) ^ 2, 300 * math.clamp((s - 12.9) / 1.3, 0, 1) ^ 2)
+		local noc = boisko:fala(300 * math.clamp((s - 0.05) / 1.1, 0, 1) ^ 2, 300 * math.clamp((s - T.DZIEN) / 1.3, 0, 1) ^ 2)
 		if noc then
 			local k = otoczenie:Lerp(NOC, noc)
 			Lighting.Ambient, Lighting.OutdoorAmbient = k, k

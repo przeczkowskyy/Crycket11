@@ -2,11 +2,11 @@
 """Próba skilli poza Studio: każdy strzał i każda obrona zagra całą scenę na boisku, z golem i z obroną, w każdej strefie.
 python -B narzedzia/podglad/skille_test.py <folder poza repo> [--wszystkie] [--strzal lod,smok] [--obrona paszcza]
 --strzal albo --obrona: tylko wymienione skille, z obydwoma wynikami; strona niepodana to wszystkie foldery z zrodla/pojedynek.
-Błąd to wyjątek w kodzie, za mało kostek w puli albo barwa ustawiona na części z obrazkiem (w grze by jej nie było). Bez --wszystkie idzie 12 par (każdy strzał i każda obrona co najmniej raz) zamiast 132."""
+Błąd to wyjątek w kodzie, za mało kostek w puli albo barwa ustawiona na części z obrazkiem (w grze by jej nie było). Bez --wszystkie idzie 12 par (każdy strzał i każda obrona co najmniej raz) zamiast 144."""
 import concurrent.futures as cf, itertools, os, subprocess, sys
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.stdout.reconfigure(encoding="utf-8")
-ATAKI, OBRONY = ("klebek", "smok", "zycia", "dzwiek", "czas", "zwykly", "lod", "grom", "pryzmat", "feniks", "lew"), ("zwykla", "tytan", "twierdza", "fala", "paszcza", "dziura")
+ATAKI, OBRONY = ("klebek", "smok", "zycia", "dzwiek", "czas", "zwykly", "lod", "grom", "pryzmat", "feniks", "lew", "otchlan"), ("zwykla", "tytan", "twierdza", "fala", "paszcza", "dziura")
 MIEJSCA, STREFY = ("0,28", "16,4", "-7,13", "20,-6"), ("trawa", "pustynia", "candy", "ocean", "wulkan", "kosmos")
 CZASY = "1.6 2.6 3.4 4.6 5.4 7 9 10.3 10.9 11.4 12.2 13.6 15".split()
 

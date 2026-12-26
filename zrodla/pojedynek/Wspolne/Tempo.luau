@@ -7,12 +7,13 @@
 local L = require(script.Parent.Klocki)
 local Czas = require(script.Parent.Czas)
 local T = { SZYBKO = Czas.SZYBKO == true }
+local FINAL = if Czas.GOL then require(script.Parent.StylAtaku).FINAL or 0 else 0 -- (opcjonalnie) o ile sekund sceny dłużej po golu trwa naturalne tempo, zanim gra przejdzie do kapsuły
 local KONIEC = Czas.KONIEC or 15.72 -- ostatnia chwila sceny
 -- { chwila sceny, ile sekund sceny mija w sekundę gry }
 local PREDKOSC = {
 	{ 0.00, 1.1 }, { 0.42, 2.6 }, { 2.10, 2.6 }, { 2.62, 1.0 }, -- rozbieg przyspieszony, od zamachu normalnie
 	{ 5.14, 1.0 }, { 5.70, 2.8 }, { 6.60, 2.8 }, { 7.50, 3.3 }, { 9.65, 3.3 }, { 10.62, 1.0 }, -- lot i uderzenie normalnie, siłowanie szybko, wynik normalnie
-	{ 12.05, 1.0 }, { 12.75, 2.8 }, { 15.00, 2.8 }, { KONIEC, 1.6 }, -- po napisie powrót na boisko szybciej
+	{ 12.05 + FINAL, 1.0 }, { 12.75 + FINAL, 2.8 }, { 15.00, 2.8 }, { KONIEC, 1.6 }, -- po napisie powrót na boisko szybciej
 }
 local KROK, N = 1 / 240, math.ceil(KONIEC * 240)
 local G = { [0] = 0 } -- G[i]: czas gry, w którym scena jest w chwili i * KROK
@@ -44,7 +45,8 @@ T.LOT = { T.gra(Czas.U1), T.gra(Czas.KON) }
 T.BRAMKA = T.gra(if Czas.GOL then Czas.U2 else Czas.LAP)
 T.BOJ = T.gra(Czas.BOJ) -- siły zaczynają maleć, a plansze przesuwać się na boki
 T.NAPIS = T.gra(Czas.NAPIS)
-T.SPOKOJ = T.gra(if T.SZYBKO then Czas.NAPIS + 0.75 else Czas.NAPIS + 1.0)
+T.SPOKOJ = T.gra(if T.SZYBKO then Czas.NAPIS + 0.75 else Czas.NAPIS + 1.0 + FINAL)
+T.DZIEN = 12.9 + FINAL -- (scena) od tej chwili nad boisko wraca dzień
 T.KONIEC = T.gra(KONIEC)
 T.KONIEC_SCENY = KONIEC
 return T
