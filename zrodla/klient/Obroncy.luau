@@ -19,10 +19,10 @@ local sin, cos, max, min, exp, abs, sqrt, pi = math.sin, math.cos, math.max, mat
 O.PARAMETRY = {
 	trawa = { ilu = 1, goni = 12.5, zachodzi = 10, zasieg = 8.0, wslizg = 20, slizg = 0.42, wyprzedza = 0.55, celuje = 0.24, przerwa = 2.4, lezy = 1.7, trafia = 1.35, odstep = 11, skret = 4.0 },
 	pustynia = { ilu = 2, goni = 18.5, zachodzi = 15, zasieg = 10.0, wslizg = 31, slizg = 0.46, wyprzedza = 0.95, celuje = 0.33, przerwa = 1.1, lezy = 1.3, trafia = 1.6, odstep = 9.5, skret = 5.5 },
-	candy = { ilu = 3, goni = 24.0, zachodzi = 21, zasieg = 12.0, wslizg = 42, slizg = 0.46, wyprzedza = 1.0, celuje = 0.38, przerwa = 0.55, lezy = 1.0, trafia = 1.75, odstep = 8.5, skret = 7.0 },
-	ocean = { ilu = 3, goni = 26.0, zachodzi = 23, zasieg = 12.6, wslizg = 45, slizg = 0.46, wyprzedza = 1.0, celuje = 0.385, przerwa = 0.5, lezy = 0.95, trafia = 1.8, odstep = 8.3, skret = 7.4 },
-	wulkan = { ilu = 3, goni = 28.0, zachodzi = 25, zasieg = 13.2, wslizg = 48, slizg = 0.46, wyprzedza = 1.0, celuje = 0.39, przerwa = 0.45, lezy = 0.9, trafia = 1.85, odstep = 8.1, skret = 7.8 },
-	kosmos = { ilu = 3, goni = 30.0, zachodzi = 27, zasieg = 13.8, wslizg = 51, slizg = 0.46, wyprzedza = 1.0, celuje = 0.395, przerwa = 0.4, lezy = 0.85, trafia = 1.9, odstep = 7.9, skret = 8.2 },
+	candy = { ilu = 3, goni = 26.5, zachodzi = 23, zasieg = 13, wslizg = 45.4, slizg = 0.46, wyprzedza = 1.0, celuje = 0.38, przerwa = 0.55, lezy = 1.0, trafia = 1.75, odstep = 8.5, skret = 7.0 },
+	ocean = { ilu = 3, goni = 28.6, zachodzi = 25.3, zasieg = 13.6, wslizg = 48.6, slizg = 0.46, wyprzedza = 1.0, celuje = 0.385, przerwa = 0.5, lezy = 0.95, trafia = 1.8, odstep = 8.3, skret = 7.4 },
+	wulkan = { ilu = 3, goni = 29.4, zachodzi = 26.3, zasieg = 13.7, wslizg = 50, slizg = 0.46, wyprzedza = 1.0, celuje = 0.39, przerwa = 0.45, lezy = 0.9, trafia = 1.85, odstep = 8.1, skret = 7.8 },
+	kosmos = { ilu = 3, goni = 31.2, zachodzi = 28.1, zasieg = 14.4, wslizg = 53, slizg = 0.46, wyprzedza = 1.0, celuje = 0.395, przerwa = 0.4, lezy = 0.85, trafia = 1.9, odstep = 7.9, skret = 8.2 },
 }
 O.ZAPOWIEDZ = 0.45 -- tyle trwa przysiad ze znakiem
 O.WSTAJE = 0.40
@@ -30,7 +30,7 @@ O.TUZ_OBOK = 1.5 -- w ruletkę daje się nabrać też ten, kto minąłby gracza 
 O.NABRANY = 0.8 -- o tyle dłużej leży ten, kto wjechał w ruletkę
 local DOTYK, SPOKOJ_DOTYK = 1.75, 0.9 -- lekki kontakt: odległość od obrońcy w biegu; po nim obrońca stoi tyle sekund
 local LUZNA = 3.0 -- tyle sekund po wybiciu obrońcy walczą o luźną piłkę
-local SZER, PRZOD, TYL = 26, -22, 58 -- boisko gracza (BoiskoDane i pętla gry)
+local SZER, PRZOD, TYL = 32, -22, 74 -- boisko gracza (w grze O.nowe bierze SZER i TYL z BoiskoDane; test obrońców liczy na tych)
 
 ---------------------------------------------------------------- LOGIKA: same liczby
 -- stany: "patrol", "goni", "zachodzi", "znak" (zapowiedź), "wslizg", "lezy", "wstaje", "stoi" (po kontakcie), "bije" (wykop luźnej piłki), "cieszy"
@@ -47,7 +47,7 @@ function Lg:reset()
 	local n = #self.koty
 	for i, k in self.koty do
 		k.nr = i
-		k.dx, k.dz = if n == 1 then 0 else -13 + 26 * (i - 1) / (n - 1), if i % 2 == 1 then 4 else 12 -- miejsce patrolu
+		k.dx, k.dz = if n == 1 then 0 else SZER * ((i - 1) / (n - 1) - 0.5), if i % 2 == 1 then 12 else 20 -- miejsce patrolu
 		k.x, k.z, k.vx, k.vz, k.kat = k.dx, k.dz, 0, 0, pi -- kat jak w pętli gry: 0 patrzy na bramkę (−Z)
 		k.stan, k.od, k.sx, k.sz = "patrol", 0, 0, 1
 	end
@@ -290,6 +290,7 @@ function O.nowe(rodzic, strefa)
 	local Dane, Postac, Skladanka = require(Crycket:WaitForChild("BoiskoDane")), require(Crycket:WaitForChild("Postac")), require(Crycket:WaitForChild("Skladanka"))
 	local wpis = require(Crycket:WaitForChild("Katalog")).wg.STREFY[strefa]
 	local ilu = wpis and wpis.obroncy or 1
+	SZER, TYL = Dane.SZER, Dane.TYL
 	local s = setmetatable({ u = O.logika(strefa, ilu), C = Dane.CF, rodzic = rodzic, wid = {}, widac = true, gotowe = false }, S)
 	s.dom = Instance.new("Folder")
 	s.dom.Name = "Obroncy"

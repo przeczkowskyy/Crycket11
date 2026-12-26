@@ -10,6 +10,7 @@
 -- DLA DŹWIĘKU: d.doping (0–1, jak głośno) i d.naChwile = function(co, moc): "impuls", "cisza", "gol", "jek" (moc 0–1). Drugi „gol” (moc do 0.5) to powtórka po scenie kapsuły.
 -- Pasy bez gracza ruszają się prosto: Kibice.prosty(t, radosc) → stan do tych samych funkcji (boisko:ustaw(t, liczba)).
 -- Funkcje pozy nic nie zapamiętują i nie tworzą tabel: Kibice.poza(k, d), uniesienie(k, d), rekwizyt(k, u, t), tablica(b, u, t), konfetti(i, d). Kibice.kibic(k) dopisuje kotu jego rytm.
+local TR = require(script.Parent.BoiskoDane).TRYBUNA
 local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
 local sin, pi, abs, sqrt, exp, min, max, clamp, floor = math.sin, math.pi, math.abs, math.sqrt, math.exp, math.min, math.max, math.clamp, math.floor
 local K = {}
@@ -199,6 +200,6 @@ function K.konfetti(i, d) -- → x, y, z (układ pasa), kąt; nil: ta kostka cze
 	end
 	local s = if i % 2 == 0 then 1 else -1
 	local lot = (1 - exp(-1.5 * t)) / 1.5 -- opór powietrza: szybki start, potem powolne opadanie
-	return s * (34 - (7.5 + 13.5 * w[2]) * lot), 4.5 + (17 + 9 * w[3]) * lot - (3.2 + w[4]) * t * t, -19 + 42 * w[5] ^ 1.3 + 5 * (w[6] - 0.5) * lot, 7 * t + i
+	return s * (TR.x + 1 - (7.5 + 13.5 * w[2]) * lot), 4.5 + (17 + 9 * w[3]) * lot - (3.2 + w[4]) * t * t, TR.z + TR.sk * (42 * w[5] ^ 1.3 - 31) + 5 * (w[6] - 0.5) * lot, 7 * t + i
 end
 return K

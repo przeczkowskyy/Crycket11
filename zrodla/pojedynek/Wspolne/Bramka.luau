@@ -6,7 +6,8 @@ local V3, CF, RGB = Vector3.new, CFrame.new, Color3.fromRGB
 local exp, max, min = math.exp, math.max, math.min
 local B = {}
 B.__index = B
-local SZER, WYS, GL_D, GL_G = 6.2, 7.4, 3.6, 1.5 -- pół szerokości, wysokość, głębokość na dole i na górze
+local SZER, WYS, GL_D, GL_G = 8, 7.4, 3.6, 1.5 -- pół szerokości, wysokość, głębokość na dole i na górze
+B.SZER, B.WYS = SZER, WYS -- strzały i obrony biorą wymiary stąd; to samo SZER_BRAMKI ma BoiskoDane.luau (kolizje i płot)
 function B.tyl(y) return -(GL_D + (GL_G - GL_D) * y / WYS) end
 
 -- belka z klocków: długość wzdłuż X, przekrój g × g, środek w zerze; wyp: wypustki na górze. Każdy rodzaj buduje się raz, potem idą kopie. Barwa siedzi w wierzchołkach, bo na części z obrazkiem Part.Color nie działa.
@@ -81,7 +82,8 @@ function B.nowa(dom, cf)
 		table.insert(s.nitki, t)
 	end
 	local X, Y, Z = Vector3.xAxis, Vector3.yAxis, Vector3.zAxis
-	local NX, NY, OKO = 16, 10, 2 * SZER / 16 -- oczka ok. 0.77 studa
+	local NX, NY = 20, 10
+	local OKO = 2 * SZER / NX -- oczka 0.8 × 0.74 studa
 	for i = 0, NX do
 		local x = -SZER + OKO * i
 		nitka(18, function(q) return V3(x, WYS * q, B.tyl(WYS * q)) end, X)
@@ -89,10 +91,10 @@ function B.nowa(dom, cf)
 	end
 	for i = 0, NY do
 		local y = WYS * i / NY
-		nitka(24, function(q) return V3(-SZER + 2 * SZER * q, y, B.tyl(y)) end, Y)
+		nitka(28, function(q) return V3(-SZER + 2 * SZER * q, y, B.tyl(y)) end, Y)
 		for _, x in { -SZER, SZER } do nitka(4, function(q) return V3(x, y, B.tyl(y) * q) end, Y) end
 	end
-	nitka(16, function(q) return V3(-SZER + 2 * SZER * q, WYS, -GL_G / 2) end, Z)
+	nitka(20, function(q) return V3(-SZER + 2 * SZER * q, WYS, -GL_G / 2) end, Z)
 	for i = 1, 4 do -- na bokach pionowe nitki kończą się na skosie
 		local h = WYS * min(1, (GL_D - OKO * i) / (GL_D - GL_G))
 		for _, x in { -SZER, SZER } do nitka(8, function(q) return V3(x, h * q, -OKO * i) end, Z) end

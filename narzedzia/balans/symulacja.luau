@@ -10,7 +10,7 @@ local ZIARNA, GODZIN = LICZBY[1] or ILE[1], LICZBY[2] or ILE[2]
 
 ---------------------------------------------------------------- założenia o graczu
 local STRZAL, KAPSULA, POWROT = 9, 10, 2 -- sekundy: animacja strzału, kapsuła (z podglad_kapsuly.py --test sceny: 9–12 s, w nich rzut bramkarza), ustawienie się do nowego biegu
-local PLAC_DO = { trawa = 80, pustynia = 205, candy = 330, ocean = 455, wulkan = 580, kosmos = 705 } -- studów pieszo z placu (sklepy, trening, zagroda) na środek pasa; z LobbyDane.Z
+local PLAC_DO = { trawa = 96, pustynia = 238, candy = 380, ocean = 522, wulkan = 664, kosmos = 806 } -- studów pieszo z placu (sklepy, trening, zagroda) na środek pasa; z LobbyDane.Z
 local HOME = 2 -- sekundy: powrót na plac przyciskiem HOME, z każdego pasa tak samo
 local SKLEP, KARTA = 6, 3 -- sekundy: dojście do sklepu już na placu, jeden zakup
 local POCZATEK = 20 -- rozglądanie się po wejściu do gry

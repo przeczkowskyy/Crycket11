@@ -10,7 +10,7 @@ local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(requir
 local S = Mi.B
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, abs, max, min, floor, sqrt, sin, cos = math.pi, math.abs, math.max, math.min, math.floor, math.sqrt, math.sin, math.cos
-local los = C.los
+local los, DX, DZ, T = C.los, C.DX, C.DZ, C.T -- DX, DZ, T: miejsca ozdób przy większym boisku (opis: Boisko.luau)
 local CYJAN, LOD, BIALY, ZLOTY = E(RGB(92, 236, 255)), E(RGB(150, 214, 255)), E(RGB(244, 250, 255)), E(RGB(255, 214, 110))
 local NEON = { neon = { RGB(255, 255, 255), Enum.Material.Neon } } -- barwę Neonu niosą wierzchołki, więc jedna siatka ma kilka barw
 local function kos(z, skora, cf, r, przod) -- klocek obrócony dowolnie, bez spodu, całe pola skóry rozciągnięte na ścianki: 10 trójkątów (z:pret ma 25–40); przod: inny obrazek z przodu (−Z)
@@ -38,7 +38,7 @@ local st = {
 	trybuna = { S.listwa, S.siedz },
 	sciezka = { S.neon, S.neon }, szyld = { y = 13.2, z = -3, rama = S.stal, rama2 = S.stal },
 }
-local LX, LZ = 45, -54 -- lądowisko rakiety z prawej i antena z lewej
+local LX, LZ = C.bok(45), -54 -- lądowisko rakiety z prawej i antena z lewej
 function st.pole(x, z) -- posadzka stacji za bramką i pod rakietą
 	if z < -54 and max(abs(x) / 1.7, abs(z + 65)) < 13 then return "plyta" end
 	return if max(abs(abs(x) - LX), abs(z - LZ), 0.72 * (abs(abs(x) - LX) + abs(z - LZ))) < 10 then "plyta" else "pyl"
@@ -443,7 +443,7 @@ function st.wzory(c)
 	b("maly1", function(z) krysztalek(z, "krysz") end, { cien = { 0.82, 1, 1.5 } })
 	b("maly2", function(z) krysztalek(z, "krysz2") end, { cien = { 0.82, 1, 1.5 } })
 	b("rzadek", function(z) -- kryształki między płotem a trybuną, jeden kawałek na stronę
-		for i = 0, 10 do krysztalek(z, if i % 2 == 0 then "krysz" else "krysz2", CF(0.2 * sin(i * 2), 0, -36 + i * 7.2 + 2 * los(i, 1, 3)) * KAT(0, i, 0), 0.5 + 0.3 * los(i, 2, 3)) end
+		for i = 0, 10 do krysztalek(z, if i % 2 == 0 then "krysz" else "krysz2", CF(0.2 * sin(i * 2), 0, (T(1) - T(0)) * (-36 + i * 7.2) + 2 * los(i, 1, 3)) * KAT(0, i, 0), 0.5 + 0.3 * los(i, 2, 3)) end
 	end, { cien = { 0.82, 1, 1.5 } })
 	b("krater1", function(z) krater(z, 4.4, 1) end, { cien = { 0.92, 1, 1 } })
 	b("krater2", function(z) krater(z, 2.9, 0.7) end, { cien = { 0.92, 1, 1 } })
@@ -494,13 +494,13 @@ function st.buduj(c)
 		daj("astronauta", x * 22.5, -59.4, { sk = 0.95, kat = pi - x * 0.28, cien = 4.4, wys = { 4.5, 8, 4.5, 13 } })
 		k.daj("wieza", CF(x * (c.LD.HX + 1), 0, c.LD.KONIEC - 1))
 		krysz(if x > 0 then 1 else 3, x * 32, -66, 1.3, x)
-		krysz(if x > 0 then 3 else 1, x * 31, -45, 0.95, 2 * x)
+		krysz(if x > 0 then 3 else 1, x * (31 + DX), -45, 0.95, 2 * x)
 		krysz(2, x * 64, -44, 1.5, x)
 		krysz(if x > 0 then 2 else 1, x * 63, -70, 1.7, 1 + x)
 		daj("krater1", x * 57, -34, { cien = 2 })
-		daj("krater2", x * 37, -39, { cien = 1.5 })
+		daj("krater2", x * (37 + DX), -39, { cien = 1.5 })
 		daj("maly2", x * 13, -55, { sk = 1.1, kat = x, cien = 1, male = true })
-		daj("maly1", x * 30.6, -33.4, { sk = 1.2, kat = x, cien = 1, male = true })
+		daj("maly1", x * (30.6 + DX), -33.4, { sk = 1.2, kat = x, cien = 1, male = true })
 	end
 	c.C.sciana(c, V3(-c.LD.HX, 0, c.LD.KONIEC), V3(c.LD.HX, 0, c.LD.KONIEC), pi)
 	c.C.boki(c, c.LD.KONIEC, c.LD.DO)
@@ -517,10 +517,10 @@ function st.buduj(c)
 	end)
 
 	-- skały po bokach, a na nich kopuły, kryształy i panele (miejsce w polach kawałka)
-	local function na(q, x, z) return q[1] * (55 + 2 * x), q[3] + q[1] * 2 * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
+	local function na(q, x, z) return q[1] * (55 + 2 * x), C.taras(q[3]) + q[1] * 2 * C.TZ * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
 	for _, q in TARASY do
-		k.daj("taras" .. q[2], CF(q[1] * 55, 0, q[3]) * KAT(0, if q[1] < 0 then pi else 0, 0))
-		c.cien(q[1] * 58, q[3], 10, 11, 5, 0.26)
+		k.daj("taras" .. q[2], CF(q[1] * 55, 0, C.taras(q[3])) * KAT(0, if q[1] < 0 then pi else 0, 0), V3(1, 1, C.TZ))
+		c.cien(q[1] * 58, C.taras(q[3]), 10, 11, 5, 0.26)
 	end
 	for i, q in { -- kawałek, x, z, wzór, skala
 		{ 1, 3, -0.5, "kopula", 0.72 }, { 1, -5, 3.5, "krysz1", 0.9 }, { 2, 3, 0, "krysz2", 1.35 }, { 2, 8, -5, "bateria", 0.9 }, { 2, -5, -3.4, "krysz1", 0.8 }, { 3, 6, -2, "krysz3", 1.2 }, { 3, -2.6, 2.6, "bateria", 0.9 },
@@ -534,16 +534,16 @@ function st.buduj(c)
 
 	-- przy wejściu i wzdłuż płotu
 	for _, x in { -1, 1 } do
-		krysz(if x > 0 then 1 else 2, x * 33.6, 63.6, 0.9, x)
-		krysz(if x > 0 then 3 else 1, x * 45, 47, 0.8, x + 1)
-		daj("krater1", x * 40, 57, { cien = 2 })
-		daj("krater2", x * 32.6, 53, { cien = 1.5 })
-		daj("krater2", x * 45, 14 * x, { cien = 1.5, sk = 1.1 })
-		daj("rzadek", x * 28.95, 12, { kat = if x > 0 then 0 else pi, male = true })
+		krysz(if x > 0 then 1 else 2, x * (33.6 + DX), 63.6 + DZ, 0.9, x)
+		krysz(if x > 0 then 3 else 1, x * (45 + 0.5 * DX), 47 + DZ, 0.8, x + 1)
+		daj("krater1", x * (40 + DX), 57 + DZ, { cien = 2 })
+		daj("krater2", x * (32.6 + DX), 53 + DZ, { cien = 1.5 })
+		daj("krater2", x * (45 + 0.5 * DX), T(14 * x), { cien = 1.5, sk = 1.1 })
+		daj("rzadek", x * (28.95 + DX), T(12), { kat = if x > 0 then 0 else pi, male = true })
 	end
-	for _, x in { -1, 1 } do for _, q in { -27, 17 } do daj("maszt", x * 39.6, q, { kat = x * 1.1, cien = 2.2, wys = { 2, 8, 2, 20 } }) end end -- jupitery za trybunami
-	daj("lazik", -40.5, -27.5, { sk = 1.25, kat = pi - 0.7, cien = 3.4, wys = { 3, 5, 0, 5 } })
-	daj("lazik", 41, 33, { sk = 1.1, kat = 1.2, cien = 3.2, wys = { 3, 5, 0, 5 } })
+	for _, x in { -1, 1 } do for _, q in { -27, 17 } do daj("maszt", x * (39.6 + DX), T(q), { kat = x * 1.1, cien = 2.2, wys = { 2, 8, 2, 20 } }) end end -- jupitery za trybunami
+	daj("lazik", -40.5 - DX, -27.5, { sk = 1.25, kat = pi - 0.7, cien = 3.4, wys = { 3, 5, 0, 5 } })
+	daj("lazik", 41 + DX, T(33), { sk = 1.1, kat = 1.2, cien = 3.2, wys = { 3, 5, 0, 5 } })
 
 	-- dookoła: asteroidy, dalekie skały z kopułami, spodek, satelita, mgławice
 	for i, q in { { 92, 34, -120, 1.2 }, { 150, 52, -210, 2.2 }, { -170, 60, -130, 2.4 }, { -120, 22, 24, 1.6 }, { 124, 26, -6, 1.8 }, { 118, 48, 60, 1.3 }, { -112, 46, 66, 1.2 } } do

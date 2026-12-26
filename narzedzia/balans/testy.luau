@@ -1131,7 +1131,7 @@ spr(#poszlo == 4 and poszlo[4][2] == ala and poszlo[4][3]["-2"][1].Z == -450 and
 pub:przyjmijPoz(ola, Vector3.new(-12, 0, -450), 7, 1, 3)
 pub:wyslijPoz({ ala, ola })
 rowne(#poszlo, 4, "ta sama pozycja z dużym kątem nie idzie drugi raz")
-spr(Vector3.new(112, 0, -116 - 126 * 5 - 80).Magnitude < 1000, "koniec szóstego pasa mieści się w zasięgu pozycji") -- LobbyDane.Z, KROK, KONIEC
+spr(Vector3.new(112, 0, -132 - 142 * 5 - 96).Magnitude < 1000, "koniec szóstego pasa mieści się w zasięgu pozycji") -- LobbyDane.Z, KROK, KONIEC
 pub:przyjmijPoz(ola, Vector3.new(0, 0, -1500), 1) pub:przyjmijPoz(ola, Vector3.new(0, math.huge, 0), 1) pub:przyjmijPoz(ola, nil) pub:przyjmijPoz(ola, Vector3.new(0, 0, 0), "1")
 pub:przyjmijPoz(ola, Vector3.new(0, 0, -300), 1, 0 / 0, math.huge)
 pub:wyslijPoz({ ala })

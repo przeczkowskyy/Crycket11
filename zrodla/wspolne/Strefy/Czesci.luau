@@ -18,13 +18,22 @@ local SZ, DL, TYL = D.SZER, D.DL, D.TYL
 local PL, PR, PO = LD.PLOT, LD.PRZEJSCIE, LD.PODWORKO
 local BIEL, KREM, NOC, GORA = RGB(255, 255, 255), RGB(255, 246, 222), RGB(36, 26, 88), Vector3.yAxis -- GORA jako normalna: litery dostają pełne światło z góry
 local GR = 0.02 -- wysokość linii nad murawą
-local MUR = 18 -- długość odcinka ściany (siedem na bok pasa)
+local TR = D.TRYBUNA
+local MUR = 18 -- długość odcinka ściany (siedem na bok pasa, trochę rozciągnięte)
 local C = {}
 local function los(x, y, z) -- 0–1, stałe dla miejsca
 	local q = math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453
 	return q - floor(q)
 end
 C.los = los
+
+---------------------------------------------------------------- miejsca ozdób: strefy były mierzone do boiska 26 × 58, a to liczy, gdzie ta sama rzecz stoi teraz
+C.LD = LD
+C.OD, C.DX, C.DZ = LD.OD, SZ - 26, TYL - 58 -- OD: wejście na pas; o ile boisko jest szersze (rzeczy przy płocie i trybunach) i dłuższe (rzeczy przy wejściu)
+function C.T(z) return TR.z + (z - 12) * TR.sk end -- wzdłuż płotu i trybuny: rozciąga się razem z boiskiem
+function C.bok(x) return x + C.DX * clamp((72 - x) / 42, 0, 1) end -- |x| rzeczy w rogach za płotem: przy płocie przesuwa się o DX, przy ścianie zostaje
+C.TZ = 1 + C.DZ / 112 -- tarasy za trybunami: trzy kawałki po 28 studów i pół odstępu z obu stron rozciągają się tak samo
+function C.taras(z) return z * C.TZ + C.DZ / 4 end -- środek kawałka
 
 ---------------------------------------------------------------- litery z małych klocków: 7 wysokości, kreska ma 2
 local LITERY = {
@@ -138,8 +147,8 @@ local function koszulka(z, i)
 	pudlo(z, { bok = bok, gora = false }, -0.95, 0.95, 0, 1.3, -0.65, 0.65) -- na wierzchu leży głowa
 	for _, x in { -1, 1 } do pudlo(z, { bok = bok, boki = x }, min(x * 0.95, x * 1.4), max(x * 0.95, x * 1.4), 0.25, 1.1, -0.75, 0.3) end
 end
-local RZAD = { { x = 31.2, y = 1.5 }, { x = 34.7, y = 3 } } -- środek rzędu i wysokość siedzenia
-local function trybuna(z, st) -- odcinek 22 studów, boisko w −X, środek w zerze między rzędami
+local RZAD = { { x = TR.x - 1.8, y = 1.5 }, { x = TR.x + 1.7, y = 3 } } -- środek rzędu i wysokość siedzenia
+local function trybuna(z, st) -- odcinek 22 studów (na mapie rozciągnięty razem z boiskiem), boisko w −X, środek w zerze między rzędami
 	local q = -5.5
 	for _, dl in { 4, 4, 3 } do
 		z:klocek(st.trybuna[1], -1.5, 0, q, 1.5, 2, dl, true):klocek(st.trybuna[2], 0, 0, q, 1.5, 4, dl, true)
@@ -149,8 +158,8 @@ local function trybuna(z, st) -- odcinek 22 studów, boisko w −X, środek w ze
 end
 -- co czwarty, piąty kot ma szalik (dolny rząd) albo flagę (górny); rusza nimi Kibice.luau
 local REKWIZYT = { { [2] = "szalik", [6] = "szalik", [10] = "szalik" }, { [4] = "flaga", [8] = "flaga" } }
-local MIEJSCA = { dal = { 37.6, -15, 6.6, 1.1 }, blis = { 37.6, 10.5, 6.6, 1.1 }, flagi = REKWIZYT[2] } -- tabliczki: { x, z, o ile wyjeżdża w górę i w tył, y kryjówki (2.55: za oparciem) }; bliższa ma z 7–14, bo dalej stoją maszty kosmosu
-local INACZEJ = { pustynia = { dal = { 35.5, -25, 11.1, -4, -1.95 }, blis = { 37.6, 0, 9.1, -4.5 }, flagi = { [8] = "flaga", [10] = "flaga" } } } -- płachty kryją z od −19 do −5 i od 5 do 19: tabliczki wysuwają się przed nie, w przerwie i (spod ziemi) za końcem trybuny
+local MIEJSCA = { dal = { TR.x + 4.6, C.T(-15), 6.6, 1.1 }, blis = { TR.x + 4.6, C.T(10.5), 6.6, 1.1 }, flagi = REKWIZYT[2] } -- tabliczki: { x, z, o ile wyjeżdża w górę i w tył, y kryjówki (2.55: za oparciem) }; bliższa zajmuje 7 studów, bo zaraz dalej stoją maszty kosmosu
+local INACZEJ = { pustynia = { dal = { TR.x + 2.5, C.T(-25), 11.1, -4, -1.95 }, blis = { TR.x + 4.6, C.T(0), 9.1, -4.5 }, flagi = { [8] = "flaga", [10] = "flaga" } } } -- płachty zasłaniają środki obu połówek trybuny: tabliczki wysuwają się przed nie, w przerwie i (spod ziemi) za końcem trybuny
 local function skora(st, barwa) -- nazwa pola atlasu z tą barwą: jeden prostokąt na ściankę i sam zmienia się w nocy i na papierze
 	for n, b in st.Mi.B do if b == barwa then return "s_" .. n .. "_2p" end end
 	return "mp"
@@ -209,7 +218,7 @@ local function trybuny(c)
 			for rz, r in RZAD do
 				for i = 1, 11 do
 					local nr = #s.kibice + 1
-					local z = 11.8 + (i - 6) * 5.8 + 0.4 * los(nr, 5, 0) + 2.9 * (rz - 1.5) -- rzędy mijają się o pół miejsca: nikt nikomu nie zasłania i każdy ma gdzie się obrócić
+					local z = TR.z - 0.2 + ((i - 6) * 5.8 + 2.9 * (rz - 1.5)) * TR.sk + 0.4 * los(nr, 5, 0) -- rzędy mijają się o pół miejsca: nikt nikomu nie zasłania i każdy ma gdzie się obrócić
 					local cf = CF(x * r.x, r.y, z) * KAT(0, x * pi / 2, 0)
 					local sk = 0.9 + 0.12 * los(nr, 8, 0)
 					local cz = k.daj("kibic" .. (nr * 5) % FUTER + 1, cf, sk).cz
@@ -227,8 +236,8 @@ local function trybuny(c)
 		end
 	end), c.zl + 12)
 	for _, x in { -1, 1 } do
-		for i = -1, 1 do k.daj("trybuna", CF(x * 33, 0, 12 + 22 * i) * KAT(0, if x < 0 then pi else 0, 0)) end
-		c.cien(x * 33.4, 12, 3, 33, 4, 0.4)
+		for i = -1, 1 do k.daj("trybuna", CF(x * TR.x, 0, TR.z + 22 * TR.sk * i) * KAT(0, if x < 0 then pi else 0, 0), V3(1, 1, TR.sk)) end
+		c.cien(x * (TR.x + 0.4), TR.z, 3, 33 * TR.sk, 4, 0.4)
 	end
 end
 
@@ -247,18 +256,20 @@ local function luk(z, barwa, r, od) -- pierścień szeroki na 1 stud, schodkami 
 		end
 	end
 end
-local PASY = { 6, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 6 } -- razem TYL + DL; dwa kawałki na pas, żeby fala barw szła płynnie
+local PASY = table.create(math.round((TYL + DL - 12) / 8), 8) -- razem TYL + DL; dwa kawałki na pas, żeby fala barw szła płynnie
+table.insert(PASY, 1, 6)
+table.insert(PASY, 6)
 local function murawa(c)
 	local k, st = c.k, c.st
 	local b, zw = c.b, -DL
 	for i, d in PASY do
 		local n = (if i % 2 == 1 then "pasA" else "pasB")
-		b(n .. d, function(z) z:sciana("y", 1, 0, -SZ / 2, SZ / 2, -d / 2, d / 2, n, 1, 0) end, c.PLASKO)
+		b(n .. d, function(z) z:sciana("y", 1, 0, -SZ / 2, SZ / 2, -d / 2, d / 2, n, SZ / 2 % 4, 0) end, c.PLASKO)
 		for _, x in { -1, 1 } do k.daj(n .. d, CF(x * SZ / 2, 0, zw + d / 2) * KAT(0, if x < 0 then pi else 0, 0)) end
 		zw += d
 	end
 	local L = st.linie
-	b("linieBramki", function(z) linia(z, L, -SZ, SZ, -0.5, 0.5) luk(z, L, 11, 0.5) end, c.PLASKO)
+	b("linieBramki", function(z) linia(z, L, -SZ, SZ, -0.5, 0.5) luk(z, L, D.SZER_BRAMKI + 5, 0.5) end, c.PLASKO)
 	b("linieSrodka", function(z) linia(z, L, -SZ, SZ, -0.5, 0.5) luk(z, L, 8) end, c.PLASKO)
 	b("linieStartu", function(z) luk(z, L, 7) linia(z, L, -0.5, 0.5, -1, 1) linia(z, L, -1, -0.5, -0.5, 0.5) linia(z, L, 0.5, 1, -0.5, 0.5) end, c.PLASKO)
 	b("linieBoku", function(z) linia(z, L, -0.5, 0.5, -11.125, 11.125) end, c.PLASKO)
@@ -267,7 +278,8 @@ local function murawa(c)
 	k.daj("linieSrodka", CF(0, 0, 12))
 	k.daj("linieStartu", CF(D.PILKA * V3(1, 0, 1)))
 	k.daj("linieTylu", CF(0, 0, TYL - 1))
-	for _, x in { -1, 1 } do for i = 0, 3 do k.daj("linieBoku", CF(x * (SZ - 0.5), 0.003, -DL + 1 + 11.25 + 22.5 * i), V3(1, 1, 22.5 / 22.25)) end end -- 0.003: w rogach leżą na sobie
+	local dl = (TYL + DL - 2) / 4
+	for _, x in { -1, 1 } do for i = 0, 3 do k.daj("linieBoku", CF(x * (SZ - 0.5), 0.003, -DL + 1 + dl * (i + 0.5)), V3(1, 1, dl / 22.25)) end end -- 0.003: w rogach leżą na sobie
 	b("rog", function(z) -- chorągiewka w rogu murawy: drzewce i schodkowa flaga w +X
 		z:pret(st.biel, V3(0, 1.6, 0), V3(0.3, 3.2, 0.3)):pret(st.flaga, V3(0, 3.35, 0), V3(0.5, 0.4, 0.5))
 		for i, d in { 1.6, 1.2, 0.7 } do z:pret(st.flaga, V3(0.15 + d / 2, 3.25 - 0.42 * i, 0), V3(d, 0.42, 0.2)) end
@@ -276,44 +288,43 @@ local function murawa(c)
 end
 
 ---------------------------------------------------------------- płot: gotowe odcinki wzdłuż Z, słupki i przęsła rysuje strefa
--- { przęsła, długość, słupek na początku, słupek na końcu }: w każdym rogu stoi jeden słupek, dwa w tym samym miejscu migotałyby
-local PLOTY = { B = { 4, 6.3, true, false }, X1 = { 1, 4, true, true }, X1b = { 1, 4, false, true }, X2b = { 2, 5.3, false, true }, X3 = { 3, 6, true, true }, X3b = { 3, 6, false, true }, X3c = { 3, 6, false, false } }
 local function plot(c)
 	local k, st, nr = c.k, c.st, c.nr
-	for nazwa, q in PLOTY do
-		c.b("plot" .. nazwa, function(z)
-			local n, d = q[1], q[2]
+	-- p1, p2: czy na początku i na końcu odcinka stoi słupek. W każdym rogu stoi jeden, dwa w tym samym miejscu migotałyby
+	local function daj(a, b, p1, p2) -- przęsła mają 5,5–7,7 studa, zależnie od długości; odcinki gasną z daleka, każdy osobno
+		local cf, d = CFrame.lookAt((a + b) / 2, b), (b - a).Magnitude
+		local n = max(1, math.round(d / 6.6))
+		local nazwa = ("plot%d_%d%s%s"):format(n, math.round(10 * d), if p1 then "p" else "", if p2 then "k" else "")
+		c.b(nazwa, function(z)
+			local dl = d / n
 			for i = 0, n do
-				if (i > 0 or q[3]) and (i < n or q[4]) then st.slupek(z, (n / 2 - i) * d, i) end
-				if i < n then st.przeslo(z, ((n - 1) / 2 - i) * d, d) end
+				if (i > 0 or p1) and (i < n or p2) then st.slupek(z, (n / 2 - i) * dl, i) end
+				if i < n then st.przeslo(z, ((n - 1) / 2 - i) * dl, dl) end
 			end
 		end, { cien = { 0.8, 1, 1.5 }, rozrzut = 0 })
-	end
-	local function daj(co, a, b) -- odcinki gasną z daleka, każdy osobno
-		local cf, d = CFrame.lookAt((a + b) / 2, b), (b - a).Magnitude
-		Swiat.drobne(k.daj("plot" .. co, cf, V3(1, 1, d / (PLOTY[co][1] * PLOTY[co][2]))).cz, (a.Z + b.Z) / 2 + c.zl)
+		Swiat.drobne(k.daj(nazwa, cf).cz, (a.Z + b.Z) / 2 + c.zl)
 		local wzdluzX = abs(b.X - a.X) > abs(b.Z - a.Z)
 		c.cien(cf.X, cf.Z, if wzdluzX then d / 2 else 0.2, if wzdluzX then 0.2 else d / 2, 1.6, 0.3)
 	end
 	for _, x in { -1, 1 } do
-		for i = 0, 4 do daj("B", V3(x * PL.x, 0, LD.OD - 25.2 * i), V3(x * PL.x, 0, LD.OD - 25.2 * (i + 1))) end
-		daj(if nr == 1 then "X2b" else "X1b", V3(x * PL.x, 0, PL.z1), V3(x * PL.wejscie[nr], 0, PL.z1))
+		for i = 0, 4 do daj(V3(x * PL.x, 0, LD.OD - LD.KROK / 5 * i), V3(x * PL.x, 0, LD.OD - LD.KROK / 5 * (i + 1)), true, false) end
+		daj(V3(x * PL.x, 0, PL.z1), V3(x * PL.wejscie[nr], 0, PL.z1), false, true)
 		if c.ostatni then
-			daj("X3b", V3(x * PL.x, 0, PL.z0), V3(x * PO.x, 0, PL.z0))
+			daj(V3(x * PL.x, 0, PL.z0), V3(x * PO.x, 0, PL.z0), false, true)
 		else
-			daj("X1b", V3(x * PL.x, 0, PL.z0), V3(x * (PR.x + PR.szer / 2), 0, PL.z0))
-			daj("X1", V3(x * (PR.x - PR.szer / 2), 0, PL.z0), V3(x * PO.x, 0, PL.z0))
+			daj(V3(x * PL.x, 0, PL.z0), V3(x * (PR.x + PR.szer / 2), 0, PL.z0), false, true)
+			daj(V3(x * (PR.x - PR.szer / 2), 0, PL.z0), V3(x * PO.x, 0, PL.z0), true, true)
 		end
-		daj("X3c", V3(x * PO.x, 0, PL.z0), V3(x * PO.x, 0, PO.z))
+		daj(V3(x * PO.x, 0, PL.z0), V3(x * PO.x, 0, PO.z), false, false)
 	end
-	daj("X3", V3(-PO.x, 0, PO.z), V3(PO.x, 0, PO.z))
+	daj(V3(-PO.x, 0, PO.z), V3(PO.x, 0, PO.z), true, true)
 end
 
 ---------------------------------------------------------------- ściany korytarza: odcinki mur1 i mur2 na przemian; gdy kamera wyjdzie za ścianę, odcinek na linii do kotka robi się przezroczysty
 function C.sciana(c, a, b, kat)
 	if a.Z < LD.DO and a.Z == b.Z then c.maKoniec = true end -- ściana w poprzek za pasem: strefa sama zamyka świat
 	local d = b - a
-	local n, wzdluzX = max(1, math.round(d.Magnitude / MUR)), abs(d.X) > abs(d.Z)
+	local n, wzdluzX = max(1, floor(d.Magnitude / MUR + 0.1)), abs(d.X) > abs(d.Z)
 	for i = 1, n do
 		local cf = CF(a + d * ((i - 0.5) / n)) * KAT(0, kat, 0)
 		local cz = c.k.daj("mur" .. (i % 2 + 1), cf, V3(d.Magnitude / n / MUR, 1, 1)).cz
@@ -358,29 +369,30 @@ local function wejscie(c)
 		local cz = k.daj("brama", CF(x * PR.x, 0, z0) * KAT(0, pi, 0)).cz -- przodem do gracza, który nadchodzi z +Z
 		local p = V3(x * PR.x, 0, z0 + c.zl)
 		local bryly = { { p + V3(-9, 7.6, -2.6), p + V3(9, 15, 2.6) } }
-		for _, n in { -6.7, 6.7 } do
+		for _, n in { -PR.noga, PR.noga } do
 			table.insert(bryly, { p + V3(n - 2, -1, -2.2), p + V3(n + 2, 9, 2.2) })
 			c.cien(x * PR.x + n, z0, 1.6, 1.6, 2.2, 0.36)
 		end
 		Swiat.zaslona(cz, bryly)
 		-- ścieżka: od przerwy w płocie poprzedniego pasa, pod łukiem, na nowe boisko
 		k.daj("sciezka", CF(x * PR.x, 0.02, LD.KROK - 44.5)) -- 0.02: ziemia nowego pasa leży tu na y = 0.015
-		k.daj("sciezka", CF(x * PR.x, 0.02, 64.1), V3(1, 1, 0.72)) -- zaczyna się tuż za białą linią: na niej migotałaby
+		k.daj("sciezka", CF(x * PR.x, 0.02, TYL + 6.1), V3(1, 1, 0.72)) -- zaczyna się tuż za białą linią: na niej migotałaby
 	end
 end
 
 ---------------------------------------------------------------- zapora na końcu pasa: stoi w obu przejściach tylko wtedy, gdy następny pas jeszcze się buduje (pokazuje ją i chowa Swiat.luau, tam też jest granica)
 local function zapora(c)
 	local k, st = c.k, c.st
-	c.b("zapora", function(z) -- szer. 15,7: między płotem podwórka a płotem boiska, bez wspólnych ścianek ze słupkami (migotałyby)
-		for _, x in { -7.2, 0, 7.2 } do z:pret(st.biel, V3(x, 1.7, 0), V3(1, 3.4, 1)):pret(st.flaga, V3(x, 3.6, 0), V3(1.3, 0.4, 1.3)) end
-		for i = 0, 7 do for e, y in { 1.1, 2.5 } do z:pret(if (i + e) % 2 == 0 then st.flaga else st.biel, V3(-6.65 + 1.9 * i, y, -0.3), V3(1.9, 0.8, 0.5)) end end
+	local r = (PL.x - PO.x) / 2 - 1.85 -- skrajny słupek; razem między płotem podwórka a płotem boiska, bez wspólnych ścianek ze słupkami (migotałyby)
+	c.b("zapora", function(z)
+		for _, x in { -r, 0, r } do z:pret(st.biel, V3(x, 1.7, 0), V3(1, 3.4, 1)):pret(st.flaga, V3(x, 3.6, 0), V3(1.3, 0.4, 1.3)) end
+		for i = 0, 7 do for e, y in { 1.1, 2.5 } do z:pret(if (i + e) % 2 == 0 then st.flaga else st.biel, V3((i - 3.5) * r / 3.8, y, -0.3), V3(r / 3.8, 0.8, 0.5)) end end
 		for _, x in { -5.4, 5.4 } do z:pret(st.biel, V3(x, 4, 0.2), V3(0.6, 3, 0.6)) end
 		C.szyld(z, CF(0, 6.3, 0), "LOADING", { m = 0.3, rama = st.flaga, bezWyp = true })
 	end, { cien = { 0.9, 1, 2 }, rozrzut = 0 })
 	c.zapora = {}
 	for _, x in { -1, 1 } do
-		for _, p in k.daj("zapora", CF(x * 18.6, 0, LD.DO + 2.6) * KAT(0, pi, 0)).cz do table.insert(c.zapora, p) end
+		for _, p in k.daj("zapora", CF(x * (PL.x + PO.x) / 2, 0, LD.DO + 2.6) * KAT(0, pi, 0)).cz do table.insert(c.zapora, p) end
 	end
 end
 
@@ -397,7 +409,7 @@ end
 local function ziemia(c, z, x0, x1, z0, z1, y, brzeg) -- brzeg(x): dokąd sięga w +Z ta kolumna pól
 	local st, oddech = c.st, c.Mi.oddech
 	local sx, sz = (x0 + x1) / 2, (z0 + z1) / 2
-	local du, dv = (2 - sx) % 4, (2 - sz) % 4 -- linie pól leżą na 4n + 2, tak jak brzegi murawy
+	local du, dv = (SZ - sx) % 4, (TYL - sz) % 4 -- linie pól wychodzą z brzegów murawy
 	for a = x0, x1 - 0.1, 4 do
 		for b = z0, z1 - 0.1, 4 do
 			oddech()
@@ -438,7 +450,7 @@ local function ziemia(c, z, x0, x1, z0, z1, y, brzeg) -- brzeg(x): dokąd sięga
 		end
 	end
 end
-local RZEDY = { { -54, -26 }, { -26, 2 }, { 2, 30 }, { 30, 58 } }
+local RZEDOW, BRZEG = 4, SZ + 48 -- ziemia obok murawy: cztery kawałki wzdłuż i po jednym z boku, trochę za ściany
 local function koniecSwiata(c)
 	C.sciana(c, V3(-LD.HX, 0, LD.KONIEC), V3(LD.HX, 0, LD.KONIEC), pi)
 	C.boki(c, LD.KONIEC, LD.DO)
@@ -452,16 +464,20 @@ function C.koniec(c) -- na końcu, gdy strefa podała już wszystkie cienie
 		c.b("ziemia" .. ile, function(z) ziemia(c, z, x0, x1, z0, z1, y, brzeg) end, c.PLASKO)
 		c.k.daj("ziemia" .. ile, CF((x0 + x1) / 2, 0, (z0 + z1) / 2))
 	end
-	for _, r in RZEDY do
-		daj(-78, -26, r[1], r[2], 0)
-		daj(26, 78, r[1], r[2], 0)
+	local dl = 4 * math.ceil((TYL - LD.DO) / RZEDOW / 4)
+	for i = 0, RZEDOW - 1 do
+		local a = LD.DO + dl * i
+		local b = min(TYL, a + dl)
+		daj(-BRZEG, -SZ, a, b, 0)
+		daj(SZ, BRZEG, a, b, 0)
 	end
-	daj(-26, 26, -54, -34, 0)
+	daj(-SZ, SZ, LD.DO, -DL, 0)
+	local KOLUMNY = { { -BRZEG, -SZ }, { -SZ, SZ }, { SZ, BRZEG } }
 	local z1 = LD.OD + 4
 	local function schodki(x) return if c.nr == 1 or abs(x) > LD.HX then z1 else LD.OD + 2 * floor(los(floor(x / 2), 5, c.nr) * 3) end -- ziemia nowego pasa wchodzi schodkami na poprzedni
 	local y = if c.nr == 1 then 0 else 0.015
-	for _, x in { -78, -26, 26 } do daj(x, x + 52, 58, z1 + 2, y, schodki) end
-	if c.ostatni then for _, x in { -78, -26, 26 } do daj(x, x + 52, -82, -54, 0) end end
+	for _, x in KOLUMNY do daj(x[1], x[2], TYL, z1 + 2, y, schodki) end
+	if c.ostatni then for _, x in KOLUMNY do daj(x[1], x[2], -82, LD.DO, 0) end end
 end
 
 ---------------------------------------------------------------- dookoła: chmury i pagórki
