@@ -8,17 +8,20 @@ local floor, sqrt, abs, sin, cos, min, max = math.floor, math.sqrt, math.abs, ma
 local D = {}
 
 ---------------------------------------------------------------- pasy
-D.KROK = 126 -- od początku pasa do początku następnego
+-- w układzie boiska: pas zajmuje z od OD (wejście) do DO (tu zaczyna się następny)
+D.OD, D.DO = B.TYL + 14, -54
+D.KROK = D.OD - D.DO -- od początku pasa do początku następnego
+D.WEJSCIE_NA_PASY = -44 -- tu kończy się plac (układ lobby)
 D.Z = {} -- łąka, pustynia, candy, ocean, wulkan, kosmos (kolejność jak Katalog.STREFY)
-for i = 1, 6 do D.Z[i] = -116 - D.KROK * (i - 1) end
+for i = 1, 6 do D.Z[i] = D.WEJSCIE_NA_PASY - D.OD - D.KROK * (i - 1) end
 D.CF = B.CF * CF(0, 0, -D.Z[1])
 D.HX = 73 -- wewnętrzna strona ścian: |x|
 D.DZIEDZINIEC = { z = -4, x = 115 } -- plac jest szerszy: od tego z ściany stoją przy |x| = 115, żeby zmieściło się sześć zagród, a za kotkiem przy skrajnej była kamera (x + 1 dzieli się przez 4: tak leżą płytki w Lobby)
 -- w układzie boiska:
-D.OD, D.DO = 72, -54 -- pas zajmuje z od OD (wejście) do DO (tu zaczyna się następny)
-D.PLOT = { x = 27.6, z0 = -35.1, z1 = 59.4, wejscie = { 17, 23.6, 23.6, 23.6, 23.6, 23.6 } } -- linie płotu wokół murawy; wejscie: połowa szerokiej przerwy z tyłu (dalej mieszczą się w niej obie ścieżki spod łuków)
-D.PRZEJSCIE = { x = 18, szer = 10, luk = -53.5 } -- przerwy po obu stronach bramki i łuki nad nimi
-D.PODWORKO = { x = 9.5, z = -51.6 } -- puste miejsce za bramką dla obron skilli: |x| i dokąd sięga
+local PX = B.SZER + 1.6
+D.PLOT = { x = PX, z0 = -35.1, z1 = B.TYL + 1.4, wejscie = { 17, PX - 4, PX - 4, PX - 4, PX - 4, PX - 4 } } -- linie płotu wokół murawy; wejscie: połowa szerokiej przerwy z tyłu (dalej mieszczą się w niej obie ścieżki spod łuków)
+D.PRZEJSCIE = { x = B.SZER_BRAMKI + 13, szer = 10, luk = -53.5, noga = 6.7 } -- przerwy po obu stronach bramki i łuki nad nimi; noga: jak daleko od środka łuku stoją jego nogi (4 × 4)
+D.PODWORKO = { x = B.SZER_BRAMKI + 3.5, z = -51.6 } -- puste miejsce za bramką dla obron skilli: |x| i dokąd sięga
 D.KONIEC = -80 -- ściana za ostatnim pasem
 D.TYL = 110 -- ściana za zagrodami (układ lobby)
 
@@ -110,13 +113,13 @@ for _, x in { -1, 1 } do
 		else
 			bok(G.x - 0.5, J.x - J.szer / 2, z + P.z0 - 0.45, z + P.z0 + 0.45) -- płot przy linii bramki, po obu stronach przejścia
 			bok(J.x + J.szer / 2, P.x + 6, z + P.z0 - 0.45, z + P.z0 + 0.45)
-			bok(11.3 - 2, 11.3 + 2, z + J.luk - 2.2, z + J.luk + 2.2) -- nogi łuku
-			bok(24.7 - 2, P.x + 6, z + J.luk - 2.2, z + J.luk + 2.2)
+			bok(J.x - J.noga - 2, J.x - J.noga + 2, z + J.luk - 2.2, z + J.luk + 2.2) -- nogi łuku
+			bok(J.x + J.noga - 2, P.x + 6, z + J.luk - 2.2, z + J.luk + 2.2)
 		end
 	end
 end
 for nr, z in D.Z do
-	pole(-8.4, 8.4, z - 37, z - 29) -- bramka razem z miejscem bramkarza
+	pole(-B.SZER_BRAMKI - 2.2, B.SZER_BRAMKI + 2.2, z - 37, z - 29) -- bramka razem z miejscem bramkarza
 	if nr < #D.Z then pole(-D.PODWORKO.x - 0.5, D.PODWORKO.x + 0.5, z + D.DO - 1.5, z + D.PLOT.z0) end -- podwórko za bramką
 end
 
