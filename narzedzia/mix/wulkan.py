@@ -28,8 +28,8 @@ skory([("bazalt", BAZALT, "k", 2, 0), ("bazalt2", BAZALT2, "k", 2, 0), ("kamien"
        ("wegiel", WEGIEL, "k", 2, 0), ("biel", BIEL, "p", 1, 0), ("dym", rampa("fff2ea f4dcd8 dcc2c8 b8a0b2 8e7a94 645672"), "l", 1, 0), ("dym2", rampa("f4dcd8 dcc2c8 c0a8b6 9c88a0 766684 544866"), "l", 2, 0),
        ("dal", rampa("fcc0a4 f0a692 da8c88 bc7280 985a74 704260"), "k", 2, 0), ("dal2", rampa("f0ae9a de948a c67c82 a6647a 844e6e 603a5c"), "k", 2, 0)])  # dalekie góry: ciemny róż w barwie zachodu
 wierzchy()
-# murawa popielato-fioletowa jak na wzorze: rudy kotek i białe linie odcinają się od niej najmocniej
-boisko(rampa("cebae0 b8a2ce a48cbe 8e76a8 6c5888 4c3e68"), rampa("b8a2ce a48cbe 9079ac 7a6596 5e4d7c 443660"), rampa("f0e4ea dacbd6 c2b1c4 a392aa 7e6e8a 5a4c68"),
+# murawa z ciepłego, ceglastego bazaltu (na wzorze fiolet, ale taki ma już kosmos): rudy kotek jest od niej wyraźnie jaśniejszy i bardziej nasycony
+boisko(rampa("deb4b0 c8969a b07e88 966876 744e62 50364c"), rampa("c8969a b07e88 9c6c7a 845a6c 664458 462e44"), rampa("f0e4ea dacbd6 c2b1c4 a392aa 7e6e8a 5a4c68"),
        "f8a24c fff6e8 9088ac f8d68e ee8a78 d4a0ee".split(), "ff9628 5cc8f0 fffaf0 e0485a ffd24a".split())
 
 # ---------------------------------------------------------------- ziemia i lawa
