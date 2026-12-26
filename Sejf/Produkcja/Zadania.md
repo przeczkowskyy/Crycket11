@@ -14,6 +14,7 @@ tags: [produkcja]
 - [ ] Rzadkości DIVINE i SECRET po MYTHIC
 - [ ] Pasek poziomu rośnie o tyle, ile daje kopnięcie; lepsza bramka = szybszy awans ([[Polecenie Pawła – pasek exp i większe boiska 26.12.2026]])
 - [ ] Boiska dłuższe i szersze, bramki na boiskach szersze
+- [ ] Sklep za Robux: baner, kula z sześcioma zwierzakami, paczki 1, 5, 10, cztery przepustki ([[Sklep za Robux]])
 - [ ] Ruletka: kotek obraca się z piłką i unika wślizgów
 - [ ] Tajny strzał, bez arkusza wzorów. **Najpierw podgląd dla Pawła, do gry dopiero po jego „tak”**
 

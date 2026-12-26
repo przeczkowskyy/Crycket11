@@ -18,6 +18,7 @@ Osobna gra na Roblox, nie część BLOCKY & CRYCKET. Ten sejf jest jej mózgiem:
 - [[Notatniki i skille]] — jak zdobywa się skille
 - [[Zwierzaki]] — kapsuła, losowanie, zagroda
 - [[Ekonomia i balans]] — liczby i tempo
+- [[Sklep za Robux]] — kula, przepustki, zasady Roblox
 
 ## Wygląd
 - [[Styl MIX]] — jak wygląda cała gra: zasady, wzory, limity, narzędzia

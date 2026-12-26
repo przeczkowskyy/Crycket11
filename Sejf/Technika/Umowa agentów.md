@@ -16,6 +16,9 @@ Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 | **RULETKA** | `klient/{Obroncy,Trening}`, `wspolne/Postac`, `Interfejs/Hud`, `narzedzia/obroncy_test/**`, w `init.client` ruch na boisku i sterowanie |
 | **LOGIKA** | `wspolne/{Katalog,Wzory,Liczby}` (reszta), `serwer/**`, `narzedzia/balans/**`, `narzedzia/boty.luau` |
 | **WARIANTY** | `Zwierzaki/{Siatka,init}`, `Interfejs/{Okna,Admin,Baza}`, `wspolne/{Atlas,Grafiki}`, `narzedzia/mix/ui.py`, `podglad/{podglad_modeli.py,ekran_*}` |
+| **SKLEP-PETY** | `modele/kostki_krol.py`, `Zwierzaki/Dane/{panda,pingwin,wilk,gryf,pegaz,kitsune,kapsula_krol}.luau` |
+| **SKLEP-EKRAN** | nowe: `Interfejs/Robux.luau`, `wspolne/AtlasSklep.luau`, `narzedzia/mix/ui_sklep.py`, `podglad/sklep_*.luau` |
+| **ZAKUPY** | nowe: `wspolne/Oferta.luau`, `serwer/Zakupy.luau`, `narzedzia/balans/testy_zakupow.luau` |
 | **BOISKO** | osobna kopia repo `robocze/boisko` (gałąź `wieksze-boiska`): `BoiskoDane`, `Boisko`, `Strefy/**`, `Swiat`, `Kibice`, część o pasach w `LobbyDane`, `pojedynek/Wspolne/Bramka` |
 | **SEKRET** | osobna kopia repo `robocze/sekret` (gałąź `tajny-strzal`); do `main` dopiero po zgodzie Pawła |
 | **sesja główna** | reszta, próby w Studio, sejf, git |
