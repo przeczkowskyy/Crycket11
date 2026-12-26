@@ -191,7 +191,7 @@ function Atak:ustaw(t, kamera)
 	L.przeloz(nil)
 	L.oddaj()
 	local sila = max(self:_czesc("strzal", "sila", t) or 0, self:_czesc("obrona", "sila", t) or 0) -- 0–1: jak mocno świeci ta chwila
-	self.bloom.Intensity, self.bloom.Size, self.bloom.Threshold = 0.12 + 0.18 * sila, 20 + 9 * sila, 1.7
+	self.bloom.Intensity, self.bloom.Size, self.bloom.Threshold = 0.05 + 0.08 * sila, 20 + 9 * sila, 1.7 -- więcej łuny zalewa kształt świecących kostek (próba w Studio 26.12)
 end
 
 local WSTRZASY = {}
