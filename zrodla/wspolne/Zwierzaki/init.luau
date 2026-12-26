@@ -18,8 +18,8 @@ local BM = Enum.BulkMoveMode.FireCFrameChanged
 local Z = {}
 Z.__index = Z
 
--- jak kto chodzi: skok (cztery łapy w podskokach), dwa (kołysze się na dwóch łapach), owad (drobi), babeczka (skacze cała)
-local STYL = { kaczka = "dwa", mis = "dwa", smoczek = "dwa", skarabeusz = "owad", chomik = "babeczka", krab = "owad", rekin = "dwa" }
+-- jak kto chodzi: skok (cztery łapy w podskokach), dwa (kołysze się na dwóch łapach), owad (drobi), babeczka (skacze cała), lot (wisi nad ziemią i macha skrzydłami)
+local STYL = { kaczka = "dwa", mis = "dwa", smoczek = "dwa", skarabeusz = "owad", chomik = "babeczka", krab = "owad", rekin = "dwa", feniksik = "dwa", nietoperz = "lot" }
 local dane = {}
 local function wez(id)
 	if not dane[id] then dane[id] = require(Dane:WaitForChild(id)) end
@@ -46,7 +46,7 @@ function Z.nowy(id, wariant, rozmiar)
 		s.m[i] = m
 		s.cf[i] = CFrame.identity
 		s.cz[i] = { kosc = w.kosc, b = m.Size }
-		if w.kosc == "Oczy" then s.oczy = i end
+		if w.stale then s.oczy = s.oczy or {} table.insert(s.oczy, i) end
 	end
 	s.st = {} -- staw względem rodzica
 	for n, g in gdzie do s.st[n] = if g.r == "" then g.p else g.p - gdzie[g.r].p end
@@ -58,7 +58,7 @@ function Z.nowy(id, wariant, rozmiar)
 		if not byla[n] then
 			byla[n] = true
 			local typ = if n == "Oczy" or n == "Ogon" then n else string.sub(n, 1, 4)
-			table.insert(s.kosci, { n = n, r = gdzie[n].r, typ = typ, nr = string.sub(n, -1), z = if string.sub(n, -1) == "L" or string.find(n, "L", 5) then -1 else 1 })
+			table.insert(s.kosci, { n = n, r = gdzie[n].r, typ = typ, glowa = string.sub(n, 1, 9) == "UchoGlowa", nr = string.sub(n, -1), z = if string.sub(n, -1) == "L" or string.find(n, "L", 5) then -1 else 1 })
 		end
 	end
 	s:rozmiar(Z.skala(rozmiar))
@@ -69,7 +69,7 @@ function Z:rozmiar(k)
 	self.k, self.r, self.wys = k, self.d.r * k, self.d.wys * k
 	for i, c in self.cz do self.m[i].Size = c.b * k end
 	for _, c in self.kosci or {} do c.staw = CF(self.st[c.n] * k) end
-	if self.oczy and self.mrug < 1 then self.m[self.oczy].Size = self.cz[self.oczy].b * V3(k, k * self.mrug, k) end
+	if self.oczy and self.mrug < 1 then for _, i in self.oczy do self.m[i].Size = self.cz[i].b * V3(k, k * self.mrug, k) end end
 	if self.cien then
 		self.cien.Size = self.cienB * k
 		self.znak.Size = self.znakB * k
@@ -153,7 +153,9 @@ function Z:ustaw(cf, s)
 	local bieg, skok, styl = s.bieg or 0, (s.skok or 0) / k, self.styl
 	local h, zgn, v = 0, 0, 0
 	local kolys, krok = 0, 0
-	if bieg > 0.001 then
+	if styl == "lot" then -- wisi w powietrzu i macha skrzydłami, w ruchu pochyla się do przodu
+		h, v = 0.10 + 0.07 * sin(t * 3.4) + 0.10 * bieg, -0.9 * bieg
+	elseif bieg > 0.001 then
 		local f = s.faza or t * Z.tempo(k)
 		if styl == "dwa" or styl == "owad" then
 			krok = sin(TAU * f) * bieg
@@ -187,7 +189,9 @@ function Z:ustaw(cf, s)
 			continue
 		end
 		local o
-		if typ == "Ucho" then
+		if c.glowa then -- boczne głowy cerbera: każda rozgląda się w swoim tempie
+			o = KAT(v * 0.2 + 0.04 * sin(t * 2.1 + 2 * z), (sin(t * (0.55 + 0.12 * z) + 2 * z) + 0.6 * sin(t * 1.13 - z)) * 0.17 * spok, 0.05 * sin(t * 1.7 + z) - z * 0.10 * zgn)
+		elseif typ == "Ucho" then
 			o = KAT(v * 0.38 + 0.05 * odd * spok - 0.15 * lot, 0, -z * (0.05 * sin(t * 1.7 + z) + 0.16 * zgn + 0.10 * v) + (if z > 0 then strzyg else 0))
 		elseif typ == "Ogon" then
 			o = KAT(-v * 0.35 - 0.2 * lot, sin(t * (4 + 5 * radosc)) * (0.10 + 0.22 * max(radosc, przech * 2)), 0.05 * sin(t * 2.2))
@@ -208,7 +212,7 @@ function Z:ustaw(cf, s)
 				o = KAT(-krok * z * 0.45 + 0.06 * odd + 1.5 * radosc, 0, z * (0.05 + 0.35 * radosc + 0.03 * odd))
 			end
 		else -- skrzydła
-			local mach = max(bieg * 0.7, radosc)
+			local mach = max(if styl == "lot" then 0.45 + 0.35 * bieg else bieg * 0.7, radosc)
 			o = KAT(0, 0, z * (0.06 + 0.05 * odd + mach * (0.35 + 0.45 * sin(t * 19))))
 		end
 		w[c.n] = r * o
@@ -227,7 +231,7 @@ function Z:ustaw(cf, s)
 		if (s.zgniot or 0) > 0.7 then b = 0.10 end
 		if b ~= self.mrug then
 			self.mrug = b
-			self.m[self.oczy].Size = self.cz[self.oczy].b * V3(k, k * b, k)
+			for _, i in self.oczy do self.m[i].Size = self.cz[i].b * V3(k, k * b, k) end
 		end
 	end
 	if self.wariant ~= "zwykly" then Siatka.ozyw(self.wariant, s.t) end
