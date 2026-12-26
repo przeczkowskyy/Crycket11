@@ -40,7 +40,7 @@ local LITERY = {
 	["0"] = ".####.|##..##|##..##|##..##|##..##|##..##|.####.", ["1"] = ".##.|###.|.##.|.##.|.##.|.##.|####", ["2"] = ".####.|##..##|....##|.####.|##....|##....|######",
 	["3"] = "#####.|....##|....##|..###.|....##|....##|#####.", ["4"] = "##..##|##..##|##..##|######|....##|....##|....##", ["5"] = "######|##....|##....|#####.|....##|....##|#####.",
 	["6"] = ".####.|##....|##....|#####.|##..##|##..##|.####.", ["7"] = "######|....##|....##|...##.|..##..|..##..|..##..", ["8"] = ".####.|##..##|##..##|.####.|##..##|##..##|.####.",
-	["9"] = ".####.|##..##|##..##|.#####|....##|....##|.####.", ["&"] = ".##...|####..|####..|.##...|####.#|##.##.|.###.#", ["."] = "..|..|..|..|..|##|##", ["-"] = "....|....|....|####|....|....|....", [" "] = "...|...|...|...|...|...|...",
+	["9"] = ".####.|##..##|##..##|.#####|....##|....##|.####.", ["!"] = "##|##|##|##|##|..|##", ["&"] = ".##...|####..|####..|.##...|####.#|##.##.|.###.#", ["."] = "..|..|..|..|..|##|##", ["-"] = "....|....|....|####|....|....|....", [" "] = "...|...|...|...|...|...|...",
 }
 function C.napis(tekst)
 	local w = { "", "", "", "", "", "", "" }
@@ -74,11 +74,12 @@ function C.szyld(z, cf, tekst, o)
 	return 2 * (x + g), 2 * (h + g)
 end
 
-function C.pudlo(z, t, x0, x1, y0, y1, z0, z1, j) -- skrzynka z gotowych obrazków atlasu, po jednym na ściankę: 10 trójkątów; t: { przod, bok, gora }; spodu nie widać
+function C.pudlo(z, t, x0, x1, y0, y1, z0, z1, j) -- skrzynka z gotowych obrazków atlasu, po jednym na ściankę: 10 trójkątów; t: { przod, bok, gora }; spodu nie widać. Zasłonięte ścianki wolno pominąć: tyl = false, gora = false, boki = false albo 1 / −1 (tylko ta strona)
 	local sx, sz, w, h, g = (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0
-	z:obszar(t.przod or t.bok, CF(sx, y0, z0), w, h, j):obszar(t.bok, CF(sx, y0, z1) * KAT(0, pi, 0), w, h, j)
-	for _, s in { -1, 1 } do z:obszar(t.bok, CF(if s > 0 then x1 else x0, y0, sz) * KAT(0, -s * pi / 2, 0), g, h, j) end
-	z:obszar(t.gora or "mp", CF(sx, y1, z0) * KAT(pi / 2, 0, 0), w, g, j)
+	z:obszar(t.przod or t.bok, CF(sx, y0, z0), w, h, j)
+	if t.tyl ~= false then z:obszar(t.bok, CF(sx, y0, z1) * KAT(0, pi, 0), w, h, j) end
+	for _, s in { -1, 1 } do if t.boki ~= false and t.boki ~= -s then z:obszar(t.bok, CF(if s > 0 then x1 else x0, y0, sz) * KAT(0, -s * pi / 2, 0), g, h, j) end end
+	if t.gora ~= false then z:obszar(t.gora or "mp", CF(sx, y1, z0) * KAT(pi / 2, 0, 0), w, g, j) end
 end
 local pudlo = C.pudlo
 
@@ -129,15 +130,15 @@ local function futro(z, i)
 	z:obszar(bok, CF(0, 1.3, -1.15) * KAT(-pi / 2, 0, 0) * CF(0, -2.2, 0), 3, 2.2, RGB(150, 140, 165)) -- spód głowy
 	for _, x in { -1, 1 } do
 		pudlo(z, { przod = ucho, bok = bok }, min(x * 0.6, x * 1.4), max(x * 0.6, x * 1.4), 3.5, 4.3, -0.35, 0.35)
-		pudlo(z, { bok = bok }, min(x * 0.35, x * 0.95), max(x * 0.35, x * 0.95), 0, 0.45, -1.25, -0.6)
+		pudlo(z, { bok = bok, tyl = false }, min(x * 0.35, x * 0.95), max(x * 0.35, x * 0.95), 0, 0.45, -1.25, -0.6)
 	end
 end
 local function koszulka(z, i)
-	local bok = { bok = "k_kosz" .. i }
-	pudlo(z, bok, -0.95, 0.95, 0, 1.3, -0.65, 0.65)
-	for _, x in { -1, 1 } do pudlo(z, bok, min(x * 0.95, x * 1.4), max(x * 0.95, x * 1.4), 0.25, 1.1, -0.75, 0.3) end
+	local bok = "k_kosz" .. i
+	pudlo(z, { bok = bok, gora = false }, -0.95, 0.95, 0, 1.3, -0.65, 0.65) -- na wierzchu leży głowa
+	for _, x in { -1, 1 } do pudlo(z, { bok = bok, boki = x }, min(x * 0.95, x * 1.4), max(x * 0.95, x * 1.4), 0.25, 1.1, -0.75, 0.3) end
 end
-local RZAD = { { x = 31.5, y = 1.5 }, { x = 34.5, y = 3 } } -- środek rzędu i wysokość siedzenia
+local RZAD = { { x = 31.2, y = 1.5 }, { x = 34.7, y = 3 } } -- środek rzędu i wysokość siedzenia
 local function trybuna(z, st) -- odcinek 22 studów, boisko w −X, środek w zerze między rzędami
 	local q = -5.5
 	for _, dl in { 4, 4, 3 } do
@@ -146,20 +147,83 @@ local function trybuna(z, st) -- odcinek 22 studów, boisko w −X, środek w ze
 		q += dl
 	end
 end
+-- co czwarty, piąty kot ma szalik (dolny rząd) albo flagę (górny); rusza nimi Kibice.luau
+local REKWIZYT = { { [2] = "szalik", [6] = "szalik", [10] = "szalik" }, { [4] = "flaga", [8] = "flaga" } }
+local MIEJSCA = { dal = { 37.6, -15, 6.6, 1.1 }, blis = { 37.6, 10.5, 6.6, 1.1 }, flagi = REKWIZYT[2] } -- tabliczki: { x, z, o ile wyjeżdża w górę i w tył, y kryjówki (2.55: za oparciem) }; bliższa ma z 7–14, bo dalej stoją maszty kosmosu
+local INACZEJ = { pustynia = { dal = { 35.5, -25, 11.1, -4, -1.95 }, blis = { 37.6, 0, 9.1, -4.5 }, flagi = { [8] = "flaga", [10] = "flaga" } } } -- płachty kryją z od −19 do −5 i od 5 do 19: tabliczki wysuwają się przed nie, w przerwie i (spod ziemi) za końcem trybuny
+local function skora(st, barwa) -- nazwa pola atlasu z tą barwą: jeden prostokąt na ściankę i sam zmienia się w nocy i na papierze
+	for n, b in st.Mi.B do if b == barwa then return "s_" .. n .. "_2p" end end
+	return "mp"
+end
+local function szalik(z, st) -- 3,5 studa, pasy w barwach krainy, środek w zerze
+	local a, b = skora(st, st.flaga), skora(st, st.biel)
+	for i = -2, 2 do
+		local n = if i % 2 == 0 then a else b
+		pudlo(z, { bok = n, gora = n, boki = if abs(i) == 2 then i / 2 else false }, 0.7 * i - 0.35, 0.7 * i + 0.35, -0.4, 0.4, -0.13, 0.13)
+	end
+end
+local function flaga(z, st) -- drzewce od zera w górę, schodkowe płótno w +X (na zewnątrz kota)
+	local a, b = skora(st, st.flaga), skora(st, st.biel)
+	pudlo(z, { bok = b, gora = b }, -0.13, 0.13, 0, 5.6, -0.13, 0.13)
+	for i, d in { 2.7, 2.7, 1.9 } do pudlo(z, { bok = if i == 2 then b else a, gora = if i == 1 then a else false, boki = 1 }, 0.13, d, 5.4 - 0.65 * i, 6.05 - 0.65 * i, -0.1, 0.1) end
+end
+-- tabliczki na drzewcach: przód w −Z, środek w zerze, 7,6 × 3,5; w spoczynku stoją za oparciem, więc spod trybuny ich nie widać
+local LAPA = { "..WW.WW..", "..WW.WW..", "WW.....WW", "WW.WWW.WW", "..WWWWW..", ".WWWWWWW.", ".WWW.WWW." }
+local SERCE = { ".##...##.", "####.####", "#########", "#########", ".#######.", "..#####..", "...###...", "....#...." }
+local MEOW = { "#...#.###..##..#...#.#", "##.##.#...#..#.#...#.#", "#.#.#.#...#..#.#...#.#", "#.#.#.##..#..#.#.#.#.#", "#...#.#...#..#.#.#.#.#", "#...#.#...#..#.##.##..", "#...#.###..##..#...#.#" }
+local TABLICE = { -- wzór, strona, miejsce, rysunek, bok małego klocka, które barwy
+	{ "go", 1, "dal", function() return C.napis("GO!") end, 0.36, "tekst" }, { "lapka", -1, "dal", function() return LAPA end, 0.34, "lapka" },
+	{ "serce", 1, "blis", function() return SERCE end, 0.32, "serce" }, { "meow", -1, "blis", function() return MEOW end, 0.31, "tekst" },
+}
+local function tablica(z, st, q)
+	local w, m = q[4](), q[5]
+	local a, b = skora(st, st.flaga), skora(st, st.biel)
+	pudlo(z, { bok = a, gora = a }, -3.8, 3.8, -1.75, 1.75, -0.1, 0.3)
+	z:obszar("mp", CF(0, -1.4, -0.12), 6.9, 2.8, if q[6] == "tekst" then NOC else KREM)
+	pudlo(z, { bok = b, gora = false }, -0.18, 0.18, -9.5, -1.75, 0, 0.36)
+	local kol = if q[6] == "tekst" then KREM elseif q[6] == "serce" then RGB(240, 62, 92) else RGB(120, 72, 190)
+	-- rysunek malowany: pola tej samej barwy sklejone w prostokąty, po dwa trójkąty na każdy
+	local H, W, bylo = #w, #w[1], {}
+	local function pole(i, y) return i <= W and y <= H and string.sub(w[y], i, i) ~= "." and not bylo[i + 100 * y] end
+	for y = 1, H do
+		for i = 1, W do
+			if not pole(i, y) then continue end
+			local e, g = i, y
+			while pole(e + 1, y) do e += 1 end
+			while true do
+				local pelny = true
+				for x = i, e do if not pole(x, g + 1) then pelny = false end end
+				if not pelny then break end
+				g += 1
+			end
+			for x = i, e do for v = y, g do bylo[x + 100 * v] = true end end
+			z:obszar("mp", CF((W / 2 - (i - 1 + e) / 2) * m, (H / 2 - g) * m, -0.14), (e - i + 1) * m, (g - y + 1) * m, kol) -- patrzący ma +X po lewej
+		end
+	end
+end
 local function trybuny(c)
 	local k, s = c.k, c.s
+	local gdzie = INACZEJ[s.strefa] or MIEJSCA
 	Swiat.drobne(k.zbierz(function()
 		for _, x in { -1, 1 } do
 			for rz, r in RZAD do
 				for i = 1, 11 do
 					local nr = #s.kibice + 1
-					local cf = CF(x * r.x, r.y, 12 + (i - 6) * 5.8 + 1.4 * los(nr, 5, 0) + 2.2 * rz - 3.3) * KAT(0, x * pi / 2, 0)
+					local z = 11.8 + (i - 6) * 5.8 + 0.4 * los(nr, 5, 0) + 2.9 * (rz - 1.5) -- rzędy mijają się o pół miejsca: nikt nikomu nie zasłania i każdy ma gdzie się obrócić
+					local cf = CF(x * r.x, r.y, z) * KAT(0, x * pi / 2, 0)
 					local sk = 0.9 + 0.12 * los(nr, 8, 0)
 					local cz = k.daj("kibic" .. (nr * 5) % FUTER + 1, cf, sk).cz
 					table.insert(cz, k.daj("koszulka" .. nr % KOSZULEK + 1, cf, sk).cz[1])
-					s.kibice[nr] = { baza = cf, cz = cz, f = los(nr, 9, 0) * 6, w = 0.8 + 0.5 * los(nr, 10, 0) }
+					local rek = (if rz == 2 then gdzie.flagi else REKWIZYT[1])[i]
+					if rek then table.insert(cz, k.daj("kib_" .. rek, cf).cz[1]) end
+					s.kibice[nr] = { baza = cf, cz = cz, nr = nr, rzad = rz, x = cf.X, z = z, l1 = los(nr, 9, 0), l2 = los(nr, 10, 0), rek = rek }
 				end
 			end
+		end
+		for i, q in TABLICE do
+			local m = gdzie[q[3]]
+			local cf = CF(q[2] * m[1], m[5] or 2.55, m[2]) * KAT(0, q[2] * pi / 2, 0)
+			s.tablice[i] = { baza = cf, cz = k.daj("kib_" .. q[1], cf).cz, bok = q[2], z = m[2], wys = m[3], tyl = m[4] }
 		end
 	end), c.zl + 12)
 	for _, x in { -1, 1 } do
@@ -262,7 +326,6 @@ end
 function C.boki(c, z0, z1) for _, x in { -1, 1 } do C.sciana(c, V3(x * LD.HX, 0, z0), V3(x * LD.HX, 0, z1), x * pi / 2) end end
 
 ---------------------------------------------------------------- wejście na pas: dwa łuki za bramką poprzedniego pasa, nad każdym nazwa i wymagana siła, z tyłu nazwa pasa, na który się wraca
-local LAPA = { "..WW.WW..", "..WW.WW..", "WW.....WW", "WW.WWW.WW", "..WWWWW..", ".WWWWWWW.", ".WWW.WWW." }
 local function wejscie(c)
 	local k, st, wpis = c.k, c.st, c.wpis
 	local z0, dalej = LD.KROK + PR.luk, Katalog.STREFY[c.nr - 1].nazwa -- łuk stoi za bramką poprzedniego pasa, czyli z tyłu tego
@@ -460,6 +523,9 @@ function C.postaw(s, k, st)
 	for i = 1, FUTER do b("kibic" .. i, function(z) futro(z, i) end, { cien = { 1, 1, 1 } }) end
 	for i = 1, KOSZULEK do b("koszulka" .. i, function(z) koszulka(z, i) end, { cien = { 0.9, 1, 1 } }) end
 	b("trybuna", function(z) trybuna(z, st) end, { cien = { 0.8, 1, 4 }, rozrzut = 0.05 })
+	b("kib_szalik", function(z) szalik(z, st) end, c.PLASKO)
+	b("kib_flaga", function(z) flaga(z, st) end, c.PLASKO)
+	for _, q in TABLICE do b("kib_" .. q[1], function(z) tablica(z, st, q) end, c.PLASKO) end
 	for i = 1, 2 do b("mur" .. i, function(z) st.mur(z, i) end, { cien = { 0.72, 1, 6.5 }, rozrzut = 0.03 }) end
 	b("wieza", st.wieza)
 	st.wzory(c)

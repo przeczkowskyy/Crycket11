@@ -39,6 +39,7 @@ local Liczby = require(Crycket:WaitForChild("Liczby"))
 local Skladanka = require(Crycket:WaitForChild("Skladanka"))
 local Postac = require(Crycket:WaitForChild("Postac"))
 local Boisko = require(Crycket:WaitForChild("Boisko"))
+local Kibice = require(Crycket:WaitForChild("Kibice"))
 local Lobby = require(Crycket:WaitForChild("Lobby"))
 local Swiat = require(Crycket:WaitForChild("Swiat"))
 local Mieszanka = require(Crycket:WaitForChild("Mieszanka")) -- od razu, bo pobiera obrazki klocków
@@ -124,7 +125,7 @@ local g = {
 	tryb = "pasy", t = 0,
 	p = LobbyDane.START, v = ZERO, kat = LobbyDane.KAT or 0, faza = 0, skret = 0, bieg = 0, stopa = 0, ra = 0, sm = 0, wz = 0, tr = 0, -- kotek (kat 0 = twarzą do −Z)
 	pp = Dane.PILKA, pv = ZERO, obr = CF(), ma = false, chwyt = 0, wolnaOd = 0, trafy = 0, -- piłka
-	droga = 0, poziom = 0, tlum = 0, smutek = 0, widac = 0, szcz = 1, wejscie = 0,
+	droga = 0, poziom = 0, smutek = 0, widac = 0, szcz = 1, wejscie = 0,
 	strzalOd = -99, poScenie = -99, -- chwila ostatniego strzału i powrotu ze sceny na boisko
 	nr = 0, strefa = nil, -- pas, na którym stoi kotek (0 = plac) i jego wpis z Katalogu
 }
@@ -135,6 +136,7 @@ local kotek, para -- para: skill, który właśnie gra
 local buty = Rzeczy.buty()
 local notes -- notatnik kotka: { m = model, id, n = scena czytania (Notatnik.luau) albo nil, gdy niesie go pod pachą }
 local otw -- otwieranie kapsuły
+local doping, dopingu = Kibice.nowy(), nil -- co robią trybuny na pasie gracza (Kibice.luau); dopingu: boisko, na którym teraz trwa
 
 ---------------------------------------------------------------- kotki w strojach, budowane raz
 local koty = {}
@@ -522,6 +524,7 @@ local function strzel()
 	g.trwa = 0.30 + 0.022 * (g.dokad - g.p).Magnitude
 	g.odp, g.strzalOd = nil, g.t
 	aura:wybuch(g.t)
+	doping:cisza()
 	Dzwiek.poziom(max(1, g.poziom))
 	graDzwiek = pcall(Dzwiek.przygotuj, para.atak, para.obrona, para.gol, para.tempo, g.trwa) -- już przy odskoku, żeby wolny telefon zdążył; kłopot z nagraniem nie może zatrzymać strzału
 	if proba then
@@ -586,8 +589,16 @@ local function otworzKapsule(pet, pilka) -- pet: wynik z serwera albo z panelu a
 	g.schowany = true
 	Interfejs.ekran("scena")
 end
+local function trybunyWynik(gol) -- trybuny dowiadują się raz, z napisem albo przy pominięciu sceny
+	if g.policzone then return end
+	g.policzone = true
+	g.klasaGola = if gol then Katalog.RZADKOSCI[Katalog.wg.SKILLE[para.atak].rzadkosc].nr else nil
+	if gol then doping:gol(g.klasaGola) else doping:jek() end
+end
 local function wyjdz() -- koniec sceny: kotek i piłka zostają dokładnie tam, gdzie skończył je skill
 	Dzwiek.cisza()
+	local znane = g.policzone
+	if g.odp and not g.odp.blad then trybunyWynik(g.odp.gol) end
 	pokaz:lot(nil)
 	local ko, br, pi_ = L.pozy(para.stan.kot), L.pozy(para.stan.bramkarz), para.stan.poz
 	para.stan:schowajSie()
@@ -612,6 +623,7 @@ local function wyjdz() -- koniec sceny: kotek i piłka zostają dokładnie tam, 
 		Kamera.wroc(BC * g.p, g.kat)
 		if w and not w.blad and not w.gol then
 			g.smutek = 1.6
+			if znane then doping:zacheta() end -- jęk minął w scenie; tu już tylko „jeszcze raz!”
 			local brak = w.wymagana - w.sila
 			hud:krzycz(if brak > 0 then "NEED " .. skrot(brak) .. " MORE POWER!" else "SAVED!", B.CZERWIEN, 2.2)
 		end
@@ -622,6 +634,8 @@ local function pokazKotka() -- po scenie kapsuły
 	g.schowany = false
 	kotek:pokaz(true, workspace)
 	buty:pokaz(workspace)
+	if g.klasaGola then doping:gol(g.klasaGola, true) end -- kamera wraca do kotka i dopiero teraz widać trybuny
+	g.klasaGola = nil
 end
 local function poOtwarciu()
 	otw:usun()
@@ -843,8 +857,17 @@ local function krokObroncow(dt)
 		g.pv = V3((cel.X - g.pp.X) / T, (cel.Y - g.pp.Y) / T + 30 * T, (cel.Z - g.pp.Z) / T)
 		if g.szcz > 1.05 then hud:krzycz("STOLEN! LUCK LOST!", B.CZERWIEN, 1.5) else hud:krzycz("STOLEN!", B.CZERWIEN, 1.0) end
 		g.droga, g.szcz, g.poziom, g.smutek, czeka = 0, 1, 0, 1.0, false
+		doping:jek()
 		Dzwiek.kop(1)
 	end
+end
+local function trybuny(dt, wzrok, sila) -- co klatkę na pasie gracza; wzrok: na co patrzą (układ pasa), sila: 0–1 albo nil, gdy nikt nie biegnie z piłką
+	if dopingu ~= boisko then
+		dopingu = boisko
+		doping:odNowa(g.t)
+	end
+	doping:krok(dt, g.t, wzrok, sila)
+	boisko:ustaw(g.t, doping)
 end
 
 local function krok(dt)
@@ -919,7 +942,7 @@ local function krok(dt)
 		krokObroncow(dt)
 	end
 
-	g.radosc, g.smutek, g.tlum = max(0, (g.radosc or 0) - dt), max(0, g.smutek - dt), max(0, g.tlum - dt)
+	g.radosc, g.smutek = max(0, (g.radosc or 0) - dt), max(0, g.smutek - dt)
 	g.ra += ((if g.radosc > 0 and pred < 3 then 1 else 0) - g.ra) * (1 - exp(-dt * 10))
 	g.sm += ((if g.smutek > 0 and pred < 3 then 1 else 0) - g.sm) * (1 - exp(-dt * 7))
 	g.tr += ((if notes then 1 else 0) - g.tr) * (1 - exp(-dt * 12))
@@ -961,7 +984,7 @@ local function krok(dt)
 	-- aura rośnie z nabitym szczęściem
 	if g.tryb == "otwieranie" then
 		aura:schowaj()
-		boisko:ustaw(t, min(1, g.tlum))
+		trybuny(dt, g.pp)
 	elseif g.tryb == "pasy" then
 		aura:schowaj()
 	elseif not wLobby then
@@ -970,13 +993,14 @@ local function krok(dt)
 		for i, p in PROGI do if u >= p - 1e-3 then poz = i end end
 		if poz > g.poziom then
 			aura:wybuch(t)
+			doping:impuls(poz / #PROGI)
 			Dzwiek.poziom(poz)
 			if poz == 3 then hud:krzycz("MAX LUCK!", B.ZLOTO, 1.2) end
 		end
 		g.poziom, g.u = poz, u
 		g.widac += ((if g.ma or g.tryb == "zamach" then 1 else 0.45) - g.widac) * (1 - exp(-dt * 7))
 		aura:ustaw(t, C * g.p + V3(0, odskok, 0), u, poz, if poz > 0 then BARWY[poz] else Color3.fromRGB(214, 255, 206), g.widac, kamera.CFrame)
-		boisko:ustaw(t, min(1, g.tlum))
+		trybuny(dt, if g.ma then g.p else g.pp, if g.tryb == "zamach" then 0 elseif g.ma then Kibice.sila(u, poz, #PROGI, g.bieg) else nil)
 		if czeka then
 			if not g.ma then czeka = false else strzel() end
 		end
@@ -1054,7 +1078,7 @@ end)
 local NOC = Color3.fromRGB(140, 120, 158)
 local function skill(dt)
 	local T = para.tempo
-	local stary = czasSceny
+	local stary, dtGry = czasSceny, dt
 	if stary > T.LOT[2] - 0.05 and not g.odp then -- wynik zna serwer; bez odpowiedzi scena czeka przed samym uderzeniem
 		dt = 0
 		if g.t - g.strzalOd > 15 then g.odp = { blad = "No answer from the server" } end
@@ -1097,12 +1121,11 @@ local function skill(dt)
 	else
 		pokaz:lot(nil)
 	end
-	if n >= T.NAPIS and not g.policzone then
-		g.policzone = true
-		if para.gol then g.tlum = 3.2 end
-	end
-	g.tlum = max(0, g.tlum - dt)
-	boisko:ustaw(g.t, min(1, g.tlum))
+	-- trybuny: przed kopnięciem milkną, potem kibicują coraz głośniej, aż padnie wynik
+	local kop = od - Kibice.L.CISZA.trwa
+	if stary < kop and n >= kop then doping:cisza() end
+	if n >= T.NAPIS then trybunyWynik(para.gol) end
+	trybuny(dtGry, CI * para.stan.poz, if n >= T.NAPIS then nil elseif n < od then 0.4 else 0.6 + 0.4 * math.clamp((n - od) / (T.NAPIS - od), 0, 1))
 	if n >= (if para.gol then T.SPOKOJ else koniec) and pas == 0 then wyjdz() end -- po golu od razu kapsuła
 end
 local PUENTA = { otwarcie = true, laduje = true, lomot = true, wariant = true } -- to słychać także po przyspieszeniu

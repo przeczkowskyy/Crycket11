@@ -75,7 +75,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     s = P.sklej(atak, obrona, kon, "")
     atlasy = sorted(f[:-5] for f in os.listdir(WSP) if f.startswith("MieszankaAtlas"))
-    for n in ("BoiskoDane", "Katalog", "Liczby", "LobbyDane", "Nieba", "Swiat", "Mieszanka", *atlasy, "Strefy/Bryly", "Strefy/Czesci", "Strefy/" + op["--strefa"], "Boisko"):
+    for n in ("BoiskoDane", "Katalog", "Liczby", "LobbyDane", "Nieba", "Swiat", "Mieszanka", *atlasy, "Strefy/Bryly", "Strefy/Czesci", "Strefy/" + op["--strefa"], "Kibice", "Boisko"):
         m = open(os.path.join(WSP, n + ".luau"), encoding="utf-8").read()
         m = "\n".join(l for l in m.split("\n") if not l.startswith(("local Wspolne =", "local Strefy =")))
         m = re.sub(r'script\.Parent(?:\.Parent)?:WaitForChild\(("\w+")\)', r"{ _mod = \1 }", m)

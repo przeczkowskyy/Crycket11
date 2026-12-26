@@ -3,7 +3,8 @@
 --   local s = Boisko.nowe(workspace, "trawa")   -- oddaje klatki w czasie budowy; staje w miejscu swojego pasa (Swiat.pas(nr))
 --   Boisko.nowe(workspace, "trawa", { zmiana = f(cały) })   -- tak buduje gra: gotowy pas czeka poza światem, pokazuje i chowa go Swiat.ustaw; zmiana: właśnie stanął cały albo schodzi
 --   s:czynne(tak)                               -- piłka gracza i żywa siatka bramki; naraz tylko na jednym pasie
---   s:ustaw(t, radosc), s:ustawPilke(p, obr), s:oddaj(tak), s:nastroj(rodzaj, skad, dokad), s:fala(r1, r2)
+--   s:ustaw(t, doping)                          -- publiczność i ruchome ozdoby; doping: stan z Kibice.nowy() na pasie gracza albo liczba 0–1 (prosty ruch: pasy obok, podglądy)
+--   s:ustawPilke(p, obr), s:oddaj(tak), s:nastroj(rodzaj, skad, dokad), s:fala(r1, r2)
 --   s:pokaz(tak): chowa pas, s:usun(): zwalnia wszystko
 --
 -- JAK ZROBIĆ STREFĘ Z KLOCKÓW (wzór: Strefy/trawa.luau + narzedzia/mix/laka.py). Ziemię, murawę, linie, płot, trybuny z kotami, ściany, łuki, ścieżki i szyldy
@@ -36,10 +37,13 @@ local LD = require(script.Parent.LobbyDane)
 local Swiat = require(script.Parent.Swiat)
 local Katalog = require(script.Parent.Katalog)
 local Mieszanka = require(script.Parent:WaitForChild("Mieszanka"))
+local jestKibice, Kibice = pcall(require, script.Parent:WaitForChild("Kibice")) -- publiczność to ozdoba: gdy jej moduł zawiedzie, koty siedzą, a boisko i tak stoi
+if not jestKibice then warn("Boisko: kibice bez ruchu: " .. tostring(Kibice)) end
 local Strefy = script.Parent:WaitForChild("Strefy")
 local Bryly = require(Strefy:WaitForChild("Bryly"))
 local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
 local sin, pi, max, min, abs = math.sin, math.pi, math.max, math.min, math.abs
+local BIEL, ZLOTO = Color3.new(1, 1, 1), Color3.fromRGB(255, 206, 60)
 local WALEC, GLAD = Enum.PartType.Cylinder, Enum.Material.SmoothPlastic
 local B = {}
 B.__index = B
@@ -85,7 +89,7 @@ function B.nowe(rodzic, strefa, okno)
 	local dom = Instance.new("Folder")
 	dom.Name = "Boisko_" .. id
 	local function uklad() return Swiat.pas(nr) end
-	local s = setmetatable({ dom = dom, rodzic = rodzic, strefa = id, nr = nr, kibice = {}, ruch = {}, barwy = {}, radosc = 0 }, B)
+	local s = setmetatable({ dom = dom, rodzic = rodzic, strefa = id, nr = nr, kibice = {}, tablice = {}, ruch = {}, barwy = {}, doping = 0 }, B)
 	WZORY[id] = WZORY[id] or {}
 	for n, w in WZORY[id] do if w.blad then WZORY[id][n] = nil end end -- wzory, które się nie udały, powstaną jeszcze raz
 	local k = Bryly.klocki(dom, s.barwy, uklad, nil, WZORY[id])
@@ -123,12 +127,13 @@ function B.nowe(rodzic, strefa, okno)
 	pm.Name, pm.Parent = "Pilka", dom
 	s.pilka = { m = pm, b = pm.Size * (2 * D.RP) }
 	s.cien = k.b(V3(0.04, 1.7, 1.7), st.cien, CF(0, 0.05, 0), WALEC, GLAD, 0.6)
+	s.barwyKonfetti = { st.flaga, st.biel, ZLOTO, st.flaga:Lerp(BIEL, 0.45) }
 	s.jest, s.gra = true, false
 	s:ustawPilke(D.PILKA, CF())
 	table.insert(s.odlacz, Swiat.dodaj(function()
 		s:ustawPilke(s.pp, s.po)
 		if s.gra then postawZywa(s) end
-		if s.t then s:ustaw(s.t, s.radosc) end -- kibice i ruchome ozdoby w tej samej chwili ruchu, bez mrugnięcia
+		if s.t then s:ustaw(s.t, s.doping) end -- kibice i ruchome ozdoby w tej samej chwili ruchu, bez mrugnięcia
 	end))
 	if okno and nr > 1 then -- bez pobranego obrazka pas byłby szary; na łąkę czeka początek gry (Mieszanka.czekaj)
 		local od = os.clock()
@@ -153,6 +158,7 @@ function B:czynne(tak) -- na czynnym pasie gracz ma piłkę, a siatka ugina się
 	end
 	zywa.dom.Parent = if tak then self.domBramki else nil
 	self.stala.Parent = if tak then nil else self.domBramki
+	self:konfetti(tak or nil)
 end
 function B:pokaz(tak) -- cały pas; w pamięci zostaje
 	tak = tak == true
@@ -163,10 +169,11 @@ end
 function B:usun()
 	self:czynne(false)
 	self.jest = false
+	self:konfetti(nil)
 	for _, f in self.odlacz do f() end
 	if wszystkie[self.nr] == self then wszystkie[self.nr] = nil end
 	for _, x in { self.domBramki, self.pilka.m, self.cien, self.dom } do x:Destroy() end -- na czas skilla bramka i piłka stoją poza folderem
-	for _, x in { self.barwy, self.kibice, self.ruch } do table.clear(x) end
+	for _, x in { self.barwy, self.kibice, self.tablice, self.ruch } do table.clear(x) end
 	Swiat.sprzataj()
 end
 
@@ -202,6 +209,7 @@ local function odl(p, q)
 end
 function B:nastroj(rodzaj, skad, dokad) -- skad, dokad: punkty w świecie, z których rusza noc i z których wraca dzień
 	self.rodzaj, self.grupy = rodzaj, {}
+	self:konfetti(true) -- kostki czekają na trybunach, więc noc i dzień dochodzą do nich razem z kotami
 	local f = NASTROJE[rodzaj]
 	for nr = self.nr, #LD.Z do
 		local s = wszystkie[nr]
@@ -241,28 +249,132 @@ function B:fala(r1, r2) -- promień nocy i promień powrotu dnia
 	Swiat.nastroj(self.rodzaj, x)
 	return x
 end
--- radosc: 0–1, jak bardzo skacze publiczność. Wołaj co klatkę na każdym pasie: daleki od gracza sam nic nie robi.
-function B:ustaw(t, radosc)
-	self.t, self.radosc = t, radosc
+---------------------------------------------------------------- publiczność: liczby i pozy są w Kibice.luau, tu tylko części
+local pula -- konfetti: jedna pula na wszystkie pasy { dom, cz, cf, wpisy = to samo dla nastrojów, s = boisko, na którym teraz jest }
+function B:konfetti(tak) -- true: pula przechodzi na ten (czynny) pas i czeka schowana; nil: opuszcza go
+	if not tak then
+		if not pula or pula.s ~= self then return end
+		pula.dom.Parent, pula.s, pula.leci = nil, nil, false
+		for i = #self.barwy, 1, -1 do if self.barwy[i].konfetti then table.remove(self.barwy, i) end end
+		return
+	end
+	if not jestKibice then return end
+	if not pula then
+		pula = { dom = Instance.new("Folder"), cz = {}, cf = {}, wpisy = {}, leci = false }
+		pula.dom.Name = "Konfetti"
+		for i = 1, Kibice.L.KONFETTI.ile do
+			local p = Instance.new("Part")
+			p.Name, p.Size, p.Material, p.TopSurface, p.BottomSurface = "Konfetti", Kibice.L.KONFETTI.bok, GLAD, Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+			p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Parent = true, false, false, false, false, pula.dom
+			pula.cz[i], pula.wpisy[i] = p, { p = p, k = BIEL, x = 0, konfetti = true }
+		end
+	end
+	if pula.s ~= self then
+		if pula.s then pula.s:konfetti(nil) end
+		pula.s = self
+		for i, w in pula.wpisy do
+			w.k, w.x, w.a = self.barwyKonfetti[i % #self.barwyKonfetti + 1], 0, nil
+			w.p.Color = w.k
+			table.insert(self.barwy, w)
+		end
+	end
+	if not pula.leci then
+		local C = Swiat.pas(self.nr)
+		for i, p in pula.cz do p.CFrame = C * CF(if i % 2 == 0 then 34 else -34, -30, 12) end
+	end
+end
+local function rzucKonfetti(s, d, C)
+	local leci = Kibice.konfettiTrwa(d)
+	if leci then
+		if pula == nil or pula.s ~= s then s:konfetti(true) end
+		local czeka = C * CF(0, -30, 0)
+		for i in pula.cz do
+			local x, y, z, a = Kibice.konfetti(i, d)
+			pula.cf[i] = if x then C * (KAT(a, 0.7 * a, 0) + V3(x, y, z)) else czeka
+		end
+		workspace:BulkMoveTo(pula.cz, pula.cf, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+	if pula and pula.s == s and leci ~= pula.leci then
+		pula.leci = leci
+		pula.dom.Parent = if leci then s.dom else nil
+	end
+end
+local PRZEJSCIE, WYJAZD = 0.6, 1.1 -- tyle sekund koty i tabliczki przechodzą z dopingu do prostego ruchu i z powrotem (gracz wchodzi na pas albo z niego schodzi)
+local function spis(s) -- raz: kolejność części się nie zmienia, więc co klatkę zmieniają się tylko ich miejsca
+	local cz = {}
+	for _, k in s.kibice do
+		Kibice.kibic(k)
+		for _, p in k.cz do table.insert(cz, p) end
+	end
+	for _, b in s.tablice do for _, p in b.cz do table.insert(cz, p) end end
+	for _, r in s.ruch do for _, p in r.cz do table.insert(cz, p) end end
+	s.mcz, s.mcf = cz, table.create(#cz, CFrame.identity)
+end
+-- doping: stan z Kibice.nowy() (pas gracza) albo liczba 0–1. Wołaj co klatkę na każdym pasie: daleki od gracza sam nic nie robi.
+function B:ustaw(t, doping)
+	self.t, self.doping = t, doping
 	local zl = LD.Z[self.nr]
-	if not self.jest or not Swiat.stoi(self.nr) or not Swiat.blisko(zl + LD.DO, zl + LD.OD) then return end
-	local C = Swiat.pas(self.nr)
-	local cz, cf = {}, {}
+	if not self.jest or not jestKibice or not Swiat.stoi(self.nr) or not Swiat.blisko(zl + LD.DO, zl + LD.OD) then return end
+	if not self.mcz then spis(self) end
+	local C, cf, n = Swiat.pas(self.nr), self.mcf, 0
+	local zywy = type(doping) == "table"
+	local d = if zywy then doping else Kibice.prosty(t, doping)
+	if self.mC ~= C then
+		self.mC = C
+		for _, k in self.kibice do k.q = C * k.baza end
+		for _, b in self.tablice do b.q = C * b.baza end
+	end
+	if self.zywy ~= zywy then -- od ostatniej pozy, bez skoku
+		if self.zywy ~= nil then
+			self.od = t
+			for _, k in self.kibice do k.h0, k.a0, k.p0, k.r0, k.u0 = k.h, k.a, k.p_, k.r, k.u end
+			for _, b in self.tablice do b.u0 = b.u end
+		end
+		self.zywy = zywy
+	end
+	local x, xt = 0, 0 -- ile jeszcze zostało z ostatniej pozy: koty, tabliczki
+	if self.od then
+		local u = (t - self.od) / PRZEJSCIE
+		xt = 1 - (t - self.od) / WYJAZD
+		if u < 0 or xt <= 0 then self.od, xt = nil, 0 elseif u < 1 then x = 1 - u * u * (3 - 2 * u) end
+	end
 	for _, k in self.kibice do
-		local h = abs(sin(t * (2.2 * k.w + 4.5 * radosc) + k.f)) * (0.16 + 1.5 * radosc)
-		local q = C * k.baza * CF(0, h, 0) * KAT(0, 0, 0.05 * sin(t * 1.7 * k.w + k.f) * (1 + 2 * radosc))
-		for _, p in k.cz do
-			table.insert(cz, p)
-			table.insert(cf, q)
+		local h, a, p, r = Kibice.poza(k, d)
+		if x > 0 then h, a, p, r = h + (k.h0 - h) * x, a + (k.a0 - a) * x, p + (k.p0 - p) * x, r + (k.r0 - r) * x end
+		k.h, k.a, k.p_, k.r = h, a, p, r
+		local q = k.q * (if p >= 0 then KAT(p, a, r) + V3(0, h, 0) else (KAT(0, a, 0) + V3(0, h, 0)) * KAT(p, 0, r)) -- do przodu pochyla się tam, gdzie patrzy; prosty kot to jedno mnożenie mniej
+		cf[n + 1], cf[n + 2] = q, q
+		n += 2
+		if k.rek then
+			local u = Kibice.uniesienie(k, d)
+			if x > 0 then u += (k.u0 - u) * x end
+			k.u = u
+			n += 1
+			cf[n] = q * Kibice.rekwizyt(k, u, t)
+		end
+	end
+	for _, b in self.tablice do
+		local u = d.tab
+		if xt > 0 then u += (b.u0 - u) * xt end
+		b.u = u
+		local q = if u > 0 then b.q * Kibice.tablica(b, u, t) else b.q
+		for _ in b.cz do
+			n += 1
+			cf[n] = q
 		end
 	end
 	for _, r in self.ruch do
 		local q = C * r.f(t)
-		for _, p in r.cz do
-			table.insert(cz, p)
-			table.insert(cf, q)
+		for _ in r.cz do
+			n += 1
+			cf[n] = q
 		end
 	end
-	workspace:BulkMoveTo(cz, cf, Enum.BulkMoveMode.FireCFrameChanged)
+	workspace:BulkMoveTo(self.mcz, cf, Enum.BulkMoveMode.FireCFrameChanged)
+	if zywy then
+		rzucKonfetti(self, d, C)
+	elseif pula and pula.s == self and pula.leci then
+		pula.dom.Parent, pula.leci = nil, false
+	end
 end
 return B
