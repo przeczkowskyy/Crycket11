@@ -844,7 +844,7 @@ end
 local function krokObroncow(dt)
 	if Interfejs.wOknie() then return end -- otwarte okno to pauza: kotek stoi, więc obrońcy też
 	obroncy.C = Swiat.pas(g.nr)
-	local w = obroncy:ustaw(g.t, dt, { p = g.p, v = g.v, pilka = g.pp, ma = g.ma and not czeka and g.tryb == "boisko" and g.t - g.wejscie > 1.5 }) -- kto już strzelił i czeka na skill, temu nikt nie zabierze piłki
+	local w = obroncy:ustaw(g.t, dt, { p = g.p, v = g.v, pilka = g.pp, ma = g.ma and not czeka and g.tryb == "boisko" and g.t - max(g.wejscie, g.poScenie + 1) > 1.5 }) -- kto już strzelił i czeka na skill, temu nikt nie zabierze piłki
 	if not w or g.tryb ~= "boisko" then return end
 	if w.co == "wybita" then
 		g.ma, g.pv, g.wolnaOd = false, w.v, g.t + 0.45
