@@ -17,7 +17,7 @@ local sin, cos, abs, max, min, exp, pi, sqrt, rad = math.sin, math.cos, math.abs
 local Y, ZERO, POZIOM = Vector3.yAxis, Vector3.zero, V3(1, 0, 1)
 local TAU = 2 * pi
 -- wyładowania od najjaśniejszego: 1 biel, 2 jasna żółć, 3 żółć, 4 pomarańcz, 5 fiolet, 6 granat pręg
-local TONY = { RGB(255, 255, 255), RGB(255, 244, 150), RGB(255, 208, 36), RGB(255, 156, 10), RGB(124, 78, 236), RGB(58, 32, 136) }
+local TONY = { RGB(255, 240, 164), RGB(255, 224, 84), RGB(255, 196, 30), RGB(255, 150, 10), RGB(124, 78, 236), RGB(58, 32, 136) }
 local M = {}
 M.__index = M
 local GOL, D, U1, KON, PEK, WRACA = Czas.GOL, Czas.D, Czas.U1, Czas.KON, Czas.PEK, Czas.WRACA
@@ -229,7 +229,7 @@ function M:_tygrys(t, r)
 			rz:ustaw(cf, s, pozy)
 		else
 			rz:ustaw(cf, s, pozy, true)
-			Mix.rozpad(self.roj, if GOL then 44 else 48, rz, t - ZNIKA, { zas = 3.4, zyc = if GOL then 0.75 else 0.85, bok = 0.62, spad = if GOL then 4 else 9, kier = Y * (if GOL then 3 else 1.0), odRazu = true, ziarno = 9, ton = { 3, 2, 4, 6, 3, 1, 3, 5 } })
+			Mix.rozpad(self.roj, if GOL then 44 else 48, self.bryla, t - ZNIKA, { zas = 3.4, zyc = if GOL then 0.75 else 0.85, bok = 0.62, spad = if GOL then 4 else 9, kier = Y * (if GOL then 3 else 1.0), odRazu = true, ziarno = 9, ton = { 3, 2, 4, 6, 3, 1, 3, 5 } })
 		end
 	end)
 end
@@ -256,6 +256,8 @@ function M.nowy(dom, sc)
 	end
 	s.roj = Mix.roj(dom, 120, TONY, { obr = OS })
 	s.rz = Mix.rzezba(dom, DaneT)
+	s.bryla = setmetatable({ lista = {} }, { __index = s.rz }) -- ta sama rzeźba bez świecących części: w rozpadzie iskry lecą z całego tygrysa, a nie z oczu i pazurów
+	for _, x in s.rz.lista do if x.nazwa:sub(-1) ~= "S" then table.insert(s.bryla.lista, x) end end
 	s.gromy = bryly("Grom1", "Grom2", "Grom3", "Grom2")
 	s.ziemia, s.slad = iskry(NI), iskry(NO)
 	s.chmury = bryly("Chmura1", "Chmura2")
@@ -431,9 +433,9 @@ function M:_slad(t, r)
 		end
 	end
 	if t > U1 and t < KON + 0.7 then
-		for i = 1, 18 do
+		for i = 1, 10 do
 			local a, b, c = los(i, 101), los(i, 102), los(i, 103)
-			local t0 = U1 + 0.06 + (KON - U1 - 0.08) * (i - 0.5) / 18
+			local t0 = U1 + 0.06 + (KON - U1 - 0.08) * (i - 0.5) / 10
 			local x = (t - t0) / (0.45 + 0.3 * b)
 			if x > 0 and x < 1 then
 				local q = lot(t0) + (R * (a - 0.7) * 2.4 + Y * (c - 0.3) - F * 0.6) * (2.4 * wyjscie(x, 2)) - Y * (3 * x * x)
@@ -591,18 +593,25 @@ function M:ustaw(t, r)
 	Mix.barwa(self.sc.pilka.m, Color3.new(1, 1, 1):Lerp(RGB(255, 236, 140), prad))
 	if t < KON then Mix.aura(roj, 6, r.p, 1.6, 1.6 * t, 0.27, function(_, i) return if i % 2 == 0 then 1 else 3 end, prad * gladko(PIORUN, PIORUN + 0.1, t) * (1 - gladko(KON - 0.2, KON, t))) end
 	roj:skoncz()
-	self.lampaZ.CFrame = L.W(CF(r.p + V3(0, 1.0, 1.4)))
+	local lz = L.P(r.p + V3(0, 1.0, 1.4))
+	local jest = gladko(U1 + 0.1, U1 + 0.4, t) * (1 - gladko(ZNIKA, ZNIKA + 0.3, t))
+	if jest > 0 then -- tygrys jest zwykłą bryłą, więc oświetla go lampa: od strony kamery, trochę z góry
+		local q = self:_gdzie(min(t, ZNIKA), r)
+		lz = lz:Lerp(q + (L.gdzieKamera() - q).Unit * 6 + Y * 2.5, jest)
+	end
+	self.lampaZ.CFrame = CF(lz)
 	local bs = 0
 	for _, z in { { PIORUN, 1.6 }, { U1, 1.5 }, { KON, 1.4 }, { if GOL then TE else 99, 1.6 } } do
 		local e = t - z[1]
 		if e > -0.03 and e < 1 then bs = max(bs, z[2] * min(1, (e + 0.03) * 24) * exp(-6 * max(0, e))) end
 	end
-	self.lampa.Brightness = 0.8 * prad + bs
+	self.lampa.Brightness = mix(0.8 * prad, 1.1, jest) + bs
 end
 
 function M:sila(t)
-	local s = 0.25 * gladko(PIORUN, PIORUN + 0.1, t) * (1 - gladko(PCHA, PCHA + 0.3, t))
-	for _, z in { { PIORUN, 0.7, 5 }, { U1, 0.7, 7 }, { KON, 0.9, 5 }, { PCHA, 0.5, 5 }, { if GOL then TE else 99, 0.9, 3 } } do
+	-- pełna 1 tylko przez ok. 0,1 s przy piorunie i przy golu; poza tym najwyżej 0,45, żeby poświata nie zjadła rysunku tygrysa
+	local s = 0.12 * gladko(PIORUN, PIORUN + 0.1, t) * (1 - gladko(PCHA, PCHA + 0.3, t))
+	for _, z in { { PIORUN, 1, 8 }, { U1, 0.4, 7 }, { KON, 0.45, 6 }, { PCHA, 0.35, 6 }, { if GOL then TE else 99, 1, 8 } } do
 		local e = t - z[1]
 		if e > -0.05 then s = max(s, z[2] * (if e < 0 then gladko(-0.05, 0, e) else exp(-e * z[3]))) end
 	end
