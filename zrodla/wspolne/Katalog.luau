@@ -57,7 +57,7 @@ K.RZADKOSCI = {
 }
 -- Żaden zwierzak nie jest „rare” z rodzaju: tę klasę (Wzory.klasa) ma ten, kto jest co najmniej tyle razy rzadszy od zwykłego „uncommon” swojej strefy
 K.RARE = 3
-K.MYTHIC = 25 -- w krainie bez zwierzaka „mythic” tę klasę ma ten, kto jest tyle razy rzadszy od jej zwykłej legendy
+K.MYTHIC = 30 -- w krainie bez zwierzaka „mythic” tę klasę ma ten, kto jest tyle razy rzadszy od jej zwykłej legendy
 -- szczescie: mnożnik szczęścia; sila: dodaje się do siły kopnięcia. id = folder w Pojedynek/Ataki
 -- Kolejność od najsłabszego: każdy następny jest lepszy i w szczęściu, i w sile. Rzadkość mówi, jak trudno o skill w jego notatniku. Każdy skill z notatników 4–6 jest lepszy od wszystkich z 1–3: nowy strzał zawsze cieszy, także po Inkborn Dragon.
 K.SKILLE = {
@@ -95,18 +95,20 @@ K.STREFY = {
 
 -- szansa: „1 in N” bez szczęścia; dochod: monety na sekundę zwykłego zwierzaka
 -- Trzy dalsze krainy liczą się ze szczęściem, z jakim się tam gra (setki i tysiące): common wypada przy pełnym wskaźniku tylko ze skillem, z którym się tu wchodzi, legenda mniej więcej raz na 150 goli, mythic raz na dwa, trzy tysiące
+-- Common wypada tylko wtedy, gdy uncommon ma N większe od szczęścia, z jakim się tu gra: fenek ponad 18 (Zero Hour), chomik ponad 60 (Nine Lives). Epic musi być przy tym co najmniej 5,6 razy rzadszy
+-- od uncommona, bo inaczej BIG uncommon od razu jest fioletowy i niebieskie orby znikają
 K.PETY = {
 	{ id = "krolik", nazwa = "Clover Bunny", strefa = "trawa", rzadkosc = "common", szansa = 1, dochod = 2 },
 	{ id = "kaczka", nazwa = "Striker Duck", strefa = "trawa", rzadkosc = "uncommon", szansa = 6, dochod = 8 },
 	{ id = "lis", nazwa = "Winger Fox", strefa = "trawa", rzadkosc = "epic", szansa = 60, dochod = 45 },
 	{ id = "jelen", nazwa = "Golden Stag", strefa = "trawa", rzadkosc = "legendary", szansa = 800, dochod = 350 },
 	{ id = "jez", nazwa = "Cactus Hedgehog", strefa = "pustynia", rzadkosc = "common", szansa = 1, dochod = 25 },
-	{ id = "fenek", nazwa = "Dune Fennec", strefa = "pustynia", rzadkosc = "uncommon", szansa = 8, dochod = 100 },
+	{ id = "fenek", nazwa = "Dune Fennec", strefa = "pustynia", rzadkosc = "uncommon", szansa = 21, dochod = 130 },
 	{ id = "skarabeusz", nazwa = "Golden Scarab", strefa = "pustynia", rzadkosc = "epic", szansa = 120, dochod = 700 },
 	{ id = "sfinks", nazwa = "Little Sphinx", strefa = "pustynia", rzadkosc = "legendary", szansa = 2500, dochod = 6000 },
 	{ id = "mis", nazwa = "Gummy Bear", strefa = "candy", rzadkosc = "common", szansa = 1, dochod = 350 },
-	{ id = "chomik", nazwa = "Cupcake Hamster", strefa = "candy", rzadkosc = "uncommon", szansa = 10, dochod = 1500 },
-	{ id = "owca", nazwa = "Cotton Sheep", strefa = "candy", rzadkosc = "epic", szansa = 250, dochod = 15000 },
+	{ id = "chomik", nazwa = "Cupcake Hamster", strefa = "candy", rzadkosc = "uncommon", szansa = 66, dochod = 2000 },
+	{ id = "owca", nazwa = "Cotton Sheep", strefa = "candy", rzadkosc = "epic", szansa = 380, dochod = 20000 },
 	{ id = "smoczek", nazwa = "Rainbow Dragon", strefa = "candy", rzadkosc = "legendary", szansa = 8000, dochod = 180000 },
 	{ id = "krab", nazwa = "Coral Crab", strefa = "ocean", rzadkosc = "common", szansa = 1, dochod = 12000 },
 	{ id = "foka", nazwa = "Beachball Seal", strefa = "ocean", rzadkosc = "uncommon", szansa = 210, dochod = 45000 },

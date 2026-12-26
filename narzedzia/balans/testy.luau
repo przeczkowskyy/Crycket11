@@ -209,7 +209,7 @@ for _, x in K.STREFY do
 end
 -- MYTHIC ma być rzadki, ale do zobaczenia w każdej krainie: raz na ile goli przy szczęściu, z jakim się tam gra (na początku i na końcu pobytu)
 print("\nraz na ile goli orb złoty i MYTHIC, przy skillu z początku i z końca pobytu w krainie")
-for _, x in { { "trawa", "zwykly", "czas", 1000, 100 }, { "pustynia", "dzwiek", "zycia", 1000, 90 }, { "candy", "czas", "zycia", 300, 70 }, { "ocean", "smok", "pryzmat", 80, 18 }, { "wulkan", "grom", "feniks", 80, 18 }, { "kosmos", "pryzmat", "lew", 80, 12 } } do
+for _, x in { { "trawa", "zwykly", "czas", 1200, 100 }, { "pustynia", "dzwiek", "zycia", 1000, 90 }, { "candy", "czas", "zycia", 300, 70 }, { "ocean", "smok", "pryzmat", 80, 18 }, { "wulkan", "grom", "feniks", 80, 18 }, { "kosmos", "pryzmat", "lew", 80, 12 } } do
 	local w = {}
 	for i = 2, 3 do
 		local S, k5, k6 = W.szczescie(x[1], x[i]), 0, 0
@@ -222,6 +222,14 @@ for _, x in { { "trawa", "zwykly", "czas", 1000, 100 }, { "pustynia", "dzwiek", 
 	end
 	print(string.format("%-9s %s", x[1], table.concat(w, "   ")))
 end
+-- zwykły zwierzak krainy wypada także graczowi, który ma skill typowy dla tego miejsca i strzela przy pełnym wskaźniku: raz na kilka–kilkanaście goli
+for strefa, x in { pustynia = { "czas", "jez" }, candy = { "zycia", "mis" }, ocean = { "smok", "krab" }, wulkan = { "pryzmat", "salamandra" }, kosmos = { "pryzmat", "ufoludek" } } do
+	local p = 0
+	for _, z in W.szanseStrefy(strefa, W.szczescie(strefa, x[1])) do if z.id == x[2] then p = z.p end end
+	spr(p > 1 / 30 and p < 1 / 2, "common wypada przy pełnym szczęściu: " .. x[2] .. " z " .. x[1], p)
+end
+-- BIG uncommon jest niebieski: po to epic musi być od niego dość rzadszy
+for _, p in K.PETY do if p.rzadkosc == "uncommon" then rowne(W.klasa(p.id, "zwykly", "big"), 3, "BIG " .. p.id .. " ma klasę RARE") end end
 local ep, le, co = K.RZADKOSCI.epic.kolor, K.RZADKOSCI.legendary.kolor, K.RZADKOSCI.common.kolor
 spr(ep[3] > ep[1] and ep[1] > ep[2], "epic fioletowy") spr(le[1] > le[2] and le[2] > 2 * le[3], "legendary złoty") spr(math.max(co[1], co[2], co[3]) - math.min(co[1], co[2], co[3]) <= 20, "common szary")
 

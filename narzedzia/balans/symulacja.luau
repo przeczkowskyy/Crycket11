@@ -52,7 +52,7 @@ local function gra(ziarno, styl, koniec)
 	local kiedy, zakupy, wykres, nowosci = {}, {}, {}, {} -- nowosci: chwile, w których stało się coś pierwszy raz: nowe buty, bramka, miejsce, pokonany bramkarz, lepszy skill, nowy gatunek, pierwszy MYTHIC w krainie
 	local treningu, biegu, przyciete, zarobione, wStrefie = 0, 0, 0, 0, nil
 	local nastWykres = 60
-	local gole = {}
+	local gole, zwykle = {}, {} -- zwykle[kraina][skill]: ile goli z tym skillem i w ilu wypadł common tej krainy
 	-- za ile minut dochodu jest najtańsza rzecz, która coś daje (notatnik: gdy ma choć 3% na lepszy skill)
 	local function najblizej()
 		local naj = math.huge
@@ -151,6 +151,11 @@ local function gra(ziarno, styl, koniec)
 			raz(w.pet.id)
 			if W.klasa(w.pet.id, w.pet.wariant, w.pet.rozmiar) == 6 then raz("MYTHIC " .. x.id) end
 			gole[x.id] = (gole[x.id] or 0) + 1
+			zwykle[x.id] = zwykle[x.id] or {}
+			local ile = zwykle[x.id][s.skill] or { gole = 0, common = 0 }
+			zwykle[x.id][s.skill] = ile
+			ile.gole += 1
+			if K.wg.PETY[w.pet.id].rzadkosc == "common" then ile.common += 1 end
 			if #s.plecak > 0 then
 				akcja("zagroda", "najlepsze") -- plecak jest potem od najlepszego
 				while #s.plecak > ZAPAS do akcja("zagroda", "sprzedaj", s.plecak[#s.plecak].uid) end
@@ -233,7 +238,7 @@ local function gra(ziarno, styl, koniec)
 			if styl.trening >= 1 and kiedy["gol trawa"] then trenuj(40) else bieg() end
 		end
 	end
-	return { kiedy = kiedy, zakupy = zakupy, wykres = wykres, przyciete = przyciete, stan = s, nowosci = nowosci, gole = gole }
+	return { kiedy = kiedy, zakupy = zakupy, wykres = wykres, przyciete = przyciete, stan = s, nowosci = nowosci, gole = gole, zwykle = zwykle }
 end
 
 local function wiele(styl, koniec, ziarna)
@@ -346,6 +351,22 @@ if TYLKO == "tempo" then
 	end
 	print("\ngole w jednej grze (mediana): " .. table.concat(gole, ", "))
 	print("strzały, którym serwer niesłusznie obciął szczęście: " .. prz)
+	print("\nraz na ile goli wypada zwykły zwierzak krainy, zawsze przy pełnym wskaźniku (razem, potem z każdym skillem i jaka część goli z nim pada)")
+	for _, x in K.STREFY do
+		local g, c, w = 0, 0, {}
+		for _, k in K.SKILLE do
+			local a, b = 0, 0
+			for _, r in gry do
+				local ile = r.zwykle[x.id] and r.zwykle[x.id][k.id]
+				if ile then a += ile.gole; b += ile.common end
+			end
+			g += a
+			c += b
+			if a > 0 then table.insert(w, { k.id, a, b }) end
+		end
+		for i, y in w do w[i] = string.format("%s %s (%.0f%%)", y[1], if y[3] > 0 then string.format("%.1f", y[2] / y[3]) else "nigdy", 100 * y[2] / g) end
+		print(string.format("%-9s %-6s %s", x.id, if c > 0 then string.format("%.1f", g / c) else "nigdy", table.concat(w, ", ")))
+	end
 	return
 end
 
