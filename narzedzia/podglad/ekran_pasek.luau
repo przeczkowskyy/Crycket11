@@ -1,4 +1,4 @@
--- pasek poziomu z bliska: różne szerokości, postęp 0–100%, długie napisy, skala telefonu i komputera; potem awans klatka po klatce
+-- pasek poziomu z bliska: różne szerokości, postęp 0–100%, długie napisy, skala telefonu i komputera; potem awans klatka po klatce i kopnięcie nową bramką, które przeskakuje kilkanaście poziomów
 local Poziom = require(INT.Poziom)
 local function plansza(nazwa, skala, lista, kol, dx, dy)
 	local g = Instance.new("ScreenGui", PG)
@@ -13,7 +13,7 @@ local function plansza(nazwa, skala, lista, kol, dx, dy)
 	g.Parent = nil
 end
 local L = {}
-for _, szer in { 240, 300 } do for _, w in { { 1, 0, 100 }, { 1, 1, 10 }, { 7, 1, 100 }, { 12, 3, 100 }, { 128, 50, 100 }, { 128, 1200, 3400 }, { 128, 3366, 3400 }, { 10000, 10950, 50005 }, { 9, 995, 1000 } } do table.insert(L, { szer, w[1], w[2], w[3] }) end end
+for _, szer in { 240, 300 } do for _, w in { { 1, 0, 100 }, { 1, 1, 10 }, { 7, 1, 100 }, { 12, 3, 100 }, { 128, 50, 100 }, { 128, 1200, 3400 }, { 128, 3366, 3400 }, { 10000, 10950, 50005 }, { 9, 995, 1000 }, { 1010, 1.234e6, 8.21e6 } } do table.insert(L, { szer, w[1], w[2], w[3] }) end end
 ekran(640, 380) plansza("pasek_x1", 1, L, 2, 312, 40)
 ekran(420, 250) plansza("pasek_telefon", 0.6466, L, 2, 312, 40)
 ekran(660, 200) plansza("pasek_szeroki", 1.45 * 0.6466, { { 447, 7, 1, 100 }, { 447, 128, 645, 646 }, { 447, 128, 50, 100 } }, 1, 460, 40)
@@ -32,3 +32,12 @@ for _ = 1, 3 do dalej(0.1) zdj() end
 dalej(0.3) p:stan(2, 0, 15)
 for _ = 1, 8 do dalej(0.05) zdj() end
 dalej(0.4) p:stan(2, 1, 15) for _ = 1, 4 do dalej(0.1) zdj() end
+-- nowa bramka: +160 na kopnięcie, z poziomu 2 od razu na właściwy
+local poziom, xp = 2, 1
+dalej(1)
+for _ = 1, 2 do
+	poziom, xp = Wzory.awansuj(poziom, xp, 160)
+	p:stan(poziom, xp, Wzory.xpMax(poziom))
+	p:szerokosc(math.max(260, p:potrzeba()))
+	for _ = 1, 9 do dalej(0.1) zdj() end
+end

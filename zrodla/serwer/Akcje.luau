@@ -4,6 +4,7 @@ local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local K = require(Crycket:WaitForChild("Katalog"))
 local W = require(Crycket:WaitForChild("Wzory"))
 local Stan = require(script.Parent:WaitForChild("Stan"))
+local Zakupy = require(script.Parent:WaitForChild("Zakupy"))
 local Akcje = {}
 local min, max = math.min, math.max
 local ZLE = "Bad request"
@@ -37,6 +38,7 @@ local function dolicz(g, t) -- zamyka odcinek biegu z dotychczasową szybkości�
 		b.od = t
 	end
 end
+Zakupy.dolicz = dolicz -- kupiona przepustka też zmienia szybkość
 local function nowyBieg(g, od)
 	g.bieg.od, g.bieg.droga = od, 0
 end
@@ -156,7 +158,7 @@ function A.strzal(g, t, nabite)
 	nowyBieg(g, g.strzalOd)
 	local w = {
 		gol = W.czyGol(s, s.strefa), sila = W.silaRazem(s), wymagana = K.wg.STREFY[s.strefa].sila,
-		szczescie = nabite * K.wg.SKILLE[s.skill].szczescie, nabite = nabite,
+		szczescie = nabite * W.mnoznikSzczescia(s), nabite = nabite,
 	}
 	if w.gol then
 		Stan.ustaw(g, "gole", s.gole + 1)
@@ -212,6 +214,11 @@ function A.zagroda(g, _, co, uid)
 	return true, w
 end
 
+-- kule za Robux: "otworz", ile · "kup", id · "proba", id (tylko w Studio)
+function A.kule(g, t, co, x)
+	return Zakupy.akcja(g, t, co, x)
+end
+
 -- cały stan jeszcze raz, gdyby klient go zgubił
 function A.stan(g)
 	return true, g.stan
@@ -225,6 +232,7 @@ function A.proba(g, t, x)
 	if x.reset then
 		local czysty = Stan.nowy(g.los)
 		czysty.stan.nrZagrody, czysty.stan.strefa = g.stan.nrZagrody, g.stan.strefa
+		for _, pole in { "kule", "przepustki", "losoweWolno", "losoweZakaz" } do czysty.stan[pole] = g.stan[pole] end -- kupionego za Robux reset nie zabiera
 		for pole, w in czysty.stan do Stan.ustaw(g, pole, w) end
 	end
 	for _, pole in { "monety", "sila", "poziom" } do

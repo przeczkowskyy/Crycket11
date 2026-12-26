@@ -60,6 +60,9 @@ K.RZADKOSCI = {
 -- Żaden zwierzak nie jest „rare” z rodzaju: tę klasę (Wzory.klasa) ma ten, kto jest co najmniej tyle razy rzadszy od zwykłego „uncommon” swojej strefy
 K.RARE = 3
 K.MYTHIC = 30 -- w krainie bez zwierzaka „mythic” tę klasę ma ten, kto jest tyle razy rzadszy od jej zwykłej legendy
+-- Dwie najwyższe klasy nie mają własnych gatunków: dostaje je zwierzak tyle razy rzadszy od progu MYTHIC swojej krainy. W trzech dalszych krainach DIVINE pada raz na 5–11 tysięcy goli, SECRET raz na 40–90 tysięcy.
+-- W trzech pierwszych nowy gracz trafia na nie dużo rzadziej, ale kto wróci tam z najlepszym skillem, ma je raz na 1,6–2,4 i 11–19 tysięcy goli; niższy próg zrobiłby z łąki najłatwiejsze miejsce na SECRET
+K.DIVINE, K.SECRET = 800, 6000
 -- szczescie: mnożnik szczęścia; sila: dodaje się do siły kopnięcia. id = folder w Pojedynek/Ataki
 -- Kolejność od najsłabszego: każdy następny jest lepszy i w szczęściu, i w sile. Rzadkość mówi, jak trudno o skill w jego notatniku. Każdy skill z notatników 4–6 jest lepszy od wszystkich z 1–3: nowy strzał zawsze cieszy, także po Inkborn Dragon.
 K.SKILLE = {
@@ -149,12 +152,18 @@ K.ROZMIARY = { -- skala: w kapsule; wZagrodzie: chodzi po placu trochę większy
 }
 
 K.GRACZ = { szybkosc = 17 } -- studów na sekundę bez butów
+-- ruletka: pełny obrót z piłką na boisku. trwa: sekundy; szybkosc: razy zwykły bieg; skret: ile radianów na sekundę można w niej skręcić; chroni: od której do której sekundy wślizg i dotknięcie nie zabierają piłki
+-- (obrońca zapowiada wślizg przez 0,45 s i jeszcze chwilę jedzie, więc wciśnięta razem ze znakiem kończy się za wcześnie); odnowienie: od startu do następnej; poUniku: tyle, gdy ktoś się na nią nabrał; premia: część drogi strefy za unik
+K.RULETKA = { trwa = 0.55, szybkosc = 1.15, skret = 3, chroni = { 0.03, 0.46 }, odnowienie = 3, poUniku = 2.2, premia = 0.05 }
 K.TRENING = { odstep = 0.9 } -- sekundy między kopnięciami
 -- próba przy bramce („skill check”): co = ile kopnięć pada między jednym klikiem a następnym; po trafieniu `podwojne` kolejnych kopnięć daje `razy` tyle siły i postępu poziomu
 -- (tyle, ile trwa najdłuższa przerwa, więc kto trafia zawsze, ma ×2 bez dziur); czas = sekundy na obieg koła; pole = jaką część koła zajmuje złote pole, luz = o ile dalej klik się jeszcze liczy;
 -- latwa = pierwsza próba, po `ile` trafieniach robi się zwykła
 K.TRENING.proba = { co = { 4, 6 }, podwojne = 6, razy = 2, czas = 1.1, pole = 0.24, luz = 0.025, latwa = { ile = 2, czas = 1.9, pole = 0.36 } }
-K.POZIOM = { xp = 10, przyrost = 5, sila = 0.01 } -- kopnięcia do 2. poziomu, o ile więcej na każdy następny, dodatek do siły za poziom
+-- Pasek poziomu rośnie o tyle, ile siły daje kopnięcie (Wzory.xpZaKopniecie), więc lepsza bramka = szybszy pasek. Długość paska: xp × (1 + (poziom − 1) / rozped) ^ stromo:
+-- tuż po kupnie bramki poziom trwa kilka–kilkanaście kopnięć (dalej w grze ok. 20), a zanim gracz uzbiera na następną, już kilkadziesiąt.
+-- sila: dodatek do siły rośnie z pierwiastkiem z tego samego nawiasu, bo poziomów są setki: 50. daje +17%, 200. +45%, 1000. +120%. maks: tego poziomu nie da się wytrenować
+K.POZIOM = { xp = 10, rozped = 21, stromo = 3.5, sila = 0.2, maks = 100000 }
 -- odstep: najmniej sekund między strzałami (od tylu sekund po strzale liczy się też nowy bieg); zapas: o ile serwer wybacza różnice w pomiarze drogi
 K.STRZAL = { odstep = 3, zapas = 1.1, sekundy = 0.75 }
 -- wykładnik: jak mocno szczęście działa na wariant i wielkość (1 = tak jak na zwierzaka); powyżej ×od działa już tylko z wykładnikiem `dalej`, żeby w dalekich krainach nie każdy był złoty i ogromny

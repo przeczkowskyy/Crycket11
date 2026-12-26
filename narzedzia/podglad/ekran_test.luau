@@ -136,6 +136,51 @@ do
 	pokaz:kapsula("wynik", { id = "tygrys", wariant = "zwykly", rozmiar = "normal", dochod = 1.5e10, szansa = Wzory.szansa("tygrys", "zwykly", "normal") })
 	rowne(G.Szansa.Tablica.ImageRectOffset, Vector2.new(ATLAS.tablM_100x18[2], ATLAS.tablM_100x18[3]), "rama MYTHIC") klatki(10)
 	pokaz:kapsula("wynik", { id = "krab", wariant = "zwykly", rozmiar = "normal", dochod = 1, szansa = 2 }) rowne(G.Szansa.Tablica.ImageRectOffset, Vector2.new(ATLAS.tablR_100x18[2], ATLAS.tablR_100x18[3]), "zwykła rama") local c = G.Szansa.Tablica.Tlo.BackgroundColor3 klatki(20) rowne(G.Szansa.Tablica.Tlo.BackgroundColor3, c, "zwykłe tło stoi") pokaz:kapsula("koniec")
+	-- EMERALD, RUBY, trzy największe wielkości, DIVINE i SECRET: obrazki, napisy i liczby w plecaku
+	do
+		for _, n in { "Slot5", "Slot6", "kafelD", "kafelS", "tablD_100x18", "tablD_124x24", "tablS_100x18", "tablS_124x24" } do jest(n) end
+		for i, w in Katalog.WARIANTY do if i > 1 then jest("war_" .. w.id) end end
+		for i, r in Katalog.ROZMIARY do if i > Katalog.wg.ROZMIARY.normal.nr then jest(r.id .. "_m") end end
+		for _, p in Katalog.PETY do jest(p.id .. "_g") end
+		rowne(ATLAS.Slot5[5], ATLAS.Slot4[5], "obręcz DIVINE tej samej wysokości") rowne(ATLAS.Slot6[5], ATLAS.Slot4[5], "obręcz SECRET tej samej wysokości")
+		local mialZ, mialP, mialM, mialT = st.zagroda, st.plecak, st.miejsca, st.monety
+		st.miejsca, st.monety, st.zagroda, st.plecak = 5, 1e18, {}, {}
+		local krolewski = { id = "panda", nazwa = "Goalie Panda", rzadkosc = "secret", kula = true } -- zwierzak z kuli za Robux: bez strefy i „1 in N”, a SELL działa dopiero po drugim stuknięciu
+		local stary = Katalog.wg.PETY.panda
+		Katalog.wg.PETY.panda = krolewski
+		local lista, tla, nr = { { id = "panda", wariant = "zwykly", rozmiar = "normal", kula = true } }, {}, 0
+		for _, w in Katalog.WARIANTY do for _, r in Katalog.ROZMIARY do table.insert(lista, { id = "tygrys", wariant = w.id, rozmiar = r.id }) end end
+		for _, p in lista do
+			nr += 1
+			local x = { uid = "n" .. nr, id = p.id, wariant = p.wariant, rozmiar = p.rozmiar, dochod = if p.kula then 5 else Wzory.dochod(p.id, p.wariant, p.rozmiar) }
+			st.plecak = { x } klatki(20) Interfejs.stan(st, st) Interfejs.otworz("plecak", "pety") L.Kafel1.Activated:Fire()
+			local co = p.id .. " " .. p.wariant .. " " .. p.rozmiar
+			local klasa = if p.kula then 8 else Wzory.klasa(p.id, p.wariant, p.rozmiar)
+			local tlo = ATLAS[({ [6] = "kafelM", [7] = "kafelD", [8] = "kafelS" })[klasa] or "kafel"]
+			tla[klasa] = true
+			rowne(L.Kafel1.ImageRectOffset, Vector2.new(tlo[2], tlo[3]), "kafelek klasy " .. klasa .. ": " .. co)
+			rowne(INF:FindFirstChild("Sprzedaj") ~= nil, true, "SELL: " .. co)
+			if p.kula then
+				local bylo = ost() INF.Sprzedaj.Activated:Fire() rowne(ost(), bylo, "zwierzak z kuli: pierwsze SELL tylko pyta")
+				INF.Sprzedaj.Activated:Fire() rowne(ost(), "zagroda sprzedaj n" .. nr, "zwierzak z kuli: drugie SELL sprzedaje")
+			end
+			-- napisy opisu nie wychodzą z pola ani na kafelek
+			for _, t in INF:GetChildren() do
+				if t._klasa == "TextLabel" and t.Position.X.Offset > 0 and t.Name ~= "Zagroda" then
+					local px = t.TextSize / 10.24
+					local szer = B.szer(t.Text, px * 9 / 8, t.Name == "Nazwa")
+					local lewy = t.Position.X.Offset - t.AnchorPoint.X * szer
+					rowne(lewy >= (if t.Position.Y.Offset > 70 then 112 else 0) and lewy + szer <= 320, true, "mieści się w opisie: " .. t.Text .. " (" .. co .. ")")
+				elseif t.Name == "Sprzedaj" then
+					t = t.Cena rowne(t.Position.X.Offset + B.szer(t.Text, 3) <= 264 - 4, true, "cena sprzedaży: " .. t.Text .. " (" .. co .. ")")
+				end
+			end
+			zamknij()
+		end
+		for _, k in { 6, 7, 8 } do rowne(tla[k], true, "wypróbowana klasa " .. k) end
+		Katalog.wg.PETY.panda = stary
+		st.zagroda, st.plecak, st.miejsca, st.monety = mialZ, mialP, mialM, mialT Interfejs.stan(st, st)
+	end
 	-- sklep otwiera się na pierwszej nowej rzeczy, a pad zaznacza jej przycisk; kto ma wszystko, widzi koniec listy
 	local mial = { st.buty, st.but, st.monety }
 	local function gora() return math.floor(L.CanvasPosition.Y / sk / 84 + 0.5) end
@@ -162,6 +207,13 @@ do
 	for _, s in Katalog.STREFY do rowne(krainy[s.id] ~= nil, true, "zwierzak z krainy " .. s.id) end
 	for _, x in D:GetChildren() do if x._klasa == "ImageButton" then rowne(x.Position.X.Offset + x.Size.X.Offset <= 920, true, "w oknie: " .. x.Name) end end
 	local tak = st.monety D["PAW COINS1000000000000000"].Activated:Fire() rowne(proba_.monety, tak + 1e15, "miliony bilionów monet")
+	do -- każda wielkość i każdy wariant dają się wybrać i mieszczą się na przycisku
+		local r, w = {}, {}
+		for _ = 1, #Katalog.ROZMIARY do P.rozmiar.Activated:Fire() P["GIVE PET"].Activated:Fire() r[proba_.pet.rozmiar] = true rowne(B.szer(P.rozmiar.Napis.Text, 3) <= P.rozmiar.Size.X.Offset - 12, true, "napis " .. P.rozmiar.Napis.Text) end
+		for _ = 1, #Katalog.WARIANTY do P.wariant.Activated:Fire() P["GIVE PET"].Activated:Fire() w[proba_.pet.wariant] = true rowne(B.szer(P.wariant.Napis.Text, 3) <= P.wariant.Size.X.Offset - 12, true, "napis " .. P.wariant.Napis.Text) end
+		for _, x in Katalog.ROZMIARY do rowne(r[x.id], true, "panel: wielkość " .. x.id) end
+		for _, x in Katalog.WARIANTY do rowne(w[x.id], true, "panel: wariant " .. x.id) end
+	end
 	KON.Admin.Panel.Pressed:Fire() rowne(A.Visible, false, "panel zamknięty")
 end
 print("TEST OK")

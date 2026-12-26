@@ -45,12 +45,12 @@ for _, p in { { "trawa", 1 }, { "trawa", 3 }, { "pustynia", 18 }, { "candy", 120
 	spr(math.abs(suma - 1) < 1e-9, "szanse sumują się do 1", suma)
 	for _, w in K.WARIANTY do zgodne(war[w.id] or 0, brzW[w.id], N, "wariant " .. w.id) end
 	for _, r in K.ROZMIARY do zgodne(roz[r.id] or 0, brzR[r.id], N, "wielkość " .. r.id) end
-	print(string.format("%-8s x%-4d %s\n               diamond %.3f%% | %.3f%%   colossal %.3f%% | %.3f%%", strefa, S, table.concat(opis, "   "),
-		(war.diamond or 0) / N * 100, brzW.diamond * 100, (roz.colossal or 0) / N * 100, brzR.colossal * 100))
+	print(string.format("%-8s x%-4d %s\n               diamond %.3f%% | %.3f%%   ruby %.4f%% | %.4f%%   colossal %.3f%% | %.3f%%   infinite %.4f%% | %.4f%%", strefa, S, table.concat(opis, "   "),
+		(war.diamond or 0) / N * 100, brzW.diamond * 100, (war.ruby or 0) / N * 100, brzW.ruby * 100, (roz.colossal or 0) / N * 100, brzR.colossal * 100, (roz.infinite or 0) / N * 100, brzR.infinite * 100))
 end
 -- N z napisu „1 in N”: liczba całkowita, najbliższa prawdziwej, i nigdy „1 in 1”, bo nic w grze nie jest pewne
 local function uczciwe(n, p, co)
-	spr(p > 0 and p < 1 - 1e-9 and n % 1 == 0 and n >= 2 and (math.abs(n - 1 / p) <= 0.5 + 1e-9 or n == 2 and 1 / p < 2), co, "1 in " .. n, "prawdziwa", 1 / p)
+	spr(p > 0 and p < 1 - 1e-9 and n % 1 == 0 and n >= 2 and (math.abs(n - 1 / p) <= 0.5 + 1e-9 + n * 1e-15 or n == 2 and 1 / p < 2), co, "1 in " .. n, "prawdziwa", 1 / p)
 	local cyfry, litera = W.napisSzansy(n):match("^1 in (%d+)(%a*)$") -- bez przecinka, najwyżej cztery cyfry; skrót myli się najwyżej o 5%
 	local z = cyfry and tonumber(cyfry) * 1000 ^ (table.find(L.LITERY, litera) or 0)
 	spr(cyfry ~= nil and #cyfry <= 4 and math.abs(z - n) <= 0.05 * n, co .. ": napis", W.napisSzansy(n), n)
@@ -109,7 +109,7 @@ do
 		for _, z in W.szanseStrefy("kosmos", S) do for i, w in K.WARIANTY do for j, r in K.ROZMIARY do if (wariant and i >= wariant) or (rozmiar and j >= rozmiar) then s += W.prawdopodobienstwo(z.id, w.id, r.id, S) end end end end
 		return s
 	end
-	for _, x in { { 4, nil }, { 3, nil }, { nil, 5 }, { nil, 4 } } do
+	for _, x in { { 6, nil }, { 5, nil }, { 4, nil }, { 3, nil }, { nil, 8 }, { nil, 7 }, { nil, 6 }, { nil, 5 }, { nil, 4 } } do
 		local p = 0
 		for _, S in { 1, 2, 5, 12, 30, od, od * 1.01, 120, 300, 1000, 3000 } do
 			local q = co(S, x[1], x[2])
@@ -119,6 +119,28 @@ do
 		spr(math.abs(co(od * 1.0001, x[1], x[2]) / co(od, x[1], x[2]) - 1) < 1e-3, "bez skoku na progu")
 	end
 	spr(co(3000, 4) < 0.03 and co(3000, nil, 5) < 0.03, "nawet przy szczęściu ×3000 diament i kolos są rzadkie", co(3000, 4), co(3000, nil, 5))
+	spr(co(3000, 5) < 1 / 250 and co(3000, 6) < 1 / 2000 and co(3000, nil, 6) < 1 / 400 and co(3000, nil, 7) < 1 / 3000 and co(3000, nil, 8) < 1 / 25000, "nowe warianty i wielkości są dużo rzadsze od dotychczasowych")
+	-- warianty i wielkości z 25.12 mają te same szanse co przed dopisaniem EMERALD, RUBY, TITANIC, GALACTIC i INFINITE: najwyżej pół procent mniej, a zwykłe N w napisie takie samo
+	local function bez(lista, ile, s) -- rozkład liczony tylko z pierwszych `ile` wpisów
+		local p, zostalo = {}, 1
+		for i = ile, 2, -1 do p[i] = zostalo * math.min(1, s / lista[i].szansa) zostalo -= p[i] end
+		p[1] = zostalo
+		return p
+	end
+	for _, S in { 1, 9, 60, 3000 } do
+		for gr, x in { WARIANTY = { 4, K.LOSOWANIE.wariant }, ROZMIARY = { 5, K.LOSOWANIE.rozmiar } } do
+			local stare = bez(K[gr], x[1], math.min(S, od) ^ x[2] * math.max(1, S / od) ^ K.LOSOWANIE.dalej)
+			for i = 1, x[1] do
+				local suma = 0
+				for _, z in W.szanseStrefy("kosmos", S) do for _, y in K[if gr == "WARIANTY" then "ROZMIARY" else "WARIANTY"] do suma += if gr == "WARIANTY" then W.prawdopodobienstwo(z.id, K[gr][i].id, y.id, S) else W.prawdopodobienstwo(z.id, y.id, K[gr][i].id, S) end end
+				if stare[i] > 0 then spr(math.abs(suma / stare[i] - 1) < 0.005, "stara szansa bez zmian: " .. K[gr][i].id .. " ×" .. S, suma, stare[i]) end
+			end
+		end
+	end
+	for _, z in W.szanseStrefy("trawa", 1) do for i, a in bez(K.WARIANTY, 4, 1) do for j, b in bez(K.ROZMIARY, 5, 1) do -- napis na dotychczasowych zwierzakach
+		local n = W.szansa(z.id, K.WARIANTY[i].id, K.ROZMIARY[j].id)
+		spr(math.abs(n - 1 / (z.p * a * b)) <= 0.51 + 0.001 * n, "stare „1 in N” bez zmian", z.id, K.WARIANTY[i].id, K.ROZMIARY[j].id, n)
+	end end end
 end
 
 ---------------------------------------------------------------- skróty dużych liczb
@@ -141,6 +163,20 @@ for _, gr in { K.BUTY, K.BRAMKI, K.NOTATNIKI } do for _, x in gr do spr(x.cena <
 for _, x in K.CENY_MIEJSC do spr(x < 1e15, "cena miejsca bez Qa") end
 for _, x in K.STREFY do spr(x.sila < 1e15, "siła bramkarza bez Qa") end
 for _, x in K.PETY do spr(W.dochod(x.id, "diamond", "colossal") < 1e15, "dochód zwierzaka bez Qa: " .. x.id) end
+-- najdroższy zwierzak gry (RUBY INFINITE Nebula Tiger): liczby są dokładne, mieszczą się w suficie i w siedmiu znakach
+do
+	local naj, co = 0, nil
+	for _, p in K.PETY do for _, w in K.WARIANTY do for _, r in K.ROZMIARY do
+		local d = W.dochod(p.id, w.id, r.id)
+		spr(d % 1 == 0 and d < 2 ^ 53, "dochód jest dokładną liczbą całkowitą", p.id, w.id, r.id, d)
+		local cena = W.cenaSprzedazy({ id = p.id, wariant = w.id, rozmiar = r.id })
+		spr(cena / K.SPRZEDAZ == d and cena < Stan.NAJWIECEJ and #L.skrot(d) <= 7 and #L.skrot(cena) <= 7, "cena sprzedaży dokładna, pod sufitem i krótka", p.id, w.id, r.id, cena)
+		if d > naj then naj, co = d, p.id .. "/" .. w.id .. "/" .. r.id end
+	end end end
+	rowne(co, "tygrys/ruby/infinite", "najdroższy zwierzak") rowne(naj, 1.5e10 * 250 * 450, "jego dochód")
+	rowne(L.skrot(naj), "1.687Qa", "jego skrót") rowne(L.skrot(naj * K.SPRZEDAZ), "101.2Qa", "cena sprzedaży") rowne(L.skrot(20 * naj), "33.75Qa", "dwadzieścia takich")
+	rowne(W.napisSzansy(W.szansa("tygrys", "ruby", "infinite")), "1 in 60Qa", "najrzadszy zwierzak")
+end
 
 ---------------------------------------------------------------- katalog: porządek liczb
 local function rosnie(lista, pole) for i = 2, #lista do spr(lista[i][pole] > lista[i - 1][pole], lista[i].id .. "." .. pole .. " rośnie") end end
@@ -190,18 +226,20 @@ for _, x in K.STREFY do
 				for j, r in K.ROZMIARY do
 					local k = W.klasa(p.id, w.id, r.id)
 					table.insert(l, { n = W.szansa(p.id, w.id, r.id), k = k, co = p.id .. "/" .. w.id .. "/" .. r.id })
-					spr(k >= nr and k <= 6 and k % 1 == 0, "klasa nie niższa niż rodzaj", p.id, w.id, r.id, k)
+					spr(k >= nr and k <= 8 and k % 1 == 0, "klasa nie niższa niż rodzaj", p.id, w.id, r.id, k)
 					if p.rzadkosc == "common" then spr((k == 1) == (i == 1 and j <= 2), "szary tylko zwykły common", p.id, w.id, r.id, k) end
 					if i > 1 then spr(k >= W.klasa(p.id, K.WARIANTY[i - 1].id, r.id), "lepszy wariant nie obniża klasy", p.id, w.id, r.id) end
 					if j > 1 then spr(k >= W.klasa(p.id, w.id, K.ROZMIARY[j - 1].id), "większy nie obniża klasy", p.id, w.id, r.id) end
 				end
 			end
 			spr(W.klasa(p.id, "diamond", "colossal") >= 5, "diamentowy kolos co najmniej złoty", p.id, W.klasa(p.id, "diamond", "colossal"))
+			spr(W.klasa(p.id, "ruby", "infinite") >= 7 and W.klasa(p.id, "emerald", "titanic") >= 5, "najrzadszy wariant w największej wielkości to co najmniej DIVINE", p.id, W.klasa(p.id, "ruby", "infinite"), W.klasa(p.id, "emerald", "titanic"))
+			spr(nr <= 6, "DIVINE i SECRET nie mają własnych gatunków", p.id)
 		end
 	end
 	table.sort(l, function(a, b) return if a.n ~= b.n then a.n < b.n else a.k < b.k end)
 	for i = 2, #l do spr(l[i].k >= l[i - 1].k, "większe N nie ma niższej klasy", l[i - 1].co, l[i - 1].n, l[i].co, l[i].n) end
-	for nr = 1, 6 do
+	for nr = 1, 8 do
 		local ma = false
 		for _, z in l do ma = ma or z.k == nr end
 		spr(ma, "klasa " .. nr .. " istnieje w " .. x.id)
@@ -209,7 +247,7 @@ for _, x in K.STREFY do
 end
 -- MYTHIC ma być rzadki, ale do zobaczenia w każdej krainie: raz na ile goli przy szczęściu, z jakim się tam gra (na początku i na końcu pobytu)
 print("\nraz na ile goli orb złoty i MYTHIC, przy skillu z początku i z końca pobytu w krainie")
-for _, x in { { "trawa", "zwykly", "czas", 1200, 100 }, { "pustynia", "dzwiek", "zycia", 1000, 90 }, { "candy", "czas", "zycia", 300, 70 }, { "ocean", "smok", "pryzmat", 80, 18 }, { "wulkan", "grom", "feniks", 80, 18 }, { "kosmos", "pryzmat", "lew", 80, 12 } } do
+for _, x in { { "trawa", "zwykly", "czas", 1200, 100 }, { "pustynia", "dzwiek", "zycia", 1000, 90 }, { "candy", "czas", "zycia", 300, 60 }, { "ocean", "smok", "pryzmat", 80, 18 }, { "wulkan", "grom", "feniks", 80, 18 }, { "kosmos", "pryzmat", "lew", 80, 12 } } do
 	local w = {}
 	for i = 2, 3 do
 		local S, k5, k6 = W.szczescie(x[1], x[i]), 0, 0
@@ -221,6 +259,35 @@ for _, x in { { "trawa", "zwykly", "czas", 1200, 100 }, { "pustynia", "dzwiek", 
 		spr(1 / k6 < x[4] and 1 / k6 > x[5], "częstość MYTHIC: " .. x[1] .. " z " .. x[i], 1 / k6)
 	end
 	print(string.format("%-9s %s", x[1], table.concat(w, "   ")))
+end
+-- DIVINE i SECRET: przy szczęściu, z jakim pada większość goli w krainie, i u gracza, który wrócił tam z najlepszym skillem. W trzech dalszych krainach cel to kilka–kilkanaście i kilkadziesiąt tysięcy goli;
+-- w trzech pierwszych nowy gracz ma za mało szczęścia i strzela tam najwyżej sto goli, więc pilnujemy tylko, żeby weteran nie zbierał ich tam garściami
+do
+	rowne(W.klasaSzansy("trawa", math.huge), 8, "najwyższa klasa to 8") rowne(W.klasaSzansy("trawa", 1), 1, "najniższa to 1")
+	local function razNa(strefa, skill)
+		local S, k = W.szczescie(strefa, skill), { 0, 0, 0, 0, 0, 0, 0, 0 }
+		for _, z in W.szanseStrefy(strefa, S) do for _, a in K.WARIANTY do for _, r in K.ROZMIARY do
+			local nr = W.klasa(z.id, a.id, r.id)
+			k[nr] += W.prawdopodobienstwo(z.id, a.id, r.id, S)
+		end end end
+		for nr = 1, 8 do k[nr] = 1 / k[nr] end
+		return k, S
+	end
+	print("\nraz na ile goli: klasy 5–8 (LEGENDARY, MYTHIC, DIVINE, SECRET)")
+	for _, x in { { "trawa", "klebek" }, { "pustynia", "zycia" }, { "candy", "zycia" }, { "ocean", "pryzmat" }, { "wulkan", "feniks" }, { "kosmos", "feniks" }, { "kosmos", "lew" }, { "trawa", "lew" }, { "pustynia", "lew" }, { "candy", "lew" }, { "ocean", "lew" }, { "wulkan", "lew" } } do
+		local k, S = razNa(x[1], x[2])
+		print(string.format("%-9s %-8s ×%-5d %8.0f %8.0f %10.0f %10.0f", x[1], x[2], S, k[5], k[6], k[7], k[8]))
+		spr(k[6] > k[5] and k[7] > 50 * k[6] and k[8] > 4 * k[7], "każda następna klasa jest wyraźnie rzadsza: " .. x[1] .. " z " .. x[2], k[6], k[7], k[8])
+		spr(k[7] > 1000 and k[8] > 9000, "DIVINE i SECRET nigdzie nie są zwyczajne: " .. x[1] .. " z " .. x[2], k[7], k[8])
+		if K.wg.STREFY[x[1]].nr > 3 and (x[2] ~= "lew" or x[1] == "kosmos") then spr(k[7] > 3000 and k[7] < 15000 and k[8] > 30000 and k[8] < 100000, "cel częstości DIVINE i SECRET: " .. x[1] .. " z " .. x[2], k[7], k[8]) end
+	end
+end
+-- coraz rzadszy wariant i wielkość zawsze zarabia więcej, ale średnio dokłada coraz mniej: następne stopnie są nagrodą, a nie nowym źródłem dochodu
+for _, x in { { "WARIANTY", 2 }, { "ROZMIARY", 3 } } do
+	for i = x[2], #K[x[1]] do
+		local a, b = K[x[1]][i - 1], K[x[1]][i]
+		spr(b.szansa > a.szansa and b.mnoznik >= 2 * a.mnoznik and (i == x[2] or b.mnoznik / b.szansa < 0.6 * a.mnoznik / a.szansa), "rzadszy zarabia więcej, a średnio dokłada mniej: " .. b.id, b.mnoznik / b.szansa, a.mnoznik / a.szansa)
+	end
 end
 -- zwykły zwierzak krainy wypada także graczowi, który ma skill typowy dla tego miejsca i strzela przy pełnym wskaźniku: raz na kilka–kilkanaście goli
 for strefa, x in { pustynia = { "czas", "jez" }, candy = { "zycia", "mis" }, ocean = { "smok", "krab" }, wulkan = { "pryzmat", "salamandra" }, kosmos = { "pryzmat", "ufoludek" } } do
@@ -315,9 +382,13 @@ n = 0
 for i = 0, 9999 do if Akcje.kop(g, i * 0.01) then n += 1 end end -- 100 s klikania sto razy na sekundę
 spr(n <= 100 / 0.9 * 1.06 + 6 and n >= 100 / 0.9, "tempo kopnięć", n)
 rowne(s.sila, n, "siła = kopnięcia")
-local razem, p = 0, 1
-while razem + W.xpMax(p) <= n do razem += W.xpMax(p) p += 1 end
-rowne(s.poziom, p, "poziom") rowne(s.xp, n - razem, "reszta paska") rowne(s.xpMax, W.xpMax(p), "długość paska")
+local function poziomZ(ile) -- poziom i reszta paska po uzbieraniu `ile` od początku; liczone osobno, bez W.awansuj
+	local razem, p = 0, 1
+	while razem + W.xpMax(p) <= ile do razem += W.xpMax(p) p += 1 end
+	return p, ile - razem
+end
+local p, reszta = poziomZ(n)
+rowne(s.poziom, p, "poziom") rowne(s.xp, reszta, "reszta paska") rowne(s.xpMax, W.xpMax(p), "długość paska")
 g = nowy()
 n = 0
 for i = 1, 500 do if Akcje.kop(g, i * 0.9 + 0.1 * math.sin(i * 7)) then n += 1 end end
@@ -349,13 +420,15 @@ do
 	t += OD
 	Akcje.kop(h, t)
 	spr(h.stan.sila == przed + 2 * P.podwojne + 1 and h.stan.podwojne == 0, "po ostatnim złotym znów zwykłe", h.stan.sila - przed)
-	rowne((h.stan.poziom - 1) * W.xpMax(1) + h.stan.xp, xp + 2 * P.podwojne + 1, "postęp poziomu też razy dwa") -- jeden próg po drodze
+	local p2, r2 = poziomZ(xp + 2 * P.podwojne + 1)
+	spr(h.stan.poziom == p2 and h.stan.xp == r2, "postęp poziomu też razy dwa", h.stan.poziom, h.stan.xp)
 	-- lepsza bramka: podwaja się jej liczba, a siła strzału liczy się zwyczajnie
 	h.stan.bramka = "bramka03"
 	traf(h, t + 0.1)
 	przed = h.stan.sila
 	Akcje.kop(h, t + OD)
 	rowne(h.stan.sila - przed, 2 * K.wg.BRAMKI.bramka03.kop, "razy dwa z lepszą bramką")
+	spr(h.stan.poziom == poziomZ(h.stan.sila) and h.stan.xp == select(2, poziomZ(h.stan.sila)), "pasek rośnie o tyle, ile siła: lepsza bramka i podwójne kopnięcie", h.stan.poziom, h.stan.xp)
 	rowne(W.silaRazem(h.stan), W.silaRazem({ sila = h.stan.sila, poziom = h.stan.poziom, but = false, skill = "zwykly" }), "złote kopnięcia nie mnożą siły strzału")
 	rowne(Stan.doZapisu(h).podwojne, nil, "złote kopnięcia nie idą do zapisu") rowne(Stan.wczytaj(Stan.doZapisu(h), losowe(1)).stan.podwojne, 0, "po wczytaniu nie ma złotych")
 
@@ -458,6 +531,58 @@ do
 		end
 	end
 	spr(suma > 5000, "mieszanina: padały kopnięcia", suma)
+end
+---------------------------------------------------------------- pasek poziomu: rośnie o siłę kopnięcia
+do
+	rowne(W.xpMax(1), 10, "pierwszy poziom: dziesięć kopnięć w Stick Goal") rowne(W.silaPoziomu(1), 1, "bez dodatku na pierwszym poziomie")
+	local bylo, sila = 0, 0
+	for p = 1, 100000 do
+		local x = W.xpMax(p)
+		if x <= bylo or x % 1 ~= 0 or p > 1 and x > bylo * 1.25 or W.silaPoziomu(p) <= sila then spr(false, "pasek i dodatek rosną bez uskoków", p, x, bylo) break end
+		bylo, sila = x, W.silaPoziomu(p)
+	end
+	spr(bylo < 2 ^ 53, "także ostatni poziom liczy się dokładnie", bylo)
+	rowne(W.xpZaKopniecie({ bramka = "bramka15" }), 600000, "tyle, ile daje bramka") rowne(W.xpZaKopniecie({ bramka = "bramka15" }, 2), 1200000, "po trafieniu razy dwa")
+	-- kupno każdej bramki: pierwsze poziomy szybko, a zanim gracz uzbiera na następną, kilka razy wolniej. Siła przy zakupie z symulacji (mediany z „tempo”)
+	local PRZY = { 0, 25, 25, 730, 2500, 1.18e4, 8e4, 2.8e5, 1.3e6, 5.6e6, 1.5e7, 5.2e7, 1.34e8, 7e8, 2e9 }
+	print("\nkopnięć na poziom: tuż po kupnie bramki i tuż przed następną")
+	for i, b in K.BRAMKI do
+		local po = W.xpMax(poziomZ(PRZY[i])) / b.kop
+		local przed = if PRZY[i + 1] then W.xpMax(poziomZ(PRZY[i + 1])) / b.kop else nil
+		print(string.format("%-9s +%-7d poziom %-5d po %5.1f   przed następną %s", b.id, b.kop, poziomZ(PRZY[i]), po, if przed then string.format("%.1f", przed) else "–"))
+		spr(po >= 3 and po <= 30, "po kupnie poziomy lecą szybko: " .. b.id, po)
+		if i >= 3 and przed then spr(przed > 1.6 * po and przed < 90, "potem zwalniają: " .. b.id, po, przed) end
+	end
+	-- jedno kopnięcie najlepszą bramką na pierwszym poziomie: wiele poziomów naraz, nic nie ginie
+	local h = nowy()
+	h.stan.bramka = "bramka15"
+	Akcje.kop(h, 1)
+	local p, r = poziomZ(600000)
+	spr(p > 50 and h.stan.poziom == p and h.stan.xp == r and h.stan.xpMax == W.xpMax(p) and h.stan.sila == 600000, "jedno kopnięcie przeskakuje wiele poziomów", h.stan.poziom, p, h.stan.xp, r)
+	local zm = Stan.zmienione(h)
+	spr(zm.poziom == p and zm.xp == r and zm.xpMax == W.xpMax(p), "do gracza idzie końcowy poziom")
+	-- reszta paska zawsze mniejsza od paska, dowolne kawałki dają to samo co całość
+	local los, suma, pp, x = losowe(12), 0, 1, 0
+	for _ = 1, 5000 do
+		local ile = math.floor(10 ^ (los:NextNumber() * 8))
+		suma += ile
+		pp, x = W.awansuj(pp, x, ile)
+		if x < 0 or x >= W.xpMax(pp) then spr(false, "reszta mniejsza od paska", pp, x) end
+	end
+	local a, b = poziomZ(suma)
+	spr(pp == a and x == b, "kawałkami i naraz: to samo", pp, a, x, b)
+	-- granice: sufit siły, sufit poziomu, śmieci z zapisu
+	pp, x = W.awansuj(1, 0, Stan.NAJWIECEJ)
+	spr(pp > 10000 and pp <= K.POZIOM.maks and x < W.xpMax(pp) and x == x, "cały sufit siły naraz", pp, x)
+	pp, x = W.awansuj(K.POZIOM.maks, 0, 1e18)
+	spr(pp == K.POZIOM.maks and x == W.xpMax(pp) - 1, "ostatni poziom: pasek pełny, bez zawieszenia", pp, x)
+	h = Stan.wczytaj({ poziom = 1e300, xp = 1e300, sila = 1e300 }, losowe(1))
+	spr(h.stan.poziom == K.POZIOM.maks and h.stan.xp < h.stan.xpMax and W.silaRazem(h.stan) < 1e21, "ogromny poziom z zapisu", h.stan.poziom)
+	Akcje.kop(h, 1)
+	spr(h.stan.sila == Stan.NAJWIECEJ and h.stan.poziom == K.POZIOM.maks, "kopnięcie na suficie niczego nie psuje")
+	-- ostatnia bramka nie zatrzymuje paska: po stu godzinach samego kopania poziom to nadal minuty, a nie godziny
+	local po100 = W.xpMax(poziomZ(2e9 + 100 * 4000 * 600000)) / 600000
+	spr(po100 < 1200, "po stu godzinach z ostatnią bramką poziom trwa najwyżej kilkanaście minut", po100)
 end
 -- strzał i szczęście
 local BEZ = W.ladowanie(17) -- droga na sekundę bez butów
@@ -620,6 +745,48 @@ a("proba", { wymusPet = { "sfinks", "diamond", "colossal" }, sila = 1e9, tempo =
 a("strefa", "trawa")
 ok, w = a("strzal", 1)
 spr(w.gol and w.pet.id == "sfinks" and w.pet.wariant == "diamond" and w.pet.nowy, "wymuszony zwierzak do prób")
+-- nowe warianty i wielkości przechodzą całą drogę: panel → gol → zagroda i plecak → sprzedaż → zapis → to, co widzą inni
+do
+	local h, c = nowy(true), 0
+	local function b(...) c += 100 return Akcje.wykonaj(h, c, ...) end
+	b("proba", { miejsca = 20, sila = 1e12 }) b("strefa", "kosmos")
+	for _, w in K.WARIANTY do for _, r in K.ROZMIARY do
+		spr(b("proba", { wymusPet = { "tygrys", w.id, r.id }, tempo = true }), "wymuszony " .. w.id .. " " .. r.id)
+		local ok, x = b("strzal", 1)
+		spr(ok and x.gol and x.pet.wariant == w.id and x.pet.rozmiar == r.id and x.pet.dochod == 1.5e10 * w.mnoznik * r.mnoznik and x.pet.szansa == W.szansa("tygrys", w.id, r.id), "gol daje " .. w.id .. " " .. r.id, x)
+	end end
+	b("zagroda", "najlepsze")
+	local st = h.stan
+	spr(st.zagroda[1].wariant == "ruby" and st.zagroda[1].rozmiar == "infinite" and #st.zagroda == 20 and #st.plecak == #K.WARIANTY * #K.ROZMIARY - 20, "najdroższy stoi pierwszy")
+	local dane = Stan.doZapisu(h)
+	spr(dane.zagroda[1][1] == "tygrys" and dane.zagroda[1][2] == "ruby" and dane.zagroda[1][3] == "infinite", "zapis trzyma id, nie numery z listy")
+	local q = Stan.wczytaj(dane, losowe(1)).stan
+	rowne(q.dochod, st.dochod, "po wczytaniu ten sam dochód")
+	for _, l in { "zagroda", "plecak" } do for i, p in st[l] do spr(q[l][i].id == p.id and q[l][i].wariant == p.wariant and q[l][i].rozmiar == p.rozmiar and q[l][i].dochod == p.dochod, "po wczytaniu ten sam zwierzak", l, i) end end
+	local wpis
+	local pub = Publiczne.nowe({ FireAllClients = function(_, x) wpis = x["5"] end }, {})
+	pub:stan({ UserId = 5, DisplayName = "Ela" }, st, nil) pub:wyslij()
+	spr(wpis.pety[1].wariant == "ruby" and wpis.pety[1].rozmiar == "infinite", "inni widzą nowy wariant i wielkość")
+	-- kolejność i długość list w Katalogu nic nie znaczą dla zapisu, a nieznane id przepada bez błędu i niczego nie przesuwa
+	local obcy = Stan.wczytaj({ monety = 5, zagroda = { { "krolik", "onyx", "normal" }, { "kaczka", "ruby", "infinite" }, { "kaczka", "gold", "mega" }, { "yeti", "gold", "big" }, { "lis", 5, 2 }, { "lis", "emerald", "titanic" } }, plecak = { { "lis" }, {}, false, { "jez", "zwykly", "galactic" } }, odkryte = { "yeti", "lis" } }, losowe(1)).stan
+	spr(#obcy.zagroda == 2 and obcy.zagroda[1].id == "kaczka" and obcy.zagroda[1].rozmiar == "infinite" and obcy.zagroda[2].wariant == "emerald" and #obcy.plecak == 1 and obcy.plecak[1].rozmiar == "galactic" and obcy.monety == 5 and obcy.dochod == W.dochod("kaczka", "ruby", "infinite") + W.dochod("lis", "emerald", "titanic"), "nieznane id z zapisu")
+	-- sprzedaż najdroższego i dwadzieścia takich naraz: sufit 1e18 trzyma, monety zostają liczbą całkowitą
+	st.monety = 0
+	local ok, x = b("zagroda", "sprzedaj", st.zagroda[1].uid)
+	spr(ok and x.monety == 1.0125e17 and st.monety == 1.0125e17, "sprzedaż najdroższego", x.monety)
+	b("proba", { pet = { "tygrys", "ruby", "infinite" }, ile = 20 }) b("zagroda", "najlepsze")
+	rowne(st.dochod, 20 * 1.5e10 * 250 * 450, "dwadzieścia najdroższych")
+	st.monety, h.reszta = 0, 0
+	for _ = 1, 600 do Stan.plyn(h, 1 / 60) end
+	spr(math.abs(st.monety / (10 * st.dochod) - 1) < 1e-9 and st.monety % 1 == 0, "dochód dolicza się dokładnie", st.monety)
+	for _ = 1, 3600 do Stan.plyn(h, 1 / 60) end
+	rowne(st.monety, Stan.NAJWIECEJ, "sufit monet")
+	spr(b("kup", "buty", "but01") and st.monety == Stan.NAJWIECEJ - 100 - 100 % 128 or st.monety >= Stan.NAJWIECEJ - 256, "zakup na suficie", st.monety)
+	-- pełny plecak: automat sprzedaje najsłabszego, nigdy nowego rzadkiego
+	b("proba", { pet = { "tygrys", "ruby", "infinite" }, ile = 200 })
+	local _, gdzie, sprz = Stan.dodajZwierzaka(h, "tygrys", "zwykly", "normal")
+	spr(gdzie == "sprzedany" and sprz.monety == 1.5e10 * K.SPRZEDAZ, "automat sprzedaje najsłabszego")
+end
 
 ---------------------------------------------------------------- powiększanie zagrody za monety
 g, t = nowy(false), 0
@@ -822,7 +989,7 @@ do
 	end
 	-- zapis tam i z powrotem ze wszystkim naraz
 	s.skill, s.but = "lew", "but18"
-	Stan.dodajZwierzaka(g, "tygrys", "diamond", "colossal")
+	Stan.dodajZwierzaka(g, "tygrys", "ruby", "infinite")
 	local dane = kopia(Stan.doZapisu(g))
 	local h = Stan.wczytaj(kopia(dane), losowe(1))
 	rowne(tekst(Stan.doZapisu(h)), tekst(dane), "zapis nowych rzeczy")
@@ -851,8 +1018,39 @@ do
 		buty = { "but02", "but05", "but12" }, bramki = { "bramka01", "bramka04", "bramka09" }, notesy = { "notes1", "notes3", "notes3" }, skille = { dzwiek = 7, klebek = 3, czas = 2, zycia = 1, smok = 1 },
 		zagroda = { { "smoczek", "gold", "huge" }, { "sfinks", "zwykly", "normal" }, { "krolik", "diamond", "small" } }, plecak = { { "kaczka", "zwykly", "big" } }, odkryte = { "kaczka", "krolik", "sfinks", "smoczek" } }
 	local g = Stan.wczytaj(kopia(stary), losowe(1))
+	stary.kule, stary.przepustki, stary.paragony, stary.najlepszy = 0, {}, {}, W.dochod("smoczek", "gold", "huge") -- pola sklepu za Robux dochodzą puste, rekord liczy się ze zwierzaków
 	rowne(tekst(Stan.doZapisu(g)), tekst(stary), "stary zapis po wczytaniu i zapisaniu")
 	spr(g.stan.dochod == W.dochod("smoczek", "gold", "huge") + W.dochod("sfinks") + W.dochod("krolik", "diamond", "small") and W.czyGol(g.stan, "candy") and not W.czyGol(g.stan, "wulkan"), "stary gracz gra dalej")
+end
+
+---------------------------------------------------------------- zapis w wersji 1 (pasek liczył kopnięcia): nikt nie traci poziomu ani siły
+do
+	local function przenies(dane) Zapis.MIGRACJE[1](dane) return dane end
+	local function stareSila(sila, poziom) return sila * (1 + 0.01 * (poziom - 1)) end -- dodatek z wersji 1
+	-- siła i poziomy typowego gracza po 6 min, 30 min, 1, 3, 5, 10, 20 i 40 h (symulacja przed zmianą)
+	for _, x in { { 389, 7 }, { 10060, 16 }, { 52160, 23 }, { 863300, 41 }, { 3.813e6, 54 }, { 4.741e7, 77 }, { 1.51e9, 111 }, { 3.058e9, 118 } } do
+		local d = przenies({ sila = x[1], poziom = x[2], xp = 3 })
+		local g = Stan.wczytaj(d, losowe(1)).stan
+		spr(g.poziom >= x[2] and g.xp < g.xpMax and g.sila == x[1], "poziom po przeniesieniu nie spada", x[2], g.poziom)
+		spr(W.silaRazem(g) > 0.93 * stareSila(x[1], x[2]) and W.silaRazem(g) < 1.12 * stareSila(x[1], x[2]), "siła po przeniesieniu prawie taka sama", W.silaRazem(g) / stareSila(x[1], x[2]))
+	end
+	-- wyższy poziom, niż wynika z siły (dużo kopnięć w słabą bramkę): zostaje, a pasek stoi w tej samej części
+	local d = przenies({ sila = 200, poziom = 30, xp = 78 }) -- 78 z 155
+	spr(d.poziom == 30 and math.abs(d.xp / W.xpMax(30) - 78 / 155) < 0.01, "poziom i część paska zostają", d.poziom, d.xp)
+	for _, d in { {}, { poziom = "a", xp = {}, sila = 0 / 0 }, { poziom = 0 / 0, xp = -5 }, { poziom = 1e300, xp = 1e300, sila = 1e300 }, { poziom = math.huge } } do
+		local g = Stan.wczytaj(przenies(d), losowe(1)).stan
+		spr(g.poziom >= 1 and g.poziom <= K.POZIOM.maks and g.xp >= 0 and g.xp < g.xpMax and g.xp % 1 == 0, "zepsuty stary zapis", g.poziom, g.xp)
+	end
+	Zapis.MIGRACJE[1](nil)
+	-- cała droga przez sklep: stara wersja przerabia się raz, a zapisana na nowo już nie
+	local dane = { User_4 = { wersja = 1, dane = { sila = 52160, poziom = 23, xp = 0, monety = 9 } } }
+	local z = Zapis.nowy({ id = "M", teraz = function() return 1 end, czekaj = function() end, blad = function() end, sklep = { UpdateAsync = function(_, k, f) local n = f(dane[k]) if n ~= nil then dane[k] = n end return n end } })
+	local co, d1 = z:wczytaj(4)
+	local g = Stan.wczytaj(d1, losowe(1))
+	spr(co == "ok" and g.stan.poziom > 23 and g.stan.monety == 9, "stara wersja ze sklepu", g.stan.poziom)
+	rowne(z:zapisz(4, function() return Stan.doZapisu(g) end, true), "ok", "zapis po przeniesieniu") rowne(dane.User_4.wersja, 2, "nowa wersja w sklepie")
+	local _, d2 = z:wczytaj(4)
+	rowne(tekst(d2), tekst(Stan.doZapisu(g)), "drugi raz już się nie przerabia")
 end
 
 ---------------------------------------------------------------- DataStore: zamek, awarie, przejęcie

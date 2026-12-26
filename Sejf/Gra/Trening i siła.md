@@ -12,4 +12,6 @@ tags: [gra]
 
 `Siła strzału = siła z treningu × mnożnik butów + siła skilla`
 
+**Pasek poziomu rośnie o tyle, ile siły daje kopnięcie** ([[Polecenie Pawła – pasek exp i większe boiska 26.12.2026]]): lepsza bramka napełnia go szybciej, a na wysokim poziomie stara bramka jest za wolna. Nad paskiem wyskakuje złote „+160”. Po godzinie gry to ok. 80. poziom, po 20 godzinach ok. 1000.
+
 Poziom daje mały dodatek do siły (`propozycja`, liczby w [[Ekonomia i balans]]).

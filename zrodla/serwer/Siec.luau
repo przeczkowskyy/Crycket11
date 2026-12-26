@@ -10,6 +10,7 @@ local Stan = require(script.Parent:WaitForChild("Stan"))
 local Akcje = require(script.Parent:WaitForChild("Akcje"))
 local Zapis = require(script.Parent:WaitForChild("Zapis"))
 local Publiczne = require(script.Parent:WaitForChild("Publiczne"))
+local Zakupy = require(script.Parent:WaitForChild("Zakupy"))
 local Siec = {}
 local OKRES = 0.5 -- co tyle sekund idą zmiany do klientów
 
@@ -75,7 +76,7 @@ local function wejdz(gracz)
 		end
 		return
 	end
-	if gracz.Parent ~= Players then
+	if gracz.Parent ~= Players or Zakupy.koniec then -- wyszedł albo serwer właśnie gaśnie: zamek nie może zostać
 		zapis:oddaj(gracz.UserId)
 		return
 	end
@@ -84,11 +85,13 @@ local function wejdz(gracz)
 	g.proby = RunService:IsStudio() or (game.CreatorType == Enum.CreatorType.User and game.CreatorId > 0 and gracz.UserId == game.CreatorId)
 	g.stan.admin = g.proby or nil
 	g.stan.nrZagrody = nr
+	Zakupy.wczytany(g)
 	g.zapisano = os.clock()
 	gracze[gracz] = g
 	zdStan:FireClient(gracz, g.stan)
 	publiczne:stan(gracz, g.stan, nil)
 	publiczne:przywitaj(gracz)
+	Zakupy.wszedl(gracz, g)
 end
 
 local function wyjdz(gracz)
@@ -96,19 +99,22 @@ local function wyjdz(gracz)
 	gracze[gracz] = nil
 	for nr, x in zagrody do if x == gracz then zagrody[nr] = nil end end
 	publiczne:wyszedl(gracz)
-	if g then zapis:zapisz(gracz.UserId, function() return Stan.doZapisu(g) end, true) end
+	if g then Zakupy.zapisz(zapis, gracz.UserId, g, true) end
 end
 
 local function zapiszTeraz(gracz, g)
-	g.zapisano = os.clock()
-	local w = zapis:zapisz(gracz.UserId, function() return Stan.doZapisu(g) end, false)
+	g.zapisano, g.pilne = os.clock(), nil
+	local w = Zakupy.zapisz(zapis, gracz.UserId, g, false)
 	if w == "stracona" and gracze[gracz] == g then -- inny serwer przejął gracza: ten nie może już nic zapisać
 		gracze[gracz] = nil
 		gracz:Kick("You joined from another place.")
 	end
+	return w
 end
 
 function Siec.start()
+	-- pierwsze i bez czekania: dopóki nie ma odbiorcy paragonów, Roblox sam uznaje je za rozliczone
+	Zakupy.start({ gracze = gracze, zapisz = zapiszTeraz, dziala = function() return zapis ~= nil and zapis.sklep ~= nil end })
 	folder.Parent = RS
 	local sklep = otworzSklep()
 	workspace:SetAttribute("ZapisDziala", sklep ~= nil)
@@ -140,13 +146,15 @@ function Siec.start()
 			doStanu = 0
 			for gracz, g in gracze do
 				wyslij(gracz, g)
-				if os.clock() - g.zapisano > Zapis.OKRES then task.spawn(zapiszTeraz, gracz, g) end
+				-- pilne: otwarta kula albo nowa przepustka
+				if os.clock() - g.zapisano > (if g.pilne then 5 else Zapis.OKRES) then task.spawn(zapiszTeraz, gracz, g) end
 			end
 			publiczne:wyslij()
 		end
 	end)
 
 	game:BindToClose(function() -- serwer gaśnie: wszyscy naraz, najwyżej 25 s
+		Zakupy.zamknij()
 		local zostalo = 0
 		for gracz in table.clone(gracze) do
 			zostalo += 1
@@ -156,7 +164,7 @@ function Siec.start()
 			end)
 		end
 		local koniec = os.clock() + 25
-		while (zostalo > 0 or next(zapis.zajety) ~= nil) and os.clock() < koniec do task.wait(0.1) end
+		while (zostalo > 0 or next(zapis.zajety) ~= nil or Zakupy.wToku > 0) and os.clock() < koniec do task.wait(0.1) end
 	end)
 end
 return Siec

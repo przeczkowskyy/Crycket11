@@ -4,6 +4,7 @@
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local K = require(Crycket:WaitForChild("Katalog"))
 local W = require(Crycket:WaitForChild("Wzory"))
+local Oferta = require(Crycket:WaitForChild("Oferta"))
 local Stan = {}
 local floor, min, max = math.floor, math.min, math.max
 local NAJWIECEJ = 1e18 -- tyle monet i siły można mieć („1Qi”). Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
@@ -28,7 +29,21 @@ end
 local function policzDochod(g)
 	local d = 0
 	for _, p in g.stan.zagroda do d += p.dochod end
+	d *= W.razy(g.stan, "monety2")
 	if d ~= g.stan.dochod then Stan.ustaw(g, "dochod", d) end
+end
+-- od nowa: zarobek zwierzaków z kuli (idzie za st.najlepszy) i cała zagroda; po zmianie przepustek i rekordu
+function Stan.przelicz(g)
+	for _, pole in { "zagroda", "plecak" } do
+		for _, p in g.stan[pole] do
+			local d = if K.wg.PETY[p.id].kula then W.dochod(p.id, p.wariant, p.rozmiar, g.stan.najlepszy) else p.dochod
+			if d ~= p.dochod then
+				p.dochod = d
+				g.zmiany[pole] = true
+			end
+		end
+	end
+	policzDochod(g)
 end
 -- monety z zagrody za dt sekund; ułamki czekają na następny raz
 function Stan.plyn(g, dt)
@@ -48,11 +63,7 @@ function Stan.trening(g)
 		Stan.ustaw(g, "podwojne", s.podwojne - 1)
 	end
 	Stan.ustaw(g, "sila", min(NAJWIECEJ, s.sila + razy * W.zaKopniecie(s)))
-	local xp, poziom = s.xp + razy, s.poziom
-	while xp >= W.xpMax(poziom) do
-		xp -= W.xpMax(poziom)
-		poziom += 1
-	end
+	local poziom, xp = W.awansuj(s.poziom, s.xp, W.xpZaKopniecie(s, razy))
 	Stan.ustaw(g, "xp", xp)
 	if poziom ~= s.poziom then
 		Stan.ustaw(g, "poziom", poziom)
@@ -63,10 +74,13 @@ end
 ---------------------------------------------------------------- zwierzaki
 local function pet(g, id, wariant, rozmiar)
 	g.uid += 1
-	return { uid = g.uid, id = id, wariant = wariant, rozmiar = rozmiar, dochod = W.dochod(id, wariant, rozmiar) }
+	return { uid = g.uid, id = id, wariant = wariant, rozmiar = rozmiar, dochod = W.dochod(id, wariant, rozmiar, g.stan.najlepszy) }
 end
 local function mocniejszy(a, b) -- przy tym samym dochodzie starszy
 	return if a.dochod ~= b.dochod then a.dochod > b.dochod else a.uid < b.uid
+end
+local function chroniony(p) -- sprzedaje go tylko sam gracz: z kuli za Robux, DIVINE i SECRET
+	return K.wg.PETY[p.id].kula or W.klasa(p.id, p.wariant, p.rozmiar) >= 7
 end
 function Stan.gdzie(g, uid) -- "zagroda" | "plecak" | nil, miejsce na liście
 	for _, pole in { "zagroda", "plecak" } do
@@ -91,7 +105,7 @@ function Stan.sprzedaj(g, z, i)
 	Stan.monety(g, ile)
 	return ile
 end
--- nowy zwierzak: zagroda, a gdy pełna, plecak; gdy i on pełny, sam sprzedaje się najsłabszy z plecaka
+-- nowy zwierzak: zagroda, a gdy pełna, plecak; gdy i on pełny, sam sprzedaje się najsłabszy z plecaka, ale nigdy `chroniony`
 -- → zwierzak, "zagroda" | "plecak" | "sprzedany", { pet, monety } | nil (co się sprzedało)
 function Stan.dodajZwierzaka(g, id, wariant, rozmiar)
 	local s = g.stan
@@ -104,11 +118,16 @@ function Stan.dodajZwierzaka(g, id, wariant, rozmiar)
 	table.insert(s[gdzie], p)
 	g.zmiany[gdzie] = true
 	policzDochod(g)
-	if #s.plecak <= K.PLECAK then return p, gdzie, nil end
-	local slaby = 1
-	for i, x in s.plecak do
-		if mocniejszy(s.plecak[slaby], x) then slaby = i end
+	if not K.wg.PETY[id].kula and p.dochod > s.najlepszy then -- nowy rekord; po sprzedaży nie maleje
+		Stan.ustaw(g, "najlepszy", p.dochod)
+		Stan.przelicz(g)
 	end
+	if #s.plecak <= K.PLECAK then return p, gdzie, nil end
+	local slaby
+	for i, x in s.plecak do
+		if not chroniony(x) and (not slaby or mocniejszy(s.plecak[slaby], x)) then slaby = i end
+	end
+	if not slaby then return p, gdzie, nil end -- same chronione: jeden ponad limit, kuli z pełnym plecakiem i tak nie da się otworzyć
 	local x = s.plecak[slaby]
 	local ile = Stan.sprzedaj(g, "plecak", slaby)
 	return p, if x == p then "sprzedany" else gdzie, { pet = x, monety = ile }
@@ -145,8 +164,12 @@ function Stan.nowy(los)
 			notesy = {}, skille = {}, skill = "zwykly",
 			zagroda = {}, plecak = {}, miejsca = K.MIEJSCA, nrZagrody = 0, strefa = false, dochod = 0,
 			odkryte = {}, gole = 0,
+			kule = 0, przepustki = {}, najlepszy = 0, -- sklep za Robux (Zakupy.luau); najlepszy: zarobek najlepszego zwykłego zwierzaka, jakiego gracz kiedykolwiek miał
+			losoweWolno = false, losoweZakaz = false, -- PolicyService: na pewno wolno, na pewno nie wolno; nie trafiają do zapisu
 			podwojne = 0, -- ile następnych kopnięć liczy się podwójnie; nie trafia do zapisu
 		},
+		paragony = {}, potwierdzone = {}, -- numery zakupów od najstarszego; [numer] = true, gdy jest już w DataStore
+		pewne = {}, -- przepustki potwierdzone przez Roblox w tej sesji
 		zmiany = {}, uid = 0, reszta = 0, los = los,
 		tempo = {}, bieg = { od = 0, droga = 0 }, strzalOd = 0,
 		odTrafu = 0, -- kopnięcia od ostatniej trafionej próby
@@ -176,6 +199,7 @@ function Stan.doZapisu(g)
 		buty = klucze(s.buty), but = s.but, bramki = klucze(s.bramki), bramka = s.bramka,
 		notesy = table.clone(s.notesy), skille = table.clone(s.skille), skill = s.skill,
 		zagroda = petyDoZapisu(s.zagroda), plecak = petyDoZapisu(s.plecak), miejsca = s.miejsca, odkryte = klucze(s.odkryte),
+		kule = s.kule, przepustki = klucze(s.przepustki), najlepszy = s.najlepszy, paragony = table.clone(g.paragony), -- kule i numery zakupów zawsze w jednym zapisie
 	}
 end
 
@@ -192,7 +216,7 @@ function Stan.wczytaj(dane, los)
 	if type(dane) ~= "table" then return g end
 	local s = g.stan
 	s.monety, s.sila, s.gole = liczba(dane.monety, 0), liczba(dane.sila, 0), liczba(dane.gole, 0)
-	s.poziom = liczba(dane.poziom, 1)
+	s.poziom = min(liczba(dane.poziom, 1), K.POZIOM.maks)
 	s.xpMax = W.xpMax(s.poziom)
 	s.xp = min(liczba(dane.xp, 0), s.xpMax - 1)
 	for _, id in lista(dane.buty) do if K.wg.BUTY[id] then s.buty[id] = true end end
@@ -211,6 +235,18 @@ function Stan.wczytaj(dane, los)
 			end
 		end
 	end
+	s.kule, s.najlepszy = liczba(dane.kule, 0), liczba(dane.najlepszy, 0)
+	for _, id in lista(dane.przepustki) do if Oferta.wg.PRZEPUSTKI[id] then s.przepustki[id] = true end end
+	for _, id in lista(dane.paragony) do
+		if type(id) == "string" and not g.potwierdzone[id] then
+			table.insert(g.paragony, id)
+			g.potwierdzone[id] = true
+		end
+	end
+	for _, pole in { "zagroda", "plecak" } do -- zapis sprzed sklepu nie ma rekordu
+		for _, p in s[pole] do if not K.wg.PETY[p.id].kula then s.najlepszy = max(s.najlepszy, p.dochod) end end
+	end
+	Stan.przelicz(g)
 	if #s.zagroda > s.miejsca then Stan.najlepsze(g) end -- stary zapis miał większą zagrodę: zostają najlepsze, reszta do plecaka
 	policzDochod(g)
 	table.clear(g.zmiany)

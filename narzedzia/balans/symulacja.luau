@@ -52,6 +52,7 @@ local function gra(ziarno, styl, koniec)
 	local kiedy, zakupy, wykres, nowosci = {}, {}, {}, {} -- nowosci: chwile, w których stało się coś pierwszy raz: nowe buty, bramka, miejsce, pokonany bramkarz, lepszy skill, nowy gatunek, pierwszy MYTHIC w krainie
 	local treningu, biegu, przyciete, zarobione, wStrefie = 0, 0, 0, 0, nil
 	local nastWykres = 60
+	local przyBramce = {} -- [bramka] = { siła z treningu, poziom } w chwili zakupu
 	local gole, zwykle = {}, {} -- zwykle[kraina][skill]: ile goli z tym skillem i w ilu wypadł common tej krainy
 	-- za ile minut dochodu jest najtańsza rzecz, która coś daje (notatnik: gdy ma choć 3% na lepszy skill)
 	local function najblizej()
@@ -74,7 +75,7 @@ local function gra(ziarno, styl, koniec)
 		zarobione += s.dochod * dt
 		Stan.plyn(g, dt)
 		while t >= nastWykres do
-			table.insert(wykres, { t = nastWykres, sila = W.silaRazem(s), dochod = s.dochod, zarobione = zarobione, czeka = najblizej(), strefa = wStrefie or "-", monety = s.monety, skill = s.skill, bramka = s.bramka, but = s.but })
+			table.insert(wykres, { t = nastWykres, sila = W.silaRazem(s), poziom = s.poziom, dochod = s.dochod, zarobione = zarobione, czeka = najblizej(), strefa = wStrefie or "-", monety = s.monety, skill = s.skill, bramka = s.bramka, but = s.but })
 			nastWykres += 60
 		end
 	end
@@ -149,7 +150,11 @@ local function gra(ziarno, styl, koniec)
 			mija(KAPSULA)
 			raz("gol " .. x.id)
 			raz(w.pet.id)
-			if W.klasa(w.pet.id, w.pet.wariant, w.pet.rozmiar) == 6 then raz("MYTHIC " .. x.id) end
+			local klasa = W.klasa(w.pet.id, w.pet.wariant, w.pet.rozmiar)
+			if klasa >= 6 then raz("MYTHIC " .. x.id) end
+			if klasa >= 7 then kiedy.DIVINE = kiedy.DIVINE or t end
+			if klasa == 8 then kiedy.SECRET = kiedy.SECRET or t end
+			for _, d in { w.pet.wariant, w.pet.rozmiar } do kiedy[d] = kiedy[d] or t end
 			gole[x.id] = (gole[x.id] or 0) + 1
 			zwykle[x.id] = zwykle[x.id] or {}
 			local ile = zwykle[x.id][s.skill] or { gole = 0, common = 0 }
@@ -207,6 +212,7 @@ local function gra(ziarno, styl, koniec)
 			local ok, w
 			if c[1] == "zagroda" then ok, w = akcja("zagroda", "powieksz") else ok, w = akcja("kup", c[1], c[2].id) end
 			assert(ok, w)
+			if c[1] == "bramki" then przyBramce[c[2].id] = { s.sila, s.poziom } end
 			if c[1] == "notatniki" then kiedy[c[2].id] = kiedy[c[2].id] or t else raz(c[2].id) end -- notatnik kupuje się wiele razy: nowością jest dopiero skill
 			kiedy[c[1]] = kiedy[c[1]] or t
 			table.insert(zakupy, { t = t, id = c[2].id, notes = c[1] == "notatniki" })
@@ -238,7 +244,7 @@ local function gra(ziarno, styl, koniec)
 			if styl.trening >= 1 and kiedy["gol trawa"] then trenuj(40) else bieg() end
 		end
 	end
-	return { kiedy = kiedy, zakupy = zakupy, wykres = wykres, przyciete = przyciete, stan = s, nowosci = nowosci, gole = gole, zwykle = zwykle }
+	return { kiedy = kiedy, zakupy = zakupy, wykres = wykres, przyciete = przyciete, stan = s, nowosci = nowosci, przyBramce = przyBramce, gole = gole, zwykle = zwykle }
 end
 
 local function wiele(styl, koniec, ziarna)
@@ -310,14 +316,30 @@ if TYLKO == "tempo" then
 	for _, x in K.SKILLE do if not x.zawsze then table.insert(reszta, { "skill " .. x.id }) end end
 	for _, x in K.PETY do table.insert(reszta, { x.id, "zwierzak " .. x.id .. " (" .. x.strefa .. ", " .. x.rzadkosc .. ")" }) end
 	for _, x in K.STREFY do table.insert(reszta, { "MYTHIC " .. x.id, "pierwszy orb MYTHIC: " .. x.id }) end
+	for i = 2, #K.WARIANTY do table.insert(reszta, { K.WARIANTY[i].id, "pierwszy " .. K.WARIANTY[i].nazwa }) end
+	for i = 3, #K.ROZMIARY do table.insert(reszta, { K.ROZMIARY[i].id, "pierwszy " .. K.ROZMIARY[i].nazwa }) end
+	table.insert(reszta, { "DIVINE", "pierwszy orb DIVINE" }) table.insert(reszta, { "SECRET", "pierwszy orb SECRET" })
 	tabela("skille i zwierzaki", reszta)
 
-	print("minuta   siła        monety/s    strefa     (mediany; strefa z pierwszej gry)   skill w pierwszej grze")
+	print("bramka     siła z treningu i poziom przy zakupie, ile kopnięć trwa poziom: starą bramką → nową (mediany)")
+	for i = 2, #K.BRAMKI do
+		local b, sily, poziomy = K.BRAMKI[i], {}, {}
+		for _, r in gry do
+			local x = r.przyBramce[b.id]
+			if x then table.insert(sily, x[1]) table.insert(poziomy, x[2]) end
+		end
+		if #sily > 0 then
+			local p = mediana(poziomy)
+			print(string.format("%-10s %-10s %-6d %6.1f → %.1f", b.id, skrot(mediana(sily)), p, W.xpMax(p) / K.BRAMKI[i - 1].kop, W.xpMax(p) / b.kop))
+		end
+	end
+
+	print("\nminuta   siła        monety/s    strefa     (mediany; strefa z pierwszej gry)   poziom   skill w pierwszej grze")
 	for _, m in { 1, 2, 3, 5, 8, 12, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 300, 360, 420, 540, 660, 780, 960, 1140, 1320, 1500, 1800, 2100, 2400 } do
 		if m <= GODZIN * 60 then
-			local sila, dochod = {}, {}
-			for i, r in gry do sila[i], dochod[i] = r.wykres[m].sila, r.wykres[m].dochod end
-			print(string.format("%-8d %-11s %-11s %-10s %-24s %s", m, skrot(mediana(sila)), skrot(mediana(dochod)), gry[1].wykres[m].strefa, "", gry[1].wykres[m].skill))
+			local sila, dochod, poziom = {}, {}, {}
+			for i, r in gry do sila[i], dochod[i], poziom[i] = r.wykres[m].sila, r.wykres[m].dochod, r.wykres[m].poziom end
+			print(string.format("%-8d %-11s %-11s %-10s %-24s %-8d %s", m, skrot(mediana(sila)), skrot(mediana(dochod)), gry[1].wykres[m].strefa, "", mediana(poziom), gry[1].wykres[m].skill))
 		end
 	end
 

@@ -9,6 +9,8 @@ Koci obrońcy sprawiają, że szybkość z butów ma sens.
 - Gonią gracza z piłką. Lekki kontakt **wybija** piłkę na bok, trzeba ją dogonić.
 - Gdy obrońca **przejmie** piłkę, wykopuje ją na początek strefy. Szczęście wraca do ×1.
 - Gracz ma ich omijać, a strzelić może w każdej chwili.
+- **Ruletka** ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]]): kotek kładzie łapę na piłce i obraca się z nią, a obrońca przejeżdża obok. Q na komputerze, RB na padzie, przycisk SPIN na telefonie.
+  - `propozycja`: obrót 0,55 s, odnowienie 3 s, po udanym uniku 2,2 s. Najlepiej 0,2–0,4 s po wykrzykniku; równo z nim jest za wcześnie. Udany unik daje „ROULETTE!”, złote kostki i trochę szczęścia. Liczby: `K.RULETKA`.
 - Otwarte okno (plecak) zatrzymuje obrońców, bo kotek wtedy stoi.
 
 `propozycja`: obrońca zapowiada wślizg: przysiada, nad głową wyskakuje mu wykrzyknik z klocków, a czerwone płytki na murawie pokazują, którędy pojedzie. Po nieudanym leży chwilę ogłuszony, a nad głową krążą mu kostki. Im dalsza strefa, tym jest ich więcej i są szybsi.

@@ -30,7 +30,7 @@ def sklej(scena):
     out = [rbx[:rbx.index("---------------------------------------------------------------- siatki")], tekst(os.path.join(TU, "gui.luau")),
            'local CR = Instance.new("Folder", RS) CR.Name = "Crycket" local INT = nil']
     w = os.path.join(ZR, "wspolne")
-    for n in ("Katalog", "Wzory", "Liczby", "Skille", "Atlas", "Grafiki"):
+    for n in ("Katalog", "Oferta", "Wzory", "Liczby", "Skille", "Atlas", "Grafiki", "AtlasSklep"):
         out.append('modul(CR, "%s", function(script)\n%s\nend)' % (n, tekst(os.path.join(w, n + ".luau"))))
     k = os.path.join(ZR, "klient", "Interfejs")
     out.append('INT = modul(nil, "Interfejs", function(script)\n%s\nend)' % tekst(os.path.join(k, "init.luau")))

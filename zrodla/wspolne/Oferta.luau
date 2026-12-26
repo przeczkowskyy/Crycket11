@@ -42,4 +42,27 @@ end
 local suma = 0
 for _, p in O.PETY do suma += p.procent end
 assert(math.abs(suma - 100) < 1e-9, "Oferta: szanse z kuli nie dają razem 100%")
+
+-- monety na sekundę zwierzaka z kuli. najlepszy: zarobek najlepszego zwykłego zwierzaka, jakiego gracz ma albo miał (st.najlepszy). Ta sama liczba w sklepie, w plecaku i na serwerze
+function O.dochod(id, najlepszy)
+	local n = if type(najlepszy) == "number" and najlepszy == najlepszy then najlepszy else 0
+	return math.max(1, math.floor(math.max(O.PODLOGA, n) * O.wg.PETY[id].razy + 0.5))
+end
+-- co wypadło z kuli; los: Random albo cokolwiek z :NextNumber(). Liczy się tylko `procent`: bez szczęścia, wariantu i wielkości
+function O.losuj(los)
+	local x = los:NextNumber() * 100
+	for i = #O.PETY, 2, -1 do -- od najrzadszego, więc błąd zaokrąglenia trafia w najzwyklejszego
+		x -= O.PETY[i].procent
+		if x < 0 then return O.PETY[i].id end
+	end
+	return O.PETY[1].id
+end
+-- wpis z numerem z Creator Dashboard; 0 to „jeszcze nie założone” i nigdy nie pasuje
+local function zNumerem(lista, pole, nr)
+	if type(nr) ~= "number" or nr <= 0 then return nil end
+	for _, x in lista do if x[pole] == nr then return x end end
+	return nil
+end
+function O.paczka(produkt) return zNumerem(O.KULA.paczki, "produkt", produkt) end
+function O.przepustka(nr) return zNumerem(O.PRZEPUSTKI, "przepustka", nr) end
 return O

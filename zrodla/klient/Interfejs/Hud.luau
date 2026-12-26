@@ -12,7 +12,8 @@ local K = Enum.KeyCode
 local skrot = Liczby.skrot
 local PASEK_MIN = 300 -- pasek poziomu nie robi się węższy
 local ZACHETY = { 50, 66, 84, 108 } -- szerokości zielonego przycisku w pikselach rysunku
-local OBRECZE = { "Slot1", "Slot2", "Slot2", "Slot3", "Slot3", "Slot4" } -- obręcz przycisku strzału według rzadkości skilla; Slot4 (MYTHIC) ma na górze koronę
+local OBRECZE = { "Slot1", "Slot2", "Slot2", "Slot3", "Slot3", "Slot4", "Slot5", "Slot6" } -- obręcz przycisku strzału według rzadkości skilla; od Slot4 (MYTHIC) ma na górze koronę
+for i = 2, #OBRECZE do if not B.rozmiar(OBRECZE[i]) then OBRECZE[i] = OBRECZE[i - 1] end end -- której jeszcze nie ma w atlasie, tę zastępuje poprzednia
 local H = {}
 
 function H.mnoznik(x) -- „x2.4”, „x12”, „x1.2K”; mały znak × zlewał się z obrysem w kratkę, a „x” Silkscreen rysuje jak wielkie X
@@ -86,6 +87,17 @@ function H.nowy(gui, swiat)
 	s.strzalK, s.strzalKT = B.klawisz(g, "E", { Position = U2(0.5, 60, 0, 12), ZIndex = 4 })
 	s.strzalO = g
 	s.strzal = B.akcja(s.kBoisko, "Strzal", { K.E, K.Space, K.ButtonX }, g)
+	-- ruletka: na lewo i trochę wyżej od strzału, na łuku tego samego kciuka (miejsce ustala `stan`); po użyciu ciemna zasłona opada i odlicza sekundy
+	local o = B.guzik(dom, "slotG_22x22", { Name = "Ruletka", AnchorPoint = V2(1, 1), Position = U2(1, -148, 1, -124), Visible = false, ZIndex = 2 })
+	B.obraz(o, "IconBall", { Position = UO(44, 36), ZIndex = 2 })
+	s.obrotS = { B.obraz(o, "strzalka2", { Position = UO(69, 21), Rotation = 180, ZIndex = 3 }), B.obraz(o, "strzalka2", { Position = UO(19, 50), ZIndex = 3 }) }
+	B.napis(o, { Text = "SPIN", Px = 3, Position = UO(44, 71), ZIndex = 3 })
+	s.obrotZ = B.ramka(o, { Name = "Zaslona", AnchorPoint = V2(0, 1), Position = UO(8, 80), Size = UO(72, 0), BackgroundTransparency = 0.3, BackgroundColor3 = B.ATRAMENT, ZIndex = 4, Visible = false })
+	s.obrotT = B.napis(o, { Text = "", Px = 5, Szer = 84, Position = UO(44, 42), ZIndex = 5 })
+	s.obrotK, s.obrotKT = B.klawisz(o, "Q", { Position = UO(84, 4), ZIndex = 6 })
+	B.palec(o, 100, 92)
+	s.obrotO = o
+	s.obrot = B.akcja(s.kBoisko, "Ruletka", { K.Q, K.ButtonR1 }, o)
 	local d = B.guzik(dom, "BtnHome", { Name = "Dom", Visible = false })
 	s.domO = d
 	B.palec(d)
@@ -126,9 +138,12 @@ function H:stan(st)
 	B.pisz(self.dochodT, if (st.dochod or 0) > 0 then "+" .. skrot(st.dochod) .. "/s" else "NO PETS YET")
 	local skill = Skille.A[st.skill or "zwykly"]
 	B.dajObraz(self.strzalI, (if skill.id == "zwykly" then "SkillZwykly" else skill.ikona) .. "_o", true)
-	local obrecz = OBRECZE[Katalog.RZADKOSCI[Katalog.wg.SKILLE[skill.id].rzadkosc].nr]
+	local klasa = Katalog.RZADKOSCI[Katalog.wg.SKILLE[skill.id].rzadkosc].nr
+	local obrecz = OBRECZE[min(klasa, #OBRECZE)]
 	B.dajObraz(self.strzalO, obrecz, true)
-	self.strzalI.Position = U2(0.5, 0, 0.5, if obrecz == "Slot4" then 14 else 4) -- korona podnosi środek obrazka, a otwór obręczy zostaje na miejscu
+	self.strzalI.Position = U2(0.5, 0, 0.5, if klasa >= 6 then 14 else 4) -- korona podnosi środek obrazka, a otwór obręczy zostaje na miejscu
+	local szer = self.strzalO.Size.X.Offset
+	self.obrotO.Position = U2(1, -(12 + szer / 2 + 66), 1, if szer > 200 then -152 else -124) -- tuż przy obręczy, a gdy ma skrzydła, nad nimi
 	for i, x in self.sloty do x.id = if i == 1 then st.bramka else st.notesy[i - 1] end
 	self:uloz()
 end
@@ -176,7 +191,7 @@ function H:ekran(n, okno) -- "lobby" | "boisko" | "" (nic); okno: zasłania je o
 	local l, b = n == "lobby", n == "boisko"
 	self.kLobby.Enabled, self.kBoisko.Enabled = l, b
 	self.slotyO.Visible = l
-	self.fartO.Visible, self.strzalO.Visible, self.domO.Visible = b, b, b
+	self.fartO.Visible, self.strzalO.Visible, self.domO.Visible, self.obrotO.Visible = b, b, b, b
 	if not l then self:zachec(nil) end
 	if n == "" then self:bramkarze(nil) end
 	self:uloz()
@@ -262,6 +277,25 @@ end
 function H:szczescie(x, maks, skill, tempo) -- x: teraz, maks: strefy, skill: mnożnik skilla, tempo: ile razy szybciej ładuje się niż bez butów
 	local f = self.fart
 	f.x, f.maks, f.skill, f.tempo = x, maks, skill, tempo or 1
+end
+
+function H:ruletka(ile, sekundy, teraz) -- ile: 1 = tuż po użyciu, 0 = gotowa; teraz: obrońca szykuje wślizg (przycisk pulsuje)
+	local gotowa = ile <= 0
+	if gotowa ~= self.obrotG then
+		self.obrotG = gotowa
+		B.dajObraz(self.obrotO, if gotowa then "slotG_22x22" else "slot_22x22")
+		self.obrotZ.Visible, self.obrotT.Visible = not gotowa, not gotowa
+		if gotowa then B.podskok(self.obrotO, 0.8) end
+	end
+	if gotowa then
+		if teraz and not self.obrotP then B.podskok(self.obrotO, 1.3) end
+		self.obrotP = teraz
+		return
+	end
+	self.obrotP = false
+	self.obrotZ.Size = UO(72, B.U * math.ceil(18 * ile)) -- co piksel rysunku
+	local t = string.format("%.1f", sekundy)
+	if self.obrotT.Text ~= t then self.obrotT.Text = t end
 end
 
 ---------------------------------------------------------------- świat → ekran
@@ -442,6 +476,8 @@ function H:sterowanie(dotyk, pad)
 	self.zachK.Visible, self.strzalK.Visible, self.plecakK.Visible = not dotyk, not dotyk, not dotyk and not pad
 	self.zachKT.Text, self.strzalKT.Text = if pad then "X" else "E", if pad then "X" else "E"
 	self.domK.Visible, self.domKT.Text = not dotyk, if pad then "B" else "H"
+	B.dajObraz(self.obrotK, if pad then "klawiszD" else "klawisz", true)
+	self.obrotK.Visible, self.obrotKT.Text, self.obrotKT.Size = not dotyk, if pad then "RB" else "Q", UO(self.obrotK.Size.X.Offset, 3 * B.WIERSZ)
 	self:_ulozZachete()
 	for i, x in self.sloty do x.n.Visible = not dotyk and (not pad or i == 1) end -- na padzie trenuje Y, a notatniki bierze się z plecaka
 	self.sloty[1].n.Text = if pad then "Y" else "1"

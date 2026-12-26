@@ -6,8 +6,9 @@ for _, x in Katalog.BUTY do pelny.buty[x.id] = true end
 for _, x in Katalog.BRAMKI do pelny.bramki[x.id] = true end
 for _, x in Katalog.SKILLE do if not x.zawsze then pelny.skille[x.id] = 2 end end
 for i = 1, 40 do pelny.notesy[i] = "notes" .. ((i * 5) % 6 + 1) end
+table.insert(pelny.plecak, pet(0, "tygrys", "ruby", "infinite")) -- największy możliwy zwierzak: pierwszy na liście
 for i = 1, 120 do
-	local p = pet(i, Katalog.PETY[(i * 5) % 27 + 1].id, Katalog.WARIANTY[(i * 3) % 4 + 1].id, Katalog.ROZMIARY[(i * 7) % 5 + 1].id)
+	local p = pet(i, Katalog.PETY[(i * 5) % #Katalog.PETY + 1].id, Katalog.WARIANTY[(i * 5) % #Katalog.WARIANTY + 1].id, Katalog.ROZMIARY[(i * 3 + i // 8) % #Katalog.ROZMIARY + 1].id)
 	table.insert(if i <= 20 then pelny.zagroda else pelny.plecak, p)
 	if i <= 20 then pelny.dochod += p.dochod end
 end
@@ -41,7 +42,7 @@ for _, e in { { "667", 667, 375, true }, { "844", 844, 390, true }, { "1024", 10
 		for _, z in { "skille", "notesy", "buty", "bramki", "pety" } do
 			klatki(20)
 			Interfejs.otworz("plecak", z)
-			if z == "pety" and w[1] == "pelny" then PG.Crycket11.okno.Rama.Lista.Kafel2.Activated:Fire() end
+			if z == "pety" and w[1] == "pelny" then PG.Crycket11.okno.Rama.Lista.Kafel1.Activated:Fire() end
 			klatki(20)
 			zdjecie(e[1] .. "_" .. z .. "_" .. w[1])
 			zamknij()
@@ -67,6 +68,13 @@ for _, e in { { "667", 667, 375, true }, { "844", 844, 390, true }, { "1024", 10
 	stan(pelny)
 	Interfejs.B.konteksty.Admin.Panel.Pressed:Fire()
 	zdjecie(e[1] .. "_admin_pokaz")
+	local P = PG.Crycket11.Admin.Rama.Strona_pokaz -- najdłuższe napisy: INFINITE, RUBY, ostatni zwierzak
+	for _, w in { { "rozmiar", #Katalog.ROZMIARY - 2 }, { "wariant", #Katalog.WARIANTY - 1 } } do for _ = 1, w[2] do P[w[1]].Activated:Fire() end end
+	P.petWstecz.Activated:Fire()
+	zdjecie(e[1] .. "_admin_najwiekszy")
+	P.petDalej.Activated:Fire()
+	for _, w in { "rozmiar", "wariant" } do P[w].Activated:Fire() end -- z powrotem na początek listy
+	P.rozmiar.Activated:Fire()
 	PG.Crycket11.Admin.Rama.Zakl_daj.Activated:Fire()
 	zdjecie(e[1] .. "_admin_daj")
 	PG.Crycket11.Admin.Rama.Zakl_pokaz.Activated:Fire()
@@ -81,5 +89,8 @@ for _, e in { { "667", 667, 375, true }, { "844", 844, 390, true }, { "1024", 10
 	pokaz:kapsula("wynik", { id = "jednorozec", wariant = "zwykly", rozmiar = "normal", dochod = 9e8, szansa = Wzory.szansa("jednorozec", "zwykly", "normal") })
 	klatki(60)
 	zdjecie(e[1] .. "_kapsula_legenda")
+	pokaz:kapsula("wynik", { id = "tygrys", wariant = "ruby", rozmiar = "infinite", dochod = Wzory.dochod("tygrys", "ruby", "infinite"), szansa = Wzory.szansa("tygrys", "ruby", "infinite") })
+	klatki(60)
+	zdjecie(e[1] .. "_kapsula_najwiekszy")
 	pokaz:kapsula("koniec")
 end

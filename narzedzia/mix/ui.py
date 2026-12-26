@@ -272,6 +272,8 @@ def tablica(p, szer, wys, srodek=GRANAT, wneka=WNEKA, wyp=True, dziura=False):
 FIOLET = dict(W=(209, 138, 250), J=(188, 108, 245), M=(160, 73, 229), C=(113, 35, 190), D=(68, 18, 120))  # barwa ram na arkuszu
 ZLOTA = dict(W=(255, 242, 158), J=(255, 220, 92), M=(255, 194, 36), C=(224, 138, 14), D=(134, 70, 8))  # w grze wszystkie ramy są złote (Paweł, 25.12.2026)
 MITYCZNA = dict(W=(255, 196, 214), J=(255, 110, 150), M=(255, 64, 112), C=(196, 20, 72), D=(110, 6, 44))  # MYTHIC, ta sama barwa co w Katalogu
+MORSKA = dict(W=(255, 255, 255), J=(206, 255, 246), M=(128, 246, 228), C=(48, 190, 184), D=(14, 104, 122))  # DIVINE: morska biel
+CZARNA = dict(W=(255, 224, 124), J=(104, 86, 128), M=(62, 48, 80), C=(30, 20, 44), D=(255, 190, 40))  # SECRET: czerń ze złotym światłem na brzegu
 KREMOWA = dict(W=BIEL, J=KREM, M=KREM, C=(222, 192, 168), D=(193, 162, 142))
 
 
@@ -687,6 +689,14 @@ POPRAWKI = {
     "meduza": [("=", 6, 10, 12, 4, 12, 9), ("=", 9, 13, 7, 4, 12, 17), ("o", 7, 10), ("o", 15, 10), ("u", 12, 13)],
     "jednorozec": [("=", 2, 13, 12, 4, 7, 15), ("=", 5, 16, 6, 3, 7, 20), ("o", 2, 13), ("o", 11, 13), ("u", 8, 16)],
     "tygrys": [("=", 3, 9, 3, 4, 9, 9), ("=", 11, 9, 3, 4, 9, 9), ("=", 5, 12, 7, 4, 8, 15), ("o", 3, 9), ("o", 11, 9), ("u", 8, 12)],
+    # zwierzaki z kuli
+    "panda": [("=", 13, 10, 4, 6, 13, 16), ("o", 10, 10), ("o", 17, 10), ("u", 15, 13)],
+    "pingwin": [("=", 4, 13, 4, 4, 9, 13), ("=", 11, 13, 4, 5, 9, 13), ("o", 5, 13), ("o", 12, 13)],
+    "wilk": [("=", 2, 19, 8, 3, 9, 20), ("=", 2, 15, 9, 4, 10, 14), ("o", 2, 15), ("o", 8, 15), ("u", 6, 19)],
+    "gryf": [("o", 4, 14), ("o", 10, 14)],
+    "pegaz": [("=", 6, 17, 6, 4, 8, 20), ("o", 4, 14), ("o", 10, 14), ("u", 8, 18)],
+    "kitsune": [("=", 1, 13, 11, 8, 14, 15), ("k", 4, 12, ["y...y", "yy.yy", ".yyy.", "..y.."], {"y": (255, 206, 52)}), ("k", 2, 16, ["wwa...wwa", "w#a...w#a", "a#a...a#a", "aaa...aaa"], {"a": (255, 168, 32)}),
+                ("k", 3, 20, ["wwwwwww", "ww###ww", ".ww#ww."], {})],
     # muszla na bucie: w tej skali jej żebra się zlewały
     "but13": [("k", 8, 10, ["...wwwww...", ".wwswwwsww.", "wwswwswwsww", "wswwwswwwsw", "wwswwswwsww", ".wwswswsww.", "..wwsssww..", "....www....", "...wwwww..."], {"s": (206, 176, 222)})],
 }
@@ -733,6 +743,35 @@ def zwierzak(n):
                 if q == "#":
                     w[ny + j, nx - 2 + i] = czern
     return domknij(w)
+
+
+def szary(w):
+    """Zwierzak w szarościach, do barwienia w kodzie (gold, diamond, emerald, ruby): zielony jeż pomnożony przez czerwień wychodził brązowy.
+    Tony są rozciągnięte, więc ciemny byk i jasna foka są w wariancie tak samo jasne; obrys, oczy i pyszczek zostają ciemne."""
+    w = w.copy()
+    c = w[..., :3].astype(float) @ (0.30, 0.59, 0.11)
+    m = (w[..., 3] > 0) & (w[..., :3].astype(int).sum(-1) > 150)
+    a, b = np.percentile(c[m], (4, 92))
+    s = np.where(m, 255 * (0.36 + 0.64 * np.clip((c - a) / max(b - a, 60), 0, 1)), c)
+    p = (w[..., 3] > 0) & (w[..., :3] != N).any(-1)
+    w[p, :3] = s[p][:, None].round().astype(np.uint8)
+    return w
+
+
+KROL = ["panda", "pingwin", "wilk", "gryf", "pegaz", "kitsune"]  # zwierzaki z kuli za Robux: ikona z obrazu modelu (narzedzia/mix/krol, robi go sklep), bez szarej wersji, bo nie mają wariantów
+
+
+def z_modelu(n, bok=32):
+    im = Image.open(os.path.join(C11, "narzedzia", "mix", "krol", n + ".png")).convert("RGBa")
+    im = im.crop(im.getbbox())
+    s = bok / max(im.size)
+    a = np.asarray(im.resize((round(im.width * s), round(im.height * s)), Image.BOX).convert("RGBA")).copy()
+    m = a[..., 3] > 118
+    pal, cel = paleta(np.dstack([a[..., :3], np.where(m, 255, 0)]).astype(np.uint8), 24, 12)
+    q = np.abs(a[..., None, :3].astype(float) - pal[cel]).sum(-1).argmin(-1)
+    o = np.zeros_like(a)
+    o[m] = np.concatenate([pal[cel][q[m]].round(), np.full((m.sum(), 1), 255)], 1).astype(np.uint8)
+    return popraw(n, przytnij(obrys(o)))
 
 
 def rys(wiersze, k, tlo=None):  # rysunek z liter: jedna litera = jeden piksel; kropka = tło
@@ -859,18 +898,27 @@ def plecak(w):  # łapka na klapie narysowana od nowa
     return w
 
 
-def slot4(w):  # obręcz MYTHIC: kształt trzeciej, różowo-czerwona, ze złotymi skrzydłami i gwiazdkami; na górze korona z rubinem
+def slot4(w, p=MITYCZNA, skrzydla=ZLOTA, korona_=None, kam=None):
+    """Obręcz MYTHIC: kształt trzeciej, różowo-czerwona, ze złotymi skrzydłami i gwiazdkami; na górze korona z rubinem.
+    DIVINE i SECRET mają ten sam kształt i otwór (Hud ustawia obrazek tak samo dla wszystkich trzech), tylko inne barwy obręczy `p`, skrzydeł i korony."""
     h, s = w.shape[:2]
     y, x = np.mgrid[:h, :s]
     gw = (y > 19) & (y < 28) & np.any([abs(x - c) < 4 for c in (21, 29, 37)], 0)
-    m = (w[..., 3] > 0) & (x > 11) & (x < 47) & ~gw & (w[..., 0] > 80)
+    cz = (w[..., 3] > 0) & (w[..., 0] > 80)
+    m = cz & (x > 11) & (x < 47) & ~gw
     j = w[..., :3].astype(int).sum(-1)
     o = w.copy()
-    for od, b in ((0, "D"), (300, "C"), (400, "M"), (560, "J"), (640, "W")):
-        o[m & (j >= od), :3] = MITYCZNA[b]
+    for maska, pal in ((m, p),) + (((cz & ~m & ~gw, skrzydla),) if skrzydla is not ZLOTA else ()):
+        for od, b in ((0, "D"), (300, "C"), (400, "M"), (560, "J"), (640, "W")):
+            o[maska & (j >= od), :3] = pal[b]
+    if p is CZARNA:  # czarna obręcz ma złote krawędzie od zewnątrz i od środka, inaczej ginie na ciemnym tle
+        kraw = m & ~nd.binary_erosion(m, np.ones((3, 3)))
+        for od, b in ((0, "C"), (300, "M"), (560, "J")):
+            o[kraw & (j >= od), :3] = ZLOTA[b]
     o = np.pad(o, ((5, 0), (0, 0), (0, 0)))
     ks = ["......z......", ".z...zzz...z.", "zzz.zzrzz.zzz", "zzzzzrrrzzzzz", "zjzzzzrzzzzjz", "zjjjjjjjjjjjz", "ddddddddddddd"]
-    k = obrys(rys(ks, {"z": ZLOTA["M"], "j": ZLOTA["W"], "d": ZLOTA["C"], "r": MITYCZNA["M"]}))
+    q = korona_ or ZLOTA
+    k = obrys(rys(ks, {"z": q["M"], "j": q["W"], "d": q["C"], "r": kam or p["M"]}))
     return naloz(o, k, s // 2 - k.shape[1] // 2, 0)
 
 
@@ -888,9 +936,39 @@ def kafel_m():  # kafelek MYTHIC: pasy klocków na ukos od różu do wiśni i dr
     return w
 
 
-def tablica_m(szer, wys):  # rama zwierzaka MYTHIC: co drugi klocek różowy, reszta złota
+def krzyzyki(w, gdzie, brzeg, srodek=(255, 255, 255)):  # iskry na kafelku: krzyżyk z pięciu pikseli
+    for x, y in gdzie:
+        w[y, x - 1:x + 2] = w[y - 1:y + 2, x] = (*brzeg, 255)
+        w[y, x] = (*srodek, 255)
+    return w
+
+
+def kafel_d():  # kafelek DIVINE: od środka rozchodzą się jasne i morskie promienie
+    w = kafel(MORSKA, 25, 23)
+    h, s = w.shape[:2]
+    for y, x in zip(*np.where((w[..., 3] > 0) & (w[..., 1] > 200))):
+        if 2 < y < h - 4 and 2 < x < s - 3:
+            dx, dy = x - (s - 1) / 2, y - (h - 1) / 2
+            pr = int(np.floor((np.arctan2(dy, dx) / (2 * np.pi) + 1) * 16)) % 2
+            r = max(abs(dx), abs(dy))
+            w[y, x, :3] = ((255, 255, 255), (226, 255, 250))[pr] if r < 4 else ((236, 255, 251), (150, 248, 234))[pr] if r < 8 else ((196, 255, 244), (104, 232, 218))[pr]
+    return krzyzyki(w, ((5, 5), (19, 16), (19, 5), (5, 17)), (255, 226, 120))
+
+
+def kafel_s():  # kafelek SECRET: czarne klocki w złotej ramce, w środku jaśniej (ciemne zwierzaki nie giną), złote i białe iskry
+    w = kafel(dict(W=(255, 240, 170), J=(255, 206, 60), M=(50, 38, 66), C=(224, 146, 24), D=(170, 96, 10)), 25, 23)
+    h, s = w.shape[:2]
+    for y in range(3, h - 4):
+        for x in range(3, s - 4):
+            r = max(abs(x - (s - 1) / 2) - 1, abs(y - (h - 1) / 2))
+            spoina = (y - 3) % 4 == 3 or (x - 3 + 4 * ((y - 3) // 4 % 2)) % 8 == 7
+            w[y, x, :3] = np.array(((146, 124, 174), (108, 88, 134), (66, 50, 86))[0 if r < 4 else 1 if r < 7 else 2]) * (0.78 if spoina else 1)
+    return krzyzyki(w, ((5, 5), (19, 16)), (255, 206, 60), (255, 250, 220))
+
+
+def tablica_m(szer, wys, p=MITYCZNA):  # rama zwierzaka MYTHIC (DIVINE, SECRET): co drugi klocek w barwie rzadkości, reszta złota
     w = tablica(ZLOTA, szer, wys, dziura=True)
-    zl, mi = [np.array([p[k] for k in "WJMCD"], int) for p in (ZLOTA, MITYCZNA)]
+    zl, mi = [np.array([p[k] for k in "WJMCD"], int) for p in (ZLOTA, p)]
     x0 = [0] + [x + 1 for x in szwy(2, szer - 4, 11)] + [szer]
     for i, (a, b) in enumerate(zip(x0, x0[1:])):
         if i % 2 == 0:
@@ -932,6 +1010,20 @@ def nalep(n, w):
 def korona(z, d, kam):  # wielkość zwierzaka na kafelku: brązowa BIG, srebrna HUGE, złota COLOSSAL
     ks = ["z....z....z", "zz..zzz..zz", "zzz.zzz.zzz", "zzzzzzzzzzz", "zzkzzkzzkzz", "zzzzzzzzzzz", "ddddddddddd"]
     return obrys(rys(ks, {"z": z, "d": d, "k": kam}))
+
+
+def korona2(ks, barwy_, kam, d):  # wielkości ponad COLOSSAL: wyższa korona; barwy_ to kolumny od lewej
+    w = rys(ks, {"k": kam, "d": d, "w": BIEL, "z": (0, 0, 0)})
+    for y, x in zip(*np.where((w[..., 3] > 0) & (w[..., :3].sum(-1) == 0))):
+        w[y, x, :3] = barwy_[x * len(barwy_) // w.shape[1]]
+    return obrys(w)
+
+
+KORONY = {  # TITANIC: lodowy błękit z czapką, GALACTIC: fiolet z gwiazdami na ostrzach, INFINITE: tęcza z białymi kamieniami i gwiazdą na szczycie
+    "titanic_m": (["z....zz....z", "zz..zzzz..zz", "zzzzzkkzzzzz", "zzwzzkkzzwzz", "zzzzzzzzzzzz", "zkkzzkkzzkkz", "zzzzzzzzzzzz", "dddddddddddd"], [(70, 168, 255)], (255, 222, 84), (22, 84, 196)),
+    "galactic_m": (["w.....w.....w", "z..w.zzz.w..z", "zz.z.zzz.z.zz", "zzzzzzkzzzzzz", "zwzzzkkkzzzwz", "zzzzzzkzzzzzz", "zzzwzzzzzwzzz", "ddddddddddddd"], [(178, 92, 255)], (92, 240, 255), (92, 28, 176)),
+    "infinite_m": (["......w......", ".....www.....", "z.....w.....z", "zz...zzz...zz", "zzz.zzzzz.zzz", "zzzzzzzzzzzzz", "zwzzwzzzwzzwz", "zzzzzzzzzzzzz", "ddddddddddddd"], None, BIEL, (206, 124, 10)),
+}
 
 
 def wariant(barwa):  # ramka na kafelku 25 × 23; barwa(x, y) → jasny, środek, cień
@@ -989,6 +1081,9 @@ def ikony(obrecze):
         o[n + "_m"] = nalep(n + "_m", domknij(do(czesc("", nr), 16, 12, srodek=0.7)))
     for n in ZWIERZ:
         o[n] = zwierzak(n)
+        o[n + "_g"] = szary(o[n])
+    for n in KROL:
+        o[n] = z_modelu(n)
     for i, nr in enumerate(BUTY):
         n = "but%02d" % (i + 1)
         o[n] = popraw(n, domknij(do(czesc("mix6_buty", nr), 34, 20)))
@@ -1004,6 +1099,8 @@ def ikony(obrecze):
         o[n + "_o"] = okragly(n, obrecze[OKRAGLE[n][0] - 1])
     o["strzalka"], o["strzalka2"] = strzalka(), strzalka2()
     o["big_m"], o["huge_m"], o["colossal_m"] = korona((226, 146, 84), (150, 78, 40), (150, 78, 40)), korona((226, 230, 246), (146, 150, 186), (92, 176, 240)), korona((255, 214, 52), (206, 124, 10), (240, 60, 96))
+    for n, (ks, b, kam, d) in KORONY.items():
+        o[n] = korona2(ks, b or TECZA, kam, d)
     return o
 
 
@@ -1029,14 +1126,15 @@ def czesci():
         o["tablK_%dx%d" % (s, h)] = tablica(KREMOWA, s, h)  # kremowa rama, granat w środku: tytuły
     for s, h in ((100, 18), (124, 24)):  # tablica zwierzaka z kapsuły: złota rama, w środku barwa rzadkości z kodu
         o["tablR_%dx%d" % (s, h)] = tablica(ZLOTA, s, h, dziura=True)
-        o["tablM_%dx%d" % (s, h)] = tablica_m(s, h)
+        for q, p in (("M", MITYCZNA), ("D", MORSKA), ("S", CZARNA)):
+            o["tabl%s_%dx%d" % (q, s, h)] = tablica_m(s, h, p)
     o["licznik_44x12"] = pasek(ra, 44, 12)
     szary = dict(W=(150, 144, 178), J=(116, 108, 146), M=(86, 78, 116), C=(62, 54, 90), D=(48, 40, 74))
     for s, h in ((80, 73), (134, 23), (68, 14)):
         o["plyta_%dx%d" % (s, h)] = plyta(szary, s, h)
     # kafelek biały, barwę daje ImageColor3
     jasny = dict(W=(255, 255, 255), J=(240, 240, 240), M=(216, 216, 216), C=(156, 156, 156), D=(138, 138, 138))
-    o["kafel"], o["kafelM"] = kafel(jasny, 25, 23), kafel_m()
+    o["kafel"], o["kafelM"], o["kafelD"], o["kafelS"] = kafel(jasny, 25, 23), kafel_m(), kafel_d(), kafel_s()
     ring = np.zeros((27, 29, 4), np.uint8)  # zaznaczenie: jasna ramka wystająca spod kafelka 25 × 23
     ring[1:-1], ring[:, 1:-1] = N + (255,), N + (255,)
     ring[2:-2, 1:-1], ring[1:-1, 2:-2] = (255, 214, 52, 255), (255, 214, 52, 255)  # złota; kremowa jest ramka pada
@@ -1044,6 +1142,9 @@ def czesci():
     o["war_gold"] = wariant(lambda x, y: ((255, 250, 200), (255, 226, 84), (232, 160, 20)))
     o["war_diamond"] = wariant(lambda x, y: ((240, 255, 255), (134, 236, 255), (52, 160, 232)))
     o["war_rainbow"] = wariant(lambda x, y: (TECZA[(x + y) // 4 % 6],) * 3)
+    # emerald: ciemne i jasne ścianki szlifu na zmianę; ruby: czerwień z różowymi klockami i białymi rogami
+    o["war_emerald"] = wariant(lambda x, y: ((214, 255, 226), (70, 236, 146), (10, 136, 92)) if (x + y) // 5 % 2 else ((150, 250, 190), (18, 178, 104), (4, 104, 76)))
+    o["war_ruby"] = wariant(lambda x, y: ((255, 246, 250),) * 3 if min(x, 24 - x) + min(y, 22 - y) < 6 else ((255, 206, 222), (255, 84, 140), (190, 18, 76)) if (x + y) // 5 % 2 else ((255, 132, 160), (222, 14, 58), (134, 4, 44)))
     for b in (14, 18, 22):
         o["slot_%dx%d" % (b, b)], o["slotG_%dx%d" % (b, b)] = kafel(ra, b, b, GRANAT), kafel(KREMOWA, b, b, (186, 106, 14))  # wybrany: jasna rama i bursztynowy środek
     o["ramaB"] = kafel(jasny, 209, 55, "dziura")
@@ -1076,16 +1177,24 @@ def czesci():
     for n, nr in (("Slot1", 41), ("Slot2", 43), ("Slot3", 42)):
         o[n] = pixele(czesc("mix1_ui", nr), 12.2, 16)
     o["Slot4"] = slot4(o["Slot3"])
+    o["Slot5"] = slot4(o["Slot3"], MORSKA, dict(W=(255, 255, 255), J=(240, 255, 252), M=(206, 250, 242), C=(140, 220, 214), D=(48, 150, 156)), kam=(48, 214, 206))
+    o["Slot6"] = slot4(o["Slot3"], CZARNA, korona_=dict(M=(255, 206, 60), W=(255, 252, 232), C=(196, 116, 12)), kam=(255, 255, 255))
     return o
 
 
 # ---------------------------------------------------------------- atlasy
-def nowa(n):  # część z dużego update'u; dawne strony atlasu się dzięki temu nie zmieniają i nie trzeba ich wgrywać drugi raz
+RUNDA4 = {*KROL, "war_emerald", "war_ruby", "kafelD", "kafelS", "Slot5", "Slot6", *KORONY}
+
+
+def runda(n):
+    """0: pierwsze atlasy, 1: duży update, 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    if n in RUNDA4 or re.match(r"tabl[DS]_", n) or n[-2:] == "_g" and n[:-2] in ZWIERZ:
+        return 2
     m = re.match(r"(but|bramka|notes)(\d+)(_m)?$", n)
     if m:
-        return int(m[2]) > {"but": 12, "bramka": 9, "notes": 3}[m[1]]
-    return (n in ZWIERZ and isinstance(ZWIERZ[n], tuple) or isinstance(SKILLE.get(n.split("_")[0]), tuple) or n in ("Slot4", "kafelM", "kartaGold_190x27") or n.startswith("tablM_")
-            or n[:2] == "zn" and n[2:] in ["%x" % ord(c) for c in "氷彗星雷虎跳撃虹晶突不死鳳凰獅子新"])
+        return int(int(m[2]) > {"but": 12, "bramka": 9, "notes": 3}[m[1]])
+    return int(n in ZWIERZ and isinstance(ZWIERZ[n], tuple) or isinstance(SKILLE.get(n.split("_")[0]), tuple) or n in ("Slot4", "kafelM", "kartaGold_190x27") or n.startswith("tablM_")
+               or n[:2] == "zn" and n[2:] in ["%x" % ord(c) for c in "氷彗星雷虎跳撃虹晶突不死鳳凰獅子新"])
 
 
 def uloz(rzeczy, od):  # półki: najwyższe najpierw, odstęp 1 piksel rysunku; → [(numer, x, y)], ile atlasów
@@ -1146,9 +1255,10 @@ def zapisz():
     cz = czesci()
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
-    miejsca, ile = uloz({n: w for n, w in razem_.items() if not nowa(n)}, 1)
-    m, i = uloz({n: w for n, w in razem_.items() if nowa(n)}, ile + 1)
-    miejsca, ile = {**miejsca, **m}, ile + i
+    miejsca, ile = {}, 0
+    for r in (0, 1, 2):
+        m, i = uloz({n: w for n, w in razem_.items() if runda(n) == r}, ile + 1)
+        miejsca, ile = {**miejsca, **m}, ile + i
     plotna = [np.zeros((1024, 1024, 4), np.uint8) for _ in range(ile)]
     for p in plotna:
         p[..., :3] = N
@@ -1221,8 +1331,8 @@ def plansza(rzeczy, folder):
     nazwy = list(rzeczy)
     strona([n for n in nazwy[:od] if not n.startswith("guz")], "czesci.jpg", 4)
     strona([n for n in nazwy[:od] if n.startswith("guz")], "guziki.jpg", 3)
-    strona([n for n in nazwy[od:] if n in IKONY or n.split("_")[0] in IKONY or n[:3] in ("kop", "str", "big", "hug", "col")], "ikony.jpg", 5)
-    strona([n for n in nazwy[od:] if n in ZWIERZ or n[:3] == "but" or n[:6] == "bramka" and n[6:7].isdigit()], "rzeczy.jpg", 5)
+    strona([n for n in nazwy[od:] if n in IKONY or n.split("_")[0] in IKONY or n[:3] in ("kop", "str", "big", "hug", "col") or n in KORONY], "ikony.jpg", 5)
+    strona([n for n in nazwy[od:] if n in ZWIERZ or n[:-2] in ZWIERZ or n in KROL or n[:3] == "but" or n[:6] == "bramka" and n[6:7].isdigit()], "rzeczy.jpg", 5)
     strona([n for n in nazwy[od:] if n[:5] == "Skill"], "skille.jpg", 5)
 
 

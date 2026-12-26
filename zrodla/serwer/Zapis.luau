@@ -2,9 +2,10 @@
 --   { wersja, dane = Stan.doZapisu, ostatnio = os.time() ostatniego zapisu (przyda się do zarobku offline), sesja = { id, czas } }
 -- `sesja` to zamek: póki jakiś serwer go odnawia, inny nie wczyta ani nie nadpisze tych danych. Porzucony (serwer padł) wygasa po WAZNA sekundach.
 -- Bez sklepu (prototyp z pliku na dysku) wszystko działa w pamięci i znika po wyjściu.
+local W = require(game:GetService("ReplicatedStorage"):WaitForChild("Crycket"):WaitForChild("Wzory"))
 local Zapis = {}
 Zapis.__index = Zapis
-Zapis.WERSJA = 1
+Zapis.WERSJA = 2
 Zapis.WAZNA = 360 -- ważność zamka; autozapis co OKRES go odnawia
 Zapis.OKRES = 120
 local PROBY = 4 -- ile razy ponowić po błędzie
@@ -12,6 +13,16 @@ local CZEKANIE = 6 -- ile razy zapytać o zajęty zamek, co ok. 5 s
 
 -- MIGRACJE[n](dane): z wersji n na n + 1. Przy zmianie kształtu zapisu podnieś WERSJA i dopisz krok, starych nie ruszaj.
 Zapis.MIGRACJE = {}
+-- 2 (26.12.2026): pasek poziomu rośnie o siłę kopnięcia, a nie o 1. Siła z treningu to suma wszystkich kopnięć, więc stary gracz dostaje poziom, który by z nią miał,
+-- grając od początku po nowemu (inaczej straciłby część dodatku do siły). Gdy już ma wyższy, poziom zostaje, a pasek stoi w tej samej części co przedtem
+Zapis.MIGRACJE[1] = function(dane)
+	if type(dane) ~= "table" then return end
+	local function liczba(x, najmniej) return if type(x) == "number" and x >= najmniej and x < math.huge then x else najmniej end -- NaN też odpada
+	local stary = math.floor(liczba(dane.poziom, 1))
+	local poziom, xp = W.awansuj(1, 0, math.floor(liczba(dane.sila, 0)))
+	if poziom <= stary then poziom, xp = stary, math.floor(math.min(1, liczba(dane.xp, 0) / (10 + 5 * (stary - 1))) * (W.xpMax(stary) - 1)) end
+	dane.poziom, dane.xp = poziom, xp
+end
 
 -- o: { sklep = DataStore | nil, id = nazwa tej sesji serwera, teraz = os.time, czekaj = task.wait, blad = warn }
 function Zapis.nowy(o)
@@ -20,10 +31,14 @@ end
 local function klucz(userId) return "User_" .. userId end
 
 function Zapis:_kolejka(userId, f) -- operacje na jednym graczu po kolei, żeby szybki powrót nie wczytał danych sprzed zapisu
-	while self.zajety[userId] do self.czekaj(0.1) end
-	self.zajety[userId] = true
+	-- ściśle w kolejności próśb: zapis sprzed wyjścia, który wszedłby dopiero po ponownym wczytaniu, potwierdziłby paragon, a nowy stan zaraz by go nadpisał
+	local kolej, ja = self.zajety[userId] or {}, {}
+	self.zajety[userId] = kolej
+	table.insert(kolej, ja)
+	while kolej[1] ~= ja do self.czekaj(0.1) end
 	local ok, a, b, c = pcall(f)
-	self.zajety[userId] = nil
+	table.remove(kolej, 1)
+	if #kolej == 0 then self.zajety[userId] = nil end
 	if not ok then error(a, 0) end
 	return a, b, c
 end

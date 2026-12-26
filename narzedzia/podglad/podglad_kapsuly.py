@@ -1,7 +1,7 @@
 """Podgląd otwierania kapsuły poza Studio (bez poświaty i lamp) oraz testy sceny i zagród. Na boisku strefy stoi jej bramkarz; piłka leży w siatce,
 a kamera rusza tam, gdzie kończy ją skill. Na kadrach są czarne pasy, napis losowania (przybliżenie tego, co rysuje Interfejs/Pokaz) i przygaszenie krainy (ColorCorrection).
 Pod planszą wypisuje oś czasu sceny i najgorętszą chwilę: ile części i trójkątów ma wtedy sama scena, bez boiska i bramkarza.
-python -B narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 13] [--bram 1] [--panel 0] [--roz 480x270] [--kol n] [--podpis 1]
+python -B narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 30] [--bram 1] [--panel 0] [--roz 480x270] [--kol n] [--podpis 1]
     jeden wiersz planszy na zwierzaka; bram 0: scena bez bramkarza; panel 1: kamera rusza zza kotka na środku boiska, jak z panelu admina
 python -B narzedzia/podglad/podglad_kapsuly.py --test <folder poza repo> [sceny|pozne|klasy|poczatek|kadry|zagrody] [kadry: strefy po przecinku; sceny: numer części, na przykład 1/2]
 Potrzebny node i program luau (narzedzia/bin)."""
@@ -112,15 +112,26 @@ local nr = 0
 for _, w in { %(kto)s } do
 	local wyn = { id = w[1], wariant = w[2], rozmiar = w[3], szansa = Wzory.szansa(w[1], w[2], w[3]) }
 	local nap, kl_ = "", 0
+	local rzad = if w[2] ~= "zwykly" or w[3] ~= "normal" then "? ? ? " .. string.upper(w[1]) else string.upper(w[1])
+	local wielkosc, liczba = "", ""
 	local o = Otw.graj({ wynik = wyn, pilka = pilka, bramkarz = if %(bram)s == 1 then { kot = br, od = L.pozy(br), t = 3 } else nil, kamera = kam0, powrot = function() return za, 50 end, napis = function(co, d)
 		local szansa = if d and d.szansa then Wzory.napisSzansy(d.szansa):upper() else ""
-		if co == "tasma" then nap, kl_ = szansa, d.klasa elseif co == "licznik" then nap = szansa elseif co == "wynik" then nap, kl_ = szansa .. "~" .. string.upper(w[3] .. " " .. w[2] .. " " .. w[1]) .. "~+ PAWS / SEC", Wzory.klasa(w[1], w[2], w[3]) else nap = "" end
+		if co == "tasma" then nap, kl_ = szansa, d.klasa elseif co == "licznik" then nap = szansa elseif co == "wynik" then
+			liczba, kl_ = szansa, Wzory.klasa(w[1], w[2], w[3])
+			nap = szansa .. "~" .. rzad .. "~+ PAWS / SEC"
+		elseif co == "rozmiar" then
+			wielkosc = string.upper(d.id)
+			nap = wielkosc .. "!~" .. wielkosc .. " " .. string.upper(w[1]) .. "~+ PAWS / SEC"
+		elseif co == "wariant" or co == "szansa" then
+			nap = (if co == "wariant" then string.upper(w[2]) .. "!" else liczba) .. "~" .. wielkosc .. " " .. (if w[2] == "zwykly" then "" else string.upper(w[2]) .. " ") .. string.upper(w[1]) .. "~+ PAWS / SEC"
+		else nap = "" end
 	end })
 	local kr = {}
 	for _, k in o.CH.kroki do table.insert(kr, ("%%.2f:%%s"):format(k.t, k.szansa)) end
 	print(("SCENA %%s %%s %%s: klasa %%d, 1 in %%s, ladowanie %%.2f, otwarcie %%.2f, odsloniecie %%.2f, znika %%.2f, koniec %%.2f; kroki %%s"):format(w[1], w[2], w[3], o.klasa, tostring(wyn.szansa), o.CH.ladowanie, o.CH.otwarcie, o.CH.odsloniecie, o.CH.powrot, o.CH.koniec, table.concat(kr, " ")))
 	local t, dalej = 0, true
 	local kl = %(od)s
+	for _, x in o.CH.wzrost do print(("  SZCZEBEL %%s: nabiera %%.2f, wybicie %%.2f, laduje %%.2f, %%.2f -> %%.2f"):format(x.id, x.z, x.g, x.u, x.k0, x.k)) end
 	local d = {}
 	for _, x in o.CH.dzwieki do table.insert(d, ("%%.2f %%s%%s"):format(x[1], x[2], if x[3] then " " .. x[3] else "")) end
 	print("  DZWIEKI " .. table.concat(d, ", "))
@@ -151,7 +162,7 @@ for _, w in { %(kto)s } do
 	print(("  NAJWIECEJ trojkatow w %%.2f s: %%d (czesci %%d); czesci w %%.2f s: %%d (trojkatow %%d); po koncu zostalo"):format(naj[3], naj[2], naj[1], najC[3], najC[1], najC[2]), #workspace:GetDescendants(), #uslugi.Lighting:GetDescendants())
 end
 '''
-BARWY = {"0": "#ffffff", "1": "#d9dee8", "2": "#7be36b", "3": "#5cb8ff", "4": "#c98bff", "5": "#ffd23f", "6": "#ff5c8a"}
+BARWY = {"0": "#ffffff", "1": "#d9dee8", "2": "#7be36b", "3": "#5cb8ff", "4": "#c98bff", "5": "#ffd23f", "6": "#ff5c8a", "7": "#78ffec", "8": "#fff4d6"}
 
 
 def przygas(im, cc):  # ColorCorrectionEffect: barwa, nasycenie, kontrast, jasność
@@ -165,7 +176,7 @@ def przygas(im, cc):  # ColorCorrectionEffect: barwa, nasycenie, kontrast, jasno
 
 
 def scena(a):
-    op = {"--co": "0.3", "--od": "0.02", "--do": "13", "--bram": "1", "--panel": "0", "--roz": "480x270", "--kol": "0", "--podpis": "1"}
+    op = {"--co": "0.3", "--od": "0.02", "--do": "30", "--bram": "1", "--panel": "0", "--roz": "480x270", "--kol": "0", "--podpis": "1"}
     for k in list(op):
         if k in a:
             i = a.index(k); op[k] = a[i + 1]; del a[i:i + 2]
@@ -184,7 +195,7 @@ def scena(a):
     for l in open(d, encoding="utf-8"):
         if l.startswith("KL|"):
             kl.append(l.strip().split("|")[1:])
-        elif l[:2] not in ("M|", "P|", "B|", "F|", "E|"):
+        elif l[:2] not in ("M|", "P|", "B|", "F|", "E|", "I|"):
             print(l.rstrip()[:700])
     t1 = time.time()
     r = subprocess.run(["node", os.path.join(TU, "maluj.js"), d, out, str(roz[0]), str(roz[1])], capture_output=True, text=True, encoding="utf-8")

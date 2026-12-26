@@ -1,4 +1,4 @@
--- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Poziom (pasek poziomu), Proba (koło w treningu), Okna (sklepy i plecak), Pokaz (szczęście w locie, kapsuła), Ksiega (notatnik), Admin (panel właściciela), Baza (klocki).
+-- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Poziom (pasek poziomu), Proba (koło w treningu), Okna (sklepy i plecak), Pokaz (szczęście w locie, kapsuła), Ksiega (notatnik), Admin (panel właściciela), Robux (sklep za Robux), Baza (klocki).
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
@@ -9,6 +9,7 @@ local Pokaz = require(script:WaitForChild("Pokaz"))
 local Ksiega = require(script:WaitForChild("Ksiega"))
 local Admin = require(script:WaitForChild("Admin"))
 local Proba = require(script:WaitForChild("Proba"))
+local Robux = require(script:WaitForChild("Robux"))
 local US, U2, V2 = UDim2.fromScale, UDim2.new, Vector2.new
 local min = math.min
 local K = Enum.KeyCode
@@ -25,7 +26,7 @@ local przejscie = warstwa("Przejscie", Enum.ScreenInsets.None, 50)
 przejscie.Parent = Players.LocalPlayer:WaitForChild("PlayerGui") -- od razu, bo zasłania też wczytywanie
 
 local hud, pokaz, ksiega = Hud.nowy(gui, swiat), Pokaz.nowy(gui, swiat), Ksiega.nowy(gui)
-local okna, admin -- admin: tylko gdy serwer pozwala
+local okna, admin, robux -- admin: tylko gdy serwer pozwala; robux: sklep za Robux
 I.hud, I.pokaz, I.ksiega = hud, pokaz, ksiega
 hud.cel.Parent = nad
 I.proba = Proba.nowa(gui, swiat, hud) -- koło w treningu
@@ -45,8 +46,8 @@ I.pomin = B.akcja(kScena, "Pomin", { K.Q, K.ButtonB }, pomin)
 
 ---------------------------------------------------------------- ekrany
 local ekran = ""
-function I.wOknie() return (okna ~= nil and okna.otwarte ~= nil) or (admin ~= nil and admin.otwarte) end
-function I.dopieroZamkniete() return okna ~= nil and os.clock() - (okna.zmiana or 0) < 0.2 end -- to samo naciśnięcie nie zamyka okna i nie robi jeszcze czegoś pod nim
+function I.wOknie() return (okna ~= nil and okna.otwarte ~= nil) or (admin ~= nil and admin.otwarte) or (robux ~= nil and robux.otwarte) end
+function I.dopieroZamkniete() return okna ~= nil and os.clock() - math.max(okna.zmiana or 0, robux.zmiana or 0) < 0.2 end -- to samo naciśnięcie nie zamyka okna i nie robi jeszcze czegoś pod nim
 local function ustaw()
 	local wOknie = I.wOknie()
 	hud:ekran(if wOknie or ekran == "scena" or ekran == "notatnik" then "" else ekran, wOknie)
@@ -54,11 +55,13 @@ local function ustaw()
 	kScena.Enabled = scena.Visible
 	local galka = not wOknie and (ekran == "lobby" or ekran == "boisko")
 	if GuiService.TouchControlsEnabled ~= galka then GuiService.TouchControlsEnabled = galka end
-	if admin then admin:pokazGuzik((ekran == "lobby" or ekran == "boisko") and okna.otwarte == nil) end
+	if admin then admin:pokazGuzik((ekran == "lobby" or ekran == "boisko") and okna.otwarte == nil and not robux.otwarte) end
+	if robux then robux:pokazGuzik(ekran == "lobby" and not wOknie) end
 end
 function I.ekran(n) -- "lobby" | "boisko" | "scena" | "notatnik" | ""
 	if ekran == n then return end
 	ekran = n
+	if robux and robux.otwarte and n ~= "lobby" then robux:zamknij() end
 	if okna and okna.otwarte and n ~= "lobby" and n ~= "boisko" then
 		okna.zmiana = 0
 		okna:zamknij()
@@ -129,6 +132,7 @@ local function dopasuj()
 	hud:uloz()
 	okna:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS)
 	if admin then admin:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS, hud.dotyk) end
+	robux:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS, hud.dotyk)
 	ksiega.przes = 0
 end
 pokaz.skala = function() return skalaS end
@@ -137,13 +141,13 @@ I.proba.skala = pokaz.skala
 local function sterowanie()
 	local p = UserInputService.PreferredInput
 	hud:sterowanie(p == Enum.PreferredInput.Touch, p == Enum.PreferredInput.Gamepad)
-	if admin then dopasuj() end -- na dotyku przycisk ADMIN stoi gdzie indziej i nie ma klawisza
+	dopasuj() -- na dotyku przycisk ADMIN stoi gdzie indziej i nie ma klawisza
 	ksiega.zalK.Visible = p ~= Enum.PreferredInput.Touch
 	ksiega.zalKT.Text = if p == Enum.PreferredInput.Gamepad then "X" else "E"
 	ksiega.zalT.Position = US(if p == Enum.PreferredInput.Touch then 0.5 else 0.56, 0.46)
-	if p == Enum.PreferredInput.Gamepad then okna:odswiez() end -- kto bierze pada przy otwartym oknie, musi mieć w nim coś zaznaczonego
+	if p == Enum.PreferredInput.Gamepad then okna:odswiez() robux:_zaznacz() end -- kto bierze pada przy otwartym oknie, musi mieć w nim coś zaznaczonego
 end
--- f: { akcja(nazwa, …), trzymaj(id notatnika), slot(nr), admin = funkcje panelu admina (Admin.luau) albo nil }
+-- f: { akcja(nazwa, …), trzymaj(id notatnika), slot(nr), dzwiek(co, nr) sklepu za Robux, admin = funkcje panelu admina (Admin.luau) albo nil }
 function I.start(f)
 	okna = Okna.nowe(gui, { akcja = f.akcja, trzymaj = f.trzymaj, otwarto = ustaw, zamknieto = ustaw })
 	hud.naSlot = f.slot
@@ -151,6 +155,8 @@ function I.start(f)
 		f.admin.zmiana = ustaw
 		admin = Admin.nowy(gui, f.admin)
 	end
+	robux = Robux.nowy(gui, { akcja = f.akcja, zmiana = ustaw, plecak = function() I.otworz("plecak", "pety") end, dzwiek = f.dzwiek })
+	I.robux = robux
 	hud.plecak:Connect(function() I.otworz("plecak") end)
 	hud.plecak2:Connect(function() I.otworz("plecak", "skille") end)
 	skala.Parent = gui
@@ -168,11 +174,13 @@ function I.stan(st, klucze)
 	hud:stan(st)
 	okna:stan(st, klucze)
 	if admin then admin:stan(st) end
+	robux:stan(st, klucze)
 end
 function I.klatka(t, dt)
 	hud:klatka(t, dt)
 	pokaz:klatka(t)
 	ksiega:klatka(t)
+	robux:klatka(t)
 	I.proba:klatka(t, not I.wOknie() and (not hud.krzykT.Visible or hud.awansNr == hud.krzykNr)) -- „YOU CAN BEAT …!” stoi w miejscu koła: następne koło czeka, aż zgaśnie
 end
 return I

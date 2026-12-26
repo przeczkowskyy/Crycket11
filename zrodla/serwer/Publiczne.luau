@@ -1,5 +1,5 @@
 -- To, co widzą inni gracze: kto ma którą zagrodę i co w niej stoi oraz gdzie biega jego kotek. Klucze są tekstem: tostring(UserId).
--- Publiczne: { [userId] = { nazwa, zagroda, pety, but, skill, poziom, strefa } | false }, wysyłane tylko zmiany, najwyżej 2 razy na sekundę.
+-- Publiczne: { [userId] = { nazwa, zagroda, pety, but, skill, poziom, strefa, miejsca } | false }, wysyłane tylko zmiany, najwyżej 2 razy na sekundę.
 -- Poz (klient → serwer): Vector3 w układzie lobby (na pasach też), kąt, bieg 0–1, co (liczba 0–15, np. 1 = trenuje; serwer jej nie rozumie, tylko podaje dalej).
 -- Poz (serwer → klient): { [userId] = { Vector3, kąt, bieg, co } }, 10 razy na sekundę, tylko inni gracze, którzy się ruszyli. Co PELNE raz idą wszyscy:
 -- zdarzenie może zgubić pakiet, a wtedy kotek, który stanął, biegałby w miejscu; tak samo nowy gracz widzi tych, którzy stoją.
@@ -14,11 +14,11 @@ function Publiczne.nowe(zdarzenie, poz)
 	return setmetatable({ zdarzenie = zdarzenie, poz = poz, wpisy = {}, zmiany = {}, pozycje = {}, raz = 0 }, Publiczne)
 end
 
-local POLA = { but = true, skill = true, poziom = true, strefa = true, nrZagrody = true, zagroda = true }
+local POLA = { but = true, skill = true, poziom = true, strefa = true, nrZagrody = true, zagroda = true, miejsca = true }
 local function opis(gracz, stan)
 	local pety = {}
-	for i, p in stan.zagroda do pety[i] = { uid = p.uid, id = p.id, wariant = p.wariant, rozmiar = p.rozmiar } end
-	return { nazwa = gracz.DisplayName, zagroda = stan.nrZagrody, pety = pety, but = stan.but, skill = stan.skill, poziom = stan.poziom, strefa = stan.strefa }
+	for i, p in stan.zagroda do pety[i] = { uid = p.uid, id = p.id, wariant = p.wariant, rozmiar = p.rozmiar, dochod = p.dochod } end -- dochod: zarobku zwierzaka z kuli inni nie policzą sami
+	return { nazwa = gracz.DisplayName, zagroda = stan.nrZagrody, pety = pety, but = stan.but, skill = stan.skill, poziom = stan.poziom, strefa = stan.strefa, miejsca = stan.miejsca }
 end
 -- zmiany: kawałek stanu, który właśnie idzie do gracza (nil = wszystko)
 function Publiczne:stan(gracz, stan, zmiany)

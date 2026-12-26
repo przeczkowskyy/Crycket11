@@ -2,13 +2,13 @@
 --!optimize 2
 -- Siatki zwierzaków z Dane/*.luau (małe kostki, zapis: modele/woksele.py). Każdy kształt w danym wariancie buduje się raz; potem jest kopiowany.
 -- Wszystkie ścianki mają wspólny wzór cegiełek (Cegielki.luau). Wariant to inne barwy wierzchołków i jeden obrazek 64 × 64 z tymi samymi cegiełkami,
--- po których biegnie blask, tęcza albo migotanie, więc ruch barw kosztuje tyle samo dla 1 i dla 60 zwierzaków.
+-- po których biegnie blask, tęcza, migotanie, fala po szlifie szmaragdu albo bicie rubinu, więc ruch barw kosztuje tyle samo dla 1 i dla 60 zwierzaków.
 local AssetService = game:GetService("AssetService")
 local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
 local L = require(Wspolne:WaitForChild("Klocki"))
 local Cegielki = require(Wspolne:WaitForChild("Cegielki"))
 local V3, V2, C3 = Vector3.new, Vector2.new, Color3.new
-local byte, floor, max, min, clamp, sin = string.byte, math.floor, math.max, math.min, math.clamp, math.sin
+local byte, floor, max, min, clamp, sin, abs = string.byte, math.floor, math.max, math.min, math.clamp, math.sin, math.abs
 local los, gladko = L.los, L.gladko
 local S = {}
 
@@ -49,6 +49,16 @@ for i = 0, 23 do
 	local u = i / 24 * 6
 	RAMPA_T[i] = TECZA[floor(u) + 1]:Lerp(TECZA[(floor(u) + 1) % 6 + 1], u - floor(u))
 end
+local PUL = BOK / 2 -- emerald i ruby liczą się co pół kostki, czyli po 2 × 2 piksele
+local KRZYZ = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
+local function pole(b, x, y, r, g, bl)
+	for j = 2 * y, 2 * y + 1 do
+		for i = j * BOK + 2 * x, j * BOK + 2 * x + 1 do
+			local w = WZ[i + 1]
+			pisz(b, i, r * w, g * w, bl * w)
+		end
+	end
+end
 local MALUJ = {
 	gold = function(b, t) -- skośny pas blasku przechodzi po cegiełkach co 3,2 s, schodkami co pół kostki
 		local s = floor((t / 3.2) % 1 * BOK / 2) * 2
@@ -80,6 +90,55 @@ local MALUJ = {
 			pisz(b, i, (206 + 49 * k) * w, (222 + 33 * k) * w, 255 * w)
 		end
 	end,
+	-- Szlif schodkowy: każde pole 8 × 8 kostek to oszlifowany kamień (górna i lewa ścianka jasna, dolna ciemna), a od jego środka rozchodzi się kwadratowa fala światła, w co drugim polu o pół taktu później
+	emerald = function(b, t)
+		local takt = t / 2.6
+		for y = 0, PUL - 1 do
+			local wiersz = y // 16
+			for x = 0, PUL - 1 do
+				local px = x + 8 * (wiersz % 2)
+				local dx, dy = px % 16 - 7.5, y % 16 - 7.5
+				local d = floor(max(abs(dx), abs(dy))) -- 0 w środku, 7 na brzegu
+				local s = if d < 2 then 0.92 elseif abs(dy) >= abs(dx) then (if dy < 0 then 0.98 else 0.80) else (if dx < 0 then 0.92 else 0.85)
+				if d == 7 then s -= 0.08 end
+				local f = floor((takt + 0.5 * ((px // 16 % 2 + wiersz) % 2)) % 1 * 14) - d -- ile stopni za czołem fali
+				local k = if f == 0 then 1 elseif f == 1 then 0.6 elseif f == 2 then 0.25 else 0
+				s += (1 - s) * k
+				pole(b, x, y, (120 + 135 * k) * s, (236 + 19 * k) * s, (196 + 50 * k) * s)
+			end
+		end
+	end,
+	-- Bijące serce kamienia: szlif w ośmiokąty z żarem w środku; co 1,6 s dwa uderzenia i każde wysyła z żaru neonowo różowy pierścień, a na tym zapalają się białe krzyżyki
+	ruby = function(b, t)
+		for y = 0, PUL - 1 do
+			local wiersz = y // 16
+			for x = 0, PUL - 1 do
+				local px = x + 8 * (wiersz % 2)
+				local dx, dy = px % 16 - 7.5, y % 16 - 7.5
+				local ax, ay = abs(dx), abs(dy)
+				local d = floor(max(ax, ay, (ax + ay) * 0.72)) -- 0 w środku, 7 na brzegu, więcej w rogach między kamieniami
+				local s = if ax + ay > 1.6 * max(ax, ay) then (if dy < 0 then 0.95 else 0.84) elseif ay > ax then (if dy < 0 then 1 else 0.86) else (if dx < 0 then 0.93 else 0.89)
+				if d == 7 then s -= 0.08 elseif d > 7 then s = 0.78 elseif d == 4 and dy < 0 then s += 0.12 end
+				local h = floor((t / 1.6 + (if (px // 16 % 2 + wiersz) % 2 == 0 then 0 else 0.14)) % 1 * 26) -- w stopniach fali
+				local f1, f2 = h - d, h - 6 - d
+				local k = if d > 7 then 0 elseif f1 == 0 or f2 == 0 then 1 elseif f1 == 1 or f2 == 1 then 0.5 else 0
+				if d < 2 then k = max(k, if h < 9 then 0.9 else 0.4) end
+				s = min(1, s + (1 - s) * k)
+				pole(b, x, y, (232 + 23 * k) * s, (54 + 84 * k) * s, (88 + 104 * k) * s)
+			end
+		end
+		for q = 0, 5 do -- krzyżyk z pięciu pól: rośnie z jednego i maleje; każdy w swoim tempie i za każdym razem gdzie indziej
+			local e = t / (1.3 + 0.5 * los(q, 11)) + los(q, 13)
+			local a, nr = e % 1, floor(e) % 97
+			if a < 0.42 then
+				local x, y = floor(PUL * los(q + 7 * nr, 17)), floor(PUL * los(q + 7 * nr, 19))
+				pole(b, x, y, 255, 255, 255)
+				if a > 0.08 and a < 0.34 then
+					for _, r in KRZYZ do pole(b, (x + r[1]) % PUL, (y + r[2]) % PUL, 255, 232, 240) end
+				end
+			end
+		end
+	end,
 }
 local obrazy = {}
 local function obraz(wariant)
@@ -93,7 +152,7 @@ end
 -- Ożywia barwy wariantu; można wołać dla każdego zwierzaka w każdej klatce, praca wykona się najwyżej 14 razy na sekundę.
 function S.ozyw(wariant, t)
 	local o = obrazy[wariant]
-	if not o or math.abs(t - o.bylo) < 0.07 then return end
+	if not o or abs(t - o.bylo) < 0.07 then return end
 	o.bylo = t
 	MALUJ[wariant](o.buf, t)
 	o.im:WritePixelsBuffer(Vector2.zero, V2(BOK, BOK), o.buf)
@@ -101,10 +160,13 @@ end
 -- barwa wierzchołka w wariancie: ton bierze z jasności zwykłej barwy, więc widać te same plamy, brzegi i cienie
 local ZLOTO = { { 0.10, hex("6A3410") }, { 0.32, hex("B4600F") }, { 0.55, hex("E8941C") }, { 0.75, hex("FFB92A") }, { 0.9, hex("FFD85A") }, { 1, hex("FFF0B0") } }
 local DIAMENT = { { 0.10, hex("2C3E86") }, { 0.32, hex("4E8AE4") }, { 0.55, hex("7CC4FA") }, { 0.75, hex("A8E2FF") }, { 0.9, hex("D6F4FF") }, { 1, hex("FFFFFF") } }
+-- Emerald i ruby mają w obrazku część swojej barwy, więc tu tony są jaśniejsze: biały błysk obrazka odsłania je w całości
+local SZMARAGD = { { 0.10, hex("06403C") }, { 0.32, hex("0EA468") }, { 0.55, hex("1EDC84") }, { 0.75, hex("66F8A8") }, { 0.9, hex("CCFFDC") }, { 1, hex("FFFFEE") } }
+local RUBIN = { { 0.10, hex("4A0A34") }, { 0.32, hex("E44470") }, { 0.55, hex("F86488") }, { 0.75, hex("FFB4C6") }, { 0.9, hex("FFF0F4") }, { 1, hex("FFFFFF") } }
+local RAMPY = { gold = ZLOTO, diamond = DIAMENT, emerald = SZMARAGD, ruby = RUBIN }
 local function barwa(wariant, j, n)
 	local lum = jasnosc(j)
-	if wariant == "gold" then return rampa(ZLOTO, lum) end
-	if wariant == "diamond" then return rampa(DIAMENT, lum) end
+	if RAMPY[wariant] then return rampa(RAMPY[wariant], lum) end
 	if wariant == "rainbow" then
 		if lum < 0.22 then return C3(0.20, 0.12, 0.30) end
 		local k = 0.70 + 0.30 * gladko(0.2, 0.95, lum)

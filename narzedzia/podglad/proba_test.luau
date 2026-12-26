@@ -159,6 +159,38 @@ end
 spr(awanse > 40 and pokazane >= awanse - 1 and czekal < 3.5, ("awanse %d, pokazane %d, najdłużej czekał %.2f s"):format(awanse, pokazane, czekal))
 print(("awanse w treningu: %d, pokazane %d, napis czekał najwyżej %.2f s"):format(awanse, pokazane, czekal))
 koniec()
+---------------------------------------------------------------- pasek po kupnie nowej bramki: jedno kopnięcie daje wiele poziomów, a przy awansie co kopnięcie napis nie wyskakuje pięć razy pod rząd
+do
+	local function stan(poziom, xp) st.poziom, st.xp, st.xpMax = poziom, xp, Wzory.xpMax(poziom) Interfejs.stan(st, st) end
+	local function razNapis() return krzyk.Visible and krzyk.Text:sub(1, 5) == "LEVEL" end
+	koniec()
+	stan(1, 0) klatki(300)
+	local p, x = Wzory.awansuj(1, 0, 600000)
+	stan(p, x)
+	rowne(hud.pasek.plusT.Text, "+600K", "ile przybyło, także przez wiele poziomów")
+	local ile, byl, zera, bylo = 0, false, 0, hud.pasek.x
+	for _ = 1, 240 do
+		klatki(1)
+		local w = razNapis()
+		if w and not byl then ile += 1 end
+		if hud.pasek.x < bylo then zera += 1 end
+		byl, bylo = w, hud.pasek.x
+	end
+	rowne(ile, 1, "przeskok o wiele poziomów: jeden napis") rowne(zera, 1, "pasek dobija do końca raz") rowne(krzyk.Text, "LEVEL " .. p .. "!", "napis z właściwym poziomem")
+	rowne(hud.pasek.poziom, p, "pasek na właściwym poziomie") rowne(hud.pasek.x, x / Wzory.xpMax(p), "i we właściwym miejscu") rowne(hud.pasek.plusT.Visible, false, "„+600K” zgasło")
+	ile, byl = 0, false
+	for i = 1, 22 do -- poziom przy każdym kopnięciu przez 20 s
+		stan(p + i, 5)
+		for _ = 1, 54 do klatki(1) local w = razNapis() if w and not byl then ile += 1 end byl = w end
+	end
+	klatki(300)
+	spr(ile >= 3 and ile <= 6, "22 awanse w 20 s: napisów " .. ile)
+	rowne(krzyk.Text, "LEVEL " .. p + 22 .. "!", "ostatni napis to ostatni poziom")
+	for _, y in { { 1010, 1.2e6 }, { 118, 645 }, { 9999, 1e9 } } do -- napisy na pasku się nie stykają
+		stan(y[1], y[2]) klatki(120)
+		spr(Interfejs.B.szer(hud.pasek.lewyT.Text, 3) + Interfejs.B.szer(hud.pasek.prawyT.Text, 3) + 29 <= hud.pasek.szer, "napisy paska na poziomie " .. y[1] .. ": " .. hud.pasek.prawyT.Text)
+	end
+end
 ---------------------------------------------------------------- miejsce na ekranie: różne telefony, tablet, komputer; kamera bliżej, dalej i z boku
 local najmn, najw = 1e9, 0
 for _, e in { { 667, 375, true }, { 568, 320, true }, { 844, 390, true }, { 932, 430, true }, { 1024, 768, true }, { 1280, 720, false }, { 1366, 768, false }, { 1920, 1080, false }, { 2560, 1440, false } } do

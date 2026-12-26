@@ -9,12 +9,12 @@ Po golu bramkarz podnosi piłkę nad głowę (zbliżenie, gracza nie widać) i r
 
 **Nowa scena od 26.12.2026** (polecenie Pawła: ma być „mega dopaminkowa”; szczegóły to `propozycja` agenta):
 1. **Do otwarcia nic nie zdradza wyniku.** Szarpnięcia, pęknięcia i światło są zawsze takie same.
-2. **Orb wspina się po rzadkościach.** Wypływa szary i awansuje klasa po klasie, za każdym razem z napisem (UNCOMMON!, RARE!, EPIC!…). Staje na prawdziwej klasie, więc nigdy nie obiecuje więcej, niż daje. Wielkość orbu to wielkość zwierzaka.
+2. **Orb wspina się po rzadkościach.** Wypływa szary i awansuje klasa po klasie, za każdym razem z napisem (UNCOMMON!, RARE!, EPIC!…). Staje na prawdziwej klasie, więc nigdy nie obiecuje więcej, niż daje. Orb ma zawsze ten sam rozmiar, żeby nie zdradzał wielkości.
 3. **Losowanie:** sylwetki pod znakiem zapytania zmieniają się coraz wolniej, a u góry rośnie „1 in N”, zawsze liczba całkowita.
-4. **Lądowanie:** zwierzak spada na ziemię z falą kostek. HUGE i COLOSSAL rosną w powietrzu i spadają drugi raz. Wariant (gold, rainbow, diamond) odsłania się na końcu falą koloru, do tego czasu widać „? ? ?”.
-5. **MYTHIC ma osobny pokaz:** cały świat gaśnie, złota skorupa pęka, strzela słup światła i konfetti.
+4. **Lądowanie:** zwierzak spada na ziemię z falą kostek. Wychodzi w zwykłej wielkości i **wspina się przez wszystkie po kolei** (BIG!, HUGE!, COLOSSAL!…) aż do prawdziwej: każdy skok jest wyższy, a zarobek rośnie razem z nim ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]]). SMALL maleje z „pyk”. Wariant odsłania się na końcu falą koloru, do tego czasu widać „? ? ?”.
+5. **MYTHIC ma osobny pokaz:** cały świat gaśnie, złota skorupa pęka, strzela słup światła i konfetti. DIVINE ma kolumny światła i skrzydła, SECRET drugie zgaśnięcie świata i zaćmienie.
 
-Długość: common 9 s, uncommon 10, rare 11, epic 12, legendary 13, mythic 15. Po pierwszym dotknięciu reszta trwa ok. 1,5 s, SKIP kończy od razu.
+Długość: common 9 s, uncommon 10, rare 11, epic 12, legendary 13, mythic 15, divine 16, secret 18. Większy zwierzak trwa dłużej: królik COLOSSAL 15 s, najdłuższa możliwa scena 23 s. Po pierwszym dotknięciu reszta trwa ok. 1,5 s, SKIP kończy od razu.
 
 ![[gra_notatnik_kapsula.jpg]]
 *Dolny rząd: bramkarz z piłką, kapsuła, odsłonięty zwierzak.*
@@ -39,10 +39,13 @@ Skin mówi tylko, z której krainy jest zwierzak. Rzadkość pokazuje dopiero or
 
 Po pięć nowych zwierzaków na każdą nową krainę zamówił Paweł ([[Polecenie Pawła – duży update 26.12.2026]]).
 
-- **Warianty:** zwykły, gold, rainbow, diamond.
-- **Wielkości:** small, normalna, big, huge, colossal.
+- **Warianty:** zwykły, gold, rainbow, diamond, a od 26.12.2026 emerald (1 na 4000, zarobek ×80) i ruby (1 na 30 000, ×250).
+- **Wielkości:** small, normalna, big, huge, colossal, a od 26.12.2026 titanic (1 na 6000, ×45), galactic (1 na 50 000, ×140) i infinite (1 na 400 000, ×450).
+- Nowe warianty, wielkości i rzadkości zamówił Paweł ([[Polecenie Pawła – nowe warianty, wielkości i rzadkości 26.12.2026]]); szanse, mnożniki i nazwy to `propozycja` agenta.
 - Rodzaj, wariant i wielkość razem dają monety na sekundę.
 - **MYTHIC to też zwykły zwierzak w bardzo rzadkim wydaniu:** klasę orbu liczy się z rodzaju, wariantu i wielkości razem, a próg (`K.MYTHIC`) to 30 razy rzadziej niż legenda krainy.
+- **DIVINE i SECRET** działają tak samo, 800 i 6000 razy rzadziej niż próg MYTHIC. Dobry gracz trafia DIVINE raz na ok. 6–11 tys. goli, SECRET raz na ok. 40–90 tys. W symulacji po 42 godzinach DIVINE miało 35% graczy, SECRET 6%.
+- **Sześć zwierzaków tylko z kuli za Robux:** [[Sklep za Robux]].
 - **Cactus Hedgehog i Gummy Bear** prawie nie wypadały. Uncommony z ich krain są teraz rzadsze (Dune Fennec 1 in 21, Cupcake Hamster 1 in 66), więc jeż i miś wypadają mniej więcej co 14 goli. Paweł zostawił to agentowi 26.12.2026.
 - **Wygląd:** zwierzaki, kapsuła i orb są z małych kostek ([[Styl MIX]]). Wariant to te same kostki w innych barwach, po których biegnie blask, tęcza albo błyski.
 
@@ -51,9 +54,9 @@ Na start mieści się 5 zwierzaków, kolejne miejsca kupuje się po jednym za mo
 
 Liczba na start to `propozycja`: Paweł powiedział „na początek masz max 10”, a zaraz potem „możesz mieć 6, 7, 8, 9, 10, max tak do 20”. Zmiana to jedna liczba (`K.MIEJSCA` w Katalogu).
 
-Gdy zagroda i plecak są pełne, najsłabszy zwierzak sprzedaje się sam, a gracz widzi za ile. Gdy pełna jest tylko zagroda, nowy idzie do plecaka, a jeśli zarabiałby więcej od któregoś w zagrodzie, podpowiedź mówi „BETTER PET IN YOUR BAG!” ([[Pytania otwarte]] 5).
+Gdy zagroda i plecak są pełne, najsłabszy zwierzak sprzedaje się sam, a gracz widzi za ile. DIVINE, SECRET i zwierzaki z kuli nigdy nie sprzedają się same (`propozycja` agenta). Gdy pełna jest tylko zagroda, nowy idzie do plecaka, a jeśli zarabiałby więcej od któregoś w zagrodzie, podpowiedź mówi „BETTER PET IN YOUR BAG!” ([[Pytania otwarte]] 5).
 
-Zwierzaki chodzą po zagrodzie w swojej wielkości, trochę większe niż w kapsule (`K.ROZMIARY` w Katalogu, pole `wZagrodzie`). Gdy nie mieszczą się bez ścisku, maleją wszystkie razem: w większych zagrodach zdarza się to już tylko dwudziestu kolosalnym lisom, do ok. 91%.
+Zwierzaki chodzą po zagrodzie w swojej wielkości, trochę większe niż w kapsule (`K.ROZMIARY` w Katalogu, pole `wZagrodzie`). Od 26.12.2026 wszystkie są większe (zwykły 1,6 zamiast 1,2). W tłoku najpierw maleją największe, od HUGE w górę; olbrzymy trzymają się dalej od wejścia i robią się przezroczyste, gdy zasłaniają kotka.
 
 **Nad każdym zwierzakiem stoi jego zarobek z ikoną monety,** na przykład „+540K/s”, bez tła, także w zagrodach innych graczy. Widać go z ok. 66 studów od kamery; gdy dwa napisy zachodzą na siebie, zostaje bliższy. Moduł: `wspolne/Zwierzaki/Zarobki.luau`.
 

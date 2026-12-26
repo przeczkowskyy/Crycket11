@@ -176,7 +176,8 @@ local function typeof(x)
 	if type(x) == "table" and rawget(x, "_klasa") then return "Instance" end
 	return _typeof(x)
 end
-local UDim2 = { fromScale = function() return 0 end, new = function() return 0 end } -- napisów na szyldach podgląd nie rysuje
+local UDim = { new = function() return 0 end }
+local UDim2 = { fromScale = function() return 0 end, fromOffset = function() return 0 end, new = function() return 0 end } -- napisów na szyldach podgląd nie rysuje
 local Font = { new = function() return 0 end }
 local Enum = setmetatable({}, { __index = function(_, a) return setmetatable({}, { __index = function(_, b) return a .. "." .. b end }) end })
 local ColorSequence = { new = function(a, b) return { a, b or a, Keypoints = { { Value = a }, { Value = b or a } } } end }

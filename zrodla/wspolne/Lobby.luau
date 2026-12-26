@@ -5,6 +5,7 @@
 --   local s = Lobby.nowe(workspace, okno)      -- oddaje klatki w czasie budowy; samo jeździ ze światem (Swiat.kotwicz). okno = true (tak buduje gra): gotowy plac czeka poza światem i stoi w nim tylko, gdy gracz jest blisko (Swiat.ustaw)
 --   s:ustaw(t, dt, { gracz = Vector3 })        -- gracz w układzie lobby; woła się zawsze, daleko od placu sam nic nie robi
 --   s:mojaZagroda(nr)                          -- świecący krąg ulepszania przed zagrodą gracza (nil: brak)
+--   s:licznik(nr, { ile, miejsca, cena, stac, klawisz, moja })  -- tabliczka „PETS 7/12” obok bramy; bez `miejsca` sama liczba (cudza zagroda), u właściciela także przycisk +1 z ceną; nil chowa ją razem z kolizją
 --   s:pokaz(tak), s:tabliczka(nr, tekst), s:usun()
 -- Siatka: pole 2 study = 8 pikseli, płytka 0.75 studa = 3 piksele. Ziemia jest płaska i spokojna, prawdziwe wypustki stoją tam, gdzie widać je z boku albo na tle nieba.
 local D = require(script.Parent.LobbyDane)
@@ -13,6 +14,9 @@ local Mi = require(script.Parent:WaitForChild("Mieszanka"))
 local Strefy = script.Parent:WaitForChild("Strefy")
 local B = require(Strefy:WaitForChild("Bryly"))
 local Sprzedawcy = require(script.Parent:WaitForChild("Sprzedawcy"))
+local Atlas = require(script.Parent:WaitForChild("Atlas"))
+local Grafiki = require(script.Parent:WaitForChild("Grafiki"))
+local Liczby = require(script.Parent:WaitForChild("Liczby"))
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local sin, pi, abs, max, min, floor, sqrt = math.sin, math.pi, math.abs, math.max, math.min, math.floor, math.sqrt
 local TAU, los, NEON, P, W, S = 2 * pi, Mi.los, B.NEON, Mi.P, Mi.W, Mi.B -- S: barwy klocków ze skórą
@@ -54,6 +58,8 @@ local function rodzaj(x, z) -- co leży w tym miejscu (środek pola klocka)
 	if x > BO.x0 and x < BO.x1 and z > BO.z0 and z < BO.z1 then return if math.clamp(floor((z - BO.z0 - 2) / 8), 0, 4) % 2 == 0 then "pasA" else "pasB" end -- pięć pasów, skrajne szersze o 2 study
 	if abs(x) < 14 and z < BO.z0 then return "bruk" end
 	if z > -24 and z < -16 and abs(x) < 60 then return "bruk" end
+	if z > D.DEPTAK.z0 and z < D.DEPTAK.z1 and abs(x) < 106 then return "bruk" end -- deptak wzdłuż bram
+	if z > BO.z1 and z < D.DEPTAK.z0 and (abs(x) < 4 or abs(abs(x) - D.KLOMBY[2].cf.X) < 4) then return "bruk" end -- dojścia do niego: ze środka boiska i od klombów
 	for _, s in D.SKLEPY do
 		local p = s.cf:PointToObjectSpace(V3(x, 0, z))
 		if ((V3(x, 0, z) - s.p) * V3(1, 0, 1)).Magnitude < 7.4 or (abs(p.X) < 7 and p.Z < 0 and p.Z > -11) then return "bruk" end
@@ -251,9 +257,9 @@ local function rabaty(z) -- luźne kwiaty i kępy trawy bez podstawek (kotek mo�
 		for e, r in { { -3.4, -0.9, 0.8 }, { -1.5, -1.5, 0.62 }, { 1.9, -1.3, 0.74 } } do z:krzyz(KW[(i + e) % 4 + 1], x + r[1], Y0, q + r[2], i + 2 * e, r[3]) end
 		z:krzyz("kepa2", x + 3.7, Y0, q - 0.8, i, 0.9):krzyz("kepa1", x - 0.1, Y0, q - 1.2, i + 1, 0.7)
 	end
-	for i, g in D.ZAGRODY do -- na trawie między linią boiska a płotem, poza ścieżką do wejścia
+	for i, g in D.ZAGRODY do -- na trawie po obu stronach deptaka, poza ścieżkami i tabliczką
 		Mi.oddech()
-		for e, r in { { -g.szer / 2 + 1.4, -4.4, 0.95 }, { D.WEJSCIE / 2 + 3.4, -3.2, 0.8 }, { g.szer / 2 - 0.6, -6.6, 1 }, { -D.WEJSCIE / 2 - 2.4, -7.6, 0.8 } } do
+		for e, r in { { D.WEJSCIE / 2 + 3.4, -1.9, 0.8 }, { g.szer / 2 - 2.6, -2.4, 0.95 }, { -10, -17, 0.9 }, { 10, -16.6, 1 } } do
 			z:krzyz(if (e + i) % 3 == 0 then KW[(i + e) % 4 + 1] elseif e % 2 == 0 then "kepa1" else "kepa2", g.cf.X + r[1], Y0, g.cf.Z - g.gl / 2 + r[2], i + e, r[3])
 		end
 	end
@@ -262,7 +268,7 @@ local function rabaty(z) -- luźne kwiaty i kępy trawy bez podstawek (kotek mo�
 		for e, r in { { 40.2, -33.4 }, { 43.4, -35.2 }, { 46.4, -33.2 }, { 48.8, -35.4 } } do -- między sklepem przy drodze a następnym
 			z:krzyz(KW[(e + s) % 4 + 1], s * r[1], Y0, r[2], e, 0.9):krzyz(if e % 2 == 0 then "kepa1" else "kepa2", s * (r[1] - 1.4), Y0, r[2] + 1, e, 0.9)
 		end
-		for e, r in { { 66.5, -16.6 }, { 65.4, -13.2 }, { 66.8, 2.6 }, { 66.2, 10.4 }, { 66.9, 28.8 } } do
+		for e, r in { { 66.5, -16.6 }, { 65.4, -13.2 }, { 66.8, 2.6 }, { 66.2, 10.4 }, { 66.9, 28.8 }, { 66.4, 41.2 } } do
 			local x = r[1] + (if r[2] > DZ.z then DZ.x - D.HX else 0)
 			z:krzyz(KW[(e + s) % 4 + 1], s * x, Y0, r[2], e, 0.76):krzyz(if e % 2 == 0 then "kepa1" else "kepa2", s * (x + 1.5), Y0, r[2] + 1.6, e, 0.9)
 		end
@@ -539,7 +545,7 @@ local function zagroda(z, i) -- w studach co do joty z LobbyDane: płot kończy 
 	for _, s in { -1, 1 } do
 		local x = if s < 0 then -a else a - 1
 		listwa(x, 1, 1, dl - 2)
-		local n = math.round(dl / 5)
+		local n = math.round(dl / 5.6)
 		for e = 1, n - 1 do slupek(x, 1 + (dl - 3) * e / n) end
 		for _, q in { 0, dl - 1 } do -- narożniki wyższe
 			z:klocek(S.biel, x / P, 0, q / P, 0.5, 3, 0.5, true):klocek(kol, (x - 0.15) / P, 3, (q - 0.15) / P, 0.65, 1, 0.65, true)
@@ -599,6 +605,77 @@ local function brama(z, i) -- słupy i szyld na całą nazwę gracza, na końcac
 		z:mozaika(ODZNAKA, { B = tlo, W = BIEL }, cf * CF(0, -0.5, 0), { gr = 1.2, wyp = if w then "W" else nil })
 	end
 end
+---------------------------------------------------------------- tabliczka przed zagrodą: granatowa tablica w klockach barwy zagrody, na niej liczba zwierzaków, a u właściciela przycisk +1 z ceną
+local TAB = { szer = 9, dol = 1.9, wys = 6, poleX = 8.2, poleY = 5.2 } -- w studach; poleX, poleY: ciemne pole
+TAB.srodek = TAB.dol + TAB.wys / 2
+local function licznik(z, i)
+	local kol, x, y = S["z" .. i], TAB.szer / 2, TAB.srodek
+	for _, s in { -1, 1 } do
+		z:klocek(S.kamien, s * 1.5 - 0.5, 0, -0.5, 1, 1, 1, true)
+		z:pret(S.biel, V3(s * 3, (W + TAB.dol) / 2, 0), V3(1.1, TAB.dol - W, 1.1))
+	end
+	z:klocek(kol, -x / P, TAB.dol / W, -0.125, x / P, TAB.wys / W, 0.5, true):klocek(kol, 0, TAB.dol / W, -0.125, x / P, TAB.wys / W, 0.5, true)
+	z:klocek(kol, -2, (TAB.dol + TAB.wys + 0.05) / W - 1, -0.1, 4, 1, 0.45) -- wypustki u góry
+	for _, s in { -1, 1 } do z:pret(kol, V3(0, y + s * (TAB.wys / 2 - 0.2), -0.425), V3(TAB.szer, 0.4, 0.35)):pret(kol, V3(s * (x - 0.2), y, -0.425), V3(0.4, TAB.wys - 0.8, 0.35)) end
+	z:obszar("mp", CF(0, y - TAB.poleY / 2, -0.3), TAB.poleX, TAB.poleY, NOC)
+end
+-- Co stoi na tablicy, w punktach płótna. Litery są o jedną trzecią wyższe niż w czcionce (płótno rozciąga się na tablicę), bo gracz patrzy na nie z góry i z daleka.
+local PLOTNO = V3(floor(36 * TAB.poleX), floor(36 * TAB.poleY / 1.3), 0)
+M.TABLICA = { srodek = TAB.srodek, w = PLOTNO.X, h = PLOTNO.Y, x = TAB.poleX / PLOTNO.X, y = TAB.poleY / PLOTNO.Y } -- dla podglądu
+local ZNAKI = { ["1"] = 5, ["."] = 3, ["+"] = 7, ["/"] = 5, M = 7, T = 5, E = 5, X = 7 } -- szerokość znaków w pikselach litery, reszta 6 (to samo co w klient/Interfejs/Baza.luau)
+local ZLOTO, GUZIK, SZARY, CZERWIEN = RGB(255, 222, 96), RGB(70, 158, 74), RGB(104, 96, 138), RGB(255, 150, 140)
+local MONETA = Atlas.moneta_m
+local function uklad(d) -- → od spodu: { t = tekst, px, x, y (środek), k = barwa }, { w, h, x, y, k } ramka albo { w, h, x, y, moneta = true }
+	local X, o = PLOTNO.X / 2, {}
+	local function szer(t, px)
+		local n = 0
+		for i = 1, #t do n += ZNAKI[string.sub(t, i, i)] or 6 end
+		return n * px
+	end
+	local trzy = d.moja == true -- trzeci wiersz ma tylko właściciel
+	local pelna = d.miejsca ~= nil and d.ile >= d.miejsca
+	table.insert(o, { t = "PETS", px = 5.5, x = X, y = if trzy then 20 else 36, k = BIEL })
+	table.insert(o, { t = if d.miejsca then d.ile .. "/" .. d.miejsca else tostring(d.ile), px = 9.5, x = X, y = if trzy then 63 else 90, k = if pelna then ZLOTO else BIEL })
+	if trzy and not d.cena then
+		table.insert(o, { t = "MAX", px = 5.5, x = X, y = 118, k = ZLOTO })
+	elseif trzy then
+		local cena = Liczby.skrot(d.cena)
+		local kl, w1, w2 = if d.klawisz then 40 else 0, szer("+1", 5), szer(cena, 5)
+		local x = X - (kl + w1 + 8 + 34 + 5 + w2) / 2
+		table.insert(o, { w = PLOTNO.X - 4, h = 42, x = X, y = 118, k = if d.stac then GUZIK else SZARY })
+		if kl > 0 then
+			table.insert(o, { w = 32, h = 28, x = x + 16, y = 118, k = BIEL })
+			table.insert(o, { t = d.klawisz, px = 4, x = x + 16, y = 118, k = ATRAMENT })
+		end
+		x += kl
+		table.insert(o, { t = "+1", px = 5, x = x + w1 / 2, y = 118, k = BIEL })
+		x += w1 + 8
+		table.insert(o, { w = 34, h = 34 / 1.3, x = x + 17, y = 118, moneta = true })
+		table.insert(o, { t = cena, px = 5, x = x + 39 + w2 / 2, y = 118, k = if d.stac then ZLOTO else CZERWIEN })
+	end
+	return o
+end
+local function napisz(g, o) -- układ → pola na płótnie g; pól jest najwyżej osiem, więc po zmianie powstają od nowa
+	for _, n in g:GetChildren() do n:Destroy() end
+	for i, q in o do
+		local n = Instance.new(if q.t then "TextLabel" elseif q.moneta then "ImageLabel" else "Frame")
+		n.AnchorPoint, n.Position, n.BorderSizePixel, n.ZIndex = Vector2.new(0.5, 0.5), UDim2.fromOffset(q.x, q.y), 0, i
+		if q.t then
+			n.BackgroundTransparency, n.Size = 1, UDim2.fromOffset(PLOTNO.X, 12.5 * q.px)
+			n.FontFace, n.TextSize, n.TextColor3, n.Text = Font.new("rbxassetid://12187371840", Enum.FontWeight.Regular), 10.24 * q.px, q.k, q.t
+			local u = Instance.new("UIPadding") -- jak w Baza.napis: czcionka ma pod literami więcej pustego miejsca niż nad nimi
+			u.PaddingBottom, u.Parent = UDim.new(0.18, 0), n
+		elseif q.moneta then
+			n.BackgroundTransparency, n.Size = 1, UDim2.fromOffset(q.w, q.h)
+			n.ResampleMode, n.Image = Enum.ResamplerMode.Pixelated, Grafiki[MONETA[1]]
+			n.ImageRectOffset, n.ImageRectSize = Vector2.new(MONETA[2], MONETA[3]), Vector2.new(MONETA[4], MONETA[5])
+		else
+			n.Size, n.BackgroundColor3 = UDim2.fromOffset(q.w, q.h), q.k
+		end
+		n.Parent = g
+	end
+end
+
 local LEZY = KAT(pi / 2, 0, 0) -- obrazek leży przodem do góry
 local LAPA_START = { -- duża łapka pod kotkiem na starcie
 	"...WW...WW...",
@@ -728,7 +805,7 @@ function M.nowe(rodzic, okno)
 	local dom = Instance.new("Folder")
 	dom.Name = "Lobby"
 	Swiat.postaw(rodzic)
-	local s = setmetatable({ dom = dom, rodzic = rodzic, ruch = {}, koty = {}, tabl = {}, neony = {}, odlacz = {}, czesci = {}, gui = {}, wzory = {} }, M)
+	local s = setmetatable({ dom = dom, rodzic = rodzic, ruch = {}, koty = {}, tabl = {}, neony = {}, odlacz = {}, czesci = {}, gui = {}, wzory = {}, liczniki = {}, hop = {}, schowek = Instance.new("Folder") }, M)
 	local k = B.klocki(dom, nil, Swiat.lobby, nil, s.wzory)
 	s.kl = k
 	local lista = { cz = k.cz, cf = k.cf, uklad = Swiat.lobby }
@@ -744,9 +821,9 @@ function M.nowe(rodzic, okno)
 	for i = 1, #D.ZAGRODY - 1 do -- w przerwach między zagrodami
 		local x = (D.ZAGRODY[i].cf.X + D.ZAGRODY[i + 1].cf.X) / 2
 		posadz("lampa" .. (i % 6 + 1), x, przodZ + 2, 0, 1.8)
-		local n = floor((ZG.gl - 5) / 5)
+		local n = floor((ZG.gl - 5) / 7)
 		for e = 1, n do
-			if (e + i) % 2 == 0 then posadz("krzaczek", x, przodZ + 2 + 5 * e, i + e, 1.6, waska) else posadz("kwiaty" .. ((i + e) % 4 + 1), x, przodZ + 2 + 5 * e, i, 1.6, waska) end
+			if (e + i) % 2 == 0 then posadz("krzaczek", x, przodZ + 1 + 7 * e, i + e, 1.6, waska) else posadz("kwiaty" .. ((i + e) % 4 + 1), x, przodZ + 1 + 7 * e, i, 1.6, waska) end
 		end
 		posadz(if i % 2 == 0 then "choinka" else "drzewo", x, tylZ + 3, i, 3.6, 0.58)
 	end
@@ -754,17 +831,17 @@ function M.nowe(rodzic, okno)
 		-- przy ścianach; dosunięte do muru, bo kotek dochodzi 3 study od niego; krzaki chowają w nim tył
 		local obok = if x > 0 then 3 else 0
 		posadz("lampa" .. 1 + obok, x * 71.9, -12.4, 0, 1.8) -- dalej od buta na daszku
-		for i, z in { 4, 22, 40 } do
+		for i, z in { 4, 21, 38, 55 } do
 			posadz("lampa" .. (i + 1 + obok) % 6 + 1, x * (DZ.x - 1.1), z + 0.1, 0, 1.8)
-			if i < 3 then
+			if i < 4 then
 				local a, b = "krzak", "kwiaty" .. ((if i % 2 == 0 then i else i + 1) % 4 + 1)
 				if i % 2 == 0 then a, b = b, a end
 				posadz(a, x * (DZ.x + (if a == "krzak" then 1.3 else -1)), z + 6.15, i, 2.6)
 				posadz(b, x * (DZ.x + (if b == "krzak" then 1.3 else -1)), z + 12.15, i + 1, 2.6)
 			end
 		end
-		for e = 1, floor(ZG.gl / 6) do
-			posadz(if e % 2 == 0 then "krzaczek" else "kwiaty" .. (e // 2 % 4 + 1), x * (DZ.x - 1.5), przodZ + 6 * e - 3, e, 1.6, 0.7)
+		for e = 1, floor(ZG.gl / 8) do
+			posadz(if e % 2 == 0 then "krzaczek" else "kwiaty" .. (e // 2 % 4 + 1), x * (DZ.x - 1.5), przodZ + 8 * e - 3, e, 1.6, 0.7)
 		end
 		-- za sklepami: tu nikt nie wchodzi
 		for i, q in { { 70, -42.2, "choinka" }, { 50, -45, "drzewo" } } do posadz(q[3], x * q[1], q[2], i, 5) end
@@ -792,7 +869,7 @@ function M.nowe(rodzic, okno)
 	for _, g in D.ZAGRODY do table.insert(cienie, { g.cf, g.szer / 2, g.gl / 2, 2.6, 0.24 }) end
 	for _, x in { -1, 1 } do -- ściany
 		table.insert(cienie, { CF(x * (D.HX + 10), 0, DZ.z - 50), 10, 50, 4, 0.34 })
-		table.insert(cienie, { CF(x * (DZ.x + 10), 0, DZ.z + 60), 10, 60, 4, 0.34 })
+		table.insert(cienie, { CF(x * (DZ.x + 10), 0, (DZ.z + D.TYL) / 2), 10, (D.TYL - DZ.z) / 2, 4, 0.34 })
 	end
 
 	-- wzory
@@ -820,6 +897,7 @@ function M.nowe(rodzic, okno)
 	for i = 1, #D.ZAGRODY do
 		wz("zagroda" .. i, function(z) zagroda(z, i) end, { cien = { 0.88, 1, 2.5 } })
 		wz("brama" .. i, function(z) brama(z, i) end, { cien = { 1, 1, 1 }, dno = true })
+		wz("licznik" .. i, function(z) licznik(z, i) end, { cien = { 0.9, 1, 2 }, dno = true })
 	end
 	local OBRECZ = { cien = { 1, 1, 1 }, barwy = { obrecz = { RGB(220, 165, 90), NEON } } }
 	for id, st in STROJE do wz("krag_" .. id, function(z) krag(z, st.kol, LAPA, D.SKLEPY[id].r) end, OBRECZ) end -- łapa palcami ku ladzie
@@ -851,7 +929,7 @@ function M.nowe(rodzic, okno)
 	for _, x in { -1, 1 } do
 		for i = 0, 1 do sciana(x * D.HX, WEJSCIE + 10 + 20 * i, x * pi / 2, i + (if x > 0 then 1 else 0), false) end
 		for i = 0, math.ceil((DZ.x - D.HX) / 20) - 1 do sciana(x * (D.HX + 10 + 20 * i), DZ.z, pi, i, true) end -- uskok: stąd korytarz jest szerszy; koniec ostatniego odcinka chowa się za ścianą boczną
-		for i = 0, 5 do sciana(x * DZ.x, DZ.z + 10 + 20 * i, x * pi / 2, i + (if x > 0 then 1 else 0), false) end -- ostatni wystaje za tylną ścianę, tam nikt nie zagląda
+		for i = 0, math.ceil((D.TYL - DZ.z) / 20) - 1 do sciana(x * DZ.x, DZ.z + 10 + 20 * i, x * pi / 2, i + (if x > 0 then 1 else 0), false) end -- ostatni wystaje za tylną ścianę, tam nikt nie zagląda
 		for _, bp in { V3(x * (D.HX + 1), 0, DZ.z - 0.9), V3(x * (DZ.x + 1), 0, D.TYL + 0.9) } do -- cofnięte o włos: inaczej ich ściany leżą w płaszczyźnie kwiatka z muru
 			Swiat.zaslona(daj("baszta", CF(bp)).cz, { { bp - V3(4.3, 0, 4.3), bp + V3(4.3, 17, 4.3) } })
 		end
@@ -905,6 +983,21 @@ function M.nowe(rodzic, okno)
 		local bryly = { { tp + V3(-POL_SZYLDU, 5, -1.8), tp + V3(POL_SZYLDU, 15.8, 1.8) } } -- od wysokości 5: tędy patrzy kamera na głowę kotka stojącego tuż przed bramą
 		for _, x in { -we - 2, we } do table.insert(bryly, { tp + V3(x - 0.5, 0, -1.6), tp + V3(x + 2.5, 7.5, 1.6) }) end
 		Swiat.zaslona(cz, bryly, { s.tabl[i][1].Parent, s.tabl[i][2].Parent })
+		-- tabliczka z liczbą: poza porcjami okna świata (jak krąg), bo pojawia się i znika razem z właścicielem zagrody
+		local lc = z.licznik
+		local l = { od = #k.cz + 1, cz = daj("licznik" .. i, lc).cz, baza = {}, cf = lc, kol = BARWY_ZAGROD[i] }
+		local lt = k.b(V3(TAB.poleX, TAB.poleY, 0.1), ATRAMENT, lc * CF(0, TAB.srodek, -0.3), nil, nil, 1)
+		local g = Instance.new("SurfaceGui")
+		g.Face, g.SizingMode, g.CanvasSize, g.LightInfluence, g.Parent = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(PLOTNO.X, PLOTNO.Y), 0, lt
+		l.gui, l.wsz = g, table.clone(l.cz)
+		table.insert(l.wsz, lt)
+		for e, p in l.wsz do
+			l.baza[e] = { roz = p.Size, cf = lc:ToObjectSpace(k.cf[l.od + e - 1]) }
+			p.Parent = s.schowek
+		end
+		s.liczniki[i] = l
+		z.kolLicznika.nie = true
+		Swiat.zaslona(l.cz, { { lc.Position + V3(-TAB.szer / 2, 2.6, -0.8), lc.Position + V3(TAB.szer / 2, TAB.dol + TAB.wys + 0.4, 0.8) } }, { g })
 		s:tabliczka(i, nil)
 	end
 	local WYSOKIE = { drzewo = { 1.6, 5.6, 6.4, 16 }, sad = { 1.6, 5.6, 6.4, 16 }, wisnia = { 1.6, 7.9, 6.6, 18.5 }, choinka = { 1.6, 5.6, 6.4, 20.8 } } -- r1, h1, r2, h2
@@ -930,17 +1023,17 @@ function M.nowe(rodzic, okno)
 	table.insert(s.neony, { p = s.krag.o.obrecz, f = 0 })
 
 	-- dookoła: pagórki z drzewami za ścianami, chmury, balony
-	for i, q in { { -152, 52, 1 }, { -128, -38, 2 }, { 154, 34, 2 }, { 126, -38, 1 }, { -86, 148, 2 }, { 18, 156, 1 }, { 112, 147, 2 } } do
+	for i, q in { { -152, 52, 1 }, { -128, -38, 2 }, { 154, 34, 2 }, { 126, -38, 1 }, { -86, D.TYL + 38, 2 }, { 18, D.TYL + 46, 1 }, { 112, D.TYL + 37, 2 } } do
 		Mi.oddech()
 		local cf = CF(q[1], -8 + 4 * (i % 2), q[2] + 0.1 * i) * KAT(0, i * pi / 2, 0) -- 0.1: ściana pagórka nie wypada w płaszczyźnie brzegu ziemi
 		daj("pagorek" .. q[3], cf)
 		daj(({ "drzewo", "choinka", "sad" })[i % 3 + 1], cf * CF(if i % 2 == 0 then 2.1 else -2.1, 23.9, 2.1))
 		daj(({ "choinka", "sad", "drzewo" })[i % 3 + 1], cf * CF(if i % 2 == 0 then -13.9 else 13.9, 15.9, -1.9))
 	end
-	for i, q in { { -156, 40, 74, 2 }, { 160, 46, 30, 2 }, { -72, 52, 174, 2.5 }, { 78, 44, 180, 2.5 }, { -188, 62, -20, 2.5 }, { 192, 66, -60, 2.5 }, { 4, 70, 210, 3 } } do
+	for i, q in { { -156, 40, 74, 2 }, { 160, 46, 30, 2 }, { -72, 52, D.TYL + 64, 2.5 }, { 78, 44, D.TYL + 70, 2.5 }, { -188, 62, -20, 2.5 }, { 192, 66, -60, 2.5 }, { 4, 70, D.TYL + 100, 3 } } do
 		daj("chmura", CF(q[1], q[2], q[3]) * KAT(0, floor(i % 4) * pi / 2, 0), q[4])
 	end
-	for i, q in { { -58, 34, 138 }, { 140, 40, 76 } } do
+	for i, q in { { -58, 34, D.TYL + 28 }, { 140, 40, 76 } } do
 		local bc = CF(q[1], q[2], q[3])
 		rusza(daj("balon", bc), function(t) return bc * CF(0, 1.6 * sin(t * 0.5 + i * 2), 0) * KAT(0, t * 0.08, 0) end)
 	end
@@ -963,6 +1056,7 @@ end
 function M:tabliczka(nr, tekst) -- nil: wolna zagroda
 	-- litery są szerokie, więc długa nazwa dostaje niższe płótno rozciągnięte na całą tablicę i jej litery są wyższe
 	local napis = tekst or "FREE SPOT"
+	if not tekst then self:licznik(nr, nil) end
 	local ile = math.clamp((utf8.len(napis) or #napis) / 11, 1, 1.8)
 	for _, n in self.tabl[nr] do
 		local g = n.Parent
@@ -970,6 +1064,84 @@ function M:tabliczka(nr, tekst) -- nil: wolna zagroda
 		n.Size, n.Text = UDim2.fromScale(0.94, 1.3), napis -- wyższe niż tablica: ta czcionka ma nad i pod literami dużo pustego miejsca
 		n.TextTransparency = if tekst then 0 else 0.45
 	end
+end
+function M:licznik(nr, d)
+	local l = self.liczniki[nr]
+	if not l then return end
+	local stare = l.d
+	l.d = d
+	D.ZAGRODY[nr].kolLicznika.nie = d == nil
+	if not d then
+		if stare then
+			self:_koniecHopsa(nr)
+			for _, p in l.wsz do p.Parent = self.schowek end
+		end
+		return
+	end
+	if stare and stare.ile == d.ile and stare.miejsca == d.miejsca and stare.cena == d.cena and stare.stac == d.stac and stare.klawisz == d.klawisz and stare.moja == d.moja then return end
+	self:_koniecHopsa(nr)
+	l.uklad = uklad(d)
+	napisz(l.gui, l.uklad)
+	if not stare then
+		for _, p in l.wsz do p.Parent = self.dom end
+	elseif stare.miejsca and d.miejsca and d.miejsca > stare.miejsca then
+		self:_hopsa(nr, 1) -- kupione miejsce
+	elseif stare.ile ~= d.ile then
+		self:_hopsa(nr, 0.35)
+	end
+end
+-- tabliczka podskakuje; po zakupie (sila = 1) błyska i strzelają z niej kostki
+function M:_hopsa(nr, sila)
+	local l, h = self.liczniki[nr], { t = 0, sila = sila, k = {} }
+	if sila == 1 then
+		h.blysk = Instance.new("Frame")
+		h.blysk.Size, h.blysk.BackgroundColor3, h.blysk.BorderSizePixel, h.blysk.ZIndex, h.blysk.Parent = UDim2.fromScale(1, 1), SWIATLO, 0, 20, l.gui
+		for i = 1, 16 do
+			local p = Instance.new("Part")
+			p.Name, p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = "Kostka", true, false, false, false, false
+			p.Color, p.Material = if i % 3 == 0 then BIEL elseif i % 3 == 1 then SWIATLO else l.kol, if i % 3 == 1 then NEON else B.GLAD
+			local x = (i - 8.5) / 7.5
+			table.insert(h.k, { p = p, od = V3(3.6 * x, TAB.dol + TAB.wys, -0.6), v = V3(7 * x + 2 * los(i, 1, 1) - 1, 10 + 7 * los(i, 2, 5), -1 - 5 * los(i, 3, 2)), o = 4 + 6 * los(i, 4, 3), m = 0.4 + 0.35 * los(i, 5, 7) })
+			p.Parent = self.dom
+		end
+	end
+	self.hop[nr] = h
+	self:_krokHopsa(nr, h, 0)
+end
+function M:_koniecHopsa(nr)
+	local h = self.hop[nr]
+	if not h then return end
+	self.hop[nr] = nil
+	for _, q in h.k do q.p:Destroy() end
+	if h.blysk then h.blysk:Destroy() end
+	self:_ulozLicznik(self.liczniki[nr], 0, 0, 1)
+end
+function M:_ulozLicznik(l, y, kat, sk) -- podskok w studach, przechył, powiększenie; 0, 0, 1 to dokładnie zwykłe miejsce
+	local C = Swiat.lobby() * l.cf * CF(0, y, 0) * KAT(0, 0, kat)
+	for i, p in l.wsz do
+		local b = l.baza[i]
+		p.Size, p.CFrame = b.roz * sk, C * (b.cf.Rotation + b.cf.Position * sk)
+	end
+end
+function M:_krokHopsa(nr, h, dt)
+	h.t += dt
+	local u, l = h.t / (if h.sila == 1 then 0.75 else 0.35), self.liczniki[nr]
+	if u < 1 then
+		local g, f = (1 - u) * h.sila, abs(sin(2 * pi * u))
+		self:_ulozLicznik(l, 1.5 * g * f, 0.10 * g * sin(4 * pi * u), 1 + 0.14 * g * f)
+	elseif not h.stoi then
+		h.stoi = true
+		self:_ulozLicznik(l, 0, 0, 1)
+	end
+	if h.blysk then h.blysk.BackgroundTransparency = min(1, 0.1 + h.t / 0.3) end
+	local C = Swiat.lobby() * l.cf
+	for _, q in h.k do
+		local p = q.od + q.v * h.t - V3(0, 17 * h.t * h.t, 0)
+		local m = q.m * math.clamp((1.1 - h.t) / 0.35, 0.05, 1)
+		q.p.Size = V3(m, m, m)
+		q.p.CFrame = C * CF(p.X, max(p.Y, m / 2), p.Z) * KAT(q.o * h.t, q.o * h.t * 0.7, 0)
+	end
+	if u >= 1 and (#h.k == 0 or h.t > 1.1) then self:_koniecHopsa(nr) end
 end
 function M:mojaZagroda(nr) -- krąg widzi tylko właściciel, bo lobby rysuje każdy u siebie
 	local z = nr and D.ZAGRODY[nr]
@@ -998,6 +1170,7 @@ function M:ustaw(t, dt, stan)
 	self.t = t
 	if not self.jest or not Swiat.stoi(0) or not Swiat.blisko(WEJSCIE, D.TYL) then return end
 	self:_ruchy()
+	for nr, h in table.clone(self.hop) do self:_krokHopsa(nr, h, dt or 1 / 60) end
 	for _, n in self.neony do n.p.Transparency = 0.02 + 0.45 * (0.5 + 0.5 * sin(t * 3 + n.f)) end
 	for _, k in self.koty do Sprzedawcy.ustaw(k, t, dt or 1 / 60, stan and stan.gracz or Swiat.p) end
 end
@@ -1010,6 +1183,7 @@ function M:usun()
 	self.jest = false
 	for _, f in self.odlacz do f() end
 	for _, p in self.krag.o.cz do p:Destroy() end
+	self.schowek:Destroy() -- tabliczki wolnych zagród
 	self.kl.zwolnij()
 	self.dom:Destroy()
 	Swiat.sprzataj()

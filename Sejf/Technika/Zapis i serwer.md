@@ -9,5 +9,9 @@ tags: [technika]
 - Zapis w DataStore z UserId w kluczu. Prototyp otwierany z pliku nie ma DataStore, więc postęp żyje tylko do końca sesji.
 - Nazwy akcji i pola stanu: [[Umowa agentów]].
 
+- **Stare zapisy** dostają poziom przeliczony na nowy pasek; nikt nie traci poziomu (`Zapis.WERSJA = 2`).
+- **Zakupy za Robux** (`serwer/Zakupy.luau`): kule i numer paragonu zapisują się razem, a Roblox słyszy „przyznane” dopiero po udanym zapisie. Ten sam paragon drugi raz niczego nie daje. Bez działającego zapisu prawdziwych zakupów nie przyjmujemy. Testy: `python -B narzedzia/balans/uruchom.py testy_zakupow`.
+- **Kolejka zapisu** trzyma ściśle kolejność próśb. Wcześniej szybkie wyjście i powrót mogły nadpisać świeży zakup.
+
 ## Kiedy zapis zacznie działać
 Dopiero po umieszczeniu gry na Roblox jako osobnego miejsca. To wymaga osobnej zgody Pawła.

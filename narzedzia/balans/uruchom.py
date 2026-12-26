@@ -3,6 +3,7 @@
 """Uruchamia poza Studio prawdziwe moduły gry (Katalog, Wzory, serwer) razem ze skryptem próby.
 
 python -B narzedzia/balans/uruchom.py testy
+python -B narzedzia/balans/uruchom.py testy_zakupow      # sklep za Robux: paragony, przepustki, kraje, kule; na prawdziwym Siec.luau z udawanym Robloxem
 python -B narzedzia/balans/uruchom.py symulacja [tempo] [ile_gier] [godziny]   # kiedy co wypada u rozsądnego gracza, od startu po ostatnią krainę
 python -B narzedzia/balans/uruchom.py symulacja style    # porównanie stylów gry (trening, bez butów, bez zagrody…)
 python -B narzedzia/balans/uruchom.py symulacja proby    # ile daje trafianie w próby przy bramce
@@ -13,7 +14,7 @@ TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(TU))
 from gdzie_luau import luau  # noqa: E402
 ZR = os.path.join(os.path.dirname(os.path.dirname(TU)), "zrodla")
-MODULY = [("Crycket", "wspolne", ("Katalog", "Liczby", "Wzory")), ("Serwer", "serwer", ("Stan", "Akcje", "Zapis", "Publiczne"))]
+MODULY = [("Crycket", "wspolne", ("Katalog", "Liczby", "Wzory", "Oferta")), ("Serwer", "serwer", ("Stan", "Akcje", "Zapis", "Publiczne", "Zakupy", "Siec"))]
 
 
 def main():

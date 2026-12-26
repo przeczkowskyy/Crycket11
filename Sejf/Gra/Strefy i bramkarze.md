@@ -16,6 +16,7 @@ tags: [gra, strefy]
 Podział bramkarzy, mnożniki i liczba obrońców to `propozycja` agenta. Od Pawła: trzy strefy na start, pierwszy bramkarz łatwy i bez skilla, wymagana siła nad głową, a od 26.12.2026 trzy nowe krainy, każda z bramkarzem, który ma własny skill ([[Polecenie Pawła – duży update 26.12.2026]]).
 
 - Gol pada zawsze, gdy siła strzału dorównuje sile bramkarza. Bez losowania.
+- **Boiska od 26.12.2026 są większe** ([[Polecenie Pawła – pasek exp i większe boiska 26.12.2026]]): 64 × 107 studów zamiast 52 × 91, bramka 16 zamiast 12,4. Wymiary: `BoiskoDane.luau`.
 - Pasy leżą jeden za drugim. Można przejść dalej bez pokonania bramkarza; nad przejściem widać nazwę i siłę następnego.
 - Wymagana siła jest przyklejona nad bramkarzem: zielona, gdy gracz da radę, czerwona, gdy nie.
 - Piłka, bramkarz i obrońcy są tylko dla gracza. Kotki innych graczy widać na placu i na pasach.

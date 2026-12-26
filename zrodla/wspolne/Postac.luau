@@ -75,11 +75,17 @@ function P:_reka(R, n, przod, bok, lok, wyd)
 	R[n .. "Hand"] = R[n .. "LowerArm"] * CF(0, -0.45 * wyd, 0) * self:_od(n .. "LowerArm", n .. "Hand") * KAT(rad(lok * 0.15), 0, 0)
 end
 -- udo i goleń do kostki `st` (odwrotna kinematyka)
-function P:_noga(R, n, st)
+function P:_noga(R, n, st, roz) -- roz: najwyżej tyle razy noga może się rysunkowo wydłużyć, żeby dosięgnąć (ruletka)
 	local K, bio = self.k, R.LowerTorso
 	local H = (bio * self:_od("LowerTorso", n .. "UpperLeg")).Position
 	local d = st - H
 	local U, G = UDO * K, GOLEN * K
+	if roz then
+		local x = math.clamp(d.Magnitude / (0.97 * (U + G)), 1, roz)
+		U, G = U * x, G * x
+		self.nogi = self.nogi or {}
+		self.nogi[n .. "UpperLeg"], self.nogi[n .. "LowerLeg"] = x, x
+	end
 	local dl = math.clamp(d.Magnitude, 0.15 * K, U + G - 0.004)
 	local e = d.Unit
 	st = H + e * dl
@@ -224,6 +230,7 @@ end
 
 -- s.t czas (s), s.dt; s.bieg 0–1 siła biegu; s.faza faza kroku (rad); s.stopa 0–1 dreptanie przy piłce w miejscu;
 -- s.skret −1…1 pochylenie w zakręcie; s.bok −1…1 krok w bok (bramkarz); s.skok wysokość; s.zamach 0–1 zamach prawą nogą, s.kop 0–1 kopnięcie;
+-- s.ruletka = { w = 0–1, p = środek piłki w świecie, r = jej promień, lapa = "Right"|"Left", strona = 1 w lewo, −1 w prawo }: obrót z łapą na piłce (sam kąt daje `cf`);
 -- s.radosc, s.smutek, s.broni, s.trzyma 0–1 pozy; s.wzrok kąt głowy w poziomie (rad); s.ped wektor prędkości w świecie (szalik)
 function P:ustaw(cf, s)
 	local K, t = self.k, s.t
@@ -231,14 +238,17 @@ function P:ustaw(cf, s)
 	local ra, sm, dr, sk = s.radosc or 0, s.smutek or 0, s.stopa or 0, s.skok or 0
 	local za, ko, tr = s.zamach or 0, s.kop or 0, s.trzyma or 0
 	local bok = s.bok or 0
-	local spok = 1 - max(b, ra)
+	local rul = s.ruletka
+	local rw, rs = if rul then rul.w else 0, if rul then rul.strona else 1
+	local spok = 1 - max(b, ra, rw)
 	local od = sin(t * 2.6)
 	local kucki = 0.10 * br + 0.10 * za + 0.06 * dr * abs(cos(a)) + (s.kuca or 0)
 	local sklon = s.sklon or 0
-	local wys = 1.12 - kucki + 0.02 * od * spok + b * 0.13 * abs(sin(a)) + 0.05 * abs(bok) * abs(sin(a))
-	local pochyl = 5 + 13 * b + 10 * br - 16 * za + 6 * ko + 10 * sm - 8 * ra + sklon
+	local wys = 1.12 + 0.30 * rw - kucki + 0.02 * od * spok + b * 0.13 * abs(sin(a)) + 0.05 * abs(bok) * abs(sin(a))
+	local pochyl = 5 + 13 * b + 10 * br - 16 * za + 6 * ko + 10 * sm - 8 * ra + sklon - 9 * rw
 	local barki = 11 * b * cos(a) + 26 * za - 30 * ko + 4 * br * sin(t * 3.1)
-	local mied = cf * CF(0.10 * bok * sin(a) + 0.07 * dr * cos(a), wys + sk, 0.010 * sklon) * KAT(0, rad(-7 * b * cos(a)), rad(-9 * (s.skret or 0) - 6 * bok)) * KAT(rad(-pochyl * 0.35), 0, 0)
+	local mied = cf * CF(0.10 * bok * sin(a) + 0.07 * dr * cos(a), wys + sk, 0.010 * sklon) * KAT(0, rad(-7 * b * cos(a)), rad(-9 * (s.skret or 0) - 6 * bok + 13 * rs * rw)) * KAT(rad(-pochyl * 0.35), 0, 0)
+	barki += 20 * rs * rw -- ramiona prowadzą obrót
 	local R = { LowerTorso = mied }
 	R.UpperTorso = mied * self:_od("LowerTorso", "UpperTorso") * KAT(rad(-pochyl * 0.75), rad(barki), 0) * CF(0, 0.015 * od, 0)
 	local wzrok = math.clamp(math.deg(s.wzrok or 0), -55, 55)
@@ -256,6 +266,7 @@ function P:ustaw(cf, s)
 		p, q, l = mix(p, 6, sm), mix(q, 8, sm), mix(l, 10, sm)
 		p, q = mix(p, if i == 1 then -46 else 40, max(za, ko)), mix(q, 60, max(za, ko))
 		p, q, l = mix(p, 34 + 2 * od, tr), mix(q, -10, tr), mix(l, 58, tr) -- trzyma coś przed sobą
+		p, q, l = mix(p, 16, rw), mix(q, 80, rw), mix(l, 18, rw) -- w obrocie łapki szeroko, dla równowagi
 		self:_reka(R, n, p, q, l, 0)
 	end
 	local czy, nie = s.czyta or 0, s.niesie or 0
@@ -266,7 +277,7 @@ function P:ustaw(cf, s)
 		local z = if i == 1 then 1 else -1
 		R[n] = R.Head * self:_od("Head", n) * KAT(rad(-14 * b - 20 * sm + 2.5 * sin(t * 6 + i) + 5 * b * sin(2 * a)), 0, rad(z * (3 * sin(t * 4.7 + i * 2) + 8 * sm)))
 	end
-	R.Tail = R.LowerTorso * self:_od("LowerTorso", "Tail") * KAT(rad(6 * sin(t * 4) + 16 * b), rad(16 * sin(t * 4 + 0.6) + 12 * ra * sin(t * 15) + OGON_KSIAZKA * nie), 0)
+	R.Tail = R.LowerTorso * self:_od("LowerTorso", "Tail") * KAT(rad(6 * sin(t * 4) + 16 * b), rad(16 * sin(t * 4 + 0.6) + 12 * ra * sin(t * 15) + OGON_KSIAZKA * nie - 42 * rs * rw), 0)
 	R.TailTip = R.Tail * self:_od("Tail", "TailTip") * KAT(rad(9 * sin(t * 4 - 0.7)), 0, rad(12 * sin(t * 4 - 0.4)))
 	-- stopy: w biegu elipsa, przy piłce małe tupnięcia, w kopnięciu prawa noga idzie daleko w tył i w przód
 	for i, n in { "Right", "Left" } do
@@ -280,12 +291,25 @@ function P:ustaw(cf, s)
 			przod, wys0 = mix(przod, 1.25, ko), mix(wys0, 0.85, ko)
 		end
 		local st = cf * V3(szer, wys0 + sk * 0.92, -przod)
+		local naPilce = if rw > 0 and rul.lapa == n then rw else 0
+		if naPilce > 0 then -- łapa leży na wierzchu piłki, bliżej kotka
+			local d = (cf.Position - rul.p) * V3(1, 0, 1)
+			d = if d.Magnitude > 0.05 then d.Unit else -cf.LookVector
+			st = st:Lerp(rul.p + (d * 0.50 + Y * 0.87) * (rul.r + 0.16), naPilce)
+		end
 		local kol
-		st, kol = self:_noga(R, n, st)
+		st, kol = self:_noga(R, n, st, if rw > 0 then 1.7 else nil)
 		local palce = -26 * min(1, max(0, wys0 - 0.29) * 1.4 + sk) * (if i == 1 then 1 - ko else 1) + (if i == 1 then 30 * ko else 0)
-		R[n .. "Foot"] = CFrame.lookAlong(st, cf.LookVector) * KAT(0, rad(-z * (6 + 10 * br)), 0) * KAT(rad(palce), 0, 0)
+		R[n .. "Foot"] = CFrame.lookAlong(st, cf.LookVector) * KAT(0, rad(-z * (6 + 10 * br)), 0) * KAT(rad(mix(palce, 14, naPilce)), 0, 0)
 	end
 	for _, c in self.cz do c.m.CFrame = R[c.k] or R.Head end
+	if self.nogi then
+		for _, c in self.cz do
+			local x = self.nogi[c.k]
+			if x then c.m.Size = V3(c.b.X, c.b.Y * (if rw > 0 then x else 1), c.b.Z) end
+		end
+		if rw <= 0 then self.nogi = nil end -- nogi znów zwykłe
+	end
 	-- oczy: mruganie, roześmiane po golu
 	if t > self.mrug + 0.16 then self.mrug = t + 1.6 + 2.6 * math.random() end
 	local m = max(1 - abs(t - self.mrug - 0.08) / 0.08, 0)

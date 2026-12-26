@@ -16,13 +16,13 @@ B, LUAU = os.path.join(C11, "zrodla"), luau()
 ATLAS = "85606399906873"  # obraz placu, który podmienia atlas.png z --wariant
 KAMERY = {
     "start": "0,12,30:0,4.2,6:50",            # to widzi gracz zaraz po wejściu (na łąkę)
-    "zagrody": "-12,12,10:-12,4.2,34:50",     # gracz przed zagrodą nr 3
+    "zagrody": "-12,12,22:-12,4.2,46:50",     # gracz przed zagrodą nr 3
     "notatniki": "30,12,4:30,4.2,-20:50",     # gracz przed sklepem z notatnikami i pomnikiem
     "sklepy": "-42,12,4:-42,4.2,-20:50",      # gracz przed butami i bramkami
-    "blisko": "-22,5,27:-12,4,43:50",         # z bliska: brama, płot, latarnia, trawa
+    "blisko": "-34,6,40:-27,4,56:50",         # z bliska: tabliczka, brama, płot, latarnia, trawa
     "pomnik": "52,10,-9:59.5,11,-30:50",      # rzeźba kota z bliska
     "zlaki": "0,12,-98:0,4.2,-74:50",         # z łąki na plac: czy z daleka się nie mieni
-    "gora": "0,64,98:0,0,2:55",               # całość z góry
+    "gora": "0,72,116:0,0,14:55",             # całość z góry
 }
 a = sys.argv[1:]
 if len(a) < 2: sys.exit(__doc__)
@@ -49,7 +49,7 @@ def dodaj(nazwa, zr):
     s = s.replace("script.Parent.Parent.", "script.Parent.").replace('game:GetService("ReplicatedStorage")', "nil")
     out.append('MOD["%s"] = function(script)\n%s\nend' % (nazwa, s))
 PLIKI = {n: "pojedynek/Wspolne/" + n for n in ("Klocki", "Siatki", "Cegielki", "Bramka")}
-PLIKI |= {n: "wspolne/" + n for n in ("BoiskoDane", "LobbyDane", "Nieba", "Swiat", "Postac", "Katalog", "Liczby", "Mieszanka", "MieszankaAtlas", "MieszankaAtlasLaka", "Boisko", "Sprzedawcy", "Lobby")}
+PLIKI |= {n: "wspolne/" + n for n in ("BoiskoDane", "LobbyDane", "Nieba", "Swiat", "Postac", "Katalog", "Liczby", "Atlas", "Grafiki", "Mieszanka", "MieszankaAtlas", "MieszankaAtlasLaka", "Boisko", "Sprzedawcy", "Lobby")}
 PLIKI |= {n: "wspolne/Strefy/" + n for n in ("Bryly", "Czesci", "trawa")}
 PLIKI["DaneKota"] = "pojedynek/Ataki/zwykly/DaneKota"
 moje = {f[:-5]: os.path.join(fol, f) for f in sorted(os.listdir(fol)) if f.endswith(".luau")} if fol else {}
@@ -88,6 +88,7 @@ if %s then
 end
 s:mojaZagroda(3)
 s:tabliczka(3, "PLAYER")
+s:licznik(3, { ile = 7, miejsca = 12, cena = 5e5, stac = true, klawisz = "E", moja = true })
 s:ustaw(1, 1 / 60, { gracz = D.START })
 local dane = require({ _mod = "DaneKota" })
 local kot = Postac.nowa({ kosci = dane.kosci, siatki = dane.siatki, barwy = dane.barwy }, swiat, false)

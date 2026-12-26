@@ -1,10 +1,11 @@
 -- Udawany gracz: biega po boisku z piłką, aż uzbiera pełne szczęście (droga ze strefy), i ucieka obrońcom. Ruch i piłka liczą się jak w pętli gry.
+-- Ruletka (`obrot`): nil, „wyczucie” (wciska ją, gdy zobaczy zapowiedź wślizgu: opóźnienie jak przy skręcaniu i 0–0,15 s zwłoki, co szóstą przegapia) albo „spam” (wciska, gdy tylko się odnowi).
 -- Trzy rodzaje: „omija” (widzi z opóźnieniem 0,22 s i skręca), „wolny” (opóźnienie 0,38 s, co trzeci znak przegapia), „prosto” (kręci kółka i na nic nie patrzy).
 local SZER, PRZOD, TYL, RP = 26, -22, 58, 0.9
 local sin, cos, max, min, exp, abs, sqrt, pi = math.sin, math.cos, math.max, math.min, math.exp, math.abs, math.sqrt, math.pi
 local function dal(x, z) return sqrt(x * x + z * z) end
 
-local function proba(strefa, szyb, kto, ziarno)
+local function proba(strefa, szyb, kto, ziarno, obrot)
 	local S = K.wg.STREFY[strefa]
 	local rng = ziarno * 7919 + 17
 	local function los() rng = (rng * 1103515245 + 12345) % 2147483648 return rng / 2147483648 end
@@ -18,6 +19,10 @@ local function proba(strefa, szyb, kto, ziarno)
 	local opoz = if kto == "omija" then 13 else 23
 	local przegapia, bylZnak, decyzja = false, false, 0
 	local kolo = if los() < 0.5 then 1 else -1
+	local rul, unikow, obrotow, wcisnij, widzialZnak = R.nowa(K.RULETKA), 0, 0, nil, false
+	local rngR = ziarno * 104729 + 71 -- osobne losy, żeby gracz bez ruletki miał dokładnie te same próby co dawniej
+	local function losR() rngR = (rngR * 1103515245 + 12345) % 2147483648 return rngR / 2147483648 end
+	local moze = 0 -- ile drogi uznałby serwer
 	while t < 150 do
 		t += DT
 		-- co widzi gracz: obraz sprzed `opoz` klatek
@@ -74,8 +79,33 @@ local function proba(strefa, szyb, kto, ziarno)
 			end
 			chx, chz = cos(kier), sin(kier)
 		end
-		local x = 1 - exp(-DT * 9)
-		vx, vz = vx + (chx * szyb - vx) * x, vz + (chz * szyb - vz) * x
+		local sz, tempo = szyb, 9
+		if obrot then
+			if obrot == "spam" then wcisnij = t
+			else
+				local znak = false
+				for _, k in W do if k.s == "znak" then znak = true end end
+				if znak and not widzialZnak and losR() > 1 / 6 then wcisnij = t + 0.15 * losR() end
+				widzialZnak = znak
+			end
+			if wcisnij and t >= wcisnij then
+				if ma and t > 1.5 and rul:gotowa() then
+					local m = max(0.1, dal(chx, chz))
+					local a = (math.atan2(-(bx - px), -(bz - pz)) - kat + pi) % (2 * pi) - pi
+					rul:start(chx / m, chz / m, if losR() < 0.5 then 1 else -1, a, dal(bx - px, bz - pz), by)
+					obrotow += 1
+				end
+				wcisnij = nil
+			end
+			if rul.trwa and not ma then rul:przerwij() end
+			rul:krok(DT)
+			if rul.trwa then
+				chx, chz = rul:kierunek(DT, chx, chz)
+				sz, tempo = szyb * K.RULETKA.szybkosc, 14
+			end
+		end
+		local x = 1 - exp(-DT * tempo)
+		vx, vz = vx + (chx * sz - vx) * x, vz + (chz * sz - vz) * x
 		px, pz = math.clamp(px + vx * DT, -SZER + 1.4, SZER - 1.4), math.clamp(pz + vz * DT, PRZOD, TYL - 2)
 		local pred = dal(vx, vz)
 		-- piłka jak w pętli gry
@@ -86,7 +116,14 @@ local function proba(strefa, szyb, kto, ziarno)
 		end
 		local fx, fz = -sin(kat), -cos(kat)
 		faza += pred / (4.4 * max(1, pred / 24)) * 2 * pi * DT
-		if ma then
+		moze += szyb * max(1, szyb / K.GRACZ.szybkosc) ^ (K.PED - 1) * DT
+		if ma and rul.trwa then
+			local a, d, y = rul:pilka()
+			a += kat + rul.obrot
+			bx, by, bz = px - sin(a) * d, y, pz - cos(a) * d
+			pred = min(pred, szyb)
+			droga += pred * max(1, pred / K.GRACZ.szybkosc) ^ (K.PED - 1) * DT
+		elseif ma then
 			local bieg = min(1, pred / 17)
 			local d = 2.0 + 0.95 * bieg * sin(pi * ((faza / pi) % 1) ^ 0.8)
 			local q = 1 - exp(-DT * 24)
@@ -101,9 +138,13 @@ local function proba(strefa, szyb, kto, ziarno)
 			if bz > TYL - 0.9 or bz < -29 then bz, bvz = math.clamp(bz, -29, TYL - 0.9), -0.6 * bvz end
 		end
 		local bylo = u.kto and u.kto.stan
-		local co, wx, wy, wz = u:krok(DT, px, pz, vx, vz, bx, by, bz, ma and t > 1.5)
+		local co, wx, wy, wz = u:krok(DT, px, pz, vx, vz, bx, by, bz, ma and t > 1.5, rul:chroni())
 		if u.kto and u.kto.stan == "wslizg" and bylo == "znak" then wslizgow += 1 end
-		if co == "wybita" then
+		if co == "unik" then
+			rul:unik()
+			unikow += 1
+			droga = max(droga, min(droga + K.RULETKA.premia * S.droga, moze * (1 + (K.STRZAL.zapas - 1) / 2)))
+		elseif co == "wybita" then
 			ma, bvx, bvy, bvz, wolna = false, wx, wy, wz, t + 0.45
 			dotk += 1
 		elseif co == "wykopana" then
@@ -114,13 +155,41 @@ local function proba(strefa, szyb, kto, ziarno)
 			bvx, bvy, bvz = (cx - bx) / T, (RP - by) / T + 30 * T, (cz - bz) / T
 			if not pierwsza then pierwsza = t end
 		end
-		if droga >= S.droga then return true, strat, dotk, t, wslizgow end
+		if droga >= S.droga then return true, strat, dotk, t, wslizgow, obrotow, unikow end
 	end
-	return false, strat, dotk, t, wslizgow
+	return false, strat, dotk, t, wslizgow, obrotow, unikow
 end
 
+local function srednio(S, b, kto, obrot, ile) -- → napis: bez straty, straty, kontakty, czas
+	local w = { 0, 0, 0, 0, 0, 0, 0 }
+	for z = 1, ile do
+		local ok, s, d, t, _, o, u = proba(S.id, 17 * (1 + b / 100), kto, z, obrot)
+		for i, x in { if s == 0 and ok then 1 else 0, s, d, t, if ok then 1 else 0, o, u } do w[i] += x end
+	end
+	for i in w do w[i] /= ile end
+	return w
+end
+if RULETKA then
+	print(("Prób w polu: %d. W polu: bez straty (%% prób), straty na próbę, czas do pełnego szczęścia, ile prób się udało, uniki / ruletki na próbę."):format(ILE))
+	for _, S in K.STREFY do
+		if STREFA and S.id ~= STREFA then continue end
+		print(("\n%s — obrońców %d"):format(S.nazwa, S.obroncy))
+		for _, kto in { "omija", "wolny", "prosto" } do
+			for _, b in BUTY[S.id] do
+				local w = ("  %-6s +%3d%% "):format(kto, b)
+				for _, obrot in { "", "wyczucie", "spam" } do
+					local x = srednio(S, b, kto, if obrot == "" then nil else obrot, ILE)
+					w ..= ("| %-8s %3.0f%% %4.1f %4.0f s %3.0f%%  %4.1f/%4.1f "):format(if obrot == "" then "bez" else obrot, 100 * x[1], x[2], x[4], 100 * x[5], x[7], x[6])
+				end
+				print(w)
+			end
+		end
+	end
+	return
+end
 print(("Prób w wierszu: %d. „bez straty”: pełne szczęście bez ani jednej utraty piłki. „straty”: ile razy średnio przepada, zanim się uda."):format(ILE))
 for _, S in K.STREFY do
+	if STREFA and S.id ~= STREFA then continue end
 	print(("\n%s — obrońców %d, droga %d"):format(S.nazwa, S.obroncy, S.droga))
 	print("  buty   szybkość | omija: bez straty, straty, kontakty, czas s | wolny: bez straty, straty, kontakty, czas s | prosto: bez straty, straty")
 	for _, b in { 0, 15, 33, 54, 80, 95, 110 } do

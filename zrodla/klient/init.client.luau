@@ -54,6 +54,7 @@ local Trening = require(script:WaitForChild("Trening"))
 local Inni = require(script:WaitForChild("Inni"))
 local Podpowiedzi = require(script:WaitForChild("Podpowiedzi"))
 local Obroncy = require(script:WaitForChild("Obroncy"))
+local Ruletka = require(script:WaitForChild("Ruletka"))
 local Otwieranie = require(script:WaitForChild("Otwieranie"))
 local hud, pokaz, ksiega, B = Interfejs.hud, Interfejs.pokaz, Interfejs.ksiega, Interfejs.B
 ksiega.dzwiek = Dzwiek.notatnik
@@ -125,7 +126,9 @@ local g = {
 	tryb = "pasy", t = 0,
 	p = LobbyDane.START, v = ZERO, kat = LobbyDane.KAT or 0, faza = 0, skret = 0, bieg = 0, stopa = 0, ra = 0, sm = 0, wz = 0, tr = 0, -- kotek (kat 0 = twarzą do −Z)
 	pp = Dane.PILKA, pv = ZERO, obr = CF(), ma = false, chwyt = 0, wolnaOd = 0, trafy = 0, -- piłka
-	droga = 0, poziom = 0, smutek = 0, widac = 0, szcz = 1, wejscie = 0,
+	droga = 0, moze = 0, poziom = 0, -- moze: ile drogi uznałby serwer (cały czas od wejścia albo strzału w biegu)
+	rw = 0, serii = 0, -- ruletka: siła pozy 0–1, uniki z rzędu
+	smutek = 0, widac = 0, szcz = 1, wejscie = 0,
 	strzalOd = -99, poScenie = -99, -- chwila ostatniego strzału i powrotu ze sceny na boisko
 	nr = 0, strefa = nil, -- pas, na którym stoi kotek (0 = plac) i jego wpis z Katalogu
 }
@@ -428,7 +431,7 @@ local function zapewnij(nr) -- pod zasłoną: czeka, aż pas będzie zbudowany
 end
 local function pilkaOdNowa() -- piłka wraca na początek pasa, szczęście od zera
 	g.pp, g.pv, g.ma, g.wolnaOd = Dane.PILKA, ZERO, false, 0
-	g.droga, g.szcz, g.poziom, g.u, czeka = 0, 1, 0, 0, false
+	g.droga, g.moze, g.szcz, g.poziom, g.u, czeka = 0, 0, 1, 0, 0, false
 end
 local function przejdz(nr, p) -- p: kotek w układzie lobby
 	local stary = pola[g.nr]
@@ -523,7 +526,7 @@ local function strzel()
 	Skladanka.sily(para, moja, g.strefa.sila)
 	g.tryb, g.zamach, g.skad, g.dokad, g.v = "zamach", 0, g.p, miejsceStrzalu(para), ZERO
 	g.trwa = 0.30 + 0.022 * (g.dokad - g.p).Magnitude
-	g.odp, g.strzalOd = nil, g.t
+	g.odp, g.strzalOd, g.moze = nil, g.t, 0
 	aura:wybuch(g.t)
 	doping:cisza()
 	Dzwiek.poziom(max(1, g.poziom))
@@ -764,6 +767,54 @@ local function wezPilke()
 	g.ma, g.chwyt = true, 0
 	Dzwiek.dotyk(1)
 end
+
+-- RULETKA (Ruletka.luau): obrót z piłką, w którym nikt jej nie odbierze. Kamera zostaje, kręci się sam kotek: g.kat to dalej kierunek biegu, a obrót dochodzi osobno.
+local rul = Ruletka.nowa(Katalog.RULETKA)
+local kurz -- kostki spod łap
+local function obroc()
+	if g.tryb ~= "boisko" or czeka or pas > 0 or not wGrze() or Interfejs.wOknie() or Interfejs.dopieroZamkniete() then return end
+	if g.t - g.poScenie < 1 or rul.trwa then return end -- Q to w scenie SKIP: kto jeszcze nim stuka, nie zaczyna od ruletki
+	if not g.ma then return hud:krzycz("GET THE BALL FIRST!", B.ZLOTO, 0.9) end
+	if not rul:gotowa() then return B.drgnij(hud.obrotO) end
+	local k = kierunek() * PLASKO
+	k = if k.Magnitude > 0.3 then k.Unit else przodKata(g.kat)
+	local od, strona = (g.pp - g.p) * PLASKO, if g.skret < 0 then -1 else 1
+	local wrog = obroncy.u:grozi()
+	if wrog then strona = if k:Cross(Y):Dot(V3(wrog.x, 0, wrog.z) - g.p) > 0 then 1 else -1 end -- odwraca się od obrońcy plecami, więc piłkę zasłania sobą
+	rul:start(k.X, k.Z, strona, (math.atan2(-od.X, -od.Z) - g.kat + pi) % (2 * pi) - pi, od.Magnitude, g.pp.Y)
+	g.lapa, g.umieObrot, g.nabral = if strona > 0 then "Right" else "Left", true, false
+	kurz:rusza(g.t, g.p)
+	Dzwiek.dotyk(1)
+end
+hud.obrot:Connect(obroc)
+local function nabral() -- obrońca wjechał w ruletkę
+	rul:unik()
+	g.serii, g.nabral = g.serii + 1, true
+	kurz:unik(g.t, g.p)
+	hud:krzycz(if g.serii > 1 then "ROULETTE x" .. g.serii .. "!" else "ROULETTE!", B.ZLOTO, 1.0)
+	doping:impuls(1)
+	Dzwiek.proba("traf", g.serii)
+	-- premia do szczęścia najwyżej do tego, w co serwer i tak uwierzy (Akcje.najwiecej ma jeszcze drugą połowę zapasu)
+	local ma = max(g.droga, min(g.droga + Katalog.RULETKA.premia * g.strefa.droga, g.moze * (1 + (Katalog.STRZAL.zapas - 1) / 2)))
+	if ma - g.droga > 0.01 * g.strefa.droga then hud:plus("+LUCK", uklad() * (g.p + V3(0, 4.5, 0)), B.ZIELEN, g.t) end
+	g.droga = ma
+	g.szcz = Wzory.nabite(g.strefa, ma)
+end
+local function krokRuletki(dt, ch) -- → dokąd biegnie; strzał, strata piłki albo wyjście z pasa przerywa obrót i kotek dokręca się z kąta, w którym jest
+	if rul.trwa and (g.tryb ~= "boisko" or not g.ma) then g.kat += rul:przerwij() end
+	local stoi = Interfejs.wOknie() -- otwarte okno to pauza, także dla obrońców
+	local bylo = rul.t
+	if rul:krok(if stoi then 0 else dt) then
+		Dzwiek.dotyk(0.8)
+		if not g.nabral then g.serii = 0 end
+	end
+	if rul.trwa and bylo < 0.27 and rul.t >= 0.27 then Dzwiek.dotyk(0.7) end -- druga łapa przejmuje piłkę
+	g.rw += ((if rul.trwa and rul.t < rul.L.trwa - 0.08 then 1 else 0) - g.rw) * (1 - exp(-dt * 22))
+	if g.rw < 0.01 and not rul.trwa then g.rw = 0 end
+	if not rul.trwa or stoi then return ch end
+	local x, z = rul:kierunek(dt, ch.X, ch.Z)
+	return V3(x, 0, z) * rul.L.szybkosc
+end
 local function pilka(dt, pred)
 	local t = g.t
 	local przod = przodKata(g.kat)
@@ -771,7 +822,13 @@ local function pilka(dt, pred)
 	local od = (g.pp - g.p) * PLASKO
 	if not g.ma and t > g.wolnaOd and od.Magnitude < 3.1 and g.pp.Y < 3 and g.tryb == "boisko" then wezPilke() end
 	local stara = g.pp
-	if g.ma then
+	if g.ma and rul.trwa then -- krąży z kotkiem tuż pod jego łapą
+		local a, dal, wys = rul:pilka()
+		a += g.kat + rul.obrot
+		g.pp, g.chwyt = g.p + V3(-sin(a) * dal, wys, -cos(a) * dal), 1
+		g.pv = (g.pp - stara) / max(dt, 1e-3)
+		kurz:smuga(g.t, g.pp)
+	elseif g.ma then
 		g.chwyt = min(1, g.chwyt + dt * 3.2)
 		local u = (g.faza / pi) % 1 -- co pół kroku kolejna łapa trąca piłkę: odskakuje i zwalnia, aż kotek ją dogoni
 		local nr = math.floor(g.faza / pi)
@@ -784,12 +841,17 @@ local function pilka(dt, pred)
 		local cel = g.p + przod * dal + prawo * lat + Y * (RP + 0.16 * g.bieg * sin(pi * u))
 		g.pp += (cel - g.pp) * (1 - exp(-dt * mix(7, 24, g.chwyt)))
 		g.pv = (g.pp - stara) / max(dt, 1e-3)
-		-- szczęście rośnie od przebiegniętej drogi
-		if g.tryb == "boisko" and g.t - g.strzalOd > Katalog.STRZAL.odstep then -- serwer też liczy bieg dopiero od tej chwili
-			g.droga += Wzory.ladowanie(pred) * dt -- szybszy kotek ładuje szczęście szybciej
+	end
+	-- szczęście rośnie od przebiegniętej drogi
+	if g.tryb == "boisko" and g.t - g.strzalOd > Katalog.STRZAL.odstep then -- serwer też liczy bieg dopiero od tej chwili
+		local PR = Wzory.szybkosc(st, true)
+		g.moze += Wzory.ladowanie(PR) * dt
+		if g.ma then
+			g.droga += Wzory.ladowanie(min(pred, PR)) * dt -- szybszy kotek ładuje szczęście szybciej; rozpęd z ruletki się nie liczy, bo serwer go nie zna
 			g.szcz = Wzory.nabite(g.strefa, g.droga)
 		end
-	else
+	end
+	if not g.ma then
 		g.pv -= Y * 60 * dt
 		local p = g.pp + g.pv * dt
 		if p.Y < RP then
@@ -845,10 +907,17 @@ end
 local function krokObroncow(dt)
 	if Interfejs.wOknie() then return end -- otwarte okno to pauza: kotek stoi, więc obrońcy też
 	obroncy.C = Swiat.pas(g.nr)
-	local w = obroncy:ustaw(g.t, dt, { p = g.p, v = g.v, pilka = g.pp, ma = g.ma and not czeka and g.tryb == "boisko" and g.t - max(g.wejscie, g.poScenie + 1) > 1.5 }) -- kto już strzelił i czeka na skill, temu nikt nie zabierze piłki
-	if not w or g.tryb ~= "boisko" then return end
-	if w.co == "wybita" then
-		g.ma, g.pv, g.wolnaOd = false, w.v, g.t + 0.45
+	local w = obroncy:ustaw(g.t, dt, { p = g.p, v = g.v, pilka = g.pp, unik = rul:chroni(), ma = g.ma and not czeka and g.tryb == "boisko" and g.t - max(g.wejscie, g.poScenie + 1) > 1.5 }) -- kto już strzelił i czeka na skill, temu nikt nie zabierze piłki
+	if g.tryb ~= "boisko" then return end
+	if not g.umieObrot and g.ma and rul:gotowa() and not hud.krzykT.Visible and obroncy.u:grozi() then -- pierwszy wślizg, jaki gracz widzi
+		g.umieObrot = true
+		hud:krzycz(if hud.dotyk then "TAP SPIN TO DODGE!" elseif hud.pad then "PRESS RB TO DODGE!" else "PRESS Q TO DODGE!", B.ZLOTO, 1.8)
+	end
+	if not w then return end
+	if w.co == "unik" then
+		nabral()
+	elseif w.co == "wybita" then
+		g.ma, g.pv, g.wolnaOd, g.serii = false, w.v, g.t + 0.45, 0
 		Dzwiek.dotyk(1)
 		hud:krzycz("BALL LOOSE!", B.ZLOTO, 0.8)
 	elseif w.co == "wykopana" then -- piłka leci na początek strefy, całe szczęście przepada
@@ -857,7 +926,7 @@ local function krokObroncow(dt)
 		g.ma, g.wolnaOd = false, g.t + 0.6
 		g.pv = V3((cel.X - g.pp.X) / T, (cel.Y - g.pp.Y) / T + 30 * T, (cel.Z - g.pp.Z) / T)
 		if g.szcz > 1.05 then hud:krzycz("STOLEN! LUCK LOST!", B.CZERWIEN, 1.5) else hud:krzycz("STOLEN!", B.CZERWIEN, 1.0) end
-		g.droga, g.szcz, g.poziom, g.smutek, czeka = 0, 1, 0, 1.0, false
+		g.droga, g.szcz, g.poziom, g.smutek, g.serii, czeka = 0, 1, 0, 1.0, 0, false
 		doping:jek()
 		Dzwiek.kop(1)
 	end
@@ -882,9 +951,11 @@ local function krok(dt)
 	if g.tryb == "trening" then
 		if ch.Magnitude > 0.3 then stopTrening() else ch = ZERO end -- ruch przerywa trening
 	end
-	local PR = Wzory.szybkosc(st)
-	g.v += (ch * PR - g.v) * (1 - exp(-dt * (if ch.Magnitude > 0.1 then 9 else 13)))
+	local PR = Wzory.szybkosc(st, g.strefa ~= nil and g.ma) -- 2X SPEED: z piłką na boisku tylko trochę szybciej
+	ch = krokRuletki(dt, ch)
+	g.v += (ch * PR - g.v) * (1 - exp(-dt * (if rul.trwa then 14 elseif ch.Magnitude > 0.1 then 9 else 13)))
 	local n = g.p + g.v * dt
+	if rul.trwa and Swiat.gdzie(n + przesuniecie()) ~= g.nr then n, g.v = V3(n.X, 0, stare.Z), V3(g.v.X, 0, 0) end -- ruletka nie wynosi z pasa: piłka by przepadła
 	local gr, czekaj = Swiat.wypchnij(n + przesuniecie(), 1.3)
 	gr -= przesuniecie()
 	if czekaj and ch.Magnitude > 0.3 then hud:krzycz("LOADING...", B.BLEKIT, 0.6) end -- następny pas jeszcze się buduje
@@ -956,12 +1027,13 @@ local function krok(dt)
 	g.wz += (math.clamp(-wz, -0.8, 0.8) - g.wz) * (1 - exp(-dt * 6))
 	local skok = 1.7 * g.ra * abs(sin(t * 6.5)) + odskok
 	if kotek then
-		local cf = C * CF(g.p + Y * buty.wys) * KAT(0, g.kat, 0)
+		local cf = C * CF(g.p + Y * buty.wys) * KAT(0, g.kat + rul.obrot, 0)
 		local czyta = if notes and notes.n then notes.n:ustaw(t, dt, cf) else nil
 		if czyta then skok += czyta.skok end
 		kotek:ustaw(cf, {
-			t = t, dt = dt, bieg = g.bieg * (1 - max(zam, kop)), faza = g.faza, stopa = g.stopa, skret = g.skret, ped = C:VectorToWorldSpace(g.v),
-			zamach = zam, kop = kop, radosc = max(g.ra, czyta and czyta.radosc or 0), smutek = max(g.sm, czyta and czyta.smutek or 0), skok = skok, wzrok = g.wz,
+			t = t, dt = dt, bieg = g.bieg * (1 - max(zam, kop, g.rw)), faza = g.faza, stopa = g.stopa, skret = g.skret, ped = C:VectorToWorldSpace(g.v),
+			zamach = zam, kop = kop, radosc = max(g.ra, czyta and czyta.radosc or 0), smutek = max(g.sm, czyta and czyta.smutek or 0), skok = skok, wzrok = if rul.trwa then -0.9 * sin(rul.obrot) else g.wz,
+			ruletka = if g.rw > 0 then { w = g.rw, p = C * g.pp, r = RP, lapa = g.lapa, strona = rul.strona } else nil,
 			kuca = czyta and czyta.kuca, sklon = czyta and czyta.sklon,
 			niesie = if czyta then czyta.niesie else g.tr, czyta = czyta and czyta.czyta, lapy = czyta and czyta.lapy, glowa = czyta and czyta.glowa,
 		})
@@ -1019,12 +1091,22 @@ local function wyslijPozycje() -- inni gracze widzą kotka na placu i na pasach
 	if g.t - wyslano < 0.1 then return end
 	wyslano = g.t
 	local co = if g.tryb == "trening" then 1 elseif g.tr > 0.5 then 2 elseif g.tryb == "zamach" or g.tryb == "scena" then 4 elseif g.ma then 3 else 0
-	Stan.pozycja(g.p + przesuniecie(), g.kat, g.bieg, co)
+	Stan.pozycja(g.p + przesuniecie(), g.kat + rul.obrot, g.bieg, co)
 end
 local function mojaZagroda() -- przed swoją zagrodą: następne miejsce i jego cena; nil, gdy kotek stoi gdzie indziej albo zagroda jest już największa
 	local z = LobbyDane.ZAGRODY[st.nrZagrody]
 	if not z or not z.ulepsz or ((g.p - z.ulepsz.p) * PLASKO).Magnitude > z.ulepsz.r + 1 then return nil end
 	return Wzory.cenaMiejsca(st.miejsca)
+end
+local function odswiezTabliczke() -- nasza tabliczka „PETS 7/12” i krąg E obok niej; krąg znika, gdy zagroda jest już największa
+	local nr, cena = st.nrZagrody, Wzory.cenaMiejsca(st.miejsca)
+	if not LobbyDane.ZAGRODY[nr] then return end
+	lobby:licznik(nr, { ile = #st.zagroda, miejsca = st.miejsca, cena = cena, stac = cena ~= nil and st.monety >= cena, klawisz = if hud.dotyk then nil elseif hud.pad then "X" else "E", moja = true })
+	local krag = if cena then nr else 0
+	if g.krag ~= krag then
+		g.krag = krag
+		lobby:mojaZagroda(if krag > 0 then krag else nil)
+	end
 end
 local function krokLobby()
 	local t = g.t
@@ -1050,9 +1132,10 @@ local function krokLobby()
 	end
 	if t - radyOd > 0.25 then
 		radyOd = t
+		odswiezTabliczke() -- także po zmianie sterowania (dotyk, pad, klawiatura)
 		local rada
 		local z = LobbyDane.ZAGRODY[st.nrZagrody]
-		if z and #st.zagroda > 0 and ((g.p - z.ulepsz.p) * PLASKO).Magnitude < 14 then Podpowiedzi.bylWZagrodzie = true end -- widział swoje zwierzaki
+		if z and #st.zagroda > 0 and ((g.p - z.wejscie) * PLASKO).Magnitude < 14 then Podpowiedzi.bylWZagrodzie = true end -- widział swoje zwierzaki
 		rada, celStrzalki = Podpowiedzi.lobby(st, g.tryb, notes and notes.id, hud.dotyk, hud.pad)
 		hud:rada(rada)
 		hud.wskaz = if g.tryb ~= "lobby" or notes or celStrzalki then nil elseif #st.notesy > 0 then (if hud.pad then nil else 2) elseif not next(st.odkryte) then 1 else nil -- slot, o którym mówi rada
@@ -1117,7 +1200,7 @@ local function skill(dt)
 	local od, do_ = T.LOT[1], T.LOT[2]
 	if n >= od and n < max(do_ + 0.3, T.BOJ) then -- znika, gdy plansze ruszają: silniejszy strzelec przesuwa swoją pod licznik i ikona skilla była zasłonięta
 		local u = math.clamp((n - od) / (do_ - od), 0, 1)
-		local mn = Katalog.wg.SKILLE[para.atak].szczescie
+		local mn = Katalog.wg.SKILLE[para.atak].szczescie * Wzory.razy(st, "szczescie2")
 		local baza = g.szcz
 		pokaz:lot(baza * mn, u, B.ZLOTO, para.stan.poz, baza)
 	else
@@ -1130,11 +1213,11 @@ local function skill(dt)
 	trybuny(dtGry, CI * para.stan.poz, if n >= T.NAPIS then nil elseif n < od then 0.4 else 0.6 + 0.4 * math.clamp((n - od) / (T.NAPIS - od), 0, 1))
 	if n >= (if para.gol then T.SPOKOJ else koniec) and pas == 0 then wyjdz() end -- po golu od razu kapsuła
 end
-local PUENTA = { otwarcie = true, laduje = true, lomot = true, wariant = true } -- to słychać także po przyspieszeniu
+local PUENTA = { otwarcie = true, laduje = true, lomot = true, pyk = true, wariant = true } -- to słychać także po przyspieszeniu
 local function otwieraj(dt)
 	local bylo = otw.t or 0
 	local koniec = otw:ustaw(if pas > 0 and pas < 1.6 then 0 else dt) -- pod pasami czeka
-	if not koniec and g.t - g.otwOd > 28 then koniec = true end -- zwierzak się nie zbudował; i tak już jest w zagrodzie
+	if not koniec and g.t - g.otwOd > 36 then koniec = true end -- zwierzak się nie zbudował (najdłuższa scena, SECRET INFINITE, trwa ok. 24 s); i tak już jest w zagrodzie
 	if koniec then return poOtwarciu() end
 	local jest, ch = otw.t or 0, otw.CH
 	for _, d in ch and ch.dzwieki or {} do
@@ -1144,7 +1227,7 @@ local function otwieraj(dt)
 		Dzwiek.kapsula(d[2], d[3] or g.klasa)
 		if d[2] == "awans" or d[2] == "mrok" then pokaz:awans(d[3]) end
 	end
-	if ch then pokaz:dodatek(jest >= (ch.wariant or ch.lomot or ch.uderzenie)) end -- wielkości i wariantu napis nie zdradza przed sceną
+	if ch then pokaz:dodatek(jest >= ch.dodatek) end -- wielkości i wariantu napis nie zdradza przed sceną
 	if ch and jest >= ch.powrot then pokazKotka() end -- jest wtedy za kamerą
 	pokaz:kino(otw:kino())
 	kamera.CameraType = Enum.CameraType.Scriptable
@@ -1153,6 +1236,7 @@ end
 
 ---------------------------------------------------------------- start
 aura = Aura.nowa(workspace)
+kurz = Ruletka.kurz(workspace)
 Dzwiek.cisza()
 -- Silnik zamienia siatki na części w stałym tempie (ok. 40 na sekundę), więc przed odsłonięciem ekranu powstaje tylko to, co widać ze startu.
 lobby = Lobby.nowe(workspace, true)
@@ -1161,8 +1245,11 @@ boiskoPasa(1)
 wczytywanie("Krok", 0.75)
 st = Stan.czekaj()
 wczytywanie("Krok", 0.85)
-lobby:mojaZagroda(st.nrZagrody)
+odswiezTabliczke()
 inni = Inni.nowi(workspace, lobby)
+Stan.publiczna(function(id, w) -- cudze tabliczki: ile zwierzaków na ile miejsc, bez przycisku; po wyjściu gracza chowa je Lobby:tabliczka
+	if w and id ~= tostring(gracz.UserId) then lobby:licznik(w.zagroda, { ile = #w.pety, miejsca = w.miejsca }) end
+end)
 trening = Trening.nowy(workspace)
 buty:zaloz(st.but or nil)
 ubierz(kot("Ataki", skillId()))
@@ -1174,6 +1261,13 @@ Interfejs.start({
 	end,
 	trzymaj = wezNotes,
 	slot = slot,
+	dzwiek = function(co, nr) -- sklep za Robux i otwieranie kul
+		if co == "kupione" or co == "przepustka" then Dzwiek.kup()
+		elseif co == "drga" then Dzwiek.kapsula("drga", 1)
+		elseif co == "laduje" then Dzwiek.kapsula("drga", 2)
+		elseif co == "szczebel" then Dzwiek.kapsula("tasma", 1, nr / 8)
+		elseif co == "peka" then Dzwiek.kapsula(if nr >= 5 then "awans" else "wynik", nr) end
+	end,
 	admin = if st.admin then { strzal = Pokazy.strzal, kapsula = Pokazy.kapsula, notatnik = Pokazy.notatnik, stan = function() return st end, proba = function(x)
 		local ok, w = Stan.akcja("proba", x)
 		if ok and x.reset then Interfejs.proba:odmowa() end -- serwer wyzerował też podwójne kopnięcia
@@ -1184,6 +1278,7 @@ Interfejs.stan(st, st)
 g.silaByla = Wzory.silaRazem(st)
 Stan.zmiana(function(s, klucze)
 	Interfejs.stan(s, klucze)
+	if klucze.zagroda or klucze.miejsca or klucze.monety or klucze.nrZagrody then odswiezTabliczke() end
 	local sila = Wzory.silaRazem(s)
 	for _, x in Katalog.STREFY do if g.silaByla < x.sila and sila >= x.sila then g.umie = x end end
 	if g.umie and sila < g.umie.sila then g.umie = nil end -- słabszy skill założony, zanim napis się pokazał
@@ -1291,7 +1386,12 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 			g.droga = lad * g.strefa.droga
 			workspace:SetAttribute("Ladunek", nil)
 		end
+		if workspace:GetAttribute("Obroc") then -- do prób: jak naciśnięcie Q
+			workspace:SetAttribute("Obroc", nil)
+			obroc()
+		end
 		krok(dt)
+		if g.strefa then kurz:ustaw(g.t, uklad()) end
 		if g.tryb == "otwieranie" then otwieraj(dt) end
 		if g.nr == 0 then krokLobby() end
 		if g.tryb == "zamach" and g.zamach >= g.trwa then wejdz() end
@@ -1336,7 +1436,9 @@ RunService:BindToRenderStep("Crycket11Napisy", Enum.RenderPriority.Camera.Value 
 	local swobodnie = not Interfejs.wOknie() and (g.tryb == "boisko" or g.tryb == "zamach" or g.tryb == "lobby" or g.tryb == "trening")
 	hud:bramkarze(if swobodnie then sily() else nil)
 	if g.strefa and (g.tryb == "boisko" or g.tryb == "zamach") then
-		hud:szczescie(g.szcz, g.strefa.maks, Katalog.wg.SKILLE[skillId()].szczescie, Wzory.ladowanie(Wzory.szybkosc(st)) / Katalog.GRACZ.szybkosc)
+		hud:szczescie(g.szcz, g.strefa.maks, Katalog.wg.SKILLE[skillId()].szczescie * Wzory.razy(st, "szczescie2"), Wzory.ladowanie(Wzory.szybkosc(st, true)) / Katalog.GRACZ.szybkosc)
+		local ile, sekundy = rul:odnowa()
+		hud:ruletka(ile, sekundy, g.ma and g.serii == 0 and obroncy.u:grozi() ~= nil)
 		hud:strzalka(if swobodnie and not g.ma and t > g.wolnaOd then C * (g.pp + Y * 2.4) else nil, t, C * g.p)
 		if g.tryb == "boisko" then hud:rada(if czeka then "GET READY..." else Podpowiedzi.boisko(st, g.strefa, g.u or 0, g.ma, hud.dotyk, hud.pad)) end
 	elseif not g.strefa and (g.tryb == "lobby" or g.tryb == "trening") and not Interfejs.wOknie() then

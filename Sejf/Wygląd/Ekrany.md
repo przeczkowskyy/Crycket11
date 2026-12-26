@@ -20,7 +20,8 @@ Układ rysuje agent, elementy wymienił Paweł. Wszystkie ekrany są w stylu MIX
 | **Próba w treningu** | koło z klocków wokół kotka ze złotym polem, „PERFECT! x2”, znaczek x2 przy sile | działa w Studio |
 | **Sklep** (3) | cztery karty na stronę, przewijanie; na karcie przycisk z ceną, po zakupie EQUIP albo EQUIPPED | działa w Studio |
 | **Ekwipunek** | zakładki: skille (tylko zdobyte), notatniki, buty, bramki, zwierzaki; po lewej kafelki, po prawej opis i przyciski; w zwierzakach zakup miejsca w zagrodzie | działa w Studio |
-| **Boisko** | wskaźnik szczęścia u samej góry (w pasku Robloxa, żeby nie zasłaniał siły bramkarza), HOME pod plecakiem, przycisk strzału z obrazkiem skilla, wymagana siła nad bramkarzem | działa w Studio |
+| **Sklep za Robux** | baner z żywą kulą i zwierzakami, sześć kart z szansą i zarobkiem, paczki 1, 5 i 10, zakładka 2X PASSES, YOUR ORBS, otwieranie do dziesięciu kul ze SKIP | tylko w podglądzie |
+| **Boisko** | wskaźnik szczęścia u samej góry (w pasku Robloxa, żeby nie zasłaniał siły bramkarza), HOME pod plecakiem, przycisk strzału z obrazkiem skilla, obok SPIN z odliczaniem (ruletka), wymagana siła nad bramkarzem | działa w Studio |
 | **Strzał** | plansze starcia z liczbami ATTACK i DEFENSE, koniczynka i rosnące szczęście bez tła, GOAL! albo SAVED!, przycisk SKIP | działa w Studio |
 | **Notatnik** | biegnące żarówki, tabliczka z nazwą rzadkości przy każdym awansie, znaki wyskakujące z kartek, znak skilla z klocków, baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N” | działa w Studio |
 | **Kapsuła** | czarne pasy i zbliżenie na bramkarza, napis klasy przy każdym awansie orbu (UNCOMMON! … MYTHIC!), zmieniające się sylwetki, rosnące „1 in N”, nazwa na tablicy w złotej ramie i w barwie rzadkości, wariant, wielkość, monety na sekundę bez tła | działa w Studio |
@@ -36,14 +37,14 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 - „LUCK x2” (mnożnik skilla) i „x1.8 FAST” (tempo z butów) stoją bez tła po prawej stronie wskaźnika szczęścia.
 - **Ramy są złote** ([[Uwagi Pawła po trzecim graniu 25.12.2026]]): okna, zakładki, sloty, pasek poziomu, liczniki, ADMIN i SKIP. Wybrany slot ma jasną ramę i bursztynowy środek. Fioletowe zostało tylko to, co znaczy rzadkość, i sam plecak.
 - Siła bramkarza to sama ikona, liczba i nazwa, przyklejone nad nim. Poza ekranem znika.
-- Przycisk strzału ma tym bogatszą obręcz, im rzadszy skill. MYTHIC: różowo-czerwona, z koroną i skrzydłami.
+- Przycisk strzału ma tym bogatszą obręcz, im rzadszy skill. MYTHIC: różowo-czerwona, z koroną i skrzydłami. DIVINE i SECRET też mają już swoje.
 - Tablica z nazwą zwierzaka MYTHIC ma mieniące się tło.
 - Kogo nie stać, widzi szary przycisk z czerwoną ceną.
-- Kafelek w plecaku: tło to rzadkość (buty, bramki, notatniki: kolor karty ze sklepu), ramka to wariant zwierzaka, korona to wielkość BIG, HUGE albo COLOSSAL, ptaszek znaczy „założone” albo „w zagrodzie”.
+- Kafelek w plecaku: tło to rzadkość (buty, bramki, notatniki: kolor karty ze sklepu), ramka to wariant zwierzaka, korona to wielkość od BIG w górę, ptaszek znaczy „założone” albo „w zagrodzie”.
 - W zwierzakach: ile jest w zagrodzie („IN PEN 1/5”), BEST PETS i „+1 SLOT” z ceną. Epickiego i legendarnego sprzedaje dopiero drugie stuknięcie w SELL.
 
 ## Z czego są okna i przyciski
-`narzedzia/mix/ui.py` tnie arkusze `mix1_ui` … `mix7_bramki` ([[Styl MIX]]) i robi z nich siedem atlasów `C11UIMix1` … `C11UIMix7` (szósty i siódmy od 26.12.2026) i dziesięć banerów skilli `C11BanerMix…`. Pisze też `zrodla/wspolne/Atlas.luau` i `zrodla/wspolne/Grafiki.luau`, więc tych dwóch plików nie poprawia się ręcznie.
+`narzedzia/mix/ui.py` tnie arkusze `mix1_ui` … `mix7_bramki` ([[Styl MIX]]) i robi z nich osiem atlasów `C11UIMix1` … `C11UIMix8` (szósty, siódmy i ósmy od 26.12.2026; ósmy jest prawie pełny) i dziesięć banerów skilli `C11BanerMix…`. Sklep za Robux ma osobne cztery arkusze `C11UISklep1` … `4` i własny generator `ui_sklep.py`. `ui.py` pisze też `zrodla/wspolne/Atlas.luau` i `zrodla/wspolne/Grafiki.luau`, więc tych dwóch plików nie poprawia się ręcznie.
 
 | Co | Miara |
 |---|---|

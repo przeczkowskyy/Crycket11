@@ -20,7 +20,7 @@ D.PLOT = { x = 27.6, z0 = -35.1, z1 = 59.4, wejscie = { 17, 23.6, 23.6, 23.6, 23
 D.PRZEJSCIE = { x = 18, szer = 10, luk = -53.5 } -- przerwy po obu stronach bramki i łuki nad nimi
 D.PODWORKO = { x = 9.5, z = -51.6 } -- puste miejsce za bramką dla obron skilli: |x| i dokąd sięga
 D.KONIEC = -80 -- ściana za ostatnim pasem
-D.TYL = 110 -- ściana za zagrodami (układ lobby)
+D.TYL = 132 -- ściana za zagrodami (układ lobby); dzieli się przez 4, bo tak leżą płytki w Lobby
 
 ---------------------------------------------------------------- plac
 D.START = V3(0, 0, 6)
@@ -49,7 +49,7 @@ D.POMNIK = CF(59.5, 0, -30.5) * KAT(0, PI - 0.34, 0) -- złoty kotek z piłką, 
 ---------------------------------------------------------------- klomby: po jednym z lewej i z prawej strony boiska, w przerwie między bramami dwóch skrajnych zagród: kamienny krąg z kwiatami, przed nim i za nim ławka. Nic wyższego od kotka: drzewa zasłaniały stąd skrajne zagrody (Paweł, 25.12.2026)
 D.KLOMBY = {}
 for i, x in { -1, 1 } do
-	local cf = CF(x * 78, 0, 14) * KAT(0, x * PI / 2, 0) -- przód (−Z) na środek placu
+	local cf = CF(x * 78, 0, 22) * KAT(0, x * PI / 2, 0) -- przód (−Z) na środek placu
 	D.KLOMBY[i] = { cf = cf, r = 6, bruk = 12, lawki = { cf * CF(-9.5, 0, 0) * KAT(0, -PI / 2, 0), cf * CF(9.5, 0, 0) * KAT(0, PI / 2, 0) } } -- lawki: tyłem do kwiatów
 end
 
@@ -57,13 +57,17 @@ end
 D.ZAGRODY = {}
 D.WEJSCIE = 10 -- szerokość wejścia do zagrody
 D.OZDOBY = { legowisko = { x = -10.5, sz = 7 }, miska = { x = -2, sz = 3 }, drapak = { x = 4.5, sz = 4 }, pilka = { x = 11.5, sz = 3 } } -- przy tylnym płotku: środek i szerokość; stoją w pasie 1–5 studów od końca zagrody
-for i = 1, 6 do -- 34 × 60 studów co 38: dwadzieścia kolosalnych zwierzaków chodzi tu w pełnej wielkości (liczy to Zwierzaki/Zagroda.luau); brzegi na parzystych studach, bo tak leżą płytki placu
-	local szer, gl = 34, 60
-	local cf = CF(38 * (i - 3.5), 0, 44 + gl / 2)
+D.PRZED = 58 -- przód zagród (z): między linią boiska a bramami biegnie jeszcze deptak
+D.DEPTAK = { z0 = 44, z1 = 54 } -- droga z kostki wzdłuż wszystkich bram; stoją przy niej tabliczki i kręgi E
+for i = 1, 6 do -- 34 × 68 studów co 38: zwykłe zestawy zwierzaków chodzą tu w pełnej wielkości, a w tłoku maleją najpierw olbrzymy (liczy to Zwierzaki/Zagroda.luau); brzegi na parzystych studach, bo tak leżą płytki placu
+	local szer, gl = 34, 68
+	local cf = CF(38 * (i - 3.5), 0, D.PRZED + gl / 2)
 	D.ZAGRODY[i] = {
 		cf = cf, szer = szer, gl = gl, -- szer wzdłuż wejścia, gl w głąb
 		tabliczka = cf * CF(0, 0, -gl / 2), -- szyld nad wejściem
-		ulepsz = { p = przod(cf, gl / 2 + 5), r = 3 }, -- tu właściciel wciska E
+		wejscie = przod(cf, gl / 2 + 5), -- przed bramą: tu prowadzi strzałka „zobacz swoje zwierzaki”
+		licznik = cf * CF(-13.5, 0, -gl / 2 - 2.5), -- tabliczka „PETS 7/12” obok bramy, z prawej strony dla patrzącego: nie zasłania ani wejścia, ani pasa widocznego między słupami
+		ulepsz = { p = (cf * CF(-7.6, 0, -gl / 2 - 7.5)).Position, r = 3 }, -- tu właściciel wciska E: krąg między tabliczką a wejściem; stojąc w nim, kotek nie zasłania napisu
 	}
 end
 
@@ -89,6 +93,8 @@ for _, z in D.ZAGRODY do
 		prost(z.cf * CF(x * (s + D.WEJSCIE / 2) / 2, 0, -g), s - D.WEJSCIE / 2, 1.2)
 	end
 	for _, o in D.OZDOBY do prost(z.cf * CF(o.x, 0, g - 2.8), o.sz, 3.6) end
+	prost(z.licznik, 9, 1.2)
+	z.kolLicznika = D.KOLIZJE[#D.KOLIZJE] -- wolna zagroda nie ma tabliczki: Lobby ustawia wtedy kolLicznika.nie = true
 end
 for i = 1, #D.ZAGRODY - 1 do -- między zagrodami latarnie i krzewy
 	local a, b = D.ZAGRODY[i], D.ZAGRODY[i + 1]
@@ -143,6 +149,7 @@ function D.wypchnij(p, r)
 	for _ = 1, 3 do
 		local x0, z0 = x, z
 		for _, k in kubelki[floor(z / KUBEL)] or PUSTY do
+			if k.nie then continue end
 			local dx, dz = x - k.x, z - k.z
 			if k.r then
 				local d, m = sqrt(dx * dx + dz * dz), k.r + r

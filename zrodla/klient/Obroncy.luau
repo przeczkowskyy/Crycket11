@@ -4,7 +4,8 @@
 -- Wślizg zawsze zapowiada przysiad, znak nad głową i pas na murawie (ZAPOWIEDZ sekund). Kierunek jest wtedy już ustalony, więc skręt w bok go omija,
 -- a po pudle obrońca leży chwilę bez ruchu.
 --   local s = Obroncy.nowe(rodzic, strefa)                  strefa: id z Katalog.STREFY; koty budują się w tle
---   s:ustaw(t, dt, { p, v, pilka, ma }) → nil | { co = "wybita", v = Vector3 } | { co = "wykopana" }     wszystko w układzie boiska
+--   s:ustaw(t, dt, { p, v, pilka, ma, unik }) → nil | { co = "wybita", v = Vector3 } | { co = "wykopana" } | { co = "unik" }     wszystko w układzie boiska
+--   unik: gracz robi właśnie ruletkę (Ruletka.luau) i nikt nie odbierze mu piłki; kto by w nią trafił wślizgiem, przejeżdża i leży dłużej
 --   s:reset()  s:pokaz(tak)  s:usun()
 -- Część z logiką liczy na zwykłych liczbach i nie dotyka gry, więc test narzedzia/obroncy_test/uruchom.py uruchamia dokładnie ten kod.
 local O = {}
@@ -25,6 +26,8 @@ O.PARAMETRY = {
 }
 O.ZAPOWIEDZ = 0.45 -- tyle trwa przysiad ze znakiem
 O.WSTAJE = 0.40
+O.TUZ_OBOK = 1.5 -- w ruletkę daje się nabrać też ten, kto minąłby gracza o tyle studów
+O.NABRANY = 0.8 -- o tyle dłużej leży ten, kto wjechał w ruletkę
 local DOTYK, SPOKOJ_DOTYK = 1.75, 0.9 -- lekki kontakt: odległość od obrońcy w biegu; po nim obrońca stoi tyle sekund
 local LUZNA = 3.0 -- tyle sekund po wybiciu obrońcy walczą o luźną piłkę
 local SZER, PRZOD, TYL = 26, -22, 58 -- boisko gracza (BoiskoDane i pętla gry)
@@ -52,8 +55,13 @@ function Lg:reset()
 end
 local function stan(k, t, s) k.stan, k.od = s, t end
 local function dal(x, z) return sqrt(x * x + z * z) end
--- px, pz gracz; vx, vz jego prędkość; bx, by, bz piłka; ma: gracz prowadzi piłkę → nil | "wybita", vx, vy, vz | "wykopana"
-function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma)
+function Lg:lezy(k) return self.P.lezy + (if k.nabrany then O.NABRANY else 0) end -- ile sekund leży po pudle
+function Lg:grozi() -- obrońca, który zapowiada wślizg albo już jedzie
+	for _, k in self.koty do if k.stan == "znak" or (k.stan == "wslizg" and not k.nabrany) then return k end end
+	return nil
+end
+-- px, pz gracz; vx, vz jego prędkość; bx, by, bz piłka; ma: gracz prowadzi piłkę; unik: w ruletce → nil | "wybita", vx, vy, vz | "wykopana" | "unik"
+function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik)
 	local P, koty = self.P, self.koty
 	self.t += dt
 	local t = self.t
@@ -123,7 +131,7 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma)
 				if dal(cx - k.x, cz - k.z) < 1.2 then pr = 0 end
 			end
 			-- lekki kontakt w biegu: piłka odskakuje o kilka kroków w bok, a obrońca na chwilę staje
-			if ma and not w and min(dal(px - k.x, pz - k.z), dal(bx - k.x, bz - k.z) + 0.35) < DOTYK then
+			if ma and not unik and not w and min(dal(px - k.x, pz - k.z), dal(bx - k.x, bz - k.z) + 0.35) < DOTYK then
 				local fx, fz = vx, vz
 				if pred < 2 then fx, fz = px - k.x, pz - k.z end
 				local m = max(0.1, dal(fx, fz))
@@ -150,15 +158,19 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma)
 				stan(k, t, "patrol")
 			elseif e >= O.ZAPOWIEDZ then
 				stan(k, t, "wslizg")
+				k.nabrany = false
 			end
 		elseif s == "wslizg" then
 			local v = P.wslizg * (1 - 0.45 * min(1, e / P.slizg))
 			k.vx, k.vz = k.sx * v, k.sz * v
 			local gx, gz = k.x + k.sx * 1.3, k.z + k.sz * 1.3 -- stopy, którymi trafia
-			if ma and not w and min(dal(bx - gx, bz - gz), dal(px - gx, pz - gz) + 0.15) < P.trafia then
+			local trafia = ma and not w and not k.nabrany and min(dal(bx - gx, bz - gz), dal(px - gx, pz - gz) + 0.15) < P.trafia + (if unik then O.TUZ_OBOK else 0)
+			if trafia and not unik then
 				w = "wykopana"
 				stan(k, t, "cieszy")
 				self.wolne, kto, self.zmiana = P.przerwa + 1.5, nil, t + 1.2
+			elseif trafia then -- piłka już się od niego odkręciła: jedzie dalej w pustkę
+				w, k.nabrany = "unik", true
 			elseif e > P.slizg then
 				stan(k, t, "lezy")
 				self.wolne, kto = P.przerwa, nil
@@ -172,7 +184,7 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma)
 				self.wolne, self.luzna, kto = P.przerwa + 1.5, 0, nil
 			end
 		elseif s == "lezy" then
-			if e > P.lezy then stan(k, t, "wstaje") end
+			if e > self:lezy(k) then stan(k, t, "wstaje") end
 		elseif s == "wstaje" then
 			if e > O.WSTAJE then stan(k, t, "patrol") end
 		elseif s == "stoi" then
@@ -332,7 +344,7 @@ end
 function S:ustaw(t, dt, g)
 	if not self.gotowe or not self.widac then return nil end
 	dt = min(dt, 0.1)
-	local co, x, y, z = self.u:krok(dt, g.p.X, g.p.Z, g.v.X, g.v.Z, g.pilka.X, g.pilka.Y, g.pilka.Z, g.ma)
+	local co, x, y, z = self.u:krok(dt, g.p.X, g.p.Z, g.v.X, g.v.Z, g.pilka.X, g.pilka.Y, g.pilka.Z, g.ma, g.unik)
 	for i, k in self.u.koty do self:_rysuj(self.wid[i], k, t, dt, g) end
 	if co == "wybita" then return { co = co, v = Vector3.new(x, y, z) } elseif co then return { co = co } end
 	return nil
@@ -422,7 +434,7 @@ function S:_rysuj(w, k, t, dt, g)
 		end
 	end
 	-- kostki krążą nad ogłuszoną głową
-	local ogl = if lezy then min(1, e / 0.2) * (1 - max(0, e - P.lezy + 0.2) / 0.2) else 0
+	local ogl = if lezy then min(1, e / 0.2) * (1 - max(0, e - self.u:lezy(k) + 0.2) / 0.2) else 0
 	for j, p in w.gw do
 		p.Transparency = if ogl > 0.05 then 0 else 1
 		if ogl > 0.05 then

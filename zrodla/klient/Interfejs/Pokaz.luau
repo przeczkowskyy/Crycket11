@@ -6,6 +6,7 @@ local Okna = require(script.Parent:WaitForChild("Okna"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
 local Liczby = require(Crycket:WaitForChild("Liczby"))
+local TweenService = game:GetService("TweenService")
 local UO, US, U2, V2, RGB = UDim2.fromOffset, UDim2.fromScale, UDim2.new, Vector2.new, Color3.fromRGB
 local sin, min, max, exp, floor = math.sin, math.min, math.max, math.exp, math.floor
 local MALA_X, MALA_Y = B.rozmiar("koniczyna_m")
@@ -127,8 +128,17 @@ end
 local function barwaSzansy(strefa, n) return Okna.KLASY[Wzory.klasaSzansy(strefa, n)] end
 P.barwaSzansy = barwaSzansy
 -- tło tablicy z nazwą zwierzaka: ta sama rzadkość co orb i liczba, tylko ciemniejsza, żeby biała nazwa była czytelna (samo przyciemnienie złota dawało błoto)
-local TLO = { RGB(104, 100, 128), RGB(44, 138, 48), RGB(30, 104, 200), RGB(122, 50, 200), RGB(216, 122, 10), RGB(196, 20, 78) }
-local MITYCZNE = { RGB(196, 20, 78), RGB(222, 36, 104), RGB(240, 60, 132), RGB(222, 36, 104) } -- tło MYTHIC mieni się skokami, a rama ma co drugi klocek różowy
+local TLO = { RGB(104, 100, 128), RGB(44, 138, 48), RGB(30, 104, 200), RGB(122, 50, 200), RGB(216, 122, 10), RGB(196, 20, 78), RGB(10, 128, 134), RGB(24, 16, 36) }
+local MIENI = { -- tło od MYTHIC wzwyż mieni się skokami, a rama ma co drugi klocek różowy
+	[6] = { RGB(196, 20, 78), RGB(222, 36, 104), RGB(240, 60, 132), RGB(222, 36, 104) },
+	[7] = { RGB(10, 128, 134), RGB(16, 148, 150), RGB(28, 168, 166), RGB(16, 148, 150) },
+	[8] = { RGB(24, 16, 36), RGB(24, 16, 36), RGB(62, 42, 30), RGB(116, 80, 26), RGB(62, 42, 30) }, -- SECRET: po czerni przebiega złoto
+}
+-- wielkość jako wielki napis na szczeblu wspinaczki: barwa po numerze szczebla (0: SMALL), ostatnia mieni się tęczą; napis z każdym szczeblem trochę większy
+local WIELKOSCI = { [0] = RGB(170, 226, 255), RGB(255, 244, 214), RGB(255, 222, 110), RGB(255, 160, 62), RGB(255, 104, 72), RGB(186, 148, 255), RGB(255, 255, 255) }
+local TECZA = { RGB(255, 110, 160), RGB(255, 170, 70), RGB(255, 226, 90), RGB(110, 230, 130), RGB(100, 190, 255), RGB(190, 140, 255) }
+local WAR2 = { emerald = RGB(70, 232, 130), ruby = RGB(255, 84, 110) } -- gdyby okna ich jeszcze nie znały
+local function barwaWar(w) return Okna.WAR[w] or WAR2[w] or B.BIEL end
 -- czarne pasy kinowego zbliżenia i dotknięcie ekranu, które przyspiesza początek; x: 0–1, nil chowa
 local PAS, WYPUSTEK, CZERN = 0.115, 24, RGB(10, 4, 22)
 function P:kino(x)
@@ -153,9 +163,10 @@ function P:kino(x)
 	if not k.Enabled then k.Enabled = true end
 	for i, p in self.kinoP do p.Visible, p.Position = x > 0.001, US(0, if i == 1 then PAS * 1.12 * x - 0.12 * PAS else 1 - PAS * 1.12 * x + 0.12 * PAS) end
 end
--- wywołuje Otwieranie: "tasma" { szansa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się do następnej, "wynik" pet, "koniec";
+-- wywołuje Otwieranie: "tasma" { szansa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się do następnej, "wynik" pet, "koniec",
+-- "rozmiar" { id, nr } na szczeblu wielkości, "wariant" pet po fali koloru, "szansa" pet, gdy wraca liczba;
 -- strefa zwierzaka jest potrzebna przy taśmie, wynik ma ją w swoim id
-local NAZWY = {} -- [klasa 1–6] = nazwa rzadkości
+local NAZWY = {} -- [klasa 1–8] = nazwa rzadkości
 for _, r in Katalog.RZADKOSCI do NAZWY[r.nr] = r.nazwa:upper() .. "!" end
 function P:awans(klasa) -- orb wskoczył na wyższą klasę: jej nazwa wielkimi literami; nil (świat gaśnie przed MYTHIC) chowa napis
 	self.kapO.Visible = klasa ~= nil
@@ -163,17 +174,58 @@ function P:awans(klasa) -- orb wskoczył na wyższą klasę: jej nazwa wielkimi 
 	self.kapTab.Visible, self.kapD.Visible, self.kapW.Visible = false, false, false
 	self.kapT.Text, self.kapT.TextColor3 = NAZWY[klasa], Okna.KLASY[klasa]
 	self.kapPuls = nil
-	B.podskok(self.kapT, 1.3 + 0.12 * klasa)
+	B.podskok(self.kapT, 1.3 + 0.12 * math.min(klasa, 6))
 end
-function P:dodatek(jest) -- wielkość i wariant nad nazwą: do swojej chwili stoją tam znaki zapytania
+function P:_zarobek(n)
+	B.pisz(self.kapD, "+" .. Liczby.skrot(n) .. " PAWS / SEC")
+	self.kapD.Visible, self.kapD.Size = true, UO(B.szer(self.kapD.Text, 4) + 28, 4 * B.WIERSZ)
+end
+function P:_naglowek(tekst, barwa, skala, od) -- wielki napis zamiast liczby: wpada większy i siada na swojej wielkości
+	self.kapT.Text, self.kapT.TextColor3 = tekst, barwa
+	self.kapPuls, self.kapW.Visible = nil, false
+	self.kapSk.Scale = od
+	TweenService:Create(self.kapSk, TweenInfo.new(0.34, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = skala }):Play()
+end
+-- Wspinaczka po wielkościach: na każdym szczeblu wielka nazwa, mały wiersz nad imieniem i zarobek tej wielkości, więc liczba rośnie razem ze zwierzakiem
+-- i nigdy nie pokazuje więcej, niż gracz naprawdę dostanie.
+function P:_szczebel(dane)
+	local p, r = self.kapPet, Katalog.wg.ROZMIARY[dane.id]
+	if not p or not r then return end
+	local nr = dane.nr
+	self.tecza, self.kapOds = nr == 6, false -- cały podpis dopisze dopiero `dodatek`
+	self:_naglowek(r.nazwa .. "!", WIELKOSCI[math.min(nr, 6)], 0.94 + 0.05 * math.min(nr, 6), if nr == 0 then 0.35 else 1.5 + 0.13 * math.min(nr, 6))
+	self.kapWar.Text, self.kapWar.TextColor3 = r.nazwa, B.BIEL
+	self:_zarobek(Wzory.dochod(p.id, "zwykly", dane.id))
+	B.podskok(self.kapTab, 0.7)
+	B.podskok(self.kapD, 1.3 + 0.08 * nr)
+end
+function P:dodatek(jest) -- wielkość i wariant nad nazwą: do swojej chwili stoją tam znaki zapytania, a zarobek jest taki, jak u zwykłego zwierzaka
 	if self.kapOds == jest or not self.kapDod then return end
 	self.kapOds = jest
+	local p = self.kapPet
+	if jest then self:_zarobek(p.dochod)
+	elseif Katalog.wg.ROZMIARY[p.rozmiar].mnoznik < 1 then self.kapD.Visible = false -- SMALL da mniej niż zwykły, więc liczba czeka na „pyk”
+	else self:_zarobek(Wzory.dochod(p.id, "zwykly", "normal")) end
 	self.kapWar.Text, self.kapWar.TextColor3 = if jest then self.kapDod[1] else "? ? ?", if jest then self.kapDod[2] else B.BIEL
-	if jest then B.podskok(self.kapTab, 0.3) end
+	if jest and p.wariant ~= "zwykly" then B.podskok(self.kapTab, 0.3) end
 end
 function P:kapsula(co, dane, strefa)
 	if co == "koniec" then
-		self.kapO.Visible = false
+		self.kapO.Visible, self.tecza = false, false
+		return
+	end
+	if co == "rozmiar" then return self:_szczebel(dane) end -- zwierzak wylądował w kolejnej wielkości
+	if co == "wariant" then -- przeszła po nim fala koloru
+		self.tecza = dane.wariant == "rainbow"
+		return self:_naglowek(Katalog.wg.WARIANTY[dane.wariant].nazwa .. "!", barwaWar(dane.wariant), 1.1, 1.8)
+	end
+	self.tecza = false
+	if co == "szansa" then -- po nazwach wraca liczba
+		self:_naglowek(Wzory.napisSzansy(dane.szansa):upper(), barwaSzansy(Katalog.wg.PETY[dane.id].strefa, dane.szansa), 1, 1.4)
+		if dane.nowy == true then
+			self.kapW.Visible = true
+			B.podskok(self.kapW, 1.4)
+		end
 		return
 	end
 	self.kapO.Visible = true
@@ -191,23 +243,23 @@ function P:kapsula(co, dane, strefa)
 		local s = B.szer(nazwa, 1) + 2
 		local px = if s * 5 <= (if d ~= "" then 440 else 370) then 5 else 4
 		self.kapN.Text, self.kapN.Size, self.kapN.Position = nazwa, UO(s * px, B.WIERSZ * px), if d ~= "" then UO(248, 62) else US(0.5, 0.54)
-		self.kapDod, self.kapOds = if d ~= "" then { d, Okna.WAR[dane.wariant]:Lerp(B.BIEL, 0.2) } else nil, true
-		self.kapWar.Text, self.kapWar.TextColor3 = d, Okna.WAR[dane.wariant]:Lerp(B.BIEL, 0.2)
+		self.kapPet = dane
+		self.kapDod, self.kapOds = if d ~= "" then { d, barwaWar(dane.wariant):Lerp(B.BIEL, 0.2) } else nil, true
+		self.kapWar.Text, self.kapWar.TextColor3 = d, barwaWar(dane.wariant):Lerp(B.BIEL, 0.2)
 		self.kapTab.Visible, self.kapTab.Size, self.kapTab.Position = true, if d ~= "" then UO(496, 96) else UO(400, 72), U2(0.5, 0, 0, if d ~= "" then 110 else 98)
 		local klasa = Wzory.klasaSzansy(strefa, n)
-		B.dajObraz(self.kapTab, if klasa == 6 then "tablM" else "tablR")
+		B.dajObraz(self.kapTab, if klasa >= 8 then "tablS" elseif klasa == 7 then "tablD" elseif klasa == 6 then "tablM" else "tablR")
 		self.kapTlo.BackgroundColor3 = TLO[klasa]
-		self.mityczny = klasa == 6
+		self.mieni = MIENI[klasa]
 		self.kapD.Position = U2(0.5, 0, 0, if d ~= "" then 176 else 152)
-		B.pisz(self.kapD, "+" .. Liczby.skrot(dane.dochod) .. " PAWS / SEC")
-		self.kapD.Visible, self.kapD.Size = true, UO(B.szer(self.kapD.Text, 4) + 28, 4 * B.WIERSZ)
+		self:_zarobek(dane.dochod)
 		self.kapW.Visible = false
 		self.kapW.Position = U2(0.5, B.szer(self.kapT.Text, 8) / 2 + 76, 0, 32) -- tuż za liczbą; na końcu nazwy zasłaniało jej litery
 		local nr = (self.kapNr or 0) + 1
 		self.kapNr = nr
 		if dane.nowy == true then
 			task.delay(0.45, function() -- dopiero gdy liczba zmaleje po podskoku, bo wcześniej plakietka wchodzi na jej koniec
-				if self.kapNr ~= nr or not self.kapO.Visible or not self.kapTab.Visible then return end
+				if self.kapNr ~= nr or not self.kapO.Visible or not self.kapTab.Visible or self.kapOds == false then return end -- w scenie z wielkością albo wariantem plakietka przychodzi z powrotem liczby ("szansa")
 				self.kapW.Visible = true
 				B.podskok(self.kapW, 1.4)
 			end)
@@ -220,6 +272,7 @@ end
 
 function P:klatka(t)
 	if self.kapPuls then self.kapSk.Scale = 1 + 0.10 * exp(-12 * (os.clock() - self.kapPuls)) end
-	if self.mityczny and self.kapO.Visible and self.kapTab.Visible then self.kapTlo.BackgroundColor3 = MITYCZNE[floor(os.clock() * 7) % #MITYCZNE + 1] end
+	if self.mieni and self.kapO.Visible and self.kapTab.Visible then self.kapTlo.BackgroundColor3 = self.mieni[floor(os.clock() * 7) % #self.mieni + 1] end
+	if self.tecza and self.kapO.Visible then self.kapT.TextColor3 = TECZA[floor(os.clock() * 6) % #TECZA + 1] end
 end
 return P

@@ -45,7 +45,7 @@ def main():
             if time.time() - os.path.getmtime(d) > 7200:
                 shutil.rmtree(d, ignore_errors=True)
         tmp = tempfile.mkdtemp(prefix="c11_testy_")
-        prace = {"serwer i liczby": ["balans/uruchom.py", "testy"], "ekran": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_test.luau"), tmp + "/e"],
+        prace = {"serwer i liczby": ["balans/uruchom.py", "testy"], "zakupy": ["balans/uruchom.py", "testy_zakupow"], "ekran": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_test.luau"), tmp + "/e"],
                  "ładowanie": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_wczytywanie.luau"), tmp + "/w"],
                  "kapsuła, sceny 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k1", "sceny", "1/2"], "kapsuła, sceny 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k5", "sceny", "2/2"],
                  "kapsuła, późne": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k6", "pozne"], "kapsuła, klasy": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k7", "klasy"], "kapsuła, początek": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k2", "poczatek"],
@@ -59,6 +59,7 @@ def main():
                  "notatnik": ["podglad/podglad_notatnik.py", "--test"]}
         if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):
             prace["próba"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "proba_test.luau"), tmp + "/p"]
+        prace["sklep"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "sklep_test.luau"), tmp + "/sk"]
 
         if tylko:
             prace = {n: c for n, c in prace.items() if n.startswith(tylko)}

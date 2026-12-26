@@ -11,6 +11,10 @@
 --   Szansę przy konkretnym szczęściu daje ten sam wzór z czwartym argumentem.
 local K = require(script.Parent.Katalog)
 local Liczby = require(script.Parent.Liczby)
+local Oferta = require(script.Parent.Oferta)
+-- Zwierzaki z kuli za Robux da się znaleźć po id jak każdego innego, ale nie ma ich na liście K.PETY: nie wypadają po golu i nie mają krainy, `szansa` ani `dochod`. Poznaje się je po polu `kula`.
+-- Dopisuje je ten moduł, a nie Katalog, bo Katalog nie zależy od niczego i podglądy wczytują go samego
+for _, p in Oferta.PETY do K.wg.PETY[p.id] = p end
 local W = {}
 local floor, min, max = math.floor, math.min, math.max
 
@@ -19,28 +23,55 @@ local function wpis(grupa, x)
 	return if x then K.wg[grupa][x] else nil
 end
 
+---------------------------------------------------------------- przepustki za Robux
+-- ile razy więcej daje przepustka; 1, gdy gracz jej nie ma. Kupionego szczęścia nie wolno używać w kraju z zakazem płatnych losowań
+function W.razy(stan, id)
+	if not (stan.przepustki and stan.przepustki[id]) then return 1 end
+	local p = Oferta.wg.PRZEPUSTKI[id]
+	return if p.losowe and stan.losoweZakaz then 1 else p.razy
+end
+
 ---------------------------------------------------------------- gracz
+local function stopien(poziom) return 1 + (poziom - 1) / K.POZIOM.rozped end -- 1 na poziomie 1, dalej równo w górę
 -- mnożnik siły z poziomu: 1 na poziomie 1
 function W.silaPoziomu(poziom)
-	return 1 + K.POZIOM.sila * (poziom - 1)
+	return 1 + K.POZIOM.sila * (math.sqrt(stopien(poziom)) - 1)
 end
 -- siła strzału = siła z treningu × buty × poziom + siła skilla
 function W.silaRazem(stan)
 	local but, skill = wpis("BUTY", stan.but), wpis("SKILLE", stan.skill)
 	return floor(stan.sila * (if but then but.sila else 1) * W.silaPoziomu(stan.poziom) + 1e-6) + (if skill then skill.sila else 0)
 end
--- studów na sekundę
-function W.szybkosc(stan)
+-- studów na sekundę. zPilka: na boisku 2X SPEED daje tylko `naBoisku`; bez tego argumentu rozstrzyga, czy gracz stoi na pasie
+function W.szybkosc(stan, zPilka)
 	local but = wpis("BUTY", stan.but)
-	return K.GRACZ.szybkosc * (1 + (if but then but.szybkosc else 0) / 100)
+	local razy = W.razy(stan, "szybkosc2")
+	if zPilka == nil then zPilka = stan.strefa end
+	if razy > 1 and zPilka then razy = Oferta.wg.PRZEPUSTKI.szybkosc2.naBoisku end
+	return K.GRACZ.szybkosc * (1 + (if but then but.szybkosc else 0) / 100) * razy
 end
 -- ile siły daje jedno kopnięcie w bramkę treningową
 function W.zaKopniecie(stan)
-	return wpis("BRAMKI", stan.bramka).kop
+	return wpis("BRAMKI", stan.bramka).kop * W.razy(stan, "sila2")
 end
--- ile kopnięć trzeba do następnego poziomu
+-- o ile rośnie pasek poziomu od jednego kopnięcia; razy: 2 po trafionej próbie. Tyle samo, ile przybywa siły
+function W.xpZaKopniecie(stan, razy)
+	return W.zaKopniecie(stan) * (razy or 1)
+end
+-- długość paska: ile trzeba uzbierać do następnego poziomu. Zawsze liczba całkowita, z poziomu na poziom większa
 function W.xpMax(poziom)
-	return K.POZIOM.xp + K.POZIOM.przyrost * (poziom - 1)
+	return floor(K.POZIOM.xp * stopien(poziom) ^ K.POZIOM.stromo + 0.5)
+end
+-- dolicza `ile` do paska → poziom, reszta (zawsze mniejsza od paska). Jedno kopnięcie nową bramką może przeskoczyć wiele poziomów
+function W.awansuj(poziom, xp, ile)
+	xp += ile
+	local pelny = W.xpMax(poziom)
+	while xp >= pelny and poziom < K.POZIOM.maks do
+		xp -= pelny
+		poziom += 1
+		pelny = W.xpMax(poziom)
+	end
+	return poziom, min(xp, pelny - 1)
 end
 
 -- cena następnego miejsca w zagrodzie; nil, gdy jest już ich najwięcej
@@ -63,6 +94,10 @@ end
 function W.szczescie(strefa, skill)
 	local s, k = wpis("STREFY", strefa), wpis("SKILLE", skill)
 	return s.maks * (if k then k.szczescie else 1)
+end
+-- przez ile mnoży się szczęście nabite na boisku: skill i 2X LUCK
+function W.mnoznikSzczescia(stan)
+	return wpis("SKILLE", stan.skill).szczescie * W.razy(stan, "szczescie2")
 end
 function W.czyGol(stan, strefa)
 	return W.silaRazem(stan) >= wpis("STREFY", strefa).sila
@@ -116,8 +151,21 @@ local function szansaZ(lista, id, szczescie)
 end
 -- prawdopodobieństwo (0–1) zwierzaka o tym wariancie i wielkości; bez szczęścia: przy ×1
 function W.prawdopodobienstwo(id, wariant, rozmiar, szczescie)
+	if K.wg.PETY[id].kula then return K.wg.PETY[id].procent / 100 end -- z kuli za Robux: szczęście nic nie zmienia
 	local s = max(1, szczescie or 1)
 	return szansaZ(petyStrefy[K.wg.PETY[id].strefa], id, s) * szansaZ(K.WARIANTY, wariant, szWariantu(s)) * szansaZ(K.ROZMIARY, rozmiar, szRozmiaru(s))
+end
+-- co 2X LUCK zmienia w tej strefie, w prawdziwych szansach (0–1), do karty w sklepie: { pety, warianty, rozmiary }, każde { { id, przed, po } }.
+-- Liczone przy pełnym wskaźniku i skillu gracza; `przed` zawsze bez przepustki, więc karta wygląda tak samo przed zakupem i po nim
+function W.skutekSzczescia(stan, strefa)
+	local a = W.szczescie(strefa, stan.skill)
+	local b = a * Oferta.wg.PRZEPUSTKI.szczescie2.razy
+	local function para(lista, x, y)
+		local p, q, w = rozklad(lista, x), rozklad(lista, y), {}
+		for i, r in lista do w[i] = { id = r.id, przed = p[i], po = q[i] } end
+		return w
+	end
+	return { pety = para(petyStrefy[wpis("STREFY", strefa).id], a, b), warianty = para(K.WARIANTY, szWariantu(a), szWariantu(b)), rozmiary = para(K.ROZMIARY, szRozmiaru(a), szRozmiaru(b)) }
 end
 local function jedenNa(p) -- najbliższa liczba całkowita, ale najmniej 2, gdy wynik nie jest pewny: 72% to „1 in 2”, nigdy „1 in 1”
 	if p <= 0 then return math.huge end
@@ -140,31 +188,36 @@ function W.napisSzansy(n)
 	return string.format("1 in %d%s", v, Liczby.LITERY[i] or "")
 end
 
--- klasa całego zwierzaka 1–6 (nr z K.RZADKOSCI). Od niej zależy barwa orbu z kapsuły. Liczy się z tego samego N, które gracz widzi w napisie „1 in N”:
--- 6 = jak zwykły mythic (w krainie bez niego: K.MYTHIC razy rzadszy od legendy), 5 = rzadki co najmniej jak zwykła legenda jego strefy, 4 = jak zwykły epic, 3 = K.RARE razy rzadszy od zwykłego uncommon,
+-- klasa całego zwierzaka 1–8 (nr z K.RZADKOSCI). Od niej zależy barwa orbu z kapsuły. Liczy się z tego samego N, które gracz widzi w napisie „1 in N”:
+-- 8 i 7 = K.SECRET i K.DIVINE razy rzadszy od progu MYTHIC tej krainy (sam rzadki wariant albo wielkość, gatunków tej klasy nie ma), 6 = jak zwykły mythic (w krainie bez niego: K.MYTHIC razy rzadszy od legendy), 5 = rzadki co najmniej jak zwykła legenda jego strefy, 4 = jak zwykły epic, 3 = K.RARE razy rzadszy od zwykłego uncommon,
 -- 2 = rzadszy od zwykłego commona, 1 = zwykły common (small albo normal). W jednej strefie większe N nigdy nie ma więc niższej klasy.
 local progi = {} -- [strefa] = { [klasa] = najmniejsze N }
 for _, s in K.STREFY do progi[s.id] = {} end
 for _, p in K.PETY do progi[p.strefa][K.RZADKOSCI[p.rzadkosc].nr] = W.szansa(p.id) end
-for _, g in progi do g[3], g[6] = g[3] or g[2] * K.RARE, g[6] or g[5] * K.MYTHIC end
+for _, g in progi do
+	g[3], g[6] = g[3] or g[2] * K.RARE, g[6] or g[5] * K.MYTHIC
+	g[7], g[8] = g[6] * K.DIVINE, g[6] * K.SECRET
+end
 function W.klasaSzansy(strefa, n) -- klasa samego N w tej strefie, np. dla liczb migających w czasie losowania
 	local g = progi[wpis("STREFY", strefa).id]
-	for nr = 6, 3, -1 do
+	for nr = 8, 3, -1 do
 		if g[nr] and n >= g[nr] then return nr end
 	end
 	return if n > g[1] then 2 else 1
 end
 function W.klasa(id, wariant, rozmiar)
+	if K.wg.PETY[id].kula then return K.RZADKOSCI[K.wg.PETY[id].rzadkosc].nr end
 	return W.klasaSzansy(K.wg.PETY[id].strefa, W.szansa(id, wariant, rozmiar))
 end
--- monety na sekundę
-function W.dochod(id, wariant, rozmiar)
+-- monety na sekundę (bez 2X PAWS). najlepszy: st.najlepszy, potrzebny tylko zwierzakom z kuli
+function W.dochod(id, wariant, rozmiar, najlepszy)
+	if K.wg.PETY[id].kula then return Oferta.dochod(id, najlepszy) end
 	local w, r = K.wg.WARIANTY[wariant or "zwykly"], K.wg.ROZMIARY[rozmiar or "normal"]
 	return max(1, floor(K.wg.PETY[id].dochod * w.mnoznik * r.mnoznik + 0.5))
 end
 -- ile monet daje sprzedaż
 function W.cenaSprzedazy(pet)
-	return floor(W.dochod(pet.id, pet.wariant, pet.rozmiar) * K.SPRZEDAZ)
+	return floor((if K.wg.PETY[pet.id].kula then pet.dochod else W.dochod(pet.id, pet.wariant, pet.rozmiar)) * K.SPRZEDAZ)
 end
 
 -- cały zwierzak po golu: { id, wariant, rozmiar, szansa, dochod }

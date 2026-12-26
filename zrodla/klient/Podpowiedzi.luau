@@ -35,7 +35,7 @@ local function zakup(st) -- na co gracza już stać: pierwszy notatnik, bramka, 
 	if bramka and st.monety >= bramka.cena then return "NEW GOAL: " .. bramka.nazwa:upper() .. " (+" .. skrot(bramka.kop) .. " PER KICK)", Lobby.SKLEPY.bramki.p end
 	if but and st.monety >= but.cena then return "NEW BOOTS: " .. but.nazwa:upper(), Lobby.SKLEPY.buty.p end
 	local z, cena = Lobby.ZAGRODY[st.nrZagrody], Wzory.cenaMiejsca(st.miejsca)
-	if z and cena and #st.zagroda >= st.miejsca and st.monety >= cena then return "MORE ROOM FOR PETS: NEW PEN SLOT!", z.ulepsz.p end
+	if z and cena and #st.zagroda >= st.miejsca and st.monety >= cena then return "YOUR PEN IS FULL! ADD A SLOT AT ITS SIGN", z.ulepsz.p end
 	return nil, nil
 end
 -- → zdanie, cel strzałki w układzie lobby (albo nil)
@@ -64,7 +64,7 @@ function P.lobby(st, tryb, notatnik, dotyk, pad)
 	if cel and cel.nr == 1 then return if dotyk then "TAP THE GOAL BELOW TO TRAIN" elseif pad then "PRESS Y TO TRAIN YOUR KICK" else "PRESS 1 TO TRAIN YOUR KICK", nil end
 	if lepszyWPlecaku(st) then return "BETTER PET IN YOUR BAG! OPEN IT > PETS > BEST PETS", nil end
 	local zagr = Lobby.ZAGRODY[st.nrZagrody]
-	if zagr and not P.bylWZagrodzie and #st.zagroda > 0 and #st.zagroda < st.miejsca then return "YOUR PETS LIVE IN YOUR PEN. GO AND SEE!", zagr.ulepsz.p end -- zagrody stoją za plecami gracza
+	if zagr and not P.bylWZagrodzie and #st.zagroda > 0 and #st.zagroda < st.miejsca then return "YOUR PETS LIVE IN YOUR PEN. GO AND SEE!", zagr.wejscie end -- zagrody stoją za plecami gracza
 	if maSkill(st) and (st.skill or "zwykly") == "zwykly" then return "YOUR SKILL IS IN YOUR BAG. EQUIP IT!", nil end
 	-- później: najpierw pierwszy notatnik, potem najtańsze ulepszenie, na które już stać
 	local tekst, gdzie = zakup(st)

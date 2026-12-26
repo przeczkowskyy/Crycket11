@@ -320,7 +320,7 @@ def sklej(o):
     pl = {"Klocki": w("pojedynek", "Wspolne", "Klocki.luau"), "Cegielki": w("pojedynek", "Wspolne", "Cegielki.luau"), "Modele": w("wspolne", "Modele", "init.luau"), "DaneKota": w("pojedynek", "Ataki", o["stroj"], "DaneKota.luau"),
           "Baza": w("klient", "Interfejs", "Baza.luau"), "Ksiega": w("klient", "Interfejs", "Ksiega.luau"), "Notatnik": w("klient", "Notatnik.luau"), "NotatnikEfekty": w("klient", "NotatnikEfekty.luau"), "Godla": w("pojedynek", "Wspolne", "Godla.luau"), "Rzeczy": w("klient", "Rzeczy.luau"),
           o["notes"]: w("wspolne", "Modele", "Notatniki", o["notes"] + ".luau")}
-    for n in ("Postac", "Katalog", "Wzory", "Skille", "Liczby", "Atlas"):
+    for n in ("Postac", "Katalog", "Oferta", "Wzory", "Skille", "Liczby", "Atlas"):
         pl[n] = w("wspolne", n + ".luau")
     if o["but"]:
         pl[o["but"]], pl["Lustro"] = w("wspolne", "Modele", "Buty", o["but"] + ".luau"), w("wspolne", "Modele", "Buty", "Lustro.luau")

@@ -8,7 +8,7 @@
 -- brak, dźwięki wbudowane. Wgranie i wpisanie numeru: python swiat/strzaly_dzwiek/wgraj_gre.py. Zwykły strzał gra zawsze z wbudowanych.
 --   D.przygotuj(atak, obrona, gol, tempo, za)   układa plan (za: za ile sekund ruszy scena, można pominąć);  D.graj(g) — g to czas GRY, co klatkę;  D.cisza()
 --   D.poziom(i), D.dotyk(siła), D.kop(siła), D.kup(), D.koniczynka(i), D.proba(co, seria), D.notatnik(co, klasa, i)
---   D.kapsula(co, ile, u, za)   nazwy i liczby z o.CH.dzwieki w Otwieranie.luau, do tego "tasma" (u 0–1: jak daleko jest losowanie) i "wynik" (klasa 1–6);
+--   D.kapsula(co, ile, u, za)   nazwy i liczby z o.CH.dzwieki w Otwieranie.luau, do tego "tasma" (u 0–1: jak daleko jest losowanie) i "wynik" (klasa 1–8);
 --                               za: za ile sekund ma zabrzmieć (można pominąć). Do lądowania zwierzaka nic nie zdradza jego klasy.
 --   D.doping(moc, dt)           szum trybun, wołany co klatkę na boisku i w scenie strzału; moc 0–1 (Kibice: d.doping), nil: gracz zszedł z boiska
 --   D.trybuny(co, moc)          "gol" | "jek" | "impuls" | "cisza" | "zacheta"; pasuje wprost do d.naChwile z Kibice.luau
@@ -515,7 +515,7 @@ function D.koniczynka(i) -- mała koniczynka wpada w licznik: krótka nuta, z ka
 	zagraj("ton", 0.22, 1.1 * GAMA[n % 5 + 1] * 2 ^ (n // 5), 0, 0.07)
 end
 
----------------------------------------------------------------- rzadkości 1–6: wspólny język kapsuły i notatnika
+---------------------------------------------------------------- rzadkości 1–8: wspólny język kapsuły i notatnika
 -- Awans to zawsze ta sama figura „da-da-DAA”, za każdym razem wyżej i mocniej (stopnie C, D, F, G). G zostawia pytanie: rozwiązuje je fanfara wyniku albo MYTHIC,
 -- jedyne miejsce w grze z chórem, wielkim dzwonem i wybuchem gwiazdy naraz. Nagrania: swiat/strzaly_dzwiek/{pojedyncze,synteza}.py.
 local STOPIEN = { [2] = 1.335, [3] = 1.498, [4] = 1.782, [5] = 2.0 } -- wysokość pierwszej nuty z wbudowanego dźwięku
@@ -533,6 +533,18 @@ local function legenda(za) -- szósta klasa
 	zagraj("huk", 0.65, 0.55, 0.04, 2.2, za)
 	nuty(0.40, 0.012, za, { 0.667, 1.335, 2, 2.67 })
 	task.delay(za + 0.7, nuty, 0.18, 0.11, 0, { 5.34, 4, 3.36, 4, 5.34, 4 })
+end
+
+-- DIVINE i SECRET (7 i 8) nie mają własnych nagrań: DIVINE to ta sama fanfara wyżej, z dzwoneczkami w górę, SECRET niżej, z ciężkim uderzeniem i nutami w dół
+local function boska(za)
+	if not krotki("mythic", 0.95, 1.26, za) then legenda(za) end
+	nuty(0.26, 0.07, za + 0.10, { 2, 2.52, 3, 4, 5.04 })
+end
+local function tajna(za)
+	zagraj("huk", 0.60, 0.50, 0.04, 2.4, za)
+	if not krotki("mythic", 1.12, 0.80, za) then legenda(za) end
+	krotki("lomot3", 0.75, 0.84, za)
+	nuty(0.24, 0.10, za + 0.16, { 4, 3, 2, 1.5, 1 })
 end
 
 ---------------------------------------------------------------- kapsuła: nazwy i liczby daje Otwieranie.luau (o.CH.dzwieki)
@@ -553,6 +565,7 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 	end
 	local n = math.floor(tonumber(ile) or 1)
 	local klasa, nr = math.clamp(n, 1, 6), math.clamp(n, 1, 3)
+	local szcz = math.clamp(n, 1, 6) -- szczebel wielkości 1–6; dla 4–6 te same nagrania grają niżej albo wyżej, z dodatkami
 	if co == "drga" then -- trzy szarpnięcia, każde mocniejsze i wyższe
 		local s = SZARPNIECIE[nr]
 		zagraj("krok", s[1], s[2], 0, 0.12, za)
@@ -564,40 +577,62 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 		zagraj("huk", 0.30, 2.0, 0.04, 0.35, za)
 		zagraj("kop", 4, 1.7, 0, nil, za)
 		krotki("otwarcie", 0.6, 1, za)
-	elseif co == "awans" then -- orb wskakuje na klasę 2–6
-		if klasa == 6 then legenda(za) elseif klasa > 1 then awans(klasa, za, 1) end
-	elseif co == "mrok" then -- przed MYTHIC wszystko milknie, trybuny też, a z ciszy narasta pomruk (0,81 s)
+	elseif co == "awans" then -- orb wskakuje na klasę 2–8
+		if n >= 8 then tajna(za) elseif n == 7 then boska(za) elseif klasa == 6 then legenda(za) elseif klasa > 1 then awans(klasa, za, 1) end
+	elseif co == "mrok" then -- przed MYTHIC i SECRET wszystko milknie, trybuny też, a z ciszy narasta pomruk (0,81 s)
 		przycisz(0.12)
 		cichoDo = os.clock() + za + 0.8
 		if not krotki("mrok", 0.8, 1, za) then
 			zagraj("swist", 5, 0.6, 0.5, 0.76, za)
 			for i = 1, 5 do zagraj("krok", 0.7 + 0.35 * i, 0.5 + 0.05 * i, 0.6 * (i % 4), 0.12, za + 0.15 * i) end
 		end
+	elseif co == "swit" then -- przed DIVINE: z każdym klockiem kolumny nuta wyżej
+		zagraj("swist", 1.6, 1.2, 0.5, 0.7, za)
+		for i, x in { 1, 1.26, 1.5, 2, 2.52, 3, 4 } do zagraj("ton", 0.12 + 0.025 * i, 1.335 * x, 0, 0.14, za + 0.10 * i) end
 	elseif co == "tasma" then -- jedno tyknięcie przesuwającej się taśmy
 		zagraj("ton", 0.22 + 0.10 * (u or 0), 1.5 * 2 ^ (u or 0.7), 0, 0.05, za)
 	elseif co == "wynik" then -- bańka pęka; fanfara rusza dopiero z lądowaniem zwierzaka, więc go nie zagłusza
 		zagraj("skok", 0.9, 1.6, 0, 0.12, za)
 		if not krotki("wynik" .. klasa, 0.40 + 0.06 * klasa, 1, za + 0.27) then nuty(0.34 + 0.04 * klasa, 0.085, za + 0.27, { 1.335, 2, 2.67, 3.36, 4, 5.34 }, math.min(6, klasa + 1)) end
-	elseif co == "pyk" then -- SMALL
-		zagraj("ton", 0.34, 3, 0, 0.06, za)
-		zagraj("skok", 0.6, 1.8, 0, 0.12, za)
+		if n >= 7 then nuty(0.20, 0.07, za + 0.45, if n == 7 then { 4, 5.04, 6 } else { 1, 1.5, 2, 3 }) end
+	elseif co == "nadyma" then -- SMALL wciąga powietrze, coraz wyżej (0,42 s)
+		krotki("wdech", 0.45, 0.72, za)
+		for i = 0, 4 do zagraj("ton", 0.10 + 0.02 * i, 1.5 * 1.09 ^ i, 0, 0.05, za + 0.08 * i) end
+	elseif co == "pyk" then -- SMALL: „pyk” i śmieszny zjazd w dół
+		zagraj("ton", 0.42, 3.4, 0, 0.06, za)
+		zagraj("skok", 0.8, 1.9, 0, 0.14, za)
+		for i, x in { 2.8, 2.4, 2.05, 1.75 } do zagraj("ton", 0.22 - 0.03 * i, x, 0, 0.05, za + 0.05 + 0.055 * i) end
 	elseif co == "laduje" then -- im rzadszy, tym cięższy
 		local nagrany = krotki("laduje", 0.36 + 0.08 * klasa, 1.12 - 0.04 * klasa, za)
 		zagraj("kop", (3.2 + 0.7 * klasa) * (if nagrany then 0.5 else 1), 1.15 - 0.06 * klasa, 0, nil, za)
 		if klasa >= 3 then zagraj("huk", 0.05 * klasa, 2.0 - 0.15 * klasa, 0.04, 0.2 + 0.05 * klasa, za) end
 		if not nagrany then zagraj("krok", 1.6 + 0.2 * klasa, 0.7, 0, 0.14, za) end
-	elseif co == "rosnie" then -- wskakuje w kolejną wielkość: coraz wyżej
-		if not krotki("rosnie", 0.32 + 0.08 * nr, 1.26 ^ (nr - 1), za) then
-			zagraj("skok", 0.7 + 0.2 * nr, 0.8 + 0.25 * nr, 0, 0.16, za)
-			zagraj("ton", 0.30, 1.335 * 1.26 ^ nr, 0, 0.10, za)
+	elseif co == "nabiera" then -- „czy będzie jeszcze większy?”: przysiada, a nuty drżą i pną się; każdy szczebel zaczyna wyżej i trwa dłużej
+		local ile = 3 + szcz
+		krotki("wdech", 0.32 + 0.05 * szcz, math.max(0.40, 1.05 - 0.13 * szcz), za)
+		for i = 0, ile - 1 do zagraj("ton", 0.07 + 0.09 * i / ile, 1.12 ^ (szcz - 1) * 1.07 ^ i, 0, 0.05, za + (0.18 + 0.07 * szcz) * i / ile) end
+	elseif co == "rosnie" then -- wybija się w kolejną wielkość: coraz wyżej
+		if not krotki("rosnie", 0.32 + 0.05 * szcz, 1.19 ^ (szcz - 1), za) then
+			zagraj("skok", 0.7 + 0.12 * szcz, 0.8 + 0.15 * szcz, 0, 0.16, za)
+			zagraj("ton", 0.30, 1.335 * 1.19 ^ szcz, 0, 0.10, za)
 		end
-	elseif co == "lomot" then -- BIG, HUGE, COLOSSAL spada całym ciężarem
-		if not krotki("lomot" .. nr, 0.66 + 0.10 * nr, 1, za) then
-			zagraj("kop", 6.5, 1.0 - 0.13 * nr, 0, nil, za)
-			zagraj("huk", 0.22 + 0.13 * nr, 1.45 - 0.28 * nr, 0.04, 0.3 + 0.35 * nr, za)
+	elseif co == "lomot" then -- spada całym ciężarem i pada nazwa: uderzenie coraz niżej, akord coraz wyżej
+		if not krotki("lomot" .. nr, 0.66 + 0.10 * nr, if szcz > 3 then 1.08 - 0.09 * (szcz - 3) else 1, za) then
+			zagraj("kop", 6.5, 1.0 - 0.09 * szcz, 0, nil, za)
+			zagraj("huk", 0.22 + 0.10 * nr, 1.45 - 0.16 * szcz, 0.04, 0.3 + 0.2 * szcz, za)
 		end
-	elseif co == "wariant" then -- fala koloru: GOLD, RAINBOW, DIAMOND
-		if not krotki("wariant", 0.55, 1, za) then nuty(0.24, 0.045, za, { 1.5, 2, 2.52, 3, 4, 5.04 }) end
+		local w = 2 ^ (({ 0, 2, 4, 7, 9, 12 })[szcz] / 12)
+		for i, x in { 1, 1.26, 1.5, 2 } do if i <= 2 + szcz // 2 then zagraj("ton", 0.15 + 0.02 * szcz, 1.335 * w * x, 0, nil, za + 0.03 + 0.045 * (i - 1)) end end
+		if szcz == 4 then for i = 1, 3 do zagraj("krok", 2.2 - 0.4 * i, 0.55, 0.6 * i, 0.14, za + 0.07 * i) end -- TITANIC: pęka ziemia
+		elseif szcz == 5 then nuty(0.15, 0.06, za + 0.25, { 4, 5.04, 6, 8 }) -- GALACTIC: gwiazdy
+		elseif szcz == 6 then krotki("mythic", 0.85, 1.12, za + 0.05) end -- INFINITE: największy finał kapsuły
+	elseif co == "wariant" then -- fala koloru; ile: 1 gold, 2 rainbow, 3 diamond, 4 emerald, 5 ruby
+		local moc = math.clamp(n, 1, 5)
+		if not krotki("wariant", 0.52 + 0.03 * moc, 0.94 + 0.03 * moc, za) then nuty(0.24, 0.045, za, { 1.5, 2, 2.52, 3, 4, 5.04 }) end
+		if moc >= 4 then -- z ziemi wychodzą kryształy
+			krotki("korona", 0.35 + 0.08 * moc, if moc == 5 then 0.89 else 1.12, za + 0.32)
+			for i = 1, 2 * moc - 5 do zagraj("krok", 1.4, 1.2 + 0.15 * i, 0.6 * (i % 4), 0.08, za + 0.30 + 0.05 * i) end
+		end
 	elseif co == "skok" then
 		zagraj("skok", 0.8, 1.15, 0, 0.25, za)
 	end

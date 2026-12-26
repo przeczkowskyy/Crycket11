@@ -21,13 +21,17 @@ local W_RZEDZIE, KAF_X, KAF_Y, RZEDOW = 5, 104, 96, 5 -- kafelki: ile obok siebi
 local PANEL = 320 -- szerokość opisu po prawej; jego treść liczy się od lewego górnego rogu opisu
 local ZAGR = -544 -- lewy brzeg pola zagrody w tych samych miarach (pod kafelkami)
 local SERIA = { Green = RGB(132, 220, 92), Blue = RGB(100, 186, 255), Pink = RGB(255, 128, 200), Gold = RGB(255, 200, 70) }
-local KLASY = {} -- [klasa 1–6] = barwa
+local KLASY = {} -- [klasa 1–8] = barwa
 for _, r in Katalog.RZADKOSCI do KLASY[r.nr] = r.kolor end
-local function tloKafla(barwa) -- → obraz, odcień; MYTHIC ma własny kafelek w paski z iskrami, reszta to biały kafelek w barwie rzadkości
-	if barwa == KLASY[6] then return "kafelM", B.BIEL end
+local KAFLE = { [6] = "kafelM", [7] = "kafelD", [8] = "kafelS" } -- MYTHIC w paski, DIVINE w promienie, SECRET czarny ze złotą ramką
+local function tloKafla(barwa) -- → obraz, odcień; od MYTHIC w górę własne kafelki, reszta to biały kafelek w barwie rzadkości
+	for nr, n in KAFLE do
+		if barwa == KLASY[nr] then return n, B.BIEL end
+	end
 	return "kafel", barwa
 end
-local WAR = { zwykly = RGB(255, 255, 255), gold = RGB(255, 214, 80), rainbow = RGB(255, 150, 230), diamond = RGB(130, 235, 255) }
+local WAR = { zwykly = RGB(255, 255, 255), gold = RGB(255, 214, 80), rainbow = RGB(255, 150, 230), diamond = RGB(130, 235, 255), emerald = RGB(56, 230, 140), ruby = RGB(255, 62, 108) }
+local SKORA = { gold = RGB(255, 204, 64), diamond = RGB(150, 226, 255), emerald = RGB(74, 240, 150), ruby = RGB(255, 74, 112) } -- barwi szary obrazek zwierzaka (<id>_g), więc zielony jeż w ruby jest czerwony, a nie brązowy
 local ZAKL = { { "skille", "SKILLS" }, { "notesy", "NOTES" }, { "buty", "BOOTS" }, { "bramki", "GOALS" }, { "pety", "PETS" } }
 
 -- f: { akcja(nazwa, ...) → ok, wynik, otwarto(), zamknieto(), trzymaj(id) }
@@ -177,6 +181,10 @@ O.WAR, O.KLASY = WAR, KLASY
 
 ---------------------------------------------------------------- plecak: co leży w zakładce
 -- rzecz: { id, ikona, barwa, stat, zal, odcien (barwa obrazka), war (ramka wariantu), korona (znak wielkości) } i to, czego potrzebuje opis: k, n, b, p, ile, z
+local function klasaPeta(p) -- zwierzak z kuli za Robux (pole `kula`) nie ma strefy ani „1 in N”: klasa to jego rzadkość z oferty
+	local d = Katalog.wg.PETY[p.id]
+	return if d.kula then Katalog.RZADKOSCI[d.rzadkosc].nr else Wzory.klasa(p.id, p.wariant, p.rozmiar)
+end
 local function krotko(n) -- na kafelku mieszczą się trzy duże cyfry, bez plusa: 5.625M → 5.6M, 10.95K → 10K
 	local c, d, l = skrot(n):match("^(%d+)%.?(%d*)(%a*)$")
 	return c .. (if #c == 1 and d ~= "" and d:sub(1, 1) ~= "0" then "." .. d:sub(1, 1) else "") .. l
@@ -215,9 +223,9 @@ function RZ.pety(st) -- od najlepszego; ptaszek = w zagrodzie
 	local w = {}
 	local function dodaj(p, z)
 		local r = Katalog.wg.ROZMIARY[p.rozmiar]
-		table.insert(w, { id = p.uid, p = p, z = z, ikona = p.id, barwa = KLASY[Wzory.klasa(p.id, p.wariant, p.rozmiar)], zal = z, stat = krotko(p.dochod), statB = B.ZIELEN, odcien = WAR[p.wariant]:Lerp(B.BIEL, 0.35),
+		table.insert(w, { id = p.uid, p = p, z = z, ikona = if SKORA[p.wariant] then p.id .. "_g" else p.id, barwa = KLASY[klasaPeta(p)], zal = z, stat = krotko(p.dochod), statB = B.ZIELEN, odcien = SKORA[p.wariant] or WAR[p.wariant]:Lerp(B.BIEL, 0.35), -- tęczowy tylko lekko zabarwiony
 			war = if p.wariant ~= "zwykly" then "war_" .. p.wariant else nil,
-			korona = if r.id == "big" or r.id == "huge" or r.id == "colossal" then r.id .. "_m" else nil }) -- brązowa, srebrna i złota; słowo jest w opisie
+			korona = if r.nr > Katalog.wg.ROZMIARY.normal.nr then r.id .. "_m" else nil }) -- brązowa, srebrna, złota, lodowa, fioletowa i tęczowa; słowo jest w opisie
 	end
 	for _, p in st.zagroda do dodaj(p, true) end
 	for _, p in st.plecak do dodaj(p, false) end
@@ -270,7 +278,7 @@ function O:_przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie
 			x.ik.Position = UO(50, if w.p then 35 else 38)
 			x.st.TextColor3 = w.statB or B.BIEL
 			B.pisz(x.st, w.stat)
-			x.pas.Position, x.pas.Size = UO(50, if w.war then 77 else 82), UO(if w.war then 68 else 84, 21)
+			x.pas.Position, x.pas.Size = UO(50, if w.war then 77 else 82), UO(max(if w.war then 68 else 84, min(92, B.szer(w.stat, 3) + 6)), 21) -- „1.6Qa” jest szersze niż ramka wariantu
 			x.war.Visible, x.kor.Visible, x.pt.Visible = w.war ~= nil, w.korona ~= nil, w.zal == true
 			if w.war then B.dajObraz(x.war, w.war) end
 			if w.korona then B.dajObraz(x.kor, w.korona) end
@@ -397,15 +405,21 @@ end
 function OPIS.pety(s, w)
 	local p = w.p
 	local d = dodatek(p)
-	s:_glowa(Katalog.wg.PETY[p.id].nazwa:upper(), nil, if d ~= "" then d else nil, if p.wariant == "zwykly" then B.ZLOTO else WAR[p.wariant]:Lerp(B.BIEL, 0.25))
+	local kula = Katalog.wg.PETY[p.id].kula
+	if kula then -- kupiony: zamiast wariantu rzadkość, zamiast „1 in N” skąd jest
+		local rz = Katalog.RZADKOSCI[Katalog.wg.PETY[p.id].rzadkosc]
+		s:_glowa(Katalog.wg.PETY[p.id].nazwa:upper(), nil, rz.nazwa, rz.kolor:Lerp(B.BIEL, 0.25))
+	else
+		s:_glowa(Katalog.wg.PETY[p.id].nazwa:upper(), nil, if d ~= "" then d else nil, if p.wariant == "zwykly" then B.ZLOTO else WAR[p.wariant]:Lerp(B.BIEL, 0.25))
+	end
 	s:_kafel(w, 62, 112)
-	s:_wiersze(214, 94, 36, 194, { { nil, "+" .. skrot(p.dochod) .. "/s", B.ZIELEN }, { nil, Wzory.napisSzansy(Wzory.szansa(p.id, p.wariant, p.rozmiar)):upper(), B.ZLOTO } })
+	s:_wiersze(214, 94, 36, 194, { { nil, "+" .. skrot(p.dochod) .. "/s", B.ZIELEN }, { nil, if kula then "ROYAL ORB" else Wzory.napisSzansy(Wzory.szansa(p.id, p.wariant, p.rozmiar)):upper(), B.ZLOTO } })
 	s:_guzik({ Name = "Guzik", Tekst = if w.z then "TAKE OUT" else "TO PEN", Barwa = if w.z then "Z" else "G" }, SR, 192, function() return s.f.akcja("zagroda", if w.z then "zdejmij" else "wstaw", p.uid) end)
-	local pewny = -9 -- epicki i legendarny zwierzak idzie dopiero po drugim stuknięciu, bo palec łatwo zjeżdża tu z TO PEN
+	local pewny = -9 -- epicki i lepszy zwierzak oraz każdy z kuli idzie dopiero po drugim stuknięciu, bo palec łatwo zjeżdża tu z TO PEN
 	local b = s:_guzik({ Name = "Sprzedaj", Tekst = "SELL", Barwa = "O" }, SR, 256, function()
-		if Wzory.klasa(p.id, p.wariant, p.rozmiar) >= 4 and os.clock() - pewny > 2 then
+		if (kula or klasaPeta(p) >= 4) and os.clock() - pewny > 2 then
 			pewny = os.clock()
-			s:powiedz("Sell it? Press SELL again", B.ZLOTO)
+			s:powiedz(if kula then "It's from a ROYAL ORB! Press SELL again" else "Sell it? Press SELL again", B.ZLOTO)
 			return true
 		end
 		return s.f.akcja("zagroda", "sprzedaj", p.uid)

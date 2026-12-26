@@ -38,6 +38,17 @@ Jedyne źródło liczb: `zrodla/wspolne/Katalog.luau`. Tu jest cel i wynik, a ni
 
 Pierwsza godzina gry nie zmieniła liczb.
 
+**Po nowych wariantach, wielkościach i pasku poziomu (26.12.2026, 600 gier po 42 h):** 22 min, 2,5 h, 3,7 h, 9,5 h, 21,3 h. Później gra idzie najwyżej o ok. 6% szybciej.
+
+**Zakupy za Robux (24 gry po 30 h, wszystko kupione na starcie):**
+
+| Zakup | Pustynia | Candy | Coral Cove | Volcano Forge | Cosmic Arena |
+|---|---|---|---|---|---|
+| nic | 22 min | 2,3 h | 3,6 h | 9,2 h | 21,2 h |
+| 10 kul | 13 min | 1,4 h | 2,3 h | 5,6 h | 11,6 h |
+| komplet przepustek | 12 min | 1,2 h | 1,8 h | 4,6 h | 10,5 h |
+| komplet i 50 kul | 7 min | 39 min | 1 h | 2,1 h | 4,4 h |
+
 - To model z założeniami agenta. Prawdziwi gracze będą wolniejsi.
 - Samo kopanie nigdy nie dochodzi do pustyni, samo bieganie dochodzi tam rzadko.
 

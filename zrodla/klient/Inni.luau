@@ -28,7 +28,7 @@ function N.nowi(rodzic, lobby)
 end
 local function podpis(p) -- { pet, … } → tekst do porównania, żeby nie przebudowywać zagrody bez powodu
 	local w = {}
-	for i, x in p do w[i] = tostring(x.uid) end
+	for i, x in p do w[i] = tostring(x.uid) .. "=" .. tostring(x.dochod) end -- zarobek zwierzaka z kuli rośnie razem z rekordem gracza
 	return table.concat(w, " ")
 end
 function N:wpis(id, w)

@@ -4,28 +4,33 @@
 -- bramkarz bierze piłkę z siatki → kinowe zbliżenie: unosi ją nad głowę → rzuca w stronę kamery → piłka odbija się raz, ląduje przed kamerą
 -- i zamyka się w kapsułę z uszami → trzy szarpnięcia, każde mocniejsze i z nowymi pęknięciami (toczy się po ziemi bez poślizgu) → cisza: światło wraca do środka
 -- → skobel puszcza, wieko odskakuje na zawiasie, lecą odłamki krainy → wypływa szary orb i WSPINA SIĘ po rzadkościach → siada na ziemi i staje się bańką:
--- pod dużym pytajnikiem jadą sylwetki, coraz wolniej → bańka pęka, zwierzak spada na ziemię → rośnie i ląduje jeszcze raz (BIG, HUGE, COLOSSAL)
--- → fala koloru odsłania wariant (GOLD, RAINBOW, DIAMOND) → skok z obrotem i własny ruch radości → zwierzak zmienia się w iskry i małym orbem odlatuje
+-- pod dużym pytajnikiem jadą sylwetki, coraz wolniej → bańka pęka, zwierzak spada na ziemię w zwykłej wielkości → WSPINA SIĘ po wielkościach (niżej)
+-- → fala koloru odsłania wariant (GOLD, RAINBOW, DIAMOND, EMERALD, RUBY) → skok z obrotem i własny ruch radości → zwierzak zmienia się w iskry i małym orbem odlatuje
 -- do zagrody (+Z boiska). Po końcu nic nie zostaje.
 -- MIEJSCE: zawsze to samo, na wolnej murawie przed bramką pasa, który stoi w BoiskoDane.CF. Kamera jest między graczem a bramką, więc gracza nie widać.
 -- SKIN KRAINY: każda strefa ma własną kapsułę (Dane/kapsula_<strefa>) i własne odłamki, strefę mówi zwierzak. Bramkarz podnosi zwykłą piłkę;
 -- nad głową, w pierwszym rozbłysku zbliżenia (SKIN), piłka zmienia się w kulę krainy, więc widać ją już w zamachu i w całym rzucie.
 -- Uszy, pas, zamek i ozdoby krainy wyskakują jak dotąd przy lądowaniu. Skin mówi tylko o krainie, nigdy o rzadkości.
 -- SZCZERY ORB: do otwarcia nic nie zdradza klasy, światło jest neutralne. Po otwarciu orb jest szary i awansuje klasa po klasie (szary, zielony, niebieski,
--- fioletowy, złoty, MYTHIC), aż stanie na Wzory.klasa wyniku. Każdy awans ma moc klasy, na której orb właśnie stoi (OtwieranieEfekty, MOC), więc gracz do końca
--- myśli „jeszcze!”, a scena nigdy nie udaje, że mogło być lepiej. Wielkość orbu = wielkość zwierzaka.
+-- fioletowy, złoty, MYTHIC, DIVINE, SECRET), aż stanie na Wzory.klasa wyniku. Każdy awans ma moc klasy, na której orb właśnie stoi (OtwieranieEfekty, MOC), więc gracz do końca
+-- myśli „jeszcze!”, a scena nigdy nie udaje, że mogło być lepiej. Orb jest dla każdej wielkości taki sam: wielkość odsłania dopiero wspinaczka zwierzaka.
+-- WIELKOŚCI PO KOLEI: każdy zwierzak ląduje najpierw jako zwykły. Każda większa wielkość z Katalog.ROZMIARY to osobny szczebel (SZCZEBLE): nabranie (przysiada i drży,
+-- kostki lecą do niego), wybicie, w powietrzu rośnie szarpnięciami i coraz ciężej ląduje z napisem. Nabranie jest tylko przed szczeblem, który naprawdę przyjdzie:
+-- na ostatnim zwierzak zaczyna się cieszyć. TITANIC łamie ziemię, GALACTIC przynosi noc i gwiazdy, INFINITE robi z nich znak nieskończoności.
+-- SMALL nadyma się jak balon i z „pyk” maleje.
 --   Otwieranie.przygotuj(strefa)          -- wcześniej, np. przy wejściu na boisko: buduje siatki, potem graj startuje od razu
 --   local o = Otwieranie.graj({ wynik, pilka = nil | CFrame w świecie, bramkarz = nil | { kot = Postac, od = Klocki.pozy, t = czas }, kamera, napis = function(co, dane) end,
 --       powrot = nil | CFrame | function() → CFrame, FOV })
 --       -- nie oddaje klatek; bramkarz: kto podaje piłkę (od: poza, z której płynnie rusza); bez niego scena rusza od lądowania piłki
 --       -- pilka: gdzie leży po golu (nil: w siatce); powrot: dokąd kamera wraca pod koniec (np. za kotka), bez tego zostaje przy zwierzaku
---       -- napis: "tasma" { szansa, nr, ile, klasa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się między nimi, "wynik" (wynik), "koniec"
+--       -- napis: "tasma" { szansa, nr, ile, klasa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się między nimi, "wynik" (wynik), "koniec",
+--       -- "rozmiar" { id, nr } gdy zwierzak ląduje w kolejnej wielkości (nr: szczebel od 1; small: 0), "wariant" (wynik) gdy przejdzie fala koloru, "szansa" (wynik) gdy po nazwach wraca liczba
 --       -- szansa w "tasma" i "licznik" jest zawsze całkowita; 1 znaczy „jeszcze nie wiadomo” (napis „1 IN ?”)
 --   o:ustaw(dt) → koniec?    o:kamera() → CFrame, FOV    o:kino() → jak bardzo wsunięte są czarne pasy (0–1), nil po początku
---   o:przyspiesz(poczatek)   -- true: tylko początek z bramkarzem (o.szybkoP), bez tego cała reszta sceny (o.szybko)    o:usun()    o.klasa: 1–6
+--   o:przyspiesz(poczatek)   -- true: tylko początek z bramkarzem (o.szybkoP), bez tego cała reszta sceny (o.szybko)    o:usun()    o.klasa: 1–8
 --   o.CH: chwile (sekundy z o.t); o.CH.dzwieki = { { chwila, co, ile } } po kolei, nazwy dla Dzwiek.kapsula. ile ma tylko część:
---       "awans" klasa 2–6 · "mrok" (świat gaśnie przed MYTHIC) · "cisza" (tuż przed otwarciem) · "laduje" klasa · "pyk" (SMALL) · "rosnie" 1–3 · "lomot" 1–3 (BIG, HUGE, COLOSSAL)
---       · "wariant" · "skok"
+--       "awans" klasa 2–8 · "mrok" (świat gaśnie przed MYTHIC i SECRET) · "swit" (kolumny światła przed DIVINE) · "cisza" (tuż przed otwarciem) · "laduje" klasa · "nadyma" i "pyk" (SMALL) · na każdym szczeblu "nabiera", "rosnie", "lomot" 1–6 (BIG … INFINITE)
+--       · "wariant" 1–5 (gold … ruby) · "skok"
 local Lighting = game:GetService("Lighting")
 local RS = game:GetService("ReplicatedStorage")
 local Wspolne = RS:WaitForChild("Pojedynek"):WaitForChild("Wspolne")
@@ -48,7 +53,9 @@ local MOC, stop = E.MOC, E.stop
 local NEON, GLADKI = Enum.Material.Neon, Enum.Material.SmoothPlastic
 local O = {}
 O.__index = O
-local WIELKOSC = { small = 0.42, normal = 0.58, big = 0.82, huge = 1.12, colossal = 1.50 } -- promień orbu
+local ORB = 0.64 -- promień orbu, dla każdej wielkości zwierzaka taki sam
+local K0 = Katalog.wg.ROZMIARY.normal.skala -- w tej wielkości wchodzi każdy zwierzak
+local NAJ = 8 -- najwyższa klasa
 
 function O.przygotuj(strefa)
 	for _, s in Katalog.STREFY do if not strefa or s.id == strefa then Zwierzaki.przygotuj("kapsula_" .. s.id) end end -- tylko skin tej krainy
@@ -80,7 +87,22 @@ local KLASY = {
 	{ odst = 0.42, stoi = 0.40, ile = 11, dl = 1.32, zaw = 0.56, nap = 0.50, wyn = 2.30 },
 	{ odst = 0.54, stoi = 0.50, ile = 13, dl = 1.55, zaw = 0.64, nap = 0.55, wyn = 2.55 },
 	{ odst = 1.15, stoi = 0.75, ile = 14, dl = 1.55, zaw = 0.70, nap = 0.60, wyn = 2.85 },
+	{ odst = 1.12, stoi = 0.75, ile = 14, dl = 1.40, zaw = 0.70, nap = 0.60, wyn = 3.00 },
+	{ odst = 1.32, stoi = 0.80, ile = 14, dl = 1.30, zaw = 0.70, nap = 0.60, wyn = 3.20 },
 }
+-- Szczeble wielkości po kolei: BIG, HUGE, COLOSSAL, TITANIC, GALACTIC, INFINITE. zaw: nabranie, czyli „czy będzie jeszcze większy?”, lot: wybicie i spadanie,
+-- stoi: zatrzymanie klatki po uderzeniu, potem: ile stoi, zanim nabierze na następny; ciesz: najkrócej od ostatniego uderzenia do zniknięcia; skoki: w ilu szarpnięciach rośnie
+local SZCZEBLE = {
+	{ zaw = 0.30, lot = 0.42, stoi = 0.05, potem = 0.26, ciesz = 1.05, skoki = 1 },
+	{ zaw = 0.42, lot = 0.50, stoi = 0.07, potem = 0.32, ciesz = 1.20, skoki = 2 },
+	{ zaw = 0.58, lot = 0.62, stoi = 0.10, potem = 0.34, ciesz = 1.30, skoki = 3 },
+	{ zaw = 0.66, lot = 0.66, stoi = 0.11, potem = 0.38, ciesz = 1.35, skoki = 2 },
+	{ zaw = 0.72, lot = 0.72, stoi = 0.12, potem = 0.40, ciesz = 1.45, skoki = 3 },
+	{ zaw = 1.00, lot = 0.85, stoi = 0.14, potem = 0.40, ciesz = 1.60, skoki = 4 },
+}
+local TEMPO = { 1, 1, 1, 0.77, 0.65, 0.59 } -- przy długiej wspinaczce szczeble przed ostatnim idą szybciej
+local SPADA = 0.15 -- ostatnia część lotu: spadanie
+local NADYMA, PYKA = 0.42, 0.60 -- SMALL: jak długo się nadyma i jak długo potem skacze
 -- „1 IN N” w kolejnych krokach: najpierw 1, czyli „1 IN ?” (Wzory.napisSzansy), potem rośnie do prawdziwej liczby, zawsze całkowite, każdy skok nie mniejszy
 -- od poprzedniego; gdy N jest za małe na tyle kroków, pytajnik się powtarza
 local function liczby(n, ile)
@@ -98,7 +120,7 @@ local function osCzasu(s, w)
 	local kl = s.klasa
 	local T = KLASY[kl]
 	local kon = Katalog.wg.ROZMIARY[w.rozmiar] or Katalog.wg.ROZMIARY.normal
-	s.kk, s.maly = kon.skala, kon.skala < 1
+	s.kk, s.maly = kon.skala, kon.skala < K0
 	s.CHWYT, s.RZUT, s.ODB, s.LAD, s.ZAT, s.WST, s.OTW, s.ORBT, s.SRED, s.RP, s.STRONA = CHWYT, RZUT, ODB, LAD, ZAT, WST, OTW, ORBT, SRED, RP, { 1, -1, 1 } -- STRONA: najmocniejsze szarpnięcie idzie od kotka
 	-- wspinaczka po rzadkościach
 	s.AW = { OTW }
@@ -107,7 +129,8 @@ local function osCzasu(s, w)
 		t += KLASY[k].odst
 		s.AW[k] = t
 	end
-	if kl == 6 then s.MROK = s.AW[5] + 0.34 end
+	s.MR = {} -- [klasa 6–8] = od kiedy zbiera się na ten awans: przed MYTHIC i SECRET świat gaśnie, przed DIVINE wstają kolumny światła
+	for k = 6, kl do s.MR[k] = s.AW[k - 1] + 0.34 end
 	s.WYL = t + T.stoi -- koniec zawisu
 	s.SPAD = s.WYL + 0.36
 	-- losowanie: szybko, coraz wolniej, a ostatnia sylwetka ledwo się przetacza; liczba ucieka w górę dopiero pod koniec
@@ -139,36 +162,46 @@ local function osCzasu(s, w)
 	s.LK = s.kroki[ile].t
 	s.ODS = s.LK + T.nap
 	s.ZNIK = s.ODS + 0.10 -- kapsuła robi miejsce zwierzakowi
-	-- wejście zwierzaka: L1 pierwsze lądowanie, G0–UD rośnie w powietrzu i spada całym ciężarem, W0–W1 fala koloru, PZ skok z obrotem, RAD własny ruch radości
-	s.L1 = s.ODS + (if s.maly then 0.30 else 0.24)
-	local po = if s.maly then s.ODS + 0.66 else s.L1 + stop(kl) + 0.12
-	s.wzrost = {}
-	if kon.skala > 1 then
-		s.G0 = s.L1 + 0.20
-		local tw = s.G0 + 0.10
-		for _, r in Katalog.ROZMIARY do
-			if r.skala > 1 and r.skala <= kon.skala then
-				table.insert(s.wzrost, { t = tw, k = r.skala })
-				tw += 0.17
-			end
+	-- wejście zwierzaka: L1 pierwsze lądowanie (zawsze w zwykłej wielkości), wzrost: szczeble wielkości, W0–W1 fala koloru, PZ skok z obrotem, RAD własny ruch radości
+	s.L1 = s.ODS + 0.24
+	local po = s.L1 + stop(kl) + 0.12
+	s.wzrost = {} -- { id, nr, z: zaczyna nabierać, g: wybija się, u: ląduje, k0 i k: wielkość przed i po, + pola ze SZCZEBLE }
+	if kon.skala > K0 then
+		local lista = {}
+		for _, r in Katalog.ROZMIARY do if r.skala > K0 and r.skala <= kon.skala then table.insert(lista, r) end end
+		table.sort(lista, function(a, b) return a.skala < b.skala end)
+		local k0, q = K0, if kl <= 3 then 0.88 else 1 -- pospolite sceny są krótkie, więc i szczeble mają szybsze
+		for nr, r in lista do
+			local x, f = SZCZEBLE[min(nr, #SZCZEBLE)], q * (if nr < #lista then TEMPO[min(#lista, #TEMPO)] else 1)
+			local g = po + x.zaw * f
+			table.insert(s.wzrost, { id = r.id, nr = nr, z = po, g = g, u = g + x.lot * f, k0 = k0, k = r.skala, stoi = x.stoi, skoki = x.skoki, ciesz = x.ciesz * q, bok = 0 })
+			k0, po = r.skala, g + (x.lot + x.potem) * f + x.stoi
 		end
-		s.UD = tw - 0.17 + 0.28
-		po = s.UD + stop(kl) + 0.16
+		local ost2 = s.wzrost[#s.wzrost]
+		s.UD = ost2.u
+		po = s.UD + ost2.stoi + 0.10
+	elseif s.maly then
+		s.NAD = po - 0.06
+		s.PYK = s.NAD + NADYMA
+		po = s.PYK + PYKA
 	end
 	s.BUM = s.UD or s.L1 -- najcięższe uderzenie
+	s.moc = Katalog.wg.WARIANTY[w.wariant].nr - 1 -- siła wariantu: 1 gold … 5 ruby
 	if w.wariant ~= "zwykly" and E.AKCENT[w.wariant] then
-		s.W0, s.W1 = po, po + 0.30 + 0.02 * kl
+		s.W0, s.W1 = po, po + 0.30 + 0.02 * kl + 0.05 * max(0, s.moc - 3)
 		po = s.W1 + 0.10
 	end
-	if not s.G0 and not (s.maly and (s.W0 or kl == 1)) then -- mały już się odbijał, a dużego obróciło w powietrzu
+	if #s.wzrost == 0 and not s.maly then -- mały już się odbijał, a dużego obróciło w powietrzu
 		s.PZ, s.PD = po, if kl > 1 then 0.50 else 0.34
-		s.HP = if kl == 1 then 0.45 else (0.75 + 0.18 * kl) * (if s.maly then 0.7 else 1) -- wysokość skoku
+		s.HP = if kl == 1 then 0.45 else 0.75 + 0.18 * min(kl, 6) -- wysokość skoku
 		po = s.PZ + s.PD + 0.08
 	end
 	s.RAD = po
-	s.KY = max(s.ODS + T.wyn, po + 0.48, if s.G0 then s.UD + (if #s.wzrost > 1 then 1.18 else 1.00) else 0) -- zwierzak zmienia się w iskry; przedtem jest czas nacieszyć się nim i przeczytać trzy linijki
+	s.KY = max(s.ODS + T.wyn, po + 0.48, if s.UD then s.UD + s.wzrost[#s.wzrost].ciesz else 0, if s.UD and s.W1 then s.W1 + 0.95 else 0) -- zwierzak zmienia się w iskry; przedtem jest czas nacieszyć się nim i przeczytać trzy linijki
 	s.KON = s.KY + 0.66 -- przy dalekim powrocie kamery trochę później (ulozenie)
-	s.PUE = min(s.KY - 0.1, max(s.UD or 0, s.W1 or 0, s.L1) + 0.25) -- koniec puenty: do tej chwili przyspieszona scena pokazuje wszystko po kolei
+	s.DOD = s.W0 or s.UD or s.PYK or s.L1 -- od tej chwili wolno napisać całą wielkość i wariant
+	s.LICZ = if s.UD or s.PYK or s.W1 then min(s.KY - 0.38, max(s.UD or 0, s.PYK or 0, s.W1 or 0) + 0.70) else nil -- po nazwie wielkości i wariantu wraca „1 IN N”
+	s.PUE = min(s.KY - 0.1, max(s.UD or 0, s.W1 or 0, s.PYK or 0, s.L1) + 0.25) -- koniec puenty: do tej chwili przyspieszona scena pokazuje wszystko po kolei
 end
 local function chwile(s) -- to, co ma swój dźwięk
 	local d = {}
@@ -179,18 +212,22 @@ local function chwile(s) -- to, co ma swój dźwięk
 	daj(CISZA, "cisza")
 	daj(OTW, "otwarcie")
 	for k = 2, s.klasa do daj(s.AW[k], "awans", k) end
-	daj(s.MROK, "mrok")
-	if s.maly then daj(s.ODS + 0.04, "pyk") end
+	daj(s.MR[6], "mrok")
+	daj(s.MR[7], "swit")
+	daj(s.MR[8], "mrok")
 	daj(s.L1, "laduje", s.klasa)
-	for i, w in s.wzrost do daj(w.t, "rosnie", i) end
-	daj(s.UD, "lomot", #s.wzrost)
-	daj(s.W0, "wariant")
+	daj(s.NAD, "nadyma")
+	daj(s.PYK, "pyk")
+	for i, w in s.wzrost do daj(w.z, "nabiera", i) end
+	for i, w in s.wzrost do daj(w.g, "rosnie", i) end
+	for i, w in s.wzrost do daj(w.u, "lomot", i) end
+	daj(s.W0, "wariant", s.moc)
 	if s.klasa > 1 then daj(s.PZ, "skok") end
 	table.sort(d, function(a, b) return a[1] < b[1] end)
 	s.CH = {
 		poczatek = s.t, podniesienie = CHWYT, gora = GORA, zamach = ZAMACH, rzut = RZUT, odbicie = ODB, zatrzask = ZAT, ladowanie = LAD,
-		wstrzasy = { WST[1][1], WST[2][1], WST[3][1] }, cisza = CISZA, zamek = ZAM, otwarcie = OTW, awanse = s.AW, mrok = s.MROK, spadek = s.SPAD,
-		kroki = s.kroki, odsloniecie = s.ODS, uderzenie = s.L1, wzrost = s.wzrost, lomot = s.UD, wariant = s.W0, wariantKoniec = s.W1, powrot = s.KY, koniec = s.KON, dzwieki = d,
+		wstrzasy = { WST[1][1], WST[2][1], WST[3][1] }, cisza = CISZA, zamek = ZAM, otwarcie = OTW, awanse = s.AW, mroki = s.MR, spadek = s.SPAD,
+		kroki = s.kroki, odsloniecie = s.ODS, uderzenie = s.L1, wzrost = s.wzrost, lomot = s.UD, pyk = s.PYK, dodatek = s.DOD, liczba = s.LICZ, wariant = s.W0, wariantKoniec = s.W1, powrot = s.KY, koniec = s.KON, dzwieki = d,
 	}
 end
 -- przechył kapsuły (radiany, + od kotka), uchylenie wieka, światło w szparze, numer szarpnięcia i wysokość podskoku
@@ -221,7 +258,7 @@ local BANKA, SYLW, PYT = 2.3, 2.75, 1.4 -- promień bańki, wysokość sylwetki 
 local function celuj(h, dal, wys, fov, gora)
 	local tg = math.tan(math.rad(fov / 2))
 	local czubek = math.atan((wys - h) / dal) - math.atan(gora * tg)
-	local srodek = math.atan((0.5 * wys - h) / dal) + math.atan(0.24 * tg)
+	local srodek = math.atan((0.5 * wys - h) / dal) + math.atan(0.21 * tg)
 	return h + dal * math.tan(max(czubek, srodek))
 end
 -- u: 0–1 postęp w obrębie kadru → skąd, na co, FOV. 1: kapsuła w dolnej połowie ekranu, 2: bańka z sylwetkami; 3: orb we wspinaczce, u: ile awansów za nim
@@ -238,13 +275,19 @@ local function kadr(s, nr, u, odj)
 	end
 	return cel + s.F * dal + Y * h, cel + Y * y, fov
 end
-local function kadrZwierzaka(s, k, Q) -- cały zwierzak w wielkości k pod napisami
-	local rk, wys = s.dane.r * k, s.dane.wys * k
-	local fov = if k > 3 then 56 else 50 -- kolosalny: trochę szerszy kadr zamiast cofania się
-	local dal = clamp(wys / ((if k > 2 then 0.95 else 1.04) * math.tan(math.rad(fov / 2))) + 0.8 * rk, 7.8, 23)
+local function miejsce(s, k) -- większy stoi trochę w prawo i dalej, żeby nie wszedł w kamerę; naprawdę ogromny wychodzi do przodu, żeby zadem nie wszedł w bramkę
+	local d = s.dane.r * (k - K0)
+	local q = s.Q + (s.R * 0.25 - s.F * 0.45) * min(d, s.dane.r * 2.25)
+	local z = BR:PointToObjectSpace(q).Z - 1.05 * s.dane.r * k
+	return q + s.F * max(0, 4.6 - z)
+end
+local function kadrZwierzaka(s, k) -- cały zwierzak w wielkości k pod napisami; większy zajmuje większą część ekranu, inaczej odjazd kamery zjadłby cały wzrost
+	local Q, rk, wys = miejsce(s, k), s.dane.r * k, s.dane.wys * k
+	local fov = 50 + 6 * clamp((k - 2.5) / 0.7, 0, 1) + 6 * clamp((k - 3.5) / 3, 0, 1) -- olbrzymy: trochę szerszy kadr zamiast cofania się
+	local dal = clamp(wys / ((0.95 + 0.02 * clamp(k - K0, 0, 2)) * math.tan(math.rad(fov / 2))) + 0.75 * rk, 7.8, 46)
 	local h = 2.0 + 0.30 * wys
 	local cel = Q + s.R * (0.085 * dal)
-	return { p = cel + s.F * dal + Y * h, c = cel + Y * celuj(h, dal, wys, fov, 0.25), fov = fov, dal = dal }
+	return { p = cel + s.F * dal + Y * h, c = cel + Y * celuj(h, dal, wys, fov, 0.295), fov = fov, dal = dal }
 end
 -- F: od sceny do widza, R: w prawo na ekranie
 local function ulozenie(s, a, kam)
@@ -257,9 +300,9 @@ local function ulozenie(s, a, kam)
 	s.K2 = BR * RZUCA
 	s.Q = s.K2 - s.R * BOK + s.F * GLAB
 	s.C = s.Q - s.R * 4.2 - s.F * 0.8
-	s.Q2 = s.Q + s.R * ((s.rk - s.dane.r) * 0.25) - s.F * ((s.rk - s.dane.r) * 0.45)
-	s.kZ2 = kadrZwierzaka(s, s.kk, s.Q2) -- gotowy zwierzak
-	s.kZ1 = if s.G0 then kadrZwierzaka(s, 1, s.Q) else s.kZ2 -- zanim urośnie
+	s.Q2 = miejsce(s, s.kk)
+	s.kZ1, s.kZ2 = kadrZwierzaka(s, K0), kadrZwierzaka(s, s.kk) -- zwykła wielkość i gotowy zwierzak
+	for _, w in s.wzrost do w.kadr, w.Q = kadrZwierzaka(s, w.k), miejsce(s, w.k) end
 	s.przod = CFrame.lookAlong(Vector3.zero, s.F).Rotation -- przodem do widza
 	-- piłka po golu
 	local p = if a.pilka then BI * a.pilka.Position else W_SIATCE
@@ -281,14 +324,17 @@ local function ulozenie(s, a, kam)
 		local h2 = kat(BI:VectorToWorldSpace(s.C + s.F * 6 - s.K2)) -- do kamery
 		h1 = h0 + (h1 - h0 + pi) % TAU - pi
 		h2 = h1 + (h2 - h1 + pi) % TAU - pi
-		s.bram = { kot = b.kot, od = b.od, t = b.t or 0, k0 = k0, k1 = k1, h0 = h0, h1 = h1, h2 = h2, kamX = if przed then 0.5 * p.X else p.X + (if k1.X >= p.X then -5.5 else 5.5), kroki = max(1, floor((k1 - k0).Magnitude / 2.2 + 0.5)), poza = { ped = Vector3.zero }, pilka = { r = RP }, bok = 0 }
+		s.bram = { kot = b.kot, od = b.od, t = b.t or 0, k0 = k0, k1 = k1, h0 = h0, h1 = h1, h2 = h2, kamX = if przed then 0.5 * p.X else p.X + (if k1.X >= p.X then -5.5 else 5.5), kroki = max(1, floor((k1 - k0).Magnitude / 2.2 + 0.5)), poza = { ped = Vector3.zero }, pilka = { r = RP } }
 		s.wyrzut = s:_wLapach(RZUT)
-		-- ogromny zwierzak zasłoniłby bramkarza, więc gdy rośnie, bramkarz odskakuje w bok: tyle, żeby jego głowa wyszła zza boku zwierzaka
-		if s.G0 then
-			local kz = CFrame.lookAt(s.kZ2.p, s.kZ2.c)
+		-- ogromny zwierzak zasłoniłby bramkarza, więc na każdym szczeblu bramkarz odskakuje w bok: tyle, żeby jego głowa wyszła zza boku zwierzaka
+		local krok = 0
+		for _, w in s.wzrost do
+			local kz = CFrame.lookAt(w.kadr.p, w.kadr.c)
 			local function x(q) local v = kz:PointToObjectSpace(q) return v.X / -v.Z end
-			local bok = x(s.Q2 + s.R * (1.2 * s.rk) + Y * (0.4 * s.wysK))
-			while s.bram.bok < 9 and x(BR * (RZUCA + V3(s.bram.bok - 1.5, 4, 0))) < bok do s.bram.bok += 0.25 end
+			local brzeg = x(w.Q + s.R * (1.35 * s.dane.r * w.k) + Y * (0.4 * s.dane.wys * w.k))
+			local od = krok
+			while krok < 26 and x(BR * (RZUCA + V3(krok - 1.5, 4, 0))) < brzeg do krok += 0.25 end
+			w.bok = krok - od
 		end
 	end
 	-- skąd rusza kamera; gdy patrzyła z daleka (pominięty skill, panel admina), ekran jest zasłonięty pasami, więc od razu staje na swoim miejscu
@@ -309,9 +355,11 @@ function O:_stoi(t) -- → gdzie stoi bramkarz (świat, przodem w −Z), siła k
 	local p = b.k0:Lerp(b.k1, x1):Lerp(RZUCA, x2)
 	local h = mix(mix(b.h0, b.h1, gladko(0, 0.30, t)), b.h2, gladko(CHWYT + 0.04, 0.94, t))
 	local idzie = 4 * max(x1 * (1 - x1), x2 * (1 - x2))
-	if b.bok > 0 and t > self.G0 then
-		local q = gladko(self.G0, self.UD - 0.12, t)
-		p += V3(b.bok * q, (0.25 + 0.12 * b.bok) * 4 * q * (1 - q), 0)
+	for _, w in self.wzrost do
+		if w.bok > 0 and t > w.g then
+			local q = gladko(w.g, w.u - 0.06, t)
+			p += V3(w.bok * q, (0.25 + 0.12 * w.bok) * 4 * q * (1 - q), 0)
+		end
 	end
 	return BR * CF(p) * KAT(0, h, 0), 0.42 * idzie, TAU * (b.kroki * x1 + 1.5 * x2)
 end
@@ -336,23 +384,29 @@ function O:_bramkarz(t)
 	for i, w in WST do -- podskakuje razem z kapsułą, coraz bardziej ciekawy
 		skok += (0.12 + 0.12 * i) * parabola(w[1] + 0.12, 0.26, t)
 	end
-	-- każdy awans orbu cieszy go bardziej, a gdy świat gaśnie przed MYTHIC, łapie się za głowę
+	-- każdy awans orbu cieszy go bardziej, a gdy zbiera się na MYTHIC i wyżej, łapie się za głowę
 	for k = 2, s.klasa do
-		skok += (0.10 + 0.14 * k) * parabola(s.AW[k] + 0.03, 0.30 + 0.03 * k, t)
+		skok += (0.10 + 0.14 * min(k, 6)) * parabola(s.AW[k] + 0.03, 0.30 + 0.03 * min(k, 6), t)
 		if k >= 4 then rad_ = max(rad_, gladko(s.AW[k], s.AW[k] + 0.12, t) * (1 - gladko(s.AW[k] + 0.32, s.AW[k] + 0.52, t))) end
 	end
-	if s.MROK then gl = gladko(s.MROK, s.MROK + 0.22, t) * (1 - gladko(s.AW[6] - 0.02, s.AW[6] + 0.10, t)) end
-	if s.G0 then skok += 0.30 * s.kk * parabola(s.UD + 0.04, 0.30 + 0.05 * s.kk, t) end -- ciężki zwierzak podrzuca go razem z ziemią
+	for k = 6, s.klasa do gl = max(gl, gladko(s.MR[k], s.MR[k] + 0.22, t) * (1 - gladko(s.AW[k] - 0.02, s.AW[k] + 0.10, t))) end
+	local lapie = 0
+	for _, w in s.wzrost do -- ciężki zwierzak podrzuca go razem z ziemią, a od HUGE bramkarz łapie się za głowę już przy nabieraniu
+		skok += min(1.5, 0.30 * w.k) * parabola(w.u + 0.04, 0.30 + 0.05 * min(w.k, 4), t)
+		if w.nr > 1 then lapie = max(lapie, gladko(w.z, w.z + 0.16, t) * (1 - gladko(w.u + 0.04, w.u + 0.22, t))) end
+	end
 	local e = t - s.ODS - 0.12
 	if e > 0 then
 		local kon = 1 - gladko(s.KON - 0.20, s.KON - 0.02, t)
 		local w = gladko(0, 0.20, e) * kon
 		if s.klasa >= 5 then
 			rad_ = w
-			skok = max(skok, (if s.klasa == 6 then 2.0 else 1.5) * abs(sin(e * 7.2)) * kon)
-			if s.klasa == 6 then obr = TAU * gladko(0.10, 0.75, e) end -- salto radości dookoła siebie
+			skok = max(skok, (if s.klasa >= 6 then 2.0 else 1.5) * abs(sin(e * 7.2)) * kon)
+			if s.klasa >= 6 then obr = TAU * gladko(0.10, 0.75, e) end -- salto radości dookoła siebie
 		elseif s.klasa == 4 then -- nie wierzy własnym oczom
-			gl, kol = w, w * 0.16 * sin(e * 11)
+			local wierzy = gladko(s.BUM + 1.0, s.BUM + 1.4, t)
+			gl, kol = w * (1 - wierzy), w * (1 - wierzy) * 0.16 * sin(e * 11)
+			rad_ = max(rad_, w * wierzy)
 			skok = max(skok, 0.7 * sin(pi * clamp(e / 0.34, 0, 1)))
 		elseif s.klasa == 3 then
 			rad_ = w * (1 - gladko(0.75, 1.05, e))
@@ -363,6 +417,8 @@ function O:_bramkarz(t)
 			wzrok += 0.35 * wz
 		end
 	end
+	gl = max(gl, lapie)
+	rad_ *= 1 - lapie
 	q.t, q.dt, q.bieg, q.faza = b.t + s.zegar, 1 / 60, bieg, faza
 	q.sklon, q.kuca = klucze(SKLON, t, 2) - 6 * gl, klucze(SKLON, t, 3) + 0.10 * gl
 	q.skok, q.radosc, q.smutek, q.wzrok = skok, rad_, sm, wzrok
@@ -432,7 +488,7 @@ local function zbuduj(s)
 		s.znak.obrys[i] = o
 	end
 	if s.po then return end -- usunięte w trakcie budowy: nic nie może zostać w Lighting ani w Workspace
-	if MOC[s.klasa].noc > 0 then
+	if MOC[s.klasa].noc > 0 or #s.wzrost > 1 then
 		s.cc = Instance.new("ColorCorrectionEffect")
 		s.cc.Name, s.cc.Enabled, s.cc.Parent = "SwiatloOtwierania", false, Lighting
 	end
@@ -442,12 +498,12 @@ end
 
 function O.graj(a)
 	local w = a.wynik
-	local s = setmetatable({ t = 0, wynik = w, napis = a.napis or function() end, dom = Instance.new("Folder"), z = (os.clock() * 7.13) % 50, nrKroku = 0, czeka = 0, brak = 0, zegar = 0, licznik = {}, c = {}, ruch = {} }, O)
+	local s = setmetatable({ t = 0, wynik = w, napis = a.napis or function() end, dom = Instance.new("Folder"), z = (os.clock() * 7.13) % 50, nrKroku = 0, czeka = 0, brak = 0, zegar = 0, licznik = {}, napisane = {}, c = {}, ruch = {} }, O)
 	s.dom.Name = "Otwieranie"
 	s.strefa = Katalog.wg.PETY[w.id].strefa
 	s.dane = Zwierzaki.dane(w.id)
-	s.klasa = clamp(Wzory.klasa(w.id, w.wariant, w.rozmiar), 1, 6)
-	s.rO = WIELKOSC[w.rozmiar] or WIELKOSC.normal
+	s.klasa = clamp(Wzory.klasa(w.id, w.wariant, w.rozmiar), 1, NAJ)
+	s.rO, s.nrW = ORB, 0
 	s.nic = S.E(E.NIC)
 	s.KOL = {} -- barwy klas, przez które orb przejdzie
 	for k = 1, s.klasa do s.KOL[k] = E.barwy(k) end
@@ -616,10 +672,10 @@ function O:_promien(t, k) -- wielkość orbu: z każdym awansem trochę większy
 			w *= 1 - 0.12 * gladko(a - 0.14, a, t)
 			break
 		end
-		w *= 1 + drgania(max(1e-4, t - a - stop(i)), 0.20 + 0.035 * i, 7, 17)
+		w *= 1 + drgania(max(1e-4, t - a - stop(i)), 0.20 + 0.035 * min(i, 6), 7, 17)
 	end
-	if s.MROK and k == 5 then w *= 1 + 0.22 * gladko(s.MROK, s.AW[6] - 0.14, t) end
-	return s.rO * (0.86 + 0.04 * k + (if k == 6 then 0.42 else 0)) * w * mix(0.30, 1, sprezyscie(clamp((t - ORBT) / 0.34, 0, 1)))
+	if s.MR[k + 1] then w *= 1 + (if k == 5 then 0.22 else 0.12) * gladko(s.MR[k + 1], s.AW[k + 1] - 0.14, t) end
+	return s.rO * (0.86 + 0.04 * k + (if k >= 6 then 0.42 + 0.05 * (k - 6) else 0)) * w * mix(0.30, 1, sprezyscie(clamp((t - ORBT) / 0.34, 0, 1)))
 end
 function O:_orb(t) -- wypływa z miski, wisi nad kapsułą i podskakuje przy awansach, potem łukiem siada na ziemi
 	local s, r = self, self.rO
@@ -630,9 +686,9 @@ function O:_orb(t) -- wypływa z miski, wisi nad kapsułą i podskakuje przy awa
 	local p = a:Lerp(h, w) + Y * (0.09 * sin((t - ORBT) * 6) * w)
 	for i = 2, s.klasa do
 		local q = t - s.AW[i]
-		p += Y * ((0.10 + 0.05 * i) * sin(pi * clamp((q - stop(i)) / 0.34, 0, 1)) - 0.16 * gladko(-0.14, 0, q) * (1 - gladko(0, 0.10, q)))
+		p += Y * ((0.10 + 0.05 * min(i, 6)) * sin(pi * clamp((q - stop(i)) / 0.34, 0, 1)) - 0.16 * gladko(-0.14, 0, q) * (1 - gladko(0, 0.10, q)))
 	end
-	if s.MROK then p += Y * (0.35 * gladko(s.MROK, s.AW[6] - 0.1, t)) end
+	for i = 6, min(7, s.klasa) do p += Y * (0.35 * gladko(s.MR[i], s.AW[i] - 0.1, t)) end
 	local x = clamp((t - s.WYL) / (s.SPAD - s.WYL), 0, 1)
 	if x > 0 then p = p:Lerp(b, x * x * (1.6 - 0.6 * x)) + Y * (6 * x * (1 - x) * (1 - 0.3 * x)) end
 	return p
@@ -651,8 +707,9 @@ function O:_kula(t, c) -- orb, bańka, na końcu mały orb do zagrody
 	if t >= ORBT and t < s.SPAD then
 		op, leci = s:_orb(t), function(q) return s:_orb(q) end
 		ore = s:_promien(t, c.k)
-		if s.MROK and t > s.MROK and t < s.AW[6] then -- drży coraz mocniej, tuż przed uderzeniem zastyga
-			op += c.bok * (0.07 * gladko(s.MROK + 0.1, s.AW[6] - 0.2, t) * (1 - gladko(s.AW[6] - 0.14, s.AW[6] - 0.08, t)) * sin(s.zegar * 61))
+		local a = c.zb and s.AW[c.zb]
+		if a then -- drży coraz mocniej, tuż przed uderzeniem zastyga
+			op += c.bok * (0.07 * gladko(s.MR[c.zb] + 0.1, a - 0.2, t) * (1 - gladko(a - 0.14, a - 0.08, t)) * sin(s.zegar * 61))
 		end
 	elseif t >= s.SPAD and eo < 0.08 then
 		local q = clamp((t - s.SPAD) / 0.22, 0, 1)
@@ -661,28 +718,28 @@ function O:_kula(t, c) -- orb, bańka, na końcu mały orb do zagrody
 		okr, wid = mix(0, 0.78, gladko(0, 0.8, q)), 1 - gladko(0, 0.6, q)
 		if eo > 0 then okr = mix(okr, 1, eo / 0.08) end
 	elseif s.bezPeta and eo >= 0 and t < s.KY + 0.16 then -- model się nie zbudował: zamiast zwierzaka orb jego klasy
-		op, ore = c.Qt + Y * (0.5 * s.wysK + 0.15 * sin(c.zg * 3)), s.rO * 1.3 * sprezyscie(clamp(eo / 0.25, 0, 1))
+		op, ore = c.Qt + Y * (0.5 * c.wys + 0.15 * sin(c.zg * 3)), s.rO * 1.3 * sprezyscie(clamp(eo / 0.25, 0, 1))
 	elseif t >= s.KY + 0.16 and t < s.KON then
 		local x
 		op, x = s:_odlot(t)
 		leci = function(q) return (s:_odlot(q)) end
-		ore = (0.30 + 0.22 * s.rO) * sprezyscie(clamp((t - s.KY - 0.16) / 0.14, 0, 1)) * (1 - gladko(0.86, 1, x))
+		ore = (0.28 + 0.10 * s.kk) * sprezyscie(clamp((t - s.KY - 0.16) / 0.14, 0, 1)) * (1 - gladko(0.86, 1, x))
 	end
-	-- barwa: klasa 1 to matowa kulka, reszta świeci; przed MYTHIC spod złotej skorupy wychodzi różowe światło
-	local rozowy = if c.peka > 0 and c.k == 5 then min(1, c.peka * 1.4) else 0
+	-- barwa: klasa 1 to matowa kulka, reszta świeci; przed MYTHIC spod złotej skorupy wychodzi różowe światło, przed DIVINE orb bieleje, przed SECRET spod czarnej wychodzi złote
+	local nowa = if c.zb then min(1, c.peka * 1.4) else 0
 	if s.kulaK ~= c.k then
 		s.kulaK = c.k
 		local mat = if c.k == 1 then GLADKI else NEON
 		s.kula.Kula.m.Material, s.kula.Lapka.m.Material, s.kula.Blik.m.Material = mat, mat, mat
 		s.kula.Lapka.m.Color, s.kula.Blik.m.Color = c.B.lapka, c.B.blik
 	end
-	local kk = c.B.kula:Lerp(BIEL, 0.45 * c.mrok) -- w ciemności jaśnieje
-	barwa(s.kula.Kula.m, if rozowy > 0 then kk:Lerp(s.KOL[6].neonJ, rozowy) else kk)
+	local kk = if c.k < 8 then c.B.kula:Lerp(BIEL, 0.45 * min(1, c.mrok)) else c.B.kula -- w ciemności jaśnieje
+	barwa(s.kula.Kula.m, if nowa > 0 then kk:Lerp(s.KOL[c.zb].srodek, nowa) else kk)
 	for n, x in s.kula do
 		local kr = if op and ore > 0.02 then (if n == "Lapka" then 1 - (1 - okr) * wid elseif n == "Blik" then 1 - (1 - okr) * (0.45 + 0.55 * wid) else okr) else 1
 		krycie(x.m, kr)
 		if kr < 1 then
-			rozmiar(x, 2 * ore * (if rozowy > 0 then 0.9 else 1))
+			rozmiar(x, 2 * ore * (if nowa > 0 and c.zb ~= 7 then 0.9 else 1))
 			x.m.CFrame = CFrame.lookAt(op, c.kamP) * KAT(0, 0, 0.12 * sin(c.zg * 2.3)) -- przodem do kamery, lekko się kołysze
 		end
 	end
@@ -768,46 +825,76 @@ local RUCH = {
 	ufoludek = "hopki", robopies = "fikolek", meduza = "lata", jednorozec = "deba", tygrys = "deba",
 }
 local function skala(s, t) -- wielkość zwierzaka po odsłonięciu
-	if s.maly then return s.kk end
-	local k = 1
-	for _, w in s.wzrost do
-		if t > w.t then k = mix(k, w.k, sprezyscie(min(1, (t - w.t) / 0.17))) end
+	if s.maly then
+		if t < s.PYK then return K0 * (1 + 0.20 * gladko(s.NAD, s.PYK - 0.04, t)) end
+		return mix(1.20 * K0, s.kk, sprezyscie(min(1, (t - s.PYK) / 0.18)))
+	end
+	local k = K0
+	for _, w in s.wzrost do -- rośnie w powietrzu, szarpnięcie po szarpnięciu
+		if t < w.z then break end
+		local od = w.g + 0.08
+		local krok = (w.u - SPADA - od) / w.skoki
+		for i = 1, w.skoki do
+			local t0 = od + krok * (i - 1)
+			if t > t0 then k = mix(k, mix(w.k0, w.k, i / w.skoki), sprezyscie(min(1, (t - t0) / min(0.19, krok)))) end
+		end
+		if w.nr >= 5 then k *= 1 - 0.07 * (w.nr - 4) * gladko(w.z, w.g - 0.04, t) * (1 - gladko(w.g, w.g + 0.08, t)) end -- przed największymi najpierw się kuli
 	end
 	return k
 end
--- → w.y wysokość, w.dx w bok, w.obr obrót, w.poch zadarcie nosa, w.prz przechył, w.g zgniecenie (+ płaski, − wydłużony), w.rad radość
+-- → w.y wysokość, w.dx w bok, w.obr obrót, w.poch zadarcie nosa, w.prz przechył, w.g zgniecenie (+ płaski, − wydłużony), w.rad radość, w.srodek: pochylenie kręci wokół środka
 function O:_ruch(t)
 	local s, w = self, self.ruch
 	local e = t - s.ODS
-	w.y, w.dx, w.obr, w.poch, w.prz, w.g, w.rad = 0, 0, 0, 0, 0, 0, 0
+	w.y, w.dx, w.obr, w.poch, w.prz, w.g, w.rad, w.srodek = 0, 0, 0, 0, 0, 0, 0, false
 	local kl = s.klasa
-	if s.maly then -- „pyk”: wyskakuje jak korek i dwa razy się odbija
-		local a, b, c2 = e / 0.30, (e - 0.30) / 0.22, (e - 0.52) / 0.14
-		w.y = if a < 1 then 1.30 * (1 - a) + 4 * a * (1 - a) * 1.25 elseif b < 1 then 4 * b * (1 - b) * 0.62 elseif c2 < 1 then 4 * c2 * (1 - c2) * 0.20 else 0
-		w.obr = TAU * gladko(0, 1, a)
-		w.g = -0.16 * (1 - gladko(0.15, 0.30, e)) + drgania(e - 0.30, 0.42, 16, 24) + drgania(e - 0.52, 0.26, 14, 24) + drgania(e - 0.66, 0.14, 12, 24)
-		w.rad = 1 - gladko(0.5, 0.8, e)
+	local x1 = e / (s.L1 - s.ODS)
+	if x1 < 1 then
+		w.y, w.g = 2.5 * (1 - x1 * x1), -0.22 * x1
 	else
-		local x = e / (s.L1 - s.ODS)
-		if x < 1 then
-			w.y, w.g = 2.5 * (1 - x * x), -0.22 * x
-		else
-			w.g = drgania(max(1e-4, t - s.L1 - stop(kl)), 0.40, 13, 21) -- zatrzymanie klatki: chwilę stoi zgnieciony
-		end
-		w.rad = 0.8 * (1 - gladko(0.2, 0.5, e))
+		w.g = drgania(max(1e-4, t - s.L1 - stop(kl)), 0.40, 13, 21) -- zatrzymanie klatki: chwilę stoi zgnieciony
 	end
-	if s.G0 and t > s.G0 - 0.12 then -- przysiad, w górę, nadyma się skokami i spada całym ciężarem
-		local tf = s.UD - 0.18
-		local H = 0.55 + 0.55 * s.kk
-		w.g += 0.34 * gladko(s.G0 - 0.12, s.G0, t) * (1 - gladko(s.G0, s.G0 + 0.08, t))
-		if t > s.G0 and t < s.UD then
-			w.y = if t < tf then H * wyjscie((t - s.G0) / (tf - s.G0), 2.6) else H * (1 - ((t - tf) / 0.18) ^ 2)
-			w.obr = TAU * gladko(s.G0, tf, t)
-			w.g = if t < tf then -0.10 * (1 - gladko(s.G0 + 0.05, s.G0 + 0.2, t)) else -0.20 * (t - tf) / 0.18
-			for _, r in s.wzrost do w.g += drgania(t - r.t, 0.13, 14, 26) end
+	w.rad = 0.8 * (1 - gladko(0.2, 0.5, e))
+	if s.maly and t > s.NAD then
+		local q = t - s.PYK
+		if q < 0 then -- wstrzymuje oddech i pęcznieje na boki, coraz mocniej się kiwa
+			local n = gladko(s.NAD, s.PYK - 0.04, t)
+			w.g += 0.16 * n
+			w.prz, w.dx = 0.09 * n * sin(s.zegar * 34), 0.05 * n * sin(s.zegar * 41)
+		else -- „pyk”: wyskakuje jak korek i dwa razy się odbija
+			local a, b2, c2 = q / 0.30, (q - 0.30) / 0.20, (q - 0.50) / 0.12
+			w.y = if a < 1 then 4 * a * (1 - a) * 1.25 elseif b2 < 1 then 4 * b2 * (1 - b2) * 0.50 elseif c2 < 1 then 4 * c2 * (1 - c2) * 0.16 else 0
+			w.obr = 2 * TAU * gladko(0, 1, a)
+			w.g = -0.18 * (1 - gladko(0.12, 0.30, q)) + drgania(q - 0.30, 0.40, 16, 24) + drgania(q - 0.50, 0.24, 14, 24) + drgania(q - 0.62, 0.12, 12, 24)
+			w.rad = 1 - gladko(0.6, 0.9, q)
+		end
+	end
+	for _, x in s.wzrost do
+		if t <= x.z then break end
+		local n, tf = x.nr, x.u - SPADA
+		local nab = gladko(x.z, x.z + 0.65 * (x.g - x.z), t) * (1 - gladko(x.g, x.g + 0.07, t))
+		w.g += min(0.42, 0.24 + 0.04 * n) * nab -- przysiad; drży coraz mocniej, aż puści
+		local dr = nab * clamp((t - x.z) / (x.g - x.z), 0, 1)
+		w.dx += min(0.07, 0.02 + 0.013 * n) * x.k0 * dr * sin(s.zegar * 57)
+		w.prz += min(0.06, 0.015 + 0.010 * n) * dr * sin(s.zegar * 49)
+		if t > x.g and t < x.u then
+			local H = (0.60 + 0.42 * x.k) * (if n == 4 then 1.35 else 1)
+			local v = (t - x.g) / (tf - x.g)
+			w.y = if t < tf then H * wyjscie(v, 2.6) else H * (1 - ((t - tf) / SPADA) ^ 2)
+			w.g = if t < tf then -0.16 * (1 - gladko(x.g + 0.05, x.g + 0.22, t)) else -min(0.28, 0.16 + 0.03 * n) * (t - tf) / SPADA
+			local krok = (tf - x.g - 0.08) / x.skoki
+			for i = 1, x.skoki do w.g += drgania(t - x.g - 0.08 - krok * (i - 1), 0.12, 14, 26) end
+			local obrot = gladko(x.g, tf + 0.03, t)
+			if n == 1 then w.poch, w.srodek = -TAU * obrot, true -- BIG: salto
+			elseif n == 2 then w.obr = 2 * TAU * obrot -- HUGE: śruba
+			elseif n == 3 then w.prz += 0.10 * sin(TAU * v) * (1 - gladko(tf - 0.08, tf, t)) -- COLOSSAL: twarzą do widza, pęcznieje i kiwa się, potem spada jak kowadło
+			elseif n == 4 then w.poch = 0.30 * sin(pi * min(1, v)) -- TITANIC: najwyżej ze wszystkich, zadziera nos i wali w ziemię
+			elseif n == 5 then w.obr, w.prz = TAU * obrot, 0.22 * sin(TAU * v) * (1 - gladko(tf - 0.08, tf, t)) -- GALACTIC: kołysze się jak bez ciężaru
+			else w.obr = 4 * TAU * obrot end -- INFINITE: wir
 			w.rad = 1
-		elseif t >= s.UD then
-			w.g = drgania(max(1e-4, t - s.UD - stop(kl)), 0.44, 8.5, 17)
+		elseif t >= x.u then
+			w.g = drgania(max(1e-4, t - x.u - x.stoi), min(0.50, 0.38 + 0.04 * n), max(6, 9.5 - n), max(10, 19 - 2 * n))
+			w.rad = 0.8 * (1 - gladko(x.u + 0.1, x.u + 0.5, t))
 		end
 	end
 	if s.PZ then -- skok z obrotem
@@ -823,16 +910,17 @@ function O:_ruch(t)
 	end
 	local u = t - s.RAD - 0.10 -- najpierw spojrzenie w kamerę, potem taniec
 	if u > 0 then
-		local sila = gladko(0, 0.14, u) * (1 - gladko(s.KY - 0.22, s.KY - 0.06, t)) * (if s.kk > 1.2 then 0.75 else 1)
+		local sila = gladko(0, 0.14, u) * (1 - gladko(s.KY - 0.22, s.KY - 0.06, t)) * (if s.kk > 5 then 0.45 elseif s.kk > K0 then 0.75 else 1)
 		local y, dx, obr, poch, prz = RADOSC[RUCH[s.wynik.id] or "hopki"](u)
 		w.y += y * sila * skala(s, t) ^ 0.5
 		w.dx, w.poch, w.prz = dx * sila * skala(s, t), poch * (if poch > 1 then 1 else sila), prz * sila
+		w.srodek = RUCH[s.wynik.id] == "fikolek"
 		w.obr += obr * (if abs(obr) > 1 then 1 else sila)
 		w.rad = max(w.rad, 0.85 * sila)
 	end
 	local kon = (t - s.KY) / 0.24 -- na końcu wybija się w górę, wiruje i maleje do zera
 	if kon > 0 then
-		w.y += 0.5 * s.wysK * wyjscie(min(1, kon), 2)
+		w.y += min(2.6, 0.5 * s.wysK) * wyjscie(min(1, kon), 2)
 		w.obr += TAU * kon * kon
 	end
 	return w
@@ -858,7 +946,7 @@ function O:_zwierzak(t, c)
 		local roz = max(0.02, c.kP * (0.55 + 0.45 * sprezyscie(clamp(eo / 0.18, 0, 1))) * wy)
 		local baza = CF(c.Qt + s.R * w.dx + Y * w.y) * s.przod * KAT(0, -0.14 + w.obr, w.prz)
 		if w.poch ~= 0 then -- przy zadarciu nosa kręci się wokół zadu, w fikołku wokół środka
-			local o = if abs(w.poch) > 0.6 then V3(0, 0.5 * s.dane.wys * roz, 0) else V3(0, 0, 0.45 * s.dane.r * roz)
+			local o = if w.srodek then V3(0, 0.5 * s.dane.wys * roz, 0) else V3(0, 0, 0.45 * s.dane.r * roz)
 			baza = baza * CF(o) * KAT(w.poch, 0, 0) * CF(-o)
 		end
 		local poza = s.poza or {}
@@ -905,8 +993,8 @@ end
 
 ---------------------------------------------------------------- jedna chwila
 -- c: wspólna chwila sceny dla efektów: t; zg zegar (ruchy w tle idą dalej, nawet gdy scena czeka na model); kamP, bok, gora, patrz, os: kamera; k klasa, na której stoi orb, B jej barwy;
--- od, eo: czas od otwarcia i odsłonięcia; nr, krok, ek: krok losowania i czas od niego; napiecie; peka: pękanie orbu przed MYTHIC; kP wielkość, Qt miejsce, wys wysokość, sr środek
--- zwierzaka, wzlot: jak wysoko jest nad ziemią; widK: kręgi; G, kk, sy, skz: kapsuła; op, ore, leci, RB: orb i bańka; sk: czas od zmiany piłki w kulę krainy (0–1)
+-- od, eo: czas od otwarcia i odsłonięcia; nr, krok, ek: krok losowania i czas od niego; napiecie; zb: na którą klasę (6–8) właśnie się zbiera, peka: jak daleko orb już pękł; kP wielkość, Qt miejsce, wys wysokość, sr środek
+-- zwierzaka, rk: jego promień, wzlot: jak wysoko jest nad ziemią; widK: kręgi; G, kk, sy, skz: kapsuła; op, ore, leci, RB: orb i bańka; sk: czas od zmiany piłki w kulę krainy (0–1)
 function O:_rysuj(t)
 	local s, c = self, self.c
 	local kam = s:kamera()
@@ -925,25 +1013,47 @@ function O:_rysuj(t)
 	for i, k in s.kroki do if t >= k.t then nr = i end end
 	c.nr, c.krok = nr, s.kroki[nr]
 	c.ek = if c.krok then t - c.krok.t else 9
-	c.kP = if c.eo > 0 then skala(s, t) else 1
-	c.Qt = s.Q:Lerp(s.Q2, if s.kk ~= 1 then clamp((c.kP - 1) / (s.kk - 1), 0, 1) else 0)
+	c.kP = if c.eo > 0 then skala(s, t) else K0
+	c.Qt = s.Q -- przesuwa się w locie, razem z wielkością
+	if s.maly then c.Qt = s.Q:Lerp(s.Q2, gladko(s.PYK, s.PYK + 0.28, t)) end
+	c.szcz, c.ziemia = nil, s.dane.r * K0 -- szczebel, który trwa albo właśnie minął; promień zwierzaka, który ostatnio wylądował
+	for _, w in s.wzrost do
+		if t < w.z then break end
+		c.szcz = w
+		c.Qt = c.Qt:Lerp(w.Q, gladko(w.g + 0.05, w.u - 0.08, t))
+		if t > w.u then c.ziemia = s.dane.r * mix(w.k0, w.k, gladko(w.u, w.u + 0.16, t)) end
+	end
 	c.napiecie = gladko(s.LK + 0.10, s.ODS - 0.06, t)
 	c.widK = gladko(s.SPAD, s.SPAD + 0.15, t) * (1 - gladko(s.KY - 0.05, s.KY + 0.22, t))
-	c.peka = if s.MROK then (0.30 * gladko(s.MROK + 0.20, s.MROK + 0.26, t) + 0.30 * gladko(s.MROK + 0.38, s.MROK + 0.44, t) + 0.40 * gladko(s.MROK + 0.54, s.MROK + 0.60, t)) * (1 - 0.45 * gladko(s.AW[6] - 0.14, s.AW[6] - 0.02, t)) else 0
+	c.zb, c.peka, c.mrok = nil, 0, 0
+	for k = 6, s.klasa do
+		local a, b = s.MR[k], s.AW[k]
+		if t > a and t < b then
+			local u = (t - a) / (b - a) * 0.81
+			c.zb = k
+			c.peka = (0.30 * gladko(0.20, 0.26, u) + 0.30 * gladko(0.38, 0.44, u) + 0.40 * gladko(0.54, 0.60, u)) * (1 - 0.45 * gladko(b - 0.14, b - 0.02, t))
+		end
+		c.mrok = max(c.mrok, (if k == 7 then 0.40 elseif k == 8 then 1.15 else 1) * gladko(a, a + 0.26, t) * (1 - gladko(b, b + 0.30, t)))
+	end
 	c.sk = if s.bram then (t - SKIN) / 0.34 else -1
 	local w = if c.eo >= 0 then s:_ruch(t) else nil
 	c.wzlot = if w then w.y else 0
-	c.wys = s.dane.wys * c.kP
+	c.wys, c.rk = s.dane.wys * c.kP, s.dane.r * c.kP
 	c.sr = c.Qt + Y * (0.52 * c.wys + c.wzlot)
 
-	c.mrok = if s.MROK then gladko(s.MROK, s.MROK + 0.26, t) * (1 - gladko(s.AW[6], s.AW[6] + 0.30, t)) else 0
 	-- przygaszenie krainy: rośnie z klasą, na której stoi orb; od epickiego jeszcze raz na chwilę przed samym lądowaniem; przed MYTHIC świat gaśnie do sylwetek
 	if s.cc then
 		local n = 0
 		for i = 2, c.k do n = mix(n, MOC[i].noc, gladko(s.AW[i] - 0.02, s.AW[i] + 0.22, t)) end
 		n *= 1 - gladko(s.KY - 0.1, s.KON - 0.15, t)
 		local m = c.mrok
-		if s.klasa >= 4 then m = max(m, 0.42 * gladko(s.LK + 0.04, s.ODS - 0.08, t) * (1 - gladko(s.BUM, s.BUM + 0.32, t))) end
+		if s.klasa >= 4 then m = max(m, 0.42 * gladko(s.LK + 0.04, s.ODS - 0.08, t) * (1 - gladko(s.L1, s.L1 + 0.32, t))) end
+		for _, w in s.wzrost do -- od HUGE świat wstrzymuje oddech przy nabieraniu; od GALACTIC zostaje noc, a przed INFINITE gaśnie wszystko
+			local q = gladko(w.z, w.g, t)
+			if w.nr <= 4 then m = max(m, 0.17 * (w.nr - 1) * q * (1 - gladko(w.u, w.u + 0.30, t)))
+			elseif w.nr == 5 then m = max(m, 0.46 * q * (1 - 0.45 * gladko(s.BUM + 0.05, s.BUM + 0.50, t)) * (1 - gladko(s.KY - 0.1, s.KON - 0.15, t))) -- gotowy zwierzak jest jaśniejszy
+			else m = max(m, mix(0.46, 0.68, q) * (if q > 0 then 1 - gladko(w.u, w.u + 0.30, t) else 0)) end
+		end
 		if s.szybko and t < s.ODS then m = 0 end -- po przyspieszeniu nic nie miga
 		s.cc.Enabled = n > 0.01 or m > 0.01
 		s.cc.Brightness, s.cc.Contrast, s.cc.Saturation = -0.07 * n - 0.36 * m, 0.05 * n + 0.90 * m, 0.08 * n - 0.25 * m -- mocny kontrast: kraina gaśnie do sylwetek, a świecące klocki zostają jasne
@@ -979,14 +1089,20 @@ function O:kamera()
 	if w1 > 0 and w2 < 1 then
 		local n = 0
 		for i = 2, min(5, s.klasa) do n += gladko(s.AW[i] - 0.02, s.AW[i] + 0.14, t) end
-		if s.MROK then n += 0.6 * gladko(s.MROK, s.AW[6] - 0.1, t) end
-		local pO, cO, fO = kadr(s, 3, n, if s.klasa == 6 then gladko(s.AW[6], s.AW[6] + 0.32, t) else 0)
+		if s.MR[6] then n += 0.6 * gladko(s.MR[6], s.AW[6] - 0.1, t) end
+		local odj = 0
+		for i = 6, s.klasa do odj += (if i == 6 then 1 else 0.30) * gladko(s.AW[i], s.AW[i] + 0.32, t) end
+		local pO, cO, fO = kadr(s, 3, n, odj)
 		p1, c1, f1 = p1:Lerp(pO, w1), c1:Lerp(cO, w1), mix(f1, fO, w1)
 	end
 	local p2, c2 = kadr(s, 2, gladko(s.SPAD, s.ODS, t))
-	local a, b = s.kZ1, s.kZ2
-	local w4 = if s.G0 then gladko(s.G0 - 0.05, s.UD - 0.20, t) else 1 -- kamera cofa się przed rosnącym zwierzakiem
-	local p3, c3, f3 = a.p:Lerp(b.p, w4), a.c:Lerp(b.c, w4), mix(a.fov, b.fov, w4)
+	local a = s.kZ1
+	local p3, c3, f3, dal = a.p, a.c, a.fov, a.dal
+	local function dojedz(b, x) p3, c3, f3, dal = p3:Lerp(b.p, x), c3:Lerp(b.c, x), mix(f3, b.fov, x), mix(dal, b.dal, x) end
+	for _, w in s.wzrost do -- najpierw zwierzak wypełnia ekran, a dopiero uderzenie odrzuca kamerę na nowe miejsce
+		if t > w.g then dojedz(w.kadr, 0.55 * gladko(w.g + 0.04, w.u - 0.10, t) + 0.45 * gladko(w.u - 0.04, w.u + 0.26, t)) end
+	end
+	if s.maly then dojedz(s.kZ2, gladko(s.PYK + 0.10, s.PYK + 0.60, t)) end
 	p, c, fov = p1:Lerp(p2, w2):Lerp(p3, w3), c1:Lerp(c2, w2):Lerp(c3, w3), mix(mix(f1, 50, w2), f3, w3)
 	c += Y * (0.9 * sin(pi * clamp((t - s.WYL) / (s.SPAD - s.WYL), 0, 1)) ^ 2) -- za orbem w powietrzu
 	if s.PZ then -- za skokiem z obrotem, żeby głowa nie wjechała pod napisy
@@ -1020,17 +1136,20 @@ function O:kamera()
 	for i, w in WST do uderz(w[1] + 0.05, 0.025 + 0.03 * i) end
 	uderz(OTW, 0.06)
 	for i = 2, s.klasa do
-		uderz(s.AW[i], if i == 6 then 0.16 else 0.02 + 0.014 * i)
-		najazd(s.AW[i], 0.6 + 0.5 * i)
+		uderz(s.AW[i], if i >= 6 then 0.16 + 0.02 * (i - 6) else 0.02 + 0.014 * i)
+		najazd(s.AW[i], 0.6 + 0.5 * min(i, 6))
 	end
-	najazd(s.ODS, 0.6 + 0.35 * s.klasa)
-	uderz(s.L1, if s.maly then 0.02 else 0.03 + 0.012 * s.klasa)
+	najazd(s.ODS, 0.6 + 0.35 * min(s.klasa, 6))
+	uderz(s.L1, 0.03 + 0.012 * min(s.klasa, 6))
+	if s.W1 and s.moc >= 4 then uderz(s.W1, 0.04 * (s.moc - 3) * s.kk ^ 0.5) end -- EMERALD i RUBY: kryształy wychodzą z ziemi
 	if s.PZ and s.klasa >= 3 then uderz(s.PZ + s.PD, 0.03) end
-	if s.G0 then
-		uderz(s.UD, 0.04 + 0.075 * s.kk, 7.5)
-		local e = t - s.UD
-		if e > 0 then p += (p - c).Unit * (0.055 * s.kk * a.dal * (exp(-4 * e) - exp(-24 * e))) end -- uderzenie odpycha kamerę
+	for _, w in s.wzrost do
+		uderz(w.u, 0.03 + 0.075 * w.k, max(6.5, 9.5 - w.nr))
+		local e = t - w.u
+		if e > 0 then p += (p - c).Unit * (0.035 * min(w.k, 4) * dal * (exp(-4.5 * e) - exp(-24 * e))) end -- uderzenie odpycha kamerę
+		if not cicho then naj += min(6, 1.0 + 1.1 * w.nr) * gladko(w.z, w.g, t) * (1 - gladko(w.g, w.g + 0.22, t)) end -- przy nabieraniu powolny najazd
 	end
+	if s.maly then naj += 1.8 * gladko(s.NAD, s.PYK, t) * (1 - gladko(s.PYK, s.PYK + 0.12, t)) end
 	fov -= naj
 	local cf = CFrame.lookAt(p + Y * d + s.R * (0.4 * d), c + Y * (0.6 * d))
 	local od = if s.ciecie then 1 else gladko(s.t0, s.t0 + 0.72, t)
@@ -1074,8 +1193,9 @@ function O:ustaw(dt)
 	local t = s.t + dt
 	if s.szybko then -- trzy odcinki, każdy w swoim tempie: do odsłonięcia, puenta (lądowanie, wielkość, wariant), reszta; na granicy staje co do klatki
 		s.tS = s.tS or s.t
-		local od, do_, czas = s.ODS, s.PUE, 0.55
-		if s.t < s.ODS then od, do_, czas = s.tS, s.ODS, 0.42 elseif s.t >= s.PUE then od, do_, czas = s.PUE, s.KON, 0.55 end
+		local duzo = clamp(#s.wzrost - 1, 0, 3) -- im wyższa wspinaczka, tym więcej czasu na szczeble i mniej na resztę
+		local od, do_, czas = s.ODS, s.PUE, 0.55 + 0.13 * duzo
+		if s.t < s.ODS then od, do_, czas = s.tS, s.ODS, 0.42 - 0.035 * duzo elseif s.t >= s.PUE then od, do_, czas = s.PUE, s.KON, 0.55 - 0.07 * duzo end
 		t = min(do_, s.t + dt * max(1, (do_ - max(od, s.tS)) / czas))
 	elseif s.szybkoP and s.t < LAD then
 		s.tP = s.tP or s.t
@@ -1105,6 +1225,19 @@ function O:ustaw(dt)
 		s.bylWynik = true
 		s.napis("wynik", s.wynik)
 	end
+	while s.wzrost[s.nrW + 1] and t >= s.wzrost[s.nrW + 1].u do -- ląduje w kolejnej wielkości
+		s.nrW += 1
+		s.napis("rozmiar", s.wzrost[s.nrW])
+	end
+	local function raz(kiedy, co, dane)
+		if kiedy and t >= kiedy and not s.napisane[co] then
+			s.napisane[co] = true
+			s.napis(co, dane)
+		end
+	end
+	if s.PYK then raz(s.PYK, "rozmiar", { id = s.wynik.rozmiar, nr = 0 }) end
+	raz(s.W1, "wariant", s.wynik)
+	raz(s.LICZ, "szansa", s.wynik)
 	if t >= s.KON then
 		s.napis("koniec")
 		s:usun()
