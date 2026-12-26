@@ -17,6 +17,7 @@ import okno, studio_mcp as SM
 LOB = """local w=workspace local LF=w:FindFirstChild('Lobby') local LC
 for _,p in LF:GetChildren() do if p.Name=='ziemia' or p.Name=='drogi' or p.Name:match('^ziemia[%d_ ]*$') then LC=p.CFrame break end end
 if not LC then for _,p in LF:GetChildren() do if p.Name:find('ziemia') then LC=p.CFrame break end end end
+if not LC then local M=game:GetService('ReplicatedStorage'):FindFirstChild('LobbyDane',true) LC=M and require(M).CF end -- plac z kafli: miejsce z danych, dobre do pierwszego skilla poza łąką
 local c=w.CurrentCamera """
 def zrzut(o, n):
     for i in range(3):

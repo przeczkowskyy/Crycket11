@@ -6,6 +6,22 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-26 · Claude Code u Pawła (duży update: sześć krain)
+Zrobione wszystko z [[Polecenie Pawła – duży update 26.12.2026]] i [[Polecenie Pawła – kibice 26.12.2026]], oprócz wgrania drugiego nagrania. Pracowało kilkunastu agentów, każdy na swoich plikach.
+- **Trzy nowe krainy:** CORAL COVE, VOLCANO FORGE, COSMIC ARENA, z bramkarzami Tidal Claw, Magma Maw i Event Horizon ([[Strefy i bramkarze]]).
+- **Pięć nowych strzałów:** Frost Comet, Thunder Pounce, Prism Overdrive, Phoenix Flare, Supernova Lion ([[Notatniki i skille]]).
+- **Piętnaście zwierzaków** i trzy kapsuły, szósta rzadkość MYTHIC ([[Zwierzaki]]). Do tego 6 butów, 6 bramek, 3 notatniki.
+- **Kapsuła i notatnik od nowa:** orb i strony awansują klasa po klasie, nic nie zdradza wyniku przed czasem, MYTHIC ma osobny pokaz.
+- **Kibice dopingują:** szaliki, flagi, tabliczki, cisza przed strzałem, konfetti po golu.
+- **Ekran ładowania** z klocków ([[Ekrany]]).
+- **Plac:** drzewa nie zasłaniają zagród, moneta przy zarobku zwierzaka, GOALS i NOTEBOOKS bliżej drogi ([[Lobby i sklepy]]).
+- **Telefon:** naraz stoi tylko pas gracza z sąsiadami, więc sześć krain nie obciąża bardziej niż dawne trzy.
+- **Po próbie w Studio poprawione:** za mocna łuna w scenach skilli (świecące kostki traciły kształt), cytrynowe futro tygrysa, fioletowe prostokąty na ekranie ładowania, obrońcy zabierający piłkę zaraz po powrocie z kapsuły (teraz 2,5 s spokoju).
+- **Dźwięk:** tory siedmiu nowych skilli z okrzykami, kapsuła, notatnik i trybuny są gotowe w drugim nagraniu (193 s). Z Higgsfield poszło 39,1 kredytu, zostało 100,5. **Nagranie nie jest wgrane:** Studio nie ma dostępu do folderu, potrzebne kliknięcie Pawła ([[Zadania]]).
+- **Sprawdzone:** pełne testy, 132 sceny poza Studio (11 strzałów × 6 obron × gol i obrona). W Studio: wszystkie krainy, pięć nowych strzałów, obie nowe obrony, notatnik i kapsuła MYTHIC, prawdziwa runda od strzału do zwierzaka w zagrodzie. Do tego piętnaście nowych zwierzaków w zagrodzie oraz kosmiczne buty i bramka. Komputer 60 klatek na sekundę, udawany iPhone 7 też ok. 60: plac, krainy, kapsuła i notatnik bez przycięć, Supernova Lion z trzema dłuższymi klatkami (najdłuższa 141 ms).
+- **Nie sprawdzone:** prawdziwy telefon i pad, kilka osób naraz, dźwięki na słuch, pozostałe nowe buty i bramki w Studio (widziane tylko w podglądzie), poprawka prostokątów na ekranie ładowania.
+- **Narzędzia:** pomocnicza kamera w `bieg.py` (`k:`, `g:`) znów działa po przebudowie placu.
+
 ## 2026-12-26 · Claude Code u Pawła (uwagi po trzecim graniu)
 Wszystkie punkty z [[Uwagi Pawła po trzecim graniu 25.12.2026]] są zrobione i czekają na obejrzenie.
 - **Ekran:** ADMIN po prawej, w lewym górnym rogu same monety, siła kopnięcia w lewym dolnym (Paweł, czat 26.12.2026; na telefonie tuż nad gałką), HOME pod plecakiem. Pasek poziomu, okna, sloty i zakładki są złote, czcionka mniejsza o jedną dziewiątą. „LUCK X10” od skilla stoi bez tła ([[Ekrany]]).

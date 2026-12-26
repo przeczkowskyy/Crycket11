@@ -6,19 +6,21 @@ tags: [produkcja]
 
 ## Teraz: duży update ([[Polecenie Pawła – duży update 26.12.2026]])
 Podział pracy: [[Umowa agentów]], „Trzecia runda”.
-- [ ] Trzy nowe krainy: CORAL COVE, VOLCANO FORGE, COSMIC ARENA
-- [ ] Dwie nowe obrony: Magma Maw, Event Horizon (Tidal Claw broni w CORAL COVE)
-- [ ] Pięć nowych strzałów
-- [ ] Piętnaście nowych zwierzaków i trzy kapsuły
-- [ ] Nowe buty, bramki i notatniki, po dwa, dwa i jednym na krainę
-- [ ] Szósta rzadkość MYTHIC
-- [ ] Mocniejsza animacja notatnika i wypadania zwierzaka z kapsuły
-- [ ] Ekran wczytywania
-- [ ] Ikona monety przy zarobku nad zwierzakami
-- [ ] Skrajne drzewa na placu nie zasłaniają zagród
-- [ ] Telefon: sześć pasów nie może przeciążyć gry
-- [ ] Kibice na trybunach dopingują gracza ([[Polecenie Pawła – kibice 26.12.2026]])
-- [ ] Sklep GOALS odsunięty spod monet; Cactus Hedgehog i Gummy Bear wypadają częściej (Paweł zostawił decyzję agentowi)
+- [x] Trzy nowe krainy: CORAL COVE, VOLCANO FORGE, COSMIC ARENA ✅ 2026-12-26
+- [x] Dwie nowe obrony: Magma Maw, Event Horizon (Tidal Claw broni w CORAL COVE) ✅ 2026-12-26
+- [x] Pięć nowych strzałów ✅ 2026-12-26
+- [x] Piętnaście nowych zwierzaków i trzy kapsuły ✅ 2026-12-26
+- [x] Nowe buty, bramki i notatniki, po dwa, dwa i jednym na krainę ✅ 2026-12-26
+- [x] Szósta rzadkość MYTHIC ✅ 2026-12-26
+- [x] Mocniejsza animacja notatnika i wypadania zwierzaka z kapsuły ✅ 2026-12-26
+- [x] Ekran wczytywania ✅ 2026-12-26
+- [x] Ikona monety przy zarobku nad zwierzakami ✅ 2026-12-26
+- [x] Skrajne drzewa na placu nie zasłaniają zagród ✅ 2026-12-26
+- [x] Telefon: sześć pasów nie może przeciążyć gry ✅ 2026-12-26
+- [x] Kibice na trybunach dopingują gracza ([[Polecenie Pawła – kibice 26.12.2026]]) ✅ 2026-12-26
+- [x] Sklep GOALS odsunięty spod monet; Cactus Hedgehog i Gummy Bear wypadają częściej (Paweł zostawił decyzję agentowi) ✅ 2026-12-26
+- [ ] **Wgranie drugiego nagrania** (`assets/audio/arkusz/crycket11_pojedynki2.ogg`): Studio nie ma dostępu do folderu. Paweł: Assistant → Settings → MCP Permissions → Local file access → dodać `assets/audio/arkusz`. Do tego czasu nowe skille, kapsuła i notatnik grają z dźwięków wbudowanych, a trybuny milczą
+- [ ] Odsłuch nowych okrzyków, najpierw Prism Overdrive (automat go nie rozpoznał) i Thunder Pounce
 - [ ] Obejrzenie przez Pawła
 
 ## Uwagi po trzecim graniu ([[Uwagi Pawła po trzecim graniu 25.12.2026]])
