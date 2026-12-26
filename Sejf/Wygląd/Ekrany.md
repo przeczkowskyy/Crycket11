@@ -15,7 +15,7 @@ Układ rysuje agent, elementy wymienił Paweł. Wszystkie ekrany są w stylu MIX
 | Ekran | Elementy | Stan |
 |---|---|---|
 | **Start i przejścia** | cztery pasy z klocków ze schodkowym brzegiem zakrywają ekran; na starcie napis CRYCKET 11, potem LOADING z ruszającymi się kropkami | działa w Studio |
-| **Plac** | w lewym górnym rogu monety bez tła i pod nimi siła, niżej przycisk plecaka, sloty na dole (tylko zajęte), nad nimi pasek poziomu; przy sklepie zielony przycisk | działa w Studio |
+| **Plac** | w lewym górnym rogu monety, w lewym dolnym siła, oba bez tła; między nimi przycisk plecaka, sloty na dole (tylko zajęte), nad nimi pasek poziomu; przy sklepie zielony przycisk | działa w Studio |
 | **Próba w treningu** | koło z klocków wokół kotka ze złotym polem, „PERFECT! x2”, znaczek x2 przy sile | działa w Studio |
 | **Sklep** (3) | cztery karty na stronę, przewijanie; na karcie przycisk z ceną, po zakupie EQUIP albo EQUIPPED | działa w Studio |
 | **Ekwipunek** | zakładki: skille (tylko zdobyte), notatniki, buty, bramki, zwierzaki; po lewej kafelki, po prawej opis i przyciski; w zwierzakach zakup miejsca w zagrodzie | działa w Studio |
@@ -28,7 +28,7 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 
 - Pasek pokazuje tylko zajęte sloty; na telefonie najwyżej sześć, na wąskim ekranie komputera tyle, ile się mieści. Reszta jest w plecaku.
 - Na dole zawsze jedno zdanie, co teraz zrobić, a cel pokazuje złota strzałka.
-- Na telefonie monety i siła stoją u góry po lewej, plecak obok nich, a Home pod plecakiem, z dala od gałki.
+- Na telefonie monety stoją u góry po lewej, plecak obok nich, Home pod plecakiem, a siła tuż nad gałką.
 - Gałka na telefonie to dalej gałka Robloxa, tylko w naszych obrazkach: ramka slotu i biały klocek (`GALKA` w `klient/init.client.luau`).
 - Na padzie: Y trening, X strzał i otwieranie, B dom i zamknięcie, Select plecak. Pierwszy slot ma znak Y, reszta slotów nie ma cyfr.
 - Slot, o którym mówi podpowiedź, podskakuje.

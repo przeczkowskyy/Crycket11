@@ -8,7 +8,7 @@ Najnowsze na górze: data, kto, co się zmieniło.
 
 ## 2026-12-26 · Claude Code u Pawła (uwagi po trzecim graniu)
 Wszystkie punkty z [[Uwagi Pawła po trzecim graniu 25.12.2026]] są zrobione i czekają na obejrzenie.
-- **Ekran:** ADMIN po prawej, monety i siła w lewym górnym rogu, HOME pod plecakiem. Pasek poziomu, okna, sloty i zakładki są złote, czcionka mniejsza o jedną dziewiątą. „LUCK X10” od skilla stoi bez tła ([[Ekrany]]).
+- **Ekran:** ADMIN po prawej, w lewym górnym rogu same monety, siła kopnięcia w lewym dolnym (Paweł, czat 26.12.2026; na telefonie tuż nad gałką), HOME pod plecakiem. Pasek poziomu, okna, sloty i zakładki są złote, czcionka mniejsza o jedną dziewiątą. „LUCK X10” od skilla stoi bez tła ([[Ekrany]]).
 - **Animacja strzału i kapsuły:** szczęście w locie to sama koniczynka z rosnącą liczbą, „PAWS / SEC” też bez tła. Tablica z nazwą zwierzaka ma złotą ramę i tło zależne od rzadkości.
 - **Kapsuła:** każda kraina ma swój wygląd ([[Zwierzaki]]).
 - **Dźwięk przy Cardboard Titan:** wszystkie okrzyki leżą w jednym nagraniu i odtwarzacz wchodził w następny, na przykład po Inkborn Dragon w Zero Hour. Teraz zatrzymuje się na końcu swojego kawałka. Pilnuje tego test `swiat/strzaly_dzwiek/test_ogona.py`: 46 par, w starym kodzie 79 błędów, teraz 0.

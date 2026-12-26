@@ -151,9 +151,12 @@ function H:uloz()
 	self.pasek.dom.Position = U2(0.5, 0, 1, -y)
 	self.dol = y + Poziom.WYS -- odległość góry paska od dołu ekranu
 	self:_ulozRade()
-	-- monety w lewym górnym rogu, pod nimi siła (Paweł); plecak z HOME pod spodem na komputerze niżej z lewej, a na dotyku obok, bo tam dół należy do gałki
+	-- monety w lewym górnym rogu, siła w lewym dolnym (Paweł); plecak i HOME na komputerze w połowie lewego brzegu, a na dotyku obok monet, z dala od gałki
 	local gora = if dotyk and lobby then 40 else 4 -- na telefonie na placu niżej, pod szyldem GOALS
-	self.monetyO.Position, self.silaO.Position = UO(4, gora), UO(4, gora + 62)
+	self.monetyO.Position = UO(4, gora)
+	local ek = self.gui.AbsoluteSize
+	local galka = (if min(ek.X, ek.Y) <= 500 then 100 else 195) * self.miejsce / max(1, ek.X) -- róg zajmuje gałka Robloxa (na tablecie dwa razy większa), więc na dotyku siła stoi tuż nad nią
+	self.silaO.AnchorPoint, self.silaO.Position = V2(0, 1), U2(0, 4, 1, if dotyk then -galka else -10)
 	self.plecakO.Position = if dotyk then UO(296, gora + 34) else U2(0, 44, 0.5, -10)
 	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 44, 0.5, 84) -- zawsze pod plecakiem, na komputerze także pod jego klawiszem TAB
 end
@@ -219,7 +222,7 @@ function H:_ulozRade() -- jeden wiersz, a gdy się nie mieści (na boisku także
 	local n = self.radaT
 	local s = B.szer(n.Text, 3) + 12
 	local boisko = self.gdzie == "boisko"
-	local wolne = self.miejsce - (if boisko then 2 * (self.strzalO.Size.X.Offset + 20) else 24)
+	local wolne = self.miejsce - (if not self.dotyk then (if boisko then 480 else 500) elseif boisko then 2 * (self.strzalO.Size.X.Offset + 20) else 24) -- na komputerze w lewym dolnym rogu stoi siła
 	local dwa = s > wolne
 	n.Size = UO(if dwa then min(wolne, s * 0.66) else s, (if dwa then 6 else 3) * B.WIERSZ)
 	n.Position = U2(0.5, 0, 1, -(self.dol or 60) + 6)

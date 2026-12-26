@@ -6,6 +6,7 @@ tags: [produkcja]
 
 ## Teraz: uwagi po trzecim graniu ([[Uwagi Pawła po trzecim graniu 25.12.2026]])
 - [x] ADMIN po prawej, monety w lewym górnym rogu, HOME pod plecakiem ✅ 2026-12-26
+- [x] Siła kopnięcia na dół, u góry same monety (Paweł, czat 26.12.2026) ✅ 2026-12-26
 - [x] Szczęście i „PAWS / SEC” bez tła, tablica zwierzaka w innym kolorze ✅ 2026-12-26
 - [x] Złoty pasek poziomu i zakładki, mniejsza czcionka ✅ 2026-12-26
 - [x] Każda kraina ma swoją kapsułę ✅ 2026-12-26
