@@ -1,8 +1,7 @@
 --!native
--- Strzelec pojedynku: rudy kot z BLOCKY & CRYCKET w stroju i szaliku z Nine Lives. Kończy inaczej po golu i po obronie.
--- Budowę, rękę, nogę i portret bierze stąd także Bramkarz.luau.
--- Każda kość to jedna albo dwie siatki. Stopy mają własne tory, kolana liczy odwrotna kinematyka.
-local AssetService = game:GetService("AssetService")
+-- Strzelec Frost Comet: rudy kot gracza w zimowej kurtce (DaneKota.luau: modele/skille/lod_kot.py) jeździ po boisku jak łyżwiarz.
+-- Chucha w łapy, tupie w murawę, ślizga się do piłki i po kopnięciu robi piruet. Po golu: podwójny obrót w skoku i ukłon. Po obronie: trzęsie się z zimna i kicha.
+-- Budowę, rękę, nogę i portret bierze stąd także Bramkarz.luau. Każda kość to jedna siatka, stopy mają własne tory, kolana liczy odwrotna kinematyka.
 local L = require(script.Parent.Klocki)
 local DaneK = require(script.Parent.DaneKota)
 local Czas = require(script.Parent.Czas)
@@ -12,89 +11,88 @@ local sin, cos, rad, pi, min, max, sqrt = math.sin, math.cos, math.rad, math.pi,
 local P = {}
 P.__index = P
 local UDO, GOLEN = 0.30, 0.27
-local KON, DL = 8, 0.33 -- człony i długość członu szalika
+local DL = 0.36 -- długość członu szalika
 P.SKALA = 1.6
 
--- Zamach i kopnięcie są z Sonic Fracture. MAPA przelicza czas efektu na czas kluczy (przy samym kopnięciu 1:1).
+-- MAPA przelicza czas efektu na czas kluczy (przy samym kopnięciu 1:1).
 P.DLUGOSC = 9.4
+P.TUP = 1.44 -- chwila sceny, w której łapa uderza w murawę (klucz 1.37)
 local MAPA = { { 0, 0 }, { 0.3, 0.26 }, { 1.0, 0.94 }, { 1.5, 1.43 }, { 2.2, 2.1 }, { 3.1, 3.0 }, { 3.55, 3.45 }, { 4.6, 4.2 }, { 10.4, 4.45 }, { 11.3, 4.72 }, { 11.85, 5.25 }, { 13.0, 6.4 }, { 15.0, 8.4 }, { 15.7, 9.1 }, { 16, 9.4 } }
 function P.czas(t) return klucze(MAPA, t, 2) end
 -- czas, przód, wysokość bioder, obrót ku kamerze, pochylenie, skręt barków, prawa ręka (przód, bok, łokieć), lewa ręka, głowa: obrót, pochylenie
 local CIALO = {
 	{ 0.00, -4.60, 1.10, 44, 4, 0, -10, 12, 20, 10, 12, 20, 6, 0 },
-	{ 0.42, -4.60, 1.09, 44, 4, 0, -8, 12, 22, 10, 12, 20, 6, 0 },
-	{ 0.68, -4.60, 1.06, 48, 6, 2, 64, -16, 104, 14, 16, 30, 4, -10 }, -- łapie luźną nitkę przy szaliku
-	{ 0.92, -4.60, 1.05, 47, 2, 14, 84, 8, 22, 4, 20, 40, 8, -4 }, -- pierwsze pociągnięcie
-	{ 1.04, -4.60, 1.08, 47, 4, 8, 72, -2, 62, 8, 20, 40, 8, -4 },
-	{ 1.24, -4.66, 1.00, 44, -8, 18, 92, 20, 6, -16, 26, 50, 4, 2 }, -- drugie, mocniejsze
-	{ 1.42, -4.64, 1.10, 42, -4, 10, 116, 44, 10, -10, 26, 50, 0, 10 }, -- pstryknięcie: nitka wylatuje w górę
-	{ 1.64, -4.65, 1.03, 40, 8, 12, 88, 22, 6, 6, 22, 50, 2, 0 }, -- prowadzi ją na piłkę
-	{ 1.80, -4.66, 1.01, 38, 9, 12, 76, 22, 10, 10, 22, 50, 2, 0 },
-	{ 2.10, -4.78, 0.92, 28, 17, 6, -46, 24, 66, 36, 24, 60, 0, 4 },
-	{ 2.42, -3.90, 1.12, 18, 13, -8, 38, 24, 60, -38, 26, 50, 0, 2 },
-	{ 2.74, -2.95, 1.04, 40, -2, -24, -30, 74, 14, 30, 82, 10, 4, 4 },
-	{ 3.00, -2.50, 1.24, 36, -14, 8, -52, 72, 14, 30, 84, 10, -4, 4 },
-	{ 3.16, -2.20, 1.46, 36, -20, 8, -62, 80, 10, 40, 84, 10, -10, 4 },
-	{ 3.45, -1.92, 1.32, 36, -7, 6, -44, 66, 16, 30, 66, 20, -10, 0 },
-	{ 3.75, -1.82, 1.02, 36, 10, 2, -8, 38, 40, 8, 40, 40, -8, -4 },
-	{ 4.20, -1.85, 1.10, 38, 2, 0, 10, 24, 50, -8, 24, 40, -6, 6 },
-	{ 4.72, -1.85, 1.02, 36, 7, 0, -14, 30, 40, -14, 30, 40, -8, 6 }, -- gol: ugina kolana i dwa razy skacze z radości
-	{ 4.98, -1.85, 0.90, 32, 12, 0, -30, 26, 40, -30, 26, 40, 0, 2 },
-	{ 5.26, -1.85, 1.14, 50, -6, 0, 158, 46, 8, 158, 46, 8, 4, 10 },
-	{ 5.60, -1.85, 0.94, 56, 6, 0, 110, 40, 50, 110, 40, 50, 6, 0 },
-	{ 5.90, -1.85, 1.14, 60, -6, 0, 164, 48, 6, 164, 48, 6, 6, 10 },
-	{ 6.26, -1.85, 0.96, 52, 6, 4, 62, -14, 100, 40, 26, 60, 4, -6 }, -- znów łapie nitkę przy szaliku
-	{ 6.56, -1.85, 1.08, 44, -6, -14, 150, 30, 60, 10, 24, 40, 0, 6 }, -- bierze zamach nitką nad głową
-	{ 6.78, -1.85, 1.02, 40, 14, 16, 96, 10, 6, -20, 30, 40, 0, 0 }, -- rzuca ją jak lasso
-	{ 7.10, -1.85, 1.02, 40, 10, 10, 82, 4, 10, 20, 24, 60, 0, 0 },
-	{ 7.26, -1.85, 1.00, 40, 14, 12, 86, 4, 4, 60, 20, 40, 0, 0 }, -- nitka napięta
-	{ 7.50, -1.85, 0.98, 42, -8, -14, 4, 22, 96, 84, 8, 6, 0, 2 }, -- pierwsze szarpnięcie
-	{ 7.74, -1.85, 0.86, 40, 12, 12, 84, 6, 8, 10, 24, 90, 0, 0 },
-	{ 8.00, -3.25, 1.14, 42, -10, -10, 10, 26, 90, 80, 14, 10, 0, 4 }, -- sus w tył razem z nitką
-	{ 8.26, -4.60, 0.92, 44, 8, 6, 62, 14, 40, 20, 24, 60, 4, -4 },
-	{ 8.44, -4.60, 1.10, 46, -4, -8, 40, 14, 70, 168, 40, 2, 6, 10 }, -- piłka u nóg, pięść w górę
-	{ 8.70, -4.60, 1.08, 46, -2, -4, 62, -14, 98, 160, 40, 8, 6, 6 }, -- prawa łapa chowa nitkę do szalika
-	{ 9.00, -4.60, 1.08, 45, 2, 1, 30, 0, 60, 30, 18, 30, 6, 0 },
+	{ 0.28, -4.60, 1.13, 42, -6, 0, 24, 46, 30, 24, 46, 30, 0, 8 }, -- wdech
+	{ 0.62, -4.60, 1.02, 40, 12, 0, 76, -18, 96, 76, -18, 96, 0, -12 }, -- chucha w łapy
+	{ 0.80, -4.62, 1.04, 40, 8, 0, 70, -14, 92, 72, -16, 94, 0, -8 },
+	{ 1.06, -4.70, 1.16, 38, -13, -14, 160, 34, 8, 54, 66, 14, 0, 10 }, -- staje na jednej nodze, prawa łapa w górze
+	{ 1.18, -4.66, 1.20, 37, -15, -16, 168, 34, 6, 58, 70, 14, 0, 12 },
+	{ 1.37, -4.12, 0.84, 34, 24, 16, -24, 42, 20, -50, 54, 16, 0, 12 }, -- TUP
+	{ 1.60, -4.10, 0.81, 34, 27, 14, -34, 48, 20, -56, 56, 16, 0, 18 },
+	{ 1.86, -4.56, 0.98, 28, 14, 2, -30, 40, 34, -34, 40, 34, 0, 10 },
+	{ 2.08, -4.86, 0.90, 22, 26, 12, -66, 32, 12, -58, 34, 12, 0, 18 }, -- pochyla się jak łyżwiarz, łapy za plecami
+	{ 2.40, -4.10, 0.92, 16, 30, -12, -82, 24, 8, -66, 40, 8, 0, 24 }, -- ślizg na lewej nodze
+	{ 2.72, -3.06, 1.00, 26, 10, -26, -74, 62, 8, 44, 74, 10, 4, 10 },
+	{ 3.00, -2.50, 1.24, 34, -16, 12, -40, 86, 8, 62, 84, 8, -4, 4 }, -- kopnięcie
+	{ 3.14, -2.24, 1.42, 36, -23, 14, -26, 90, 8, 66, 92, 8, -8, 4 },
+	{ 3.34, -2.00, 1.34, 36, -6, 4, 66, -20, 108, 66, -20, 108, 0, 4 }, -- piruet: łapy przy sobie
+	{ 3.66, -1.86, 1.10, 36, 0, 0, 72, -24, 110, 72, -24, 110, 0, 2 },
+	{ 3.88, -1.82, 0.88, 36, 15, 0, 26, 76, 8, 26, 76, 8, -4, 8 }, -- lądowanie z rozłożonymi łapami
+	{ 4.20, -1.85, 1.04, 38, 2, -10, 104, 14, 6, -20, 50, 30, -8, 8 }, -- wskazuje bramkę
+	{ 4.72, -1.85, 0.84, 36, 17, 0, -40, 40, 30, -40, 40, 30, -6, 6 }, -- gol: ugina kolana …
+	{ 5.02, -1.85, 1.14, 40, -3, 0, 72, -26, 112, 72, -26, 112, 0, 6 }, -- … i kręci w powietrzu dwa obroty
+	{ 5.56, -1.85, 1.12, 40, -2, 0, 74, -26, 112, 74, -26, 112, 0, 4 },
+	{ 5.84, -1.85, 0.84, 44, 13, 0, 58, 90, 6, 58, 90, 6, 0, 10 }, -- ląduje
+	{ 6.18, -1.85, 1.08, 48, -9, 0, 160, 54, 6, 160, 54, 6, 4, 12 },
+	{ 6.52, -1.85, 1.07, 48, -8, 0, 156, 58, 6, 156, 58, 6, -4, 12 },
+	{ 6.88, -1.85, 0.98, 52, 40, 8, 72, -32, 84, -46, 42, 10, 0, 14 }, -- ukłon
+	{ 7.16, -1.85, 0.98, 52, 40, 8, 72, -32, 84, -46, 42, 10, 0, 14 },
+	{ 7.50, -1.85, 1.02, 44, 6, 0, 30, 60, 10, 30, 60, 10, 0, 4 },
+	{ 8.06, -3.40, 0.93, 42, 15, -8, 18, 76, 8, -22, 64, 8, 4, 0 }, -- odjeżdża tyłem na miejsce
+	{ 8.44, -4.60, 1.00, 44, 6, 0, 10, 40, 20, 10, 40, 20, 6, 0 },
+	{ 8.70, -4.60, 1.11, 46, -5, 4, 160, 32, 8, 4, 20, 30, 6, 8 }, -- piłka u nóg, łapa w górę
+	{ 9.02, -4.60, 1.09, 45, 2, 1, 40, 14, 40, 8, 14, 24, 6, 0 },
 	{ 9.40, -4.60, 1.10, 44, 4, 0, -10, 12, 20, 10, 12, 20, 6, 0 },
 }
 -- czas, przód, wysokość kostki, obrót stopy
 local LEWA = {
-	{ 0, -4.42, 0.29, 28 }, { 2.40, -4.42, 0.29, 28 }, { 2.57, -3.35, 0.62, 12 }, { 2.74, -2.58, 0.29, 0 }, { 2.98, -2.54, 0.32, 0 }, { 3.16, -2.42, 0.60, 0 },
-	{ 3.40, -2.24, 0.52, 0 }, { 3.60, -2.10, 0.29, 0 }, { 4.98, -2.10, 0.29, 0 }, { 5.28, -2.05, 0.29, 44 }, { 5.64, -2.05, 0.29, 44 }, { 5.92, -2.05, 0.29, 52 }, { 6.40, -2.05, 0.29, 52 }, { 6.70, -2.05, 0.29, 18 }, { 7.72, -2.05, 0.29, 18 }, { 8.26, -4.42, 0.29, 28 }, { 9.4, -4.42, 0.29, 28 },
+	{ 0, -4.42, 0.29, 28 }, { 1.96, -4.42, 0.29, 28 }, { 2.12, -4.36, 0.29, 14 }, { 2.80, -2.64, 0.29, 2 }, { 2.98, -2.54, 0.32, 0 }, { 3.16, -2.40, 0.50, 0 }, { 3.40, -2.12, 0.42, 0 }, { 3.66, -2.05, 0.34, 0 }, { 3.82, -2.22, 0.29, 0 },
+	{ 4.98, -2.22, 0.29, 0 }, { 5.20, -2.02, 0.34, 20 }, { 5.60, -2.02, 0.34, 20 }, { 5.80, -2.20, 0.29, 30 }, { 6.60, -2.20, 0.29, 30 }, { 7.60, -2.20, 0.29, 20 }, { 8.40, -4.42, 0.29, 28 }, { 9.4, -4.42, 0.29, 28 },
 }
 local PRAWA = {
-	{ 0, -4.86, 0.29, 52 }, { 2.12, -4.86, 0.29, 52 }, { 2.27, -4.30, 0.60, 30 }, { 2.42, -3.62, 0.29, 10 }, { 2.52, -3.66, 0.36, 8 }, { 2.78, -3.74, 0.98, 4 },
-	{ 2.91, -2.65, 0.58, 0 }, { 3.00, -1.95, 0.74, 0 }, { 3.10, -1.60, 1.42, 0 }, { 3.22, -1.50, 1.78, 0 }, { 3.32, -1.46, 1.66, 0 }, { 3.55, -1.42, 0.70, 4 }, { 3.74, -1.42, 0.29, 8 },
-	{ 4.98, -1.42, 0.29, 8 }, { 5.28, -1.62, 0.29, 62 }, { 5.64, -1.62, 0.29, 62 }, { 5.92, -1.62, 0.29, 68 }, { 6.40, -1.62, 0.29, 68 }, { 6.70, -1.62, 0.29, 40 }, { 7.72, -1.62, 0.29, 40 }, { 8.26, -4.86, 0.29, 52 }, { 9.4, -4.86, 0.29, 52 },
+	{ 0, -4.86, 0.29, 52 }, { 0.80, -4.86, 0.29, 52 }, { 1.04, -4.66, 1.06, 26 }, { 1.20, -4.46, 1.16, 14 }, { 1.37, -3.62, 0.29, 6 }, { 1.70, -3.62, 0.29, 6 }, { 1.88, -4.30, 0.52, 24 }, { 2.06, -4.96, 0.29, 56 },
+	{ 2.20, -5.06, 0.34, 60 }, { 2.42, -5.06, 0.92, 36 }, { 2.62, -4.62, 1.10, 14 }, { 2.80, -3.54, 0.88, 4 }, -- noga zostaje z tyłu jak u łyżwiarza i z rozmachem idzie do piłki
+	{ 2.91, -2.65, 0.58, 0 }, { 3.00, -1.95, 0.74, 0 }, { 3.10, -1.58, 1.46, 0 }, { 3.20, -1.48, 1.80, 0 }, { 3.32, -1.52, 1.40, 0 }, { 3.48, -1.70, 0.62, 0 }, { 3.66, -1.72, 0.38, 0 }, { 3.82, -1.34, 0.29, 14 },
+	{ 4.98, -1.34, 0.29, 14 }, { 5.20, -1.72, 0.40, 20 }, { 5.60, -1.72, 0.40, 20 }, { 5.80, -1.40, 0.29, 58 }, { 6.60, -1.40, 0.29, 58 }, { 7.60, -1.40, 0.29, 40 }, { 8.40, -4.86, 0.29, 52 }, { 9.4, -4.86, 0.29, 52 },
 }
-if not Czas.GOL then -- obrona: patrzy, łapie się za głowę, zwiesza ramiona, kręci głową i wraca susem tyłem
+local WIR = { { 3.14, 0 }, { 3.80, 360 }, { 4.97, 360 }, { 5.72, 1080 } } -- piruety: cały kotek kręci się wokół siebie (stopnie)
+if not Czas.GOL then -- obrona: przytula się i trzęsie, kicha, kręci głową i odjeżdża skulony
 	local function od(tab, t0, nowe)
 		while tab[#tab][1] > t0 do table.remove(tab) end
 		for _, w in nowe do table.insert(tab, w) end
 	end
 	od(CIALO, 4.21, {
-		{ 4.72, -1.85, 1.02, 36, 9, 0, -14, 30, 40, -14, 30, 40, -8, 4 },
-		{ 5.10, -1.85, 1.08, 36, -2, 0, 20, 30, 30, 20, 30, 30, -6, 4 },
-		{ 5.45, -1.85, 1.12, 38, -6, 0, 150, 30, 104, 150, 30, 104, -4, 8 },
-		{ 6.05, -1.85, 1.08, 40, -4, 3, 152, 30, 106, 152, 30, 106, 6, 4 },
-		{ 6.45, -1.85, 1.02, 40, 14, -3, 20, 14, 20, 20, 14, 20, 0, -14 },
-		{ 6.72, -1.85, 1.00, 40, 15, 2, 8, 10, 12, 8, 10, 12, -16, -12 }, -- kręci głową
-		{ 6.94, -1.85, 1.00, 40, 14, -2, 8, 10, 12, 8, 10, 12, 18, -12 },
-		{ 7.16, -1.85, 1.00, 41, 14, 2, 8, 10, 12, 8, 10, 12, -16, -12 },
-		{ 7.40, -1.85, 1.01, 42, 12, -2, 8, 10, 12, 8, 10, 12, 10, -8 },
-		{ 7.74, -1.85, 1.05, 46, 4, 0, 2, 16, 24, 2, 16, 24, 0, 2 },
-		{ 7.98, -1.85, 0.86, 48, 14, 0, 40, 22, 50, 40, 22, 50, 0, -2 },
-		{ 8.28, -3.20, 1.16, 48, -5, 0, -40, 48, 14, -40, 48, 14, 4, 6 },
-		{ 8.58, -4.60, 0.92, 46, 10, 0, 14, 22, 40, 14, 22, 40, 6, -2 },
-		{ 8.86, -4.60, 1.09, 45, 2, 2, 62, -14, 100, 8, 14, 22, 6, -8 }, -- nitka wraca: przyciska ją do szalika
-		{ 9.10, -4.60, 1.10, 44, 3, 0, 24, 4, 56, 9, 13, 21, 6, -2 },
+		{ 4.72, -1.85, 1.03, 36, 8, 0, 20, 24, 50, -14, 30, 40, -8, 6 },
+		{ 5.06, -1.85, 1.06, 36, -4, 0, 24, 40, 30, 24, 40, 30, -6, 6 },
+		{ 5.42, -1.85, 0.97, 38, 17, 0, 78, -28, 104, 72, -28, 110, 0, -8 }, -- zimno!
+		{ 6.62, -1.85, 0.96, 40, 19, 0, 80, -28, 106, 74, -28, 110, 4, -10 },
+		{ 6.94, -1.85, 1.12, 40, -15, 0, 46, 34, 70, 46, 34, 70, 0, 26 }, -- zaraz kichnie …
+		{ 7.08, -1.85, 0.85, 40, 36, 0, -24, 34, 24, -24, 34, 24, 0, -14 }, -- … a psik
+		{ 7.34, -1.85, 0.96, 41, 16, 0, 10, 12, 16, 10, 12, 16, -14, -12 },
+		{ 7.56, -1.85, 1.00, 42, 13, 0, 8, 10, 12, 8, 10, 12, 14, -12 },
+		{ 7.80, -1.85, 0.99, 44, 14, 0, 76, -26, 104, 72, -26, 108, -4, -10 },
+		{ 8.24, -3.24, 0.97, 46, 15, 0, 76, -26, 104, 72, -26, 108, 4, -10 },
+		{ 8.62, -4.60, 0.97, 46, 13, 0, 70, -22, 100, 66, -22, 104, 6, -8 },
+		{ 9.00, -4.60, 1.07, 45, 6, 0, 24, 4, 56, 20, 6, 50, 6, -3 },
 		{ 9.40, -4.60, 1.10, 44, 4, 0, -10, 12, 20, 10, 12, 20, 6, 0 },
 	})
-	od(LEWA, 3.61, { { 7.98, -2.10, 0.29, 0 }, { 8.58, -4.42, 0.29, 28 }, { 9.4, -4.42, 0.29, 28 } })
-	od(PRAWA, 3.75, { { 7.98, -1.42, 0.29, 8 }, { 8.58, -4.86, 0.29, 52 }, { 9.4, -4.86, 0.29, 52 } })
+	od(LEWA, 3.83, { { 7.84, -2.22, 0.29, 0 }, { 8.58, -4.42, 0.29, 28 }, { 9.4, -4.42, 0.29, 28 } })
+	od(PRAWA, 3.83, { { 7.76, -1.34, 0.29, 14 }, { 8.50, -4.86, 0.29, 52 }, { 9.4, -4.86, 0.29, 52 } })
+	od(WIR, 3.81, {})
 end
--- podskoki: początek, koniec, wysokość (radość po golu i sus na miejsce)
-local SKOKI = if Czas.GOL then { { 5.06, 5.46, 1.15 }, { 5.70, 6.12, 1.35 }, { 7.74, 8.26, 1.20 } } else { { 8.00, 8.58, 1.30 } }
+local function dreszcz(t) return if Czas.GOL then 0 else gladko(5.2, 5.5, t) * (1 - gladko(6.55, 6.8, t)) + 0.6 * gladko(7.7, 7.9, t) * (1 - gladko(8.4, 8.8, t)) end -- 0–1: jak mocno się trzęsie
+-- podskoki: początek, koniec, wysokość
+local SKOKI = if Czas.GOL then { { 3.08, 3.84, 0.75 }, { 4.92, 5.78, 1.9 } } else { { 3.08, 3.84, 0.75 } }
 local function podskok(t)
 	local h = 0
 	for _, s in SKOKI do
@@ -156,10 +154,11 @@ function P.nowy(dom, skala, wzor, dane) -- wzor: gotowy kotek, z którego plansz
 		for _, x in { -0.43, 0.43 } do -- powieka i dwie kreski roześmianego oka
 			table.insert(s.oczy, { x = x, lid = klocek(V3(0.42, 0.5, 0.05), hex("F28A2E")), a = klocek(V3(0.27, 0.08, 0.04), hex("1B1625")), b = klocek(V3(0.27, 0.08, 0.04), hex("1B1625")) })
 		end
-		for q = 1, if dane then 0 else 2 do -- dwa luźne końce szalika (tylko strzelec)
-			local k = { bok = if q == 1 then 0.42 else -0.10, op = q * 0.7, cz = {} }
-			for i = 1, KON do
-				k.cz[i] = klocek(V3(DL + 0.07, if i == KON then 0.44 else 0.50 - 0.05 * (q - 1), 0.17) * skala, hex(if i == KON - 1 then "F2B544" elseif i % 2 == 0 then "A41A32" else "CE263C"))
+		for q = 1, if dane then 0 else 2 do -- dwa luźne końce szalika, długi i krótki (tylko strzelec)
+			local k = { bok = if q == 1 then 0.34 else -0.16, op = q * 0.7, cz = {} }
+			local n = if q == 1 then 9 else 5
+			for i = 1, n do
+				k.cz[i] = klocek(V3(DL + 0.07, if q == 1 then 0.62 else 0.44, 0.17) * skala, hex(if i == n then "F4F8FF" elseif i % 2 == 0 then "2FA0E4" else "56C8F4"))
 			end
 			s.konce[q] = k
 		end
@@ -221,6 +220,12 @@ function P:portret(gl, t, otw, ucho, zmruz, reka, strona)
 	self:_poloz(R)
 end
 
+function P:_wir(t, przod) -- obrót całego kotka wokół osi, która przechodzi przez jego środek
+	local a = rad(klucze(WIR, t, 2) % 360)
+	if a < 1e-3 then return CFrame.identity end
+	local c = self.O + self.f * przod
+	return CF(c) * CFrame.Angles(0, -a, 0) * CF(-c)
+end
 function P:_tulow(t) -- miednica i tułów w chwili t (czas kluczy); szalik pyta też o chwile wcześniejsze
 	t %= P.DLUGOSC
 	local k = {}
@@ -229,7 +234,9 @@ function P:_tulow(t) -- miednica i tułów w chwili t (czas kluczy); szalik pyta
 	local sk = podskok(t)
 	local alfa = rad(k[4])
 	local przod = self.f * cos(alfa) + self.r * sin(alfa)
-	local mied = CFrame.lookAlong(self.O + self.f * k[2] + V3(0, k[3] + sk + 0.02 * od, 0), przod) * CFrame.Angles(rad(-k[5] * 0.35), 0, 0)
+	local dr = dreszcz(t)
+	local mied = self:_wir(t, k[2]) * CFrame.lookAlong(self.O + self.f * k[2] + V3(0, k[3] + sk + 0.02 * od, 0), przod) * CFrame.Angles(rad(-k[5] * 0.35), 0, 0)
+	k[6] += 5 * dr * sin(t * 74)
 	return mied, mied * self:_od("LowerTorso", "UpperTorso") * CFrame.Angles(rad(-k[5] * 0.75), rad(k[6]), 0) * CF(0, 0.015 * od, 0), od, sk, k
 end
 function P:_glowa(t, tul, od)
@@ -237,33 +244,25 @@ function P:_glowa(t, tul, od)
 	return tul * self:_od("UpperTorso", "Head") * CFrame.Angles(0, rad(-klucze(CIALO, t, 6) * 0.8 + klucze(CIALO, t, 13)), 0)
 		* CFrame.Angles(rad(klucze(CIALO, t, 5) * 0.85 + klucze(CIALO, t, 14)), 0, rad(1.5 * od))
 end
--- O ile prawa łapa się wyciąga, gdy ciągnie albo rzuca nitkę: krótka łapa kotka nie wystaje zza dużej głowy.
+-- O ile łapa się wydłuża: krótka łapa kotka nie wystaje zza dużej głowy, więc uniesiona trochę rośnie.
 local function siega(t)
-	local x = 0.62 * gladko(0.74, 0.92, t) * (1 - gladko(1.80, 1.98, t)) - 0.30 * gladko(0.93, 1.03, t) * (1 - gladko(1.05, 1.20, t))
-	if Czas.GOL then x += 0.62 * gladko(6.60, 6.78, t) * (1 - gladko(7.30, 7.46, t)) + 0.55 * gladko(7.56, 7.72, t) * (1 - gladko(7.82, 7.96, t)) end
+	local x = 0.42 * gladko(0.86, 1.04, t) * (1 - gladko(1.24, 1.36, t)) + 0.35 * gladko(3.9, 4.15, t) * (1 - gladko(4.3, 4.6, t))
+	if Czas.GOL then x += 0.36 * gladko(5.9, 6.15, t) * (1 - gladko(6.55, 6.8, t)) + 0.36 * gladko(8.46, 8.66, t) * (1 - gladko(8.8, 9.0, t)) end
 	return x
-end
--- Skąd wychodzi nitka: szalik pod brodą i prawa łapa w dowolnej chwili efektu (bez ustawiania postaci). Tylko strzelec.
-function P:punkty(te)
-	local t = P.czas(te % Czas.D)
-	local _, tul = self:_tulow(t)
-	local R = { UpperTorso = tul }
-	self:_reka(R, "Right", klucze(CIALO, t, 7), klucze(CIALO, t, 8), klucze(CIALO, t, 9), siega(t))
-	return tul * (V3(0.60, 0.74, -0.76) * self.k), R.RightHand * V3(0, -0.20 * self.k, 0)
 end
 -- Szalik: każdy człon idzie za karkiem sprzed coraz dawniejszej chwili, więc sam układa się w łuk. Długość jest stała.
 -- `te` to czas efektu: czas kluczy prawie stoi podczas starcia, a szalik ma dalej falować.
 function P:_szalik(t, wiatr, te)
 	local K, W = self.k, 2 * pi / Czas.D
 	local kark = {}
-	for i = 0, KON do
+	for i = 0, 9 do
 		local _, tul = self:_tulow(t - mix(0.012, 0.040, wiatr) * i)
 		kark[i] = tul
 	end
 	for _, k in self.konce do
 		local p = kark[0] * (V3(k.bok, 0.78, 0.86) * K)
-		for i = 1, KON do
-			local s = i / KON
+		for i = 1, #k.cz do
+			local s = i / #k.cz
 			local tul = kark[i]
 			local tyl = (tul.ZVector * V3(1, 0, 1)).Unit
 			local bok = tyl:Cross(Vector3.yAxis)
@@ -312,9 +311,9 @@ function P:ustaw(te)
 	for i = 2, 6 do k[i] = kk[i] end
 	R.LowerTorso, R.UpperTorso = mied, tul
 	R.Head = self:_glowa(t, tul, od)
-	self:_szalik(t, 0.30 + 0.70 * gladko(2.0, 2.7, t) * (1 - gladko(4.6, 5.6, t)) - 0.25 * gladko(7.6, 7.9, t) * (1 - gladko(9.0, 9.4, t)), te % Czas.D)
-	do -- mrugnięcie, roześmiane oczy po golu, zmęczone po obronie
-		local z = max(gladko(0.92, 0.98, t) * (1 - gladko(1.02, 1.09, t)), if Czas.GOL then gladko(4.96, 5.08, t) * (1 - gladko(8.75, 8.95, t)) else 0.55 * gladko(6.35, 6.60, t) * (1 - gladko(7.55, 7.70, t)))
+	self:_szalik(t, 0.45 + 0.55 * gladko(2.0, 2.6, t) * (1 - gladko(4.6, 5.6, t)), te % Czas.D)
+	do -- zamknięte przy chuchaniu, roześmiane po golu, po obronie zmarznięte i zaciśnięte przy kichnięciu
+		local z = max(gladko(0.44, 0.56, t) * (1 - gladko(0.80, 0.92, t)), if Czas.GOL then gladko(5.72, 5.88, t) * (1 - gladko(8.75, 8.95, t)) else max(0.5 * dreszcz(t), gladko(6.84, 6.94, t) * (1 - gladko(7.16, 7.34, t)), 0.4 * gladko(7.2, 7.4, t) * (1 - gladko(8.8, 9.1, t))))
 		for _, o in self.oczy do
 			local h = 0.52 * z
 			for _, p in { o.lid, o.a, o.b } do p.Transparency = if z < 0.03 then 1 else 0 end
@@ -327,18 +326,19 @@ function P:ustaw(te)
 		end
 	end
 	self:_reka(R, "Right", k[7], k[8], k[9], siega(t))
-	self:_reka(R, "Left", k[10], k[11], k[12], if Czas.GOL then 0.26 * gladko(8.28, 8.44, t) * (1 - gladko(8.72, 8.90, t)) else 0) -- krótka łapa nie wystaje nad głowę, więc pięść trochę się wydłuża
-	self:_dodatki(R, t, -16 * gladko(2.7, 3.0, t) * (1 - gladko(3.3, 3.8, t)), 20 * gladko(2.6, 3.1, t) * (1 - gladko(3.4, 4.2, t)))
-	local przod = self.f * cos(rad(k[4])) + self.r * sin(rad(k[4]))
+	self:_reka(R, "Left", k[10], k[11], k[12], if Czas.GOL then 0.36 * gladko(5.9, 6.15, t) * (1 - gladko(6.55, 6.8, t)) else 0)
+	self:_dodatki(R, t, -16 * gladko(2.1, 2.5, t) * (1 - gladko(3.3, 3.8, t)) - 24 * (if Czas.GOL then 0 else gladko(5.2, 5.5, t) * (1 - gladko(8.8, 9.2, t))), 20 * gladko(2.6, 3.1, t) * (1 - gladko(3.4, 4.2, t)))
+	local wir = self:_wir(t, k[2])
+	local przod = wir:VectorToWorldSpace(self.f * cos(rad(k[4])) + self.r * sin(rad(k[4])))
 	for i, n in { "Right", "Left" } do
 		local z = if i == 1 then 1 else -1
 		local tor = if i == 1 then PRAWA else LEWA
 		local wys = klucze(tor, t, 3)
-		local st = self.O + self.f * klucze(tor, t, 2) + self.r * (0.3 * K * z) + V3(0, wys + sk * 0.92, 0)
+		local st = wir * (self.O + self.f * klucze(tor, t, 2) + self.r * (0.3 * K * z) + V3(0, wys + sk * 0.92, 0))
 		local kol
 		st, kol = self:_noga(R, n, st)
 		local as = rad(klucze(tor, t, 4))
-		local kier = self.f * cos(as) + self.r * sin(as)
+		local kier = wir:VectorToWorldSpace(self.f * cos(as) + self.r * sin(as))
 		local lot = if i == 1 then gladko(2.50, 2.76, t) * (1 - gladko(3.36, 3.66, t)) else 0
 		local g = (kol - st).Unit -- w locie stopa przedłuża goleń; jeden kąt zamiast Lerp, który przy zamachu przeskakiwał na drugą stronę
 		local ug = math.deg(math.atan2(g:Dot(przod), g.Y))
