@@ -8,7 +8,7 @@
 --   s:pokaz(tak): chowa pas, s:usun(): zwalnia wszystko
 --
 -- JAK ZROBIĆ STREFĘ Z KLOCKÓW (wzór: Strefy/trawa.luau + narzedzia/mix/laka.py). Ziemię, murawę, linie, płot, trybuny z kotami, ściany, łuki, ścieżki i szyldy
--- stawia Strefy/Czesci.luau, a strefa daje barwy i swoje bryły. Miejsca są w układzie boiska: bramka z = −33, wejście z = 72, ściany |x| = 73.
+-- stawia Strefy/Czesci.luau, a strefa daje barwy i swoje bryły. Miejsca są w układzie boiska: bramka z = −33, wejście z = 88 (LobbyDane.OD), ściany |x| = 73.
 -- 1. Atlas: narzedzia/mix/<strefa>.py (opis na górze rysuj.py): atlas(…), skory(…), wierzchy(), boisko(jasny pas, ciemny pas, płytki ścieżek, futra, koszulki), obrazki ziemi, zloz(), nastroje().
 -- 2. Plik strefy: local Mi = require(Mieszanka).zestaw(require(MieszankaAtlas…), "rbxassetid://<obraz>", "rbxassetid://<obraz>Papier", "rbxassetid://<obraz>Noc"); local S = Mi.B  (S.drewno: barwa ze skórą)
 --    st = { Mi = Mi,                                     -- klocki z atlasem strefy
@@ -19,15 +19,17 @@
 --      sciezka = { RGB brzegu, RGB łapek }, szyld = { y, z, rama = S.…, rama2, tlo, szer, m } }   -- wszystkie pasy oprócz łąki
 --    st.slupek(z, q, i), st.przeslo(z, q, dl)            -- płot wzdłuż Z: słupek na z = q, przęsło o środku q; najwyżej 2.5 studa
 --    st.mur(z, i)                                        -- odcinek ściany: 9 pól wzdłuż X, przód w −Z na z = 0, dwie odmiany i = 1, 2
---    st.wieza(z), st.brama(z)                            -- wieżyczka na granicy pasów; łuk: nogi na x = ±6.7 (4 × 4 study), przód w −Z, szyldy dokłada Czesci
+--    st.wieza(z), st.brama(z)                            -- wieżyczka na granicy pasów; łuk: nogi na x = ±6.7 (LobbyDane.PRZEJSCIE.noga; 4 × 4 study), przód w −Z, szyldy dokłada Czesci
 --    st.wzory(c): c.b("nazwa", function(z) … end, opcje) -- własne wzory (opcje jak w Mieszanka.budowa)
 --    st.buduj(c): c.daj("nazwa", x, z, { sk, kat, y, cien, male, wys }), c.k.daj("nazwa", cf, skala), c.rusza(o, f), c.cien(…), C.chmury, C.pagorki, C.sciana
 --    Part.Color NIE działa na częściach z obrazkiem: każda odmiana barwy to osobny wzór ze skórą (pętla po S.…), nie barwa kopii.
 --    W nastrojach „noc” i „papier” cały pas dostaje inny obrazek, więc duże bryły rób ze skór (S.…): barwa spoza atlasu (mozaika, litery, RGB) zostaje na papierze kolorowa.
 -- 3. Podgląd: narzedzia/podglad/podglad_strefy.py <wynik.jpg> <strefa> wejscie strzal bok przejscie, potem --nastroj noc i papier.
--- Pas zajmuje z od 72 do −54: wszystko, co stoi na ziemi, musi się w nim zmieścić, bo dalej zaczyna się następny. Rzeczy wyższe niż 20 studów widać z daleka
+--    Miejsca ozdób licz od boiska, nie wpisuj na sztywno: C.DX i C.DZ mówią, o ile boisko jest szersze i dłuższe od pierwszego (26 × 58), do którego je mierzono.
+--    Przy płocie i trybunie: x * (30 + DX); przy wejściu: z = 60 + DZ; wzdłuż trybuny: C.T(z); tarasy: C.taras(z). Przy bramce (z < −20) z się nie zmienia.
+-- Pas zajmuje z od 88 do −54 (LobbyDane.OD, DO): wszystko, co stoi na ziemi, musi się w nim zmieścić, bo dalej zaczyna się następny. Rzeczy wyższe niż 20 studów widać z daleka
 -- (wchodzą do zarysu pasa, Swiat.luau), niższe pojawiają się dopiero, gdy gracz jest ok. 100 studów od pasa. Koniec świata za ostatnim pasem dostawia Czesci.koniec.
--- UWAGA dla stref: kamera stoi ok. 25 za kotkiem i obraca się dowolnie, więc między z = 47 a łukami (z = 72) przy |x| < 28 nic nie może być wyższe niż płot (2.5).
+-- UWAGA dla stref: kamera stoi ok. 25 za kotkiem i obraca się dowolnie, więc między piłką (z = 62) a łukami (z = 88) przy |x| < 34 nic nie może być wyższe niż płot (2.5).
 local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
 local L = require(Wspolne:WaitForChild("Klocki"))
 local S = require(Wspolne:WaitForChild("Siatki"))
@@ -43,6 +45,7 @@ local Strefy = script.Parent:WaitForChild("Strefy")
 local Bryly = require(Strefy:WaitForChild("Bryly"))
 local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
 local sin, pi, max, min, abs = math.sin, math.pi, math.max, math.min, math.abs
+assert(Bramka.SZER == D.SZER_BRAMKI, "Bramka.luau i BoiskoDane.luau mają różną szerokość bramki")
 local BIEL, ZLOTO = Color3.new(1, 1, 1), Color3.fromRGB(255, 206, 60)
 local WALEC, GLAD = Enum.PartType.Cylinder, Enum.Material.SmoothPlastic
 local B = {}
@@ -280,7 +283,7 @@ function B:konfetti(tak) -- true: pula przechodzi na ten (czynny) pas i czeka sc
 	end
 	if not pula.leci then
 		local C = Swiat.pas(self.nr)
-		for i, p in pula.cz do p.CFrame = C * CF(if i % 2 == 0 then 34 else -34, -30, 12) end
+		for i, p in pula.cz do p.CFrame = C * CF(if i % 2 == 0 then D.TRYBUNA.x else -D.TRYBUNA.x, -30, D.TRYBUNA.z) end
 	end
 end
 local function rzucKonfetti(s, d, C)

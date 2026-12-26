@@ -27,7 +27,7 @@ O.ZAPOWIEDZ = 0.45 -- tyle trwa przysiad ze znakiem
 O.WSTAJE = 0.40
 local DOTYK, SPOKOJ_DOTYK = 1.75, 0.9 -- lekki kontakt: odległość od obrońcy w biegu; po nim obrońca stoi tyle sekund
 local LUZNA = 3.0 -- tyle sekund po wybiciu obrońcy walczą o luźną piłkę
-local SZER, PRZOD, TYL = 26, -22, 58 -- boisko gracza (BoiskoDane i pętla gry)
+local SZER, PRZOD, TYL = 32, -22, 74 -- boisko gracza (w grze O.nowe bierze SZER i TYL z BoiskoDane; test obrońców liczy na tych)
 
 ---------------------------------------------------------------- LOGIKA: same liczby
 -- stany: "patrol", "goni", "zachodzi", "znak" (zapowiedź), "wslizg", "lezy", "wstaje", "stoi" (po kontakcie), "bije" (wykop luźnej piłki), "cieszy"
@@ -44,7 +44,7 @@ function Lg:reset()
 	local n = #self.koty
 	for i, k in self.koty do
 		k.nr = i
-		k.dx, k.dz = if n == 1 then 0 else -13 + 26 * (i - 1) / (n - 1), if i % 2 == 1 then 4 else 12 -- miejsce patrolu
+		k.dx, k.dz = if n == 1 then 0 else SZER * ((i - 1) / (n - 1) - 0.5), if i % 2 == 1 then 12 else 20 -- miejsce patrolu
 		k.x, k.z, k.vx, k.vz, k.kat = k.dx, k.dz, 0, 0, pi -- kat jak w pętli gry: 0 patrzy na bramkę (−Z)
 		k.stan, k.od, k.sx, k.sz = "patrol", 0, 0, 1
 	end
@@ -278,6 +278,7 @@ function O.nowe(rodzic, strefa)
 	local Dane, Postac, Skladanka = require(Crycket:WaitForChild("BoiskoDane")), require(Crycket:WaitForChild("Postac")), require(Crycket:WaitForChild("Skladanka"))
 	local wpis = require(Crycket:WaitForChild("Katalog")).wg.STREFY[strefa]
 	local ilu = wpis and wpis.obroncy or 1
+	SZER, TYL = Dane.SZER, Dane.TYL
 	local s = setmetatable({ u = O.logika(strefa, ilu), C = Dane.CF, rodzic = rodzic, wid = {}, widac = true, gotowe = false }, S)
 	s.dom = Instance.new("Folder")
 	s.dom.Name = "Obroncy"

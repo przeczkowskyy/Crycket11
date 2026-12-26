@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Podgląd pasa z boiskiem poza Studio: te same moduły co w grze, ze wszystkimi obrazkami, z tych samych kamer dla każdej strefy.
 python -B narzedzia/podglad/podglad_strefy.py <wynik.jpg> <trawa|pustynia|candy|ocean|wulkan|kosmos> <kamera> … [--obok trawa,candy] [--plac] [--okno] [--nastroj noc|papier] [--t 1] [--radosc 0] [--roz 1600x740] [--kol 2]
-  kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] w układzie boiska (bramka z = −33, piłka z = 46, wejście na pas z = 72, x od −73 do 73)
+  kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] w układzie boiska (bramka z = −33, piłka z = 62, wejście na pas z = 88, x od −73 do 73)
   --obok: zbuduj też sąsiednie pasy (widać je z daleka), --plac: także plac startowy. --okno: w świecie stoi tylko to, co w grze stoi przy kotku (Swiat.blok); pas,
   którego nie ma w --obok, jest wtedy jak jeszcze niezbudowany. Kotek stoi w punkcie, na który patrzy kamera (bez niego: --bezkota).
 Wynik: arkusz, a obok osobne pliki <wynik>_<kamera>.jpg w pełnym rozmiarze. Na końcu liczby: części, trójkąty na mapie i najcięższe wzory.
@@ -14,16 +14,16 @@ import podglad as P
 import podglad_kapsuly as K
 sys.stdout.reconfigure(encoding="utf-8")
 KAMERY = {
-    "wejscie": "0,12,104:0,4.2,79:50",       # gracz wchodzi na pas: z placu albo z poprzedniego boiska
-    "strzal": "0,12,72:0,4.2,47:50",         # gracz przy piłce, przed nim bramka
-    "srodek": "0,12,34:0,4.2,9:50",          # w połowie boiska
+    "wejscie": "0,12,120:0,4.2,95:50",       # gracz wchodzi na pas: z placu albo z poprzedniego boiska
+    "strzal": "0,12,88:0,4.2,63:50",         # gracz przy piłce, przed nim bramka
+    "srodek": "0,12,44:0,4.2,19:50",          # w połowie boiska
     "bok": "-18,9,22:14,3,-6:50",            # ukosem na trybunę i narożnik
     "bramka": "10,8,-14:-2,3.4,-33:50",      # bramka z bliska
-    "przejscie": "18,12,-12:18,4.2,-37:50",  # przejście obok bramki na następny pas (na candy: koniec świata)
-    "luk": "4,6,92:18,7,72:50",              # łuk wejściowy z bliska (pustynia i candy)
+    "przejscie": "21,12,-12:21,4.2,-37:50",  # przejście obok bramki na następny pas (na candy: koniec świata)
+    "luk": "6,6,108:22,7,88:50",              # łuk wejściowy z bliska (pustynia i candy)
     "powrot": "0,12,-8:0,4.2,17:50",         # z powrotem w stronę placu
     "trybuna": "6,5,14:30,3,8:50",           # publiczność z bliska
-    "gora": "0,96,92:0,0,8:55",              # całość z góry
+    "gora": "0,108,102:0,0,14:55",              # całość z góry
 }
 KOD = '''
 local RSW = function(n) return require(wezel("RS/Crycket/" .. n)) end

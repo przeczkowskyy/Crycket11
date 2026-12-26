@@ -8,7 +8,7 @@ local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(requir
 local S = Mi.B
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, abs, max, min, floor, sqrt, sin = math.pi, math.abs, math.max, math.min, math.floor, math.sqrt, math.sin
-local los = C.los
+local los, DX, DZ, T = C.los, C.DX, C.DZ, C.T -- DX, DZ, T: miejsca ozdób przy większym boisku (opis: Boisko.luau)
 local PELNA = Color3.new(1, 1, 1)
 
 ---------------------------------------------------------------- małe klocki po 10 trójkątów i świecąca lawa
@@ -66,20 +66,20 @@ local st = {
 	sciezka = { S.miedz, S.miedz },
 	szyld = { y = 12.5, z = -2.75, rama = S.miedz, rama2 = S.miedz, m = 0.225 },
 }
-local JEZIORA = { { -34.5, -29, 5, 8 }, { -56, 4, 13, 7 }, { 34.5, -29, 5, 8 }, { -43.5, 27, 4.5, 6 }, { 43.5, 29, 4.5, 6 } } -- x, z, promienie
-local RZEKI = { { -40, -24, -36, -27, 2 }, { -59, -10, -57, 0, 2.6 }, { -44, 24, -50, 8, 1.7 } } -- od, do, pół szerokości: od stóp wulkanu do jezior
+local JEZIORA = { { -34.5 - DX, -29, 5, 8 }, { -57.5, 7, 13, 7 }, { 34.5 + DX, -29, 5, 8 }, { -43.5, C.taras(27), 4.5, 6 }, { 43.5, C.taras(29), 4.5, 6 } } -- x, z, promienie
+local RZEKI = { { -40 - DX, -24, -36 - DX, -27, 2 }, { -61, -10, -58, 3, 2.6 }, { -44, C.taras(24), -51, 11, 1.7 } } -- od, do, pół szerokości: od stóp wulkanu do jezior
 function st.pole(x, z)
 	local d = 9 -- ile studów do lawy; poniżej zera: lawa
 	local a = abs(x)
-	if a < 10 and z > 66 and z < 70 then return "krata" end -- żelazna krata między bramami, pod nią żar
-	if a > 26 and a < 31 and z > -35 and z < 57 then d = if los(floor(z / 2), 4, a - x) > 0.86 then 1 else abs(a - 29) - 1 end -- koryto między płotem a trybuną, tu i tam zastygłe
+	if a < C.LD.PRZEJSCIE.x - 8 and z > C.OD - 6 and z < C.OD - 2 then return "krata" end -- żelazna krata między bramami, pod nią żar
+	if a > 26 + DX and a < 31 + DX and z > -35 and z < 57 + DZ then d = if los(floor(z / 2), 4, a - x) > 0.86 then 1 else abs(a - 29 - DX) - 1 end -- koryto między płotem a trybuną, tu i tam zastygłe
 	for _, q in JEZIORA do d = min(d, (sqrt(((x - q[1]) / q[3]) ^ 2 + ((z - q[2]) / q[4]) ^ 2) - 1) * q[3]) end
 	for _, q in RZEKI do
 		local dx, dz = q[3] - q[1], q[4] - q[2]
 		local t = math.clamp(((x - q[1]) * dx + (z - q[2]) * dz) / (dx * dx + dz * dz), 0, 1)
 		d = min(d, sqrt((x - q[1] - t * dx) ^ 2 + (z - q[2] - t * dz) ^ 2) - q[5])
 	end
-	return if d < -2 then "zar" elseif d < 0 then "lawa" elseif d < 1.7 and (a < 26 or a > 30) then "skorupa" else "bruk"
+	return if d < -2 then "zar" elseif d < 0 then "lawa" elseif d < 1.7 and (a < 26 + DX or a > 30 + DX) then "skorupa" else "bruk"
 end
 function st.slupek(z, q, i) -- kamienny słupek z miedzianą czapką
 	kostka(z, "bazalt2", V3(0, 0.95, q), V3(1.2, 1.9, 1.2))
@@ -438,7 +438,7 @@ function st.buduj(c)
 	end
 
 	-- WULKAN w lewym dalekim rogu
-	local WX, WZ = -58, -31.5
+	local WX, WZ = -61, -31.5
 	local wul = {}
 	for i = 0, 4 do
 		local r = 21 - 3.9 * i
@@ -462,19 +462,20 @@ function st.buduj(c)
 	dymek(WX - 15, 49, WZ - 12, 1.8, 3)
 
 	-- KUŹNIA na podeście w prawym dalekim rogu, przed nią młot
-	k.daj("podest", CF(56, 0, -28))
-	c.cien(56, -28, 17, 21, 5, 0.3)
-	local KU = CF(59, 4.5, -25.5) * KAT(0, pi - 0.6, 0)
+	local XK = 58
+	k.daj("podest", CF(XK, 0, -28))
+	c.cien(XK, -28, 17, 21, 5, 0.3)
+	local KU = CF(XK + 3, 4.5, -25.5) * KAT(0, pi - 0.6, 0)
 	bryla(k.daj("kuznia", KU).cz, KU.X, KU.Z, 11, 10, 4.5, 24)
 	for i, q in { { -7.3, 7, 0.78, 1 }, { -11.4, 10.3, 0.5, -1.55 } } do -- koła zębate na ścianie kręcą się przeciwnie
 		local cf = KU * CF(q[1], q[2], -7 - 0.1 * i)
 		c.rusza(k.daj("kolo", cf, q[3]), function(t) return cf * KAT(0, 0, t * 0.7 * q[4] + (if i == 2 then 0.2 else 0)) end)
 	end
-	for i, q in { { "sztabki", 46, -13.6, 1.3 }, { "kowadelko", 50.6, -11.6, 1.25 }, { "wegielek", 56, -10.8, 1.5 }, { "wozek", 44, -21, 1.05 } } do -- przed kuźnią
+	for i, q in { { "sztabki", XK - 10, -13.6, 1.3 }, { "kowadelko", XK - 5.4, -11.6, 1.25 }, { "wegielek", XK, -10.8, 1.5 }, { "wozek", XK - 12, -21, 1.05 } } do -- przed kuźnią
 		daj(q[1], q[2], q[3], { y = 4.5, sk = q[4], kat = i * 1.3 })
 	end
 	dymek(KU.X - 1, 34.5, KU.Z - 6, 0.6, 4)
-	local KO = CF(45.5, 4.5, -41) * KAT(0, pi - 0.35, 0)
+	local KO = CF(XK - 10.5, 4.5, -41) * KAT(0, pi - 0.35, 0)
 	bryla(k.daj("kowadlo", KO, 0.9).cz, KO.X, KO.Z, 7, 4, 4.5, 20)
 	c.rusza(k.daj("mlot", KO * CF(0, 7.4, 0), 0.9), function(t) -- powoli w górę, szybko w dół, chwila spoczynku
 		local u = (t * 0.4) % 1
@@ -482,31 +483,32 @@ function st.buduj(c)
 		return KO * CF(0, 6.1 + 3.3 * (if u < 0.6 then h * h * (3 - 2 * h) else h), 0)
 	end)
 
+	local XW, ZW = 39.6, C.taras(54.4) -- wieże: przy bramce (między płotem a kuźnią) i przy wejściu, na wysokości komina
 	for _, x in { -1, 1 } do
 		-- wieże przy narożnikach bramki i przy wejściu
-		daj("wieza", x * 37, -45.5, { sk = 0.86, cien = 5, wys = WIEZA })
-		daj("wieza", x * 43.5, 54, { sk = 0.92, cien = 5, wys = WIEZA })
-		for _, q in { { 37, -45.5, 0.86 }, { 43.5, 54, 0.92 } } do k.daj("zuraw", CF(x * q[1], 0, q[2]) * KAT(0, if x > 0 then pi else 0, 0), q[3]) end
+		daj("wieza", x * XW, -45.5, { sk = 0.86, cien = 5, wys = WIEZA })
+		daj("wieza", x * 43.5, ZW, { sk = 0.92, cien = 5, wys = WIEZA })
+		for _, q in { { XW, -45.5, 0.86 }, { 43.5, ZW, 0.92 } } do k.daj("zuraw", CF(x * q[1], 0, q[2]) * KAT(0, if x > 0 then pi else 0, 0), q[3]) end
 		-- wejście: ogniska i kryształy obok bram
-		ognisko(x * 33.6, 63.6, 0.85)
-		ognisko(x * 31.6, -39.4, 0.62)
-		daj("krysztaly", x * 39.5, 66.4, { sk = 0.95, kat = x * 0.4, cien = 3, wys = KR1 })
-		daj("krysztalki", x * 34.6, 52.6, { sk = 1.1, kat = x, cien = 1.6, male = true })
-		daj("glaz", x * 37.4, 48.6, { sk = 0.9, kat = pi - x * 0.7, cien = 3 })
-		daj(if x > 0 then "kowadelko" else "sztabki", x * 33.6, 57.4, { sk = 0.95, kat = x * 0.6, cien = 2, male = true })
-		daj("krysztalki", x * 30.8, -48.6, { sk = 1.2, kat = x * 2, cien = 1.6, male = true })
-		daj("komin", x * 62.5, 54.4, { y = 2.25 * wysoko(2, 3.75, -0.8 * x), wys = { 2.8, 10, 2.4, 17 } })
-		k.daj("lancuch", CF(x * 52.6, 19.6, 54.4)) -- od wieży przy wejściu do komina
+		ognisko(x * (33.6 + DX), 63.6 + DZ, 0.85)
+		ognisko(x * (31.6 + DX - 0.6), -39.4, 0.62)
+		daj("krysztaly", x * (39.5 + DX), 66.4 + DZ, { sk = 0.95, kat = x * 0.4, cien = 3, wys = KR1 })
+		daj("krysztalki", x * 36.8, ZW + 1, { sk = 1.1, kat = x, cien = 1.6, male = true })
+		daj("glaz", x * 37.4, ZW - 4.6, { sk = 0.9, kat = pi - x * 0.7, cien = 3 })
+		daj(if x > 0 then "kowadelko" else "sztabki", x * (33.6 + 0.8 * DX), 57.4 + DZ, { sk = 0.95, kat = x * 0.6, cien = 2, male = true })
+		daj("krysztalki", x * (30.8 + 0.8 * DX), -50, { sk = 1.2, kat = x * 2, cien = 1.6, male = true })
+		daj("komin", x * 62.5, ZW, { y = 2.25 * wysoko(2, 3.75, -0.8 * x), wys = { 2.8, 10, 2.4, 17 } })
+		k.daj("lancuch", CF(x * 52.6, 19.6, ZW)) -- od wieży przy wejściu do komina
 	end
-	for i, q in { { -34, -31.5 }, { -36, -26 }, { 34, -31 }, { -52, 5 } } do -- bąble na lawie
+	for i, q in { { -34 - DX, -31.5 }, { -36 - DX, -26 }, { 34 + DX, -31 }, { -53.5, 8 } } do -- bąble na lawie
 		local cf = CF(q[1], 0, q[2])
 		c.rusza(k.daj("babel", cf, 1 + 0.25 * (i % 2)), function(t) return cf * CF(0.6 * sin(t * 0.2 + i * 2), -0.2 + 0.75 * sin(t * (0.9 + 0.13 * i) + i * 1.9), 0) * KAT(0, i, 0) end)
 	end
 
 	-- tarasy z bazaltowych słupów, na nich kryształy, kominy huty, latarnie i wagoniki (miejsce w polach kawałka)
 	for _, q in TARASY do
-		k.daj("taras" .. q[2], CF(q[1] * 55, 0, q[3]) * KAT(0, if q[1] < 0 then pi else 0, 0))
-		c.cien(q[1] * 58, q[3], 10, 11, 5, 0.26)
+		k.daj("taras" .. q[2], CF(q[1] * 55, 0, C.taras(q[3])) * KAT(0, if q[1] < 0 then pi else 0, 0), V3(1, 1, C.TZ))
+		c.cien(q[1] * 58, C.taras(q[3]), 10, 11, 5, 0.26)
 	end
 	for i, q in { -- kawałek, x, z, wzór, skala
 		{ 1, 3, -2.2, "krysztaly", 1.35 }, { 1, 6.6, 4.4, "komin", 1.05 }, { 1, -1, 5, "latarnia", 1 }, { 1, -4.6, -3, "wozek", 1 }, { 1, 0.2, -4.8, "krysztaly", 0.8 },
@@ -515,15 +517,15 @@ function st.buduj(c)
 		{ 4, 6.6, 4.4, "krysztaly", 1 }, { 4, -2.4, 3, "krysztaly", 0.8 }, { 4, 6.4, -4.6, "krysztaly", 1.2 },
 	} do
 		local p = TARASY[q[1]]
-		daj(q[4], p[1] * (55 + 2 * q[2]), p[3] + p[1] * 2 * q[3], { y = 2.25 * wysoko(p[2], q[2] + 0.01, q[3] + 0.01), sk = q[5], kat = i * 1.7, wys = if q[4] == "krysztaly" then KR1 elseif q[4] == "komin" then { 2.8, 10, 2.4, 17 } else nil })
+		daj(q[4], p[1] * (55 + 2 * q[2]), C.taras(p[3]) + p[1] * 2 * C.TZ * q[3], { y = 2.25 * wysoko(p[2], q[2] + 0.01, q[3] + 0.01), sk = q[5], kat = i * 1.7, wys = if q[4] == "krysztaly" then KR1 elseif q[4] == "komin" then { 2.8, 10, 2.4, 17 } else nil })
 	end
 	-- między kuźnią a tarasem skład, nad jeziorem skały
 	daj("komin", 66, 2, { sk = 1.15, cien = 4, wys = { 2.8, 10, 2.4, 17 } })
-	daj("wozek", 46, 4, { sk = 1.15, kat = 0.5, cien = 3 })
+	daj("wozek", 47.5, 5, { sk = 1.15, kat = 0.5, cien = 3 })
 	daj("sztabki", 53, 8, { sk = 1.3, kat = 1.2, cien = 2.4 })
 	daj("wegielek", 58.4, 4.6, { sk = 1.6, kat = 0.4, cien = 2 })
-	for i, q in { { -41.6, 1, 1.1 }, { -70.4, 9, 1.4 }, { -57, 13.4, 1 }, { -47, -15.6, 0.9 } } do daj("glaz", q[1], q[2], { sk = q[3], kat = i * 1.9, cien = 3 }) end
-	daj("krysztaly", -44.4, 13.6, { sk = 0.8, kat = 2, cien = 3, wys = KR1 })
+	for i, q in { { -43.8, 4, 1.1 }, { -70.4, 13, 1.4 }, { -58.5, 16.4, 1 }, { -49, -14.6, 0.9 } } do daj("glaz", q[1], q[2], { sk = q[3], kat = i * 1.9, cien = 3 }) end
+	daj("krysztaly", -45.6, 16.6, { sk = 0.8, kat = 2, cien = 3, wys = KR1 })
 
 	-- dookoła: dalekie wulkany i góry w barwie zachodu, wystają z rozżarzonej mgły
 	for i, q in { { -152, -16, 52, 2.5 }, { 158, -18, -26, 2.9 }, { 128, -14, 78, 1.9 } } do k.daj("wulkan_d", CF(q[1], q[2], q[3]) * KAT(0, if q[1] < 0 then pi / 2 else -pi / 2 * (i % 2), 0), q[4]) end
