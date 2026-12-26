@@ -19,13 +19,13 @@ Koci obrońcy sprawiają, że szybkość z butów ma sens.
 
 Sami obrońcy to gładkie kotki w zielonej opasce, takie jak przed stylem [[Styl MIX|MIX]]. W nowych krainach mają własne barwy: koralowe w granacie (Coral Cove), popielate z żarzącymi pręgami (Volcano Forge), błękitne w białym skafandrze (Cosmic Arena).
 
-## Jak trudno (test poza Studio, 26.12.2026)
-Gracz, który omija obrońców; ile razy na sto dobiega do pełnego szczęścia i ile to trwa:
+## Jak trudno (test poza Studio, 26.12.2026, większe boiska)
+Gracz, który omija obrońców, bez ruletki; po jakim czasie ma pełne szczęście (gdy nie zawsze się udaje w 150 s, obok stoi, ile razy na sto):
 
 | Kraina | bez butów | buty +54% | buty +80% | buty +110% |
 |---|---|---|---|---|
-| Coral Cove | 0 | 24 s | 15 s | 10 s |
-| Volcano Forge | 0 | 32 s | 20 s | 12 s |
-| Cosmic Arena | 0 | 93 na 100, 56 s | 98 na 100, 24 s | 16 s |
+| Coral Cove | 0 na 100 | 22 s | 13 s | 8 s |
+| Volcano Forge | 0 na 100 | 34 s | 16 s | 10 s |
+| Cosmic Arena | 0 na 100 | 46 s | 23 s | 12 s |
 
-Buty są więc prawdziwą przepustką do nowych krain. Powtórzenie: `python -B narzedzia/obroncy_test/uruchom.py 60`.
+Buty są więc prawdziwą przepustką do nowych krain. Od Candy wzwyż obrońcy przyspieszyli razem z powiększeniem boisk (`propozycja`), żeby było mniej więcej tak trudno jak przedtem; ruletka wyraźnie pomaga. Powtórzenie: `python -B narzedzia/obroncy_test/uruchom.py 60 ocean`, z ruletką `--ruletka`.

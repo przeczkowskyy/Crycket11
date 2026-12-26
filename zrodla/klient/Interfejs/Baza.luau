@@ -80,7 +80,9 @@ end
 -- jak B.napis z Px, ale piksel litery ma zawsze dokładnie Px jednostek: szersze pole (Szer) nie powiększa liter, a za wąskie ich nie zmniejsza
 function B.rowny(rodzic, wl)
 	wl.TextScaled, wl.TextSize = false, 10.24 * PISMO * wl.Px -- Silkscreen: piksel to 1/8 em, a TextSize to cały wiersz, 1.28 em
-	return B.napis(rodzic, wl)
+	local n = B.napis(rodzic, wl)
+	n.TextWrapped = false -- TextScaled włącza zawijanie i samo go nie wyłącza; silnik rysuje litery o włos szersze niż B.szer, więc ostatnie słowo spadało do niewidocznego wiersza
+	return n
 end
 
 ---------------------------------------------------------------- obrazy z atlasu

@@ -5,18 +5,20 @@ tags: [produkcja]
 # Zadania
 
 ## Teraz: większe pety, ruletka, tajny strzał ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]])
-- [ ] Zwierzaki bazowo większe
-- [ ] Zagrody trochę dalej od placu
-- [ ] Tabliczka przed zagrodą: ile zwierzaków na ile miejsc, E powiększa limit
-- [ ] Kapsuła: BIG, HUGE i COLOSSAL przechodzą po kolei przez wszystkie mniejsze wielkości
-- [ ] Warianty EMERALD i RUBY po DIAMOND ([[Polecenie Pawła – nowe warianty, wielkości i rzadkości 26.12.2026]])
-- [ ] Wielkości TITANIC, GALACTIC, INFINITE po COLOSSAL, z większym zarobkiem
-- [ ] Rzadkości DIVINE i SECRET po MYTHIC
-- [ ] Pasek poziomu rośnie o tyle, ile daje kopnięcie; lepsza bramka = szybszy awans ([[Polecenie Pawła – pasek exp i większe boiska 26.12.2026]])
-- [ ] Boiska dłuższe i szersze, bramki na boiskach szersze
-- [ ] Sklep za Robux: baner, kula z sześcioma zwierzakami, paczki 1, 5, 10, cztery przepustki ([[Sklep za Robux]])
-- [ ] Ruletka: kotek obraca się z piłką i unika wślizgów
-- [ ] Tajny strzał, bez arkusza wzorów. **Najpierw podgląd dla Pawła, do gry dopiero po jego „tak”**
+- [x] Zwierzaki bazowo większe ✅ 2026-12-26
+- [x] Zagrody trochę dalej od placu ✅ 2026-12-26
+- [x] Tabliczka przed zagrodą: ile zwierzaków na ile miejsc, E powiększa limit ✅ 2026-12-26
+- [x] Kapsuła: BIG, HUGE i COLOSSAL przechodzą po kolei przez wszystkie mniejsze wielkości ✅ 2026-12-26
+- [x] Warianty EMERALD i RUBY po DIAMOND ([[Polecenie Pawła – nowe warianty, wielkości i rzadkości 26.12.2026]]) ✅ 2026-12-26
+- [x] Wielkości TITANIC, GALACTIC, INFINITE po COLOSSAL, z większym zarobkiem ✅ 2026-12-26
+- [x] Rzadkości DIVINE i SECRET po MYTHIC ✅ 2026-12-26
+- [x] Pasek poziomu rośnie o tyle, ile daje kopnięcie; lepsza bramka = szybszy awans ([[Polecenie Pawła – pasek exp i większe boiska 26.12.2026]]) ✅ 2026-12-26
+- [x] Boiska dłuższe i szersze, bramki na boiskach szersze ✅ 2026-12-26
+- [x] Sklep za Robux: baner, kula z sześcioma zwierzakami, paczki 1, 5, 10, cztery przepustki ([[Sklep za Robux]]) ✅ 2026-12-26
+- [x] Ruletka: kotek obraca się z piłką i unika wślizgów ✅ 2026-12-26
+- [ ] Tajny strzał, bez arkusza wzorów. **Najpierw podgląd dla Pawła, do gry dopiero po jego „tak”** Podgląd ABYSS BREAKER pokazany 26.12, czeka na odpowiedź
+- [ ] Obejrzenie przez Pawła
+- [ ] Po publikacji: założyć w Creator Dashboard trzy produkty i cztery przepustki, wpisać ich numery ([[Sklep za Robux]])
 
 ## Teraz: duży update ([[Polecenie Pawła – duży update 26.12.2026]])
 Podział pracy: [[Umowa agentów]], „Trzecia runda”.

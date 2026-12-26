@@ -6,6 +6,18 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-26 · Claude Code u Pawła (większe pety, ruletka, większe boiska, sklep za Robux)
+Zrobione wszystko z trzech poleceń z 26.12 ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026|pety i ruletka]], [[Polecenie Pawła – nowe warianty, wielkości i rzadkości 26.12.2026|warianty]], [[Polecenie Pawła – pasek exp i większe boiska 26.12.2026|pasek i boiska]]) i sklep, oprócz tajnego strzału: ten czeka na decyzję Pawła.
+- **Zwierzaki i zagrody:** większe pety, zagrody dalej, tabliczka „PETS 9/9” z powiększaniem pod E ([[Lobby i sklepy]]).
+- **Kapsuła:** wielkości wspinają się po kolei od BIG do INFINITE. Doszły EMERALD, RUBY, TITANIC, GALACTIC, INFINITE oraz rzadkości DIVINE i SECRET ([[Zwierzaki]]).
+- **Ruletka:** Q, RB albo przycisk SPIN ([[Obrońcy]]).
+- **Pasek poziomu:** rośnie zależnie od siły jednego kopnięcia ([[Trening i siła]]).
+- **Boiska** dłuższe i szersze, bramki szersze ([[Strefy i bramkarze]]). Obrońcy od Candy wzwyż są szybsi, bo inaczej ruletka i miejsce zrobiłyby z nich dekorację.
+- **Sklep za Robux:** kula z sześcioma zwierzakami, paczki 1, 5, 10 i cztery przepustki ([[Sklep za Robux]]). W Studio zakup jest udawany; prawdziwy zadziała dopiero po publikacji.
+- **Poprawione po próbie w Studio:** opisy przepustek gubiły ostatnie słowa, „+1” przy pasku poziomu zasłaniało podpowiedź.
+- **Sprawdzone:** pełne testy. W Play: zakup i otwarcie 10 kul, przepustka, okno szans, zagroda z INFINITE, GALACTIC i TITANIC (60 klatek na sekundę), kapsuła INFINITE EMERALD klasy SECRET, ruletka, gol, trening. Na udawanym iPhonie 7: plac, tabliczka, sklep, boisko.
+- **Nie sprawdzone:** prawdziwe płatności, prawdziwy telefon i pad, kilka osób naraz, dźwięki na słuch.
+
 ## 2026-12-26 · Claude Code u Pawła (drugie nagranie wgrane)
 - **Dźwięki dużego updateu są w grze:** `crycket11_pojedynki2.ogg` ma numer 77221466172315, wpisany w `NAGRANIE2` w `Dzwiek.luau`. Roblox jeszcze je sprawdza (stan przy wgraniu: „Reviewing”).
 - **Droga:** okno Crycket11 nie dostanie zgód Open Cloud, dopóki gra nie jest opublikowana, więc plik poszedł przez okno CatCraftii w trybie Edit. Agent otworzył je na prośbę Pawła i zamknął, nic w tamtej grze nie zmienił. Folder `assets/audio/arkusz` jest udostępniony Studio.

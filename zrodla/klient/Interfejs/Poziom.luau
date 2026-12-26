@@ -30,7 +30,7 @@ function P.nowy(rodzic)
 	s.blaskO = B.ramka(s.dom, { Name = "Blask", Position = UO(BRZEG, BRZEG), Size = U2(1, -2 * BRZEG, 0, GRUBE), BackgroundColor3 = RGB(255, 250, 200), ZIndex = 3, Visible = false })
 	s.lewyT = B.napis(s.dom, { Name = "Poziom", Text = "", Px = 3, Szer = 170, Do = "Left", Position = U2(0, 16, 0.5, 0), ZIndex = 4 })
 	s.prawyT = B.napis(s.dom, { Name = "Postep", Text = "", Px = 3, Szer = 230, Do = "Right", Position = U2(1, -13, 0.5, 0), ZIndex = 4 })
-	s.plusT = B.napis(s.dom, { Name = "Przybylo", Text = "", Px = 3, Szer = 200, Do = "Right", Position = U2(1, -13, 0, -12), TextColor3 = B.ZLOTO, ZIndex = 5, Visible = false })
+	s.plusT = B.napis(s.dom, { Name = "Przybylo", Text = "", Px = 3, Szer = 200, Do = "Left", Position = U2(1, 10, 0.5, 6), TextColor3 = B.ZLOTO, ZIndex = 5, Visible = false })
 	return s
 end
 
@@ -84,7 +84,7 @@ function P:klatka(dt)
 		self.plus = max(0, self.plus - dt)
 		local u = 1 - self.plus / PLUS
 		self.plusT.Visible = self.plus > 0
-		self.plusT.Position = U2(1, -13, 0, -12 - 10 * (1 - (1 - u) ^ 3))
+		self.plusT.Position = U2(1, 10, 0.5, 6 - 10 * (1 - (1 - u) ^ 3)) -- z prawej strony paska: nad nim stoi podpowiedź
 		self.plusT.TextTransparency = clamp((u - 0.6) / 0.4, 0, 1)
 		self.plusT.UIStroke.Transparency = self.plusT.TextTransparency
 	end

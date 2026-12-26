@@ -1368,7 +1368,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 		local q = scena:split("|")
 		local ok
 		local zna = if q[1] == "kapsula" then Katalog.wg.PETY[q[2]] else Skille.A[if q[1] == "notatnik" then q[2] else q[1]]
-		if not zna then
+		if not zna or q[1] == "kapsula" and not zna.strefa then -- zwierzak z kuli za Robux nie ma krainy ani kapsuły
 			ok = true -- zła nazwa: jedno ostrzeżenie zamiast błędu w każdej klatce
 			warn("Pokaz: nie ma takiej nazwy: " .. scena)
 		elseif q[1] == "kapsula" then ok = Pokazy.kapsula({ id = q[2], wariant = q[3], rozmiar = q[4] })

@@ -20,7 +20,7 @@ Układ rysuje agent, elementy wymienił Paweł. Wszystkie ekrany są w stylu MIX
 | **Próba w treningu** | koło z klocków wokół kotka ze złotym polem, „PERFECT! x2”, znaczek x2 przy sile | działa w Studio |
 | **Sklep** (3) | cztery karty na stronę, przewijanie; na karcie przycisk z ceną, po zakupie EQUIP albo EQUIPPED | działa w Studio |
 | **Ekwipunek** | zakładki: skille (tylko zdobyte), notatniki, buty, bramki, zwierzaki; po lewej kafelki, po prawej opis i przyciski; w zwierzakach zakup miejsca w zagrodzie | działa w Studio |
-| **Sklep za Robux** | baner z żywą kulą i zwierzakami, sześć kart z szansą i zarobkiem, paczki 1, 5 i 10, zakładka 2X PASSES, YOUR ORBS, otwieranie do dziesięciu kul ze SKIP | tylko w podglądzie |
+| **Sklep za Robux** | baner z żywą kulą i zwierzakami, sześć kart z szansą i zarobkiem, paczki 1, 5 i 10, zakładka 2X PASSES, YOUR ORBS, otwieranie do dziesięciu kul ze SKIP | w grze; sprawdzony w Studio i na udawanym iPhonie 7, zakup udawany |
 | **Boisko** | wskaźnik szczęścia u samej góry (w pasku Robloxa, żeby nie zasłaniał siły bramkarza), HOME pod plecakiem, przycisk strzału z obrazkiem skilla, obok SPIN z odliczaniem (ruletka), wymagana siła nad bramkarzem | działa w Studio |
 | **Strzał** | plansze starcia z liczbami ATTACK i DEFENSE, koniczynka i rosnące szczęście bez tła, GOAL! albo SAVED!, przycisk SKIP | działa w Studio |
 | **Notatnik** | biegnące żarówki, tabliczka z nazwą rzadkości przy każdym awansie, znaki wyskakujące z kartek, znak skilla z klocków, baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N” | działa w Studio |
