@@ -78,6 +78,19 @@
       "assetId": "118194305715774",
       "moderacja": "Reviewing",
       "blad": null
+    },
+    {
+      "plik": "assets/audio/arkusz/crycket11_pojedynki2.ogg",
+      "sha256": "6fe4e9a9e90847e816c927a6c78529a1373f6868ff830266c7b29785b79de927",
+      "nazwa": "Crycket 11 pojedynki 2",
+      "droga": "studio",
+      "kiedy": "2026-12-26 09:57",
+      "etap": "gotowe",
+      "operacja": "b4d81496-a0a0-425d-bc72-962978bf7e25",
+      "gotowe": true,
+      "assetId": "77221466172315",
+      "moderacja": "Reviewing",
+      "blad": null
     }
   ]
 }

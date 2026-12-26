@@ -19,7 +19,7 @@ Podział pracy: [[Umowa agentów]], „Trzecia runda”.
 - [x] Telefon: sześć pasów nie może przeciążyć gry ✅ 2026-12-26
 - [x] Kibice na trybunach dopingują gracza ([[Polecenie Pawła – kibice 26.12.2026]]) ✅ 2026-12-26
 - [x] Sklep GOALS odsunięty spod monet; Cactus Hedgehog i Gummy Bear wypadają częściej (Paweł zostawił decyzję agentowi) ✅ 2026-12-26
-- [ ] **Wgranie drugiego nagrania** (`assets/audio/arkusz/crycket11_pojedynki2.ogg`): Studio nie ma dostępu do folderu. Paweł: Assistant → Settings → MCP Permissions → Local file access → dodać `assets/audio/arkusz`. Do tego czasu nowe skille, kapsuła i notatnik grają z dźwięków wbudowanych, a trybuny milczą
+- [x] **Wgranie drugiego nagrania** (`assets/audio/arkusz/crycket11_pojedynki2.ogg`), zasób 77221466172315 ✅ 2026-12-26
 - [ ] Odsłuch nowych okrzyków, najpierw Prism Overdrive (automat go nie rozpoznał) i Thunder Pounce
 - [ ] Obejrzenie przez Pawła
 

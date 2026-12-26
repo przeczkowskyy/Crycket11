@@ -6,6 +6,12 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-26 · Claude Code u Pawła (drugie nagranie wgrane)
+- **Dźwięki dużego updateu są w grze:** `crycket11_pojedynki2.ogg` ma numer 77221466172315, wpisany w `NAGRANIE2` w `Dzwiek.luau`. Roblox jeszcze je sprawdza (stan przy wgraniu: „Reviewing”).
+- **Droga:** okno Crycket11 nie dostanie zgód Open Cloud, dopóki gra nie jest opublikowana, więc plik poszedł przez okno CatCraftii w trybie Edit. Agent otworzył je na prośbę Pawła i zamknął, nic w tamtej grze nie zmienił. Folder `assets/audio/arkusz` jest udostępniony Studio.
+- **Sprawdzone:** pełne testy, a w Play nagranie się wczytuje i miernik pokazuje dźwięk w scenie Supernova Lion z Event Horizon, w kapsule MYTHIC, w notatniku i na trybunach.
+- **Nie sprawdzone:** odsłuch przez człowieka ([[Zadania]]).
+
 ## 2026-12-26 · Claude Code u Pawła (duży update: sześć krain)
 Zrobione wszystko z [[Polecenie Pawła – duży update 26.12.2026]] i [[Polecenie Pawła – kibice 26.12.2026]], oprócz wgrania drugiego nagrania. Pracowało kilkunastu agentów, każdy na swoich plikach.
 - **Trzy nowe krainy:** CORAL COVE, VOLCANO FORGE, COSMIC ARENA, z bramkarzami Tidal Claw, Magma Maw i Event Horizon ([[Strefy i bramkarze]]).
