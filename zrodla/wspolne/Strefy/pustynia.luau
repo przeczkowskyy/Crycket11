@@ -7,7 +7,7 @@ local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(requir
 local S = Mi.B
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, abs, max, min, floor, sqrt = math.pi, math.abs, math.max, math.min, math.floor, math.sqrt
-local los = C.los
+local los, DX, DZ, T = C.los, C.DX, C.DZ, C.T -- DX, DZ, T: miejsca ozdób przy większym boisku (opis: Boisko.luau)
 
 local st = {
 	Mi = Mi, ziemia = RGB(249, 220, 152), cien = RGB(120, 62, 52), linie = RGB(255, 254, 248), biel = S.biel, flaga = S.turkus,
@@ -297,45 +297,45 @@ function st.buduj(c)
 	end
 	Swiat.zaslona(k.daj("piramida", CF(PX, 0, PZ) * KAT(0, pi, 0)).cz, pir)
 	c.cien(PX, PZ, 20, 20, 5, 0.36)
-	for _, q in { { "mesa1", 62, -35, 1, 0.6, 16 }, { "mesa2", 49.5, -20, 0.8, 2, 9 } } do
+	for _, q in { { "mesa1", 62, -35, 1, 0.6, 16 }, { "mesa2", 49.5 + 0.5 * DX, -20, 0.8, 2, 9 } } do
 		bryla(daj(q[1], q[2], q[3], { sk = q[4], kat = q[5] }).cz, q[2], q[3], 0.7 * q[6], 22 * q[4])
 		c.cien(q[2], q[3], 0.6 * q[6], 0.6 * q[6], 6, 0.4)
 	end
 
 	for _, x in { -1, 1 } do
-		daj("posag", x * 35, -41, { sk = 0.66, kat = pi + x * 0.42, wys = { 7, 10, 5, 22 } })
-		c.cien(x * 35, -41, 4.4, 4.8, 3, 0.42)
-		daj("pochodnia", x * 30, -32.6, { cien = 2 })
-		local pl = CF(x * 30, 4.2, -32.6)
+		daj("posag", x * (35 + DX), -41, { sk = 0.66, kat = pi + x * 0.42, wys = { 7, 10, 5, 22 } })
+		c.cien(x * (35 + DX), -41, 4.4, 4.8, 3, 0.42)
+		daj("pochodnia", x * (30 + DX), -32.6, { cien = 2 })
+		local pl = CF(x * (30 + DX), 4.2, -32.6)
 		c.rusza(k.daj("plomien", pl), function(t) return pl * KAT(0.09 * math.sin(t * 7 + x), t * 1.6, 0.09 * math.sin(t * 9.3 + x * 2)) end)
 		for i = 0, 1 do -- płachty nad dalszą częścią trybuny (bliższa zasłaniałaby piramidę), raz turkusowe, raz koralowe
-			local z = -12 + 24 * i
-			local cz = k.daj("plachta" .. (i + (if x > 0 then 1 else 0)) % 2 + 1, CF(x * 36, 0, z) * KAT(0, if x < 0 then pi else 0, 0) * CF(0, 0, -1)).cz
-			Swiat.zaslona(cz, { { V3(x * 36 - 5, 7, z - 8 + zl), V3(x * 36 + 5, 12.5, z + 8 + zl) } })
-			c.cien(x * 38.5, z, 2, 6, 3, 0.2)
+			local z, px = T(-12 + 24 * i), 36 + DX
+			local cz = k.daj("plachta" .. (i + (if x > 0 then 1 else 0)) % 2 + 1, CF(x * px, 0, z) * KAT(0, if x < 0 then pi else 0, 0) * CF(0, 0, -1)).cz
+			Swiat.zaslona(cz, { { V3(x * px - 5, 7, z - 8 + zl), V3(x * px + 5, 12.5, z + 8 + zl) } })
+			c.cien(x * (px + 2.5), z, 2, 6, 3, 0.2)
 		end
 		-- przy wejściu i przy bramce
-		daj("dzbany", x * 32.4, 63.4, { sk = 1.15, kat = pi + x * 0.5, cien = 3 })
-		daj("kaktus", x * 38, 66.6, { sk = 0.95, kat = x * 0.3, cien = 3, wys = KAKTUS })
-		daj("skala", x * 34, 52.4, { sk = 0.7, kat = x, cien = 3 })
-		daj("dzbany", x * 31, -46.6, { sk = 0.8, kat = pi, cien = 3, male = true })
+		daj("dzbany", x * (32.4 + DX), 63.4 + DZ, { sk = 1.15, kat = pi + x * 0.5, cien = 3 })
+		daj("kaktus", x * (38 + DX), 66.6 + DZ, { sk = 0.95, kat = x * 0.3, cien = 3, wys = KAKTUS })
+		daj("skala", x * (34 + DX), 52.4 + DZ, { sk = 0.7, kat = x, cien = 3 })
+		daj("dzbany", x * (31 + DX), -46.6, { sk = 0.8, kat = pi, cien = 3, male = true })
 		for i = 0, 9 do -- między płotem a trybuną
-			local z = -25 + i * 8 + 2 * los(i, x, 3)
-			daj(if i % 3 == 0 then "kulka" else "trawka", x * 28.95, z, { sk = if i % 3 == 0 then 0.55 else 1 + 0.4 * los(i, x, 4), kat = i, male = true })
+			local z = T(-25 + i * 8) + 2 * los(i, x, 3)
+			daj(if i % 3 == 0 then "kulka" else "trawka", x * (28.95 + DX), z, { sk = if i % 3 == 0 then 0.55 else 1 + 0.4 * los(i, x, 4), kat = i, male = true })
 		end
-		for i, q in { { 30.8, 56 }, { 44, 50 }, { 36.4, -30 } } do daj("kulka", x * q[1], q[2], { sk = 0.9 + 0.3 * los(i, x, 5), kat = i, cien = 1.8, male = true }) end
+		for i, q in { { 30.8, 56 + DZ }, { 44, 50 + DZ }, { 36.4, -30 } } do daj("kulka", x * (q[1] + DX), q[2], { sk = 0.9 + 0.3 * los(i, x, 5), kat = i, cien = 1.8, male = true }) end
 	end
 
 	-- po lewej oaza, po prawej wydmy; przy wejściu wydmy po obu stronach
-	k.daj("oaza", CF(-56, 0, 12) * KAT(0, -pi / 2, 0))
-	c.cien(-60, 12, 11, 12, 5, 0.26)
-	for i, q in { { -45, 25.6, 0, 0.86 }, { -62, 24, 4.5, 0.8 }, { -53, 39, 0, 0.74 }, { -43, -50, 0, 0.8 }, { 43, -50, 0, 0.8 } } do daj("palma", q[1], q[2], { y = q[3], sk = q[4], kat = i * 0.7, cien = if q[3] == 0 then 5 else nil, wys = PALMA }) end
-	daj("wielblad", -43.4, 33, { sk = 1.2, kat = 2.2, cien = 3 })
+	k.daj("oaza", CF(-56 - 0.4 * DX, 0, T(12)) * KAT(0, -pi / 2, 0))
+	c.cien(-60 - 0.4 * DX, T(12), 11, 12, 5, 0.26)
+	for i, q in { { -45 - 0.5 * DX, T(25.6), 0, 0.86 }, { -62 - 0.4 * DX, T(12) + 12, 4.5, 0.8 }, { -53, 39 + 0.6 * DZ, 0, 0.74 }, { -43 - DX, -50, 0, 0.8 }, { 43 + DX, -50, 0, 0.8 } } do daj("palma", q[1], q[2], { y = q[3], sk = q[4], kat = i * 0.7, cien = if q[3] == 0 then 5 else nil, wys = PALMA }) end
+	daj("wielblad", -43.4 - 0.7 * DX, 33 + 0.5 * DZ, { sk = 1.2, kat = 2.2, cien = 3 })
 	local DUNY = { { 1, 1, 0 }, { 1, 2, 28 }, { 1, 3, 56 }, { -1, 3, 56 } } -- strona, który kawałek, środek z
-	local function na(q, x, z) return q[1] * (55 + 2 * x), q[3] + q[1] * 2 * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
+	local function na(q, x, z) return q[1] * (55 + 2 * x), C.taras(q[3]) + q[1] * 2 * C.TZ * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
 	for _, q in DUNY do
-		k.daj("wydma" .. q[2], CF(q[1] * 55, 0, q[3]) * KAT(0, if q[1] < 0 then pi else 0, 0))
-		c.cien(q[1] * 58, q[3], 9, 10, 5, 0.22)
+		k.daj("wydma" .. q[2], CF(q[1] * 55, 0, C.taras(q[3])) * KAT(0, if q[1] < 0 then pi else 0, 0), V3(1, 1, C.TZ))
+		c.cien(q[1] * 58, C.taras(q[3]), 9, 10, 5, 0.22)
 	end
 	for i, q in { -- kawałek, x, z, wzór, skala
 		{ 1, 3, 0.5, "kaktus", 1 }, { 1, 7.5, 5, "kolumna1", 0.9 }, { 2, 4.5, -3, "palma", 0.8 }, { 2, -2, 3, "kaktus", 0.8 }, { 2, -1.5, -4, "kolumna2", 0.8 }, { 2, 2.4, 4.6, "kolumna1", 0.8 },
@@ -351,7 +351,7 @@ function st.buduj(c)
 	end
 	local J1, J2, DAL = { "jasny" }, { "wydma" }, { "dal" }
 	c.C.pagorki(c, { { -112, -34, 44, 13, J1 }, { 116, 36, 46, 15, J2 }, { -108, 24, 34, 9, J2 }, { -270, 10, 120, 40, DAL }, { 290, -30, 124, 42, DAL } })
-	c.C.chmury(c, { { -150, 66, -60, 2.6 }, { 148, 62, -30, 2.8 }, { -90, 74, 90, 2.4 }, { 250, 88, 60, 4 } }, RGB(255, 246, 232))
+	c.C.chmury(c, { { -150, 66, -60, 2.6 }, { 148, 62, -30, 2.8 }, { 250, 88, 60, 4 } }, RGB(255, 246, 232))
 	local cz = k.daj("slonce", CF(), 40).cz
 	for _, p in cz do -- słońce prowadzi Swiat razem z niebem
 		p.Transparency = 1

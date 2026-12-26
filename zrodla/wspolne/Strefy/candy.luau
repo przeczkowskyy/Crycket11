@@ -7,7 +7,7 @@ local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(requir
 local S = Mi.B
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, abs, max, min, floor, sqrt, sin = math.pi, math.abs, math.max, math.min, math.floor, math.sqrt, math.sin
-local los = C.los
+local los, DX, DZ, T = C.los, C.DX, C.DZ, C.T -- DX, DZ, T: miejsca ozdób przy większym boisku (opis: Boisko.luau)
 local POSYPKA = { "zloto", "niebo", "biel", "mieta" }
 local function kostka(z, skora, p, r) -- mały klocek bez spodu z całych pól skóry: 10 trójkątów (z:pret ma 25–40)
 	local n = "s_" .. skora .. (if max(r.X, r.Z) > 3 then "_4" else "_2") .. (if r.Y < 1.1 then "p" else "b")
@@ -20,9 +20,9 @@ local st = {
 	trybuna = { S.piernik, S.wafel },
 	sciezka = { S.malina, S.roz }, szyld = { y = 13.2, z = -3, rama = S.lila, rama2 = S.zloto },
 }
-local ZX, ZZ = -51, -34 -- tu stoi zamek
+local ZX, ZZ = -51 - 0.7 * DX, -34 -- tu stoi zamek
 function st.pole(x, z) -- przed tortem plac z płytek lukrowych
-	return if (x - ZX - 5) ^ 2 + (z - ZZ - 4) ^ 2 < 19 ^ 2 and x < -31 then "plac" else "ziemia"
+	return if (x - ZX - 5) ^ 2 + (z - ZZ - 4) ^ 2 < 19 ^ 2 and x < -31 - DX then "plac" else "ziemia"
 end
 function st.slupek(z, q, i) -- cukrowa laska z żelkiem
 	kostka(z, "biel", V3(0, 0.95, q), V3(0.8, 1.9, 0.8))
@@ -277,18 +277,18 @@ function st.buduj(c)
 		daj("piernik", p.X, p.Z, { sk = 1.15, kat = math.atan2(p.X, p.Z - 14) + 0.2 * x, cien = 3.2, wys = { 3.8, 9, 0, 9 } })
 	end
 	-- prawy daleki róg: dwie wieże z lasek w pasy, przy nich lody, lizaki i wata
-	for _, q in { { 63, -44, 1.05 }, { 47, -48, 0.85 } } do daj("wiezaBok", q[1], q[2], { sk = q[3], cien = 5, wys = { 4, 25, 0, 25 } }) end
-	daj("lody1", 55, -35, { sk = 1.05, cien = 4, kat = 1, wys = W1 })
+	for _, q in { { 63, -44, 1.05 }, { 47, -48, 0.85 } } do daj("wiezaBok", C.bok(q[1]), q[2], { sk = q[3], cien = 5, wys = { 4, 25, 0, 25 } }) end
+	daj("lody1", C.bok(55), -35, { sk = 1.05, cien = 4, kat = 1, wys = W1 })
 	daj("wata_r", 66, -26, { sk = 1.1, cien = 4, kat = 0.8, wys = W1 })
-	daj("wata_m", 38, -45.5, { sk = 0.95, cien = 4, wys = W1 })
-	lizak("n", 46, -33, 1.15, pi + 0.5)
-	lizak("l", 57, -51, 1.3, pi + 0.4)
-	for i, q in { { 40.5, -37, 1.05 }, { 62, -34, 1.1 } } do galaretka(q[1], q[2], q[3], i) end
-	for i, q in { { 51, -41, 1.3 }, { 43, -27, 1.1 }, { 69, -36, 1.4 }, { -34, -20, 1.2 }, { -68, -49, 1.3 }, { -70, -17, 1.2 } } do zel("mis", q[1], q[2], q[3], i, nil, pi + (if q[1] > 0 then 0.6 else -0.6)) end
+	daj("wata_m", C.bok(38), -45.5, { sk = 0.95, cien = 4, wys = W1 })
+	lizak("n", C.bok(46), -33, 1.15, pi + 0.5)
+	lizak("l", C.bok(57), -51, 1.3, pi + 0.4)
+	for i, q in { { 40.5, -37, 1.05 }, { 62, -34, 1.1 } } do galaretka(C.bok(q[1]), q[2], q[3], i) end
+	for i, q in { { 51, -41, 1.3 }, { 43, -27, 1.1 }, { 69, -36, 1.4 }, { -34, -20, 1.2 }, { -68, -49, 1.3 }, { -70, -17, 1.2 } } do zel("mis", math.sign(q[1]) * C.bok(abs(q[1])), q[2], q[3], i, nil, pi + (if q[1] > 0 then 0.6 else -0.6)) end
 	for _, x in { -1, 1 } do
-		lizak(if x > 0 then "r" else "l", x * 32.6, -48.5, 1.25, pi + x * 0.35) -- po bokach drogi pod łuki
-		for i, q in { { 31, -45, 1 }, { 30.8, -38.6, 0.9 } } do zel("mis", x * q[1], q[2], q[3], i + (if x > 0 then 2 else 0), nil, pi + x * 0.45) end
-		for i, q in { { 30.4, -33 }, { 34.5, -41 }, { 36, -34 } } do daj(if i % 2 == 0 then "makaronik1" else "makaronik2", x * q[1], q[2], { sk = 0.8, cien = 1.8, male = true }) end
+		lizak(if x > 0 then "r" else "l", x * (32.6 + DX), -48.5, 1.25, pi + x * 0.35) -- po bokach drogi pod łuki
+		for i, q in { { 31, -45, 1 }, { 30.8, -38.6, 0.9 } } do zel("mis", x * (q[1] + DX), q[2], q[3], i + (if x > 0 then 2 else 0), nil, pi + x * 0.45) end
+		for i, q in { { 30.4, -33 }, { 34.5, -41 }, { 36, -34 } } do daj(if i % 2 == 0 then "makaronik1" else "makaronik2", x * (q[1] + DX), q[2], { sk = 0.8, cien = 1.8, male = true }) end
 	end
 	-- tęcza: brama z pasa na pas, nogi stoją za ścianami. Widać ją już z łąki
 	k.daj("tecza", CF(0, 0, -49.5), V3(3.3, 1.1, 1.3))
@@ -298,10 +298,10 @@ function st.buduj(c)
 	end
 
 	-- tarasy, a na nich wata, lody, lizaki i galaretki (miejsce w polach kawałka)
-	local function na(q, x, z) return q[1] * (55 + 2 * x), q[3] + q[1] * 2 * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
+	local function na(q, x, z) return q[1] * (55 + 2 * x), C.taras(q[3]) + q[1] * 2 * C.TZ * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
 	for _, q in TARASY do
-		k.daj("taras" .. q[2], CF(q[1] * 55, 0, q[3]) * KAT(0, if q[1] < 0 then pi else 0, 0))
-		c.cien(q[1] * 58, q[3], 10, 11, 5, 0.26)
+		k.daj("taras" .. q[2], CF(q[1] * 55, 0, C.taras(q[3])) * KAT(0, if q[1] < 0 then pi else 0, 0), V3(1, 1, C.TZ))
+		c.cien(q[1] * 58, C.taras(q[3]), 10, 11, 5, 0.26)
 	end
 	for i, q in { -- kawałek, x, z, wzór, skala
 		{ 1, 1.5, 0.5, "wata_n", 1.05 }, { 1, 7.5, -4.5, "wata_l", 0.9 }, { 1, -5, 4.6, "lizak_r", 1 }, { 2, 4, -2.5, "lody1", 1 }, { 2, -2, 3, "wata_r", 0.85 }, { 2, 7.5, 4, "wata_m", 0.9 }, { 3, 6.5, 0.5, "wata_l", 1 }, { 3, -4.5, 1.8, "lizak_n", 1.1 },
@@ -317,14 +317,14 @@ function st.buduj(c)
 
 	-- przy wejściu i wzdłuż płotu: niskie słodycze
 	for _, x in { -1, 1 } do
-		daj("babeczka", x * 38, 62.5, { sk = 0.9, cien = 2.4 })
-		daj("cukierek" .. (if x > 0 then 1 else 2), x * 34, 52, { sk = 1.1, kat = x * 0.5, cien = 2, male = true })
-		galaretka(x * 31.8, 65.8, 0.85, if x > 0 then 1 else 3)
-		if x > 0 then galaretka(50, -21, 1, 2) end
-		for i, q in { { 45, 66.5, 1.3 }, { 31.4, 48, 0.9 }, { 34.6, 58.6, 1 } } do zel("mis", x * q[1], q[2], q[3], i + (if x > 0 then 1 else 3), nil, pi - x * 0.4) end
+		daj("babeczka", x * (38 + DX), 62.5 + DZ, { sk = 0.9, cien = 2.4 })
+		daj("cukierek" .. (if x > 0 then 1 else 2), x * (34 + DX), 52 + DZ, { sk = 1.1, kat = x * 0.5, cien = 2, male = true })
+		galaretka(x * (31.8 + DX), 65.8 + DZ, 0.85, if x > 0 then 1 else 3)
+		if x > 0 then galaretka(C.bok(50), -21, 1, 2) end
+		for i, q in { { 45, 66.5, 1.3 }, { 31.4, 48, 0.9 }, { 34.6, 58.6, 1 } } do zel("mis", x * (q[1] + DX), q[2] + DZ, q[3], i + (if x > 0 then 1 else 3), nil, pi - x * 0.4) end
 		for i = 0, 8 do -- między płotem a trybuną
-			local z = -24 + i * 9 + 1.5 * los(i, x, 3)
-			if i % 3 == 1 then daj(if i % 2 == 0 then "makaronik1" else "makaronik2", x * 28.9, z, { sk = 0.4, kat = i, male = true }) else zel("zelka", x * 28.9, z, 0.5, i) end
+			local z = T(-24 + i * 9) + 1.5 * los(i, x, 3)
+			if i % 3 == 1 then daj(if i % 2 == 0 then "makaronik1" else "makaronik2", x * (28.9 + DX), z, { sk = 0.4, kat = i, male = true }) else zel("zelka", x * (28.9 + DX), z, 0.5, i) end
 		end
 	end
 

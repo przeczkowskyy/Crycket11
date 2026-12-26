@@ -7,7 +7,7 @@ local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(requir
 local S = Mi.B
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, abs, max, min, floor, sqrt, sin, cos = math.pi, math.abs, math.max, math.min, math.floor, math.sqrt, math.sin, math.cos
-local los = C.los
+local los, DX, DZ, T = C.los, C.DX, C.DZ, C.T -- DX, DZ, T: miejsca ozdób przy większym boisku (opis: Boisko.luau)
 local SPOD = RGB(150, 140, 175)
 -- klocek z całych pól skóry (po jednym obrazku na ściankę): 10 trójkątów, ze spodem 12; można go obrócić
 local function kl(z, skora, cf, r, spod)
@@ -21,15 +21,16 @@ local function kostka(z, skora, x, y, w, sx, sy, sz, spod) kl(z, skora, CF(x, y,
 
 ---------------------------------------------------------------- ziemia: plaża i laguna
 local WYSPY = { -- { x, z, promień }: piasek pod tym, co stoi w wodzie; lewa i prawa strona osobno
-	[-1] = { { -42, 64, 5.5 }, { -36, 53, 5 }, { -38, -42, 11 }, { -58, -32, 5 } },
-	[1] = { { 42, 64, 5.5 }, { 43, 52, 8 }, { 43, -40, 10 }, { 60, -30, 5 } },
+	[-1] = { { -42 - DX, 64 + DZ, 5.5 }, { -36 - DX, 53 + DZ, 5 }, { -38 - DX, -42, 11 }, { -58, -32, 5 } },
+	[1] = { { 42 + DX, 64 + DZ, 5.5 }, { 43 + DX, 52 + DZ, 8 }, { 43 + DX, -40, 10 }, { 60, -30, 5 } },
 }
+local DROGA = C.LD.PRZEJSCIE.x - 9 -- |x| wewnętrznego brzegu ścieżek
 local function woda(x, z) -- ile studów w głąb wody; ujemne: piasek
 	local a, s = abs(x), if x < 0 then -1 else 1
-	local d = a - (if z > 44 then 33.5 else 35) - 1.6 * sin(z * 0.42 + s) - 0.8 * sin(z * 0.9)
-	if a < 27 then -- kałuża przypływu przed murawą, między ścieżkami
-		d = 1 - max((a - 9 + 1.2 * sin(z)) * 0.8, abs(z - 67.5) - 4 + 0.5 * a / 9)
-		if z < 60 then d = -9 end
+	local d = a - DX - (if z > 44 + DZ then 33.5 else 35) - 1.6 * sin(z * 0.42 + s) - 0.8 * sin(z * 0.9)
+	if a < 27 + DX then -- kałuża przypływu przed murawą, między ścieżkami
+		d = 1 - max((a - DROGA + 1.2 * sin(z)) * 0.8, abs(z - 67.5 - DZ) - 4 + 0.5 * a / DROGA)
+		if z < 60 + DZ then d = -9 end
 	end
 	for _, q in WYSPY[s] do
 		local dx, dz = x - q[1], z - q[2]
@@ -388,19 +389,19 @@ function st.buduj(c)
 	local function koral(co, i, x, z, sk, y, kat) daj(co .. "_" .. KOLORY[i % 4 + 1], x, z, { sk = sk, y = y, kat = kat or i * 1.7, cien = if y then nil else 2.6, wys = if co == "galazki" and sk > 1.1 then { 3, 4, 4, 7.4 } else nil }) end
 
 	-- znaki pasa przy dalekich rogach murawy: latarnia z lewej, wrak z prawej
-	local LX, LZ, LS = -38, -42.6, 0.76
+	local LX, LZ, LS = -38 - DX, -42.6, 0.76
 	Swiat.zaslona(daj("latarnia", LX, LZ, { sk = LS, kat = pi + 0.5 }).cz, { { V3(LX - 7, 0, LZ - 7 + zl), V3(LX + 7, 4, LZ + 7 + zl) }, { V3(LX - 4.5, 4, LZ - 4.5 + zl), V3(LX + 4.5, 25, LZ + 4.5 + zl) } })
 	c.cien(LX, LZ, 6, 6, 5, 0.4)
-	local WX, WZ = 46, -42
+	local WX, WZ = C.bok(46), -42
 	k.daj("mielizna", CF(WX, 0, WZ))
 	Swiat.zaslona(k.daj("wrak", CF(WX, 1.6, WZ) * KAT(0, 0.42, 0) * KAT(0.14, 0, 0) * KAT(0, 0, -0.2), 0.96).cz, { { V3(WX - 14, 0, WZ - 8 + zl), V3(WX + 13, 17, WZ + 9 + zl) }, { V3(WX - 4, 17, WZ - 4 + zl), V3(WX + 10, 27, WZ + 5 + zl) } })
 	c.cien(WX, WZ, 13, 8, 4, 0.36)
 
 	-- rafa za trybunami (miejsce w polach kawałka)
-	local function na(q, x, z) return q[1] * (55 + 2 * x), q[3] + q[1] * 2 * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
+	local function na(q, x, z) return q[1] * (55 + 2 * x), C.taras(q[3]) + q[1] * 2 * C.TZ * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
 	for _, q in RAFY do
-		k.daj("rafa" .. q[2], CF(q[1] * 55, 0, q[3]) * KAT(0, if q[1] < 0 then pi else 0, 0))
-		c.cien(q[1] * (if q[2] == 3 then 68 else 58), q[3], if q[2] == 3 then 4 else 10, 11, 5, 0.26)
+		k.daj("rafa" .. q[2], CF(q[1] * 55, 0, C.taras(q[3])) * KAT(0, if q[1] < 0 then pi else 0, 0), V3(1, 1, C.TZ))
+		c.cien(q[1] * (if q[2] == 3 then 68 else 58), C.taras(q[3]), if q[2] == 3 then 4 else 10, 11, 5, 0.26)
 	end
 	for i, q in { -- kawałek, x, z, wzór, skala
 		{ 1, 1, 1, "palma", 0.95 }, { 2, 4.5, -2.5, "muszla", 1.5 }, { 2, -3, 2.6, "palma", 0.8 }, { 3, 7.5, 0, "palma", 0.9 },
@@ -419,49 +420,49 @@ function st.buduj(c)
 
 	for _, x in { -1, 1 } do
 		-- wejście: słupy z lampami, palma, koralowce, boja na wodzie
-		daj("latarenka", x * 32.4, 60, { sk = 0.84, kat = pi, cien = 3.4, wys = { 2.6, 9, 2.6, 14.4 } })
-		daj("palma", x * 42, 64.5, { sk = 0.95, kat = if x > 0 then 0 else pi, cien = 4, wys = PALMA })
-		koral("galazki", if x > 0 then 1 else 2, x * 36.6, 65.6, 0.95)
-		koral("rurki", if x > 0 then 3 else 0, x * 31.4, 66.8, 0.8)
-		koral("galazki", if x > 0 then 2 else 3, x * 50, if x > 0 then 57 else 47.6, 1.2)
-		koral("rurki", if x > 0 then 0 else 2, x * 60, 53, 1.2)
-		koral("poduszka", if x > 0 then 3 else 1, x * 46.6, 67, 1)
-		local bo = CF(x * 55, 0, 65)
+		daj("latarenka", x * (32.4 + DX), 60 + DZ, { sk = 0.84, kat = pi, cien = 3.4, wys = { 2.6, 9, 2.6, 14.4 } })
+		daj("palma", x * (42 + DX), 64.5 + DZ, { sk = 0.95, kat = if x > 0 then 0 else pi, cien = 4, wys = PALMA })
+		koral("galazki", if x > 0 then 1 else 2, x * (36.6 + DX), 65.6 + DZ, 0.95)
+		koral("rurki", if x > 0 then 3 else 0, x * (31.4 + DX), 66.8 + DZ, 0.8)
+		koral("galazki", if x > 0 then 2 else 3, x * C.bok(50), DZ + (if x > 0 then 57 else 47.6), 1.2)
+		koral("rurki", if x > 0 then 0 else 2, x * C.bok(60), 53 + DZ, 1.2)
+		koral("poduszka", if x > 0 then 3 else 1, x * C.bok(46.6), 67 + DZ, 1)
+		local bo = CF(x * C.bok(55), 0, 65 + DZ)
 		c.rusza(k.daj("boja", bo), function(t) return bo * CF(0, 0.25 * sin(t * 1.3 + x), 0) * KAT(0.1 * sin(t * 1.1), 0, 0.1 * sin(t * 0.9 + x)) end)
-		for _, s in { -1, 1 } do daj("muszelka", x * 18 + s * 6.7, c.LD.KROK + c.LD.PRZEJSCIE.luk + 2.9, { sk = 0.36 }) end -- pod słupami łuku
+		for _, s in { -1, 1 } do daj("muszelka", x * c.LD.PRZEJSCIE.x + s * c.LD.PRZEJSCIE.noga, c.LD.KROK + c.LD.PRZEJSCIE.luk + 2.9, { sk = 0.36 }) end -- pod słupami łuku
 		-- przy bramce
-		koral("galazki", if x > 0 then 0 else 2, x * 31.6, -32, 0.85)
-		koral("rurki", if x > 0 then 2 else 1, x * 30.8, -47.4, 0.8)
-		koral("galazki", if x > 0 then 3 else 0, x * 57, -26, 1.4)
-		koral("poduszka", if x > 0 then 1 else 3, x * 36, -27.4, 1)
+		koral("galazki", if x > 0 then 0 else 2, x * (31.6 + DX), -32, 0.85)
+		koral("rurki", if x > 0 then 2 else 1, x * (30.8 + DX), -47.4, 0.8)
+		koral("galazki", if x > 0 then 3 else 0, x * C.bok(57), -26, 1.4)
+		koral("poduszka", if x > 0 then 1 else 3, x * (36 + DX), -27.4, 1)
 		koral("galazki", if x > 0 then 1 else 1, x * 66, -21, 1.3)
-		koral("rurki", if x > 0 then 3 else 3, x * 49, -29.6, 1.3)
+		koral("rurki", if x > 0 then 3 else 3, x * C.bok(49), -29.6, 1.3)
 		koral("poduszka", if x > 0 then 2 else 0, x * 68, -38, 1.5)
-		daj("zolw", x * 30.8, -52, { sk = 0.8, kat = pi - x * 0.5, cien = 2 })
+		daj("zolw", x * (30.8 + DX), -52, { sk = 0.8, kat = pi - x * 0.5, cien = 2 })
 		daj("palma", x * 62, -31, { sk = 0.95, kat = x, cien = 4, wys = PALMA })
 		for i = 0, 9 do -- między płotem a trybuną
-			local z = -25 + i * 8 + 2 * los(i, x, 3)
-			if i % 3 == 0 then koral("rurki", i, x * 28.95, z, 0.3) elseif i % 3 == 1 then daj("trawka", x * 28.9, z, { sk = 1.1, kat = i, male = true }) else daj("gwiazda" .. (i % 2 + 1), x * 28.95, z, { sk = 0.36, kat = i, male = true }) end
+			local z = T(-25 + i * 8) + 2 * los(i, x, 3)
+			if i % 3 == 0 then koral("rurki", i, x * (28.95 + DX), z, 0.3) elseif i % 3 == 1 then daj("trawka", x * (28.9 + DX), z, { sk = 1.1, kat = i, male = true }) else daj("gwiazda" .. (i % 2 + 1), x * (28.95 + DX), z, { sk = 0.36, kat = i, male = true }) end
 		end
-		for i, q in { { 30.6, 53.4, 0.8 }, { 24, 69.4, 0.6 }, { 30.4, -40, 0.8 } } do daj("gwiazda" .. ((i + (if x > 0 then 1 else 0)) % 2 + 1), x * q[1], q[2], { sk = q[3], kat = i * 2 + x, male = true }) end
+		for i, q in { { 30.6 + DX, 53.4 + DZ, 0.8 }, { 24 + DX, 69.4 + DZ, 0.6 }, { 30.4 + DX, -40, 0.8 } } do daj("gwiazda" .. ((i + (if x > 0 then 1 else 0)) % 2 + 1), x * q[1], q[2], { sk = q[3], kat = i * 2 + x, male = true }) end
 	end
-	daj("parasol", 41.5, 50.6, { sk = 1, kat = 0.5, cien = 5, wys = { 1, 6, 6, 11 } })
-	daj("pilka", 36.8, 52.6, { sk = 1, kat = 0.6, cien = 2 })
-	daj("skrzynia", -36.4, 52.4, { sk = 1.15, kat = pi + 0.6, cien = 3.4 })
-	k.daj("pomost", CF(-46.5, 0, 57.4) * KAT(0, pi / 2, 0))
-	c.cien(-57, 57.4, 9, 1.6, 2, 0.3)
-	local lo = CF(-57, 0.1, 51.6) * KAT(0, pi / 2 - 0.2, 0)
+	daj("parasol", 41.5 + DX, 50.6 + DZ, { sk = 1, kat = 0.5, cien = 5, wys = { 1, 6, 6, 11 } })
+	daj("pilka", 36.8 + DX, 52.6 + DZ, { sk = 1, kat = 0.6, cien = 2 })
+	daj("skrzynia", -36.4 - DX, 52.4 + DZ, { sk = 1.15, kat = pi + 0.6, cien = 3.4 })
+	k.daj("pomost", CF(-C.bok(46.5), 0, 57.4 + DZ) * KAT(0, pi / 2, 0))
+	c.cien(-C.bok(46.5) - 10.5, 57.4 + DZ, 9, 1.6, 2, 0.3)
+	local lo = CF(-C.bok(57), 0.1, 51.6 + DZ) * KAT(0, pi / 2 - 0.2, 0)
 	c.rusza(k.daj("lodka", lo, 1.1), function(t) return lo * CF(0, 0.12 * sin(t * 1.2), 0) * KAT(0.03 * sin(t), 0, 0.05 * sin(t * 0.8)) end)
-	daj("zolw", 49.4, 48.4, { kat = pi - 0.9, cien = 2 })
-	daj("beczka", -40.6, 54.4, { cien = 2 })
-	daj("kotwica", 33.6, -34.4, { sk = 1.05, kat = 0.4, cien = 2.4 })
+	daj("zolw", 49.4 + DX, 48.4 + DZ, { kat = pi - 0.9, cien = 2 })
+	daj("beczka", -40.6 - DX, 54.4 + DZ, { cien = 2 })
+	daj("kotwica", 33.6 + DX, -34.4, { sk = 1.05, kat = 0.4, cien = 2.4 })
 
 	-- za ścianami: wielkie fale, dalej blade; nad laguną mewy, nad falami skaczą delfiny
 	for i, q in { { 97, -48, 1.05 }, { 101, -14, 1.2 }, { 98, 22, 1.05 }, { 95, 56, 0.95 } } do -- bokiem do boiska, trochę przodem do gracza
 		for _, x in { -1, 1 } do
-			if i == 1 then k.daj("morze", CF(x * 108.2, -3.6, 9)) end
+			if i == 1 then k.daj("morze", CF(x * 108.2, -3.6, (c.LD.OD + c.LD.DO) / 2), V3(1, 1, c.LD.KROK / 126)) end
 			local od = i % 2 == (if x > 0 then 0 else 1)
-			k.daj(if od then "fala1" else "fala2", CF(x * q[1], -4 + 0.2 * i + 0.1 * x, q[2] + 5 * x) * KAT(0, x * (pi / 2 + 0.5), 0), V3(1.15, 1, 1) * q[3])
+			k.daj(if od then "fala1" else "fala2", CF(x * q[1], -4 + 0.2 * i + 0.1 * x, q[2] + DZ * (i - 1) / 3 + 5 * x) * KAT(0, x * (pi / 2 + 0.5), 0), V3(1.15 + DZ / 100, 1, 1) * q[3])
 		end
 	end
 	for _, x in { -1, 1 } do k.daj(if x > 0 then "fala2" else "fala1", CF(x * 63, -1, -47.4) * KAT(0, pi - x * 0.12, 0), V3(0.56, 0.62, 0.56)) end -- za latarnią i wrakiem, przodem do gracza

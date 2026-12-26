@@ -7,7 +7,7 @@ local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(requir
 local S = Mi.B
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, abs, max, min, floor, sqrt = math.pi, math.abs, math.max, math.min, math.floor, math.sqrt
-local los = C.los
+local los, DX, DZ, T = C.los, C.DX, C.DZ, C.T -- DX, DZ, T: miejsca ozdób przy większym boisku (opis: Boisko.luau)
 local BIEL, ZOLTY = RGB(255, 252, 244), RGB(255, 200, 64)
 local PLATKI = { BIEL, RGB(255, 128, 176), RGB(255, 206, 76), RGB(150, 112, 244) }
 
@@ -17,7 +17,7 @@ local st = {
 	trybuna = { S.deski, S.drewno },
 }
 function st.pole(x, z)
-	if abs(x) < 14 and z > 74.5 - 1.5 * floor(abs(x) / 5) and z > 72 then return "bruk" end -- ścieżka z placu kończy się schodkami
+	if abs(x) < 14 and z > C.OD + 2.5 - 1.5 * floor(abs(x) / 5) and z > C.OD then return "bruk" end -- ścieżka z placu kończy się schodkami
 	return if los(floor(x / 4), floor(z / 4), 9) > 0.965 then "kwiaty" else "trawa"
 end
 function st.slupek(z, q)
@@ -143,7 +143,7 @@ local function olbrzym(z) -- wielkie drzewo przy wejściu, wys. 28; konar w +X t
 end
 
 ---------------------------------------------------------------- szyld nad wejściem
-local ZW = 68.6 -- z drzew i szyldu
+local ZW, XW = 68.6 + DZ, 33 + DX -- z drzew i szyldu, |x| drzew
 local SZYLD = CF(0, 19.6, ZW) * KAT(0, pi, 0) -- przodem do placu
 -- tablice z tyłu stoją 0.04 wyżej, żeby spody nie leżały w jednym miejscu
 local function szyld(z, wpis, sila)
@@ -152,7 +152,7 @@ local function szyld(z, wpis, sila)
 	C.szyld(z, CF(0, -4.31, 0.75) * KAT(0, pi, 0), "SHOPS", { m = 0.28, rama = S.blekit, bezWyp = true, szer = w - 1.1 })
 	C.szyld(z, CF(0, 0.04, 0.3) * KAT(0, pi, 0), "LOBBY", { m = 0.45, rama = S.deski, tlo = S.drewno, zapas = 1.1, szer = 24, bezWyp = true, bok = RGB(80, 44, 40) })
 	for _, s in { -1, 1 } do -- lina schodkami od ramki do drzew i proporce
-		for i = 0, 5 do z:pret(S.biel, V3(s * (18.2 + 1.9 * i), 2.2 + 0.32 * i, 0), V3(1.95, 0.5, 0.5)) end
+		for i = 0, floor((XW - 5.3) / 1.9 - 9.0) do z:pret(S.biel, V3(s * (18.2 + 1.9 * i), 2.2 + 0.32 * min(i, 6), 0), V3(1.95, 0.5, 0.5)) end
 		for i = 0, 2 do
 			local x, y, k = s * (19.4 + 3.3 * i), 2.0 + 0.55 * i, ({ S.zloto, S.czerw, S.blekit })[(i + (if s > 0 then 1 else 0)) % 3 + 1]
 			for e, d in { 2, 1.3, 0.6 } do z:pret(k, V3(x, y - 0.62 * e, 0), V3(d, 0.64, 0.3)) end
@@ -194,32 +194,32 @@ local D1, D2, G1, G2, DAL = { 1.6, 5.6, 6.4, 16 }, { 1.6, 7.9, 6.6, 18.5 }, { "t
 function st.buduj(c)
 	local k, daj, zl = c.k, c.daj, c.zl
 	-- wejście z placu
-	for _, x in { -1, 1 } do daj("olbrzym", x * 33, ZW, { kat = if x > 0 then pi else 0, cien = 6, wys = { 2, 12, 11, 28 } }) end
+	for _, x in { -1, 1 } do daj("olbrzym", x * XW, ZW, { kat = if x > 0 then pi else 0, cien = 6, wys = { 2, 12, 11, 28 } }) end
 	local sz = k.daj("szyld", SZYLD)
 	Swiat.zaslona(sz.cz, { { V3(-20, 13, ZW - 1.5 + zl), V3(20, 24, ZW + 1.5 + zl) } })
 
 	-- wiatrak i stodoła przy dalekich rogach murawy
-	local wi = CF(-39, 0, -36.5) * KAT(0, pi + 0.62, 0)
+	local wi = CF(-39 - DX, 0, -36.5) * KAT(0, pi + 0.62, 0)
 	local os = wi * CF(0, 16.15, -5.1)
 	local wieza, skrzydla = k.daj("wiatrak", wi, 0.85), k.daj("skrzydla", os, 0.85)
 	c.rusza(skrzydla, function(t) return os * KAT(0, 0, t * 0.5) end)
 	local cz = table.clone(wieza.cz)
 	table.move(skrzydla.cz, 1, #skrzydla.cz, #cz + 1, cz)
 	Swiat.zaslona(cz, { { wi.Position + V3(-5, 0, zl - 5), wi.Position + V3(5, 24, zl + 5) } })
-	c.cien(-39, -36.5, 4, 4, 5, 0.42)
-	local sto = CF(45.5, 0, -37.5) * KAT(0, pi - 0.5, 0)
+	c.cien(-39 - DX, -36.5, 4, 4, 5, 0.42)
+	local sto = CF(45.5 + DX, 0, -37.5) * KAT(0, pi - 0.5, 0)
 	Swiat.zaslona(k.daj("stodola", sto).cz, { { sto.Position + V3(-11, 0, zl - 10), sto.Position + V3(11, 18, zl + 10) } })
-	c.cien(45.5, -37.5, 8, 6, 5, 0.42)
+	c.cien(45.5 + DX, -37.5, 8, 6, 5, 0.42)
 
 	-- tarasy, a na nich drzewa, owce i kwiaty (miejsce w polach kawałka)
-	local function na(q, x, z) return q[1] * (55 + 2 * x), q[3] + q[1] * 2 * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
+	local function na(q, x, z) return q[1] * (55 + 2 * x), C.taras(q[3]) + q[1] * 2 * C.TZ * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
 	for _, q in TARASY do
-		k.daj("taras" .. q[2], CF(q[1] * 55, 0, q[3]) * KAT(0, if q[1] < 0 then pi else 0, 0))
-		c.cien(q[1] * 58, q[3], 10, 11, 5, 0.26)
+		k.daj("taras" .. q[2], CF(q[1] * 55, 0, C.taras(q[3])) * KAT(0, if q[1] < 0 then pi else 0, 0), V3(1, 1, C.TZ))
+		c.cien(q[1] * 58, C.taras(q[3]), 10, 11, 5, 0.26)
 	end
 	for i, q in { -- kawałek, x, z, wzór, skala
 		{ 1, 2, 0, "jablon", 1 }, { 1, 7.5, -4.5, "dab", 0.8 }, { 1, -5, -3, "jablon", 0.62 }, { 2, 4, -2.5, "dab", 1 }, { 2, -2, 3, "jablon", 0.8 }, { 2, 7.5, 4, "choinka", 0.8 }, { 3, 6.5, 0.5, "jablon", 0.9 },
-		{ 4, 4, -2.5, "jablon", 1 }, { 4, -2, 3, "wisnia", 0.75 }, { 5, 2, 0, "dab", 1 }, { 5, 7.5, 4.5, "jablon", 0.8 }, { 5, -5, -3, "jablon", 0.62 }, { 6, 6.5, 0.5, "dab", 0.9 },
+		{ 4, 4, -2.5, "jablon", 1 }, { 4, -2, 3, "wisnia", 0.75 }, { 5, 2, 0, "dab", 1 }, { 5, 7.5, 4.5, "jablon", 0.8 }, { 6, 6.5, 0.5, "dab", 0.9 },
 	} do
 		local x, z, y = na(TARASY[q[1]], q[2], q[3])
 		daj(q[4], x, z, { y = y, sk = q[5], kat = i * pi / 2, wys = if q[4] == "wisnia" then D2 else D1 })
@@ -231,17 +231,17 @@ function st.buduj(c)
 
 	-- przy drodze do bramki i przy wejściu: siano, krzaki, owce
 	for _, x in { -1, 1 } do
-		daj("stos", x * 41, 60, { sk = 1.1, kat = x * 0.4, cien = 3 })
-		daj("siano", x * 37, 51.5, { kat = x * 1.2, cien = 2, male = true })
-		daj("siano", x * 35.6, -28.6, { sk = 1.1, kat = x * 1.0, cien = 2, male = true })
-		for i, q in { { 31.8, 55.4, 0.6 }, { 31, -31.4, 0.55 }, { 70, -20, 1 }, { 57, -50, 0.8 }, { 70.6, -50, 0.9 } } do daj("krzak", x * q[1], q[2], { sk = q[3], kat = i * pi / 2, cien = 2.8 }) end
-		daj("jablon", x * 32.6, -47.6, { sk = 0.72, kat = x, cien = 4, wys = D1 })
+		daj("stos", x * (41 + DX), 60 + DZ, { sk = 1.1, kat = x * 0.4, cien = 3 })
+		daj("siano", x * (37 + DX), 51.5 + DZ, { kat = x * 1.2, cien = 2, male = true })
+		daj("siano", x * (35.6 + DX), -28.6, { sk = 1.1, kat = x * 1.0, cien = 2, male = true })
+		for i, q in { { 31.8 + DX, 55.4 + DZ, 0.6 }, { 31 + DX, -31.4, 0.55 }, { 70, -20, 1 } } do daj("krzak", x * q[1], q[2], { sk = q[3], kat = i * pi / 2, cien = 2.8 }) end
+		daj("jablon", x * (32.6 + DX), -47.6, { sk = 0.72, kat = x, cien = 4, wys = D1 })
 		daj("choinka", x * 69, -40, { sk = 0.95, cien = 4, wys = D1 })
 		for i = 0, 11 do -- kwiaty i trawa między płotem a trybuną
-			local z = -26 + i * 6.7 + 1.5 * los(i, x, 3)
-			if i % 3 == 0 then daj("kwiat" .. (i // 3 + (if x > 0 then 1 else 0)) % 3 + 1, x * 28.9, z, { kat = -x * pi / 2, male = true }) else daj("trawka", x * 28.8, z, { sk = 1 + 0.5 * los(i, x, 4), kat = i, male = true }) end
+			local z = T(-26 + i * 6.7) + 1.5 * los(i, x, 3)
+			if i % 3 == 0 then daj("kwiat" .. (i // 3 + (if x > 0 then 1 else 0)) % 3 + 1, x * (28.9 + DX), z, { kat = -x * pi / 2, male = true }) else daj("trawka", x * (28.8 + DX), z, { sk = 1 + 0.5 * los(i, x, 4), kat = i, male = true }) end
 		end
-		for i, q in { { 30.6, 66 }, { 35.4, 47.6 }, { 41.4, -24 }, { 31, -36 }, { 28.8, -41 } } do daj("kwiat" .. (i % 3 + 1), x * q[1], q[2], { sk = 1.2, kat = if q[2] > 40 then pi else -x * 0.5, male = true }) end
+		for i, q in { { 30.6, 66 + DZ }, { 35.4, 47.6 + DZ }, { 41.4, -24 }, { 31, -36 }, { 28.8, -41 } } do daj("kwiat" .. (i % 3 + 1), x * (q[1] + DX), q[2], { sk = 1.2, kat = if q[2] > 40 then pi else -x * 0.5, male = true }) end
 	end
 
 	-- za ścianami pagórki z drzewami, wszystko wystaje z morza chmur
@@ -249,6 +249,6 @@ function st.buduj(c)
 	for i, q in { { -112, 17.5, 44, 1.3 }, { -122, 21.5, -22, 1.4 }, { -100, 5, 14, 1.3 }, { 114, 19.5, 32, 1.3 }, { 120, 16.5, -30, 1.4 }, { 100, 5, 4, 1.3 } } do
 		k.daj(if i % 2 == 1 then "dab_d" else "choinka_d", CF(q[1], q[2], q[3]) * KAT(0, i * pi / 2, 0), q[4])
 	end
-	c.C.chmury(c, { { -150, 52, 40, 2.6 }, { 148, 60, -30, 2.8 }, { -90, 70, -150, 2.6 }, { 104, 58, -170, 2.4 }, { -250, 84, -60, 4 }, { 260, 90, 60, 4 } }, RGB(255, 255, 255))
+	c.C.chmury(c, { { -150, 52, 40, 2.6 }, { 148, 60, -30, 2.8 }, { -90, 70, -150, 2.6 }, { -250, 84, -60, 4 }, { 260, 90, 60, 4 } }, RGB(255, 255, 255))
 end
 return st
