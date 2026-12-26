@@ -116,9 +116,10 @@ local function klatka(dt, stoj)
 end
 local function uspokoj(ile) for _ = 1, ile or 40 do klatka(KL) end end
 -- droga przez wszystkie pasy: plac → przejście obok bramki → następny pas; każdy punkt w układzie lobby
+local PX, PZ = LobbyDane.PRZEJSCIE.x, Dane.PILKA.Z - 8 -- przejście obok bramki; miejsce przy piłce
 local DROGA = { V3(0, 0, -30), V3(12, 0, -50) }
 for nr, z in Swiat.Z do
-	for _, q in { { if nr == 1 then 12 else 18, 66 }, { 12, 40 }, { 18, -29 }, { 18, -47 } } do if nr < #Swiat.Z or q[2] > -30 then table.insert(DROGA, V3(q[1], 0, z + q[2])) end end
+	for _, q in { { if nr == 1 then 12 else PX, LobbyDane.OD - 6 }, { 12, PZ }, { PX, -29 }, { PX, -47 } } do if nr < #Swiat.Z or q[2] > -30 then table.insert(DROGA, V3(q[1], 0, z + q[2])) end end
 end
 local PRED = 34 -- szybciej niż najszybsze buty
 local function idz(cel, zeStopem) -- → czy doszedł; zeStopem: może go zatrzymać zapora
@@ -237,7 +238,7 @@ for _, cel in DROGA do
 	idz(cel)
 	max2()
 	local d = g.p.Z
-	if g.nr == 3 and abs(d + 29) < 2 then stan("pas 3 przy bramce") elseif g.nr == 3 and abs(d - 40) < 2 then stan("pas 3 przy piłce") elseif g.nr == 6 and abs(d - 40) < 2 then stan("pas 6 przy piłce") end
+	if g.nr == 3 and abs(d + 29) < 2 then stan("pas 3 przy bramce") elseif g.nr == 3 and abs(d - PZ) < 2 then stan("pas 3 przy piłce") elseif g.nr == 6 and abs(d - PZ) < 2 then stan("pas 6 przy piłce") end
 end
 Swiat.kotwicz(6)
 uspokoj()
@@ -245,7 +246,7 @@ miejsca("pas 6")
 
 ---------------------------------------------------------------- 3. skill: w czasie sceny nic nie wchodzi i nie schodzi, a noc nie rusza tego, czego nie ma
 spokojnie = false
-przejdz(5, V3(0, 0, Swiat.Z[5] + 47))
+przejdz(5, V3(0, 0, Swiat.Z[5] + Dane.PILKA.Z - 1))
 uspokoj()
 Swiat.kotwicz(5)
 local n1 = licz()
@@ -289,7 +290,7 @@ przejdz(6, V3(0, 0, Swiat.Z[6] - 20))
 uspokoj()
 for i = 1, 3 do
 	wroc()
-	przejdz(2 * i, V3(0, 0, Swiat.Z[2 * i] + 47))
+	przejdz(2 * i, V3(0, 0, Swiat.Z[2 * i] + Dane.PILKA.Z - 1))
 	uspokoj()
 	Swiat.kotwicz(2 * i)
 	uspokoj(20)

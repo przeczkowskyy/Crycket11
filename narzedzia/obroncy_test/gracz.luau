@@ -1,6 +1,6 @@
 -- Udawany gracz: biega po boisku z piłką, aż uzbiera pełne szczęście (droga ze strefy), i ucieka obrońcom. Ruch i piłka liczą się jak w pętli gry.
 -- Trzy rodzaje: „omija” (widzi z opóźnieniem 0,22 s i skręca), „wolny” (opóźnienie 0,38 s, co trzeci znak przegapia), „prosto” (kręci kółka i na nic nie patrzy).
-local SZER, PRZOD, TYL, RP = 26, -22, 58, 0.9
+local SZER, PRZOD, TYL, RP = 32, -22, 74, 0.9 -- jak BoiskoDane
 local sin, cos, max, min, exp, abs, sqrt, pi = math.sin, math.cos, math.max, math.min, math.exp, math.abs, math.sqrt, math.pi
 local function dal(x, z) return sqrt(x * x + z * z) end
 
@@ -10,7 +10,7 @@ local function proba(strefa, szyb, kto, ziarno)
 	local function los() rng = (rng * 1103515245 + 12345) % 2147483648 return rng / 2147483648 end
 	local u = O.logika(strefa, S.obroncy, los)
 	local DT = 1 / 60
-	local px, pz, vx, vz, kat, faza = (los() - 0.5) * 6, 44, 0, 0, 0, 0
+	local px, pz, vx, vz, kat, faza = (los() - 0.5) * 6, TYL - 14, 0, 0, 0, 0
 	local bx, by, bz, bvx, bvy, bvz = px, RP, pz - 2, 0, 0, 0
 	local ma, wolna, droga, t = true, 0, 0, 0
 	local strat, dotk, pierwsza, trafien, wslizgow = 0, 0, nil, 0, 0
@@ -33,7 +33,7 @@ local function proba(strefa, szyb, kto, ziarno)
 			chx, chz = chx / m, chz / m
 		elseif kto == "prosto" then
 			kier += kolo * szyb / 13 * DT -- kółko o promieniu 13
-			local sx, sz = -px * 0.03, (30 - pz) * 0.03
+			local sx, sz = -px * 0.03, (38 - pz) * 0.03
 			chx, chz = cos(kier) + sx, sin(kier) + sz
 			local m = max(1, dal(chx, chz))
 			chx, chz = chx / m, chz / m
@@ -109,7 +109,7 @@ local function proba(strefa, szyb, kto, ziarno)
 		elseif co == "wykopana" then
 			strat += 1
 			ma, wolna, droga = false, t + 0.6, 0
-			local cx, cz = (los() - 0.5) * 8, 45
+			local cx, cz = (los() - 0.5) * 8, TYL - 13
 			local T = 0.75 + dal(cx - bx, cz - bz) / 60
 			bvx, bvy, bvz = (cx - bx) / T, (RP - by) / T + 30 * T, (cz - bz) / T
 			if not pierwsza then pierwsza = t end
