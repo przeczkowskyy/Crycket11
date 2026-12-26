@@ -506,8 +506,8 @@ local function miejsceStrzalu(p) -- za blisko bramki albo z boku kotek najpierw 
 	local pk = CI * p.modul.PK
 	local d = g.p - V3(pk.X, 0, pk.Z)
 	local kat = math.clamp(math.atan2(d.X, d.Z), -KAT_MAX, KAT_MAX)
-	local r = math.clamp((d * PLASKO).Magnitude, DYSTANS, 84)
-	return V3(math.clamp(pk.X + sin(kat) * r, -Dane.SZER + 1.4, Dane.SZER - 1.4), 0, min(pk.Z + cos(kat) * r, Dane.TYL - 2))
+	local r = math.clamp((d * PLASKO).Magnitude, DYSTANS, Dane.TYL + 26)
+	return V3(math.clamp(pk.X + sin(kat) * r, -Dane.SZER + 8, Dane.SZER - 8), 0, min(pk.Z + cos(kat) * r, Dane.TYL - 12)) -- nie przy samej linii: kamera za kotkiem weszłaby w trybunę albo w łuk wejścia
 end
 local function strzel()
 	if g.tryb ~= "boisko" or Interfejs.wOknie() or pas > 0 then return end
@@ -808,7 +808,7 @@ local function pilka(dt, pred)
 end
 local function krokBramkarza(s, dt, cel) -- s: pas; cel: piłka w jego układzie
 	local t = g.t
-	local celB = math.clamp(cel.X * 0.32, -3.6, 3.6) -- drobi w bok za piłką
+	local celB = math.clamp(cel.X * 0.32, -0.58 * Dane.SZER_BRAMKI, 0.58 * Dane.SZER_BRAMKI) -- drobi w bok za piłką
 	local vb = math.clamp((celB - s.bx) * 5, -7, 7)
 	s.bv += (vb - s.bv) * (1 - exp(-dt * 8))
 	s.bx += s.bv * dt
