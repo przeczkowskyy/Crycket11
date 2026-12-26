@@ -14,15 +14,16 @@ Układ rysuje agent, elementy wymienił Paweł. Wszystkie ekrany są w stylu MIX
 
 | Ekran | Elementy | Stan |
 |---|---|---|
-| **Start i przejścia** | cztery pasy z klocków ze schodkowym brzegiem zakrywają ekran; na starcie napis CRYCKET 11, potem LOADING z ruszającymi się kropkami | działa w Studio |
+| **Ekran ładowania** | obraz gry składa się z klocków, nazwa gry na klockach, pasek z 18 klocków w barwach sześciu krain, tocząca się piłka, 13 porad; na koniec ściana klocków się rozsuwa. Postęp jest prawdziwy | działa w Studio |
+| **Przejścia** | cztery pasy z klocków ze schodkowym brzegiem zakrywają ekran, LOADING z ruszającymi się kropkami | działa w Studio |
 | **Plac** | w lewym górnym rogu monety, w lewym dolnym siła, oba bez tła; między nimi przycisk plecaka, sloty na dole (tylko zajęte), nad nimi pasek poziomu; przy sklepie zielony przycisk | działa w Studio |
 | **Próba w treningu** | koło z klocków wokół kotka ze złotym polem, „PERFECT! x2”, znaczek x2 przy sile | działa w Studio |
 | **Sklep** (3) | cztery karty na stronę, przewijanie; na karcie przycisk z ceną, po zakupie EQUIP albo EQUIPPED | działa w Studio |
 | **Ekwipunek** | zakładki: skille (tylko zdobyte), notatniki, buty, bramki, zwierzaki; po lewej kafelki, po prawej opis i przyciski; w zwierzakach zakup miejsca w zagrodzie | działa w Studio |
 | **Boisko** | wskaźnik szczęścia u samej góry (w pasku Robloxa, żeby nie zasłaniał siły bramkarza), HOME pod plecakiem, przycisk strzału z obrazkiem skilla, wymagana siła nad bramkarzem | działa w Studio |
 | **Strzał** | plansze starcia z liczbami ATTACK i DEFENSE, koniczynka i rosnące szczęście bez tła, GOAL! albo SAVED!, przycisk SKIP | działa w Studio |
-| **Notatnik** | biegnące żarówki, znaki wyskakujące z kartek, baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N” | działa w Studio |
-| **Kapsuła** | czarne pasy i zbliżenie na bramkarza, zmieniające się sylwetki, rosnące „1 in N”, nazwa na tablicy w złotej ramie i w barwie rzadkości, wariant, wielkość, monety na sekundę bez tła | działa w Studio |
+| **Notatnik** | biegnące żarówki, tabliczka z nazwą rzadkości przy każdym awansie, znaki wyskakujące z kartek, znak skilla z klocków, baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N” | działa w Studio |
+| **Kapsuła** | czarne pasy i zbliżenie na bramkarza, napis klasy przy każdym awansie orbu (UNCOMMON! … MYTHIC!), zmieniające się sylwetki, rosnące „1 in N”, nazwa na tablicy w złotej ramie i w barwie rzadkości, wariant, wielkość, monety na sekundę bez tła | działa w Studio |
 
 Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie stylu (25.12.2026) w Studio: klawiatura oraz udawane Galaxy A06, iPhone 7, iPhone 13 i iPad 9. Pad tylko w podglądzie. Niesprawdzone: prawdziwy telefon i pad. „Reset Character” w menu Robloxa jest wyłączone, bo psuło sterowanie.
 
@@ -35,13 +36,14 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 - „LUCK x2” (mnożnik skilla) i „x1.8 FAST” (tempo z butów) stoją bez tła po prawej stronie wskaźnika szczęścia.
 - **Ramy są złote** ([[Uwagi Pawła po trzecim graniu 25.12.2026]]): okna, zakładki, sloty, pasek poziomu, liczniki, ADMIN i SKIP. Wybrany slot ma jasną ramę i bursztynowy środek. Fioletowe zostało tylko to, co znaczy rzadkość, i sam plecak.
 - Siła bramkarza to sama ikona, liczba i nazwa, przyklejone nad nim. Poza ekranem znika.
-- Przycisk strzału ma tym bogatszą obręcz, im rzadszy skill.
+- Przycisk strzału ma tym bogatszą obręcz, im rzadszy skill. MYTHIC: różowo-czerwona, z koroną i skrzydłami.
+- Tablica z nazwą zwierzaka MYTHIC ma mieniące się tło.
 - Kogo nie stać, widzi szary przycisk z czerwoną ceną.
 - Kafelek w plecaku: tło to rzadkość (buty, bramki, notatniki: kolor karty ze sklepu), ramka to wariant zwierzaka, korona to wielkość BIG, HUGE albo COLOSSAL, ptaszek znaczy „założone” albo „w zagrodzie”.
 - W zwierzakach: ile jest w zagrodzie („IN PEN 1/5”), BEST PETS i „+1 SLOT” z ceną. Epickiego i legendarnego sprzedaje dopiero drugie stuknięcie w SELL.
 
 ## Z czego są okna i przyciski
-`narzedzia/mix/ui.py` tnie arkusze `mix1_ui` … `mix7_bramki` ([[Styl MIX]]) i robi z nich pięć atlasów `C11UIMix1` … `C11UIMix5` (1024 × 1024) i pięć banerów skilli `C11BanerMix…`. Pisze też `zrodla/wspolne/Atlas.luau` i `zrodla/wspolne/Grafiki.luau`, więc tych dwóch plików nie poprawia się ręcznie.
+`narzedzia/mix/ui.py` tnie arkusze `mix1_ui` … `mix7_bramki` ([[Styl MIX]]) i robi z nich siedem atlasów `C11UIMix1` … `C11UIMix7` (szósty i siódmy od 26.12.2026) i dziesięć banerów skilli `C11BanerMix…`. Pisze też `zrodla/wspolne/Atlas.luau` i `zrodla/wspolne/Grafiki.luau`, więc tych dwóch plików nie poprawia się ręcznie.
 
 | Co | Miara |
 |---|---|
@@ -56,10 +58,16 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 - **Mnożnik to litera x**, nie znak ×, bo × zlewał się z obrysem. Litera skrótu (K, M, B, T) jest złota, bo B wyglądało jak 8.
 - **Wciśnięty przycisk** zjeżdża o jeden piksel rysunku i ciemnieje. Na telefonie niskie przyciski mają większe, niewidoczne pole dotyku.
 
+## Ekran ładowania (polecenie Pawła, 26.12.2026)
+- Plik: `zrodla/pierwsze/Wczytywanie.client.luau`, w grze w ReplicatedFirst, żeby pokazał się przed resztą.
+- Postęp bierze z tego, co gra naprawdę zrobiła (`Krok`, `Obrazki`, `Koniec`). Najdłużej 60 s, potem odsłania grę mimo wszystko.
+- W Studio przy zajętym komputerze trwał 11,6 s. Test: `sprawdz.py --tylko "ładowanie"`.
+
 ## Panel admina (polecenie Pawła, 25.12.2026)
 - **Otwieranie:** klawisz P albo przycisk ADMIN po prawej, na placu i na boisku.
 - **Kto go widzi:** w Studio każdy, w opublikowanej grze tylko jej właściciel. Pilnuje tego serwer (`g.proby` w `serwer/Siec.luau`).
 - **Zakładka PLAY:** skill, bramkarz, wynik (GOAL albo SAVED), zwierzak z wielkością i wariantem. PLAY SHOT i CAPSULE tylko pokazują animację, bez nagród. NOTEBOOK, GIVE SKILL i GIVE PET dają rzecz naprawdę.
 - **Zakładka GIVE:** PAW COINS i KICK POWER (dodaj albo ZERO), SKILLS, BOOTS, GOALS, 20 SLOTS, RESET ALL.
 - **R** powtarza ostatnią animację.
+- W zwierzakach dotknięcie nazwy przełącza krainę.
 - **Kod:** `klient/Interfejs/Admin.luau` (okno), `Pokazy` w `klient/init.client.luau` (animacje), akcja `proba` w `serwer/Akcje.luau`.

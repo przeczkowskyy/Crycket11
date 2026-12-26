@@ -19,6 +19,6 @@ tags: [gra]
 
 ## Zastrzeżenia agenta
 - **Długość strzału.** Animacja skilla trwa ok. 15 s. W grze, w której strzela się setki razy, to za długo. Robimy szybki wariant, ok. 8–9 s, i zostaje SKIP.
-- **Mało progów.** Trzech bramkarzy to trzy progi siły na całą grę. Na bazę wystarczy; potem potrzebne będą kolejne strefy albo poziomy bramkarzy.
+- **Progi siły.** Od 26.12.2026 jest sześciu bramkarzy. Po ostatnim znów nie ma progu; wtedy przyda się odrodzenie ([[Pytania otwarte]] 3).
 - **Kula zwierzaka** ma być naszą piłką z łapką i złotym pasem, nie kopią Pokéballa.
 - **Nazwa** z „11” i strzały z animacją przypominają Inazuma Eleven. Przed publikacją inna nazwa.

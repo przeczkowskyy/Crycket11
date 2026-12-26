@@ -9,11 +9,26 @@ tags: [gra, strefy]
 | Trawa — MEADOW PITCH | Rookie Keeper | bez skilla | ×3 | 1 |
 | Pustynia — DESERT ARENA | Lucky Fortress | Lucky Fortress | ×6 | 2 |
 | Candy — CANDY STADIUM | Cardboard Titan | Cardboard Titan | ×12 | 3 |
+| Ocean — CORAL COVE | Tidal Claw | Tidal Claw | ×20 | 3 |
+| Wulkan — VOLCANO FORGE | Magma Maw | Magma Maw | ×32 | 3 |
+| Kosmos — COSMIC ARENA | Event Horizon | Event Horizon | ×50 | 3 |
 
-Podział bramkarzy, mnożniki i liczba obrońców to `propozycja` agenta. Od Pawła: trzy strefy, pierwszy bramkarz łatwy i bez skilla, wymagana siła nad głową.
+Podział bramkarzy, mnożniki i liczba obrońców to `propozycja` agenta. Od Pawła: trzy strefy na start, pierwszy bramkarz łatwy i bez skilla, wymagana siła nad głową, a od 26.12.2026 trzy nowe krainy, każda z bramkarzem, który ma własny skill ([[Polecenie Pawła – duży update 26.12.2026]]).
 
 - Gol pada zawsze, gdy siła strzału dorównuje sile bramkarza. Bez losowania.
 - Pasy leżą jeden za drugim. Można przejść dalej bez pokonania bramkarza; nad przejściem widać nazwę i siłę następnego.
 - Wymagana siła jest przyklejona nad bramkarzem: zielona, gdy gracz da radę, czerwona, gdy nie.
 - Piłka, bramkarz i obrońcy są tylko dla gracza. Kotki innych graczy widać na placu i na pasach.
-- Obrona Tidal Claw jest gotowa i czeka na kolejną strefę.
+- Siła bramkarzy: 25, 6K, 900K, 3.5M, 200M, 25B.
+- **Nowe obrony:** Magma Maw to wielka paszcza z zastygłej lawy, która łapie piłkę zębami. Event Horizon to czarna dziura z pierścieniem i księżycami, która wciąga strzał.
+
+## Trybuny
+Kibice dopingują gracza ([[Polecenie Pawła – kibice 26.12.2026]]; szczegóły to `propozycja` agenta):
+- Patrzą za graczem, a im więcej szczęścia, tym głośniej: idzie fala, w górę lecą szaliki i flagi, wyjeżdżają tabliczki GO!, MEOW!, łapka i serce.
+- Przed strzałem milkną na pół sekundy.
+- Po golu skaczą i strzelają konfetti, tym dłużej, im rzadszy skill. Drugi raz cieszą się, gdy kamera wraca do kotka, bo w scenie strzału trybun nie widać.
+- Po obronie i po stracie piłki jęczą, a zaraz potem dopingują dalej.
+- Kod: `wspolne/Kibice.luau`, liczby w tabeli `L` na górze.
+
+## Okno świata
+Sześć pasów naraz przeciążyłoby telefon. W całości stoi tylko pas gracza i jego sąsiedzi, dalszy to zarys, reszta jest schowana i dochodzi po trochu podczas biegu. Gdy pas nie zdąży się zbudować, stoi zapora LOADING. Pilnuje tego test „pasy”: najwyżej 1108 części i 494 tys. trójkątów naraz (cały świat miałby 2222 i 851 tys.).

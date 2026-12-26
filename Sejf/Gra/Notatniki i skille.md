@@ -4,30 +4,52 @@ tags: [gra, skille]
 ---
 # Notatniki i skille
 
-- Notatniki w trzech tierach, kupowane za monety. Lądują w slotach 2–9, nadmiar w ekwipunku.
+- Sześć notatników, po jednym na krainę, kupowanych za monety. Lądują w slotach 2–9, nadmiar w ekwipunku.
 - Klawisz slotu: kotek trzyma notatnik w łapce. Tylko na placu; na boisku HOLD w plecaku mówi „HOLD IT IN THE LOBBY!”.
 - **E: kotek czyta go jak książkę.** Zeszyt budzi się pod pachą, z obrotem wskakuje w łapki, szarpie się i strzela okładką. Kamera staje za kotkiem, strony lecą. Wylatują znaki w kolorze rzadkości, a strony błyskają jej barwą.
-- **Napięcie, strzał, finał:** kartki lecą coraz szybciej, wyskakują z nich litery, dookoła ekranu biegną kolorowe żarówki, a barwa stron wspina się po rzadkościach. Potem kamera zamiera, kotek się kuli, książka się zamyka i wybucha światłem. Na koniec kotek unosi zeszyt nad głowę, a od epickich podskakuje. Każdy krok ma swój odgłos. Rzadszy skill to dłuższa scena i więcej konfetti. Dotknięcie przyspiesza, ale nie zamknie strony przed wynikiem. Żarówki mrugają najwyżej trzy razy na sekundę (grają dzieci); przy wybuchu światła ekran rozjaśnia się raz, u legendy dwa razy.
+- **Napięcie, strzał, finał** (nowa scena od 26.12.2026, szczegóły to `propozycja` agenta):
+  - Każda rzadkość po drodze to osobne wydarzenie: szarpnięcie książki, ruch kamery, kolejne żarówki i tabliczka z nazwą klasy. Ostatnia kartka na chwilę zawisa, ale tylko wtedy, gdy naprawdę będzie lepiej.
+  - Cisza, wybuch klocków i z klocków składa się **znak zdobytego skilla**. Potem baner strąca go nad książkę.
+  - MYTHIC ma osobny pokaz: zapada noc, wschodzi wielki znak w promieniach, siada tabliczka MYTHIC.
+  - Do przycisków: COMMON 3,5 s, UNCOMMON 4,2, RARE 5,1, EPIC 6,2, LEGENDARY 7,3, MYTHIC 11,4. Dotknięcie przyspiesza trzy razy, ale nie zamknie strony przed wynikiem.
+  - Żarówki mrugają najwyżej trzy razy na sekundę (grają dzieci). Błysku na cały ekran już nie ma.
+  - Skill, który gracz już ma, dostaje plakietkę OWNED zamiast NEW!.
 - **Baner skilla:** znaki siadają w jego górnej części, pod nimi pojawia się angielska nazwa, na końcu „1 in N”.
 - **Plecak pokazuje tylko zdobyte skille** i Plain Kick. Czego jeszcze można szukać, widać w sklepie z notatnikami, z dokładnymi szansami.
 - Zakłada się jeden skill naraz.
 
-| Skill | Rzadkość (`propozycja`) | Daje |
-|---|---|---|
-| Plain Kick | na start | nic |
-| Sonic Fracture | Common, szary | trochę szczęścia i siły |
-| Galaxy Yarn | Uncommon, zielony | więcej |
-| Zero Hour | Rare, niebieski | więcej |
-| Nine Lives | Epic, fioletowy | dużo |
-| Inkborn Dragon | Legendary, złoty | najwięcej |
+| Skill | Rzadkość | Szczęście | Siła | Co widać |
+|---|---|---|---|---|
+| Plain Kick | na start | ×1 | 0 | zwykłe kopnięcie |
+| Sonic Fracture | Common | ×1.5 | 30 | fala dźwięku |
+| Galaxy Yarn | Uncommon | ×2 | 150 | kłębek z galaktyki |
+| Zero Hour | Rare | ×3 | 800 | zatrzymany czas |
+| Nine Lives | Epic | ×5 | 3K | dziewięć żyć |
+| Inkborn Dragon | Legendary | ×10 | 20K | smok z tuszu |
+| **Frost Comet** | Rare | ×12 | 200K | piłka zamarza w kometę, lodowa droga i korona kolców |
+| **Thunder Pounce** | Epic | ×15 | 1M | tygrys z burzy skacze na bramkę i tnie pazurami |
+| **Prism Overdrive** | Epic | ×20 | 5M | kryształ rozszczepia światło, lustra, po golu tęcza nad bramką |
+| **Phoenix Flare** | Legendary | ×30 | 100M | feniks wstaje z popiołu i niesie piłkę w szponach |
+| **Supernova Lion** | Mythic | ×60 | 2B | lew z gwiazdy łapie piłkę w paszczę, po golu supernowa |
 
-Kolory szary, niebieski i różowy są z przykładu Pawła. W grze epicki jest fioletowy, tak samo jak orb w kapsule ([[Pytania otwarte]] 4). Nowych skilli na razie nie robimy.
+Pogrubione są nowe (26.12.2026). Pięć nowych strzałów zamówił Paweł; pomysły, nazwy, rzadkości i liczby to `propozycja` agenta. Frost Comet i Thunder Pounce są mocniejsze od smoka celowo: inaczej ponad połowa otwarć czwartego notatnika dawałaby skill słabszy od posiadanego.
+
+| Notatnik | Cena | Szanse w procentach |
+|---|---|---|
+| School | 1K | Sonic 72, Yarn 25, Zero Hour 2.7, Nine Lives 0.28, Dragon 0.02 |
+| Leather | 500K | Sonic 20, Yarn 45, Zero Hour 31.4, Nine Lives 3.5, Dragon 0.1 |
+| Ancient | 250M | Yarn 24, Zero Hour 45, Nine Lives 26, Dragon 4, Frost 1 |
+| Pearl | 25B | Frost 54, Thunder 36, Prism 9.8, Phoenix 0.2 |
+| Molten | 800B | Thunder 46, Prism 42, Phoenix 11.8, Lion 0.2 |
+| Cosmic | 20T | Prism 35, Phoenix 57, Lion 8 |
+
+Kolory szary, niebieski i różowy są z przykładu Pawła. W grze epicki jest fioletowy, tak samo jak orb w kapsule ([[Pytania otwarte]] 4). Szósta rzadkość MYTHIC jest różowo-czerwona.
 
 ## Jak to wygląda ([[Styl MIX]])
 ![[gra_notatnik_kapsula.jpg]]
 - **Notatnik:** zeszyt, iskry i snopy światła są z kostek, znaki z pikseli, żarówki kwadratowe: 40 dookoła ekranu i 32 na ramie banera.
 - **Strzały i obrony** są całe z kostek. Kotki, czas scen i dźwięki zostały bez zmian.
-- **Nastrój boiska na czas strzału:** noc (Sonic Fracture, Galaxy Yarn, Zero Hour, Nine Lives), papier (Inkborn Dragon), zwykły dzień (Plain Kick).
+- **Nastrój boiska na czas strzału:** noc (Sonic Fracture, Galaxy Yarn, Zero Hour, Nine Lives i wszystkie nowe strzały), papier (Inkborn Dragon), zwykły dzień (Plain Kick).
 
 ![[gra_skille.jpg]]
 

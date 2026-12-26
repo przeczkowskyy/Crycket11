@@ -30,6 +30,14 @@ Jedyne źródło liczb: `zrodla/wspolne/Katalog.luau`. Tu jest cel i wynik, a ni
 | najdroższe buty | 9,0 h | ok. 10 h |
 | ostatnie, dwudzieste miejsce w zagrodzie | 19,3 h | — |
 
+**Sześć krain (26.12.2026, 300 gier po 42 h, trening 40% czasu):** mediana pierwszego gola
+
+| Pustynia | Candy | Coral Cove | Volcano Forge | Cosmic Arena |
+|---|---|---|---|---|
+| 22 min | 2,5 h | 3,7 h | 9,9 h | 22,6 h |
+
+Pierwsza godzina gry nie zmieniła liczb.
+
 - To model z założeniami agenta. Prawdziwi gracze będą wolniejsi.
 - Samo kopanie nigdy nie dochodzi do pustyni, samo bieganie dochodzi tam rzadko.
 
@@ -45,12 +53,17 @@ Szybszy kotek ładuje szczęście więcej niż proporcjonalnie (`K.PED`). Ile se
 
 Na candy bez butów obrońcy prawie nigdy nie dają dobiec do pełna.
 
+Od trzynastej pary butów szybkość rośnie już tylko o 5 punktów (najwyżej +110%, czyli 35,7 studa na sekundę), za to mocniej rośnie siła. Szybszy kotek byłby na boisku nie do opanowania.
+
+## Limity liczb
+Monety i siła mają sufit 1e18, a skróty idą dalej: K, M, B, T, Qa, Qi.
+
 ## Miejsca w zagrodzie
-Od 5 do 20, po jednym za monety. Szóste wypada ok. 6. minuty, dziesiąte ok. 15. minuty, piętnaste ok. 2 h, dwudzieste ok. 19 h.
+Od 5 do 20, po jednym za monety. Miejsca 17–20 kosztują 25B, 180B, 8T i 30T. Szóste wypada ok. 6. minuty, dziesiąte ok. 15. minuty, piętnaste ok. 2 h, dwudzieste ok. 19 h.
 
 ## Słabe miejsca
-- **Po bramkarzu candy siła do niczego nie służy.** Potrzebna czwarta strefa albo odrodzenia → [[Pytania otwarte]] 3.
-- **Po kilku godzinach zakupy są rzadkie:** między 5. a 10. godziną co 1–2 h, bo przedmiotów jest za mało.
+- **Po ok. 30 godzinach** zostają głównie zwierzaki MYTHIC do zbierania → [[Pytania otwarte]] 3.
+- **Między 6. a 9. godziną** nowa rzecz do kupienia trafia się co ok. 30 minut. To najwolniejsze miejsce gry.
 - **Trening leci sam,** więc zostawiona gra nabija siłę.
 - Między trawą a pustynią ceny skaczą ok. 25 razy, bo tak skacze dochód.
 

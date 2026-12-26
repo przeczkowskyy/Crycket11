@@ -5,7 +5,16 @@ tags: [gra, zwierzaki]
 # Zwierzaki
 
 ## Jak się je zdobywa
-Po golu bramkarz podnosi piłkę nad głowę (zbliżenie, gracza nie widać) i rzuca ją przed kamerę. Już w łapach piłka dostaje barwy krainy, a przy lądowaniu wyskakują z niej kocie uszy, zamek z łapką i ozdoby: to kapsuła. Trzęsie się i dopiero potem otwiera. Wypada świecący orb, który **uczciwie mówi, co jest w środku**: szary to przeciętny zwierzak, fioletowy i złoty coś lepszego, a wielkość orbu idzie za wielkością zwierzaka. Na ziemi staje sylwetka ze znakiem zapytania i zaczyna się losowanie: sylwetki zmieniają się jedna za drugą, a u góry rośnie „1 in N”. To zawsze liczba całkowita, od „1 in 2” w górę. Im rzadszy zwierzak, tym mocniej reaguje bramkarz. Całość trwa 9–12 s; dotknięcie skraca początek, SKIP resztę. Po pokazaniu model zwierzaka znika z boiska.
+Po golu bramkarz podnosi piłkę nad głowę (zbliżenie, gracza nie widać) i rzuca ją przed kamerę. Już w łapach piłka dostaje barwy krainy, a przy lądowaniu wyskakują z niej kocie uszy, zamek z łapką i ozdoby: to kapsuła. Trzy razy się szarpie, coraz mocniej, i dopiero potem otwiera. Po pokazaniu model zwierzaka znika z boiska.
+
+**Nowa scena od 26.12.2026** (polecenie Pawła: ma być „mega dopaminkowa”; szczegóły to `propozycja` agenta):
+1. **Do otwarcia nic nie zdradza wyniku.** Szarpnięcia, pęknięcia i światło są zawsze takie same.
+2. **Orb wspina się po rzadkościach.** Wypływa szary i awansuje klasa po klasie, za każdym razem z napisem (UNCOMMON!, RARE!, EPIC!…). Staje na prawdziwej klasie, więc nigdy nie obiecuje więcej, niż daje. Wielkość orbu to wielkość zwierzaka.
+3. **Losowanie:** sylwetki pod znakiem zapytania zmieniają się coraz wolniej, a u góry rośnie „1 in N”, zawsze liczba całkowita.
+4. **Lądowanie:** zwierzak spada na ziemię z falą kostek. HUGE i COLOSSAL rosną w powietrzu i spadają drugi raz. Wariant (gold, rainbow, diamond) odsłania się na końcu falą koloru, do tego czasu widać „? ? ?”.
+5. **MYTHIC ma osobny pokaz:** cały świat gaśnie, złota skorupa pęka, strzela słup światła i konfetti.
+
+Długość: common 9 s, uncommon 10, rare 11, epic 12, legendary 13, mythic 15. Po pierwszym dotknięciu reszta trwa ok. 1,5 s, SKIP kończy od razu.
 
 ![[gra_notatnik_kapsula.jpg]]
 *Dolny rząd: bramkarz z piłką, kapsuła, odsłonięty zwierzak.*
@@ -14,19 +23,27 @@ Po golu bramkarz podnosi piłkę nad głowę (zbliżenie, gracza nie widać) i r
 - **Łąka:** zielone wieko z trawą, czterolistna koniczyna, stokrotka i malinowy kwiat.
 - **Pustynia:** turkusowo-piaskowe pasy, schodkowa piramida, skrzydła skarabeusza.
 - **Candy:** cukierek w papierku, lukier z posypką, bita śmietana z wisienką.
+- **Coral Cove, Volcano Forge, Cosmic Arena:** każda ma swoją kapsułę od 26.12.2026.
 
 Skin mówi tylko, z której krainy jest zwierzak. Rzadkość pokazuje dopiero orb.
 
 ## Jakie są (`propozycja` agenta: dobór i nazwy)
-| Strefa | Common | Uncommon | Epic | Legendary |
-|---|---|---|---|---|
-| Trawa | Clover Bunny | Striker Duck | Winger Fox | Golden Stag |
-| Pustynia | Cactus Hedgehog | Dune Fennec | Golden Scarab | Little Sphinx |
-| Candy | Gummy Bear | Cupcake Hamster | Cotton Sheep | Rainbow Dragon |
+| Strefa | Common | Uncommon | Epic | Legendary | Mythic |
+|---|---|---|---|---|---|
+| Trawa | Clover Bunny | Striker Duck | Winger Fox | Golden Stag | – |
+| Pustynia | Cactus Hedgehog | Dune Fennec | Golden Scarab | Little Sphinx | – |
+| Candy | Gummy Bear | Cupcake Hamster | Cotton Sheep | Rainbow Dragon | – |
+| Coral Cove | Coral Crab | Beachball Seal | Pirate Octopus | Treasure Shark | Sapphire Whale |
+| Volcano Forge | Ember Newt | Cinder Bat | Magma Bull | Phoenix Chick | Inferno Cerberus |
+| Cosmic Arena | Blobby Alien | Robo Pup | Comet Jelly | Star Unicorn | Nebula Tiger |
+
+Po pięć nowych zwierzaków na każdą nową krainę zamówił Paweł ([[Polecenie Pawła – duży update 26.12.2026]]).
 
 - **Warianty:** zwykły, gold, rainbow, diamond.
 - **Wielkości:** small, normalna, big, huge, colossal.
 - Rodzaj, wariant i wielkość razem dają monety na sekundę.
+- **MYTHIC to też zwykły zwierzak w bardzo rzadkim wydaniu:** klasę orbu liczy się z rodzaju, wariantu i wielkości razem, a próg (`K.MYTHIC`) to 30 razy rzadziej niż legenda krainy.
+- **Cactus Hedgehog i Gummy Bear** prawie nie wypadały. Uncommony z ich krain są teraz rzadsze (Dune Fennec 1 in 21, Cupcake Hamster 1 in 66), więc jeż i miś wypadają mniej więcej co 14 goli. Paweł zostawił to agentowi 26.12.2026.
 - **Wygląd:** zwierzaki, kapsuła i orb są z małych kostek ([[Styl MIX]]). Wariant to te same kostki w innych barwach, po których biegnie blask, tęcza albo błyski.
 
 ## Zagroda
@@ -38,6 +55,6 @@ Gdy zagroda i plecak są pełne, najsłabszy zwierzak sprzedaje się sam, a grac
 
 Zwierzaki chodzą po zagrodzie w swojej wielkości, trochę większe niż w kapsule (`K.ROZMIARY` w Katalogu, pole `wZagrodzie`). Gdy nie mieszczą się bez ścisku, maleją wszystkie razem: w większych zagrodach zdarza się to już tylko dwudziestu kolosalnym lisom, do ok. 91%.
 
-**Nad każdym zwierzakiem stoi jego zarobek,** na przykład „+540K/s”, bez tła, także w zagrodach innych graczy. Widać go z ok. 66 studów od kamery; gdy dwa napisy zachodzą na siebie, zostaje bliższy. Moduł: `wspolne/Zwierzaki/Zarobki.luau`.
+**Nad każdym zwierzakiem stoi jego zarobek z ikoną monety,** na przykład „+540K/s”, bez tła, także w zagrodach innych graczy. Widać go z ok. 66 studów od kamery; gdy dwa napisy zachodzą na siebie, zostaje bliższy. Moduł: `wspolne/Zwierzaki/Zarobki.luau`.
 
 Inni gracze widzą zagrodę, więc duży i rzadki zwierzak jest powodem do dumy.

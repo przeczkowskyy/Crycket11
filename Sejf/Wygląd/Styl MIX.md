@@ -22,6 +22,7 @@ Oryginały w pełnym rozmiarze leżą na komputerze Pawła w `assets/raw/Crycket
 | ![[mix5_zwierzaki.jpg\|300]] | zwierzaki |
 | ![[mix6_buty.jpg\|300]] | buty |
 | ![[mix7_bramki.jpg\|300]] | bramki |
+| `mix10` … `mix16` (26.12.2026, tylko na komputerze) | nowe krainy, zwierzaki, skille, banery, buty, bramki, ikony |
 
 ## Zasady dla wszystkiego
 - **Kotki zostają.** Gracz, bramkarze, obrońcy, sprzedawcy i ich portrety mają te same modele i stroje. Publiczność na trybunach, posągi i Cardboard Titan to dekoracje i efekty, więc są w MIX.
@@ -45,7 +46,7 @@ Oryginały w pełnym rozmiarze leżą na komputerze Pawła w `assets/raw/Crycket
 
 ## Świat
 - Ziemia i murawa: płaskie, dwa spokojne pasy, linie schodkami. Ozdoby stoją poza murawą.
-- Trzy strefy różnią się barwą i jednym wielkim znakiem widocznym z daleka: łąka (zieleń, wiatrak i stodoła), pustynia (piasek i turkus, piramida), candy (róż i lila, tęcza).
+- Strefy różnią się barwą i jednym wielkim znakiem widocznym z daleka: łąka (zieleń, wiatrak i stodoła), pustynia (piasek i turkus, piramida), candy (róż i lila, tęcza), Coral Cove (turkus, wrak i latarnia), Volcano Forge (ciepły bazalt, wulkan i kuźnia), Cosmic Arena (fiolet, rakieta i planeta).
 - Szyldy: granatowa tablica w ramce z klocków, kremowe litery z małych klocków.
 - **Każda barwa siedzi w obrazku albo w wierzchołkach.** Roblox nie miesza `Part.Color` z obrazkiem na siatce: barwiona kopia wychodzi w grze biała (zmierzone 25.12). Odmiana barwy to osobny wzór ze skórą z atlasu. Podgląd poza Studio liczy to już tak samo.
 - **Nastroje skilli mają własne obrazki.** Każda strefa ma atlas w trzech wersjach: dzień (`C11AMixLaka`), noc (`C11AMixLakaNoc`: Sonic Fracture, Galaxy Yarn, Zero Hour, Nine Lives) i papier (`C11AMixLakaPapier`: Inkborn Dragon); tak samo `Pustynia` i `Candy`. Robi je `nastroje()` w `rysuj.py`, a boisko podmienia je, gdy przechodzi fala. Dopóki obrazek się nie pobierze, zostają zwykłe barwy. Bramka i piłka zostają w nocy jasne.
@@ -61,11 +62,13 @@ Oryginały w pełnym rozmiarze leżą na komputerze Pawła w `assets/raw/Crycket
 ## Strzały i obrony
 ![[gra_skille.jpg]]
 
-Pięć strzałów, zwykłe kopnięcie i cztery obrony są już z kostek. Buduje je `zrodla/pojedynek/Wspolne/Mix.luau` (rój, wstęga, pierścień, płomień, wybuch, rzeźba, napis). Zasady dla autora skilla: `KONTRAKT.md`, „Efekty w stylu MIX”.
+Dziesięć strzałów, zwykłe kopnięcie i sześć obron jest z kostek. Buduje je `zrodla/pojedynek/Wspolne/Mix.luau` (rój, wstęga, pierścień, płomień, wybuch, rzeźba, napis). Zasady dla autora skilla: `KONTRAKT.md`, „Efekty w stylu MIX”.
 - Czas, kamera, kotki i dźwięki zostają takie, jakie są. Zmienia się to, z czego zrobiony jest efekt.
 - Nic nie jest przezroczyste: rzecz znika, bo maleje.
 - Energia: rój kostek w dwóch, trzech tonach, które rosną i maleją. Wstęga: schodkowa z kostek. Fala: kwadratowy pierścień z kostek. Ogień i dym: bryły z kostek w płaskich tonach.
 - Duże rzeczy (smok, kot szczęścia, zegar, fala, tytan z kartonów) to rzeźby z kostek z pikselową skórą.
+- **Świeci tylko akcent** (`propozycja`, z prób w Studio 26.12.2026). Neon z poświatą świeci w grze dużo mocniej niż w podglądzie i zjada kształt. Najwyżej ok. jedna trzecia powierzchni: brzegi, oczy, pazury, rdzenie promieni. Twarze i duże bryły są zwykłe, bez czystej bieli na dużych ścianach. `M:sila(t)` do ok. 0,5, pełne 1 tylko na ułamek sekundy przy golu. Wspólna poświata: 0,05 + 0,08 × siła (`Wspolne/init.luau`).
+- Żółcie i pomarańcze trzeba dać cieplejsze, niż wyglądają w podglądzie: nocne światło sceny robi z nich cytrynę.
 - Plansze starcia: schodkowa krawędź zamiast gładkiego skosu, napisy z klocków, pasek mocy z klocków. Kotki na planszach bez zmian.
 
 ## Ekran
@@ -89,7 +92,7 @@ Pięć strzałów, zwykłe kopnięcie i cztery obrony są już z kostek. Buduje 
 | Do czego | Plik |
 |---|---|
 | Klocki z pikselową skórą, osobny atlas dla każdej strefy | `zrodla/wspolne/Mieszanka.luau` (`Mieszanka.zestaw`) |
-| Rysowanie atlasów świata | `narzedzia/mix/rysuj.py`; plac: `narzedzia/mieszanka_atlas.py`, strefy: `narzedzia/mix/laka.py`, `pustynia.py`, `candy.py` |
+| Rysowanie atlasów świata | `narzedzia/mix/rysuj.py`; plac: `narzedzia/mieszanka_atlas.py`, strefy: `narzedzia/mix/laka.py`, `pustynia.py`, `candy.py`, `ocean.py`, `wulkan.py`, `kosmos.py` |
 | Okna, przyciski, ikony, banery | `narzedzia/mix/ui.py` |
 | Modele z małych kostek | `modele/woksele.py`, przykład: `modele/kostki_zwierzaki.py` |
 | Efekty skilli z kostek | `zrodla/pojedynek/Wspolne/Mix.luau` |

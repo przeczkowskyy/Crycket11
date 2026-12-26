@@ -19,10 +19,11 @@ tags: [produkcja]
 
 **Odpowiedź:**
 
-### 3. Co ma robić siła po pokonaniu bramkarza candy?
-- Czwarta strefa: obrona Tidal Claw jest już gotowa.
+### 3. Co ma robić siła po pokonaniu ostatniego bramkarza?
+- Paweł zamówił 26.12.2026 trzy nowe krainy, więc po candy jest już co robić. Pytanie dotyczy teraz końca Cosmic Arena.
 - Odrodzenie: siła od zera, ale stały mnożnik.
-- (Na razie nic; w symulacji dochodzi się tam po ok. 2 godzinach.)
+- Kolejne krainy.
+- (Na razie nic; w symulacji dochodzi się tam po ok. 23 godzinach.)
 
 **Odpowiedź:**
 

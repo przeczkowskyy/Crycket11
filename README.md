@@ -25,7 +25,7 @@ Gol pada, gdy siła dorównuje liczbie nad bramkarzem. Szczęście decyduje, jak
 - `zrodla/wspolne/Katalog.luau` — wszystkie przedmioty, strefy, zwierzaki i liczby; `Wzory.luau` — obliczenia wspólne dla serwera i klienta.
 - `zrodla/serwer/` — stan gracza, zakupy, losowania, zapis, inni gracze. Klient niczego nie rozstrzyga.
 - `zrodla/klient/init.client.luau` — pętla gry; `Interfejs/` — HUD, okna, wielkie chwile; `Trening`, `Obroncy`, `Otwieranie`, `Inni`, `Dzwiek`.
-- `zrodla/wspolne/` — lobby, boisko w trzech wystrojach (`Strefy/`), modele butów, bramek i notatników (`Modele/`), zwierzaki.
+- `zrodla/wspolne/` — lobby, boisko w sześciu wystrojach (`Strefy/`), trybuny (`Kibice.luau`), modele butów, bramek i notatników (`Modele/`), zwierzaki.
 - `zrodla/pojedynek/` — strzały (`Ataki/`), obrony (`Obrony/`) i wspólny silnik. Zasady dla nowego skilla: [KONTRAKT.md](KONTRAKT.md).
 - `modele/` — skrypty Pythona (bez Blendera), z których powstają modele z małych kostek: `woksele.py` to narzędzie, `kostki_*.py` to modele.
 - `narzedzia/okno.py` — wgranie źródeł do otwartego okna, Play, zrzuty; `zamek.py` — kto teraz używa Studio albo Blendera.
