@@ -2,10 +2,14 @@
 -- ŚWIAT U GRACZA: gdzie teraz stoi korytarz, wspólne niebo i to, co znika z drogi kamery. Liczby (układ, kolizje) są w LobbyDane.
 -- Skille grają zawsze w BoiskoDane.CF, więc przed strzałem na innym pasie przesuwa się cały świat: Swiat.kotwicz(nr).
 --   Swiat.nr, Swiat.Z[nr], Swiat.pas(nr) → CFrame, Swiat.lobby() → CFrame    -- układy zmieniają się po kotwiczeniu, więc nie zapamiętuj ich
---   Swiat.gdzie(p) → 0–6, Swiat.wypchnij(p, r) → p                            -- p w układzie lobby
+--   Swiat.gdzie(p) → 0–6                                                     -- p w układzie lobby
+--   Swiat.wypchnij(p, r) → p, czekaj                                         -- kolizje i granice; czekaj: kotek pcha się na pas, którego jeszcze nie ma
 --   Swiat.dodaj(folder | funkcja(v) | { cz, cf, uklad }) → odłącz()           -- co jedzie ze światem
 --   Swiat.kotwicz(nr) → o ile się przesunął (Vector3 w świecie)
---   Swiat.ustaw(p, dt)                                                       -- co klatkę: niebo, dalekie drobiazgi, ściany między kamerą a kotkiem
+--   Swiat.ustaw(p, dt, stoj)                                                 -- co klatkę: okno świata, niebo, dalekie drobiazgi, ściany między kamerą a kotkiem; stoj: trwa skill, więc nic nie wchodzi i nie schodzi
+--   Swiat.blok(nr, o) → odłącz()                                             -- pas albo plac (0) wchodzi do okna świata (opis przy oknie)
+--   Swiat.stoi(nr, ile) → czy ten pas jest teraz w świecie; ile = 1: wystarczy zarys
+--   Swiat.dokoncz(p)                                                         -- pod zasłoną: od razu stawia wszystko, co ma być widać z p; oddaje klatki
 --   Swiat.swiatlo(z) → jasność, barwa otoczenia (Lighting ustawia pętla gry)
 local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
 local S = require(Wspolne:WaitForChild("Siatki"))
@@ -15,7 +19,7 @@ local Katalog, Nieba = require(script.Parent.Katalog), require(script.Parent.Nie
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, max, min, abs, clamp, floor = math.pi, math.max, math.min, math.abs, math.clamp, math.floor
 local NEON, WALEC = Enum.Material.Neon, Enum.PartType.Cylinder
-local W = { nr = 1, Z = D.Z, wypchnij = D.wypchnij }
+local W = { nr = 1, Z = D.Z }
 
 ---------------------------------------------------------------- układy
 local lobby, pasy = nil, {}
@@ -57,14 +61,188 @@ function W.kotwicz(nr)
 		end
 	end
 	for _, l in listy do -- części świata mają zapisane miejsce w swoim układzie, więc nic się nie rozjeżdża po wielu przesunięciach
-		local u = l.uklad()
-		for i, p in l.cz do daj(p, u * l.cf[i]) end
+		local u, gdzie = l.uklad(), l.gdzie
+		for i, p in l.cz do
+			local q = gdzie and gdzie[p] -- porcja, która jest poza światem, dostanie miejsce dopiero, gdy do niego wejdzie
+			if not q or q.jest then daj(p, u * l.cf[i]) end
+		end
+		for _, q in l.porcje or {} do if q.jest then q.nr = nr end end
 	end
 	for _, f in foldery do for _, p in f:GetDescendants() do if p:IsA("BasePart") then daj(p, p.CFrame + v) end end end
 	workspace:BulkMoveTo(cz, cf, Enum.BulkMoveMode.FireCFrameChanged)
 	for _, f in funkcje do f(v) end
 	W.niebo(W.p.Z) -- niebo i słońce od razu, nie w następnej klatce
 	return v
+end
+
+---------------------------------------------------------------- okno świata: w workspace stoi tylko to, co jest blisko gracza
+-- Blok to pas albo plac. Jego części są podzielone na porcje (foldery po ok. 40 części, ułożone wzdłuż z) dwóch rodzajów: zarys, czyli płyta ziemi i wszystko
+-- wysokie (z daleka tylko to widać), i reszta. Pas bliżej niż CALY stoi cały, bliżej niż ZARYS sam zarys, dalszego nie ma. Zawsze stoi więc pas gracza z oboma
+-- sąsiadami, a nad następnym widać już, co jest za nim. Plac jest ciężki jak dwa i pół pasa, więc schodzi wcześniej i na dwa razy: najpierw głąb z zagrodami.
+-- Stopień bloku (stoi, cel): 0 nie ma go, 1 zarys, 2 cały (plac bez zagród), 3 plac z zagrodami.
+-- Na klatkę wchodzi albo schodzi jedna porcja (najpierw najbliższa), więc granica pasa nie przycina gry.
+-- o: { dom, rodzic, lista = tabela z Swiat.dodaj, poza = { [część] = true } (rusza je kto inny), dodatki = { foldery }, zapora = { części }, zmiana = f(cały), okno = tak }
+-- Bez okno blok stoi zawsze i cały (podglądy i próby). zapora: przegroda na końcu pasa, widać ją tylko, dopóki następny pas nie powstał.
+local CALY, ZARYS = 100, 230 -- odległość kotka od początku bloku
+local PROGI, LUZ = { ZARYS, CALY }, { 16, 16, 6 } -- stopień → od jakiej odległości; LUZ: o tyle dalej schodzi, żeby nie migał na granicy
+local PROGI_PLACU = { ZARYS, 60, 22 }
+local GLAB = 20 -- od tego z zaczyna się głąb placu: zagrody i to, co między nimi
+local PORCJA, WYSOKO = 40, 20
+local TAK = { wieza = true, baszta = true, pagorek = true, chmura = true, sklep = true, szyld = true } -- zawsze w zarysie
+local NIE = { brama = true, zagroda = true, rabaty = true, mur = true } -- duże, ale z daleka nic nie dają
+local bloki = {}
+W.bloki = bloki
+local gasnie, wchodza = {}, {} -- porcja pojawia się w czterech krokach; gasnie: część → przezroczystość, do której dochodzi
+local WCHODZI = 0.36
+local function przezr(c, t) if gasnie[c] then gasnie[c] = t else c.Transparency = t end end
+local function odslon(w, u)
+	for _, c in w.cz do if gasnie[c] then c.Transparency = 1 - (1 - gasnie[c]) * u end end
+	if u >= 1 then for _, c in w.cz do gasnie[c] = nil end end
+end
+local function zZarysu(p, cf) -- siatka ma rozmiar policzony od swojego środka, więc połowa wysokości to jej prawdziwy zasięg
+	local n = string.match(p.Name, "^%a+")
+	if TAK[n] or NIE[n] then return TAK[n] == true end
+	return p.Size.X > 200 or cf.Y + p.Size.Y / 2 > WYSOKO
+end
+function W.blok(nr, o)
+	local l = o.lista
+	local b = { nr = nr, dom = o.dom, rodzic = o.rodzic, lista = l, zapora = o.zapora, zmiana = o.zmiana, okno = o.okno, porcje = {}, cel = 0, stoi = 0 }
+	b.z0 = if nr == 0 then D.Z[1] + D.OD else D.Z[nr] + D.DO
+	b.z1 = if nr == 0 then D.TYL else D.Z[nr] + D.OD
+	b.progi = if nr == 0 then PROGI_PLACU else PROGI
+	l.gdzie, l.porcje = {}, b.porcje
+	for _, p in b.zapora or {} do p.Parent = nil end
+	local dz = if nr == 0 then 0 else D.Z[nr]
+	for _, zarys in { true, false } do
+		local ktore = {}
+		for i, p in l.cz do if p.Parent == o.dom and not (o.poza and o.poza[p]) and zZarysu(p, l.cf[i]) == zarys then table.insert(ktore, i) end end
+		table.sort(ktore, function(x, y) return if l.cf[x].Z == l.cf[y].Z then x < y else l.cf[x].Z > l.cf[y].Z end)
+		local n = max(1, math.ceil(#ktore / PORCJA))
+		for j = 1, if #ktore > 0 then n else 0 do
+			local q = { i = {}, od = 1, z = 0, jest = false, nr = W.nr, f = Instance.new("Folder") }
+			q.f.Name = if zarys then "Zarys" else "Porcja"
+			for a = floor((j - 1) * #ktore / n) + 1, floor(j * #ktore / n) do
+				local i = ktore[a]
+				table.insert(q.i, i)
+				q.z += l.cf[i].Z + dz
+				l.gdzie[l.cz[i]] = q
+				l.cz[i].Parent = q.f
+			end
+			q.z /= #q.i
+			if not zarys then q.od = if nr == 0 and q.z > GLAB then 3 else 2 end
+			table.insert(b.porcje, q)
+		end
+	end
+	for _, f in o.dodatki or {} do table.insert(b.porcje, { i = {}, od = 2, z = b.z0, jest = false, nr = W.nr, f = f }) end
+	for _, q in b.porcje do
+		q.f.Parent = if o.okno then nil else o.dom
+		q.jest = not o.okno
+	end
+	if not o.okno then
+		b.cel, b.stoi, o.dom.Parent = #b.progi, #b.progi, o.rodzic
+	end
+	bloki[nr] = b
+	return function()
+		if bloki[nr] == b then bloki[nr] = nil end
+		for i = #wchodza, 1, -1 do
+			if wchodza[i].b == b then
+				odslon(wchodza[i], 1)
+				table.remove(wchodza, i)
+			end
+		end
+		for _, q in b.porcje do q.f:Destroy() end
+		for _, p in b.zapora or {} do p:Destroy() end
+	end
+end
+function W.stoi(nr, ile)
+	local b = bloki[nr]
+	return b ~= nil and b.stoi >= (ile or 2)
+end
+local function przestaw(b, q, tak, naraz) -- jedna porcja do świata albo z niego
+	q.jest = tak
+	if not tak then
+		for i, w in wchodza do
+			if w.q == q then
+				odslon(w, 1)
+				table.remove(wchodza, i)
+				break
+			end
+		end
+		q.f.Parent = nil
+		return
+	end
+	local cz, cf = b.lista.cz, b.lista.cf
+	if q.nr ~= W.nr then -- świat się przesunął, gdy jej w nim nie było
+		local u = b.lista.uklad()
+		for _, i in q.i do cz[i].CFrame = u * cf[i] end
+		q.nr = W.nr
+	end
+	if not naraz and #q.i > 0 then
+		local w = { b = b, q = q, cz = {}, t = 0, u = 0.25 }
+		for _, i in q.i do
+			gasnie[cz[i]] = cz[i].Transparency
+			table.insert(w.cz, cz[i])
+		end
+		odslon(w, w.u)
+		table.insert(wchodza, w)
+	end
+	q.f.Parent = b.dom
+	if not b.dom.Parent then b.dom.Parent = b.rodzic end
+end
+local function okno(z, naraz, stoj) -- → true, gdy stoi już wszystko, co ma stać
+	for nr, b in bloki do
+		if not b.okno then continue end
+		local d = max(0, b.z0 - z, z - b.z1)
+		local cel = if stoj then b.cel else 0
+		if not stoj then for i, prog in b.progi do if d < prog + (if b.cel >= i then LUZ[i] else 0) then cel = i end end end
+		if cel ~= b.cel then
+			if b.stoi == 2 and b.zmiana then b.zmiana(false) end -- bramkarz i obrońcy schodzą pierwsi
+			b.cel, b.stoi, b.praca = cel, min(b.stoi, cel), true
+		end
+		if b.zapora and not stoj then
+			local n = bloki[nr + 1]
+			local tak = b.cel > 0 and (n == nil or (n.cel > 0 and n.stoi == 0))
+			if tak ~= (b.zamkniete == true) then
+				b.zamkniete = tak
+				for _, p in b.zapora do p.Parent = if tak then b.dom else nil end
+			end
+		end
+	end
+	for _ = 1, if naraz then 4 else 1 do
+		local naj, nq, nb = math.huge, nil, nil
+		for _, b in bloki do
+			if not b.praca then continue end
+			local komplet = true
+			for _, q in b.porcje do
+				local chce = b.cel >= q.od
+				if chce == q.jest then continue end
+				komplet = false
+				local x = if chce then abs(q.z - z) else 9999 - abs(q.z - z) -- najpierw to, co wchodzi, od najbliższego; schodzi od najdalszego
+				if x < naj then naj, nq, nb = x, q, b end
+			end
+			if komplet then
+				b.praca, b.stoi = false, b.cel
+				if b.cel == 0 then b.dom.Parent = nil elseif b.cel == 2 and b.zmiana then b.zmiana(true) end
+			end
+		end
+		if not nq then return true end
+		przestaw(nb, nq, not nq.jest, naraz)
+	end
+	return false
+end
+function W.dokoncz(p)
+	W.p = p
+	while not okno(p.Z, true) do task.wait() end
+end
+function W.wypchnij(p, r)
+	local q = D.wypchnij(p, r)
+	local nr = W.gdzie(q)
+	local b = bloki[nr]
+	if b and b.okno and nr < #D.Z and not W.stoi(nr + 1) then -- ziemia kończy się razem z tym blokiem, 2.6 studa przed końcem stoi zapora
+		local z = b.z0 + 3.4 + r
+		if q.Z < z then return V3(q.X, q.Y, z), true end
+	end
+	return q, false
 end
 
 ---------------------------------------------------------------- niebo: jedno na cały świat, barwa zależy od pasa. Pod światem morze chmur w barwie horyzontu.
@@ -171,7 +349,11 @@ W.p = D.START -- ostatnie miejsce gracza
 local drobne, zaslony = {}, {}
 local DALEKO, ZNIKA = 190, 30
 function W.drobne(cz, z) table.insert(drobne, { cz = cz, z = z, t = 0 }) end -- z: gdzie stoją (układ lobby)
-function W.zaslona(cz, bryly, gui) table.insert(zaslony, { cz = cz, bryly = bryly, gui = gui, t = 0, jest = 0 }) end -- bryly: { { róg, róg }, … } w układzie lobby
+function W.zaslona(cz, bryly, gui) -- bryly: { { róg, róg }, … } w układzie lobby
+	local z0, z1 = math.huge, -math.huge
+	for _, q in bryly do z0, z1 = min(z0, q[1].Z), max(z1, q[2].Z) end
+	table.insert(zaslony, { cz = cz, bryly = bryly, gui = gui, t = 0, jest = 0, z0 = z0, z1 = z1 })
+end
 function W.sprzataj() -- po usunięciu pasa albo lobby: wyrzuca z obu list to, czego już nie ma
 	for _, l in { drobne, zaslony } do
 		for i = #l, 1, -1 do if #l[i].cz == 0 or not l[i].cz[1].Parent then table.remove(l, i) end end
@@ -194,26 +376,41 @@ local function przecina(a, b, k, d) -- czy odcinek k → k + d przechodzi przez 
 	end
 	return true
 end
-function W.ustaw(p, dt)
+function W.ustaw(p, dt, stoj)
+	local skok = abs(p.Z - W.p.Z) > 40 -- przeniesiony, a nie przyszedł: ma od razu na czym stać
 	W.p = p
+	if skok then W.szybko = true end
+	if okno(p.Z, W.szybko, stoj) then W.szybko = false end
+	for i = #wchodza, 1, -1 do
+		local w = wchodza[i]
+		w.t += dt
+		local u = min(1, 0.25 * math.ceil(4 * w.t / WCHODZI + 1e-3))
+		if u ~= w.u then
+			w.u = u
+			odslon(w, u)
+			if u >= 1 then table.remove(wchodza, i) end
+		end
+	end
 	W.niebo(p.Z)
 	local k = lobby:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position)
 	for _, g in drobne do
 		local t = floor(clamp((abs(g.z - k.Z) - DALEKO) / ZNIKA, 0, 1) * 6 + 0.5) / 6
 		if t ~= g.t then
 			g.t = t
-			for _, c in g.cz do c.Transparency = t end
+			for _, c in g.cz do przezr(c, t) end
 		end
 	end
 	local d = p + V3(0, 3, 0) - k
+	local od, do_ = min(k.Z, p.Z), max(k.Z, p.Z)
 	for _, z in zaslony do
+		if z.t == 0 and (z.z1 < od or z.z0 > do_) then continue end -- nie leży między kamerą a kotkiem
 		local cel = 0
 		for _, q in z.bryly do if przecina(q[1], q[2], k, d) then cel = 0.86 end end
 		if z.t ~= cel then
 			z.t = if z.t < cel then min(cel, z.t + dt * 5) else max(cel, z.t - dt * 4)
 			if abs(z.t - z.jest) > 0.05 or z.t == cel then
 				z.jest = z.t
-				for _, c in z.cz do c.Transparency = z.t end
+				for _, c in z.cz do przezr(c, z.t) end
 				if z.gui then for _, g in z.gui do g.Enabled = z.t < 0.4 end end
 			end
 		end

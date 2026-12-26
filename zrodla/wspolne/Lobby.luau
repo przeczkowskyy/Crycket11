@@ -2,7 +2,7 @@
 -- LOBBY, plac startowy w stylu MIX: zbudowany z klocków, a każda ścianka klocka ma skórę z pikseli. W +Z rząd sześciu zagród, w −Z wejście na łąkę,
 -- a po jego bokach trzy sklepy (wielki but, bramka i notatnik na dachu) i pomnik kotka. Środek jest pusty: tu się trenuje. Miejsca i kolizje: LobbyDane. Rysuje klient.
 -- Bryły, skóry i zasady barw są w Mieszanka.luau, obrazki w atlasie + MieszankaAtlas.luau (rysuje je narzedzia/mieszanka_atlas.py).
---   local s = Lobby.nowe(workspace)            -- oddaje klatki w czasie budowy; samo jeździ ze światem (Swiat.kotwicz)
+--   local s = Lobby.nowe(workspace, okno)      -- oddaje klatki w czasie budowy; samo jeździ ze światem (Swiat.kotwicz). okno = true (tak buduje gra): gotowy plac czeka poza światem i stoi w nim tylko, gdy gracz jest blisko (Swiat.ustaw)
 --   s:ustaw(t, dt, { gracz = Vector3 })        -- gracz w układzie lobby; woła się zawsze, daleko od placu sam nic nie robi
 --   s:mojaZagroda(nr)                          -- świecący krąg ulepszania przed zagrodą gracza (nil: brak)
 --   s:pokaz(tak), s:tabliczka(nr, tekst), s:usun()
@@ -259,7 +259,7 @@ local function rabaty(z) -- luźne kwiaty i kępy trawy bez podstawek (kotek mo�
 	end
 	for _, s in { -1, 1 } do
 		Mi.oddech()
-		for e, r in { { 27.2, -33.2 }, { 25.4, -35.6 }, { 26.8, -37.8 }, { 25.2, -40.2 } } do -- między sklepem a drogą na łąkę
+		for e, r in { { 40.2, -33.4 }, { 43.4, -35.2 }, { 46.4, -33.2 }, { 48.8, -35.4 } } do -- między sklepem przy drodze a następnym
 			z:krzyz(KW[(e + s) % 4 + 1], s * r[1], Y0, r[2], e, 0.9):krzyz(if e % 2 == 0 then "kepa1" else "kepa2", s * (r[1] - 1.4), Y0, r[2] + 1, e, 0.9)
 		end
 		for e, r in { { 66.5, -16.6 }, { 65.4, -13.2 }, { 66.8, 2.6 }, { 66.2, 10.4 }, { 66.9, 28.8 } } do
@@ -268,13 +268,19 @@ local function rabaty(z) -- luźne kwiaty i kępy trawy bez podstawek (kotek mo�
 		end
 	end
 end
-local function klomb(z) -- dwa stopnie kamiennego kręgu z trawą w środku, na brzegu kwiaty z małych klocków; drzewo i kwiaty sadzi M.nowe
+local function klomb(z) -- dwa stopnie kamiennego kręgu, na trawie w środku gęsto kwiaty, na brzegu kwiaty z małych klocków. Najwyższy kwiat jest niższy od kotka: klomb stoi na linii placu i skrajnych zagród
 	z:bryla(function(x, y, q)
 		local r = x * x + q * q
 		if r > 9.5 then return nil end
 		if r > 4.6 then return if y < 2 then S.kamien elseif r <= 6.6 then S.lisc else nil end
 		return S.lisc2
 	end, -3, 3, 0, 3, -3, 3)
+	local KW = { "kw_roz", "kw_biel", "kw_zloto", "kw_fiolet" }
+	z:krzyz(KW[1], 0, 3 * W, 0, 0.4, 1.1)
+	for e = 0, 5 do
+		local a = e * TAU / 6 + 0.3
+		z:krzyz(KW[e % 3 + 2], 2.5 * sin(a), 3 * W, 2.5 * math.cos(a), a, 0.85)
+	end
 	for e = 0, 3 do for i, x in { -1.6, 1.6 } do kwiatek(z, e + 2 * i, CF() * KAT(0, e * pi / 2, 0) * CF(x, 0.05, -3 * P), 0.35) end end
 end
 local function lawka(z) -- 6 studów, przód w −Z; siedzisko z drewna, nogi i boki białe
@@ -303,10 +309,9 @@ local LITERY = { -- duże: kreska 2 klocki; małe: kreska 1, na długi napis
 	H = { "##.##", "##.##", "##.##", "#####", "##.##", "##.##", "##.##" },
 	O = { ".###.", "##.##", "##.##", "##.##", "##.##", "##.##", ".###." },
 	E = { "####", "##..", "##..", "###.", "##..", "##..", "####" },
-	G = { ".#####", "##....", "##....", "##.###", "##..##", "##..##", ".#####" },
-	Q = { ".####.", "##..##", "##..##", "##..##", "##..##", "##..##", ".####." }, -- O w szerszym napisie
-	A = { ".####.", "##..##", "##..##", "######", "##..##", "##..##", "##..##" },
-	L = { "##...", "##...", "##...", "##...", "##...", "##...", "#####" },
+	G = { ".####", "##...", "##...", "##.##", "##.##", "##.##", ".####" },
+	A = { ".###.", "##.##", "##.##", "#####", "##.##", "##.##", "##.##" },
+	L = { "##..", "##..", "##..", "##..", "##..", "##..", "####" },
 	B = { "####.", "##.##", "##.##", "####.", "##.##", "##.##", "####." },
 	T = { "####", ".##.", ".##.", ".##.", ".##.", ".##.", ".##." },
 	n = { "#..#", "##.#", "##.#", "#.##", "#.##", "#..#", "#..#" },
@@ -360,9 +365,9 @@ local function sklep(z, st)
 	for x = -5, 5, 5 do z:mozaika(MALA_LAPA, { W = BIEL }, CF(x, 0.12, -5.95), { gr = 0.3 }) end
 	-- dach i daszek w pasy, schodkami ku graczowi, na brzegu falbana
 	z:klocek(st.kol, -5, 13, -3, 5, 1, 6):klocek(st.kol, 0, 13, -3, 5, 1, 6)
-	for i = -5, if st.bok then 5 else 4 do -- pod butem na rogu daszek jest o pole dłuższy
+	for i = -5, if st.but then 5 else 4 do -- pod butem na rogu daszek jest o pole dłuższy
 		local kol, x = if i % 2 == 0 then st.pas else S.t_biel, (i + 0.5) * P
-		local but = st.bok ~= nil and x > 6
+		local but = st.but and x > 6
 		if not but then z:klocek(kol, i, 12, -4, 1, 1, 1, abs(x - (st.bok or 0)) < st.pol * P) end
 		z:klocek(kol, i, 11, -5, 1, 1, if but then 2 else 1, but)
 		z:pret(kol, V3(x, 8.0625, -9.75), V3(2, 0.375, 0.5)):pret(kol, V3(x, 7.6875, -9.75), V3(1.1, 0.375, 0.5))
@@ -378,8 +383,9 @@ local function szyld(z, st) -- 5 studów wys.: rama w barwie sklepu, gładkie ci
 	z:klocek(st.kol, -st.pol, -2.5 / W, -0.125, 2 * st.pol, 5 / W, 1.1, true):klocek(st.kol, -ile / 2, 2.55 / W - 1, -0.075, ile, 1, 1)
 	for _, s in { -1, 1 } do z:pret(st.kol, V3(0, s * 2.3125, -0.425), V3(2 * x, 0.375, 0.35)):pret(st.kol, V3(s * (x - 0.1875), 0, -0.425), V3(0.375, 4.25, 0.35)) end
 	z:obszar("mp", CF(0, -2.125, -0.3), 2 * x - 0.75, 4.25, NOC)
-	z:mozaika(st.napis, { ["#"] = RGB(98, 82, 158) }, CF(0, -1.75, -0.3), { gr = 0.5 }) -- boki liter ciemne: jasne robiły z ukosa drugi, przesunięty napis
-	z:mozaika(st.napis, { ["#"] = BIEL }, CF(0, -1.75, -0.35), { gr = 0.5, wyp = true, boki = false, n = GORA })
+	local m = st.m or 0.5 -- bok małego klocka litery
+	z:mozaika(st.napis, { ["#"] = RGB(98, 82, 158) }, CF(0, -3.5 * m, -0.3), { m = m, gr = 0.5 }) -- boki liter ciemne: jasne robiły z ukosa drugi, przesunięty napis
+	z:mozaika(st.napis, { ["#"] = BIEL }, CF(0, -3.5 * m, -0.35), { m = m, gr = 0.5, wyp = true, boki = false, n = GORA })
 end
 local BUT = { -- trampek, nosek z lewej
 	"........RRRRRR.",
@@ -713,19 +719,20 @@ end
 ---------------------------------------------------------------- budowa
 -- zasłona rzeczy szerszej u góry (latarnia, drzewo, pomnik): do wysokości h1 pół szerokości r1, wyżej do h2 pół szerokości r2
 local function wysokie(cz, p, r1, h1, r2, h2) Swiat.zaslona(cz, { { p - V3(r1, 0, r1), p + V3(r1, h1, r1) }, { p + V3(-r2, h1, -r2), p + V3(r2, h2, r2) } }) end
-local STROJE = { -- pol: pół szerokości szyldu w polach; bok: szyld przesunięty, bo na rogu stoi but
-	buty = { kol = S.czerw, pas = S.t_czerw, mur = S.morski, podest = S.zloto, pol = 3.875, bok = -2.9, napis = napis("BOOTS"), towar = { "but" }, barwy = { S.czerw, S.blekit, S.zloto, S.fiolet } },
-	bramki = { kol = S.ziel, pas = S.t_ziel, mur = S.krem, podest = S.ziel, pol = 4.375, napis = napis("GQALS"), towar = { "pilka", "bramka" }, barwy = table.create(4, RGB(96, 156, 226)) },
+local STROJE = { -- pol: pół szerokości szyldu w polach; bok: szyld przesunięty (BOOTS: na rogu stoi but, GOALS: bliżej drogi, żeby z miejsca startu nie wchodził pod monety na ekranie)
+	buty = { kol = S.czerw, pas = S.t_czerw, mur = S.morski, podest = S.zloto, pol = 3.875, bok = -2.9, but = true, napis = napis("BOOTS"), towar = { "but" }, barwy = { S.czerw, S.blekit, S.zloto, S.fiolet } },
+	bramki = { kol = S.ziel, pas = S.t_ziel, mur = S.krem, podest = S.ziel, pol = 3.45, bok = -3.1, m = 0.44, napis = napis("GOALS"), towar = { "pilka", "bramka" }, barwy = table.create(4, RGB(96, 156, 226)) },
 	notatniki = { kol = S.blekit, pas = S.t_blekit, mur = S.lila, podest = S.fiolet, pol = 4.95, napis = napis("notebooks"), towar = { "zeszyt" }, barwy = { S.ziel, S.czerw, S.roz, S.zloto, S.blekit } },
 }
-function M.nowe(rodzic)
+function M.nowe(rodzic, okno)
 	local dom = Instance.new("Folder")
 	dom.Name = "Lobby"
 	Swiat.postaw(rodzic)
 	local s = setmetatable({ dom = dom, rodzic = rodzic, ruch = {}, koty = {}, tabl = {}, neony = {}, odlacz = {}, czesci = {}, gui = {}, wzory = {} }, M)
 	local k = B.klocki(dom, nil, Swiat.lobby, nil, s.wzory)
 	s.kl = k
-	table.insert(s.odlacz, Swiat.dodaj({ cz = k.cz, cf = k.cf, uklad = Swiat.lobby })) -- od razu, bo świat może się przesunąć w trakcie budowy
+	local lista = { cz = k.cz, cf = k.cf, uklad = Swiat.lobby }
+	table.insert(s.odlacz, Swiat.dodaj(lista)) -- od razu, bo świat może się przesunąć w trakcie budowy
 	local daj, wz = k.daj, Mi.budowa(s.wzory)
 	local function rusza(o, f) table.insert(s.ruch, { cz = o.cz, f = f }) end -- f(t) → CFrame w układzie lobby
 
@@ -763,10 +770,16 @@ function M.nowe(rodzic)
 		for i, q in { { 70, -42.2, "choinka" }, { 50, -45, "drzewo" } } do posadz(q[3], x * q[1], q[2], i, 5) end
 		posadz("krzak", x * 73.2, -22.2, 1, 2.6) -- ten i następny stoją tam, gdzie LobbyDane ma kolizję: bez nich kotek odbijałby się od powietrza
 		posadz("krzaczek", x * 29.6, -45.5, 0, 1.6, 0.7)
+		posadz("krzak", x * 20.6, -47.8, 0, 2.6) -- zamykają zakątek za sklepem przy drodze
+		posadz("krzak", x * 20.6, -53, 1, 2.6)
+		-- wielkie drzewa stoją za ścianami szerokiej części: nad murem je widać, a zagród nie zasłaniają z żadnego miejsca placu
+		posadz(if x < 0 then "sad" else "wisnia", x * 88, DZ.z - 9.5, 0, 5)
+		posadz(if x < 0 then "choinka" else "drzewo", x * 103, DZ.z - 11, 1, 5)
+		posadz(if x < 0 then "drzewo" else "sad", x * (DZ.x + 10), 21, 2, 5)
 		-- furtka na łąkę: latarnie na końcach jej płotu, kwitnące drzewa w jego rogach. Bliżej drogi nic nie stoi, bo LobbyDane nie ma tam kolizji
 		posadz(if x < 0 then "furtka1" else "furtka2", x * FURTKA.x, FURTKA.z, 0, 1.4, 1.15) -- stoją dalej od startu, więc są większe
 		posadz("wisnia", x * (D.PLOT.x + 2.6), FURTKA.z + 2, 1, 4, 0.8)
-		for i, q in { { 17.4, -40.6 }, { 21.8, -42.2 }, { 24.4, -40.2 }, { 30, -42.6 }, { 36.5, -41 }, { 45, -42.4 }, { 57, -41.6 } } do posadz("kepka" .. (i % 2 + 1), x * q[1], q[2], i, 0.1) end -- na schodkach przed łąką
+		for i, q in { { 24.6, -46.4 }, { 27.4, -48.6 }, { 33.6, -44.4 }, { 38.4, -40.2 }, { 46.8, -38.4 }, { 57, -41.6 } } do posadz("kepka" .. (i % 2 + 1), x * q[1], q[2], i, 0.1) end -- na schodkach przed łąką
 	end
 	table.clear(cienie)
 	for _, q in D.KLOMBY do
@@ -905,13 +918,9 @@ function M.nowe(rodzic)
 		if w then wysokie(cz, V3(q[2], 0, q[3]), w[1] * sk, w[2] * sk, w[3] * sk, w[4] * sk) end
 	end
 
-	-- klomby: z lewej jabłoń, z prawej wiśnia; dookoła pnia kwiaty
-	for i, q in D.KLOMBY do
+	for _, q in D.KLOMBY do
 		daj("klomb", q.cf)
 		for _, l in q.lawki do daj("lawka", l) end
-		local n = if i == 1 then "sad" else "wisnia"
-		local w, p = WYSOKIE[n], q.cf.Position + V3(0, 3 * W, 0)
-		wysokie(daj(n, CF(p)).cz, V3(p.X, 0, p.Z), 6, 2 + w[2], w[3], 2 + w[4])
 	end
 
 	-- krąg ulepszania: jeden, przestawiany pod zagrodę gracza
@@ -938,14 +947,16 @@ function M.nowe(rodzic)
 
 	table.insert(s.odlacz, Swiat.dodaj(function() if s.t then s:_ruchy() end end)) -- ruchome ozdoby w tej samej chwili ruchu, bez mrugnięcia
 	Mi.oddech()
+	local dodatki = {}
 	for id, cz in s.czesci do
 		local ok, sp = pcall(Sprzedawcy.nowy, dom, k, id)
 		if not ok then warn("Sprzedawca " .. id .. ": " .. tostring(sp)) continue end -- sklep działa też bez sprzedawcy
 		table.move(sp.czesci, 1, #sp.czesci, #cz + 1, cz) -- przezroczyścieje razem ze sklepem
 		table.insert(s.odlacz, Swiat.dodaj(sp.p.dom))
+		table.insert(dodatki, sp.p.dom)
 		s.koty[id] = sp
 	end
-	dom.Parent = rodzic
+	table.insert(s.odlacz, Swiat.blok(0, { dom = dom, rodzic = rodzic, lista = lista, dodatki = dodatki, okno = okno == true }))
 	s.jest = true
 	return s
 end
@@ -985,7 +996,7 @@ function M:_ruchy()
 end
 function M:ustaw(t, dt, stan)
 	self.t = t
-	if not self.jest or not Swiat.blisko(WEJSCIE, D.TYL) then return end
+	if not self.jest or not Swiat.stoi(0) or not Swiat.blisko(WEJSCIE, D.TYL) then return end
 	self:_ruchy()
 	for _, n in self.neony do n.p.Transparency = 0.02 + 0.45 * (0.5 + 0.5 * sin(t * 3 + n.f)) end
 	for _, k in self.koty do Sprzedawcy.ustaw(k, t, dt or 1 / 60, stan and stan.gracz or Swiat.p) end

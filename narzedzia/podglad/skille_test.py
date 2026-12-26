@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Próba skilli poza Studio: każdy strzał i każda obrona zagra całą scenę na boisku, z golem i z obroną, w każdej strefie.
-python -B narzedzia/podglad/skille_test.py <folder poza repo> [--wszystkie]
+python -B narzedzia/podglad/skille_test.py <folder poza repo> [--wszystkie] [--strzal lod,smok] [--obrona paszcza]
+--strzal albo --obrona: tylko wymienione skille, z obydwoma wynikami; strona niepodana to wszystkie foldery z zrodla/pojedynek.
 Błąd to wyjątek w kodzie, za mało kostek w puli albo barwa ustawiona na części z obrazkiem (w grze by jej nie było). Bez --wszystkie idzie 8 par zamiast 48."""
 import concurrent.futures as cf, itertools, os, subprocess, sys
 TU = os.path.dirname(os.path.abspath(__file__))
@@ -26,10 +27,17 @@ def scena(q):
 
 
 def main():
-    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    a, wybor = sys.argv[1:], {}
+    for k, f in ("--strzal", "Ataki"), ("--obrona", "Obrony"):
+        if k in a:
+            i = a.index(k); wybor[f] = a[i + 1].split(","); del a[i:i + 2]
+    a = [x for x in a if not x.startswith("--")]
     if not a:
         sys.exit(__doc__)
-    if "--wszystkie" in sys.argv:
+    if wybor:
+        skille = lambda f: wybor.get(f) or sorted(os.listdir(os.path.join(TU, "..", "..", "zrodla", "pojedynek", f)))
+        pary = list(itertools.product(skille("Ataki"), skille("Obrony"), ("Gol", "Obrona")))
+    elif "--wszystkie" in sys.argv:
         pary = list(itertools.product(ATAKI, OBRONY, ("Gol", "Obrona")))
     else:
         pary = [(ATAKI[i % 6], OBRONY[(i + i // 4) % 4], "Obrona" if i % 2 else "Gol") for i in range(8)]

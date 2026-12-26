@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Szybkie sprawdzenie całej gry poza Studio: kompilacja wszystkich plików .luau, a z „--testy” także testy serwera, ekranu, próby, kapsuły, skilli i budowy świata (równolegle).
+"""Szybkie sprawdzenie całej gry poza Studio: kompilacja wszystkich plików .luau, a z „--testy” także testy serwera, ekranu, próby, kapsuły, skilli, budowy świata i chodzenia po wszystkich pasach (równolegle).
 python -B narzedzia/sprawdz.py [--testy] [--tylko "ekran,skille"] [folder gry]
   --tylko: same testy, których nazwa zaczyna się od któregoś z tych słów; najdłuższe części (kapsuła, zagrody) można puścić osobno, obok reszty"""
-import concurrent.futures as cf, os, subprocess, sys, tempfile, time
+import concurrent.futures as cf, glob, os, shutil, subprocess, sys, tempfile, time
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU)
 from gdzie_luau import luau  # noqa: E402
@@ -41,14 +41,19 @@ def main():
     kod = 1 if zle else 0
     if "--testy" in arg or tylko:
         P = os.path.join(gra, "narzedzia")
+        for d in glob.glob(os.path.join(tempfile.gettempdir(), "c11_testy_*")):  # foldery po nieudanych próbach zostają do obejrzenia przez dwie godziny
+            if time.time() - os.path.getmtime(d) > 7200:
+                shutil.rmtree(d, ignore_errors=True)
         tmp = tempfile.mkdtemp(prefix="c11_testy_")
         prace = {"serwer i liczby": ["balans/uruchom.py", "testy"], "ekran": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_test.luau"), tmp + "/e"],
+                 "ładowanie": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_wczytywanie.luau"), tmp + "/w"],
                  "kapsuła, sceny": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k1", "sceny"], "kapsuła, początek": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k2", "poczatek"],
                  "kapsuła, kadry": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k4", "kadry"],
                  "zagrody": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k3", "zagrody"],
                  "skille": ["podglad/skille_test.py", tmp + "/s"],
                  "dźwięk pojedynków": ["../swiat/strzaly_dzwiek/test_ogona.py"],
-                 "świat": ["podglad/podglad_strefy.py", tmp + "/swiat.jpg", "trawa", "0,12,30:0,4.2,6", "--plac", "--obok", "pustynia,candy", "--roz", "320x148"]}
+                 "świat": ["podglad/podglad_strefy.py", tmp + "/swiat.jpg", "trawa", "0,12,30:0,4.2,6", "--plac", "--obok", "pustynia,candy,ocean,wulkan,kosmos", "--roz", "320x148"],
+                 "pasy": ["podglad/pasy_test.py", tmp + "/pasy"]}
         if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):
             prace["próba"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "proba_test.luau"), tmp + "/p"]
 
@@ -71,6 +76,10 @@ def main():
                     kod = 1
                     for x in [x for x in w if x.startswith(("BLAD", "BŁĄD", "ŹLE", "Traceback"))][:8]:
                         print("   ", x[:300])
+        if kod:
+            print("pliki prób:", tmp)
+        else:
+            shutil.rmtree(tmp, ignore_errors=True)
     sys.exit(kod)
 
 

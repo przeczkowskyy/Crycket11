@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Podgląd zagród ze zwierzakami i napisami „+1.2K/s” poza Studio: prawdziwy plac, prawdziwe Zagroda.luau i Zarobki.luau. Litery są z małych klocków w tych miejscach i wielkościach,
+"""Podgląd zagród ze zwierzakami i napisami „(moneta) +1.2K/s” poza Studio: prawdziwy plac, prawdziwe Zagroda.luau i Zarobki.luau. Litery i monety są z małych klocków w tych miejscach i wielkościach,
 w których rysuje je gra, więc widać też, co je zasłania.
 python -B narzedzia/podglad/podglad_zagrod.py <wynik.jpg> <kamera> … [--ile 20,5,20,12,20,20] [--roz 667x375] [--kol 2] [--sek 8] [--kolosy 1]
   kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] (układ lobby); --ile: zwierzaki w zagrodach 1–6; --kolosy: ile pierwszych jest colossal; --sek: ile sekund chodzą przed zdjęciem
 Wynik: arkusz, a obok osobne pliki <wynik>_<kamera>.jpg w pełnym rozmiarze. Potrzebny node i program luau (narzedzia/bin)."""
-import os, shutil, subprocess, sys, tempfile, time
+import os, re, shutil, subprocess, sys, tempfile, time
 from PIL import Image, ImageDraw, ImageFont
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU)
@@ -22,6 +22,7 @@ KAMERY = {  # kamera gracza: 24 studa za kotkiem i 12 nad ziemią
 KOD = '''
 local RSW = function(n) return require(wezel("RS/Crycket/" .. n)) end
 local Swiat, LD, Postac, Katalog, Zag = RSW("Swiat"), RSW("LobbyDane"), RSW("Postac"), RSW("Katalog"), RSW("Zwierzaki/Zagroda")
+local Zar = RSW("Zwierzaki/Zarobki")
 local cam = workspace.CurrentCamera
 cam.ViewportSize, cam.FieldOfView, cam.CFrame = { X = %(w)d, Y = %(h)d }, 50, Swiat.lobby() * CFrame.new(0, 12, 20)
 local swiat, litery = nowy("Folder"), nowy("Folder")
@@ -43,6 +44,7 @@ local dk = require(wezel("RS/DaneKota"))
 local kot = Postac.nowa({ kosci = dk.kosci, siatki = dk.siatki, barwy = dk.barwy }, swiat, false)
 local ZN = { %(znaki)s } -- [znak] = { szerokość, { rząd, od, do }, … }
 local GR = { %(grube)s } -- to samo z obrysem
+local MON = { %(moneta)s } -- { rząd od środka, od, do, barwa }: piksele monety, każdy ma pół piksela litery
 local t = 0
 for i, q in { %(kam)s } do
 	local C = Swiat.lobby()
@@ -79,8 +81,17 @@ for i, q in { %(kam)s } do
 					x += d[1]
 				end
 			end
-			rysuj(GR, nil, 0, -p.szer / 2)
-			rysuj(ZN, Color3.fromRGB(150, 240, 110), 0.03, -p.szer / 2)
+			local mo = Zar.MONETA -- bok monety w pikselach litery
+			local od = mo + Zar.ODSTEP - p.szer / 2
+			rysuj(GR, nil, 0, od)
+			rysuj(ZN, Color3.fromRGB(150, 240, 110), 0.03, od)
+			local mx, my = (mo - p.szer) / 2, 3.2
+			for _, e in MON do
+				local b = nowy("Part")
+				b.Material, b.Color, b.Size = "Material.Neon", e[4], Vector3.new((e[3] - e[2]) * mo / 17 * m, mo / 17 * m, 0.01)
+				b.CFrame = dol * CFrame.new((mx + (e[2] + e[3]) / 2 * mo / 17) * m, (my - e[1] * mo / 17) * m, 0.06)
+				b.Parent = litery
+			end
 		end
 	end
 	local o = {}
@@ -116,6 +127,23 @@ def znaki():
     return ", ".join(zw), ", ".join(gr)
 
 
+def moneta():  # piksele monety z atlasu ekranu, wiersz po wierszu
+    a = re.search(r'moneta_m = \{ "(\w+)", (\d+), (\d+), (\d+), (\d+)', open(os.path.join(os.path.dirname(K.ZR), "zrodla", "wspolne", "Atlas.luau"), encoding="utf-8").read())
+    x, y, w, h = map(int, a.groups()[1:])
+    im = Image.open(os.path.join(os.path.dirname(K.ZR), "assets", "processed", "Crycket11", "C11%s.png" % a[1])).convert("RGBA").crop((x, y, x + w, y + h)).resize((17, 17), Image.NEAREST)
+    od = []
+    for j in range(17):
+        i = 0
+        while i < 17:
+            c, e = im.getpixel((i, j)), i + 1
+            while e < 17 and im.getpixel((e, j)) == c:
+                e += 1
+            if c[3] > 128:
+                od.append("{ %d, %.1f, %.1f, Color3.fromRGB(%d, %d, %d) }" % (j - 8, i - 8.5, e - 8.5, *c[:3]))
+            i = e
+    return ", ".join(od)
+
+
 def main():
     a = sys.argv[1:]
     op = {"--ile": "20,5,20,12,20,20", "--roz": "667x375", "--kol": "2", "--sek": "8", "--kolosy": "1"}
@@ -131,7 +159,7 @@ def main():
         q = KAMERY.get(c, c).split(":")
         cams.append("{ Vector3.new(%s), Vector3.new(%s), %s }" % (q[0], q[1], q[2] if len(q) > 2 else "50"))
     zw, gr = znaki()
-    kod = KOD % dict(w=roz[0], h=roz[1], ile=op["--ile"], kolosy=int(op["--kolosy"]), sek=int(op["--sek"]), kam=", ".join(cams), znaki=zw, grube=gr)
+    kod = KOD % dict(w=roz[0], h=roz[1], ile=op["--ile"], kolosy=int(op["--kolosy"]), sek=int(op["--sek"]), kam=", ".join(cams), znaki=zw, grube=gr, moneta=moneta())
     tmp = tempfile.mkdtemp(prefix="c11_zagrody_")
     p, d = os.path.join(tmp, "g.luau"), os.path.join(tmp, "g.txt")
     open(p, "w", encoding="utf-8", newline="\n").write(K.sklej(kod, podmien={"RS/Pojedynek/Ataki/klebek/DaneKota": K.moduly()["RS/DaneKota"]}))

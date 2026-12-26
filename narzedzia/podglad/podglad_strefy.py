@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """Podgląd pasa z boiskiem poza Studio: te same moduły co w grze, ze wszystkimi obrazkami, z tych samych kamer dla każdej strefy.
-python -B narzedzia/podglad/podglad_strefy.py <wynik.jpg> <trawa|pustynia|candy|ocean|wulkan|kosmos> <kamera> … [--obok trawa,candy] [--plac] [--nastroj noc|papier] [--t 1] [--radosc 0] [--roz 1600x740] [--kol 2]
+python -B narzedzia/podglad/podglad_strefy.py <wynik.jpg> <trawa|pustynia|candy|ocean|wulkan|kosmos> <kamera> … [--obok trawa,candy] [--plac] [--okno] [--nastroj noc|papier] [--t 1] [--radosc 0] [--roz 1600x740] [--kol 2]
   kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] w układzie boiska (bramka z = −33, piłka z = 46, wejście na pas z = 72, x od −73 do 73)
-  --obok: zbuduj też sąsiednie pasy (widać je z daleka), --plac: także plac startowy. Kotek stoi w punkcie, na który patrzy kamera (bez niego: --bezkota).
+  --obok: zbuduj też sąsiednie pasy (widać je z daleka), --plac: także plac startowy. --okno: w świecie stoi tylko to, co w grze stoi przy kotku (Swiat.blok); pas,
+  którego nie ma w --obok, jest wtedy jak jeszcze niezbudowany. Kotek stoi w punkcie, na który patrzy kamera (bez niego: --bezkota).
 Wynik: arkusz, a obok osobne pliki <wynik>_<kamera>.jpg w pełnym rozmiarze. Na końcu liczby: części, trójkąty na mapie i najcięższe wzory.
 Potrzebny node i program luau (narzedzia/bin)."""
 import os, shutil, subprocess, sys, tempfile, time
@@ -33,7 +34,7 @@ local swiat = nowy("Folder")
 local t0 = os.clock()
 local pola = {}
 for _, id in { %(strefy)s } do
-	pola[id] = Boisko.nowe(swiat, id)
+	pola[id] = Boisko.nowe(swiat, id, if %(okno)s then {} else nil)
 	print(("CZAS %%s %%.1f s"):format(id, os.clock() - t0))
 end
 local s, nr = pola["%(strefa)s"], NRY["%(strefa)s"]
@@ -58,7 +59,7 @@ do
 	print("najcięższe: " .. table.concat(o, "; "))
 end
 if %(plac)s then
-	local pl = RSW("Lobby").nowe(swiat)
+	local pl = RSW("Lobby").nowe(swiat, %(okno)s)
 	pl:ustaw(1, 1 / 60, { gracz = LD.START })
 end
 s:czynne(true)
@@ -75,6 +76,7 @@ for i, q in { %(kam)s } do
 		kot:ustaw(CFrame.new(0, -500, 0), { t = 1, dt = 1 / 60 })
 	end
 	workspace.CurrentCamera.CFrame = CFrame.lookAt(C * oko, C * cel)
+	Swiat.dokoncz(cel)
 	for _ = 1, 30 do Swiat.ustaw(cel, 1 / 30) end
 	local nas = "%(nastroj)s"
 	if nas ~= "" then
@@ -93,7 +95,7 @@ def main():
         if k in a:
             i = a.index(k); op[k] = a[i + 1]; del a[i:i + 2]
     fl = {}
-    for f in ("--plac", "--bezkota"):
+    for f in ("--plac", "--bezkota", "--okno"):
         fl[f] = f in a
         if f in a:
             a.remove(f)
@@ -106,7 +108,7 @@ def main():
     for c in kam:
         q = KAMERY.get(c, c).split(":")
         cams.append("{ Vector3.new(%s), Vector3.new(%s), %s }" % (q[0], q[1], q[2] if len(q) > 2 else "50"))
-    kod = KOD % dict(w=roz[0], h=roz[1], strefy=", ".join('"%s"' % x for x in strefy), strefa=strefa, plac="true" if fl["--plac"] else "false", t=op["--t"], radosc=op["--radosc"],
+    kod = KOD % dict(w=roz[0], h=roz[1], strefy=", ".join('"%s"' % x for x in strefy), strefa=strefa, plac="true" if fl["--plac"] else "false", okno="true" if fl["--okno"] else "false", t=op["--t"], radosc=op["--radosc"],
                      kam=", ".join(cams), kot="false" if fl["--bezkota"] else "true", nastroj=op["--nastroj"])
     tmp = tempfile.mkdtemp(prefix="c11_strefa_")
     p, d = os.path.join(tmp, "g.luau"), os.path.join(tmp, "g.txt")

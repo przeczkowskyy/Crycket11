@@ -1,0 +1,51 @@
+-- ekran ładowania w czterech formatach i kolejne chwile: klocki, duże piksele, składanie obrazu, środek, koniec i rozsuwanie muru
+local ruch, wczytana = sygnal(), false
+local pobieranie = 0.5 -- ile sekund trwa jeden obrazek; nil: nic się nie pobiera
+uslugi.RunService, uslugi.ReplicatedFirst = { RenderStepped = ruch }, { RemoveDefaultLoadingScreen = function() end }
+uslugi.ContentProvider = { PreloadAsync = function(_, l, f)
+	task.wait(if l[1].Name == "Start0" then 0.1 else pobieranie or 0.1)
+	f("", if pobieranie then "AssetFetchStatus.Success" else "AssetFetchStatus.Failure")
+end }
+game.IsLoaded = function() return wczytana end
+GM.GetAttributeChangedSignal = function() return sygnal() end
+local Random = { new = function() return { NextInteger = function() return 3 end } end }
+local function skrypt()
+--@plik zrodla/pierwsze/Wczytywanie.client.luau
+end
+local function graj(sek) for _ = 1, math.floor(sek * 60 + 0.5) do czas(1 / 60) ruch:Fire(1 / 60) end end
+local function foto(n) zrzut(n, { PG:FindFirstChild("Wczytywanie"), PG:FindFirstChild("WczytywanieNapisy") }) end
+local function rowne(a, b, co) if a ~= b then error(co .. ": jest " .. tostring(a) .. ", ma być " .. tostring(b), 2) end end
+local function ile() return tonumber(PG.WczytywanieNapisy.Dol.Ile.Text:match("%d+")) end
+Interfejs.ekran("lobby")
+for _, e in { { "tel", 667, 375 }, { "ipad", 1024, 768 }, { "pc", 1920, 1080 }, { "szeroki", 2560, 1080 }, { "wciecie", 844, 390 } } do
+	ekran(e[2], e[3], e[2] < 1100)
+	wczytana = false
+	skrypt()
+	local G = PG.Wczytywanie
+	local p = 0
+	local function rosnie() rowne(ile() >= p, true, "postęp się nie cofa") p = ile() end
+	if e[1] == "tel" then graj(0.05) foto("1_klocki") end
+	graj(0.4) rosnie()
+	if e[1] == "tel" then foto("2_piksele") end
+	graj(0.35)
+	if e[1] == "tel" then foto("3_skladanie") end
+	wczytana = true
+	graj(1) rosnie()
+	G:SetAttribute("Krok", 0.6)
+	G:SetAttribute("Obrazki", 0.5)
+	graj(1.6) rosnie()
+	rowne(p < 100, true, "przed końcem nie ma 100%")
+	foto("4_" .. e[1])
+	G:SetAttribute("Koniec", true)
+	graj(0.02) rowne(ile(), 100, "koniec: 100%")
+	graj(0.22)
+	if e[1] ~= "wciecie" then foto("5_" .. e[1]) end
+	graj(0.5) rowne(PG:FindFirstChild("Wczytywanie"), nil, "ekran zniknął") rowne(PG:FindFirstChild("WczytywanieNapisy"), nil, "napisy zniknęły")
+end
+-- nic się nie pobrało, a gra się odzywa: ekran i tak się kończy
+pobieranie = nil
+ekran(1280, 720) wczytana = true skrypt() graj(3) foto("6_bez_obrazu") rowne(PG.Wczytywanie.Obraz.Start1.ImageTransparency, 1, "nieudany obrazek nie wychodzi na wierzch")
+PG.Wczytywanie:SetAttribute("Koniec", true) graj(0.25) foto("7_bez_obrazu") graj(0.6) rowne(PG:FindFirstChild("Wczytywanie"), nil, "koniec bez obrazu")
+-- gra się w ogóle nie odezwała
+skrypt() graj(59) rowne(PG:FindFirstChild("Wczytywanie") ~= nil, true, "jeszcze czeka") graj(3) rowne(PG:FindFirstChild("Wczytywanie"), nil, "po limicie znika")
+print("TEST OK")

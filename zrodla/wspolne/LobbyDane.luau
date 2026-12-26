@@ -32,8 +32,10 @@ D.GRANICE = { x0 = 3 - D.DZIEDZINIEC.x, x1 = D.DZIEDZINIEC.x - 3, z0 = D.Z[#D.Z]
 local function przod(cf, d) return (cf * CF(0, 0, -d)).Position end
 
 ---------------------------------------------------------------- sklepy: budynek 20 × 12, lada z przodu, krąg wejścia przed ladą; środek placu zostaje wolny
+-- Bramki i notatniki stoją symetrycznie po obu stronach drogi na łąkę. Bliżej ścian szyld GOALS wchodzi pod monety w lewym górnym rogu ekranu (Hud.luau): z kamery startowej
+-- ma zaczynać się na prawo od nich, a sklep ma się kończyć przed drogą (|x| = 14).
 D.SKLEPY = {}
-for id, w in { buty = { -60.2, -30.5, PI + 0.34 }, bramki = { -39.2, -36, PI + 0.13 }, notatniki = { 39.2, -36, PI - 0.13 } } do
+for id, w in { buty = { -60.2, -30.5, PI + 0.34 }, bramki = { -26, -37, PI + 0.2 }, notatniki = { 26, -37, PI - 0.2 } } do
 	local cf = CF(w[1], 0, w[2]) * KAT(0, w[3], 0)
 	D.SKLEPY[id] = {
 		cf = cf, szer = 20, gl = 12, -- budynek
@@ -41,13 +43,14 @@ for id, w in { buty = { -60.2, -30.5, PI + 0.34 }, bramki = { -39.2, -36, PI + 0
 		kasa = cf * CF(0, 0.65, -2.4), -- sprzedawca stoi za ladą; jego głowa jest ok. 5 studów wyżej
 	}
 end
+D.PRZESWIT = { x = 15, z = -37 } -- między sklepami przy drodze: tylko tędy widać z placu, co jest na łące
 D.POMNIK = CF(59.5, 0, -30.5) * KAT(0, PI - 0.34, 0) -- złoty kotek z piłką, na czwartym miejscu
 
----------------------------------------------------------------- klomby: po jednym z lewej i z prawej strony boiska, w przerwie między bramami dwóch skrajnych zagród (dokładnie za kotkiem przy bramie stoi kamera, a tam korona drzewa zasłaniałaby wszystko): kamienny krąg z drzewem, przed nim i za nim ławka
+---------------------------------------------------------------- klomby: po jednym z lewej i z prawej strony boiska, w przerwie między bramami dwóch skrajnych zagród: kamienny krąg z kwiatami, przed nim i za nim ławka. Nic wyższego od kotka: drzewa zasłaniały stąd skrajne zagrody (Paweł, 25.12.2026)
 D.KLOMBY = {}
 for i, x in { -1, 1 } do
 	local cf = CF(x * 78, 0, 14) * KAT(0, x * PI / 2, 0) -- przód (−Z) na środek placu
-	D.KLOMBY[i] = { cf = cf, r = 6, bruk = 12, lawki = { cf * CF(-9.5, 0, 0) * KAT(0, -PI / 2, 0), cf * CF(9.5, 0, 0) * KAT(0, PI / 2, 0) } } -- lawki: tyłem do drzewa
+	D.KLOMBY[i] = { cf = cf, r = 6, bruk = 12, lawki = { cf * CF(-9.5, 0, 0) * KAT(0, -PI / 2, 0), cf * CF(9.5, 0, 0) * KAT(0, PI / 2, 0) } } -- lawki: tyłem do kwiatów
 end
 
 ---------------------------------------------------------------- zagrody: cf to środek podłoża, −Z to wejście (na plac)
@@ -93,7 +96,8 @@ for i = 1, #D.ZAGRODY - 1 do -- między zagrodami latarnie i krzewy
 end
 for _, x in { -1, 1 } do
 	local function bok(x0, x1, z0, z1) pole(min(x * x0, x * x1), max(x * x0, x * x1), z0, z1) end
-	bok(28.2, 90, -66, -36) -- zieleń za sklepami: na łąkę wchodzi się tylko środkiem
+	bok(36.5, 90, -66, -36) -- zieleń obok sklepów i za nimi: na łąkę wchodzi się tylko środkiem
+	bok(17.6, 40, -66, -43.5)
 	bok(69, 90, -40, -18)
 	bok(70, D.DZIEDZINIEC.x + 9, -50, D.DZIEDZINIEC.z + 2.6) -- ściany węższej części placu i to, co przy nich rośnie; róg dziedzińca
 	bok(D.GRANICE.x1, D.DZIEDZINIEC.x + 9, D.DZIEDZINIEC.z, D.TYL)
@@ -102,7 +106,7 @@ for _, x in { -1, 1 } do
 		local ost = nr == #D.Z
 		bok(P.wejscie[nr], P.x + 6, z + P.z1 - 0.45, z + P.z1 + 0.45) -- płot z tyłu murawy
 		if ost then
-			bok(0, P.x + 6, z - 60, z + P.z0 + 0.45) -- za candy nie ma już nic
+			bok(0, P.x + 6, z - 60, z + P.z0 + 0.45) -- za ostatnim pasem nie ma już nic
 		else
 			bok(G.x - 0.5, J.x - J.szer / 2, z + P.z0 - 0.45, z + P.z0 + 0.45) -- płot przy linii bramki, po obu stronach przejścia
 			bok(J.x + J.szer / 2, P.x + 6, z + P.z0 - 0.45, z + P.z0 + 0.45)

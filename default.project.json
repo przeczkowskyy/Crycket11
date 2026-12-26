@@ -23,6 +23,10 @@
         "Technology": "Future"
       }
     },
+    "ReplicatedFirst": {
+      "$className": "ReplicatedFirst",
+      "Pierwsze": { "$path": "zrodla/pierwsze" }
+    },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "Pojedynek": { "$path": "zrodla/pojedynek" },

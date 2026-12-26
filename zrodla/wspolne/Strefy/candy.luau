@@ -1,5 +1,5 @@
 --!optimize 2
--- PAS 3, CANDY Z KLOCKÓW: ostatni pas i koniec świata. Z daleka poznaje się go po tęczy; za bramką stoi zamek z tortu, a pilnują go dwa kocie pierniczki.
+-- PAS 3, CANDY Z KLOCKÓW. Z daleka poznaje się go po tęczy, która stoi nad końcem pasa jak brama; w lewym dalekim rogu jest zamek z tortu, a pilnują go dwa kocie pierniczki.
 -- Wejście to dwa łuki z laskami w pasy, a nad szyldem wielki pączek i babeczki. Różowa jest tylko murawa: ziemia i doły są fioletowe, płot, wata i galaretki miętowe, a ławki z piernika.
 local C = require(script.Parent.Czesci)
 local Swiat = require(script.Parent.Parent.Swiat)
@@ -20,8 +20,9 @@ local st = {
 	trybuna = { S.piernik, S.wafel },
 	sciezka = { S.malina, S.roz }, szyld = { y = 13.2, z = -3, rama = S.lila, rama2 = S.zloto },
 }
+local ZX, ZZ = -51, -34 -- tu stoi zamek
 function st.pole(x, z) -- przed tortem plac z płytek lukrowych
-	return if z < -54 and max(abs(x) / 1.7, abs(z + 65)) < 13 then "plac" else "ziemia"
+	return if (x - ZX - 5) ^ 2 + (z - ZZ - 4) ^ 2 < 19 ^ 2 and x < -31 then "plac" else "ziemia"
 end
 function st.slupek(z, q, i) -- cukrowa laska z żelkiem
 	kostka(z, "biel", V3(0, 0.95, q), V3(0.8, 1.9, 0.8))
@@ -184,7 +185,7 @@ local function cukierek(z, a, b)
 	for _, s in { -1, 1 } do z:pret(b, V3(s * 1.15, 1.1, 0), V3(0.7, 2.1, 2.1)):pret(b, V3(s * 1.85, 1.1, 0), V3(0.7, 0.7, 0.7)):pret(a, V3(s * 2.6, 1.1, 0), V3(0.8, 1.8, 1.4)) end
 end
 
----------------------------------------------------------------- koniec świata: zamek z tortu, tęcza, latające wyspy
+---------------------------------------------------------------- znaki pasa: zamek z tortu, tęcza, latające wyspy
 local function kapie(x, q, od) return od - 3 * floor(1 + 1.99 * los(floor(x), floor(q), 7)) end -- dokąd spływa lukier w tej kolumnie
 local function zamek(z) -- 28 × 20 u dołu, wys. 25, przód w −Z
 	local function pietro(a, b, sciete, y0, y1, kol, luk)
@@ -213,7 +214,7 @@ local function wieza_boczna(z) -- laska w pasy z lodowym dachem, wys. 26
 	z:pret(S.zloto, V3(0, 25.4, 0), V3(1.4, 1.4, 1.4))
 end
 local TECZA = { S.malina, S.pomar, S.zloto, S.limonka, S.niebo, S.jagoda }
-local function tecza(z) -- promień 17 pól, środek w zerze, tylko góra; stawiana dużo większa, rozciągnięta na boki
+local function tecza(z) -- promień 17 pól, środek w zerze, tylko góra; stawiana dużo większa, rozciągnięta na boki (na ziemi od 74 do 112 studów od środka)
 	z:bryla(function(x, y)
 		local h = (floor(y / 3) + 0.5) * 1.125
 		local r = 17 - sqrt(x * x + h * h)
@@ -267,27 +268,31 @@ function st.buduj(c)
 	local function galaretka(x, z, sk, i) daj("galaretka" .. (i % 3 + 1), x, z, { sk = sk, kat = i * 0.7, cien = 3 }) end
 	local function lizak(n, x, z, sk, kat, y) daj("lizak_" .. n, x, z, { sk = sk, y = y, kat = kat, cien = if y then nil else 1.6, wys = L1 }) end
 
-	-- koniec świata
-	Swiat.zaslona(k.daj("zamek", CF(0, 0, -67) * KAT(0, pi, 0)).cz, { { V3(-13, 0, -77 + zl), V3(13, 20, -58 + zl) } })
-	c.cien(0, -67, 12, 8, 6, 0.42)
+	-- zamek z tortu: znak pasa, stoi w lewym dalekim rogu przodem do boiska (droga na następny pas idzie po bokach bramki); pilnują go dwa pierniczki
+	local zam = CF(ZX, 0, ZZ) * KAT(0, math.atan2(ZX, ZZ - 14), 0)
+	Swiat.zaslona(k.daj("zamek", zam, 1.1).cz, { { V3(ZX - 16, 0, ZZ - 16 + zl), V3(ZX + 16, 14, ZZ + 16 + zl) }, { V3(ZX - 9, 14, ZZ - 9 + zl), V3(ZX + 9, 27, ZZ + 9 + zl) } })
+	c.cien(ZX, ZZ, 12, 12, 6, 0.42)
 	for _, x in { -1, 1 } do
-		daj("wiezaBok", x * 17.5, -69, { cien = 5, wys = { 4, 25, 0, 25 } })
-		daj("piernik", x * 21.5, -58.6, { sk = 1.35, kat = pi + x * 0.22, cien = 3.4, wys = { 4.5, 10, 0, 10 } })
-		k.daj("wieza", CF(x * (c.LD.HX + 1), 0, c.LD.KONIEC - 1))
-		lizak(if x > 0 then "r" else "l", x * 30, -65, 1.5, pi + x * 0.2)
-		lizak(if x > 0 then "n" else "r", x * 36, -47, 1.25, pi + x * 0.5)
-		lizak(if x > 0 then "l" else "n", x * 62, -60, 1.6, pi + x * 0.4)
-		daj(if x > 0 then "wata_m" else "wata_n", x * 40.5, -60, { sk = 1.05, cien = 4, wys = W1 })
-		daj(if x > 0 then "wata_l" else "wata_r", x * 50, -70, { sk = 1.25, kat = 1.6, cien = 4, wys = W1 })
-		daj(if x > 0 then "lody1" else "lody2", x * 48.5, -47, { sk = 1.05, cien = 4, kat = x, wys = W1 })
-		for i, q in { { 32.4, -53, 1 }, { 42.5, -40, 1.05 }, { 57, -51, 1.2 } } do galaretka(x * q[1], q[2], q[3], i + (if x > 0 then 1 else 0)) end
-		for i, q in { { 12.6, -55, 1 }, { 31, -45.5, 1.1 }, { 35, -41, 0.9 }, { 66, -46, 1.4 } } do zel("mis", x * q[1], q[2], q[3], i + (if x > 0 then 2 else 0), nil, pi + x * 0.45) end
-		for i, q in { { 26.4, -54.4 }, { 30.4, -33 }, { 37, -35 } } do daj(if i % 2 == 0 then "makaronik1" else "makaronik2", x * q[1], q[2], { sk = 0.8, cien = 1.8, male = true }) end
+		local p = (zam * CF(9 * x, 0, -13)).Position
+		daj("piernik", p.X, p.Z, { sk = 1.15, kat = math.atan2(p.X, p.Z - 14) + 0.2 * x, cien = 3.2, wys = { 3.8, 9, 0, 9 } })
 	end
-	c.C.sciana(c, V3(-c.LD.HX, 0, c.LD.KONIEC), V3(c.LD.HX, 0, c.LD.KONIEC), pi)
-	c.C.boki(c, c.LD.KONIEC, c.LD.DO)
-	k.daj("tecza", CF(0, -40, -200), V3(4.1, 3.7, 3)) -- znak całej gry: cały łuk widać już z łąki, a na candy ramiona wyrastają po bokach zamku
-	for i, q in { { -24, 25, -92, 1.8 }, { 22, 30, -94, 2.2 }, { -11, 33, -98, 1.5 }, { 32, 20, -90, 1.4 }, { 7, 38, -100, 1.8 } } do -- błyski pod tęczą
+	-- prawy daleki róg: dwie wieże z lasek w pasy, przy nich lody, lizaki i wata
+	for _, q in { { 63, -44, 1.05 }, { 47, -48, 0.85 } } do daj("wiezaBok", q[1], q[2], { sk = q[3], cien = 5, wys = { 4, 25, 0, 25 } }) end
+	daj("lody1", 55, -35, { sk = 1.05, cien = 4, kat = 1, wys = W1 })
+	daj("wata_r", 66, -26, { sk = 1.1, cien = 4, kat = 0.8, wys = W1 })
+	daj("wata_m", 38, -45.5, { sk = 0.95, cien = 4, wys = W1 })
+	lizak("n", 46, -33, 1.15, pi + 0.5)
+	lizak("l", 57, -51, 1.3, pi + 0.4)
+	for i, q in { { 40.5, -37, 1.05 }, { 62, -34, 1.1 } } do galaretka(q[1], q[2], q[3], i) end
+	for i, q in { { 51, -41, 1.3 }, { 43, -27, 1.1 }, { 69, -36, 1.4 }, { -34, -20, 1.2 }, { -68, -49, 1.3 }, { -70, -17, 1.2 } } do zel("mis", q[1], q[2], q[3], i, nil, pi + (if q[1] > 0 then 0.6 else -0.6)) end
+	for _, x in { -1, 1 } do
+		lizak(if x > 0 then "r" else "l", x * 32.6, -48.5, 1.25, pi + x * 0.35) -- po bokach drogi pod łuki
+		for i, q in { { 31, -45, 1 }, { 30.8, -38.6, 0.9 } } do zel("mis", x * q[1], q[2], q[3], i + (if x > 0 then 2 else 0), nil, pi + x * 0.45) end
+		for i, q in { { 30.4, -33 }, { 34.5, -41 }, { 36, -34 } } do daj(if i % 2 == 0 then "makaronik1" else "makaronik2", x * q[1], q[2], { sk = 0.8, cien = 1.8, male = true }) end
+	end
+	-- tęcza: brama z pasa na pas, nogi stoją za ścianami. Widać ją już z łąki
+	k.daj("tecza", CF(0, 0, -49.5), V3(3.3, 1.1, 1.3))
+	for i, q in { { -24, 18, -47, 1.1 }, { 22, 20, -46, 1.3 }, { -9, 21.5, -46, 0.9 }, { 37, 15, -46, 0.9 }, { 7, 17, -47, 1 } } do -- błyski pod tęczą
 		local cf = CF(q[1], q[2], q[3])
 		c.rusza(k.daj("krzyzyk", cf, q[4]), function(t) return cf * CF(0, 0.8 * sin(t * 0.9 + i * 1.7), 0) * KAT(0, t * 0.5 + i, 0) end)
 	end
@@ -312,13 +317,10 @@ function st.buduj(c)
 
 	-- przy wejściu i wzdłuż płotu: niskie słodycze
 	for _, x in { -1, 1 } do
-		daj("piernik", x * 40.5, -29, { sk = 1.1, kat = if x > 0 then pi - 0.8 else pi + 0.8, cien = 3, wys = { 3.6, 8, 0, 8 } })
-		lizak(if x > 0 then "n" else "l", x * 46, -34, 1.05, pi - x * 0.5)
-		daj(if x > 0 then "wata_r" else "wata_m", x * 58, -33, { sk = 1.15, cien = 4, kat = 0.8, wys = W1 })
 		daj("babeczka", x * 38, 62.5, { sk = 0.9, cien = 2.4 })
 		daj("cukierek" .. (if x > 0 then 1 else 2), x * 34, 52, { sk = 1.1, kat = x * 0.5, cien = 2, male = true })
 		galaretka(x * 31.8, 65.8, 0.85, if x > 0 then 1 else 3)
-		galaretka(x * 47, -22, 1, 2)
+		if x > 0 then galaretka(50, -21, 1, 2) end
 		for i, q in { { 45, 66.5, 1.3 }, { 31.4, 48, 0.9 }, { 34.6, 58.6, 1 } } do zel("mis", x * q[1], q[2], q[3], i + (if x > 0 then 1 else 3), nil, pi - x * 0.4) end
 		for i = 0, 8 do -- między płotem a trybuną
 			local z = -24 + i * 9 + 1.5 * los(i, x, 3)
@@ -327,15 +329,15 @@ function st.buduj(c)
 	end
 
 	-- dookoła: latające wyspy, dalekie pagórki, wielkie lody i lizaki za ścianami, chmury
-	for i, q in { { -104, 16, 22, 1.5 }, { 108, 20, -6, 1.6 }, { -74, 26, -112, 1.4 }, { 78, 22, -116, 1.5 }, { -150, 42, -52, 2 }, { 160, 44, 44, 2 } } do
+	for i, q in { { -104, 16, 22, 1.5 }, { 108, 20, -6, 1.6 }, { -136, 32, -12, 1.4 }, { 134, 34, -36, 1.5 }, { -150, 42, -52, 2 }, { 160, 44, 44, 2 } } do
 		local cf, sk = CF(q[1], q[2], q[3]), q[4]
 		k.daj("wyspa", cf * KAT(0, i * pi / 2, 0), sk)
 		k.daj(({ "wata_r", "wata_n", "wata_l" })[i % 3 + 1], cf * CF(-3 * sk, 0, sk), sk * 0.9)
 		k.daj(({ "lizak_n", "lizak_l", "lizak_r" })[i % 3 + 1], cf * CF(4 * sk, 0, 0) * KAT(0, if q[1] > 0 then -0.9 else 0.9, 0), sk * 0.75)
 	end
-	c.C.pagorki(c, { { -122, 48, 46, 16, G1 }, { 122, -44, 46, 17, G2 }, { -205, -40, 88, 38, G2 }, { 212, 24, 88, 40, { "puch_n" } } })
+	c.C.pagorki(c, { { -122, 48, 46, 16, G1 }, { 122, -44, 46, 17, G2 }, { -205, 16, 88, 38, G2 }, { 212, 24, 88, 40, { "puch_n" } } })
 	k.daj("lody1", CF(118, 14, 44) * KAT(0, 0.5, 0), 2.4)
 	k.daj("lody2", CF(-120, 12, -28), 2.4)
-	c.C.chmury(c, { { -150, 60, 40, 2.6 }, { 150, 70, -60, 2.8 }, { -86, 58, -170, 2.6 }, { -40, -14, -150, 3 }, { 46, -14, -154, 3 } }, RGB(250, 236, 255))
+	c.C.chmury(c, { { -150, 60, 40, 2.6 }, { 150, 70, -40, 2.8 }, { -92, 62, -36, 2.4 } }, RGB(250, 236, 255))
 end
 return st

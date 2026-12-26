@@ -1,11 +1,12 @@
 --!optimize 2
--- CZĘŚCI BOISKA Z KLOCKÓW, wspólne dla trzech stref: ziemia, murawa z liniami, płot, trybuny z kotami, ściany, szyldy, wejście pod łukami, a do wyboru drzewa,
+-- CZĘŚCI BOISKA Z KLOCKÓW, wspólne dla wszystkich stref: ziemia, murawa z liniami, płot, trybuny z kotami, ściany, szyldy, wejście pod łukami, a do wyboru drzewa,
 -- krzaki, kwiaty, chmury i dalekie pagórki. Strefa (Strefy/<id>.luau) daje tylko barwy i kilka swoich brył; pełny opis pliku strefy jest na górze Boisko.luau.
 -- Każdy wzór rysuje funkcja f(z), gdzie z to powierzchnia z Mieszanka.luau (z:klocek, z:bryla, z:pret, z:mozaika, z:obszar…), a S = Mi.B to barwy ze skórą z atlasu strefy.
 --   C.napis("CANDY") → wiersze mozaiki;  C.szyld(z, cf, "CANDY", { m, rama, tlo, zapas }) → szerokość, wysokość (tablica w ramce, przód w −Z, środek w cf)
 --   C.kwiatek(z, barwa, środek, cf, m), C.drzewo(z, "zwykle" | "igla" | "kula", op), C.krzak(z, dół, góra, n), C.wysoki_kwiat(z, łodyga, płatki, środek)
 --   C.pudlo(z, { przod, bok, gora }, x0, x1, y0, y1, z0, z1): skrzynka z obrazków atlasu, 10 trójkątów
 --   C.sciana(c, a, b, kat): prosty odcinek ściany ze wzorów mur1 i mur2;  C.chmury(c, lista, barwa), C.pagorki(c, lista)
+-- Koniec świata za ostatnim pasem (ściana na z = LD.KONIEC, boki i dwie wieżyczki) stawia C.koniec; strefa może go postawić sama w st.buduj, gdy c.ostatni.
 local D = require(script.Parent.Parent.BoiskoDane)
 local LD = require(script.Parent.Parent.LobbyDane)
 local Swiat = require(script.Parent.Parent.Swiat)
@@ -36,7 +37,7 @@ local LITERY = {
 	S = ".#####|##....|##....|.####.|....##|....##|#####.", T = "######|..##..|..##..|..##..|..##..|..##..|..##..", U = "##..##|##..##|##..##|##..##|##..##|##..##|.####.",
 	V = "##..##|##..##|##..##|##..##|##..##|.####.|..##..", W = "##...##|##...##|##...##|##.#.##|#######|###.###|##...##", X = "##..##|##..##|.####.|..##..|.####.|##..##|##..##",
 	Y = "##..##|##..##|##..##|.####.|..##..|..##..|..##..", Z = "######|....##|...##.|..##..|.##...|##....|######",
-	["0"] = ".####.|##..##|##..##|##..##|##..##|##..##|.####.", ["1"] = ".##.|###.|.##.|.##.|.##.|.##.|####", ["2"] = "#####.|....##|....##|.####.|##....|##....|######",
+	["0"] = ".####.|##..##|##..##|##..##|##..##|##..##|.####.", ["1"] = ".##.|###.|.##.|.##.|.##.|.##.|####", ["2"] = ".####.|##..##|....##|.####.|##....|##....|######",
 	["3"] = "#####.|....##|....##|..###.|....##|....##|#####.", ["4"] = "##..##|##..##|##..##|######|....##|....##|....##", ["5"] = "######|##....|##....|#####.|....##|....##|#####.",
 	["6"] = ".####.|##....|##....|#####.|##..##|##..##|.####.", ["7"] = "######|....##|....##|...##.|..##..|..##..|..##..", ["8"] = ".####.|##..##|##..##|.####.|##..##|##..##|.####.",
 	["9"] = ".####.|##..##|##..##|.#####|....##|....##|.####.", ["&"] = ".##...|####..|####..|.##...|####.#|##.##.|.###.#", ["."] = "..|..|..|..|..|##|##", ["-"] = "....|....|....|####|....|....|....", [" "] = "...|...|...|...|...|...|...",
@@ -246,6 +247,7 @@ end
 
 ---------------------------------------------------------------- ściany korytarza: odcinki mur1 i mur2 na przemian; gdy kamera wyjdzie za ścianę, odcinek na linii do kotka robi się przezroczysty
 function C.sciana(c, a, b, kat)
+	if a.Z < LD.DO and a.Z == b.Z then c.maKoniec = true end -- ściana w poprzek za pasem: strefa sama zamyka świat
 	local d = b - a
 	local n, wzdluzX = max(1, math.round(d.Magnitude / MUR)), abs(d.X) > abs(d.Z)
 	for i = 1, n do
@@ -304,6 +306,21 @@ local function wejscie(c)
 	end
 end
 
+---------------------------------------------------------------- zapora na końcu pasa: stoi w obu przejściach tylko wtedy, gdy następny pas jeszcze się buduje (pokazuje ją i chowa Swiat.luau, tam też jest granica)
+local function zapora(c)
+	local k, st = c.k, c.st
+	c.b("zapora", function(z) -- szer. 15,7: między płotem podwórka a płotem boiska, bez wspólnych ścianek ze słupkami (migotałyby)
+		for _, x in { -7.2, 0, 7.2 } do z:pret(st.biel, V3(x, 1.7, 0), V3(1, 3.4, 1)):pret(st.flaga, V3(x, 3.6, 0), V3(1.3, 0.4, 1.3)) end
+		for i = 0, 7 do for e, y in { 1.1, 2.5 } do z:pret(if (i + e) % 2 == 0 then st.flaga else st.biel, V3(-6.65 + 1.9 * i, y, -0.3), V3(1.9, 0.8, 0.5)) end end
+		for _, x in { -5.4, 5.4 } do z:pret(st.biel, V3(x, 4, 0.2), V3(0.6, 3, 0.6)) end
+		C.szyld(z, CF(0, 6.3, 0), "LOADING", { m = 0.3, rama = st.flaga, bezWyp = true })
+	end, { cien = { 0.9, 1, 2 }, rozrzut = 0 })
+	c.zapora = {}
+	for _, x in { -1, 1 } do
+		for _, p in k.daj("zapora", CF(x * 18.6, 0, LD.DO + 2.6) * KAT(0, pi, 0)).cz do table.insert(c.zapora, p) end
+	end
+end
+
 ---------------------------------------------------------------- ziemia dookoła murawy: pola co 4 study, cień rzeczy leży na niej schodkami po 1 studzie, bez żadnych przezroczystych plam
 local function cien(x, z, lista)
 	local j = 1
@@ -359,7 +376,13 @@ local function ziemia(c, z, x0, x1, z0, z1, y, brzeg) -- brzeg(x): dokąd sięga
 	end
 end
 local RZEDY = { { -54, -26 }, { -26, 2 }, { 2, 30 }, { 30, 58 } }
+local function koniecSwiata(c)
+	C.sciana(c, V3(-LD.HX, 0, LD.KONIEC), V3(LD.HX, 0, LD.KONIEC), pi)
+	C.boki(c, LD.KONIEC, LD.DO)
+	for _, x in { -1, 1 } do c.k.daj("wieza", CF(x * (LD.HX + 1), 0, LD.KONIEC - 1)) end
+end
 function C.koniec(c) -- na końcu, gdy strefa podała już wszystkie cienie
+	if c.ostatni and not c.maKoniec then koniecSwiata(c) end
 	local ile = 0
 	local function daj(x0, x1, z0, z1, y, brzeg)
 		ile += 1
@@ -446,6 +469,7 @@ function C.postaw(s, k, st)
 	C.boki(c, LD.DO, LD.OD)
 	for _, x in { -1, 1 } do k.daj("wieza", CF(x * (LD.HX + 1), 0, LD.OD)) end
 	if nr > 1 then wejscie(c) end
+	if not c.ostatni then zapora(c) end
 	return c
 end
 return C

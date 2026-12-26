@@ -10,7 +10,7 @@
 local O = {}
 local sin, cos, max, min, exp, abs, sqrt, pi = math.sin, math.cos, math.max, math.min, math.exp, math.abs, math.sqrt, math.pi
 
----------------------------------------------------------------- PARAMETRY (tu się stroi trudność; gracz bez butów biega 17, z najlepszymi 30,6)
+---------------------------------------------------------------- PARAMETRY (tu się stroi trudność; gracz bez butów biega 17, na candy wchodzi z ok. 24, na ocean 26, na wulkan 28, na kosmos 31, z najlepszymi butami 35,7)
 -- goni: szybkość pościgu; zachodzi: szybkość pozostałych; zasieg: z jakiej odległości zaczyna wślizg; wslizg: szybkość wślizgu; slizg: ile trwa (s)
 -- wyprzedza: 0 celuje w gracza tam, gdzie jest, 1 dokładnie tam, gdzie będzie; celuje: przez tyle z zapowiedzi jeszcze poprawia kierunek, potem jest on
 -- zamrożony (im bliżej 0,45, tym trudniej uciec); przerwa: spokój między wślizgami całej drużyny (s); lezy: ile leży po pudle (s)
@@ -222,14 +222,15 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma)
 end
 
 ---------------------------------------------------------------- WYGLĄD
--- futro i strój tych samych siatek co kotek gracza, w innych barwach; każda strefa ma swoją drużynę
+-- futro i strój tych samych siatek co kotek gracza, w innych barwach; każda strefa ma swoją drużynę, odciętą od barwy swojej murawy
+-- klucze: F28A2E futro, D9601C pręgi, 7A3410 ciemne pręgi, FFD9A6 pyszczek i brzuch, E88A78 łapki, FFF6E8 koszulka, F0544A jej paski, 3C5FD0 spodenki, FFF3DC ich lampas
 local FUTRO = {
 	trawa = { F28A2E = "9AA6BE", D9601C = "66738F", ["7A3410"] = "3A4460", FFD9A6 = "F1F3F8", E88A78 = "F0A3A8", FFF6E8 = "3D4A70", F0544A = "46C878", ["3C5FD0"] = "2B3452", FFF3DC = "46C878" },
 	pustynia = { F28A2E = "B98A62", D9601C = "8A5F40", ["7A3410"] = "4E3222", FFD9A6 = "F6E6CC", E88A78 = "EFA08C", FFF6E8 = "274B3D", F0544A = "5AD684", ["3C5FD0"] = "1C362D", FFF3DC = "F2C14E" },
 	candy = { F28A2E = "5B4C7C", D9601C = "3E3260", ["7A3410"] = "241B3E", FFD9A6 = "E9DDF6", E88A78 = "F29AC0", FFF6E8 = "F4EEFF", F0544A = "3FD69A", ["3C5FD0"] = "2F8F70", FFF3DC = "3FD69A" },
-	ocean = { F28A2E = "6FA8C4", D9601C = "46789C", ["7A3410"] = "1E3C58", FFD9A6 = "EAF8FA", E88A78 = "F2A596", FFF6E8 = "134E6E", F0544A = "FF8A6A", ["3C5FD0"] = "0D3650", FFF3DC = "FF8A6A" },
-	wulkan = { F28A2E = "4A4048", D9601C = "2E272E", ["7A3410"] = "171217", FFD9A6 = "D8C2B4", E88A78 = "E88468", FFF6E8 = "7A1E1C", F0544A = "FFA62E", ["3C5FD0"] = "4C1014", FFF3DC = "FFA62E" },
-	kosmos = { F28A2E = "8C7CC8", D9601C = "5E4E9E", ["7A3410"] = "2A1F5C", FFD9A6 = "ECE6FF", E88A78 = "F09AD0", FFF6E8 = "241A56", F0544A = "58E0FF", ["3C5FD0"] = "17103C", FFF3DC = "58E0FF" },
+	ocean = { F28A2E = "FF8E86", D9601C = "D8505E", ["7A3410"] = "7A2438", FFD9A6 = "FFF1E2", E88A78 = "C9485C", FFF6E8 = "F4F7FB", F0544A = "1E4A86", ["3C5FD0"] = "173A6A", FFF3DC = "F4F7FB" }, -- koralowe koty w marynarskim granacie i bieli: na turkusie widać je z daleka
+	wulkan = { F28A2E = "D9CFCB", D9601C = "FF8A2A", ["7A3410"] = "3A2A30", FFD9A6 = "FFF4EA", E88A78 = "E8705A", FFF6E8 = "3A2A30", F0544A = "FFB02E", ["3C5FD0"] = "A3221E", FFF3DC = "FFB02E" }, -- popielate, pręgi jak żar, węglowa koszulka kowala
+	kosmos = { F28A2E = "5CE0E8", D9601C = "2A9CC4", ["7A3410"] = "143C6E", FFD9A6 = "F0FFFF", E88A78 = "F09AD0", FFF6E8 = "F1F4FC", F0544A = "FF9A3A", ["3C5FD0"] = "2A2F78", FFF3DC = "FFD35A" }, -- błękitni kosmici w białym skafandrze: fiolet murawy ich nie gubi
 }
 local OPASKA, WEZEL = "2FB866", "1F8A4C"
 local function klocekDanych(siatka, ax, ay, az, bx, by, bz, barwa) -- prostopadłościan w zapisie DaneKota (tysięczne studa)

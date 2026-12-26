@@ -1,6 +1,7 @@
 --!optimize 2
--- BOISKO JEDNEGO PASA: składa pas z części, trzyma bramkę, piłkę i nastroje skilli. Rysuje klient. Wszystkie trzy pasy stoją naraz.
+-- BOISKO JEDNEGO PASA: składa pas z części, trzyma bramkę, piłkę i nastroje skilli. Rysuje klient. W świecie stoją naraz tylko pasy bliskie gracza (okno w Swiat.luau).
 --   local s = Boisko.nowe(workspace, "trawa")   -- oddaje klatki w czasie budowy; staje w miejscu swojego pasa (Swiat.pas(nr))
+--   Boisko.nowe(workspace, "trawa", { zmiana = f(cały) })   -- tak buduje gra: gotowy pas czeka poza światem, pokazuje i chowa go Swiat.ustaw; zmiana: właśnie stanął cały albo schodzi
 --   s:czynne(tak)                               -- piłka gracza i żywa siatka bramki; naraz tylko na jednym pasie
 --   s:ustaw(t, radosc), s:ustawPilke(p, obr), s:oddaj(tak), s:nastroj(rodzaj, skad, dokad), s:fala(r1, r2)
 --   s:pokaz(tak): chowa pas, s:usun(): zwalnia wszystko
@@ -14,7 +15,7 @@
 --      odmiany = { ziemia = { "piasek1", … } },          -- rodzaj pola → obrazki z atlasu, losowane
 --      pole = function(x, z) → rodzaj pola albo nil,     -- co leży na ziemi poza murawą (bez tej funkcji wszędzie „ziemia”)
 --      trybuna = { S.przód, S.siedzenie }, flaga = S.…, biel = S.biel,
---      sciezka = { RGB brzegu, RGB łapek }, szyld = { y, z, rama = S.…, rama2, tlo, szer, m } }   -- tylko pasy 2 i 3
+--      sciezka = { RGB brzegu, RGB łapek }, szyld = { y, z, rama = S.…, rama2, tlo, szer, m } }   -- wszystkie pasy oprócz łąki
 --    st.slupek(z, q, i), st.przeslo(z, q, dl)            -- płot wzdłuż Z: słupek na z = q, przęsło o środku q; najwyżej 2.5 studa
 --    st.mur(z, i)                                        -- odcinek ściany: 9 pól wzdłuż X, przód w −Z na z = 0, dwie odmiany i = 1, 2
 --    st.wieza(z), st.brama(z)                            -- wieżyczka na granicy pasów; łuk: nogi na x = ±6.7 (4 × 4 study), przód w −Z, szyldy dokłada Czesci
@@ -23,6 +24,8 @@
 --    Part.Color NIE działa na częściach z obrazkiem: każda odmiana barwy to osobny wzór ze skórą (pętla po S.…), nie barwa kopii.
 --    W nastrojach „noc” i „papier” cały pas dostaje inny obrazek, więc duże bryły rób ze skór (S.…): barwa spoza atlasu (mozaika, litery, RGB) zostaje na papierze kolorowa.
 -- 3. Podgląd: narzedzia/podglad/podglad_strefy.py <wynik.jpg> <strefa> wejscie strzal bok przejscie, potem --nastroj noc i papier.
+-- Pas zajmuje z od 72 do −54: wszystko, co stoi na ziemi, musi się w nim zmieścić, bo dalej zaczyna się następny. Rzeczy wyższe niż 20 studów widać z daleka
+-- (wchodzą do zarysu pasa, Swiat.luau), niższe pojawiają się dopiero, gdy gracz jest ok. 100 studów od pasa. Koniec świata za ostatnim pasem dostawia Czesci.koniec.
 -- UWAGA dla stref: kamera stoi ok. 25 za kotkiem i obraca się dowolnie, więc między z = 47 a łukami (z = 72) przy |x| < 28 nic nie może być wyższe niż płot (2.5).
 local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
 local L = require(Wspolne:WaitForChild("Klocki"))
@@ -70,7 +73,7 @@ local function postawZywa(s) -- żywa bramka na pasie s
 	for _, q in zywa.cz do q.p.CFrame = cf * q.cf end
 end
 
-function B.nowe(rodzic, strefa)
+function B.nowe(rodzic, strefa, okno)
 	local wpis = Katalog.wg.STREFY[strefa]
 	if not wpis then
 		warn("Boisko: brak strefy " .. tostring(strefa) .. ", stawiam candy")
@@ -93,7 +96,8 @@ function B.nowe(rodzic, strefa)
 		stare.dom:Destroy()
 		Swiat.sprzataj()
 	end
-	s.odlacz = { Swiat.dodaj({ cz = k.cz, cf = k.cf, uklad = uklad }) } -- od razu, bo świat może się przesunąć w trakcie budowy
+	local lista = { cz = k.cz, cf = k.cf, uklad = uklad }
+	s.odlacz = { Swiat.dodaj(lista) } -- od razu, bo świat może się przesunąć w trakcie budowy
 	niegotowe[id] = s
 	local ostatni = nr == #LD.Z
 	local z0 = if ostatni then LD.KONIEC - 4 else LD.DO
@@ -126,8 +130,13 @@ function B.nowe(rodzic, strefa)
 		if s.gra then postawZywa(s) end
 		if s.t then s:ustaw(s.t, s.radosc) end -- kibice i ruchome ozdoby w tej samej chwili ruchu, bez mrugnięcia
 	end))
+	if okno and nr > 1 then -- bez pobranego obrazka pas byłby szary; na łąkę czeka początek gry (Mieszanka.czekaj)
+		local od = os.clock()
+		while not Mieszanka.pobrany(st.Mi.OBRAZ) and os.clock() - od < 6 do task.wait() end
+	end
 	wszystkie[nr], niegotowe[id] = s, nil
-	dom.Parent = rodzic
+	s.lista = lista
+	table.insert(s.odlacz, Swiat.blok(nr, { dom = dom, rodzic = rodzic, lista = lista, poza = { [s.cien] = true }, zapora = c.zapora, zmiana = okno and okno.zmiana, okno = okno ~= nil }))
 	return s
 end
 function B:czynne(tak) -- na czynnym pasie gracz ma piłkę, a siatka ugina się od strzału
@@ -176,7 +185,7 @@ function B:oddaj(tak)
 	self.domBramki.Parent, self.pilka.m.Parent, self.cien.Parent = gdzie, gdzie, gdzie
 end
 -- NASTRÓJ: od kotka rozlewa się noc (albo papier u smoka), a po wyniku od bramki wracają zwykłe barwy. Boisko zostaje to samo.
--- Woła się tylko na czynnym pasie; przebarwia też pasy za bramką i niebo.
+-- Woła się tylko na czynnym pasie; przebarwia też to, co stoi za bramką, i niebo.
 local NASTROJE = {
 	noc = function(k) return Color3.new(0.030 + 0.30 * k.R, 0.024 + 0.25 * k.G, 0.085 + 0.50 * k.B) end,
 	papier = function(k)
@@ -196,9 +205,14 @@ function B:nastroj(rodzaj, skad, dokad) -- skad, dokad: punkty w świecie, z kt�
 	local f = NASTROJE[rodzaj]
 	for nr = self.nr, #LD.Z do
 		local s = wszystkie[nr]
-		if not s then continue end
+		if not s or not Swiat.stoi(nr, 1) then continue end
 		table.insert(self.grupy, s.barwy)
 		for _, b in s.barwy do
+			local q = s.lista.gdzie[b.p]
+			if q and not q.jest then -- tej porcji nie ma teraz w świecie
+				b.a = nil
+				continue
+			end
 			local p = b.p.Position
 			b.a, b.b = odl(p, skad), odl(p, dokad)
 			b.obraz = b.obraz or (if b.p:IsA("MeshPart") then b.p.TextureID else "")
@@ -231,7 +245,7 @@ end
 function B:ustaw(t, radosc)
 	self.t, self.radosc = t, radosc
 	local zl = LD.Z[self.nr]
-	if not self.jest or not Swiat.blisko(zl + LD.DO, zl + LD.OD) then return end
+	if not self.jest or not Swiat.stoi(self.nr) or not Swiat.blisko(zl + LD.DO, zl + LD.OD) then return end
 	local C = Swiat.pas(self.nr)
 	local cz, cf = {}, {}
 	for _, k in self.kibice do

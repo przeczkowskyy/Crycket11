@@ -21,7 +21,8 @@ import studio_mcp as SM
 
 PLIK = "Crycket11.rbxl"
 DRZEWA = [("game.ReplicatedStorage", "Pojedynek", "zrodla/pojedynek"), ("game.ReplicatedStorage", "Crycket", "zrodla/wspolne"),
-          ("game.ServerScriptService", "Serwer", "zrodla/serwer"), ("game.StarterPlayer.StarterPlayerScripts", "Gra", "zrodla/klient")]
+          ("game.ServerScriptService", "Serwer", "zrodla/serwer"), ("game.StarterPlayer.StarterPlayerScripts", "Gra", "zrodla/klient"),
+          ("game.ReplicatedFirst", "Pierwsze", "zrodla/pierwsze")]
 
 
 def rodzaj(f):

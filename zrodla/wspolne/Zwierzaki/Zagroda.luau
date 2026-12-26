@@ -6,7 +6,7 @@
 -- Przy małej liczbie najczęściej stają w pasie, który widać z placu między słupami bramy. Przy tylnym płotku stoją miska, piłka i legowisko: tam nie wchodzą.
 -- Zwierzaki to koła na płaskiej ziemi: odpychają się od siebie i nie dotykają płotka.
 -- Napisy z zarobkiem nad głowami robi Zarobki.luau.
--- Koszt: zagroda poza kadrem nie liczy się wcale, dalsza liczy się rzadziej, a z innego pasa jest schowana. Świat jeździ (Swiat.kotwicz),
+-- Koszt: zagroda poza kadrem nie liczy się wcale, dalsza liczy się rzadziej, a z innego pasa (gdy głąb placu nie stoi w świecie) jest schowana. Świat jeździ (Swiat.kotwicz),
 -- więc miejsce zagrody bierze się co klatkę ze Swiat.lobby(), a zwierzaki, których akurat nikt nie liczy, przesuwa Swiat.
 local Zwierzaki = require(script.Parent)
 local Zarobki = require(script.Parent:WaitForChild("Zarobki"))
@@ -217,7 +217,8 @@ function G:ustaw(t, dt)
 	local cf = self.Swiat.lobby() * self.miejsce
 	local od = kam.CFrame:PointToObjectSpace(cf.Position)
 	local d = od.Magnitude
-	if d > CHOWA or (self.schowana and d > WRACA) then
+	local plac = self.Swiat.bloki[0]
+	if d > CHOWA or (self.schowana and d > WRACA) or (plac and plac.stoi < 3) then
 		if not self.schowana then self.schowana, self.dom.Parent = true, nil end
 		return
 	elseif self.schowana then

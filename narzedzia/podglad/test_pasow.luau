@@ -1,0 +1,308 @@
+-- Test okna świata (Swiat.luau) poza Studio. Uruchamia go pasy_test.py: skleja namiastkę API, zegar i wątki z test_kapsuly.luau, moduły gry, ten plik,
+-- a w miejsca --#GRA …#-- wkleja prawdziwe kawałki klient/init.client.luau (budowanie pasów, granice, bramkarze sąsiednich pasów).
+local function mod(sc) return require(wezel(sc)) end
+MOD["RS/Crycket/Skladanka"] = function() return { jest = function() return true end, dane = function() return mod("RS/DaneKota") end } end
+DRZEWO["RS/Crycket/Skladanka"] = true
+local Dane, Katalog, Wzory, Swiat, LobbyDane, Postac = mod("RS/Crycket/BoiskoDane"), mod("RS/Crycket/Katalog"), mod("RS/Crycket/Wzory"), mod("RS/Crycket/Swiat"), mod("RS/Crycket/LobbyDane"), mod("RS/Crycket/Postac")
+local Mieszanka, Skladanka, Obroncy = mod("RS/Crycket/Mieszanka"), mod("RS/Crycket/Skladanka"), mod("RS/Obroncy")
+local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
+local sin, cos, pi, min, max, abs, exp = math.sin, math.cos, math.pi, math.min, math.max, math.abs, math.exp
+local ZERO, Y, Z, PLASKO = Vector3.zero, Vector3.yAxis, Vector3.zAxis, V3(1, 0, 1)
+function Mieszanka.pobrany() return true end
+local BLEDY, KL = 0, 1 / 20 -- słaby telefon: 20 klatek na sekundę
+local function sprawdz(ok, co, ...)
+	if ok then return end
+	BLEDY += 1
+	if BLEDY <= 25 then print("BLAD: " .. co, ...) end
+end
+
+---------------------------------------------------------------- to, czego kawałki gry używają dookoła siebie
+local function nic() end
+local niby = setmetatable({}, { __index = function() return nic end })
+local st = {}
+local moc = 0 -- do którego bramkarza gracz ma dość siły
+Wzory = setmetatable({ czyGol = function(_, s) return s.nr <= moc end }, { __index = Wzory })
+local g = { tryb = "lobby", t = 0, p = LobbyDane.START, v = ZERO, kat = 0, nr = 0, pp = Dane.PILKA, obr = CF(), wejscie = 0 }
+local lobby, aura, hud, Stan, Otwieranie = nil, niby, niby, niby, {}
+local Interfejs = setmetatable({ proba = niby }, { __index = function() return nic end })
+local Skille = { STREFY = setmetatable({}, { __index = function() return {} end }) }
+local B, Kamera, para = {}, niby, nil
+local pola, koty = {}, {}
+local boisko, obroncy, bramkarz
+local proba, czeka, gotowa
+local stopTrening, schowajNotes = nic, nic
+local Boisko, Lobby = mod("RS/Crycket/Boisko"), mod("RS/Crycket/Lobby")
+local function klucz() return nil end
+local function przesuniecie() return V3(0, 0, if g.nr > 0 then Swiat.Z[g.nr] else 0) end
+local function kot(_, id)
+	koty[id] = koty[id] or Postac.nowa(mod("RS/DaneBramkarza/" .. id), nil, true)
+	return koty[id]
+end
+local function pewnie(co, f)
+	local ok, w = pcall(f)
+	if not ok then error(co .. ": " .. tostring(w)) end
+	return w
+end
+--#GRA brakuje#--
+--#GRA pasy#--
+--#GRA lobby#--
+--#GRA sasiedzi#--
+
+---------------------------------------------------------------- liczenie
+local cam = workspace.CurrentCamera
+cam.FieldOfView = 50
+local function wSwiecie(p) return p:IsDescendantOf(workspace) end
+local function licz() -- → części, trójkąty mapy (bez kotków) i spis pasów, które stoją
+	local n, tr, jakie = 0, 0, {}
+	for nr = 0, #Katalog.STREFY do
+		local b = Swiat.bloki[nr]
+		if not b then continue end
+		local ile = 0
+		for _, p in b.lista.cz do
+			if wSwiecie(p) then
+				local e = rawget(p, "_em")
+				ile += 1
+				tr += if e then #e.em.t else 12
+			end
+		end
+		n += ile
+		if ile > 0 then table.insert(jakie, (if nr == 0 then "plac" else Katalog.STREFY[nr].id) .. (if b.stoi == 1 then " (zarys)" elseif b.stoi == 2 and nr == 0 then " bez zagród" else "")) end
+	end
+	return n, tr, table.concat(jakie, ", ")
+end
+local function zostalo() return #workspace:GetDescendants() end
+local najRuch, porcje, najCzesci, najTroj = 0, 0, 0, 0
+local bylo = {} -- [porcja] = była w świecie
+local KLATEK, OD, czasy = 0, prawdziwyZegar(), {}
+local spokojnie = false -- gracz idzie na nogach, więc na klatkę wchodzi najwyżej jedna porcja
+local function klatka(dt, stoj)
+	KLATEK += 1
+	if prawdziwyZegar() - OD > 80 then error(("test trwa za długo: %d klatek, kotek na pasie %d, z = %.0f"):format(KLATEK, g.nr, g.p.Z), 0) end
+	g.t += dt
+	local stare = g.p
+	local gr, stop = Swiat.wypchnij(g.p + g.v * dt + przesuniecie(), 1.3)
+	g.p = (gr - przesuniecie()) * PLASKO
+	pilnujGranic(stare)
+	local p = g.p + przesuniecie()
+	cam.CFrame = Swiat.lobby() * CFrame.lookAt(p + V3(0, 12, 24), p + V3(0, 4.2, 0))
+	if g.nr > 0 then krokBramkarza(pola[g.nr], dt, g.pp) end
+	pozostalePasy(dt)
+	if g.nr <= 1 then lobby:ustaw(g.t, dt, { gracz = p }) end
+	local t0 = prawdziwyZegar()
+	Swiat.ustaw(p, dt, stoj)
+	table.insert(czasy, prawdziwyZegar() - t0)
+	local ruch, ile = 0, 0
+	for nr, b in Swiat.bloki do
+		for _, q in b.porcje do
+			if (bylo[q] == true) ~= q.jest then
+				bylo[q] = q.jest
+				ruch += max(1, #q.i)
+				ile += 1
+			end
+			sprawdz(q.jest == (q.f.Parent ~= nil), "porcja nie zgadza się z tym, co jest w świecie", nr)
+		end
+		local s = pola[nr]
+		if s then
+			sprawdz(wSwiecie(s.kot.dom) == (b.stoi == 2), "bramkarz stoi bez swojego pasa albo pas bez bramkarza", nr, b.stoi)
+			sprawdz(wSwiecie(s.obroncy.dom) == (b.stoi == 2), "obrońcy stoją bez swojego pasa albo pas bez nich", nr, b.stoi)
+		end
+	end
+	if spokojnie then
+		najRuch, porcje = max(najRuch, ruch), max(porcje, ile)
+		sprawdz(Swiat.stoi(g.nr), "kotek stoi na pasie, którego nie ma", g.nr, p)
+	end
+	tik(dt)
+	return stop
+end
+local function uspokoj(ile) for _ = 1, ile or 40 do klatka(KL) end end
+-- droga przez wszystkie pasy: plac → przejście obok bramki → następny pas; każdy punkt w układzie lobby
+local DROGA = { V3(0, 0, -30), V3(12, 0, -50) }
+for nr, z in Swiat.Z do
+	for _, q in { { if nr == 1 then 12 else 18, 66 }, { 12, 40 }, { 18, -29 }, { 18, -47 } } do if nr < #Swiat.Z or q[2] > -30 then table.insert(DROGA, V3(q[1], 0, z + q[2])) end end
+end
+local PRED = 34 -- szybciej niż najszybsze buty
+local function idz(cel, zeStopem) -- → czy doszedł; zeStopem: może go zatrzymać zapora
+	local czekal = 0
+	for i = 1, 6000 do
+		local d = (cel - g.p - przesuniecie()) * PLASKO
+		if d.Magnitude < 1.5 then
+			g.v = ZERO
+			return true, czekal
+		end
+		g.v = d.Unit * PRED
+		if klatka(KL, false) then
+			czekal += 1
+			local b = Swiat.bloki[g.nr]
+			sprawdz(zeStopem, "zapora zatrzymała kotka, choć pas powinien już stać", g.nr)
+			if not Swiat.bloki[g.nr + 1] then sprawdz(wSwiecie(b.zapora[1]), "następnego pasa nie ma, a zapory nie widać", g.nr) end
+			sprawdz(g.p.Z + przesuniecie().Z > b.z0 + 3, "kotek wyszedł poza ziemię", g.p)
+		end
+	end
+	sprawdz(false, "kotek nie doszedł", cel, g.p + przesuniecie(), g.nr)
+	return false, czekal
+end
+local function miejsca(gdzie) -- czy wszystko, co jest w świecie, stoi na swoim miejscu i ma zwykły wygląd
+	local zle, blade = 0, 0
+	for nr, b in Swiat.bloki do
+		local u, rusza = b.lista.uklad(), {}
+		local s = if nr == 0 then lobby else pola[nr].boisko
+		for _, l in { s.ruch, s.kibice or {} } do for _, r in l do for _, p in r.cz do rusza[p] = true end end end
+		for _, q in b.porcje do
+			if not q.jest then continue end
+			for _, i in q.i do
+				local p = b.lista.cz[i]
+				if not rusza[p] and (p.CFrame.Position - (u * b.lista.cf[i]).Position).Magnitude > 0.01 then zle += 1 end
+				if p.TextureID and p.TextureID ~= "" and p.Transparency > 0.05 and p.Transparency < 0.8 and abs(u:PointToObjectSpace(p.CFrame.Position).Z + (if nr == 0 then 0 else Swiat.Z[nr]) - g.p.Z - przesuniecie().Z) < 150 then blade += 1 end
+			end
+		end
+	end
+	sprawdz(zle == 0, "części nie na swoim miejscu: " .. gdzie, zle)
+	sprawdz(blade == 0, "części zostały w połowie przezroczyste: " .. gdzie, blade)
+end
+
+---------------------------------------------------------------- start jak w grze
+local t0 = prawdziwyZegar()
+local gotowyStart = false
+task.spawn(function()
+	lobby = Lobby.nowe(workspace, true)
+	boiskoPasa(1)
+	doLobby()
+	gotowyStart = true
+end)
+for _ = 1, 4000 do if gotowyStart then break end tik(1 / 60) end
+print(("start: %.1f s"):format(prawdziwyZegar() - t0))
+sprawdz(gotowyStart and Swiat.stoi(0) and Swiat.stoi(1), "na starcie nie stoi plac albo łąka")
+OPOZNIENIE = 5 -- wolny telefon: każda siatka czeka na silnik
+task.spawn(murarz)
+for _ = 1, 3 do klatka(KL) end
+sprawdz(g.nr == 0, "start nie na placu")
+
+---------------------------------------------------------------- 1. tam: biegnie szybciej, niż powstają pasy, więc czasem czeka przy zaporze, ale nigdy nie widzi pustki
+while not pola[1] do klatka(KL) end
+spokojnie = true
+local razem = 0
+local liczby = {}
+for i, cel in DROGA do
+	local _, ile = idz(cel, true)
+	razem += ile
+	if i % 4 == 0 and g.nr > 0 then Swiat.kotwicz(g.nr) end -- bierze piłkę: przesuwa się cały świat
+end
+sprawdz(g.nr == #Swiat.Z, "nie doszedł na ostatni pas", g.nr)
+sprawdz(razem > 0, "wolna budowa nie zatrzymała kotka ani razu, więc zapora nie jest sprawdzona")
+OPOZNIENIE = 0
+for _ = 1, 3000 do
+	klatka(KL)
+	if not brakuje() then break end
+end
+for nr in Katalog.STREFY do sprawdz(pola[nr] ~= nil, "pas nie powstał", nr) end
+uspokoj()
+miejsca("ostatni pas")
+print(("budowa i droga tam: %.1f s, %d klatek, przy zaporach czekał %.1f s gry"):format(prawdziwyZegar() - t0, KLATEK, razem * KL))
+
+---------------------------------------------------------------- 2. z powrotem i jeszcze raz tam: wszystko zbudowane, więc nigdzie nie wolno mu stanąć
+local function stan(gdzie)
+	uspokoj()
+	local n, tr, co = licz()
+	table.insert(liczby, ("%s: %d części, %.0f tys. trójkątów (%s)"):format(gdzie, n, tr / 1000, co))
+	return n, tr
+end
+local pelne, pelneT = 0, 0
+for _, b in Swiat.bloki do
+	for _, p in b.lista.cz do
+		local e = rawget(p, "_em")
+		pelne += 1
+		pelneT += if e then #e.em.t else 12
+	end
+end
+stan("koniec pasa 6")
+local function max2()
+	local n, tr = licz()
+	najCzesci, najTroj = max(najCzesci, n), max(najTroj, tr)
+end
+for i = #DROGA, 1, -1 do
+	idz(DROGA[i])
+	max2()
+	if i % 4 == 0 and g.nr > 0 then Swiat.kotwicz(g.nr) end
+	for nr, b in Swiat.bloki do
+		local z = g.p.Z + przesuniecie().Z
+		if max(b.z0 - z, z - b.z1) > 300 then sprawdz(b.stoi == 0 and not b.dom.Parent, "daleki pas został w świecie", nr, "gracz na", g.nr) end
+	end
+end
+idz(LobbyDane.START)
+sprawdz(g.nr == 0, "nie wrócił na plac", g.nr)
+stan("plac")
+miejsca("plac po powrocie")
+local w0, i0 = zostalo(), STWORZONE - ZNISZCZONE
+for _, cel in DROGA do
+	idz(cel)
+	max2()
+	local d = g.p.Z
+	if g.nr == 3 and abs(d + 29) < 2 then stan("pas 3 przy bramce") elseif g.nr == 3 and abs(d - 40) < 2 then stan("pas 3 przy piłce") elseif g.nr == 6 and abs(d - 40) < 2 then stan("pas 6 przy piłce") end
+end
+Swiat.kotwicz(6)
+uspokoj()
+miejsca("pas 6")
+
+---------------------------------------------------------------- 3. skill: w czasie sceny nic nie wchodzi i nie schodzi, a noc nie rusza tego, czego nie ma
+spokojnie = false
+przejdz(5, V3(0, 0, Swiat.Z[5] + 47))
+uspokoj()
+Swiat.kotwicz(5)
+local n1 = licz()
+local s5 = pola[5].boisko
+local przed = {}
+for _, s in pola do for _, b in s.boisko.barwy do przed[b.p] = if b.p.TextureID and b.p.TextureID ~= "" then b.p.TextureID else b.p.Color end end
+s5:nastroj("noc", Dane.CF * V3(0, 0, 40), Dane.CF * Dane.BRAMKA.Position)
+g.p = V3(0, 0, -20) -- odskok w czasie skilla
+for i = 1, 60 do
+	s5:fala(5 * i, 0)
+	klatka(KL, true)
+end
+sprawdz(licz() == n1, "w czasie skilla zmieniło się to, co stoi w świecie", n1, (licz()))
+local ruszone = 0
+for nr, s in pola do for _, b in s.boisko.barwy do if s.boisko.lista.gdzie[b.p] and not wSwiecie(b.p) and (if type(przed[b.p]) == "string" then b.p.TextureID else b.p.Color) ~= przed[b.p] then ruszone += 1 end end end
+sprawdz(ruszone == 0, "noc przebarwiła części, których nie ma w świecie", ruszone)
+s5:fala(0, 0)
+local inne = 0
+for nr, s in pola do for _, b in s.boisko.barwy do if (if type(przed[b.p]) == "string" then b.p.TextureID else b.p.Color) ~= przed[b.p] then inne += 1 end end end
+sprawdz(inne == 0, "po nocy zostały inne barwy", inne)
+
+---------------------------------------------------------------- 4. HOME z ostatniego pasa i pokaz z panelu admina: przeniesienie pod zasłoną
+local function wroc()
+	local dom = false
+	task.spawn(function()
+		doLobby()
+		dom = true
+	end)
+	local kl = 0
+	while not dom and kl < 200 do
+		klatka(KL)
+		kl += 1
+	end
+	sprawdz(dom and Swiat.stoi(0) and Swiat.stoi(1), "po HOME nie stoi plac albo łąka")
+	sprawdz(kl < 40, "HOME trwa za długo (klatek)", kl)
+	uspokoj()
+	miejsca("po HOME")
+	sprawdz(zostalo() == w0, "po powrocie na plac w świecie jest inna liczba instancji", w0, zostalo())
+end
+przejdz(6, V3(0, 0, Swiat.Z[6] - 20))
+uspokoj()
+for i = 1, 3 do
+	wroc()
+	przejdz(2 * i, V3(0, 0, Swiat.Z[2 * i] + 47))
+	uspokoj()
+	Swiat.kotwicz(2 * i)
+	uspokoj(20)
+	miejsca("po przeniesieniu na pas " .. 2 * i)
+end
+wroc()
+sprawdz(STWORZONE - ZNISZCZONE == i0, "chodzenie po świecie zostawia instancje", i0, STWORZONE - ZNISZCZONE)
+
+---------------------------------------------------------------- 5. granice i wynik
+sprawdz(porcje <= 1, "na jedną klatkę wchodzi więcej niż jedna porcja", porcje)
+sprawdz(najRuch <= 48, "za dużo części w jednej klatce", najRuch)
+sprawdz(najCzesci <= 1300 and najTroj <= 500000, "za dużo naraz w świecie", najCzesci, najTroj)
+for _, l in liczby do print(l) end
+table.sort(czasy) -- bez najgorszego procenta: tam czas zabiera zajęty komputer, nie gra
+print(("najwięcej w drodze: %d części, %.0f tys. trójkątów; cały świat naraz: %d części, %.0f tys.; na klatkę najwyżej %d części; Swiat.ustaw: połowa klatek do %.2f ms, 99%% do %.1f ms"):format(najCzesci, najTroj / 1000, pelne, pelneT / 1000, najRuch, czasy[#czasy // 2] * 1000, czasy[#czasy * 99 // 100] * 1000))
+print(if BLEDY == 0 then "pasy: WSZYSTKO DOBRZE" else "pasy: BŁĘDY " .. BLEDY)

@@ -1,5 +1,6 @@
 --!optimize 2
--- CRYCKET 11: pętla gry u klienta. Plac (sklepy, trening, notatniki, zagrody) i trzy pasy z boiskami w jednym ciągu; kotek przechodzi między nimi na nogach.
+-- CRYCKET 11: pętla gry u klienta. Plac (sklepy, trening, notatniki, zagrody) i sześć pasów z boiskami w jednym ciągu; kotek przechodzi między nimi na nogach.
+-- Pasy budują się w tle od najbliższego, a w świecie stoją tylko te blisko kotka (okno świata, Swiat.luau); bramkarz i obrońcy pokazują się i chowają razem ze swoim pasem.
 -- Na boisku: szczęście, obrońcy, strzał skillem → zwierzak. Układ kotka (g.p) to układ pasa, na którym stoi, albo układ lobby na placu (Swiat.luau).
 -- Ten plik prowadzi kotka i przełącza tryby; wyniki, monety i losowania liczy serwer (Stan.luau rozmawia z nim).
 -- Tryby (g.tryb): lobby → trening | notatnik → lobby; boisko → zamach → scena → otwieranie → boisko; pasy (ekran zasłonięty).
@@ -20,17 +21,14 @@ task.spawn(function() -- „Reset Character” zabiłby znacznik, z którego gra
 end)
 local Interfejs = require(script:WaitForChild("Interfejs"))
 local Skille = require(Crycket:WaitForChild("Skille"))
-Interfejs.podpis("CRYCKET 11")
-local wczytuje = task.spawn(function() -- po nazwie gry ruszające się kropki: gra się wczytuje, a nie wisi
-	task.wait(1.5)
-	while true do
-		for n = 1, 3 do
-			Interfejs.podpis("LOADING" .. ("."):rep(n))
-			task.wait(0.4)
-		end
-	end
-end)
-Interfejs.pas(1, Skille.STREFY.lobby) -- pasy zasłaniają ekran, aż lobby i kotek będą gotowe
+-- Ekran ładowania (zrodla/pierwsze/Wczytywanie.client.luau) stoi od wejścia do gry; stąd dostaje prawdziwy postęp i znak, że można odsłonić grę
+local function wczytywanie(pole, x) -- "Krok" i "Obrazki": 0–1, "Koniec": true → czy ten ekran jeszcze stoi
+	local e = Players.LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("Wczytywanie")
+	if e then e:SetAttribute(pole, x) end
+	return e ~= nil
+end
+Interfejs.podpis("LOADING...") -- pasy są pod ekranem ładowania: widać je tylko wtedy, gdyby zniknął przed czasem
+Interfejs.pas(1, Skille.STREFY.lobby) -- zasłaniają ekran, aż lobby i kotek będą gotowe
 
 local L = require(Wspolne:WaitForChild("Klocki"))
 local Dane = require(Crycket:WaitForChild("BoiskoDane"))
@@ -77,8 +75,13 @@ task.spawn(function()
 		o.Image = id
 		table.insert(g, o)
 	end
-	game:GetService("ContentProvider"):PreloadAsync(g)
+	local n = 0
+	game:GetService("ContentProvider"):PreloadAsync(g, function()
+		n += 1
+		wczytywanie("Obrazki", n / #g)
+	end)
 end)
+wczytywanie("Krok", 0.15)
 
 -- gałka ruchu Robloxa dostaje klocki z arkusza zamiast gładkich, szarych kółek; nazwy części nadaje jego skrypt sterowania (PlayerModule, DynamicThumbstick)
 local GALKA = { ThumbstickStart = "slot_22x22", ThumbstickEnd = "kafel", ThumbstickMiddle = "kafel" }
@@ -126,7 +129,7 @@ local g = {
 	nr = 0, strefa = nil, -- pas, na którym stoi kotek (0 = plac) i jego wpis z Katalogu
 }
 local lobby, inni, trening, aura
-local pola = {} -- [nr] = { nr, strefa, boisko, obroncy, kot = bramkarz, bx, bv, faza }: gotowe pasy
+local pola = {} -- [nr] = { nr, strefa, boisko, obroncy, kot = bramkarz, bx, bv, faza, widac }: zbudowane pasy, także te schowane; który teraz stoi, wie Swiat.stoi(nr)
 local boisko, obroncy, bramkarz -- te z pasa, na którym jest kotek
 local kotek, para -- para: skill, który właśnie gra
 local buty = Rzeczy.buty()
@@ -185,8 +188,21 @@ end
 ---------------------------------------------------------------- skill w pogotowiu: buduje się w tle kilka sekund, potem ten sam gra wiele razy (cały efekt jest funkcją czasu)
 local gotowa, zbedne = nil, {}
 local czeka = false -- gracz strzelił, zanim skill się zbudował
+local pilny -- pas potrzebny od zaraz, choć gracz jest gdzie indziej (panel admina, próby)
+local function brakuje(blisko) -- → numer pasa do zbudowania, od najpilniejszego; blisko: tylko ten, na którym gracz jest, i jego sąsiedzi
+	local tu = max(1, g.nr)
+	local function nie(nr) return Katalog.STREFY[nr] ~= nil and not pola[nr] end
+	if pilny and nie(pilny) then return pilny end
+	for _, d in { 0, 1, -1 } do if nie(tu + d) then return tu + d end end
+	if blisko then return nil end
+	if nie(tu + 2) then return tu + 2 end -- ten widać już zza łuków następnego
+	local cel = 1 -- na zapas: do pierwszego bramkarza, którego gracz jeszcze nie pokona
+	for nr, s in Katalog.STREFY do if st and Wzory.czyGol(st, s) then cel = nr + 1 end end
+	for nr = 1, cel do if nie(nr) then return nr end end
+	return nil
+end
 local function wrog() -- z kim będzie następny pojedynek; na placu: najdalszy bramkarz, którego gracz już pokona (nil: jeszcze żadnego)
-	if g.strefa or not pola[#Katalog.STREFY] then return g.strefa end -- zanim stanie cały świat, nic więcej się nie buduje
+	if g.strefa or brakuje(true) then return g.strefa end -- najpierw najbliższe pasy, potem skill
 	for nr = #Katalog.STREFY, 1, -1 do
 		if Wzory.czyGol(st, Katalog.STREFY[nr]) then return Katalog.STREFY[nr] end
 	end
@@ -358,17 +374,54 @@ local function sklepObok() -- "buty" | "bramki" | "notatniki" | nil
 end
 local SKLEP = { buty = "OPEN BOOT SHOP", bramki = "OPEN GOAL SHOP", notatniki = "OPEN NOTEBOOKS" }
 
----------------------------------------------------------------- pasy: kotek przechodzi z placu na łąkę, z łąki na pustynię, z pustyni na candy
-local function budujPas(nr, b) -- oddaje klatki; b: gotowe boisko tego pasa
+---------------------------------------------------------------- pasy: kotek przechodzi z placu na łąkę, z łąki na pustynię i tak dalej, aż do kosmosu
+local ruchPasa -- bramkarz i obrońcy pasa, na którym gracza nie ma (niżej, przy ruchu)
+local function widok(nr, tak) -- woła okno świata: pas właśnie stanął cały albo zaraz zejdzie
+	local s = pola[nr]
+	if not s or s.widac == tak then return end
+	s.widac, s.stoi = tak, false
+	s.kot:pokaz(tak, workspace)
+	s.obroncy:pokaz(tak)
+	if tak then
+		s.odlacz = { Swiat.dodaj(s.obroncy.dom), Swiat.dodaj(s.kot.dom) } -- daleki pas stoi bez ruchu, więc przy przesunięciu świata musi pojechać razem z nim
+		if nr ~= g.nr then ruchPasa(s, 1 / 60) end -- od razu na swoje miejsca
+	else
+		for _, f in s.odlacz do f() end
+	end
+end
+local boiska = {} -- [nr] = boisko gotowe wcześniej niż reszta pasa
+local function boiskoPasa(nr) -- oddaje klatki; gotowe czeka poza światem
+	boiska[nr] = boiska[nr] or Boisko.nowe(workspace, Katalog.STREFY[nr].id, { zmiana = function(tak) widok(nr, tak) end })
+	return boiska[nr]
+end
+local function budujPas(nr) -- oddaje klatki; przy błędzie nic nie zmienia i można spróbować jeszcze raz
 	local s = Katalog.STREFY[nr]
 	local k = pewnie("Bramkarz " .. s.id, function() return kot("Obrony", if Skladanka.jest("Obrony", s.obrona) then s.obrona else "tytan") end)
-	b = b or k and pewnie("Boisko " .. s.id, function() return Boisko.nowe(workspace, s.id) end)
-	if not (k and b) then return end
+	local b = k and pewnie("Boisko " .. s.id, function() return boiskoPasa(nr) end)
+	if not b then return end
 	local o = Obroncy.nowe(workspace, s.id)
-	k:pokaz(true, workspace)
-	Swiat.dodaj(o.dom) -- daleki pas stoi bez ruchu, więc przy przesunięciu świata musi pojechać razem z nim
-	Swiat.dodaj(k.dom)
+	o:pokaz(false)
 	pola[nr] = { nr = nr, strefa = s, boisko = b, obroncy = o, kot = k, bx = 0, bv = 0, faza = nr }
+	if Swiat.stoi(nr) then widok(nr, true) end
+end
+local function murarz() -- stawia brakujące pasy, po jednym
+	while true do
+		task.wait(0.1)
+		if g.tryb == "scena" or g.tryb == "zamach" or g.tryb == "otwieranie" or g.tryb == "notatnik" then continue end -- w czasie skilla nic nie buduje się w tle
+		local nr = brakuje(true)
+		if not nr then -- dalsze pasy czekają, aż skill będzie gotowy do strzału
+			local kl = klucz()
+			if not kl or (gotowa and gotowa.klucz == kl) then nr = brakuje() end
+		end
+		if nr then budujPas(nr) end
+	end
+end
+local function zapewnij(nr) -- pod zasłoną: czeka, aż pas będzie zbudowany
+	pilny = nr
+	local od = os.clock()
+	while not pola[nr] and os.clock() - od < 60 do task.wait() end
+	pilny = nil
+	assert(pola[nr], "pas " .. nr .. " nie powstał")
 end
 local function pilkaOdNowa() -- piłka wraca na początek pasa, szczęście od zera
 	g.pp, g.pv, g.ma, g.wolnaOd = Dane.PILKA, ZERO, false, 0
@@ -406,12 +459,12 @@ local function przejdz(nr, p) -- p: kotek w układzie lobby
 	end
 	task.spawn(Stan.akcja, "strefa", g.strefa and g.strefa.id)
 end
--- granica pasa z zapasem, żeby kotek stojący na linii nie przeskakiwał tam i z powrotem; na pas, który się jeszcze buduje, nie da się wejść
+-- granica pasa z zapasem, żeby kotek stojący na linii nie przeskakiwał tam i z powrotem; na pas, który się jeszcze buduje, nie da się wejść (z przodu trzyma go już Swiat.wypchnij)
 local function pilnujGranic(stare)
 	local p = g.p + przesuniecie()
 	local nr = Swiat.gdzie(p)
 	if nr == g.nr or Swiat.gdzie(p + Z * (if nr > g.nr then 1.5 else -1.5)) ~= nr then return end
-	if nr > 0 and not pola[nr] then
+	if nr > 0 and not (pola[nr] and Swiat.stoi(nr)) then
 		g.p, g.v = stare, ZERO
 		return hud:krzycz("LOADING...", B.BLEKIT, 0.6)
 	end
@@ -433,6 +486,7 @@ local function doLobby() -- z przycisku HOME, pod pasami
 	if para then return end
 	przejdz(0, LobbyDane.START)
 	g.v, g.kat = ZERO, LobbyDane.KAT or 0
+	Swiat.dokoncz(g.p) -- plac i łąka wchodzą do świata, dalekie pasy schodzą
 	Kamera.postaw(Swiat.lobby() * g.p, g.kat)
 end
 Interfejs.hud.domA:Connect(function()
@@ -608,7 +662,7 @@ end)
 pokaz.naDotyk = function() if g.tryb == "otwieranie" and otw then otw:przyspiesz(true) end end -- dotknięcie ekranu: tylko początek z bramkarzem
 
 ---------------------------------------------------------------- panel admina: każda animacja na życzenie, pod zasłoną pasów
-local function wolnyDoPokazu() return not para and not otw and pas <= 0 and (g.tryb == "boisko" or g.tryb == "lobby" or g.tryb == "trening") and pola[#Katalog.STREFY] ~= nil end
+local function wolnyDoPokazu() return not para and not otw and pas <= 0 and (g.tryb == "boisko" or g.tryb == "lobby" or g.tryb == "trening") and pola[1] ~= nil end
 local function podZaslona(barwy, podpis, f) -- od tej chwili żadne naciśnięcie nie otworzy już niczego na placu
 	if not zaslon(barwy, podpis, f) then return false end
 	stopTrening()
@@ -616,9 +670,11 @@ local function podZaslona(barwy, podpis, f) -- od tej chwili żadne naciśnięci
 	return true
 end
 local function naPokaz(nr) -- kotek z piłką przed bramką tego pasa; pasy zasłaniają ekran
+	zapewnij(nr)
 	przejdz(nr, V3(2, 0, -6 + Swiat.Z[nr]))
 	g.v, g.kat = ZERO, 0
 	g.pp, g.ma, g.chwyt, g.droga = g.p + V3(0, RP, -2.2), true, 1, g.strefa.droga
+	Swiat.dokoncz(g.p + przesuniecie())
 	kotwicz()
 	Kamera.postaw(Swiat.pas(nr) * g.p, 0)
 end
@@ -755,17 +811,20 @@ end
 local SPOKOJ = { p = V3(0, 0, 400), v = ZERO, pilka = Dane.PILKA, ma = false }
 local WIDAC = 175 -- dalej stoją
 local nrKlatki = 0
+function ruchPasa(s, dt)
+	s.stoi = s.obroncy.gotowe
+	krokBramkarza(s, dt, V3(3 * sin(g.t * 0.5 + s.nr), 1, 30))
+	s.obroncy.C = Swiat.pas(s.nr)
+	s.obroncy:ustaw(g.t, dt, SPOKOJ)
+	s.boisko:ustaw(g.t, 0)
+end
 local function pozostalePasy(dt)
 	nrKlatki += 1
 	local z = g.p.Z + przesuniecie().Z
 	for nr, s in pola do
-		if nr == g.nr or (nrKlatki + nr) % 2 == 0 then continue end
+		if not s.widac or nr == g.nr or (nrKlatki + nr) % 2 == 0 then continue end
 		if s.stoi and abs(Swiat.Z[nr] - z) > WIDAC then continue end -- raz musi stanąć na swoim miejscu, choćby był daleko
-		s.stoi = s.obroncy.gotowe
-		krokBramkarza(s, 2 * dt, V3(3 * sin(g.t * 0.5 + nr), 1, 30))
-		s.obroncy.C = Swiat.pas(nr)
-		s.obroncy:ustaw(g.t, 2 * dt, SPOKOJ)
-		s.boisko:ustaw(g.t, 0)
+		ruchPasa(s, 2 * dt)
 	end
 end
 local function krokObroncow(dt)
@@ -801,7 +860,9 @@ local function krok(dt)
 	local PR = Wzory.szybkosc(st)
 	g.v += (ch * PR - g.v) * (1 - exp(-dt * (if ch.Magnitude > 0.1 then 9 else 13)))
 	local n = g.p + g.v * dt
-	local gr = Swiat.wypchnij(n + przesuniecie(), 1.3) - przesuniecie()
+	local gr, czekaj = Swiat.wypchnij(n + przesuniecie(), 1.3)
+	gr -= przesuniecie()
+	if czekaj and ch.Magnitude > 0.3 then hud:krzycz("LOADING...", B.BLEKIT, 0.6) end -- następny pas jeszcze się buduje
 	if (gr - n).Magnitude > 1e-3 then -- ślizga się po przeszkodzie
 		local w = (gr - n).Unit
 		g.v -= w * min(0, g.v:Dot(w))
@@ -1065,9 +1126,12 @@ end
 aura = Aura.nowa(workspace)
 Dzwiek.cisza()
 -- Silnik zamienia siatki na części w stałym tempie (ok. 40 na sekundę), więc przed odsłonięciem ekranu powstaje tylko to, co widać ze startu.
-lobby = Lobby.nowe(workspace)
-local laka = Boisko.nowe(workspace, Katalog.STREFY[1].id)
+lobby = Lobby.nowe(workspace, true)
+wczytywanie("Krok", 0.5)
+boiskoPasa(1)
+wczytywanie("Krok", 0.75)
 st = Stan.czekaj()
+wczytywanie("Krok", 0.85)
 lobby:mojaZagroda(st.nrZagrody)
 inni = Inni.nowi(workspace, lobby)
 trening = Trening.nowy(workspace)
@@ -1108,13 +1172,18 @@ Stan.zmiana(function(s, klucze)
 	if klucze.bramka and g.tryb == "trening" then trening:model(s.bramka) end
 	if klucze.notesy and notes and g.tryb ~= "notatnik" and not table.find(s.notesy, notes.id) then schowajNotes() end
 end)
+wczytywanie("Krok", 0.9)
 Mieszanka.czekaj(6)
 Mieszanka.szybko(false)
 doLobby()
-task.cancel(wczytuje)
-pas = 1.001
+if wczytywanie("Koniec", true) then -- grę odsłania mur ekranu ładowania, więc pasów pod nim już nie ma
+	pas = 0
+	Interfejs.pas(0, pasBarwy)
+else
+	pas = 1.001
+end
 workspace:SetAttribute("StartCzas", math.round((os.clock() - START) * 10) / 10) -- do pomiarów: ile sekund stał zasłonięty ekran
-task.spawn(function() for nr = 1, #Katalog.STREFY do budujPas(nr, if nr == 1 then laka else nil) end end) -- koty z łąki i dalsze pasy
+task.spawn(murarz) -- koty z łąki i dalsze pasy
 task.spawn(robotnik)
 
 ---------------------------------------------------------------- pętla: przed kamerą Robloxa, żeby w lobby krążyła wokół świeżej pozycji kotka
@@ -1160,11 +1229,15 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 	end
 	local cel = workspace:GetAttribute("Przenies") -- do prób: miejsce w układzie lobby, także na pasach
 	if cel and g.tryb ~= "scena" then
-		workspace:SetAttribute("Przenies", nil)
-		stopTrening()
-		g.v = ZERO
 		local nr = Swiat.gdzie(cel)
-		if nr ~= g.nr and (nr == 0 or pola[nr]) then przejdz(nr, cel) else g.p = cel - przesuniecie() end
+		if nr > 0 and not pola[nr] then
+			pilny = nr -- najpierw musi powstać; atrybut czeka
+		else
+			workspace:SetAttribute("Przenies", nil)
+			stopTrening()
+			g.v, pilny = ZERO, nil
+			if nr ~= g.nr then przejdz(nr, cel) else g.p = cel - przesuniecie() end
+		end
 	end
 	local scena = workspace:GetAttribute("Pokaz") -- do prób, tak samo jak panel admina: "klebek|fala|gol", "kapsula|lis|gold|big" albo "notatnik|smok"
 	if scena then
@@ -1198,7 +1271,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 	pozostalePasy(dt)
 	local p = g.p + przesuniecie()
 	if g.nr <= 1 then lobby:ustaw(g.t, dt, { gracz = p }) end
-	Swiat.ustaw(p, dt)
+	Swiat.ustaw(p, dt, g.tryb == "zamach" or g.tryb == "scena" or g.tryb == "otwieranie")
 	if g.tryb ~= "scena" then swiatlo(p.Z) end
 	inni:ustaw(g.t, dt, if wGrze() then p else nil)
 	wyslijPozycje()
@@ -1212,7 +1285,8 @@ local listaSil = {}
 local function zaSklepem(p) -- z placu napis widać tylko w przejściu między sklepami, nie przez ich dachy
 	local L = Swiat.lobby()
 	local a, b = L:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position), L:PointToObjectSpace(p)
-	return a.Z > -36 and b.Z < -36 and math.abs(a.X + (b.X - a.X) * (a.Z + 36) / (a.Z - b.Z)) > 26
+	local W = LobbyDane.PRZESWIT
+	return a.Z > W.z and b.Z < W.z and math.abs(a.X + (b.X - a.X) * (a.Z - W.z) / (a.Z - b.Z)) > W.x
 end
 local function sily()
 	table.clear(listaSil)

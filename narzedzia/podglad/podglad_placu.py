@@ -17,8 +17,8 @@ ATLAS = "85606399906873"  # obraz placu, który podmienia atlas.png z --wariant
 KAMERY = {
     "start": "0,12,30:0,4.2,6:50",            # to widzi gracz zaraz po wejściu (na łąkę)
     "zagrody": "-12,12,10:-12,4.2,34:50",     # gracz przed zagrodą nr 3
-    "notatniki": "42,12,6:42,4.2,-18:50",     # gracz przed sklepem z notatnikami i pomnikiem
-    "sklepy": "-49,12,6:-49,4.2,-18:50",      # gracz przed butami i bramkami
+    "notatniki": "30,12,4:30,4.2,-20:50",     # gracz przed sklepem z notatnikami i pomnikiem
+    "sklepy": "-42,12,4:-42,4.2,-20:50",      # gracz przed butami i bramkami
     "blisko": "-22,5,27:-12,4,43:50",         # z bliska: brama, płot, latarnia, trawa
     "pomnik": "52,10,-9:59.5,11,-30:50",      # rzeźba kota z bliska
     "zlaki": "0,12,-98:0,4.2,-74:50",         # z łąki na plac: czy z daleka się nie mieni

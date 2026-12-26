@@ -1,5 +1,5 @@
 --!optimize 2
--- Napisy „+1.2K/s” nad zwierzakami w zagrodach: sam tekst z obrysem, bez tła. Zarobek liczy się z rodzaju, wariantu i wielkości (Wzory.dochod), więc widać go u wszystkich graczy.
+-- Napisy „(moneta) +1.2K/s” nad zwierzakami w zagrodach: moneta z łapką z atlasu ekranu i tekst z obrysem, bez tła. Zarobek liczy się z rodzaju, wariantu i wielkości (Wzory.dochod), więc widać go u wszystkich graczy.
 -- Woła to tylko Zagroda.luau; klient/Inni.luau chowa napisy na czas skilla, kapsuły i notatnika.
 --   Zarobki.dodaj(g), Zarobki.zabierz(g)   -- zagroda (g.p: jej zwierzaki)     Zarobki.klatka(t)   -- co klatkę, liczy się 8 razy na sekundę
 --   Zarobki.ustaw(p)                       -- napis za zwierzakiem             Zarobki.zdejmij(p)  Zarobki.schowaj()
@@ -10,6 +10,7 @@ local Wspolne = script.Parent.Parent
 local Liczby = require(Wspolne:WaitForChild("Liczby"))
 local Wzory = require(Wspolne:WaitForChild("Wzory"))
 local Swiat = require(Wspolne:WaitForChild("Swiat"))
+local Atlas, Grafiki = require(Wspolne:WaitForChild("Atlas")), require(Wspolne:WaitForChild("Grafiki"))
 local V3, V2, UO = Vector3.new, Vector2.new, UDim2.fromOffset
 local min, max, clamp, abs, floor, tan, rad = math.min, math.max, math.clamp, math.abs, math.floor, math.tan, math.rad
 local N = { MAKS = 40, ZASIEG = 66 } -- ZASIEG: studa od kamery (kamera stoi 24 za kotkiem)
@@ -18,6 +19,11 @@ local ZNAKI = { ["1"] = 5, ["."] = 3, ["+"] = 7, ["/"] = 5, M = 7, T = 5 } -- sz
 local WIERSZ, LITERA, OD, DO = 12.5, 0.13, 1.5, 4 -- pole napisu w pikselach litery; piksel litery w studach i jego granice w punktach ekranu (na telefonie górna jest niższa)
 local CZCIONKA = Font.new("rbxassetid://12187371840", Enum.FontWeight.Regular) -- Silkscreen; barwy jak B.ZIELEN i B.ATRAMENT
 local ZIELEN, ATRAMENT = Color3.fromRGB(150, 240, 110), Color3.fromRGB(36, 26, 78)
+
+local IKONA = Atlas.moneta_m -- 17 × 17 pikseli razem z granatowym obrysem; każdy ma pół piksela litery, więc moneta z obrysem jest wysoka jak litery ze swoim
+local MONETA, ODSTEP = 8.5, 1 -- bok monety i przerwa przed tekstem, w pikselach litery
+N.MONETA, N.ODSTEP = MONETA, ODSTEP -- dla podglądu
+local ObrazMonety, RogMonety, PoleMonety = Grafiki[IKONA[1]], V2(IKONA[2], IKONA[3]), V2(IKONA[4], IKONA[5])
 
 local zagrody = {}
 local ost, ukryte = nil, true
@@ -60,8 +66,11 @@ local function zrob(g, p)
 	o.PaddingBottom, o.Parent = UDim.new(0.18, 0), n
 	local s = Instance.new("UIStroke")
 	s.Color, s.LineJoinMode, s.Parent = ATRAMENT, Enum.LineJoinMode.Miter, n
-	n.Parent, b.Parent, at.Parent = b, at, kotwica(g)
-	p.napis = { at = at, b = b, n = n, s = s, jest = false }
+	local m = Instance.new("ImageLabel")
+	m.Name, m.BackgroundTransparency, m.AnchorPoint = "Moneta", 1, V2(0.5, 0.5)
+	m.ResampleMode, m.Image, m.ImageRectOffset, m.ImageRectSize = Enum.ResamplerMode.Pixelated, ObrazMonety, RogMonety, PoleMonety
+	m.Parent, n.Parent, b.Parent, at.Parent = b, b, at, kotwica(g)
+	p.napis = { at = at, b = b, n = n, s = s, m = m, jest = false }
 	return p.napis
 end
 local function wysokosc(p) return p.z.wys + 0.15 + 0.1 * p.z.k + p.skok end
@@ -75,6 +84,8 @@ local function pokaz(g, p, px)
 		w.px = px
 		w.b.Size = UO(p.szer * px + 4 * px, WIERSZ * px)
 		w.n.TextSize, w.s.Thickness = 10.24 * px, px
+		w.n.Position = UO((MONETA + ODSTEP) / 2 * px, 0) -- moneta i tekst razem stoją na środku pola
+		w.m.Size, w.m.Position = UO(MONETA * px, MONETA * px), UDim2.new(0.5, (MONETA - p.szer) / 2 * px, 0.5, 0.3 * px)
 	end
 	if not w.jest then
 		w.jest, w.b.Enabled = true, true
@@ -150,6 +161,6 @@ end
 -- zwierzak dostaje napis; samo pole tekstowe powstaje dopiero w `pokaz`
 function N.nowy(p)
 	p.zarobek = N.tekst(p)
-	p.szer = szer(p.zarobek)
+	p.szer = MONETA + ODSTEP + szer(p.zarobek) -- cały napis z monetą, w pikselach litery
 end
 return N

@@ -102,7 +102,7 @@ function N:ustaw(t, dt, ja) -- ja: nasz kotek w układzie lobby; nil w czasie sk
 	if ja then for _, z in self.zagrody do z.m:ustaw(t, dt) end elseif self.Zagroda then self.Zagroda.bezNapisow() end
 	for id, k in self.koty do
 		local m = Stan.poz[id]
-		local jest = ja ~= nil and m ~= nil and k.post ~= nil and (m[1] - ja).Magnitude < DALEKO
+		local jest = ja ~= nil and m ~= nil and k.post ~= nil and (m[1] - ja).Magnitude < DALEKO and Swiat.stoi(Swiat.gdzie(m[1]), 1) -- na schowanym pasie wisiałby w powietrzu
 		local dom = if jest then self.rodzic else nil
 		if k.post and k.post.dom.Parent ~= dom then
 			k.post.dom.Parent = dom
