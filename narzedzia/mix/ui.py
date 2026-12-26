@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Interfejs w stylu MIX: z arkuszy mix1–mix7 robi atlasy C11UIMix1.png, C11UIMix2.png…, banery i tabele zrodla/wspolne/Atlas.luau oraz Grafiki.luau.
+"""Interfejs w stylu MIX: z arkuszy mix1–mix7 i mix11–mix14 robi atlasy C11UIMix1.png, C11UIMix2.png…, banery i tabele zrodla/wspolne/Atlas.luau oraz Grafiki.luau.
 PYTHONUTF8=1 python -B narzedzia/mix/ui.py [--arkusze folder] [--plansza folder]
 Jeden piksel rysunku = kwadrat 4 × 4 w pliku = 4 jednostki ekranu (ikony: 2 jednostki, szóste pole w Atlasie = 0.5).
 Ikony są przeliczane wprost z arkusza: linie siatki łapią się prawdziwych krawędzi, barwa pola to najczęstsza barwa jego środka.
@@ -35,7 +35,9 @@ def spis(nazwa):  # części arkusza (spójne plamy), od góry
     return nd.find_objects(l)
 
 
-def czesc(nazwa, nr):
+def czesc(nazwa, nr):  # nr: numer części tego arkusza albo para (inny arkusz, numer)
+    if isinstance(nr, tuple):
+        nazwa, nr = nr
     return arkusz(nazwa)[spis(nazwa)[nr - 1]].copy()
 
 
@@ -269,6 +271,7 @@ def tablica(p, szer, wys, srodek=GRANAT, wneka=WNEKA, wyp=True, dziura=False):
 
 FIOLET = dict(W=(209, 138, 250), J=(188, 108, 245), M=(160, 73, 229), C=(113, 35, 190), D=(68, 18, 120))  # barwa ram na arkuszu
 ZLOTA = dict(W=(255, 242, 158), J=(255, 220, 92), M=(255, 194, 36), C=(224, 138, 14), D=(134, 70, 8))  # w grze wszystkie ramy są złote (Paweł, 25.12.2026)
+MITYCZNA = dict(W=(255, 196, 214), J=(255, 110, 150), M=(255, 64, 112), C=(196, 20, 72), D=(110, 6, 44))  # MYTHIC, ta sama barwa co w Katalogu
 KREMOWA = dict(W=BIEL, J=KREM, M=KREM, C=(222, 192, 168), D=(193, 162, 142))
 
 
@@ -470,6 +473,23 @@ ZNAKI_JP = {
     "龍": "0000000000000202000306003fe7fc3ff7fc08460008c7f80cc7f83ff0083ff0080007f81fe6001fe6001067f81fe6001867f81867f81fe6001867f810660410660611e7fc108000",
     "一": "0000000000000000000000000000000000000000000000000000000000000000000000007ffffe7ffffe000000000000000000000000000000000000000000000000000000000000",
     "閃": "0000000000000000001fe7fc3fe7fc38661c3fe7fc3fe7fc38661c38661c3fe7fc3fe7fc38181c38181c38381c38381c383c1c387e1c38e71c39c39c3f81dc3a00dc3800f81000f0",
+    "氷": "0000000000000000000018000018000e180007180003d818019c38001c70001ee03fdfc01fdf80019b00019b800399800318c00718e00e18701c183c38181c10f80000f800008000",
+    "彗": "0000000000000000000300c00301c01feff80300c00301c01feff80300c003eff83feffc0300c003008007ffe00fffe00000600000f03ffffc0000600000600fffe00fffe0000000",
+    "星": "00000000000000000000000007ffe007ffe006006007ffe007ffe006006007ffe007ffe00318000618000ffff01ffff038180017ffe007ffe00018000018003ffffc3ffffc000000",
+    "雷": "0000000000000000000000000ffff00ffff00018001ffff818181810180817dbe810180807dbe00018000000000ffff00e18700c18700ffff00e38700c18300ffff00ffff0000000",
+    "虎": "000000000000000000001800001800001ff00018000038000ffffc0c38180c18d80dffc00df8080c18180c1ff80c00000c63000c630018630018630c18c30c39c3fc3701f8000000",
+    "跳": "0000000000000000000006c01f86c01f86c010e6cc10b6dc10bed81f9ef81f9ef00606c00606c01606e0178ef0163cdc167ccc162cc0160cc01fdcc43f18c43830fc00607c000000",
+    "撃": "0000000000000000000300003ff7e00306641fe63c1b2c181fe7f01b27701fe3600303c03ffff003047c07ffe007f8000ffff00ffff80018003ffffc00180000180000f800000000",
+    "虹": "000000000000000000030000030000030ffc030ffc1fe0c01fe0c01360c01360c01360c01360c01b60c01fe0c01300c00300c00360c00360c007f0c03ffffc381ffc000000000000",
+    "晶": "00000000000000000000000003ffc003ffc00300c003ffc003ffc00300c00300c003ffc00000000000001fe7f81866181866181fe7f81fe7f81866181866181fe7f81fe7f8100400",
+    "突": "0000000000000000000018000018001ffff81ffffc18e61c18c61c00c60001c6180787f81f1bf01818000018003ffffc3ffffc003c00007e0000e70003c3c01f81fc3e0078000000",
+    "不": "0000000000000000000000000000003ffffc1ffff8001c00001800003800007a0000ff8001d9c00398e00f18781e183c3c181c101800001800001800001800001800001800000000",
+    "死": "0000000000000000000000000000003ffffc3ffffc03060003060007260007f6180e36380c36701c37e03f678037e70001e60000c60001860c03860c07060c1e07fc1c03f8000000",
+    "鳳": "0000000000000000000000000ffff00ffff00c00300dffb00c18300dff300d83300dff300d83300dff300d80300dffb00d803019ffb01801f01954f41b529436519c34079c000000",
+    "凰": "0000000000000000000000000ffff00ffff00c18300c38300dffb00d81b00dffb00d83b00d83b00dffb00c00300dffb00dffb018183019ffb018383418181437ffdc33ffdc000000",
+    "獅": "0000000000000000001220003363fc1e63fc0cf8601cf8603cd9f836dbfc06db6c06fb6c06c36c0ec36c1efb6c1efb6c36db6c26cb6c06cb6c06db7806f8601cc0601cc060000000",
+    "子": "0000000000000000000000000000200ffff007ffe00001c0000780001e00001c000018000018003ffffc3ffffc00180000180000180000180000180000180001f80001f800000000",
+    "新": "00000000000000000003000003007c3ff7f03ff7800866000c46000cc6003ff7fc3ff7fc0306300306303ff6303ff63007863007c6300fec301b2c30331c30031830031030000000",
 }
 
 
@@ -537,13 +557,18 @@ IKONY = {  # nazwa: (numery części na arkuszu mix2, największy wymiar dużej,
     "ptaszek": ([19], 0, 13), "lapka": ([17], 28, 15), "plotek": ([28], 28, 0), "rekawica": ([23], 28, 15), "puchar": ([24], 28, 0),
     "blyskawica": ([27], 26, 0), "dalej": ([34], 0, 14),
 }
+A11, A12, A13 = "mix11_zwierzaki", "mix12_rzeczy", "mix13_skille"  # arkusze dużego update'u
+NOTESY = {"notes4": (A12, 15), "notes5": (A12, 13), "notes6": (A12, 14)}
 ZWIERZ = {"krolik": 2, "kaczka": 4, "lis": 3, "jelen": 1, "jez": 7, "fenek": 6, "skarabeusz": 8, "sfinks": 5, "mis": 12, "chomik": 9, "owca": 11, "smoczek": 10}
+ZWIERZ |= {n: (A11, nr) for n, nr in {"krab": 5, "foka": 1, "osmiornica": 3, "rekin": 4, "wieloryb": 2, "salamandra": 10, "nietoperz": 9, "byk": 8, "feniksik": 6, "cerber": 7,
+                                      "ufoludek": 11, "robopies": 15, "meduza": 13, "jednorozec": 12, "tygrys": 14}.items()}
 # pyszczki: lewe oko (x), góra oczu (y; None: oczy wyszły dobrze), prawe oko (x), środek nosa (x, y). W tej skali oko i uśmiech mają po parę pikseli, więc są postawione równo
 PYSZCZKI = {"krolik": (3, 14, 12, 8, 18), "lis": (4, None, 13, 10, 17), "jelen": (5, 14, 13, 10, 18), "jez": (5, None, 14, 10, 19), "fenek": (7, 15, 15, 12, 18),
             "skarabeusz": (3, None, 12, 9, 20), "sfinks": (6, 12, 14, 11, 16), "mis": (5, 9, 13, 10, 13), "chomik": (5, 11, 13, 10, 15), "owca": (5, 11, 12, 9, 15), "smoczek": (2, 11, 10, 7, 15)}
-BUTY = [2, 3, 1, 4, 5, 6, 7, 8, 10, 11, 12, 9]
-BRAMKI = [1, 2, 3, 6, 5, 4, 9, 7, 8]
-SKILLE = {"SkillDzwiek": 1, "SkillKlebek": 5, "SkillCzas": 2, "SkillZycia": 3, "SkillSmok": 4, "SkillZwykly": 6}
+BUTY = [2, 3, 1, 4, 5, 6, 7, 8, 10, 11, 12, 9] + [(A12, i) for i in (3, 4, 1, 2, 5, 6)]
+BRAMKI = [1, 2, 3, 6, 5, 4, 9, 7, 8] + [(A12, i) for i in (10, 7, 12, 8, 9, 11)]
+SKILLE = {"SkillDzwiek": 1, "SkillKlebek": 5, "SkillCzas": 2, "SkillZycia": 3, "SkillSmok": 4, "SkillZwykly": 6,
+          "SkillLod": (A13, 1), "SkillGrom": (A13, 2), "SkillPryzmat": (A13, 3), "SkillFeniks": (A13, 4), "SkillLew": (A13, 5)}
 
 
 def razem(nazwa, nry):  # kilka plam arkusza jako jeden obrazek, bez sąsiadów
@@ -598,14 +623,23 @@ def kop(bok, klocki):  # but siły, a za czubkiem rozbłysk z klocków: wysokoś
 
 def bramka(nr, bok):  # siatka bramki jest za drobna na ikonę, więc w otworze rysuje się od nowa, równo co cztery piksele
     a = czesc("mix7_bramki", nr)
+    nowa = isinstance(nr, tuple)
     zar = (a[..., 0] > 240) & (a[..., 1] > 195) & (a[..., 2] > 110) if nr == 8 else np.zeros(a.shape[:2], bool)
     l, n = nd.label((a[..., 3] <= 128) | zar)
     brzeg = set(np.unique(np.concatenate([l[0], l[-1], l[:, 0], l[:, -1]])))
     ile = np.bincount(l.ravel())
     dz = np.isin(l, [i for i in range(1, n + 1) if i not in brzeg and ile[i] > 60])
-    otwor = nd.binary_closing(np.pad(dz, 40), iterations=11)[40:-40, 40:-40]
+    if nowa:  # na nowym arkuszu oczka są zamalowane: to ciemne kwadraty podobnej wielkości
+        l, n = nd.label(nd.binary_opening((a[..., 3] > 128) & (a[..., :3].astype(int).sum(-1) < 210), np.ones((9, 9))))
+        dz = np.zeros(l.shape, bool)
+        for i, s in enumerate(nd.find_objects(l)):
+            h, w = l[s].shape
+            if 14 < h < 44 and 14 < w < 44 and (l[s] == i + 1).mean() > 0.8:
+                dz[s] |= l[s] == i + 1
+        dz = nd.binary_dilation(dz, iterations=3)
+    otwor = nd.binary_closing(np.pad(dz, 40), np.ones((3, 3)) if nowa else None, iterations=11)[40:-40, 40:-40]
     sznur = np.median(a[otwor & ~nd.binary_dilation(dz, iterations=2) & (a[..., 3] > 200)][:, :3], 0).astype(int)
-    p = max(a.shape[:2]) / bok
+    p = max(a.shape[1] / bok, a.shape[0] / (bok * 0.86))  # wysokie ozdoby nowych bramek nie mogą wyjść poza kafelek i kartę
     a[..., 3] = np.where(otwor, 255, a[..., 3])
     w, x, y = pixele(a, p, 20, utnij=False)
     m = np.array([[otwor[y[j]:y[j + 1], x[i]:x[i + 1]].mean() > 0.4 for i in range(len(x) - 1)] for j in range(len(y) - 1)])
@@ -631,8 +665,52 @@ def domknij(w):  # jasny piksel na brzegu dostaje brakujący obrys
     return przytnij(w)
 
 
+CZERN = (44, 18, 40)
+# Pyszczki z arkusza mix11, każdy poprawiony osobno: ("=", x, y, szer, wys, skąd x, skąd y) zamalowuje barwą z podanego piksela,
+# ("o", x, y) stawia oko, ("u", x, y) nos z uśmiechem (x: środek), ("k", x, y, wiersze, barwy) dowolny rysunek.
+GLOWA = {"g": (75, 62, 81), "G": (98, 85, 107), "d": (45, 34, 51), "c": (249, 227, 217), "p": (247, 175, 195), "k": (24, 10, 30), "N": N}
+POPRAWKI = {
+    "krab": [("=", 10, 14, 11, 4, 15, 15), ("=", 11, 18, 9, 3, 15, 15), ("o", 10, 14), ("o", 18, 14), ("u", 15, 18)],
+    "foka": [("=", 3, 14, 10, 3, 8, 14), ("=", 4, 17, 9, 5, 8, 21), ("o", 4, 14), ("o", 10, 14), ("u", 8, 18),
+             ("k", 2, 19, ["##", "..", "##"], {}), ("k", 13, 19, ["##", "..", "##"], {})],
+    "osmiornica": [("=", 5, 17, 3, 4, 8, 16), ("=", 9, 19, 3, 3, 8, 20), ("o", 5, 17), ("u", 10, 20)],
+    "rekin": [("=", 5, 18, 8, 4, 5, 21), ("o", 3, 14), ("o", 11, 14), ("u", 8, 18)],
+    "wieloryb": [("=", 2, 20, 12, 4, 8, 19), ("=", 5, 23, 5, 1, 8, 19), ("=", 4, 24, 7, 4, 10, 25), ("o", 2, 20), ("o", 10, 20), ("u", 7, 24)],
+    "salamandra": [("=", 2, 15, 14, 3, 9, 15), ("=", 2, 18, 14, 2, 7, 20), ("=", 5, 19, 9, 4, 5, 22), ("o", 2, 15), ("o", 12, 15), ("u", 8, 19)],
+    "nietoperz": [("=", 9, 14, 11, 4, 14, 14), ("=", 11, 18, 7, 2, 14, 14), ("=", 11, 19, 7, 3, 14, 21), ("o", 9, 14), ("o", 17, 14), ("k", 12, 17, ["..#..", "#.#.#", "w#.#w"], {})],
+    "byk": [("=", 5, 14, 3, 4, 9, 14), ("=", 13, 14, 4, 5, 9, 14), ("=", 7, 17, 7, 5, 8, 18), ("o", 4, 14), ("o", 14, 14), ("k", 8, 19, ["#...#", ".###."], {})],
+    "feniksik": [("=", 2, 13, 3, 5, 8, 14), ("=", 11, 13, 3, 5, 8, 14), ("o", 2, 13), ("o", 11, 13)],
+    "cerber": [("k", 7, 7, ["NGGGGGGGGGN", "NwkgggggwkN", "NkkgcccgkkN", "NkkcckcckkN", "NppkckckppN", "NgpckckcpgN", "NdgcccccgdN", "NdddddddddN"], GLOWA),
+               ("k", 1, 8, ["GGGGGG", "wkggwk", "kkcckk", "pckkcp", "gccccg"], GLOWA), ("k", 18, 9, ["GGGGGG", "gggggg", "wkggwk", "kkcckk", "pckkcp", "gccccg", "dggggd"], GLOWA)],
+    "ufoludek": [("=", 6, 13, 11, 4, 11, 13), ("=", 8, 17, 7, 3, 11, 20), ("o", 6, 13), ("o", 14, 13), ("u", 11, 17)],
+    "robopies": [("=", 4, 11, 11, 6, 8, 10), ("k", 5, 12, ["cc.....cc", "cc.....cc", ".........", "..c.c.c..", "...c.c..."], {"c": (52, 240, 252)})],
+    "meduza": [("=", 6, 10, 12, 4, 12, 9), ("=", 9, 13, 7, 4, 12, 17), ("o", 7, 10), ("o", 15, 10), ("u", 12, 13)],
+    "jednorozec": [("=", 2, 13, 12, 4, 7, 15), ("=", 5, 16, 6, 3, 7, 20), ("o", 2, 13), ("o", 11, 13), ("u", 8, 16)],
+    "tygrys": [("=", 3, 9, 3, 4, 9, 9), ("=", 11, 9, 3, 4, 9, 9), ("=", 5, 12, 7, 4, 8, 15), ("o", 3, 9), ("o", 11, 9), ("u", 8, 12)],
+    # muszla na bucie: w tej skali jej żebra się zlewały
+    "but13": [("k", 8, 10, ["...wwwww...", ".wwswwwsww.", "wwswwswwsww", "wswwwswwwsw", "wwswwswwsww", ".wwswswsww.", "..wwsssww..", "....www....", "...wwwww..."], {"s": (206, 176, 222)})],
+}
+
+
+def popraw(n, w):
+    z, w = w, w.copy()
+    for op, x, y, *r in POPRAWKI.get(n, []):
+        if op == "=":
+            w[y:y + r[1], x:x + r[0]] = z[r[3], r[2]]
+        else:
+            ks, k = {"o": (["###", "ww#", "###", "###"], {}), "u": (["..#..", "#.#.#", ".#.#."], {})}.get(op) or r
+            naloz(w, rys(ks, {"#": CZERN, "w": BIEL, **k}), x - 2 * (op == "u"), y)
+    return w
+
+
+def naloz(w, r, x, y):  # rysunek na obrazku
+    d = w[y:y + r.shape[0], x:x + r.shape[1]]
+    d[r[..., 3] > 0] = r[r[..., 3] > 0]
+    return w
+
+
 def zwierzak(n):
-    w = do(czesc("mix5_zwierzaki", ZWIERZ[n]), 33, 20)
+    w = popraw(n, do(czesc("mix5_zwierzaki", ZWIERZ[n]), 33, 20))
     if n in PYSZCZKI:
         lx, oy, px, nx, ny = PYSZCZKI[n]
         ciemny = lambda q: q[..., :3].astype(int).sum(-1) < 330
@@ -643,7 +721,7 @@ def zwierzak(n):
                 u, ile = np.unique(j, axis=0, return_counts=True)
                 q = w[y, x0:x1]
                 q[ciemny(q) | (biel & (q[:, :3].min(-1) > 205))] = u[ile.argmax()]
-        czern = (*(44, 18, 40), 255)
+        czern = (*CZERN, 255)
         if oy is not None:
             zetrzyj(lx - 1, px + 4, oy - 1, oy + 5, n not in ("krolik", "owca"))
             for x in (lx, px):
@@ -685,6 +763,21 @@ MALE = {
     "SkillSmok": ((250, 232, 206), {"k": (30, 26, 40), "s": (112, 106, 142), "R": (255, 48, 40), "w": BIEL, "r": (206, 20, 30)}, [
         ".......s...s.", "......sk..sk.", ".....skk.skk.", "...sssskkkk..", "..skkkkkkkksk", ".skkRRkkkkkk.", "skkkkRkkkkkks",
         "kkkkkkkskkkk.", "kkwkwkksskkks", ".rrrrrkkskkk.", ".wkwkkk.skkks", "..kkkk..skkk.", ".......skkkks"]),
+    "SkillLod": ((14, 40, 130), {"w": BIEL, "k": (36, 34, 62), "c": (168, 236, 255), "b": (72, 176, 248)}, [
+        "..........ccc", ".b.....cccbc.", ".....cccbbcc.", "...cccbbccb..", "..cwwwwwcb.b.", ".cwwkkkwwc...", ".wwwkkkwwwb..",
+        ".wwwwkwwwwc..", ".kkwwwwwkkc.b", ".kkwwwwwkkb..", "..kwwkwwkc...", "b..wkkkwc.b..", "....ccc......"]),
+    "SkillGrom": ((46, 16, 92), {"y": (255, 204, 20), "k": (38, 14, 62), "c": (92, 232, 255), "w": BIEL}, [
+        ".yy.......yy.", ".yyy.yky.yyy.", ".ywyyykyyywy.", "..yyyykyyyy..", ".yykyyyyykyy.", ".kyyyyyyyyyk.", ".yyccykyccyy.",
+        ".kyycyyycyyk.", ".yyywwkwwyyy.", "..ywwwkwwwy..", "..ywkkkkkwy..", "...wwkkkww...", "....wwwww...."]),
+    "SkillPryzmat": ((28, 10, 90), {"l": (176, 164, 255), "w": BIEL, "r": (255, 72, 84), "o": (255, 150, 40), "y": (255, 224, 60), "g": (104, 214, 72), "c": (64, 208, 255), "m": (236, 88, 232)}, [
+        ".............", ".....w.......", "....wl......r", "....wll...rrr", "...wlll.rrroo", "wwwwwllroooyy", "..wllwllyyygg",
+        "..wlllllgggcc", ".wllllllccccc", ".wlllllllmmmm", "wlllllllll.mm", "wwwwwwwwwww..", "............."]),
+    "SkillFeniks": ((108, 6, 26), {"y": (255, 212, 20), "o": (255, 136, 10), "r": (255, 60, 14)}, [
+        "y...........y", "yy....yy...yy", "yyy..yyo..yyy", "oyyy..yy.yyyo", "ooyyy.yyyyyoo", "rooyyyryyyoor", ".rooyrrryoor.",
+        "..roorrroor..", "...rorrror...", ".....oro.....", "r...yoooy...r", "rr..y.o.y..rr", ".r....y....r."]),
+    "SkillLew": ((40, 4, 44), {"m": (255, 60, 150), "o": (255, 140, 10), "y": (255, 204, 30), "l": (255, 236, 140), "k": (50, 12, 30)}, [
+        "m.....y.....m", ".m..yyoyy..m.", "..yyoooooyy..", ".yooyyyyyooy.", ".yoyyylyyyoy.", "yooykklkkyooy", ".yoyyylyyyoy.",
+        "yooyylllyyooy", ".yoolkkklooy.", ".yyollklloyy.", "..yyollloyy..", ".m..yyoyy..m.", "m.....y.....m"]),
 }
 
 
@@ -706,7 +799,8 @@ def maly_skill(n):  # znak 13 × 13 w ramce barwy kafla
 
 
 # obraz skilla w obręczy przycisku strzału: numer obręczy (jak OBRECZE w Hud.luau), środek i szerokość wycinka w ułamkach kafla
-OKRAGLE = {"SkillZwykly": (1, .64, .46, .74), "SkillDzwiek": (1, .50, .50, .90), "SkillKlebek": (2, .50, .47, .86), "SkillCzas": (2, .42, .52, .88), "SkillZycia": (3, .50, .48, .92), "SkillSmok": (3, .50, .46, .96)}
+OKRAGLE = {"SkillZwykly": (1, .64, .46, .74), "SkillDzwiek": (1, .50, .50, .90), "SkillKlebek": (2, .50, .47, .86), "SkillCzas": (2, .42, .52, .88), "SkillZycia": (3, .50, .48, .92), "SkillSmok": (3, .50, .46, .96),
+           "SkillLod": (2, .50, .50, .92), "SkillGrom": (3, .50, .48, .94), "SkillPryzmat": (3, .52, .50, .96), "SkillFeniks": (3, .50, .46, .94), "SkillLew": (3, .50, .48, .86)}  # lew: Slot4 ma ten sam otwór co Slot3
 
 
 def otwor(w):  # wnętrze obręczy (bez gwiazdek) w połówkach jej pikseli: pole 54 × 42, środek w poziomie ten sam, w pionie 4 jednostki niżej
@@ -765,7 +859,74 @@ def plecak(w):  # łapka na klapie narysowana od nowa
     return w
 
 
+def slot4(w):  # obręcz MYTHIC: kształt trzeciej, różowo-czerwona, ze złotymi skrzydłami i gwiazdkami; na górze korona z rubinem
+    h, s = w.shape[:2]
+    y, x = np.mgrid[:h, :s]
+    gw = (y > 19) & (y < 28) & np.any([abs(x - c) < 4 for c in (21, 29, 37)], 0)
+    m = (w[..., 3] > 0) & (x > 11) & (x < 47) & ~gw & (w[..., 0] > 80)
+    j = w[..., :3].astype(int).sum(-1)
+    o = w.copy()
+    for od, b in ((0, "D"), (300, "C"), (400, "M"), (560, "J"), (640, "W")):
+        o[m & (j >= od), :3] = MITYCZNA[b]
+    o = np.pad(o, ((5, 0), (0, 0), (0, 0)))
+    ks = ["......z......", ".z...zzz...z.", "zzz.zzrzz.zzz", "zzzzzrrrzzzzz", "zjzzzzrzzzzjz", "zjjjjjjjjjjjz", "ddddddddddddd"]
+    k = obrys(rys(ks, {"z": ZLOTA["M"], "j": ZLOTA["W"], "d": ZLOTA["C"], "r": MITYCZNA["M"]}))
+    return naloz(o, k, s // 2 - k.shape[1] // 2, 0)
+
+
+def kafel_m():  # kafelek MYTHIC: pasy klocków na ukos od różu do wiśni i drobne iskry
+    w = kafel(dict(W=(255, 255, 255), J=(240, 240, 240), M=(216, 216, 216), C=(156, 156, 156), D=(138, 138, 138)), 25, 23)
+    pasy = [(255, 176, 204), (255, 124, 168), (255, 80, 132), (246, 48, 104), (216, 28, 88), (184, 16, 82)]
+    for y, x in zip(*np.where((w[..., 3] > 0) & (w[..., 0] > 100))):
+        c = np.array(pasy[min(5, (x // 2 * 2 + y // 2 * 2) // 8)])
+        t = int(w[y, x, 0])
+        w[y, x, :3] = np.clip(c * 1.0 + (255 - c) * 0.45 if t > 250 else c + (255 - c) * 0.2 if t > 230 else c if t > 200 else c * 0.62, 0, 255)
+    for x, y in ((5, 5), (19, 16), (18, 4), (6, 17)):
+        d = (255, 226, 238, 255)
+        w[y, x - 1:x + 2] = w[y - 1:y + 2, x] = d
+        w[y, x] = (255, 255, 255, 255)
+    return w
+
+
+def tablica_m(szer, wys):  # rama zwierzaka MYTHIC: co drugi klocek różowy, reszta złota
+    w = tablica(ZLOTA, szer, wys, dziura=True)
+    zl, mi = [np.array([p[k] for k in "WJMCD"], int) for p in (ZLOTA, MITYCZNA)]
+    x0 = [0] + [x + 1 for x in szwy(2, szer - 4, 11)] + [szer]
+    for i, (a, b) in enumerate(zip(x0, x0[1:])):
+        if i % 2 == 0:
+            q = w[:, a:b]
+            r = np.abs(q[..., None, :3].astype(int) - zl).sum(-1)
+            m = (r.min(-1) < 30) & (q[..., 3] > 0)
+            q[m, :3] = mi[r.argmin(-1)[m]]
+    return w
+
+
 PILKA = ["....wkkkw....", "..wwwkkkwww..", ".wwwwwkwwwww.", ".wwwwwwwwwww.", "kkwwwkkkwwwkk", "kkwwkkkkkwwkk", "kwwwkkkkkwwwk", "wwwwwkkkwwwww", "wwwwwwwwwwwww", ".swkkwwwkkws.", ".sskkkwkkkss.", "..sskkwkkss..", "....sssss...."]
+
+
+PILKA_S = ["...wwkww...", ".wwwkkkwww.", ".wwwwkwwww.", "wwwwwwwwwww", "kkwwkkkwwkk", "kkwkkkkkwkk", "wwwwkkkwwww", "wwwwwwwwwww", ".skkwwwkks.", ".sskkwkkss.", "...sssss..."]  # na kafelkach skilli
+LAPKA_M = ["#.#.#", ".....", ".###.", "#####", ".###."]
+# małe łapki i piłki na nowych rzeczach: gdzie (x, y), co i jaką barwą
+NALEPKI = {"notes4": (12, 18, LAPKA, (255, 204, 60)), "notes5": (11, 8, LAPKA, (255, 196, 72)), "notes6": (11, 7, LAPKA, (255, 204, 72)),
+           "notes5_m": (5, 3, LAPKA_M, (255, 196, 72)), "notes6_m": (5, 3, LAPKA_M, (255, 204, 72)), "SkillLod": (5, 12, None, None), "SkillPryzmat": (8, 15, None, None)}
+
+
+def pilka(ks=PILKA):
+    return obrys(rys(ks, {"w": BIEL, "k": (40, 34, 56), "s": (190, 184, 214)}))
+
+
+def nalep(n, w):
+    if n not in NALEPKI:
+        return w
+    x, y, ks, barwa = NALEPKI[n]
+    if not ks:
+        return naloz(w.copy(), pilka(PILKA_S), x, y)
+    w = w.copy()  # pod łapką znika to, co zostało z niej po pomniejszeniu: ciemna podkładka o piksel większa
+    h, s = len(ks), len(ks[0])
+    pole = w[y - 1:y + h + 1, x - 1:x + s + 1]
+    u, ile = np.unique(pole.reshape(-1, 4), axis=0, return_counts=True)
+    pole[:] = u[(ile * (abs(u[:, :3].astype(int) - barwa).sum(-1) > 200)).argmax()]
+    return naloz(w, rys(ks, {"#": barwa}), x, y)
 
 
 def korona(z, d, kam):  # wielkość zwierzaka na kafelku: brązowa BIG, srebrna HUGE, złota COLOSSAL
@@ -820,19 +981,23 @@ def ikony(obrecze):
             o[n] = domknij(do(a, duza))
         if mala:
             o[n + "_m"] = domknij(do(a, mala, 12, srodek=0.7))
-    o["moneta_m"], o["plecak"], o["IconBall_m"] = moneta_mala(), plecak(o["plecak"]), obrys(rys(PILKA, {"w": BIEL, "k": (40, 34, 56), "s": (190, 184, 214)}))
+    o["moneta_m"], o["plecak"], o["IconBall_m"] = moneta_mala(), plecak(o["plecak"]), pilka()
     o["kop"] = kop(26, (8, 8))
     o["kop_m"] = kop(14, (4, 5))
+    for n, nr in NOTESY.items():
+        o[n] = nalep(n, domknij(do(czesc("", nr), 30, 18)))
+        o[n + "_m"] = nalep(n + "_m", domknij(do(czesc("", nr), 16, 12, srodek=0.7)))
     for n in ZWIERZ:
         o[n] = zwierzak(n)
     for i, nr in enumerate(BUTY):
-        o["but%02d" % (i + 1)] = domknij(do(czesc("mix6_buty", nr), 34, 20))
+        n = "but%02d" % (i + 1)
+        o[n] = popraw(n, domknij(do(czesc("mix6_buty", nr), 34, 20)))
     for i, nr in enumerate(BRAMKI):
         o["bramka%02d" % (i + 1)] = bramka(nr, 36)
         o["bramka%02d_m" % (i + 1)] = bramka(nr, 20)  # do małego slotu
     for n, nr in SKILLE.items():
         if n != "SkillZwykly":  # zwykły strzał ma piłkę, z arkusza jest tylko obraz na przycisk (_o)
-            o[n] = do(czesc("mix3_skille", nr), 32, 20)
+            o[n] = nalep(n, do(czesc("mix3_skille", nr), 32, 20))
     for n in MALE:
         o[n + "_m"] = maly_skill(n)
     for n in OKRAGLE:
@@ -855,8 +1020,7 @@ def czesci():
     o["okno_220x108"], o["okno_240x108"] = okno(220, 108), okno(240, 108)
     for z, n in (("G", "Green"), ("B", "Blue"), ("P", "Pink"), ("Z", "Gold")):
         o["karta%s_190x20" % n] = karta(K[z], 190, 20)
-        if z != "Z":  # wyższa: karta notatnika
-            o["karta%s_190x27" % n] = karta(K[z], 190, 27)
+        o["karta%s_190x27" % n] = karta(K[z], 190, 27)  # wyższa: karta notatnika
     for z, rozmiary in GUZIKI.items():
         for r in rozmiary.split():
             o["guz%s_%s" % (z, r)] = guzik(G[z], *map(int, r.split("x")))
@@ -865,13 +1029,14 @@ def czesci():
         o["tablK_%dx%d" % (s, h)] = tablica(KREMOWA, s, h)  # kremowa rama, granat w środku: tytuły
     for s, h in ((100, 18), (124, 24)):  # tablica zwierzaka z kapsuły: złota rama, w środku barwa rzadkości z kodu
         o["tablR_%dx%d" % (s, h)] = tablica(ZLOTA, s, h, dziura=True)
+        o["tablM_%dx%d" % (s, h)] = tablica_m(s, h)
     o["licznik_44x12"] = pasek(ra, 44, 12)
     szary = dict(W=(150, 144, 178), J=(116, 108, 146), M=(86, 78, 116), C=(62, 54, 90), D=(48, 40, 74))
     for s, h in ((80, 73), (134, 23), (68, 14)):
         o["plyta_%dx%d" % (s, h)] = plyta(szary, s, h)
     # kafelek biały, barwę daje ImageColor3
     jasny = dict(W=(255, 255, 255), J=(240, 240, 240), M=(216, 216, 216), C=(156, 156, 156), D=(138, 138, 138))
-    o["kafel"] = kafel(jasny, 25, 23)
+    o["kafel"], o["kafelM"] = kafel(jasny, 25, 23), kafel_m()
     ring = np.zeros((27, 29, 4), np.uint8)  # zaznaczenie: jasna ramka wystająca spod kafelka 25 × 23
     ring[1:-1], ring[:, 1:-1] = N + (255,), N + (255,)
     ring[2:-2, 1:-1], ring[1:-1, 2:-2] = (255, 214, 52, 255), (255, 214, 52, 255)  # złota; kremowa jest ramka pada
@@ -910,10 +1075,19 @@ def czesci():
     o.update(kwadraty(G))
     for n, nr in (("Slot1", 41), ("Slot2", 43), ("Slot3", 42)):
         o[n] = pixele(czesc("mix1_ui", nr), 12.2, 16)
+    o["Slot4"] = slot4(o["Slot3"])
     return o
 
 
 # ---------------------------------------------------------------- atlasy
+def nowa(n):  # część z dużego update'u; dawne strony atlasu się dzięki temu nie zmieniają i nie trzeba ich wgrywać drugi raz
+    m = re.match(r"(but|bramka|notes)(\d+)(_m)?$", n)
+    if m:
+        return int(m[2]) > {"but": 12, "bramka": 9, "notes": 3}[m[1]]
+    return (n in ZWIERZ and isinstance(ZWIERZ[n], tuple) or isinstance(SKILLE.get(n.split("_")[0]), tuple) or n in ("Slot4", "kafelM", "kartaGold_190x27") or n.startswith("tablM_")
+            or n[:2] == "zn" and n[2:] in ["%x" % ord(c) for c in "氷彗星雷虎跳撃虹晶突不死鳳凰獅子新"])
+
+
 def uloz(rzeczy, od):  # półki: najwyższe najpierw, odstęp 1 piksel rysunku; → [(numer, x, y)], ile atlasów
     miejsca, atlasy, bok = {}, [], 1024 // P
     for n, w in sorted(rzeczy.items(), key=lambda q: (-q[1].shape[0], -q[1].shape[1], q[0])):
@@ -940,14 +1114,28 @@ def duze(w):  # piksel rysunku = 4 × 4; pod przezroczystym ta sama barwa co obr
     return w.repeat(P, 0).repeat(P, 1)
 
 
+BANERY = [("mix4_banery", 56, 2280, 6, 5, (("Dzwiek", 46, 688), ("Klebek", 736, 1380), ("Czas", 1427, 2074), ("Zycia", 2121, 2765), ("Smok", 2812, 3458))),
+          ("mix14_banery", 54, 2281, 5, 5, (("Lod", 42, 690), ("Grom", 733, 1383), ("Pryzmat", 1425, 2077), ("Feniks", 2119, 2766), ("Lew", 2808, 3458)))]
+
+
+def start():
+    """Tło ekranu ładowania (zrodla/pierwsze/Wczytywanie.client.luau): 2016 × 1134 w czterech kawałkach, bo Roblox zmniejsza obrazki większe niż 1024.
+    Każdy kawałek 1024 × 583 ma na bokach po 8 pikseli sąsiada, żeby na łączeniu nie było kreski. Start0: ta sama scena w dużych pikselach, pobiera się od razu."""
+    a = Image.fromarray(arkusz("mix16_wczytywanie")[..., :3])
+    a.resize((128, 72), Image.BOX).save(os.path.join(OUT, "C11Start0.png"), optimize=True)
+    a = np.pad(np.asarray(a.resize((2016, 1134), Image.LANCZOS)), ((8, 8), (8, 8), (0, 0)), "edge")
+    for i in range(4):
+        x, y = i % 2 * 1008, i // 2 * 567
+        Image.fromarray(a[y:y + 583, x:x + 1024]).save(os.path.join(OUT, "C11Start%d.png" % (i + 1)), optimize=True)
+
+
 def banery():
     """Baner: tło i rzeczy z klocków zostają w pełnej rozdzielczości, bo stoi na nich kotek z arkusza; zapis 1024 × 289 jak dotąd."""
-    a = arkusz("mix4_banery")[..., :3]
-    for (y0, y1), nazwa in zip(((46, 688), (736, 1380), (1427, 2074), (2121, 2765), (2812, 3458)), ("Dzwiek", "Klebek", "Czas", "Zycia", "Smok")):
-        im = a[y0 + 6:y1 - 5, 56:2280].copy()
-        if nazwa == "Klebek":  # chmura i nitka kończą się schodkami przed lewym brzegiem, bo dalej baner jest gładki
-            for k, x in enumerate((130, 210, 90, 150, 60, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30)):
-                im[k * 42:k * 42 + 42, :x] = (43, 15, 82)
+    for nazwa, im in ((n, arkusz(p)[y0 + g:y1 - d, x0:x1, :3].copy()) for p, x0, x1, g, d, l in BANERY for n, y0, y1 in l):
+        # chmura i nitka kończą się schodkami przed lewym brzegiem, bo dalej baner jest gładki
+        brzeg, barwa = {"Klebek": ((130, 210, 90, 150, 60) + (30,) * 11, (43, 15, 82)), "Grom": ((150, 84, 126, 60, 42, 30, 0, 0, 0, 0, 30, 60, 30, 84, 126, 168), (37, 17, 83))}.get(nazwa, ((), 0))
+        for k, x in enumerate(brzeg):
+            im[k * 42:k * 42 + 42, :x] = barwa
         im = Image.fromarray(im)
         sz = im.height * 1024 / 289
         im = im.crop((round(max(0, im.width - sz)), 0, im.width, im.height)).resize((1024, 289), Image.LANCZOS)
@@ -958,7 +1146,9 @@ def zapisz():
     cz = czesci()
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
-    miejsca, ile = uloz(razem_, 1)
+    miejsca, ile = uloz({n: w for n, w in razem_.items() if not nowa(n)}, 1)
+    m, i = uloz({n: w for n, w in razem_.items() if nowa(n)}, ile + 1)
+    miejsca, ile = {**miejsca, **m}, ile + i
     plotna = [np.zeros((1024, 1024, 4), np.uint8) for _ in range(ile)]
     for p in plotna:
         p[..., :3] = N
@@ -992,10 +1182,15 @@ def zapisz():
     lin = ["-- Obrazy interfejsu (rejestr: assets/manifest.json). Co gdzie leży w UIMix: Atlas.luau; oba pliki pisze narzedzia/mix/ui.py.", "return {"]
     for n in ["UIMix%d" % (i + 1) for i in range(ile)]:
         lin.append('\t%s = "%s",' % (n, adres("C11" + n)))
-    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia")):
+    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew")):
         lin.append('\tbaner_%s = "%s", -- baner skilla w notatniku' % (b, adres("C11BanerMix" + n)))
     lin.append("}\n")
     open(p, "w", encoding="utf-8", newline="\n").write("\n".join(lin))
+    p = os.path.join(C11, "zrodla", "pierwsze", "Wczytywanie.client.luau")  # ten skrypt nie może czekać na Grafiki, więc adresy ma u siebie
+    if os.path.exists(p):
+        t = open(p, encoding="utf-8").read()
+        t = re.sub(r'\b(Start\d) = "rbxassetid://[^"]*"', lambda m: '%s = "%s"' % (m[1], adres("C11" + m[1])), t)
+        open(p, "w", encoding="utf-8", newline="\n").write(t)
     print("atlasy: %d, części: %d" % (ile, len(razem_)))
     return razem_
 
@@ -1035,7 +1230,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if "--arkusze" in a:
         ARK = a[a.index("--arkusze") + 1]
-    wynik = zapisz()
     banery()
+    start()
+    wynik = zapisz()  # na końcu, bo sprawdza, które obrazki się zmieniły
     if "--plansza" in a:
         plansza(wynik, a[a.index("--plansza") + 1])

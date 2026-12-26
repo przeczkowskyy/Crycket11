@@ -127,7 +127,8 @@ end
 local function barwaSzansy(strefa, n) return Okna.KLASY[Wzory.klasaSzansy(strefa, n)] end
 P.barwaSzansy = barwaSzansy
 -- tło tablicy z nazwą zwierzaka: ta sama rzadkość co orb i liczba, tylko ciemniejsza, żeby biała nazwa była czytelna (samo przyciemnienie złota dawało błoto)
-local TLO = { RGB(104, 100, 128), RGB(44, 138, 48), RGB(30, 104, 200), RGB(122, 50, 200), RGB(216, 122, 10), RGB(206, 28, 74) }
+local TLO = { RGB(104, 100, 128), RGB(44, 138, 48), RGB(30, 104, 200), RGB(122, 50, 200), RGB(216, 122, 10), RGB(196, 20, 78) }
+local MITYCZNE = { RGB(196, 20, 78), RGB(222, 36, 104), RGB(240, 60, 132), RGB(222, 36, 104) } -- tło MYTHIC mieni się skokami, a rama ma co drugi klocek różowy
 -- czarne pasy kinowego zbliżenia i dotknięcie ekranu, które przyspiesza początek; x: 0–1, nil chowa
 local PAS, WYPUSTEK, CZERN = 0.115, 24, RGB(10, 4, 22)
 function P:kino(x)
@@ -176,8 +177,10 @@ function P:kapsula(co, dane, strefa)
 		self.kapN.Text, self.kapN.Size, self.kapN.Position = nazwa, UO(s * px, B.WIERSZ * px), if d ~= "" then UO(248, 62) else US(0.5, 0.54)
 		self.kapWar.Text, self.kapWar.TextColor3 = d, Okna.WAR[dane.wariant]:Lerp(B.BIEL, 0.2)
 		self.kapTab.Visible, self.kapTab.Size, self.kapTab.Position = true, if d ~= "" then UO(496, 96) else UO(400, 72), U2(0.5, 0, 0, if d ~= "" then 110 else 98)
-		B.dajObraz(self.kapTab, "tablR")
-		self.kapTlo.BackgroundColor3 = TLO[Wzory.klasaSzansy(strefa, n)]
+		local klasa = Wzory.klasaSzansy(strefa, n)
+		B.dajObraz(self.kapTab, if klasa == 6 then "tablM" else "tablR")
+		self.kapTlo.BackgroundColor3 = TLO[klasa]
+		self.mityczny = klasa == 6
 		self.kapD.Position = U2(0.5, 0, 0, if d ~= "" then 176 else 152)
 		B.pisz(self.kapD, "+" .. Liczby.skrot(dane.dochod) .. " PAWS / SEC")
 		self.kapD.Visible, self.kapD.Size = true, UO(B.szer(self.kapD.Text, 4) + 28, 4 * B.WIERSZ)
@@ -200,5 +203,6 @@ end
 
 function P:klatka(t)
 	if self.kapPuls then self.kapSk.Scale = 1 + 0.10 * exp(-12 * (os.clock() - self.kapPuls)) end
+	if self.mityczny and self.kapO.Visible and self.kapTab.Visible then self.kapTlo.BackgroundColor3 = MITYCZNE[floor(os.clock() * 7) % #MITYCZNE + 1] end
 end
 return P

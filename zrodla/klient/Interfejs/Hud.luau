@@ -12,7 +12,7 @@ local K = Enum.KeyCode
 local skrot = Liczby.skrot
 local PASEK_MIN = 300 -- pasek poziomu nie robi się węższy
 local ZACHETY = { 50, 66, 84, 108 } -- szerokości zielonego przycisku w pikselach rysunku
-local OBRECZE = { "Slot1", "Slot2", "Slot2", "Slot3", "Slot3", "Slot3" } -- obręcz przycisku strzału według rzadkości skilla
+local OBRECZE = { "Slot1", "Slot2", "Slot2", "Slot3", "Slot3", "Slot4" } -- obręcz przycisku strzału według rzadkości skilla; Slot4 (MYTHIC) ma na górze koronę
 local H = {}
 
 function H.mnoznik(x) -- „x2.4”, „x12”, „x1.2K”; mały znak × zlewał się z obrysem w kratkę, a „x” Silkscreen rysuje jak wielkie X
@@ -126,7 +126,9 @@ function H:stan(st)
 	B.pisz(self.dochodT, if (st.dochod or 0) > 0 then "+" .. skrot(st.dochod) .. "/s" else "NO PETS YET")
 	local skill = Skille.A[st.skill or "zwykly"]
 	B.dajObraz(self.strzalI, (if skill.id == "zwykly" then "SkillZwykly" else skill.ikona) .. "_o", true)
-	B.dajObraz(self.strzalO, OBRECZE[Katalog.RZADKOSCI[Katalog.wg.SKILLE[skill.id].rzadkosc].nr], true)
+	local obrecz = OBRECZE[Katalog.RZADKOSCI[Katalog.wg.SKILLE[skill.id].rzadkosc].nr]
+	B.dajObraz(self.strzalO, obrecz, true)
+	self.strzalI.Position = U2(0.5, 0, 0.5, if obrecz == "Slot4" then 14 else 4) -- korona podnosi środek obrazka, a otwór obręczy zostaje na miejscu
 	for i, x in self.sloty do x.id = if i == 1 then st.bramka else st.notesy[i - 1] end
 	self:uloz()
 end

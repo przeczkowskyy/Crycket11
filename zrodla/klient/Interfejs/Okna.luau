@@ -21,8 +21,12 @@ local W_RZEDZIE, KAF_X, KAF_Y, RZEDOW = 5, 104, 96, 5 -- kafelki: ile obok siebi
 local PANEL = 320 -- szerokość opisu po prawej; jego treść liczy się od lewego górnego rogu opisu
 local ZAGR = -544 -- lewy brzeg pola zagrody w tych samych miarach (pod kafelkami)
 local SERIA = { Green = RGB(132, 220, 92), Blue = RGB(100, 186, 255), Pink = RGB(255, 128, 200), Gold = RGB(255, 200, 70) }
-local KLASY = {} -- [klasa 1–5] = barwa
+local KLASY = {} -- [klasa 1–6] = barwa
 for _, r in Katalog.RZADKOSCI do KLASY[r.nr] = r.kolor end
+local function tloKafla(barwa) -- → obraz, odcień; MYTHIC ma własny kafelek w paski z iskrami, reszta to biały kafelek w barwie rzadkości
+	if barwa == KLASY[6] then return "kafelM", B.BIEL end
+	return "kafel", barwa
+end
 local WAR = { zwykly = RGB(255, 255, 255), gold = RGB(255, 214, 80), rainbow = RGB(255, 150, 230), diamond = RGB(130, 235, 255) }
 local ZAKL = { { "skille", "SKILLS" }, { "notesy", "NOTES" }, { "buty", "BOOTS" }, { "bramki", "GOALS" }, { "pety", "PETS" } }
 
@@ -174,7 +178,7 @@ O.WAR, O.KLASY = WAR, KLASY
 ---------------------------------------------------------------- plecak: co leży w zakładce
 -- rzecz: { id, ikona, barwa, stat, zal, odcien (barwa obrazka), war (ramka wariantu), korona (znak wielkości) } i to, czego potrzebuje opis: k, n, b, p, ile, z
 local function krotko(n) -- na kafelku mieszczą się trzy duże cyfry, bez plusa: 5.625M → 5.6M, 10.95K → 10K
-	local c, d, l = skrot(n):match("^(%d+)%.?(%d*)(%a?)$")
+	local c, d, l = skrot(n):match("^(%d+)%.?(%d*)(%a*)$")
 	return c .. (if #c == 1 and d ~= "" and d:sub(1, 1) ~= "0" then "." .. d:sub(1, 1) else "") .. l
 end
 local RZ = {}
@@ -258,7 +262,9 @@ function O:_przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie
 			if x.w == w then continue end
 			x.w = w
 			x.b.Position, x.b.Visible = UO(KAF_X * (q - 0.5) + 2, KAF_Y * r + KAF_Y / 2 + 2), true
-			x.b.ImageColor3 = w.barwa
+			local tlo, odcien = tloKafla(w.barwa)
+			B.dajObraz(x.b, tlo)
+			x.b.ImageColor3 = odcien
 			B.dajObraz(x.ik, w.ikona, true)
 			x.ik.ImageColor3 = w.odcien or B.BIEL
 			x.ik.Position = UO(50, if w.p then 35 else 38)
@@ -304,7 +310,8 @@ function O:_glowa(nazwa, barwa, dodatek, dodatekB) -- mały kolorowy wiersz nad 
 	end
 end
 function O:_kafel(w, x, y) -- rzecz na kafelku w barwie jej rzadkości
-	local k = B.obraz(self.info, "kafel", { Position = UO(x, y), ZIndex = 2, ImageColor3 = w.barwa })
+	local tlo, odcien = tloKafla(w.barwa)
+	local k = B.obraz(self.info, tlo, { Position = UO(x, y), ZIndex = 2, ImageColor3 = odcien })
 	if w.war then B.obraz(k, w.war, { Position = UO(50, 46), ZIndex = 2 }) end
 	B.obraz(k, w.ikona, { Position = UO(50, 44), ZIndex = 3, ImageColor3 = w.odcien or B.BIEL })
 end
@@ -442,6 +449,26 @@ function O:_opis()
 end
 
 ---------------------------------------------------------------- otwieranie i odświeżanie
+-- Na której karcie otwiera się sklep: pierwsza rzecz lepsza od najlepszej, którą gracz już ma; w notatnikach najdroższy, na który go stać. Bez tego lista 18 butów zawsze zaczynałaby się od dawno kupionych.
+function O:_cel()
+	local st = self.st
+	local lista, cel = Katalog[self.otwarte:upper()], 1
+	for nr, x in lista do
+		if self.otwarte == "notatniki" then
+			if st.monety >= x.cena then cel = nr end
+		elseif st[self.otwarte][x.id] or x.cena == 0 then
+			cel = min(nr + 1, #lista)
+		end
+	end
+	return cel
+end
+function O:_naKadr(y) -- y w jednostkach okna, a CanvasPosition jest w punktach ekranu
+	local calosc = self.gui:FindFirstChildOfClass("UIScale")
+	self.lista.CanvasPosition = V2(0, floor(y * self.okno.sk.Scale * (if calosc then calosc.Scale else 1) + 0.5))
+end
+function O:_doCelu() -- karta z celu staje druga od góry: nad nią widać poprzednią, więc od razu wiadomo, że listę da się przewinąć w obie strony
+	self:_naKadr(max(0, self:_cel() - 2) * ((if self.otwarte == "notatniki" then KARTA_N else KARTA) + ODST))
+end
 function O:odswiez()
 	if not self.otwarte or not self.st then return end
 	local wyb = GuiService.SelectedObject
@@ -483,10 +510,7 @@ function O:_skup(bylo, wKarcie) -- zaznaczenie z pada: to samo miejsce co przed 
 			cel = cel or self.zakladki[self.zakl]
 		end
 	else
-		local karta = wKarcie and self.lista:FindFirstChild(wKarcie)
-		if not karta then
-			for _, x in self.lista:GetChildren() do if x:GetAttribute("Karta") and (not karta or x.Position.Y.Offset < karta.Position.Y.Offset) then karta = x end end
-		end
+		local karta = wKarcie and self.lista:FindFirstChild(wKarcie) or self.lista:FindFirstChild(Katalog[self.otwarte:upper()][self:_cel()].id)
 		cel = karta and karta:FindFirstChild("Guzik")
 	end
 	GuiService.SelectedObject = cel or self.zam
@@ -503,6 +527,12 @@ function O:pokazZakladke(z)
 	self.lista.CanvasPosition = V2(0, 0)
 	GuiService.SelectedObject = nil
 	self:odswiez()
+	local _, i = self:_zaznaczony()
+	local rzad = if i and #self.rzeczy > 0 then (i - 1) // W_RZEDZIE else 0
+	if rzad >= 3 then -- założone buty leżą poniżej kadru: lista od razu przewinięta do nich
+		self:_naKadr((rzad - 2) * KAF_Y)
+		self:_przewin()
+	end
 end
 local TYTULY = { buty = "BOOT SHOP", bramki = "GOAL SHOP", notatniki = "NOTEBOOKS", plecak = "MY BAG" }
 function O:otworz(co, zakl) -- "buty" | "bramki" | "notatniki" | "plecak"
@@ -519,7 +549,16 @@ function O:otworz(co, zakl) -- "buty" | "bramki" | "notatniki" | "plecak"
 	for _, x in self.lista:GetChildren() do if x:GetAttribute("Karta") or x.Name:sub(1, 5) == "Pusto" then x:Destroy() end end
 	self.lista.CanvasPosition = V2(0, 0)
 	self.dom.Visible, self.k.Enabled = true, true
-	if pl then self:pokazZakladke(zakl or self.zakl) else self:odswiez() end
+	if pl then
+		self:pokazZakladke(zakl or self.zakl)
+	elseif self.st then
+		self:odswiez()
+		self:_doCelu()
+		local bylo = self.lista.CanvasPosition
+		task.delay(0, function() -- zaraz po otwarciu silnik przycina położenie do starego rozmiaru listy, więc klatkę później jeszcze raz; kto zdążył przewinąć, zostaje, gdzie jest
+			if self.otwarte == co and self.lista.CanvasPosition == bylo then self:_doCelu() end
+		end)
+	end
 	B.podskok(self.tytul, 0.7)
 	self.f.otwarto()
 end

@@ -51,8 +51,11 @@ function B.dwa(tekst)
 		naj = min(naj, max(B.szer(tekst:sub(1, od - 1), 1), B.szer(tekst:sub(od + 1), 1)))
 	end
 end
--- liczba ze skrótem: litera K, M, B, T jest złota, bo w tej czcionce B wygląda prawie jak 8
-function B.pisz(n, tekst) n.RichText, n.Text = true, tekst:gsub("(%d)([KMBT])%f[%A]", '%1<font color="#FFDE60">%2</font>') end
+-- liczba ze skrótem: litery K, M, B, T, Qa i Qi są złote, bo w tej czcionce B wygląda prawie jak 8
+function B.pisz(n, tekst)
+	for _, wzor in { "(%d)([KMBT])%f[%A]", "(%d)(Q[aAiI])%f[%A]" } do tekst = tekst:gsub(wzor, '%1<font color="#FFDE60">%2</font>') end
+	n.RichText, n.Text = true, tekst
+end
 -- { Text, Px, Szer (gdy napis się zmienia; bez tego z pomiaru), Do = "Left"|"Right", Grube, Obrys (0 = bez), reszta jak w TextLabel }. Zamiast Px może być Size.
 -- Do ustawia też AnchorPoint: Position to wtedy lewy albo prawy koniec napisu.
 function B.napis(rodzic, wl)

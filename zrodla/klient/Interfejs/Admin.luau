@@ -17,8 +17,10 @@ local A = {}
 A.__index = A
 local SZER, WYS = 240, 108 -- okno w pikselach rysunku, tak jak plecak
 local X0 = 104 -- lewy brzeg przycisków; na lewo od niego stoi ikona rzędu
-local BRAMKARZE = { { "zwykla", "ROOKIE" }, { "twierdza", "LUCKY FORTRESS" }, { "fala", "TIDAL CLAW" }, { "tytan", "CARDBOARD TITAN" } }
+local BRAMKARZE = {} -- w kolejności krain, więc nowa kraina sama tu dochodzi
+for i, s in Katalog.STREFY do BRAMKARZE[i] = { s.obrona, s.bramkarz:upper() } end
 local HINT = "P: CLOSE  ·  R: PLAY LAST AGAIN"
+local POKAZ = "ONLY THE NOTEBOOK GIVES REWARDS"
 
 function A.nowy(gui, f)
 	local s = setmetatable({ f = f, otwarte = false, zakl = "pokaz", atak = "dzwiek", obrona = 2, gol = true, pet = 1, wariant = 1, rozmiar = 2 }, A)
@@ -60,14 +62,14 @@ function A.nowy(gui, f)
 	local function liczba(y, tekst, ikona, pole, kwoty)
 		rzad(y, tekst, ikona)
 		s[pole .. "T"] = B.rowny(daj, { Name = pole, Text = "0", Px = 4, Szer = 220, Do = "Left", Position = UO(X0 + B.szer(tekst, 3) + 24, y - 24), ZIndex = 3, TextColor3 = B.ZLOTO })
-		for i, ile in kwoty do
-			guzik(daj, X0 + 160 * (i - 1), y + 20, { Name = tekst .. ile, Szer = 38, Px = 4, Barwa = if ile == 0 then "C" else "G", Tekst = if ile == 0 then "ZERO" else "+" .. Liczby.skrot(ile):gsub("^(%d)000$", "%1K") }, function()
+		for i, ile in kwoty do -- sześć w rzędzie, do cen i siły ostatniej krainy
+			guzik(daj, X0 + 128 * (i - 1), y + 20, { Name = tekst .. ile, Szer = 30, Px = 4, Barwa = if ile == 0 then "C" else "G", Tekst = if ile == 0 then "ZERO" else "+" .. Liczby.skrot(ile):gsub("^(%d)000$", "%1K") }, function()
 				s:_proba({ [pole] = if ile == 0 then 0 else f.stan()[pole] + ile })
 			end)
 		end
 	end
-	liczba(138, "PAW COINS", "monety", "monety", { 1000, 1e6, 1e9, 1e12, 0 })
-	liczba(236, "KICK POWER", "kop", "sila", { 100, 10000, 1e6, 1e9, 0 })
+	liczba(138, "PAW COINS", "monety", "monety", { 1000, 1e6, 1e9, 1e12, 1e15, 0 })
+	liczba(236, "KICK POWER", "kop", "sila", { 100, 10000, 1e6, 1e9, 1e11, 0 })
 	rzad(334, "GET ALL", "puchar")
 	local x = X0
 	for _, w in {
@@ -80,16 +82,15 @@ function A.nowy(gui, f)
 
 	-- PLAY: skill, bramkarz i wynik, zwierzak
 	local pokaz = s.strony.pokaz
-	B.rowny(pokaz, { Text = "ONLY THE NOTEBOOK GIVES REWARDS", Px = 3, Do = "Left", Position = UO(372, 82), ZIndex = 3, TextColor3 = B.SZARY })
-	B.obraz(pokaz, "blyskawica", { Position = UO(72, 130), ZIndex = 3 })
+	s.skillT = B.rowny(pokaz, { Name = "Skill", Text = "", Px = 4, Szer = 440, Do = "Left", Position = UO(372, 82), ZIndex = 3 })
 	s.skille = {}
+	local krok = 860 // #Katalog.SKILLE -- jeden rząd przez całe okno
 	for i, k in Katalog.SKILLE do
-		local g = B.guzik(pokaz, "slot", { Name = k.id, Size = UO(72, 72), Position = UO(X0 + 36 + 76 * (i - 1), 130), ZIndex = 3 })
+		local g = B.guzik(pokaz, "slot", { Name = k.id, Size = UO(72, 72), Position = UO(SZER * B.U / 2 + krok * (i - (#Katalog.SKILLE + 1) / 2), 136), ZIndex = 3 })
 		B.obraz(g, Skille.A[k.id].ikona .. "_m", { Position = US(0.5, 0.49), ZIndex = 2 })
 		B.klik(g, function() s:_wybierz("atak", k.id) end)
 		s.skille[k.id] = g
 	end
-	s.skillT = B.rowny(pokaz, { Name = "Skill", Text = "", Px = 4, Szer = 340, Do = "Left", Position = UO(570, 130), ZIndex = 3 })
 	local function przewijak(y, pole, ile) -- „< nazwa >” → napis
 		for i, w in { { "BtnBack", "Wstecz", -1 }, { "BtnNext", "Dalej", 1 } } do
 			local g = B.guzik(pokaz, w[1], { Name = pole .. w[2], Position = UO(X0 + 34 + (i - 1) * 348, y), ZIndex = 3 })
@@ -106,11 +107,19 @@ function A.nowy(gui, f)
 	end
 	B.obraz(pokaz, "lapka", { Position = UO(72, 270), ZIndex = 3 })
 	s.petT = { pet = przewijak(270, "pet", #Katalog.PETY) }
+	-- 27 zwierzaków po jednym to dużo stukania: klik w nazwę przeskakuje na początek następnej krainy
+	local dalej = B.nowy("TextButton", { Name = "petKraina", Text = "", BackgroundTransparency = 1, Position = UO(X0 + 76, 236), Size = UO(264, 68), ZIndex = 4 }, pokaz)
+	dalej.Activated:Connect(function()
+		local i, tu = s.pet, Katalog.PETY[s.pet].strefa
+		repeat i = i % #Katalog.PETY + 1 until Katalog.PETY[i].strefa ~= tu
+		s:_wybierz("pet", i)
+	end)
+	B.rowny(pokaz, { Text = "TAP ITS NAME: NEXT LAND", Px = 3, Do = "Right", Position = UO(908, 316), ZIndex = 3, TextColor3 = B.SZARY })
 	for i, w in { { "rozmiar", "ROZMIARY", 44 }, { "wariant", "WARIANTY", 50 } } do -- każde kliknięcie daje następny
 		local g = guzik(pokaz, X0 + 424 + 184 * (i - 1), 270, { Name = w[1], Barwa = "Z", Szer = w[3], Tekst = "NO VARIANT" }, function() s:_wybierz(w[1], s[w[1]] % #Katalog[w[2]] + 1) end)
 		s.petT[w[1]] = g.Napis
 	end
-	s.szansaT = B.rowny(pokaz, { Name = "Szansa", Text = "", Px = 3, Szer = 800, Do = "Left", Position = UO(X0, 316), ZIndex = 3 })
+	s.szansaT = B.rowny(pokaz, { Name = "Szansa", Text = "", Px = 3, Szer = 470, Do = "Left", Position = UO(X0, 316), ZIndex = 3 })
 	x = 50
 	for _, w in {
 		{ "PLAY SHOT", 44, "O", function() s:_graj({ "strzal", { atak = s.atak, obrona = BRAMKARZE[s.obrona][1], gol = s.gol, pet = if s.gol then s:_pet() else nil } }) end },
@@ -154,7 +163,7 @@ function A:_odswiez()
 	self.petT.wariant.Text = if w.nazwa == "" then "NO VARIANT" else w.nazwa
 	local klasa = Wzory.klasa(p.id, w.id, r.id)
 	for _, x in Katalog.RZADKOSCI do
-		if x.nr == klasa then self.szansaT.Text, self.szansaT.TextColor3 = Wzory.napisSzansy(Wzory.szansa(p.id, w.id, r.id)):upper() .. "  ·  " .. x.nazwa .. " CAPSULE", x.kolor:Lerp(B.BIEL, 0.3) end
+		if x.nr == klasa then self.szansaT.Text, self.szansaT.TextColor3 = Wzory.napisSzansy(Wzory.szansa(p.id, w.id, r.id)):upper() .. "  ·  " .. x.nazwa, x.kolor:Lerp(B.BIEL, 0.3) end
 	end
 end
 function A:_proba(x)
@@ -193,7 +202,7 @@ end
 function A:przelacz()
 	if self.otwarte then return self:zamknij() end
 	self.otwarte = true
-	self:_powiedz(if self.dotyk then "" else HINT, B.LILA)
+	self:_powiedz(if self.dotyk then POKAZ else HINT, B.LILA)
 	self:stan(self.f.stan())
 	self.dom.Visible, self.maly.Visible = true, false
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then GuiService.SelectedObject = self.zakladki[self.zakl] end
