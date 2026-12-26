@@ -1,60 +1,47 @@
 --!native
 --!optimize 2
--- STRZAŁ „GALAXY YARN”: nitka z szalika, kłębek, galaktyka na posadzce, wstęgi za piłką, zaciśnięcie nitek na tytanie. Wszystko z kostek (Mix.luau).
--- Właściciel: agent od strzału (razem z Kot.luau, DaneKota.luau i SiatkiStrzalu.luau). Umowa z init.luau:
---   nowy(dom, sc) → obiekt; ustaw(t, r) gdy widać boisko; schowaj() chowa wszystko; sila(t) 0–1 do bloom
---   Strzal.pilka(t) → środek piłki; Strzal.obrot(t) → obrót piłki; Strzal.WSTRZASY = {{chwila, siła}} → drgania kamery
+-- STRZAŁ „PHOENIX FLARE”: wokół piłki wiruje popiół i układa się w gniazdo, zapala się krąg ognia, a za piłką wstaje feniks i rozkłada skrzydła. Wiruje w piłkę,
+-- po kopnięciu wybucha z niej, niesie ją w szponach coraz wyżej, zawisa nad boiskiem i ze złożonymi skrzydłami pikuje na obronę.
+-- Siłowanie: bije skrzydłami, przygasa, okrywa się nimi i odradza się większy. Gol: machnięcie wbija piłkę, z bramki strzela wachlarz piór, feniks wzlatuje nad nią
+-- z rozpostartymi skrzydłami i odlatuje w niebo. Obrona: zwęgla się, kruszy od końców skrzydeł i rozsypuje w popiół i pióra. Rzeźby robi modele/skille/feniks.py, resztę Mix.luau.
+-- Umowa jest w KONTRAKT.md. Z obrony strzał bierze tylko lapy(t).
 local L = require(script.Parent.Klocki)
 local Czas = require(script.Parent.Czas)
 local U = require(script.Parent.Uklad)
-local N = require(script.Parent.SiatkiStrzalu)
 local Mix = require(script.Parent.Mix)
-local DaneKlebka = require(script.Parent.DaneKlebka)
-local gladko, udzial, wyjscie, mix, klucze, los = L.gladko, L.udzial, L.wyjscie, L.mix, L.klucze, L.los
-local V3, CF, RGB = Vector3.new, CFrame.new, Color3.fromRGB
-local sin, cos, abs, max, min, pi, sqrt = math.sin, math.cos, math.abs, math.max, math.min, math.pi, math.sqrt
-local X, Y = Vector3.xAxis, Vector3.yAxis
+local Dane = require(script.Parent.DaneOgnia)
+local DaneF = require(script.Parent.DaneFeniksa)
+local gladko, udzial, wyjscie, sprezyscie, mix, los, klucze = L.gladko, L.udzial, L.wyjscie, L.sprezyscie, L.mix, L.los, L.klucze
+local V3, CF, KAT, RGB = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB
+local sin, cos, abs, max, min, exp, pi, sqrt, rad = math.sin, math.cos, math.abs, math.max, math.min, math.exp, math.pi, math.sqrt, math.rad
+local Y, ZERO, POZIOM = Vector3.yAxis, Vector3.zero, V3(1, 0, 1)
+local TAU = 2 * pi
+-- Kostki roju świecą, a bloom rozjaśnia je jeszcze w grze, dlatego tony są nasycone i bez bieli: 1 mały rdzeń, 2 złoto, 3 bursztyn, 4 pomarańcz, 5 czerwień, 6 karmin;
+-- popiół: 7 jasny, 8 średni, 9 ciemny (też przyciemniony, żeby nie świecił)
+local TONY = { RGB(255, 208, 92), RGB(255, 178, 36), RGB(255, 146, 20), RGB(255, 104, 14), RGB(222, 50, 24), RGB(156, 20, 44), RGB(150, 140, 172), RGB(104, 92, 130), RGB(66, 54, 92) }
 local M = {}
 M.__index = M
-M.NITKI = true -- strzał leci na nitkach: obrona może zostawić po nim resztki włóczki
-local GOL, D, U1, KON, PEK = Czas.GOL, Czas.D, Czas.U1, Czas.KON, Czas.PEK
-local PCHA = if GOL then Czas.KR else Czas.SM
-local TE = if GOL then Czas.U2 else Czas.SM
+local GOL, D, U1, KON, PEK, WRACA = Czas.GOL, Czas.D, Czas.U1, Czas.KON, Czas.PEK, Czas.WRACA
+local PCHA = if GOL then Czas.KR else Czas.SM -- do tej chwili feniks siłuje się z obroną
+local TE = if GOL then Czas.U2 else Czas.SM -- piłka w siatce albo koniec feniksa
+local ZAPLON, WSTAJE, ROZWIJA = 1.22, 1.42, 2.12 -- krąg ognia, feniks wyłania się z popiołu, skrzydła otwierają się z trzaskiem
+local WIR, W_PILCE = 2.62, 3.03 -- wiruje w piłkę
+local NUR = 4.36 -- składa skrzydła i pikuje
+local GASNIE, POPIOL, ODRADZA = 7.20, 8.40, 9.42 -- przygasa, okryty skrzydłami, wybucha na nowo
+local STAJE, ODLOT = TE + 0.34, 12.92 -- (gol) nad bramką z rozpostartymi skrzydłami, odlatuje w niebo
 local RP, B0, T, F, R, PK, HIT, BRAMA = U.RP, U.B0, U.T, U.F, U.R, U.PK, U.HIT, U.BRAMA
+local BZ, BX = BRAMA.ZVector, BRAMA.XVector
+local Obr -- obrona, wczytana dopiero w `nowy`: kolejność wczytywania zostaje dowolna
 
----------------------------------------------------------------- tor piłki: łuk w górę, uderzenie między łapy tytana (PK), po golu dalej do siatki
-local TOR, KROK, DT, DK = {}, 0.25, 0, 0
-do
-	local W = { B0 - F * 3 - Y * 1.2, B0, V3(-2.6, 3.6, 2.4), V3(0.9, 6.6, 1.2), V3(4.2, 6.6, 0.2), PK, T, T + (T - PK) }
-	local surowe, dl = {}, { 0 }
-	for i = 2, #W - 2 do
-		local a, b, c, d = W[i - 1], W[i], W[i + 1], W[i + 2]
-		for q = 0, 59 do
-			local x = q / 60
-			table.insert(surowe, 0.5 * (2 * b + (c - a) * x + (2 * a - 5 * b + 4 * c - d) * x * x + (3 * b - a - 3 * c + d) * x ^ 3))
-		end
-	end
-	table.insert(surowe, T)
-	for i = 2, #surowe do dl[i] = dl[i - 1] + (surowe[i] - surowe[i - 1]).Magnitude end
-	DT, DK = dl[#dl], dl[4 * 60 + 1]
-	local i = 1
-	for q = 0, DT // KROK do
-		local s = q * KROK
-		while dl[i + 1] < s do i += 1 end
-		TOR[q] = surowe[i]:Lerp(surowe[i + 1], (s - dl[i]) / (dl[i + 1] - dl[i]))
-	end
-	TOR[#TOR + 1] = T
-end
-local function tor(s)
-	local x = math.clamp(s / KROK, 0, #TOR)
-	local i = min(#TOR - 1, x // 1)
-	return TOR[i]:Lerp(TOR[i + 1], x - i)
-end
-local function tau(t) return if t <= PCHA then min(t, KON) else KON + min(t, TE) - PCHA end -- podczas siłowania stoi, potem biegnie dalej
-local LOT = { { 2.75, -0.33 }, { U1, 0 }, { 3.45, 0.31 }, { 3.90, 0.58 }, { 4.35, 0.76 }, { 4.75, 0.90 }, { KON, 1 }, { 5.2, 1.10 } }
-local function droga(u)
-	if u <= KON then return DK * math.clamp(klucze(LOT, u, 2), 0, 1) end
-	return DK + (DT - DK) * udzial(KON, KON + TE - PCHA, u) ^ 1.25
+---------------------------------------------------------------- tor piłki: stromo w górę szerokim łukiem w lewo, zawis pod chmurami, nurkowanie
+-- chwila, część drogi do obrony, wysokość, przesunięcie w bok
+local LOT = {
+	{ U1, 0, B0.Y, 0 }, { U1 + 0.12, 0.05, B0.Y + 1.0, -0.2 }, { U1 + 0.38, 0.23, 4.1, -1.4 }, { U1 + 0.72, 0.44, 5.9, -3.0 }, { 4.10, 0.58, 6.5, -3.6 }, { NUR, 0.67, 6.8, -3.0 },
+	{ 4.62, 0.79, 6.2, -1.6 }, { KON, 1, PK.Y, 0 }, { KON + 0.2, 1.18, PK.Y - 2.6, 0.8 },
+}
+local function lot(t)
+	local x = klucze(LOT, t, 2)
+	return V3(mix(B0.X, PK.X, x), klucze(LOT, t, 3), mix(B0.Z, PK.Z, x)) + R * klucze(LOT, t, 4)
 end
 local function skoki(y, vy, g, r, cz, odb) -- pionowy ruch z odbiciami od posadzki
 	for _ = 1, 4 do
@@ -66,469 +53,592 @@ local function skoki(y, vy, g, r, cz, odb) -- pionowy ruch z odbiciami od posadz
 	end
 	return max(r, y + vy * cz - g / 2 * cz * cz)
 end
-M.UGI = { { TE, 0 }, { TE + 0.10, 1.45 }, { TE + 0.28, 1.95 }, { TE + 0.62, 0.10 }, { TE + 0.90, 0.24 }, { TE + 1.30, 0 } } -- ugięcie siatki
-local NIES0, NIES1 = 13.85, Czas.WRACA -- nitka ściąga piłkę z bramki pod nogi strzelca (po golu)
+local UGI = { { TE, 0 }, { TE + 0.10, 1.45 }, { TE + 0.28, 1.95 }, { TE + 0.62, 0.10 }, { TE + 0.90, 0.24 }, { TE + 1.30, 0 } } -- ugięcie siatki
+local NIES0, NIES1 = 13.85, WRACA -- (gol) piłka wraca do strzelca jednym wysokim łukiem, jakby niosło ją gorące powietrze
 function M.pilka(t)
 	local C = V3(B0.X, RP, B0.Z)
-	if t <= U1 then
-		return V3(B0.X, mix(RP, B0.Y, gladko(1.1, 2.7, t)), B0.Z)
+	if t <= U1 then -- leży w gnieździe jak jajo; podskakuje, gdy wpada w nią feniks
+		return V3(B0.X, mix(RP, B0.Y, gladko(0.6, 1.2, t)) + 0.10 * gladko(ZAPLON, ZAPLON + 0.3, t) * (0.5 + 0.5 * sin(t * 9)) * (1 - gladko(W_PILCE - 0.1, U1, t)) + 0.45 * sin(pi * udzial(W_PILCE - 0.22, U1, t)), B0.Z)
 	elseif t <= KON then
-		return tor(droga(t))
+		return lot(t)
 	elseif t <= PCHA then
-		return PK + X * (0.05 * sin(t * 61)) + Y * (0.05 * sin(t * 53 + 1)) - BRAMA.ZVector * (0.10 * sin(t * 23))
+		local s = 1 - 0.7 * gladko(GASNIE, POPIOL, t) * (1 - gladko(ODRADZA - 0.1, ODRADZA, t))
+		return PK + (BX * (0.05 * sin(t * 61)) + Y * (0.05 * sin(t * 53 + 1)) - BZ * (0.10 * sin(t * 23))) * s
 	elseif not GOL then -- po WRACA: podskok u nóg strzelca
-		return C + Y * (skoki(0, 4.2, 26, 0, t - Czas.WRACA, 0.40))
+		return C + Y * (skoki(0, 4.2, 26, 0, t - WRACA, 0.40))
 	end
-	if t <= TE then return tor(droga(tau(t))) end
+	if t <= TE then
+		local x = udzial(PCHA, TE, t)
+		return PK:Lerp(T, x ^ 1.3) + Y * (1.1 * 4 * x * (1 - x))
+	end
 	local function wSiatce(tt)
 		local q = tt - TE
-		local w = klucze(M.UGI, min(tt, TE + 0.28), 2)
+		local w = klucze(UGI, min(tt, TE + 0.28), 2)
 		local z = HIT.Z + RP - w + 1.8 * wyjscie(udzial(0.28, 1.5, q), 2)
-		return BRAMA * V3(HIT.X - 0.9 * wyjscie(udzial(0.3, 2.2, q), 2), skoki(HIT.Y, 0, 17, RP, max(0, q - 0.26), 0.42), z)
+		return BRAMA * V3(HIT.X + 0.7 * wyjscie(udzial(0.3, 2.2, q), 2), skoki(HIT.Y, 0, 17, RP, max(0, q - 0.26), 0.42), z)
 	end
 	if t < NIES0 then return wSiatce(t) end
 	if t < NIES1 then
 		local x = udzial(NIES0, NIES1, t)
-		return wSiatce(NIES0):Lerp(C, x * x * (3 - 2 * x)) + Y * (1.2 * sin(pi * x))
+		return wSiatce(NIES0):Lerp(C, x) + Y * (5.6 * 4 * x * (1 - x))
 	end
-	return C + Y * skoki(0, 2.4, 26, 0, t - NIES1, 0.40)
+	return C + Y * skoki(0, 5.2, 26, 0, t - NIES1, 0.40)
 end
 local OBR = if GOL
-	then { { 0, 0 }, { 1.0, 0 }, { 1.9, 0.06 }, { 2.7, 3.2 }, { U1, 3.6 }, { U1 + 0.25, 8 }, { KON, 30 }, { PCHA, 62 }, { TE, 70 }, { TE + 0.25, 72 }, { TE + 1.4, 70 }, { TE + 2.3, 22 * pi }, { NIES0, 22 * pi }, { NIES1 + 0.1, 16 * pi }, { D, 16 * pi } }
-	else { { 0, 0 }, { 1.0, 0 }, { 1.9, 0.06 }, { 2.7, 3.2 }, { U1, 3.6 }, { U1 + 0.25, 8 }, { KON, 30 }, { PCHA, 62 }, { Czas.LAP, 67 }, { Czas.RZUT, 67 }, { Czas.WRACA, 74.5 }, { 15.7, 24 * pi }, { D, 24 * pi } }
-function M.obrot(t) return CFrame.fromAxisAngle(R, -klucze(OBR, t, 2)) * CFrame.Angles(0.35, 0.5, 0.2) end
-M.WSTRZASY = if GOL then { { U1, 0.16 }, { KON, 0.36 }, { TE, 0.30 } } else { { U1, 0.16 }, { KON, 0.36 } }
+	then { { 0, 0 }, { ZAPLON, 0 }, { WIR, 0.6 }, { U1, 4.2 }, { U1 + 0.25, 8 }, { NUR, 18 }, { KON, 32 }, { PCHA, 40 }, { TE, 48 }, { TE + 0.25, 50 }, { TE + 1.4, 48 }, { TE + 2.3, 14 * pi }, { NIES0, 14 * pi }, { NIES1 + 0.1, 10 * pi }, { D, 10 * pi } }
+	else { { 0, 0 }, { ZAPLON, 0 }, { WIR, 0.6 }, { U1, 4.2 }, { U1 + 0.25, 8 }, { NUR, 18 }, { KON, 32 }, { PCHA, 40 }, { Czas.LAP, 45 }, { Czas.RZUT, 45 }, { WRACA, 52.5 }, { 15.7, 18 * pi }, { D, 18 * pi } }
+function M.obrot(t) return CFrame.fromAxisAngle(R, -klucze(OBR, t, 2)) * KAT(0.35, 0.5, 0.2) end
+M.WSTRZASY = { { ROZWIJA, 0.14 }, { U1, 0.18 }, { KON, 0.42 }, { ODRADZA, 0.24 } }
+for _, w in if GOL then { { PCHA, 0.22 }, { TE, 0.38 }, { STAJE, 0.10 } } else { { PCHA, 0.20 } } do table.insert(M.WSTRZASY, w) end
 
----------------------------------------------------------------- pomocnicze krzywe
-local TAU = 2 * pi
-local W = U.WLOCZKA
-local WRACA = Czas.WRACA
-local Obr -- Obrona.luau, wczytana dopiero w `nowy` (obrona nie zna strzału, ale kolejność wczytywania zostaje dowolna)
-local function wyp(t, a, b, c, d) return gladko(a, b, t) * (1 - gladko(c, d, t)) end
-local function katmull(P, u) -- gładka krzywa przez punkty P[1..n], u = 0..n−1
-	local n = #P
-	local i = math.clamp(u // 1, 0, n - 2)
-	local x = u - i
-	local b, c = P[i + 1], P[i + 2]
-	local a, d = P[i] or b * 2 - c, P[i + 3] or c * 2 - b
-	return 0.5 * (2 * b + (c - a) * x + (2 * a - 5 * b + 4 * c - d) * x * x + (3 * b - a - 3 * c + d) * x ^ 3)
+---------------------------------------------------------------- feniks: pozy (stopnie)
+-- czas, szyja, głowa: w dół/górę, w bok, dziób, czub, skrzydła w górę ×3 (ramię, przedramię, dłoń), skrzydła do przodu ×3, wachlarz ogona, ogon w górę, udo, szpony
+local RUCH = {
+	{ WSTAJE, 34, 20, 0, 0, -34, -72, -66, -44, 10, 0, 0, 0.2, 20, -20, 0 }, -- skulony, okryty skrzydłami
+	{ WSTAJE + 0.42, 20, 6, 0, 0, -24, -66, -60, -40, 14, 0, 0, 0.3, 10, -20, 0 },
+	{ ROZWIJA - 0.10, 26, 14, 10, 0, -30, -58, -54, -34, 8, 0, 0, 0.4, 0, -20, 0 }, -- zamach
+	{ ROZWIJA + 0.08, -30, -44, 30, 40, 22, 6, 4, 4, 42, 28, 14, 1.25, 0, -28, 0 }, -- skrzydła otwierają się, krzyk
+	{ ROZWIJA + 0.30, -24, -50, 46, 34, 6, -4, 0, -4, 32, 22, 8, 1.1, 0, -26, 0 },
+	{ WIR - 0.04, -20, -50, 52, 6, 0, 8, 6, 6, 38, 24, 10, 1.0, 0, -26, 0 },
+	{ WIR + 0.20, 10, -10, 20, 0, -20, -34, -40, -30, 10, 0, 0, 0.5, 0, -10, 0 },
+	{ W_PILCE, 34, 10, 0, 0, -30, -70, -66, -44, 0, -10, 0, 0.2, 0, 0, 0 },
+	{ U1, 20, 0, 0, 10, -30, 60, 20, 10, -50, -30, -20, 0.2, -6, 10, 10 },
+	{ U1 + 0.20, -26, -6, 0, 30, -14, 0, 0, 0, 6, 4, 4, 0.8, 8, 8, 6 },
+	{ 4.02, -22, -4, 0, 4, -12, 0, 0, 0, 6, 4, 4, 0.8, 10, 8, 6 },
+	{ 4.20, -30, -14, 0, 36, 10, 14, -6, -4, 12, 6, 6, 1.15, 12, 4, 6 }, -- zawis: rozpięty jak latawiec, krzyk
+	{ NUR + 0.02, -16, 6, 0, 16, -4, 30, 6, 0, 4, -4, 0, 0.9, 6, 6, 6 },
+	{ NUR + 0.18, 34, -16, 0, 0, -34, 16, -20, -10, -52, -26, -16, 0.15, 2, 24, 14 }, -- strzała
+	{ KON - 0.16, 36, -18, 0, 6, -36, 14, -20, -10, -54, -26, -16, 0.15, 2, 24, 14 },
+	{ KON - 0.02, -18, -22, 0, 38, 18, 58, 8, 6, 8, 10, 8, 1.2, -16, 14, 6 }, -- hamuje: skrzydła w górze, szpony do przodu
+	{ KON + 0.12, 6, -26, 0, 46, 10, 34, 4, 0, 6, 4, 4, 1.1, -22, 4, 0 },
+	{ KON + 0.40, -4, -30, 0, 22, 4, 52, 6, 2, 8, 4, 2, 0.9, -20, 8, 0 }, -- siłowanie (bicie skrzydeł dokłada ustaw)
+	{ GASNIE, -4, -30, 0, 14, 0, 50, 6, 2, 8, 4, 2, 0.9, -20, 8, 0 },
+	{ POPIOL - 0.4, 20, 4, 0, 6, -24, 20, -14, -10, 0, -8, -4, 0.45, -8, 8, 0 },
+	{ POPIOL, 40, 34, 0, 0, -40, -46, -50, -36, 8, 0, 0, 0.15, 6, 8, 0 }, -- okrywa piłkę i siebie
+	{ ODRADZA - 0.10, 46, 40, 0, 0, -44, -54, -58, -42, 8, 0, 0, 0.1, 8, 8, 0 },
+	{ ODRADZA + 0.08, -34, -44, 0, 50, 26, 66, 12, 8, 20, 14, 10, 1.4, -26, 6, 0 }, -- odrodzony!
+	{ ODRADZA + 0.40, -14, -34, 0, 30, 8, 52, 8, 4, 10, 6, 4, 1.1, -22, 8, 0 },
+}
+local function dodaj(w) for _, x in w do table.insert(RUCH, x) end end
+if GOL then
+	dodaj({
+		{ PCHA - 0.30, -10, -34, 0, 24, 6, 54, 8, 4, 10, 6, 4, 1.1, -22, 8, 0 },
+		{ PCHA - 0.06, -30, -40, 0, 48, 20, 82, 16, 10, 6, 0, 0, 1.2, -26, 20, 6 }, -- skrzydła najwyżej
+		{ PCHA + 0.10, 10, -18, 0, 40, -20, -40, -26, -22, 20, 10, 6, 0.9, 6, -26, -10 }, -- machnięcie do przodu: szpony puszczają piłkę
+		{ PCHA + 0.30, -24, -8, 0, 10, -24, -14, -10, -10, -30, -20, -10, 0.4, 0, 20, 6 }, -- w górę
+		{ STAJE - 0.10, -10, -20, -20, 0, -20, -40, -46, -30, 12, 0, 0, 0.5, 0, -20, 0 },
+		{ STAJE + 0.08, -30, -46, -40, 46, 24, 8, 4, 4, 30, 18, 6, 1.35, 0, -28, 0 }, -- herb: skrzydła rozpostarte
+		{ STAJE + 0.40, -22, -54, -56, 26, 6, -4, 0, -2, 18, 14, 0, 1.15, 0, -26, 0 },
+		{ 12.24, -22, -54, -56, 6, 2, -4, 0, -2, 20, 14, 0, 1.15, 0, -26, 0 },
+		{ 12.46, -26, -46, 10, 44, 16, 0, 0, 0, 28, 18, 4, 1.25, 0, -26, 0 }, -- ostatni krzyk, prosto do widza
+		{ ODLOT - 0.10, 4, -30, 0, 0, -10, -30, -30, -20, 20, 10, 0, 0.7, 0, -20, 0 }, -- ugina się
+		{ ODLOT + 0.10, 20, 10, 0, 0, -30, -8, -10, -10, -56, -28, -16, 0.15, 0, 10, 0 }, -- w niebo
+	})
+end
+local NK = #RUCH[1]
+local SK = { { U1, 0.5 }, { U1 + 0.30, 1.72 }, { 4.0, 1.62 }, { NUR, 1.66 }, { NUR + 0.2, 1.9 }, { KON, 1.95 }, { GASNIE, 1.95 }, { POPIOL, 1.72 }, { ODRADZA - 0.12, 1.66 }, { ODRADZA + 0.12, 2.50 }, { ODRADZA + 0.45, 2.28 }, { PCHA, 2.28 }, { STAJE + 0.1, 2.55 }, { D, 2.55 } } -- po odrodzeniu większy
+
+-- 0–1: ile w nim ognia. Przygasa do żaru i zapala się na nowo.
+local function zar(t)
+	if t < ROZWIJA then return mix(0.25, 1, gladko(ROZWIJA - 0.45, ROZWIJA + 0.02, t)) end
+	return 1 - 0.92 * gladko(GASNIE, POPIOL, t) * (1 - gladko(ODRADZA - 0.10, ODRADZA + 0.02, t))
+end
+-- Barwy ptaka: pełny ogień to biel (obrazek cegiełek zostaje), przygaszony i zwęglony; końcówki z neonu żarzą się dłużej niż reszta
+local CIEMNY, WEGIEL, BIEL = RGB(140, 52, 52), RGB(74, 56, 74), Color3.new(1, 1, 1)
+local CIEMNY_N, WEGIEL_N = RGB(214, 92, 60), RGB(200, 74, 54)
+local ROZSYP = 0.12 -- (obrona) tyle po SM zaczyna się kruszyć
+local function kruszy(nazwa) -- kolejność kruszenia: od końców skrzydeł i ogona do tułowia
+	if nazwa:find("^Konc") then return 0 elseif nazwa:find("^Dlon") or nazwa:find("^Lotki") or nazwa == "CzubKon" then return 0.07 end
+	if nazwa:find("^Przed") or nazwa:find("^Ogon") or nazwa == "Czub" then return 0.14 elseif nazwa:find("^Ramie") then return 0.22 end
+	return if nazwa == "Tulow" then 0.32 else 0.27
 end
 
----------------------------------------------------------------- nitka z szalika i pętla w powietrzu
--- Droga nitki: szalik (0) → łapa (1) → wielka pętla → nad piłkę (7) → zwoje wokół piłki (11). Widać okno od `a` do `b`.
-local U_PILKA, U_KON = 7, 11
-local OKNO_B = { { 0.60, 0.90 }, { 0.74, 1.0 }, { 0.80, 1.02 }, { 1.00, 1.75 }, { 1.12, 1.80 }, { 1.30, 2.45 }, { 1.38, 2.55 }, { 1.56, 3.8 }, { 1.82, 7.0 }, { 2.08, 9.2 }, { 2.36, U_KON }, { 2.8, U_KON } }
-local PUSZCZA = 1.92 -- łapa puszcza nitkę, a kotek bierze rozbieg
-local OKNO_A = { { PUSZCZA, 0 }, { 2.12, 1.1 }, { 2.44, 5.6 }, { 2.76, U_KON }, { 2.8, U_KON } }
-local KAT0 = math.rad(142)
-local function petla(A, H, C, t)
-	local function kol(i) return V3(0.16 * sin(t * 2.7 + i * 1.7), 0.18 * sin(t * 2.3 + i * 2.1), 0.14 * sin(t * 3.1 + i)) end
-	local ob = mix(1.1, 2.3, gladko(1.82, 2.7, t))
-	local function zwoje(v) -- ciasna spirala: nitka obiega piłkę coraz bliżej
-		local a = KAT0 + v * ob * TAU
-		local ro = mix(1.95, RP + 0.10, gladko(0, 1, v))
-		return C + V3(cos(a) * ro, mix(0.5, 0, v) + 0.42 * v * sin(a + 1.3), sin(a) * ro)
+local function kat(v) return math.atan2(-v.X, -v.Z) end -- obrót wokół Y, przy którym −Z patrzy w kierunku v
+local function wektor(a) return V3(-sin(a), 0, -cos(a)) end
+local function ku(a, b, x) return a + ((b - a + pi) % TAU - pi) * x end -- najkrótszą drogą
+-- Uderzenia skrzydeł: faza rośnie z czasem, każde uderzenie w dół popycha ptaka. W locie trzy wielkie, w siłowaniu równy rytm.
+local FAZA = { { U1, 0.25 }, { U1 + 0.24, 0.75 }, { U1 + 0.44, 1.2 }, { U1 + 0.62, 1.75 }, { U1 + 0.82, 2.2 }, { U1 + 1.0, 2.75 }, { 4.22, 3.05 }, { KON, 3.05 } }
+local function bicie(t) -- → siła 0–1, faza (0,25 najwyżej, 0,75 najniżej)
+	if t < KON then return gladko(U1 + 0.08, U1 + 0.26, t) * (1 - gladko(4.0, 4.2, t)), klucze(FAZA, t, 2) end
+	if t < PCHA then
+		return gladko(KON + 0.2, KON + 0.5, t) * (1 - gladko(GASNIE, POPIOL - 0.3, t) * (1 - gladko(ODRADZA + 0.2, ODRADZA + 0.5, t))) * (1 - gladko(PCHA - 0.4, PCHA - 0.2, t)), (t - KON) * 1.55
 	end
-	local P = { A, H, V3(-6.9, 6.0, 4.7) + kol(1), V3(-5.3, 8.0, 3.7) + kol(2), V3(-2.9, 7.4, 3.0) + kol(3), V3(-2.2, 5.0, 3.2) + kol(4), V3(-4.3, 3.2, 4.7) + kol(5), zwoje(0) }
-	return function(u) return if u <= U_PILKA then katmull(P, max(0, u)) else zwoje((u - U_PILKA) / (U_KON - U_PILKA)) end
+	if not GOL then return 0, 0 end
+	return gladko(STAJE + 0.15, STAJE + 0.45, t) * (1 - gladko(ODLOT - 0.3, ODLOT - 0.1, t)), (t - STAJE) * 1.7
 end
-local function obokPetli(k, u, t) -- nitki w wiązce biegną obok siebie i krzyżują się
-	local am = 0.46 * gladko(1.05, 2.6, u) * (1 - 0.72 * gladko(6.0, 8.0, u))
-	local th = TAU * k / 4 + 1.55 * u - 2.4 * t
-	return V3(cos(th), sin(th), 0.7 * sin(th + 1)) * am
+-- Gdzie jest feniks: układ tułowia już na boisku i skala. Piłka zawsze leży w szponach, więc układ liczy się od niej:
+-- obrót o pochylenie sam przesuwa ptaka nad piłkę (lot) albo za nią (siłowanie).
+-- Gol: nad prawym słupkiem i dalej w prawo, bo po lewej u góry stoi napis GOAL!
+function M:_szczyt(kam)
+	local ps = L.P(PK)
+	local fw = ((ps - kam) * POZIOM).Unit
+	return ps * POZIOM + fw * (((ps - BRAMA.Position):Dot(BZ) + 1.6) / max(0.5, -fw:Dot(BZ))) + fw:Cross(Y) * 8.0 + Y * 5.5
 end
-local function zwis(A, s, t) -- krótki luźny koniec przy szaliku: widać go zawsze, więc pętla efektu się domyka
-	local w = TAU / D
-	return A + V3(0.30 * s + 0.16 * s * s * sin(t * w * 11 + 2 * s), -0.95 * s, 0.34 * s + 0.12 * s * s * sin(t * w * 14 + 1))
+function M:_gdzie(t, r)
+	local kam = L.gdzieKamera()
+	local s = klucze(SK, t, 2)
+	if t < U1 then -- wstaje z popiołu za piłką, przodem do kamery
+		local pb = L.P(B0)
+		local fw = ((pb - kam) * POZIOM).Unit
+		local x = gladko(WSTAJE, ROZWIJA - 0.05, t)
+		s = mix(0.7, 1.46, x) * (1 + 0.10 * exp(-9 * max(0, t - ROZWIJA)) * gladko(ROZWIJA - 0.04, ROZWIJA + 0.06, t))
+		local p = pb + fw * 3.0 - fw:Cross(Y) * 0.3 + Y * (mix(-1.9, 3.55, wyjscie(x, 2)) + 0.35 * gladko(ROZWIJA - 0.05, ROZWIJA + 0.2, t) + 0.12 * sin(5 * t))
+		local a, pochyl = kat(-fw), rad(mix(52, 74, x))
+		local w = udzial(WIR, W_PILCE, t)
+		if w > 0 then -- wir: kręci się i maleje w piłkę
+			local q = w * w * (3 - 2 * w)
+			p = p:Lerp(L.P(M.pilka(t)), q ^ 1.4) + Y * (1.6 * 4 * q * (1 - q))
+			a += 3.5 * pi * q ^ 1.5
+			s *= 1 - 0.92 * q
+			pochyl += rad(16) * q
+		end
+		return CF(p) * KAT(0, a, 0) * KAT(pochyl, 0, 0), s
+	end
+	-- kierunek w siłowaniu: od strony kamery z lewej, ale nigdy zza bramki
+	local ps = L.P(PK)
+	local fwK = ((ps - kam) * POZIOM).Unit
+	local aS = kat(-BZ) + math.clamp(ku(kat(-BZ), kat(fwK), 1) - kat(-BZ) - 0.95, -1.35, 0.55)
+	local napor = if t < KON then 0 else 0.10 * sin(t * 23) + 0.20 * sin(t * 2.6) + 0.5 * exp(-7 * (t - KON))
+	local sila, f = bicie(t)
+	local function wSzponach(pb, a, poch, prz) -- piłka w szponach: ptak nad nią o długość nóg
+		return CF(pb) * KAT(0, a, 0) * KAT(poch, 0, 0) * KAT(0, 0, prz) * CF(0, 1.22 * s + 0.62, 0.10 * s)
+	end
+	if t < KON then
+		local pb = L.P(r.p)
+		local v = L.P(lot(t + 0.03)) - L.P(lot(max(U1, t - 0.03)))
+		local a0 = kat(v)
+		local nurkuje = gladko(NUR - 0.04, NUR + 0.14, t)
+		local hamuje = gladko(KON - 0.17, KON, t)
+		local a = ku(a0 - 0.42 * gladko(U1, U1 + 0.3, t) * (1 - nurkuje), aS, hamuje)
+		local wzn = math.atan2(v.Y, (v * POZIOM).Magnitude)
+		local poch = mix(mix(0.40 * wzn + rad(8), 0.95 * wzn, nurkuje), rad(50), hamuje)
+		local prz = -0.30 * sin(pi * udzial(U1 + 0.2, 4.2, t)) + 0.75 * sin(pi * udzial(NUR - 0.05, KON - 0.1, t)) -- przechył w łuku i w nurkowaniu
+		local cf = wSzponach(pb, a, poch, prz)
+		return (if t < U1 + 0.24 then CF(pb):Lerp(cf, gladko(U1, U1 + 0.24, t)) else cf) * CF(0, -0.30 * sila * sin(TAU * f), 0), s
+	end
+	local gas = gladko(GASNIE, POPIOL, t) * (1 - gladko(ODRADZA - 0.06, ODRADZA + 0.06, t))
+	local poch = rad(50 - 16 * gas + 10 * exp(-6 * max(0, t - ODRADZA)) * gladko(ODRADZA - 0.02, ODRADZA + 0.06, t) + 14 * gladko(PCHA - 0.28, PCHA - 0.05, t))
+	local cf = wSzponach(ps, aS, poch, 0.05 * sin(t * 1.9)) * CF(0, (-0.16 * sila * sin(TAU * f) - 0.35 * gas), 0.35 - 0.6 * napor)
+	if not GOL or t <= PCHA then return cf, s end
+	-- gol: nad poprzeczkę, obrót przodem do kamery, a na końcu prosto w niebo
+	local dom_ = self:_szczyt(kam) + Y * (0.30 * sin(2.1 * (t - STAJE)))
+	local prosto = kat((kam - dom_) * POZIOM)
+	local x = udzial(PCHA + 0.04, STAJE, t)
+	x = x * x * (3 - 2 * x)
+	local p0 = cf.Position
+	local p = p0:Lerp(dom_, x) + (Y * 3.4 - fwK:Cross(Y) * 2.6 - BZ * 1.2) * (4 * x * (1 - x))
+	p += Y * (if t > ODLOT - 0.1 then 60 * max(0, t - ODLOT + 0.04) ^ 2 - 0.9 * sin(pi * udzial(ODLOT - 0.2, ODLOT + 0.08, t)) else 0)
+	local a = ku(aS, prosto, gladko(0.1, 1, x))
+	return CF(p) * KAT(0, a, 0) * KAT(mix(poch, rad(74 + 14 * gladko(ODLOT, ODLOT + 0.2, t)), x), 0, 0), s
 end
-
--- lasso po golu: szalik (0) → łapa (1) → piłka (2) i z powrotem; po obronie nitka wraca między POW0 a POW1
-local LASSO = { { 12.60, 0.95 }, { 13.05, 1.0 }, { 13.34, 1.55 }, { 13.74, 2.0 }, { WRACA, 2.0 }, { 15.40, 1.0 }, { 15.75, 0.95 } }
-local POW0, POW1 = 14.50, 15.62
-
----------------------------------------------------------------- warkocze za piłką
-local function sciezka(d) -- d: droga od miejsca kopnięcia; ujemna wije się po posadzce, więc warkocze wyciągają się z galaktyki
-	if d >= 0 then return tor(d) end
-	local x = -d
-	local a, ro = KAT0 + 0.8 + x / 1.5, min(3.0, 0.26 * x)
-	return V3(B0.X + cos(a) * ro, mix(B0.Y, 0.16, gladko(0, 1.4, x)), B0.Z + sin(a) * ro)
+function M:_poza(t, sila, f)
+	local q = {}
+	for i = 2, NK do q[i] = klucze(RUCH, t, i) end
+	local function x_(a, b, c) return KAT(rad(a), rad(b or 0), rad(c or 0)) end
+	local w1, w2, w3 = sin(TAU * f), sin(TAU * f - 0.8), sin(TAU * f - 1.5)
+	local herb = if t < U1 or (GOL and t > STAJE) then 1 else 0 -- przodem do widza skrzydła biją w swojej płaszczyźnie
+	local sciera = max(0, -cos(TAU * f)) -- przy uderzeniu w górę skrzydło trochę się składa
+	local z1, z2, z3 = q[7] + sila * mix(if t < KON then 40 else 26, 14, herb) * w1, q[8] + sila * mix(24, 12, herb) * w2, q[9] + sila * mix(28, 14, herb) * w3
+	local y1, y2, y3 = q[10] + sila * (10 * herb * w1 - 6 * sciera), q[11] + sila * (9 * herb * w2 - 10 * sciera), q[12] + sila * (8 * herb * w3 - 8 * sciera)
+	local drzy = sin(t * 41) * 1.6 * (1 - zar(t))
+	local p = {
+		Szyja = x_(q[2] + 4 * sila * w2, 0.35 * q[4]),
+		Glowa = x_(q[3] - 5 * sila * w1) * x_(0, 0.65 * q[4], 0),
+		Zuchwa = x_(-q[5]), Czub = x_(q[6] - 8 * sila * w2 + 3 * sin(t * 7)),
+		RamieP = x_(0, 0, z1 + drzy) * x_(0, y1), PrzedP = x_(0, 0, z2) * x_(0, y2), DlonP = x_(0, 0, z3) * x_(0, y3),
+		RamieL = x_(0, 0, -z1 + drzy) * x_(0, -y1), PrzedL = x_(0, 0, -z2) * x_(0, -y2), DlonL = x_(0, 0, -z3) * x_(0, -y3),
+		UdoL = x_(q[15] + 4 * w1 * sila), UdoP = x_(q[15] + 4 * w2 * sila), SzponL = x_(q[16]), SzponP = x_(q[16]),
+	}
+	for i = 1, 5 do
+		p["Ogon" .. i] = x_(q[14] + (3 + 3 * abs(i - 3)) * sin(t * 5.2 - 0.7 * abs(i - 3)) - 6 * sila * w3, (i - 3) * -17 * q[13] * (1 + 0.10 * sin(t * 4 + i)))
+	end
+	return p
 end
-local DLUG = { 14.0, 11.0, 12.6, 9.2 }
-local function ogon(k, d, t, glowa, sila, miarka)
-	local am = gladko(0, 2.0, d) * min(1.15, 0.42 + 0.06 * d) * sila
-	local th = TAU * k / 4 + 0.34 * d - 4.2 * t
-	local p = sciezka(if miarka then miarka(d) else glowa - d) + R * (0.85 * am * cos(th)) + Y * (am * sin(th)) + Y * (0.42 * sila * gladko(1, 6, d) * sin(0.72 * d - 6 * t))
-	return if p.Y < 0.14 then V3(p.X, 0.14, p.Z) else p
+function M:_feniks(t, r)
+	local rz = self.rz
+	if t < WSTAJE or (t >= W_PILCE and t < U1 + 0.01) or (GOL and t > ODLOT + 0.75) or (not GOL and t > PCHA + 1.2) then
+		rz:schowaj()
+		return
+	end
+	local tt = if GOL then t else min(t, PCHA)
+	local cf, s = self:_gdzie(tt, r)
+	local sila, f = bicie(tt)
+	local pozy = self:_poza(tt, sila, f)
+	self.cf, self.sk = cf, s
+	local e = if GOL then -1 else t - PCHA - ROZSYP
+	L.naBoisku(function()
+		rz:ustaw(cf, s, pozy, e > 0.62)
+		if e <= 0.62 then
+			self:_barwi((zar(tt) * 24 + 0.5) // 1 / 24, if GOL then 0 else (gladko(PCHA - 0.02, PCHA + 0.12, t) * 8 + 0.5) // 1 / 8)
+		end
+		if e <= 0 then return end
+		if e <= 0.62 then
+			for i, x in rz.lista do
+				local ex = e - kruszy(x.nazwa)
+				if x.m and ex > 0 then
+					local w = s * max(0.01, 1 - gladko(0, 0.28, ex))
+					x.skala = w
+					x.m.Size = x.b * w
+					L.stan(x.m, CF(0, -5 * ex * ex, 0) * x.cf * KAT(1.6 * ex * (los(i, 3) - 0.5), 0, 2.2 * ex * (los(i, 5) - 0.5)))
+				end
+			end
+		end
+		Mix.rozpad(self.roj, 72, rz, e, { zas = 1.7, zyc = 1.05, bok = 0.44, spad = 6, kier = Y * 1.2, ziarno = 9, ton = { 8, 7, 9, 7, 8, 5, 7, 8, 4 } })
+	end)
 end
-
----------------------------------------------------------------- zwoje na przedramionach tytana
-local ZWOJE = 1.9 -- tyle razy nitka obiega łapę: kostki mają się przy tym stykać
-local function zwoj(nad, k, q, luz)
-	local z = ZWOJE * q
-	local a = z * TAU + (k // 3) * pi + 0.7 * k
-	local c, s = cos(a), sin(a)
-	local ro = (nad.bok + 0.22 + luz) / (abs(c) ^ 5 + abs(s) ^ 5) ^ 0.2 -- zaokrąglony kwadrat: nitka leży na pudle, a nie w powietrzu
-	return nad.cf * V3(c * ro, (mix(-0.40, 0.34, q) + 0.035 * sin(z * 2.6 + k)) * nad.dl, s * ro)
-end
-local LUZNE = { V3(-1.5, -0.5, 1.5), V3(1.7, -0.6, 1.3), V3(-1.1, 1.1, 1.0), V3(1.3, 1.2, 0.9) } -- dokąd wystają luźne końce
-
----------------------------------------------------------------- paczka: nitki wokół tułowia tytana (gol)
-local PACZKA = { { "y", -0.3, 0.10, 1 }, { "x", 0.2, 0, 7 } } -- oś, miejsce, skos, tony od numeru
-local function obwod(d, s, luz, wyk) -- punkt pętli w układzie tułowia; zaczyna i kończy się z tyłu; wyk: 7 leży na pudle, 2 to koło
-	local a = -pi / 2 + s * TAU
-	local c, q = cos(a), sin(a)
-	local n = 1 / (abs(c) ^ wyk + abs(q) ^ wyk) ^ (1 / wyk)
-	local w = Obr.BRYLA
-	if d[1] == "y" then return V3(c * n * (w.X / 2 + luz), d[2] + d[3] * w.X * c, q * n * (w.Z / 2 + luz)) end
-	return V3(d[2], c * n * (w.Y / 2 + luz), q * n * (w.Z / 2 + luz))
+function M:_barwi(z, wegiel) -- z: ile ognia, wegiel: jak bardzo zwęglony (0–1)
+	local klucz = z + 10 * wegiel
+	if self.zarBylo == klucz then return end
+	self.zarBylo = klucz
+	local c = if z >= 1 and wegiel <= 0 then BIEL else CIEMNY:Lerp(BIEL, z):Lerp(WEGIEL, wegiel)
+	local n = CIEMNY_N:Lerp(BIEL, z):Lerp(WEGIEL_N, wegiel)
+	for _, x in self.rz.lista do
+		if x.m then
+			if x.nazwa:find("^Konc") or x.nazwa:find("^Lotki") or x.nazwa == "CzubKon" then x.m.Color = n else Mix.barwa(x.m, c) end
+		end
+	end
 end
 
 ---------------------------------------------------------------- budowa
--- światło kłębka → zasięg, jasność: już w locie przygasa i zostaje słabe do końca siłowania, żeby karton tytana został kartonem
-local function lampa(t)
-	local a, b, c = gladko(3.25, 4.05, t), if GOL then gladko(TE - 0.10, TE + 0.25, t) else 0, gladko(15.8, 15.98, t)
-	return mix(mix(mix(15, 7.5, a), 10, b), 15, c), mix(mix(mix(1.3, 0.6, a), 0.9, b), 1.3, c)
-end
-local BLYSK = { { U1, 2.1 }, { KON, 0.8 }, { if GOL then PCHA else 99, 0.8 }, { if GOL then TE else 99, 1.4 } }
-local GW = 11 -- gwiazdek w każdej z dwóch grup: strumień (pętla, lot) i krążenie nad posadzką
-local OS = CFrame.lookAlong(Vector3.zero, F) -- kostki stoją równo z kierunkiem strzału
+local OS = CFrame.lookAlong(ZERO, F) -- kostki stoją równo z kierunkiem strzału
+local NP, NJ = 16, 10 -- luźnych piór i języków ognia
 function M.nowy(dom, sc)
 	Obr = require(script.Parent.Obrona)
-	local s = setmetatable({ sc = sc, gal = {}, pasy = {} }, M)
-	s.roj = Mix.roj(dom, 170, N.TONY, { obr = OS })
-	s.gw = Mix.roj(dom, 2 * GW, { N.TONY[13], N.TONY[14], N.TONY[7] }, { wzor = "krzyz" })
-	for i = 1, 3 do
-		local m = Mix.czesc(DaneKlebka, "Pas" .. i):Clone()
-		m.Name, m.Transparency, m.Parent = "Klebek", 1, dom
-		s.pasy[i] = { m = m, b = m.Size, jest = false }
+	local s = setmetatable({ sc = sc }, M)
+	local function bryly(n, nazwa)
+		local t = {}
+		for i = 1, n do
+			local x = nazwa(i)
+			local m = Mix.czesc(Dane, x):Clone()
+			m.Name, m.Transparency, m.Parent = x, 1, dom
+			t[i] = { m = m, b = m.Size, wl = false }
+		end
+		return t
 	end
-	for i = 1, 2 do
-		local m = N.galaktyka(i)
-		m.Name, m.Transparency, m.Parent = "Galaktyka", 1, dom
-		s.gal[i] = { m = m, b = m.Size }
-	end
+	s.roj = Mix.roj(dom, 130, TONY, { obr = OS })
+	s.rz = Mix.rzezba(dom, DaneF)
+	s.piora = bryly(NP, function(i) return "Pioro" .. ((i - 1) % 3 + 1) end)
+	s.jezyki = bryly(NJ, function(i) return "Jezyk" .. ((i - 1) % 2 + 1) end)
+	s.gniazdo = bryly(1, function() return "Gniazdo" end)
 	s.lampaZ = L.zaczep(sc.kotwica)
-	local l = Instance.new("PointLight") -- różowe światło kłębka na kotku i na kartonie
-	l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = W.roz, 15, 0, false, s.lampaZ
+	local l = Instance.new("PointLight") -- ciepłe światło na kotku i na obronie
+	l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = RGB(255, 176, 84), 16, 0, false, s.lampaZ
 	s.lampa = l
 	return s
 end
+local function poloz(k, skala, cf) -- cf już na boisku; skala: liczba albo Vector3; poniżej 0,03 znika
+	local jest = (if type(skala) == "number" then skala else min(skala.X, skala.Y)) > 0.03
+	if k.wl ~= jest then
+		k.wl = jest
+		k.m.Transparency = if jest then 0 else 1
+	end
+	if not jest then return end
+	if k.skala ~= skala then
+		k.skala = skala
+		k.m.Size = k.b * skala
+	end
+	L.stan(k.m, cf)
+end
 function M:schowaj()
 	self.roj:schowaj()
-	self.gw:schowaj()
-	for _, g in self.pasy do g.jest, g.m.Transparency = false, 1 end
-	for _, g in self.gal do g.m.Transparency = 1 end
+	self.rz:schowaj()
+	for _, g in { self.piora, self.jezyki, self.gniazdo } do for _, k in g do poloz(k, 0) end end
 	self.lampa.Brightness = 0
 end
 
----------------------------------------------------------------- jedna chwila
-local GRUB = { 0.175, 0.150, 0.165, 0.140 } -- połowa grubości nitki
-local ILE = { 30, 24, 26, 20 } -- kostek na nitkę
-local RODZINA = { 1, 4, 7, 4 } -- pierwszy ton nitki: róż, lila, błękit, lila
-local ODCIEN = { [0] = 1, 0, 1, 2 } -- kolejne kostki: średnia, jasna, średnia, ciemna
-local function konce(s, a, b) return gladko(0, a, s) * (1 - gladko(1 - b, 1, s)) end
-
--- Cztery nitki: pętla → warkocze → zwoje na łapach → (gol) warkocze do siatki → lasso → szalik. Zwraca łapę kotka.
-function M:_nitki(t, r)
-	local kot, uz = self.sc.kot, {}
-	local A, H = kot:punkty(t)
-	local zar = 1 -- 0: nitka zgaszona, w barwie szalika; 1: świeci (barwa przechodzi kostka po kostce)
-	local function pokaz(k, f, g)
-		uz[k] = true
-		Mix.wstega(self.roj, ILE[k], f, function(x) return 3.1 * g(x) end, function(x, i) return (if x > zar then 10 else RODZINA[k]) + ODCIEN[i % 4] end)
-	end
-
-	if t < 2.80 then -- pętla
-		if t > PUSZCZA then A, H = kot:punkty(PUSZCZA) end -- od tej chwili kotek biegnie, a nitka już go nie trzyma
-		local C = M.pilka(t)
-		local dr = petla(A, H, C, t)
-		local a, b = klucze(OKNO_A, t, 2), klucze(OKNO_B, t, 2)
-		zar = gladko(0.52, 0.80, t)
-		local w = gladko(0.58, 0.74, t) -- od zwisu do łapy
-		local wisi = 1 - gladko(1.33, 1.50, t) -- wyciągnięty koniec zwisa z łapy, a po pstryknięciu wylatuje w górę
-		for k = 1, 4 do
-			local ak, bk = if k == 1 then a else max(a, 1), b - 0.16 * (k - 1) * gladko(1.3, 1.6, t)
-			if t < 2.76 and bk - ak > 0.05 and (k == 1 or t > 1.30) then
-				local gr = GRUB[k] * (if k == 1 then mix(0.72, 1, gladko(1.2, 1.6, t)) else gladko(1.30, 1.50, t))
-				local pocz = if k == 1 and a <= 0 then 0 else 0.07
-				pokaz(k, function(s)
-					local u = mix(ak, bk, s)
-					local p = dr(u) + obokPetli(k, u, t)
-					if wisi > 0 and u > 1 then
-						local x = u - 1
-						p = p:Lerp(H + V3(0.10 * x + 0.28 * x * sin(t * 13 - 1.6 * x), -1.02 * x, 0.22 * x + 0.10 * x * sin(t * 11 + k)), wisi)
-					end
-					return if k == 1 and w < 1 then zwis(A, s, t):Lerp(p, w) else p
-				end, function(s) return gr * (if pocz > 0 then gladko(0, pocz, s) else 1) * (1 - 0.9 * gladko(0.90, 1, s)) end)
-			end
-		end
-	elseif t >= U1 and t <= (if GOL then 13.3 else Czas.WIEKO) then
-		local glowa = if t <= KON then droga(t) else DK
-		local rosnie = gladko(U1, U1 + 0.45, t)
-		local e0 = t - PCHA
-		local nad = if t > 4.9 then Obr.nadgarstki(if GOL then min(t, PCHA + 0.02) else t) else nil
-		if nad and not GOL and t > PCHA then -- zwoje jadą z łapami do pudła i kurczą się razem z nimi
-			local ma = 1 - 0.55 * gladko(PCHA + 0.02, PCHA + 0.26, t)
-			for _, w in nad do w.bok *= ma w.dl *= ma end
-		end
-		local pil = M.pilka(min(t, PCHA))
-		if not GOL and e0 > 0 then -- piłka idzie z łapami do pudła, więc początek nitek też
-			local a0, a1 = Obr.lapy(PCHA), Obr.lapy(t)
-			pil += (a1[1].Position + a1[2].Position - a0[1].Position - a0[2].Position) / 2
-		end
-		local e = t - PCHA
-		local zan = if GOL then 1 else 1 - gladko(0.02, 0.30, e) -- obrona: nitki znikają w składającym się pudle
-		local ZWIJA = { { 11.95, 12.58 }, { 12.20, 13.08 }, { 12.30, 13.20 }, { 12.35, 13.25 } } -- nitka 1 i 2 kończą wcześniej, bo potem grają lasso
-		local gl2, dp = 0, Vector3.zero
-		if GOL and e > 0 then gl2, dp = droga(tau(t)), M.pilka(t) - tor(droga(tau(t))) end
-		local wolno = 1 - 0.6 * gladko(5.5, 6.3, t) * (1 - gladko(9.8, 10.6, t)) -- siłowanie gra ponad trzy razy szybciej, więc końce nitek falują tam mniej
-		local miarka = Mix.miarka(sciezka, if GOL and e > 0 then gl2 else glowa, 20)
-		for k = 1, 4 do
-			local dl2 = 1 - gladko(ZWIJA[k][1], ZWIJA[k][2], t)
-			local ww = gladko(4.97 + 0.02 * k, 5.45 + 0.02 * k, t)
-			local na = nad and nad[if k % 2 == 1 then 1 else 2]
-			local cs = 0.84 * ww
-			local kon_ = na and zwoj(na, k, ww, 0)
-			local kLuz = LUZNE[k]
-			local mm0 = if GOL and e > 0 then e else nil
-			local function f(s)
-				local p
-				if mm0 and mm0 > 0.55 then
-					p = Vector3.zero
-				elseif na and s < cs then
-					p = zwoj(na, k, s / 0.84, 0.30 * (1 - ww) + 0.05 * sin(t * 31 + k * 2 + s * 20) * (1 - gladko(5.5, 6.0, t)))
-					if s < 0.05 then p = pil:Lerp(p, gladko(0, 0.05, s)) end
-				else
-					local x = if cs < 1 then (s - cs) / (1 - cs) else 0
-					p = ogon(k, x * DLUG[k] * rosnie, t, glowa, 1, miarka)
-					if na and ww > 0 then
-						local wx = V3(sin(t * 9 + x * 4 + k), sin(t * 11 + x * 5 + 2 * k), cos(t * 8 + x * 4 + k)) * (0.42 * x * wolno)
-						local luz = kon_ + kLuz * (1.35 * x) - Y * (0.5 * x * x) + wx
-						p = p:Lerp(luz, ww)
-						if ww < 1 then p += (kon_ - (tor(glowa) :: any):Lerp(kon_, ww)) * ((1 - gladko(0, 0.55, x)) * gladko(0, 0.12, ww)) end
-					end
-				end
-				if mm0 then -- tytan pękł: zwoje puszczają i ciągną się za piłką przez środek rozsypki aż do siatki
-					local m = gladko(0.02, 0.42, mm0 - 0.12 * s)
-					local d = s * (12 + k) * dl2
-					local q = ogon(k, d, t, gl2, 1, miarka) + dp * (1 - gladko(0, 1.6, d))
-					local opad = gladko(11.80, 12.65, t - 0.25 * s) * gladko(0.4, 2.2, d) -- potem opadają na posadzkę
-					q = V3(q.X, mix(q.Y, 0.15 + 0.05 * k, opad), q.Z)
-					p = p:Lerp(q, m)
-				end
-				return p
-			end
-			if zan > 0.12 and dl2 > 0.02 then
-				local gr = GRUB[k] * mix(1.25, 1.3, ww * (if mm0 then 1 - gladko(0, 0.4, e) else 1)) * zan * gladko(0, 0.15, dl2)
-				pokaz(k, f, function(s) return gr * gladko(0, 0.02, s) * mix(1.18 - 0.60 * gladko(0.2, 1, s), 1 - gladko(0.86, 1, s), if mm0 then ww * (1 - gladko(0, 0.4, e)) else ww) end)
-			end
-		end
-	end
-
-	if t > 12.6 then -- koniec pętli: nitka wraca do szalika
-		if GOL and t < 15.75 then -- lasso po piłkę: szalik (0) → łapa (1) → piłka (2)
-			local b = klucze(LASSO, t, 2)
-			local w = gladko(12.84, 13.0, t) * (1 - gladko(15.44, 15.70, t))
-			local C = M.pilka(t)
-			local luk = 3.4 * wyp(t, 13.30, 13.50, 13.62, 13.92) + 0.22 * sin(t * 26) * math.exp(-3 * abs(t - 13.95)) - 0.35 * wyp(t, 14.6, 14.95, 15.0, 15.3)
-			local krag = 1 - gladko(13.24, 13.38, t) -- przed rzutem koniec nitki zatacza koło nad głową
-			local function dr(u)
-				if u <= 1 then return A:Lerp(H, max(0, u)) - Y * (0.35 * u * (1 - u) * 4 * (1 - gladko(13.7, 13.9, t))) end
-				local x = u - 1
-				local p = H:Lerp(C, x) + Y * (4 * x * (1 - x) * luk) + V3(0, sin(x * 13 - t * 16), cos(x * 11 - t * 14)) * (0.22 * x * (1 - x) * 4 * (1 - gladko(13.75, 14.0, t)))
-				if krag > 0 then
-					local a = x * 16 - t * 15
-					p = p:Lerp(H + V3(cos(a) * 1.5 * gladko(0, 0.25, x), 2.1 * gladko(0, 0.22, x) + 0.2 * sin(a), sin(a) * 1.2 * gladko(0, 0.25, x)), krag)
-				end
-				return p
-			end
-			zar = 1 - gladko(15.40, 15.74, t)
-			for k = 1, 2 do
-				local od = if k == 1 then 0 else 1
-				if b - od > 0.03 and (k == 1 or t > 13.1) then
-					local gr = (if k == 1 then 0.165 else 0.11) * gladko(12.62, 12.90, t) * (if k == 2 then gladko(13.1, 13.35, t) else 1)
-					pokaz(k, function(s)
-						local u = mix(od, b, s)
-						local p = dr(u)
-						if k == 2 then
-							local th = u * 24 - 9 * t
-							p += V3(0.2 * cos(th), sin(th), cos(th)) * (0.17 * konce(s, 0.05, 0.05))
-						end
-						return if k == 1 and w < 1 then zwis(A, s, t):Lerp(p, w) else p
-					end, function(s) return gr * (1 - 0.9 * gladko(if b > 1.95 then 0.995 else 0.90, 1, s)) * (if k == 2 then gladko(0, 0.04, s) else 1) end)
-				end
-			end
-		elseif not GOL and t > POW0 and t < POW1 + 0.05 then -- po obronie: nitka uwalnia się z pudła i pełznie do szalika jak wąż
-			local P = { BRAMA * V3(0.4, 1.6, 5.7), V3(7.4, 0.35, 4.6), V3(4.3, 0.25, 2.2), V3(1.0, 0.25, 5.2), V3(-2.2, 0.25, 2.6), V3(-5.4, 0.35, 5.6), V3(-7.6, 1.3, 6.4), A }
-			local a, b = 7 * udzial(POW0 + 0.20, POW1, t) ^ 1.15, 7 * udzial(POW0, POW1 - 0.16, t) ^ 1.05
-			for k = 2, 3 do
-				pokaz(k, function(s)
-					local u = mix(a, b, s)
-					local th = u * 5.2 - 9 * t + k * pi
-					return katmull(P, u) + V3(0.4 * sin(th), 0.55 * abs(sin(u * 2.4 - 5 * t)) + 0.10 * cos(th), 0.24 * cos(th)) * (konce(s, 0.12, 0.10) * (1 - gladko(6.3, 7, u)))
-				end, function(s) return GRUB[k] * konce(s, 0.35, 0.05) * min(1, (b - a) * 2) end)
-			end
-		end
-		if not uz[1] and t > (if GOL then 15.7 else POW1 - 0.45) then -- luźny koniec znów zwisa z szalika
-			local gr = GRUB[1] * 0.72 * (if GOL then 1 else gladko(POW1 - 0.42, POW1 - 0.05, t))
-			zar = if GOL then 0 else 1 - gladko(POW1 - 0.05, 15.96, t)
-			pokaz(1, function(s) return zwis(A, s, t) end, function(s) return gr * (1 - 0.9 * gladko(0.90, 1, s)) end)
-		end
-	end
-	return H
+---------------------------------------------------------------- pióra: jedna pula na wszystkie chwile, między nimi zawsze maleją do zera
+local function plaz(p, d, ku_) -- pióro czubkiem wzdłuż d, płaską stroną do widza
+	local z = -d.Unit
+	local y = (ku_ - p):Cross(z):Cross(z) * -1
+	y = if y.Magnitude > 0.05 then y.Unit else Y
+	return CFrame.fromMatrix(p, y:Cross(z), y, z)
 end
-
--- Pętle na tułowiu tytana: obiegają go, zaciskają się, a potem pękają i rozpadają na kostki.
-function M:_paczka(t)
-	local e = t - PCHA
-	if not GOL or t < PEK - 0.06 or e > 0.45 then return end
-	local cf = Obr.tulow(min(t, PCHA))
-	for i, d in PACZKA do
-		local x = gladko(PEK - 0.05 + 0.045 * i, PEK + 0.26 + 0.045 * i, t) -- nitka obiega tułów
-		local zac = gladko(PCHA - 0.26, PCHA - 0.04, t) -- i zaciska się
-		local ee = max(0, e)
-		local wyl = wyjscie(min(1, ee / 0.9), 2.4)
-		local luz = mix(1.15, 0.28, zac) + 0.05 * sin(t * 60 + i) * zac * (1 - min(1, ee * 20)) + 3.4 * wyl
-		local bok = mix(0.62, 0.84, zac) * (1 - gladko(0.15, 0.45, ee))
-		local wyk = mix(7, 2, gladko(0, 0.22, ee))
-		Mix.wstega(self.roj, 28, function(s)
-			local q = mix(0.46 * gladko(0, 0.75, ee), 1 - 0.46 * gladko(0, 0.75, ee), s) * (if ee > 0 then 1 else x) -- po pęknięciu pętla otwiera się z tyłu
-			local p = obwod(d, q, luz, wyk) + V3(sin(q * 17 + i + t * 6), sin(q * 13 + 2 * i + t * 7), sin(q * 15 + 3 * i - t * 5)) * (0.08 * (1 - zac) + 1.25 * wyl)
-			local w = cf * p - Y * (3.2 * ee * ee)
-			return if w.Y < 0.3 then V3(w.X, 0.3, w.Z) else w
-		end, function(s) return bok * (if ee > 0 then konce(s, 0.10, 0.10) else 1) * gladko(0, 0.12, x) end, function(_, j) return d[4] + ODCIEN[j % 4] end)
+-- Wachlarz: pióra strzelają promieniście z punktu, w płaszczyźnie kadru. od, zasięg, wielkość, ile trwa, kąt środka i rozwarcie
+function M:_wachlarz(i, e, p, kam, zas, wiel, zyc, kat0, rozw)
+	local a, b = los(i, 41), los(i, 43)
+	local x = e / (zyc * (0.8 + 0.35 * a))
+	if x <= 0 or x >= 1 then return 0 end
+	local fw = (p - kam).Unit
+	local pr = fw:Cross(Y).Unit
+	local gora = pr:Cross(fw)
+	local k = kat0 + rozw * ((i - 0.5) / NP - 0.5) + 0.16 * (a - 0.5)
+	local d = pr * cos(k) + gora * sin(k) - fw * (0.25 + 0.3 * b)
+	local q = p + d * (0.8 + zas * (0.55 + 0.45 * (i % 3) / 2) * wyjscie(x, 3)) - Y * (1.6 * x * x)
+	return wiel * (0.75 + 0.5 * b) * min(1, x * 9) * (1 - gladko(0.5, 1, x)), plaz(q, d - Y * (0.5 * x), kam)
+end
+-- Opadające pióro: kołysze się na boki i obraca
+local function opada(i, e, zyc, p, wiel)
+	local x = e / zyc
+	if x <= 0 or x >= 1 then return 0 end
+	local a, b = los(i, 51), los(i, 53)
+	local w = 2.2 * e + 6 * a
+	local y = max(0.12, p.Y - (1.5 + 0.9 * b) * e)
+	local lezy = if y <= 0.13 then 0 else 1
+	local kol = lezy * sin(w)
+	return wiel * (0.8 + 0.4 * b) * min(1, x * 8) * (1 - gladko(0.72, 1, x)), CF(p.X + 0.9 * sin(w + 1.4) * lezy, y + 0.25 * abs(kol), p.Z + 0.5 * cos(w) * lezy) * KAT(0, 5 * a + 0.6 * sin(0.7 * w), 0) * KAT(0.75 * kol, 0, 0.35 * kol)
+end
+function M:_piora(t, r)
+	local kam = L.gdzieKamera()
+	local leci = gladko(U1 + 0.14, U1 + 0.30, t) * (1 - gladko(KON - 0.16, KON - 0.02, t))
+	for i, k in self.piora do
+		local w, cf = 0, nil
+		if t >= ROZWIJA and t < U1 then -- skrzydła się otwierają: pióra strzelają i opadają wokół kotka
+			w, cf = self:_wachlarz(i, t - ROZWIJA, L.P(B0) + ((L.P(B0) - kam) * POZIOM).Unit * 3.4 + Y * 3.6, kam, 5.4, 1.10, 0.86, pi / 2, 1.5 * pi)
+		elseif t >= U1 and t < KON then -- gubi je w locie: zostają w powietrzu za ogonem
+			local fala = 2.1 * (t - U1) + i / NP
+			local x, nr = fala % 1, i + NP * (fala // 1)
+			local t0 = t - x / 2.1
+			if t0 > U1 + 0.10 and leci > 0 then
+				local a, b, c = los(nr, 31), los(nr, 32), los(nr, 33)
+				local v = L.P(lot(t0 + 0.02)) - L.P(lot(t0 - 0.02))
+				local d = v.Unit
+				local pr = d:Cross(Y).Unit
+				local p = L.P(lot(t0)) + pr * (4.4 * (a - 0.62)) + Y * (0.4 + 2.6 * b) - Y * (1.1 * x) - d * (1.4 * x)
+				w, cf = leci * (1.10 + 0.7 * c) * min(1, x * 7) * (1 - gladko(0.45, 1, x)), plaz(p, d + Y * (0.9 * (b - 0.5)) + pr * (0.9 * (a - 0.5)), kam)
+			end
+		elseif t >= KON and t < KON + 1.1 then
+			w, cf = self:_wachlarz(i, t - KON, L.P(PK), kam, 6.2, 1.55, 0.72, 0.62 * pi, 1.7 * pi)
+		elseif t >= ODRADZA and t < ODRADZA + 1.2 then
+			w, cf = self:_wachlarz(i, t - ODRADZA, L.P(PK) + Y * 1.4, kam, 7.0, 1.55, 0.95, 0.5 * pi, 1.9 * pi)
+		elseif GOL and t >= TE - 0.06 and t < TE + 1.0 then -- wachlarz z bramki, największy
+			w, cf = self:_wachlarz(i, t - TE + 0.06, BRAMA * V3(HIT.X, 3.4, 0.4), kam, 9.0, 2.5, 0.92, 0.56 * pi, 1.55 * pi)
+		elseif GOL and t >= STAJE + 0.75 and t < 15.4 then -- potem cicho opadają
+			local a, b = los(i, 61), los(i, 62)
+			local e = t - (STAJE + 0.80 + 1.5 * a)
+			w, cf = opada(i, e, 2.1, BRAMA * V3(-9 + 18 * b, 7.4 + 3 * los(i, 63), 0.6 + 4 * los(i, 64)), 1.0)
+		elseif not GOL and t >= PCHA + 0.05 and t < 15 then -- obrona: tylko pióra zostają w powietrzu
+			local a, b, c = los(i, 71), los(i, 72), los(i, 73)
+			local p0 = self.koniec or L.P(PK)
+			local e = t - PCHA - 0.05
+			local x = wyjscie(min(1, e / 0.7), 3)
+			w, cf = opada(i, e, 2.3 + 0.9 * a, p0 + V3(5.6 * (b - 0.5), 0, 5.0 * (c - 0.5)) * x + Y * ((1.2 + 2.2 * a) * x), 1.35)
+		end
+		if w > 0 then w *= gladko(5, 12, (cf.Position - kam).Magnitude) end -- tuż przed kamerą zasłoniłoby pół kadru
+		poloz(k, w, cf)
 	end
 end
 
--- Kłębek na piłce: pasy włóczki wyrastają z piłki jeden po drugim (mniejsze niż 0,8 chowają się w jej środku).
-function M:_klebek(t, r)
-	local q = if t < U1 then gladko(1.84, 2.72, t) elseif GOL then mix(1, 0.36, gladko(12.25, 13.2, t)) * (1 - gladko(15.02, 15.44, t)) else 1 - gladko(PCHA + 0.02, Czas.WIEKO - 0.08, t)
-	local cf = L.W(CF(r.p) * M.obrot(t))
-	for i, g in self.pasy do
-		local w = 0.72 + 0.28 * udzial((i - 1) / 3, i / 3, q)
-		local jest = w > 0.80
-		if g.jest ~= jest then
-			g.jest = jest
-			g.m.Transparency = if jest then 0 else 1
+---------------------------------------------------------------- języki ognia: krąg wokół piłki, krąg pod siłowaniem, ognisko za bramką
+function M:_jezyki(t)
+	local kam = L.gdzieKamera()
+	for i, k in self.jezyki do
+		local a, b = los(i, 81), los(i, 83)
+		local migot = 1 + 0.16 * sin(t * 13 + 2.4 * i) + 0.08 * sin(t * 23 + i)
+		local p, w, h = ZERO, 0, 0
+		if t >= U1 - 0.02 and t < U1 + 0.8 then -- kopnięcie: języki strzelają od piłki na wszystkie strony, widać je spoza kotka
+			local e = t - U1 + 0.02
+			local kt = (i + 0.4 * a) / NJ * TAU
+			w = 1.25 * (0.8 + 0.5 * b) * min(1, e * 16) * (1 - gladko(0.16, 0.34 + 0.05 * a, e))
+			p = L.P(V3(B0.X + cos(kt) * (1.2 + 6.6 * wyjscie(min(1, e / 0.7), 3)), 0, B0.Z + sin(kt) * (1.2 + 6.6 * wyjscie(min(1, e / 0.7), 3))))
+			h = 1.25
+		elseif t < KON - 0.05 then -- krąg wokół piłki zapala się po kolei; feniks wciąga ogień w piłkę
+			local kt = (i + 0.3 * a) / NJ * TAU + 0.5
+			local e = t - ZAPLON - 0.05 * i
+			local wir = gladko(WIR + 0.05, W_PILCE + 0.02, t)
+			w = sprezyscie(udzial(0, 0.32, e)) * (1 + 0.8 * exp(-7 * abs(t - ROZWIJA - 0.05))) * (1 - gladko(0.75, 1, wir))
+			local ro = mix(3.7, 1.8, wir)
+			p = L.P(V3(B0.X + cos(kt + 2 * wir) * ro, 0, B0.Z + sin(kt + 2 * wir) * ro))
+			w, h = 0.86 * (0.8 + 0.5 * b) * w, 1
+		elseif t < PCHA + 0.7 and (not GOL or t < TE) then -- pod siłowaniem; razem z feniksem gaśnie i wybucha
+			local kt = kat(((kam - L.P(PK)) * POZIOM).Unit) + (0.24 + 0.52 * (i - 0.5) / NJ) * TAU -- z boków i z tyłu, nigdy między kamerą a piłką
+			local z = zar(t)
+			w = gladko(KON - 0.03, KON + 0.10, t) * (1 + 1.1 * exp(-5 * max(0, t - KON - 0.1))) * mix(0.22, 1, z)
+			w *= 1 + 1.5 * exp(-4 * max(0, t - ODRADZA)) * gladko(ODRADZA - 0.04, ODRADZA + 0.06, t)
+			w *= 1 - gladko(PCHA, PCHA + (if GOL then 0.3 else 0.12), t)
+			local c = PK * POZIOM + BZ * 0.9
+			p = L.P(c) + wektor(kt) * (3.7 + 1.5 * a)
+			w, h = 0.95 * (0.8 + 0.5 * b) * w, 1.15
+		elseif GOL then -- za bramką i przy słupkach, na zewnątrz wyższe
+			local x = (i - 0.5) / NJ * 2 - 1
+			w = sprezyscie(udzial(TE + 0.02 + 0.10 * abs(x), TE + 0.34 + 0.10 * abs(x), t)) * (1 + 0.6 * exp(-5 * max(0, t - TE - 0.2))) * (1 - gladko(ODLOT + 0.05 * i, ODLOT + 0.5 + 0.05 * i, t))
+			p = BRAMA * V3(x * 9.6, 0, -4.6 + 2.6 * abs(x))
+			w, h = (1.45 + 0.95 * abs(x) + 0.3 * b) * w, 1.2
 		end
-		if jest then
-			g.m.Size = g.b * w
-			L.stan(g.m, cf)
-		end
+		local kier = (kam - p) * POZIOM
+		poloz(k, V3(w, w * h * migot, w), CF(p + Y * 0.02) * CFrame.lookAlong(ZERO, -kier.Unit) * KAT(0, 0, 0.07 * sin(t * 6 + 1.7 * i)))
 	end
 end
 
--- Gwiazdki z pięciu pikseli: pierwsza grupa sypie się z pętli, z lotu i przy ściąganiu piłki, druga krąży nad galaktyką.
-function M:_gwiazdki(t, r)
-	local gw, rot = self.gw, r.naKamere.Rotation
-	local function poloz(i, p, w)
-		if w < 0.05 then return end
-		gw:grupa(p, rot * CFrame.Angles(0, 0.45 * sin(t * 2.6 + 2 * i), (los(i, 8) - 0.5) * (0.6 + 1.5 * t)))
-		gw:kostka(if p.Y < 0.3 then V3(p.X, 0.3, p.Z) else p, w, i % 3 + 1)
+---------------------------------------------------------------- chwile
+-- 1. NARODZINY: popiół wiruje do piłki i układa się w gniazdo, krąg się zapala, ogień wpada w piłkę
+function M:_narodziny(t, r)
+	local roj, g = self.roj, self.gniazdo[1]
+	if t < U1 + 0.9 then
+		local w = sprezyscie(udzial(0.35, 1.05, t)) * (1 - gladko(U1, U1 + 0.5, t))
+		poloz(g, if w > 0.02 then V3(1.75, 1.35 * w, 1.75) * mix(0.55, 1, w) else 0, L.W(CF(B0.X, 0.02, B0.Z) * OS))
 	end
-	for i = 1, GW do
-		local a, b, c = los(i, 1), los(i, 2), los(i, 3)
-		local u, roz = i / GW, V3(a - 0.5, c - 0.3, b - 0.5)
-		local function lot(t0, zyc, skad) -- jedna gwiazdka: wyskakuje, wisi i maleje
-			local x = (t - t0) / (zyc * (0.8 + 0.4 * a))
-			if x > 0 and x < 1 then poloz(i, skad(t0) + roz * (3.4 * wyjscie(x, 2)) - Y * (1.0 * x * x), sin(pi * x) ^ 0.7 * mix(0.45, 0.80, c)) end
+	if t > 0.08 and t < 1.75 then -- płatki popiołu zlatują spiralą
+		for i = 1, 30 do
+			local a, b = los(i, 11), los(i, 12)
+			local x = (t - 0.10 - 0.85 * a) / 0.75
+			if x > 0 and x < 1 then
+				local ro, k = mix(5.6, 1.9, x) * (0.8 + 0.4 * b), i * 2.4 + 4.2 * x
+				local p = V3(B0.X + cos(k) * ro, mix(3.4 + 2.2 * b, 0.5, x * x), B0.Z + sin(k) * ro)
+				roj:grupa(p)
+				roj:kostka(p, (0.24 + 0.22 * b) * min(1, x * 6) * (1 - gladko(0.8, 1, x)), if i % 5 == 0 then 4 else 7 + i % 3)
+			end
 		end
-		if t < 3 then
-			lot(1.40 + 0.95 * u, 0.9, function(t0)
-				local A0, H0 = self.sc.kot:punkty(min(t0, PUSZCZA))
-				return petla(A0, H0, B0, t0)(mix(1.6, 7.6, b))
-			end)
-		elseif t < 6.2 then
-			lot(U1 + 0.04 + 1.86 * u, 0.95, function(t0) return ogon(i % 4 + 1, 1.2 + 2.2 * c, t0, droga(t0), 1) end)
-		elseif GOL and t > PCHA and t < TE + 1.6 then
-			lot(PCHA + 0.03 + 0.5 * u, 1.1, function(t0) return tor(droga(tau(t0))) end)
-		elseif GOL and t > 13.4 then
-			lot(13.75 + 1.1 * u, 0.6, M.pilka)
+	end
+	local pal = sprezyscie(udzial(ZAPLON, ZAPLON + 0.55, t)) * (1 - gladko(W_PILCE - 0.06, W_PILCE + 0.05, t))
+	if pal > 0.02 then -- krąg ognia
+		local wir = gladko(WIR + 0.05, W_PILCE + 0.02, t)
+		local ro = mix(3.7, 1.0, wir) * mix(0.5, 1, pal) * (1 + 0.14 * exp(-7 * abs(t - ROZWIJA - 0.06)))
+		Mix.pierscien(roj, 34, CF(B0.X, 0.16, B0.Z) * OS, ro, V3(1, 0.62, 1) * (0.66 * pal * (1 - 0.5 * wir)), function(_, j) return if j % 5 == 0 then 1 elseif j % 5 < 3 then 3 elseif j % 5 == 3 then 4 else 5 end, { kat = 2.6, faza = 0.5 * t + 3 * wir })
+	end
+	if t > WSTAJE and t < ROZWIJA + 0.2 then -- iskry nad gniazdem, gdy feniks się wyłania
+		for i = 1, 12 do
+			local a, b = los(i, 21), los(i, 22)
+			local x = (1.5 * (t - WSTAJE) + a) % 1
+			local p = B0 + F * 3.0 + V3(3.6 * (b - 0.5), 0.3 + 4.4 * x, 2.4 * (los(i, 23) - 0.5))
+			roj:grupa(p)
+			roj:kostka(p, 0.36 * gladko(0, 0.15, x) * (1 - x) * gladko(WSTAJE, WSTAJE + 0.2, t) * (1 - gladko(ROZWIJA, ROZWIJA + 0.2, t)), 1 + i % 5)
 		end
-		if t > 1.9 and t < U1 + 0.02 then
-			local th, ro = TAU * u + t * mix(1.6, 2.6, a), mix(2.0, 4.6, b)
-			poloz(i + GW, V3(B0.X + cos(th) * ro, 0.5 + 1.7 * c * gladko(1.9, 3.0, t) + 0.12 * sin(t * 4 + i), B0.Z + sin(th) * ro), gladko(1.95 + 0.04 * i, 2.35 + 0.04 * i, t) * (1 - gladko(U1 - 0.12, U1 + 0.01, t)) * mix(0.32, 0.55, c))
-		end
+	end
+	local zapal = gladko(WIR + 0.2, W_PILCE, t) -- piłka płonie
+	if zapal > 0 and t < U1 + 0.1 then Mix.aura(roj, 12, r.p, 1.25 + 0.25 * sin(t * 30), 3 * t, 0.46, function(_, i) return 1 + i % 4 end, zapal * (1 - gladko(U1, U1 + 0.1, t))) end
+	local e = t - U1
+	Mix.wybuch(roj, 30, B0 + Y * 0.8, e, { zas = 6.4, zyc = 0.8, bok = 0.56, spad = 8, ziarno = 22, kier = F * 2 + Y * 2.6, ton = { 1, 3, 4, 2, 8, 5 } })
+	if e > 0 and e < 0.55 then -- fala ognia po ziemi
+		Mix.pierscien(roj, 34, CF(B0.X, 0.2, B0.Z) * OS, 1.6 + 8.6 * wyjscie(e / 0.55, 2.4), V3(1, 0.7, 1) * (0.95 * (1 - gladko(0.35, 1, e / 0.55))), function(_, j) return 2 + j % 4 end, { kat = 2.6, faza = 0.4 })
 	end
 end
+-- 2. LOT: dwie ogniste wstęgi zawijają się za ogonem, piłka ciągnie płomień
+function M:_lot(t, r)
+	if t < U1 or t > KON + 0.35 then return end
+	local roj = self.roj
+	local sila = gladko(U1 + 0.10, U1 + 0.35, t) * (1 - gladko(KON - 0.04, KON + 0.3, t))
+	local dl = mix(0.52, 0.30, gladko(NUR, NUR + 0.3, t)) -- jak daleko wstecz sięga wstęga (sekundy)
+	for w = 0, 1 do
+		Mix.wstega(roj, 18, function(x)
+			local tt = max(U1, min(t, KON) - 0.05 - dl * x)
+			local k = 7.5 * tt + w * pi
+			local ro = 1.0 + 0.9 * x
+			return lot(tt) + R * (ro * cos(k)) + Y * (1.5 * (1 - gladko(NUR, NUR + 0.25, tt)) + 0.4 + 0.75 * ro * sin(k))
+		end, function(x) return sila * mix(0.50, 0.30, gladko(NUR - 0.1, NUR + 0.1, t)) * (1 - x) ^ 0.7 end, function(x) return if x < 0.18 then 1 elseif x < 0.42 then 2 + w elseif x < 0.72 then 4 else 5 + w end)
+	end
+	if t < KON then
+		local v = lot(t) - lot(t - 0.04)
+		Mix.plomien(roj, 14, r.p, if v.Magnitude > 0.01 then -v else -F, 2.6, 1.15 - 0.35 * gladko(NUR - 0.2, NUR, t), 1.6 * t, 5, { 1, 2, 3, 4, 5 })
+	end
+end
+-- 3. SIŁOWANIE: iskry spod szponów w rytmie skrzydeł, popiół sypie się, gdy przygasa, i słup ognia, gdy się odradza
+function M:_walka(t, r)
+	local roj = self.roj
+	Mix.wybuch(roj, 26, PK, t - KON, { zas = 5.2, zyc = 0.8, bok = 0.52, spad = 8, ziarno = 40, kier = BZ * 2 + Y * 1.4, ton = { 1, 3, 2, 4, 5 } })
+	if t < KON or t > PCHA + 0.3 then return end
+	local e = t - KON
+	if e < 0.5 then Mix.pierscien(roj, 26, CF(PK.X, 0.2, PK.Z), 1.5 + 6.5 * wyjscie(e / 0.5, 2), 0.75 * (1 - gladko(0.4, 1, e / 0.5)), function(_, j) return 2 + j % 4 end, { kat = 3 }) end
+	local z = zar(t)
+	local boj = gladko(KON + 0.3, KON + 0.7, t) * (1 - gladko(PCHA - 0.1, PCHA, t))
+	if boj > 0.02 then
+		local lapy = Obr.lapy(t)
+		for i = 1, 14 do -- iskry i płomyki lecą w bok od miejsca, gdzie piłka naciska na obronę
+			local a, b = los(i, 91), los(i, 92)
+			local f = 1.35 * t + a
+			local x, nr = f % 1, f // 1
+			local c, d = los(nr + 20 * i, 93), los(nr + 20 * i, 94)
+			local od = PK:Lerp(lapy[i % 2 + 1].Position, 0.22)
+			local kier = BX * (2.2 * (c - 0.5)) + Y * (0.4 + 1.1 * d) + BZ * (0.5 + 0.6 * b)
+			local p = od + kier * (0.8 + 2.9 * wyjscie(x, 2)) - Y * (1.4 * x * x)
+			roj:grupa(p)
+			roj:kostka(p, boj * mix(0.12, 0.46, z) * (0.7 + 0.6 * b) * min(1, x * 8) * (1 - gladko(0.35, 1, x)), if z < 0.4 and i % 2 == 0 then 8 else 1 + (i + nr) % 5)
+		end
+	end
+	local sypie = gladko(GASNIE + 0.3, GASNIE + 0.7, t) * (1 - gladko(ODRADZA - 0.15, ODRADZA, t))
+	if sypie > 0.02 and self.cf then -- popiół z gasnących skrzydeł
+		local c = self.cf.Position
+		L.naBoisku(function()
+			for i = 1, 26 do
+				local a, b = los(i, 95), los(i, 96)
+				local x = (0.62 * t + a) % 1
+				local p = V3(c.X + 4.6 * (b - 0.5) + 0.4 * sin(4 * x + i), max(0.15, c.Y + 1.0 - (c.Y + 1) * x ^ 1.4), c.Z + 3.6 * (los(i, 97) - 0.5))
+				roj:grupa(p)
+				roj:kostka(p, sypie * (0.26 + 0.24 * b) * min(1, x * 6) * (1 - gladko(0.8, 1, x)), if i % 6 == 0 then 5 else 7 + i % 3)
+			end
+		end)
+	end
+	local o = t - ODRADZA
+	if o > -0.05 and o < 0.95 then
+		Mix.pierscien(roj, 24, CF(PK.X, 0.2, PK.Z), 1.2 + 7.5 * wyjscie(udzial(0, 0.6, o), 2), 0.8 * gladko(-0.05, 0.05, o) * (1 - gladko(0.25, 0.6, o)), function(_, j) return 1 + j % 4 end, { kat = 3 })
+		Mix.wybuch(roj, 26, PK + Y * 0.8, o, { zas = 5.4, zyc = 0.7, bok = 0.55, spad = 3, ziarno = 45, kier = Y * 3.4, ton = { 1, 2, 3, 4, 7, 5 } })
+	end
+end
+-- 4. WYNIK
+function M:_gol(t, r)
+	local roj = self.roj
+	Mix.wybuch(roj, 16, PK, t - PCHA, { zas = 4.0, zyc = 0.5, bok = 0.5, spad = 4, ziarno = 61, kier = -BZ * 3, ton = { 1, 3, 4, 2 } })
+	if t > PCHA and t < TE + 0.05 then
+		local v = M.pilka(t) - M.pilka(t - 0.02)
+		Mix.plomien(roj, 16, r.p, if v.Magnitude > 0.01 then -v else BZ, 4.2, 1.5, 1.6 * t, 5, { 1, 2, 3, 4, 5 })
+	end
+	local sr = BRAMA * V3(HIT.X, 3.6, 0.2)
+	Mix.wybuch(roj, 40, sr, t - TE, { zas = 6.6, zyc = 0.95, bok = 0.62, spad = 6, ziarno = 66, kier = BZ * 2.4 + Y * 2.2, ton = { 1, 2, 3, 4, 5, 3 } })
+	local q = t - TE
+	if q > 0 and q < 0.55 then Mix.pierscien(roj, 26, CF(sr) * BRAMA.Rotation * KAT(pi / 2, 0, 0), 1.4 + 6.2 * wyjscie(q / 0.55, 2), 0.8 * (1 - gladko(0.35, 1, q / 0.55)), function(_, j) return 1 + j % 3 end, { kat = 3 }) end
+	local unosi = gladko(TE + 0.5, TE + 0.9, t) * (1 - gladko(ODLOT + 0.1, ODLOT + 0.7, t))
+	if unosi > 0.02 then -- żar unosi się znad bramki do feniksa
+		for i = 1, 22 do
+			local a, b, c = los(i, 101), los(i, 102), los(i, 103)
+			local x = ((0.5 + 0.3 * b) * t + a) % 1
+			local p = BRAMA * V3(17 * (b - 0.5) + 0.5 * sin(5 * x + i), 0.4 + 9.5 * x, -3.4 + 4.5 * c)
+			roj:grupa(p)
+			roj:kostka(p, unosi * (0.26 + 0.26 * c) * min(1, x * 7) * (1 - gladko(0.5, 1, x)), 1 + i % 5)
+		end
+	end
+	local o = t - ODLOT
+	if o > 0 and o < 0.9 and self.cf then -- smuga za odlatującym ptakiem
+		local p = self:_szczyt(L.gdzieKamera())
+		Mix.wybuch(roj, 20, p, o, { zas = 3.2, zyc = 0.75, bok = 0.46, spad = -6, ziarno = 77, kier = Y * 3, dol = false, ton = { 3, 1, 4, 2, 5 } })
+	end
+	if t > NIES0 and t < NIES1 + 0.05 then
+		Mix.plomien(roj, 12, r.p, (r.p0 - r.p + Y * 0.02), 4.6, 1.9, 1.5 * t, 5, { 2, 3, 4, 5 })
+	end
+end
+function M:_obrona(t)
+	local e = t - PCHA - 0.05
+	if e < 0 then return end
+	local k = self.koniec or L.P(PK)
+	L.naBoisku(function()
+		for i = 0, 1 do Mix.klab(self.roj, 14, k + V3(1.8 * i - 0.9, 0.2 + 0.7 * i, 0), 2.1, (e - ROZSYP - 0.06 * i) / 1.15, 5 + i, { 7, 8, 9 }) end -- kłąb popiołu
+		for i = 1, 6 do -- ostatnie iskry nad kupką
+			local x = (0.8 * t + los(i, 111)) % 1
+			local p = k * POZIOM + V3(1.6 * (los(i, 112) - 0.5), 0.5 + 2.6 * x, 1.6 * (los(i, 113) - 0.5))
+			self.roj:grupa(p)
+			self.roj:kostka(p, 0.26 * gladko(0.8, 1.2, e) * (1 - gladko(12.9, 13.7, t)) * min(1, x * 6) * (1 - x), 3 + i % 3)
+		end
+	end)
+	local w = sprezyscie(udzial(0.35, 0.95, e)) * (1 - gladko(13.5, 14.2, t)) -- kupka popiołu, w której jeszcze się żarzy
+	poloz(self.gniazdo[1], if w > 0.02 then V3(1.5, 1.2 * w, 1.5) * mix(0.6, 1, w) else 0, CF(k.X, 0.02, k.Z) * BRAMA.Rotation)
+end
 
-local UDERZENIA = { { U1, B0, 3.2, 12, F * 3 }, { KON, PK, 4.6, 18, Y * 1.5 }, { if GOL then TE else 99, T, 4.2, 16, -BRAMA.ZVector * 2 } } -- chwila, miejsce, promień, kostek w wybuchu, dokąd
 function M:ustaw(t, r)
-	local d2 = t - TE
-	local gol = GOL and d2 >= 0
-	local br, roj = self.sc.bramka, self.roj
-	br:ustaw(HIT, if gol then klucze(M.UGI, t, 2) else 0, if gol then 0.26 * min(1, d2 * 12) * math.exp(-2.0 * d2) * (1 - gladko(1.7, 2.6, d2)) else 0, d2 * 13)
-	br:swiec(if gol then min(1, d2 * 14) * math.exp(-0.9 * d2) * (1 - gladko(1.4, 2.4, d2)) else 0, W.roz)
+	local roj = self.roj
+	if not GOL and t > PCHA then
+		self.koniec = self:_gdzie(PCHA, r).Position
+	end
 	roj:zacznij()
-	self.gw:zacznij()
-	local H = self:_nitki(t, r)
-	self:_paczka(t)
-	self:_klebek(t, r)
-	self:_gwiazdki(t, r)
-
-	-- kopnięcie, uderzenie w łapy i bramka: pierścień z kostek i wybuch
-	for i, z in UDERZENIA do
-		local e = t - z[1]
-		if e > 0 and e < 1.3 then
-			local x = e / 0.55
-			if x < 1 then
-				local cf = CFrame.lookAlong(z[2], if i == 1 then F + Y * 0.45 else BRAMA.ZVector + Y * 0.25) * CFrame.Angles(pi / 2, 0, 0)
-				Mix.pierscien(roj, 18, cf, mix(0.8, z[3], wyjscie(x, 3)), 0.62 * (1 - gladko(0.35, 1, x)), function(_, j) return (if j % 6 < 3 then 1 else 7) + j % 2 end, { kat = 4 })
-			end
-			Mix.wybuch(roj, z[4], z[2], e, { zas = z[3], zyc = 0.85, bok = 0.46, kier = z[5], ziarno = i, ton = { 1, 5, 7, 2, 13, 8 } })
-		end
-	end
-	-- koniec: włóczka rozwija się z kłębka i rozsypuje w kostki (po golu w siatce, po obronie w pudle)
-	Mix.wybuch(roj, 16, M.pilka(if GOL then 12.35 else PCHA), t - (if GOL then 12.35 else PCHA + 0.05), { zas = 2.2, zyc = 0.8, bok = 0.34, ziarno = 9, ton = { 1, 5, 7, 2 } })
-
-	-- galaktyka na posadzce; po golu staje na chwilę w siatce
-	local prom, obr, cf = 0, t * 2.1, nil
-	if t < 4.2 then
-		prom = 5.4 * wyjscie(udzial(1.65, 2.75, t), 3) * (1 + 0.15 * gladko(U1, U1 + 0.12, t)) * (1 - gladko(U1 + 0.12, U1 + 0.55, t))
-		cf = CF(B0.X, 0.05, B0.Z)
-	elseif gol then
-		prom, obr = 3.8 * wyjscie(min(1, d2 / 0.4), 3) * (1 - gladko(0.45, 1.0, d2)), d2 * 5
-		cf = CFrame.lookAlong(BRAMA * (HIT + V3(0, 0, 0.35)), BRAMA.ZVector) * CFrame.Angles(-pi / 2, 0, 0)
-	end
-	for i, g in self.gal do
-		local jest = cf ~= nil and prom > 0.05
-		g.m.Transparency = if jest then 0 else 1
-		if jest then
-			g.m.Size = g.b * (prom * (if i == 1 then 1 else 0.82))
-			L.stan(g.m, L.W(cf * CF(0, 0.05 * i, 0) * CFrame.Angles(0, -obr * (if i == 1 then 1 else 1.4) + i, 0)))
-		end
-	end
-
-	-- piłka: różowy odcień, kilka jasnych kostek wokół zamiast poświaty, światło
-	local sw = if t < U1 then gladko(1.55, 2.75, t) elseif GOL then mix(1, 0.35, gladko(11.9, 13.1, t)) * (1 - gladko(WRACA, 15.5, t)) else 1 - gladko(PCHA + 0.05, Czas.WIEKO, t)
-	Mix.barwa(self.sc.pilka.m, Color3.new(1, 1, 1):Lerp(RGB(255, 188, 238), sw))
-	local kd = wyp(t, 0.60, 0.80, 1.86, 1.98) + (if GOL then wyp(t, 13.0, 13.3, 15.2, 15.5) else 0)
-	if sw > kd then Mix.aura(roj, 7, r.p, 1.55, t, 0.24, 14, sw) else Mix.aura(roj, 5, H, 0.62, 2 * t, 0.16, 14, kd) end
+	self:_feniks(t, r)
+	self:_piora(t, r)
+	self:_jezyki(t)
+	self:_narodziny(t, r)
+	self:_lot(t, r)
+	self:_walka(t, r)
+	if GOL then self:_gol(t, r) else self:_obrona(t) end
+	if t >= U1 + 0.9 and (GOL or t <= PCHA + 0.05) then poloz(self.gniazdo[1], 0) end
 	roj:skoncz()
-	self.gw:skoncz()
-	self.lampaZ.CFrame = L.W(CF(if kd > sw then H else r.p + V3(0, 0.9, 1.2)))
-	local bs = 0
-	for _, z in BLYSK do
-		local e = t - z[1]
-		if e > -0.03 and e < 1 then bs = max(bs, z[2] * min(1, (e + 0.03) * 24) * math.exp(-6.5 * max(0, e))) end
+	-- światło idzie za feniksem i razem z nim gaśnie
+	local jasno = (0.6 * gladko(ZAPLON, ZAPLON + 0.4, t) + 1.4 * gladko(ROZWIJA - 0.1, ROZWIJA + 0.05, t)) * mix(0.25, 1, zar(max(t, ROZWIJA)))
+	jasno *= if GOL then 1 - gladko(ODLOT, ODLOT + 0.6, t) else 1 - gladko(PCHA, PCHA + 0.4, t)
+	self.lampa.Brightness = jasno * (1 + 0.08 * sin(t * 17)) + 2.2 * exp(-6 * abs(t - KON)) + 2.0 * exp(-6 * abs(t - ODRADZA))
+	local lp = L.P(r.p) + Y * 1.8
+	if GOL and t > TE and self.cf then -- nad bramką świeci mu na pierś od strony widza
+		local p = self:_szczyt(L.gdzieKamera())
+		lp = lp:Lerp(p + ((L.gdzieKamera() - p) * POZIOM).Unit * 5.5, gladko(TE, STAJE, t))
 	end
-	local zasieg, jasnosc = lampa(t)
-	self.lampa.Range = zasieg
-	self.lampa.Brightness = max(0.45 * kd, jasnosc * sw) + bs
+	self.lampaZ.WorldPosition = lp
 end
-
-function M:sila(t)
-	local s = if t < U1 then 0.45 * gladko(1.4, 2.75, t) else 0
-	if t >= U1 and t < PEK then s = 0.45 + 0.35 * math.exp(-5 * (t - U1)) + (if t >= KON then 0.5 * math.exp(-4 * (t - KON)) else 0) end
-	if t >= PEK then
-		if GOL then
-			s = 0.5 + 0.3 * gladko(PCHA - 0.3, PCHA, t)
-			if t > PCHA then s = 0.5 + 0.35 * math.exp(-4 * (t - PCHA)) end
-			if t > TE then s = 0.95 * math.exp(-1.6 * (t - TE)) + 0.12 * (1 - gladko(14.8, 15.6, t)) end
-		else
-			s = 0.5 * (1 - gladko(PCHA, Czas.WIEKO, t))
-		end
-	end
-	return s
+function M:sila(t) -- bloom: spokojnie, pełny tylko przez ułamek sekundy w szczycie
+	local tlo = 0.30 * gladko(ZAPLON, ROZWIJA, t) * (1 - gladko(ODLOT, 13.6, t)) * zar(t)
+	return max(tlo, 0.6 * exp(-9 * abs(t - ROZWIJA)), exp(-11 * abs(t - KON)), 0.8 * exp(-9 * abs(t - ODRADZA)), if GOL then exp(-10 * abs(t - TE)) else 0)
 end
 return M

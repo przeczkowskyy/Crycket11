@@ -1,11 +1,11 @@
--- Phoenix Flare: wygląd planszy strzelca i dane skilla.
+-- Phoenix Flare: wygląd planszy strzelca (ciemne wino, złoto i żar, jak na kaflu skilla) i dane skilla.
 local RGB = Color3.fromRGB
 return {
-	NAZWA = "Phoenix Flare", moc = 66800,
-	pasy = { { 0, RGB(255, 170, 236) }, { 0.08, RGB(222, 34, 158) }, { 0.9, RGB(142, 16, 132) }, { 2.0, RGB(78, 12, 112) }, { 4.3, RGB(132, 26, 150) } },
-	linie = { RGB(255, 96, 206), RGB(120, 150, 255), RGB(190, 90, 255), RGB(50, 6, 80) },
-	slonce = { RGB(255, 176, 240), RGB(196, 84, 255) },
-	pismo = { RGB(255, 250, 255), RGB(255, 178, 238), RGB(238, 48, 184), RGB(120, 24, 170), RGB(38, 6, 60) },
-	sw = RGB(255, 84, 204),
-	blysk = { RGB(255, 240, 252), RGB(255, 130, 220) }, -- zalewa planszę, gdy ta strona przegrywa
+	NAZWA = "Phoenix Flare", moc = 112400,
+	pasy = { { 0, RGB(255, 240, 168) }, { 0.08, RGB(255, 190, 28) }, { 0.9, RGB(134, 14, 34) }, { 2.0, RGB(62, 6, 32) }, { 4.3, RGB(122, 14, 36) } },
+	linie = { RGB(255, 176, 36), RGB(255, 236, 150), RGB(214, 44, 30), RGB(38, 4, 24) },
+	slonce = { RGB(255, 232, 130), RGB(255, 158, 24) },
+	pismo = { RGB(255, 251, 220), RGB(255, 208, 60), RGB(236, 96, 16), RGB(150, 18, 36), RGB(44, 4, 26) },
+	sw = RGB(255, 176, 60),
+	blysk = { RGB(255, 250, 222), RGB(255, 196, 84) }, -- zalewa planszę, gdy ta strona przegrywa
 }
