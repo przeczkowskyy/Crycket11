@@ -123,7 +123,7 @@ print(("Prób w wierszu: %d. „bez straty”: pełne szczęście bez ani jednej
 for _, S in K.STREFY do
 	print(("\n%s — obrońców %d, droga %d"):format(S.nazwa, S.obroncy, S.droga))
 	print("  buty   szybkość | omija: bez straty, straty, kontakty, czas s | wolny: bez straty, straty, kontakty, czas s | prosto: bez straty, straty")
-	for _, b in { 0, 15, 33, 54, 80 } do
+	for _, b in { 0, 15, 33, 54, 80, 95, 110 } do
 		local w = ("  +%2d%%   %4.1f    "):format(b, 17 * (1 + b / 100))
 		for _, kto in { "omija", "wolny", "prosto" } do
 			local czyste, straty, dotk, czas, udane = 0, 0, 0, 0, 0

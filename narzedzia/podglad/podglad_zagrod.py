@@ -35,7 +35,7 @@ local ROZ = { "normal", "small", "normal", "big", "normal", "normal", "huge", "n
 local zag = {}
 for nr, ile in { %(ile)s } do
 	local w = {}
-	for i = 1, ile do w[i] = { uid = nr .. "_" .. i, id = Katalog.PETY[(i * 5 + nr) %% 12 + 1].id, wariant = Katalog.WARIANTY[(i // 2 + nr) %% 4 + 1].id, rozmiar = if i <= %(kolosy)d then "colossal" else ROZ[(i + nr) %% 10 + 1] } end
+	for i = 1, ile do w[i] = { uid = nr .. "_" .. i, id = Katalog.PETY[(i * 5 + nr) %% #Katalog.PETY + 1].id, wariant = Katalog.WARIANTY[(i // 2 + nr) %% 4 + 1].id, rozmiar = if i <= %(kolosy)d then "colossal" else ROZ[(i + nr) %% 10 + 1] } end
 	zag[nr] = Zag.nowa(swiat, LD.ZAGRODY[nr])
 	zag[nr]:pety(w)
 	lobby:tabliczka(nr, "PLAYER " .. nr)

@@ -24,7 +24,7 @@ def main():
         p = os.path.join(d, "calosc.luau")
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(cz))
-        r = subprocess.run([luau(), "-O2", p], capture_output=True, text=True, encoding="utf-8", timeout=110)
+        r = subprocess.run([luau(), "-O2", p], capture_output=True, text=True, encoding="utf-8", timeout=600)
     print(r.stdout + r.stderr)
     sys.exit(r.returncode)
 
