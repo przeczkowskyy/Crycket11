@@ -7,8 +7,41 @@ tags: [technika]
 Techniczna strona gry z [[Polecenie Pawła 25.12.2026]]: co budujemy, kto co robi, jak części się łączą. Gra po angielsku, kod i komentarze po polsku.
 Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 
+## Piąta runda ([[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]])
+**Ma pierwszeństwo przed wcześniejszymi.** Szkielet stoi: wszystkie `id` są w `Katalog`, `Skille`, `Atlas`, `Nieba`, a pod nimi leżą pliki zastępcze (komentarz „ZASTĘPCZY” albo kopia: nowe strzały = kopia `lod`, nowe obrony = kopia `dziura`, z gotowym `Napisy*.luau`). Autor podmienia pliki swojej rzeczy. `id` i nazwy są stałe. Zasady wyglądu i limity: [[Styl MIX]], zasady skilli: `KONTRAKT.md`.
+
+| Kraina (nr) | Bramkarz i obrona | Zwierzaki: common, uncommon, epic, legendary, mythic |
+|---|---|---|
+| `lodowiec` AURORA GLACIER (7) | Avalanche Yeti 雪崩雪男, `lawina` | `mors`, `sowa`, `mamut`, `yeti`, `narwal` |
+| `miasto` NEON CITY (8) | Neon Ronin 電光浪人, `ronin` | `mysz`, `szop`, `kameleon`, `pantera`, `trex` |
+| `olimp` SKY OLYMPUS (9) | Golden Gates 黄金天門, `wrota` | `golab`, `baran`, `lewek`, `hydra`, `kirin` |
+
+- **Strzały, od najsłabszego:** `kraken` Kraken Crush, `wir` Typhoon Drill, `cien` Shadow Swarm, `pixel` Glitch Break, `pociag` Bullet Express, `mech` Mecha Meow, `ksiezyc` Moonfall Howl, `rydwan` Solar Chariot. **Sekretne:** `otchlan` Abyss Breaker (gotowy, poprawki), `lotos` Silent Lotus, `geneza` Genesis Paw.
+- **Buty** `but19`–`but24`, **bramki** `bramka16`–`bramka21`, **notatniki** `notes7`–`notes9`, **kapsuły** `kapsula_lodowiec|miasto|olimp`. Nazwy: `Katalog.luau`.
+
+### Arkusze wzorów (`assets/raw/Crycket11/`)
+`mix17_krainy.png` (2 kolumny × 3 rzędy: lodowiec, miasto, olimp), `mix18_zwierzaki.png` (5 × 3, rząd = kraina), `mix19_rzeczy.png` (6 × 3: buty; bramki; 3 notatniki i 3 kapsuły), `mix20_skille.png` (6 × 3 kafle: wir, kraken, cien, pixel, pociag, mech / ksiezyc, rydwan, otchlan, lotos, geneza, lawina / ronin, wrota, lodowiec, miasto, olimp, złoty „?”), `mix21_banery.png` (wir, kraken, cien, pixel, pociag, mech), `mix22_banery.png` (ksiezyc, rydwan, otchlan, lotos, geneza), `mix23_efekty.png` (3 klatki × 7 rzędów: wir, kraken, cien, pixel, pociag, mech, ksiezyc), `mix24_efekty.png` (3 × 6: rydwan, lotos, geneza, lawina, ronin, wrota). Wzór pokazuje pomysł i barwy; liczby i napisy z arkuszy są przypadkowe.
+
+### Kto co robi
+| Kto | Pliki (tylko on je zmienia) |
+|---|---|
+| **PAS** (po jednym na krainę) | `wspolne/Strefy/<id>.luau`, `wspolne/MieszankaAtlas<Id>.luau`, `narzedzia/mix/<id>.py`, swój wiersz w `Nieba.luau` |
+| **PETY** (po jednym na krainę) | `modele/kostki_<id>.py`, `Zwierzaki/Dane/{pięć zwierzaków, kapsula_<id>}.luau` |
+| **RZECZY** | `modele/kostki_{buty,bramki,notatniki}.py`, `wspolne/Modele/{Buty,Bramki,Notatniki}/<nowe>.luau`, `Notes.GRUB` w `klient/Rzeczy` |
+| **strzał** `<id>` | `pojedynek/Ataki/<id>/**` (bez `NapisyAtaku`), `modele/skille/<id>*`, `swiat/postacie/<id>*` |
+| **obrona** `<id>` | `pojedynek/Obrony/<id>/**` (bez `NapisyObrony`), `modele/skille/<id>*`, `swiat/postacie/<id>*` |
+| **LOGIKA** | `wspolne/{Katalog,Wzory,Liczby}`, `serwer/**`, `narzedzia/balans/**` |
+| **ŚWIAT** | `wspolne/{LobbyDane,Lobby,Boisko,BoiskoDane,Swiat,Kibice}`, `klient/Obroncy`, `Zwierzaki/{Zagroda,Zarobki}`, `narzedzia/obroncy_test/**`, `podglad/{pasy_test,podglad_strefy,podglad_placu}.py` |
+| **EKRAN** | `klient/Interfejs/{init,Hud,Okna,Pokaz,Baza,Admin}`, `wspolne/{Atlas,Grafiki}`, `narzedzia/mix/ui.py`, `Wspolne/Godla`, `podglad/ekran_*.luau` |
+| **NOTATNIK** | `klient/Interfejs/Ksiega`, `klient/{Notatnik,NotatnikEfekty,Rzeczy}`, `podglad/podglad_notatnik.py` |
+| **KAPSUŁA** | `klient/{Otwieranie,OtwieranieEfekty}`, `podglad/{podglad_kapsuly.py,test_kapsuly.luau,podglad_modeli.py}` |
+| **DŹWIĘK** | `klient/Dzwiek`, `swiat/strzaly_dzwiek/**` |
+| **sesja główna** | `klient/init.client`, reszta `pojedynek/Wspolne`, `Skille.luau`, `skille_test.py`, `film_skilla.py`, `sprawdz.py`, Studio, wgrywanie, sejf, `assets/manifest.json`, git |
+
+Potrzebujesz zmiany w cudzym pliku: nie rób jej, dopisz ją do raportu (plik, miejsce, gotowy kod). Agenci nie robią commitów, nie używają Studio, Higgsfield ani wgrywania.
+
 ## Czwarta runda ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]])
-**Ma pierwszeństwo przed trzecią.** Własność plików:
+**Ma pierwszeństwo przed trzecią, ale nie przed piątą.** Własność plików:
 | Kto | Pliki (tylko on je zmienia) |
 |---|---|
 | **ZAGRODA** | `wspolne/{LobbyDane,Lobby}`, `Zwierzaki/{Zagroda,Zarobki}`, `K.ROZMIARY` w Katalogu, `klient/Podpowiedzi`, w `init.client` tylko zagroda i krąg E |

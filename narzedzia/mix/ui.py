@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Interfejs w stylu MIX: z arkuszy mix1–mix7 i mix11–mix14 robi atlasy C11UIMix1.png, C11UIMix2.png…, banery i tabele zrodla/wspolne/Atlas.luau oraz Grafiki.luau.
+"""Interfejs w stylu MIX: z arkuszy mix1–mix7, mix11–mix14 i mix18–mix22 robi atlasy C11UIMix1.png, C11UIMix2.png…, banery i tabele zrodla/wspolne/Atlas.luau oraz Grafiki.luau.
 PYTHONUTF8=1 python -B narzedzia/mix/ui.py [--arkusze folder] [--plansza folder]
 Jeden piksel rysunku = kwadrat 4 × 4 w pliku = 4 jednostki ekranu (ikony: 2 jednostki, szóste pole w Atlasie = 0.5).
 Ikony są przeliczane wprost z arkusza: linie siatki łapią się prawdziwych krawędzi, barwa pola to najczęstsza barwa jego środka.
@@ -31,14 +31,25 @@ def arkusz(nazwa):
 
 @lru_cache(None)
 def spis(nazwa):  # części arkusza (spójne plamy), od góry
-    l, _ = nd.label(nd.binary_dilation(arkusz(nazwa)[..., 3] > 128, iterations=2))
-    return nd.find_objects(l)
+    return nd.find_objects(plamy(nazwa))
+
+
+@lru_cache(None)
+def plamy(nazwa):
+    return nd.label(nd.binary_dilation(arkusz(nazwa)[..., 3] > 128, iterations=2))[0]
+
+
+NOWE = ("mix18_zwierzaki", "mix19_rzeczy", "mix20_skille")  # arkusze piątej rundy (26.12.2026)
 
 
 def czesc(nazwa, nr):  # nr: numer części tego arkusza albo para (inny arkusz, numer)
     if isinstance(nr, tuple):
         nazwa, nr = nr
-    return arkusz(nazwa)[spis(nazwa)[nr - 1]].copy()
+    s = spis(nazwa)[nr - 1]
+    w = arkusz(nazwa)[s].copy()
+    if nazwa in NOWE:  # rzeczy stoją ciasno: ogon sąsiada wchodziłby w róg wycinka
+        w[plamy(nazwa)[s] != nr] = 0
+    return w
 
 
 def linie(a, p, os_x, luz=0.22):
@@ -492,7 +503,48 @@ ZNAKI_JP = {
     "獅": "0000000000000000001220003363fc1e63fc0cf8601cf8603cd9f836dbfc06db6c06fb6c06c36c0ec36c1efb6c1efb6c36db6c26cb6c06cb6c06db7806f8601cc0601cc060000000",
     "子": "0000000000000000000000000000200ffff007ffe00001c0000780001e00001c000018000018003ffffc3ffffc00180000180000180000180000180000180001f80001f800000000",
     "新": "00000000000000000003000003007c3ff7f03ff7800866000c46000cc6003ff7fc3ff7fc0306300306303ff6303ff63007863007c6300fec301b2c30331c30031830031030000000",
+    # piąta runda: kształt z Reggae One (licencja OFL), tej samej czcionki co tytuły na planszach starcia
+    "深": "20f0073cf1ff1fffff1ee03f0cecff00fef7703ee23e38fe3c30fe1c40fe0803c000ffc002ffff04ffc00ce3c01c33f01c3bdc3c7bdf78f38f79c3863983861a0380000380000000",
+    "海": "0000006078003ef87e1ffffe1fc07e0dc00001f07ce2fffc7cf7fc3cf7bc38f7bc10e73c03fffe07fffc0fff3c19e73839c73e39c7fe79fffef9c03871c3f83080f8100038000000",
+    "魔": "000000000e003e1ffe3e7ffe3ce0003ce0703ffbfc3ae3f03af97c3beb6636e064300e00739ff8738ef863fe7063de70638c7043ff70408f4041ef5041eec8038e0c060ffe040ffe",
+    "手": "0001800007e0003ff001fff00ffe00001e00001e000e3e000fffe00fffc00ffc00001c00001c007ffe007ffffe7fff007c1c00001c00001c00001c0003fc0000fc00003c00000c00",
+    "旋": "1e0c001e0f001e0e07fe1effffdffffe1c00f0180778d1ff7bf7ff7fe1fe7b81ee7381ee7399e0739de6639dfe63bdee63b9e0433de04337e04733ff5f21ff0721ff010000000000",
+    "風": "30001c3c07fc7dfffc7c3ffc78033c781f3c78ffbc7fffbc70783c777fb877ffb8677fb86773b86773b867733867ff3847f33840703940713e4fff9e8ff1dc8f81fc8e0188000008",
+    "螺": "0000000e00000e1c0f0e1dff0e5cef7fdfe77fdffe7edcc67edcc67edffe7edf063ec3903eca3c3ecf7c3fc6e43ec186063fff069fe30640e07fccee7c6ee7705ce20000e0000000",
+    "影": "0000003c7e103ffe183c3e3c3f9e7c3c1e703e1ee03fff803fdc0803dc1c7fff1e7fc03c600e383ffe603c7ec03c1e003ffc0c3fdc1e19c01e1dd83c39ce7833ce6047c4c001c100",
+    "猫": "000000001c000c1c782efc783efff81cfff0389c703c1c705c00040e70fc0e7ffc0773fc17f39c3f739c3f7f9c377fdc677ffc47739c07739c06739c0e7f9c3e7ff83e7f180e7018",
+    "乱": "0000000063c001f3c00ffbc03ffbc00383c00383c07f83c07ffbc07f83c07b8380038380039b803bfb803ffb803ffb8c387b8c387b8c387b8c3c73bc3ff3fe3ff3fe3c73fe000000",
+    "舞": "0400000f00001e3ffe30f7fe0ef7bc0ef7387ff7387ffffc0e77380e67387ff7387ffff87e00380e07381fe73e37f77e30f73e1df7380bc738071ffe0e1ff8180038200038000000",
+    "画": "6000007ffff07ffff07fbc00003c00783c1e7bbfde7bffde7bbfde7bbdde7bfdde7bfdde7bffde7bbdde3b9dde3b99de3bfddc3bffdc3bc1dc3e001c3ffffc3ffe1c3e001c38001c",
+    "素": "003c001ffc001ffff01ffc00003c000ffff00ffc000038007ffc007ffffc7ef90000f3c00787c003ef0001f8403ce0703ffffc3ffc3c313c18033dd007b8fc0fb87c1c3818203808",
+    "崩": "0000001e1e1e1e1e1e0e1e1e0ffe1e0fffdc0fc01c0010021ef79e1ff7fe1e779e1e738e1ff3fe1e73fe1c738e1c738e1f73ce1ff3fe1c738e1c730e18770e31f67e20f47e00300e",
+    "壊": "0000000007803cff803cfffe3cff803c038c3ce7fc7ceffc7eecdc7cecdc7cffdc1cff9c1c079c1cf7801cfff81cfff01c38981e7cdc7cfc7079dc38731c3e60ff9e00fc0c00700c",
+    "超": "0000000f00005f03fc7f1ffc7f8ff87f0f380f0e380e1cf8ff98f0ff0030fe1c1c8e1ffc0e5df87edc38efdc38ee5c38ee1fb8ee1fb8fe1c38ce0000cffffe87fffe83fffc81fffc",
+    "列": "0000000000007ff80f7fc00f7801ef1e01ef1e01ef1c3dcf3ffdcf39f9cf3079cf3079cf7879cf4c71cf4e71cf0ef1ce00e1ce01e1ce03e00e07800e0e007e18007e20000e000000",
+    "車": "003c00003c007fff807ffff07ffc00003c003c3ffc3ffffc3c3ffc3e3c3c3ffc3c1ffffc1e3c381c3c381ffc381ffff81ffc38003c00fffc00fffffefffc00003c00003c00000000",
+    "鋼": "0000001f38071e387f3dffff39f80f30ba27703bb77f3b373c39471e3bc70e3be77e3b877fb8c77e3ed70ebed74ebed76fbed73f3fd72c37f70fb3177f300778303f60300f003002",
+    "鉄": "0000000f00f01f1ef01f1ef03dfcf038ddfe305ffe7c19fe7f91ee3e11e00f01e00e31e07fbfe07fbfff7e3fe00e83e04ec3e06ec7983f871c3f0e1e0fcc0f7f980e7e100e702004",
+    "巨": "f8000ff81ffffffffff807fff80000f80000f801fc7ffffc78fffc7803fc7800787800787e00787ff0787ffff87fe07878007878000078000078007f79ffff7bffff7800ff780000",
+    "月": "0000011f00ff1f1fff1fffff1f001f1f001f1f001f1ff81f1fffff1ffc1f1f001e1f001e1f001e1ff01e1ffffe1ffe1e1f001e3c001e38001e3000fe6003fe6000fec0001e800006",
+    "落": "0781e07fc1e07fffe07ffff80381c0303c003e78f01efff80dc1fc0180fc707ff03c1fe0381ffe1870fe04c03e0cf1fc1cfff83cf0f838f07878f87838fff818fe7000f070000000",
+    "咆": "000000000f00001e06731c7e7f3ffe77301e77200e7778ce773fce7339cc7339dc7339dc7339fc733dcc733fc0733cc07338c07b38047f380463380c0039fe003ffe003ffe000000",
+    "哮": "000000000780000780733fd87f3fbc7f377e7707f87777f0777ffe777fc0777f00770e18771ffe773f3c7748707701c0770180777ffe7f7ff07f70f06700f0030fe00007e00001e0",
+    "太": "000000007c00007c00007800007800007800007800fff800fffffcffffc0fff000e0f00001f80001ec0003c6000387000703c00601e00cc1f01ce0f818787c307878203030402030",
+    "陽": "0000007fbc7e77bcfe73bc1c733f9c733c1c77381c763e1c763f1c76001c767e00767ff8767000771c0e773bfe73887e739e0e73b9fe7f23de77071c320e1c3018fc30203c30000c",
+    "戦": "0000808473806673987763dc6643cc00f3c07ff3c077f7f87737e07f37c07ff5d87731fc6731fc7731f87ff1f07f31e00731c00701e4fff3ecff83f8f70678070470070830070000",
+    "鯨": "0000003e00e03fc8e03ffff071ffff618fc07be0027fef7e37effe36ee1e36ee1e3eee1e3fef9e3eeffe36ef1c3661e03e69e03fefe8201dec2919ee2931ef6db7e66db3e46d20c0",
+    "静": "0000000707803f87703feff8370c780708703fd0cc3f01fc070ffc7f83fc7f03dc003fdc39fffc3ffffc38e3d83fe3d83cefd838eff83fefd83ce19838e18039ef8039e78038e180",
+    "寂": "003c00783c07783fff7bffff78000f7fc00f7fd61e07f79c07f7fe03871e77801e7ffa3c7f81bc7fc0f803d0f83bd8783fde7c7bdefe63c9ff43c18e1fc30e07c404008000000000",
+    "白": "004000007c0000fc0000f006f8e0fef8fffefffffef8003ef8003ef8003efc003e7ffe3c7ffffc7fc03c78003c78003c78003c78003c7f003c7ffffc7ff83c7e003c78003c000000",
+    "蓮": "0000000781e07ff9e07ffffe7fc1c003818060ffc030fffc3cc7803cf7fe18f7fc00ff9c3e7ffc7e739c1e7fdc1e7f9c1e03801efffc1eff801e038071ffff30ffff307ffe000000",
+    "天": "0000007f00007ffff07ffffc7ffc00003e00003e00003e00003e00003c003ffc003ffff83ffff83ffc00007c0000fe0001f38003e1e00380fc07007f0e003f18001f30000e20000c",
+    "地": "0001c00f01c00f3dc00f3dc00e39c60e39fe0e3ffe3e3ffe3f39ce3f39ce2e39ce0e39ce0e39cc0e39fc0e39cc0e39c40e39c00fb9c03e380c3c380c3839fc303ffe003ffe003ffe",
+    "創": "00000003e00007e00f0fbc0f1e1fef3f8eef37e6ef6000ef3e3eef3ffeef3c1eef3f1eef3ffeef381cef3fdcef3f9cef381cef7f0fef6fff0f6f1e0f6f0e074f0e7e4ffe7e0f0e0e",
+    "造": "000000407bc0307bdc387ffc3c63fc1c438418038010ffc000fff80efe007e001c3e79fc1e7ffc1e783c1e783c1e783c1e7fbc1e7ff81c78381e00007bfffe71fffe30fffe207ffe",
 }
+
+
+ZNAKI_5 = "深海魔手旋風螺影猫乱舞画素崩壊超列車鋼鉄巨月落咆哮太陽戦鯨静寂白蓮天地創造"
 
 
 def znak_jp(bity):  # biały, do barwienia: jasna góra kreski, ciemniejszy spód jak na klocku
@@ -560,17 +612,24 @@ IKONY = {  # nazwa: (numery części na arkuszu mix2, największy wymiar dużej,
     "blyskawica": ([27], 26, 0), "dalej": ([34], 0, 14),
 }
 A11, A12, A13 = "mix11_zwierzaki", "mix12_rzeczy", "mix13_skille"  # arkusze dużego update'u
-NOTESY = {"notes4": (A12, 15), "notes5": (A12, 13), "notes6": (A12, 14)}
+A18, A19, A20 = NOWE
+NOTESY = {"notes4": (A12, 15), "notes5": (A12, 13), "notes6": (A12, 14), "notes7": (A19, 15), "notes8": (A19, 13), "notes9": (A19, 14)}
 ZWIERZ = {"krolik": 2, "kaczka": 4, "lis": 3, "jelen": 1, "jez": 7, "fenek": 6, "skarabeusz": 8, "sfinks": 5, "mis": 12, "chomik": 9, "owca": 11, "smoczek": 10}
 ZWIERZ |= {n: (A11, nr) for n, nr in {"krab": 5, "foka": 1, "osmiornica": 3, "rekin": 4, "wieloryb": 2, "salamandra": 10, "nietoperz": 9, "byk": 8, "feniksik": 6, "cerber": 7,
                                       "ufoludek": 11, "robopies": 15, "meduza": 13, "jednorozec": 12, "tygrys": 14}.items()}
+ZWIERZ |= {n: (A18, nr) for n, nr in {"mors": 5, "sowa": 1, "mamut": 3, "yeti": 4, "narwal": 2, "mysz": 8, "szop": 7, "kameleon": 10, "pantera": 9, "trex": 6,
+                                      "golab": 14, "baran": 15, "lewek": 12, "hydra": 13, "kirin": 11}.items()}
 # pyszczki: lewe oko (x), góra oczu (y; None: oczy wyszły dobrze), prawe oko (x), środek nosa (x, y). W tej skali oko i uśmiech mają po parę pikseli, więc są postawione równo
 PYSZCZKI = {"krolik": (3, 14, 12, 8, 18), "lis": (4, None, 13, 10, 17), "jelen": (5, 14, 13, 10, 18), "jez": (5, None, 14, 10, 19), "fenek": (7, 15, 15, 12, 18),
             "skarabeusz": (3, None, 12, 9, 20), "sfinks": (6, 12, 14, 11, 16), "mis": (5, 9, 13, 10, 13), "chomik": (5, 11, 13, 10, 15), "owca": (5, 11, 12, 9, 15), "smoczek": (2, 11, 10, 7, 15)}
-BUTY = [2, 3, 1, 4, 5, 6, 7, 8, 10, 11, 12, 9] + [(A12, i) for i in (3, 4, 1, 2, 5, 6)]
-BRAMKI = [1, 2, 3, 6, 5, 4, 9, 7, 8] + [(A12, i) for i in (10, 7, 12, 8, 9, 11)]
+BUTY = [2, 3, 1, 4, 5, 6, 7, 8, 10, 11, 12, 9] + [(A12, i) for i in (3, 4, 1, 2, 5, 6)] + [(A19, i) for i in (5, 4, 6, 2, 3, 1)]
+BRAMKI = [1, 2, 3, 6, 5, 4, 9, 7, 8] + [(A12, i) for i in (10, 7, 12, 8, 9, 11)] + [(A19, i) for i in (10, 8, 11, 7, 12, 9)]
 SKILLE = {"SkillDzwiek": 1, "SkillKlebek": 5, "SkillCzas": 2, "SkillZycia": 3, "SkillSmok": 4, "SkillZwykly": 6,
           "SkillLod": (A13, 1), "SkillGrom": (A13, 2), "SkillPryzmat": (A13, 3), "SkillFeniks": (A13, 4), "SkillLew": (A13, 5)}
+SKILLE |= {"Skill" + n: (A20, nr) for n, nr in {"Wir": 1, "Kraken": 2, "Cien": 3, "Pixel": 4, "Pociag": 5, "Mech": 6, "Ksiezyc": 7, "Rydwan": 8, "Otchlan": 9, "Lotos": 10, "Geneza": 11,
+                                                "Sekret": 18}.items()}  # Sekret: złoty „?”, dopóki gracz nie ma sekretnego strzału
+SEKRETNE = ("SkillOtchlan", "SkillLotos", "SkillGeneza", "SkillSekret")
+KAFLE_OBRON = {"ObronaLawina": (A20, 12), "ObronaRonin": (A20, 13), "ObronaWrota": (A20, 14), "KrainaLodowiec": (A20, 15), "KrainaMiasto": (A20, 16), "KrainaOlimp": (A20, 17)}
 
 
 def razem(nazwa, nry):  # kilka plam arkusza jako jeden obrazek, bez sąsiadów
@@ -669,8 +728,9 @@ def domknij(w):  # jasny piksel na brzegu dostaje brakujący obrys
 
 CZERN = (44, 18, 40)
 # Pyszczki z arkusza mix11, każdy poprawiony osobno: ("=", x, y, szer, wys, skąd x, skąd y) zamalowuje barwą z podanego piksela,
-# ("o", x, y) stawia oko, ("u", x, y) nos z uśmiechem (x: środek), ("k", x, y, wiersze, barwy) dowolny rysunek.
+# ("o", x, y) stawia oko, ("O", x, y) oko na białym pyszczku: odblask ma ciemne tło ze wszystkich stron, ("u", x, y) nos z uśmiechem (x: środek), ("k", x, y, wiersze, barwy) dowolny rysunek, "K" to samo z ciemnym obrysem.
 GLOWA = {"g": (75, 62, 81), "G": (98, 85, 107), "d": (45, 34, 51), "c": (249, 227, 217), "p": (247, 175, 195), "k": (24, 10, 30), "N": N}
+ZLOTE = {"j": (255, 240, 158), "y": (255, 204, 40), "o": (214, 132, 12)}
 POPRAWKI = {
     "krab": [("=", 10, 14, 11, 4, 15, 15), ("=", 11, 18, 9, 3, 15, 15), ("o", 10, 14), ("o", 18, 14), ("u", 15, 18)],
     "foka": [("=", 3, 14, 10, 3, 8, 14), ("=", 4, 17, 9, 5, 8, 21), ("o", 4, 14), ("o", 10, 14), ("u", 8, 18),
@@ -689,6 +749,22 @@ POPRAWKI = {
     "meduza": [("=", 6, 10, 12, 4, 12, 9), ("=", 9, 13, 7, 4, 12, 17), ("o", 7, 10), ("o", 15, 10), ("u", 12, 13)],
     "jednorozec": [("=", 2, 13, 12, 4, 7, 15), ("=", 5, 16, 6, 3, 7, 20), ("o", 2, 13), ("o", 11, 13), ("u", 8, 16)],
     "tygrys": [("=", 3, 9, 3, 4, 9, 9), ("=", 11, 9, 3, 4, 9, 9), ("=", 5, 12, 7, 4, 8, 15), ("o", 3, 9), ("o", 11, 9), ("u", 8, 12)],
+    # trzy ostatnie krainy
+    "mors": [("=", 9, 9, 6, 4, 9, 13), ("=", 15, 6, 4, 4, 11, 7), ("o", 6, 6), ("o", 15, 6), ("k", 9, 9, [".###.", "..#..", "#.#.#", ".#.#."], {})],
+    "sowa": [("O", 3, 13), ("O", 12, 13)],
+    "mamut": [("o", 8, 12), ("o", 17, 12)],
+    "yeti": [("=", 8, 15, 5, 3, 10, 13), ("o", 5, 12), ("o", 13, 12), ("u", 10, 15)],
+    "narwal": [("=", 5, 20, 5, 3, 6, 20), ("o", 2, 17), ("o", 10, 17), ("u", 7, 20)],
+    "mysz": [("=", 9, 16, 6, 4, 14, 17), ("o", 7, 14), ("o", 15, 14), ("u", 12, 17)],
+    "szop": [("=", 9, 16, 5, 3, 8, 18), ("u", 11, 16)],
+    "kameleon": [("=", 5, 15, 4, 3, 5, 13), ("o", 1, 11), ("o", 10, 11), ("u", 6, 15)],
+    "pantera": [("o", 1, 11), ("o", 11, 11), ("k", 4, 14, [".mmmmm.", "mmm#mmm", "m#m#m#m", "mm#m#mm", ".mmmmm."], {"m": (112, 98, 134)})],
+    "golab": [("O", 7, 8), ("O", 14, 8)],
+    "baran": [("=", 6, 13, 3, 3, 11, 13), ("=", 13, 12, 4, 5, 11, 13), ("=", 8, 16, 6, 3, 9, 14), ("O", 6, 12), ("O", 13, 12), ("u", 10, 16)],
+    "lewek": [("=", 9, 13, 5, 3, 10, 12), ("o", 6, 10), ("o", 14, 10), ("u", 11, 13)],
+    "hydra": [("=", 12, 9, 4, 2, 13, 6), ("k", 12, 9, ["#..#", ".##."], {}), ("=", 2, 11, 8, 5, 4, 11), ("=", 20, 11, 8, 5, 24, 12),
+              ("k", 2, 11, [".....w#.", "w#...##.", "##...##p", "##.#.#pp", "p...#..."], {"p": (255, 170, 192)}), ("k", 20, 11, [".w#.....", ".##...w#", "p##...##", "p.#.#.##", "...#..pp"], {"p": (255, 170, 192)})],
+    "kirin": [("=", 3, 15, 2, 1, 5, 14), ("O", 7, 10), ("k", 2, 11, ["#", "#", "#"], {}), ("k", 3, 14, ["#..#", ".##."], {})],
     # zwierzaki z kuli
     "panda": [("=", 13, 10, 4, 6, 13, 16), ("o", 10, 10), ("o", 17, 10), ("u", 15, 13)],
     "pingwin": [("=", 4, 13, 4, 4, 9, 13), ("=", 11, 13, 4, 5, 9, 13), ("o", 5, 13), ("o", 12, 13)],
@@ -699,6 +775,15 @@ POPRAWKI = {
                 ("k", 3, 20, ["wwwwwww", "ww###ww", ".ww#ww."], {})],
     # muszla na bucie: w tej skali jej żebra się zlewały
     "but13": [("k", 8, 10, ["...wwwww...", ".wwswwwsww.", "wwswwswwsww", "wswwwswwwsw", "wwswwswwsww", ".wwswswsww.", "..wwsssww..", "....www....", "...wwwww..."], {"s": (206, 176, 222)})],
+    # skrzydło, piorun, wawrzyn, trójkątny dach i płatek śniegu: po pomniejszeniu zostawały z nich plamy
+    "but23": [("K", 2, 5, ["yy...........", "yyyy.........", "jjyyyy.......", "oojjyyyy.....", "yyoojjyyyy...", "jjyyoojjyyy..", ".oojjyyoojjy.", "...oojjyyyyyy", "..yyyoojjyyyy", "...oooyyyjjyy", ".....ooyyyyyo", ".......ooooo."], ZLOTE)],
+    "but24": [("=", 8, 11, 12, 11, 17, 15), ("K", 11, 12, ["...jyy", "..jyy.", ".jyy..", "jyyyyo", "..jyo.", ".jo...", "o....."], ZLOTE), ("K", 2, 11, ["..jy.", "jy.yo", "yo.y.", ".jyyy", "jy.yo", "yo.y.", ".jyyy", "..yoo"], ZLOTE)],
+    "bramka20": [("k", 13, 3, [".yyyyyyyy.", "yyywwwwyyy"], ZLOTE), ("k", 8, 5, [".....wwwwwwww.....", "..wwwwwwyywwwwww..", "wwwwwwwyyyywwwwwww", "wwwwwwwwyywwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww"], ZLOTE)],
+    "bramka21": [("=", 10, 5, 10, 6, 8, 6), ("K", 12, 1, ["...jyyy", "..jyyy.", ".jyyy..", "jyyyyyo", "...jyo.", "..jyo..", ".jo....", "o......"], ZLOTE)],
+    "notes7": [("=", 10, 17, 8, 7, 8, 8), ("k", 10, 18, ["...w...", ".w.w.w.", "..www..", "wwwwwww", "..www..", ".w.w.w.", "...w..."], {})],
+    "notes9": [("=", 7, 17, 13, 8, 8, 15), ("k", 7, 18, ["y...........y", "yy.........yy", "oyy..bbb..yyo", ".oyy.bcb.yyo.", "..oyyybyyyo..", "....oo.oo...."], {**ZLOTE, "b": (24, 120, 240), "c": (150, 226, 255)})],
+    "notes7_m": [("=", 5, 10, 6, 4, 5, 3), ("k", 6, 10, ["w.w.w", ".www.", "w.w.w"], {})],
+    "notes9_m": [("=", 4, 9, 8, 6, 6, 3), ("k", 5, 10, ["y.....y", "yy...yy", ".yybyy."], {**ZLOTE, "b": (24, 120, 240)})],
 }
 
 
@@ -708,8 +793,9 @@ def popraw(n, w):
         if op == "=":
             w[y:y + r[1], x:x + r[0]] = z[r[3], r[2]]
         else:
-            ks, k = {"o": (["###", "ww#", "###", "###"], {}), "u": (["..#..", "#.#.#", ".#.#."], {})}.get(op) or r
-            naloz(w, rys(ks, {"#": CZERN, "w": BIEL, **k}), x - 2 * (op == "u"), y)
+            ks, k = {"o": (["###", "ww#", "###", "###"], {}), "O": (["###", "#w#", "###", "###"], {}), "u": (["..#..", "#.#.#", ".#.#."], {})}.get(op) or r
+            r = rys(ks, {"#": CZERN, "w": BIEL, **k})
+            naloz(w, obrys(r) if op == "K" else r, x - 2 * (op == "u") - (op == "K"), y - (op == "K"))
     return w
 
 
@@ -817,6 +903,42 @@ MALE = {
     "SkillLew": ((40, 4, 44), {"m": (255, 60, 150), "o": (255, 140, 10), "y": (255, 204, 30), "l": (255, 236, 140), "k": (50, 12, 30)}, [
         "m.....y.....m", ".m..yyoyy..m.", "..yyoooooyy..", ".yooyyyyyooy.", ".yoyyylyyyoy.", "yooykklkkyooy", ".yoyyylyyyoy.",
         "yooyylllyyooy", ".yoolkkklooy.", ".yyollklloyy.", "..yyollloyy..", ".m..yyoyy..m.", "m.....y.....m"]),
+    "SkillKraken": ((10, 22, 96), {"p": (178, 62, 224), "l": (240, 184, 255), "w": BIEL, "k": (24, 10, 52)}, [
+        "....ppppp....", "...ppppppp...", "...pwwpwwp...", "...pkwpwkp...", ".p.ppppppp.p.", "pp..ppppp..pp", "p..ppwkwpp..p",
+        "pp.pwwkwwp.pp", ".pppkwwwkppp.", "..ppwwkwwpp..", ".p..wkkkw..p.", "pp.pp...pp.pp", "lpp..ppp..ppl"]),
+    "SkillWir": ((4, 44, 62), {"t": (40, 214, 194), "w": BIEL, "k": (36, 34, 62)}, [
+        "tttttttttttt.", ".wwwwwwwwwwww", "..tttttttttt.", "..wwwwwwwww..", "...ttttttt...", "...wwwwwww...", "....ttttt....",
+        "....wwwww....", ".....ttt.....", "....wwkww....", "....wkkkw....", "....wwkww....", ".....www....."]),
+    "SkillCien": ((150, 78, 232), {"k": (24, 12, 40), "w": BIEL, "m": (255, 96, 236)}, [
+        "..k.......k..", "..kk.....kk..", "..kkk...kkk..", "..kkkkkkkkk..", ".kkkkkkkkkkk.", ".kwwkkkkkwwk.", ".kkwwkkkwwkk.",
+        ".kkkkkkkkkkk.", "..kkkkkkkkk..", "mmmmmmmmmmm..", ".mmmmmmmmmmmm", "..kkkkkkk.mm.", ".kkkkkkkkk..m"]),
+    "SkillPixel": ((38, 8, 56), {"w": BIEL, "k": (40, 34, 56), "c": (60, 226, 255), "m": (255, 62, 196)}, [
+        "..www......c.", ".wwkkw.m.c...", "wwwkkwwc...m.", "wkwwwwwcc.m..", "kkwwwkwmm....", "kkwwkkkwccm.c", "wkwwkkkmm..m.",
+        "wwwwwkwwcc...", "wwwwwwwm...c.", "wwkkwwwcc.m..", ".wkkkw.m.....", "..wkw...c..m.", ".......m....."]),
+    "SkillPociag": ((66, 8, 38), {"w": BIEL, "r": (232, 40, 52), "k": (36, 26, 58), "b": (120, 200, 255), "y": (255, 214, 60), "o": (255, 150, 40)}, [
+        ".r.........r.", ".rr..www..rr.", ".rwwwwwwwwwr.", ".wwwwwwwwwww.", "wwkkkkkkkkkww", "wwkbbkkkkkkww", "wwkkkkkkkkkww",
+        "wwwwwwwwwwwww", "wyywwwwwwwyyw", "wyywwwwwwwyyw", "rrrrrrrrrrrrr", ".rrrrrrrrrrr.", "..o.o...o.o.."]),
+    "SkillMech": ((64, 26, 10), {"o": (255, 146, 24), "w": BIEL, "r": (236, 48, 48), "k": (34, 24, 48), "c": (70, 236, 255), "g": (150, 146, 176)}, [
+        "o...........o", "oo...rrr...oo", "ooo.wrrrw.ooo", "oowwwwrwwwwoo", "oowwwwwwwwwoo", "okkkwwwwwkkko", "okcckwwwkccko",
+        "ookkkwwwkkkoo", "ooowwwrwwwooo", ".oowwkkkwwoo.", "..owwwwwwwo..", "..gwwkkkwwg..", "...ggwwwgg..."]),
+    "SkillKsiezyc": ((52, 22, 104), {"y": (255, 226, 112), "o": (226, 172, 56), "k": (26, 12, 44), "f": (255, 134, 24), "p": (150, 84, 224)}, [
+        "....yyyy..fff", "..yyyyyyyffff", ".yyoyyyyyyff.", ".yooyyyoyyyf.", "yyyyyyyyyyyy.", "yyyyyoyyyoyy.", "yyykyyyyyyyy.",
+        "yykkyyyyoyyy.", ".kkkkyyyyyy..", "..kkkyyyyyy..", "..kkkkyyyp.pp", ".kkkkkk.pppp.", "kkkkkkkkkpppp"]),
+    "SkillRydwan": ((104, 8, 22), {"y": (255, 208, 40), "o": (255, 138, 16), "l": (255, 248, 200)}, [
+        "..y...y...y..", "...y.....y...", "....ooooo....", "y..ooyyyoo..y", "..ooy.y.yoo..", "..oyy.y.yyo..", "..oyyylyyyo..",
+        "..oyy.y.yyo..", "..ooy.y.yoo..", "y..ooyyyoo..y", "....ooooo....", "...y.....y...", "..y...y...y.."]),
+    "SkillOtchlan": ((14, 18, 78), {"b": (70, 112, 246), "l": (226, 236, 255), "k": (10, 8, 40), "s": (255, 224, 110), "c": (124, 236, 246)}, [
+        "s.......bbbbb", "......bbbbkbl", "....bbbbbbbll", "...bbbbbbllll", "..bbbbbblll..", "..bbbbblll..s", ".bbbbbbll....",
+        ".bbb.bb......", "bbb...b...s..", "b.b..........", "b..c..cc..c..", ".cccccccccccc", "ccccccccccccc"]),
+    "SkillLotos": ((12, 10, 20), {"w": BIEL, "l": (206, 188, 214), "y": (255, 204, 50), "r": (226, 36, 56), "g": (96, 92, 122)}, [
+        ".............", "......w......", ".....www.....", "..w..wlw..w..", "..ww.wlw.ww..", "w.wlwwlwwlw.w", "wwwlwyyywlwww",
+        "wlwwlyyylwwlw", ".wlwwlwlwwlw.", "..wwwwwwwww..", "....wwwww....", ".ggggggggggg.", "...gg...rr.g."]),
+    "SkillGeneza": ((38, 12, 78), {"y": (255, 208, 48), "w": (255, 250, 214), "o": (224, 132, 16)}, [
+        "...yy...yy...", "..yyyy.yyyy..", "..yyyy.yyyy..", "yy.yy...yy.yy", "yyy..yyy..yyy", "yyy.yyyyy.yyy", ".y.yyyyyyy.y.",
+        "..yyywwwyyy..", "..yywwwwwyy..", "..yyywwwyyy..", "...yyyyyyy...", "o...........o", ".oooo...oooo."]),
+    "SkillSekret": ((18, 12, 28), {"y": (255, 208, 48), "o": (214, 124, 12)}, [
+        "....yyyyy....", "...yyyyyyy...", "..yyy...yyy..", "..yyo...yyy..", "..oo....yyy..", ".......yyyo..", "......yyyo...",
+        ".....yyyo....", ".....yyo.....", ".....ooo.....", ".............", ".....yyy.....", ".....yyo....."]),
 }
 
 
@@ -834,12 +956,19 @@ def maly_skill(n):  # znak 13 × 13 w ramce barwy kafla
     c.pole(-1, 1, 1, 15, p["C"])
     c.pole(1, -1, 15, 1, p["D"])
     c.a[2:-2, 2:-2] = rys(ks, k, tlo)
+    if n in SEKRETNE:  # czarna ramka ze złotymi rogami, jak na arkuszu
+        for x, y, b in ((1, 0, "W"), (0, 1, "W"), (13, 0, "J"), (16, 1, "J"), (1, 16, "M"), (0, 13, "M"), (13, 16, "C"), (16, 13, "C")):
+            c.pole(x, y, 3 if y in (0, 16) else 1, 1 if y in (0, 16) else 3, ZLOTA[b])
+        for x, y in ((1, 1), (15, 1), (1, 15), (15, 15)):
+            c.pole(x, y, 1, 1, ZLOTA["M"])
     return obrys(c.a)
 
 
 # obraz skilla w obręczy przycisku strzału: numer obręczy (jak OBRECZE w Hud.luau), środek i szerokość wycinka w ułamkach kafla
 OKRAGLE = {"SkillZwykly": (1, .64, .46, .74), "SkillDzwiek": (1, .50, .50, .90), "SkillKlebek": (2, .50, .47, .86), "SkillCzas": (2, .42, .52, .88), "SkillZycia": (3, .50, .48, .92), "SkillSmok": (3, .50, .46, .96),
-           "SkillLod": (2, .50, .50, .92), "SkillGrom": (3, .50, .48, .94), "SkillPryzmat": (3, .52, .50, .96), "SkillFeniks": (3, .50, .46, .94), "SkillLew": (3, .50, .48, .86)}  # lew: Slot4 ma ten sam otwór co Slot3
+           "SkillLod": (2, .50, .50, .92), "SkillGrom": (3, .50, .48, .94), "SkillPryzmat": (3, .52, .50, .96), "SkillFeniks": (3, .50, .46, .94), "SkillLew": (3, .50, .48, .86),
+           "SkillKraken": (2, .50, .50, .94), "SkillWir": (3, .50, .50, .94), "SkillCien": (3, .50, .49, .94), "SkillPixel": (3, .49, .50, .94), "SkillPociag": (3, .52, .50, .92), "SkillMech": (3, .50, .50, .92),
+           "SkillKsiezyc": (3, .50, .50, .94), "SkillRydwan": (3, .53, .50, .94), "SkillOtchlan": (3, .50, .49, .94), "SkillLotos": (3, .50, .52, .92), "SkillGeneza": (3, .50, .50, .94)}  # lew: Slot4 ma ten sam otwór co Slot3
 
 
 def otwor(w):  # wnętrze obręczy (bez gwiazdek) w połówkach jej pikseli: pole 54 × 42, środek w poziomie ten sam, w pionie 4 jednostki niżej
@@ -859,6 +988,7 @@ def okragly(n, obrecz):
     dy, dx = dziura.shape
     b = a[int(h * .125):int(h * .875), int(w * .125):int(w * .875), :3]
     tlo = np.median(np.concatenate([b[:, 4], b[:, -4]]), 0) if n != "SkillZwykly" else (38, 146, 255)
+    tlo = {"SkillMech": (30, 8, 30), "SkillKsiezyc": (36, 8, 52), "SkillPociag": (40, 4, 24)}.get(n, tlo)  # obraz dochodzi tam do ramki, więc jego brzeg nie jest tłem
     o = np.zeros((h * 2, w * 2, 4), np.uint8)
     o[:] = (*[int(v) for v in tlo], 255)
     y0, x0 = h // 2 + int(h * .125), w // 2 + int(w * .125)
@@ -986,7 +1116,7 @@ PILKA_S = ["...wwkww...", ".wwwkkkwww.", ".wwwwkwwww.", "wwwwwwwwwww", "kkwwkkkw
 LAPKA_M = ["#.#.#", ".....", ".###.", "#####", ".###."]
 # małe łapki i piłki na nowych rzeczach: gdzie (x, y), co i jaką barwą
 NALEPKI = {"notes4": (12, 18, LAPKA, (255, 204, 60)), "notes5": (11, 8, LAPKA, (255, 196, 72)), "notes6": (11, 7, LAPKA, (255, 204, 72)),
-           "notes5_m": (5, 3, LAPKA_M, (255, 196, 72)), "notes6_m": (5, 3, LAPKA_M, (255, 204, 72)), "SkillLod": (5, 12, None, None), "SkillPryzmat": (8, 15, None, None)}
+           "notes5_m": (5, 3, LAPKA_M, (255, 196, 72)), "notes6_m": (5, 3, LAPKA_M, (255, 204, 72)), "notes7_m": (6, 4, LAPKA_M, (255, 196, 24)), "notes9_m": (6, 3, LAPKA_M, (226, 146, 12)), "SkillLod": (5, 12, None, None), "SkillPryzmat": (8, 15, None, None)}
 
 
 def pilka(ks=PILKA):
@@ -1077,8 +1207,8 @@ def ikony(obrecze):
     o["kop"] = kop(26, (8, 8))
     o["kop_m"] = kop(14, (4, 5))
     for n, nr in NOTESY.items():
-        o[n] = nalep(n, domknij(do(czesc("", nr), 30, 18)))
-        o[n + "_m"] = nalep(n + "_m", domknij(do(czesc("", nr), 16, 12, srodek=0.7)))
+        o[n] = nalep(n, popraw(n, domknij(do(czesc("", nr), 30, 18))))
+        o[n + "_m"] = nalep(n + "_m", popraw(n + "_m", domknij(do(czesc("", nr), 16, 12, srodek=0.7))))
     for n in ZWIERZ:
         o[n] = zwierzak(n)
         o[n + "_g"] = szary(o[n])
@@ -1088,11 +1218,13 @@ def ikony(obrecze):
         n = "but%02d" % (i + 1)
         o[n] = popraw(n, domknij(do(czesc("mix6_buty", nr), 34, 20)))
     for i, nr in enumerate(BRAMKI):
-        o["bramka%02d" % (i + 1)] = bramka(nr, 36)
+        o["bramka%02d" % (i + 1)] = popraw("bramka%02d" % (i + 1), bramka(nr, 36))
         o["bramka%02d_m" % (i + 1)] = bramka(nr, 20)  # do małego slotu
     for n, nr in SKILLE.items():
         if n != "SkillZwykly":  # zwykły strzał ma piłkę, z arkusza jest tylko obraz na przycisk (_o)
             o[n] = nalep(n, do(czesc("mix3_skille", nr), 32, 20))
+    for n, nr in KAFLE_OBRON.items():
+        o[n] = do(czesc("", nr), 32, 20)
     for n in MALE:
         o[n + "_m"] = maly_skill(n)
     for n in OKRAGLE:
@@ -1186,8 +1318,18 @@ def czesci():
 RUNDA4 = {*KROL, "war_emerald", "war_ruby", "kafelD", "kafelS", "Slot5", "Slot6", *KORONY}
 
 
+def drobny(n):  # znaki nazw i szare zwierzaki piątej rundy: piksel rysunku to tylko 2 × 2 w pliku. Mają same szarości, więc kompresja ich nie psuje, a zajmują ćwierć miejsca
+    return runda(n) == 3 and (n[:2] == "zn" or n[-2:] == "_g")
+
+
 def runda(n):
-    """0: pierwsze atlasy, 1: duży update, 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    """0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    rzecz = re.sub(r"_[mog]$", "", n)
+    m = re.match(r"(but|bramka)(\d+)$", rzecz)
+    if m and int(m[2]) > {"but": 18, "bramka": 15}[m[1]] or rzecz in KAFLE_OBRON or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_5:
+        return 3
+    if any(isinstance(d.get(rzecz), tuple) and d[rzecz][0] in NOWE for d in (ZWIERZ, NOTESY, SKILLE)):
+        return 3
     if n in RUNDA4 or re.match(r"tabl[DS]_", n) or n[-2:] == "_g" and n[:-2] in ZWIERZ:
         return 2
     m = re.match(r"(but|bramka|notes)(\d+)(_m)?$", n)
@@ -1197,7 +1339,12 @@ def runda(n):
                or n[:2] == "zn" and n[2:] in ["%x" % ord(c) for c in "氷彗星雷虎跳撃虹晶突不死鳳凰獅子新"])
 
 
-def uloz(rzeczy, od):  # półki: najwyższe najpierw, odstęp 1 piksel rysunku; → [(numer, x, y)], ile atlasów
+def uloz(rzeczy, od):  # drobne liczą się za pół
+    rzeczy = {n: w[::2, ::2] if drobny(n) else w for n, w in rzeczy.items()}
+    return uloz_(rzeczy, od)
+
+
+def uloz_(rzeczy, od):  # półki: najwyższe najpierw, odstęp 1 piksel rysunku; → [(numer, x, y)], ile atlasów
     miejsca, atlasy, bok = {}, [], 1024 // P
     for n, w in sorted(rzeczy.items(), key=lambda q: (-q[1].shape[0], -q[1].shape[1], q[0])):
         h, s = w.shape[0] + 1, w.shape[1] + 1
@@ -1217,14 +1364,17 @@ def uloz(rzeczy, od):  # półki: najwyższe najpierw, odstęp 1 piksel rysunku;
     return miejsca, len(atlasy)
 
 
-def duze(w):  # piksel rysunku = 4 × 4; pod przezroczystym ta sama barwa co obrys, żeby kompresja nie zrobiła jasnej obwódki
+def duze(w, p=P):  # piksel rysunku = 4 × 4; pod przezroczystym ta sama barwa co obrys, żeby kompresja nie zrobiła jasnej obwódki
     w = w.copy()
     w[w[..., 3] == 0] = (*N, 0)
-    return w.repeat(P, 0).repeat(P, 1)
+    return w.repeat(p, 0).repeat(p, 1)
 
 
 BANERY = [("mix4_banery", 56, 2280, 6, 5, (("Dzwiek", 46, 688), ("Klebek", 736, 1380), ("Czas", 1427, 2074), ("Zycia", 2121, 2765), ("Smok", 2812, 3458))),
-          ("mix14_banery", 54, 2281, 5, 5, (("Lod", 42, 690), ("Grom", 733, 1383), ("Pryzmat", 1425, 2077), ("Feniks", 2119, 2766), ("Lew", 2808, 3458)))]
+          ("mix14_banery", 54, 2281, 5, 5, (("Lod", 42, 690), ("Grom", 733, 1383), ("Pryzmat", 1425, 2077), ("Feniks", 2119, 2766), ("Lew", 2808, 3458))),
+          ("mix21_banery", 53, 2281, 5, 5, (("Wir", 41, 630), ("Kraken", 667, 1237), ("Cien", 1271, 1838), ("Pixel", 1871, 2367), ("Pociag", 2399, 2884), ("Mech", 2918, 3459))),
+          ("mix22_banery", 33, 2525, 5, 5, (("Ksiezyc", 28, 636), ("Rydwan", 664, 1264)))]
+SEKRET_BANERY = (("Otchlan", 1300, 1890), ("Lotos", 1932, 2522), ("Geneza", 2563, 3163))  # góra i dół złotej ramki na mix22_banery
 
 
 def start():
@@ -1242,13 +1392,16 @@ def banery():
     """Baner: tło i rzeczy z klocków zostają w pełnej rozdzielczości, bo stoi na nich kotek z arkusza; zapis 1024 × 289 jak dotąd."""
     for nazwa, im in ((n, arkusz(p)[y0 + g:y1 - d, x0:x1, :3].copy()) for p, x0, x1, g, d, l in BANERY for n, y0, y1 in l):
         # chmura i nitka kończą się schodkami przed lewym brzegiem, bo dalej baner jest gładki
-        brzeg, barwa = {"Klebek": ((130, 210, 90, 150, 60) + (30,) * 11, (43, 15, 82)), "Grom": ((150, 84, 126, 60, 42, 30, 0, 0, 0, 0, 30, 60, 30, 84, 126, 168), (37, 17, 83))}.get(nazwa, ((), 0))
+        brzeg, barwa = {"Klebek": ((130, 210, 90, 150, 60) + (30,) * 11, (43, 15, 82)), "Grom": ((150, 84, 126, 60, 42, 30, 0, 0, 0, 0, 30, 60, 30, 84, 126, 168), (37, 17, 83)), "Pociag": ((0,) * 8 + (580, 610, 640, 610), (76, 1, 42))}.get(nazwa, ((), 0))
         for k, x in enumerate(brzeg):
             im[k * 42:k * 42 + 42, :x] = barwa
         im = Image.fromarray(im)
         sz = im.height * 1024 / 289
         im = im.crop((round(max(0, im.width - sz)), 0, im.width, im.height)).resize((1024, 289), Image.LANCZOS)
         im.save(os.path.join(OUT, "C11BanerMix%s.png" % nazwa))
+    for nazwa, y0, y1 in SEKRET_BANERY:  # sekretne mają złotą ramkę dookoła, więc biorą cały baner (804 × 188 na ekranie), a nie prawe trzy czwarte
+        im = Image.fromarray(arkusz("mix22_banery")[y0:y1, 38:2522, :3])
+        im.resize((1024, 240), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMix%s.png" % nazwa))
 
 
 def zapisz():
@@ -1256,14 +1409,14 @@ def zapisz():
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
     miejsca, ile = {}, 0
-    for r in (0, 1, 2):
+    for r in (0, 1, 2, 3):
         m, i = uloz({n: w for n, w in razem_.items() if runda(n) == r}, ile + 1)
         miejsca, ile = {**miejsca, **m}, ile + i
     plotna = [np.zeros((1024, 1024, 4), np.uint8) for _ in range(ile)]
     for p in plotna:
         p[..., :3] = N
     for n, (nr, x, y) in miejsca.items():
-        w = duze(razem_[n])
+        w = duze(razem_[n], P // 2 if drobny(n) else P)
         plotna[nr - 1][y * P:y * P + w.shape[0], x * P:x * P + w.shape[1]] = w
     for f in os.listdir(OUT):
         if re.match(r"C11UIMix\d+\.png$", f):
@@ -1273,12 +1426,14 @@ def zapisz():
         wys = next(v for v in (256, 512, 1024) if v >= yy)
         Image.fromarray(p[:wys]).save(os.path.join(OUT, "C11UIMix%d.png" % (i + 1)), optimize=True)
     lin = ["-- Pisze narzedzia/mix/ui.py. Część: { obraz, x, y, szerokość, wysokość, skala }; miary w pikselach pliku = w jednostkach ekranu (piksel rysunku ma 4).",
-           "-- skala: 1 = piksel rysunku na 4 jednostki, 0.5 = na 2 jednostki (ikony). nazwa_SZERxWYS: rozmiary w pikselach rysunku, dobiera je Baza.", "return {"]
+           "-- skala: 1 = piksel rysunku na 4 jednostki, 0.5 = na 2 jednostki (ikony); dwa razy więcej, gdy piksel rysunku ma w pliku tylko 2 (nowe znaki i szare zwierzaki). nazwa_SZERxWYS: rozmiary w pikselach rysunku, dobiera je Baza.", "return {"]
     for n, w in razem_.items():
         nr, x, y = miejsca[n]
         h, w = w.shape[:2]
-        sk = 0.5 if n in ik or n in ("klawisz", "klawiszD") else 1
-        lin.append('\t%s = { "UIMix%d", %d, %d, %d, %d, %s },' % (n if re.match(r"^[A-Za-z_]\w*$", n) else '["%s"]' % n, nr, x * P, y * P, w * P, h * P, "0.5" if sk != 1 else "1"))
+        sk, p = 0.5 if n in ik or n in ("klawisz", "klawiszD") else 1, P
+        if drobny(n):
+            sk, p = sk * 2, P // 2
+        lin.append('\t%s = { "UIMix%d", %d, %d, %d, %d, %s },' % (n if re.match(r"^[A-Za-z_]\w*$", n) else '["%s"]' % n, nr, x * P, y * P, w * p, h * p, "%g" % sk))
     lin.append("}\n")
     open(os.path.join(WSP, "Atlas.luau"), "w", encoding="utf-8", newline="\n").write("\n".join(lin))
     p = os.path.join(WSP, "Grafiki.luau")
@@ -1292,7 +1447,7 @@ def zapisz():
     lin = ["-- Obrazy interfejsu (rejestr: assets/manifest.json). Co gdzie leży w UIMix: Atlas.luau; oba pliki pisze narzedzia/mix/ui.py.", "return {"]
     for n in ["UIMix%d" % (i + 1) for i in range(ile)]:
         lin.append('\t%s = "%s",' % (n, adres("C11" + n)))
-    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew")):
+    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew"), *((n.lower(), n) for n in ("Kraken", "Wir", "Cien", "Pixel", "Pociag", "Mech", "Ksiezyc", "Rydwan", "Otchlan", "Lotos", "Geneza"))):
         lin.append('\tbaner_%s = "%s", -- baner skilla w notatniku' % (b, adres("C11BanerMix" + n)))
     lin.append("}\n")
     open(p, "w", encoding="utf-8", newline="\n").write("\n".join(lin))

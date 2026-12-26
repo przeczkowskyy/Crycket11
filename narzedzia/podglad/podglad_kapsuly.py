@@ -1,9 +1,10 @@
 """Podgląd otwierania kapsuły poza Studio (bez poświaty i lamp) oraz testy sceny i zagród. Na boisku strefy stoi jej bramkarz; piłka leży w siatce,
 a kamera rusza tam, gdzie kończy ją skill. Na kadrach są czarne pasy, napis losowania (przybliżenie tego, co rysuje Interfejs/Pokaz) i przygaszenie krainy (ColorCorrection).
 Pod planszą wypisuje oś czasu sceny i najgorętszą chwilę: ile części i trójkątów ma wtedy sama scena, bez boiska i bramkarza.
-python -B narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 30] [--bram 1] [--panel 0] [--roz 480x270] [--kol n] [--podpis 1]
-    jeden wiersz planszy na zwierzaka; bram 0: scena bez bramkarza; panel 1: kamera rusza zza kotka na środku boiska, jak z panelu admina
-python -B narzedzia/podglad/podglad_kapsuly.py --test <folder poza repo> [sceny|pozne|klasy|poczatek|kadry|zagrody] [kadry: strefy po przecinku; sceny: numer części, na przykład 1/2]
+python -B narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 30] [--bram 1] [--panel 0] [--roz 480x270] [--kol n] [--podpis 1] [--popis 1]
+    jeden wiersz planszy na zwierzaka; bram 0: scena bez bramkarza; panel 1: kamera rusza zza kotka na środku boiska, jak z panelu admina; popis 1: tylko własny ruch zwierzaka na końcu sceny (bez --od i --do)
+python -B narzedzia/podglad/podglad_kapsuly.py --test <folder poza repo> [sceny|pozne|klasy|popisy|poczatek|kadry|zagrody] [kadry i popisy: strefy po przecinku; sceny i klasy: numer części, na przykład 1/4]
+python -B narzedzia/podglad/podglad_kapsuly.py --po-golu <folder poza repo> <obrona> [strzał] [x,z gracza]   gdzie po golu są piłka, bramkarz i kamera: gotowy wiersz do K (niżej) i PO_GOLU (test_kapsuly.luau)
 Potrzebny node i program luau (narzedzia/bin)."""
 import os, subprocess, sys, tempfile, time
 import numpy as np
@@ -62,7 +63,7 @@ def moduly():
     for n in ("Otwieranie", "OtwieranieEfekty"):
         w["RS/" + n] = os.path.join(ZR, "klient", n + ".luau")
     w["RS/DaneKota"] = os.path.join(ZR, "pojedynek", "Ataki", "klebek", "DaneKota.luau")
-    for o in ("zwykla", "twierdza", "tytan", "fala", "paszcza", "dziura"):
+    for o in ("zwykla", "twierdza", "tytan", "fala", "paszcza", "dziura", "lawina", "ronin", "wrota"):
         w["RS/DaneBramkarza/" + o] = os.path.join(ZR, "pojedynek", "Obrony", o, "DaneBramkarza.luau")
     return w
 
@@ -92,16 +93,19 @@ Swiat.kotwicz(NR)
 local tlo, koty = nowy("Folder"), nowy("Folder")
 local b = require(wezel("RS/Crycket/Boisko")).nowe(tlo, "%(strefa)s")
 b.pilka.m.Parent, b.cien.Parent = nil, nil
-local br = Postac.nowa(require(wezel("RS/DaneBramkarza/" .. ({ "zwykla", "twierdza", "tytan", "fala", "paszcza", "dziura" })[NR])), koty, true)
+local br = Postac.nowa(require(wezel("RS/DaneBramkarza/" .. ({ "zwykla", "twierdza", "tytan", "fala", "paszcza", "dziura", "lawina", "ronin", "wrota" })[NR])), koty, true)
 local BR = BD.CF * BD.BRAMKA
 -- koniec skilla: { piłka, bramkarz, kamera, kąt bramkarza }, zmierzone na prawdziwych scenach
 local K = ({
-	{ Vector3.new(-4.07, 1.61, 1.44), Vector3.new(-1.19, 0, 1.61), Vector3.new(-12.8, 5.8, 15.7) },
-	{ Vector3.new(0.5, 0.97, -1.7), Vector3.new(3.3, 0, -1.5), Vector3.new(-10.3, 5.67, 20.1) },
-	{ Vector3.new(-0.44, 0.97, -1.3), Vector3.new(3.5, 0, 1.5), Vector3.new(-4.6, 5.66, 23.1) },
-	{ Vector3.new(-1.25, 3.56, 7.18), Vector3.new(2.5, 0, 2.0), Vector3.new(-14.1, 6.25, 26.6) }, -- fala, paszcza i dziura: piłka zostaje w powietrzu przed bramką
-	{ Vector3.new(-0.05, 3.77, 5.88), Vector3.new(7.4, 0, 7.1), Vector3.new(-13.1, 6.25, 25.1) },
-	{ Vector3.new(-0.14, 5.40, 10.25), Vector3.new(7.0, 0, 9.4), Vector3.new(-13.2, 6.25, 29.5) },
+	{ Vector3.new(-4.07, 1.61, 1.44), Vector3.new(-1.19, 0, 1.61), Vector3.new(-13.86, 5.79, 14.95) }, -- zwykla
+	{ Vector3.new(-0.44, 0.96, -1.76), Vector3.new(3.30, 0, -1.50), Vector3.new(-11.17, 5.67, 19.45) }, -- twierdza
+	{ Vector3.new(-0.44, 0.96, -1.76), Vector3.new(3.50, 0, 1.50), Vector3.new(-11.57, 5.67, 19.69) }, -- tytan
+	{ Vector3.new(-0.44, 0.96, -1.76), Vector3.new(3.80, 0, -1.50), Vector3.new(-11.57, 5.67, 19.69) }, -- fala
+	{ Vector3.new(-0.44, 0.96, -1.76), Vector3.new(9.70, 0, 8.80), Vector3.new(-10.37, 5.67, 18.39) }, -- paszcza
+	{ Vector3.new(-0.44, 0.96, -1.76), Vector3.new(7.90, 0, 10.00), Vector3.new(-10.46, 5.70, 22.76) }, -- dziura
+	{ Vector3.new(-0.44, 0.96, -1.76), Vector3.new(7.10, 0, 8.80), Vector3.new(-10.37, 5.67, 19.09) }, -- lawina
+	{ Vector3.new(-0.44, 0.96, -1.76), Vector3.new(6.50, 0, 9.85), Vector3.new(-10.17, 5.67, 17.49) }, -- ronin
+	{ Vector3.new(-0.44, 0.96, -1.76), Vector3.new(7.20, 0, 8.40), Vector3.new(-10.36, 5.67, 18.74) }, -- wrota
 })[NR]
 local kotek = BD.CF * CFrame.new(3, 0, 4)
 local za = CFrame.lookAt((kotek * CFrame.new(0, 9, 15)).Position, (kotek * CFrame.new(0, 3.5, -6)).Position)
@@ -130,7 +134,12 @@ for _, w in { %(kto)s } do
 	for _, k in o.CH.kroki do table.insert(kr, ("%%.2f:%%s"):format(k.t, k.szansa)) end
 	print(("SCENA %%s %%s %%s: klasa %%d, 1 in %%s, ladowanie %%.2f, otwarcie %%.2f, odsloniecie %%.2f, znika %%.2f, koniec %%.2f; kroki %%s"):format(w[1], w[2], w[3], o.klasa, tostring(wyn.szansa), o.CH.ladowanie, o.CH.otwarcie, o.CH.odsloniecie, o.CH.powrot, o.CH.koniec, table.concat(kr, " ")))
 	local t, dalej = 0, true
-	local kl = %(od)s
+	local kl, doK = %(od)s, %(do)s
+	if %(popis)s == 1 then -- od lądowania zwierzaka prosto do jego popisu
+		kl, doK = o.RAD, o.CH.powrot + 0.04
+		for _ = 1, 3 do o:ustaw(1 / 60) end
+		o:ustaw(o.CH.odsloniecie - o.t - 0.05)
+	end
 	for _, x in o.CH.wzrost do print(("  SZCZEBEL %%s: nabiera %%.2f, wybicie %%.2f, laduje %%.2f, %%.2f -> %%.2f"):format(x.id, x.z, x.g, x.u, x.k0, x.k)) end
 	local d = {}
 	for _, x in o.CH.dzwieki do table.insert(d, ("%%.2f %%s%%s"):format(x[1], x[2], if x[3] then " " .. x[3] else "")) end
@@ -148,7 +157,7 @@ for _, w in { %(kto)s } do
 		end
 		if tr > naj[2] then naj = { cz, tr, t } end
 		if cz > najC[1] then najC = { cz, tr, t } end
-		if (dalej and t >= kl and t <= %(do)s) then
+		if (dalej and t >= kl and t <= doK) then
 			local cf, fov = o:kamera()
 			nr += 1
 			local cc = o.cc
@@ -176,14 +185,14 @@ def przygas(im, cc):  # ColorCorrectionEffect: barwa, nasycenie, kontrast, jasno
 
 
 def scena(a):
-    op = {"--co": "0.3", "--od": "0.02", "--do": "30", "--bram": "1", "--panel": "0", "--roz": "480x270", "--kol": "0", "--podpis": "1"}
+    op = {"--popis": "0", "--co": "0.3", "--od": "0.02", "--do": "30", "--bram": "1", "--panel": "0", "--roz": "480x270", "--kol": "0", "--podpis": "1"}
     for k in list(op):
         if k in a:
             i = a.index(k); op[k] = a[i + 1]; del a[i:i + 2]
     plik, strefa, kto = a[0], a[1], [k.split(":") for k in a[2:]]
     roz = tuple(map(int, op["--roz"].split("x")))
     out = tempfile.mkdtemp(dir=os.path.dirname(os.path.abspath(plik)))
-    s = sklej(SCENA % {"strefa": strefa, "bram": op["--bram"], "panel": op["--panel"], "od": op["--od"], "do": op["--do"], "co": op["--co"],
+    s = sklej(SCENA % {"strefa": strefa, "bram": op["--bram"], "panel": op["--panel"], "popis": op["--popis"], "od": op["--od"], "do": op["--do"], "co": op["--co"],
                        "kto": ", ".join('{ "%s", "%s", "%s" }' % tuple((x or y) for x, y in zip(k + ["", ""], ("", "zwykly", "normal"))) for k in kto)})
     p, d = os.path.join(out, "_g.luau"), os.path.join(out, "_g.txt")
     open(p, "w", encoding="utf-8", newline="\n").write(s)
@@ -217,9 +226,9 @@ def scena(a):
                 d_.text((W / 2, H * y), w, font=c, fill=BARWY.get(klasa, "white"), stroke_width=max(1, H // 130), stroke_fill="#1b1230", anchor="mm")
         if op["--podpis"] == "1":
             d_.text((4, H - 13), "%s %s" % (id_, t), fill="white", stroke_width=1, stroke_fill="black")
-        if ost is None or float(t) < ost or (int(op["--kol"]) and len(wiersze[-1]) >= int(op["--kol"])):
+        if ost is None or id_ != kto_ or float(t) < ost or (int(op["--kol"]) and len(wiersze[-1]) >= int(op["--kol"])):
             wiersze.append([])
-        ost = float(t)
+        ost, kto_ = float(t), id_
         wiersze[-1].append(im)
     if wiersze:
         n = max(map(len, wiersze))
@@ -233,6 +242,38 @@ def scena(a):
         os.remove(os.path.join(out, f))
     os.rmdir(out)
     print("luau %.1f s, rysowanie %.1f s" % (t1 - t0, time.time() - t1))
+
+
+PO_GOLU = '''
+local Atak, Dane, T, L = require({ _mod = "init" }), require({ _mod = "BoiskoDane" }), require({ _mod = "Tempo" }), require({ _mod = "Klocki" })
+workspace.CurrentCamera.FieldOfView, workspace.CurrentCamera.ViewportSize = 43, { X = 1280, Y = 592 }
+local BI = (Dane.CF * Dane.BRAMKA):Inverse()
+local a = Atak.nowy(nowy("Folder"))
+a:naBoisku({ G = Dane.CF * Vector3.new(%s, 0, %s) })
+local kon = T.scena(T.SPOKOJ) -- wtedy gra przechodzi do kapsuły
+local kam
+for t = 0, kon, 1 / 30 do
+	kam = a:ujecie(t)
+	a:ustaw(t, kam)
+end
+kam = a:ujecie(kon)
+a:ustaw(kon, kam)
+local function v(p) return ("%%.2f, %%.2f, %%.2f"):format(p.X, p.Y, p.Z) end
+local b = L.pozy(a.bramkarz).kosci.LowerTorso
+local p, k = BI * a.poz, BI * b.Position
+print(("{ Vector3.new(%%s), Vector3.new(%%.2f, 0, %%.2f), Vector3.new(%%s) }, -- %s, piłka %%s"):format(v(p), k.X, k.Z, v(BI * kam.Position), if p.Magnitude > 16 or p.Z < -3.4 then "POZA ZASIĘGIEM: kapsuła weźmie ją z siatki" else "w zasięgu"))
+'''
+
+
+def po_golu(a):
+    out, obrona, atak = a[0], a[1], a[2] if len(a) > 2 else "klebek"
+    x, z = (a[3] if len(a) > 3 else "0,4").split(",")
+    os.makedirs(out, exist_ok=True)
+    s = P.sklej(atak, obrona, "Gol", 'MOD["BoiskoDane"] = function(script)\n%s\nend\n' % open(os.path.join(ZR, "wspolne", "BoiskoDane.luau"), encoding="utf-8").read())
+    p, d = os.path.join(out, "_golu.luau"), os.path.join(out, "_golu.txt")
+    open(p, "w", encoding="utf-8", newline="\n").write(s + "\n" + PO_GOLU % (x, z, obrona + ", strzał " + atak))
+    b = P.luau(p, d)
+    print(open(d, encoding="utf-8").read()[-1500:], "BLAD " + b[:1500] if b else "")
 
 
 def test(a):
@@ -252,4 +293,4 @@ def test(a):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    test(a[1:]) if a and a[0] == "--test" else scena(a) if len(a) > 2 else print(__doc__)
+    test(a[1:]) if a and a[0] == "--test" else po_golu(a[1:]) if len(a) > 2 and a[0] == "--po-golu" else scena(a) if len(a) > 2 else print(__doc__)

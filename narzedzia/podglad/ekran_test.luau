@@ -127,10 +127,10 @@ do
 	local S = G.Hud.Strzal
 	local function srodek() return S.Size.Y.Offset / 2 - hud.strzalI.Position.Y.Offset end -- od dołu przycisku do środka obrazu
 	local mialS, mialK = st.skill, st.skille
-	st.skille = {} for _, k in Katalog.SKILLE do st.skille[k.id] = 1 end
+	st.skille = {} for _, k in Katalog.SKILLE do if k.nr <= Katalog.wg.SKILLE.lew.nr then st.skille[k.id] = 1 end end
 	st.skill = "feniks" Interfejs.stan(st, { skill = true }) local y = srodek() rowne(obraz(S), false, "legendarny bez korony")
 	st.skill = "lew" Interfejs.stan(st, { skill = true }) rowne(obraz(S), true, "MYTHIC z koroną") rowne(srodek(), y, "otwór obręczy w tym samym miejscu")
-	klatki(20) Interfejs.otworz("plecak", "skille") rowne(kafli(), #Katalog.SKILLE, "wszystkie skille") rowne(INF.Nazwa.Text .. " " .. INF.Dodatek.Text, "SUPERNOVA LION MYTHIC", "najmocniejszy pierwszy")
+	klatki(20) Interfejs.otworz("plecak", "skille") rowne(kafli(), Katalog.wg.SKILLE.lew.nr, "wszystkie skille do lwa") rowne(INF.Nazwa.Text .. " " .. INF.Dodatek.Text, "SUPERNOVA LION MYTHIC", "najmocniejszy pierwszy")
 	rowne(L.Kafel1.ImageRectOffset, Vector2.new(ATLAS.kafelM[2], ATLAS.kafelM[3]), "kafelek MYTHIC") rowne(L.Kafel2.ImageRectOffset, Vector2.new(ATLAS.kafel[2], ATLAS.kafel[3]), "zwykły kafelek")
 	st.skill, st.skille = mialS, mialK Interfejs.stan(st, { skill = true, skille = true }) rowne(L.Kafel1.ImageRectOffset, Vector2.new(ATLAS.kafel[2], ATLAS.kafel[3]), "kafelek wraca do zwykłego") zamknij()
 	pokaz:kapsula("wynik", { id = "tygrys", wariant = "zwykly", rozmiar = "normal", dochod = 1.5e10, szansa = Wzory.szansa("tygrys", "zwykly", "normal") })
@@ -184,7 +184,7 @@ do
 	-- sklep otwiera się na pierwszej nowej rzeczy, a pad zaznacza jej przycisk; kto ma wszystko, widzi koniec listy
 	local mial = { st.buty, st.but, st.monety }
 	local function gora() return math.floor(L.CanvasPosition.Y / sk / 84 + 0.5) end
-	for _, w in { { 0, 0, "but01" }, { 1, 0, "but02" }, { 12, 11, "but13" }, { 17, 16, "but18" }, { 18, 16, "but18" } } do
+	for _, w in { { 0, 0, "but01" }, { 1, 0, "but02" }, { 12, 11, "but13" }, { 18, 17, "but19" }, { #Katalog.BUTY - 1, #Katalog.BUTY - 2, Katalog.BUTY[#Katalog.BUTY].id }, { #Katalog.BUTY, #Katalog.BUTY - 2, Katalog.BUTY[#Katalog.BUTY].id } } do
 		st.buty = {} for nr, x in Katalog.BUTY do if nr <= w[1] then st.buty[x.id] = true end end
 		Interfejs.stan(st, { buty = true }) ekran(1280, 720, false, true)
 		sk = Interfejs.pokaz.skala() * G.okno.Rama:FindFirstChildOfClass("UIScale").Scale
@@ -194,14 +194,95 @@ do
 	st.monety = 6e11 Interfejs.stan(st, { monety = st.monety }) Interfejs.otworz("notatniki") rowne(GS.SelectedObject._p.Parent.Name, "notes4", "notatniki: najdroższy, na który stać") zamknij()
 	st.but = "but18" Interfejs.stan(st, { but = true }) Interfejs.otworz("plecak", "buty") rowne(L.CanvasPosition.Y > 0, true, "plecak przewija do założonych butów") rowne(G.okno.Rama.Lista.Zaznaczenie.Visible, true, "zaznaczone") zamknij()
 	st.buty, st.but, st.monety = table.unpack(mial, 1, 3) Interfejs.stan(st, st) ekran(1280, 720, false)
+	-- trzy ostatnie krainy i sekretne strzały: kafle, godła na plansze starcia, „???” ze złotym „?” przed zdobyciem i najcenniejszy kafelek w plecaku
+	do
+		for _, n in { "SkillSekret", "SkillSekret_m", "ObronaLawina", "ObronaRonin", "ObronaWrota", "KrainaLodowiec", "KrainaMiasto", "KrainaOlimp" } do jest(n) end
+		local Godla = (function()
+--@plik zrodla/pojedynek/Wspolne/Godla.luau
+		end)()
+		local function godlo(n)
+			local g = Godla[n] rowne(g ~= nil and #g.r == 16, true, "godło: " .. n)
+			for _, w in g.r do rowne(#w, 16, "szerokość godła: " .. n) for i = 1, 16 do local c = w:sub(i, i) rowne(c == "." or g.b[c] ~= nil, true, "barwa „" .. c .. "” w godle: " .. n) end end
+		end
+		for _, k in Katalog.SKILLE do godlo(k.nazwa) end
+		for _, s in Katalog.STREFY do godlo(s.bramkarz) end
+		local mialS, mialK, mialN = st.skill, st.skille, st.notesy
+		local tajne = {} for _, k in Katalog.SKILLE do if k.rzadkosc == "secret" then table.insert(tajne, k) end end
+		rowne(#tajne > 0, true, "są sekretne strzały")
+		local function ikona(n, nazwa) return n._klasa == "ImageLabel" and n.ImageRectOffset == Vector2.new(ATLAS[nazwa][2], ATLAS[nazwa][3]) and n.Image == require(CR.Grafiki)[ATLAS[nazwa][1]] end
+		for _, mam in { false, true } do
+			st.skill, st.skille = "zwykly", {} if mam then for _, k in tajne do st.skille[k.id] = 1 end end
+			st.notesy = {} for _, n in Katalog.NOTATNIKI do table.insert(st.notesy, n.id) end
+			Interfejs.stan(st, st) klatki(20) Interfejs.otworz("notatniki")
+			for _, n in Katalog.NOTATNIKI do
+				local k, suma, sekret = L[n.id], 0, nil
+				for id, x in n.szanse do suma += x if Katalog.wg.SKILLE[id].rzadkosc == "secret" then sekret = { id, x } end end
+				rowne(math.abs(suma - 100) < 1e-6, true, "szanse razem 100%: " .. n.id)
+				local napis, zdradza, pytajnik
+				for _, t in k:GetChildren() do
+					if t._klasa == "TextLabel" and t.Text:sub(-1) == "%" then
+						rowne(t.Position.X.Offset + B.szer(t.Text, 3) <= 748, true, "szansa na karcie: " .. n.id .. " " .. t.Text)
+						if t.Text:sub(1, 3) == "???" then napis = t.Text end
+					end
+					if sekret then
+						zdradza = zdradza or ikona(t, Skille.A[sekret[1]].ikona .. "_m")
+						pytajnik = pytajnik or ikona(t, "SkillSekret_m")
+					end
+				end
+				rowne(napis, if sekret and not mam then "??? " .. sekret[2] .. "%" else nil, "sekret na karcie: " .. n.id)
+				if sekret then rowne(zdradza, mam, "ikona sekretnego strzału dopiero po zdobyciu: " .. n.id) rowne(pytajnik, not mam, "złoty „?” do zdobycia: " .. n.id) end
+			end
+			zamknij() klatki(20) Interfejs.otworz("plecak", "notesy")
+			for nr, n in Katalog.NOTATNIKI do
+				local sekret = false for id in n.szanse do sekret = sekret or Katalog.wg.SKILLE[id].rzadkosc == "secret" end
+				L.CanvasPosition = Vector2.new(0, 0) L["Kafel" .. nr].Activated:Fire()
+				rowne(INF:FindFirstChild("Tajny") ~= nil, sekret and not mam, "??? w plecaku: " .. n.id)
+				for _, t in INF:GetChildren() do if t.Name == "Tajny" then rowne(t.Position.X.Offset + B.szer(t.Text, 3) <= 320 - 8, true, "??? mieści się w opisie") end end
+			end
+			zamknij() klatki(20)
+		end
+		-- mają go tylko sekretne; po zmianie zakładki te same kafelki są znów zwykłe
+		Interfejs.otworz("plecak", "skille")
+		for i = 1, #tajne + 1 do
+			local s = L["Kafel" .. i]:FindFirstChild("Skarb")
+			rowne(s ~= nil and s.Visible, i <= #tajne, "blask na kafelku " .. i)
+		end
+		rowne(INF.Dodatek.Text, "COMMON", "zwykłe kopnięcie założone") L.Kafel1.Activated:Fire() rowne(INF.Dodatek.Text, "SECRET", "klasa w opisie")
+		KON.Okno.ZaklPrawo.Pressed:Fire() for i = 1, #tajne do rowne(L["Kafel" .. i].Skarb.Visible or L["Kafel" .. i].Iskry.Visible, false, "blask znika z kafelka " .. i) end
+		zamknij() klatki(20)
+		st.skill, st.skille, st.notesy = mialS, mialK, mialN Interfejs.stan(st, st)
+	end
 	-- panel admina: wszystkie skille i obrony, przeskok po krainach, kwoty do ostatnich krain
 	local A = G.Admin
 	KON.Admin.Panel.Pressed:Fire() rowne(A.Visible, true, "panel otwarty")
 	local P, D = A.Rama.Strona_pokaz, A.Rama.Strona_daj
 	local x0, x1 = 1e9, 0
-	for _, k in Katalog.SKILLE do local g = P[k.id] x0, x1 = math.min(x0, g.Position.X.Offset - 36), math.max(x1, g.Position.X.Offset + 36) end
+	for _, k in Katalog.SKILLE do local g = P[k.id] x0, x1 = math.min(x0, g.Position.X.Offset - g.Size.X.Offset / 2), math.max(x1, g.Position.X.Offset + g.Size.X.Offset / 2) end
 	rowne(x0 >= 40 and x1 <= 920, true, "skille w oknie")
+		for i, a in Katalog.SKILLE do for j = i + 1, #Katalog.SKILLE do -- kafelki skilli nie zachodzą na siebie
+			local p, q = P[a.id], P[Katalog.SKILLE[j].id]
+			rowne(math.abs(p.Position.X.Offset - q.Position.X.Offset) >= p.Size.X.Offset or math.abs(p.Position.Y.Offset - q.Position.Y.Offset) >= p.Size.Y.Offset, true, "panel: " .. p.Name .. " obok " .. q.Name)
+		end end
 	local widziane = {} for _ = 1, #Katalog.STREFY do P.obronaDalej.Activated:Fire() for _, z in P:GetChildren() do if z._klasa == "ImageLabel" then local n = z:FindFirstChildOfClass("TextLabel") if n then widziane[n.Text] = true end end end end
+	for _ = 1, #Katalog.STREFY do -- obrona z własnym kaflem pokazuje go, reszta rękawicę
+		P.obronaDalej.Activated:Fire()
+		for _, z in P:GetChildren() do
+			local n = if z._klasa == "ImageLabel" then z:FindFirstChildOfClass("TextLabel") else nil
+			for _, s in Katalog.STREFY do if n and n.Text == s.bramkarz:upper() then
+				local a = ATLAS[({ lawina = "ObronaLawina", ronin = "ObronaRonin", wrota = "ObronaWrota" })[s.obrona] or "rekawica"]
+				rowne(P.ObronaIkona.ImageRectOffset, Vector2.new(a[2], a[3]), "ikona obrony " .. s.obrona)
+			end end
+		end
+	end
+	do -- nazwa strzału i szansa zwierzaka stoją w jednym wierszu: najdłuższe nie mogą na siebie wejść
+		local nazwa, szansa = 0, 0
+		for _, k in Katalog.SKILLE do nazwa = math.max(nazwa, B.szer(k.nazwa:upper(), 3)) end
+		for _, p in Katalog.PETY do for _, w in Katalog.WARIANTY do for _, r in Katalog.ROZMIARY do
+			local kl = Wzory.klasa(p.id, w.id, r.id)
+			for _, x in Katalog.RZADKOSCI do if x.nr == kl then szansa = math.max(szansa, B.szer(Wzory.napisSzansy(Wzory.szansa(p.id, w.id, r.id)):upper() .. " · " .. x.nazwa, 3)) end end
+		end end end
+		rowne(372 + nazwa + 12 <= 918 - szansa, true, "panel: nazwa strzału i szansa obok siebie (" .. nazwa .. " + " .. szansa .. ")")
+	end
 	for _, s in Katalog.STREFY do rowne(widziane[s.bramkarz:upper()], true, "obrona " .. s.bramkarz) end
 	local krainy = {} for _ = 1, #Katalog.STREFY do P.petKraina.Activated:Fire() P["GIVE PET"].Activated:Fire() krainy[Katalog.wg.PETY[proba_.pet.id].strefa] = proba_.pet.id end
 	for _, s in Katalog.STREFY do rowne(krainy[s.id] ~= nil, true, "zwierzak z krainy " .. s.id) end

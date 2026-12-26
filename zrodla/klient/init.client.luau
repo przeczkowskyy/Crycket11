@@ -380,7 +380,7 @@ local function sklepObok() -- "buty" | "bramki" | "notatniki" | nil
 end
 local SKLEP = { buty = "OPEN BOOT SHOP", bramki = "OPEN GOAL SHOP", notatniki = "OPEN NOTEBOOKS" }
 
----------------------------------------------------------------- pasy: kotek przechodzi z placu na łąkę, z łąki na pustynię i tak dalej, aż do kosmosu
+---------------------------------------------------------------- pasy: kotek przechodzi z placu na łąkę, z łąki na pustynię i tak dalej, aż do ostatniej krainy
 local ruchPasa -- bramkarz i obrońcy pasa, na którym gracza nie ma (niżej, przy ruchu)
 local function widok(nr, tak) -- woła okno świata: pas właśnie stanął cały albo zaraz zejdzie
 	local s = pola[nr]
@@ -509,7 +509,7 @@ local function miejsceStrzalu(p) -- za blisko bramki albo z boku kotek najpierw 
 	local pk = CI * p.modul.PK
 	local d = g.p - V3(pk.X, 0, pk.Z)
 	local kat = math.clamp(math.atan2(d.X, d.Z), -KAT_MAX, KAT_MAX)
-	local r = math.clamp((d * PLASKO).Magnitude, DYSTANS, Dane.TYL + 26)
+	local r = math.clamp((d * PLASKO).Magnitude, p.modul.DYSTANS or DYSTANS, Dane.TYL + 26)
 	return V3(math.clamp(pk.X + sin(kat) * r, -Dane.SZER + 8, Dane.SZER - 8), 0, min(pk.Z + cos(kat) * r, Dane.TYL - 12)) -- nie przy samej linii: kamera za kotkiem weszłaby w trybunę albo w łuk wejścia
 end
 local function strzel()
@@ -1186,7 +1186,7 @@ local function skill(dt)
 	kamera.FieldOfView = mix(fov, para.modul.KAMERA[3], x)
 	kamera.CFrame = od:Lerp(para.stan:ujecie(s), x)
 	if para.skill.nastroj ~= "dzien" then
-		local noc = boisko:fala(300 * math.clamp((s - 0.05) / 1.1, 0, 1) ^ 2, 300 * math.clamp((s - 12.9) / 1.3, 0, 1) ^ 2)
+		local noc = boisko:fala(300 * math.clamp((s - 0.05) / 1.1, 0, 1) ^ 2, 300 * math.clamp((s - T.DZIEN) / 1.3, 0, 1) ^ 2)
 		if noc then
 			local k = otoczenie:Lerp(NOC, noc)
 			Lighting.Ambient, Lighting.OutdoorAmbient = k, k

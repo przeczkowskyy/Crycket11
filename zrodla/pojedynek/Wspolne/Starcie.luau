@@ -196,16 +196,16 @@ local function nowySegment()
 	end, { ny = 3, tyl = false })
 end
 
-local ZNAKI = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "K", "M", "B", "T" }
-local ILE = { ["."] = 1, K = 1, M = 1, B = 1, T = 1 } -- cyfra może się powtórzyć cztery razy
+local ZNAKI = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "K", "M", "B", "T", "Q", "A", "I" }
+local ILE = { ["."] = 1, K = 1, M = 1, B = 1, T = 1, Q = 1, A = 1, I = 1 } -- cyfra może się powtórzyć cztery razy
 -- D-252: ten sam zapis co wspolne/Liczby.luau (od 10 000 litera i najwyżej cztery cyfry, ucięte w dół), więc plansza i ekran gry pokazują to samo.
 -- W czasie odliczania zera na końcu zostają („12.00K”), żeby liczba nie skakała na boki.
-local LITERY = { "K", "M", "B", "T" }
+local LITERY = { "K", "M", "B", "T", "QA", "QI" }
 local function tekst(n, stoi)
 	n = floor(n + 1e-6)
 	if n < 10000 then return tostring(n) end
 	local r = 1
-	while r < 4 and n >= 10 ^ ((r + 1) * 3) do r += 1 end
+	while r < #LITERY and n >= 10 ^ ((r + 1) * 3) do r += 1 end
 	local v = n / 10 ^ (r * 3)
 	local m = if v >= 1000 then 0 elseif v >= 100 then 1 elseif v >= 10 then 2 else 3
 	local w = string.format("%." .. m .. "f", min(floor(v * 10 ^ m + 1e-9) / 10 ^ m, if m > 0 then 10 ^ (4 - m) - 10 ^ -m else math.huge))

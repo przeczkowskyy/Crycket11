@@ -23,6 +23,7 @@ local GOL = Czas.GOL
 Atak.DLUGOSC = Czas.D
 Atak.NAZWA, Atak.KOLEJNOSC = StylAtaku.NAZWA .. " / " .. StylObrony.NAZWA .. (if GOL then ": GOL" else ": OBRONA"), 1
 Atak.KAMERA, Atak.PK, Atak.NAPIS = U.KAMERA, U.PK, Czas.NAPIS
+Atak.DYSTANS = Strzal.DYSTANS -- (opcjonalnie) najbliższe miejsce strzału, gdy kamera tego strzału staje daleko od bramki
 Atak.sily = Starcie.sily -- prawdziwe liczby na planszach: sily(siła strzału, siła bramkarza); wolno zmieniać także po zbudowaniu
 
 local V3, CF = Vector3.new, CFrame.new
@@ -134,6 +135,7 @@ function Atak:naBoisku(m)
 		kier = ((U.PK - A * U.B0) * V3(1, 0, 1)).Unit
 	end
 	self.gra = { A = A, B = U.B0, F = U.F, D = (U.PK - U.B0):Dot(U.F), G = G, kier = kier, bok = bok, kot = m.kot, bramkarz = m.bramkarz }
+	if Strzal.miejsce then Strzal.miejsce(G, kier) end -- (opcjonalnie) strzał dopasowuje się do miejsca: strona kamery, długość drogi
 	self.gra.pilka = if m.pilka then A:Inverse() * m.pilka - U.B0 else ZERO
 end
 local PRZEJSCIE = 0.38 -- tyle trwa przejście z pozy na boisku do pozy skilla
@@ -272,6 +274,7 @@ function Atak:ujecie(t)
 		za = 0.5 * (za + math.sqrt(za * za + 0.01)) * gladko(3, 9, -q.Z) -- miękko od zera; piłki tuż przy kamerze i za nią nie goni
 		cf *= CFrame.Angles(0, -math.atan(min(za, 1.2) * pol) * sledzi, 0)
 	end
+	if Strzal.ujecie then cf = Strzal.ujecie(t, cf, cf * odPilki(self, cf, t), U.TG * 1.78 * X) end -- (opcjonalnie) strzał może odsunąć albo unieść kamerę na swoją chwilę
 	local x, y = drgania(t)
 	return cf * CF(x, y, 0) * CFrame.Angles(0, 0, 0.012 * x)
 end

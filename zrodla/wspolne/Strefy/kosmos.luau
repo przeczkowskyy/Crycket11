@@ -1,6 +1,6 @@
 --!optimize 2
--- PAS 6, COSMIC ARENA Z KLOCKÓW: ostatni pas i koniec świata, stadion na asteroidzie. Z daleka poznaje się go po wielkiej planecie, której pierścień powoli się kręci.
--- Wejście to dwie śluzy z neonowymi listwami. Za bramką niska stacja i dwa koty astronauci, z prawej rakieta przy wieży startowej, z lewej antena, dookoła skały z kopułami i kryształami.
+-- PAS 6, COSMIC ARENA Z KLOCKÓW: stadion na asteroidzie. Z daleka poznaje się go po wielkiej planecie, której pierścień powoli się kręci.
+-- Wejście to dwie śluzy z neonowymi listwami. Za bramką dwa koty astronauci, z prawej rakieta przy wieży startowej, z lewej antena, dookoła skały z kopułami i kryształami.
 -- Kraina jest nocna przez niebo i neony: murawa, pył i stal są jasne, żeby kotek, piłka i linie odcinały się na telefonie.
 local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
 local E = require(Wspolne:WaitForChild("Siatki")).E -- barwa z ekranu → barwa Neonu
@@ -38,9 +38,8 @@ local st = {
 	trybuna = { S.listwa, S.siedz },
 	sciezka = { S.neon, S.neon }, szyld = { y = 13.2, z = -3, rama = S.stal, rama2 = S.stal },
 }
-local LX, LZ = C.bok(45), -54 -- lądowisko rakiety z prawej i antena z lewej
-function st.pole(x, z) -- posadzka stacji za bramką i pod rakietą
-	if z < -54 and max(abs(x) / 1.7, abs(z + 65)) < 13 then return "plyta" end
+local LX, LZ = 57, -43 -- lądowisko rakiety z prawej i antena z lewej
+function st.pole(x, z) -- posadzka pod rakietą i anteną
 	return if max(abs(abs(x) - LX), abs(z - LZ), 0.72 * (abs(abs(x) - LX) + abs(z - LZ))) < 10 then "plyta" else "pyl"
 end
 function st.slupek(z, q, i) -- stalowy słupek z jasną czapką
@@ -145,7 +144,7 @@ local function taras(z, i)
 end
 local TARASY = { { 1, 1, 0 }, { 1, 2, 28 }, { 1, 3, 56 }, { -1, 2, 0 }, { -1, 1, 28 }, { -1, 3, 56 } } -- strona, który kawałek, środek z
 
----------------------------------------------------------------- stacja: kopuły, antena, rakieta, wieża startowa
+---------------------------------------------------------------- kopuły, antena, rakieta, wieża startowa
 local function kopula(z) -- 20 studów średnicy, wys. 11 z anteną 15
 	z:bryla(function(x, y, q)
 		local r = sqrt(x * x + q * q)
@@ -158,21 +157,6 @@ local function kopula(z) -- 20 studów średnicy, wys. 11 z anteną 15
 	kostka(z, "granat", V3(0, 11.8, 0), V3(1.6, 1.1, 1.6))
 	kostka(z, "stal", V3(0, 13.4, 0), V3(0.5, 2.4, 0.5))
 	swiatlo(z, CYJAN, CF(0, 14.9, 0), V3(0.9, 0.9, 0.9))
-end
-local function stacja(z) -- niski budynek za bramką: kopuła, dwa skrzydła i śluza, przód w −Z, szer. 28
-	kopula(z)
-	z:bryla(function(x, y, q)
-		if abs(x) < 5 then return nil end
-		if y < 3 then return S.granat end
-		return if y < 6 then S.okna elseif y < 9 then S.stal else nil
-	end, -8, 8, 0, 9, -2, 3, { gladki = true })
-	z:pret(S.stal, V3(0, 3.1, -10.6), V3(7, 6.2, 2.4)):pret(S.listwa, V3(0, 6.75, -10.6), V3(8, 1.1, 3))
-	z:obszar("sluza", CF(0, 0, -11.86), 5.6, 5.3)
-	for _, s in { -1, 1 } do
-		swiatlo(z, CYJAN, CF(s * 3.2, 2.9, -11.9), V3(0.4, 4.4, 0.3))
-		kostka(z, "krysz", V3(s * 14.4, 7.9, 1), V3(1.4, 2.4, 1.4))
-		kostka(z, "krysz", V3(s * 14.4, 9.4, 1), V3(0.8, 0.8, 0.8))
-	end
 end
 local function talerz(z) -- czasza otwarta w +Y, 20 studów średnicy; środek w zerze
 	z:bryla(function(x, y, q)
@@ -429,7 +413,6 @@ function st.wzory(c)
 	b("neonBramy", neon_bramy, n({ cien = { 1, 1, 1 } }))
 	for i = 1, 3 do b("taras" .. i, function(z) taras(z, i) end, { cien = { 0.8, 1, 7 }, rozrzut = 0.04 }) end
 	b("kopula", kopula, n({ cien = { 0.84, 1, 6 }, rozrzut = 0.02 }))
-	b("stacja", stacja, n({ cien = { 0.84, 1, 6 }, rozrzut = 0.02 }))
 	b("talerz", talerz, n({ cien = { 1, 1, 1 }, dno = true, rozrzut = 0.03 }))
 	b("stopa", stopa, { cien = { 0.8, 1, 6 } })
 	b("miasto", miasto, { cien = { 0.8, 1, 14 }, rozrzut = 0.05 })
@@ -441,7 +424,6 @@ function st.wzory(c)
 	b("krysz2", function(z) krysztaly(z, "krysz2", "siedz") end, { cien = { 0.82, 1, 4 } })
 	b("krysz3", function(z) krysztaly(z, "krysz", "krysz2") end, { cien = { 0.82, 1, 4 } })
 	b("maly1", function(z) krysztalek(z, "krysz") end, { cien = { 0.82, 1, 1.5 } })
-	b("maly2", function(z) krysztalek(z, "krysz2") end, { cien = { 0.82, 1, 1.5 } })
 	b("rzadek", function(z) -- kryształki między płotem a trybuną, jeden kawałek na stronę
 		for i = 0, 10 do krysztalek(z, if i % 2 == 0 then "krysz" else "krysz2", CF(0.2 * sin(i * 2), 0, (T(1) - T(0)) * (-36 + i * 7.2) + 2 * los(i, 1, 3)) * KAT(0, i, 0), 0.5 + 0.3 * los(i, 2, 3)) end
 	end, { cien = { 0.82, 1, 1.5 } })
@@ -465,7 +447,11 @@ local WKR, WKO = { 3, 4.5, 2, 7.5 }, { 10, 9, 5, 12 } -- zasłony: kryształy, k
 local SK, SR = { "skala", "skala2" }, { "aster" }
 function st.buduj(c)
 	local k, daj, zl = c.k, c.daj, c.zl
-	local function rusza(n, f, sk) c.rusza(k.daj(n, f(0), sk), f) end -- stoi tam, gdzie zaczyna się ruch: daleki pas się nie rusza
+	local function rusza(n, f, sk)
+		local w = k.daj(n, f(0), sk)
+		c.rusza(w, f)
+		return w
+	end -- stoi tam, gdzie zaczyna się ruch: daleki pas się nie rusza
 	local function krysz(i, x, z, sk, kat, y) daj("krysz" .. i, x, z, { sk = sk, kat = kat, y = y, cien = if y then nil else 3.4, wys = WKR }) end
 
 	for _, x in { -1, 1 } do -- światła wejścia
@@ -473,9 +459,7 @@ function st.buduj(c)
 		Swiat.zaslona(k.daj("neonBramy", CF(x0, 0, z0) * KAT(0, pi, 0)).cz, { { V3(x0 - 9, -1, z0 - 2.6 + zl), V3(x0 + 9, 20, z0 + 2.6 + zl) } })
 	end
 
-	-- koniec świata: stacja, koty astronauci, rakieta z wieżą, antena
-	Swiat.zaslona(k.daj("stacja", CF(0, 0, -68) * KAT(0, pi, 0)).cz, { { V3(-16, 0, -80 + zl), V3(16, 11, -56 + zl) } })
-	c.cien(0, -68, 13, 8, 6, 0.42)
+	-- za bramką: koty astronauci, rakieta z wieżą, antena
 	-- rakieta: pół minuty stoi, potem startuje w niebo, wraca i ląduje; długi płomień chowa się na postoju w ziemi
 	local function lot(t)
 		local u = t % 52
@@ -491,30 +475,22 @@ function st.buduj(c)
 	local ant = CF(-LX, 11.6, LZ) * KAT(0, pi + 0.5, 0)
 	rusza("talerz", function(t) return ant * KAT(0, 0.5 * sin(t * 0.22), 0) * KAT(-0.95, 0, 0) * CF(0, 1.6, 0) end, 1.05)
 	for _, x in { -1, 1 } do
-		daj("astronauta", x * 22.5, -59.4, { sk = 0.95, kat = pi - x * 0.28, cien = 4.4, wys = { 4.5, 8, 4.5, 13 } })
-		k.daj("wieza", CF(x * (c.LD.HX + 1), 0, c.LD.KONIEC - 1))
-		krysz(if x > 0 then 1 else 3, x * 32, -66, 1.3, x)
-		krysz(if x > 0 then 3 else 1, x * (31 + DX), -45, 0.95, 2 * x)
-		krysz(2, x * 64, -44, 1.5, x)
-		krysz(if x > 0 then 2 else 1, x * 63, -70, 1.7, 1 + x)
-		daj("krater1", x * 57, -34, { cien = 2 })
+		daj("astronauta", x * 37.5, -50, { sk = 0.95, kat = pi - x * 0.28, cien = 4.4, wys = { 4.5, 8, 4.5, 13 } })
 		daj("krater2", x * (37 + DX), -39, { cien = 1.5 })
-		daj("maly2", x * 13, -55, { sk = 1.1, kat = x, cien = 1, male = true })
 		daj("maly1", x * (30.6 + DX), -33.4, { sk = 1.2, kat = x, cien = 1, male = true })
 	end
-	c.C.sciana(c, V3(-c.LD.HX, 0, c.LD.KONIEC), V3(c.LD.HX, 0, c.LD.KONIEC), pi)
-	c.C.boki(c, c.LD.KONIEC, c.LD.DO)
 
-	-- niebo
+	-- niebo: planeta stoi 420 studów za bramką, czyli nad dalszymi krainami. Widać ją już z wulkanu, a gaśnie, gdy gracz przechodzi pod łukiem na lodowiec
 	local SKALA, P = 2.5, CF(0, 38, -420) * KAT(0, 0, 0.3) * KAT(0.24, 0, 0) -- pochylona ku patrzącemu, prawe ramię pierścienia w górze
-	k.daj("planeta", P, SKALA)
-	rusza("pierscien", function(t) return P * KAT(0, t * 0.05, 0) end, SKALA)
-	rusza("ksiezyc", function(t) return CF(-118 + 5 * sin(t * 0.09), 66 + 3 * cos(t * 0.11), -400) * KAT(0.2, t * 0.06, 0) end, 1.4)
-	for _, n in { "gwiazdy", "mglawica" } do Swiat.drobne(k.daj(n, CF()).cz, zl - 40) end -- z poprzednich pasów, w dzień, gwiazd nie widać
-	rusza("kometa", function(t) -- krąży; połowę drogi ma pod horyzontem
+	local function gasnie(w) Swiat.drobne(w.cz, zl + 180) end
+	gasnie(k.daj("planeta", P, SKALA))
+	gasnie(rusza("pierscien", function(t) return P * KAT(0, t * 0.05, 0) end, SKALA))
+	gasnie(rusza("ksiezyc", function(t) return CF(-118 + 5 * sin(t * 0.09), 66 + 3 * cos(t * 0.11), -400) * KAT(0.2, t * 0.06, 0) end, 1.4))
+	for _, n in { "gwiazdy", "mglawica" } do Swiat.drobne(k.daj(n, CF()).cz, zl + 62, 75) end -- tylko na tym pasie: na wulkanie jest zachód słońca, a lodowiec ma swoje gwiazdy
+	gasnie(rusza("kometa", function(t) -- krąży; połowę drogi ma pod horyzontem
 		local a = 0.13 * t + 0.9
 		return CF(200 * cos(a), -10 + 105 * sin(a), -330) * KAT(0, 0, math.atan2(105 * cos(a), -200 * sin(a)) + pi)
-	end)
+	end))
 
 	-- skały po bokach, a na nich kopuły, kryształy i panele (miejsce w polach kawałka)
 	local function na(q, x, z) return q[1] * (55 + 2 * x), C.taras(q[3]) + q[1] * 2 * C.TZ * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
@@ -545,7 +521,8 @@ function st.buduj(c)
 	daj("lazik", -40.5 - DX, -27.5, { sk = 1.25, kat = pi - 0.7, cien = 3.4, wys = { 3, 5, 0, 5 } })
 	daj("lazik", 41 + DX, T(33), { sk = 1.1, kat = 1.2, cien = 3.2, wys = { 3, 5, 0, 5 } })
 
-	-- dookoła: asteroidy, dalekie skały z kopułami, spodek, satelita, mgławice
+	-- dookoła: asteroidy, dalekie skały z kopułami, spodek, satelita. To, co lata albo stoi nad lodowcem, gaśnie razem z planetą
+	local od = #k.cz
 	for i, q in { { 92, 34, -120, 1.2 }, { 150, 52, -210, 2.2 }, { -170, 60, -130, 2.4 }, { -120, 22, 24, 1.6 }, { 124, 26, -6, 1.8 }, { 118, 48, 60, 1.3 }, { -112, 46, 66, 1.2 } } do
 		local cf = CF(q[1], q[2], q[3])
 		rusza("asteroida" .. (i % 2 + 1), function(t) return cf * CF(0, 1.6 * sin(t * 0.5 + i * 1.9), 0) * KAT(0.2 * sin(t * 0.13 + i), t * (if i % 2 == 0 then 0.05 else -0.06) + i, 0.15) end, q[4])
@@ -553,7 +530,7 @@ function st.buduj(c)
 	c.C.pagorki(c, { { -122, 44, 48, 18, SK }, { 124, -40, 50, 20, SK }, { -132, -56, 56, 26, SR }, { 150, 40, 62, 26, SR }, { -104, -160, 62, 6, SK }, { 104, -160, 62, 6, SR } })
 	k.daj("kopula", CF(-120, 14.5, -54), 1.7)
 	k.daj("kopula", CF(122, 15.5, -42), 1.6)
-	for i, q in { { -63, 27, -188, 1.05 }, { -104, 22, -112, 0.9 }, { 128, 34, -96, 1.2 } } do
+	for i, q in { { -66, 52, -188, 1.05 }, { -104, 22, -112, 0.9 }, { 128, 34, -96, 1.2 } } do
 		rusza("wyspa", function(t) return CF(q[1], q[2] + 1.4 * sin(t * 0.42 + i * 2), q[3]) * KAT(0.05 * sin(t * 0.3 + i), 0.12 * sin(t * 0.1) + 0.4 * i, 0.05 * cos(t * 0.27 + i)) end, q[4])
 	end
 	rusza("spodek", function(t) -- krąży za końcem świata, tam gdzie patrzy strzelec; nad boisko nie wlatuje, żeby nie wszedł w popis skilla
@@ -562,6 +539,9 @@ function st.buduj(c)
 	end)
 	rusza("satelita", function(t) return CF(84 + 6 * sin(t * 0.1), 44 + 3 * sin(t * 0.17), -170) * KAT(0.3, t * 0.12, 0.4) end, 2)
 	for _, x in { -1, 1 } do k.daj("miasto", CF(x * 104, 3, -158) * KAT(0, if x > 0 then pi - 0.5 else 0.4, 0), 1.25) end
+	local dalej = {}
+	for i = od + 1, #k.cz do if k.cf[i].Z < -80 then table.insert(dalej, k.cz[i]) end end
+	gasnie({ cz = dalej })
 	local barwy = c.s.barwy -- neony i gwiazdy nie gasną w nastroju „noc”: wtedy świecą najładniej
 	for i = #barwy, 1, -1 do if barwy[i].p.Material == Enum.Material.Neon then table.remove(barwy, i) end end
 end

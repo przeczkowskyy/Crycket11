@@ -1515,6 +1515,136 @@
    "prompt": "A stadium crowd claps together in one steady rhythm, two claps per second, hundreds of hands, even loudness, no voices.",
    "bez": "speech, voice, music, melody, drums, whistle, shouting",
    "zlecenie_higgsfield": "b96200ec-1949-4eee-9d31-543170681cb4"
+  },
+  {
+   "id": "zwierzeta_cztery",
+   "strzal": "runda 5",
+   "opis": "po kolei: wycie wilka (Moonfall Howl), śpiew wieloryba (Abyss Breaker), trąbienie słonia (popis mamuta), ryk tyranozaura (popis trexa)",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "Four different real animals, one after another, with two seconds of complete silence between them. First: one long lonely wolf howl, rising, holding and slowly falling, about 2.5 seconds. Second: one deep mysterious humpback whale song call, sliding from low to high, underwater, about 2.5 seconds. Third: one bright powerful elephant trumpet, about 1.2 seconds. Fourth: one huge Tyrannosaurus roar, deep and raspy, about 1.5 seconds. Real animal recordings, close microphone, clean, no speech, no human voice, no words, no background music, no background noise.",
+   "bez": "",
+   "zlecenie_higgsfield": "339ea27b-5de1-444a-a9d7-1fb190240f59"
+  },
+  {
+   "id": "szept_cieni",
+   "strzal": "cien",
+   "opis": "szept wielu cieni naraz, bez słów (nieudane: sam szum; w torach gra syn_szept)",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "Many ghostly shadow voices whisper at the same time all around the listener, breathy, quick and secretive, overlapping, impossible to understand, getting denser and suddenly stopping. Clean sound effect, about 2.5 seconds long, only breath and whispering, no clear words, no singing, no background music, no background noise.",
+   "bez": "",
+   "zlecenie_higgsfield": "b98239d5-b13a-47df-9865-53163d634f97"
+  },
+  {
+   "id": "pociag_przelot",
+   "strzal": "pociag",
+   "opis": "klakson szybkiego pociągu, pęd i stuk kół",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 3.5,
+   "prompt": "A real high speed bullet train blasts its loud two-tone air horn and rushes past at full speed very close, with a huge gust of wind and fast steel wheels clattering on rail joints.",
+   "bez": "speech, voice, music, melody, announcement, station bell",
+   "zlecenie_higgsfield": "5c5fcb43-1776-477f-b7a7-5bca3f1faa07"
+  },
+  {
+   "id": "macka_plask",
+   "strzal": "kraken",
+   "opis": "mokra macka smaga i klapie, przyssawki puszczają",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 1.6,
+   "prompt": "A huge wet octopus tentacle whips through the air and slaps hard on a wet stone floor, thick rubbery smack, then suction cups pop off one by one.",
+   "bez": "speech, voice, music, melody, background noise, hiss",
+   "zlecenie_higgsfield": "3123cd73-e4ad-4a33-8743-3a4fdbc642be"
+  },
+  {
+   "id": "wiertlo",
+   "strzal": "wir",
+   "opis": "wiertło rozkręca się i wgryza w skałę",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 2.4,
+   "prompt": "A heavy industrial rock drill spins up fast and bites into stone, whirring motor rising in pitch, grinding and chattering, very close.",
+   "bez": "speech, voice, music, melody, background noise",
+   "zlecenie_higgsfield": "ca30abe3-b8ea-4d20-92dd-175f9df61fc4"
+  },
+  {
+   "id": "robot_sklada",
+   "strzal": "mech",
+   "opis": "części robota zatrzaskują się jedna po drugiej",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 2.6,
+   "prompt": "Big metal machine parts lock together one after another: servo motor whirs, a heavy steel clank, another servo, another clank, pneumatic hiss, one last solid steel lock.",
+   "bez": "speech, voice, music, melody, background noise",
+   "zlecenie_higgsfield": "cda59745-2a12-4ab6-9230-d834d9cd169c"
+  },
+  {
+   "id": "galop",
+   "strzal": "rydwan",
+   "opis": "galop dwóch koni z rydwanem",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 3,
+   "prompt": "Two strong horses gallop past on hard ground pulling a chariot, fast clear hoofbeats and rattling wooden wheels, very close.",
+   "bez": "speech, voice, music, melody, background noise, neigh",
+   "zlecenie_higgsfield": "463b43ae-634d-486c-9fb7-64bbcff14def"
+  },
+  {
+   "id": "lawina_sniezna",
+   "strzal": "lawina",
+   "opis": "lawina rusza i pędzi z góry",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 3,
+   "prompt": "A massive snow avalanche breaks loose and thunders down a mountain, snow slab cracks, then a roaring rush of heavy snow and ice blocks tumbling closer.",
+   "bez": "speech, voice, music, melody, wind only",
+   "zlecenie_higgsfield": "55ebe095-9c6c-4e6f-9ba8-cf9bf895f803"
+  },
+  {
+   "id": "katana",
+   "strzal": "ronin",
+   "opis": "katana wychodzi z pochwy i tnie powietrze",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 1.4,
+   "prompt": "A katana is drawn from its scabbard with a bright long steel ring, then one fast sword slash through the air.",
+   "bez": "speech, voice, music, melody, background noise",
+   "zlecenie_higgsfield": "fb5cb0bd-b479-4eff-8089-1f6af4e3b9a0"
+  },
+  {
+   "id": "wrota_trzask",
+   "strzal": "wrota",
+   "opis": "wrota z brązu zatrzaskują się",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 2.4,
+   "prompt": "Two enormous heavy bronze temple gates slam shut together, deep metal boom with a long ringing resonance and a big iron bolt falling into place.",
+   "bez": "speech, voice, music, melody, background noise",
+   "zlecenie_higgsfield": "3c8f0cb8-88c5-4ec1-afe7-6b12f0dba791"
+  },
+  {
+   "id": "glos_strzelca_runda5",
+   "strzal": "runda 5",
+   "opis": "głos strzelca: Kraken Crush, Typhoon Drill, Shadow Swarm, Glitch Break, Bullet Express, Mecha Meow, Moonfall Howl, Solar Chariot, Abyss Breaker, Silent Lotus (cicho), Genesis Paw; wzór głosu: glos_strzelca_jp4",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "@Audio 1 と同じ声、同じ話し方で。日本人の若い声優。少年のような明るく元気な声で、スポーツアニメの主人公が必殺技の名前を叫ぶ。英語の名前を、日本語訛りの英語で、短く勢いよく叫ぶ。間に二秒の完全な静寂を入れて、次の十一だけを叫ぶ。「Kuraaken Kurasshu!」「Taifuun Doriru!」「Shadoo Suwoomu!」「Guricchi Bureiku!」「Baretto Ekusupuresu!」「Meka Myaoo!」「Muunfooru Hauru!」「Sooraa Chariotto!」「Abisu Bureikaa!」「Sairento Rootasu!」「Jeneshisu Paw!」ただし「Sairento Rootasu」だけは、叫ばずに、静かに息を多めにして、はっきりと言う。ほかの言葉は言わない。はっきりした発音、近いマイク、スタジオ録音、音楽なし、効果音なし、残響なし、雑音なし。",
+   "bez": "",
+   "zlecenie_higgsfield": "83152da9-c145-4153-b016-30eaf7ad5ce4"
+  },
+  {
+   "id": "glos_bramkarza_runda5",
+   "strzal": "runda 5",
+   "opis": "głos bramkarza: Avalanche Yeti, Neon Ronin, Golden Gates, każda dwa razy; wzór głosu: glos_bramkarza_jp6",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "@Audio 1 と同じ声、同じ話し方で。英語が得意な日本人の男性声優。低くて温かく力強い声で、スポーツアニメのゴールキーパーが必殺技の名前を叫ぶ。英語の名前を、日本語訛りの英語で、短く勢いよく叫ぶ。間に二秒の完全な静寂を入れて、次の六つだけを叫ぶ。「Abaranchi Yeti!」「Abaranchi... Yeti!」「Neon Roonin!」「Neon... Roonin!」「Gooruden Geitsu!」「Gooruden... Geitsu!」最後に二秒の静寂。ほかの言葉は言わない。はっきりした発音、近いマイク、スタジオ録音、音楽なし、効果音なし、残響なし、雑音なし。",
+   "bez": "",
+   "zlecenie_higgsfield": "1053b8bf-be03-4119-a9d6-d38e5a72269b"
+  },
+  {
+   "id": "rzenie_yeti",
+   "strzal": "runda 5",
+   "opis": "po kolei: rżenie konia (Solar Chariot), ryk śnieżnego stwora (Avalanche Yeti)",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "Two sounds, one after another, with two seconds of complete silence between them. First: one proud loud horse whinny, a real strong stallion, bright and clear, about 1.4 seconds. Second: one deep growling roar of a huge furry snow beast like an angry bear, low, breathy and playful, about 1.4 seconds. Real animal recordings, close microphone, clean, no speech, no human voice, no words, no background music, no background noise.",
+   "bez": "",
+   "zlecenie_higgsfield": "6f070b47-31c3-4da9-b763-b1d1d6560d4a"
   }
  ]
 }

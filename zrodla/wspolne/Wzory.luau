@@ -189,14 +189,15 @@ function W.napisSzansy(n)
 end
 
 -- klasa całego zwierzaka 1–8 (nr z K.RZADKOSCI). Od niej zależy barwa orbu z kapsuły. Liczy się z tego samego N, które gracz widzi w napisie „1 in N”:
--- 8 i 7 = K.SECRET i K.DIVINE razy rzadszy od progu MYTHIC tej krainy (sam rzadki wariant albo wielkość, gatunków tej klasy nie ma), 6 = jak zwykły mythic (w krainie bez niego: K.MYTHIC razy rzadszy od legendy), 5 = rzadki co najmniej jak zwykła legenda jego strefy, 4 = jak zwykły epic, 3 = K.RARE razy rzadszy od zwykłego uncommon,
+-- 8 i 7 = K.SECRET i K.DIVINE (w pięciu pierwszych krainach jeszcze razy K.WYZEJ) razy rzadszy od progu MYTHIC tej krainy (sam rzadki wariant albo wielkość, gatunków tej klasy nie ma), 6 = jak zwykły mythic (w krainie bez niego: K.MYTHIC razy rzadszy od legendy), 5 = rzadki co najmniej jak zwykła legenda jego strefy, 4 = jak zwykły epic, 3 = K.RARE razy rzadszy od zwykłego uncommon,
 -- 2 = rzadszy od zwykłego commona, 1 = zwykły common (small albo normal). W jednej strefie większe N nigdy nie ma więc niższej klasy.
 local progi = {} -- [strefa] = { [klasa] = najmniejsze N }
 for _, s in K.STREFY do progi[s.id] = {} end
 for _, p in K.PETY do progi[p.strefa][K.RZADKOSCI[p.rzadkosc].nr] = W.szansa(p.id) end
-for _, g in progi do
+for strefa, g in progi do
 	g[3], g[6] = g[3] or g[2] * K.RARE, g[6] or g[5] * K.MYTHIC
-	g[7], g[8] = g[6] * K.DIVINE, g[6] * K.SECRET
+	local razy = K.WYZEJ[strefa] or 1
+	g[7], g[8] = g[6] * K.DIVINE * razy, g[6] * K.SECRET * razy
 end
 function W.klasaSzansy(strefa, n) -- klasa samego N w tej strefie, np. dla liczb migających w czasie losowania
 	local g = progi[wpis("STREFY", strefa).id]

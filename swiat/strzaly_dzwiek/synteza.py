@@ -369,6 +369,282 @@ def syn_koty_hej():
     return 0.8 * x / abs(x).max() + y / abs(y).max()
 
 
+# ------------------------------------------------------------------ piąta runda: nowe strzały, obrony, DIVINE i SECRET
+def pila(f, t, faza=0.0):
+    """piła o częstotliwości stałej albo z tablicy"""
+    return 2 * ((np.cumsum(np.broadcast_to(f, t.shape)) / SR + faza) % 1) - 1
+
+
+def kwadrat(f, t, wyp=0.5):
+    """dźwięk starej gry: prostokąt"""
+    return np.where((np.cumsum(np.broadcast_to(f, t.shape)) / SR) % 1 < wyp, 1.0, -1.0)
+
+
+def syn_szept():
+    """wiele cieni szepcze naraz: szum przez formanty krótkich sylab, coraz gęściej, i nagle cisza; słów nie ma"""
+    dl, r = 2.4, np.random.default_rng(41)
+    x = np.zeros(int((dl + 0.3) * SR))
+    for k in range(9):
+        s, wys = r.uniform(0, 0.5), r.uniform(0.85, 1.25)
+        while s < dl - 0.05:
+            d = r.uniform(0.07, 0.15)
+            t = czas(d)
+            obw = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.7
+            if r.uniform() < 0.3:  # „s”, „sz”
+                y = 0.7 * pasmo(r.standard_normal(len(t)), *((5200, 9000) if r.uniform() < 0.5 else (2800, 5600)))
+            else:
+                f1, f2 = r.uniform(450, 900) * wys, r.uniform(1100, 2600) * wys
+                n = r.standard_normal(len(t))
+                y = 1.6 * pasmo(n, 0.8 * f1, 1.25 * f1) + 1.5 * pasmo(n, 0.86 * f2, 1.16 * f2) + 0.5 * pasmo(n, 3000 * wys, 4200 * wys)
+            poloz(x, y * obw, s, (0.35 + 0.65 * s / dl) * r.uniform(0.5, 1))
+            s += d * r.uniform(0.9, 1.5) + (r.uniform(0.1, 0.35) if r.uniform() < 0.18 else 0)
+    x = x[:int(dl * SR)]
+    x[-int(0.012 * SR):] *= np.linspace(1, 0, int(0.012 * SR))
+    return x
+
+
+def syn_serce():
+    """jedno uderzenie serca, „łup-dup”; ma składowe słyszalne na telefonie"""
+    x = np.zeros(int(0.7 * SR))
+    for s, f, g in ((0.0, 58, 1.0), (0.21, 70, 0.75)):
+        t = czas(0.30)
+        y = np.tanh(3.5 * ton(f * (1 + 1.2 * np.exp(-t / 0.018)), t) * np.exp(-t / 0.07)) + 0.5 * pasmo(szum(0.30, 6), 120, 420) * np.exp(-t / 0.03)
+        poloz(x, y * np.clip((0.30 - t) / 0.05, 0, 1), s, g)
+    return x
+
+
+def syn_blip():
+    """krótki „pik” starej gry"""
+    t = czas(0.09)
+    return (kwadrat(1046.5, t, 0.25) * np.exp(-t / 0.035)) * np.clip((0.09 - t) / 0.01, 0, 1)
+
+
+def syn_wlacz():
+    """gra się włącza: pięć prostokątnych nut w górę"""
+    x = np.zeros(int(0.55 * SR))
+    for i, m in enumerate((1, 1.26, 1.5, 2, 3)):
+        t = czas(0.055 if i < 4 else 0.28)
+        poloz(x, kwadrat(392 * m, t, 0.25 if i % 2 else 0.5) * np.exp(-t / (0.2 if i < 4 else 0.10)) * np.clip((t[-1] - t) / 0.006, 0, 1), 0.055 * i, 0.7 + 0.08 * i)
+    return x
+
+
+def syn_zacina():
+    """obraz się zaciął: ten sam okruch dźwięku w kółko, coraz krótszy, z grubym ziarnem"""
+    r, out = np.random.default_rng(51), []
+    t = czas(0.075)
+    ziarno = 0.7 * kwadrat(523.25, t, 0.25) + 0.5 * kwadrat(784, t) + 0.7 * np.repeat(r.uniform(-1, 1, len(t) // 24 + 1), 24)[:len(t)]
+    ziarno = np.repeat(ziarno[::10], 10)[:len(t)]
+    for i in range(12):
+        n = int(len(t) * (1 - 0.055 * i))
+        y = ziarno[:n] * (1 if i % 3 else 0.6)
+        y[-60:] *= np.linspace(1, 0, 60)
+        out.append(np.concatenate([y, np.zeros(int(0.006 * SR))]))
+    return np.concatenate(out)
+
+
+def syn_zepsute():
+    """trzask zepsutych danych: szum trzymany schodkami, którego ziarno skacze"""
+    r = np.random.default_rng(52)
+    x = []
+    for _ in range(16):
+        n, z = int(r.uniform(0.012, 0.045) * SR), int(r.choice((4, 9, 18, 36, 70)))
+        x.append(np.repeat(np.sign(r.uniform(-1, 1, n // z + 1)) * r.uniform(0.4, 1), z)[:n] * (r.uniform(0.5, 1) if r.uniform() > 0.15 else 0))
+    x = dol(np.concatenate(x), 9000)
+    return x * np.linspace(1, 0.25, len(x)) * np.clip((len(x) - np.arange(len(x))) / 400, 0, 1)
+
+
+def syn_blad():
+    """okno błędu: dwa tępe tony w dół"""
+    x = np.zeros(int(0.42 * SR))
+    for s, f, d in ((0.0, 330, 0.11), (0.12, 233, 0.26)):
+        t = czas(d)
+        poloz(x, dol(kwadrat(f, t) + 0.6 * kwadrat(1.5 * f, t, 0.25), 3500) * np.exp(-t / (0.6 * d)) * np.clip((d - t) / 0.02, 0, 1), s)
+    return x
+
+
+def syn_skok_w_ramke():
+    """piłka znika w ramce i wypada z innej: zjazd, dziura 0,05 s, podjazd"""
+    t = czas(0.09)
+    a = kwadrat(1400 * 2 ** (-2.2 * t / 0.09), t, 0.25) * np.linspace(1, 0.5, len(t))
+    b = kwadrat(500 * 2 ** (2.0 * t / 0.09), t, 0.25) * np.linspace(1, 0.2, len(t))
+    return np.concatenate([a, np.zeros(int(0.03 * SR)), b])
+
+
+def syn_serwo():
+    """silniczek robota: krótki obrót w górę i stop"""
+    t = czas(0.34)
+    u = t / 0.34
+    f = 170 * 2 ** (1.5 * np.sin(0.5 * np.pi * np.clip(1.3 * u, 0, 1)))
+    x = 0.6 * pila(f, t) + 0.4 * pila(2.02 * f, t) + 0.25 * kwadrat(7 * f, t)
+    return pasmo(x, 350, 5200) * np.clip(t / 0.015, 0, 1) * np.clip((0.34 - t) / 0.025, 0, 1) * (0.8 + 0.2 * ton(43, t))
+
+
+def syn_kola():
+    """koła na złączach szyn: „ta-dam, ta-dam, ta-dam, ta-dam”, 1 s"""
+    x = np.zeros(int(1.05 * SR))
+    for i in range(4):
+        for s, g in ((0.0, 0.7), (0.075, 1.0)):
+            t = czas(0.16)
+            y = pasmo(szum(0.16, 60 + i), 260, 1800) * np.exp(-t / 0.018) + 0.35 * sum(np.sin(TAU * f * t) * np.exp(-t / z) for f, z in ((310, 0.05), (870, 0.045), (1430, 0.03)))
+            poloz(x, y, 0.25 * i + s, g)
+    return x
+
+
+def syn_misa():
+    """świątynna misa: miękkie uderzenie i bardzo długi, dudniący ton"""
+    t, x = czas(4.0), 0
+    for k, g, z in ((1, 1, 1.6), (2.71, 0.6, 1.0), (5.13, 0.25, 0.5), (8.1, 0.10, 0.25)):
+        x = x + g * (np.sin(TAU * 392 * k * t) + 0.45 * np.sin(TAU * (392 * k + 1.6) * t)) * np.exp(-t / z)
+    return x * np.clip(t / 0.006, 0, 1) * np.clip((4.0 - t) / 0.6, 0, 1)
+
+
+def struna(f, dl, jasno=0.5, ziarno=71):
+    """szarpnięta struna (Karplus-Strong), jak koto"""
+    n = int(round(SR / f))
+    r = np.random.default_rng(ziarno)
+    pob = np.zeros(int(dl * SR))
+    pob[:n] = dol(r.uniform(-1, 1, n), 1500 + 9000 * jasno)
+    a = np.zeros(n + 2)
+    a[0], a[n], a[n + 1] = 1, -0.4985, -0.4985
+    x = signal.lfilter([1], a, pob)
+    return x * np.clip((dl - czas(dl)) / (0.3 * dl), 0, 1)
+
+
+def syn_koto():
+    """jedna szarpnięta struna, D"""
+    x = struna(587.33, 1.6, 0.6)
+    return x / abs(x).max()
+
+
+def syn_neon():
+    """neon się zapala: dwa mrugnięcia i równe buczenie"""
+    dl = 1.1
+    t = czas(dl)
+    x = 0
+    for f, g in ((120, 1.0), (240.5, 0.8), (361, 0.5)):
+        x = x + g * pila(f, t)
+    mrug = np.where((t < 0.05) | ((t > 0.11) & (t < 0.16)) | (t > 0.24), 1.0, 0.02)
+    mrug = signal.sosfilt(signal.butter(1, 200, "lowpass", fs=SR, output="sos"), mrug)
+    return (pasmo(x, 300, 4200) + 0.3 * pasmo(szum(dl, 72), 3000, 9000) * np.exp(-((t % 0.24) / 0.02))) * mrug * np.clip((dl - t) / 0.35, 0, 1)
+
+
+def syn_sonar():
+    """dźwięk głębiny: czysty „ping” z echem coraz dalej"""
+    x = np.zeros(int(2.6 * SR))
+    t = czas(0.9)
+    y = (ton(932 * (1 - 0.012 * t), t) + 0.25 * ton(1864 * (1 - 0.012 * t), t)) * np.clip(t / 0.004, 0, 1) * np.exp(-t / 0.20)
+    for i, (s, g) in enumerate(((0, 1), (0.42, 0.34), (0.84, 0.15), (1.26, 0.07))):
+        poloz(x, dol(y, 6000 / (i + 1)), s, g)
+    return x
+
+
+def syn_harfa():
+    """glissando w górę po dźwiękach C-dur z noną: 18 nut w 0,8 s"""
+    x = np.zeros(int(2.0 * SR))
+    st = (0, 2, 4, 7, 9)
+    for i in range(18):
+        f = 261.6 * 2 ** ((st[i % 5] + 12 * (i // 5)) / 12)
+        poloz(x, klawisz(f, 0.9, 0.5), 0.8 * (i / 17) ** 0.85, 0.5 + 0.5 * i / 17)
+    return x
+
+
+def syn_kociol():
+    """kocioł orkiestrowy: C z uderzeniem pałki"""
+    t = czas(1.6)
+    x = sum(g * np.sin(TAU * f * (1 + 0.05 * np.exp(-t / 0.03)) * t) * np.exp(-t / z) for f, g, z in ((130.8, 1, 0.45), (196.2, 0.8, 0.35), (261, 0.45, 0.25), (326, 0.3, 0.18), (392, 0.2, 0.14)))
+    return x + 0.5 * pasmo(szum(1.6, 73), 150, 1500) * np.exp(-t / 0.02)
+
+
+def blacha(f, dl, glosy=3, ziarno=81):
+    """trąbka z klocków: piła, której jasność otwiera się razem z dźwiękiem"""
+    t, r = czas(dl), np.random.default_rng(ziarno)
+    x = sum(pila(f * 2 ** (r.normal(0, 5) / 1200) * (1 + 0.004 * np.sin(TAU * 5.4 * t) * np.clip(t / 0.4 - 0.5, 0, 1)), t, r.uniform()) for _ in range(glosy))
+    j = np.clip(t / 0.07, 0, 1) * (0.55 + 0.45 * np.exp(-t / 0.5))
+    return (dol(x, 1300) * (1 - 0.7 * j) + 0.7 * j * dol(x, 5200)) * np.clip(t / 0.018, 0, 1) * np.clip((dl - t) / min(0.35, 0.5 * dl), 0, 1)
+
+
+def syn_slonce():
+    """fanfara wschodu słońca: „ta-ta-taaa”, akord C-dur na trąbkach"""
+    x = np.zeros(int(2.5 * SR))
+    for s, dl, tony, g in ((0.0, 0.13, (392, 523.25), 0.7), (0.15, 0.13, (392, 523.25), 0.75), (0.30, 2.1, (261.6, 392, 523.25, 659.3, 784, 1046.5), 1.0)):
+        for i, f in enumerate(tony):
+            poloz(x, blacha(f, dl, ziarno=81 + i), s, g * (1 if len(tony) == 2 else 0.62))
+    return x
+
+
+def syn_upadek():
+    """coś ogromnego spada na ziemię: huk ze zjazdem w dół, trzask skał i długi pomruk; pełno składowych 100–700 Hz"""
+    dl = 2.8
+    t = czas(dl)
+    f = 46 + 95 * np.exp(-t / 0.07)
+    hu = np.tanh(5 * ton(f, t) * np.exp(-t / 0.40)) + 0.8 * np.tanh(4 * ton(2.03 * f, t) * np.exp(-t / 0.28))
+    sk = pasmo(szum(dl, 91), 160, 1300) * np.exp(-t / 0.16) * 2.2 + pasmo(szum(dl, 92), 1300, 7000) * np.exp(-t / 0.05) * 1.2
+    r, gruz = np.random.default_rng(93), np.zeros(len(t))
+    for _ in range(70):
+        s = 0.10 + r.exponential(0.5)
+        if s < dl - 0.2:
+            y = pasmo(r.standard_normal(int(0.09 * SR)), 260 * r.uniform(0.7, 2), 1500 * r.uniform(0.7, 2)) * np.exp(-czas(0.09) / 0.016)
+            poloz(gruz, y, s, r.uniform(0.3, 1.1) * np.exp(-s / 1.1))
+    pom = pasmo(szum(dl, 94), 80, 330) * np.exp(-t / 0.9) * 1.3
+    return (hu + sk + gruz + pom) * np.clip(t / 0.001, 0, 1) * np.clip((dl - t) / 0.6, 0, 1)
+
+
+def chor(akord, dl, ziarno, wejscie=0.05, formanty=((730, 90, 1.0), (1150, 110, 0.75), (2600, 200, 0.40), (3400, 260, 0.22)), gasnie=1.4):
+    """wiele rozstrojonych głosów przez formanty samogłoski; akord: (częstotliwość, głośność)"""
+    t, r, x = czas(dl), np.random.default_rng(ziarno), 0
+    for f, g in akord:
+        for _ in range(4):
+            fv = f * 2 ** (r.normal(0, 7) / 1200) * (1 + 0.006 * np.sin(TAU * r.uniform(4.6, 5.8) * t + r.uniform(0, 6)) * np.clip(t / 0.5, 0, 1))
+            x = x + g * pila(fv, t, r.uniform()) * np.clip((t - r.uniform(0, 0.03)) / wejscie, 0, 1)
+    return (sum(g * pasmo(x, f - b, f + b) for f, b, g in formanty) + 0.12 * dol(x, 500)) * np.clip((dl - t) / gasnie, 0, 1) ** 1.3
+
+
+def syn_chor_jasny():
+    """DIVINE: anielski chór, akord C-dur, który po 0,85 s wznosi się o kwartę i wraca wyżej"""
+    dl, x = 4.0, np.zeros(int(4.2 * SR))
+    A = ((880, 110, 1.0), (1300, 130, 0.8), (2900, 220, 0.45), (3700, 280, 0.25))
+    for s, d, ton_, g in ((0.0, 1.05, (1, 1.26, 1.5, 2, 2.25), 0.85), (0.85, 0.75, (1.335, 1.68, 2, 2.67), 0.9), (1.42, 2.6, (1, 1.5, 2, 2.52, 3, 4), 1.0)):
+        poloz(x, chor([(261.63 * m, 0.8 if m < 2 else 1.0) for m in ton_], d, 101 + int(10 * s), formanty=A, gasnie=0.35 if d < 2 else 1.5), s, g)
+    return x[:int(dl * SR)]
+
+
+def syn_chor_mrok():
+    """SECRET: niskie męskie „ooo” w c-moll, które po 1,5 s rozjaśnia się w C-dur"""
+    x = np.zeros(int(4.8 * SR))
+    O_ = ((430, 70, 1.0), (820, 90, 0.75), (2400, 200, 0.22), (3200, 260, 0.12))
+    poloz(x, chor([(65.4, 0.8), (98, 0.8), (130.8, 1), (155.6, 1), (196, 0.9), (261.6, 0.6), (311.1, 0.5)], 1.95, 111, formanty=O_, gasnie=0.45), 0, 0.9)
+    poloz(x, chor([(130.8, 1), (196, 0.8), (261.6, 1), (329.6, 1), (392, 0.9), (523.3, 0.9), (659.3, 0.7), (784, 0.5)], 3.2, 112, wejscie=0.16, gasnie=1.7), 1.5, 1.0)
+    return x
+
+
+def syn_awans7():
+    """DIVINE: da-da-DAA oktawę wyżej i odpowiedź jeszcze wyżej"""
+    x = np.zeros(int(3.0 * SR))
+    for s, m, g, dl in ((0.0, 2, 0.6, 0.22), (0.075, 3, 0.7, 0.22), (0.15, 4, 1.0, 1.2), (0.85, 2.67, 0.6, 0.25), (0.95, 4, 0.7, 0.25), (1.05, 5.34, 0.8, 0.5), (1.32, 3, 0.6, 0.22), (1.40, 4, 0.7, 0.22), (1.48, 6, 1.0, 1.4)):
+        poloz(x, klawisz(C5 * m / 1.0, dl, 0.8), s, g)
+        poloz(x, klawisz(C5 * m / 2, dl, 1.0), s, 0.8 * g)
+    return x
+
+
+def syn_awans8():
+    """SECRET: ta sama figura wspak i w dół, c-moll; potem z głębi wraca właściwa, w C-dur"""
+    x = np.zeros(int(4.2 * SR))
+    for s, m, g, dl in ((0.0, 2, 1.0, 0.9), (0.16, 1.5, 0.8, 0.5), (0.32, 1, 0.9, 0.9), (0.60, 1.189, 0.7, 0.6), (0.80, 0.944, 0.7, 0.8),
+                        (1.35, 1, 0.6, 0.25), (1.43, 1.5, 0.7, 0.25), (1.51, 2, 1.0, 1.6), (1.51, 2.52, 0.6, 1.4), (1.51, 3, 0.6, 1.4), (1.60, 4, 0.5, 1.4), (1.70, 5.04, 0.4, 1.2)):
+        poloz(x, klawisz(C5 * m, dl, 1.0), s, g)
+        poloz(x, klawisz(C5 * m / 2, dl, 0.8), s, 0.7 * g)
+    return x
+
+
+def syn_swit():
+    """przed DIVINE: światło wstaje, jasny szum i ton pną się 0,78 s i urywają"""
+    dl = 0.78
+    t = czas(dl)
+    u = t / dl
+    x = sum(g * ton(f * 2 ** (1.0 * u ** 1.5), t) for f, g in ((392, 0.7), (588, 0.6), (784, 0.7), (1176, 0.4)))
+    return (x * 0.4 * (0.7 + 0.3 * np.sin(TAU * 13 * t)) + 0.9 * przesuwny(szum(dl, 121), 900 * 2 ** (3 * u ** 1.4), 1.8)) * u ** 1.6 * np.clip((dl - t) / 0.012, 0, 1)
+
+
 WSZYSTKIE = {n: f for n, f in list(globals().items()) if n.startswith("syn_")}
 
 

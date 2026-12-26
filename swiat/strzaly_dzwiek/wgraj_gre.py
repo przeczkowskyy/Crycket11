@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """Wgranie nagrania gry do Roblox i wpisanie numeru do zrodla/klient/Dzwiek.luau; gra przechodzi wtedy na nowe tory.
 
-    python -B swiat/strzaly_dzwiek/wgraj_gre.py [--studio <id okna>]          # drugie: crycket11_pojedynki2.ogg → stała NAGRANIE2
-    python -B swiat/strzaly_dzwiek/wgraj_gre.py stare [--studio <id okna>]    # pierwsze: crycket11_pojedynki.ogg → stała NAGRANIE (tylko po zmianie Tempo.luau albo Czas.luau)
+    python -B swiat/strzaly_dzwiek/wgraj_gre.py [--studio <id okna>]          # trzecie: crycket11_pojedynki3.ogg → stała NAGRANIE3
+    python -B swiat/strzaly_dzwiek/wgraj_gre.py drugie [--studio <id okna>]   # drugie: crycket11_pojedynki2.ogg → stała NAGRANIE2 (jak `stare`, tylko po zmianie Tempo.luau albo Czas.luau)
+    python -B swiat/strzaly_dzwiek/wgraj_gre.py stare [--studio <id okna>]    # pierwsze: crycket11_pojedynki.ogg → stała NAGRANIE
 
-Przedtem: python -B tools/roblox_upload_audio.py zgoda --kto "Paweł" --plik assets/audio/arkusz/crycket11_pojedynki2.ogg
+Przedtem: python -B tools/roblox_upload_audio.py zgoda --kto "Paweł" --plik assets/audio/arkusz/crycket11_pojedynki3.ogg
 
 Blokady (zgoda na dokładnie ten plik, rejestr, limit, okno w Edit) i stan zgód Open Cloud opisuje tools/roblox_upload_audio.py.
 Ten sam plik drugi raz nie jest wysyłany: skrypt tylko wpisuje jego numer.
@@ -20,7 +21,8 @@ sys.path.insert(0, str(R / "tools"))
 import roblox_upload_audio as RA  # noqa: E402
 
 ARKUSZ = R / "assets" / "audio" / "arkusz"
-NAGRANIA = {"NAGRANIE": (ARKUSZ / "crycket11_pojedynki.ogg", "Crycket 11 pojedynki"), "NAGRANIE2": (ARKUSZ / "crycket11_pojedynki2.ogg", "Crycket 11 pojedynki 2")}
+NAGRANIA = {"NAGRANIE": (ARKUSZ / "crycket11_pojedynki.ogg", "Crycket 11 pojedynki"), "NAGRANIE2": (ARKUSZ / "crycket11_pojedynki2.ogg", "Crycket 11 pojedynki 2"),
+            "NAGRANIE3": (ARKUSZ / "crycket11_pojedynki3.ogg", "Crycket 11 pojedynki 3")}
 DZWIEK = R / "zrodla" / "klient" / "Dzwiek.luau"
 
 
@@ -33,7 +35,7 @@ def wpisz_numer(stala, numer):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    stala = "NAGRANIE" if a[:1] == ["stare"] else "NAGRANIE2"
+    stala = {"stare": "NAGRANIE", "drugie": "NAGRANIE2"}.get(a[0] if a else "", "NAGRANIE3")
     w = RA.wgraj(*NAGRANIA[stala], a[a.index("--studio") + 1] if "--studio" in a else None)
     print(json.dumps(w, ensure_ascii=False, indent=1))
     if not w.get("assetId"):

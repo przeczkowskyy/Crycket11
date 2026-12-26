@@ -2,10 +2,11 @@
 -- więc pojedynek to dwa tory puszczone raz, od początku do końca. W trakcie toru NIE zmieniamy TimePosition: samo przewinięcie
 -- to 0,07–0,12 s ciszy (zmierzone 25.12.2026) i właśnie ono rwało słowa. Gdy scena rozjedzie się z dźwiękiem (długa klatka,
 -- czekanie na serwer), drugi odtwarzacz rusza po cichu we właściwym miejscu i dopiero wtedy przejmuje tor.
--- DWA NAGRANIA: w pierwszym jest pięć pierwszych strzałów i cztery pierwsze obrony, w drugim nowe skille oraz krótkie dźwięki kapsuły, notatnika i trybun.
--- Para może wziąć strzelca z jednego, a bramkarza z drugiego. Dopóki drugie nie jest wgrane (NAGRANIE2 puste) albo się nie wczyta, nowe skille, kapsuła
--- i notatnik grają z dźwięków wbudowanych w Roblox, a trybuny milczą. Gdy brak pierwszego, gra poprzednie nagranie KOTKI pocięte na kawałki, a gdy i jego
--- brak, dźwięki wbudowane. Wgranie i wpisanie numeru: python swiat/strzaly_dzwiek/wgraj_gre.py. Zwykły strzał gra zawsze z wbudowanych.
+-- TRZY NAGRANIA: w pierwszym jest pięć pierwszych strzałów i cztery pierwsze obrony, w drugim następne skille oraz krótkie dźwięki kapsuły, notatnika i trybun,
+-- w trzecim skille piątej rundy, klasy DIVINE i SECRET oraz popisy zwierzaków. Para może wziąć strzelca z jednego, a bramkarza z drugiego.
+-- Dopóki drugie albo trzecie nie jest wgrane (numer pusty) albo się nie wczyta, to, co w nim leży, gra z dźwięków wbudowanych w Roblox, DIVINE i SECRET z przerobionego
+-- MYTHIC, a trybuny (drugie) milczą. Gdy brak pierwszego, gra poprzednie nagranie KOTKI pocięte na kawałki, a gdy i jego brak, dźwięki wbudowane.
+-- Wgranie i wpisanie numeru: python swiat/strzaly_dzwiek/wgraj_gre.py. Zwykły strzał gra zawsze z wbudowanych.
 --   D.przygotuj(atak, obrona, gol, tempo, za)   układa plan (za: za ile sekund ruszy scena, można pominąć);  D.graj(g) — g to czas GRY, co klatkę;  D.cisza()
 --   D.poziom(i), D.dotyk(siła), D.kop(siła), D.kup(), D.koniczynka(i), D.proba(co, seria), D.notatnik(co, klasa, i)
 --   D.kapsula(co, ile, u, za)   nazwy i liczby z o.CH.dzwieki w Otwieranie.luau, do tego "tasma" (u 0–1: jak daleko jest losowanie) i "wynik" (klasa 1–8);
@@ -17,11 +18,12 @@ local TweenService = game:GetService("TweenService")
 local D = {}
 local NAGRANIE = "rbxassetid://118194305715774" -- crycket11_pojedynki.ogg, wgrane 25.12.2026
 local NAGRANIE2 = "rbxassetid://77221466172315" -- crycket11_pojedynki2.ogg, wgrane 26.12.2026
+local NAGRANIE3 = "rbxassetid://98603409541445" -- crycket11_pojedynki3.ogg, wgrane 26.12.2026
 local KOTKI = "rbxassetid://98242704767304" -- poprzednie nagranie: bez okrzyków włóczki i kartonu
 local SILA = 1.15
 
 ---------------------------------------------------------------- nagranie: tor → początek i długość (drukuje gra.py, spis w swiat/strzaly_dzwiek/gra.json)
--- Obie tabele wpisuje gra.py. Tory są złożone pod obecne Tempo.luau i Czas.luau. Po ich zmianie trzeba złożyć i wgrać nowy plik; pilnuje tego swiat/strzaly_dzwiek/test_gry.py.
+-- Wszystkie trzy tabele wpisuje gra.py. Tory są złożone pod obecne Tempo.luau i Czas.luau. Po ich zmianie trzeba złożyć i wgrać nowy plik; pilnuje tego swiat/strzaly_dzwiek/test_gry.py.
 local TORY = {
 	dzwiek_Obrona = { 0.4, 6.1 },
 	zycia_Obrona = { 6.9, 6.1 },
@@ -89,7 +91,56 @@ local TORY2 = { -- tor → początek i długość w nagraniu (swiat/strzaly_dzwi
 	trybuny_tlo = { 175.82, 8 },
 	trybuny_doping = { 184.22, 8.6 },
 }
-D.TORY, D.TORY2 = TORY, TORY2
+local TORY3 = { -- tor → początek i długość w nagraniu (swiat/strzaly_dzwiek/gra3.json)
+	kraken_Obrona = { 0.4, 8.45 },
+	wir_Obrona = { 9.25, 8.45 },
+	cien_Obrona = { 18.1, 8.45 },
+	pixel_Obrona = { 26.95, 8.45 },
+	ksiezyc_Obrona = { 35.8, 8.45 },
+	rydwan_Obrona = { 44.65, 8.45 },
+	otchlan_Obrona = { 53.5, 8.45 },
+	lotos_Obrona = { 62.35, 8.45 },
+	geneza_Obrona = { 71.2, 8.45 },
+	pociag_Obrona = { 80.05, 8.45 },
+	mech_Obrona = { 88.9, 8.45 },
+	lawina_Obrona = { 97.75, 8.75 },
+	ronin_Obrona = { 106.9, 8.75 },
+	wrota_Obrona = { 116.05, 8.75 },
+	kraken_Gol = { 125.2, 9.03 },
+	wir_Gol = { 134.63, 9.03 },
+	cien_Gol = { 144.06, 8.45 },
+	pixel_Gol = { 152.91, 8.45 },
+	ksiezyc_Gol = { 161.76, 9.03 },
+	rydwan_Gol = { 171.19, 9.03 },
+	otchlan_Gol = { 180.62, 9.41 },
+	lotos_Gol = { 190.43, 9.41 },
+	geneza_Gol = { 200.24, 9.41 },
+	pociag_Gol = { 210.05, 8.45 },
+	mech_Gol = { 218.9, 8.84 },
+	lawina_Gol = { 228.14, 8.45 },
+	ronin_Gol = { 236.99, 8.45 },
+	wrota_Gol = { 245.84, 8.45 },
+	awans7 = { 254.69, 1.4 },
+	swit = { 256.49, 0.8 },
+	divine = { 257.69, 4 },
+	secret = { 262.09, 4.6 },
+	wynik7 = { 267.09, 1.9 },
+	wynik8 = { 269.39, 1.9 },
+	rysa = { 271.69, 0.7 },
+	rozpad = { 272.79, 1.8 },
+	wstecz = { 274.99, 1.95 },
+	pytajnik = { 277.34, 0.9 },
+	zbiera = { 278.64, 0.42 },
+	znak = { 279.46, 1.3 },
+	serce = { 281.16, 0.6 },
+	trabi = { 282.16, 1 },
+	ryk = { 283.56, 1.35 },
+	tupie = { 285.31, 0.7 },
+	macha = { 286.41, 0.34 },
+	plusk = { 287.15, 0.8 },
+	glitch = { 288.35, 0.24 },
+}
+D.TORY, D.TORY2, D.TORY3 = TORY, TORY2, TORY3
 
 ---------------------------------------------------------------- nagranie KOTKI (swiat/strzaly_dzwiek/arkusz.json): gdzie co jest
 -- strzelec: początek ścieżki; okrzyk (od, do), kopnięcie, skąd brać dźwięk lotu, piłka w siatce; swist: o ile głośniej gra lot
@@ -105,7 +156,7 @@ local BRAMKARZ = {
 	twierdza = { Obrona = 43.6, Gol = 60.6, glos = 3.88 }, fala = { Obrona = 77.6, Gol = 94.6, glos = 3.92 },
 	tytan = { Obrona = 43.6, Gol = 60.6 }, zwykla = { Obrona = 43.6, Gol = 43.6 }, -- pożyczone uderzenia i plansze, bez okrzyku
 }
-BRAMKARZ.paszcza, BRAMKARZ.dziura = BRAMKARZ.tytan, BRAMKARZ.tytan
+for _, o in { "paszcza", "dziura", "lawina", "ronin", "wrota" } do BRAMKARZ[o] = BRAMKARZ.tytan end
 local PELNE = { smok = { "twierdza", 1.34, 2.36 }, zycia = { "fala", 1.18, 2.38 } } -- pary nagrane razem i okrzyk strzelca w tym nagraniu
 local KL, U1, KON, ZDERZENIE, PEK, KR, U2, LAP = 2.45, 3.10, 5.00, 6.12, 10.35, 10.92, 11.32, 11.70 -- chwile sceny (Czas.luau), takie same w nagraniu
 
@@ -113,9 +164,18 @@ local KL, U1, KON, ZDERZENIE, PEK, KR, U2, LAP = 2.45, 3.10, 5.00, 6.12, 10.35, 
 -- kawałek: gra od chwili `od` do `do_` (czas gry), w pliku nr `plik` zaczyna się w `z`; kawałki z KOTKI mają też głośność `sila` oraz `wej` i `wyj`: narastanie i ściszenie po `do_`
 -- `sily`: lista { chwila, ile razy głośniej }, po kolei: od tej chwili kawałek gra tyle razy głośniej albo ciszej
 -- stuk: w chwili `g` wbudowany dźwięk `co` (patrz PULE)
--- zrodlo pierwszego nagrania: "tory" (domyślnie), "kotki" albo "wbudowane"; drugie: czy jest drugie nagranie
+-- zrodlo pierwszego nagrania: "tory" (domyślnie), "kotki" albo "wbudowane"; drugie, trzecie: czy jest drugie i trzecie nagranie
+-- CISZE: najrzadsze strzały mają chwile, w których milknie wszystko, także tor bramkarza i trybuny, żeby następne uderzenie spadło z ciszy. W czasie sceny, dla wyniku: { od, do, ile zostaje z bramkarza }
+local CISZE = {
+	lew = { Gol = { { 11.02, 11.32, 0.12 } } }, -- przed wybuchem gwiazdy
+	ksiezyc = { Gol = { { 11.38, 11.68, 0.12 } } }, -- przed upadkiem księżyca
+	otchlan = { Gol = { { 10.58, 10.90, 0.12 } } }, -- przed klapnięciem ogona
+	lotos = { Obrona = { { 0, 3.20, 0.08 }, { 3.20, 4.90, 0.60 }, { 10.96, 12.75, 0.60 } }, Gol = { { 0, 3.20, 0.08 }, { 3.20, 4.90, 0.60 }, { 10.62, 11.66, 0.04 } } }, -- cisza jest częścią dźwięku
+}
+-- Po golu najrzadsze strzały trwają dłużej (FINAL w StylAtaku.luau), a tor bramkarza jest nagrany bez tego. Dlatego jego końcówka (wiadro, głowa tytana) rusza osobno, o tyle później.
+local DOGRYWKA, DOGRYWKA_NAGR = 12.85, 7.752 -- chwila sceny i gdzie leży w nagranym torze; pilnuje tego test_gry.py
 local kotki
-function D.plan(atak, obrona, gol, tempo, zrodlo, drugie)
+function D.plan(atak, obrona, gol, tempo, zrodlo, drugie, trzecie)
 	zrodlo = zrodlo or "tory"
 	local kawalki, stuki, cisza = {}, {}, nil
 	local gra = tempo.gra
@@ -123,10 +183,10 @@ function D.plan(atak, obrona, gol, tempo, zrodlo, drugie)
 	local function stuk(g, co, sila, szybkosc, od, dl)
 		table.insert(stuki, { g = g, co = co, sila = sila, szybkosc = szybkosc or 1, od = od or 0, dl = dl })
 	end
-	local function jest(nazwa) return if zrodlo == "tory" and TORY[nazwa] then TORY[nazwa] elseif drugie then TORY2[nazwa] else nil end
+	local function jest(nazwa) return if zrodlo == "tory" and TORY[nazwa] then TORY[nazwa] elseif drugie and TORY2[nazwa] then TORY2[nazwa] elseif trzecie then TORY3[nazwa] else nil end
 	local function tor(nazwa, od)
 		local t = jest(nazwa)
-		if t then table.insert(kawalki, { od = od, do_ = math.min(od + t[2], tempo.KONIEC), z = t[1], nazwa = nazwa, plik = if t == TORY[nazwa] then 1 else 2 }) end
+		if t then table.insert(kawalki, { od = od, do_ = math.min(od + t[2], tempo.KONIEC), z = t[1], nazwa = nazwa, plik = if t == TORY[nazwa] then 1 elseif t == TORY2[nazwa] then 2 else 3 }) end
 		return t ~= nil
 	end
 	local function kopniecie(g)
@@ -180,12 +240,26 @@ function D.plan(atak, obrona, gol, tempo, zrodlo, drugie)
 		return kawalki, stuki
 	end
 	tor(obrona .. wynik, 0)
+	if maB and gol and gra(DOGRYWKA) > DOGRYWKA_NAGR + 0.03 then
+		local k, w = kawalki[1], gra(DOGRYWKA) - 0.10
+		local ile = k.do_ - DOGRYWKA_NAGR + 0.10
+		table.insert(kawalki, { od = w, do_ = math.min(w + ile, tempo.KONIEC), z = k.z + DOGRYWKA_NAGR - 0.10, nazwa = k.nazwa, plik = k.plik, wej = 0.05 })
+		k.do_, k.wyj = DOGRYWKA_NAGR - 0.20, 0.08
+	end
+	local bram = #kawalki
 	tor(atak .. wynik, 0)
-	if atak == "lew" and gol and maS then -- najrzadszy strzał gry: po przebiciu obrony milknie wszystko, także trybuny, i dopiero wtedy wybucha gwiazda
-		local cicho, bum = gra(KR) + 0.10, gra(U2)
-		kawalki[#kawalki].sily = { { bum - 0.12, 1.25 } }
-		if maB then kawalki[1].sily = { { cicho, 0.12 }, { bum - 0.05, 0.75 } } end
-		cisza = { cicho, bum }
+	local ciche = CISZE[atak] and CISZE[atak][if gol then "Gol" else "Obrona"]
+	if ciche and maS then
+		cisza = {}
+		local koniec, silaB = 0, {}
+		for _, c in ciche do
+			koniec = gra(c[2])
+			table.insert(cisza, { gra(c[1]), koniec })
+			table.insert(silaB, { gra(c[1]), c[3] })
+			table.insert(silaB, { koniec - 0.05, if gol and c[1] > 10 then 0.75 else 1 }) -- po wielkiej chwili bramkarz zostaje trochę w tle
+		end
+		if gol then kawalki[#kawalki].sily = { { koniec - 0.12, 1.25 } } end
+		for i = 1, bram do kawalki[i].sily = silaB end
 	end
 	local kop, reka = tempo.LOT[1], tempo.LOT[2]
 	if not maS then -- strzelec bez własnego toru
@@ -276,7 +350,7 @@ local function odtwarzacz(nazwa, numer, plik)
 	return { a = g, bilet = 0, plik = plik }
 end
 local zrodlo = if NAGRANIE ~= "" then "tory" else "kotki"
-local glosy, drugie = {}, {} -- tory: dwa tory pary i dwa wolne do przejęcia; kotki: kawałki na zmianę; drugie: nowe skille, krótkie dźwięki i pętle trybun
+local glosy, drugie, trzecie = {}, {}, {} -- tory: dwa tory pary i dwa wolne do przejęcia; kotki: kawałki na zmianę; drugie i trzecie: następne skille, krótkie dźwięki i pętle trybun
 for i = 1, 5 do glosy[i] = odtwarzacz("Pojedynek" .. i, if zrodlo == "tory" then NAGRANIE else KOTKI, 1) end
 if NAGRANIE2 ~= "" then
 	for i = 1, 8 do
@@ -284,7 +358,14 @@ if NAGRANIE2 ~= "" then
 		table.insert(glosy, drugie[i])
 	end
 end
+if NAGRANIE3 ~= "" then
+	for i = 1, 6 do
+		trzecie[i] = odtwarzacz("Trzecie" .. i, NAGRANIE3, 3)
+		table.insert(glosy, trzecie[i])
+	end
+end
 local function maDrugie() return drugie[1] ~= nil and drugie[1].a.IsReady end
+local function maTrzecie() return trzecie[1] ~= nil and trzecie[1].a.IsReady end
 if zrodlo == "tory" then
 	task.delay(20, function() -- nagranie się nie wczytało (np. czeka na moderację): poprzednie
 		if glosy[1].a.IsReady then return end
@@ -332,10 +413,10 @@ local function wolny(plik) -- odtwarzacz tego nagrania, który nic nie robi; naj
 	end
 	return o
 end
--- krótki dźwięk z drugiego nagrania; false: nie ma go, trzeba zagrać zastępczy. sila 1 = tak głośno jak najmocniejsze uderzenia w pojedynku
+-- krótki dźwięk z drugiego albo trzeciego nagrania; false: nie ma go, trzeba zagrać zastępczy. sila 1 = tak głośno jak najmocniejsze uderzenia w pojedynku
 local function krotki(nazwa, sila, szybkosc, za)
-	local t = TORY2[nazwa]
-	local o = if t then wolny(2) else nil
+	local t = TORY2[nazwa] or TORY3[nazwa]
+	local o = if t then wolny(if TORY2[nazwa] then 2 else 3) else nil
 	if not o then return false end
 	szybkosc, za = szybkosc or 1, za or 0
 	o.bilet += 1
@@ -350,7 +431,7 @@ local function krotki(nazwa, sila, szybkosc, za)
 end
 local function przycisz(czas, tylko, za) -- wszystko, co jeszcze wybrzmiewa z kapsuły, notatnika i trybun (albo tylko nazwy zaczynające się od `tylko`); za: za ile sekund zacząć
 	local lista = {}
-	for _, o in drugie do if o.krotki and (not tylko or o.krotki:sub(1, #tylko) == tylko) then table.insert(lista, { o, o.bilet }) end end
+	for _, zestaw in { drugie, trzecie } do for _, o in zestaw do if o.krotki and (not tylko or o.krotki:sub(1, #tylko) == tylko) then table.insert(lista, { o, o.bilet }) end end end
 	if not tylko then
 		for _, nazwa in { "ton", "huk", "swist" } do for _, o in ipairs(PULE[nazwa]) do if o.a.IsPlaying then table.insert(lista, { o, o.bilet }) end end end
 	end
@@ -360,7 +441,7 @@ end
 
 ---------------------------------------------------------------- granie
 local kawalki, stuki, teraz, ruch, stoi, przejecie = nil, nil, 0, 0, false, 0
-local cisza = nil -- { od, do } w czasie gry: wtedy trybuny milczą (przed supernową)
+local cisza = nil -- lista { od, do } w czasie gry: wtedy trybuny milczą (CISZE)
 local cichoDo = 0 -- do tej chwili (os.clock) trybuny milczą: mrok przed MYTHIC
 local rozruch = 0.16 -- tyle przed czasem trzeba zaplanować start, żeby odtwarzacz ruszył punktualnie; na wolnym telefonie rośnie samo
 local LUZ = 0.12 -- o tyle dźwięk może się rozejść ze sceną, zanim przejmie go drugi odtwarzacz
@@ -375,21 +456,25 @@ local function ruszaj(k, g, za) -- wolny odtwarzacz staje tam, gdzie tor będzie
 	o.a:Play(SoundService:GetMixerTime() + za)
 	return o
 end
-function D.przygotuj(atak, obrona, gol, tempo, za) -- za: za ile sekund ruszy scena; podane z góry daje wolnemu telefonowi czas na start odtwarzaczy
-	D.cisza()
-	kawalki, stuki, cisza = D.plan(atak, obrona, gol, tempo, if glosy[1].a.IsReady then zrodlo else "wbudowane", maDrugie())
-	teraz, ruch, stoi, przejecie = -0.001, os.clock(), false, 0
-	if not za or za < 0.05 then return end
-	for _, k in kawalki do
-		if k.od > 0.05 then continue end
-		k.o = ruszaj(k, k.od - za, za)
-		if k.o then k.o.luz, k.o.a.Volume = LUZ, k.sila or SILA end
-	end
+local function cichoTeraz(g) -- → nil albo koniec ciszy, która właśnie trwa
+	for _, c in if kawalki and cisza then cisza else {} do if g >= c[1] and g < c[2] then return c[2] end end
+	return nil
 end
 local function silaTeraz(k, g) -- głośność kawałka w chwili g
 	local m = 1
 	for _, x in k.sily or {} do if g >= x[1] then m = x[2] end end
 	return (k.sila or SILA) * m
+end
+function D.przygotuj(atak, obrona, gol, tempo, za) -- za: za ile sekund ruszy scena; podane z góry daje wolnemu telefonowi czas na start odtwarzaczy
+	D.cisza()
+	kawalki, stuki, cisza = D.plan(atak, obrona, gol, tempo, if glosy[1].a.IsReady then zrodlo else "wbudowane", maDrugie(), maTrzecie())
+	teraz, ruch, stoi, przejecie = -0.001, os.clock(), false, 0
+	if not za or za < 0.05 then return end
+	for _, k in kawalki do
+		if k.od > 0.05 then continue end
+		k.o = ruszaj(k, k.od - za, za)
+		if k.o then k.o.luz, k.o.a.Volume = LUZ, silaTeraz(k, 0) end
+	end
 end
 function D.graj(g)
 	if not kawalki then return end
@@ -426,7 +511,7 @@ function D.graj(g)
 			k.o = ruszaj(k, g, if wraca then 0 else rozruch)
 			if k.o then
 				k.o.luz = if wraca then 0.25 else LUZ
-				if g < k.od + 0.1 and not k.wej then k.o.a.Volume = SILA -- tor zaczyna się ciszą
+				if g < k.od + 0.1 and not k.wej then k.o.a.Volume = sila -- tor zaczyna się ciszą
 				else glosnosc(k.o, sila, k.wej or 0.05, if wraca then 0.04 else rozruch) end
 			end
 			k.gra = sila
@@ -527,24 +612,37 @@ local function awans(k, za, ile) -- ile: o ile ciszej (notatnik)
 	if k >= 4 then zagraj("ton", 0.6 * s, 0.5 * r, 0, nil, za + 0.15) end
 	if k >= 4 then zagraj("huk", 0.07 * k * ile, 1.5 - 0.1 * k, 0.04, 0.5, za + 0.15) end
 end
-local function legenda(za) -- szósta klasa
-	if krotki("mythic", 1.12, 1, za) then return end
-	zagraj("kop", 5, 0.75, 0, nil, za)
-	zagraj("huk", 0.65, 0.55, 0.04, 2.2, za)
-	nuty(0.40, 0.012, za, { 0.667, 1.335, 2, 2.67 })
-	task.delay(za + 0.7, nuty, 0.18, 0.11, 0, { 5.34, 4, 3.36, 4, 5.34, 4 })
+local iskry = 0 -- numer ostatniej zastępczej fanfary: jej iskry nie grają, gdy zaczęło się już coś następnego
+local function legenda(za, m) -- szósta klasa; m: wysokość zastępczych dźwięków, gdy udają siódmą albo ósmą
+	m = m or 1
+	if m == 1 and krotki("mythic", 1.12, 1, za) then return end
+	zagraj("kop", 5, 0.75 * m, 0, nil, za)
+	zagraj("huk", 0.65, 0.55 * m, 0.04, 2.2, za)
+	nuty(0.40, 0.012, za, { 0.667 * m, 1.335 * m, 2 * m, 2.67 * m })
+	iskry += 1
+	local moje = iskry
+	task.delay(za + 0.7, function() if iskry == moje then nuty(0.18, 0.11, 0, { 5.34, 4, 3.36, 4, 5.34, 4 }) end end)
 end
 
--- DIVINE i SECRET (7 i 8) nie mają własnych nagrań: DIVINE to ta sama fanfara wyżej, z dzwoneczkami w górę, SECRET niżej, z ciężkim uderzeniem i nutami w dół
+-- DIVINE (7): figura oktawę wyżej, anielski chór i fanfara słońca. SECRET (8): figura wspak i w dół, serce, niski chór, i dopiero po 1,5 s jasny powrót.
+-- Bez trzeciego nagrania: DIVINE to fanfara MYTHIC wyżej, z dzwoneczkami w górę, a SECRET niżej, z ciężkim uderzeniem i nutami w dół
 local function boska(za)
-	if not krotki("mythic", 0.95, 1.26, za) then legenda(za) end
+	if krotki("divine", 1.15, 1, za) then return end
+	if not krotki("mythic", 0.95, 1.26, za) then return legenda(za, 1.26) end
 	nuty(0.26, 0.07, za + 0.10, { 2, 2.52, 3, 4, 5.04 })
 end
 local function tajna(za)
-	zagraj("huk", 0.60, 0.50, 0.04, 2.4, za)
-	if not krotki("mythic", 1.12, 0.80, za) then legenda(za) end
-	krotki("lomot3", 0.75, 0.84, za)
+	if krotki("secret", 1.2, 1, za) then return end
+	if not krotki("mythic", 0.80, 0.80, za) then return legenda(za, 0.80) end
+	zagraj("huk", 0.35, 0.50, 0.04, 2.4, za)
+	krotki("lomot3", 0.45, 0.84, za)
 	nuty(0.24, 0.10, za + 0.16, { 4, 3, 2, 1.5, 1 })
+end
+local function swit(za) -- przed DIVINE (0,78 s): z każdym klockiem kolumny nuta wyżej
+	iskry += 1
+	if krotki("swit", 0.75, 1, za) then return end
+	zagraj("swist", 1.6, 1.2, 0.5, 0.7, za)
+	for i, x in { 1, 1.5, 2, 3, 4 } do zagraj("ton", 0.14 + 0.03 * i, 1.335 * x, 0, 0.07, za + 0.05 + 0.12 * i) end
 end
 
 ---------------------------------------------------------------- kapsuła: nazwy i liczby daje Otwieranie.luau (o.CH.dzwieki)
@@ -557,10 +655,45 @@ local POCZATEK = { -- bramkarz i piłka, zanim zacznie się kapsuła: { co, sił
 	odbicie = { { "kop", 1.5, 1.35 }, { "krok", 1.0, 0.8, 0, 0.12 } },
 	ladowanie = { { "kop", 2.2, 0.95 }, { "krok", 1.6, 0.7, 0, 0.14 } },
 }
+-- popisy zwierzaków: nazwa gestu z tabeli POPIS w Otwieranie.luau → { nagranie, siła, szybkość }, a potem dźwięki wbudowane { co, siła, szybkość, od, długość, za ile }.
+-- `sam`: wbudowane grają tylko wtedy, gdy nagrania nie ma
+local POPISY = {
+	tupie = { "tupie", 0.75, 1, sam = true, { "kop", 4.5, 0.62 }, { "huk", 0.20, 1.1, 0.04, 0.3 } }, -- mamut i trex: ziemia drży
+	ryk = { "ryk", 0.85, 1, sam = true, { "huk", 0.45, 0.75, 0.04, 0.8 }, { "swist", 4, 0.5, 0.5, 0.7 } },
+	trabi = { "trabi", 0.75, 1, sam = true, { "ton", 0.30, 1.0, 0, 0.16 }, { "ton", 0.34, 1.5, 0, 0.30, 0.14 } },
+	macha = { "macha", 0.60, 1, sam = true, { "swist", 1.4, 1.5, 0.5, 0.14 } },
+	plusk = { "plusk", 0.70, 1, sam = true, { "woda", 0.6, 1.3, 0, 0.6 } },
+	glitch = { "glitch", 0.50, 1, sam = true, { "ton", 0.16, 3.2, 0, 0.04 }, { "ton", 0.16, 2.1, 0, 0.04, 0.05 } },
+	klapie = { "laduje", 0.45, 1.05, { "krok", 1.8, 0.6, 0, 0.14, 0.03 } }, -- mors na brzuch
+	laduje = { "laduje", 0.36, 1.2, { "kop", 1.6, 1.0 } },
+	skok = { { "skok", 0.8, 1.05, 0, 0.25 } },
+	wyskok = { "plusk", 0.45, 1.35, { "skok", 0.7, 1.2, 0, 0.25 } },
+	stopien = { { "ton", 0.26, 1.5, 0, 0.14 }, { "krok", 0.9, 1.6, 0, 0.06 } },
+	piers = { { "krok", 2.0, 0.55, 0, 0.12 }, { "kop", 1.6, 0.8 } }, -- yeti bije się w pierś
+	kly = { { "ton", 0.22, 2.52 } }, blysk = { { "ton", 0.22, 3.0 }, { "ton", 0.22, 4.0, 0, nil, 0.06 } }, rog = { { "ton", 0.24, 2.0 }, { "ton", 0.24, 3.0, 0, nil, 0.07 }, { "ton", 0.24, 4.0, 0, nil, 0.14 } },
+	snieg = { { "krok", 1.0, 1.9, 0, 0.08 }, { "krok", 0.9, 2.1, 0.6, 0.08, 0.09 }, { "krok", 0.7, 2.3, 1.2, 0.08, 0.18 } },
+	runo = { { "krok", 1.1, 1.3, 0, 0.09 }, { "krok", 1.0, 1.4, 0.6, 0.09, 0.09 }, { "krok", 0.8, 1.5, 1.2, 0.09, 0.18 } },
+	biegnie = { { "krok", 0.9, 2.0, 0, 0.05 }, { "krok", 0.9, 2.1, 0.6, 0.05, 0.10 }, { "krok", 0.9, 2.2, 1.2, 0.05, 0.20 }, { "krok", 0.9, 2.3, 1.8, 0.05, 0.30 } },
+	hamuje = { { "swist", 1.2, 2.6, 0.5, 0.12 }, { "krok", 1.3, 1.1, 0, 0.10 } }, uszy = { { "krok", 0.6, 2.4, 0, 0.04 }, { "krok", 0.6, 2.4, 0.6, 0.04, 0.07 }, { "krok", 0.6, 2.4, 1.2, 0.04, 0.14 } },
+	taniec = { { "ton", 0.20, 1.5, 0, 0.09 }, { "ton", 0.20, 2.0, 0, 0.09, 0.12 }, { "krok", 0.9, 1.6, 0, 0.06 } }, obrot = { { "swist", 1.6, 1.9, 0.5, 0.3 } },
+	czai = { { "swist", 0.8, 0.9, 0.5, 0.25 } }, kopyto = { { "krok", 1.6, 1.0, 0, 0.08 }, { "krok", 1.6, 0.95, 0.6, 0.08, 0.13 } }, taran = { { "swist", 1.8, 2.0, 0.5, 0.18 } }, stop = { { "kop", 4.0, 0.85 }, { "krok", 1.8, 0.7, 0, 0.14 } },
+	wdech = { "wdech", 0.45, 0.8, sam = true, { "swist", 1.2, 1.3, 0.5, 0.25 } }, deba = { { "swist", 1.2, 1.2, 0.5, 0.25 } },
+	glowa = { { "skok", 0.5, 0.9, 0, 0.14 }, { "ton", 0.16, 1.26, 0, 0.08 } }, meander = { { "ton", 0.20, 2.0 }, { "ton", 0.20, 2.52, 0, nil, 0.07 }, { "ton", 0.20, 3.0, 0, nil, 0.14 }, { "ton", 0.20, 4.0, 0, nil, 0.21 } },
+}
+local wdechOd = -9 -- lewek bierze przed rykiem wdech, a trex nie: ten sam „ryk” gra wtedy wyżej
 function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielkości; za: za ile sekund ma zabrzmieć
 	za = za or 0
 	if POCZATEK[co] then
 		for _, d in POCZATEK[co] do zagraj(d[1], d[2], d[3], d[4], d[5], za + (d[6] or 0)) end
+		return
+	end
+	if co == "popis" then
+		local d = POPISY[ile]
+		if not d then return end
+		local maly = ile == "ryk" and os.clock() - wdechOd < 1
+		if ile == "wdech" then wdechOd = os.clock() end
+		local nagrany = type(d[1]) == "string" and krotki(d[1], d[2] * (if maly then 0.75 else 1), d[3] * (if maly then 1.45 else 1), za)
+		for _, x in d do if type(x) == "table" and not (nagrany and d.sam) then zagraj(x[1], x[2], x[3] * (if maly then 1.4 else 1), x[4], x[5], za + (x[6] or 0)) end end
 		return
 	end
 	local n = math.floor(tonumber(ile) or 1)
@@ -581,18 +714,20 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 		if n >= 8 then tajna(za) elseif n == 7 then boska(za) elseif klasa == 6 then legenda(za) elseif klasa > 1 then awans(klasa, za, 1) end
 	elseif co == "mrok" then -- przed MYTHIC i SECRET wszystko milknie, trybuny też, a z ciszy narasta pomruk (0,81 s)
 		przycisz(0.12)
+		iskry += 1
 		cichoDo = os.clock() + za + 0.8
 		if not krotki("mrok", 0.8, 1, za) then
 			zagraj("swist", 5, 0.6, 0.5, 0.76, za)
 			for i = 1, 5 do zagraj("krok", 0.7 + 0.35 * i, 0.5 + 0.05 * i, 0.6 * (i % 4), 0.12, za + 0.15 * i) end
 		end
-	elseif co == "swit" then -- przed DIVINE: z każdym klockiem kolumny nuta wyżej
-		zagraj("swist", 1.6, 1.2, 0.5, 0.7, za)
-		for i, x in { 1, 1.26, 1.5, 2, 2.52, 3, 4 } do zagraj("ton", 0.12 + 0.025 * i, 1.335 * x, 0, 0.14, za + 0.10 * i) end
+	elseif co == "swit" then -- przed DIVINE: fanfara MYTHIC cichnie i coś jeszcze się wspina
+		przycisz(0.25)
+		swit(za)
 	elseif co == "tasma" then -- jedno tyknięcie przesuwającej się taśmy
 		zagraj("ton", 0.22 + 0.10 * (u or 0), 1.5 * 2 ^ (u or 0.7), 0, 0.05, za)
 	elseif co == "wynik" then -- bańka pęka; fanfara rusza dopiero z lądowaniem zwierzaka, więc go nie zagłusza
 		zagraj("skok", 0.9, 1.6, 0, 0.12, za)
+		if n >= 7 and krotki("wynik" .. math.min(n, 8), 0.70, 1, za + 0.27) then return end
 		if not krotki("wynik" .. klasa, 0.40 + 0.06 * klasa, 1, za + 0.27) then nuty(0.34 + 0.04 * klasa, 0.085, za + 0.27, { 1.335, 2, 2.67, 3.36, 4, 5.34 }, math.min(6, klasa + 1)) end
 		if n >= 7 then nuty(0.20, 0.07, za + 0.45, if n == 7 then { 4, 5.04, 6 } else { 1, 1.5, 2, 3 }) end
 	elseif co == "nadyma" then -- SMALL wciąga powietrze, coraz wyżej (0,42 s)
@@ -603,7 +738,8 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 		zagraj("skok", 0.8, 1.9, 0, 0.14, za)
 		for i, x in { 2.8, 2.4, 2.05, 1.75 } do zagraj("ton", 0.22 - 0.03 * i, x, 0, 0.05, za + 0.05 + 0.055 * i) end
 	elseif co == "laduje" then -- im rzadszy, tym cięższy
-		local nagrany = krotki("laduje", 0.36 + 0.08 * klasa, 1.12 - 0.04 * klasa, za)
+		przycisz(0.3, if n == 8 then "secret" else "divine") -- ogon fanfary ustępuje miejsca lądowaniu
+		local nagrany = krotki("laduje", if n > 6 then 0.70 else 0.36 + 0.08 * klasa, 1.12 - 0.04 * klasa, za)
 		zagraj("kop", (3.2 + 0.7 * klasa) * (if nagrany then 0.5 else 1), 1.15 - 0.06 * klasa, 0, nil, za)
 		if klasa >= 3 then zagraj("huk", 0.05 * klasa, 2.0 - 0.15 * klasa, 0.04, 0.2 + 0.05 * klasa, za) end
 		if not nagrany then zagraj("krok", 1.6 + 0.2 * klasa, 0.7, 0, 0.14, za) end
@@ -617,7 +753,7 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 			zagraj("ton", 0.30, 1.335 * 1.19 ^ szcz, 0, 0.10, za)
 		end
 	elseif co == "lomot" then -- spada całym ciężarem i pada nazwa: uderzenie coraz niżej, akord coraz wyżej
-		if not krotki("lomot" .. nr, 0.66 + 0.10 * nr, if szcz > 3 then 1.08 - 0.09 * (szcz - 3) else 1, za) then
+		if not krotki("lomot" .. nr, if szcz == 6 then 0.80 else 0.66 + 0.10 * nr, if szcz > 3 then 1.08 - 0.09 * (szcz - 3) else 1, za) then
 			zagraj("kop", 6.5, 1.0 - 0.09 * szcz, 0, nil, za)
 			zagraj("huk", 0.22 + 0.10 * nr, 1.45 - 0.16 * szcz, 0.04, 0.3 + 0.2 * szcz, za)
 		end
@@ -625,7 +761,7 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 		for i, x in { 1, 1.26, 1.5, 2 } do if i <= 2 + szcz // 2 then zagraj("ton", 0.15 + 0.02 * szcz, 1.335 * w * x, 0, nil, za + 0.03 + 0.045 * (i - 1)) end end
 		if szcz == 4 then for i = 1, 3 do zagraj("krok", 2.2 - 0.4 * i, 0.55, 0.6 * i, 0.14, za + 0.07 * i) end -- TITANIC: pęka ziemia
 		elseif szcz == 5 then nuty(0.15, 0.06, za + 0.25, { 4, 5.04, 6, 8 }) -- GALACTIC: gwiazdy
-		elseif szcz == 6 then krotki("mythic", 0.85, 1.12, za + 0.05) end -- INFINITE: największy finał kapsuły
+		elseif szcz == 6 then krotki("mythic", 0.68, 1.12, za + 0.05) end -- INFINITE: największy finał kapsuły
 	elseif co == "wariant" then -- fala koloru; ile: 1 gold, 2 rainbow, 3 diamond, 4 emerald, 5 ruby
 		local moc = math.clamp(n, 1, 5)
 		if not krotki("wariant", 0.52 + 0.03 * moc, 0.94 + 0.03 * moc, za) then nuty(0.24, 0.045, za, { 1.5, 2, 2.52, 3, 4, 5.04 }) end
@@ -638,17 +774,18 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 	end
 end
 
----------------------------------------------------------------- notatnik; klasa 1–6 = rzadkość skilla (przy kartce: barwa tej kartki)
+---------------------------------------------------------------- notatnik; klasa 1–8 = rzadkość skilla (przy kartce: barwa tej kartki)
 -- D.notatnik(co, klasa, i); woła Interfejs/Ksiega.luau, każde dokładnie w chwili, w której to widać. Kolejno:
 --   początek "budzi" | "skok" | "lapie" | "otwiera"; bęben "kartka" (szelest) | "barwa" (nuta, gdy zmienia się światło; i = 0: wspinaczka) | "staje";
---   "waha" (kartka drży w pół drogi; klasa: szczebel, z którego się wyrywa) | "cisza" (świat gaśnie) | "peka" (MYTHIC: złoto pęka i z ciszy narasta pomruk);
---   strzał "wciaga" | "wybuch" | "godlo" (kostki zderzają się w godło) | "baner" | "litera" | "korona" (MYTHIC: tabliczka siada na banerze);
+--   "waha" (kartka drży w pół drogi; klasa: szczebel, z którego się wyrywa) | "cisza" (świat gaśnie) | "peka" (6: złoto pęka i z ciszy narasta pomruk; 7: czerwień pęka i wspina się świt);
+--   strzał "wciaga" | "wybuch" | "godlo" (kostki zderzają się w godło) | "baner" | "litera" | "korona" (od MYTHIC: tabliczka siada na banerze);
+--   SECRET (klasa zawsze 8): "rysa" (i 1–3) | "rozpad" | "wstecz" (i 1–15: strony lecą wstecz, 2 s) | "pytajnik" (i 1–3) | "zbiera" | "znak" (i 1–4), "cisza" po kartkach i przed wybuchem
 --   finał "liczba" | "zarowki" | "final" | "ziemia" (i: która fala kostek); "zamyka"
 -- Napięcie rośnie wysokością i gęstością, a nie głośnością: szybkie kartki ledwo szeleszczą, dopiero wspinaczka śpiewa tą samą figurą co kapsuła, a przed wybuchem jest cisza.
 -- Rzadszy skill brzmi bogaciej (więcej nut, głębszy wybuch), a tylko trochę głośniej. Naraz słychać najwyżej sześć dźwięków.
-local NUTA_KLASY = { 1, 1.125, 1.26, 1.5, 1.68, 2 } -- każda rzadkość ma swoją nutę: światło i dźwięk wspinają się razem
+local NUTA_KLASY = { 1, 1.125, 1.26, 1.5, 1.68, 2, 2.25, 2.52 } -- każda rzadkość ma swoją nutę: światło i dźwięk wspinają się razem
 local ZNAKI = { 1, 1.26, 1.5, 2 }
-local DO_WYBUCHU = { 0.26, 0.30, 0.36, 0.42, 0.50, 0.74 } -- od prawdziwej barwy do wybuchu (FINAL.cisza w Notatnik.luau); „cisza” przychodzi 0,08 s po barwie
+local DO_WYBUCHU = { 0.26, 0.30, 0.36, 0.42, 0.50, 0.74, 0.80, 0.62 } -- od prawdziwej barwy do wybuchu (FINAL.cisza w Notatnik.luau); „cisza” przychodzi 0,08 s po barwie
 local tykOd, nutaOd = 0, 0
 local STALE = { -- { co, siła, szybkość, od, długość, za ile }
 	budzi = { { "krok", 0.8, 1.9, 0, 0.05 }, { "krok", 0.9, 2.1, 0.6, 0.05, 0.06 }, { "krok", 1.0, 2.3, 1.2, 0.05, 0.12 } }, -- drży pod pachą
@@ -658,8 +795,15 @@ local STALE = { -- { co, siła, szybkość, od, długość, za ile }
 	wciaga = { { "swist", 1.8, 2.8, 0.5, 0.13 } }, -- literki wpadają do książki; milknie przed wybuchem
 	zamyka = { { "kop", 2.0, 1.7 }, { "krok", 1.2, 1.0, 0, 0.09 }, { "ton", 0.18, 1.88, 0, 0.10, 0.16 }, { "ton", 0.18, 2.52, 0, 0.12, 0.26 } }, -- klap i światło wpada w kotka
 }
+local function staje6() -- bęben stanął na MYTHIC
+	zagraj("kop", 5, 1.35)
+	zagraj("huk", 0.5, 1.0, 0.04, 0.5)
+	if not krotki("awans5", 1, 1.335) then nuty(0.45, 0.05, 0, { 2.67, 4, 5.34 }) end
+end
 function D.notatnik(co, klasa, i)
-	klasa = math.clamp(math.floor(tonumber(klasa) or 1), 1, 6)
+	klasa = math.clamp(math.floor(tonumber(klasa) or 1), 1, 8)
+	local do6 = math.min(klasa, 6) -- głośności i ciężar rosną do MYTHIC; wyżej różni się już sam dźwięk
+	i = i or 0
 	if STALE[co] then
 		for _, x in STALE[co] do zagraj(x[1], x[2], x[3], x[4], x[5], x[6]) end
 	elseif co == "kartka" then -- i: która kartka; sam szelest
@@ -671,8 +815,10 @@ function D.notatnik(co, klasa, i)
 		nutaOd = os.clock()
 		if i > 0 then
 			zagraj("ton", 0.09 + 0.010 * math.min(i, 7), 0.95 * NUTA_KLASY[klasa], 0, 0.07)
-		elseif klasa == 1 or klasa == 6 then
-			zagraj("ton", 0.24 + 0.035 * klasa, 1.9 * NUTA_KLASY[klasa], 0, 0.16)
+		elseif klasa == 6 then
+			staje6() -- szósty szczebel w drodze do DIVINE brzmi dokładnie jak MYTHIC: nie wiadomo, że to nie koniec
+		elseif klasa == 1 or klasa > 6 then
+			zagraj("ton", 0.24 + 0.035 * do6, 1.9 * NUTA_KLASY[klasa], 0, 0.16)
 		else
 			awans(klasa, 0, 0.75)
 		end
@@ -682,15 +828,55 @@ function D.notatnik(co, klasa, i)
 			zagraj("ton", 0.07 + 0.02 * i, 0.95 * NUTA_KLASY[klasa] * (1 + 0.012 * i), 0, 0.05, s)
 		end
 	elseif co == "staje" then -- bęben stanął na prawdziwej rzadkości
+		if klasa == 8 then -- wszystkie znaki wiszą w ciszy: jedno uderzenie serca
+			if not krotki("serce", 0.9) then
+				zagraj("kop", 3.5, 0.6)
+				zagraj("kop", 3, 0.68, 0, nil, 0.21)
+			end
+			return
+		end
+		if klasa == 6 then return staje6() end
 		zagraj("kop", 5, 1.35)
 		if klasa == 1 then zagraj("ton", 0.34, 1.9, 0, 0.14)
 		elseif klasa < 6 then awans(klasa, 0, 1)
 		else
-			zagraj("huk", 0.5, 1.0, 0.04, 0.5)
-			if not krotki("awans5", 1, 1.335) then nuty(0.45, 0.05, 0, { 2.67, 4, 5.34 }) end
+			zagraj("huk", 0.5, 0.9, 0.04, 0.5)
+			if not krotki("awans7", 1) then nuty(0.45, 0.05, 0, { 3, 4, 5.34, 6 }) end
 		end
 	elseif co == "cisza" then -- „DAA” jeszcze wybrzmiewa, a ostatnie 0,05 s przed wybuchem nie gra nic
 		przycisz(0.12, nil, DO_WYBUCHU[klasa] - 0.25)
+	elseif co == "peka" and klasa >= 7 then
+		przycisz(0.30) -- figura szóstego szczebla zdąży wybrzmieć
+		zagraj("kop", 4, 1.4)
+		swit(0)
+	elseif co == "rysa" then -- coś jest nie tak: baner pęka, za każdym razem wyżej
+		if not krotki("rysa", 0.55 + 0.10 * i, 0.84 + 0.12 * i) then
+			zagraj("krok", 2.2, 1.5 + 0.2 * i, 0.6 * (i % 4), 0.08)
+			zagraj("ton", 0.30, 1.89 * 1.12 ^ i, 0, 0.12)
+		end
+	elseif co == "rozpad" then -- zwykły wynik przestaje istnieć, a z nim jego muzyka
+		przycisz(0.05)
+		if not krotki("rozpad", 1) then
+			zagraj("huk", 0.6, 0.8, 0.04, 1.2)
+			zagraj("kop", 5, 0.8)
+			nuty(0.26, 0.07, 0.05, { 4, 3, 2.24, 1.5, 1 })
+		end
+	elseif co == "wstecz" then -- czas się cofa: jeden długi, wspinający się dźwięk na wszystkie kartki i szelest każdej
+		if i == 1 and not krotki("wstecz", 0.75) then zagraj("swist", 3, 0.5, 0.2, 1.9) end
+		zagraj("krok", 0.9 + 0.03 * i, 2.3 - 0.06 * i, 0.6 * (i % 4), 0.05)
+	elseif co == "pytajnik" then -- trzy złote „?”: nuty, które się nie rozwiązują
+		if not krotki("pytajnik", 0.65, 1.19 ^ (i - 1)) then
+			zagraj("ton", 0.34, 1.335 * 1.19 ^ (i - 1))
+			zagraj("krok", 1.6, 0.9, 0, 0.1)
+		end
+	elseif co == "zbiera" then
+		if not krotki("zbiera", 0.7) then zagraj("swist", 2.4, 1.6, 0.5, 0.36) end
+	elseif co == "znak" then -- znak nazwy staje na środku: kocioł i misa, z każdym znakiem wyżej
+		if not krotki("znak", 0.75 + 0.06 * i, ({ 0.75, 0.84, 1, 1.125 })[math.clamp(i, 1, 4)]) then
+			zagraj("kop", 5 + 0.5 * i, 0.7 + 0.05 * i)
+			zagraj("huk", 0.16 + 0.05 * i, 1.2, 0.04, 0.3)
+			zagraj("ton", 0.40, 0.75 * ZNAKI[math.clamp(i, 1, 4)])
+		end
 	elseif co == "peka" then
 		przycisz(0.05)
 		zagraj("kop", 4, 1.1)
@@ -699,40 +885,42 @@ function D.notatnik(co, klasa, i)
 			zagraj("swist", 5, 0.6, 0.5, 0.78, 0.05)
 		end
 	elseif co == "godlo" then
-		if not krotki("godlo", 0.34 + 0.07 * klasa, 1.12 - 0.04 * klasa) then
+		if not krotki("godlo", if klasa > 6 then 0.50 else 0.34 + 0.07 * do6, 1.12 - 0.04 * klasa) then
 			for i, s in { 0, 0.035, 0.075 } do zagraj("krok", 1.1 + 0.4 * i, 1.6 - 0.2 * i, 0.6 * (i % 4), 0.08, s) end
-			zagraj("kop", 3 + 0.4 * klasa, 1.2, 0, nil, 0.075)
+			zagraj("kop", 3 + 0.4 * do6, 1.2, 0, nil, 0.075)
 		end
 	elseif co == "korona" then
-		if not krotki("korona", 0.85) then
+		if not krotki("korona", 0.85, if klasa == 7 then 1.19 elseif klasa == 8 then 0.84 else 1) then
 			zagraj("kop", 6, 0.85)
 			nuty(0.35, 0.05, 0, { 2, 3, 4 })
 		end
 	elseif co == "ziemia" then
-		zagraj("krok", 1.3 + 0.15 * klasa, 1.0 - 0.05 * math.min(i or 1, 6), 0.6 * ((i or 1) % 4), 0.12)
-		zagraj("kop", 1.4 + 0.35 * klasa, 1.35 - 0.06 * math.min(i or 1, 6))
+		zagraj("krok", 1.3 + 0.15 * do6, 1.0 - 0.05 * math.min(i, 6), 0.6 * (i % 4), 0.12)
+		zagraj("kop", 1.4 + 0.35 * do6, 1.35 - 0.06 * math.min(i, 6))
 	elseif co == "wybuch" then
-		if klasa == 6 then legenda(0)
+		if klasa == 8 then tajna(0)
+		elseif klasa == 7 then boska(0)
+		elseif klasa == 6 then legenda(0)
 		else
 			zagraj("huk", 0.24 + 0.025 * klasa, 2.1 - 0.22 * klasa, 0.04, 0.30 + 0.10 * klasa)
 			zagraj("kop", 6, 1.05)
 			zagraj("swist", 5, 2.3, 0.5, 0.24) -- baner spada, a litery przelatują obok kamery; przy MYTHIC spada dopiero po 1,95 s
 		end
 	elseif co == "baner" then -- klocek uderza
-		zagraj("kop", 4.5 + 0.3 * klasa, 0.95 - 0.04 * klasa)
+		zagraj("kop", 4.5 + 0.3 * do6, 0.95 - 0.04 * do6)
 		zagraj("krok", 1.8, 0.7, 0, 0.12)
 	elseif co == "litera" then -- i-ty znak wbija się w baner: nuta wyżej i stuk, ostatni najmocniej
-		zagraj("ton", 0.36 + 0.02 * klasa, 1.12 * ZNAKI[math.clamp(i, 1, 4)], 0, 0.22)
+		zagraj("ton", 0.36 + 0.02 * do6, 1.12 * ZNAKI[math.clamp(i, 1, 4)], 0, 0.22)
 		zagraj("krok", 1.9, 1.15 + 0.08 * i, 0.6 * (i % 4), 0.09)
-		if i == 4 then zagraj("kop", 3.0 + 0.4 * klasa, 1.25) end
+		if i == 4 then zagraj("kop", 3.0 + 0.4 * do6, 1.25) end
 	elseif co == "liczba" then -- i: 0–1, jak blisko pełnej liczby
 		zagraj("ton", 0.07 + 0.06 * i, 2.0 + 0.9 * i, 0, 0.04)
 	elseif co == "zarowki" then -- mrugnięcie wszystkich naraz; pierwsze ginie w finale, więc gra dopiero od drugiego
 		if i > 1 then zagraj("ton", 0.13, if i == 2 then 2.24 else 2.82, 0, 0.08) end
 	elseif co == "final" then -- pełna liczba: tyle nut, ile wynosi klasa i jedna, od epickich z hukiem
-		local nagrany = krotki("wynik" .. klasa, 0.34 + 0.06 * klasa)
-		if not nagrany then nuty(0.34 + 0.03 * klasa, 0.075, 0, { 1.12, 1.41, 1.68, 2.24, 2.82, 3.36 }, math.min(6, klasa + 1)) end
-		if klasa >= 4 then zagraj("huk", 0.20 + 0.03 * (klasa - 3), 1.3 - 0.1 * (klasa - 4), 0.04, 0.45) end
+		local nagrany = krotki("wynik" .. klasa, 0.34 + 0.06 * do6) or klasa > 6 and krotki("wynik6", 0.70, if klasa == 7 then 1.12 else 0.84)
+		if not nagrany then nuty(0.34 + 0.03 * do6, 0.075, 0, { 1.12, 1.41, 1.68, 2.24, 2.82, 3.36 }, math.min(6, klasa + 1)) end
+		if klasa >= 4 then zagraj("huk", 0.20 + 0.03 * (do6 - 3), 1.3 - 0.1 * (klasa - 4), 0.04, 0.45) end
 		if klasa >= 5 and not nagrany then task.delay(0.55, nuty, 0.16, 0.15, 0, { 3.36, 2.24, 2.82, 3.78, 2.52, 3.36 }) end -- deszcz złota
 	end
 end
@@ -809,7 +997,7 @@ function D.doping(moc, dt)
 		task.delay(0.4, pilnuj)
 	end
 	moc = math.clamp(moc, 0, 1)
-	local ile = if bylDoping < cichoDo or (kawalki and cisza and teraz >= cisza[1] and teraz < cisza[2]) then 0 elseif kawalki then 0.4 else 1
+	local ile = if bylDoping < cichoDo or cichoTeraz(teraz) then 0 elseif kawalki then 0.4 else 1
 	warstwa(GWAR, (0.07 + 0.16 * moc) * ile, dt)
 	warstwa(DOPING, 0.30 * math.clamp((moc - 0.22) / 0.78, 0, 1) ^ 1.2 * ile, dt)
 end
@@ -821,7 +1009,8 @@ function D.trybuny(co, moc)
 		przycisz(0.15, "trybuny")
 	elseif co == "gol" then
 		przycisz(0.1, "trybuny")
-		krotki("trybuny_gol", (0.16 + 0.42 * moc) * ile) -- rzadszy skill, głośniejsza radość; drugi raz, gdy kamera wraca do kotka, moc przychodzi o połowę mniejsza
+		local koniec = cichoTeraz(teraz)
+		krotki("trybuny_gol", (0.16 + 0.42 * moc) * ile, 1, if koniec then koniec - teraz + 0.05 else 0) -- rzadszy skill, głośniejsza radość; drugi raz, gdy kamera wraca do kotka, moc przychodzi o połowę mniejsza
 	elseif co == "jek" then
 		przycisz(0.1, "trybuny")
 		jekOd = t2

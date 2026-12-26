@@ -9,7 +9,7 @@ Wspólne dla graczy na serwerze. Cały świat to jeden korytarz między ścianam
 1. **Rząd sześciu zagród**, obok siebie, w odstępach. Każda ma 34 × 68 studów (od 26.12.2026, wcześniej 34 × 60) i stoi 14 studów dalej od placu niż dawniej, za deptakiem wzdłuż bram, a dziedziniec jest przy nich szerszy od reszty korytarza, żeby zmieściły się największe zwierzaki. Pierwszy gracz dostaje zagrodę na środku, następni coraz dalej od niego.
 2. **Pusty plac** do treningu, tu kotek zaczyna. Po bokach po jednym klombie z kwiatami i ławkami. Drzewa zasłaniały skrajne zagrody, więc od 26.12.2026 ich tam nie ma (uwaga Pawła); wielkie drzewa stoją za murem.
 3. **Trzy sklepy** po bokach wejścia na łąkę (`propozycja` agenta; w ich dawnym miejscu stoją teraz zagrody).
-4. **Sześć pasów z boiskami**: łąka, pustynia, candy, Coral Cove, Volcano Forge, Cosmic Arena. Portali nie ma, przechodzi się po bokach bramki → [[Strefy i bramkarze]]
+4. **Dziewięć pasów z boiskami**: łąka, pustynia, candy, Coral Cove, Volcano Forge, Cosmic Arena, Aurora Glacier, Neon City, Sky Olympus. Portali nie ma, przechodzi się po bokach bramki → [[Strefy i bramkarze]]
 
 **Tabliczka przed zagrodą** ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]]): „PETS 7/12”, a u właściciela pod spodem „E +1” z ceną następnego miejsca. E, X na padzie albo dotyk w kręgu obok kupuje miejsce, a tabliczka podskakuje i strzela kostkami. Przy 20/20 pisze MAX. Tabliczki innych graczy pokazują samo „ile na ile”.
 
@@ -17,9 +17,9 @@ Sklep za Robux nie stoi na placu, otwiera go przycisk SHOP na ekranie → [[Skle
 
 | Sklep | Co daje | Karta |
 |---|---|---|
-| **Buty** (18) | szybkość, od czwartej pary też mnożnik siły | obrazek butów, szybkość `+5%`, siła `x1.05` |
-| **Bramki** (15) | więcej siły za każde kopnięcie | obrazek bramki, `+1 PER KICK` |
-| **Notatniki** (6) | losują skill | obrazek notatnika, szansa na każdy skill w procentach |
+| **Buty** (24) | szybkość, od czwartej pary też mnożnik siły | obrazek butów, szybkość `+5%`, siła `x1.05` |
+| **Bramki** (21) | więcej siły za każde kopnięcie | obrazek bramki, `+1 PER KICK` |
+| **Notatniki** (9) | losują skill | obrazek notatnika, szansa na każdy skill w procentach |
 
 - Podejście do kręgu przed ladą i **E** otwiera okno. Cztery karty na stronę, reszta w dół.
 - Sklep otwiera się od razu na pierwszej rzeczy, na którą gracza stać.

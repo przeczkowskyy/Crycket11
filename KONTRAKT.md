@@ -21,6 +21,7 @@ Każdy strzał ma działać z każdą obroną i z obydwoma wynikami. `Skladanka.
 - Duża rzecz przy bramce staje po stronie, którą zostawia obrona: pyta o `StylObrony.odjazd` (zegar Zero Hour: poniżej 0,5 po prawej, inaczej po lewej).
 - Skill nie ma własnego świata: gra na boisku. Nastrój boiska na czas skilla (`noc` albo `papier`) wybiera pole `nastroj` w `Skille.luau`.
 - Opcjonalnie `Strzal.NITKI = true`: Cardboard Titan zostawia wtedy resztki włóczki.
+- Opcjonalnie (na razie tylko `otchlan`): `Strzal.miejsce(G, kier)` woła się raz, gdy strzał dostaje miejsce na boisku; `Strzal.ujecie(t, kamera, piłka, pół)` może poprawić kamerę na swoją chwilę; `StylAtaku.FINAL` to liczba sekund sceny, o które po golu dłużej trwa naturalne tempo, zanim gra przejdzie do kapsuły (dzień wraca wtedy na `Tempo.DZIEN`).
 
 ## Folder obrony
 - `Obrona.luau` — te same metody co strzał; funkcje modułu `pilka(t, bramkarz)` (od `SM` do `WRACA`, tylko obrona), `lapy(t)`, `nadgarstki(t)`, `tulow(t)`, tabela `BRYLA` (wymiary bryły, wokół której strzał może coś owinąć), `WSTRZASY`.

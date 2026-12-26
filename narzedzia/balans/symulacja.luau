@@ -4,13 +4,13 @@ local K, W = require(RS.Crycket.Katalog), require(RS.Crycket.Wzory)
 local Stan, Akcje = require(SERWER.Stan), require(SERWER.Akcje)
 -- "tempo": kiedy co wypada w jednej grze; "style": porównanie stylów gry; "proby": ile daje trafianie w próby przy bramce
 local TYLKO, LICZBY = "tempo", {}
-for _, a in ARG do if tonumber(a) then table.insert(LICZBY, tonumber(a)) else TYLKO = a end end
-local ILE = assert(({ tempo = { 60, 42 }, style = { 15, 12 }, proby = { 12, 30 } })[TYLKO], "tryb: tempo, style albo proby") -- ile gier i godzin mieści się w minucie
+for _, a in ARG do if tonumber(a) then table.insert(LICZBY, tonumber(a)) elseif a ~= "ruletka" then TYLKO = a end end -- „ruletka” gdziekolwiek: w trzech ostatnich krainach gracz jej używa
+local ILE = assert(({ tempo = { 60, 110 }, style = { 15, 12 }, proby = { 12, 30 } })[TYLKO], "tryb: tempo, style albo proby") -- ile gier i godzin mieści się w minucie
 local ZIARNA, GODZIN = LICZBY[1] or ILE[1], LICZBY[2] or ILE[2]
 
 ---------------------------------------------------------------- założenia o graczu
 local STRZAL, KAPSULA, POWROT = 9, 10, 2 -- sekundy: animacja strzału, kapsuła (z podglad_kapsuly.py --test sceny: 9–12 s, w nich rzut bramkarza), ustawienie się do nowego biegu
-local PLAC_DO = { trawa = 96, pustynia = 238, candy = 380, ocean = 522, wulkan = 664, kosmos = 806 } -- studów pieszo z placu (sklepy, trening, zagroda) na środek pasa; z LobbyDane.Z
+local PLAC_DO = { trawa = 96, pustynia = 238, candy = 380, ocean = 522, wulkan = 664, kosmos = 806, lodowiec = 948, miasto = 1090, olimp = 1232 } -- studów pieszo z placu (sklepy, trening, zagroda) na środek pasa; z LobbyDane.Z
 local HOME = 2 -- sekundy: powrót na plac przyciskiem HOME, z każdego pasa tak samo
 local SKLEP, KARTA = 6, 3 -- sekundy: dojście do sklepu już na placu, jeden zakup
 local POCZATEK = 20 -- rozglądanie się po wejściu do gry
@@ -25,15 +25,24 @@ local RYZYKO = {
 	ocean = { 0.070, 0.065, 0.060, 0.045, 0.030, 0.026, 0.022, 0.017, 0.010, 0.008 },
 	wulkan = { 0.075, 0.070, 0.065, 0.050, 0.038, 0.032, 0.026, 0.018, 0.012, 0.010 },
 	kosmos = { 0.075, 0.070, 0.065, 0.050, 0.035, 0.030, 0.025, 0.021, 0.019, 0.010 },
+	-- trzy ostatnie krainy: pomiar z 26.12.2026 bez ruletki (kto jej używa, traci piłkę 2–3 razy rzadziej: „tempo … ruletka”). Ostatnia liczba jest z szybkości SZYBKOSC_KONIEC; przy małych szybkościach wpisane maksimum
+	lodowiec = { 0.061, 0.061, 0.061, 0.061, 0.061, 0.059, 0.050, 0.037, 0.033, 0.027 },
+	miasto = { 0.058, 0.058, 0.058, 0.058, 0.058, 0.058, 0.056, 0.040, 0.036, 0.024 },
+	olimp = { 0.060, 0.060, 0.060, 0.060, 0.060, 0.060, 0.060, 0.046, 0.038, 0.026 },
 }
+local SZYBKOSC_KONIEC = { lodowiec = 2.16, miasto = 2.16, olimp = 2.16 } -- szybkość ostatniego pomiaru tam, gdzie jest inna niż w SZYBKOSCI
+local Z_RULETKA = { lodowiec = 0.33, miasto = 0.42, olimp = 0.46 } -- ile strat zostaje temu, kto używa ruletki: z biegów bez straty 61→85%, 57→79%, 52→74%
+local RULETKA = table.find(ARG, "ruletka") ~= nil
 local function ryzyko(strefa, r)
 	local l = RYZYKO[strefa]
+	local razy = if RULETKA then Z_RULETKA[strefa] or 1 else 1
 	for i = 2, #l do
-		if r <= SZYBKOSCI[i] then return l[i - 1] + (l[i] - l[i - 1]) * (r - SZYBKOSCI[i - 1]) / (SZYBKOSCI[i] - SZYBKOSCI[i - 1]) end
+		local do_ = if i == #l then SZYBKOSC_KONIEC[strefa] or SZYBKOSCI[i] else SZYBKOSCI[i]
+		if r <= do_ then return razy * (l[i - 1] + (l[i] - l[i - 1]) * (r - SZYBKOSCI[i - 1]) / (do_ - SZYBKOSCI[i - 1])) end
 	end
-	return l[#l]
+	return razy * l[#l]
 end
-local POTKNIECIE = { trawa = 1.15, pustynia = 1.15, candy = 1.15, ocean = 1.2, wulkan = 1.25, kosmos = 1.3 } -- wybicia i omijanie wydłużają bieg
+local POTKNIECIE = { trawa = 1.15, pustynia = 1.15, candy = 1.15, ocean = 1.2, wulkan = 1.25, kosmos = 1.3, lodowiec = 1.3, miasto = 1.3, olimp = 1.3 } -- wybicia i omijanie wydłużają bieg
 
 local function godzina(t) return if t < 5400 then string.format("%.1f min", t / 60) else string.format("%.1f h", t / 3600) end
 local function mediana(l, q)
@@ -335,7 +344,7 @@ if TYLKO == "tempo" then
 	end
 
 	print("\nminuta   siła        monety/s    strefa     (mediany; strefa z pierwszej gry)   poziom   skill w pierwszej grze")
-	for _, m in { 1, 2, 3, 5, 8, 12, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 300, 360, 420, 540, 660, 780, 960, 1140, 1320, 1500, 1800, 2100, 2400 } do
+	for _, m in { 1, 2, 3, 5, 8, 12, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 300, 360, 420, 540, 660, 780, 960, 1140, 1320, 1500, 1800, 2100, 2400, 3000, 3600, 4200, 4800, 5400, 6000 } do
 		if m <= GODZIN * 60 then
 			local sila, dochod, poziom = {}, {}, {}
 			for i, r in gry do sila[i], dochod[i], poziom[i] = r.wykres[m].sila, r.wykres[m].dochod, r.wykres[m].poziom end
@@ -345,7 +354,7 @@ if TYLKO == "tempo" then
 
 	print("\nprzerwy między nowościami (nowe buty, bramka, miejsce, bramkarz, lepszy skill, nowy gatunek, pierwszy MYTHIC w krainie) i ile minut dochodu kosztuje najbliższa użyteczna rzecz")
 	print("okno            nowości    przerwa: mediana / 90% / najdłuższa (mediana gier)    do następnego zakupu: mediana / 90%    notatników w jednej grze")
-	for _, okno in { { 2, 10 }, { 10, 30 }, { 30, 60 }, { 60, 150 }, { 150, 210 }, { 210, 360 }, { 360, 540 }, { 540, 780 }, { 780, 1080 }, { 1080, 1320 }, { 1320, 1800 }, { 1800, 2400 } } do
+	for _, okno in { { 2, 10 }, { 10, 30 }, { 30, 60 }, { 60, 150 }, { 150, 210 }, { 210, 360 }, { 360, 540 }, { 540, 780 }, { 780, 1080 }, { 1080, 1320 }, { 1320, 1800 }, { 1800, 2160 }, { 2160, 2700 }, { 2700, 3300 }, { 3300, 4500 }, { 4500, 6000 } } do
 		if okno[2] <= GODZIN * 60 then
 			local czeka, przerwy, najdl, notes, ile = {}, {}, {}, 0, 0
 			for _, r in gry do

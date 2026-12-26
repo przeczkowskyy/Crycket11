@@ -121,7 +121,7 @@ function N:ustaw(t, dt, ja) -- ja: nasz kotek w układzie lobby; nil w czasie sk
 		k.bieg = (k.bieg or 0) + (m[3] - (k.bieg or 0)) * x
 		k.faza += k.bieg * 19 * dt
 		local kop = if m[4] == 1 then (t % Katalog.TRENING.odstep) / Katalog.TRENING.odstep else -1 -- trenuje: kopie w swoim rytmie
-		k.post:ustaw(C * CF(k.p) * KAT(0, k.kat, 0), {
+		k.post:ustaw(C * CF(k.p + V3(0, k.buty.wys, 0)) * KAT(0, k.kat, 0), {
 			t = t + #id, dt = dt, bieg = k.bieg, faza = k.faza, ped = (k.p - stara) / math.max(dt, 1e-3),
 			zamach = if kop >= 0 and kop < 0.4 then sin(kop / 0.4 * pi / 2) else 0, kop = if kop >= 0.4 then math.max(0, 1 - (kop - 0.4) / 0.4) else 0,
 		})

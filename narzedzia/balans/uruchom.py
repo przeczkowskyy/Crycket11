@@ -4,7 +4,7 @@
 
 python -B narzedzia/balans/uruchom.py testy
 python -B narzedzia/balans/uruchom.py testy_zakupow      # sklep za Robux: paragony, przepustki, kraje, kule; na prawdziwym Siec.luau z udawanym Robloxem
-python -B narzedzia/balans/uruchom.py symulacja [tempo] [ile_gier] [godziny]   # kiedy co wypada u rozsądnego gracza, od startu po ostatnią krainę
+python -B narzedzia/balans/uruchom.py symulacja [tempo] [ile_gier] [godziny] [ruletka]   # kiedy co wypada u rozsądnego gracza, od startu po ostatnią krainę; ruletka: w trzech ostatnich krainach omija nią obrońców
 python -B narzedzia/balans/uruchom.py symulacja style    # porównanie stylów gry (trening, bez butów, bez zagrody…)
 python -B narzedzia/balans/uruchom.py symulacja proby    # ile daje trafianie w próby przy bramce
 Każdy tryb sam bierze tyle gier i godzin, żeby skończyć w około minutę; całość ma limit 110 s.

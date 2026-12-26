@@ -17,7 +17,7 @@ local sin, cos, pi, max, min, clamp, sqrt, abs, exp = math.sin, math.cos, math.p
 local G = {}
 G.__index = G
 local PLOT = 0.9 -- wolne miejsce przy płotku
-local SIEGA = { tygrys = 1.56, wieloryb = 1.5, meduza = 1.85 } -- jak daleko od środka (w z.r) sięga w ruchu ucho, ogon albo skrzydło; zmierzone na modelach, pozostałe najwyżej SIEGA_R
+local SIEGA = { tygrys = 1.56, wieloryb = 1.5, meduza = 1.85, baran = 1.47, kirin = 1.49 } -- jak daleko od środka (w z.r) sięga w ruchu ucho, ogon albo skrzydło; zmierzone na modelach, pozostałe najwyżej SIEGA_R
 local SIEGA_R, LUZ_PLOTU = 1.45, 0.85 -- LUZ_PLOTU: o tyle studów ten koniuszek może wejść w pas PLOT
 local TYL = 4.6 -- pas z ozdobami przy tylnym płotku (Lobby, LobbyDane.OZDOBY)
 local OBRYS = 1.14 -- koło zwierzaka w zagrodzie: z.r to 0,8 najdalszego rogu, więc zostaje poza nim tylko koniuszek ucha albo ogona

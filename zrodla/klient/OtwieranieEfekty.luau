@@ -37,7 +37,7 @@ E.MOC = {
 local CUKIERKI = { RGB(255, 96, 170), RGB(72, 190, 255), RGB(255, 204, 52), RGB(110, 226, 120), RGB(176, 120, 255) }
 E.AKCENT = { gold = { RGB(255, 196, 44), RGB(255, 232, 140) }, rainbow = CUKIERKI, diamond = { RGB(120, 214, 255), RGB(226, 248, 255) },
 	emerald = { RGB(16, 196, 92), RGB(150, 255, 186) }, ruby = { RGB(232, 18, 62), RGB(255, 142, 156) } }
-E.PYL = { trawa = RGB(214, 226, 176), pustynia = RGB(246, 216, 158), candy = RGB(255, 220, 236), ocean = RGB(214, 240, 232), wulkan = RGB(150, 120, 130), kosmos = RGB(196, 178, 246), krol = RGB(255, 236, 180) }
+E.PYL = { trawa = RGB(214, 226, 176), pustynia = RGB(246, 216, 158), candy = RGB(255, 220, 236), ocean = RGB(214, 240, 232), wulkan = RGB(150, 120, 130), kosmos = RGB(196, 178, 246), lodowiec = RGB(240, 250, 255), miasto = RGB(178, 146, 255), olimp = RGB(255, 240, 206), krol = RGB(255, 236, 180) }
 -- odłamki, które wylatują z kapsuły przy otwarciu: c spadają i odbijają się, l unoszą się (co który, jak szybko); neon: lekkie świecą; dl: wydłużone jak posypka
 local ODL = {
 	trawa = { c = { RGB(104, 204, 72), RGB(54, 150, 60), RGB(255, 250, 240) }, l = { RGB(255, 128, 194), RGB(255, 226, 96) }, co = 3, wznos = 1.6 }, -- darń i płatki
@@ -46,6 +46,9 @@ local ODL = {
 	ocean = { c = { RGB(255, 142, 112), RGB(255, 232, 200), RGB(250, 188, 96) }, l = { RGB(172, 236, 255), RGB(232, 252, 255) }, co = 2, wznos = 3.6 }, -- muszle i bąbelki
 	wulkan = { c = { RGB(74, 54, 76), RGB(112, 82, 98), RGB(52, 38, 58) }, l = { RGB(255, 128, 32), RGB(255, 206, 72) }, co = 2, wznos = 4.4, neon = true }, -- bazalt i żar
 	kosmos = { c = { RGB(132, 104, 214), RGB(92, 74, 170) }, l = { RGB(255, 255, 255), RGB(196, 160, 255), RGB(112, 226, 255) }, co = 2, wznos = 1.9, neon = true }, -- okruchy planety i gwiezdny pył
+	lodowiec = { c = { RGB(40, 126, 222), RGB(112, 88, 206), RGB(255, 255, 255) }, l = { RGB(36, 224, 140), RGB(255, 84, 204) }, co = 2, wznos = 1.8, neon = true }, -- lód i zorza
+	miasto = { c = { RGB(52, 44, 84), RGB(84, 70, 124) }, l = { RGB(255, 74, 180), RGB(60, 232, 255), RGB(255, 226, 90) }, co = 2, wznos = 3, neon = true }, -- ciemny beton i neony
+	olimp = { c = { RGB(255, 250, 238), RGB(62, 92, 208), RGB(255, 190, 48) }, l = { RGB(255, 240, 170), RGB(255, 255, 255) }, co = 2, wznos = 2, neon = true }, -- marmur i złoto
 	krol = { c = { RGB(255, 204, 48), RGB(52, 88, 204), RGB(255, 253, 250) }, l = { RGB(255, 240, 160), RGB(255, 210, 58) }, co = 2, wznos = 2.4, neon = true }, -- kula ze sklepu, nie z krainy: złoto, szafir i biel zamiast darni
 }
 
@@ -243,6 +246,166 @@ function E.barwy(k)
 		kula = if k == 1 then kl else S.E(kl), lapka = if k == 1 then kl:Lerp(BIEL, 0.27) else S.E(kl:Lerp(BIEL, 0.45)), blik = if k == 1 then kl:Lerp(BIEL, 0.53) else S.E(kl:Lerp(BIEL, 0.88)) }
 end
 
+---------------------------------------------------------------- popisy (ruch: Otwieranie, POPIS)
+-- n: ile kostek, kol: barwy po kolei, neon: które świecą (co ile; 0: żadna), barwa: numer barwy zamiast „po kolei”, f(i, q, n) → miejsce, bok, obrót, spłaszczenie (V3) albo nil. q: u sekunda popisu, k wielkość, s scena, c chwila,
+-- p miejsce zwierzaka na ziemi, wys jego wysokość, r promień, a jak bardzo wolno się rozpędzić (0–1), trop(u) miejsce o innej porze, kosc(nazwa) → CFrame. Miary mnoży się przez k.
+local function wokol(q, f) return q.s.F * cos(f) + q.s.R * sin(f) end
+local function pryska(q, i, n, t0, zyc, sr, v, h, b, zakres) -- kostki lecą na boki i opadają; sr: skąd, zakres: { od kąta, do kąta }
+	local e = (q.u - t0) / zyc - 0.12 * los(i, 31)
+	if e <= 0 or e >= 1 then return nil end
+	local z = zakres or { 0, TAU }
+	local f = z[1] + (z[2] - z[1]) * (i - 0.5) / n + 0.3 * (los(i, 32) - 0.5)
+	local d = wokol(q, f) * (v * (0.7 + 0.6 * los(i, 33)) * wyjscie(e, 2) * q.k)
+	return sr + d + Y * (q.k * (h * (0.6 + 0.8 * los(i, 34)) * 4 * e * (1 - e))), q.k * b * (0.7 + 0.6 * los(i, 35)) * min(1, e / 0.1) * (1 - e) ^ 0.5, KAT(5 * e + i, 2 * i, 4 * e)
+end
+local function spada(q, i, t0, zyc, sr, szer, b) -- śnieg z czapy: zsuwa się na boki i opada do ziemi
+	local e = (q.u - t0 - 0.16 * los(i, 41)) / zyc
+	if e <= 0 or e >= 1 then return nil end
+	local f = TAU * (i * 0.618 % 1)
+	local d = wokol(q, f) * (q.k * szer * (0.45 + 0.55 * wyjscie(e, 2)) * (0.7 + 0.5 * los(i, 42)))
+	local y0 = sr.Y - q.s.y
+	return V3(sr.X, q.s.y, sr.Z) + d + Y * max(0.05, y0 * (1 - e * e) + 0.25 * q.k * sin(pi * min(1, e * 2.4))), q.k * b * (0.7 + 0.6 * los(i, 43)) * min(1, e / 0.08) * (1 - gladko(0.75, 1, e)), KAT(3 * e + i, i, 2 * e)
+end
+local function kwadrat(x) -- 0–1 po obwodzie kwadratu od −1 do 1
+	local a = x % 1 * 4
+	local b = a % 1 * 2 - 1
+	if a < 1 then return b, 1 elseif a < 2 then return 1, -b elseif a < 3 then return -b, -1 end
+	return -1, b
+end
+local function falaZPyska(q, i, n, t0, zyc, sr, r0, r1, dal, b) -- kwadratowa ramka z kostek leci z pyska do widza i rośnie
+	local e = (q.u - t0) / zyc
+	if e <= 0 or e >= 1 then return nil end
+	local x, y = kwadrat((i - 0.5) / n)
+	local r = q.k * mix(r0, r1, wyjscie(e, 1.7)) * (0.5 + 0.5 * q.a)
+	return sr + q.s.F * (q.k * dal * e * q.a) + q.s.R * (x * r) + Y * (y * r), q.k * b * min(1, e / 0.10) * (1 - gladko(0.45, 1, e)), q.s.przod
+end
+local function smuga(q, i, zyc, skad, gestosc, b, dy) -- i-ta kostka śladu: rodzi się w skad + i / gestosc i maleje na miejscu
+	local t0 = skad + i / gestosc
+	local e = (q.u - t0) / zyc
+	if e <= 0 or e >= 1 then return nil end
+	return q.trop(t0) + Y * (dy * q.k), q.k * b * min(1, e / 0.12) * (1 - e) ^ 0.7, KAT(0, 1.5 * e + i, 0)
+end
+local MEANDER = { { 0, 0 }, { 0, 1 }, { 0, 2 }, { 1, 2 }, { 2, 2 }, { 2, 1 }, { 2, 0 }, { 3, 0 } } -- jeden ząb greckiego wzoru: wzdłuż, w głąb
+local BIEL2, LOD, LOD2 = RGB(244, 250, 255), RGB(150, 214, 248), RGB(92, 170, 236)
+local ROZ, CYJAN, ZLOTO, ZLOTO2 = RGB(255, 52, 190), RGB(40, 224, 255), RGB(255, 190, 40), RGB(255, 226, 120)
+local POPISY = {
+	mors = { n = 14, kol = { BIEL2, LOD }, f = function(i, q) -- śnieg spod brzucha
+		if i <= 6 then return pryska(q, i, 6, 0.15, 0.42, q.trop(0.16), 1.9, 0.35, 0.20, { -2.0, 2.0 }) end
+		local p, b, o = smuga(q, i - 6, 0.34, 0.16, 14, 0.24, 0.10)
+		if not p then return nil end
+		return p + q.s.F * (0.9 * q.r) + Y * (0.25 * q.k * los(i, 2)), b, o
+	end },
+	sowa = { n = 12, kol = { BIEL2, LOD, BIEL2 }, f = function(i, q) return spada(q, i, 0.92, 0.42, q.trop(0.95) + Y * (0.86 * q.wys), 1.25, 0.17) end },
+	mamut = { n = 18, kol = { BIEL2, BIEL2, LOD }, f = function(i, q)
+		if i <= 12 then return spada(q, i, 0.62, 0.52, q.p + Y * (0.95 * q.wys), 1.55, 0.24) end
+		return pryska(q, i - 12, 6, 1.02, 0.34, q.p, 2.1, 0.3, 0.22, { -1.4, 1.4 })
+	end },
+	yeti = { n = 32, kol = { BIEL2, LOD, BIEL2, LOD2 }, f = function(i, q) -- kwadratowa fala śniegu od miejsca lądowania
+		if i > 24 then return pryska(q, i - 24, 8, 1.17, 0.50, q.p, 1.8, 1.0, 0.24) end
+		local e = (q.u - 1.18) / 0.42
+		if e <= 0 or e >= 1 then return nil end
+		local x, z = kwadrat((i - 0.5) / 24)
+		local r = q.k * mix(0.9, 2.7, wyjscie(e, 2))
+		local b = q.k * 0.42 * min(1, e / 0.1) * (1 - e) ^ 0.6
+		return q.p + q.s.R * (x * r) + q.s.F * (z * r) + Y * (0.4 * b + q.k * 0.45 * sin(pi * e)), b, q.s.przod
+	end },
+	narwal = { n = 44, kol = { RGB(255, 84, 210), RGB(44, 236, 130), RGB(40, 214, 220) }, neon = 1, f = function(i, q) -- za skokiem zostaje falująca zorza, a przy lądowaniu pryska woda
+		if i > 36 then return pryska(q, i - 36, 8, 1.01, 0.44, q.p, 1.9, 0.9, 0.22) end
+		local kol = (i - 1) // 3 -- dwanaście słupków po trzy kostki
+		local t0 = 0.30 + 0.72 * kol / 12
+		local e = (q.u - t0 - 0.03) / 0.80
+		if e <= 0 or e >= 1 then return nil end
+		local rz = (i - 1) % 3
+		local b = 0.40 * q.k * min(1, e / 0.08) * (1 - gladko(0.35, 1, e))
+		return q.trop(t0) - q.s.F * (0.55 * q.r) + Y * ((0.35 + 0.42 * rz * (0.8 + 0.7 * e)) * q.k + 0.16 * q.k * sin(4 * q.u + 0.8 * kol)), b, q.s.przod
+	end },
+	mysz = { n = 14, kol = { CYJAN, ROZ }, neon = 1, f = function(i, q) return smuga(q, i, 0.24, 0.02, 20, 0.17, 0.30) end },
+	szop = { n = 10, kol = { CYJAN, RGB(255, 226, 90), ROZ }, neon = 1, f = function(i, q)
+		if i <= 5 then -- krzyżyk z pięciu kostek na goglach
+			local w = gladko(0.80, 0.87, q.u) * (1 - gladko(0.92, 1.06, q.u))
+			local b = 0.24 * q.k * w
+			local x, y = ({ 0, 1, -1, 0, 0 })[i], ({ 0, 0, 0, 1, -1 })[i]
+			return q.kosc("Oczy").Position + q.s.F * (0.42 * q.k) + (q.s.R * (0.42 * q.k + x * b) + Y * (0.16 * q.k + y * b)), if i == 1 then 1.05 * b else 0.8 * b, q.s.przod
+		end
+		return pryska(q, i - 5, 5, if i % 2 == 0 then 0.17 else 0.51, 0.30, q.p, 1.5, 0.5, 0.15)
+	end },
+	kameleon = { n = 24, kol = { CYJAN, ROZ, RGB(110, 90, 255) }, neon = 1, f = function(i, q) -- w miejscu, z którego uciekł, zostają na chwilę paski obrazu
+		local nr = (i - 1) // 6
+		local t0 = ({ 0.06, 0.21, 0.36, 0.51 })[nr + 1]
+		local e = (q.u - t0 - 0.02) / 0.22
+		if e <= 0 or e >= 1 then return nil end
+		local j = (i - 1) % 6
+		local kier = if nr % 2 == 0 then -1 else 1
+		local dl = 0.7 + 1.1 * los(i, 3)
+		return q.trop(t0) + q.s.R * (kier * q.k * (0.95 + 0.35 * los(i, 4) + 0.4 * e)) + q.s.F * (0.5 * q.r) + Y * (q.wys * (0.08 + 0.15 * j)), q.k * 0.9 * (1 - e) ^ 0.8, q.s.przod, V3(dl, 0.17, 0.17)
+	end },
+	pantera = { n = 22, kol = { ROZ, ROZ, CYJAN }, neon = 1, f = function(i, q) -- neonowe pasy za susem
+		if i > 14 then return pryska(q, i - 14, 8, 0.93, 0.34, q.p, 2.0, 0.25, 0.18) end
+		local p, b, o = smuga(q, (i + 1) // 2, 0.36, 0.40, 14, 0.24, if i % 2 == 0 then 0.55 else 1.15)
+		return p and p - q.s.F * (0.35 * q.r), b, o
+	end },
+	trex = { n = 54, kol = { RGB(255, 128, 32), CYJAN }, neon = 1, barwa = function(i) return if i <= 42 then (i - 1) // 14 % 2 + 1 else i % 2 + 1 end, f = function(i, q) -- trzy fale ryku; przedtem odpryski spod łap
+		if i > 42 then
+			local d = i > 48
+			return pryska(q, (i - 43) % 6 + 1, 6, if d then 0.52 else 0.24, 0.32, q.p + q.s.R * ((if d then -0.5 else 0.5) * q.r), 1.6, 0.6, 0.20)
+		end
+		local nr = (i - 1) // 14 -- ramki ruszają zza szczęki i mijają pysk bokami, więc twarz jest odsłonięta
+		return falaZPyska(q, (i - 1) % 14 + 1, 14, 0.82 + 0.16 * nr, 0.50, q.kosc("UchoSzczeka").Position + q.s.F * (0.5 * q.k) - Y * (0.05 * q.k), 1.05, 2.7, 1.3, 0.25)
+	end },
+	golab = { n = 18, kol = { BIEL2, RGB(204, 228, 255) }, f = function(i, q) -- obłoczek przy każdym machnięciu
+		local nr = (i - 1) // 6
+		local t0 = 0.17 + 0.18 * nr
+		return pryska(q, (i - 1) % 6 + 1, 6, t0, 0.36, q.trop(t0) + Y * (0.15 * q.k), 1.7, 0.12, 0.27)
+	end },
+	baran = { n = 20, kol = { BIEL2, RGB(255, 240, 222), RGB(255, 204, 72) }, f = function(i, q)
+		if i <= 8 then return pryska(q, i, 8, 0.57, 0.36, q.trop(0.58) + q.s.F * (0.7 * q.r), 1.9, 0.5, 0.20, { -1.5, 1.5 }) end -- darń spod kopyt przy hamowaniu
+		return pryska(q, i - 8, 12, 0.76, 0.52, q.p + Y * (0.45 * q.wys), 1.9, 0.55, 0.24) -- kłaczki runa
+	end },
+	lewek = { n = 32, kol = { ZLOTO, ZLOTO2 }, neon = 1, f = function(i, q) -- dwie kwadratowe złote fale
+		local nr = (i - 1) // 16
+		return falaZPyska(q, (i - 1) % 16 + 1, 16, 0.40 + 0.17 * nr, 0.50, q.kosc("Oczy").Position + q.s.F * (0.3 * q.k) - Y * (0.35 * q.k), 0.95, 2.5, 0.9, 0.25)
+	end },
+	hydra = { n = 27, kol = { RGB(120, 255, 206), ZLOTO }, neon = 3, f = function(i, q)
+		if i > 15 then return pryska(q, i - 15, 12, 1.39, 0.44, q.p, 2.2, 0.55, 0.24) end
+		local nr = (i - 1) // 5 -- bąbelki nad głową, która się właśnie obudziła
+		local g = q.kosc(({ "OczyL", "OczyP", "Oczy" })[nr + 1]).Position
+		return pryska(q, (i - 1) % 5 + 1, 5, 0.18 + 0.16 * nr, 0.36, g + Y * (0.55 * q.k), 0.8, 0.5, 0.15)
+	end },
+	kirin = { n = 47, kol = { ZLOTO, ZLOTO2 }, neon = 2, kolP = { RGB(64, 168, 255), RGB(140, 214, 255) }, f = function(i, q)
+		if i <= 7 then -- schodki łukiem pod kopytami: wyskakują tuż przed nim i znikają za nim
+			local t0 = 0.50 + 0.64 * (i - 0.5) / 7
+			local w = sprezyscie(clamp((q.u - t0 + 0.20) / 0.18, 0, 1)) * (1 - gladko(t0 + 0.24, t0 + 0.46, q.u))
+			return q.trop(t0) - Y * (0.20 * q.k), 0.62 * q.k * w, q.s.przod, V3(1.15, 0.52, 1.7)
+		end
+		local j = i - 8
+		local z, m = j // 8, MEANDER[j % 8 + 1]
+		local x = z * 4 + m[1] - 9.5 -- −9,5 … 9,5 wzdłuż łuku
+		local e = (q.u - 1.16 - 0.014 * abs(x)) / 0.14
+		local w = sprezyscie(clamp(e, 0, 1)) * (1 - gladko(1.56, 1.72, q.u))
+		return q.p + wokol(q, 0.125 * x) * (q.r * 1.72 + 0.37 * q.k * m[2]) + Y * (0.12 * q.k * w), 0.36 * q.k * w, CFrame.lookAlong(Vector3.zero, wokol(q, 0.125 * x)), V3(1, 0.5, 1)
+	end },
+}
+local function popis(s, c)
+	local P = s.popE
+	if not P then return end
+	local w, p = P.q, c.pop
+	if not p then
+		if P.jest then for _, m in s.popK do krycie(m, 1) end end
+		P.jest = false
+		return
+	end
+	P.jest = true
+	w.u, w.k, w.c, w.r, w.wys = p.u, c.kP, c, c.rk, c.wys
+	w.a = s:_sila(c.t)
+	w.p = s.Q2 + s.R * p.X + s.F * p.Z -- na ziemi, zanim trop() policzy inną chwilę
+	local konc = 1 - gladko(s.KY - 0.10, s.KY, c.t)
+	for i, m in s.popK do
+		local q, bok, obr, plaska = P.d.f(i, w, #s.popK)
+		bok = if q then bok * konc else 0
+		kostka(m, q or Vector3.zero, bok, obr)
+		if plaska and bok > 0.03 then m.Size = plaska * bok end
+	end
+end
 ---------------------------------------------------------------- pule: raz na scenę, tyle, ile potrzeba dla klasy wyniku
 local WSYS, NA_PYL, ODLAMKI, ZNIKA, SKORUPA = 8, 7, 14, 9, 16 -- neutralne kostki, pył na jedno zdarzenie, odłamki krainy, iskry znikającego zwierzaka, skorupa orbu 5 → 6
 E.ZNIKA = ZNIKA
@@ -297,6 +460,19 @@ function E.pule(s)
 	s.kolumny = pula(if s.klasa >= 7 then 12 else 0, function(i) return if i % 2 == 0 then s.KOL[7].neonJ else S.E(RGB(255, 250, 236)) end, NEON)
 	s.skrzydla = pula(if s.klasa >= 7 then 18 else 0, function(i) return if (i - 1) % 9 // 3 == 2 then s.KOL[7].neon else S.E(RGB(252, 250, 255)) end, NEON)
 	if s.klasa >= 8 then s.zacm = { kopia(s, "plama", RGB(58, 42, 86)), kopia(s, "krag", s.KOL[8].neon) } end
+	local d = s.pop and POPISY[s.wynik.id]
+	if d then
+		local function swieci(i) return d.neon and i % d.neon == 0 end
+		s.popK = {}
+		for i = 1, d.n do
+			local k = if d.kolP and i <= 7 then d.kolP[i % #d.kolP + 1] else d.kol[if d.barwa then d.barwa(i) else i % #d.kol + 1]
+			s.popK[i] = czesc(dom, if swieci(i) then S.E(k) else k, if swieci(i) then NEON else nil)
+		end
+		s.popE = { d = d, q = { s = s, trop = function(u) return s:_trop(u) end, kosc = function(n)
+			local z = if s.petZ and s.petZ.dom.Parent then s.petZ else s.pet
+			return z.w2 and z.w2[n] or z.w[n]
+		end } }
+	end
 	s.prom = {}
 	for i = 1, M.prom do s.prom[i] = kopia(s, "promien", nic) end
 	if M.luna > 0 then s.luna, s.luna2, s.blysk = kopia(s, "luna", nic), kopia(s, "luna", nic), kopia(s, "luna", nic) end
@@ -985,6 +1161,7 @@ function E.rysuj(s, c)
 	kolumny(s, c)
 	skrzydla(s, c)
 	zacmienie(s, c)
+	popis(s, c)
 	swiatlo(s, c)
 end
 return E

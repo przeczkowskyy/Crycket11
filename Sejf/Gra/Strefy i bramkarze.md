@@ -12,16 +12,20 @@ tags: [gra, strefy]
 | Ocean — CORAL COVE | Tidal Claw | Tidal Claw | ×20 | 3 |
 | Wulkan — VOLCANO FORGE | Magma Maw | Magma Maw | ×32 | 3 |
 | Kosmos — COSMIC ARENA | Event Horizon | Event Horizon | ×50 | 3 |
+| Lodowiec — AURORA GLACIER | Avalanche Yeti | Avalanche Yeti | ×58 | 3 |
+| Miasto — NEON CITY | Neon Ronin | Neon Ronin | ×66 | 3 |
+| Olimp — SKY OLYMPUS | Golden Gates | Golden Gates | ×75 | 3 |
 
-Podział bramkarzy, mnożniki i liczba obrońców to `propozycja` agenta. Od Pawła: trzy strefy na start, pierwszy bramkarz łatwy i bez skilla, wymagana siła nad głową, a od 26.12.2026 trzy nowe krainy, każda z bramkarzem, który ma własny skill ([[Polecenie Pawła – duży update 26.12.2026]]).
+Podział bramkarzy, mnożniki i liczba obrońców to `propozycja` agenta. Od Pawła: trzy strefy na start, pierwszy bramkarz łatwy i bez skilla, wymagana siła nad głową, a od 26.12.2026 trzy nowe krainy, każda z bramkarzem, który ma własny skill ([[Polecenie Pawła – duży update 26.12.2026]]), i jeszcze trzy ([[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]]).
 
 - Gol pada zawsze, gdy siła strzału dorównuje sile bramkarza. Bez losowania.
 - **Boiska od 26.12.2026 są większe** ([[Polecenie Pawła – pasek exp i większe boiska 26.12.2026]]): 64 × 107 studów zamiast 52 × 91, bramka 16 zamiast 12,4. Wymiary: `BoiskoDane.luau`.
 - Pasy leżą jeden za drugim. Można przejść dalej bez pokonania bramkarza; nad przejściem widać nazwę i siłę następnego.
 - Wymagana siła jest przyklejona nad bramkarzem: zielona, gdy gracz da radę, czerwona, gdy nie.
 - Piłka, bramkarz i obrońcy są tylko dla gracza. Kotki innych graczy widać na placu i na pasach.
-- Siła bramkarzy: 25, 6K, 900K, 3.5M, 200M, 25B.
+- Siła bramkarzy: 25, 6K, 900K, 3.5M, 200M, 25B, 800B, 12T, 200T.
 - **Nowe obrony:** Magma Maw to wielka paszcza z zastygłej lawy, która łapie piłkę zębami. Event Horizon to czarna dziura z pierścieniem i księżycami, która wciąga strzał.
+- **Trzy najnowsze:** Avalanche Yeti wstaje z lawiny i zamyka piłkę w wielkich dłoniach. Neon Ronin jednym cięciem świecącej klingi rozpina siatkę z neonów. Golden Gates zatrzaskuje przed piłką złote wrota.
 
 ## Trybuny
 Kibice dopingują gracza ([[Polecenie Pawła – kibice 26.12.2026]]; szczegóły to `propozycja` agenta):
@@ -32,4 +36,4 @@ Kibice dopingują gracza ([[Polecenie Pawła – kibice 26.12.2026]]; szczegół
 - Kod: `wspolne/Kibice.luau`, liczby w tabeli `L` na górze.
 
 ## Okno świata
-Sześć pasów naraz przeciążyłoby telefon. W całości stoi tylko pas gracza i jego sąsiedzi, dalszy to zarys, reszta jest schowana i dochodzi po trochu podczas biegu. Gdy pas nie zdąży się zbudować, stoi zapora LOADING. Pilnuje tego test „pasy”: najwyżej 1108 części i 494 tys. trójkątów naraz (cały świat miałby 2222 i 851 tys.).
+Dziewięć pasów naraz przeciążyłoby telefon. W całości stoi tylko pas gracza i jego sąsiedzi, dalszy to zarys, reszta jest schowana i dochodzi po trochu podczas biegu. Gdy pas nie zdąży się zbudować, stoi zapora LOADING. Pilnuje tego test „pasy”: najwyżej 1066 części i 406 tys. trójkątów naraz (cały świat ma 3183 części). Niebo każdej krainy widać tylko w niej.

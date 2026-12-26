@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Krótkie dźwięki kapsuły, notatnika i trybun do drugiego nagrania (crycket11_pojedynki2.ogg). Składa je gra.py: `gra.py awans5 mythic trybuny_tlo`.
+"""Krótkie dźwięki kapsuły, notatnika i trybun. Składa je gra.py: `gra.py drugie awans5 mythic`, `gra.py divine trabi`.
+ZDARZENIA i pętle leżą w drugim nagraniu (crycket11_pojedynki2.ogg), TRZECIE w trzecim: klasy DIVINE i SECRET, rozpad zwykłego wyniku w notatniku i popisy zwierzaków.
 
 Każdy wpis: (sekundy, najgłośniejsze 100 ms w dB, zdarzenia). Głośność w grze ustawia dopiero Dzwiek.luau (tabela CHWILE), tu wszystko jest nagrane zdrowo, bez przesteru.
-Rzadkości mają jedną figurę „da-da-DAA” coraz wyżej: II, IV i V stopień, a MYTHIC to jedyne miejsce w grze z chórem, wielkim dzwonem i wybuchem gwiazdy naraz.
+Rzadkości mają jedną figurę „da-da-DAA” coraz wyżej: II, IV i V stopień, MYTHIC ma chór, wielki dzwon i wybuch gwiazdy naraz.
+DIVINE: ta sama figura oktawę wyżej, anielski chór, harfa i fanfara słońca. SECRET: figura wspak i w dół, serce, niski chór w moll i dopiero po 1,5 s jasny powrót.
 """
 import numpy as np
 
@@ -101,8 +103,37 @@ def trybuny_doping():
     return _boki(petla(lewo, 8.0), petla(prawo, 8.0))
 
 
+TRZECIE = {
+    # ---------------------------------------------------------------- DIVINE (7) i SECRET (8), kapsuła i notatnik
+    "awans7": (1.4, -10, [w(0.004, "syn_awans7", 0, od=0.0, do=0.82, wyjscie=0.3), w(0.15, "br_uderzenie", -2, do=0.7, tempo=0.9, cieplo=1.0, gora=0.5, wyjscie=0.4), w(0.16, "br_dzwonek", -4, tempo=1.1, wyjscie=0.4), w(0.18, "syn_iskry", -8, tempo=1.3, do=1.2, wyjscie=0.4)]),
+    "swit": (0.80, -13, [w(0.785, "syn_swit", 0, od=0.0, koniec=True, wyjscie=0.01), w(0.78, "syn_szklo", -8, od=0.2, do=1.4, slizg=(1.0, 2.2), koniec=True, wejscie=0.4, wyjscie=0.01)]),  # 0,78 s; potem od razu DIVINE
+    "divine": (4.0, -7.5, [w(0.004, "syn_kociol", 2, od=0.0, cieplo=0.4), w(0.004, "lapa_uderzenie", 1, od=0.09, do=1.2, tempo=0.9, cieplo=1.0, gora=0.6, wyjscie=0.5), w(0.004, "supernowa", -1, do=2.6, tempo=1.0, cieplo=0.9, gora=0.4, wyjscie=1.2),
+                           w(0.01, "syn_chor_jasny", 4, od=0.0, sala=0.35, wyjscie=0.8), w(0.01, "syn_awans7", 0, od=0.0, sala=0.2, wyjscie=0.6, pan=-0.1), w(0.02, "syn_harfa", -3, od=0.0, wyjscie=0.4, pan=0.25), w(0.03, "czas_dzwon", -4, do=2.6, tempo=1.0, wyjscie=1.2, pan=0.1),
+                           w(0.85, "syn_slonce", 0, od=0.0, sala=0.2, wyjscie=0.7), w(1.15, "syn_harfa", -6, od=0.0, tempo=1.335, wyjscie=0.4, pan=-0.3), w(0.6, "syn_iskry", -8, tempo=1.1, wyjscie=0.6, pan=0.35), w(1.7, "syn_iskry", -10, tempo=1.4, wyjscie=0.6, pan=-0.4)]),
+    "secret": (4.6, -7, [w(0.004, "syn_upadek", 5, od=0.0, gora=0.3, wyjscie=0.8), w(0.004, "lapa_uderzenie", 2, od=0.09, do=1.8, tempo=0.7, cieplo=1.0, gora=0.8, wyjscie=0.8), w(0.004, "sonic_pekniecie", -2, do=0.7, tempo=0.7, cieplo=0.8, wyjscie=0.4),
+                         w(0.01, "syn_chor_mrok", 4, od=0.0, sala=0.4, wyjscie=0.7), w(0.02, "syn_awans8", 0, od=0.0, sala=0.3, wyjscie=0.5, pan=0.1), w(0.02, "czas_dzwon", -1, do=3.0, tempo=0.5, wyjscie=1.4, pan=-0.1),
+                         w(0.95, "syn_serce", 1, od=0.0), w(1.50, "supernowa", 0, do=2.4, tempo=0.7, cieplo=1.0, gora=0.4, wyjscie=1.2), w(1.52, "syn_harfa", -4, od=0.0, tempo=0.75, sala=0.3, wyjscie=0.6, pan=0.25), w(1.9, "syn_iskry", -9, tempo=0.7, wyjscie=0.8, pan=-0.35)]),
+    "wynik7": (1.9, -13, [w(0.004, "syn_wynik6", 0, od=0.0, tempo=1.0), w(0.30, "syn_harfa", -7, od=0.0, tempo=1.335, wyjscie=0.4, pan=0.2), w(0.45, "syn_iskry", -10, tempo=1.4, do=1.3, wyjscie=0.4, pan=-0.2)]),
+    "wynik8": (1.9, -12, [w(0.004, "syn_kociol", 0, od=0.0, cieplo=0.4), w(0.004, "syn_wynik6", 0, od=0.0, tempo=0.75, sala=0.2), w(0.05, "syn_chor_mrok", -4, od=1.5, do=3.3, wejscie=0.05, wyjscie=0.6), w(0.5, "syn_dzyn", -5, tempo=2.0, sala=0.4)]),
+    # ---------------------------------------------------------------- SECRET w notatniku: zwykły wynik pęka, czas się cofa, „???”, znaki
+    "rysa": (0.7, -13, [w(0.004, "czas_klik2", 0, do=0.25, tempo=0.9, cieplo=0.6, gora=0.4, wyjscie=0.1), w(0.01, "wstawka_szklo", -4, do=0.5, tempo=1.35, wyjscie=0.25), w(0.02, "syn_dzyn", -7, tempo=0.7, wyjscie=0.3)]),
+    "rozpad": (1.8, -9, [w(0.004, "czas_rozbicie", 2, do=1.4, tempo=0.85, cieplo=0.8, gora=0.4, wyjscie=0.6), w(0.004, "br_uderzenie", 1, do=1.2, tempo=0.75, cieplo=1.0, gora=0.6, wyjscie=0.5), w(0.03, "karton_rozpad", -4, tempo=1.1, cieplo=0.6, wyjscie=0.4),
+                         w(0.06, "syn_dziura", -5, od=0.3, do=2.6, slizg=(1.4, 0.5), cieplo=0.6, wejscie=0.05, wyjscie=0.6)]),
+    "wstecz": (1.95, -13, [w(1.94, "czas_cofanie", 0, slizg=(0.7, 1.5), koniec=True, wejscie=0.3, wyjscie=0.01), w(1.94, "syn_szklo", -6, od=0.3, do=2.6, slizg=(0.9, 1.6), wspak=True, koniec=True, wejscie=0.4, wyjscie=0.01), w(1.94, "syn_ssie", -2, koniec=True, wyjscie=0.01)]),
+    "pytajnik": (0.9, -13, [w(0.004, "syn_plim", 0, tempo=0.75, sala=0.4, wyjscie=0.3), w(0.004, "syn_koto", -2, od=0.0, tempo=0.5, wyjscie=0.4), w(0.004, "karton_pudlo", -7, do=0.2, tempo=1.1, cieplo=0.8, wyjscie=0.08)]),
+    "zbiera": (0.42, -15, [w(0.40, "syn_ssie", 0, tempo=1.8, koniec=True, wyjscie=0.01), w(0.40, "syn_bzum", -4, slizg=(0.8, 1.8), koniec=True, wejscie=0.05, wyjscie=0.01)]),
+    "znak": (1.3, -10, [w(0.004, "syn_kociol", 2, od=0.0, cieplo=0.5, wyjscie=0.5), w(0.004, "karton_uderzenie", -2, do=0.5, tempo=0.8, cieplo=1.0, gora=0.6, wyjscie=0.2), w(0.01, "syn_misa", -3, od=0.0, do=1.3, tempo=1.0, wyjscie=0.6), w(0.02, "syn_dzyn", -7, tempo=1.0, sala=0.3)]),
+    "serce": (0.6, -13, [w(0.004, "syn_serce", 0, od=0.0, wyjscie=0.2)]),
+    # ---------------------------------------------------------------- popisy zwierzaków w kapsule; mniejsze i większe grają z innej wysokości
+    "trabi": (1.0, -12, [w(0.04, "zwierzeta_cztery", 0, od=7.88, do=8.95, tempo=1.08, dol=150, gora=0.3, wejscie=0.02, wyjscie=0.25)]),
+    "ryk": (1.35, -9, [w(0.05, "zwierzeta_cztery", 0, od=11.70, do=13.10, tempo=1.05, dol=60, cieplo=0.8, gora=0.5, wejscie=0.01, wyjscie=0.4)]),
+    "tupie": (0.7, -9, [w(0.004, "br_upadek", 1, tempo=0.85, cieplo=1.0, gora=0.8, wyjscie=0.3), w(0.004, "br_uderzenie", 1, do=0.6, tempo=0.8, cieplo=1.0, gora=0.6, wyjscie=0.3), w(0.02, "skala_rozpad", -9, do=0.5, tempo=1.3, cieplo=0.6, wyjscie=0.2)]),
+    "macha": (0.34, -17, [w(0.05, "syn_orbita", 0, od=0.15, do=0.85, tempo=2.2, stlum=2600, wejscie=0.04, wyjscie=0.08), w(0.03, "tusz_papier", -8, do=0.2, tempo=0.8, dol=200, wejscie=0.03, wyjscie=0.08)]),
+    "plusk": (0.8, -12, [w(0.004, "fala_uderzenie", 0, do=0.8, tempo=1.15, cieplo=0.8, gora=0.8, wyjscie=0.3)]),
+    "glitch": (0.24, -14, [w(0.004, "syn_skok_w_ramke", 0, od=0.0), w(0.004, "syn_zepsute", -8, do=0.12, wyjscie=0.05)]),
+}
 PETLE = {"trybuny_tlo": trybuny_tlo, "trybuny_doping": trybuny_doping}
-NAZWY = [*ZDARZENIA, *PETLE]
+NAZWY = [*ZDARZENIA, *PETLE, *TRZECIE]
 SUFIT = 10 ** (-3.5 / 20)
 
 
@@ -112,9 +143,9 @@ def zloz(n):
         x = PETLE[n]()
         x = x * 10 ** ((-21 - miks.glosnosc_calosci(x)) / 20)
         return miks.wyrownaj(x, 0, SUFIT)
-    dl, cel, lista = ZDARZENIA[n]
+    dl, cel, lista = {**ZDARZENIA, **TRZECIE}[n]
     x = miks.suma(dl + 6, lista, [])[: int(dl * SR)]
-    b = int(min(0.25, 0.25 * dl) * SR) if n not in ("mrok", "peka", "wdech") else int(0.012 * SR)
+    b = int(min(0.25, 0.25 * dl) * SR) if n not in ("mrok", "peka", "wdech", "swit", "wstecz", "zbiera") else int(0.012 * SR)
     x[-b:] *= (np.cos(np.linspace(0, np.pi, b)) / 2 + 0.5)[:, None]
     x *= 10 ** ((cel - miks.glosnosc(x.mean(1))) / 20)
     return miks.wyrownaj(np.concatenate([x, np.zeros((SR, 2))]), 0, SUFIT)[: len(x)]

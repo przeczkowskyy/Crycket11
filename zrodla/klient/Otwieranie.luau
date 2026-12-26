@@ -30,7 +30,7 @@
 --   o:przyspiesz(poczatek)   -- true: tylko początek z bramkarzem (o.szybkoP), bez tego cała reszta sceny (o.szybko)    o:usun()    o.klasa: 1–8
 --   o.CH: chwile (sekundy z o.t); o.CH.dzwieki = { { chwila, co, ile } } po kolei, nazwy dla Dzwiek.kapsula. ile ma tylko część:
 --       "awans" klasa 2–8 · "mrok" (świat gaśnie przed MYTHIC i SECRET) · "swit" (kolumny światła przed DIVINE) · "cisza" (tuż przed otwarciem) · "laduje" klasa · "nadyma" i "pyk" (SMALL) · na każdym szczeblu "nabiera", "rosnie", "lomot" 1–6 (BIG … INFINITE)
---       · "wariant" 1–5 (gold … ruby) · "skok"
+--       · "wariant" 1–5 (gold … ruby) · "skok" · "popis" nazwa gestu z tabeli POPIS ("tupie", "ryk", "laduje" …; same popisy: o.CH.popis = { { chwila, nazwa } })
 local Lighting = game:GetService("Lighting")
 local RS = game:GetService("ReplicatedStorage")
 local Wspolne = RS:WaitForChild("Pojedynek"):WaitForChild("Wspolne")
@@ -63,6 +63,163 @@ function O.przygotuj(strefa)
 	E.przygotuj()
 	for _, p in Katalog.PETY do if not strefa or p.strefa == strefa then Zwierzaki.przygotuj(p.id, "cien") end end
 end
+
+---------------------------------------------------------------- popisy zwierzaków
+-- POPIS: zwierzaki z trzech nowych krain opowiadają ruchem, kim są. dl: ile trwa w swoim tempie, wstep: ile z początku wolno pominąć, gdy scena jest krótka,
+-- odj: o jaką część kamera cofa się na czas popisu, ch: { sekunda, co, drgnięcie kamery }, to samo czyta dźwięk (CH.popis). f(u, p, K) wpisuje do p: x w bok, z do widza, y w górę (wielkości zwierzaka), obr, poch, prz, g jak w _ruch,
+-- os: gdzie jest oś pochylenia (promienie, − przód), srodek: pochylenie i przechył kręcą wokół środka, rad radość, lot: łapy jak w skoku; K[kość] = dodatkowy obrót kości.
+-- Wszystko zaczyna się i kończy w zerze. Efekty do popisu: OtwieranieEfekty, POPISY; czytają ten sam czas u.
+local function garb(u, a, b) return sin(pi * clamp((u - a) / (b - a), 0, 1)) end
+local function luk(u, a, b) local x = clamp((u - a) / (b - a), 0, 1) return 4 * x * (1 - x) end
+local function okno(u, a, b, c, d) return gladko(a, b, u) * (1 - gladko(c, d, u)) end
+local function trzask(u, t0, sila) local q = u - t0 return if q > 0 then sila * exp(-12 * q) * cos(q * 22) else 0 end -- zgniecenie po lądowaniu
+local ORBITA = KAT(0, 0, math.rad(-8)) * KAT(math.rad(-12), 0, 0) -- pochylenie pierścienia, jak w Zwierzaki
+local LOK = { "Ogon1", "Ogon2", "Ogon3", "Ogon4" }
+local POPIS = {
+	mors = { dl = 1.02, odj = 0.10, wstep = 0.14, ch = { { 0.16, "klapie", 0.05 }, { 0.80, "kly" } }, f = function(u, p, K) -- klapie na brzuch, ślizga się tam i z powrotem, zadziera kły
+		local x = clamp((u - 0.16) / 0.64, 0, 1)
+		p.y, p.g = 0.36 * luk(u, 0, 0.16), trzask(u, 0.16, 0.32) - 0.10 * garb(u, 0.76, 1.02)
+		p.poch, p.os = -0.42 * okno(u, 0.05, 0.16, 0.66, 0.82), -0.6
+		p.x, p.prz, p.obr = 0.62 * sin(TAU * gladko(0, 1, x)), 0.13 * sin(TAU * x), 0.55 * sin(TAU * x + 0.5) * garb(x, 0, 1)
+		K.Glowa = KAT(0.20 * okno(u, 0.1, 0.2, 0.7, 0.8) + 0.42 * garb(u, 0.74, 1.02), 0, 0)
+	end },
+	sowa = { dl = 1.24, wstep = 0.40, ch = { { 0.03, "macha" }, { 0.44, "macha" }, { 0.88, "laduje", 0.03 }, { 0.96, "snieg" } }, f = function(u, p, K) -- dwa podloty, drugi z obrotem, przysiad i otrząśnięcie śniegu
+		p.y = 0.42 * luk(u, 0, 0.40) + 0.78 * luk(u, 0.42, 0.88)
+		p.obr = TAU * gladko(0.44, 0.86, u) + 0.24 * sin((u - 0.94) * 34) * okno(u, 0.94, 1.0, 1.08, 1.24)
+		p.g = 0.16 * garb(u, 0.34, 0.50) + 0.26 * garb(u, 0.86, 1.02)
+		p.prz = 0.12 * sin((u - 0.94) * 34 + 0.8) * okno(u, 0.94, 1.0, 1.08, 1.24)
+		local m = okno(u, 0, 0.05, 0.80, 0.90) * (0.45 + 0.75 * sin(TAU * u / 0.21)) + 0.35 * okno(u, 0.92, 1.0, 1.1, 1.24)
+		p.rad, K.SkrzL, K.SkrzP = 0, KAT(0, 0, -m), KAT(0, 0, m)
+	end },
+	mamut = { dl = 1.34, wstep = 0.10, ch = { { 0.14, "trabi" }, { 0.64, "tupie", 0.10 }, { 1.02, "tupie", 0.06 } }, f = function(u, p, K) -- staje dęba z trąbą w górze i dwa razy tupie, z czapy sypie się śnieg
+		p.poch = 0.58 * okno(u, 0, 0.24, 0.52, 0.64) + 0.24 * garb(u, 0.76, 1.02)
+		p.g = trzask(u, 0.64, 0.24) + trzask(u, 1.02, 0.14)
+		p.prz = 0.05 * sin(TAU * u / 0.5) * okno(u, 0.1, 0.25, 0.5, 0.62)
+		K.UchoTraba = KAT(1.25 * okno(u, 0.04, 0.22, 0.86, 1.20) + 0.12 * sin(TAU * u / 0.24) * okno(u, 0.2, 0.3, 0.7, 0.9), 0, 0)
+		local x = 0.45 * okno(u, 0.10, 0.24, 0.60, 0.72) - 0.25 * garb(u, 0.64, 0.86)
+		K.UchoL, K.UchoP = KAT(0, 0, -x), KAT(0, 0, x)
+	end },
+	yeti = { dl = 1.56, odj = 0.08, wstep = 0.26, ch = { { 0.12, "piers" }, { 0.25, "piers" }, { 0.38, "piers" }, { 0.51, "piers" }, { 0.70, "skok" }, { 1.18, "laduje", 0.13 } }, f = function(u, p, K) -- bije się w pierś, skacze z łapami w górze, a lądowanie rozrzuca śnieg
+		local bij, wgore = okno(u, 0, 0.10, 0.52, 0.62), okno(u, 0.60, 0.76, 1.12, 1.24)
+		local a = 0.5 + 0.5 * cos(TAU * (u - 0.12) / 0.26) -- 1: lewa uderza, 0: prawa
+		p.rad = 0
+		p.prz, p.poch = 0.09 * bij * sin(TAU * (u - 0.06) / 0.26), 0.07 * bij
+		p.y = 1.25 * luk(u, 0.70, 1.18)
+		p.g = 0.24 * okno(u, 0.54, 0.68, 0.69, 0.76) - 0.10 * okno(u, 0.70, 0.78, 0.9, 1.0) + trzask(u, 1.18, 0.40)
+		local duma = okno(u, 1.24, 1.36, 1.44, 1.56)
+		local macha = 1.86 + 0.16 * sin(TAU * (u - 0.76) / 0.18) -- łapy są krótkie: wyżej chowałyby się za głową
+		K.RekaL = KAT(bij * mix(1.75, 1.05, a), 0, bij * mix(0.15, 0.62, a) - macha * wgore - 0.45 * duma)
+		K.RekaP = KAT(bij * mix(1.05, 1.75, a), 0, -bij * mix(0.62, 0.15, a) + macha * wgore + 0.45 * duma)
+		K.Glowa = KAT(0.16 * bij + 0.18 * wgore + 0.12 * duma, 0, 0)
+	end },
+	narwal = { dl = 1.66, odj = 0.24, wstep = 0, ch = { { 0.26, "wyskok" }, { 1.02, "plusk", 0.07 }, { 1.30, "rog" } }, f = function(u, p, K) -- wyskakuje łukiem jak z wody, kręci się wokół osi, a na końcu unosi róg
+		local x = clamp((u - 0.26) / 0.76, 0, 1)
+		p.x = -1.50 * gladko(0, 0.28, u) + 2.75 * x - 1.25 * gladko(1.04, 1.38, u)
+		p.y, p.srodek = 1.55 * luk(u, 0.26, 1.02), x > 0 and x < 1
+		p.obr = 1.30 * okno(u, 0.08, 0.28, 1.02, 1.30)
+		p.poch = (0.80 * cos(pi * x)) * okno(x, 0, 0.14, 0.86, 1) + 0.30 * okno(u, 1.18, 1.32, 1.50, 1.66)
+		p.prz = TAU * gladko(0.12, 0.88, x)
+		p.g = 0.26 * okno(u, 0.06, 0.22, 0.24, 0.32) + trzask(u, 1.02, 0.30)
+		p.lot = garb(x, 0, 1)
+		K.Ogon = KAT(0.35 * sin(TAU * x * 2) * garb(x, 0, 1), 0, 0)
+	end },
+	mysz = { dl = 1.04, odj = 0.08, wstep = 0.30, ch = { { 0.02, "biegnie" }, { 0.68, "hamuje" }, { 0.78, "uszy" } }, f = function(u, p, K) -- dwa kółka za ogonem, stop, strzyżenie uszami
+		local x = clamp(u / 0.68, 0, 1)
+		local f = 2 * TAU * gladko(0, 1, x)
+		p.x, p.z, p.obr = 0.55 * sin(f), -0.40 * (1 - cos(f)), f + pi / 2 * okno(x, 0, 0.12, 0.86, 1)
+		p.y, p.prz = 0.10 * abs(sin(TAU * 3 * x)), -0.20 * garb(x, 0, 1)
+		p.g, p.rad = trzask(u, 0.68, 0.24), 0.3
+		local s = sin(TAU * (u - 0.76) / 0.13) * okno(u, 0.76, 0.80, 0.92, 1.04)
+		K.UchoL, K.UchoP = KAT(0, 0, 0.34 * s), KAT(0, 0, 0.34 * s)
+	end },
+	szop = { dl = 1.10, wstep = 0.18, ch = { { 0.02, "taniec" }, { 0.36, "taniec" }, { 0.84, "blysk" } }, f = function(u, p, K) -- taniec na boki z łapkami w górze, skłon z błyskiem gogli
+		local q = okno(u, 0, 0.06, 0.62, 0.72)
+		local s = sin(TAU * u / 0.68)
+		p.x, p.prz, p.obr, p.y = 0.34 * s * q, 0.22 * s * q, 0.24 * s * q, 0.20 * abs(s) * q
+		p.rad = q
+		p.poch, p.os = -0.20 * okno(u, 0.68, 0.82, 0.92, 1.10), -0.5
+		K.Glowa = KAT(-0.16 * okno(u, 0.66, 0.80, 0.90, 1.08), 0, 0)
+	end },
+	kameleon = { dl = 1.16, odj = 0.06, wstep = 0.30, ch = { { 0.06, "glitch" }, { 0.21, "glitch" }, { 0.36, "glitch" }, { 0.51, "glitch" }, { 0.64, "obrot" }, { 1.02, "laduje" } }, f = function(u, p, K) -- cztery płynne przeskoki w bok, potem pełny obrót
+		p.x = 0.62 * gladko(0.06, 0.13, u) - 1.12 * gladko(0.21, 0.28, u) + 0.86 * gladko(0.36, 0.43, u) - 0.36 * gladko(0.51, 0.58, u)
+		p.g = -0.10 * (garb(u, 0.05, 0.14) + garb(u, 0.20, 0.29) + garb(u, 0.35, 0.44) + garb(u, 0.50, 0.59)) + trzask(u, 1.02, 0.18)
+		p.obr, p.y = TAU * gladko(0.62, 1.04, u), 0.34 * luk(u, 0.64, 1.02)
+		p.rad = 0.6 * okno(u, 0.62, 0.7, 1.0, 1.1)
+	end },
+	pantera = { dl = 1.52, odj = 0.14, wstep = 0.18, ch = { { 0.04, "czai" }, { 0.40, "skok" }, { 0.94, "laduje", 0.05 } }, f = function(u, p, K) -- przyczaja się, długi sus z obrotem, dumne lądowanie
+		local x = clamp((u - 0.40) / 0.54, 0, 1)
+		p.x = -1.25 * gladko(0, 0.32, u) + 1.25 * gladko(0, 1, x) ^ 0.9
+		p.y, p.lot = 1.15 * luk(u, 0.40, 0.94), garb(x, 0, 1)
+		p.obr = 0.75 * okno(u, 0.06, 0.28, 0.40, 0.55) + TAU * gladko(0.05, 0.95, x) + 0.40 * okno(u, 1.02, 1.18, 1.36, 1.52)
+		p.g = 0.28 * okno(u, 0.08, 0.28, 0.38, 0.46) - 0.10 * garb(x, 0, 0.6) + trzask(u, 0.94, 0.28)
+		p.prz = 0.05 * sin(TAU * u / 0.17) * okno(u, 0.14, 0.2, 0.32, 0.38)
+		p.rad = 0.2
+		K.Glowa = KAT(0.20 * okno(u, 1.04, 1.18, 1.38, 1.52), 0, 0)
+		K.Ogon = KAT(0, 0.35 * sin(TAU * u / 0.5) * okno(u, 1.0, 1.1, 1.4, 1.52), 0)
+	end },
+	trex = { dl = 1.66, odj = 0.08, wstep = 0.28, ch = { { 0.24, "tupie", 0.09 }, { 0.52, "tupie", 0.12 }, { 0.80, "ryk", 0.07 } }, f = function(u, p, K) -- dwa ciężkie tupnięcia i ryk
+		p.prz = -0.17 * garb(u, 0, 0.25) + 0.19 * garb(u, 0.27, 0.53)
+		p.y = 0.24 * luk(u, 0, 0.24) + 0.28 * luk(u, 0.27, 0.52)
+		p.g = trzask(u, 0.24, 0.22) + trzask(u, 0.52, 0.26) + 0.20 * okno(u, 0.60, 0.74, 0.76, 0.84) - 0.07 * okno(u, 0.80, 0.88, 1.24, 1.40)
+		local r, w = okno(u, 0.77, 0.86, 1.28, 1.44), okno(u, 0.58, 0.72, 0.76, 0.84)
+		p.z, p.rad = -0.22 * w + 0.45 * r, r
+		p.poch = 0.14 * w + 0.10 * r
+		K.UchoSzczeka = KAT(-0.62 * r + 0.06 * r * sin(TAU * u / 0.16), 0, 0)
+		K.Glowa = KAT(-0.12 * w + 0.12 * r, 0.16 * r * sin(TAU * (u - 0.80) / 0.60), 0)
+	end },
+	golab = { dl = 1.06, odj = 0.10, wstep = 0.10, ch = { { 0.16, "macha" }, { 0.34, "macha" }, { 0.52, "macha" }, { 0.86, "laduje" } }, f = function(u, p, K) -- chmurka ugina się jak trampolina, trzy machnięcia, wzlot z obrotem i miękkie lądowanie
+		p.y = 1.0 * gladko(0.14, 0.52, u) * (1 - gladko(0.56, 0.86, u)) + 0.10 * garb(u, 0.86, 1.02)
+		p.g = 0.30 * okno(u, 0, 0.10, 0.12, 0.20) - 0.12 * garb(u, 0.14, 0.40) + 0.16 * garb(u, 0.82, 1.0)
+		p.obr = TAU * gladko(0.22, 0.82, u)
+		local m = 0.95 * sin(TAU * (u - 0.115) / 0.18) * okno(u, 0.10, 0.16, 0.62, 0.72) + 0.45 * okno(u, 0.60, 0.72, 0.84, 1.0)
+		p.rad, K.SkrzL, K.SkrzP = 0, KAT(0, 0, -m), KAT(0, 0, m)
+	end },
+	baran = { dl = 1.16, odj = 0.10, wstep = 0.12, ch = { { 0.12, "kopyto" }, { 0.40, "taran" }, { 0.58, "stop", 0.09 }, { 0.74, "runo" } }, f = function(u, p, K) -- cofa się z pochyloną głową, krótki taran z nagłym stopem, otrząśnięcie runa
+		p.z = -0.75 * gladko(0, 0.34, u) + 1.35 * clamp((u - 0.40) / 0.18, 0, 1) ^ 1.8 - 0.60 * gladko(0.76, 1.14, u)
+		p.poch, p.os = -0.24 * okno(u, 0.54, 0.62, 0.62, 0.78), -0.6
+		p.g, p.y = 0.14 * okno(u, 0.14, 0.32, 0.38, 0.44) + trzask(u, 0.58, 0.22), 0.08 * abs(sin(TAU * u / 0.22)) * okno(u, 0, 0.05, 0.28, 0.36)
+		local t = okno(u, 0.72, 0.78, 0.90, 1.10)
+		p.prz, p.obr, p.rad = 0.14 * t * sin(TAU * (u - 0.72) / 0.17), 0.18 * t * sin(TAU * (u - 0.72) / 0.17 + 0.8), 0
+		K.Glowa = KAT(-0.42 * okno(u, 0.06, 0.28, 0.58, 0.72) + 0.16 * t, 0, 0)
+	end },
+	lewek = { dl = 1.24, wstep = 0.10, ch = { { 0.04, "wdech" }, { 0.38, "ryk", 0.05 } }, f = function(u, p, K) -- wdech, ryk ze złotą falą, dumna kita
+		local w, r = okno(u, 0, 0.28, 0.32, 0.42), okno(u, 0.36, 0.46, 0.72, 0.88)
+		p.g, p.z, p.rad = 0.24 * w - 0.12 * r, -0.16 * w + 0.24 * r, 0.2 * r
+		p.poch = 0.14 * w + 0.06 * r
+		p.obr = 0.38 * okno(u, 0.84, 0.98, 1.10, 1.24)
+		K.Glowa = KAT(0.12 * w + 0.20 * r + 0.14 * okno(u, 0.86, 0.96, 1.10, 1.24), 0, 0.05 * r * sin(TAU * u / 0.22))
+		K.Ogon = KAT(-0.30 * okno(u, 0.80, 0.94, 1.12, 1.24), 0.50 * sin(TAU * (u - 0.80) / 0.36) * okno(u, 0.80, 0.90, 1.10, 1.24), 0)
+	end },
+	hydra = { dl = 1.60, odj = 0.12, wstep = 0.10, ch = { { 0.16, "glowa" }, { 0.32, "glowa" }, { 0.48, "glowa" }, { 1.02, "skok" }, { 1.40, "laduje", 0.07 } }, f = function(u, p, K) -- głowy budzą się po kolei, kiwają się w rytm, wspólny podskok
+		local spi = gladko(0, 0.12, u)
+		local function glowa(n, t0, faza, z)
+			local a = -0.62 * spi * (1 - sprezyscie(clamp((u - t0) / 0.22, 0, 1))) -- śpi, potem podrywa się z przestrzeleniem
+			local ryt = okno(u, 0.60, 0.70, 0.94, 1.02)
+			a += 0.20 * ryt * sin(TAU * u / 0.32 + faza) + 0.22 * garb(u, 1.02, 1.40)
+			K[n] = KAT(a, 0, z * (0.10 * ryt * sin(TAU * u / 0.32) - 0.14 * garb(u, 1.02, 1.40)))
+		end
+		glowa("UchoGlowaL", 0.16, 0, -1)
+		glowa("UchoGlowaP", 0.32, pi, 1)
+		glowa("Glowa", 0.48, pi / 2, 0)
+		p.prz = 0.06 * okno(u, 0.60, 0.70, 0.94, 1.02) * sin(TAU * u / 0.64)
+		p.y, p.lot, p.rad = 1.0 * luk(u, 1.04, 1.40), garb(u, 1.04, 1.40), 0
+		p.g = 0.24 * okno(u, 0.92, 1.01, 1.02, 1.09) - 0.10 * garb(u, 1.04, 1.24) + trzask(u, 1.40, 0.34)
+	end },
+	kirin = { dl = 1.72, odj = 0.20, wstep = 0.14, ch = { { 0.10, "deba" }, { 0.56, "stopien" }, { 0.72, "stopien" }, { 0.88, "stopien" }, { 1.14, "laduje", 0.07 }, { 1.18, "meander" } }, f = function(u, p, K) -- staje dęba, sus łukiem po błękitnych schodkach, od kopyt idzie złoty meander
+		local x = clamp((u - 0.50) / 0.64, 0, 1)
+		p.x = -1.75 * gladko(0.02, 0.44, u) + 1.75 * gladko(0, 1, x)
+		p.y = 1.35 * luk(u, 0.50, 1.14)
+		p.poch = 0.62 * okno(u, 0.02, 0.22, 0.36, 0.52) + 0.42 * cos(pi * x) * okno(x, 0, 0.12, 0.88, 1) + 0.10 * okno(u, 1.28, 1.40, 1.56, 1.72)
+		p.obr = 1.05 * okno(u, 0.10, 0.40, 0.86, 1.16)
+		p.lot, p.rad = garb(x, 0, 1), 0.25
+		p.g = 0.16 * okno(u, 0.40, 0.48, 0.49, 0.56) + trzask(u, 1.14, 0.24)
+		local v = gladko(0, 0.35, u)
+		K.OgonOrbita = ORBITA * KAT(0, 4.5 * TAU * (1 - (1 - min(1, u / 1.72)) ^ 2), 0) * ORBITA:Inverse() -- aureola rozpędza się i zwalnia
+		local wach = v * (1 - gladko(1.48, 1.72, u))
+		for i = 1, 4 do K[LOK[i]] = KAT(0.10 * wach, 0.10 * wach * sin(TAU * u / 0.8 - i), (i - 2.5) * 0.30 * wach) end -- loki rozchodzą się jak wachlarz
+		K.Glowa = KAT(0.16 * okno(u, 1.20, 1.34, 1.54, 1.72), 0, 0)
+	end },
+}
 
 ---------------------------------------------------------------- oś czasu
 local SRED = 2.9 -- średnica kapsuły; piłka ma 2 × Boisko.RP
@@ -191,13 +348,19 @@ local function osCzasu(s, w)
 		s.W0, s.W1 = po, po + 0.30 + 0.02 * kl + 0.05 * max(0, s.moc - 3)
 		po = s.W1 + 0.10
 	end
-	if #s.wzrost == 0 and not s.maly then -- mały już się odbijał, a dużego obróciło w powietrzu
+	local pop = POPIS[w.id]
+	if #s.wzrost == 0 and not s.maly and not pop then -- własny popis zastępuje wspólny skok z obrotem; mały już się odbijał, a dużego obróciło w powietrzu
 		s.PZ, s.PD = po, if kl > 1 then 0.50 else 0.34
 		s.HP = if kl == 1 then 0.45 else 0.75 + 0.18 * min(kl, 6) -- wysokość skoku
 		po = s.PZ + s.PD + 0.08
 	end
 	s.RAD = po
-	s.KY = max(s.ODS + T.wyn, po + 0.48, if s.UD then s.UD + s.wzrost[#s.wzrost].ciesz else 0, if s.UD and s.W1 then s.W1 + 0.95 else 0) -- zwierzak zmienia się w iskry; przedtem jest czas nacieszyć się nim i przeczytać trzy linijki
+	s.KY = max(s.ODS + T.wyn, po + (if pop then max(0.48, (pop.dl - pop.wstep) / 1.5 + 0.12) else 0.48), if s.UD then s.UD + s.wzrost[#s.wzrost].ciesz else 0, if s.UD and s.W1 then s.W1 + 0.95 else 0) -- zwierzak zmienia się w iskry; przedtem jest czas nacieszyć się nim i przeczytać trzy linijki
+	if pop then -- popis przyspiesza najwyżej półtora raza; gdy i to za mało, zaczyna się od środka
+		local d = s.KY - 0.06 - s.RAD - 0.06
+		local v = clamp(pop.dl / d, 0.88, 1.5)
+		s.pop, s.popV, s.popOd = pop, v, clamp(pop.dl - d * v, 0, pop.wstep)
+	end
 	s.KON = s.KY + 0.66 -- przy dalekim powrocie kamery trochę później (ulozenie)
 	s.DOD = s.W0 or s.UD or s.PYK or s.L1 -- od tej chwili wolno napisać całą wielkość i wariant
 	s.LICZ = if s.UD or s.PYK or s.W1 then min(s.KY - 0.38, max(s.UD or 0, s.PYK or 0, s.W1 or 0) + 0.70) else nil -- po nazwie wielkości i wariantu wraca „1 IN N”
@@ -223,8 +386,16 @@ local function chwile(s) -- to, co ma swój dźwięk
 	for i, w in s.wzrost do daj(w.u, "lomot", i) end
 	daj(s.W0, "wariant", s.moc)
 	if s.klasa > 1 then daj(s.PZ, "skok") end
+	local pop = {}
+	for _, x in if s.pop then s.pop.ch else {} do
+		local t = s:_kiedyP(x[1])
+		if x[1] >= s.popOd and t < s.KY - 0.08 then
+			table.insert(pop, { t, x[2] })
+			table.insert(d, { t, "popis", x[2] })
+		end
+	end
 	table.sort(d, function(a, b) return a[1] < b[1] end)
-	s.CH = {
+	s.CH = { popis = pop,
 		poczatek = s.t, podniesienie = CHWYT, gora = GORA, zamach = ZAMACH, rzut = RZUT, odbicie = ODB, zatrzask = ZAT, ladowanie = LAD,
 		wstrzasy = { WST[1][1], WST[2][1], WST[3][1] }, cisza = CISZA, zamek = ZAM, otwarcie = OTW, awanse = s.AW, mroki = s.MR, spadek = s.SPAD,
 		kroki = s.kroki, odsloniecie = s.ODS, uderzenie = s.L1, wzrost = s.wzrost, lomot = s.UD, pyk = s.PYK, dodatek = s.DOD, liczba = s.LICZ, wariant = s.W0, wariantKoniec = s.W1, powrot = s.KY, koniec = s.KON, dzwieki = d,
@@ -314,7 +485,7 @@ local function ulozenie(s, a, kam)
 	if b and b.kot then
 		local cf = b.od and b.od.kosci.LowerTorso or BR * CF(3, 1, 1.4) * KAT(0, pi, 0)
 		local k0, d0 = BI * cf.Position, BI:VectorToWorldSpace(cf.LookVector)
-		k0 = V3(clamp(k0.X, -8, 8), 0, clamp(k0.Z, -2, 9))
+		k0 = V3(clamp(k0.X, -10.5, 10.5), 0, clamp(k0.Z, -2, 11))
 		-- staje obok piłki, bokiem do kamery i jak najmniej w siatce; gdy piłka leży przed bramką, staje za nią, żeby jej nie zasłonić
 		local przed = p.Z > 0.4
 		local k1 = p * PLASKO + V3(if k0.X >= p.X then 1 else -1, 0, if przed then -0.8 else 0.25).Unit * 2.05
@@ -842,11 +1013,37 @@ local function skala(s, t) -- wielkość zwierzaka po odsłonięciu
 	end
 	return k
 end
+function O:_kiedyP(x) return self.RAD + 0.06 + (x - self.popOd) / self.popV end -- sekunda popisu → sekunda sceny
+function O:_sila(t) -- → jak daleko i wysoko (większy oszczędniej, żeby nie wyjść z kadru), wejście i wyjście z popisu (0–1)
+	local s = self
+	return if s.kk > 5 then 0.55 elseif s.kk > K0 then 0.75 else 1, (1 - gladko(s.KY - 0.22, s.KY - 0.06, t)) * (if s.popOd > 0 then gladko(0, 0.10, t - s.RAD - 0.06) else 1)
+end
+function O:_popis(t) -- → stan popisu albo nil (czysta funkcja czasu, więc czytają ją też kamera i smugi); w studach: X w bok, Z do widza, H w górę
+	local s, p = self, self.stanP
+	local u = if s.pop then s.popOd + (t - s.RAD - 0.06) * s.popV else -1
+	if u <= 0 or t < s.RAD + 0.06 or t > s.KY + 0.24 then return nil end
+	if not p then
+		p = { K = {} }
+		s.stanP = p
+	end
+	p.x, p.z, p.y, p.obr, p.poch, p.prz, p.g, p.os, p.srodek, p.rad, p.lot = 0, 0, 0, 0, 0, 0, 0, 0.45, false, 0.5, 0
+	table.clear(p.K)
+	s.pop.f(u, p, p.K)
+	local k, a, b = skala(s, t), s:_sila(t)
+	a *= b
+	p.u, p.a, p.X, p.Z, p.H = u, b, p.x * a * k, p.z * a * k, p.y * a * k ^ 0.75
+	return p
+end
+function O:_trop(u) -- gdzie na ziemi (Y: z wysokością) stał zwierzak w sekundzie u popisu
+	local s = self
+	local p = s:_popis(max(s:_kiedyP(u), s.RAD + 0.061))
+	return if p then s.Q2 + s.R * p.X + s.F * p.Z + Y * p.H else s.Q2
+end
 -- → w.y wysokość, w.dx w bok, w.obr obrót, w.poch zadarcie nosa, w.prz przechył, w.g zgniecenie (+ płaski, − wydłużony), w.rad radość, w.srodek: pochylenie kręci wokół środka
 function O:_ruch(t)
 	local s, w = self, self.ruch
 	local e = t - s.ODS
-	w.y, w.dx, w.obr, w.poch, w.prz, w.g, w.rad, w.srodek = 0, 0, 0, 0, 0, 0, 0, false
+	w.y, w.dx, w.obr, w.poch, w.prz, w.g, w.rad, w.srodek, w.dz, w.os, w.lot, w.K = 0, 0, 0, 0, 0, 0, 0, false, 0, 0.45, 0, nil
 	local kl = s.klasa
 	local x1 = e / (s.L1 - s.ODS)
 	if x1 < 1 then
@@ -908,7 +1105,16 @@ function O:_ruch(t)
 		end
 		w.g += drgania(t - s.PZ - s.PD, 0.26, 12, 21)
 	end
-	local u = t - s.RAD - 0.10 -- najpierw spojrzenie w kamerę, potem taniec
+	local p = s:_popis(t)
+	if p then
+		local a = p.a
+		w.y += p.H
+		w.dx, w.dz, w.g = p.X, p.Z, w.g + p.g * a
+		w.poch, w.prz = p.poch * a, ((p.prz + pi) % TAU - pi) * a
+		w.obr += ((p.obr + pi) % TAU - pi) * a
+		w.rad, w.srodek, w.os, w.lot, w.K = max(w.rad, p.rad * a), p.srodek, p.os, p.lot * a, p.K
+	end
+	local u = if s.pop then -1 else t - s.RAD - 0.10 -- najpierw spojrzenie w kamerę, potem taniec
 	if u > 0 then
 		local sila = gladko(0, 0.14, u) * (1 - gladko(s.KY - 0.22, s.KY - 0.06, t)) * (if s.kk > 5 then 0.45 elseif s.kk > K0 then 0.75 else 1)
 		local y, dx, obr, poch, prz = RADOSC[RUCH[s.wynik.id] or "hopki"](u)
@@ -924,6 +1130,26 @@ function O:_ruch(t)
 		w.obr += TAU * kon * kon
 	end
 	return w
+end
+local function zegnij(z, K, a) -- dodatkowe obroty kości na wierzchu zwykłego ruchu; dzieci jadą za rodzicem
+	local w, n = z.w, z.zgiete or {}
+	z.zgiete = n
+	table.clear(n) -- [kość] = nowe miejsce, tylko gdy inne niż w z.w
+	if K.Glowa then n.Glowa = w.Glowa * CFrame.identity:Lerp(K.Glowa, a) end
+	for _, c in z.kosci do
+		local r, k = n[c.r], K[c.n]
+		if not r and not k then continue end
+		local x = if r then r * (w[c.r]:Inverse() * w[c.n]) else w[c.n]
+		n[c.n] = if k then x * (if a < 1 and c.n ~= "OgonOrbita" then CFrame.identity:Lerp(k, a) else k) else x
+	end
+	for i, c in z.cz do
+		local x = n[c.kosc]
+		if x then
+			z.cf[i] = x
+			z.m[i].CFrame = x
+		end
+	end
+	z.w2 = n
 end
 local function gniec(z, baza, g) -- rysunkowe zgniecenie albo wydłużenie całego modelu względem łap
 	local v = V3(1 + 0.42 * g, 1 - g, 1 + 0.42 * g)
@@ -944,17 +1170,25 @@ function O:_zwierzak(t, c)
 		local kon = (t - s.KY) / 0.24
 		local wy = if kon > 0 then (1 + 0.12 * sin(pi * min(1, kon * 2))) * (1 - gladko(0.25, 1, kon)) else 1
 		local roz = max(0.02, c.kP * (0.55 + 0.45 * sprezyscie(clamp(eo / 0.18, 0, 1))) * wy)
-		local baza = CF(c.Qt + s.R * w.dx + Y * w.y) * s.przod * KAT(0, -0.14 + w.obr, w.prz)
+		local baza = CF(c.Qt + s.R * w.dx + s.F * w.dz + Y * w.y) * s.przod * KAT(0, -0.14 + w.obr, 0)
+		if w.srodek and w.prz ~= 0 then -- beczka: przechył też wokół środka
+			local o = Y * (0.5 * s.dane.wys * roz)
+			baza = baza * CF(o) * KAT(0, 0, w.prz) * CF(-o)
+		else
+			baza *= KAT(0, 0, w.prz)
+		end
 		if w.poch ~= 0 then -- przy zadarciu nosa kręci się wokół zadu, w fikołku wokół środka
-			local o = if w.srodek then V3(0, 0.5 * s.dane.wys * roz, 0) else V3(0, 0, 0.45 * s.dane.r * roz)
+			local o = if w.srodek then V3(0, 0.5 * s.dane.wys * roz, 0) else V3(0, 0, w.os * s.dane.r * roz)
 			baza = baza * CF(o) * KAT(w.poch, 0, 0) * CF(-o)
 		end
 		local poza = s.poza or {}
 		s.poza = poza
-		poza.t, poza.skok, poza.zgniot, poza.radosc, poza.patrz = c.zg, 0, clamp(2 * w.g, 0, 1), w.rad, 0.14 * (1 - gladko(s.RAD - 0.1, s.RAD + 0.1, t))
+		if w.lot > 0 then baza *= CF(0, -0.5 * w.lot * roz, 0) end -- „skok” wyciąga łapy, a wysokość jest już policzona
+		poza.t, poza.skok, poza.zgniot, poza.radosc, poza.patrz = c.zg, 0.5 * w.lot * roz, clamp(2 * w.g, 0, 1), w.rad, 0.14 * (1 - gladko(s.RAD - 0.1, s.RAD + 0.1, t))
 		for _, z in { s.pet, if fala then s.petZ else nil } do
 			z:rozmiar(roz)
 			z:ustaw(baza, poza)
+			if w.K then zegnij(z, w.K, s.stanP.a) end
 			if abs(w.g) > 0.004 then
 				gniec(z, baza, clamp(w.g, -0.3, 0.55))
 				z.zgnieciony = true
@@ -1040,6 +1274,7 @@ function O:_rysuj(t)
 	c.wzlot = if w then w.y else 0
 	c.wys, c.rk = s.dane.wys * c.kP, s.dane.r * c.kP
 	c.sr = c.Qt + Y * (0.52 * c.wys + c.wzlot)
+	c.pop = if w and t < s.KY then s:_popis(t) else nil
 
 	-- przygaszenie krainy: rośnie z klasą, na której stoi orb; od epickiego jeszcze raz na chwilę przed samym lądowaniem; przed MYTHIC świat gaśnie do sylwetek
 	if s.cc then
@@ -1109,6 +1344,11 @@ function O:kamera()
 		local x = clamp((t - s.PZ) / s.PD, 0, 1)
 		c += Y * (0.8 * s.HP * 4 * x * (1 - x))
 	end
+	local pp = s:_popis(t)
+	if pp then
+		c += Y * (0.55 * pp.H)
+		p += (p - c) * ((s.pop.odj or 0.05) * gladko(0, 0.30, pp.u - s.popOd) * (1 - gladko(s.KY - 0.42, s.KY - 0.08, t)))
+	end
 	local w0 = if s.bram then gladko(ZAMACH, RZUT + 0.16, t) else 1
 	if w0 < 1 then
 		-- siatka: patrzy na piłkę i bramkarza i wyraźnie się od nich odsuwa, żeby zbliżenie miało się od czego odbić; zbliżenie: nisko, coraz bliżej, węższy kąt
@@ -1149,6 +1389,7 @@ function O:kamera()
 		if e > 0 then p += (p - c).Unit * (0.035 * min(w.k, 4) * dal * (exp(-4.5 * e) - exp(-24 * e))) end -- uderzenie odpycha kamerę
 		if not cicho then naj += min(6, 1.0 + 1.1 * w.nr) * gladko(w.z, w.g, t) * (1 - gladko(w.g, w.g + 0.22, t)) end -- przy nabieraniu powolny najazd
 	end
+	if pp then for _, x in s.pop.ch do if x[3] and x[1] >= s.popOd then uderz(s:_kiedyP(x[1]), x[3] * s.kk ^ 0.6, if x[2] == "ryk" then 5 else 10) end end end
 	if s.maly then naj += 1.8 * gladko(s.NAD, s.PYK, t) * (1 - gladko(s.PYK, s.PYK + 0.12, t)) end
 	fov -= naj
 	local cf = CFrame.lookAt(p + Y * d + s.R * (0.4 * d), c + Y * (0.6 * d))

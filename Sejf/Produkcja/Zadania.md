@@ -4,6 +4,21 @@ tags: [produkcja]
 ---
 # Zadania
 
+## Teraz: trzy krainy i dziesięć strzałów ([[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]])
+Podział pracy: [[Umowa agentów]], „Piąta runda”.
+- [x] Arkusze wzorów i szkielet z plikami zastępczymi ✅ 2026-12-26
+- [ ] ABYSS BREAKER w grze: pusty kadr ok. 4,2 s, piłka zawsze widoczna, ikona, baner, dźwięk
+- [ ] Krainy AURORA GLACIER, NEON CITY, SKY OLYMPUS
+- [ ] Bramkarze i obrony Avalanche Yeti, Neon Ronin, Golden Gates
+- [ ] Piętnaście zwierzaków i trzy kapsuły
+- [ ] Sześć par butów, sześć bramek, trzy notatniki
+- [ ] Osiem strzałów i dwa sekretne: Silent Lotus, Genesis Paw
+- [ ] Liczby: siły, ceny, szanse, większe skróty
+- [ ] Ekrany, notatnik i kapsuła z nowymi rzeczami
+- [ ] Dźwięki nowych pojedynków
+- [ ] Próba w Studio, też wydajność przy dziewięciu krainach
+- [ ] Obejrzenie przez Pawła
+
 ## Teraz: większe pety, ruletka, tajny strzał ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]])
 - [x] Zwierzaki bazowo większe ✅ 2026-12-26
 - [x] Zagrody trochę dalej od placu ✅ 2026-12-26
@@ -16,7 +31,7 @@ tags: [produkcja]
 - [x] Boiska dłuższe i szersze, bramki na boiskach szersze ✅ 2026-12-26
 - [x] Sklep za Robux: baner, kula z sześcioma zwierzakami, paczki 1, 5, 10, cztery przepustki ([[Sklep za Robux]]) ✅ 2026-12-26
 - [x] Ruletka: kotek obraca się z piłką i unika wślizgów ✅ 2026-12-26
-- [ ] Tajny strzał, bez arkusza wzorów. **Najpierw podgląd dla Pawła, do gry dopiero po jego „tak”** Podgląd ABYSS BREAKER pokazany 26.12, czeka na odpowiedź
+- [x] Tajny strzał ABYSS BREAKER: podgląd pokazany, Paweł: „Zrób z poprawkami” ✅ 2026-12-26
 - [ ] Obejrzenie przez Pawła
 - [ ] Po publikacji: założyć w Creator Dashboard trzy produkty i cztery przepustki, wpisać ich numery ([[Sklep za Robux]])
 

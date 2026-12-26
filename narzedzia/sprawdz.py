@@ -47,14 +47,17 @@ def main():
         tmp = tempfile.mkdtemp(prefix="c11_testy_")
         prace = {"serwer i liczby": ["balans/uruchom.py", "testy"], "zakupy": ["balans/uruchom.py", "testy_zakupow"], "ekran": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_test.luau"), tmp + "/e"],
                  "ładowanie": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_wczytywanie.luau"), tmp + "/w"],
-                 "kapsuła, sceny 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k1", "sceny", "1/2"], "kapsuła, sceny 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k5", "sceny", "2/2"],
-                 "kapsuła, późne": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k6", "pozne"], "kapsuła, klasy": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k7", "klasy"], "kapsuła, początek": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k2", "poczatek"],
-                 "kapsuła, kadry 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k4", "kadry", "trawa,pustynia,candy"], "kapsuła, kadry 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k8", "kadry", "ocean,wulkan,kosmos"],
+                 "kapsuła, sceny 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k1", "sceny", "1/4"], "kapsuła, sceny 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k5", "sceny", "2/4"],
+                 "kapsuła, sceny 3": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k10", "sceny", "3/4"], "kapsuła, sceny 4": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k11", "sceny", "4/4"],
+                 "kapsuła, późne": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k6", "pozne"], "kapsuła, początek": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k2", "poczatek"],
+                 "kapsuła, klasy 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k7", "klasy", "1/2"], "kapsuła, klasy 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k12", "klasy", "2/2"],
+                 "kapsuła, kadry 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k4", "kadry", "trawa,pustynia,candy"], "kapsuła, kadry 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k8", "kadry", "ocean,wulkan,kosmos"], "kapsuła, kadry 3": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k9", "kadry", "lodowiec,miasto,olimp"],
+                 "kapsuła, popisy 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k13", "popisy", "lodowiec,miasto,olimp"], "kapsuła, popisy 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k14", "popisy", "trawa,pustynia,candy,ocean,wulkan,kosmos"],
                  "zagrody": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k3", "zagrody"],
-                 "skille": ["podglad/skille_test.py", tmp + "/s"],
+                 "skille 1": ["podglad/skille_test.py", tmp + "/s", "--czesc", "1/2"], "skille 2": ["podglad/skille_test.py", tmp + "/s2", "--czesc", "2/2"],
                  "dźwięk pojedynków": ["../swiat/strzaly_dzwiek/test_ogona.py"],
                  "dźwięk, zgranie ze sceną": ["../swiat/strzaly_dzwiek/test_gry.py"],
-                 "świat": ["podglad/podglad_strefy.py", tmp + "/swiat.jpg", "trawa", "0,12,30:0,4.2,6", "--plac", "--obok", "pustynia,candy,ocean,wulkan,kosmos", "--roz", "320x148"],
+                 "świat": ["podglad/podglad_strefy.py", tmp + "/swiat.jpg", "trawa", "0,12,30:0,4.2,6", "--plac", "--obok", "pustynia,candy,ocean,wulkan,kosmos,lodowiec,miasto,olimp", "--roz", "320x148"],
                  "pasy": ["podglad/pasy_test.py", tmp + "/pasy"],
                  "notatnik": ["podglad/podglad_notatnik.py", "--test"]}
         if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):

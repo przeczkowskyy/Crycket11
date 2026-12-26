@@ -20,8 +20,22 @@ SKILLE = {  # id: (folder, znaki, czytanie angielskiej nazwy, słowo 1, słowo 2
     "pryzmat": ("Ataki", "虹晶突破", "プリズム・オーバードライブ", "PRISM", "OVERDRIVE"),
     "feniks": ("Ataki", "不死鳳凰", "フェニックス・フレア", "PHOENIX", "FLARE"),
     "lew": ("Ataki", "獅子新星", "スーパーノヴァ・ライオン", "SUPERNOVA", "LION"),
+    "otchlan": ("Ataki", "星海鯨跳", "アビス・ブレイカー", "ABYSS", "BREAKER"),  # morze gwiazd, skok wieloryba
     "paszcza": ("Obrony", "溶岩獣口", "マグマ・モウ", "MAGMA", "MAW"),
     "dziura": ("Obrony", "事象地平", "イベント・ホライズン", "EVENT", "HORIZON"),
+    "kraken": ("Ataki", "深海魔手", "クラーケン・クラッシュ", "KRAKEN", "CRUSH"),
+    "wir": ("Ataki", "旋風螺旋", "タイフーン・ドリル", "TYPHOON", "DRILL"),
+    "cien": ("Ataki", "影猫乱舞", "シャドウ・スウォーム", "SHADOW", "SWARM"),
+    "pixel": ("Ataki", "画素崩壊", "グリッチ・ブレイク", "GLITCH", "BREAK"),
+    "pociag": ("Ataki", "超速列車", "バレット・エクスプレス", "BULLET", "EXPRESS"),
+    "mech": ("Ataki", "鋼鉄巨猫", "メカ・ミャオ", "MECHA", "MEOW"),
+    "ksiezyc": ("Ataki", "月落咆哮", "ムーンフォール・ハウル", "MOONFALL", "HOWL"),
+    "rydwan": ("Ataki", "太陽戦車", "ソーラー・チャリオット", "SOLAR", "CHARIOT"),
+    "lotos": ("Ataki", "静寂白蓮", "サイレント・ロータス", "SILENT", "LOTUS"),
+    "geneza": ("Ataki", "天地創造", "ジェネシス・ポー", "GENESIS", "PAW"),
+    "lawina": ("Obrony", "雪崩雪男", "アバランチ・イエティ", "AVALANCHE", "YETI"),
+    "ronin": ("Obrony", "電光浪人", "ネオン・ローニン", "NEON", "RONIN"),
+    "wrota": ("Obrony", "黄金天門", "ゴールデン・ゲーツ", "GOLDEN", "GATES"),
 }
 
 

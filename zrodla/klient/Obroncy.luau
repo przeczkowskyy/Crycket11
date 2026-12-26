@@ -11,7 +11,7 @@
 local O = {}
 local sin, cos, max, min, exp, abs, sqrt, pi = math.sin, math.cos, math.max, math.min, math.exp, math.abs, math.sqrt, math.pi
 
----------------------------------------------------------------- PARAMETRY (tu się stroi trudność; gracz bez butów biega 17, na candy wchodzi z ok. 24, na ocean 26, na wulkan 28, na kosmos 31, z najlepszymi butami 35,7)
+---------------------------------------------------------------- PARAMETRY (tu się stroi trudność; gracz bez butów biega 17, na candy wchodzi z ok. 24, na ocean 26, na wulkan 28, na kosmos 31, na lodowiec 35, na miasto i olimp 36, z najlepszymi butami 36,7)
 -- goni: szybkość pościgu; zachodzi: szybkość pozostałych; zasieg: z jakiej odległości zaczyna wślizg; wslizg: szybkość wślizgu; slizg: ile trwa (s)
 -- wyprzedza: 0 celuje w gracza tam, gdzie jest, 1 dokładnie tam, gdzie będzie; celuje: przez tyle z zapowiedzi jeszcze poprawia kierunek, potem jest on
 -- zamrożony (im bliżej 0,45, tym trudniej uciec); przerwa: spokój między wślizgami całej drużyny (s); lezy: ile leży po pudle (s)
@@ -23,6 +23,9 @@ O.PARAMETRY = {
 	ocean = { ilu = 3, goni = 28.6, zachodzi = 25.3, zasieg = 13.6, wslizg = 48.6, slizg = 0.46, wyprzedza = 1.0, celuje = 0.385, przerwa = 0.5, lezy = 0.95, trafia = 1.8, odstep = 8.3, skret = 7.4 },
 	wulkan = { ilu = 3, goni = 29.4, zachodzi = 26.3, zasieg = 13.7, wslizg = 50, slizg = 0.46, wyprzedza = 1.0, celuje = 0.39, przerwa = 0.45, lezy = 0.9, trafia = 1.85, odstep = 8.1, skret = 7.8 },
 	kosmos = { ilu = 3, goni = 31.2, zachodzi = 28.1, zasieg = 14.4, wslizg = 53, slizg = 0.46, wyprzedza = 1.0, celuje = 0.395, przerwa = 0.4, lezy = 0.85, trafia = 1.9, odstep = 7.9, skret = 8.2 },
+	lodowiec = { ilu = 3, goni = 37.6, zachodzi = 34.6, zasieg = 17.2, wslizg = 66, slizg = 0.46, wyprzedza = 1.0, celuje = 0.4, przerwa = 0.36, lezy = 0.85, trafia = 1.95, odstep = 7.9, skret = 9.6 },
+	miasto = { ilu = 3, goni = 39, zachodzi = 36.2, zasieg = 17.8, wslizg = 69, slizg = 0.46, wyprzedza = 1.0, celuje = 0.4, przerwa = 0.34, lezy = 0.85, trafia = 1.96, odstep = 7.9, skret = 10 },
+	olimp = { ilu = 3, goni = 39.7, zachodzi = 37.1, zasieg = 18.2, wslizg = 71, slizg = 0.46, wyprzedza = 1.0, celuje = 0.4, przerwa = 0.32, lezy = 0.85, trafia = 2.0, odstep = 7.9, skret = 10.3 },
 }
 O.ZAPOWIEDZ = 0.45 -- tyle trwa przysiad ze znakiem
 O.WSTAJE = 0.40
@@ -243,6 +246,9 @@ local FUTRO = {
 	ocean = { F28A2E = "FF8E86", D9601C = "D8505E", ["7A3410"] = "7A2438", FFD9A6 = "FFF1E2", E88A78 = "C9485C", FFF6E8 = "F4F7FB", F0544A = "1E4A86", ["3C5FD0"] = "173A6A", FFF3DC = "F4F7FB" }, -- koralowe koty w marynarskim granacie i bieli: na turkusie widać je z daleka
 	wulkan = { F28A2E = "D9CFCB", D9601C = "FF8A2A", ["7A3410"] = "3A2A30", FFD9A6 = "FFF4EA", E88A78 = "E8705A", FFF6E8 = "3A2A30", F0544A = "FFB02E", ["3C5FD0"] = "A3221E", FFF3DC = "FFB02E" }, -- popielate, pręgi jak żar, węglowa koszulka kowala
 	kosmos = { F28A2E = "5CE0E8", D9601C = "2A9CC4", ["7A3410"] = "143C6E", FFD9A6 = "F0FFFF", E88A78 = "F09AD0", FFF6E8 = "F1F4FC", F0544A = "FF9A3A", ["3C5FD0"] = "2A2F78", FFF3DC = "FFD35A" }, -- błękitni kosmici w białym skafandrze: fiolet murawy ich nie gubi
+	lodowiec = { F28A2E = "4F62A6", D9601C = "32417C", ["7A3410"] = "1E2850", FFD9A6 = "F6F8FF", E88A78 = "F0A3B8", FFF6E8 = "FFFFFF", F0544A = "FF4A5E", ["3C5FD0"] = "C22C48", FFF3DC = "FFFFFF" }, -- granatowe husky w bieli i czerwieni: na jasnym lodzie widać je z daleka
+	miasto = { F28A2E = "FF62BE", D9601C = "C22A9A", ["7A3410"] = "4A1A66", FFD9A6 = "FFF0FA", E88A78 = "FF9AD8", FFF6E8 = "2A1F5C", F0544A = "FFD23C", ["3C5FD0"] = "1C1440", FFF3DC = "FFD23C" }, -- neonowy róż w granacie z żółtym: na morskiej murawie świecą, a białe futro zostaje tylko na Olimpie
+	olimp = { F28A2E = "F6EEE6", D9601C = "C2B1C0", ["7A3410"] = "4A3A66", FFD9A6 = "FFFAF2", E88A78 = "F09AA8", FFF6E8 = "7C3CC8", F0544A = "FFD866", ["3C5FD0"] = "4A2A8C", FFF3DC = "FFD866" }, -- marmurowe w fiolecie ze złotem, jak kolumny świątyni
 }
 local OPASKA, WEZEL = "2FB866", "1F8A4C"
 local function klocekDanych(siatka, ax, ay, az, bx, by, bz, barwa) -- prostopadłościan w zapisie DaneKota (tysięczne studa)

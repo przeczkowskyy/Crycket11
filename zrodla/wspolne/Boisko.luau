@@ -88,7 +88,7 @@ function B.nowe(rodzic, strefa, okno)
 	end
 	local id, nr = wpis.id, wpis.nr
 	local st = require(Strefy:WaitForChild(id))
-	Swiat.postaw(rodzic)
+	Swiat.postaw(rodzic, nr)
 	local dom = Instance.new("Folder")
 	dom.Name = "Boisko_" .. id
 	local function uklad() return Swiat.pas(nr) end

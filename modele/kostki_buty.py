@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Osiemnaście butów z małych kostek (styl MIX), wzór: arkusze mix6_buty (but01–but12) i mix12_rzeczy (but13–but18). Kolejność jak w Katalog.BUTY.
+"""Dwadzieścia cztery buty z małych kostek (styl MIX), wzór: arkusze mix6_buty (but01–but12), mix12_rzeczy (but13–but18) i mix19_rzeczy (but19–but24). Kolejność jak w Katalog.BUTY.
 
 python -B modele/kostki_buty.py [but01 …]   → zrodla/wspolne/Modele/Buty/<id>.luau
 Podgląd: python -B narzedzia/podglad/podglad_modeli.py <plik.jpg> buty
@@ -407,7 +407,182 @@ def but18():  # rakieta: złoty pierścień, gwiazdy, błękitny odrzut
     return b
 
 
-WSZYSTKIE = {"but%02d" % i: globals()["but%02d" % i] for i in range(1, 19)}
+LODOWIEC = rampa("74c0ff 4ca4ff 2c88f4 1f6cd4 184ea4 14387a")
+SOPEL = rampa("ffffff dcf8ff a4e6ff 6ccaf8 44a4e6 2c74c0")
+GRAFITY = rampa("78748c 5c586e 464256 343142 262332 1a1824")
+NEONROZ = rampa("ff90d4 ff60c0 ff34a4 dc1f88 a8186c 701650")
+STAL = rampa("ffffff eef1fb d3d9ec aab2cf 7d86ab 565e84")
+MARMUR = rampa("ffffff fdfcff efedf6 cfcce0 a5a1c0 7a769c")
+KOBALT = rampa("64b0ff 3c90fc 1f6eea 1856c0 144294 102c68")
+CYJAN, ROZNEON, PRZEBITKA = "22E6F0", "FF3CAC", "FFD23C"
+
+
+class ButG(ButS):
+    """but19–but24. Pole d.wys w pliku modelu: o ile studów kotek stoi wyżej (płoza i silniczki są niższe niż korki)."""
+    wys = None
+
+    def bez_korkow(self):
+        return self.usun(B, -6, 6, -1, 0, -14, 7)
+
+    def plasko(self, k, barwa, *p):
+        """pudło bez jaśniejszych i ciemniejszych brzegów: mniej trójkątów i spokojniejszy rysunek"""
+        self.pudlo(k, barwa, *p)
+        for x in range(p[0], p[1]):
+            for y in range(p[2], p[3]):
+                for z in range(p[4], p[5]):
+                    for d in KIER[:4]:
+                        self.sciany[k][(x, y, z), d] = barwa
+        return self
+
+    def plaskorzezba(self, wiersze, klucz, z0, y0, x0=5, x1=6):
+        """jak rzezba, ale o dowolnej grubości i bez cieniowanych brzegów; barwa "RRGGBB" świeci"""
+        for r, w in enumerate(wiersze):
+            for c, zn in enumerate(w):
+                if zn not in ". ":
+                    b = klucz[zn]
+                    self.plasko("Ogien" if isinstance(b, str) else B, b, x0, x1, y0 - r, y0 - r + 1, z0 - c, z0 - c + 1)
+        return self
+
+    def tarcza(self, wiersze, klucz, y0, x0, z0, z1):
+        """to samo na pięcie albo z przodu: wiersze tak, jak widzi je gracz stojący z tyłu; kolumna x = 0 jest potem podwójna"""
+        for r, w in enumerate(wiersze):
+            for c, zn in enumerate(w):
+                if zn not in ". ":
+                    b = klucz[zn]
+                    self.plasko("Ogien" if isinstance(b, str) else B, b, x0 + c, x0 + c + 1, y0 - r, y0 - r + 1, z0, z1)
+        return self
+
+    def sopel(self, x, y, z, w, h, sx=0, sz=0, r=SOPEL):
+        """ostry kryształ: każda ściana ma jasną i ciemną połowę, czubek jest najjaśniejszy"""
+        for i in range(h):
+            o = max(0, i - (h - w) + 1) // 2 if w > 3 else (i >= h - 2) + 0
+            q = w - 2 * o
+            if q < 1:
+                continue
+            g = min(i, h - 3) // 3 * 3 / max(1, (h - 3) // 3 * 3)  # czubek stoi prosto na ostatnim schodku
+            a, c = x + int(round(sx * g)) + o, z + int(round(sz * g)) + o
+            j = -1.3 if o else 0
+            for u in range(a, a + q):
+                for v in range(c, c + q):
+                    p = (u, y + i, v)
+                    if i == h - (4 if w > 3 else 3) and w > 2 and u in (a, a + q - 1) and v in (c, c + q - 1):
+                        continue  # ścięte rogi pod czubkiem
+                    self.pola[B][p] = (r, 1.4)
+                    self.sciany[B][p, (1, 0, 0)] = self.sciany[B][p, (-1, 0, 0)] = (r, (1.5 if v >= c + q / 2 else 2.8) + j)
+                    self.sciany[B][p, (0, 0, 1)] = self.sciany[B][p, (0, 0, -1)] = (r, (1.5 if u < a + q / 2 else 2.8) + j)
+        return self
+
+    def rzemien(self, barwa, z0, z1, skos=0):
+        """pasek w poprzek stopy: idzie po wierzchu i zewnętrznym boku o kostkę nad butem, po wewnętrznej jest malowany; skos: o ile kostek dół jest bliżej pięty"""
+        nowe, pola = [], self.pola[B]
+        for z in range(z0, z1):
+            for x in range(-5, 5):
+                s = [p[1] for p in pola if p[0] == x and p[2] == z]
+                if s:
+                    nowe.append((x, max(s) + 1, z))
+        for y in range(2, 9):
+            for z in range(z0, z1):
+                v = z + int(round(skos * max(0, 5 - y) / 3))
+                s = [p[0] for p in pola if p[1] == y and p[2] == v]
+                if s:
+                    nowe.append((max(s) + 1, y, v))
+                    self.sciany[B][(min(s), y, v), (-1, 0, 0)] = barwa
+        for p in nowe:
+            pola[p] = barwa
+        return self
+
+    def zyla(self, sciana, u, v, wiersze):
+        """szare żyłki marmuru"""
+        k = {"s": (MARMUR, 3.4), "d": (MARMUR, 4.4)}
+        return self.bok(wiersze, k, u, v, (1,)) if sciana == "bok" else self.obraz(B, sciana, u, v, wiersze, k)
+
+    def zapisz(self, id_):
+        n = super().zapisz(id_)
+        if self.wys:
+            plik = os.path.join(C11, "zrodla", "wspolne", "Modele", "Buty", id_ + ".luau")
+            t = open(plik, encoding="utf-8").read()
+            t = t.replace("\tprzesun = ", "\twys = %.3g, -- o ile studów kotek stoi wyżej\n\tprzesun = " % self.wys, 1)
+            open(plik, "w", encoding="utf-8", newline="\n").write(t)
+        return n
+
+
+def but19():  # kępa lodowych kryształów przy pięcie
+    b = ButG(LODOWIEC, (MARMUR, 1.6), korki=(SOPEL, 2), nosek=(SOPEL, 3), wnetrze=(LODOWIEC, 5), sznur=(SOPEL, 2.4), slot=(LODOWIEC, 4), jezyk=(SOPEL, 2), kolnierz=(SOPEL, 1.6))
+    b.sopel(5, 2, 0, 4, 10)
+    b.sopel(5, 2, 4, 3, 7, 0, 2)
+    b.sopel(5, 2, -4, 3, 7, 0, -2)
+    b.sopel(5, 2, -7, 2, 5, 0, -1)
+    b.sopel(-2, 2, 6, 3, 8, 0, 1)
+    b.sopel(-5, 2, 6, 2, 5)
+    return b
+
+
+def but20():  # łyżwy: zorza na boku i pięcie, stalowa płoza
+    b = ButG(MARMUR, (MARMUR, 2.4), wnetrze=(MARMUR, 4), sznur=(MARMUR, 1), slot=(MARMUR, 4), jezyk=(rampa("7cf4a8 48e082 28c468 1c9c54 187444 145038"), 2), kolnierz=(MARMUR, 1.4))
+    k = {"p": "FF5CD6", "f": "A858F8", "n": "5C7CFF", "g": "3CE070", "l": "8CF890"}
+    k = {q: rampa(" ".join([w] * 6)) for q, w in k.items()}
+    b.rzezba(["pppppp...........", "ffffpppp..........", "nnnnfffppp.........", "ggggnnnfffppp......", "llggggnnnfffpppppp", "...llgggggnnnfffff"], k, 5, 7)
+    b.obraz(B, "tyl", -5, 7, ["pppppppppp", "ffffffffff", "nnnnnnnnnn", "gggggggggg", "llgggggggl"], k)
+    b.obraz(B, "przod", -5, 3, ["pppppppppp", "ffffffffff"], k)
+    b.pudlo(B, (rampa("7cf4a8 48e082 28c468 1c9c54 187444 145038"), 2), -2, 2, 10, 13, -6, -4)
+    b.bez_korkow()
+    for z in (-11, -5, 2):
+        b.plasko(B, (STAL, 3), -1, 1, -2, 0, z, z + 2)
+    b.plasko(B, (STAL, 1.6), -1, 1, -3, -2, -15, 8).plasko(B, (STAL, 1.6), -1, 1, -2, -1, -16, -14)
+    b.wys = 0.3
+    return b
+
+
+def but21():  # neonowe zygzaki na graficie
+    b = ButG(GRAFITY, NEONROZ, korki=(NEONROZ, 2.5), nosek=(GRAFITY, 1.4), wnetrze=(GRAFITY, 5), sznur=(NEONROZ, 1.6), slot=(GRAFITY, 4), kolnierz=(GRAFITY, 1), jezyk=(GRAFITY, .6))
+    k = {"c": CYJAN, "m": ROZNEON}
+    w = ["cccc..............", "...ccc............", "mm...ccccc........", "mmmmm....ccc......", "....mmmm...ccc....", ".......mmmmm.cc..."]
+    b.plaskorzezba(w, k, 4, 7).bok(w, {"c": (rampa(" ".join([CYJAN] * 6)), 2), "m": (NEONROZ, 1.6)}, 4, 7, (-1,))
+    b.tarcza(["cccccccccc", "..........", "mmmm..mmmm", "mmmmmmmmmm"], k, 7, -5, 5, 6)
+    return b
+
+
+def but22():  # silniczki pod podeszwą, świecący krąg na boku
+    b = ButG(STAL, KROL, wnetrze=(STAL, 5), sznur=(KROL, 1.6), slot=(STAL, 4.4), jezyk=0, nosek=(STAL, 1.6), kolnierz=(STAL, 1))
+    b.bok(["......ddddd......", "..........ddd....", "......ddd...ddd..", "........ddd...dd."], {"d": (STAL, 3.2)}, 4, 5)
+    k = {"z": (KROL, 1.4), "d": (KROL, 2.6), "c": CYJAN}
+    b.plaskorzezba(["..zzz..", ".zdddz.", "zdcccdz", "zdcccdz", "zdcccdz", ".zdddz.", "..zzz.."], k, 5, 8, 5, 7)
+    b.plaskorzezba(["ccc", "ccc", "ccc"], k, 3, 6, 7, 8)
+    b.tarcza([".zzzz.", "zzcczz", "zzcczz", ".zzzz."], k, 6, -3, 5, 7)
+    b.pudlo(B, (KROL, 1.4), -2, 2, 8, 13, -6, -4).usun(B, -1, 1, 10, 12, -7, -3)
+    b.bez_korkow()
+    for z in (-12, -5, 1):
+        b.swiatlo(CYJAN, -4, 4, -1, 0, z, z + 4).swiatlo(CYJAN, -3, 3, -2, -1, z + 1, z + 3).swiatlo("8CFCFF", -1, 1, -3, -2, z + 1, z + 3)
+    b.wys = 0.32
+    return b
+
+
+def but23():  # marmurowy sandał: złote skrzydło ze ślimakiem i rzemienie
+    b = ButG(MARMUR, (MARMUR, 1.6), korki=(MARMUR, 2.6), wnetrze=(MARMUR, 4), ile=0, jezyk=(MARMUR, 2), kolnierz=(MARMUR, 1))
+    b.maluj(B, (MARMUR, 3), lambda x, y, z: 2 < y < 8 and z < -5)
+    b.rzemien((KROL, 1.6), -8, -6, 1).rzemien((KROL, 1.6), -12, -10, 1)
+    b.pudlo(B, (KROL, 1.6), -4, 4, 8, 9, -7, -5)
+    k = {"z": (KROL, 1.2), "d": (KROL, 3.2)}
+    skrzydlo = ["zz...........", "zzzz.........", ".zzzzz.......", "z..zzzzz.....", "zzz..zzzzzz..", ".zzzz.zzddzz.", "...zzzzdzzdz.", "zz...zzdzddz.", ".zzzzzzzdzzz.", "...zz..zzzz.."]
+    b.plaskorzezba(["....." + w[5:] for w in skrzydlo], k, 10, 11, 5, 7).plaskorzezba([w[:5] for w in skrzydlo], k, 10, 11, 6, 8)  # pióra za piętą odchylone na zewnątrz
+    b.tarcza(["zzzzzzzzzz"], k, 7, -5, 5, 6)
+    b.zyla("bok", 0, 1, ["..ss.......d", ".sd.......dd"]).zyla("tyl", -4, 6, [".ss.....", "..ds....", "...ss..s"])
+    return b
+
+
+def but24():  # piorun w wieńcu laurowym, szafir w złocie
+    b = ButG(KOBALT, KROL, korki=(KROL, 2.6), wnetrze=(KROL, 4), sznur=(SOPEL, 2.4), slot=(KOBALT, 4), jezyk=0, nosek=(KOBALT, 1.2), kolnierz=(KROL, 1.6))
+    b.kolnierz((KROL, 1.4), 8, 10, 6, 1)
+    b.usun(B, -4, 4, 6, 14, -4, 4)
+    k = {"z": (KROL, 1.2), "d": (KROL, 3), "b": PRZEBITKA, "j": (SOPEL, 1.6), "c": (KOBALT, 1.6)}
+    b.plaskorzezba([".z.z............", "zz.zz.......z.z.", ".zzz........zzz.", "..zz.......zzz..", "...zz.....zz...."], k, 6, 6)
+    b.plaskorzezba(["..bbb", ".bbb.", "bbbbb", "..bb.", ".bb..", ".b..."], k, 1, 7, 5, 7)
+    b.tarcza(["..zz..", ".zjcz.", "zjjccz", ".zjcz.", "..zz.."], k, 13, -3, -8, -6)
+    b.tarcza(["z......z", "zz.zz.zz", ".zzjczz.", "..zjcz..", "...zz..."], k, 6, -4, 5, 7)
+    return b
+
+
+WSZYSTKIE = {"but%02d" % i: globals()["but%02d" % i] for i in range(1, 25)}
 if __name__ == "__main__":
     for n in sys.argv[1:] or WSZYSTKIE:
         print(n, WSZYSTKIE[n]().zapisz(n), "trójkątów")

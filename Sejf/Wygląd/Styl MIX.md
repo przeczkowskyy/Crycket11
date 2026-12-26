@@ -62,7 +62,7 @@ Oryginały w pełnym rozmiarze leżą na komputerze Pawła w `assets/raw/Crycket
 ## Strzały i obrony
 ![[gra_skille.jpg]]
 
-Dziesięć strzałów, zwykłe kopnięcie i sześć obron jest z kostek. Buduje je `zrodla/pojedynek/Wspolne/Mix.luau` (rój, wstęga, pierścień, płomień, wybuch, rzeźba, napis). Zasady dla autora skilla: `KONTRAKT.md`, „Efekty w stylu MIX”.
+Dwadzieścia jeden strzałów, zwykłe kopnięcie i dziewięć obron jest z kostek. Buduje je `zrodla/pojedynek/Wspolne/Mix.luau` (rój, wstęga, pierścień, płomień, wybuch, rzeźba, napis). Zasady dla autora skilla: `KONTRAKT.md`, „Efekty w stylu MIX”.
 - Czas, kamera, kotki i dźwięki zostają takie, jakie są. Zmienia się to, z czego zrobiony jest efekt.
 - Nic nie jest przezroczyste: rzecz znika, bo maleje.
 - Energia: rój kostek w dwóch, trzech tonach, które rosną i maleją. Wstęga: schodkowa z kostek. Fala: kwadratowy pierścień z kostek. Ogień i dym: bryły z kostek w płaskich tonach.

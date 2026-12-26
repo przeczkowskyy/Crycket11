@@ -1,4 +1,4 @@
--- Niebo i światło krain, od łąki do kosmosu (kolejność jak Katalog.STREFY). Rysuje je Swiat.luau: barwa zmienia się płynnie na granicy pasów, plac ma niebo łąki.
+-- Niebo i światło krain, od łąki do olimpu (kolejność jak Katalog.STREFY). Rysuje je Swiat.luau: barwa zmienia się płynnie na granicy pasów, plac ma niebo łąki.
 -- niebo: { ile od dołu kopuły (0 = pod stopami, 0,5 = horyzont, 1 = nad głową), barwa z ekranu }; swiatlo: { jasność, barwa otoczenia }.
 local RGB = Color3.fromRGB
 return {
@@ -8,4 +8,7 @@ return {
 	ocean = { niebo = { { 0, RGB(30, 132, 196) }, { 0.44, RGB(48, 176, 220) }, { 0.491, RGB(76, 204, 232) }, { 0.5, RGB(214, 248, 252) }, { 0.56, RGB(122, 214, 252) }, { 0.68, RGB(50, 160, 244) }, { 1, RGB(20, 98, 218) } }, swiatlo = { 1.4, RGB(152, 160, 164) } }, -- pod horyzontem morze: płaszczyzna pod światem bierze barwę z 0,491
 	wulkan = { niebo = { { 0, RGB(196, 84, 60) }, { 0.45, RGB(238, 128, 72) }, { 0.5, RGB(255, 192, 112) }, { 0.525, RGB(254, 150, 104) }, { 0.56, RGB(238, 108, 134) }, { 0.62, RGB(182, 82, 172) }, { 0.74, RGB(118, 60, 166) }, { 1, RGB(62, 34, 116) } }, swiatlo = { 1.35, RGB(172, 148, 152) } },
 	kosmos = { niebo = { { 0, RGB(30, 16, 78) }, { 0.491, RGB(58, 32, 130) }, { 0.5, RGB(118, 68, 204) }, { 0.525, RGB(70, 46, 160) }, { 0.57, RGB(40, 34, 122) }, { 0.68, RGB(26, 24, 92) }, { 1, RGB(14, 13, 56) } }, swiatlo = { 1.3, RGB(154, 146, 182) } },
+	lodowiec = { niebo = { { 0, RGB(24, 52, 112) }, { 0.45, RGB(34, 78, 140) }, { 0.491, RGB(48, 108, 168) }, { 0.5, RGB(140, 226, 236) }, { 0.515, RGB(56, 138, 192) }, { 0.55, RGB(30, 78, 150) }, { 0.66, RGB(20, 46, 112) }, { 1, RGB(10, 20, 68) } }, swiatlo = { 1.35, RGB(150, 156, 178) } }, -- lodowa noc: na horyzoncie zimna poświata, wyżej granat pod zorzę
+	miasto = { niebo = { { 0, RGB(40, 26, 96) }, { 0.491, RGB(92, 40, 132) }, { 0.5, RGB(246, 92, 186) }, { 0.518, RGB(168, 72, 190) }, { 0.555, RGB(76, 72, 186) }, { 0.66, RGB(34, 48, 132) }, { 1, RGB(14, 22, 74) } }, swiatlo = { 1.3, RGB(150, 152, 184) } }, -- granat z różową łuną miasta nad horyzontem
+	olimp = { niebo = { { 0, RGB(168, 196, 240) }, { 0.45, RGB(196, 214, 248) }, { 0.491, RGB(210, 222, 248) }, { 0.5, RGB(255, 240, 214) }, { 0.525, RGB(206, 230, 252) }, { 0.57, RGB(112, 186, 250) }, { 0.68, RGB(48, 136, 238) }, { 1, RGB(22, 82, 206) } }, swiatlo = { 1.3, RGB(152, 150, 166) } }, -- pod horyzontem morze chmur; światło ciut ciemniejsze, żeby marmur nie wybielał
 }

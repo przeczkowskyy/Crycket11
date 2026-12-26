@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Sześć notatników z małych kostek (styl MIX), wzór: arkusze mix2_ikony, drugi wiersz (notes1–notes3) i mix12_rzeczy (notes4–notes6). Kolejność jak w Katalog.NOTATNIKI.
+"""Dziewięć notatników z małych kostek (styl MIX), wzór: arkusze mix2_ikony, drugi wiersz (notes1–notes3), mix12_rzeczy (notes4–notes6) i mix19_rzeczy (notes7–notes9). Kolejność jak w Katalog.NOTATNIKI.
 
 python -B modele/kostki_notatniki.py [notes1 …]   → zrodla/wspolne/Modele/Notatniki/<id>.luau
 Podgląd: podglad_modeli.py <plik.jpg> notatniki (zamknięte), podglad_notatnik.py (otwieranie).
@@ -215,7 +215,66 @@ def notes6():  # łapka i planeta z pierścieniem wśród gwiazd
     return m
 
 
-WSZYSTKIE = {"notes1": notes1, "notes2": notes2, "notes3": notes3, "notes4": notes4, "notes5": notes5, "notes6": notes6}
+LODOWIEC = rampa("a4dcff 74c4ff 46a8fa 2c86e4 1f64b8 184a8c")
+SOPEL = rampa("ffffff ecfbff bcecff 84d0f8 54a8e4 347cc0")
+GRAFITY = rampa("78748c 5c586e 464256 343142 262332 1a1824")
+NEONROZ = rampa("ff90d4 ff60c0 ff34a4 dc1f88 a8186c 701650")
+NEONCYJ = rampa("b4fcff 78f4fc 28e0ee 14b4cc 1484a4 145c7c")
+MARMUR = rampa("ffffff fdfcff efedf6 cfcce0 a5a1c0 7a769c")
+SZAFIR = rampa("d4f4ff 7cd0ff 3498fc 1c6ce4 1850b4 143880")
+ROZNEON, CYJAN, LILA = "FF46B4", "28E6F4", "A868F8"
+
+
+class NotatnikG(NotatnikS):
+    """notes7–notes9"""
+    def rysunek(self, wiersze, klucz, v, k="Lewa", tyl=False):
+        """płaskie barwy na okładce, kolumna 0 przy grzbiecie; linia przechodzi też przez brzeg okładki"""
+        for r, w in enumerate(wiersze):
+            for c, zn in enumerate(w):
+                if zn not in ". ":
+                    p = (-c - 1, v - r, 1 if tyl else -2)
+                    if p in self.pola[k]:
+                        for d in KIER:
+                            self.sciany[k][p, d] = klucz[zn]
+        return self
+
+
+def notes7():  # lód: kryształy w narożach, płatek śniegu, góry
+    m = NotatnikG(LODOWIEC, "F8FDFF", "C8E8FA", "4C8CD0", "2C9CF0").kolka((PERLA, 1.4)).narozniki((SOPEL, 1.4)).wypustki(LODOWIEC, -4, -7)
+    for k in ("Lewa", "Prawa"):  # każdy kryształ ma jasną i ciemną połowę
+        m.maluj(k, (SOPEL, 2.8), lambda x, y, z: abs(y) > 6 and x < -11 and (abs(z) > 2 if k == "Lewa" else True) and -x - 11 > abs(y) - 6 and (x < -13 or abs(y) > 8))
+    k = {"o": (ZLOTO2, 1.4), "w": (PERLA, 1), "l": (SOPEL, 2)}
+    m.rzezba(-3, 8, LAPA, k, -4, -2)
+    m.rzezba(-4, -1, ["...w...", "w..w..w", ".w.w.w.", "..www..", ".w.w.w.", "w..w..w", "...w..."], k, -3, -2)
+    return m.rysunek(["...l...........", "..lll....l.....", ".lllll..lll....", "lllllllllllllll"], k, -7)
+
+
+def notes8():  # grafit z neonowymi ścieżkami i pikselami
+    m = NotatnikG(GRAFITY, "F6F4FF", "D8C8FF", "6C64A0", "F0309C").kolka((ZLOTO2, 1.4)).wypustki(GRAFITY, -4, -7)
+    m.narozniki((NEONROZ, 1.4))
+    for k in ("Lewa", "Prawa"):
+        m.maluj(k, (NEONCYJ, 2), lambda x, y, z: y < -6 and (x < -15 or y < -10 or abs(z) > 2 or k == "Prawa" and (x < -13 or x < -11 and y < -8)))
+    m.gladkie |= {ROZNEON, CYJAN, LILA}
+    k = {"c": CYJAN, "m": ROZNEON, "f": LILA, "o": (ZLOTO2, 1.4)}
+    linie = ["....cccccc.....", "...cc..........", "..cc...........", "..c............", ".............mm", ".............m.", ".............m.", ".............m.", ".............m.", "............mm.", "............m..", "...m.c......m..", "....c....mmmm..", "...c....mm.....", ".......mm......", "......mm.......", "..mmmmm........", "...............", "ffffffffff....."]
+    m.rysunek(linie, k, 9).rysunek([""] * 4 + linie[4:], k, 9, "Prawa", True)
+    return m.rzezba(-3, 7, LAPA, k, -4, -2)
+
+
+def notes9():  # marmur w złocie, wieniec z szafirem
+    m = NotatnikG(MARMUR, "FFFDF6", "FFD868", "8C84B4", "E8A010").kolka((ZLOTO2, 1.4)).narozniki((ZLOTO2, 1.4)).wypustki(ZLOTO2, -4, -7)
+    for k in ("Lewa", "Prawa"):  # złota rama
+        m.maluj(k, (ZLOTO2, 2), lambda x, y, z: abs(z) < 2 and -15 < x < 0 and (abs(y) > 9 or x < -14 or x > -1))
+        for p in list(m.pola[k]):  # pod kartkami jedna barwa: tego i tak nie widać
+            m.sciany[k][p, (0, 0, 1 if k == "Lewa" else -1)] = (ZLOTO2, 2)
+    k = {"o": (ZLOTO2, 2.3), "z": (ZLOTO2, 2.6), "s": (MARMUR, 3.4), "j": (SZAFIR, .8), "c": (SZAFIR, 2), "d": (SZAFIR, 3.2)}
+    m.rysunek([".........ss....", "........ss.....", "...............", "..ss...........", "...ss..........", "...............", "............ss.", "...........ss.."], k, 8)
+    m.rysunek(["...............", "...sss.........", ".....sss.......", ".......s.......", "...............", "...............", "...............", ".........sss...", "...........sss."], k, 5, "Prawa", True)
+    m.rzezba(-3, 7, LAPA, k, -4, -2)
+    return m.rzezba(-2, -1, ["z........z", "zz......zz", ".zz....zz.", "zz..zz..zz", ".zzzjczzz.", "..zzcdzz..", "....zz...."], k, -4, -2)
+
+
+WSZYSTKIE = {"notes1": notes1, "notes2": notes2, "notes3": notes3, "notes4": notes4, "notes5": notes5, "notes6": notes6, "notes7": notes7, "notes8": notes8, "notes9": notes9}
 if __name__ == "__main__":
     for n in sys.argv[1:] or WSZYSTKIE:
         m = WSZYSTKIE[n]()

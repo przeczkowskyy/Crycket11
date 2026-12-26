@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """Podgląd pasa z boiskiem poza Studio: te same moduły co w grze, ze wszystkimi obrazkami, z tych samych kamer dla każdej strefy.
-python -B narzedzia/podglad/podglad_strefy.py <wynik.jpg> <trawa|pustynia|candy|ocean|wulkan|kosmos> <kamera> … [--obok trawa,candy] [--plac] [--okno] [--nastroj noc|papier] [--t 1] [--radosc 0] [--roz 1600x740] [--kol 2]
+python -B narzedzia/podglad/podglad_strefy.py <wynik.jpg> <trawa|pustynia|candy|ocean|wulkan|kosmos|lodowiec|miasto|olimp> <kamera> … [--obok trawa,candy] [--plac] [--okno] [--obroncy] [--nastroj noc|papier] [--t 1] [--radosc 0] [--roz 1600x740] [--kol 2]
   kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] w układzie boiska (bramka z = −33, piłka z = 62, wejście na pas z = 88, x od −73 do 73)
   --obok: zbuduj też sąsiednie pasy (widać je z daleka), --plac: także plac startowy. --okno: w świecie stoi tylko to, co w grze stoi przy kotku (Swiat.blok); pas,
   którego nie ma w --obok, jest wtedy jak jeszcze niezbudowany. Kotek stoi w punkcie, na który patrzy kamera (bez niego: --bezkota).
+  --obroncy: przed kotkiem stoi trójka obrońców w barwach tej krainy (dwóch przodem, jeden bokiem), żeby sprawdzić, czy nie giną na murawie.
 Wynik: arkusz, a obok osobne pliki <wynik>_<kamera>.jpg w pełnym rozmiarze. Na końcu liczby: części, trójkąty na mapie i najcięższe wzory.
 Potrzebny node i program luau (narzedzia/bin)."""
 import os, shutil, subprocess, sys, tempfile, time
@@ -19,8 +20,8 @@ KAMERY = {
     "srodek": "0,12,44:0,4.2,19:50",          # w połowie boiska
     "bok": "-18,9,22:14,3,-6:50",            # ukosem na trybunę i narożnik
     "bramka": "10,8,-14:-2,3.4,-33:50",      # bramka z bliska
-    "przejscie": "21,12,-12:21,4.2,-37:50",  # przejście obok bramki na następny pas (na candy: koniec świata)
-    "luk": "6,6,108:22,7,88:50",              # łuk wejściowy z bliska (pustynia i candy)
+    "przejscie": "21,12,-12:21,4.2,-37:50",  # przejście obok bramki na następny pas (na olimpie: koniec świata)
+    "luk": "6,6,108:22,7,88:50",              # łuk wejściowy z bliska (każdy pas oprócz łąki)
     "powrot": "0,12,-8:0,4.2,17:50",         # z powrotem w stronę placu
     "trybuna": "6,5,14:30,3,8:50",           # publiczność z bliska
     "gora": "0,108,102:0,0,14:55",              # całość z góry
@@ -29,7 +30,7 @@ KOD = '''
 local RSW = function(n) return require(wezel("RS/Crycket/" .. n)) end
 local Swiat, LD, Boisko, Postac = RSW("Swiat"), RSW("LobbyDane"), RSW("Boisko"), RSW("Postac")
 workspace.CurrentCamera.ViewportSize = { X = %(w)d, Y = %(h)d }
-local NRY = { trawa = 1, pustynia = 2, candy = 3, ocean = 4, wulkan = 5, kosmos = 6 }
+local NRY = { trawa = 1, pustynia = 2, candy = 3, ocean = 4, wulkan = 5, kosmos = 6, lodowiec = 7, miasto = 8, olimp = 9 }
 local swiat = nowy("Folder")
 local t0 = os.clock()
 local pola = {}
@@ -63,10 +64,14 @@ if %(plac)s then
 	pl:ustaw(1, 1 / 60, { gracz = LD.START })
 end
 s:czynne(true)
-for _, q in pola do q:ustaw(%(t)s, %(radosc)s) end
 local dk = require(wezel("RS/DaneKota"))
 local kot = Postac.nowa({ kosci = dk.kosci, siatki = dk.siatki, barwy = dk.barwy }, swiat, false)
 local M = Vector3.new(0, 0, LD.Z[nr])
+local obr = {}
+if %(obroncy)s then
+	local Obr = require(wezel("RS/Obroncy"))
+	for i = 1, 3 do obr[i] = Postac.nowa(Obr.dane(require(wezel("RS/KotObroncy")), "%(strefa)s"), swiat, nil) end
+end
 for i, q in { %(kam)s } do
 	local C = Swiat.lobby()
 	local oko, cel = q[1] + M, q[2] + M
@@ -75,9 +80,15 @@ for i, q in { %(kam)s } do
 	else
 		kot:ustaw(CFrame.new(0, -500, 0), { t = 1, dt = 1 / 60 })
 	end
+	for j, o in obr do
+		local przod = ((cel - oko) * Vector3.new(1, 0, 1)).Unit
+		local bok = Vector3.new(-przod.Z, 0, przod.X)
+		o:ustaw(C * CFrame.lookAlong(cel * Vector3.new(1, 0, 1) + przod * (7 + 5 * (j %% 2)) + bok * (7 * (j - 2) + 2), if j == 3 then bok else -przod), { t = j, dt = 1 / 60, bieg = if j == 3 then 1 else 0, faza = 1 })
+	end
 	workspace.CurrentCamera.CFrame = CFrame.lookAt(C * oko, C * cel)
 	Swiat.dokoncz(cel)
 	for _ = 1, 30 do Swiat.ustaw(cel, 1 / 30) end
+	for _, q in pola do q:ustaw(%(t)s, %(radosc)s) end -- dopiero teraz: daleki od kotka pas się nie rusza
 	local nas = "%(nastroj)s"
 	if nas ~= "" then
 		s:nastroj(nas, C * cel, C * cel)
@@ -95,7 +106,7 @@ def main():
         if k in a:
             i = a.index(k); op[k] = a[i + 1]; del a[i:i + 2]
     fl = {}
-    for f in ("--plac", "--bezkota", "--okno"):
+    for f in ("--plac", "--bezkota", "--okno", "--obroncy"):
         fl[f] = f in a
         if f in a:
             a.remove(f)
@@ -108,11 +119,11 @@ def main():
     for c in kam:
         q = KAMERY.get(c, c).split(":")
         cams.append("{ Vector3.new(%s), Vector3.new(%s), %s }" % (q[0], q[1], q[2] if len(q) > 2 else "50"))
-    kod = KOD % dict(w=roz[0], h=roz[1], strefy=", ".join('"%s"' % x for x in strefy), strefa=strefa, plac="true" if fl["--plac"] else "false", okno="true" if fl["--okno"] else "false", t=op["--t"], radosc=op["--radosc"],
+    kod = KOD % dict(w=roz[0], h=roz[1], strefy=", ".join('"%s"' % x for x in strefy), strefa=strefa, plac="true" if fl["--plac"] else "false", okno="true" if fl["--okno"] else "false", obroncy="true" if fl["--obroncy"] else "false", t=op["--t"], radosc=op["--radosc"],
                      kam=", ".join(cams), kot="false" if fl["--bezkota"] else "true", nastroj=op["--nastroj"])
     tmp = tempfile.mkdtemp(prefix="c11_strefa_")
     p, d = os.path.join(tmp, "g.luau"), os.path.join(tmp, "g.txt")
-    open(p, "w", encoding="utf-8", newline="\n").write(K.sklej(kod, podmien={"RS/Pojedynek/Ataki/klebek/DaneKota": K.moduly()["RS/DaneKota"]}))
+    open(p, "w", encoding="utf-8", newline="\n").write(K.sklej(kod, podmien={"RS/Obroncy": os.path.join(K.ZR, "klient", "Obroncy.luau"), "RS/KotObroncy": os.path.join(K.ZR, "pojedynek", "Ataki", "zwykly", "DaneKota.luau"), "RS/Pojedynek/Ataki/klebek/DaneKota": K.moduly()["RS/DaneKota"]}))
     t0 = time.time()
     b = P.luau(p, d, 280)
     if b:

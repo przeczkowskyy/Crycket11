@@ -12,7 +12,7 @@ Osobna gra na Roblox, nie część BLOCKY & CRYCKET. Ten sejf jest jej mózgiem:
 - [[Pętla gry]] — co gracz robi i po co wraca
 - [[Lobby i sklepy]] — zagrody, buty, bramki, notatniki
 - [[Trening i siła]] — klawisz 1, kopnięcia, poziom
-- [[Strefy i bramkarze]] — sześć krain, bramkarze, trybuny
+- [[Strefy i bramkarze]] — dziewięć krain, bramkarze, trybuny
 - [[Szczęście i strzał]] — kroki, mnożniki, doliczanie w locie
 - [[Obrońcy]] — po co jest szybkość
 - [[Notatniki i skille]] — jak zdobywa się skille
@@ -32,7 +32,7 @@ Osobna gra na Roblox, nie część BLOCKY & CRYCKET. Ten sejf jest jej mózgiem:
 
 ## Produkcja
 - [[Zadania]] · [[Rejestr decyzji]] · [[Pytania otwarte]] · [[Dziennik zmian]]
-- [[Polecenie Pawła 25.12.2026]] — oryginalny opis gry; [[Decyzja Pawła o stylu 25.12.2026]] — cała gra w MIX; [[Polecenie Pawła – duży update 26.12.2026]] — trzy nowe krainy
+- [[Polecenie Pawła 25.12.2026]] — oryginalny opis gry; [[Decyzja Pawła o stylu 25.12.2026]] — cała gra w MIX; [[Polecenie Pawła – duży update 26.12.2026]] — trzy nowe krainy; [[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]] — trzy następne
 
 ## Statusy
 - `polecenie` — tak powiedział Paweł albo Karol; robimy.

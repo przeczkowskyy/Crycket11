@@ -5,7 +5,7 @@
     python -B swiat/strzaly_dzwiek/odsluch.py mythic      # tylko sceny, których nazwa zawiera to słowo
     python -B swiat/strzaly_dzwiek/odsluch.py --nowe      # najpierw odczytaj chwile kapsuły i notatnika z ich kodu od nowa (ok. minuty; po zmianie Otwieranie.luau albo Notatnik.luau)
 
-Każda scena dwa razy: z drugim nagraniem i bez niego (dźwięki zastępcze). Granice: najwyżej 6 dźwięków naraz i szczyt najwyżej 1,0, żeby ogranicznik gry nie musiał nic ściskać.
+Każda scena trzy razy: ze wszystkimi nagraniami, bez trzeciego i z samym pierwszym (dźwięki zastępcze). Granice: najwyżej 6 dźwięków naraz i szczyt najwyżej 1,0, żeby ogranicznik gry nie musiał nic ściskać.
 Kod 1, gdy coś je przekracza. Potrzebne: Roblox na tym komputerze (dźwięki wbudowane), ffmpeg, luau; do --nowe także node.
 """
 import glob
@@ -30,7 +30,7 @@ from miks import SR  # noqa: E402
 
 CHWILE = TU / "podglad" / "odsluch_chwile.json"
 NARAZ, SZCZYT = 6, 1.0
-KAPSULA = [("common", "bunny:zwykly:small"), ("legendary", "bunny:zwykly:normal"), ("mythic", "")]
+POPISY = re.findall(r"(?m)^\t(\w+) = \{ dl =", (TO.ZR / "klient" / "Otwieranie.luau").read_text(encoding="utf-8"))  # zwierzaki z własnym popisem
 GLOWNA = """
 ZAPIS = function(co, x, a, b, c, d, e)
 	local nr = table.find(GRACZE, x)
@@ -69,15 +69,21 @@ def odczytaj_chwile():
     import podglad_notatnik as N
     out = {}
     with tempfile.TemporaryDirectory() as d:
-        for i, (notes, skill) in enumerate(N.KLASY):
+        for i, (notes, skill, kl) in enumerate(N.KLASY):
             b = io.StringIO()
             with redirect_stdout(b):
-                N.rob(d, notes, "zwykly", skill, [14.0], zamknij="13.5", szer=64, wys=36, bez_ui=True, wszystko=True)
+                N.rob(d, notes, "zwykly", skill, [24.5 if kl == 8 else 15.0], zamknij="24" if kl == 8 else "14.5", rzadkosc="divine" if kl == 7 else "", szer=64, wys=36, bez_ui=True, wszystko=True)
             out[f"notatnik_{i + 1}"] = [[float(t), "notatnik", co, k, w] for t, co, k, w in (x.split("|")[1:] for x in b.getvalue().splitlines() if x.startswith("DZWIEK|"))]
         p, w = os.path.join(d, "k.luau"), os.path.join(d, "k.txt")
-        kto = [("bunny", "zwykly", "small"), ("bunny", "zwykly", "normal"), ("bunny", "diament", "huge"), ("bunny", "teczowy", "colossal")]
         kod = """
-for klasa = 1, 6 do
+local function scena(nazwa, klasa, naj)
+	local o = Otw.graj({ wynik = { id = naj.id, wariant = naj.wariant, rozmiar = naj.rozmiar, szansa = Wzory.szansa(naj.id, naj.wariant, naj.rozmiar) }, kamera = CFrame.new(), powrot = function() return CFrame.new(), 50 end, napis = function() end })
+	for _, x in o.CH.dzwieki do print(("CH|%s|%d|%.3f|%s|%s"):format(nazwa, klasa, x[1], x[2], tostring(x[3] or klasa))) end
+	for i, k in o.CH.kroki do print(("CH|%s|%d|%.3f|tasma|%.3f"):format(nazwa, klasa, k.t, i / #o.CH.kroki)) end
+	print(("CH|%s|%d|%.3f|wynik|%d"):format(nazwa, klasa, o.CH.odsloniecie, klasa))
+	print(("KTO|%s: %s %s %s"):format(nazwa, naj.id, naj.wariant, naj.rozmiar))
+end
+for klasa = 1, 8 do
 	local naj
 	for _, pet in Katalog.PETY do for _, wa in Katalog.WARIANTY do for _, ro in Katalog.ROZMIARY do
 		if Wzory.klasa(pet.id, wa.id, ro.id) == klasa then
@@ -85,24 +91,19 @@ for klasa = 1, 6 do
 			if not naj or waga > naj.waga then naj = { waga = waga, id = pet.id, wariant = wa.id, rozmiar = ro.id } end
 		end
 	end end end
-	if naj then
-		local o = Otw.graj({ wynik = { id = naj.id, wariant = naj.wariant, rozmiar = naj.rozmiar, szansa = Wzory.szansa(naj.id, naj.wariant, naj.rozmiar) }, kamera = CFrame.new(), powrot = function() return CFrame.new(), 50 end, napis = function() end })
-		for _, x in o.CH.dzwieki do print(("CH|%d|%.3f|%s|%s"):format(klasa, x[1], x[2], tostring(x[3] or klasa))) end
-		for i, k in o.CH.kroki do print(("CH|%d|%.3f|tasma|%.3f"):format(klasa, k.t, i / #o.CH.kroki)) end
-		print(("CH|%d|%.3f|wynik|%d"):format(klasa, o.CH.odsloniecie, klasa))
-		print(("KTO|%d|%s %s %s"):format(klasa, naj.id, naj.wariant, naj.rozmiar))
-	end
+	if naj then scena(tostring(klasa), klasa, naj) end
 end
+for _, id in { %s } do scena(id, Wzory.klasa(id, "zwykly", "normal"), { id = id, wariant = "zwykly", rozmiar = "normal" }) end -- popisy
 """
-        s = KA.SCENA % {"strefa": "trawa", "bram": "0", "panel": "0", "od": "0", "do": "1", "co": "1", "kto": ""}
-        open(p, "w", encoding="utf-8", newline="\n").write(KA.sklej(s + kod))
+        s = KA.SCENA % {"strefa": "trawa", "bram": "0", "panel": "0", "popis": "0", "od": "0", "do": "1", "co": "1", "kto": ""}
+        open(p, "w", encoding="utf-8", newline="\n").write(KA.sklej(s + kod.replace("{ %s }", "{ " + ", ".join(f'"{x}"' for x in POPISY) + " }")))
         b = P.luau(p, w)
         t = open(w, encoding="utf-8").read()
         if b or "CH|" not in t:
             sys.exit("chwile kapsuły: " + (b or t)[-1500:])
         print("kapsuła:", ", ".join(re.findall(r"KTO\|(.*)", t)))
-        for kl, sek, co, ile in re.findall(r"CH\|(\d)\|([\d.]+)\|(\w+)\|(\S+)", t):
-            out.setdefault(f"kapsula_{kl}", []).append([float(sek), "kapsula", co, kl if co == "tasma" else ile, ile if co == "tasma" else "nil"])
+        for sc, kl, sek, co, ile in re.findall(r"CH\|(\w+)\|(\d)\|([\d.]+)\|(\w+)\|(\S+)", t):
+            out.setdefault(f"kapsula_{sc}", []).append([float(sek), "kapsula", co, kl if co == "tasma" else ile, ile if co == "tasma" else "nil"])
     for v in out.values():
         v.sort(key=lambda z: z[0])
     CHWILE.parent.mkdir(exist_ok=True)
@@ -118,12 +119,12 @@ def boisko():
     return sorted(z, key=lambda q: q[0])
 
 
-def zagraj(zdarzenia, drugie, pliki):
+def zagraj(zdarzenia, nagran, pliki):
     """→ (stereo, ile dźwięków słychać co 10 ms)"""
     def q(x):
         return x if isinstance(x, str) and re.fullmatch(r"-?[\d.]+|nil|true|false", x) else json.dumps(x, ensure_ascii=False)
     kon = zdarzenia[-1][0] + 4
-    kod = TO.SWIAT + "\nlocal D = (function()\n" + TO.modul(TO.ZR / "klient" / "Dzwiek.luau", drugie) + "\nend)()\nlocal KONIEC = %.2f\nlocal LISTA = {\n%s\n}\n" % (
+    kod = TO.SWIAT + "\nlocal D = (function()\n" + TO.modul(TO.ZR / "klient" / "Dzwiek.luau", nagran) + "\nend)()\nlocal KONIEC = %.2f\nlocal LISTA = {\n%s\n}\n" % (
         kon, ",\n".join("\t{ " + ", ".join(q(x) for x in z) + " }" for z in zdarzenia)) + GLOWNA
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "o.luau")
@@ -168,22 +169,22 @@ def main():
         odczytaj_chwile()
     a = [x for x in a if x != "--nowe"]
     sceny = {**json.loads(CHWILE.read_text(encoding="utf-8")), "boisko": boisko()}
-    pliki, zle = {**wbudowane(), TO.DRUGIE: gra_nagranie(gra.PLIKI[2][0])}, 0
+    pliki, zle = {**wbudowane(), TO.DRUGIE: gra_nagranie(gra.PLIKI[2][0]), TO.TRZECIE: gra_nagranie(gra.PLIKI[3][0])}, 0
     numer = re.search(r'(?m)^local NAGRANIE = "([^"]*)"', (TO.ZR / "klient" / "Dzwiek.luau").read_text(encoding="utf-8")).group(1)
     pliki[numer] = gra_nagranie(gra.PLIKI[1][0])
     for n, z in sceny.items():
         if a and not any(x in n for x in a):
             continue
-        for drugie in (True, False):
-            x, ile = zagraj(z, drugie, pliki)
+        for nagran in (3, 2, 1):
+            x, ile = zagraj(z, nagran, pliki)
             szczyt = np.abs(x).max()
             y = miks.filtr(x.mean(1), "highpass", 90) + 0.6 * miks.filtr(x.mean(1), "highpass", 1500)
             e = miks.obwiednia(y, 0.4)
             zla = ile.max() > NARAZ or szczyt > SZCZYT
             zle += zla
-            print(f"{n:12} {'z nagraniem ' if drugie else 'bez nagrania'}  naraz {int(ile.max())} ({ile.argmax() / 100:5.2f} s)  szczyt {szczyt:.2f} ({np.abs(x).max(1).argmax() / SR:5.2f} s)"
+            print(f"{n:12} { {3: 'trzy nagrania ', 2: 'bez trzeciego', 1: 'samo pierwsze'}[nagran]:13}  naraz {int(ile.max())} ({ile.argmax() / 100:5.2f} s)  szczyt {szczyt:.2f} ({np.abs(x).max(1).argmax() / SR:5.2f} s)"
                   f"  najgłośniejsze 0,4 s {20 * np.log10(e.max() + 1e-9):6.1f} dB ({e.argmax() / SR:5.2f} s){'  ZA DUŻO' if zla else ''}")
-            with wave.open(str(TU / "podglad" / f"odsluch_{n}{'' if drugie else '_bez'}.wav"), "wb") as f:
+            with wave.open(str(TU / "podglad" / f"odsluch_{n}{ {3: '', 2: '_bez3', 1: '_bez'}[nagran]}.wav"), "wb") as f:
                 f.setnchannels(2), f.setsampwidth(2), f.setframerate(SR)
                 f.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
     sys.exit(bool(zle))

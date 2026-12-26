@@ -1,5 +1,6 @@
 -- Okna: trzy sklepy (lista kart, co trzy przedmioty inny kolor) i plecak (po lewej kafelki, po prawej opis klikniętego i przyciski; w zwierzakach pod kafelkami zagroda).
 local GuiService = game:GetService("GuiService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
@@ -29,6 +30,25 @@ local function tloKafla(barwa) -- → obraz, odcień; od MYTHIC w górę własne
 		if barwa == KLASY[nr] then return n, B.BIEL end
 	end
 	return "kafel", barwa
+end
+local BLYSK = { { 14, 10, 0 }, { 90, 34, 0.7 }, { 10, 48, 1.4 }, { 74, 8, 2.1 } } -- iskry na kafelku SECRET: środek i chwila, w której zapala się pierwszy raz; nad liczbą, bo obok niej wyglądały jak plus
+local function skarb(k) -- SECRET ma być najcenniejszy w plecaku: jasna smuga przejeżdża za obrazkiem, a na brzegach kolejno zapalają się iskry → pole, które można schować
+	local s = B.ramka(k, { Name = "Skarb", Position = UO(8, 8), Size = UO(84, 72), ClipsDescendants = true, ZIndex = 2 })
+	local smuga = B.ramka(s, { Name = "Smuga", BackgroundTransparency = 0.55, BackgroundColor3 = B.ZLOTO, Position = UO(-28, 0), Size = U2(0, 16, 1, 0) })
+	B.ramka(smuga, { BackgroundTransparency = 0.35, BackgroundColor3 = B.BIEL, Position = UO(4, 0), Size = U2(0, 4, 1, 0) })
+	TweenService:Create(smuga, TweenInfo.new(1.1, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1, false, 1.7), { Position = UO(96, 0) }):Play()
+	local iskry = B.ramka(k, { Name = "Iskry", Size = US(1, 1), ZIndex = 4 })
+	for _, i in BLYSK do
+		local g = B.ramka(iskry, { Name = "Iskra", AnchorPoint = V2(0.5, 0.5), Position = UO(i[1], i[2]), Size = UO(0, 0), Visible = false })
+		for _, r in { { 0.2, 1, B.ZLOTO }, { 1, 0.2, B.ZLOTO }, { 0.2, 0.6, B.BIEL }, { 0.6, 0.2, B.BIEL } } do
+			B.ramka(g, { BackgroundTransparency = 0, BackgroundColor3 = r[3], AnchorPoint = V2(0.5, 0.5), Position = US(0.5, 0.5), Size = US(r[1], r[2]) })
+		end
+		task.delay(i[3], function()
+			g.Visible = true
+			TweenService:Create(g, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, -1, true, 2.1), { Size = UO(20, 20) }):Play()
+		end)
+	end
+	return s, iskry
 end
 local WAR = { zwykly = RGB(255, 255, 255), gold = RGB(255, 214, 80), rainbow = RGB(255, 150, 230), diamond = RGB(130, 235, 255), emerald = RGB(56, 230, 140), ruby = RGB(255, 62, 108) }
 local SKORA = { gold = RGB(255, 204, 64), diamond = RGB(150, 226, 255), emerald = RGB(74, 240, 150), ruby = RGB(255, 74, 112) } -- barwi szary obrazek zwierzaka (<id>_g), więc zielony jeż w ruby jest czerwony, a nie brązowy
@@ -135,11 +155,12 @@ function O:_sklep(typ) -- buty albo bramki
 	end
 	return #Katalog[typ:upper()]
 end
-local function szanseZ(n) -- jawne szanse na skille z tego notatnika: { { ikona, "25%" } }
+local function szanseZ(n, st) -- jawne szanse na skille z tego notatnika: { { ikona, "25%", tajny } }; sekretny strzał, którego gracz nie ma, to „???” i złoty „?”, ale szansa zawsze prawdziwa
 	local w = {}
 	for _, k in Katalog.SKILLE do
 		local x = n.szanse[k.id]
-		if x and x > 0 then table.insert(w, { Skille.A[k.id].ikona, tostring(floor(x * 100 + 0.5) / 100) .. "%" }) end
+		local tajny = k.rzadkosc == "secret" and (st.skille[k.id] or 0) == 0
+		if x and x > 0 then table.insert(w, { if tajny then "SkillSekret" else Skille.A[k.id].ikona, tostring(floor(x * 100 + 0.5) / 100) .. "%", tajny }) end
 	end
 	return w
 end
@@ -158,9 +179,13 @@ function O:_sklepNotesow()
 			end,
 		})
 		local lewy = 114
-		for _, w in szanseZ(n) do
+		for _, w in szanseZ(n, st) do
+			if w[3] then
+				w[2] = "??? " .. w[2]
+				B.ramka(x, { Name = "Tajny", AnchorPoint = V2(0, 0.5), Position = UO(lewy + 34, 82), Size = UO(B.szer(w[2], 3) + 14, 28), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT, ZIndex = 2 }) -- złote litery giną na żółtej karcie, więc stoją na ciemnym pasku
+			end
 			B.obraz(x, w[1] .. "_m", { AnchorPoint = V2(0, 0.5), Position = UO(lewy, 82), ZIndex = 2 })
-			B.rowny(x, { Text = w[2], Px = 3, Do = "Left", Position = UO(lewy + 41, 82), ZIndex = 2 })
+			B.rowny(x, { Text = w[2], Px = 3, Do = "Left", Position = UO(lewy + 41, 82), ZIndex = 2, TextColor3 = if w[3] then B.ZLOTO else B.BIEL })
 			lewy += 55 + B.szer(w[2], 3)
 		end
 	end
@@ -279,6 +304,10 @@ function O:_przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie
 			x.st.TextColor3 = w.statB or B.BIEL
 			B.pisz(x.st, w.stat)
 			x.pas.Position, x.pas.Size = UO(50, if w.war then 77 else 82), UO(max(if w.war then 68 else 84, min(92, B.szer(w.stat, 3) + 6)), 21) -- „1.6Qa” jest szersze niż ramka wariantu
+			local cenny = tlo == "kafelS"
+			if cenny and not x.skarb then x.skarb, x.iskry = skarb(x.b) end
+			if cenny and not w.statB then x.st.TextColor3 = B.ZLOTO end
+			if x.skarb then x.skarb.Visible, x.iskry.Visible = cenny, cenny end
 			x.war.Visible, x.kor.Visible, x.pt.Visible = w.war ~= nil, w.korona ~= nil, w.zal == true
 			if w.war then B.dajObraz(x.war, w.war) end
 			if w.korona then B.dajObraz(x.kor, w.korona) end
@@ -320,6 +349,7 @@ end
 function O:_kafel(w, x, y) -- rzecz na kafelku w barwie jej rzadkości
 	local tlo, odcien = tloKafla(w.barwa)
 	local k = B.obraz(self.info, tlo, { Position = UO(x, y), ZIndex = 2, ImageColor3 = odcien })
+	if tlo == "kafelS" then skarb(k) end
 	if w.war then B.obraz(k, w.war, { Position = UO(50, 46), ZIndex = 2 }) end
 	B.obraz(k, w.ikona, { Position = UO(50, 44), ZIndex = 3, ImageColor3 = w.odcien or B.BIEL })
 end
@@ -367,14 +397,15 @@ function OPIS.notesy(s, w)
 	s.info.Nazwa.Position, s.info.Nazwa2.Position = UO(124, 23), UO(124, 51)
 	B.obraz(s.info, w.ikona, { Position = UO(274, 38), ZIndex = 2 })
 	B.rowny(s.info, { Name = "Ile", Text = "x" .. w.ile, Px = 3, Position = UO(276, 62), ZIndex = 3 })
-	local sz = szanseZ(w.n)
+	local sz = szanseZ(w.n, s.st)
 	local wRzedzie = if #sz == 4 then 2 else 3
 	for i, x in sz do -- pełne kafle skilli, liczba na dole kafla
 		local rzad = (i - 1) // wRzedzie
 		local ile = min(wRzedzie, #sz - rzad * wRzedzie)
 		local px, py = SR + 100 * ((i - 1) % wRzedzie - (ile - 1) / 2), 102 + 78 * rzad
 		B.obraz(s.info, x[1], { Position = UO(px, py), ZIndex = 2 })
-		B.rowny(s.info, { Text = x[2], Px = 3, Position = UO(px, py + 28), ZIndex = 3 })
+		B.rowny(s.info, { Text = x[2], Px = 3, Position = UO(px, py + 28), ZIndex = 3, TextColor3 = if x[3] then B.ZLOTO else B.BIEL })
+		if x[3] then B.rowny(s.info, { Name = "Tajny", Text = "???", Px = 3, Do = "Left", Position = UO(px + 42, py), ZIndex = 3, TextColor3 = B.ZLOTO }) end
 	end
 	s:_guzik({ Name = "Guzik", Tekst = "HOLD", Barwa = "G" }, SR, 256, function()
 		local ok, powod = s.f.trzymaj(w.id)

@@ -19,6 +19,7 @@ end
 ---------------------------------------------------------------- to, czego kawałki gry używają dookoła siebie
 local function nic() end
 local niby = setmetatable({}, { __index = function() return nic end })
+local KOTWICE, KOTWICA = 0, 0
 local st = {}
 local moc = 0 -- do którego bramkarza gracz ma dość siły
 Wzory = setmetatable({ czyGol = function(_, s) return s.nr <= moc end }, { __index = Wzory })
@@ -42,6 +43,18 @@ local function pewnie(co, f)
 	local ok, w = pcall(f)
 	if not ok then error(co .. ": " .. tostring(w)) end
 	return w
+end
+do -- ile trwa przesunięcie całego świata
+	local stare = Swiat.kotwicz
+	function Swiat.kotwicz(nr)
+		local t0 = prawdziwyZegar()
+		local v = stare(nr)
+		if v.Magnitude > 0 then
+			KOTWICE += 1
+			KOTWICA += prawdziwyZegar() - t0
+		end
+		return v
+	end
 end
 --#GRA brakuje#--
 --#GRA pasy#--
@@ -172,7 +185,31 @@ task.spawn(function()
 end)
 for _ = 1, 4000 do if gotowyStart then break end tik(1 / 60) end
 print(("start: %.1f s"):format(prawdziwyZegar() - t0))
+local naStart = #Swiat.dom:GetChildren()
+sprawdz(naStart == 5, "na starcie buduje się więcej nieba, niż trzeba", naStart) -- łąka, noc, papier i dwie tarcze
 sprawdz(gotowyStart and Swiat.stoi(0) and Swiat.stoi(1), "na starcie nie stoi plac albo łąka")
+local function kopula(nr, gdzie) -- na środku pasa widać tylko jego własne niebo
+	for _, m in Swiat.dom:GetChildren() do
+		local j = tonumber(string.match(m.Name, "^Niebo_(%d+)$"))
+		if j then sprawdz((m.Transparency < 1) == (j == nr), "niebo " .. j .. " na pasie " .. nr .. ": " .. gdzie, m.Transparency) end
+	end
+	sprawdz(Swiat.dom:FindFirstChild("Niebo_" .. nr), "pas bez swojego nieba", nr)
+end
+do -- od razu do dalekiej krainy, gdy poprzednich jeszcze nie ma
+	task.spawn(budujPas, 7)
+	for _ = 1, 4000 do if pola[7] then break end tik(1 / 60) end
+	przejdz(7, V3(0, 0, Swiat.Z[7] + Dane.PILKA.Z - 1))
+	uspokoj()
+	kopula(7, "bez poprzednich")
+	local dom = false
+	task.spawn(function()
+		doLobby()
+		dom = true
+	end)
+	for _ = 1, 200 do if dom then break end klatka(KL) end
+	uspokoj()
+	kopula(1, "plac")
+end
 OPOZNIENIE = 5 -- wolny telefon: każda siatka czeka na silnik
 task.spawn(murarz)
 for _ = 1, 3 do klatka(KL) end
@@ -208,14 +245,20 @@ local function stan(gdzie)
 	return n, tr
 end
 local pelne, pelneT = 0, 0
+local wzory, wzoryT, wzoryIle = {}, 0, 0 -- siatki bez powtórek: tyle leży w pamięci
 for _, b in Swiat.bloki do
 	for _, p in b.lista.cz do
 		local e = rawget(p, "_em")
 		pelne += 1
+		if e and not wzory[e.em] then
+			wzory[e.em] = true
+			wzoryT += #e.em.t
+			wzoryIle += 1
+		end
 		pelneT += if e then #e.em.t else 12
 	end
 end
-stan("koniec pasa 6")
+stan("koniec pasa " .. #Swiat.Z)
 local function max2()
 	local n, tr = licz()
 	najCzesci, najTroj = max(najCzesci, n), max(najTroj, tr)
@@ -238,11 +281,11 @@ for _, cel in DROGA do
 	idz(cel)
 	max2()
 	local d = g.p.Z
-	if g.nr == 3 and abs(d + 29) < 2 then stan("pas 3 przy bramce") elseif g.nr == 3 and abs(d - PZ) < 2 then stan("pas 3 przy piłce") elseif g.nr == 6 and abs(d - PZ) < 2 then stan("pas 6 przy piłce") end
+	if g.nr == 3 and abs(d + 29) < 2 then stan("pas 3 przy bramce") elseif g.nr == 3 and abs(d - PZ) < 2 then stan("pas 3 przy piłce") elseif g.nr >= 6 and abs(d - PZ) < 2 then stan("pas " .. g.nr .. " przy piłce") end
 end
-Swiat.kotwicz(6)
+Swiat.kotwicz(#Swiat.Z)
 uspokoj()
-miejsca("pas 6")
+miejsca("ostatni pas, drugi raz")
 
 ---------------------------------------------------------------- 3. skill: w czasie sceny nic nie wchodzi i nie schodzi, a noc nie rusza tego, czego nie ma
 spokojnie = false
@@ -286,16 +329,41 @@ local function wroc()
 	miejsca("po HOME")
 	sprawdz(zostalo() == w0, "po powrocie na plac w świecie jest inna liczba instancji", w0, zostalo())
 end
-przejdz(6, V3(0, 0, Swiat.Z[6] - 20))
+przejdz(#Swiat.Z, V3(0, 0, Swiat.Z[#Swiat.Z] - 20))
 uspokoj()
-for i = 1, 3 do
-	wroc()
-	przejdz(2 * i, V3(0, 0, Swiat.Z[2 * i] + Dane.PILKA.Z - 1))
-	uspokoj()
-	Swiat.kotwicz(2 * i)
-	uspokoj(20)
-	miejsca("po przeniesieniu na pas " .. 2 * i)
+-- Niebo jednej krainy nie świeci nad drugą, także gdy gracz trafia do niej od razu: [nazwa części] = gdzie wolno ją widzieć (piłka na tym pasie)
+local NIEBO = {
+	[6] = { planeta = { 5, 6 }, pierscien = { 5, 6 }, ksiezyc = { 5, 6 }, kometa = { 5, 6 }, gwiazdy = { 6 }, mglawica = { 6 }, spodek = { 5, 6 }, satelita = { 5, 6 }, wyspa = { 5, 6 } },
+	[7] = { gwiazdy = { 7 }, zorza = { 7 } }, [9] = { obloki = { 9 }, chmura = { 9 } },
+}
+local niebo = 0
+local function sprawdzNiebo(tu)
+	for nr, l in NIEBO do
+		local widac = {}
+		for _, p in Swiat.bloki[nr].lista.cz do
+			local n = string.match(p.Name, "^%a+")
+			if l[n] and wSwiecie(p) and p.Transparency < 1 then widac[n] = true end
+		end
+		for n, gdzie in l do
+			sprawdz(table.find(gdzie, tu) or not widac[n], "niebo innej krainy", n, "z pasa", nr, "widać na pasie", tu)
+			if tu == nr then
+				sprawdz(widac[n], "kraina bez swojego nieba", n, nr)
+				niebo += 1
+			end
+		end
+	end
 end
+for _, nr in { 2, 9, 4, 6, 8, 5, 7 } do
+	wroc()
+	przejdz(nr, V3(0, 0, Swiat.Z[nr] + Dane.PILKA.Z - 1))
+	uspokoj()
+	Swiat.kotwicz(nr)
+	uspokoj(20)
+	miejsca("po przeniesieniu na pas " .. nr)
+	sprawdzNiebo(nr)
+	kopula(nr, "po przeniesieniu")
+end
+sprawdz(niebo == 13, "nie wszystkie części nieba sprawdzone, zmieniły się nazwy?", niebo)
 wroc()
 sprawdz(STWORZONE - ZNISZCZONE == i0, "chodzenie po świecie zostawia instancje", i0, STWORZONE - ZNISZCZONE)
 
@@ -305,5 +373,5 @@ sprawdz(najRuch <= 48, "za dużo części w jednej klatce", najRuch)
 sprawdz(najCzesci <= 1300 and najTroj <= 500000, "za dużo naraz w świecie", najCzesci, najTroj)
 for _, l in liczby do print(l) end
 table.sort(czasy) -- bez najgorszego procenta: tam czas zabiera zajęty komputer, nie gra
-print(("najwięcej w drodze: %d części, %.0f tys. trójkątów; cały świat naraz: %d części, %.0f tys.; na klatkę najwyżej %d części; Swiat.ustaw: połowa klatek do %.2f ms, 99%% do %.1f ms"):format(najCzesci, najTroj / 1000, pelne, pelneT / 1000, najRuch, czasy[#czasy // 2] * 1000, czasy[#czasy * 99 // 100] * 1000))
+print(("najwięcej w drodze: %d części, %.0f tys. trójkątów; cały świat naraz: %d części, %.0f tys. (siatek bez powtórek %d, %.0f tys.); na klatkę najwyżej %d części; Swiat.ustaw: połowa klatek do %.2f ms, 99%% do %.1f ms; przesunięcie świata średnio %.1f ms"):format(najCzesci, najTroj / 1000, pelne, pelneT / 1000, wzoryIle, wzoryT / 1000, najRuch, czasy[#czasy // 2] * 1000, czasy[#czasy * 99 // 100] * 1000, KOTWICA / max(1, KOTWICE) * 1000))
 print(if BLEDY == 0 then "pasy: WSZYSTKO DOBRZE" else "pasy: BŁĘDY " .. BLEDY)

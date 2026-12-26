@@ -40,6 +40,8 @@ Pierwsza godzina gry nie zmieniła liczb.
 
 **Po nowych wariantach, wielkościach i pasku poziomu (26.12.2026, 600 gier po 42 h):** 22 min, 2,5 h, 3,7 h, 9,5 h, 21,3 h. Później gra idzie najwyżej o ok. 6% szybciej.
 
+**Dziewięć krain (26.12.2026, 30 gier po 110 h, trudność obrońców zmierzona):** Aurora Glacier 35 h, Neon City 52 h, Sky Olympus 72 h; pierwsze sześć krain bez zmian. Do końca dochodzą wszyscy, najszybsi po ok. 59 h, najwolniejsi po ok. 85 h. Nowa rzecz do kupienia trafia się tam co 3–5 h.
+
 **Zakupy za Robux (24 gry po 30 h, wszystko kupione na starcie):**
 
 | Zakup | Pustynia | Candy | Coral Cove | Volcano Forge | Cosmic Arena |
@@ -64,16 +66,16 @@ Szybszy kotek ładuje szczęście więcej niż proporcjonalnie (`K.PED`). Ile se
 
 Na candy bez butów obrońcy prawie nigdy nie dają dobiec do pełna.
 
-Od trzynastej pary butów szybkość rośnie już tylko o 5 punktów (najwyżej +110%, czyli 35,7 studa na sekundę), za to mocniej rośnie siła. Szybszy kotek byłby na boisku nie do opanowania.
+Od trzynastej pary butów szybkość rośnie już tylko po trochu (osiemnasta para +110%, ostatnia, dwudziesta czwarta, +116%, czyli 36,7 studa na sekundę), za to mocniej rośnie siła. Szybszy kotek byłby na boisku nie do opanowania.
 
 ## Limity liczb
-Monety i siła mają sufit 1e18, a skróty idą dalej: K, M, B, T, Qa, Qi.
+Monety mają sufit 1e20, siła 1e18, a skróty idą do Qi: K, M, B, T, Qa, Qi. Siły bramkarzy i strzałów są poniżej 1e15, więc porównanie przy golu jest dokładne.
 
 ## Miejsca w zagrodzie
 Od 5 do 20, po jednym za monety. Miejsca 17–20 kosztują 25B, 180B, 8T i 30T. Szóste wypada ok. 6. minuty, dziesiąte ok. 15. minuty, piętnaste ok. 2 h, dwudzieste ok. 19 h.
 
 ## Słabe miejsca
-- **Po ok. 30 godzinach** zostają głównie zwierzaki MYTHIC do zbierania → [[Pytania otwarte]] 3.
+- **Po ok. 80 godzinach** wszystko jest kupione i zostają zwierzaki MYTHIC i wyżej oraz sekretne strzały → [[Pytania otwarte]] 3.
 - **Między 6. a 9. godziną** nowa rzecz do kupienia trafia się co ok. 30 minut. To najwolniejsze miejsce gry.
 - **Trening leci sam,** więc zostawiona gra nabija siłę.
 - Między trawą a pustynią ceny skaczą ok. 25 razy, bo tak skacze dochód.

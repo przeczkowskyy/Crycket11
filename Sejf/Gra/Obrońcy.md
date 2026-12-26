@@ -17,7 +17,7 @@ Koci obrońcy sprawiają, że szybkość z butów ma sens.
 
 - Po wejściu na boisko i po powrocie ze strzału albo z kapsuły obrońcy przez chwilę nie atakują (1,5 i 2,5 s), żeby nikt nie stracił piłki, ciesząc się nagrodą.
 
-Sami obrońcy to gładkie kotki w zielonej opasce, takie jak przed stylem [[Styl MIX|MIX]]. W nowych krainach mają własne barwy: koralowe w granacie (Coral Cove), popielate z żarzącymi pręgami (Volcano Forge), błękitne w białym skafandrze (Cosmic Arena).
+Sami obrońcy to gładkie kotki w zielonej opasce, takie jak przed stylem [[Styl MIX|MIX]]. W nowych krainach mają własne barwy: koralowe w granacie (Coral Cove), popielate z żarzącymi pręgami (Volcano Forge), błękitne w białym skafandrze (Cosmic Arena), granatowe husky w bieli (Aurora Glacier), neonowo różowe w granacie (Neon City), marmurowe w fiolecie ze złotem (Sky Olympus).
 
 ## Jak trudno (test poza Studio, 26.12.2026, większe boiska)
 Gracz, który omija obrońców, bez ruletki; po jakim czasie ma pełne szczęście (gdy nie zawsze się udaje w 150 s, obok stoi, ile razy na sto):
@@ -27,5 +27,13 @@ Gracz, który omija obrońców, bez ruletki; po jakim czasie ma pełne szczęśc
 | Coral Cove | 0 na 100 | 22 s | 13 s | 8 s |
 | Volcano Forge | 0 na 100 | 34 s | 16 s | 10 s |
 | Cosmic Arena | 0 na 100 | 46 s | 23 s | 12 s |
+
+**Aurora Glacier, Neon City, Sky Olympus** (100 prób; ile biegów na sto kończy się bez ani jednej straty piłki, w butach, jakie gracz ma na wejściu):
+
+| Kraina | omija obrońców | omija i używa ruletki | biegnie wolno, z ruletką |
+|---|---|---|---|
+| Aurora Glacier (+105%) | 61 | 85 | 54 |
+| Neon City (+112%) | 57 | 79 | 67 |
+| Sky Olympus (+114%) | 52 | 74 | 49 |
 
 Buty są więc prawdziwą przepustką do nowych krain. Od Candy wzwyż obrońcy przyspieszyli razem z powiększeniem boisk (`propozycja`), żeby było mniej więcej tak trudno jak przedtem; ruletka wyraźnie pomaga. Powtórzenie: `python -B narzedzia/obroncy_test/uruchom.py 60 ocean`, z ruletką `--ruletka`.

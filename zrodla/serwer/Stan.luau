@@ -7,8 +7,9 @@ local W = require(Crycket:WaitForChild("Wzory"))
 local Oferta = require(Crycket:WaitForChild("Oferta"))
 local Stan = {}
 local floor, min, max = math.floor, math.min, math.max
-local NAJWIECEJ = 1e18 -- tyle monet i siły można mieć („1Qi”). Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
-Stan.NAJWIECEJ = NAJWIECEJ
+local NAJWIECEJ = 1e20 -- tyle monet można mieć („100Qi”); najdroższa rzecz kosztuje 800Qa. Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
+local NAJWIECEJ_SILY = 1e18 -- tyle siły z treningu. Ostatni bramkarz ma 200T, więc wszystko, co porównuje się przy golu, jest dużo poniżej 2^53 i liczy się co do jedności
+Stan.NAJWIECEJ, Stan.NAJWIECEJ_SILY = NAJWIECEJ, NAJWIECEJ_SILY
 
 -- zmienione pole idzie do klienta w całości przy najbliższym wysłaniu
 function Stan.ustaw(g, pole, wartosc)
@@ -62,7 +63,7 @@ function Stan.trening(g)
 		razy = K.TRENING.proba.razy
 		Stan.ustaw(g, "podwojne", s.podwojne - 1)
 	end
-	Stan.ustaw(g, "sila", min(NAJWIECEJ, s.sila + razy * W.zaKopniecie(s)))
+	Stan.ustaw(g, "sila", min(NAJWIECEJ_SILY, s.sila + razy * W.zaKopniecie(s)))
 	local poziom, xp = W.awansuj(s.poziom, s.xp, W.xpZaKopniecie(s, razy))
 	Stan.ustaw(g, "xp", xp)
 	if poziom ~= s.poziom then
@@ -215,7 +216,7 @@ function Stan.wczytaj(dane, los)
 	local g = Stan.nowy(los)
 	if type(dane) ~= "table" then return g end
 	local s = g.stan
-	s.monety, s.sila, s.gole = liczba(dane.monety, 0), liczba(dane.sila, 0), liczba(dane.gole, 0)
+	s.monety, s.sila, s.gole = liczba(dane.monety, 0), min(liczba(dane.sila, 0), NAJWIECEJ_SILY), liczba(dane.gole, 0)
 	s.poziom = min(liczba(dane.poziom, 1), K.POZIOM.maks)
 	s.xpMax = W.xpMax(s.poziom)
 	s.xp = min(liczba(dane.xp, 0), s.xpMax - 1)

@@ -60,7 +60,7 @@ def glosnosc(x):
     return 20 * np.log10(obwiednia(y, 0.1).max() + 1e-9)
 
 
-def dzwiek(nazwa, od=None, do=None, tempo=1.0, wspak=False, cieplo=0.0, gora=0.0, dol=35, wejscie=0.002, wyjscie=0.06, slizg=None, zwarcie=1.0, sala=0.0, wytnij=None, **_):
+def dzwiek(nazwa, od=None, do=None, tempo=1.0, wspak=False, cieplo=0.0, gora=0.0, dol=35, wejscie=0.002, wyjscie=0.06, slizg=None, zwarcie=1.0, sala=0.0, wytnij=None, stlum=0, **_):
     """Jeden dźwięk po obróbce: próbki o wyrównanej głośności i miejsce ataku (s)."""
     x = wczytaj(nazwa)
     if wytnij:  # skraca przerwę między sylabami: 20 ms przenikania w miejscu cięcia
@@ -80,6 +80,8 @@ def dzwiek(nazwa, od=None, do=None, tempo=1.0, wspak=False, cieplo=0.0, gora=0.0
         n = int(len(x) / np.mean(slizg))
         x = np.interp(np.cumsum(np.linspace(*slizg, n)), np.arange(len(x)), x)
     x = filtr(x, "highpass", dol)
+    if stlum:  # jak spod wody albo zza ściany: zostaje tylko to, co niżej
+        x = filtr(x, "lowpass", stlum)
     if cieplo:  # z niskiego uderzenia robi składowe 100–900 Hz, słyszalne na telefonie
         n = filtr(x, "lowpass", 220)
         n = np.tanh(6 * n / (abs(n).max() + 1e-9)) * obwiednia(n, 0.03) * 1.4

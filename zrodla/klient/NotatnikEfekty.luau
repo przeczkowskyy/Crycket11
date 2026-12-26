@@ -8,6 +8,8 @@
 -- GODŁO: rysunek skilla z plansz starcia (Pojedynek/Wspolne/Godla) jako figura z kostek w obwódce barwy rzadkości. Składa się z kostek, które wyrzuciły strony, wisi chwilę
 -- przed kamerą, a gdy spada baner, zeskakuje nad książkę i już tam zostaje; z niego wylatują znaki nazwy.
 -- MYTHIC: za kotkiem układa się NOC z wielkich klocków (osobne 15 części, po ułożeniu stoją), a wielkie godło wschodzi na jej tle w wieńcu dziesięciu schodkowych promieni.
+-- SECRET: _mrok (rozpad, ciemne klocki na placu i za kotkiem, czas wstecz, „???”), potem w _final godło w obręczy zaćmienia, a zamiast iskier _ruch: bańki głębiny, płatki lotosu albo ramiona galaktyki.
+-- NOTATNIKI 7–9 mają własne światło kartek na oślep i drugą ramkę: zorza, neonowe światła, wieniec (TEMATY).
 -- UCZCIWOŚĆ: w pierwszym akcie nic nie bierze mocy z wyniku, tylko ze szczebla, na którym bęben stoi TERAZ.
 local RS = game:GetService("ReplicatedStorage")
 local Wspolne, Crycket = RS:WaitForChild("Pojedynek"):WaitForChild("Wspolne"), RS:WaitForChild("Crycket")
@@ -40,6 +42,7 @@ E.KOSTEK = PUNKT
 -- NOC (tylko MYTHIC): ściana z wielkich ciemnych klocków, która układa się za godłem. Zasłania niebo i lobby, więc godło świeci tak samo o każdej porze i w każdym miejscu. Ułożona już się nie rusza.
 local NOC_X, NOC_Y, NOC_SZER, NOC_WYS, NOC_Z = 5, 3, 15, 12, -24
 local NOC_K = { RGB(24, 13, 56), RGB(33, 18, 72) }
+local ZIEM_X, ZIEM_Z = 5, 3 -- SECRET: tyle klocków przykrywa plac, żeby jasny bruk nie świecił w mroku
 local KARTEK = 12 -- wyrwane kartki (MYTHIC) zajmują pierwsze kostki iskier
 
 ---------------------------------------------------------------- barwy: przy szybkich kartkach zmienia się odcień, a jasność zostaje ta sama, więc nic nie miga
@@ -61,6 +64,19 @@ local BARWY, BLADE = {}, {}
 for _, r in Katalog.RZADKOSCI do BARWY[r.nr], BLADE[r.nr] = r.kolor, blada(r.kolor) end
 local NEUTRALNE = { blada(RGB(255, 214, 150)), blada(RGB(176, 184, 255)) } -- kartki na oślep: ciepła i chłodna, żadna nie jest barwą rzadkości
 E.BARWY = BARWY
+E.TAJNE = RGB(255, 206, 96) -- światło SECRET: ciepłe złoto
+local CZARNE = { RGB(9, 8, 14), RGB(17, 15, 26) } -- mrok, zanim wiadomo, który to sekret
+local TAJNE = { -- ob: obwódka godła; noc: barwy klocków za nim po wybuchu; ruch: rodzaj i barwy kostek
+	otchlan = { ob = RGB(255, 196, 70), noc = { RGB(7, 13, 50), RGB(12, 22, 78) }, ruch = "banki", b = { RGB(58, 98, 236), RGB(110, 180, 255), RGB(38, 66, 190), RGB(255, 214, 120) } },
+	lotos = { ob = RGB(214, 138, 40), noc = { RGB(7, 7, 10), RGB(17, 17, 22) }, ruch = "platki", b = { RGB(244, 240, 234), RGB(214, 208, 204), RGB(250, 248, 244), RGB(226, 218, 214) }, jeden = RGB(214, 26, 44) },
+	geneza = { ob = RGB(255, 240, 200), noc = { RGB(9, 6, 20), RGB(19, 11, 40) }, ruch = "gwiazdy", b = { RGB(255, 206, 90), RGB(150, 84, 240), RGB(255, 236, 176), RGB(86, 120, 240) } },
+}
+-- notatniki, które mają własny charakter, zanim bęben zacznie się wspinać: światło kartek (dwie barwy na oślep, żadna nie jest barwą rzadkości), barwy kostek i co robi druga ramka
+local TEMATY = {
+	notes7 = { swiatlo = { blada(RGB(170, 240, 250)), blada(RGB(190, 186, 255)) }, b = { RGB(120, 246, 214), RGB(110, 214, 255), RGB(170, 150, 255), RGB(236, 250, 255) }, ramka = "zorza" },
+	notes8 = { swiatlo = { blada(RGB(255, 150, 226)), blada(RGB(120, 236, 255)) }, b = { RGB(255, 70, 190), RGB(50, 232, 255), RGB(168, 104, 248), RGB(255, 190, 240) }, ramka = "neon" },
+	notes9 = { swiatlo = { blada(RGB(255, 236, 190)), blada(RGB(186, 216, 255)) }, b = { RGB(255, 206, 96), RGB(255, 250, 238), RGB(236, 170, 50), RGB(120, 190, 255) }, ramka = "wieniec" },
+}
 
 ---------------------------------------------------------------- drabina finału (klasa 1–6)
 -- isk: par iskier po wybuchu; orb: kostek krąży dookoła godła; snop: jak mocne zostają snopy; ziemia: ile fal idzie po ziemi przy pełnej liczbie; font: tryska fontanna; noc: ile zostaje mroku
@@ -71,8 +87,10 @@ local MOC = {
 	{ isk = 9, orb = 12, snop = 0.34, ziemia = 1, noc = 0.34 },
 	{ isk = 14, orb = 16, snop = 0.55, ziemia = 2, noc = 0.42, font = true },
 	{ isk = 14, orb = 16, snop = 1.00, ziemia = 3, noc = 0.60 }, -- świat ciemnieje mniej, bo za godłem stoi NOC z klocków, a złoto ma świecić
+	{ isk = 14, orb = 16, snop = 1.00, ziemia = 3, noc = 0.55 },
+	{ isk = 14, orb = 16, snop = 1.00, ziemia = 4, noc = 0.55 },
 }
-local ODSTEP = { 0.42, 0.42, 0.42, 0.42, 0.42, 0.85 } -- między falami po ziemi
+local ODSTEP = { 0.42, 0.42, 0.42, 0.42, 0.42, 0.85, 0.85, 0.85 } -- między falami po ziemi
 function E.fale(nr) -- → ile sekund po pełnej liczbie rusza każda fala kostek po ziemi
 	local w = {}
 	for i = 1, MOC[nr].ziemia do w[i] = (i - 1) * ODSTEP[nr] end
@@ -86,6 +104,8 @@ local GODLO = {
 	{ V3(0.30, 8.4, -2.1), 3.5, V3(0, 6.32, -4.25), 2.30, 1, 1 },
 	{ V3(0.32, 8.6, -1.9), 3.8, V3(0, 6.34, -4.30), 2.35, 1, 2 },
 	{ V3(0.10, 13.3, -11.0), 12.6, V3(0, 7.30, -4.40), 2.30, 1, 2 },
+	{ V3(0.10, 13.4, -11.0), 13.2, V3(0, 7.30, -4.40), 2.40, 1, 2 },
+	{ V3(0.10, 13.2, -11.0), 11.4, V3(0, 7.35, -4.40), 2.30, 1, 3 },
 }
 
 ---------------------------------------------------------------- pula
@@ -157,7 +177,7 @@ local function zbudujGodlo(skill) -- oddaje klatki
 		barwy[z] = { L.E(c), L.E(c:Lerp(Color3.new(), 0.09)), 0.050 + 0.035 * jasnosc(c) } -- jaśniejsze piksele wystają dalej
 	end
 	local rz = Katalog.RZADKOSCI[k.rzadkosc]
-	local ob = if rz.nr == 5 and suma / max(1, ile) > 0.16 then Color3.fromHex(g.tlo) else rz.kolor:Lerp(BIEL, 0.15) -- na złotym feniksie złota obwódka by zniknęła, za to czarnemu smokowi jest potrzebna
+	local ob = if rz.nr == 8 then (TAJNE[skill] or TAJNE.geneza).ob elseif rz.nr == 5 and suma / max(1, ile) > 0.16 then Color3.fromHex(g.tlo) else rz.kolor:Lerp(BIEL, 0.15) -- na złotym feniksie złota obwódka by zniknęła, za to czarnemu smokowi jest potrzebna
 	local OB = { L.E(ob), L.E(ob:Lerp(Color3.new(), 0.12)) }
 	local CIEN = Color3.fromHex(g.tlo)
 	local function znak(x, y)
@@ -174,7 +194,68 @@ local function zbudujGodlo(skill) -- oddaje klatki
 		return if obok > 0 then OB[co] else nil, 0.036
 	end)
 end
-function E:wezGodlo(skill) -- w tle; scena nie czeka: gdy siatka jest gotowa po wybuchu, godło wyskoczy chwilę później
+-- „?” z pikseli: złoto w ciemnej obwódce; trzy kopie wypadają z książki
+local PYT = {
+	"...######...",
+	"..########..",
+	".####..####.",
+	".###....###.",
+	".###....###.",
+	".......####.",
+	"......####..",
+	".....####...",
+	"....####....",
+	"....###.....",
+	"............",
+	"....###.....",
+	"....###.....",
+	"....###.....",
+}
+local function zbudujPyt()
+	local function pelne(x, y) return y >= 1 and y <= #PYT and x >= 1 and x <= 12 and string.sub(PYT[y], x, x) == "#" end
+	local Z1, Z2, Z3, OB = L.E(RGB(255, 232, 140)), L.E(RGB(250, 190, 56)), L.E(RGB(206, 122, 24)), L.E(RGB(44, 26, 20))
+	return L.plaskorzezba(16, 0.5, function(px, py)
+		local x, y = floor((px + 0.5) * 16) - 1, 15 - floor((py + 0.5) * 16)
+		if pelne(x, y) then
+			return if not pelne(x, y - 1) or not pelne(x - 1, y) then Z1 elseif not pelne(x, y + 1) or not pelne(x + 1, y) then Z3 else Z2, 0.10
+		end
+		for a = -1, 1 do for b = -1, 1 do if pelne(x + a, y + b) then return OB, 0.05 end end end
+		return nil, 0
+	end)
+end
+function E:wezTajne(skill) -- prawdziwe godło, „???” i klocki na plac: powstają w tle, gdy gracz patrzy na zwykły wynik
+	self:wezGodlo(skill, true)
+	self.ziemia, self.ziemCf = {}, {}
+	for i = 1, ZIEM_X * ZIEM_Z do
+		local k = niewidoczna("Ziemia")
+		k.Transparency, k.CastShadow, k.Material, k.Color = 0, false, Enum.Material.SmoothPlastic, CZARNE[i % 2 + 1]
+		k.CFrame, k.Parent = DALEKO, self.dom
+		self.ziemia[i], self.ziemCf[i] = k, DALEKO
+	end
+	task.spawn(function()
+		while gotowe["?"] == "budowa" do task.wait() end
+		if not gotowe["?"] then
+			gotowe["?"] = "budowa"
+			local ok, x = pcall(zbudujPyt)
+			gotowe["?"] = if ok then x else nil
+			if not ok then warn("Znak zapytania: " .. tostring(x)) end
+		end
+		if self.koniec or not gotowe["?"] then return end
+		self.pyt = {}
+		for i = 1, 3 do
+			local m = gotowe["?"]:Clone()
+			m.Name, m.CFrame, m.Parent = "Pytajnik", DALEKO, self.dom
+			self.pyt[i] = m
+		end
+	end)
+end
+function E:_rozpad() -- zwykły wynik przestaje istnieć: jego godło rozsypuje się na kostki
+	self.rozpadl, self.rozP, self.barwyZ = true, self.godW, self.barwyS
+	if self.godlo then self.godlo:Destroy() end
+	self.godlo, self.godlo2, self.godOd, self.godW, self.barwyS = self.godlo2, nil, nil, nil, nil
+	for i, k in self.noc do k.Color = CZARNE[i % 2 + 1] end
+end
+function E:wezGodlo(skill, tajne) -- w tle; scena nie czeka: gdy siatka jest gotowa po wybuchu, godło wyskoczy chwilę później
 	task.spawn(function()
 		while gotowe[skill] == "budowa" do task.wait() end
 		if not gotowe[skill] then
@@ -186,7 +267,7 @@ function E:wezGodlo(skill) -- w tle; scena nie czeka: gdy siatka jest gotowa po 
 		if self.koniec or not gotowe[skill] then return end
 		local m = gotowe[skill]:Clone()
 		m.Name, m.CFrame, m.Parent = "Godlo", DALEKO, self.dom
-		self.godlo = m
+		if tajne and not self.rozpadl then self.godlo2 = m elseif not tajne and self.rozpadl then m:Destroy() else self.godlo = m end
 	end)
 end
 -- miejsce godła w układzie kotka, bok, obrót, spłaszczenie; nil, gdy go nie widać
@@ -200,8 +281,8 @@ local function godlo(s, e)
 	local G = GODLO[nr]
 	local z = e - o.BANER -- spadający baner strąca je nad książkę
 	local w = if z <= 0 then 0 else 1 - exp(-9 * z) * cos(9 * z)
-	local wsch = if nr == 6 then wyjscie(min(1, q / 0.62), 3) else 1 -- MYTHIC: wschodzi znad książki jak słońce, z jednym obrotem, i przez resztę pokazu stoi przodem
-	local p = V3(0, 5, -4.5):Lerp(G[1], wsch):Lerp(G[3], w) + V3(0, (if nr == 6 then 0.3 * (1 - min(1, w)) else 0) * sin(2.4 * q) + 0.09 * sin(1.9 * e), 0)
+	local wsch = if nr >= 6 then wyjscie(min(1, q / 0.62), 3) else 1 -- MYTHIC: wschodzi znad książki jak słońce, z jednym obrotem, i przez resztę pokazu stoi przodem
+	local p = V3(0, 5, -4.5):Lerp(G[1], wsch):Lerp(G[3], w) + V3(0, (if nr >= 6 then 0.3 * (1 - min(1, w)) else 0) * sin(2.4 * q) + 0.09 * sin(1.9 * e), 0)
 	local bok = mix(G[2] * (0.25 + 0.75 * wsch), G[4], min(1, w)) * (1 - exp(-10 * q) * cos(15 * q))
 	local spl = 0 -- dodatnie: wyższe i węższe
 	if z > 0 then spl -= 0.34 * exp(-9 * z) * cos(17 * z) * min(1, 20 * z) end
@@ -209,7 +290,7 @@ local function godlo(s, e)
 		local x = e - o.ZNAK_OD - i * o.ZNAK_CO
 		if x > 0 and x < 0.5 then spl -= 0.16 * exp(-13 * x) * cos(22 * x) end
 	end
-	local kat = -TAU * G[5] * (1 - wyjscie(min(1, q / (if nr == 6 then 0.70 else 0.62 * (o.BANER - o.GODLO))), 3)) + 0.32 * sin(1.5 * (e - o.BANER)) * gladko(0, 0.8, z)
+	local kat = -TAU * G[5] * (1 - wyjscie(min(1, q / (if nr >= 6 then 0.70 else 0.62 * (o.BANER - o.GODLO))), 3)) + 0.32 * sin(1.5 * (e - o.BANER)) * gladko(0, 0.8, z)
 	local x = e - o.PELNA
 	if x > 0 then -- pełna liczba: podskok z obrotem
 		kat += TAU * G[6] * wyjscie(min(1, x / (0.6 + 0.08 * nr)), 3)
@@ -231,6 +312,9 @@ end
 -- s: scena z Notatnik.luau (e, cf, os, w, K, szcz, krok, cisza, nap, sila, tempo, zo, gdzie, kamP)
 function E:rysuj(s)
 	local e, cf, o = s.e, s.cf, s.os
+	if o and o.ROZPAD and not self.rozpadl then self:_rozpad() end
+	local Z = o and o.T
+	if Z and e > Z.RYSA then e = Z.RYSA end -- SECRET: zwykły wynik zastyga razem z każdą kostką w powietrzu
 	local nr = if o then o.nr else 0
 	local M = MOC[max(1, nr)]
 	local sr = cf * KSIAZKA
@@ -246,8 +330,12 @@ function E:rysuj(s)
 	local kol, barwi, puls = s:swiatlo()
 	if wyb > 0 then barwi = mix(min(0.80, 0.30 + 0.09 * nr), 0.85, exp(-3 * wyb)) end
 	barwi *= ga
+	local tj = if o and o.ROZPAD then o else Z -- SECRET: jego chwile
+	local mr = if o and o.ROZPAD then gladko(o.ROZPAD, o.ROZPAD + 0.5, e) else 0
+	local budzi = if s.mrok then gladko(o.WSTECZ, o.PYTAJ, e) else 1 -- światło wraca do książki, gdy strony lecą wstecz
 	local wolno = 1 - gladko(1.2, 2.4, s.tempo) -- przyspieszona scena przygasa i podjeżdża słabiej, żeby nic nie błyskało
 	local gasnie = if wyb < 0 then (0.30 + 0.42 * wolno) * ci else 0 -- w ciszy strony ciemnieją, zostaje tylko punkt światła na grzbiecie
+	if s.mrok then gasnie = max(gasnie, mr * (0.72 - 0.62 * budzi)) end
 	if kol ~= self.kolS or abs(barwi - (self.barwiS or -1)) > 0.01 or abs(gasnie - (self.gasnieS or -1)) > 0.004 then
 		self.kolS, self.barwiS, self.gasnieS = kol, barwi, gasnie
 		local k, ok = BIEL:Lerp(kol, barwi):Lerp(MROK, gasnie), BIEL:Lerp(kol, 0.45 * barwi):Lerp(MROK, gasnie)
@@ -261,13 +349,18 @@ function E:rysuj(s)
 		local a = Skille.A[s.w.skill]
 		local r = BARWY[nr]
 		self.zloto = L.E(BARWY[5])
-		self.barwyS = { r, r:Lerp(BIEL, 0.45), L.E(a.a), a.a:Lerp(BIEL, 0.3), L.E(a.b), r }
+		if nr == 8 then
+			local x = TAJNE[a.id] or TAJNE.geneza
+			self.barwyS = { self.zloto, L.E(RGB(255, 226, 132)), L.E(x.b[1]), L.E(x.b[2]), L.E(x.b[3]), self.zloto }
+		else self.barwyS = { r, r:Lerp(BIEL, 0.45), L.E(a.a), a.a:Lerp(BIEL, 0.3), L.E(a.b), r } end
 	end
 	local S = self.barwyS
 
 	---- siła światła: rośnie z napięciem i szczeblem, w ciszy przygasa, przy wybuchu uderza, potem zostaje tym mocniejsza, im rzadszy skill
 	local sila
-	if wyb < 0 then
+	if s.mrok then
+		sila = mix(0.45, 0.04, mr) + 1.0 * budzi * (1 - 0.75 * ci) + 0.8 * exp(-6 * abs(e - o.PYTAJ))
+	elseif wyb < 0 then
 		sila = (0.34 + 0.30 * s.nap + 0.09 * sz + 0.36 * puls) * (1 - 0.80 * ci)
 	else
 		sila = 0.30 + 0.12 * nr + (0.75 + 0.10 * nr) * exp(-4.5 * wyb) + (if fin > 0 then 0.16 * nr * exp(-3 * fin) else 0)
@@ -279,10 +372,23 @@ function E:rysuj(s)
 	---- świat przygasa z każdym szczeblem; po wybuchu rozjaśnia się tym wolniej, im rzadszy skill, a przy MYTHIC noc zostaje do końca
 	local ciemno = gladko(0.45, 1.25, e) * (0.62 + 0.15 * sz) * (1 + 0.40 * wolno * ci)
 	if wyb > 0 then ciemno = mix(M.noc, self.ciemnoW or 1, exp(-(5 - 0.55 * nr) * wyb)) else self.ciemnoW = ciemno end
+	local rysy = 0
+	if tj then -- z każdą rysą świat gaśnie o stopień (powoli, bez mrugania), po rozpadzie zapada mrok
+		for i = 1, 3 do rysy += gladko(tj.RYSY[i], tj.RYSY[i] + 0.4, s.e) / 3 end
+		if Z then ciemno += 0.66 * rysy else ciemno = mix(mix(M.noc + 0.66, 1.15, mr), M.noc, if wyb > 0 then 1 - exp(-1.6 * wyb) else 0) end
+	end
 	if s.zo then ciemno *= ga end
 	local cc = self.cc
 	cc.Enabled = ciemno > 0.01
 	cc.Brightness, cc.Contrast, cc.Saturation, cc.TintColor = -0.09 * ciemno, 0.06 * ciemno, 0.08 * ciemno, BIEL:Lerp(NOC:Lerp(kol, if wyb > 0 then 0.04 * nr * exp(-4 * wyb) else 0.05 * sz), min(1.25, ciemno)) -- po wybuchu noc jest fioletowa, inaczej złoty lew robi się czerwony
+
+	if s.mrok or Z and rysy > 0 then -- mrok przygasza też samego kotka, ale na „???” wraca światło, więc złoto jest złote
+		local x = if Z then 0.55 * rysy else mix(0.55, 1, mr) * (1 - 0.92 * gladko(o.WSTECZ_K - 0.5, o.PYTAJ + 0.1, e))
+		cc.TintColor, cc.Brightness = cc.TintColor:Lerp(RGB(118, 112, 158), 0.85 * x), cc.Brightness - 0.05 * x
+		if s.mrok then cc.TintColor = cc.TintColor:Lerp(RGB(255, 236, 214), 0.75 * gladko(o.WSTECZ_K - 0.5, o.PYTAJ + 0.1, e)) end
+	elseif nr == 8 and wyb > 0 then
+		cc.TintColor = cc.TintColor:Lerp(RGB(255, 240, 224), 0.75) -- fioletowa noc brudziłaby złoto i biel lotosu
+	end
 
 	---- godło
 	local gp, gb, gk, spl = godlo(s, e)
@@ -303,11 +409,20 @@ function E:rysuj(s)
 	local srG = gsw or cf * GODLO[max(1, nr)][1]
 
 	if zam > 0 then self:_znika(s, zam)
+	elseif s.mrok then self:_mrok(s, e, o, ci)
 	elseif e < s.BUCH then self:_zamkniety(s, e, T)
 	elseif wyb < 0 then self:_napiecie(s, e, st, sz, kr, ci, sila, ga, T)
 	else self:_final(s, e, wyb, fin, nr, M, S, srG, gb or 0)
 	end
-	if nr == 6 and wyb > 0 then self:_noc(s, wyb, zam) end
+	if o and o.ROZPAD then
+		if wyb > 0 and not self.nocS then -- wiadomo już, który to sekret: noc bierze jego barwę
+			self.nocS = true
+			local N = (TAJNE[s.w.skill] or TAJNE.geneza).noc
+			for _, lista in { self.noc, self.ziemia } do for i, k in lista do k.Color = N[i % 2 + 1] end end
+		end
+		self:_noc(s, e - o.ROZPAD - 0.10, zam)
+	elseif nr >= 6 and wyb > 0 then self:_noc(s, wyb, zam)
+	end
 	self:_oddaj()
 end
 
@@ -348,7 +463,9 @@ function E:_napiecie(s, e, st, sz, kr, ci, sila, ga, T)
 	local plasko = CFrame.fromMatrix(sr, prawo, wg, n) -- układ stron: X w prawo, Y w górę strony, Z do czytającego
 	local peka = o and o.PEKA and e > o.PEKA -- MYTHIC: złoto nie wytrzymuje
 	local pk = if peka then gladko(0, 0.7, e - o.PEKA) else 0
-	local czerwien = BARWY[6]
+	local czerwien = BARWY[if o and o.nr >= 7 and st >= 6 then 7 else 6]
+	local TEM = TEMATY[s.m.id]
+	local tem = if TEM then 1 - gladko(2.2, 2.8, sz) else 0 -- własny charakter notatnika ustępuje, gdy bęben wchodzi na niebieską
 
 	-- pierwsza ramka: drży dookoła stron, a w ciszy zbiega się do jednej kostki na grzbiecie
 	local zbieg = (1 - 0.92 * ci) * (1 + 0.26 * kr)
@@ -363,8 +480,29 @@ function E:_napiecie(s, e, st, sz, kr, ci, sila, ga, T)
 	for i = 1, W_RAMCE do
 		local q = obwod(i / W_RAMCE * 4)
 		if x < 1 and (st ~= 1 or peka) then
-			local jak = if peka then 6 else st
+			local jak = if peka then max(6, st) else st
 			self:_kostka(OD_RAMKI2 + i, plasko * CF(q * (0.9 + (1.9 + 0.55 * jak) * wyjscie(x)) + V3(0, 0, 0.4)), (0.20 + 0.045 * jak) * (1 - x) ^ 0.7, if peka then czerwien else T[i % 3 + 1])
+		elseif tem > 0.02 then
+			local w = tem * ga * gladko(0, 0.4, e - s.BUCH - 0.35) * (1 - ci)
+			local k = TEM.b[i % #TEM.b + 1]
+			if w < 0.05 then continue end
+			if TEM.ramka == "zorza" then -- dwie zasłony światła falują po obu stronach książki, od zieleni przy łapkach do fioletu u góry
+				local str, j = if i % 2 == 0 then 1 else -1, (i - 1) // 2
+				local u = j / (W_RAMCE / 2 - 1)
+				local h = (0.95 + 0.42 * sin(2.1 * e + 4.4 * u + str) + 0.22 * sin(3.7 * e - 7 * u)) * w
+				self:_plytka(OD_RAMKI2 + i, plasko * CF(str * (2.15 + 0.5 * h + 0.16 * sin(1.6 * e + 4 * u)), 3.6 * u - 1.75, 0.3 + 0.25 * sin(1.6 * e + 5 * u)), V3(h, 0.34 * w, 0.10), TEM.b[clamp(floor(u * 3 + 0.35 * sin(0.9 * e)), 0, 2) + 1])
+			elseif TEM.ramka == "neon" then -- osiem świateł z ogonem mknie po torze ze schodków
+				local wz, og = (i - 1) // 2, (i - 1) % 2
+				local q2 = obwod(wz / 8 * 4 + 1.05 * e * (if wz % 2 == 0 then 1 else -1) - 0.13 * og * (if wz % 2 == 0 then 1 else -1))
+				local pion = abs(q2.X) > 0.999
+				self:_plytka(OD_RAMKI2 + i, plasko * CF(q2 * V3(2.62, 1.92, 0) + V3(0, 0, if wz % 2 == 0 then 0.35 else 0.15)), (if pion then V3(0.18, 0.62, 0.14) else V3(0.62, 0.18, 0.14)) * (w * (1 - 0.4 * og)), if wz % 2 == 0 then TEM.b[1] else TEM.b[2])
+			else -- wieniec: po osiem listków z każdej strony, rosną od dołu i kołyszą się
+				local str, j = if i % 2 == 0 then 1 else -1, (i - 1) // 2
+				local a = -0.95 + 0.27 * j
+				local r = V3(str * cos(a) * 3.05, sin(a) * 2.2, 0.3 + 0.08 * sin(2.4 * e + j))
+				local ros = gladko(0.05 * j, 0.05 * j + 0.35, e - s.BUCH - 0.35)
+				self:_plytka(OD_RAMKI2 + i, plasko * CF(r) * KAT(0, 0, str * (a - 0.75 + 0.14 * sin(1.8 * e + 0.6 * j))), V3(0.20, 0.52, 0.12) * (w * ros), if j % 3 == 2 then TEM.b[3] else TEM.b[1])
+			end
 		elseif sz > 2.5 then
 			local a = 0.55 * (sz - 2.2) * e
 			local c, z = cos(a), sin(a)
@@ -372,7 +510,7 @@ function E:_napiecie(s, e, st, sz, kr, ci, sila, ga, T)
 			self:_kostka(OD_RAMKI2 + i, plasko * CF(r + V3(0, 0, 0.1)) * KAT(0, 0, a), (0.07 + 0.045 * (sz - 2.5)) * (0.75 + 0.25 * sin(e * 5 + i * 1.57)) * ga * gladko(2.5, 3, sz), T[i % 3 + 1])
 		end
 	end
-	if ci > 0 then self:_kostka(PUNKT, plasko * CF(0, 0, 0.5) * KAT(0, 0, 2.5 * e), mix(0.1, 0.36, ci) * (1 + 0.08 * sin(e * 60)), if s.K and st == 6 then czerwien else BLYSK) end
+	if ci > 0 then self:_kostka(PUNKT, plasko * CF(0, 0, 0.5) * KAT(0, 0, 2.5 * e), mix(0.1, 0.36, ci) * (1 + 0.08 * sin(e * 60)), if s.K and st >= 6 then czerwien else BLYSK) end
 
 	-- snopy z grzbietu: od niebieskich, przy złotych sięgają nad kotka
 	local g3 = gladko(2.3, 3, sz)
@@ -400,7 +538,7 @@ function E:_napiecie(s, e, st, sz, kr, ci, sila, ga, T)
 		iskra(self, i, function(z)
 			local bok = (los(nr, 3) - 0.5) * 2.8 * (0.55 + 0.6 * z) + 0.22 * sin(z * 5 + i)
 			return sr + prawo * bok + wg * ((los(nr, 4) - 0.5) * 1.8 + 0.8 * z) + n * (0.1 + (1.7 + 1.1 * los(nr, 5)) * (1 - (1 - z) ^ 2))
-		end, y, 0.09, ga * (0.20 + 0.015 * sz) * min(1, y * 8) * (1 - y) ^ 0.8, KAT(3 * e + i, 2 * e + 2 * i, 0), if peka and i % 2 == 0 then czerwien else T[i % 3 + 1], T[1])
+		end, y, 0.09, ga * (0.20 + 0.015 * sz) * min(1, y * 8) * (1 - y) ^ 0.8, KAT(3 * e + i, 2 * e + 2 * i, 0), if peka and i % 2 == 0 then czerwien elseif tem > 0.5 and i % 3 ~= 0 then TEM.b[i % #TEM.b + 1] else T[i % 3 + 1], T[1])
 	end
 	if pk > 0 then self:_wicher(s, e, pk * (1 - 0.6 * ci), 2.6 + 0.5 * pk, 7.5) end
 end
@@ -418,6 +556,14 @@ function E:_noc(s, wyb, zam)
 		self.nocCf[i] = s.cf * CF(x * (NOC_SZER - 0.6), (y + 0.42) * NOC_WYS, NOC_Z + 1.6 * x * x) * KAT(0, kat, 0)
 		k.Size = V3(NOC_SZER * u, NOC_WYS * u, 1.5)
 	end
+	for i, k in self.ziemia or {} do -- SECRET: ciemne klocki rozchodzą się spod kotka po całym placu
+		local x, y = (i - 1) % ZIEM_X - (ZIEM_X - 1) / 2, (i - 1) // ZIEM_X
+		local u = if zam > 0 then u0 else wyjscie(clamp((wyb - 0.02 - 0.10 * abs(x) - 0.10 * y) / 0.40, 0, 1), 3)
+		if u < 0.03 then self.ziemCf[i] = DALEKO continue end
+		self.ziemCf[i] = s.cf * CF(x * 15, 0.04 - 0.5 * 0.8, 6 - 12 * y)
+		k.Size = V3(15 * u, 0.8, 12 * u)
+	end
+	if self.ziemia then workspace:BulkMoveTo(self.ziemia, self.ziemCf, Enum.BulkMoveMode.FireCFrameChanged) end
 	workspace:BulkMoveTo(self.noc, self.nocCf, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
@@ -436,6 +582,148 @@ function E:_wicher(s, e, sila, promien, wys)
 	end
 end
 
+---- SECRET: ruch, po którym poznaje się skill; g: 0–1, jak mocno już widać. Zajmuje wszystkie kostki iskier.
+function E:_ruch(s, e, g)
+	local cf = s.cf
+	local x = TAJNE[s.w.skill] or TAJNE.geneza
+	local B = self.tajneB
+	if not B then
+		B = {}
+		for i, k in x.b do B[i] = L.E(k) end
+		self.tajneB = B
+	end
+	local q = e - s.os.ZNAK_OD
+	for i = 1, 2 * PAR do
+		local p, roz, kr
+		local kol = B[i % #B + 1]
+		if x.ruch == "platki" then -- białe płatki opadają, kołysząc się; jeden jest czerwony, większy i spada najwolniej
+			local jeden = i == 1
+			local ZYCIE = if jeden then 9 else 4.6 + 2.4 * los(i, 1)
+			local h = (q / ZYCIE + (if jeden then 0.02 else los(i, 2))) % 1
+			local bok = if jeden then 3.3 else (los(i, 3) - 0.5) * 21
+			local kol2 = sin(1.5 * q + 6 * los(i, 4))
+			p = V3(bok + 1.1 * kol2, 13.5 - 13.5 * h, if jeden then -4.6 else -3 - 13 * los(i, 5))
+			roz = V3(0.50, 0.74, 0.08) * ((if jeden then 1.7 else 1.0 + 0.6 * los(i, 6)) * min(1, 9 * h, 9 * (1 - h)))
+			kr = KAT(0.9 + 0.5 * kol2, 0.8 * q * (if i % 2 == 0 then 1 else -1) + i, 0.8 * kol2)
+			if jeden then kol = L.E(x.jeden) end
+		elseif x.ruch == "banki" then -- wir głębiny: kostki wznoszą się spiralą i zacieśniają, co czwarta jest złotą gwiazdą
+			local h = (q / (3.4 + 1.8 * los(i, 1)) + los(i, 2)) % 1
+			local a = TAU * i / (2 * PAR) * 3 + 0.7 * q + 2.2 * h
+			local r = mix(10.5, 5.0, h)
+			p = V3(r * cos(a), 0.2 + 14.5 * h + 0.35 * sin(2.6 * q + i), -5.5 + 0.8 * r * sin(a))
+			local b = (0.24 + 0.34 * los(i, 3)) * min(1, 7 * h, 7 * (1 - h))
+			roz, kr = V3(b, b, b), KAT(0, a, 0)
+		else -- dwa ramiona galaktyki rozwijają się ze środka nieba
+			local h = (0.10 * q + (i // 2) / PAR) % 1
+			local a = (i % 2) * pi + 4.2 * h ^ 0.7 - 0.34 * q
+			local r = 1.5 + 13.5 * h ^ 0.8
+			p = V3(r * cos(a), 11.8 + 0.72 * r * sin(a), -15 + 0.25 * r * sin(a))
+			local b = (0.34 + 0.62 * los(i, 3)) * min(1, 6 * h, 5 * (1 - h)) * (0.85 + 0.15 * sin(3 * q + i))
+			roz, kr = V3(b, b, b), KAT(0, 0, a)
+		end
+		if s.kamP then roz *= gladko(3.0, 6.0, (cf * p - s.kamP).Magnitude) end
+		self:_plytka(i, cf * CF(p) * kr, roz * g, kol)
+	end
+end
+
+---- SECRET, od rozpadu zwykłego wyniku do wybuchu prawdziwego
+function E:_mrok(s, e, o, ci)
+	local cf = s.cf
+	local sr, n, wg, prawo = cf * KSIAZKA, cf:VectorToWorldSpace(NORM), cf:VectorToWorldSpace(WGORE), cf.XVector
+	local plasko = CFrame.fromMatrix(sr, prawo, wg, n)
+	local zl, jz = L.E(E.TAJNE), L.E(RGB(255, 226, 132))
+	local q = e - o.ROZPAD
+	local w = e - o.WSTECZ
+	local GWIAZDA = V3(0, 8.1, -4.6) -- tu wpadają na siebie znaki zapytania; stąd światło znaków nazwy
+
+	if q < 0.9 then -- zwykłe godło rozsypuje się i spada na plac
+		local S = self.barwyZ or self.tony
+		local skad = self.rozP or cf * V3(0, 6.3, -4.2)
+		for i = 1, 2 * PAR do
+			local u = q / (0.60 + 0.28 * los(i, 1))
+			if u < 1 then
+				local a, v = TAU * (i * 0.618 % 1), 1.6 + 2.6 * los(i, 2)
+				local p = skad + prawo * (v * cos(a) * u) + V3(0, (1.6 * sin(a) + 1.5) * u - 6.2 * u * u, 0) + n * (0.8 * los(i, 3) * u)
+				self:_kostka(i, CF(p) * KAT(5 * u + i, 3 * u, 0), (0.24 + 0.18 * los(i, 5)) * (1 - u) ^ 0.5, S[i % #S + 1])
+			end
+		end
+	elseif e < o.PYTAJ then -- czas się cofa: światło z całego placu wraca spiralą do książki, coraz gęściej
+		local gest = gladko(-0.2, o.WSTECZ_K - o.WSTECZ, w) * (1 - gladko(o.WSTECZ_K, o.WSTECZ_K + 0.25, e))
+		for i = 1, PAR do
+			local ZYCIE = 0.95 - 0.35 * gest
+			local c = (e + 3 * los(i, 2)) / ZYCIE
+			local y, k = c % 1, c // 1 + i * 7
+			local b = gest * 1.5 - i / PAR
+			if b <= 0 then continue end
+			local a0, r0, h0 = TAU * los(k, 3), 3.4 + 2.2 * los(k, 4), 0.4 + 2.6 * los(k, 5)
+			iskra(self, i, function(z)
+				local u = clamp(z, 0, 1) ^ 1.7
+				local a, r = a0 - 3.2 * u, r0 * (1 - u)
+				return sr + prawo * (r * cos(a)) + wg * (r * sin(a)) + n * (h0 * (1 - u) + 0.1)
+			end, y, 0.10, 0.34 * min(1, 5 * y) * (1 - 0.5 * y) * min(1, 3 * b), KAT(3 * e + i, 2 * e, 0), if i % 3 == 0 then jz else zl, zl)
+		end
+	else
+		self:_ruch(s, e, 0.9 * gladko(o.ZNAK_OD, o.WYBUCH, e) * (1 - 0.7 * ci)) -- razem ze znakami budzi się ruch skilla
+	end
+
+	-- ramka z kostek krąży wstecz dookoła stron i zacieśnia się; potem słucha uderzeń
+	local jest = gladko(0.5, 1.1, q)
+	local sc = gladko(0, o.WSTECZ_K - o.WSTECZ, w)
+	for i = 1, W_RAMCE do
+		local p = obwod((i / W_RAMCE * 4 - 0.25 * q - 1.5 * sc * sc) % 4) * V3(2.75 - 0.30 * sc, 2.10 - 0.25 * sc, 0) * (1 - 0.9 * ci)
+		self:_kostka(OD_RAMKI + i, plasko * CF(p + V3(0, 0, 0.22)), jest * (0.07 + 0.11 * sc + 0.03 * sin(5 * e + 2 * i)) * (1 - 0.6 * ci), if i % 4 == 0 then jz else zl)
+	end
+	-- z grzbietu wyrasta światło, gdy strony lecą wstecz; gaśnie na chwilę przed „???” i zostaje jako cienki słup pod znakami
+	local sw = 0.15 * jest + sc * (1 - 0.85 * gladko(o.WSTECZ_K, o.WSTECZ_K + 0.2, e) * (1 - gladko(o.PYTAJ, o.PYTAJ + 0.1, e))) * (1 - 0.55 * gladko(o.PYTAJ + 0.4, o.ZNIKA, e)) * (1 - ci)
+	for i = 1, SNOPOW do
+		local bok = (i - (SNOPOW + 1) / 2) * 0.40
+		local dlg = 0.4 + 3.4 * sw
+		for j = 1, W_SNOPIE do
+			local y = (j + 1.3 * e + 0.37 * i) % W_SNOPIE / W_SNOPIE
+			self:_kostka(OD_SNOPOW + (i - 1) * W_SNOPIE + j, plasko * CF(bok * (1 + 0.25 * dlg * y), 0.35 * sin(i * 2.4), dlg * y), (0.10 + 0.26 * sw) * min(1, 6 * y) * (1 - y) ^ 0.6 * min(1, 4 * sw), if (i + j) % 3 == 0 then jz else zl)
+		end
+	end
+	if e < o.PYTAJ then return end
+
+	-- „???”: wyskakują po jednym, wiszą, po czym wpadają na siebie i zostaje z nich jedna gwiazda
+	local ku = if s.kamP then s.kamP - cf * GWIAZDA else n
+	local gz = (ku * V3(1, 0.62, 1)).Unit
+	local gx = Y:Cross(gz).Unit
+	local ekran = CFrame.fromMatrix(cf * GWIAZDA, gx, gz:Cross(gx), gz)
+	local zb = clamp((e - o.ZNIKA) / 0.34, 0, 1)
+	for i, m in self.pyt or {} do
+		local x = e - o.PYTAJ - (i - 1) * o.PYT_CO
+		if x <= 0 or zb >= 1 then
+			if m.CFrame ~= DALEKO then m.CFrame = DALEKO end
+			continue
+		end
+		local u = wyjscie(min(1, x / 0.42), 3)
+		local cel = ekran * CF((i - 2) * 3.3 * (1 - zb * zb), 0.22 * sin(3 * x) + 0.5 * exp(-5 * x) * sin(11 * x), 0)
+		local bok = 4.1 * mix(0.2, 1, u) * (1 - exp(-9 * x) * cos(15 * x)) * (1 - 0.85 * zb ^ 3)
+		m.Size = V3(bok, bok, bok)
+		m.CFrame = cel.Rotation * KAT(0, -TAU * (1 - u) + 0.28 * sin(1.8 * x + i) + 5 * zb * zb, 0) + (sr + n * 0.4):Lerp(cel.Position, u)
+	end
+	-- przy każdym uderzeniu kwadrat z kostek rozchodzi się od znaku zapytania albo od gwiazdy
+	local od, gdzie, moc = o.PYTAJ, cf * GWIAZDA, 1
+	for i = 0, 2 do if e >= o.PYTAJ + i * o.PYT_CO then od, gdzie = o.PYTAJ + i * o.PYT_CO, ekran * V3((i - 1) * 3.3, 0, 0) end end
+	if e >= o.ZNIKA + 0.30 then od, gdzie = o.ZNIKA + 0.30, cf * GWIAZDA end
+	for i = 0, 3 do
+		local x = o.ZNAK_OD + i * o.ZNAK_CO + o.LOT
+		if e >= x then od, gdzie, moc = x, cf * GWIAZDA, 1.5 + 0.35 * i end
+	end
+	local x = (e - od) / 0.44
+	if x < 1 then
+		for i = 1, W_RAMCE do
+			self:_kostka(OD_RAMKI2 + i, (ekran.Rotation + gdzie) * CF(obwod((i - 0.5) / W_RAMCE * 4) * (1.3 + 2.0 * moc * wyjscie(x)) - V3(0, 0, 0.5)), 0.30 * moc ^ 0.5 * (1 - x) ^ 0.7, if i % 2 == 0 then zl else jz)
+		end
+	end
+	if e > o.ZNIKA + 0.25 then -- gwiazda rośnie z każdym znakiem, a w ciszy kurczy się do punktu i spada na strony
+		local ile = clamp((e - o.ZNAK_OD - o.LOT) / o.ZNAK_CO + 1, 0, 4)
+		local b = (0.34 + 0.09 * ile) * (1 + 0.35 * exp(-7 * (e - od))) * (1 - 0.65 * ci)
+		self:_kostka(PUNKT, CF((cf * GWIAZDA):Lerp(sr + n * 0.5, ci * ci)) * ekran.Rotation * KAT(0.6, 0, 1.4 * e), b, jz)
+	end
+end
+
 ---- AKTY 2 i 3: kostki ze stron składają się w godło, a potem finał tym większy, im rzadszy skill
 function E:_final(s, e, wyb, fin, nr, M, S, srG, gb)
 	local cf, o = s.cf, s.os
@@ -444,7 +732,8 @@ function E:_final(s, e, wyb, fin, nr, M, S, srG, gb)
 	local tw = s:zamarcie(wyb) -- wybuch na chwilę staje w powietrzu
 	local TG = s:zamarcie(o.GODLO - o.WYBUCH)
 	local g = e - o.GODLO
-	local wicher = nr == 6 -- kartki dalej krążą, tylko szerzej, więc nie zasłaniają godła ani banera
+	local tajne = nr == 8
+	local wicher = nr == 6 or nr == 7 -- kartki dalej krążą, tylko szerzej, więc nie zasłaniają godła ani banera
 	local od1 = if wicher then KARTEK // 2 + 1 else 1
 
 	-- wyrzucone kostki: na wszystkie strony i ku kamerze, zawisają, po czym zbiegają się w godło
@@ -490,7 +779,12 @@ function E:_final(s, e, wyb, fin, nr, M, S, srG, gb)
 		local r = gb * (0.80 + 0.5 * (1 - w)) * (1 + (if fin > 0 then 0.35 * exp(-5 * fin) * cos(9 * fin) else 0))
 		local pr = 1.5 + 0.12 * nr
 		for i = 1, ile do
-			if nr == 6 then -- perły dookoła grzywy: krążą w płaszczyźnie godła, przeciwnie niż promienie, więc nie zasłaniają pyska
+			if tajne then -- perły zaćmienia krążą po zewnętrznej stronie obręczy, na przemian duże i małe
+				local a = TAU * i / ile + 0.42 * g + (if fin > 0 then 3 * wyjscie(min(1, fin / 1.2), 3) else 0)
+				local rr = gb * (1.02 + 0.55 * (1 - w)) + (if fin > 0 then 0.35 * gb * exp(-5 * fin) * cos(9 * fin) else 0)
+				self:_kostka(OD_RAMKI + i, ekran * CF(rr * sin(a), rr * cos(a), 0.02 * gb) * KAT(0, 0, -a), w * gb * (if i % 2 == 0 then 0.075 else 0.040), if i % 2 == 0 then S[3] else S[2])
+				continue
+			elseif nr >= 6 then -- perły dookoła grzywy: krążą w płaszczyźnie godła, przeciwnie niż promienie, więc nie zasłaniają pyska
 				local a = TAU * i / ile - 0.7 * g - (if fin > 0 then 3 * wyjscie(min(1, fin / 1.2), 3) else 0)
 				self:_kostka(OD_RAMKI + i, ekran * CF(0.86 * r * sin(a), 0.86 * r * cos(a), 0.02 * gb) * KAT(0, 0, -a), w * gb * (0.060 + 0.012 * sin(5 * g + 2 * i)), S[i % 2 + 1])
 				continue
@@ -509,7 +803,15 @@ function E:_final(s, e, wyb, fin, nr, M, S, srG, gb)
 		for j = 1, W_SNOPIE do
 			local z = OD_SNOPOW + (i - 1) * W_SNOPIE + j
 			local y = (j + (0.9 + 0.1 * nr) * e + 0.37 * i) % W_SNOPIE / W_SNOPIE
-			if nr == 6 then -- dziesięć schodkowych promieni powoli obraca się za godłem
+			if tajne then -- ZAĆMIENIE: dwadzieścia belek zamyka się w złotą obręcz dookoła godła, od dołu obiema stronami
+				local p = (i - 1) * W_SNOPIE + j
+				local wz = wyjscie(clamp((g - 0.05 - 0.022 * abs(p - 10.5)) / 0.30, 0, 1), 3)
+				if wz < 0.05 then continue end
+				local a = TAU * (p - 0.5) / 20 + 0.05 * sin(0.8 * g)
+				local R = 0.80 * gb * (1 + 0.02 * sin(2.4 * g) + (if fin > 0 then 0.18 * exp(-4 * fin) else 0))
+				local gr = gb * (if p % 2 == 0 then 0.085 else 0.055)
+				self:_plytka(z, ekran * KAT(0, 0, a) * CF(0, R, -0.10 * gb), V3(2 * R * sin(pi / 20) * 1.03 * wz, gr * wz, 0.06 * gb), if p % 2 == 0 then S[1] else S[2])
+			elseif nr >= 6 then -- dziesięć schodkowych promieni powoli obraca się za godłem
 				local p, dalej = (i - 1) * 2 + (j - 1) // 2, (j - 1) % 2
 				local wz = wyjscie(clamp((g - 0.12 - 0.02 * p - 0.10 * dalej) / 0.34, 0, 1), 3)
 				if wz < 0.05 then continue end
@@ -525,6 +827,7 @@ function E:_final(s, e, wyb, fin, nr, M, S, srG, gb)
 		end
 	end
 	if g < 0 then return end
+	if tajne then return self:_ruch(s, e, 1) end
 	-- iskry: rozprysk z godła, potem spokojny strumień ze stron; legenda tryska złotą fontanną
 	local q = if fin > 0 and nr >= 2 then fin else g
 	for i = od1, PAR do
@@ -563,8 +866,8 @@ function E:_final(s, e, wyb, fin, nr, M, S, srG, gb)
 	if wicher then self:_wicher(s, e, 1, 4.6, 6.2) end
 end
 
--- barwa stron: → barwa, jak mocno barwi (0–1), puls po ostatniej zmianie (1 → 0). kl: szczebel tej kartki albo nil, gdy leci na oślep
-function E.odcien(nrKartki, kl) return if kl then BLADE[kl]:Lerp(BARWY[kl], min(0.9, 0.40 + 0.10 * kl)) elseif nrKartki < 1 then BLYSK else NEUTRALNE[nrKartki % 2 + 1] end
+-- barwa stron: → barwa, jak mocno barwi (0–1), puls po ostatniej zmianie (1 → 0). kl: szczebel tej kartki albo nil, gdy leci na oślep; notes: id notatnika
+function E.odcien(nrKartki, kl, notes) return if kl then BLADE[kl]:Lerp(BARWY[kl], min(0.9, 0.40 + 0.10 * kl)) elseif nrKartki < 1 then BLYSK else (if TEMATY[notes] then TEMATY[notes].swiatlo else NEUTRALNE)[nrKartki % 2 + 1] end
 E.BLYSK = BLYSK
 
 function E:usun()

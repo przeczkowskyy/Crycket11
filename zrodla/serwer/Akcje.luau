@@ -236,7 +236,7 @@ function A.proba(g, t, x)
 		for pole, w in czysty.stan do Stan.ustaw(g, pole, w) end
 	end
 	for _, pole in { "monety", "sila", "poziom" } do
-		if liczba(x[pole]) and x[pole] >= 0 then Stan.ustaw(g, pole, math.floor(min(x[pole], if pole == "poziom" then 10000 else Stan.NAJWIECEJ))) end
+		if liczba(x[pole]) and x[pole] >= 0 then Stan.ustaw(g, pole, math.floor(min(x[pole], if pole == "poziom" then 10000 elseif pole == "sila" then Stan.NAJWIECEJ_SILY else Stan.NAJWIECEJ))) end
 	end
 	if x.poziom then
 		Stan.ustaw(g, "poziom", max(1, g.stan.poziom))

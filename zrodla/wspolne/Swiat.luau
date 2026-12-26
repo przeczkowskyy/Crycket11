@@ -2,7 +2,7 @@
 -- ŚWIAT U GRACZA: gdzie teraz stoi korytarz, wspólne niebo i to, co znika z drogi kamery. Liczby (układ, kolizje) są w LobbyDane.
 -- Skille grają zawsze w BoiskoDane.CF, więc przed strzałem na innym pasie przesuwa się cały świat: Swiat.kotwicz(nr).
 --   Swiat.nr, Swiat.Z[nr], Swiat.pas(nr) → CFrame, Swiat.lobby() → CFrame    -- układy zmieniają się po kotwiczeniu, więc nie zapamiętuj ich
---   Swiat.gdzie(p) → 0–6                                                     -- p w układzie lobby
+--   Swiat.gdzie(p) → 0–9                                                     -- p w układzie lobby
 --   Swiat.wypchnij(p, r) → p, czekaj                                         -- kolizje i granice; czekaj: kotek pcha się na pas, którego jeszcze nie ma
 --   Swiat.dodaj(folder | funkcja(v) | { cz, cf, uklad }) → odłącz()           -- co jedzie ze światem
 --   Swiat.kotwicz(nr) → o ile się przesunął (Vector3 w świecie)
@@ -246,6 +246,7 @@ function W.wypchnij(p, r)
 end
 
 ---------------------------------------------------------------- niebo: jedno na cały świat, barwa zależy od pasa. Pod światem morze chmur w barwie horyzontu.
+-- Kopuła krainy powstaje razem z jej pasem (W.postaw), a na starcie tylko łąka, noc i papier: im więcej krain, tym dłużej trwałoby wejście do gry.
 -- barwy z ekranu; jasne: przeliczone na Neon, inaczej wychodzą białe
 local NIEBA = {
 	noc = { { 0, RGB(26, 18, 62) }, { 0.40, RGB(44, 28, 96) }, { 0.5, RGB(112, 52, 146) }, { 0.56, RGB(58, 34, 118) }, { 0.70, RGB(32, 24, 84) }, { 1, RGB(18, 14, 48) } },
@@ -280,7 +281,8 @@ local function barwa(n, x)
 	end
 	return c
 end
-local kopuly, dymy, gory = nil, {}, {}
+local kopuly, dymy, gory = nil, {}, {} -- kopuly: false, gdy właśnie powstaje
+for j, n in NIEBA do dymy[j], gory[j] = barwa(n, 0.5 + DYM / (2 * R)), n[#n][2] end
 local morze, wieko, slonce
 local nocx, nocr = 0, nil -- noc albo papier na czas skilla
 local gz, gn, gnoc = nil, nil, nil -- dla czego niebo jest już ustawione
@@ -290,7 +292,7 @@ function W.niebo(z) -- niebo dla gracza stojącego na z (układ lobby)
 		gz, gn = z, W.nr
 		-- środek leży daleko z przodu: przezroczyste siatki rysują się od najdalszego środka, więc efekty zostają przed niebem
 		local cf = lobby * CF(0, 0, z - 300)
-		for _, m in kopuly do m.CFrame = cf end
+		for _, m in kopuly do if m then m.CFrame = cf end end
 		morze.CFrame, wieko.CFrame = cf * CF(0, DYM, 0) * KAT(0, 0, pi / 2), cf * CF(0, R - 2, 0) * KAT(0, 0, pi / 2)
 		if slonce then for _, p in slonce do p.CFrame = lobby * CF(250, 118, z - 640) end end
 	elseif gnoc == nocx then
@@ -298,8 +300,15 @@ function W.niebo(z) -- niebo dla gracza stojącego na z (układ lobby)
 	end
 	gnoc = nocx
 	local i, x = miks(z)
-	for j = 1, ILE do kopuly[j].Transparency = 1 - (1 - (if j == i then x elseif j == i + 1 and x > 0 then 0 else 1)) * (1 - nocx) end
-	for _, n in { "noc", "papier" } do kopuly[n].Transparency = if n == nocr and nocx > 0 then 0 else 1 end
+	if x > 0 and not kopuly[i + 1] then x = 0 end -- jeszcze się buduje, więc trwa poprzednie
+	if x < 1 and not kopuly[i] then
+		if x > 0 then x = 1 else while i > 1 and not kopuly[i] do i -= 1 end end
+	end
+	for j = 1, ILE do
+		local m = kopuly[j]
+		if m then m.Transparency = 1 - (1 - (if j == i then x elseif j == i + 1 and x > 0 then 0 else 1)) * (1 - nocx) end
+	end
+	for _, n in { "noc", "papier" } do if kopuly[n] then kopuly[n].Transparency = if n == nocr and nocx > 0 then 0 else 1 end end
 	local d, g = dymy[i]:Lerp(dymy[min(ILE, i + 1)], x), gory[i]:Lerp(gory[min(ILE, i + 1)], x)
 	if nocr then d, g = d:Lerp(dymy[nocr], nocx), g:Lerp(gory[nocr], nocx) end
 	morze.Color, wieko.Color = d, g
@@ -321,34 +330,42 @@ function W.swiatlo(z)
 	local a, b = SWIATLO[i], SWIATLO[min(ILE, i + 1)]
 	return a[1] + (b[1] - a[1]) * x, a[2]:Lerp(b[2], x)
 end
-function W.postaw(rodzic) -- niebo; woła je Lobby.nowe i Boisko.nowe, buduje się raz
-	if W.dom then return end
-	W.dom = Instance.new("Folder")
-	W.dom.Name, W.dom.Parent = "Niebo", rodzic
-	local k = {}
-	for j, n in NIEBA do
-		local m = S.niebo(230, -230, 230, n, true)
-		m.Name, m.Transparency = "Niebo_" .. j, 1
-		m.Size *= R / 230 * (if type(j) == "number" then 1 + 0.01 * j else 1.02 + 0.01 * ILE) -- następne niebo leży za poprzednim, nocne za wszystkimi
-		k[j], dymy[j], gory[j] = m, barwa(n, 0.5 + DYM / (2 * R)), n[#n][2]
-		m.Parent = W.dom
+local function kopula(j) -- oddaje klatki
+	if kopuly[j] ~= nil then return end
+	kopuly[j] = false
+	local ok, m = pcall(S.niebo, 230, -230, 230, NIEBA[j], true)
+	if not ok then
+		kopuly[j] = nil -- następny pas spróbuje jeszcze raz
+		error(m, 0)
 	end
-	local function tarcza()
-		local p = Instance.new("Part")
-		p.Name, p.Shape, p.Size, p.Material = "Tarcza", WALEC, V3(1, 2 * R, 2 * R), NEON
-		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Parent = true, false, false, false, false, W.dom
-		return p
-	end
-	morze, wieko = tarcza(), tarcza()
-	kopuly = k
+	m.Name, m.Transparency = "Niebo_" .. j, 1
+	m.Size *= R / 230 * (if type(j) == "number" then 1 + 0.01 * j else 1.02 + 0.01 * ILE) -- następne niebo leży za poprzednim, nocne za wszystkimi
+	m.Parent = W.dom
+	kopuly[j], gz = m, nil
 	W.niebo(W.p.Z)
+end
+function W.postaw(rodzic, nr) -- niebo; woła je Lobby.nowe i Boisko.nowe (nr: którego pasa)
+	if not W.dom then
+		W.dom = Instance.new("Folder")
+		W.dom.Name, W.dom.Parent = "Niebo", rodzic
+		local function tarcza()
+			local p = Instance.new("Part")
+			p.Name, p.Shape, p.Size, p.Material = "Tarcza", WALEC, V3(1, 2 * R, 2 * R), NEON
+			p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Parent = true, false, false, false, false, W.dom
+			return p
+		end
+		morze, wieko = tarcza(), tarcza()
+		kopuly = {}
+	end
+	for _, j in { 1, "noc", "papier" } do kopula(j) end
+	if nr then kopula(nr) end
 end
 
 ---------------------------------------------------------------- co widać: dalekie drobiazgi gasną, a to, co stanęło między kamerą a kotkiem, robi się przezroczyste
 W.p = D.START -- ostatnie miejsce gracza
 local drobne, zaslony = {}, {}
 local DALEKO, ZNIKA = 190, 30
-function W.drobne(cz, z) table.insert(drobne, { cz = cz, z = z, t = 0 }) end -- z: gdzie stoją (układ lobby)
+function W.drobne(cz, z, d) table.insert(drobne, { cz = cz, z = z, t = 0, d = d or DALEKO }) end -- z: gdzie stoją (układ lobby); d: z jak daleka kamera jeszcze je widzi (niebo krainy podaje swoje, żeby nie świeciło nad sąsiednią)
 function W.zaslona(cz, bryly, gui) -- bryly: { { róg, róg }, … } w układzie lobby
 	local z0, z1 = math.huge, -math.huge
 	for _, q in bryly do z0, z1 = min(z0, q[1].Z), max(z1, q[2].Z) end
@@ -394,7 +411,7 @@ function W.ustaw(p, dt, stoj)
 	W.niebo(p.Z)
 	local k = lobby:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position)
 	for _, g in drobne do
-		local t = floor(clamp((abs(g.z - k.Z) - DALEKO) / ZNIKA, 0, 1) * 6 + 0.5) / 6
+		local t = floor(clamp((abs(g.z - k.Z) - g.d) / ZNIKA, 0, 1) * 6 + 0.5) / 6
 		if t ~= g.t then
 			g.t = t
 			for _, c in g.cz do przezr(c, t) end

@@ -193,7 +193,7 @@ for _, S in K.STREFY do
 	if STREFA and S.id ~= STREFA then continue end
 	print(("\n%s — obrońców %d, droga %d"):format(S.nazwa, S.obroncy, S.droga))
 	print("  buty   szybkość | omija: bez straty, straty, kontakty, czas s | wolny: bez straty, straty, kontakty, czas s | prosto: bez straty, straty")
-	for _, b in { 0, 15, 33, 54, 80, 95, 110 } do
+	for _, b in { 0, 33, 54, 80, 95, 105, 110, 112, 114, 116 } do
 		local w = ("  +%2d%%   %4.1f    "):format(b, 17 * (1 + b / 100))
 		for _, kto in { "omija", "wolny", "prosto" } do
 			local czyste, straty, dotk, czas, udane = 0, 0, 0, 0, 0

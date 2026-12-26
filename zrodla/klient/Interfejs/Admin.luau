@@ -82,11 +82,13 @@ function A.nowy(gui, f)
 
 	-- PLAY: skill, bramkarz i wynik, zwierzak
 	local pokaz = s.strony.pokaz
-	s.skillT = B.rowny(pokaz, { Name = "Skill", Text = "", Px = 4, Szer = 440, Do = "Left", Position = UO(372, 82), ZIndex = 3 })
+	s.skillT = B.rowny(pokaz, { Name = "Skill", Text = "", Px = 3, Szer = 270, Do = "Left", Position = UO(372, 84), ZIndex = 3 })
 	s.skille = {}
-	local krok = 860 // #Katalog.SKILLE -- jeden rząd przez całe okno
+	local wRzedzie = math.ceil(#Katalog.SKILLE / 2) -- dwa rzędy przez całe okno
+	local krok = 860 // wRzedzie
 	for i, k in Katalog.SKILLE do
-		local g = B.guzik(pokaz, "slot", { Name = k.id, Size = UO(72, 72), Position = UO(SZER * B.U / 2 + krok * (i - (#Katalog.SKILLE + 1) / 2), 136), ZIndex = 3 })
+		local g = B.guzik(pokaz, "slot", { Name = k.id, Size = UO(56, 56), Position = UO(SZER * B.U / 2 + krok * ((i - 1) % wRzedzie - (wRzedzie - 1) / 2), 126 + 58 * ((i - 1) // wRzedzie)), ZIndex = 3 })
+		B.palec(g, krok, 58)
 		B.obraz(g, Skille.A[k.id].ikona .. "_m", { Position = US(0.5, 0.49), ZIndex = 2 })
 		B.klik(g, function() s:_wybierz("atak", k.id) end)
 		s.skille[k.id] = g
@@ -95,31 +97,33 @@ function A.nowy(gui, f)
 		for i, w in { { "BtnBack", "Wstecz", -1 }, { "BtnNext", "Dalej", 1 } } do
 			local g = B.guzik(pokaz, w[1], { Name = pole .. w[2], Position = UO(X0 + 34 + (i - 1) * 348, y), ZIndex = 3 })
 			B.palec(g, 70, 70)
-			B.klik(g, function() s:_wybierz(pole, (s[pole] - 1 + w[3]) % ile + 1) end)
+			B.klik(g, function()
+				s:_wybierz(pole, (s[pole] - 1 + w[3]) % ile + 1)
+				if pole == "pet" then s:_powiedz("TAP ITS NAME: NEXT LAND", B.LILA) end
+			end)
 		end
 		return B.rowny(B.obraz(pokaz, "plyta_68x14", { Position = UO(X0 + 208, y), ZIndex = 3 }), { Text = "", Px = 3, Szer = 268, Position = US(0.5, 0.52) })
 	end
-	B.obraz(pokaz, "rekawica", { Position = UO(72, 200), ZIndex = 3 })
-	s.obronaT = przewijak(200, "obrona", #BRAMKARZE)
+	s.obronaI = B.obraz(pokaz, "rekawica", { Name = "ObronaIkona", Position = UO(72, 244), ZIndex = 3 }) -- obrona, która ma własny kafel, pokazuje go zamiast rękawicy
+	s.obronaT = przewijak(244, "obrona", #BRAMKARZE)
 	s.wyniki = {}
 	for i, w in { { true, "GOAL", 44, "kapsula_m" }, { false, "SAVED", 50, "rekawica_m" } } do
-		s.wyniki[w[1]] = guzik(pokaz, X0 + 424 + 184 * (i - 1), 200, { Name = w[2], Barwa = "S", Szer = w[3], Tekst = w[2], Ikona = w[4] }, function() s:_wybierz("gol", w[1]) end)
+		s.wyniki[w[1]] = guzik(pokaz, X0 + 424 + 184 * (i - 1), 244, { Name = w[2], Barwa = "S", Szer = w[3], Tekst = w[2], Ikona = w[4] }, function() s:_wybierz("gol", w[1]) end)
 	end
-	B.obraz(pokaz, "lapka", { Position = UO(72, 270), ZIndex = 3 })
-	s.petT = { pet = przewijak(270, "pet", #Katalog.PETY) }
-	-- 27 zwierzaków po jednym to dużo stukania: klik w nazwę przeskakuje na początek następnej krainy
-	local dalej = B.nowy("TextButton", { Name = "petKraina", Text = "", BackgroundTransparency = 1, Position = UO(X0 + 76, 236), Size = UO(264, 68), ZIndex = 4 }, pokaz)
+	B.obraz(pokaz, "lapka", { Position = UO(72, 302), ZIndex = 3 })
+	s.petT = { pet = przewijak(302, "pet", #Katalog.PETY) }
+	-- kilkadziesiąt zwierzaków po jednym to dużo stukania: klik w nazwę przeskakuje na początek następnej krainy
+	local dalej = B.nowy("TextButton", { Name = "petKraina", Text = "", BackgroundTransparency = 1, Position = UO(X0 + 76, 272), Size = UO(264, 60), ZIndex = 4 }, pokaz)
 	dalej.Activated:Connect(function()
 		local i, tu = s.pet, Katalog.PETY[s.pet].strefa
 		repeat i = i % #Katalog.PETY + 1 until Katalog.PETY[i].strefa ~= tu
 		s:_wybierz("pet", i)
 	end)
-	B.rowny(pokaz, { Text = "TAP ITS NAME: NEXT LAND", Px = 3, Do = "Right", Position = UO(908, 316), ZIndex = 3, TextColor3 = B.SZARY })
 	for i, w in { { "rozmiar", "ROZMIARY", 44 }, { "wariant", "WARIANTY", 50 } } do -- każde kliknięcie daje następny
-		local g = guzik(pokaz, X0 + 424 + 184 * (i - 1), 270, { Name = w[1], Barwa = "Z", Szer = w[3], Tekst = "NO VARIANT" }, function() s:_wybierz(w[1], s[w[1]] % #Katalog[w[2]] + 1) end)
+		local g = guzik(pokaz, X0 + 424 + 184 * (i - 1), 302, { Name = w[1], Barwa = "Z", Szer = w[3], Tekst = "NO VARIANT" }, function() s:_wybierz(w[1], s[w[1]] % #Katalog[w[2]] + 1) end)
 		s.petT[w[1]] = g.Napis
 	end
-	s.szansaT = B.rowny(pokaz, { Name = "Szansa", Text = "", Px = 3, Szer = 470, Do = "Left", Position = UO(X0, 316), ZIndex = 3 })
+	s.szansaT = B.rowny(pokaz, { Name = "Szansa", Text = "", Px = 3, Szer = 320, Do = "Right", Position = UO(918, 84), ZIndex = 3 })
 	x = 50
 	for _, w in {
 		{ "PLAY SHOT", 44, "O", function() s:_graj({ "strzal", { atak = s.atak, obrona = BRAMKARZE[s.obrona][1], gol = s.gol, pet = if s.gol then s:_pet() else nil } }) end },
@@ -128,7 +132,7 @@ function A.nowy(gui, f)
 		{ "GIVE SKILL", 44, "B", function() if s.atak == "zwykly" then s:_powiedz("PLAIN KICK IS ALWAYS YOURS") else s:_proba({ skill = s.atak }) end end },
 		{ "GIVE PET", 38, "B", function() s:_proba({ pet = s:_pet() }) end },
 	} do
-		guzik(pokaz, x, 358, { Name = w[1], Barwa = w[3], Szer = w[2], Tekst = w[1] }, w[4])
+		guzik(pokaz, x, 360, { Name = w[1], Barwa = w[3], Szer = w[2], Tekst = w[1] }, w[4])
 		x += w[2] * B.U + 7
 	end
 	s:_zakladka(s.zakl)
@@ -158,12 +162,14 @@ function A:_odswiez()
 	for w, g in self.wyniki do B.dajObraz(g, if w == self.gol then "guzZ" else "guzS") end
 	local p, r, w = Katalog.PETY[self.pet], Katalog.ROZMIARY[self.rozmiar], Katalog.WARIANTY[self.wariant]
 	self.skillT.Text, self.obronaT.Text = Katalog.wg.SKILLE[self.atak].nazwa:upper(), BRAMKARZE[self.obrona][2]
+	local kafel = BRAMKARZE[self.obrona][1]:gsub("^%l", string.upper)
+	B.dajObraz(self.obronaI, if B.rozmiar("Obrona" .. kafel) then "Obrona" .. kafel else "rekawica", true)
 	self.petT.pet.Text = p.nazwa:upper()
 	self.petT.rozmiar.Text = if r.nazwa == "" then "NORMAL" else r.nazwa
 	self.petT.wariant.Text = if w.nazwa == "" then "NO VARIANT" else w.nazwa
 	local klasa = Wzory.klasa(p.id, w.id, r.id)
 	for _, x in Katalog.RZADKOSCI do
-		if x.nr == klasa then self.szansaT.Text, self.szansaT.TextColor3 = Wzory.napisSzansy(Wzory.szansa(p.id, w.id, r.id)):upper() .. "  ·  " .. x.nazwa, x.kolor:Lerp(B.BIEL, 0.3) end
+		if x.nr == klasa then self.szansaT.Text, self.szansaT.TextColor3 = Wzory.napisSzansy(Wzory.szansa(p.id, w.id, r.id)):upper() .. " · " .. x.nazwa, x.kolor:Lerp(B.BIEL, 0.3) end
 	end
 end
 function A:_proba(x)
