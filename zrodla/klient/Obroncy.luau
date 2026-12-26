@@ -19,6 +19,9 @@ O.PARAMETRY = {
 	trawa = { ilu = 1, goni = 12.5, zachodzi = 10, zasieg = 8.0, wslizg = 20, slizg = 0.42, wyprzedza = 0.55, celuje = 0.24, przerwa = 2.4, lezy = 1.7, trafia = 1.35, odstep = 11, skret = 4.0 },
 	pustynia = { ilu = 2, goni = 18.5, zachodzi = 15, zasieg = 10.0, wslizg = 31, slizg = 0.46, wyprzedza = 0.95, celuje = 0.33, przerwa = 1.1, lezy = 1.3, trafia = 1.6, odstep = 9.5, skret = 5.5 },
 	candy = { ilu = 3, goni = 24.0, zachodzi = 21, zasieg = 12.0, wslizg = 42, slizg = 0.46, wyprzedza = 1.0, celuje = 0.38, przerwa = 0.55, lezy = 1.0, trafia = 1.75, odstep = 8.5, skret = 7.0 },
+	ocean = { ilu = 3, goni = 26.0, zachodzi = 23, zasieg = 12.6, wslizg = 45, slizg = 0.46, wyprzedza = 1.0, celuje = 0.385, przerwa = 0.5, lezy = 0.95, trafia = 1.8, odstep = 8.3, skret = 7.4 },
+	wulkan = { ilu = 3, goni = 28.0, zachodzi = 25, zasieg = 13.2, wslizg = 48, slizg = 0.46, wyprzedza = 1.0, celuje = 0.39, przerwa = 0.45, lezy = 0.9, trafia = 1.85, odstep = 8.1, skret = 7.8 },
+	kosmos = { ilu = 3, goni = 30.0, zachodzi = 27, zasieg = 13.8, wslizg = 51, slizg = 0.46, wyprzedza = 1.0, celuje = 0.395, przerwa = 0.4, lezy = 0.85, trafia = 1.9, odstep = 7.9, skret = 8.2 },
 }
 O.ZAPOWIEDZ = 0.45 -- tyle trwa przysiad ze znakiem
 O.WSTAJE = 0.40
@@ -224,6 +227,9 @@ local FUTRO = {
 	trawa = { F28A2E = "9AA6BE", D9601C = "66738F", ["7A3410"] = "3A4460", FFD9A6 = "F1F3F8", E88A78 = "F0A3A8", FFF6E8 = "3D4A70", F0544A = "46C878", ["3C5FD0"] = "2B3452", FFF3DC = "46C878" },
 	pustynia = { F28A2E = "B98A62", D9601C = "8A5F40", ["7A3410"] = "4E3222", FFD9A6 = "F6E6CC", E88A78 = "EFA08C", FFF6E8 = "274B3D", F0544A = "5AD684", ["3C5FD0"] = "1C362D", FFF3DC = "F2C14E" },
 	candy = { F28A2E = "5B4C7C", D9601C = "3E3260", ["7A3410"] = "241B3E", FFD9A6 = "E9DDF6", E88A78 = "F29AC0", FFF6E8 = "F4EEFF", F0544A = "3FD69A", ["3C5FD0"] = "2F8F70", FFF3DC = "3FD69A" },
+	ocean = { F28A2E = "6FA8C4", D9601C = "46789C", ["7A3410"] = "1E3C58", FFD9A6 = "EAF8FA", E88A78 = "F2A596", FFF6E8 = "134E6E", F0544A = "FF8A6A", ["3C5FD0"] = "0D3650", FFF3DC = "FF8A6A" },
+	wulkan = { F28A2E = "4A4048", D9601C = "2E272E", ["7A3410"] = "171217", FFD9A6 = "D8C2B4", E88A78 = "E88468", FFF6E8 = "7A1E1C", F0544A = "FFA62E", ["3C5FD0"] = "4C1014", FFF3DC = "FFA62E" },
+	kosmos = { F28A2E = "8C7CC8", D9601C = "5E4E9E", ["7A3410"] = "2A1F5C", FFD9A6 = "ECE6FF", E88A78 = "F09AD0", FFF6E8 = "241A56", F0544A = "58E0FF", ["3C5FD0"] = "17103C", FFF3DC = "58E0FF" },
 }
 local OPASKA, WEZEL = "2FB866", "1F8A4C"
 local function klocekDanych(siatka, ax, ay, az, bx, by, bz, barwa) -- prostopadłościan w zapisie DaneKota (tysięczne studa)

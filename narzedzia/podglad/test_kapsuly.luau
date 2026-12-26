@@ -72,7 +72,7 @@ local scenaKotow = staryNowy("Folder") -- bramkarz stoi w świecie przez wszystk
 scenaKotow.Parent = workspace
 local bramkarze = {}
 local function bramkarz(nr)
-	bramkarze[nr] = bramkarze[nr] or Postac.nowa(mod("RS/DaneBramkarza/" .. ({ "zwykla", "twierdza", "tytan" })[nr]), scenaKotow, true)
+	bramkarze[nr] = bramkarze[nr] or Postac.nowa(mod("RS/DaneBramkarza/" .. ({ "zwykla", "twierdza", "tytan", "fala", "paszcza", "dziura" })[nr]), scenaKotow, true)
 	return bramkarze[nr]
 end
 for nr = 1, 3 do bramkarz(nr) end

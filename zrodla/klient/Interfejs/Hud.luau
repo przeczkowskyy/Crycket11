@@ -12,7 +12,7 @@ local K = Enum.KeyCode
 local skrot = Liczby.skrot
 local PASEK_MIN = 300 -- pasek poziomu nie robi się węższy
 local ZACHETY = { 50, 66, 84, 108 } -- szerokości zielonego przycisku w pikselach rysunku
-local OBRECZE = { "Slot1", "Slot2", "Slot2", "Slot3", "Slot3" } -- obręcz przycisku strzału według rzadkości skilla
+local OBRECZE = { "Slot1", "Slot2", "Slot2", "Slot3", "Slot3", "Slot3" } -- obręcz przycisku strzału według rzadkości skilla
 local H = {}
 
 function H.mnoznik(x) -- „x2.4”, „x12”, „x1.2K”; mały znak × zlewał się z obrysem w kratkę, a „x” Silkscreen rysuje jak wielkie X

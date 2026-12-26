@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Szybkie sprawdzenie całej gry poza Studio: kompilacja wszystkich plików .luau, a z „--testy” także testy serwera, ekranu, próby, kapsuły, skilli i budowy świata (równolegle).
-python -B narzedzia/sprawdz.py [--testy] [folder gry]"""
+python -B narzedzia/sprawdz.py [--testy] [--tylko "ekran,skille"] [folder gry]
+  --tylko: same testy, których nazwa zaczyna się od któregoś z tych słów; najdłuższe części (kapsuła, zagrody) można puścić osobno, obok reszty"""
 import concurrent.futures as cf, os, subprocess, sys, tempfile, time
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU)
@@ -19,7 +20,12 @@ def kompiluj(p):
 
 
 def main():
-    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    arg, tylko = sys.argv[1:], None
+    if "--tylko" in arg:
+        i = arg.index("--tylko")
+        tylko = tuple(x.strip() for x in arg[i + 1].split(","))
+        del arg[i:i + 2]
+    a = [x for x in arg if not x.startswith("--")]
     gra = os.path.abspath(a[0]) if a else os.path.dirname(TU)
     pl = []
     for d in ("zrodla", "narzedzia", "swiat"):
@@ -33,7 +39,7 @@ def main():
         print("BŁĄD", os.path.relpath(p, gra), t[:400])
     print("kompilacja: %d plików, błędów %d (%.1f s)" % (len(pl), len(zle), time.time() - t0))
     kod = 1 if zle else 0
-    if "--testy" in sys.argv:
+    if "--testy" in arg or tylko:
         P = os.path.join(gra, "narzedzia")
         tmp = tempfile.mkdtemp(prefix="c11_testy_")
         prace = {"serwer i liczby": ["balans/uruchom.py", "testy"], "ekran": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_test.luau"), tmp + "/e"],
@@ -46,6 +52,9 @@ def main():
         if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):
             prace["próba"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "proba_test.luau"), tmp + "/p"]
 
+        if tylko:
+            prace = {n: c for n, c in prace.items() if n.startswith(tylko)}
+
         def test(q):
             n, c = q
             t = time.time()
@@ -54,7 +63,7 @@ def main():
                     os.makedirs(f, exist_ok=True)
             r = subprocess.run([sys.executable, "-B", os.path.join(P, c[0])] + c[1:], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONUTF8="1", LUAU=luau()), **NISKI)
             return n, r.returncode, (r.stdout + r.stderr).strip(), time.time() - t
-        with cf.ThreadPoolExecutor(4) as ex:
+        with cf.ThreadPoolExecutor(5) as ex:
             for n, k, o, t in ex.map(test, prace.items()):
                 w = [x for x in o.splitlines() if x.strip()]
                 print("== %s (kod %d, %.0f s): %s" % (n, k, t, " | ".join(w[-3:])[:600]))

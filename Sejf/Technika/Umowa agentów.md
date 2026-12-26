@@ -7,8 +7,44 @@ tags: [technika]
 Techniczna strona gry z [[Polecenie Pawła 25.12.2026]]: co budujemy, kto co robi, jak części się łączą. Gra po angielsku, kod i komentarze po polsku.
 Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 
+## Trzecia runda: duży update ([[Polecenie Pawła – duży update 26.12.2026]])
+**Ta część ma pierwszeństwo przed resztą notatki.** Wszystko w stylu MIX ([[Styl MIX]]). Modeli kotków nie zmieniamy.
+
+### Szkielet
+Wszystkie nowe `id` są już w `Katalog.luau`, `Skille.luau`, `Atlas.luau`, a pod nimi leżą **pliki zastępcze** (kopie albo przekierowania istniejących rzeczy). Gra kompiluje się i działa cały czas; autor podmienia zastępcze pliki na swoje. `id` są stałe.
+
+| Kraina (nr) | Bramkarz i obrona | Zwierzaki: common, uncommon, epic, legendary, mythic |
+|---|---|---|
+| `ocean` CORAL COVE (4) | Tidal Claw, `fala` (istnieje) | `krab`, `foka`, `osmiornica`, `rekin`, `wieloryb` |
+| `wulkan` VOLCANO FORGE (5) | Magma Maw 溶岩獣口, `paszcza` | `salamandra`, `nietoperz`, `byk`, `feniksik`, `cerber` |
+| `kosmos` COSMIC ARENA (6) | Event Horizon 事象地平, `dziura` | `ufoludek`, `robopies`, `meduza`, `jednorozec`, `tygrys` |
+
+- **Strzały:** `lod` Frost Comet, `grom` Thunder Pounce, `pryzmat` Prism Overdrive, `feniks` Phoenix Flare, `lew` Supernova Lion.
+- **Buty** `but13`–`but18`, **bramki** `bramka10`–`bramka15`, **notatniki** `notes4`–`notes6` (Pearl, Molten, Cosmic), **kapsuły** `kapsula_ocean|wulkan|kosmos`. Nazwy: `Katalog.luau`.
+- **Szósta rzadkość MYTHIC** (`mythic`, nr 6, różowo-czerwona). `Wzory.klasa` zwraca teraz 1–6, także w starych krainach (`K.MYTHIC`).
+- **Niebo i światło krainy:** `wspolne/Nieba.luau`, po jednym wierszu na krainę.
+
+### Arkusze wzorów (`assets/raw/Crycket11/`)
+`mix10_krainy.png` (2 kolumny × 3 rzędy: ocean, wulkan, kosmos), `mix11_zwierzaki.png` (5 × 3), `mix12_rzeczy.png` (6 × 3: buty, bramki, 3 notatniki i 3 kapsuły), `mix13_skille.png` (5 × 2: kafle strzałów; paszcza, dziura, latarnia, wulkan, planeta), `mix14_banery.png` (5 banerów), `mix15_efekty.png` (3 × 7: klatki efektów, rzędy lod, grom, pryzmat, feniks, lew, paszcza, dziura), `mix16_wczytywanie.png` (ekran wczytywania). Wzór pokazuje pomysł i barwy; liczby i napisy z arkuszy są przypadkowe.
+
+### Kto co robi
+| Kto | Pliki (tylko on je zmienia) |
+|---|---|
+| **OCEAN**, **WULKAN**, **KOSMOS** (pas) | `wspolne/Strefy/<id>.luau`, `wspolne/MieszankaAtlas<Id>.luau`, `narzedzia/mix/<id>.py`, swój wiersz w `Nieba.luau` |
+| **PETY** (po jednym na krainę) | `modele/kostki_<id>.py`, `wspolne/Zwierzaki/Dane/{pięć zwierzaków, kapsula_<id>}.luau` |
+| **strzały** `lod`, `grom`, `pryzmat`, `feniks`, `lew` | `pojedynek/Ataki/<id>/**`, `modele/skille/<id>*`, `swiat/postacie/<id>*` |
+| **obrony** `paszcza`, `dziura` | `pojedynek/Obrony/<id>/**`, `modele/skille/<id>*`, `swiat/postacie/<id>*` |
+| **RZECZY** | `modele/kostki_{buty,bramki,notatniki}.py`, `wspolne/Modele/{Buty,Bramki,Notatniki}/<nowe>.luau` |
+| **ŚWIAT** | `wspolne/{LobbyDane,Lobby,Boisko,BoiskoDane,Swiat,Nieba}`, `Strefy/{Czesci,Bryly}`, `klient/Obroncy`, `Zwierzaki/Zarobki`, `Zwierzaki/Zagroda`, część o pasach w `klient/init.client` |
+| **LOGIKA** | `wspolne/{Katalog,Wzory,Liczby}`, `serwer/**`, `narzedzia/balans/**` |
+| **EKRAN** | `klient/Interfejs/{init,Hud,Okna,Pokaz,Baza,Admin}`, `wspolne/{Atlas,Grafiki}`, `narzedzia/mix/ui.py`, `pojedynek/Wspolne/Godla`, ekran wczytywania |
+| **NOTATNIK** | `klient/Interfejs/Ksiega`, `klient/Notatnik`, `klient/Rzeczy` |
+| **KAPSUŁA** | `klient/Otwieranie`, `narzedzia/podglad/{podglad_kapsuly.py,test_kapsuly.luau}` |
+| **DŹWIĘK** | `klient/Dzwiek`, `swiat/strzaly_dzwiek/**` |
+| **sesja główna** | reszta `klient/init.client`, `pojedynek/Wspolne` (oprócz Godeł), `Skille.luau`, próby w Studio, wgrywanie, sejf, `assets/manifest.json`, git |
+
 ## Druga runda ([[Uwagi Pawła po pierwszym graniu 25.12.2026]])
-**Ta część ma pierwszeństwo przed resztą notatki.**
+**Ma pierwszeństwo przed resztą notatki, ale nie przed trzecią rundą.**
 
 ### Świat: jeden ciąg, bez portali
 - Jeden korytarz między ścianami: **rząd sześciu zagród** (najdalej w +Z) → pusty plac → łąka → pustynia → candy (coraz dalej w −Z). Gracz przechodzi z pasa do pasa na nogach, bez ekranu przejścia.

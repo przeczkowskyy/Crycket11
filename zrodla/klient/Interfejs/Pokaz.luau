@@ -127,7 +127,7 @@ end
 local function barwaSzansy(strefa, n) return Okna.KLASY[Wzory.klasaSzansy(strefa, n)] end
 P.barwaSzansy = barwaSzansy
 -- tło tablicy z nazwą zwierzaka: ta sama rzadkość co orb i liczba, tylko ciemniejsza, żeby biała nazwa była czytelna (samo przyciemnienie złota dawało błoto)
-local TLO = { RGB(104, 100, 128), RGB(44, 138, 48), RGB(30, 104, 200), RGB(122, 50, 200), RGB(216, 122, 10) }
+local TLO = { RGB(104, 100, 128), RGB(44, 138, 48), RGB(30, 104, 200), RGB(122, 50, 200), RGB(216, 122, 10), RGB(206, 28, 74) }
 -- czarne pasy kinowego zbliżenia i dotknięcie ekranu, które przyspiesza początek; x: 0–1, nil chowa
 local PAS, WYPUSTEK, CZERN = 0.115, 24, RGB(10, 4, 22)
 function P:kino(x)

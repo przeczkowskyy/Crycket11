@@ -2,7 +2,7 @@
 -- ŚWIAT U GRACZA: gdzie teraz stoi korytarz, wspólne niebo i to, co znika z drogi kamery. Liczby (układ, kolizje) są w LobbyDane.
 -- Skille grają zawsze w BoiskoDane.CF, więc przed strzałem na innym pasie przesuwa się cały świat: Swiat.kotwicz(nr).
 --   Swiat.nr, Swiat.Z[nr], Swiat.pas(nr) → CFrame, Swiat.lobby() → CFrame    -- układy zmieniają się po kotwiczeniu, więc nie zapamiętuj ich
---   Swiat.gdzie(p) → 0–3, Swiat.wypchnij(p, r) → p                            -- p w układzie lobby
+--   Swiat.gdzie(p) → 0–6, Swiat.wypchnij(p, r) → p                            -- p w układzie lobby
 --   Swiat.dodaj(folder | funkcja(v) | { cz, cf, uklad }) → odłącz()           -- co jedzie ze światem
 --   Swiat.kotwicz(nr) → o ile się przesunął (Vector3 w świecie)
 --   Swiat.ustaw(p, dt)                                                       -- co klatkę: niebo, dalekie drobiazgi, ściany między kamerą a kotkiem
@@ -11,6 +11,7 @@ local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):W
 local S = require(Wspolne:WaitForChild("Siatki"))
 local D = require(script.Parent.LobbyDane)
 local BD = require(script.Parent.BoiskoDane)
+local Katalog, Nieba = require(script.Parent.Katalog), require(script.Parent.Nieba)
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, max, min, abs, clamp, floor = math.pi, math.max, math.min, math.abs, math.clamp, math.floor
 local NEON, WALEC = Enum.Material.Neon, Enum.PartType.Cylinder
@@ -69,16 +70,19 @@ end
 ---------------------------------------------------------------- niebo: jedno na cały świat, barwa zależy od pasa. Pod światem morze chmur w barwie horyzontu.
 -- barwy z ekranu; jasne: przeliczone na Neon, inaczej wychodzą białe
 local NIEBA = {
-	{ jasne = true, { 0, RGB(150, 200, 230) }, { 0.46, RGB(178, 218, 236) }, { 0.5, RGB(190, 230, 252) }, { 0.56, RGB(124, 198, 252) }, { 0.68, RGB(74, 160, 246) }, { 1, RGB(40, 108, 224) } },
-	{ jasne = true, { 0, RGB(238, 176, 104) }, { 0.45, RGB(250, 200, 136) }, { 0.5, RGB(255, 222, 160) }, { 0.535, RGB(255, 206, 140) }, { 0.59, RGB(166, 212, 204) }, { 0.70, RGB(74, 180, 220) }, { 1, RGB(34, 116, 204) } },
-	{ jasne = true, { 0, RGB(196, 168, 240) }, { 0.44, RGB(226, 190, 246) }, { 0.5, RGB(236, 206, 250) }, { 0.56, RGB(150, 206, 252) }, { 0.68, RGB(84, 170, 250) }, { 1, RGB(48, 116, 230) } },
 	noc = { { 0, RGB(26, 18, 62) }, { 0.40, RGB(44, 28, 96) }, { 0.5, RGB(112, 52, 146) }, { 0.56, RGB(58, 34, 118) }, { 0.70, RGB(32, 24, 84) }, { 1, RGB(18, 14, 48) } },
 	papier = { { 0, RGB(150, 128, 98) }, { 0.46, RGB(176, 152, 116) }, { 0.5, RGB(204, 180, 142) }, { 0.58, RGB(186, 160, 122) }, { 1, RGB(140, 114, 84) } },
 }
-for _, n in NIEBA do if n.jasne then for _, q in n do if type(q) == "table" then q[2] = S.E(q[2]) end end end end
-local SWIATLO = { { 1.4, RGB(156, 158, 158) }, { 1.4, RGB(166, 150, 150) }, { 1.35, RGB(158, 146, 168) } }
+local SWIATLO = {}
+for i, s in Katalog.STREFY do
+	local x, n = Nieba[s.id], {}
+	for q, w in x.niebo do n[q] = { w[1], S.E(w[2]) } end
+	NIEBA[i], SWIATLO[i] = n, x.swiatlo
+end
+local ILE = #D.Z
 local R, DYM = 920, -17 -- promień nieba i wysokość morza chmur
-local GDZIE = { D.Z[1] + D.DO, D.Z[2] + D.DO } -- między którymi pasami zmienia się barwa; plac ma niebo łąki
+local GDZIE = {}
+for i = 1, ILE - 1 do GDZIE[i] = D.Z[i] + D.DO end -- między którymi pasami zmienia się barwa; plac ma niebo łąki
 local function miks(z) -- → numer nieba, ile już następnego (0–1)
 	for i = #GDZIE, 1, -1 do
 		local x = (GDZIE[i] + 26 - z) / 52
@@ -116,9 +120,9 @@ function W.niebo(z) -- niebo dla gracza stojącego na z (układ lobby)
 	end
 	gnoc = nocx
 	local i, x = miks(z)
-	for j = 1, 3 do kopuly[j].Transparency = 1 - (1 - (if j == i then x elseif j == i + 1 and x > 0 then 0 else 1)) * (1 - nocx) end
+	for j = 1, ILE do kopuly[j].Transparency = 1 - (1 - (if j == i then x elseif j == i + 1 and x > 0 then 0 else 1)) * (1 - nocx) end
 	for _, n in { "noc", "papier" } do kopuly[n].Transparency = if n == nocr and nocx > 0 then 0 else 1 end
-	local d, g = dymy[i]:Lerp(dymy[min(3, i + 1)], x), gory[i]:Lerp(gory[min(3, i + 1)], x)
+	local d, g = dymy[i]:Lerp(dymy[min(ILE, i + 1)], x), gory[i]:Lerp(gory[min(ILE, i + 1)], x)
 	if nocr then d, g = d:Lerp(dymy[nocr], nocx), g:Lerp(gory[nocr], nocx) end
 	morze.Color, wieko.Color = d, g
 	if slonce then
@@ -136,7 +140,7 @@ function W.slonce(cz) -- części słońca pustyni (stawia je strefa)
 end
 function W.swiatlo(z)
 	local i, x = miks(z)
-	local a, b = SWIATLO[i], SWIATLO[min(3, i + 1)]
+	local a, b = SWIATLO[i], SWIATLO[min(ILE, i + 1)]
 	return a[1] + (b[1] - a[1]) * x, a[2]:Lerp(b[2], x)
 end
 function W.postaw(rodzic) -- niebo; woła je Lobby.nowe i Boisko.nowe, buduje się raz
@@ -147,7 +151,7 @@ function W.postaw(rodzic) -- niebo; woła je Lobby.nowe i Boisko.nowe, buduje si
 	for j, n in NIEBA do
 		local m = S.niebo(230, -230, 230, n, true)
 		m.Name, m.Transparency = "Niebo_" .. j, 1
-		m.Size *= R / 230 * (if type(j) == "number" then 1 + 0.01 * j else 1.05) -- następne niebo leży za poprzednim, nocne za wszystkimi
+		m.Size *= R / 230 * (if type(j) == "number" then 1 + 0.01 * j else 1.02 + 0.01 * ILE) -- następne niebo leży za poprzednim, nocne za wszystkimi
 		k[j], dymy[j], gory[j] = m, barwa(n, 0.5 + DYM / (2 * R)), n[#n][2]
 		m.Parent = W.dom
 	end

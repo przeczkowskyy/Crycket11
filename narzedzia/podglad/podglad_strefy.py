@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Podgląd pasa z boiskiem poza Studio: te same moduły co w grze, ze wszystkimi obrazkami, z tych samych kamer dla każdej strefy.
-python -B narzedzia/podglad/podglad_strefy.py <wynik.jpg> <trawa|pustynia|candy> <kamera> … [--obok trawa,candy] [--plac] [--nastroj noc|papier] [--t 1] [--radosc 0] [--roz 1600x740] [--kol 2]
+python -B narzedzia/podglad/podglad_strefy.py <wynik.jpg> <trawa|pustynia|candy|ocean|wulkan|kosmos> <kamera> … [--obok trawa,candy] [--plac] [--nastroj noc|papier] [--t 1] [--radosc 0] [--roz 1600x740] [--kol 2]
   kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] w układzie boiska (bramka z = −33, piłka z = 46, wejście na pas z = 72, x od −73 do 73)
   --obok: zbuduj też sąsiednie pasy (widać je z daleka), --plac: także plac startowy. Kotek stoi w punkcie, na który patrzy kamera (bez niego: --bezkota).
 Wynik: arkusz, a obok osobne pliki <wynik>_<kamera>.jpg w pełnym rozmiarze. Na końcu liczby: części, trójkąty na mapie i najcięższe wzory.
@@ -28,7 +28,7 @@ KOD = '''
 local RSW = function(n) return require(wezel("RS/Crycket/" .. n)) end
 local Swiat, LD, Boisko, Postac = RSW("Swiat"), RSW("LobbyDane"), RSW("Boisko"), RSW("Postac")
 workspace.CurrentCamera.ViewportSize = { X = %(w)d, Y = %(h)d }
-local NRY = { trawa = 1, pustynia = 2, candy = 3 }
+local NRY = { trawa = 1, pustynia = 2, candy = 3, ocean = 4, wulkan = 5, kosmos = 6 }
 local swiat = nowy("Folder")
 local t0 = os.clock()
 local pola = {}

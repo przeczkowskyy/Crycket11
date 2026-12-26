@@ -4,7 +4,22 @@ tags: [produkcja]
 ---
 # Zadania
 
-## Teraz: uwagi po trzecim graniu ([[Uwagi Pawła po trzecim graniu 25.12.2026]])
+## Teraz: duży update ([[Polecenie Pawła – duży update 26.12.2026]])
+Podział pracy: [[Umowa agentów]], „Trzecia runda”.
+- [ ] Trzy nowe krainy: CORAL COVE, VOLCANO FORGE, COSMIC ARENA
+- [ ] Dwie nowe obrony: Magma Maw, Event Horizon (Tidal Claw broni w CORAL COVE)
+- [ ] Pięć nowych strzałów
+- [ ] Piętnaście nowych zwierzaków i trzy kapsuły
+- [ ] Nowe buty, bramki i notatniki, po dwa, dwa i jednym na krainę
+- [ ] Szósta rzadkość MYTHIC
+- [ ] Mocniejsza animacja notatnika i wypadania zwierzaka z kapsuły
+- [ ] Ekran wczytywania
+- [ ] Ikona monety przy zarobku nad zwierzakami
+- [ ] Skrajne drzewa na placu nie zasłaniają zagród
+- [ ] Telefon: sześć pasów nie może przeciążyć gry
+- [ ] Obejrzenie przez Pawła
+
+## Uwagi po trzecim graniu ([[Uwagi Pawła po trzecim graniu 25.12.2026]])
 - [x] ADMIN po prawej, monety w lewym górnym rogu, HOME pod plecakiem ✅ 2026-12-26
 - [x] Siła kopnięcia na dół, u góry same monety (Paweł, czat 26.12.2026) ✅ 2026-12-26
 - [x] Szczęście i „PAWS / SEC” bez tła, tablica zwierzaka w innym kolorze ✅ 2026-12-26

@@ -1,5 +1,5 @@
 """Podgląd skilla NA BOISKU poza Studio: boisko, gracz w dowolnym miejscu, wąskie plansze i kamera gry. Bez poświaty i świateł.
-python -B narzedzia/podglad/podglad_gry.py <atak> <obrona> <Gol|Obrona> <folder poza repo> <x,z gracza> czasy... [--roz SZERxWYS] [--kol n] [--nastroj noc|papier] [--strefa trawa|pustynia|candy]
+python -B narzedzia/podglad/podglad_gry.py <atak> <obrona> <Gol|Obrona> <folder poza repo> <x,z gracza> czasy... [--roz SZERxWYS] [--kol n] [--nastroj noc|papier] [--strefa trawa|pustynia|candy|ocean|wulkan|kosmos]
 Wypisuje też, ile trójkątów i ruchomych części ma w tej chwili skill z obroną (SKILL …, a w nawiasie grupa trójkąty/ruchome).
 x,z: miejsce gracza w układzie boiska (0,-33 to bramka, 0,34 to przeciwny koniec)."""
 import os, re, subprocess, sys, time
@@ -75,7 +75,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     s = P.sklej(atak, obrona, kon, "")
     atlasy = sorted(f[:-5] for f in os.listdir(WSP) if f.startswith("MieszankaAtlas"))
-    for n in ("BoiskoDane", "Katalog", "Liczby", "LobbyDane", "Swiat", "Mieszanka", *atlasy, "Strefy/Bryly", "Strefy/Czesci", "Strefy/" + op["--strefa"], "Boisko"):
+    for n in ("BoiskoDane", "Katalog", "Liczby", "LobbyDane", "Nieba", "Swiat", "Mieszanka", *atlasy, "Strefy/Bryly", "Strefy/Czesci", "Strefy/" + op["--strefa"], "Boisko"):
         m = open(os.path.join(WSP, n + ".luau"), encoding="utf-8").read()
         m = "\n".join(l for l in m.split("\n") if not l.startswith(("local Wspolne =", "local Strefy =")))
         m = re.sub(r'script\.Parent(?:\.Parent)?:WaitForChild\(("\w+")\)', r"{ _mod = \1 }", m)

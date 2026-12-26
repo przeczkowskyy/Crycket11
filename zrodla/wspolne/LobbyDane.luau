@@ -1,4 +1,4 @@
--- Świat w liczbach: jeden korytarz między ścianami. Wszystko w układzie lobby: rząd sześciu zagród (+Z) → plac → łąka → pustynia → candy (coraz dalej w −Z).
+-- Świat w liczbach: jeden korytarz między ścianami. Wszystko w układzie lobby: rząd sześciu zagród (+Z) → plac → łąka → pustynia → candy → ocean → wulkan → kosmos (coraz dalej w −Z).
 -- Boisko każdego pasa ma ten sam układ osi, tylko przesunięty: punkt boiska = punkt lobby − V3(0, 0, Z[nr]). Posadzka wszędzie na y = 0.
 -- Gdzie świat stoi naprawdę, wie u klienta Swiat.luau (Swiat.lobby(), Swiat.pas(nr)); CF to tylko miejsce na start (używa go serwer).
 -- Każdy CFrame stoi na ziemi i patrzy (−Z) tam, gdzie przód: sprzedawca na gracza, zagroda na plac.
@@ -9,13 +9,14 @@ local D = {}
 
 ---------------------------------------------------------------- pasy
 D.KROK = 126 -- od początku pasa do początku następnego
-D.Z = { -116, -242, -368 } -- łąka, pustynia, candy (kolejność jak Katalog.STREFY)
+D.Z = {} -- łąka, pustynia, candy, ocean, wulkan, kosmos (kolejność jak Katalog.STREFY)
+for i = 1, 6 do D.Z[i] = -116 - D.KROK * (i - 1) end
 D.CF = B.CF * CF(0, 0, -D.Z[1])
 D.HX = 73 -- wewnętrzna strona ścian: |x|
 D.DZIEDZINIEC = { z = -4, x = 115 } -- plac jest szerszy: od tego z ściany stoją przy |x| = 115, żeby zmieściło się sześć zagród, a za kotkiem przy skrajnej była kamera (x + 1 dzieli się przez 4: tak leżą płytki w Lobby)
 -- w układzie boiska:
 D.OD, D.DO = 72, -54 -- pas zajmuje z od OD (wejście) do DO (tu zaczyna się następny)
-D.PLOT = { x = 27.6, z0 = -35.1, z1 = 59.4, wejscie = { 17, 23.6, 23.6 } } -- linie płotu wokół murawy; wejscie: połowa szerokiej przerwy z tyłu (dalej mieszczą się w niej obie ścieżki spod łuków)
+D.PLOT = { x = 27.6, z0 = -35.1, z1 = 59.4, wejscie = { 17, 23.6, 23.6, 23.6, 23.6, 23.6 } } -- linie płotu wokół murawy; wejscie: połowa szerokiej przerwy z tyłu (dalej mieszczą się w niej obie ścieżki spod łuków)
 D.PRZEJSCIE = { x = 18, szer = 10, luk = -53.5 } -- przerwy po obu stronach bramki i łuki nad nimi
 D.PODWORKO = { x = 9.5, z = -51.6 } -- puste miejsce za bramką dla obron skilli: |x| i dokąd sięga
 D.KONIEC = -80 -- ściana za ostatnim pasem

@@ -59,7 +59,7 @@ def moduly():
                     w[sc if f == "init.luau" else sc + "/" + f[:-5]] = os.path.join(k, f)
     w["RS/Otwieranie"] = os.path.join(ZR, "klient", "Otwieranie.luau")
     w["RS/DaneKota"] = os.path.join(ZR, "pojedynek", "Ataki", "klebek", "DaneKota.luau")
-    for o in ("zwykla", "twierdza", "tytan"):
+    for o in ("zwykla", "twierdza", "tytan", "fala", "paszcza", "dziura"):
         w["RS/DaneBramkarza/" + o] = os.path.join(ZR, "pojedynek", "Obrony", o, "DaneBramkarza.luau")
     return w
 
@@ -89,10 +89,10 @@ Swiat.kotwicz(NR)
 local tlo, koty = nowy("Folder"), nowy("Folder")
 local b = require(wezel("RS/Crycket/Boisko")).nowe(tlo, "%(strefa)s")
 b.pilka.m.Parent, b.cien.Parent = nil, nil
-local br = Postac.nowa(require(wezel("RS/DaneBramkarza/" .. ({ "zwykla", "twierdza", "tytan" })[NR])), koty, true)
+local br = Postac.nowa(require(wezel("RS/DaneBramkarza/" .. ({ "zwykla", "twierdza", "tytan", "fala", "paszcza", "dziura" })[NR])), koty, true)
 local BR = BD.CF * BD.BRAMKA
 -- koniec skilla: { piłka, bramkarz, kamera, kąt bramkarza }, zmierzone na prawdziwych scenach
-local K = ({ { Vector3.new(-4.07, 1.61, 1.44), Vector3.new(-1.19, 0, 1.61), Vector3.new(-12.8, 5.8, 15.7) }, { Vector3.new(0.5, 0.97, -1.7), Vector3.new(3.3, 0, -1.5), Vector3.new(-10.3, 5.67, 20.1) }, { Vector3.new(-0.44, 0.97, -1.3), Vector3.new(3.5, 0, 1.5), Vector3.new(-4.6, 5.66, 23.1) } })[NR]
+local K = ({ { Vector3.new(-4.07, 1.61, 1.44), Vector3.new(-1.19, 0, 1.61), Vector3.new(-12.8, 5.8, 15.7) }, { Vector3.new(0.5, 0.97, -1.7), Vector3.new(3.3, 0, -1.5), Vector3.new(-10.3, 5.67, 20.1) }, { Vector3.new(-0.44, 0.97, -1.3), Vector3.new(3.5, 0, 1.5), Vector3.new(-4.6, 5.66, 23.1) } })[math.min(NR, 3)]
 local kotek = BD.CF * CFrame.new(3, 0, 4)
 local za = CFrame.lookAt((kotek * CFrame.new(0, 9, 15)).Position, (kotek * CFrame.new(0, 3.5, -6)).Position)
 local kam0 = if %(panel)s == 1 then za else BR * CFrame.lookAt(K[3], Vector3.new(0.6, 2.6, 0))

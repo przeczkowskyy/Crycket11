@@ -49,7 +49,7 @@ def dodaj(nazwa, zr):
     s = s.replace("script.Parent.Parent.", "script.Parent.").replace('game:GetService("ReplicatedStorage")', "nil")
     out.append('MOD["%s"] = function(script)\n%s\nend' % (nazwa, s))
 PLIKI = {n: "pojedynek/Wspolne/" + n for n in ("Klocki", "Siatki", "Cegielki", "Bramka")}
-PLIKI |= {n: "wspolne/" + n for n in ("BoiskoDane", "LobbyDane", "Swiat", "Postac", "Katalog", "Liczby", "Mieszanka", "MieszankaAtlas", "MieszankaAtlasLaka", "Boisko", "Sprzedawcy", "Lobby")}
+PLIKI |= {n: "wspolne/" + n for n in ("BoiskoDane", "LobbyDane", "Nieba", "Swiat", "Postac", "Katalog", "Liczby", "Mieszanka", "MieszankaAtlas", "MieszankaAtlasLaka", "Boisko", "Sprzedawcy", "Lobby")}
 PLIKI |= {n: "wspolne/Strefy/" + n for n in ("Bryly", "Czesci", "trawa")}
 PLIKI["DaneKota"] = "pojedynek/Ataki/zwykly/DaneKota"
 moje = {f[:-5]: os.path.join(fol, f) for f in sorted(os.listdir(fol)) if f.endswith(".luau")} if fol else {}

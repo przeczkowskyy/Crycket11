@@ -41,7 +41,7 @@ local O = {}
 O.__index = O
 
 -- barwa klasy: odcienie z Katalog.RZADKOSCI, ale nasycone, bo dzienne światło i poświata je rozjaśniają. Części z Neonu dostają ją przez S.E.
-local ORB = { RGB(166, 172, 190), RGB(36, 190, 78), RGB(28, 126, 255), RGB(180, 66, 250), RGB(255, 178, 16) }
+local ORB = { RGB(166, 172, 190), RGB(36, 190, 78), RGB(28, 126, 255), RGB(180, 66, 250), RGB(255, 178, 16), RGB(255, 40, 96) }
 local NIC = RGB(226, 232, 246) -- światło przed otwarciem: dla każdej klasy takie samo
 local WIELKOSC = { small = 0.42, normal = 0.58, big = 0.82, huge = 1.12, colossal = 1.50 } -- promień orbu
 -- ile czego dostaje klasa. zawis: jak długo orb wisi nad kapsułą
@@ -51,10 +51,11 @@ local MOC = {
 	{ luna = 0.50, ogon = 0.80, slup = 0.40, fale = 1, prom = 0, isk = 12, konf = 6, lampa = 0.55, noc = 0.40, blysk = 0.65, zawis = 0.20 },
 	{ luna = 0.72, ogon = 0.95, slup = 0.75, fale = 2, prom = 8, isk = 18, konf = 12, lampa = 0.9, noc = 0.75, blysk = 0.85, zawis = 0.34 },
 	{ luna = 0.95, ogon = 1.10, slup = 1.00, fale = 2, prom = 12, isk = 26, konf = 22, lampa = 1.35, noc = 1.00, blysk = 1.00, zawis = 0.50 },
+	{ luna = 1.05, ogon = 1.25, slup = 1.00, fale = 2, prom = 12, isk = 30, konf = 26, lampa = 1.5, noc = 1.00, blysk = 1.00, zawis = 0.60 },
 }
 local CUKIERKI = { RGB(255, 96, 170), RGB(72, 190, 255), RGB(255, 204, 52), RGB(110, 226, 120), RGB(176, 120, 255) }
 local AKCENT = { gold = { RGB(255, 190, 44) }, rainbow = CUKIERKI, diamond = { RGB(150, 226, 255) } } -- wariant barwi tylko część iskier i konfetti
-local PYL = { trawa = RGB(214, 226, 176), pustynia = RGB(246, 216, 158), candy = RGB(255, 220, 236) }
+local PYL = { trawa = RGB(214, 226, 176), pustynia = RGB(246, 216, 158), candy = RGB(255, 220, 236), ocean = RGB(214, 240, 232), wulkan = RGB(150, 120, 130), kosmos = RGB(196, 178, 246) }
 
 ---------------------------------------------------------------- przygotowanie siatek
 -- Efekty są z kostek i ze schodkowych płytek. Każdy wzór to jedna siatka o promieniu 1, potem tylko kopie; barwę i krycie daje część.
@@ -499,7 +500,7 @@ function O.graj(a)
 	local s = setmetatable({ t = 0, wynik = w, napis = a.napis or function() end, dom = Instance.new("Folder"), z = (os.clock() * 7.13) % 50, nrKroku = 0, czeka = 0, brak = 0, zegar = 0, licznik = {} }, O)
 	s.dom.Name = "Otwieranie"
 	s.strefa = Katalog.wg.PETY[w.id].strefa
-	s.klasa = clamp(Wzory.klasa(w.id, w.wariant, w.rozmiar), 1, 5)
+	s.klasa = clamp(Wzory.klasa(w.id, w.wariant, w.rozmiar), 1, 6)
 	s.rO = (WIELKOSC[w.rozmiar] or WIELKOSC.normal) * (0.96 + 0.04 * s.klasa)
 	local kl = ORB[s.klasa]
 	s.jasny = kl:Lerp(BIEL, 0.45)

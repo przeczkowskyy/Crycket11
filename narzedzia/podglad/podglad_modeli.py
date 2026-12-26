@@ -2,7 +2,7 @@
 """Podgląd modeli z gry poza Studio: dokładnie te moduły, które budują je u gracza (Zwierzaki, Modele), z obrazkami i wariantami.
 python -B narzedzia/podglad/podglad_modeli.py <wynik.jpg> <co> … [--widok 3/4|przod|bok|tyl|gora|gra] [--roz 420x420] [--kol 4] [--t 1] [--bieg 0] [--kot]
   co: zwierzak:<id>[:zwykly|gold|rainbow|diamond|cien[:normal|big|huge…]], but:<id>, bramka:<id>, notatnik:<id>, dane:<plik.luau> (format Modele),
-      kapsula:<trawa|pustynia|candy>[:uchylenie wieka w radianach, 0–2]
+      kapsula:<trawa|pustynia|candy|ocean|wulkan|kosmos>[:uchylenie wieka w radianach, 0–2]
   albo jedno słowo: zwierzaki, buty, bramki, notatniki (wszystkie z katalogu). --widok gra: z kamery gracza, 25 studów; --kot: obok stoi kotek dla skali.
 Światło jak w dzień na placu. Pod każdym modelem liczba trójkątów. Potrzebny node i program luau (narzedzia/bin)."""
 import os, re, subprocess, sys, tempfile, time
@@ -14,7 +14,7 @@ import podglad_kapsuly as K
 sys.stdout.reconfigure(encoding="utf-8")
 WSP = os.path.join(os.path.dirname(P.P), "wspolne")
 WSZ = {"zwierzaki": ("zwierzak", ["krolik", "kaczka", "lis", "jelen", "jez", "fenek", "skarabeusz", "sfinks", "mis", "chomik", "owca", "smoczek"]),
-       "buty": ("but", ["but%02d" % i for i in range(1, 13)]), "bramki": ("bramka", ["bramka%02d" % i for i in range(1, 10)]), "notatniki": ("notatnik", ["notes1", "notes2", "notes3"])}
+       "buty": ("but", ["but%02d" % i for i in range(1, 19)]), "bramki": ("bramka", ["bramka%02d" % i for i in range(1, 16)]), "notatniki": ("notatnik", ["notes%d" % i for i in range(1, 7)])}
 WIDOKI = {"3/4": (-32, 18), "przod": (0, 6), "bok": (-90, 8), "tyl": (180, 14), "gora": (-20, 55), "gra": (-20, 24)}
 KOD = '''
 local Zw, Modele, Postac = require(wezel("RS/Crycket/Zwierzaki")), require(wezel("RS/Crycket/Modele")), require(wezel("RS/Crycket/Postac"))

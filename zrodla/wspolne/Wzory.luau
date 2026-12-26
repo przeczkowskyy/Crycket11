@@ -136,16 +136,16 @@ function W.napisSzansy(n)
 	return "1 in " .. tostring(v) .. LITERY[i]
 end
 
--- klasa całego zwierzaka 1–5 (nr z K.RZADKOSCI). Od niej zależy barwa orbu z kapsuły. Liczy się z tego samego N, które gracz widzi w napisie „1 in N”:
--- 5 = rzadki co najmniej jak zwykła legenda jego strefy, 4 = jak zwykły epic, 3 = K.RARE razy rzadszy od zwykłego uncommon,
+-- klasa całego zwierzaka 1–6 (nr z K.RZADKOSCI). Od niej zależy barwa orbu z kapsuły. Liczy się z tego samego N, które gracz widzi w napisie „1 in N”:
+-- 6 = jak zwykły mythic (w krainie bez niego: K.MYTHIC razy rzadszy od legendy), 5 = rzadki co najmniej jak zwykła legenda jego strefy, 4 = jak zwykły epic, 3 = K.RARE razy rzadszy od zwykłego uncommon,
 -- 2 = rzadszy od zwykłego commona, 1 = zwykły common (small albo normal). W jednej strefie większe N nigdy nie ma więc niższej klasy.
 local progi = {} -- [strefa] = { [klasa] = najmniejsze N }
 for _, s in K.STREFY do progi[s.id] = {} end
 for _, p in K.PETY do progi[p.strefa][K.RZADKOSCI[p.rzadkosc].nr] = W.szansa(p.id) end
-for _, g in progi do g[3] = g[3] or g[2] * K.RARE end
+for _, g in progi do g[3], g[6] = g[3] or g[2] * K.RARE, g[6] or g[5] * K.MYTHIC end
 function W.klasaSzansy(strefa, n) -- klasa samego N w tej strefie, np. dla liczb migających w czasie losowania
 	local g = progi[wpis("STREFY", strefa).id]
-	for nr = 5, 3, -1 do
+	for nr = 6, 3, -1 do
 		if g[nr] and n >= g[nr] then return nr end
 	end
 	return if n > g[1] then 2 else 1
