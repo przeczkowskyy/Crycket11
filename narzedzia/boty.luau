@@ -2,24 +2,25 @@
 -- Puszcza się to na serwerze: python -B narzedzia/bieg.py <folder> graj czekaj:9 splik:narzedzia/boty.luau czekaj:6 zrzut:a
 -- CZAS: po ilu sekundach gracze wychodzą. ODSTEP: co ile zmieniają wszystko; mały (3) sprawdza wycieki: po wyjściu graczy
 -- liczba obiektów w Workspace ma wrócić do tej sprzed próby. Zagroda gracza to zwykle nr 3, więc udawani biorą 1, 2, 4, 5 i 6.
+-- Zwierzaki, buty i skille idą z Katalogu, więc nowe rzeczy same trafiają do próby, wymieszane ze starymi. `strefa`: pas, na którym gracz stoi (kotek nr 3 biega po łące).
 local RS = game:GetService("ReplicatedStorage")
 local Siec = RS:WaitForChild("Siec")
 local Pub, Poz = Siec:WaitForChild("Publiczne"), Siec:WaitForChild("Poz")
+local K = require(RS:WaitForChild("Crycket"):WaitForChild("Katalog"))
 local gracz = game.Players:GetPlayers()[1]
-local GAT = { "krolik", "kaczka", "lis", "jelen", "jez", "fenek", "skarabeusz", "sfinks", "mis", "chomik", "owca", "smoczek" }
 local WAR = { "zwykly", "gold", "rainbow", "diamond" }
 local nazwy = { "MittensTheGreat", "xX_Paw_Xx", "Bob", "SuperLongPlayerName99", "KittyKat2015" }
-local skille = { "smok", "klebek", "czas", "zycia", "dzwiek", "zwykly" }
 local nr = { 1, 2, 5, 6, 4 }
+local function z(lista, n) return lista[n % #lista + 1].id end
 local function wpisy(r)
 	local W = {}
 	for i = 1, 5 do
 		local pety = {}
 		for j = 1, ({ 20, 12, 5, 20, 1 })[(i + r) % 5 + 1] do
 			local roz = if j == 1 and i ~= 3 then "colossal" elseif j <= 3 then "huge" elseif j <= 7 then "big" else "normal"
-			pety[j] = { uid = "u" .. r .. i .. "_" .. j, id = GAT[(i * 5 + j * 3 + r) % #GAT + 1], wariant = WAR[(i + j + r) % 4 + 1], rozmiar = roz }
+			pety[j] = { uid = "u" .. r .. i .. "_" .. j, id = z(K.PETY, i * 5 + j * 7 + r), wariant = WAR[(i + j + r) % 4 + 1], rozmiar = roz }
 		end
-		W[tostring(900 + i)] = { nazwa = nazwy[i], zagroda = nr[i], pety = pety, but = string.format("but%02d", (i * 5 + r * 3) % 12 + 1), skill = skille[(i + r) % 6 + 1], poziom = i * 7, strefa = 1 }
+		W[tostring(900 + i)] = { nazwa = nazwy[i], zagroda = nr[i], pety = pety, but = z(K.BUTY, i * 7 + r * 5), skill = z(K.SKILLE, i * 2 + r), poziom = i * 7, strefa = i == 3 and "trawa" }
 	end
 	return W
 end

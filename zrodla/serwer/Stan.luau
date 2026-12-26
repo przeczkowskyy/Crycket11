@@ -6,7 +6,8 @@ local K = require(Crycket:WaitForChild("Katalog"))
 local W = require(Crycket:WaitForChild("Wzory"))
 local Stan = {}
 local floor, min, max = math.floor, math.min, math.max
-local NAJWIECEJ = 1e15 -- dalej liczby tracą dokładność
+local NAJWIECEJ = 1e18 -- tyle monet i siły można mieć („1Qi”). Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
+Stan.NAJWIECEJ = NAJWIECEJ
 
 -- zmienione pole idzie do klienta w całości przy najbliższym wysłaniu
 function Stan.ustaw(g, pole, wartosc)

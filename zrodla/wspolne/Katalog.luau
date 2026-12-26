@@ -7,6 +7,7 @@ local K = {}
 K.KOLORY = { "Green", "Blue", "Pink", "Gold" }
 
 -- szybkosc: dodatek w procentach; sila: mnożnik siły kopnięcia (1 = bez zmian)
+-- Od but13 szybkość rośnie już tylko o 5 punktów, a siła coraz mocniej: +110% to 35,7 studa na sekundę, a powyżej tego kotek na boisku szerokim na 52 studa przestaje być sterowny i obrońcy go nie dogonią
 K.BUTY = {
 	{ id = "but01", nazwa = "Canvas Kicks", cena = 100, szybkosc = 5, sila = 1 },
 	{ id = "but02", nazwa = "Leaf Cleats", cena = 500, szybkosc = 10, sila = 1 },
@@ -17,15 +18,15 @@ K.BUTY = {
 	{ id = "but07", nazwa = "Icing Kicks", cena = 7e6, szybkosc = 40, sila = 1.22 },
 	{ id = "but08", nazwa = "Bubble Boosters", cena = 2.5e7, szybkosc = 47, sila = 1.30 },
 	{ id = "but09", nazwa = "Royal Paws", cena = 1.2e8, szybkosc = 54, sila = 1.40 },
-	{ id = "but10", nazwa = "Bolt Strikers", cena = 1.2e9, szybkosc = 62, sila = 1.55 },
-	{ id = "but11", nazwa = "Lava Stompers", cena = 3e10, szybkosc = 71, sila = 1.75 },
+	{ id = "but10", nazwa = "Bolt Strikers", cena = 8e8, szybkosc = 62, sila = 1.55 },
+	{ id = "but11", nazwa = "Lava Stompers", cena = 5e10, szybkosc = 71, sila = 1.75 },
 	{ id = "but12", nazwa = "Angel Wings", cena = 1.5e11, szybkosc = 80, sila = 2 },
-	{ id = "but13", nazwa = "Coral Cleats", cena = 8e11, szybkosc = 88, sila = 2.3 },
-	{ id = "but14", nazwa = "Shark Fins", cena = 5e12, szybkosc = 96, sila = 2.7 },
-	{ id = "but15", nazwa = "Obsidian Claws", cena = 4e13, szybkosc = 104, sila = 3.2 },
-	{ id = "but16", nazwa = "Dragon Burners", cena = 3e14, szybkosc = 112, sila = 3.8 },
-	{ id = "but17", nazwa = "Moon Walkers", cena = 2.5e15, szybkosc = 121, sila = 4.5 },
-	{ id = "but18", nazwa = "Galaxy Rockets", cena = 2e16, szybkosc = 130, sila = 5.5 },
+	{ id = "but13", nazwa = "Coral Cleats", cena = 3e11, szybkosc = 85, sila = 2.3 },
+	{ id = "but14", nazwa = "Shark Fins", cena = 5e11, szybkosc = 90, sila = 2.7 },
+	{ id = "but15", nazwa = "Obsidian Claws", cena = 2.5e12, szybkosc = 95, sila = 3.2 },
+	{ id = "but16", nazwa = "Dragon Burners", cena = 1.2e13, szybkosc = 100, sila = 3.8 },
+	{ id = "but17", nazwa = "Moon Walkers", cena = 2e14, szybkosc = 105, sila = 4.5 },
+	{ id = "but18", nazwa = "Galaxy Rockets", cena = 9e14, szybkosc = 110, sila = 5.5 },
 }
 -- kop: ile siły daje jedno kopnięcie treningowe
 K.BRAMKI = {
@@ -37,13 +38,13 @@ K.BRAMKI = {
 	{ id = "bramka06", nazwa = "Pirate Goal", cena = 450000, kop = 60 },
 	{ id = "bramka07", nazwa = "Candy Goal", cena = 1.2e7, kop = 160 },
 	{ id = "bramka08", nazwa = "Royal Goal", cena = 5e7, kop = 450 },
-	{ id = "bramka09", nazwa = "Dragon Goal", cena = 1e10, kop = 1200 },
-	{ id = "bramka10", nazwa = "Shell Goal", cena = 1e11, kop = 3500 },
-	{ id = "bramka11", nazwa = "Trident Goal", cena = 8e11, kop = 9000 },
-	{ id = "bramka12", nazwa = "Magma Goal", cena = 8e12, kop = 25000 },
-	{ id = "bramka13", nazwa = "Obsidian Goal", cena = 6e13, kop = 70000 },
-	{ id = "bramka14", nazwa = "Satellite Goal", cena = 6e14, kop = 200000 },
-	{ id = "bramka15", nazwa = "Galaxy Goal", cena = 5e15, kop = 600000 },
+	{ id = "bramka09", nazwa = "Dragon Goal", cena = 2e9, kop = 1200 },
+	{ id = "bramka10", nazwa = "Shell Goal", cena = 9e10, kop = 3500 },
+	{ id = "bramka11", nazwa = "Trident Goal", cena = 2.2e11, kop = 9000 },
+	{ id = "bramka12", nazwa = "Magma Goal", cena = 1e12, kop = 25000 },
+	{ id = "bramka13", nazwa = "Obsidian Goal", cena = 5e12, kop = 70000 },
+	{ id = "bramka14", nazwa = "Satellite Goal", cena = 2e13, kop = 200000 },
+	{ id = "bramka15", nazwa = "Galaxy Goal", cena = 4e13, kop = 600000 },
 }
 
 K.RZADKOSCI = {
@@ -58,27 +59,28 @@ K.RZADKOSCI = {
 K.RARE = 3
 K.MYTHIC = 25 -- w krainie bez zwierzaka „mythic” tę klasę ma ten, kto jest tyle razy rzadszy od jej zwykłej legendy
 -- szczescie: mnożnik szczęścia; sila: dodaje się do siły kopnięcia. id = folder w Pojedynek/Ataki
+-- Kolejność od najsłabszego: każdy następny jest lepszy i w szczęściu, i w sile. Rzadkość mówi, jak trudno o skill w jego notatniku. Każdy skill z notatników 4–6 jest lepszy od wszystkich z 1–3: nowy strzał zawsze cieszy, także po Inkborn Dragon.
 K.SKILLE = {
 	{ id = "zwykly", nazwa = "Plain Kick", rzadkosc = "common", szczescie = 1, sila = 0, zawsze = true },
 	{ id = "dzwiek", nazwa = "Sonic Fracture", rzadkosc = "common", szczescie = 1.5, sila = 30 },
 	{ id = "klebek", nazwa = "Galaxy Yarn", rzadkosc = "uncommon", szczescie = 2, sila = 150 },
 	{ id = "czas", nazwa = "Zero Hour", rzadkosc = "rare", szczescie = 3, sila = 800 },
-	{ id = "lod", nazwa = "Frost Comet", rzadkosc = "rare", szczescie = 4, sila = 1500 },
 	{ id = "zycia", nazwa = "Nine Lives", rzadkosc = "epic", szczescie = 5, sila = 3000 },
-	{ id = "grom", nazwa = "Thunder Pounce", rzadkosc = "epic", szczescie = 6, sila = 8000 },
-	{ id = "pryzmat", nazwa = "Prism Overdrive", rzadkosc = "epic", szczescie = 8, sila = 14000 },
 	{ id = "smok", nazwa = "Inkborn Dragon", rzadkosc = "legendary", szczescie = 10, sila = 20000 },
-	{ id = "feniks", nazwa = "Phoenix Flare", rzadkosc = "legendary", szczescie = 15, sila = 300000 },
-	{ id = "lew", nazwa = "Supernova Lion", rzadkosc = "mythic", szczescie = 30, sila = 1e7 },
+	{ id = "lod", nazwa = "Frost Comet", rzadkosc = "rare", szczescie = 12, sila = 200000 },
+	{ id = "grom", nazwa = "Thunder Pounce", rzadkosc = "epic", szczescie = 15, sila = 1e6 },
+	{ id = "pryzmat", nazwa = "Prism Overdrive", rzadkosc = "epic", szczescie = 20, sila = 5e6 },
+	{ id = "feniks", nazwa = "Phoenix Flare", rzadkosc = "legendary", szczescie = 30, sila = 1e8 },
+	{ id = "lew", nazwa = "Supernova Lion", rzadkosc = "mythic", szczescie = 60, sila = 2e9 },
 }
--- szanse: waga każdego skilla w danym notatniku
+-- szanse: waga każdego skilla w danym notatniku, razem 100, najwyżej dwa miejsca po przecinku i pięć skilli (tyle mieści karta w sklepie). Każdy notatnik ma jedną nagrodę dużo lepszą od reszty
 K.NOTATNIKI = {
 	{ id = "notes1", nazwa = "School Notebook", tier = 1, cena = 1000, szanse = { dzwiek = 72, klebek = 25, czas = 2.7, zycia = 0.28, smok = 0.02 } },
 	{ id = "notes2", nazwa = "Leather Notebook", tier = 2, cena = 500000, szanse = { dzwiek = 20, klebek = 45, czas = 31.4, zycia = 3.5, smok = 0.1 } },
-	{ id = "notes3", nazwa = "Ancient Notebook", tier = 3, cena = 2.5e8, szanse = { klebek = 25, czas = 45, zycia = 26, smok = 4 } },
-	{ id = "notes4", nazwa = "Pearl Notebook", tier = 4, cena = 2e11, szanse = { lod = 45, grom = 32, pryzmat = 17, smok = 5.5, feniks = 0.5 } },
-	{ id = "notes5", nazwa = "Molten Notebook", tier = 5, cena = 2e13, szanse = { grom = 45, pryzmat = 38, smok = 12, feniks = 4.8, lew = 0.2 } },
-	{ id = "notes6", nazwa = "Cosmic Notebook", tier = 6, cena = 2e15, szanse = { pryzmat = 52, smok = 26, feniks = 19, lew = 3 } },
+	{ id = "notes3", nazwa = "Ancient Notebook", tier = 3, cena = 2.5e8, szanse = { klebek = 24, czas = 45, zycia = 26, smok = 4, lod = 1 } },
+	{ id = "notes4", nazwa = "Pearl Notebook", tier = 4, cena = 2.5e10, szanse = { lod = 54, grom = 36, pryzmat = 9.8, feniks = 0.2 } },
+	{ id = "notes5", nazwa = "Molten Notebook", tier = 5, cena = 8e11, szanse = { grom = 46, pryzmat = 42, feniks = 11.8, lew = 0.2 } },
+	{ id = "notes6", nazwa = "Cosmic Notebook", tier = 6, cena = 2e13, szanse = { pryzmat = 35, feniks = 57, lew = 8 } },
 }
 
 -- obrona: folder w Pojedynek/Obrony; maks: największy mnożnik szczęścia; droga: ile studów biegu bez butów ładuje go do pełna (w butach mniej, patrz K.PED)
@@ -86,12 +88,13 @@ K.STREFY = {
 	{ id = "trawa", nazwa = "MEADOW PITCH", sila = 25, obrona = "zwykla", bramkarz = "Rookie Keeper", maks = 3, droga = 220, obroncy = 1 },
 	{ id = "pustynia", nazwa = "DESERT ARENA", sila = 6000, obrona = "twierdza", bramkarz = "Lucky Fortress", maks = 6, droga = 380, obroncy = 2 },
 	{ id = "candy", nazwa = "CANDY STADIUM", sila = 900000, obrona = "tytan", bramkarz = "Cardboard Titan", maks = 12, droga = 620, obroncy = 3 },
-	{ id = "ocean", nazwa = "CORAL COVE", sila = 6e7, obrona = "fala", bramkarz = "Tidal Claw", maks = 20, droga = 780, obroncy = 3 },
-	{ id = "wulkan", nazwa = "VOLCANO FORGE", sila = 3e9, obrona = "paszcza", bramkarz = "Magma Maw", maks = 32, droga = 940, obroncy = 3 },
-	{ id = "kosmos", nazwa = "COSMIC ARENA", sila = 1.5e11, obrona = "dziura", bramkarz = "Event Horizon", maks = 50, droga = 1100, obroncy = 3 },
+	{ id = "ocean", nazwa = "CORAL COVE", sila = 3.5e6, obrona = "fala", bramkarz = "Tidal Claw", maks = 20, droga = 780, obroncy = 3 },
+	{ id = "wulkan", nazwa = "VOLCANO FORGE", sila = 2e8, obrona = "paszcza", bramkarz = "Magma Maw", maks = 32, droga = 940, obroncy = 3 },
+	{ id = "kosmos", nazwa = "COSMIC ARENA", sila = 2.5e10, obrona = "dziura", bramkarz = "Event Horizon", maks = 50, droga = 1100, obroncy = 3 },
 }
 
 -- szansa: „1 in N” bez szczęścia; dochod: monety na sekundę zwykłego zwierzaka
+-- Trzy dalsze krainy liczą się ze szczęściem, z jakim się tam gra (setki i tysiące): common wypada przy pełnym wskaźniku tylko ze skillem, z którym się tu wchodzi, legenda mniej więcej raz na 150 goli, mythic raz na dwa, trzy tysiące
 K.PETY = {
 	{ id = "krolik", nazwa = "Clover Bunny", strefa = "trawa", rzadkosc = "common", szansa = 1, dochod = 2 },
 	{ id = "kaczka", nazwa = "Striker Duck", strefa = "trawa", rzadkosc = "uncommon", szansa = 6, dochod = 8 },
@@ -105,21 +108,21 @@ K.PETY = {
 	{ id = "chomik", nazwa = "Cupcake Hamster", strefa = "candy", rzadkosc = "uncommon", szansa = 10, dochod = 1500 },
 	{ id = "owca", nazwa = "Cotton Sheep", strefa = "candy", rzadkosc = "epic", szansa = 250, dochod = 15000 },
 	{ id = "smoczek", nazwa = "Rainbow Dragon", strefa = "candy", rzadkosc = "legendary", szansa = 8000, dochod = 180000 },
-	{ id = "krab", nazwa = "Coral Crab", strefa = "ocean", rzadkosc = "common", szansa = 1, dochod = 6000 },
-	{ id = "foka", nazwa = "Beachball Seal", strefa = "ocean", rzadkosc = "uncommon", szansa = 12, dochod = 26000 },
-	{ id = "osmiornica", nazwa = "Pirate Octopus", strefa = "ocean", rzadkosc = "epic", szansa = 400, dochod = 280000 },
-	{ id = "rekin", nazwa = "Treasure Shark", strefa = "ocean", rzadkosc = "legendary", szansa = 15000, dochod = 3e6 },
-	{ id = "wieloryb", nazwa = "Sapphire Whale", strefa = "ocean", rzadkosc = "mythic", szansa = 400000, dochod = 4e7 },
-	{ id = "salamandra", nazwa = "Ember Newt", strefa = "wulkan", rzadkosc = "common", szansa = 1, dochod = 110000 },
-	{ id = "nietoperz", nazwa = "Cinder Bat", strefa = "wulkan", rzadkosc = "uncommon", szansa = 14, dochod = 480000 },
-	{ id = "byk", nazwa = "Magma Bull", strefa = "wulkan", rzadkosc = "epic", szansa = 650, dochod = 5.5e6 },
-	{ id = "feniksik", nazwa = "Phoenix Chick", strefa = "wulkan", rzadkosc = "legendary", szansa = 30000, dochod = 6e7 },
-	{ id = "cerber", nazwa = "Inferno Cerberus", strefa = "wulkan", rzadkosc = "mythic", szansa = 1e6, dochod = 8e8 },
-	{ id = "ufoludek", nazwa = "Blobby Alien", strefa = "kosmos", rzadkosc = "common", szansa = 1, dochod = 2e6 },
-	{ id = "robopies", nazwa = "Robo Pup", strefa = "kosmos", rzadkosc = "uncommon", szansa = 16, dochod = 9e6 },
-	{ id = "meduza", nazwa = "Comet Jelly", strefa = "kosmos", rzadkosc = "epic", szansa = 1000, dochod = 1.1e8 },
-	{ id = "jednorozec", nazwa = "Star Unicorn", strefa = "kosmos", rzadkosc = "legendary", szansa = 60000, dochod = 1.2e9 },
-	{ id = "tygrys", nazwa = "Nebula Tiger", strefa = "kosmos", rzadkosc = "mythic", szansa = 2.5e6, dochod = 1.8e10 },
+	{ id = "krab", nazwa = "Coral Crab", strefa = "ocean", rzadkosc = "common", szansa = 1, dochod = 12000 },
+	{ id = "foka", nazwa = "Beachball Seal", strefa = "ocean", rzadkosc = "uncommon", szansa = 210, dochod = 45000 },
+	{ id = "osmiornica", nazwa = "Pirate Octopus", strefa = "ocean", rzadkosc = "epic", szansa = 1200, dochod = 350000 },
+	{ id = "rekin", nazwa = "Treasure Shark", strefa = "ocean", rzadkosc = "legendary", szansa = 35000, dochod = 4e6 },
+	{ id = "wieloryb", nazwa = "Sapphire Whale", strefa = "ocean", rzadkosc = "mythic", szansa = 650000, dochod = 6e7 },
+	{ id = "salamandra", nazwa = "Ember Newt", strefa = "wulkan", rzadkosc = "common", szansa = 1, dochod = 200000 },
+	{ id = "nietoperz", nazwa = "Cinder Bat", strefa = "wulkan", rzadkosc = "uncommon", szansa = 700, dochod = 800000 },
+	{ id = "byk", nazwa = "Magma Bull", strefa = "wulkan", rzadkosc = "epic", szansa = 4000, dochod = 6e6 },
+	{ id = "feniksik", nazwa = "Phoenix Chick", strefa = "wulkan", rzadkosc = "legendary", szansa = 110000, dochod = 7e7 },
+	{ id = "cerber", nazwa = "Inferno Cerberus", strefa = "wulkan", rzadkosc = "mythic", szansa = 2.1e6, dochod = 1e9 },
+	{ id = "ufoludek", nazwa = "Blobby Alien", strefa = "kosmos", rzadkosc = "common", szansa = 1, dochod = 2.5e6 },
+	{ id = "robopies", nazwa = "Robo Pup", strefa = "kosmos", rzadkosc = "uncommon", szansa = 1700, dochod = 1e7 },
+	{ id = "meduza", nazwa = "Comet Jelly", strefa = "kosmos", rzadkosc = "epic", szansa = 9700, dochod = 8e7 },
+	{ id = "jednorozec", nazwa = "Star Unicorn", strefa = "kosmos", rzadkosc = "legendary", szansa = 170000, dochod = 9e8 },
+	{ id = "tygrys", nazwa = "Nebula Tiger", strefa = "kosmos", rzadkosc = "mythic", szansa = 5e6, dochod = 1.5e10 },
 }
 -- kolejność od najzwyklejszego; szansa „1 in N”, mnoznik dochodu
 K.WARIANTY = {
@@ -145,11 +148,12 @@ K.TRENING.proba = { co = { 4, 6 }, podwojne = 6, razy = 2, czas = 1.1, pole = 0.
 K.POZIOM = { xp = 10, przyrost = 5, sila = 0.01 } -- kopnięcia do 2. poziomu, o ile więcej na każdy następny, dodatek do siły za poziom
 -- odstep: najmniej sekund między strzałami (od tylu sekund po strzale liczy się też nowy bieg); zapas: o ile serwer wybacza różnice w pomiarze drogi
 K.STRZAL = { odstep = 3, zapas = 1.1, sekundy = 0.75 }
-K.LOSOWANIE = { wariant = 0.5, rozmiar = 0.5 } -- wykładnik: jak mocno szczęście działa na wariant i wielkość (1 = tak jak na zwierzaka)
+-- wykładnik: jak mocno szczęście działa na wariant i wielkość (1 = tak jak na zwierzaka); powyżej ×od działa już tylko z wykładnikiem `dalej`, żeby w dalekich krainach nie każdy był złoty i ogromny
+K.LOSOWANIE = { wariant = 0.5, rozmiar = 0.5, od = 60, dalej = 0.1 }
 K.SPRZEDAZ = 60 -- zwierzaka sprzedaje się za tyle sekund jego dochodu
 K.MIEJSCA, K.MIEJSCA_MAKS = 5, 20 -- zwierzaki w zagrodzie: na początku i po wszystkich ulepszeniach
-K.CENY_MIEJSC = { 250, 750, 2500, 8000, 25000, 100000, 500000, 2.5e6, 1e7, 4e7, 2.5e8, 4e9, 4e10, 2.5e11, 1e12 } -- za 6., 7., … 20. miejsce
-K.PED = 2.5 -- jak mocno szybkość ładuje szczęście: 1 = tylko od drogi; 2.5 = buty +10% ładują ×1.27, +33% ×2.04, +80% ×4.35 szybciej niż bez butów
+K.CENY_MIEJSC = { 250, 750, 2500, 8000, 25000, 100000, 500000, 2.5e6, 1e7, 4e7, 2.5e8, 2.5e10, 1.8e11, 8e12, 3e13 } -- za 6., 7., … 20. miejsce
+K.PED = 2.5 -- jak mocno szybkość ładuje szczęście: 1 = tylko od drogi; 2.5 = buty +10% ładują ×1.27, +33% ×2.04, +80% ×4.35, +110% ×6.39 szybciej niż bez butów
 K.PLECAK = 100 -- zwierzaki w plecaku; gdy brakuje miejsca, najsłabszy sprzedaje się sam
 K.NOTESY = 40 -- nieotwarte notatniki
 K.GRACZE = 6 -- tyle jest zagród

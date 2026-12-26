@@ -2,9 +2,11 @@
 # -*- coding: utf-8 -*-
 """Uruchamia poza Studio prawdziwe moduły gry (Katalog, Wzory, serwer) razem ze skryptem próby.
 
-python -B narzedzia/balans/uruchom.py symulacja [ile_ziaren = 60] [godziny = 24] [tempo]   # „tempo”: bez porównania stylów
-python -B narzedzia/balans/uruchom.py symulacja 60 24 proby   # ile daje trafianie w próby przy bramce
 python -B narzedzia/balans/uruchom.py testy
+python -B narzedzia/balans/uruchom.py symulacja [tempo] [ile_gier] [godziny]   # kiedy co wypada u rozsądnego gracza, od startu po ostatnią krainę
+python -B narzedzia/balans/uruchom.py symulacja style    # porównanie stylów gry (trening, bez butów, bez zagrody…)
+python -B narzedzia/balans/uruchom.py symulacja proby    # ile daje trafianie w próby przy bramce
+Każdy tryb sam bierze tyle gier i godzin, żeby skończyć w około minutę; całość ma limit 110 s.
 """
 import os, subprocess, sys, tempfile
 TU = os.path.dirname(os.path.abspath(__file__))

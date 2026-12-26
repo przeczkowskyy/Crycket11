@@ -2,22 +2,29 @@
 -- sprawdza, czy serwer nie przycina uczciwemu graczowi szczęścia.
 local K, W = require(RS.Crycket.Katalog), require(RS.Crycket.Wzory)
 local Stan, Akcje = require(SERWER.Stan), require(SERWER.Akcje)
-local ZIARNA, GODZIN = tonumber(ARG[1]) or 60, tonumber(ARG[2]) or 24
-local TYLKO = ARG[3] -- "tempo": bez porównania stylów gry; "proby": tylko porównanie, ile daje trafianie w próby przy bramce
+-- "tempo": kiedy co wypada w jednej grze; "style": porównanie stylów gry; "proby": ile daje trafianie w próby przy bramce
+local TYLKO, LICZBY = "tempo", {}
+for _, a in ARG do if tonumber(a) then table.insert(LICZBY, tonumber(a)) else TYLKO = a end end
+local ILE = assert(({ tempo = { 60, 42 }, style = { 15, 12 }, proby = { 12, 30 } })[TYLKO], "tryb: tempo, style albo proby") -- ile gier i godzin mieści się w minucie
+local ZIARNA, GODZIN = LICZBY[1] or ILE[1], LICZBY[2] or ILE[2]
 
 ---------------------------------------------------------------- założenia o graczu
 local STRZAL, KAPSULA, POWROT = 9, 10, 2 -- sekundy: animacja strzału, kapsuła (z podglad_kapsuly.py --test sceny: 9–12 s, w nich rzut bramkarza), ustawienie się do nowego biegu
-local PLAC_DO = { trawa = 80, pustynia = 205, candy = 330 } -- studów pieszo z placu (sklepy, trening, zagroda) na środek pasa; z LobbyDane.Z
+local PLAC_DO = { trawa = 80, pustynia = 205, candy = 330, ocean = 455, wulkan = 580, kosmos = 705 } -- studów pieszo z placu (sklepy, trening, zagroda) na środek pasa; z LobbyDane.Z
+local HOME = 2 -- sekundy: powrót na plac przyciskiem HOME, z każdego pasa tak samo
 local SKLEP, KARTA = 6, 3 -- sekundy: dojście do sklepu już na placu, jeden zakup
 local POCZATEK = 20 -- rozglądanie się po wejściu do gry
 local NOTES = 7 -- otwarcie notatnika
 local ZAPAS = 5 -- tyle zwierzaków trzyma w plecaku na nowe miejsca, słabsze sprzedaje
 -- ile razy na sekundę biegu obrońca wykopuje piłkę, zależnie od szybkości (1 = bez butów); średnia trzech rodzajów gracza z narzedzia/obroncy_test
-local SZYBKOSCI = { 1, 1.10, 1.21, 1.33, 1.47, 1.54, 1.62, 1.80 }
+local SZYBKOSCI = { 1, 1.10, 1.21, 1.33, 1.47, 1.54, 1.62, 1.80, 2.00, 2.30 }
 local RYZYKO = {
-	trawa = { 0.020, 0.003, 0.001, 0, 0, 0, 0, 0 },
-	pustynia = { 0.028, 0.028, 0.017, 0.015, 0.004, 0.001, 0, 0 },
-	candy = { 0.062, 0.062, 0.062, 0.045, 0.031, 0.025, 0.017, 0.011 },
+	trawa = { 0.020, 0.003, 0.001, 0, 0, 0, 0, 0, 0, 0 },
+	pustynia = { 0.028, 0.028, 0.017, 0.015, 0.004, 0.001, 0, 0, 0, 0 },
+	candy = { 0.062, 0.062, 0.062, 0.045, 0.031, 0.025, 0.017, 0.011, 0.006, 0.001 },
+	ocean = { 0.070, 0.065, 0.060, 0.045, 0.030, 0.026, 0.022, 0.017, 0.010, 0.008 },
+	wulkan = { 0.075, 0.070, 0.065, 0.050, 0.038, 0.032, 0.026, 0.018, 0.012, 0.010 },
+	kosmos = { 0.075, 0.070, 0.065, 0.050, 0.035, 0.030, 0.025, 0.021, 0.019, 0.010 },
 }
 local function ryzyko(strefa, r)
 	local l = RYZYKO[strefa]
@@ -26,7 +33,7 @@ local function ryzyko(strefa, r)
 	end
 	return l[#l]
 end
-local POTKNIECIE = 1.15 -- wybicia i omijanie wydłużają bieg
+local POTKNIECIE = { trawa = 1.15, pustynia = 1.15, candy = 1.15, ocean = 1.2, wulkan = 1.25, kosmos = 1.3 } -- wybicia i omijanie wydłużają bieg
 
 local function godzina(t) return if t < 5400 then string.format("%.1f min", t / 60) else string.format("%.1f h", t / 3600) end
 local function mediana(l, q)
@@ -42,9 +49,10 @@ local function gra(ziarno, styl, koniec)
 	local g = Stan.nowy(los)
 	local s = g.stan
 	local t = 0
-	local kiedy, zakupy, wykres = {}, {}, {}
+	local kiedy, zakupy, wykres, nowosci = {}, {}, {}, {} -- nowosci: chwile, w których stało się coś pierwszy raz: nowe buty, bramka, miejsce, pokonany bramkarz, lepszy skill, nowy gatunek, pierwszy MYTHIC w krainie
 	local treningu, biegu, przyciete, zarobione, wStrefie = 0, 0, 0, 0, nil
 	local nastWykres = 60
+	local gole = {}
 	-- za ile minut dochodu jest najtańsza rzecz, która coś daje (notatnik: gdy ma choć 3% na lepszy skill)
 	local function najblizej()
 		local naj = math.huge
@@ -70,14 +78,18 @@ local function gra(ziarno, styl, koniec)
 			nastWykres += 60
 		end
 	end
-	local function raz(co) if not kiedy[co] then kiedy[co] = t end end
+	local function raz(co)
+		if kiedy[co] then return end
+		kiedy[co] = t
+		table.insert(nowosci, t)
+	end
 	local function akcja(...)
 		table.clear(g.tempo) -- symulacja skacze w czasie, tempo sprawdzają testy
 		return Akcje.wykonaj(g, t, ...)
 	end
 	local function idz(strefa) -- nil: na plac
 		if strefa == wStrefie then return end
-		mija(math.abs((PLAC_DO[strefa] or 0) - (PLAC_DO[wStrefie] or 0)) / W.szybkosc(s))
+		mija(if strefa then math.abs(PLAC_DO[strefa] - (PLAC_DO[wStrefie] or 0)) / W.szybkosc(s) else HOME)
 		wStrefie = strefa
 		akcja("strefa", strefa)
 	end
@@ -120,7 +132,7 @@ local function gra(ziarno, styl, koniec)
 		local v = W.szybkosc(s)
 		local ulamek = styl.ulamek or 1
 		while true do
-			local pelny = x.droga * ulamek / W.ladowanie(v) * POTKNIECIE
+			local pelny = x.droga * ulamek / W.ladowanie(v) * POTKNIECIE[x.id]
 			if los:NextNumber() < 1 - math.exp(-ryzyko(x.id, v / K.GRACZ.szybkosc) * pelny) then
 				mija(pelny * (0.3 + 0.7 * los:NextNumber()) + 1.5) -- wykopana: od początku strefy
 			else
@@ -136,6 +148,9 @@ local function gra(ziarno, styl, koniec)
 		if w.gol then
 			mija(KAPSULA)
 			raz("gol " .. x.id)
+			raz(w.pet.id)
+			if W.klasa(w.pet.id, w.pet.wariant, w.pet.rozmiar) == 6 then raz("MYTHIC " .. x.id) end
+			gole[x.id] = (gole[x.id] or 0) + 1
 			if #s.plecak > 0 then
 				akcja("zagroda", "najlepsze") -- plecak jest potem od najlepszego
 				while #s.plecak > ZAPAS do akcja("zagroda", "sprzedaj", s.plecak[#s.plecak].uid) end
@@ -187,15 +202,18 @@ local function gra(ziarno, styl, koniec)
 			local ok, w
 			if c[1] == "zagroda" then ok, w = akcja("zagroda", "powieksz") else ok, w = akcja("kup", c[1], c[2].id) end
 			assert(ok, w)
-			raz(c[2].id)
-			raz(c[1])
-			table.insert(zakupy, { t = t, id = c[2].id })
+			if c[1] == "notatniki" then kiedy[c[2].id] = kiedy[c[2].id] or t else raz(c[2].id) end -- notatnik kupuje się wiele razy: nowością jest dopiero skill
+			kiedy[c[1]] = kiedy[c[1]] or t
+			table.insert(zakupy, { t = t, id = c[2].id, notes = c[1] == "notatniki" })
 			if c[1] == "notatniki" then
 				otwarte += 1
 				mija(NOTES)
 				local _, wynik = akcja("otworzNotatnik", 1)
-				raz("skill " .. wynik.skill)
-				if K.wg.SKILLE[wynik.skill].nr > K.wg.SKILLE[s.skill].nr then akcja("zaloz", "skille", wynik.skill) end
+				kiedy["skill " .. wynik.skill] = kiedy["skill " .. wynik.skill] or t
+				if K.wg.SKILLE[wynik.skill].nr > K.wg.SKILLE[s.skill].nr then
+					raz("założony " .. wynik.skill)
+					akcja("zaloz", "skille", wynik.skill)
+				end
 			end
 		end
 	end
@@ -215,7 +233,7 @@ local function gra(ziarno, styl, koniec)
 			if styl.trening >= 1 and kiedy["gol trawa"] then trenuj(40) else bieg() end
 		end
 	end
-	return { kiedy = kiedy, zakupy = zakupy, wykres = wykres, przyciete = przyciete, stan = s }
+	return { kiedy = kiedy, zakupy = zakupy, wykres = wykres, przyciete = przyciete, stan = s, nowosci = nowosci, gole = gole }
 end
 
 local function wiele(styl, koniec, ziarna)
@@ -231,13 +249,13 @@ end
 
 ---------------------------------------------------------------- próby przy bramce: ile szybciej dochodzi do stref ten, kto trafia
 if TYLKO == "proby" then
-	print(string.format("PRÓBY PRZY BRAMCE: %d gier po %d h (mediany)\n%-30s %-12s %-12s %-12s %-12s %-12s siła po 10 min / 30 min / 1 h / 2 h", ZIARNA, GODZIN, "", "gol trawa", "bramka05", "gol pustynia", "bramka07", "gol candy"))
+	print(string.format("PRÓBY PRZY BRAMCE: %d gier po %d h (mediany)\n%-30s %-12s %-12s %-12s %-12s %-12s siła po 10 min / 30 min / 1 h / 2 h", ZIARNA, GODZIN, "", "gol pustynia", "gol candy", "gol ocean", "gol wulkan", "gol kosmos"))
 	for _, tr in { 0.4, 0.6 } do
 		local baza
 		for _, x in { { "nie klika", nil }, { "trafia co drugą", 0.5 }, { "trafia zawsze", 1 } } do
 			local r = wiele({ trening = tr, proby = x[2] }, GODZIN * 3600)
 			local w, czasy = {}, {}
-			for i, co in { "gol trawa", "bramka05", "gol pustynia", "bramka07", "gol candy" } do
+			for i, co in { "gol pustynia", "gol candy", "gol ocean", "gol wulkan", "gol kosmos" } do
 				czasy[i] = kiedy(r, co)
 				w[i] = string.format("%-12s", if czasy[i] then godzina(czasy[i]) else "nikt")
 			end
@@ -249,7 +267,7 @@ if TYLKO == "proby" then
 				table.insert(sily, require(RS.Crycket.Liczby).skrot(mediana(l)))
 			end
 			local skrocone = {}
-			for _, i in { 1, 3, 5 } do table.insert(skrocone, if czasy[i] and baza[i] then string.format("%.0f%%", (1 - czasy[i] / baza[i]) * 100) else "?") end
+			for i = 1, 5 do table.insert(skrocone, if czasy[i] and baza[i] then string.format("%.0f%%", (1 - czasy[i] / baza[i]) * 100) else "?") end
 			print(string.format("trening %2.0f%%, %-17s %s %s   krócej o %s", tr * 100, x[1], table.concat(w, " "), table.concat(sily, " / "), table.concat(skrocone, " / ")))
 		end
 	end
@@ -257,58 +275,98 @@ if TYLKO == "proby" then
 end
 
 ---------------------------------------------------------------- tempo
-local DOBRY = { trening = 0.4 }
-local gry = wiele(DOBRY, GODZIN * 3600)
-print(string.format("TEMPO: %d gier po %d h, trening %d%% czasu, póki siła jest potrzebna\n", ZIARNA, GODZIN, DOBRY.trening * 100))
-print("co                     co dziesiąty    mediana      najwolniejsi 10%   ilu")
-local lista = { "gol trawa", "buty", "bramka02", "notatniki", "gol pustynia", "gol candy" }
-for _, x in K.BUTY do table.insert(lista, x.id) end
-for _, x in K.BRAMKI do if x.cena > 0 and x.id ~= "bramka02" then table.insert(lista, x.id) end end
-for _, x in K.NOTATNIKI do table.insert(lista, x.id) end
-for i = K.MIEJSCA + 1, K.MIEJSCA_MAKS do table.insert(lista, "miejsce " .. i) end
-for _, x in K.SKILLE do if not x.zawsze then table.insert(lista, "skill " .. x.id) end end
-for _, co in lista do
-	local m, ile = kiedy(gry, co)
-	if m then print(string.format("%-22s %-15s %-12s %-18s %d", co, godzina(kiedy(gry, co, 0.1)), godzina(m), godzina(kiedy(gry, co, 0.9)), ile)) else print(co, "nikt") end
-end
-
-print("\nminuta   siła        monety/s    strefa     (mediany; strefa z pierwszej gry)   ostatni zakup w pierwszej grze")
-for _, m in { 1, 2, 3, 5, 8, 12, 20, 30, 45, 60, 90, 120, 150, 180, 240, 300, 420, 600, 720, 960, 1200, 1440 } do
-	if m <= GODZIN * 60 then
-		local sila, dochod = {}, {}
-		for i, r in gry do sila[i], dochod[i] = r.wykres[m].sila, r.wykres[m].dochod end
-		local ost = "-"
-		for _, z in gry[1].zakupy do if z.t <= m * 60 then ost = z.id end end
-		print(string.format("%-8d %-11s %-11s %-10s %-34s %s", m, require(RS.Crycket.Liczby).skrot(mediana(sila)), require(RS.Crycket.Liczby).skrot(mediana(dochod)), gry[1].wykres[m].strefa, "", ost))
+if TYLKO == "tempo" then
+	local skrot = require(RS.Crycket.Liczby).skrot
+	local DOBRY = { trening = 0.4 }
+	local gry = wiele(DOBRY, GODZIN * 3600)
+	print(string.format("TEMPO: %d gier po %d h, trening %d%% czasu, póki siła jest potrzebna\n", ZIARNA, GODZIN, DOBRY.trening * 100))
+	local function wiersz(co, nazwa)
+		local m, ile = kiedy(gry, co)
+		return if m then string.format("%-34s %-11s %-11s %-11s %3d%%", nazwa or co, godzina(kiedy(gry, co, 0.1)), godzina(m), godzina(kiedy(gry, co, 0.9)), 100 * ile / ZIARNA) else string.format("%-34s nikt", nazwa or co), m or math.huge
 	end
-end
-
-print("\nza ile minut stać go na najtańszą użyteczną rzecz (mediana / 90% chwil), i ile rzeczy kupuje w tym czasie jedna gra")
-for _, okno in { { 2, 10 }, { 10, 30 }, { 30, 60 }, { 60, 120 }, { 120, 180 }, { 180, 300 }, { 300, 420 }, { 420, 600 }, { 600, 960 }, { 960, 1440 } } do
-	if okno[2] <= GODZIN * 60 then
-		local czeka, n = {}, 0
-		for _, r in gry do
-			for m = okno[1], okno[2] do table.insert(czeka, r.wykres[m].czeka) end
-			for _, z in r.zakupy do if z.t >= okno[1] * 60 and z.t < okno[2] * 60 then n += 1 end end
+	local function tabela(tytul, l)
+		local w = {}
+		for i, x in l do
+			local tekst, m = wiersz(x[1], x[2])
+			w[i] = { tekst, m, i }
 		end
-		print(string.format("%4d–%-4d min  %5.1f / %5.1f min   zakupów: %.1f", okno[1], okno[2], mediana(czeka), mediana(czeka, 0.9), n / #gry))
+		table.sort(w, function(a, b) return if a[2] ~= b[2] then a[2] < b[2] else a[3] < b[3] end)
+		print(string.format("%-34s %-11s %-11s %-11s ilu graczy", tytul, "najszybsi", "mediana", "najwolniejsi"))
+		for _, x in w do print(x[1]) end
+		print("")
 	end
+	local rzeczy, reszta = {}, {}
+	for _, x in K.STREFY do table.insert(rzeczy, { "gol " .. x.id, "== " .. x.bramkarz .. " " .. skrot(x.sila) }) end
+	for _, x in K.BUTY do table.insert(rzeczy, { x.id, x.id .. "  " .. skrot(x.cena) }) end
+	for _, x in K.BRAMKI do if x.cena > 0 then table.insert(rzeczy, { x.id, x.id .. "  " .. skrot(x.cena) }) end end
+	for i = K.MIEJSCA + 1, K.MIEJSCA_MAKS do table.insert(rzeczy, { "miejsce " .. i, "miejsce " .. i .. "  " .. skrot(W.cenaMiejsca(i - 1)) }) end
+	for _, x in K.NOTATNIKI do table.insert(rzeczy, { x.id, "pierwszy " .. x.id .. "  " .. skrot(x.cena) }) end
+	tabela("rzeczy i bramkarze", rzeczy)
+	for _, x in K.SKILLE do if not x.zawsze then table.insert(reszta, { "skill " .. x.id }) end end
+	for _, x in K.PETY do table.insert(reszta, { x.id, "zwierzak " .. x.id .. " (" .. x.strefa .. ", " .. x.rzadkosc .. ")" }) end
+	for _, x in K.STREFY do table.insert(reszta, { "MYTHIC " .. x.id, "pierwszy orb MYTHIC: " .. x.id }) end
+	tabela("skille i zwierzaki", reszta)
+
+	print("minuta   siła        monety/s    strefa     (mediany; strefa z pierwszej gry)   skill w pierwszej grze")
+	for _, m in { 1, 2, 3, 5, 8, 12, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 300, 360, 420, 540, 660, 780, 960, 1140, 1320, 1500, 1800, 2100, 2400 } do
+		if m <= GODZIN * 60 then
+			local sila, dochod = {}, {}
+			for i, r in gry do sila[i], dochod[i] = r.wykres[m].sila, r.wykres[m].dochod end
+			print(string.format("%-8d %-11s %-11s %-10s %-24s %s", m, skrot(mediana(sila)), skrot(mediana(dochod)), gry[1].wykres[m].strefa, "", gry[1].wykres[m].skill))
+		end
+	end
+
+	print("\nprzerwy między nowościami (nowe buty, bramka, miejsce, bramkarz, lepszy skill, nowy gatunek, pierwszy MYTHIC w krainie) i ile minut dochodu kosztuje najbliższa użyteczna rzecz")
+	print("okno            nowości    przerwa: mediana / 90% / najdłuższa (mediana gier)    do następnego zakupu: mediana / 90%    notatników w jednej grze")
+	for _, okno in { { 2, 10 }, { 10, 30 }, { 30, 60 }, { 60, 150 }, { 150, 210 }, { 210, 360 }, { 360, 540 }, { 540, 780 }, { 780, 1080 }, { 1080, 1320 }, { 1320, 1800 }, { 1800, 2400 } } do
+		if okno[2] <= GODZIN * 60 then
+			local czeka, przerwy, najdl, notes, ile = {}, {}, {}, 0, 0
+			for _, r in gry do
+				for m = okno[1], okno[2] do table.insert(czeka, r.wykres[m].czeka) end
+				for _, z in r.zakupy do if z.notes and z.t >= okno[1] * 60 and z.t < okno[2] * 60 then notes += 1 end end
+				local od, naj = okno[1] * 60, 0
+				for _, x in r.nowosci do
+					if x >= okno[1] * 60 and x < okno[2] * 60 then
+						ile += 1
+						table.insert(przerwy, (x - od) / 60)
+						naj, od = math.max(naj, x - od), x
+					end
+				end
+				table.insert(najdl, math.max(naj, okno[2] * 60 - od) / 60)
+			end
+			print(string.format("%4d–%-4d min   %5.1f     %5.1f / %5.1f / %5.1f min %30.1f / %5.1f min %22.1f", okno[1], okno[2], ile / #gry, mediana(przerwy) or 0, mediana(przerwy, 0.9) or 0, mediana(najdl), mediana(czeka), mediana(czeka, 0.9), notes / #gry))
+		end
+	end
+	local prz, gole = 0, {}
+	for _, r in gry do prz += r.przyciete end
+	for i, x in K.STREFY do
+		local l = {}
+		for j, r in gry do l[j] = r.gole[x.id] or 0 end
+		gole[i] = x.id .. " " .. mediana(l)
+	end
+	print("\ngole w jednej grze (mediana): " .. table.concat(gole, ", "))
+	print("strzały, którym serwer niesłusznie obciął szczęście: " .. prz)
+	return
 end
-local prz = 0
-for _, r in gry do prz += r.przyciete end
-print("\nstrzały, którym serwer niesłusznie obciął szczęście: " .. prz)
-if TYLKO == "tempo" then return end
 
 ---------------------------------------------------------------- style gry
-print("\nSTYL GRY (mediana; ilu z " .. math.ceil(ZIARNA / 2) .. " zdążyło w 5 h)                pustynia            candy               zarobione w 1 h / 3 h / 5 h")
+local ILE_H = math.min(GODZIN, 12)
+print(string.format("STYL GRY (mediana; ilu z %d zdążyło w %d h)", ZIARNA, ILE_H))
+print(string.format("%-56s %-17s %-17s %-17s %-17s zarobione w 1 h / 3 h / 6 h / %d h", "", "pustynia", "candy", "ocean", "wulkan", ILE_H))
 local function styl(nazwa, x)
-	local r = wiele(x, 5 * 3600, math.ceil(ZIARNA / 2))
-	local a, na = kiedy(r, "gol pustynia")
-	local b, nb = kiedy(r, "gol candy")
-	local d1, d3, d5 = {}, {}, {}
-	for i, q in r do d1[i], d3[i], d5[i] = q.wykres[60].zarobione, q.wykres[180].zarobione, q.wykres[299].zarobione end
-	local function f(m, n) return if m then godzina(m) .. " (" .. n .. ")" else "nikt" end
-	print(string.format("%-62s %-19s %-19s %s / %s / %s", nazwa, f(a, na), f(b, nb), require(RS.Crycket.Liczby).skrot(mediana(d1)), require(RS.Crycket.Liczby).skrot(mediana(d3)), require(RS.Crycket.Liczby).skrot(mediana(d5))))
+	local r = wiele(x, ILE_H * 3600)
+	local w = {}
+	for i, strefa in { "pustynia", "candy", "ocean", "wulkan" } do
+		local m, n = kiedy(r, "gol " .. strefa)
+		w[i] = string.format("%-17s", if m then godzina(m) .. " (" .. n .. ")" else "nikt")
+	end
+	local zar = {}
+	for i, h in { 1, 3, 6, ILE_H } do
+		local l = {}
+		for j, q in r do l[j] = q.wykres[h * 60 - 1].zarobione end
+		zar[i] = require(RS.Crycket.Liczby).skrot(mediana(l))
+	end
+	print(string.format("%-56s %s %s", nazwa, table.concat(w, " "), table.concat(zar, " / ")))
 end
 styl("samo boisko (trening tylko do pierwszego bramkarza)", { trening = 0 })
 for _, f in { 0.2, 0.4, 0.6, 0.8 } do styl("trening " .. f * 100 .. "%", { trening = f }) end
@@ -316,5 +374,4 @@ styl("samo stanie i kopanie po pierwszym golu", { trening = 1 })
 styl("trening 40%, nigdy nie kupuje butów", { trening = 0.4, buty = false })
 styl("trening 40%, nigdy nie powiększa zagrody", { trening = 0.4, zagroda = false })
 for _, u in { 0, 0.25, 0.5, 0.75 } do styl("trening 40%, strzela przy " .. u * 100 .. "% szczęścia", { trening = 0.4, ulamek = u }) end
-styl("trening 40%, zostaje na trawie", { trening = 0.4, strefa = "trawa" })
-styl("trening 40%, zostaje na pustyni", { trening = 0.4, strefa = "pustynia" })
+for _, x in { { "trawa", "trawie" }, { "pustynia", "pustyni" }, { "candy", "candy" }, { "ocean", "oceanie" } } do styl("trening 40%, zostaje na " .. x[2], { trening = 0.4, strefa = x[1] }) end

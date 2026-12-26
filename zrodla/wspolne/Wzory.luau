@@ -4,7 +4,8 @@
 -- SZCZĘŚCIE (S = szczęście nabite na boisku × szczęście skilla)
 --   Zwierzak: losujemy od najrzadszego. Zwierzak „1 in N” wypada z szansą S/N (najwyżej 1); gdy nie wypadnie żaden rzadszy, zostaje najzwyklejszy.
 --             Szczęście ×10 daje więc legendę dziesięć razy częściej.
---   Wariant i wielkość: tak samo, ale działa tylko S^WYKLADNIK (K.LOSOWANIE), czyli dużo słabiej: przy ×100 kilka razy częściej, nie sto.
+--   Wariant i wielkość: tak samo, ale działa tylko S^WYKLADNIK (K.LOSOWANIE), czyli dużo słabiej: przy ×60 ok. ośmiu razy częściej, nie sześćdziesiąt.
+--   Powyżej K.LOSOWANIE.od rośnie jeszcze wolniej (wykładnik `dalej`): inaczej w dalekich krainach, gdzie szczęście idzie w tysiące, każdy zwierzak byłby złoty i ogromny, a orb MYTHIC zwyczajny.
 -- POKAZYWANA SZANSA „1 in N” jest zawsze BAZOWA: szansa na taki rodzaj, wariant i wielkość razem przy szczęściu ×1, zaokrąglona do najbliższej całkowitej (jedenNa).
 --   Ten sam zwierzak ma więc zawsze ten sam napis, można go porównać z cudzym, a większe szczęście widać po tym, że wypadają większe liczby.
 --   Szansę przy konkretnym szczęściu daje ten sam wzór z czwartym argumentem.
@@ -92,8 +93,12 @@ for _, s in K.STREFY do petyStrefy[s.id] = {} end
 for _, p in K.PETY do table.insert(petyStrefy[p.strefa], p) end
 for _, l in petyStrefy do table.sort(l, function(a, b) return a.szansa < b.szansa end) end
 
-local function szWariantu(szczescie) return max(1, szczescie) ^ K.LOSOWANIE.wariant end
-local function szRozmiaru(szczescie) return max(1, szczescie) ^ K.LOSOWANIE.rozmiar end
+local function szDodatku(szczescie, wykladnik) -- ciągłe i zawsze rosnące
+	local s, od = max(1, szczescie), K.LOSOWANIE.od
+	return min(s, od) ^ wykladnik * max(1, s / od) ^ K.LOSOWANIE.dalej
+end
+local function szWariantu(szczescie) return szDodatku(szczescie, K.LOSOWANIE.wariant) end
+local function szRozmiaru(szczescie) return szDodatku(szczescie, K.LOSOWANIE.rozmiar) end
 
 -- { { id, p } } od najzwyklejszego: prawdziwe szanse zwierzaków strefy przy danym szczęściu (do okna z szansami)
 function W.szanseStrefy(strefa, szczescie)
@@ -124,16 +129,15 @@ function W.szansa(id, wariant, rozmiar, szczescie)
 end
 -- Zawsze liczba całkowita, także ze skrótem (Paweł 25.12): 12 345 → 12K, 1 234 567 → 1235K, 84 990 000 → 85M.
 -- Mniej niż 2 to „1 in ?”: tylko w czasie losowania, zanim liczba ruszy. Zwierzak ani skill nigdy tak nie wygląda, bo nic w grze nie jest pewne (pilnują tego testy).
-local LITERY = { [0] = "", "K", "M", "B", "T" }
 function W.napisSzansy(n)
 	n = floor(n + 0.5)
 	if n < 2 then return "1 in ?" end
 	local v, i = n, 0
-	while v >= Liczby.PROG and i < #LITERY do -- ten sam próg co w Liczby.skrot, tylko bez ułamków
+	while v >= Liczby.PROG and i < #Liczby.LITERY do -- ten sam próg i litery co w Liczby.skrot, tylko bez ułamków
 		i += 1
 		v = floor(n / 1000 ^ i + 0.5)
 	end
-	return "1 in " .. tostring(v) .. LITERY[i]
+	return string.format("1 in %d%s", v, Liczby.LITERY[i] or "")
 end
 
 -- klasa całego zwierzaka 1–6 (nr z K.RZADKOSCI). Od niej zależy barwa orbu z kapsuły. Liczy się z tego samego N, które gracz widzi w napisie „1 in N”:

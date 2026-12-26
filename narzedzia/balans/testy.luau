@@ -1,5 +1,5 @@
 -- Testy losowania, akcji serwera i zapisu na prawdziwych modułach gry. Kończy się błędem, gdy coś nie przechodzi.
-local K, W = require(RS.Crycket.Katalog), require(RS.Crycket.Wzory)
+local K, W, L = require(RS.Crycket.Katalog), require(RS.Crycket.Wzory), require(RS.Crycket.Liczby)
 local Stan, Akcje, Zapis, Publiczne = require(SERWER.Stan), require(SERWER.Akcje), require(SERWER.Zapis), require(SERWER.Publiczne)
 local dobrze, zle = 0, 0
 local function spr(tak, co, ...)
@@ -15,9 +15,9 @@ local function zgodne(ile, p, n, co)
 	local odch = math.sqrt(n * p * (1 - p))
 	spr(math.abs(ile - n * p) <= 4.5 * odch + 1, co, "wypadło", ile, "oczekiwane", n * p)
 end
-local N = 200000
+local N = 100000
 print("strefa / szczęście: wypadło w " .. N .. " losowaniach | teoria")
-for _, p in { { "trawa", 1 }, { "trawa", 3 }, { "pustynia", 18 }, { "candy", 120 } } do
+for _, p in { { "trawa", 1 }, { "trawa", 3 }, { "pustynia", 18 }, { "candy", 120 }, { "ocean", 240 }, { "wulkan", 640 }, { "kosmos", 3000 } } do
 	local strefa, S = p[1], p[2]
 	local los = losowe(1000 + S)
 	local ile, war, roz, razem = {}, {}, {}, {}
@@ -51,8 +51,8 @@ end
 -- N z napisu „1 in N”: liczba całkowita, najbliższa prawdziwej, i nigdy „1 in 1”, bo nic w grze nie jest pewne
 local function uczciwe(n, p, co)
 	spr(p > 0 and p < 1 - 1e-9 and n % 1 == 0 and n >= 2 and (math.abs(n - 1 / p) <= 0.5 + 1e-9 or n == 2 and 1 / p < 2), co, "1 in " .. n, "prawdziwa", 1 / p)
-	local cyfry, litera = W.napisSzansy(n):match("^1 in (%d+)([KMBT]?)$") -- bez przecinka, najwyżej cztery cyfry; skrót myli się najwyżej o 5%
-	local z = cyfry and tonumber(cyfry) * 1000 ^ ((("KMBT"):find(litera ~= "" and litera or "-", 1, true)) or 0)
+	local cyfry, litera = W.napisSzansy(n):match("^1 in (%d+)(%a*)$") -- bez przecinka, najwyżej cztery cyfry; skrót myli się najwyżej o 5%
+	local z = cyfry and tonumber(cyfry) * 1000 ^ (table.find(L.LITERY, litera) or 0)
 	spr(cyfry ~= nil and #cyfry <= 4 and math.abs(z - n) <= 0.05 * n, co .. ": napis", W.napisSzansy(n), n)
 end
 for _, n in K.NOTATNIKI do
@@ -69,17 +69,78 @@ for _, n in K.NOTATNIKI do
 		uczciwe(W.szansaSkilla(n.id, id), w / suma, "szansaSkilla " .. n.id .. " " .. id)
 		blisko(math.floor(w * 100 + 0.5) / 100, w, "procent w sklepie pokazany dokładnie: " .. n.id .. " " .. id) -- lista szans ma dwa miejsca po przecinku
 	end
+	-- nagroda warta emocji: najlepszy skill notatnika jest rzadki i ma co najmniej półtora raza tyle szczęścia co następny (notes3: od Frost Comet niewiele słabszy jest Inkborn Dragon, też rzadki)
+	local l = {}
+	for id in n.szanse do table.insert(l, K.wg.SKILLE[id]) end
+	table.sort(l, function(a, b) return a.nr > b.nr end)
+	spr(#l >= 3 and #l <= 5, n.id .. ": tyle skilli, ile mieści karta", #l)
+	spr(n.szanse[l[1].id] <= 10 and (l[1].szczescie >= 1.5 * l[2].szczescie or n.szanse[l[1].id] + n.szanse[l[2].id] <= 5), n.id .. ": rzadka nagroda dużo lepsza od reszty", l[1].id, l[2].id)
+	if n.tier > 3 then -- nowy strzał cieszy także po Inkborn Dragon, a z notatnika na notatnik jest coraz lepiej
+		for _, s in l do spr(s.nr > K.wg.SKILLE.smok.nr, n.id .. " daje tylko lepsze od smoka", s.id) end
+	end
+end
+local function sredniSkill(n) -- średnie szczęście z jednego notatnika
+	local s = 0
+	for id, w in n.szanse do s += w / 100 * K.wg.SKILLE[id].szczescie end
+	return s
+end
+for i = 2, #K.NOTATNIKI do spr(sredniSkill(K.NOTATNIKI[i]) > 1.2 * sredniSkill(K.NOTATNIKI[i - 1]), K.NOTATNIKI[i].id .. " jest wyraźnie lepszy od poprzedniego", sredniSkill(K.NOTATNIKI[i])) end
+for _, s in K.SKILLE do -- każdy skill da się skądś zdobyć
+	local gdzie = s.zawsze
+	for _, n in K.NOTATNIKI do gdzie = gdzie or (n.szanse[s.id] or 0) > 0 end
+	spr(gdzie, s.id .. " jest w jakimś notatniku")
 end
 -- napis to zawsze szansa bazowa
 for _, p in K.PETY do
 	local z = W.losujZwierzaka(p.strefa, 500, losowe(p.nr))
 	rowne(z.szansa, W.szansa(z.id, z.wariant, z.rozmiar, 1), "szansa bazowa")
 end
-for _, p in K.PETY do for _, w in K.WARIANTY do for _, r in K.ROZMIARY do for _, S in { 1, 3, 18, 120 } do
+for _, p in K.PETY do for _, w in K.WARIANTY do for _, r in K.ROZMIARY do for _, S in { 1, 3, 18, 120, 3000 } do
 	local q = W.prawdopodobienstwo(p.id, w.id, r.id, S)
 	if S == 1 or q > 0 then uczciwe(W.szansa(p.id, w.id, r.id, S), q, p.id .. "/" .. w.id .. "/" .. r.id .. " ×" .. S) end -- duże szczęście wyklucza najzwyklejsze
 end end end end
-for n, napis in { [0] = "1 in ?", [1] = "1 in ?", [1.4] = "1 in ?", [1.6] = "1 in 2", [2.2] = "1 in 2", [2.5] = "1 in 3", [9.4] = "1 in 9", [37] = "1 in 37", [9999] = "1 in 9999", [10000] = "1 in 10K", [12345] = "1 in 12K", [1234567] = "1 in 1235K", [9999600] = "1 in 10M", [84990000] = "1 in 85M", [1e15] = "1 in 1000T" } do rowne(W.napisSzansy(n), napis, "napis") end
+for n, napis in { [0] = "1 in ?", [1] = "1 in ?", [1.4] = "1 in ?", [1.6] = "1 in 2", [2.2] = "1 in 2", [2.5] = "1 in 3", [9.4] = "1 in 9", [37] = "1 in 37", [9999] = "1 in 9999", [10000] = "1 in 10K", [12345] = "1 in 12K", [1234567] = "1 in 1235K", [9999600] = "1 in 10M", [84990000] = "1 in 85M", [1e15] = "1 in 1000T", [1.2e16] = "1 in 12Qa", [1e19] = "1 in 10Qi" } do rowne(W.napisSzansy(n), napis, "napis") end
+
+-- wariant i wielkość: im większe szczęście, tym lepiej, bez skoku na progu K.LOSOWANIE.od i bez przesady w dalekich krainach
+do
+	local od = K.LOSOWANIE.od
+	local function co(S, wariant, rozmiar) -- szansa na co najmniej taki wariant albo wielkość
+		local s = 0
+		for _, z in W.szanseStrefy("kosmos", S) do for i, w in K.WARIANTY do for j, r in K.ROZMIARY do if (wariant and i >= wariant) or (rozmiar and j >= rozmiar) then s += W.prawdopodobienstwo(z.id, w.id, r.id, S) end end end end
+		return s
+	end
+	for _, x in { { 4, nil }, { 3, nil }, { nil, 5 }, { nil, 4 } } do
+		local p = 0
+		for _, S in { 1, 2, 5, 12, 30, od, od * 1.01, 120, 300, 1000, 3000 } do
+			local q = co(S, x[1], x[2])
+			spr(q > p, "więcej szczęścia, lepszy dodatek", S, q, p)
+			p = q
+		end
+		spr(math.abs(co(od * 1.0001, x[1], x[2]) / co(od, x[1], x[2]) - 1) < 1e-3, "bez skoku na progu")
+	end
+	spr(co(3000, 4) < 0.03 and co(3000, nil, 5) < 0.03, "nawet przy szczęściu ×3000 diament i kolos są rzadkie", co(3000, 4), co(3000, nil, 5))
+end
+
+---------------------------------------------------------------- skróty dużych liczb
+for _, p in { { 0, "0" }, { 9999, "9999" }, { 10000, "10K" }, { 10959, "10.95K" }, { 999999, "999.9K" }, { 1e6, "1M" }, { 999999999, "999.9M" }, { 2.5e10, "25B" }, { 9e14, "900T" }, { 999.99e12, "999.9T" }, { 1e15, "1Qa" }, { 1.2345e16, "12.34Qa" },
+	{ 9.9999e17, "999.9Qa" }, { 1e18, "1Qi" }, { 1e21, "1000Qi" }, { -2.5e15, "-2.5Qa" }, { 0 / 0, "0" } } do rowne(L.skrot(p[1]), p[2], "skrót") end
+do
+	local los, dl, poprz = losowe(9), 0, 0
+	for i = 1, 40000 do
+		local n = math.floor(10 ^ (i / 40000 * 18))
+		local t = L.skrot(n)
+		local c, litera = t:match("^([%d.]+)(%a*)$")
+		local z = c and tonumber(c) * 1000 ^ (table.find(L.LITERY, litera) or 0)
+		spr(c ~= nil and #c:gsub("%.", "") <= 4 and z <= n * (1 + 1e-9) and z >= n * 0.999 and z >= poprz * (1 - 1e-9), "skrót nie pokazuje więcej, niż jest, i rośnie razem z liczbą", n, t)
+		dl, poprz = math.max(dl, #t), z
+	end
+	rowne(dl, 7, "najdłuższy skrót: 12.34Qa") -- tyle znaków musi zmieścić każde miejsce z monetami
+end
+-- co stoi w sklepach, nad bramkarzem i nad zwierzakiem, ma jedną literę; dwuliterowe Qa i Qi mogą się pojawić tylko w portfelu, w łącznym dochodzie i w cenie sprzedaży
+for _, gr in { K.BUTY, K.BRAMKI, K.NOTATNIKI } do for _, x in gr do spr(x.cena < 1e15, "cena bez Qa: " .. x.id) end end
+for _, x in K.CENY_MIEJSC do spr(x < 1e15, "cena miejsca bez Qa") end
+for _, x in K.STREFY do spr(x.sila < 1e15, "siła bramkarza bez Qa") end
+for _, x in K.PETY do spr(W.dochod(x.id, "diamond", "colossal") < 1e15, "dochód zwierzaka bez Qa: " .. x.id) end
 
 ---------------------------------------------------------------- katalog: porządek liczb
 local function rosnie(lista, pole) for i = 2, #lista do spr(lista[i][pole] > lista[i - 1][pole], lista[i].id .. "." .. pole .. " rośnie") end end
@@ -97,7 +158,7 @@ rowne(W.cenaMiejsca(K.MIEJSCA_MAKS), nil, "więcej się nie da")
 blisko(W.ladowanie(17), 17, "bez butów: tyle, ile przebiegł")
 blisko(W.ladowanie(8), 8, "wolny chód: tyle, ile przeszedł") -- bez kary
 for _, x in { 0, -5, 0 / 0 } do rowne(W.ladowanie(x), 0, "ładowanie z " .. tostring(x)) end
-print("\nsekundy biegu do pełnego szczęścia (trawa / pustynia / candy)")
+print("\nsekundy biegu do pełnego szczęścia (trawa / pustynia / candy / ocean / wulkan / kosmos)")
 local poprz
 for i = 0, #K.BUTY do
 	local b = K.BUTY[i]
@@ -110,7 +171,13 @@ for i = 0, #K.BUTY do
 end
 spr(poprz > 3 * 17, "najlepsze buty: ponad 3 razy szybciej")
 spr(K.wg.STREFY.trawa.droga / 17 < 15, "pierwszy bieg na trawie do 15 s")
-spr(K.wg.STREFY.candy.droga / poprz > 7, "na candy nawet najszybszy biegnie ponad 7 s, więc obrońcy zdążą")
+-- obrońcy muszą zdążyć: w butach, które ma się w danej krainie, bieg do pełna trwa ponad 7 s, a w najlepszych na ostatniej ponad 9
+for strefa, but in { candy = "but12", ocean = "but14", wulkan = "but16", kosmos = "but18" } do
+	local s = K.wg.STREFY[strefa].droga / W.ladowanie(W.szybkosc({ but = but }))
+	spr(s > (if strefa == "kosmos" then 9 else 7) and s < 16, "czas biegu do pełna: " .. strefa .. " w " .. but, s)
+end
+local ostatnie = W.szybkosc({ but = K.BUTY[#K.BUTY].id })
+spr(ostatnie > 30 and ostatnie < 36, "najszybszy kotek jest jeszcze sterowny na boisku szerokim na 52 studa", ostatnie)
 
 ---------------------------------------------------------------- klasa zwierzaka (barwa orbu)
 for _, x in K.STREFY do
@@ -123,22 +190,37 @@ for _, x in K.STREFY do
 				for j, r in K.ROZMIARY do
 					local k = W.klasa(p.id, w.id, r.id)
 					table.insert(l, { n = W.szansa(p.id, w.id, r.id), k = k, co = p.id .. "/" .. w.id .. "/" .. r.id })
-					spr(k >= nr and k <= 5 and k % 1 == 0, "klasa nie niższa niż rodzaj", p.id, w.id, r.id, k)
+					spr(k >= nr and k <= 6 and k % 1 == 0, "klasa nie niższa niż rodzaj", p.id, w.id, r.id, k)
 					if p.rzadkosc == "common" then spr((k == 1) == (i == 1 and j <= 2), "szary tylko zwykły common", p.id, w.id, r.id, k) end
 					if i > 1 then spr(k >= W.klasa(p.id, K.WARIANTY[i - 1].id, r.id), "lepszy wariant nie obniża klasy", p.id, w.id, r.id) end
 					if j > 1 then spr(k >= W.klasa(p.id, w.id, K.ROZMIARY[j - 1].id), "większy nie obniża klasy", p.id, w.id, r.id) end
 				end
 			end
-			spr(W.klasa(p.id, "diamond", "colossal") == 5, "diamentowy kolos zawsze złoty", p.id)
+			spr(W.klasa(p.id, "diamond", "colossal") >= 5, "diamentowy kolos co najmniej złoty", p.id, W.klasa(p.id, "diamond", "colossal"))
 		end
 	end
 	table.sort(l, function(a, b) return if a.n ~= b.n then a.n < b.n else a.k < b.k end)
 	for i = 2, #l do spr(l[i].k >= l[i - 1].k, "większe N nie ma niższej klasy", l[i - 1].co, l[i - 1].n, l[i].co, l[i].n) end
-	for nr = 1, 5 do
+	for nr = 1, 6 do
 		local ma = false
 		for _, z in l do ma = ma or z.k == nr end
 		spr(ma, "klasa " .. nr .. " istnieje w " .. x.id)
 	end
+end
+-- MYTHIC ma być rzadki, ale do zobaczenia w każdej krainie: raz na ile goli przy szczęściu, z jakim się tam gra (na początku i na końcu pobytu)
+print("\nraz na ile goli orb złoty i MYTHIC, przy skillu z początku i z końca pobytu w krainie")
+for _, x in { { "trawa", "zwykly", "czas", 1000, 100 }, { "pustynia", "dzwiek", "zycia", 1000, 90 }, { "candy", "czas", "zycia", 300, 70 }, { "ocean", "smok", "pryzmat", 80, 18 }, { "wulkan", "grom", "feniks", 80, 18 }, { "kosmos", "pryzmat", "lew", 80, 12 } } do
+	local w = {}
+	for i = 2, 3 do
+		local S, k5, k6 = W.szczescie(x[1], x[i]), 0, 0
+		for _, z in W.szanseStrefy(x[1], S) do for _, a in K.WARIANTY do for _, r in K.ROZMIARY do
+			local q, k = W.prawdopodobienstwo(z.id, a.id, r.id, S), W.klasa(z.id, a.id, r.id)
+			if k == 5 then k5 += q elseif k == 6 then k6 += q end
+		end end end
+		w[i - 1] = string.format("%s ×%d: złoty %.0f, MYTHIC %.0f", x[i], S, 1 / k5, 1 / k6)
+		spr(1 / k6 < x[4] and 1 / k6 > x[5], "częstość MYTHIC: " .. x[1] .. " z " .. x[i], 1 / k6)
+	end
+	print(string.format("%-9s %s", x[1], table.concat(w, "   ")))
 end
 local ep, le, co = K.RZADKOSCI.epic.kolor, K.RZADKOSCI.legendary.kolor, K.RZADKOSCI.common.kolor
 spr(ep[3] > ep[1] and ep[1] > ep[2], "epic fioletowy") spr(le[1] > le[2] and le[2] > 2 * le[3], "legendary złoty") spr(math.max(co[1], co[2], co[3]) - math.min(co[1], co[2], co[3]) <= 20, "common szary")
@@ -146,13 +228,13 @@ spr(ep[3] > ep[1] and ep[1] > ep[2], "epic fioletowy") spr(le[1] > le[2] and le[
 -- późniejsza strefa zawsze daje więcej: średnio i w większości pojedynczych porównań, z każdym skillem
 local function strefaDaje(strefa, S)
 	local los, suma, l = losowe(5), 0, {}
-	for i = 1, 20000 do
+	for i = 1, 6000 do
 		l[i] = W.losujZwierzaka(strefa, S, los).dochod
 		suma += l[i]
 	end
 	return suma / #l, l
 end
-print("\nśredni dochód zwierzaka przy pełnym szczęściu (trawa / pustynia / candy)")
+print("\nśredni dochód zwierzaka przy pełnym szczęściu (trawa / pustynia / candy / ocean / wulkan / kosmos)")
 for _, s in K.SKILLE do
 	local sr, poprz = {}, nil
 	for i, x in K.STREFY do
@@ -166,7 +248,8 @@ for _, s in K.SKILLE do
 		end
 		poprz = l
 	end
-	print(string.format("%-8s %10.1f %10.1f %12.1f", s.id, sr[1], sr[2], sr[3]))
+	for i, x in sr do sr[i] = string.format("%9s", L.skrot(x)) end
+	print(string.format("%-8s %s", s.id, table.concat(sr, " ")))
 end
 
 ---------------------------------------------------------------- akcje
@@ -404,7 +487,7 @@ ok, w = a("strzal", 99)
 local v, vv = W.ladowanie(W.szybkosc({ but = "but01" })), W.ladowanie(W.szybkosc(s))
 spr(w.nabite < W.nabite("candy", (11 * v + vv) * 1.12 + vv) and w.nabite < 12, "szybsze buty liczą się od założenia", w.nabite)
 -- kto uczciwie biegnie w swoich butach, temu serwer nic nie obcina; kto podaje więcej, dostaje tylko tyle, ile dało się nabiegać
-for _, b in { false, "but01", "but05", "but12" } do
+for _, b in { false, "but01", "but05", "but12", "but15", "but18" } do
 	for _, x in K.STREFY do
 		for _, czesc in { 0.3, 0.6, 1 } do
 			local h, c = nowy(), 500
@@ -498,7 +581,7 @@ do
 	local ile = 0
 	for _ in h.stan.skille do ile += 1 end
 	spr(h.stan.but == K.BUTY[#K.BUTY].id and h.stan.bramka == K.BRAMKI[#K.BRAMKI].id and ile == #K.SKILLE - 1 and h.stan.skille.zwykly == nil, "panel admina: komplet", h.stan.but, h.stan.bramka, ile)
-	spr(h.stan.monety == 1e15 and h.stan.sila == 0, "panel admina: limit liczb", h.stan.monety, h.stan.sila)
+	spr(h.stan.monety == 1e18 and h.stan.sila == 0, "panel admina: limit liczb", h.stan.monety, h.stan.sila)
 	spr(Stan.doZapisu(h).admin == nil, "uprawnienie nie trafia do zapisu")
 	local n = nowy(false)
 	spr(not Akcje.wykonaj(n, 1, "proba", { wszystko = "buty" }) and next(n.stan.buty) == nil, "bez uprawnień panel nic nie daje")
@@ -600,7 +683,7 @@ rowne(g.stan.miejsca, 5, "reset")
 ---------------------------------------------------------------- 60 tys. przypadkowych akcji: nic się nie psuje
 g, t = nowy(true), 0
 s = g.stan
-a("proba", { monety = 1e12, sila = 1e6 })
+a("proba", { monety = 1e16, sila = 1e11 })
 g.proby = false
 local los = losowe(42)
 local function z(l) return l[1 + math.floor(los:NextNumber() * #l)] end
@@ -676,6 +759,93 @@ local duzo = nowy(true)
 Stan.ustaw(duzo, "miejsca", 20)
 for i = 1, 120 do Stan.dodajZwierzaka(duzo, "skarabeusz", "rainbow", "colossal") end
 spr(#tekst(Stan.doZapisu(duzo)) < 20000, "zapis mieści się z zapasem w 4 MB", #tekst(Stan.doZapisu(duzo)))
+
+---------------------------------------------------------------- duży update (26.12.2026): nowe rzeczy przechodzą całą drogę: sklep → założenie → notatnik → gol → zapis → to, co widzą inni
+do
+	local g, t = nowy(false), 0
+	local s = g.stan
+	local function a(...) t += 100 return Akcje.wykonaj(g, t, ...) end
+	s.monety = 1e17
+	local wydane = 0
+	for _, p in { { "buty", "BUTY", "but" }, { "bramki", "BRAMKI", "bramka" } } do
+		for _, x in K[p[2]] do
+			if x.cena > 0 then
+				local ok, w = a("kup", p[1], x.id)
+				wydane += x.cena
+				spr(ok and w.zalozone and s[p[3]] == x.id and s[p[1]][x.id] == true, "kupione i założone: " .. x.id, w)
+			end
+		end
+		spr(a("zaloz", p[1], K[p[2]][3].id) and a("zaloz", p[1], K[p[2]][#K[p[2]]].id), "zmiana i powrót: " .. p[1])
+	end
+	spr(math.abs(s.monety - (1e17 - wydane)) <= 1000, "przy stu biliardach monet ceny schodzą co do tysiąca", s.monety, 1e17 - wydane)
+	local wszystkie = {}
+	for _, n in K.NOTATNIKI do
+		for _ = 1, 40 do
+			spr(a("kup", "notatniki", n.id), "notatnik " .. n.id)
+			local ok, w = a("otworzNotatnik", 1)
+			spr(ok and n.szanse[w.skill] ~= nil and w.szansa == W.szansaSkilla(n.id, w.skill) and w.rzadkosc == K.wg.SKILLE[w.skill].rzadkosc and w.notatnik == n.id, "skill z notatnika " .. n.id, w)
+			if ok then wszystkie[w.skill] = true end
+		end
+	end
+	spr(wszystkie.grom and wszystkie.pryzmat and wszystkie.feniks, "nowe skille wypadają")
+	for _, k in K.SKILLE do
+		s.skille[k.id] = if k.zawsze then nil else 1
+		spr(a("zaloz", "skille", k.id) and s.skill == k.id, "założony " .. k.id)
+	end
+	-- sześć krain: dokładnie tyle siły, ile trzeba, daje gola, o jeden mniej nie; wypada zwierzak z tej krainy
+	a("zaloz", "skille", "zwykly")
+	s.but = false
+	local ile = {}
+	for _, x in K.STREFY do
+		s.sila = x.sila - 1
+		a("strefa", x.id)
+		local ok, w = a("strzal", x.maks)
+		spr(ok and not w.gol and w.wymagana == x.sila and w.nabite == x.maks, "o jeden za mało: " .. x.id, w)
+		s.sila = x.sila
+		for _ = 1, 60 do
+			ok, w = a("strzal", x.maks)
+			spr(ok and w.gol and K.wg.PETY[w.pet.id].strefa == x.id, "gol: " .. x.id, w)
+			ile[x.id] = (ile[x.id] or 0) + 1
+		end
+		s.skill = "lew"
+		ok, w = a("strzal", 1e9)
+		rowne(w.szczescie, x.maks * K.wg.SKILLE.lew.szczescie, "największe szczęście: " .. x.id)
+		s.skill = "zwykly"
+	end
+	-- zapis tam i z powrotem ze wszystkim naraz
+	s.skill, s.but = "lew", "but18"
+	Stan.dodajZwierzaka(g, "tygrys", "diamond", "colossal")
+	local dane = kopia(Stan.doZapisu(g))
+	local h = Stan.wczytaj(kopia(dane), losowe(1))
+	rowne(tekst(Stan.doZapisu(h)), tekst(dane), "zapis nowych rzeczy")
+	spr(h.stan.skill == "lew" and h.stan.but == "but18" and h.stan.bramka == "bramka15" and h.stan.monety == s.monety and h.stan.odkryte.tygrys, "nowe rzeczy po wczytaniu")
+	-- to, co widzą inni
+	local wpis
+	local pub = Publiczne.nowe({ FireAllClients = function(_, x) wpis = x["5"] end }, {})
+	pub:stan({ UserId = 5, DisplayName = "Ela" }, h.stan, nil)
+	pub:wyslij()
+	spr(wpis.but == "but18" and wpis.skill == "lew" and #wpis.pety == #h.stan.zagroda and wpis.pety[1].id == h.stan.zagroda[1].id, "nowe rzeczy w publicznych danych")
+
+	-- ogromne monety: doliczają się i nie przekraczają granicy
+	g = nowy(false)
+	g.stan.monety, g.stan.dochod = 1e17, 3e10
+	for _ = 1, 6000 do Stan.plyn(g, 1 / 60) end
+	spr(math.abs((g.stan.monety - 1e17) / 3e12 - 1) < 1e-3, "dochód dolicza się także przy stu biliardach", g.stan.monety - 1e17)
+	g.stan.monety = 1e18 - 5
+	Stan.monety(g, 1e15)
+	rowne(g.stan.monety, 1e18, "górna granica monet")
+	rowne(Stan.wczytaj({ monety = 1e300, sila = math.huge }, losowe(1)).stan.monety, 1e18, "górna granica w zapisie")
+	rowne(Stan.wczytaj({ monety = 123456789012345678 }, losowe(1)).stan.monety, 123456789012345678, "duża liczba wraca z zapisu taka sama")
+end
+-- zapis sprzed dużego update'u wczytuje się bez zmian i po ponownym zapisaniu jest taki sam
+do
+	local stary = { monety = 987654321, sila = 1234567, poziom = 61, xp = 17, gole = 402, but = "but12", bramka = "bramka09", skill = "smok", miejsca = 17,
+		buty = { "but02", "but05", "but12" }, bramki = { "bramka01", "bramka04", "bramka09" }, notesy = { "notes1", "notes3", "notes3" }, skille = { dzwiek = 7, klebek = 3, czas = 2, zycia = 1, smok = 1 },
+		zagroda = { { "smoczek", "gold", "huge" }, { "sfinks", "zwykly", "normal" }, { "krolik", "diamond", "small" } }, plecak = { { "kaczka", "zwykly", "big" } }, odkryte = { "kaczka", "krolik", "sfinks", "smoczek" } }
+	local g = Stan.wczytaj(kopia(stary), losowe(1))
+	rowne(tekst(Stan.doZapisu(g)), tekst(stary), "stary zapis po wczytaniu i zapisaniu")
+	spr(g.stan.dochod == W.dochod("smoczek", "gold", "huge") + W.dochod("sfinks") + W.dochod("krolik", "diamond", "small") and W.czyGol(g.stan, "candy") and not W.czyGol(g.stan, "wulkan"), "stary gracz gra dalej")
+end
 
 ---------------------------------------------------------------- DataStore: zamek, awarie, przejęcie
 local zegar = 1000000
@@ -755,6 +925,7 @@ spr(#poszlo == 4 and poszlo[4][2] == ala and poszlo[4][3]["-2"][1].Z == -450 and
 pub:przyjmijPoz(ola, Vector3.new(-12, 0, -450), 7, 1, 3)
 pub:wyslijPoz({ ala, ola })
 rowne(#poszlo, 4, "ta sama pozycja z dużym kątem nie idzie drugi raz")
+spr(Vector3.new(112, 0, -116 - 126 * 5 - 80).Magnitude < 1000, "koniec szóstego pasa mieści się w zasięgu pozycji") -- LobbyDane.Z, KROK, KONIEC
 pub:przyjmijPoz(ola, Vector3.new(0, 0, -1500), 1) pub:przyjmijPoz(ola, Vector3.new(0, math.huge, 0), 1) pub:przyjmijPoz(ola, nil) pub:przyjmijPoz(ola, Vector3.new(0, 0, 0), "1")
 pub:przyjmijPoz(ola, Vector3.new(0, 0, -300), 1, 0 / 0, math.huge)
 pub:wyslijPoz({ ala })
