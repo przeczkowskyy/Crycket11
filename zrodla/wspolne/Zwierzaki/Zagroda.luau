@@ -152,7 +152,7 @@ function G:_ruch(p, dt)
 			local r = roznica(p.kat, math.atan2(-dx, -dz))
 			p.kat += clamp(r * 6, -4.2, 4.2) * dt
 			local wprzod = clamp(cos(r), 0, 1)
-			local h = if p.styl == "dwa" or p.styl == "owad" then 0.8 else (if (Zwierzaki.podskok(p.faza)) > 0 then 1.30 else 0.10) -- stopy nie ślizgają się przy lądowaniu
+			local h = if p.styl == "dwa" or p.styl == "owad" or p.styl == "lot" then 0.8 else (if (Zwierzaki.podskok(p.faza)) > 0 then 1.30 else 0.10) -- stopy nie ślizgają się przy lądowaniu
 			local v = 2.5 * sqrt(k) * wprzod * h * p.bieg * min(1, d)
 			p.x -= sin(p.kat) * v * dt
 			p.y -= cos(p.kat) * v * dt

@@ -19,7 +19,9 @@ local Z = {}
 Z.__index = Z
 
 -- jak kto chodzi: skok (cztery łapy w podskokach), dwa (kołysze się na dwóch łapach), owad (drobi), babeczka (skacze cała), lot (wisi nad ziemią i macha skrzydłami)
-local STYL = { kaczka = "dwa", mis = "dwa", smoczek = "dwa", skarabeusz = "owad", chomik = "babeczka", krab = "owad", rekin = "dwa", feniksik = "dwa", nietoperz = "lot" }
+local STYL = { kaczka = "dwa", mis = "dwa", smoczek = "dwa", skarabeusz = "owad", chomik = "babeczka", krab = "owad", rekin = "dwa", feniksik = "dwa", nietoperz = "lot", ufoludek = "dwa", meduza = "lot" }
+local ORBITA = KAT(0, 0, math.rad(-8)) * KAT(math.rad(-12), 0, 0) -- pochylenie pierścienia tygrysa z kosmosu
+local ORBITA_1 = ORBITA:Inverse()
 local dane = {}
 local function wez(id)
 	if not dane[id] then dane[id] = require(Dane:WaitForChild(id)) end
@@ -58,7 +60,7 @@ function Z.nowy(id, wariant, rozmiar)
 		if not byla[n] then
 			byla[n] = true
 			local typ = if n == "Oczy" or n == "Ogon" then n else string.sub(n, 1, 4)
-			table.insert(s.kosci, { n = n, r = gdzie[n].r, typ = typ, glowa = string.sub(n, 1, 9) == "UchoGlowa", nr = string.sub(n, -1), z = if string.sub(n, -1) == "L" or string.find(n, "L", 5) then -1 else 1 })
+			table.insert(s.kosci, { n = n, r = gdzie[n].r, typ = typ, glowa = string.sub(n, 1, 9) == "UchoGlowa", orbita = n == "OgonOrbita", nr = string.sub(n, -1), z = if string.sub(n, -1) == "L" or string.find(n, "L", 5) then -1 else 1 })
 		end
 	end
 	s:rozmiar(Z.skala(rozmiar))
@@ -189,7 +191,9 @@ function Z:ustaw(cf, s)
 			continue
 		end
 		local o
-		if c.glowa then -- boczne głowy cerbera: każda rozgląda się w swoim tempie
+		if c.orbita then -- planetki krążą po pierścieniu tygrysa
+			o = ORBITA * KAT(0, t * 0.9, 0) * ORBITA_1
+		elseif c.glowa then -- boczne głowy cerbera: każda rozgląda się w swoim tempie
 			o = KAT(v * 0.2 + 0.04 * sin(t * 2.1 + 2 * z), (sin(t * (0.55 + 0.12 * z) + 2 * z) + 0.6 * sin(t * 1.13 - z)) * 0.17 * spok, 0.05 * sin(t * 1.7 + z) - z * 0.10 * zgn)
 		elseif typ == "Ucho" then
 			o = KAT(v * 0.38 + 0.05 * odd * spok - 0.15 * lot, 0, -z * (0.05 * sin(t * 1.7 + z) + 0.16 * zgn + 0.10 * v) + (if z > 0 then strzyg else 0))
