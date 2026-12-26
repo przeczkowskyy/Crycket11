@@ -1105,17 +1105,21 @@ local function skill(dt)
 	boisko:ustaw(g.t, min(1, g.tlum))
 	if n >= (if para.gol then T.SPOKOJ else koniec) and pas == 0 then wyjdz() end -- po golu od razu kapsuła
 end
+local PUENTA = { otwarcie = true, laduje = true, lomot = true, wariant = true } -- to słychać także po przyspieszeniu
 local function otwieraj(dt)
 	local bylo = otw.t or 0
 	local koniec = otw:ustaw(if pas > 0 and pas < 1.6 then 0 else dt) -- pod pasami czeka
-	if not koniec and g.t - g.otwOd > 25 then koniec = true end -- zwierzak się nie zbudował; i tak już jest w zagrodzie
+	if not koniec and g.t - g.otwOd > 28 then koniec = true end -- zwierzak się nie zbudował; i tak już jest w zagrodzie
 	if koniec then return poOtwarciu() end
 	local jest, ch = otw.t or 0, otw.CH
 	for _, d in ch and ch.dzwieki or {} do
 		if bylo >= d[1] or jest < d[1] or jest - d[1] >= 0.25 then continue end
-		local cisza = if otw.szybko then d[2] ~= "otwarcie" else otw.szybkoP and d[1] < ch.ladowanie -- po przyspieszeniu wszystkie naraz zlałyby się w jeden trzask
-		if not cisza then Dzwiek.kapsula(d[2], g.klasa) end
+		local cisza = if otw.szybko then not PUENTA[d[2]] else otw.szybkoP and d[1] < ch.ladowanie -- po przyspieszeniu wszystkie naraz zlałyby się w jeden trzask
+		if cisza then continue end
+		Dzwiek.kapsula(d[2], d[3] or g.klasa)
+		if d[2] == "awans" or d[2] == "mrok" then pokaz:awans(d[3]) end
 	end
+	if ch then pokaz:dodatek(jest >= (ch.wariant or ch.lomot or ch.uderzenie)) end -- wielkości i wariantu napis nie zdradza przed sceną
 	if ch and jest >= ch.powrot then pokazKotka() end -- jest wtedy za kamerą
 	pokaz:kino(otw:kino())
 	kamera.CameraType = Enum.CameraType.Scriptable

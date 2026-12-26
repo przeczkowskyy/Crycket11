@@ -47,8 +47,9 @@ def main():
         tmp = tempfile.mkdtemp(prefix="c11_testy_")
         prace = {"serwer i liczby": ["balans/uruchom.py", "testy"], "ekran": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_test.luau"), tmp + "/e"],
                  "ładowanie": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_wczytywanie.luau"), tmp + "/w"],
-                 "kapsuła, sceny": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k1", "sceny"], "kapsuła, początek": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k2", "poczatek"],
-                 "kapsuła, kadry": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k4", "kadry"],
+                 "kapsuła, sceny 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k1", "sceny", "1/2"], "kapsuła, sceny 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k5", "sceny", "2/2"],
+                 "kapsuła, późne": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k6", "pozne"], "kapsuła, klasy": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k7", "klasy"], "kapsuła, początek": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k2", "poczatek"],
+                 "kapsuła, kadry 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k4", "kadry", "trawa,pustynia,candy"], "kapsuła, kadry 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k8", "kadry", "ocean,wulkan,kosmos"],
                  "zagrody": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k3", "zagrody"],
                  "skille": ["podglad/skille_test.py", tmp + "/s"],
                  "dźwięk pojedynków": ["../swiat/strzaly_dzwiek/test_ogona.py"],

@@ -155,6 +155,22 @@ function P:kino(x)
 end
 -- wywołuje Otwieranie: "tasma" { szansa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się do następnej, "wynik" pet, "koniec";
 -- strefa zwierzaka jest potrzebna przy taśmie, wynik ma ją w swoim id
+local NAZWY = {} -- [klasa 1–6] = nazwa rzadkości
+for _, r in Katalog.RZADKOSCI do NAZWY[r.nr] = r.nazwa:upper() .. "!" end
+function P:awans(klasa) -- orb wskoczył na wyższą klasę: jej nazwa wielkimi literami; nil (świat gaśnie przed MYTHIC) chowa napis
+	self.kapO.Visible = klasa ~= nil
+	if not klasa then return end
+	self.kapTab.Visible, self.kapD.Visible, self.kapW.Visible = false, false, false
+	self.kapT.Text, self.kapT.TextColor3 = NAZWY[klasa], Okna.KLASY[klasa]
+	self.kapPuls = nil
+	B.podskok(self.kapT, 1.3 + 0.12 * klasa)
+end
+function P:dodatek(jest) -- wielkość i wariant nad nazwą: do swojej chwili stoją tam znaki zapytania
+	if self.kapOds == jest or not self.kapDod then return end
+	self.kapOds = jest
+	self.kapWar.Text, self.kapWar.TextColor3 = if jest then self.kapDod[1] else "? ? ?", if jest then self.kapDod[2] else B.BIEL
+	if jest then B.podskok(self.kapTab, 0.3) end
+end
 function P:kapsula(co, dane, strefa)
 	if co == "koniec" then
 		self.kapO.Visible = false
@@ -175,6 +191,7 @@ function P:kapsula(co, dane, strefa)
 		local s = B.szer(nazwa, 1) + 2
 		local px = if s * 5 <= (if d ~= "" then 440 else 370) then 5 else 4
 		self.kapN.Text, self.kapN.Size, self.kapN.Position = nazwa, UO(s * px, B.WIERSZ * px), if d ~= "" then UO(248, 62) else US(0.5, 0.54)
+		self.kapDod, self.kapOds = if d ~= "" then { d, Okna.WAR[dane.wariant]:Lerp(B.BIEL, 0.2) } else nil, true
 		self.kapWar.Text, self.kapWar.TextColor3 = d, Okna.WAR[dane.wariant]:Lerp(B.BIEL, 0.2)
 		self.kapTab.Visible, self.kapTab.Size, self.kapTab.Position = true, if d ~= "" then UO(496, 96) else UO(400, 72), U2(0.5, 0, 0, if d ~= "" then 110 else 98)
 		local klasa = Wzory.klasaSzansy(strefa, n)

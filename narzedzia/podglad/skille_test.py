@@ -7,7 +7,7 @@ import concurrent.futures as cf, itertools, os, subprocess, sys
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.stdout.reconfigure(encoding="utf-8")
 ATAKI, OBRONY = ("klebek", "smok", "zycia", "dzwiek", "czas", "zwykly"), ("zwykla", "tytan", "twierdza", "fala")
-MIEJSCA, STREFY = ("0,28", "16,4", "-7,13", "20,-6"), ("trawa", "pustynia", "candy")
+MIEJSCA, STREFY = ("0,28", "16,4", "-7,13", "20,-6"), ("trawa", "pustynia", "candy", "ocean", "wulkan", "kosmos")
 CZASY = "1.6 2.6 3.4 4.6 5.4 7 9 10.3 10.9 11.4 12.2 13.6 15".split()
 
 
@@ -15,7 +15,7 @@ def scena(q):
     i, (a, o, k), fol = q
     d = os.path.join(fol, "%s_%s_%s" % (a, o, k))
     r = subprocess.run([sys.executable, "-B", os.path.join(TU, "podglad_gry.py"), a, o, k, d, MIEJSCA[i % 4], *CZASY, "--roz", "320x148", "--kol", "7",
-                        "--strefa", STREFY[i % 3], "--nastroj", "papier" if a == "smok" else "noc"], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                        "--strefa", STREFY[i % len(STREFY)], "--nastroj", "papier" if a == "smok" else "noc"], capture_output=True, text=True, encoding="utf-8", errors="replace",
                        env=dict(os.environ, PYTHONUTF8="1"))
     w = r.stdout + r.stderr
     zle = sorted({x.strip()[:200] for x in w.splitlines() if x.startswith(("BLAD", "UWAGA", "Traceback")) or "zabrak" in x.lower()})

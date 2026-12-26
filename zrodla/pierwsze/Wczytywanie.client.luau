@@ -253,7 +253,7 @@ local function skladaj(t)
 		if not m.jest and q >= (i * 0.618034) % 1 then
 			m.jest = true
 			zObrazem(m, true)
-			m.n.ZIndex = 3
+			m.n.ZIndex, m.n.BackgroundTransparency = 3, 1 -- zanim kawałek się pokaże, pod nim jest ten sam obraz w dużych pikselach
 		end
 	end
 	if q < 1.05 then return end
@@ -272,7 +272,7 @@ local function rozbij()
 		local y0, y1 = floor(m.r / RZEDOW * sy + 0.5), floor((m.r + 1) / RZEDOW * sy + 0.5)
 		m.lewy = m.k < 4 + (if m.r % 2 == 0 then 1 else -1)
 		m.x, m.y = x0, y0
-		m.n.Size, m.n.Position, m.n.ZIndex, m.n.Visible = UO(x1 - x0, y1 - y0), UO(x0, y0), 5, true
+		m.n.Size, m.n.Position, m.n.ZIndex, m.n.Visible, m.n.BackgroundTransparency = UO(x1 - x0, y1 - y0), UO(x0, y0), 5, true, 0
 		local g = max(2, floor(sy / 260 + 0.5)) -- fugi: jasna góra, ciemny dół i bok
 		pole(m.n, 0, 0, x1 - x0, g, BIEL, 2)
 		pole(m.n, 0, y1 - y0 - g, x1 - x0, g, ATRAMENT, 3)

@@ -1,10 +1,12 @@
 """Podgląd otwierania kapsuły poza Studio (bez poświaty i lamp) oraz testy sceny i zagród. Na boisku strefy stoi jej bramkarz; piłka leży w siatce,
-a kamera rusza tam, gdzie kończy ją skill. Na kadrach są czarne pasy i napis losowania (przybliżenie tego, co rysuje Interfejs/Pokaz).
-python -B narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 13] [--bram 1] [--panel 0] [--roz 480x270] [--kol n]
+a kamera rusza tam, gdzie kończy ją skill. Na kadrach są czarne pasy, napis losowania (przybliżenie tego, co rysuje Interfejs/Pokaz) i przygaszenie krainy (ColorCorrection).
+Pod planszą wypisuje oś czasu sceny i najgorętszą chwilę: ile części i trójkątów ma wtedy sama scena, bez boiska i bramkarza.
+python -B narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 13] [--bram 1] [--panel 0] [--roz 480x270] [--kol n] [--podpis 1]
     jeden wiersz planszy na zwierzaka; bram 0: scena bez bramkarza; panel 1: kamera rusza zza kotka na środku boiska, jak z panelu admina
-python -B narzedzia/podglad/podglad_kapsuly.py --test <folder poza repo> [sceny|poczatek|kadry|zagrody] [strefa: tylko te kadry]
+python -B narzedzia/podglad/podglad_kapsuly.py --test <folder poza repo> [sceny|pozne|klasy|poczatek|kadry|zagrody] [kadry: strefy po przecinku; sceny: numer części, na przykład 1/2]
 Potrzebny node i program luau (narzedzia/bin)."""
 import os, subprocess, sys, tempfile, time
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU)
@@ -57,7 +59,8 @@ def moduly():
             for f in pl:
                 if f.endswith(".luau"):
                     w[sc if f == "init.luau" else sc + "/" + f[:-5]] = os.path.join(k, f)
-    w["RS/Otwieranie"] = os.path.join(ZR, "klient", "Otwieranie.luau")
+    for n in ("Otwieranie", "OtwieranieEfekty"):
+        w["RS/" + n] = os.path.join(ZR, "klient", n + ".luau")
     w["RS/DaneKota"] = os.path.join(ZR, "pojedynek", "Ataki", "klebek", "DaneKota.luau")
     for o in ("zwykla", "twierdza", "tytan", "fala", "paszcza", "dziura"):
         w["RS/DaneBramkarza/" + o] = os.path.join(ZR, "pojedynek", "Obrony", o, "DaneBramkarza.luau")
@@ -92,7 +95,14 @@ b.pilka.m.Parent, b.cien.Parent = nil, nil
 local br = Postac.nowa(require(wezel("RS/DaneBramkarza/" .. ({ "zwykla", "twierdza", "tytan", "fala", "paszcza", "dziura" })[NR])), koty, true)
 local BR = BD.CF * BD.BRAMKA
 -- koniec skilla: { piłka, bramkarz, kamera, kąt bramkarza }, zmierzone na prawdziwych scenach
-local K = ({ { Vector3.new(-4.07, 1.61, 1.44), Vector3.new(-1.19, 0, 1.61), Vector3.new(-12.8, 5.8, 15.7) }, { Vector3.new(0.5, 0.97, -1.7), Vector3.new(3.3, 0, -1.5), Vector3.new(-10.3, 5.67, 20.1) }, { Vector3.new(-0.44, 0.97, -1.3), Vector3.new(3.5, 0, 1.5), Vector3.new(-4.6, 5.66, 23.1) } })[math.min(NR, 3)]
+local K = ({
+	{ Vector3.new(-4.07, 1.61, 1.44), Vector3.new(-1.19, 0, 1.61), Vector3.new(-12.8, 5.8, 15.7) },
+	{ Vector3.new(0.5, 0.97, -1.7), Vector3.new(3.3, 0, -1.5), Vector3.new(-10.3, 5.67, 20.1) },
+	{ Vector3.new(-0.44, 0.97, -1.3), Vector3.new(3.5, 0, 1.5), Vector3.new(-4.6, 5.66, 23.1) },
+	{ Vector3.new(-1.25, 3.56, 7.18), Vector3.new(2.5, 0, 2.0), Vector3.new(-14.1, 6.25, 26.6) }, -- fala, paszcza i dziura: piłka zostaje w powietrzu przed bramką
+	{ Vector3.new(-0.05, 3.77, 5.88), Vector3.new(7.4, 0, 7.1), Vector3.new(-13.1, 6.25, 25.1) },
+	{ Vector3.new(-0.14, 5.40, 10.25), Vector3.new(7.0, 0, 9.4), Vector3.new(-13.2, 6.25, 29.5) },
+})[NR]
 local kotek = BD.CF * CFrame.new(3, 0, 4)
 local za = CFrame.lookAt((kotek * CFrame.new(0, 9, 15)).Position, (kotek * CFrame.new(0, 3.5, -6)).Position)
 local kam0 = if %(panel)s == 1 then za else BR * CFrame.lookAt(K[3], Vector3.new(0.6, 2.6, 0))
@@ -111,27 +121,51 @@ for _, w in { %(kto)s } do
 	print(("SCENA %%s %%s %%s: klasa %%d, 1 in %%s, ladowanie %%.2f, otwarcie %%.2f, odsloniecie %%.2f, znika %%.2f, koniec %%.2f; kroki %%s"):format(w[1], w[2], w[3], o.klasa, tostring(wyn.szansa), o.CH.ladowanie, o.CH.otwarcie, o.CH.odsloniecie, o.CH.powrot, o.CH.koniec, table.concat(kr, " ")))
 	local t, dalej = 0, true
 	local kl = %(od)s
+	local d = {}
+	for _, x in o.CH.dzwieki do table.insert(d, ("%%.2f %%s%%s"):format(x[1], x[2], if x[3] then " " .. x[3] else "")) end
+	print("  DZWIEKI " .. table.concat(d, ", "))
+	local naj, najC = { 0, 0, 0 }, { 0, 0, 0 }
 	while dalej do
 		dalej = not o:ustaw(1 / 60)
 		t = o.t
+		local cz, tr = 0, 0
+		for _, x in o.dom:GetDescendants() do
+			if x:IsA("BasePart") and x.Transparency < 0.985 then
+				local e = rawget(x, "_em")
+				cz, tr = cz + 1, tr + (if e then #e.em.t - 2 else 12)
+			end
+		end
+		if tr > naj[2] then naj = { cz, tr, t } end
+		if cz > najC[1] then najC = { cz, tr, t } end
 		if (dalej and t >= kl and t <= %(do)s) then
 			local cf, fov = o:kamera()
 			nr += 1
-			print("KL|" .. nr .. "|" .. w[1] .. "|" .. string.format("%%.2f", t) .. "|" .. nap .. "|" .. kl_ .. "|" .. (o:kino() or 0))
+			local cc = o.cc
+			print("KL|" .. nr .. "|" .. w[1] .. "|" .. string.format("%%.2f", t) .. "|" .. nap .. "|" .. kl_ .. "|" .. (o:kino() or 0) .. "|" .. (if cc and cc.Enabled then ("%%.3f %%.3f %%.3f %%.3f %%.3f %%.3f"):format(cc.Brightness, cc.Contrast, cc.Saturation, cc.TintColor.R, cc.TintColor.G, cc.TintColor.B) else ""))
 			local s = {}
 			for _, d in workspace._dz do if d ~= workspace.CurrentCamera then table.insert(s, d) end end
 			zrzut({ tlo, koty, unpack(s) }, nr, cf, fov)
 			kl += %(co)s
 		end
 	end
-	print("KONIEC zostalo", #workspace:GetDescendants(), #uslugi.Lighting:GetDescendants())
+	print(("  NAJWIECEJ trojkatow w %%.2f s: %%d (czesci %%d); czesci w %%.2f s: %%d (trojkatow %%d); po koncu zostalo"):format(naj[3], naj[2], naj[1], najC[3], najC[1], najC[2]), #workspace:GetDescendants(), #uslugi.Lighting:GetDescendants())
 end
 '''
-BARWY = {"0": "#ffffff", "1": "#d9dee8", "2": "#7be36b", "3": "#5cb8ff", "4": "#c98bff", "5": "#ffd23f"}
+BARWY = {"0": "#ffffff", "1": "#d9dee8", "2": "#7be36b", "3": "#5cb8ff", "4": "#c98bff", "5": "#ffd23f", "6": "#ff5c8a"}
+
+
+def przygas(im, cc):  # ColorCorrectionEffect: barwa, nasycenie, kontrast, jasność
+    if not cc:
+        return im
+    j, k, n, *b = map(float, cc.split())
+    a = np.asarray(im, dtype=np.float32) / 255 * np.array(b, dtype=np.float32)
+    l = (a @ np.array([.30, .59, .11], dtype=np.float32))[..., None]
+    a = (l + (a - l) * (1 + n) - .5) * (1 + k) + .5 + j
+    return Image.fromarray((a.clip(0, 1) * 255).astype(np.uint8))
 
 
 def scena(a):
-    op = {"--co": "0.3", "--od": "0.02", "--do": "13", "--bram": "1", "--panel": "0", "--roz": "480x270", "--kol": "0"}
+    op = {"--co": "0.3", "--od": "0.02", "--do": "13", "--bram": "1", "--panel": "0", "--roz": "480x270", "--kol": "0", "--podpis": "1"}
     for k in list(op):
         if k in a:
             i = a.index(k); op[k] = a[i + 1]; del a[i:i + 2]
@@ -151,17 +185,17 @@ def scena(a):
         if l.startswith("KL|"):
             kl.append(l.strip().split("|")[1:])
         elif l[:2] not in ("M|", "P|", "B|", "F|", "E|"):
-            print(l.rstrip()[:300])
+            print(l.rstrip()[:700])
     t1 = time.time()
     r = subprocess.run(["node", os.path.join(TU, "maluj.js"), d, out, str(roz[0]), str(roz[1])], capture_output=True, text=True, encoding="utf-8")
     if r.stderr:
         print(r.stderr[:1500])
     wiersze, ost = [], None
-    for nr, id_, t, nap, klasa, kino in kl:
+    for nr, id_, t, nap, klasa, kino, cc in kl:
         f = os.path.join(out, "k%04d.ppm" % (int(nr) * 100))
         if not os.path.exists(f):
             continue
-        im = Image.open(f).convert("RGB")
+        im = przygas(Image.open(f).convert("RGB"), cc)
         d_, (W, H) = ImageDraw.Draw(im), roz
         for y0, y1 in ((0, 0.115 * float(kino)), (1 - 0.115 * float(kino), 1)):
             if y1 - y0 > 0.001:
@@ -170,7 +204,8 @@ def scena(a):
             for w, y, r in zip(nap.split("~"), (0.115, 0.23, 0.32), (0.12, 0.055, 0.055)):  # miejsca jak na telefonie 667 x 375
                 c = ImageFont.truetype(os.path.join(TU, "czcionki", "Silkscreen-Bold.ttf"), max(7, int(H * r)))
                 d_.text((W / 2, H * y), w, font=c, fill=BARWY.get(klasa, "white"), stroke_width=max(1, H // 130), stroke_fill="#1b1230", anchor="mm")
-        d_.text((4, H - 13), "%s %s" % (id_, t), fill="white", stroke_width=1, stroke_fill="black")
+        if op["--podpis"] == "1":
+            d_.text((4, H - 13), "%s %s" % (id_, t), fill="white", stroke_width=1, stroke_fill="black")
         if ost is None or float(t) < ost or (int(op["--kol"]) and len(wiersze[-1]) >= int(op["--kol"])):
             wiersze.append([])
         ost = float(t)

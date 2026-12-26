@@ -75,9 +75,13 @@ local function bramkarz(nr)
 	bramkarze[nr] = bramkarze[nr] or Postac.nowa(mod("RS/DaneBramkarza/" .. ({ "zwykla", "twierdza", "tytan", "fala", "paszcza", "dziura" })[nr]), scenaKotow, true)
 	return bramkarze[nr]
 end
-for nr = 1, 3 do bramkarz(nr) end
+for nr = 1, #Katalog.STREFY do bramkarz(nr) end
 -- koniec skilla: piłka, bramkarz, kamera (układ bramki), zmierzone na prawdziwych scenach
-local PO_GOLU = { { V3(-4.07, 1.61, 1.44), V3(-1.19, 0, 1.61), V3(-12.8, 5.8, 15.7) }, { V3(0.5, 0.97, -1.7), V3(3.3, 0, -1.5), V3(-10.3, 5.67, 20.1) }, { V3(-0.44, 0.97, -1.3), V3(3.5, 0, 1.5), V3(-4.6, 5.66, 23.1) } }
+local PO_GOLU = {
+	{ V3(-4.07, 1.61, 1.44), V3(-1.19, 0, 1.61), V3(-12.8, 5.8, 15.7) }, { V3(0.5, 0.97, -1.7), V3(3.3, 0, -1.5), V3(-10.3, 5.67, 20.1) }, { V3(-0.44, 0.97, -1.3), V3(3.5, 0, 1.5), V3(-4.6, 5.66, 23.1) },
+	-- fala, paszcza i dziura: piłka zostaje w powietrzu przed bramką
+	{ V3(-1.25, 3.56, 7.18), V3(2.5, 0, 2.0), V3(-14.1, 6.25, 26.6) }, { V3(-0.05, 3.77, 5.88), V3(7.4, 0, 7.1), V3(-13.1, 6.25, 25.1) }, { V3(-0.14, 5.40, 10.25), V3(7.0, 0, 9.4), V3(-13.2, 6.25, 29.5) },
+}
 local ZA_KOTKIEM = BD.CF * CFrame.lookAt(V3(3, 12, 28), V3(3, 4.2, 4)) -- stąd patrzy gracz po scenie
 local function graj(Otw, w, op) -- op: nr = bramkarz strefy (0: bez niego), po = PO_GOLU[i] | false (nic nie wiadomo, jak z panelu), kamera
 	op = op or {}
@@ -99,6 +103,9 @@ local function graj(Otw, w, op) -- op: nr = bramkarz strefy (0: bez niego), po =
 	return o, nap, liczby
 end
 local KL = 1 / 60
+local CZ, ZILU = string.match(STREFA, "^(%d+)/(%d+)$") -- „2/3”: druga z trzech części, żeby żadna nie trwała długo
+CZ, ZILU = tonumber(CZ) or 1, tonumber(ZILU) or 1
+local function moja(i) return (i - 1) % ZILU == CZ - 1 end
 local function swieze() -- moduły bez zbudowanych siatek
 	for _, n in { "Otw", "Zw", "Sia", "Zag" } do WCZ[sciezki[n]] = nil end
 	return mod(sciezki.Otw)
@@ -108,15 +115,19 @@ if CO == "" or CO == "sceny" then
 	local Otw = mod(sciezki.Otw)
 	for _, s in Katalog.STREFY do task.spawn(Otw.przygotuj, s.id) end
 	for _ = 1, 200 do tik(KL) end
-	local KTO = { { "krolik", "zwykly", "normal" }, { "kaczka", "gold", "small" }, { "lis", "zwykly", "big" }, { "jelen", "rainbow", "colossal" }, { "krolik", "diamond", "huge" }, { "mis", "zwykly", "colossal" }, { "smoczek", "zwykly", "normal" } }
-	for _, k in KTO do task.spawn(mod(sciezki.Zw).przygotuj, k[1], k[2]) end
+	local KTO = {}
+	for i, k in {
+		{ "krolik", "zwykly", "normal" }, { "jelen", "rainbow", "colossal" }, { "kaczka", "gold", "small" }, { "lis", "zwykly", "big" }, { "krolik", "diamond", "huge" }, { "mis", "zwykly", "colossal" }, { "smoczek", "zwykly", "normal" },
+		{ "wieloryb", "zwykly", "normal" }, { "krab", "zwykly", "small" }, { "byk", "gold", "big" }, { "cerber", "diamond", "small" }, { "tygrys", "rainbow", "colossal" }, { "robopies", "zwykly", "normal" },
+	} do if moja(i) then table.insert(KTO, k) end end
+	for _, k in KTO do for _, w in { k[2], "zwykly" } do task.spawn(mod(sciezki.Zw).przygotuj, k[1], w) end end -- wariant wchodzi najpierw w zwykłych barwach
 	for _ = 1, 200 do tik(KL) end
 	local ile, najdl, najkr = 0, 0, 99
 	local function scena(k, op) -- op: szybko = chwila przyspieszenia, usun = chwila usunięcia, dt
 		local w0, l0 = zostalo()
 		local z0 = STWORZONE - ZNISZCZONE
 		local op2 = op or {}
-		local o, nap = graj(Otw, wynik(k[1], k[2], k[3]), { nr = op2.nr or (ile + 1) % 4 }) -- co czwarta bez bramkarza
+		local o, nap = graj(Otw, wynik(k[1], k[2], k[3]), { nr = op2.nr or (ile + 1) % 7 }) -- co siódma bez bramkarza
 		local t, czas, robi = 0, 0, STWORZONE
 		while true do
 			tik(op2.dt or KL)
@@ -149,14 +160,14 @@ if CO == "" or CO == "sceny" then
 		ile += 1
 		return czas, o
 	end
-	for _, k in KTO do
-		local c, o = scena(k, { nr = 1 + ile % 3 })
+	for nrK, k in KTO do
+		local c, o = scena(k, { nr = 1 + ile % 6 })
 		najdl, najkr = math.max(najdl, c), math.min(najkr, c)
 		print(("  %-28s klasa %d, orb %.2f, cala scena %.2f s"):format(table.concat(k, " "), o.klasa, o.rO, c))
 		scena(k, { dt = 1 / 12 }) -- wolny telefon
 		scena(k, { dt = 0.5 })
-		for i = 0, 15 do
-			local ch = i * 0.77
+		for i = 0, 11 do -- co 1,3 s, u każdego zwierzaka od innej chwili, więc razem gęsto
+			local ch = i * 1.3 + 0.1 * (nrK * 5 % 13)
 			if ch < o.CH.koniec then
 				local cs = scena(k, { szybko = ch, dt = 1 / 30 })
 				sprawdz(cs - ch < 1.75, "przyspieszenie trwa za długo", cs - ch, k[1], ch)
@@ -165,6 +176,9 @@ if CO == "" or CO == "sceny" then
 		end
 	end
 	print(("SCENY: %d przebiegów, najkrótsza %.2f s, najdłuższa %.2f s"):format(ile, najkr, najdl))
+end
+
+if CO == "" or CO == "pozne" then
 	-- siatki budują się dopiero w czasie sceny: czekanie na scenę, na zwierzaka, usunięcie w trakcie budowy
 	local pozne = 0
 	for _, op in { { op = 1 }, { op = 6 }, { op = 20 }, { op = 60 }, { op = 1e9 } } do
@@ -234,8 +248,133 @@ if CO == "" or CO == "sceny" then
 		czas += KL
 		if o:ustaw(KL) then break end
 	end
-	sprawdz(czas < 13, "po błędzie budowy następna scena nie rusza", czas)
+	sprawdz(czas < 14.2, "po błędzie budowy następna scena nie rusza", czas)
 	swieze()
+end
+
+if CO == "" or CO == "klasy" then -- uczciwość, drabina klas, czasy, koszt i druga chwila wariantów
+	local Otw = mod(sciezki.Otw)
+	for _, s in Katalog.STREFY do task.spawn(Otw.przygotuj, s.id) end
+	for _ = 1, 200 do tik(KL) end
+	local function przygotuj(id, wariant)
+		task.spawn(mod(sciezki.Zw).przygotuj, id, wariant)
+		for _ = 1, 30 do tik(KL) end
+	end
+	-- 1. Do otwarcia nic nie zdradza klasy: scena pospolitego i MYTHIC wygląda tak samo co do części, a kamera, bramkarz i światło też
+	local function v(p) return ("%.3f %.3f %.3f"):format(p.X, p.Y, p.Z) end
+	local function obraz(o)
+		local w = {}
+		for _, x in o.dom:GetDescendants() do
+			if x:IsA("BasePart") and x.Transparency < 0.999 then table.insert(w, v(x.Position) .. " " .. v(x.CFrame.XVector) .. " " .. v(x.Size) .. (" %.3f %.3f %.3f %.3f "):format(x.Transparency, x.Color.R, x.Color.G, x.Color.B) .. tostring(x.Material)) end
+		end
+		for _, x in Lighting:GetDescendants() do if x.Enabled then table.insert(w, "światło") end end
+		local cf, fov = o:kamera()
+		table.insert(w, v(cf.Position) .. " " .. v(cf.LookVector) .. (" %.3f"):format(fov))
+		for _, c in bramkarz(1).cz do table.insert(w, v(c.m.CFrame.Position)) end
+		table.sort(w)
+		return w
+	end
+	for _, para in { { "krab", "wieloryb", "ocean" }, { "salamandra", "cerber", "wulkan" }, { "ufoludek", "tygrys", "kosmos" }, { "krolik", "jelen", "trawa" } } do
+		local obrazy, po = {}, {}
+		for i = 1, 2 do
+			przygotuj(para[i], "zwykly")
+			local t0 = ZEGAR
+			ZEGAR = 5000 -- ten sam los
+			local o = graj(Otw, wynik(para[i], "zwykly", if i == 1 then "normal" else "colossal"))
+			ZEGAR = t0
+			for _ = 1, 30 do tik(KL) end
+			obrazy[i] = {}
+			while o.t < o.CH.otwarcie - 0.06 do
+				o:ustaw(0.05)
+				table.insert(obrazy[i], obraz(o))
+			end
+			while o.t < o.CH.otwarcie + 0.7 do o:ustaw(0.05) end -- po pierwszym awansie to samo porównanie musi widzieć różnicę
+			po[i] = table.concat(obraz(o), "|")
+			o:usun()
+		end
+		for i, a in obrazy[1] do
+			local b, inne = obrazy[2][i], nil
+			for j = 1, math.max(#a, #b) do if a[j] ~= b[j] then inne = inne or j end end
+			sprawdz(not inne, "przed otwarciem widać klasę", para[3], ("t %.2f"):format(i * 0.05), inne and a[inne], inne and b[inne])
+			if inne then break end
+		end
+		sprawdz(po[1] ~= po[2], "porównanie nie widzi różnicy po otwarciu", para[3])
+		sprawdz(#obrazy[1] > 60, "za mało klatek do porównania", #obrazy[1])
+	end
+	-- 2. drabina: awanse po kolei, taśma i sylwetki nigdy nie obiecują więcej niż jest, a po otwarciu orb nie wyprzedza awansu
+	local MAKS = { 9.02, 10.12, 11.1, 12.2, 13.5, 15.3 } -- najdłuższa zwykła scena (kamera wraca z bliska)
+	local ODL = { 6.9, 7.7, 8.4, 9.3, 10.3, 11.8 } -- najpóźniejsze odsłonięcie
+	local raport = {}
+	for _, k in { { "krab", "zwykly", "normal" }, { "kaczka", "gold", "normal" }, { "fenek", "rainbow", "normal" }, { "lis", "diamond", "normal" }, { "jelen", "zwykly", "normal" }, { "byk", "zwykly", "normal" }, { "tygrys", "gold", "normal" }, { "cerber", "rainbow", "colossal" }, { "mis", "zwykly", "small" }, { "smoczek", "diamond", "colossal" }, { "wieloryb", "zwykly", "small" }, { "krolik", "zwykly", "colossal" } } do
+		przygotuj(k[1], k[2])
+		przygotuj(k[1], "zwykly")
+		local w = wynik(k[1], k[2], k[3])
+		local o = graj(Otw, w, { nr = Katalog.wg.STREFY[Katalog.wg.PETY[k[1]].strefa].nr })
+		for _ = 1, 30 do tik(KL) end
+		local kl, CH, opis = o.klasa, o.CH, table.concat(k, " ")
+		sprawdz(kl == Wzory.klasa(k[1], k[2], k[3]), "klasa sceny", opis, kl)
+		sprawdz(#CH.awanse == kl and CH.awanse[1] == CH.otwarcie, "liczba awansów", opis, #CH.awanse, kl)
+		for i = 2, kl do sprawdz(CH.awanse[i] > CH.awanse[i - 1] and CH.awanse[i] < CH.spadek, "awanse nie po kolei", opis, i) end
+		for _, q in CH.kroki do
+			sprawdz(q.klasa <= kl, "taśma obiecuje wyższą klasę", opis, q.klasa)
+			sprawdz(q.id == k[1] or Katalog.RZADKOSCI[Katalog.wg.PETY[q.id].rzadkosc].nr <= math.max(4, kl), "sylwetka zwierzaka, którego na pewno nie ma", opis, q.id)
+		end
+		local ile = { awans = 0, wariant = 0, lomot = 0, rosnie = 0, laduje = 0, pyk = 0, mrok = 0 }
+		for _, d in CH.dzwieki do if ile[d[2]] then ile[d[2]] += 1 end end
+		sprawdz(ile.awans == kl - 1 and ile.laduje == 1 and ile.mrok == (if kl == 6 then 1 else 0) and ile.wariant == (if k[2] == "zwykly" then 0 else 1) and ile.pyk == (if k[3] == "small" then 1 else 0) and ile.lomot == (if k[3] == "colossal" then 1 else 0) and ile.rosnie == ile.lomot * 3, "dźwięki sceny", opis, ile.awans, ile.laduje, ile.mrok, ile.wariant, ile.pyk, ile.lomot, ile.rosnie)
+		if k[3] ~= "colossal" then sprawdz(CH.koniec <= MAKS[kl] + 0.4, "scena za długa", opis, CH.koniec) end
+		sprawdz(CH.odsloniecie <= ODL[kl], "odsłonięcie za późno", opis, CH.odsloniecie)
+		local naj, najT, chw, stop, kier, zwroty = 0, 0, 0, nil, 0, {}
+		while not o:ustaw(1 / 30) do
+			local cz, tr = 0, 0
+			for _, x in o.dom:GetDescendants() do
+				if x:IsA("BasePart") and x.Transparency < 0.985 then
+					local e = rawget(x, "_em")
+					cz, tr = cz + 1, tr + (if e then #e.em.t - 2 else 12)
+				end
+			end
+			if cz > naj then naj, chw = cz, o.t end
+			najT = math.max(najT, tr)
+			sprawdz(o.c.k <= kl and o.t >= CH.awanse[o.c.k] - 1e-6 or o.c.k == 1, "orb wyprzedza awans", opis, o.t)
+			-- przygaszenia: zmiana kierunku jasności o więcej niż 0,1 najwyżej trzy razy na sekundę
+			if o.cc then
+				local j = if o.cc.Enabled then o.cc.Brightness else 0
+				stop = stop or j
+				if math.abs(j - stop) > 0.10 then
+					local kk = math.sign(j - stop)
+					if kk ~= kier then table.insert(zwroty, o.t) end
+					kier, stop = kk, j
+				elseif math.sign(j - stop) == kier then stop = j end
+			end
+			-- wariant: do W0 zwykłe barwy, po W1 już tylko wariant
+			if CH.wariant and o.t > CH.odsloniecie + 0.05 and o.t < CH.powrot then
+				local w1, w2 = 0, 0
+				for _, m in o.pet.m do if m.Transparency < 0.5 then w1 += 1 end end
+				for _, m in o.petZ and o.petZ.m or {} do if m.Transparency < 0.5 then w2 += 1 end end
+				if o.t < CH.wariant then sprawdz(w1 == 0 and w2 > 0, "wariant widać przed falą koloru", opis, o.t, w1, w2) end
+				if o.t > CH.wariantKoniec + 0.02 then sprawdz(w1 > 0 and w2 == 0, "po fali zostały zwykłe barwy", opis, o.t, w1, w2) end
+			end
+		end
+		for i = 4, #zwroty do sprawdz(zwroty[i] - zwroty[i - 3] > 1, "za często miga", opis, zwroty[i]) end
+		sprawdz(naj <= 250 and najT <= 25000, "scena za droga", opis, naj, najT)
+		table.insert(raport, ("%s (kl. %d): %.2f/%.2f s, %d cz. w %.2f, %d tr."):format(opis, kl, CH.odsloniecie, CH.koniec, naj, chw, najT))
+	end
+	print("KLASY (odsłonięcie/koniec, najwięcej części i trójkątów):\n  " .. table.concat(raport, "\n  "))
+	-- 3. po dotknięciu puenta zostaje: lądowanie, wielkość i fala koloru idą po kolei przez co najmniej pół sekundy
+	for _, ch in { 0.3, 3.5, 5.2, 9.0 } do
+		local o = graj(Otw, wynik("cerber", "rainbow", "colossal"), { nr = 5 })
+		for _ = 1, 30 do tik(KL) end
+		while o.t < ch do o:ustaw(KL) end
+		o:przyspiesz()
+		local puenta, wid, czas = 0, {}, 0
+		while not o:ustaw(KL) do
+			czas += KL
+			if o.t >= o.CH.odsloniecie and o.t < o.CH.wariantKoniec then puenta += KL end
+			for _, n in { "uderzenie", "lomot", "wariant" } do if o.t >= o.CH[n] and o.t < o.CH[n] + 0.25 then wid[n] = true end end
+		end
+		sprawdz(puenta > 0.35 and wid.uderzenie and wid.lomot and wid.wariant, "przyspieszenie zgubiło puentę", ch, puenta)
+		sprawdz(czas < 1.75, "przyspieszenie za długie", ch, czas)
+	end
 end
 
 if CO == "" or CO == "poczatek" then
@@ -371,7 +510,7 @@ if CO == "" or CO == "kadry" then
 		end
 		return w
 	end
-	local zle, przyklady = { blisko = 0, ziemia = 0, poza = 0, szarpie = 0, kapsula = 0, banka = 0, zwierzak = 0, bramkarz = 0, pilka = 0 }, {}
+	local zle, przyklady = { blisko = 0, ziemia = 0, poza = 0, szarpie = 0, kapsula = 0, orb = 0, banka = 0, zwierzak = 0, bramkarz = 0, pilka = 0 }, {}
 	local function zlicz(co, opis)
 		zle[co] += 1
 		przyklady[co] = przyklady[co] or opis
@@ -379,7 +518,7 @@ if CO == "" or CO == "kadry" then
 	local n, najblizej, najKat, zakryty, czasU = 0, 1e9, 0, 0, 0
 	local dalK = { 1e9, 0 }
 	for nr, st in Katalog.STREFY do
-		if STREFA ~= "" and STREFA ~= st.id then continue end -- po jednej strefie, bo wszystkie razem trwają ponad minutę
+		if STREFA ~= "" and not table.find(string.split(STREFA, ","), st.id) then continue end -- po kilka stref, bo wszystkie razem trwają ponad minutę
 		local tlo = staryNowy("Folder")
 		local b
 		task.spawn(function() b = mod("RS/Crycket/Boisko").nowe(tlo, st.id) end) -- budowa oddaje klatki
@@ -401,19 +540,21 @@ if CO == "" or CO == "kadry" then
 				end
 			end
 		end
-		local pet = ({ "krolik", "fenek", "smoczek" })[nr]
+		local pety = {} -- po jednym z każdej klasy, więc w każdej strefie jest krótka i długa scena
+		for _, p in Katalog.PETY do if p.strefa == st.id then table.insert(pety, p.id) end end
+		local pet = pety[(nr - 1) % #pety + 1]
 		task.spawn(Otw.przygotuj, st.id)
 		task.spawn(mod(sciezki.Zw).przygotuj, pet, "zwykly")
 		for _ = 1, 100 do tik(KL) end
 		for _, roz in { "small", "normal", "huge", "colossal" } do for start = 0, 3 do
-			local op = { nr = nr, po = if start == 0 then false else PO_GOLU[start] } -- 0: panel admina
+			local op = { nr = nr, po = if start == 0 then false else PO_GOLU[(nr + 2 * start - 3) % 6 + 1] } -- 0: panel admina, 1: ta strefa
 			local r0 = prawdziwyZegar()
 			local o = graj(Otw, wynik(pet, "zwykly", roz), op)
 			czasU += prawdziwyZegar() - r0
 			n += 1
 			local opis = ("%s %s start %d"):format(st.id, roz, start)
 			local prev
-			local chwile = { { 1.40, "pilka" }, { o.CH.ladowanie + 0.2, "kapsula" }, { o.CH.kroki[2].t + 0.1, "banka" }, { o.CH.odsloniecie + 0.32, "bramkarz" }, { o.CH.powrot - 0.05, "zwierzak" } }
+			local chwile = { { 1.40, "pilka" }, { o.CH.ladowanie + 0.2, "kapsula" }, { o.CH.awanse[o.klasa] + (if o.klasa == 1 then 0.45 else 0.22), "orb" }, { o.CH.kroki[2].t + 0.1, "banka" }, { o.CH.odsloniecie + 0.32, "bramkarz" }, { o.CH.powrot - 0.05, "zwierzak" } }
 			while not o:ustaw(1 / 20) do
 				tik(1 / 20)
 				local cf, fov = o:kamera()
@@ -460,6 +601,11 @@ if CO == "" or CO == "kadry" then
 						local d = ((o.C - cf.Position) * V3(1, 0, 1)).Magnitude
 						dalK[1], dalK[2] = math.min(dalK[1], d), math.max(dalK[2], d)
 						if d < 7 or d > 8.2 or (q[3] + q[4]) / 2 > -0.05 or q[3] < -0.98 or q[1] < -0.95 then zlicz(co, opis .. (" %.1f studa, %.2f %.2f %.2f %.2f"):format(d, q[1], q[2], q[3], q[4])) end
+					elseif co == "orb" then -- po ostatnim awansie: cały w kadrze, duży i nad kapsułą
+						local m, pk = o.kula.Kula.m, {}
+						for i = 0, 11 do table.insert(pk, m.CFrame * V3(math.cos(i) * m.Size.X / 2, math.sin(i) * m.Size.X / 2, 0)) end
+						local q = ekran(cf, fov, pk)
+						if m.Transparency > 0.05 or q[1] < -0.95 or q[2] > 0.95 or q[4] > 0.98 or q[3] < -0.4 or q[4] - q[3] < 0.20 then zlicz(co, opis .. (" klasa %d: %.2f %.2f %.2f %.2f"):format(o.klasa, q[1], q[2], q[3], q[4])) end
 					elseif co == "banka" then
 						local m, pk = o.kula.Kula.m, {}
 						for i = 0, 11 do table.insert(pk, m.CFrame * V3(math.cos(i) * m.Size.X / 2, math.sin(i) * m.Size.X / 2, 0)) end
