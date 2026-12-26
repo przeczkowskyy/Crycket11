@@ -14,6 +14,8 @@ Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 | **ZAGRODA** | `wspolne/{LobbyDane,Lobby}`, `Zwierzaki/{Zagroda,Zarobki}`, `K.ROZMIARY` w Katalogu, `klient/Podpowiedzi`, w `init.client` tylko zagroda i krąg E |
 | **KAPSUŁA** | `klient/{Otwieranie,OtwieranieEfekty,Dzwiek}`, `Interfejs/Pokaz`, `podglad/{podglad_kapsuly.py,test_kapsuly.luau}` |
 | **RULETKA** | `klient/{Obroncy,Trening}`, `wspolne/Postac`, `Interfejs/Hud`, `narzedzia/obroncy_test/**`, w `init.client` ruch na boisku i sterowanie |
+| **LOGIKA** | `wspolne/{Katalog,Wzory,Liczby}` (reszta), `serwer/**`, `narzedzia/balans/**`, `narzedzia/boty.luau` |
+| **WARIANTY** | `Zwierzaki/{Siatka,init}`, `Interfejs/{Okna,Admin,Baza}`, `wspolne/{Atlas,Grafiki}`, `narzedzia/mix/ui.py`, `podglad/{podglad_modeli.py,ekran_*}` |
 | **SEKRET** | osobna kopia repo `robocze/sekret` (gałąź `tajny-strzal`); do `main` dopiero po zgodzie Pawła |
 | **sesja główna** | reszta, próby w Studio, sejf, git |
 

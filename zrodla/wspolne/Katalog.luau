@@ -54,6 +54,8 @@ K.RZADKOSCI = {
 	epic = { nazwa = "EPIC", kolor = RGB(178, 96, 255), nr = 4 },
 	legendary = { nazwa = "LEGENDARY", kolor = RGB(255, 200, 60), nr = 5 },
 	mythic = { nazwa = "MYTHIC", kolor = RGB(255, 70, 110), nr = 6 },
+	divine = { nazwa = "DIVINE", kolor = RGB(120, 255, 236), nr = 7 },
+	secret = { nazwa = "SECRET", kolor = RGB(255, 244, 214), nr = 8 }, -- w grze czerń ze złotem i bielą; `kolor` to jasna barwa do napisów
 }
 -- Żaden zwierzak nie jest „rare” z rodzaju: tę klasę (Wzory.klasa) ma ten, kto jest co najmniej tyle razy rzadszy od zwykłego „uncommon” swojej strefy
 K.RARE = 3
@@ -132,6 +134,8 @@ K.WARIANTY = {
 	{ id = "gold", nazwa = "GOLD", szansa = 15, mnoznik = 3 },
 	{ id = "rainbow", nazwa = "RAINBOW", szansa = 100, mnoznik = 8 },
 	{ id = "diamond", nazwa = "DIAMOND", szansa = 600, mnoznik = 25 },
+	{ id = "emerald", nazwa = "EMERALD", szansa = 4000, mnoznik = 80 },
+	{ id = "ruby", nazwa = "RUBY", szansa = 30000, mnoznik = 250 },
 }
 K.ROZMIARY = { -- skala: w kapsule; wZagrodzie: chodzi po placu trochę większy
 	{ id = "small", nazwa = "SMALL", szansa = 1, mnoznik = 0.5, skala = 0.9, wZagrodzie = 1.2 },
@@ -139,6 +143,9 @@ K.ROZMIARY = { -- skala: w kapsule; wZagrodzie: chodzi po placu trochę większy
 	{ id = "big", nazwa = "BIG", szansa = 12, mnoznik = 2, skala = 1.8, wZagrodzie = 2.25 },
 	{ id = "huge", nazwa = "HUGE", szansa = 80, mnoznik = 5, skala = 2.5, wZagrodzie = 3 },
 	{ id = "colossal", nazwa = "COLOSSAL", szansa = 700, mnoznik = 15, skala = 3.5, wZagrodzie = 4 },
+	{ id = "titanic", nazwa = "TITANIC", szansa = 6000, mnoznik = 45, skala = 4.4, wZagrodzie = 4.8 },
+	{ id = "galactic", nazwa = "GALACTIC", szansa = 50000, mnoznik = 140, skala = 5.4, wZagrodzie = 5.7 },
+	{ id = "infinite", nazwa = "INFINITE", szansa = 400000, mnoznik = 450, skala = 6.6, wZagrodzie = 6.8 },
 }
 
 K.GRACZ = { szybkosc = 17 } -- studów na sekundę bez butów

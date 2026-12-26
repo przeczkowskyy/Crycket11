@@ -9,6 +9,9 @@ tags: [produkcja]
 - [ ] Zagrody trochę dalej od placu
 - [ ] Tabliczka przed zagrodą: ile zwierzaków na ile miejsc, E powiększa limit
 - [ ] Kapsuła: BIG, HUGE i COLOSSAL przechodzą po kolei przez wszystkie mniejsze wielkości
+- [ ] Warianty EMERALD i RUBY po DIAMOND ([[Polecenie Pawła – nowe warianty, wielkości i rzadkości 26.12.2026]])
+- [ ] Wielkości TITANIC, GALACTIC, INFINITE po COLOSSAL, z większym zarobkiem
+- [ ] Rzadkości DIVINE i SECRET po MYTHIC
 - [ ] Ruletka: kotek obraca się z piłką i unika wślizgów
 - [ ] Tajny strzał, bez arkusza wzorów. **Najpierw podgląd dla Pawła, do gry dopiero po jego „tak”**
 
