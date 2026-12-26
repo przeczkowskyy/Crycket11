@@ -4,6 +4,9 @@
 Bierze pierwszy, który da się uruchomić. Smart App Control w Windows potrafi odrzucić świeżą kopię luau.exe, a dopuszczać
 wcześniejszą w innym miejscu; wtedy wpisz ścieżkę dopuszczonego pliku do gdzie_luau.txt. Zabezpieczenia nie wyłączamy i nie obchodzimy."""
 import os, shutil, subprocess
+if os.name == "nt":  # niższy priorytet dla podglądów i testów (dziedziczą go luau i node): na tym samym komputerze ktoś gra
+    import ctypes
+    ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)
 BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin")
 _jest = None
 
