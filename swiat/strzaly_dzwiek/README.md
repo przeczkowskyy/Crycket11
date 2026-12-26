@@ -3,33 +3,43 @@
 Efekty dźwiękowe do czterech strzałów (Sonic Fracture, Nine Lives, Inkborn Dragon, Zero Hour) i trzech pojedynków z bramkarzem. Zlecił Paweł 24.12.2026.
 **W Roblox:** osiem ścieżek (cztery strzały z mocniejszym japońskim akcentem i oba zakończenia dwóch pojedynków) w jednym pliku, zasób `98242704767304` (zgoda Pawła 24.12.2026, moderacja w toku). Szkic gra z niego całe ścieżki, a Crycket 11 tymczasowo wycięte kawałki.
 **Wgrane 25.12.2026:** `assets/audio/arkusz/crycket11_pojedynki.ogg` = 118194305715774, tory do gry Crycket 11 z okrzykami Galaxy Yarn i Cardboard Titan (opis niżej). Okno Crycket11 nie ma zgód Open Cloud, dopóki gra nie jest na Roblox, więc plik poszedł przez okno drugiej gry (dziś polecenie to `python -B tools/roblox_upload_audio.py wgraj <plik> --nazwa "…" --studio <id okna>`), a numer wpisuje się w `NAGRANIE` w `Dzwiek.luau`.
+**Czeka na wgranie (26.12.2026):** `assets/audio/arkusz/crycket11_pojedynki2.ogg`, drugie nagranie: pięć nowych strzałów, dwie nowe obrony, krótkie dźwięki kapsuły i notatnika oraz trybuny. Numer wpisze się w `NAGRANIE2`; do tego czasu nowe skille, kapsuła i notatnik grają z dźwięków wbudowanych, a trybuny milczą.
 Starsze zasoby, już nieużywane: `100879512869430` (sześć ścieżek, słabszy akcent), `136223659477602` (strzały z głosem), `78606464129902` (pojedynek), `134887974120675` (strzały bez głosu).
 
 | Plik | Co to jest |
 |---|---|
 | `sciezki/<strzał>.ogg` | gotowa ścieżka strzału, długości jego pętli; gra w kółko razem z animacją |
-| `dzwieki.json` | 124 nagrań z Higgsfield (99 z Mirelo SFX 2.0, 25 z Seed Audio 1.0): opis, prompt, numer zlecenia; `_b` i `_c` to powtórki, `_jp`…`_jp6` to próby akcentu (gra strzelec `_jp4` i bramkarz `_jp6`) |
+| `dzwieki.json` | 151 nagrań z Higgsfield (119 z Mirelo SFX 2.0, 32 z Seed Audio 1.0): opis, prompt, numer zlecenia; `_b` i `_c` to powtórki, `_jp`…`_jp6` to próby akcentu (gra strzelec `_jp4` i bramkarz `_jp6`, a w drugim nagraniu `glos_strzelca_nowe` i `glos_bramkarza_nowe`) |
 | `kiedy.py` | kiedy co gra w czterech strzałach: chwila, głośność, obróbka |
 | `kiedy_pojedynek.py` | to samo dla pojedynku; chwile czyta z `swiat/pojedynek_bramkarz/zdarzenia.json` |
 | `kiedy_fala.py` | to samo dla drugiego pojedynku; chwile czyta z `swiat/pojedynek_fala/zdarzenia.json` |
 | `kiedy_klebek.py` | to samo dla trzeciego pojedynku; chwile czyta z `swiat/pojedynek_klebek/zdarzenia.json` |
 | `miks.py` | obróbka i składanie ścieżek |
 | `arkusz.py <nazwa>` | jeden plik do Roblox z kilku ścieżek w `assets/audio/arkusz/`: `kotki_komplet` (wszystkie dziesięć; tak wgrywać kolejne wersje). `strzaly_kotka_glos` i `pojedynek` to pliki już wgrane, nie przebudowywać; `arkusz.json` mówi, gdzie zaczyna się która |
-| `gra.py` | tory do gry Crycket 11: osobno strzelec i osobno bramkarz, od razu w czasie gry; robi `crycket11_pojedynki.ogg` i `gra.json` |
-| `test_gry.py <luau.exe>` | bez Studio: czy każda para strzał + obrona ma okrzyki, kopnięcie, lot, uderzenie i wynik, i czy nagranie pasuje do `Tempo.luau` |
-| `test_ogona.py` | bez Studio: czy przy żadnej parze odtwarzacz nie wchodzi w następny okrzyk z tego samego nagrania; uruchamia go też `sprawdz.py --testy` |
-| `wgraj_gre.py` | wgranie torów przez okno Crycket11 (tryb Edit) i wpisanie numeru do `Dzwiek.luau` |
+| `gra.py` | tory do gry Crycket 11: osobno strzelec i osobno bramkarz, od razu w czasie gry. Bez argumentów składa drugie nagranie (`crycket11_pojedynki2.ogg`, `gra2.json`), `gra.py stare` pierwsze; tabelę miejsc w pliku sam wpisuje do `Dzwiek.luau` |
+| `gra_nowe.py` | kiedy co gra w nowych skillach: `lod`, `grom`, `pryzmat`, `feniks`, `lew`, `paszcza`, `dziura` |
+| `pojedyncze.py` | krótkie dźwięki do drugiego nagrania: awanse rzadkości, `mythic`, kapsuła, notatnik, trybuny i ich dwie pętle |
+| `synteza.py` | dźwięki policzone ze wzorów (dzwonki, szkło, chór, pomruk, cały tłum kotów): bez generatora, zawsze takie same |
+| `test_gry.py` | bez Studio: czy każda para strzał + obrona ma okrzyki, kopnięcie, lot, uderzenie i wynik, także bez drugiego nagrania, i czy nagrania pasują do `Tempo.luau` (ok. 30 s) |
+| `test_ogona.py` | bez Studio: czy przy żadnej parze odtwarzacz nie wchodzi w cudzy tor, czy każda nazwa z kapsuły i notatnika coś gra, czy otwarcie nie zdradza klasy i czy pętle trybun nie mają dziur; uruchamia go też `sprawdz.py --testy` |
+| `odsluch.py` | miksuje kapsułę i notatnik każdej klasy oraz boisko z trybunami prawdziwym `Dzwiek.luau` do `podglad/odsluch_*.wav`; pilnuje granic: 6 dźwięków naraz, szczyt 1,0 |
+| `wgraj_gre.py` | wgranie drugiego nagrania (`stare`: pierwszego) przez Studio w trybie Edit i wpisanie numeru do `Dzwiek.luau` |
 | `film.py` | podkłada ścieżki pod nagrania szkiców (`podglad/`, lokalnie) |
 | `pobierz.py` | pobiera oryginały do `oryginaly/` (lokalnie; adresy zawierają numer konta) |
 
 Po zmianie w którymś `kiedy*.py`: `python swiat/strzaly_dzwiek/miks.py` (albo tylko zmienione ścieżki, np. `miks.py fala_obrona fala_gol`), potem `film.py`, `film.py pojedynek`, `film.py pojedynek2`, `film.py pojedynek3` i `arkusz.py kotki_komplet` z tego samego folderu.
 
 ## Crycket 11: dźwięk w grze
-Gra skraca scenę nierówno (`Tempo.luau`), więc całej ścieżki szkicu nie da się w niej puścić. `gra.py` składa surowe nagrania od nowa na chwile gry: 9 torów (5 strzelców, 4 bramkarzy) razy dwa wyniki, plus dwa miauknięcia. Klient puszcza dwa tory naraz, raz, od początku do końca.
-- **Kolejność:** `gra.py` (albo tylko zmienione, np. `gra.py klebek tytan`), `gra.py sprawdz`, `test_gry.py`, zgoda człowieka, `wgraj_gre.py`.
+Gra skraca scenę nierówno (`Tempo.luau`), więc całej ścieżki szkicu nie da się w niej puścić. `gra.py` składa surowe nagrania od nowa na chwile gry: po jednym torze na każdy skill i wynik. Klient puszcza dwa tory naraz, raz, od początku do końca.
+**Dwa nagrania:** pierwsze ma już numer w Roblox (pięć strzałów, cztery obrony, miauknięcia) i zostaje bez zmian, nowe rzeczy idą do drugiego. Para może wziąć strzelca z jednego, a bramkarza z drugiego.
+- **Nowy skill:** funkcja w `gra_nowe.py`, wpis w `STRZELCY` albo `BRAMKARZE`, `gra.py <nazwa>`, testy, wgranie drugiego nagrania od nowa (całe idzie jako nowy zasób, więc lepiej zebrać kilka zmian).
+- **Kolejność:** `gra.py` (albo tylko zmienione, np. `gra.py grom mythic`; zmieniać można tylko drugie nagranie), `gra.py sprawdz`, `test_gry.py`, `test_ogona.py`, `odsluch.py`, wpis zgody (`tools/roblox_upload_audio.py zgoda`), `wgraj_gre.py`.
 - **Po zmianie `Tempo.luau` albo `Czas.luau`** trzeba złożyć i wgrać nowy plik; `test_gry.py` kończy się wtedy błędem.
 - **Nie przewijać grającego dźwięku.** Zmiana `TimePosition` w trakcie to 0,07–0,12 s ciszy (zmierzone w Play 25.12.2026). Stary kod robił to co 0,5 s, bo odtwarzacz rusza po ok. 0,12 s, a zakładał 0,05 s: 8–13 przewinięć na pojedynek, porwane słowa i lot. Start planować z wyprzedzeniem: `Play(SoundService:GetMixerTime() + 0,16)` trafia z błędem do 0,02 s.
-- **Bez wgranego pliku** `Dzwiek.luau` gra kawałki z zasobu `98242704767304` (włóczka i karton bez okrzyku), a gdy i on się nie wczyta, dźwięki wbudowane w Roblox.
+- **Bez pierwszego nagrania** `Dzwiek.luau` gra kawałki z zasobu `98242704767304` (włóczka i karton bez okrzyku), a gdy i on się nie wczyta, dźwięki wbudowane w Roblox.
+- **Pętla trybun:** na końcu pliku pętli jest 0,6 s jej początku. W tym czasie przejmuje ją drugi odtwarzacz zaplanowany w zegarze miksera, więc nic się nie przewija.
+- **Rzadkości 1–6 mają jeden język** w kapsule i w notatniku: „da-da-DAA” na stopniach C, D, F i G, a MYTHIC to jedyne miejsce z chórem, dzwonem i wybuchem gwiazdy. Do awansu nic nie może zdradzać klasy.
+- **Supernova Lion:** od przebicia obrony do supernowej klient ścisza tor bramkarza do 12% i trybuny do zera, a potem gra tor lwa o 25% głośniej (`sily` w `D.plan`).
 
 ## Zasady, które się sprawdziły
 - **Czasy z kodu animacji**, nie na oko: U1 (kopnięcie), U2 (gol), kroki kotka przez jego tabelę `MAPA`, odbicia piłki z tych samych wzorów.
@@ -44,6 +54,8 @@ Gra skraca scenę nierówno (`Tempo.luau`), więc całej ścieżki szkicu nie da
 - **Głos zawsze sprawdzać osobno i bez podpowiedzi:** pierwsze nagranie bramkarza zamiast LUCKY FORTRESS miało zdanie po chińsku. Prosić analizę o wypisanie słów, nie podając, jakie mają być.
 - **Woda z pierwszego nagrania brzmiała sztucznie** (rosnąca fala, deszcz, wrzenie, otrząsanie). Pomogły powtórki z opisem prawdziwej wody, bez słów o grze i stylu; w ścieżkach grają wersje `_b`.
 - **Nitka to nie „magiczna nitka”.** Opis owijania dał kliknięcia, a zaciskania grzechotkę. Pomogły rzeczy, które istnieją: kołowrotek wędkarski i skrzypiąca lina okrętowa (`_b`).
+- **Nowa nazwa tym samym głosem:** nagranie jako wzór głosu dostaje własne, starsze nagranie tej postaci (`_jp4`, `_jp6`). Wszystkie pięć nazw w jednym zleceniu kosztowało 1,8 kredytu.
+- **Nie ucinać cichego „s”, „f” i „h” przed samogłoską:** stoją 20 dB ciszej, więc na wykresie wyglądają jak cisza. Bez nich rozpoznawanie mowy słyszało „Do you find a lion” zamiast „Supernova Lion”.
 - **Ściśnięte słowo zmienia sens:** „Yarn” przyspieszone o 24% i ucięte na końcu słychać jako „Young”. Lepiej zacząć okrzyk wcześniej niż go ściskać.
 - **Filmy z dźwiękiem MP3, nie AAC:** podgląd w VS Code nie gra AAC i film wydaje się niemy.
 - **W Studio** dźwięk prowadzi czas animacji (`Pokaz.client.luau`, funkcja `graj`): zwolnienie obniża ton, pauza ucisza. Po zmianie ścieżek trzeba wgrać nowy plik (za zgodą) i wpisać nowy numer.

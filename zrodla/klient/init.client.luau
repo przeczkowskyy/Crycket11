@@ -137,6 +137,7 @@ local buty = Rzeczy.buty()
 local notes -- notatnik kotka: { m = model, id, n = scena czytania (Notatnik.luau) albo nil, gdy niesie go pod pachą }
 local otw -- otwieranie kapsuły
 local doping, dopingu = Kibice.nowy(), nil -- co robią trybuny na pasie gracza (Kibice.luau); dopingu: boisko, na którym teraz trwa
+doping.naChwile = Dzwiek.trybuny
 
 ---------------------------------------------------------------- kotki w strojach, budowane raz
 local koty = {}
@@ -868,6 +869,7 @@ local function trybuny(dt, wzrok, sila) -- co klatkę na pasie gracza; wzrok: na
 	end
 	doping:krok(dt, g.t, wzrok, sila)
 	boisko:ustaw(g.t, doping)
+	Dzwiek.doping(doping.doping, dt)
 end
 
 local function krok(dt)

@@ -53,6 +53,7 @@ def main():
                  "zagrody": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k3", "zagrody"],
                  "skille": ["podglad/skille_test.py", tmp + "/s"],
                  "dźwięk pojedynków": ["../swiat/strzaly_dzwiek/test_ogona.py"],
+                 "dźwięk, zgranie ze sceną": ["../swiat/strzaly_dzwiek/test_gry.py"],
                  "świat": ["podglad/podglad_strefy.py", tmp + "/swiat.jpg", "trawa", "0,12,30:0,4.2,6", "--plac", "--obok", "pustynia,candy,ocean,wulkan,kosmos", "--roz", "320x148"],
                  "pasy": ["podglad/pasy_test.py", tmp + "/pasy"],
                  "notatnik": ["podglad/podglad_notatnik.py", "--test"]}

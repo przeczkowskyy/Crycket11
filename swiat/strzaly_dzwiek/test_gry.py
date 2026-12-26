@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
 """Test dźwięku pojedynków w grze Crycket 11, bez Studio.
 
-    python swiat/strzaly_dzwiek/test_gry.py <luau.exe> [Dzwiek.luau]
+    python -B swiat/strzaly_dzwiek/test_gry.py [Dzwiek.luau]
 
 1. Prawdziwe Czas.luau, Tempo.luau i plan z Dzwiek.luau liczy luau.exe, dla każdej pary strzał + obrona i obu wyników.
-2. Dla każdego z trzech źródeł (tory, poprzednie nagranie KOTKI, dźwięki wbudowane) wycinam z pliku OGG to, co zagra klient, i sprawdzam, czy każda chwila sceny ma swój dźwięk, czy okrzyki są całe,
-   czy nie ma dziur i ile torów gra naraz. Kończy się kodem 1, gdy coś nie pasuje (np. po zmianie Tempo.luau bez nowego nagrania).
+2. Dla każdego źródła (oba nagrania; samo pierwsze, bez drugiego; poprzednie nagranie KOTKI; dźwięki wbudowane) wycinam z pliku OGG to, co zagra klient, i sprawdzam, czy każda chwila sceny
+   ma swój dźwięk, czy okrzyki są całe, czy nie ma dziur i ile torów gra naraz. Kończy się kodem 1, gdy coś nie pasuje (np. po zmianie Tempo.luau bez nowego nagrania).
+Skill, który ma scenę, ale nie ma jeszcze toru, jest tylko wypisany: w grze słychać go z dźwięków wbudowanych.
 """
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -16,13 +18,22 @@ import tempfile
 import numpy as np
 
 import gra
+import gra_nowe
 import miks
 from miks import SR
 
 TU = pathlib.Path(__file__).resolve().parent
 ZR = TU.parents[1] / "zrodla"
-ATAKI, OBRONY = ("dzwiek", "zycia", "smok", "czas", "klebek", "zwykly"), ("twierdza", "fala", "tytan", "zwykla")
-ODTWARZACZE, ROZRUCH = 5, 0.16
+sys.path.insert(0, str(TU.parents[1] / "narzedzia"))
+from gdzie_luau import luau  # noqa: E402
+
+
+def lista(rodzaj):  # wszystkie skille, które mają scenę
+    return sorted(p.name for p in (ZR / "pojedynek" / rodzaj).iterdir() if (p / {"Ataki": "StylAtaku.luau", "Obrony": "StylObrony.luau"}[rodzaj]).exists())
+
+
+ATAKI, OBRONY = lista("Ataki"), lista("Obrony")
+ODTWARZACZE, ROZRUCH = {1: 5, 2: 6}, 0.16  # w drugim nagraniu jest ich osiem, ale dwa należą do pętli trybun
 KOTKI = TU.parents[1] / "assets" / "audio" / "arkusz" / "kotki_komplet.ogg"
 SZTUCZNE = """
 local PUSTE = setmetatable({}, { __index = function() return function() return setmetatable({}, { __index = function() return function() end end }) end end })
@@ -32,7 +43,14 @@ local TweenInfo, Enum = { new = function() end }, { EasingStyle = {}, EasingDire
 local task = { delay = function() end }
 """
 GLOWNA = """
-local function liczba(x) return if type(x) == "number" then string.format("%.4f", x) elseif type(x) == "string" then '"' .. x .. '"' else "null" end
+local function liczba(x)
+	if type(x) == "table" then
+		local w = {}
+		for _, q in x do table.insert(w, string.format("[%.4f,%.4f]", q[1], q[2])) end
+		return "[" .. table.concat(w, ",") .. "]"
+	end
+	return if type(x) == "number" then string.format("%.4f", x) elseif type(x) == "string" then '"' .. x .. '"' else "null"
+end
 local function spis(l, pola)
 	local w = {}
 	for _, x in l do
@@ -42,13 +60,13 @@ local function spis(l, pola)
 	end
 	return "[" .. table.concat(w, ",") .. "]"
 end
-for _, a in ATAKI do for _, o in OBRONY do for _, gol in { false, true } do for _, zr in { "tory", "kotki", "wbudowane" } do
+for _, a in ATAKI do for _, o in OBRONY do for _, gol in { false, true } do for _, zr in { "tory", "pierwsze", "kotki", "wbudowane" } do
 	local C = CZAS(gol, a[2], o[2])
 	local T = TEMPO(C)
-	local k, s = D.plan(a[1], o[1], gol, T, zr)
+	local k, s = D.plan(a[1], o[1], gol, T, if zr == "pierwsze" then "tory" else zr, zr == "tory")
 	local g = T.gra
 	print(string.format('{"atak":"%s","obrona":"%s","gol":%s,"zrodlo":"%s","szybko":%s,"KL":%.4f,"U1":%.4f,"KON":%.4f,"ZD":%.4f,"PEK":%.4f,"WYNIK":%.4f,"NAPIS":%.4f,"KONIEC":%.4f,"k":%s,"s":%s}', a[1], o[1], tostring(gol), zr,
-		tostring(T.SZYBKO), g(C.KL), T.LOT[1], T.LOT[2], g(C.ZD), g(C.PEK), T.BRAMKA, T.NAPIS, T.KONIEC, spis(k, { "od", "do_", "z", "nazwa", "sila", "wej", "wyj" }), spis(s, { "g", "co", "sila" })))
+		tostring(T.SZYBKO), g(C.KL), T.LOT[1], T.LOT[2], g(C.ZD), g(C.PEK), T.BRAMKA, T.NAPIS, T.KONIEC, spis(k, { "od", "do_", "z", "nazwa", "sila", "wej", "wyj", "plik", "sily" }), spis(s, { "g", "co", "sila" })))
 end end end end
 """
 
@@ -57,7 +75,7 @@ def czyt(*p):
     return ZR.joinpath(*p).read_text(encoding="utf-8")
 
 
-def plany(luau, dzwiek):
+def plany(dzwiek):
     kl = czyt("pojedynek", "Wspolne", "Klocki.luau")
     kl = kl[kl.index("local function klucze("):]
     kl = kl[:kl.index("\nend\n") + 5]
@@ -71,7 +89,7 @@ def plany(luau, dzwiek):
     with tempfile.TemporaryDirectory() as d:
         p = pathlib.Path(d) / "plan.luau"
         p.write_text(kod, encoding="utf-8", newline="\n")
-        r = subprocess.run([luau, str(p)], capture_output=True, text=True, encoding="utf-8")
+        r = subprocess.run([luau(), str(p)], capture_output=True, text=True, encoding="utf-8")
     if r.returncode or r.stderr.strip():
         sys.exit("luau: " + (r.stderr or r.stdout)[-1500:])
     return [json.loads(x) for x in r.stdout.splitlines()]
@@ -85,8 +103,8 @@ def nagranie(sciezka):
 def okrzyki():
     """tor → (początek, koniec) słów, liczone z samych głosów"""
     out = {}
-    for n, (lista, wielkie, kon, _) in gra.tory().items():
-        gl = [z for z in lista if z[3].get("glos")]
+    for n, (zdarzenia, wielkie, kon, _) in gra.tory().items():
+        gl = [z for z in zdarzenia or [] if z[3].get("glos")]
         if gl:
             e = miks.obwiednia(miks.suma(14.0, gl, wielkie).mean(1), 0.02)
             i = np.flatnonzero(e > 0.08 * e.max())
@@ -95,37 +113,52 @@ def okrzyki():
 
 
 def main():
-    luau, dzwiek = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else ZR / "klient" / "Dzwiek.luau"
-    pliki, glosy, bledy, naraz_max, najgorsze = {"tory": nagranie(gra.CEL), "kotki": nagranie(KOTKI)}, okrzyki(), [], 0, {}
-    spis = json.loads(gra.SPIS.read_text(encoding="utf-8"))["chwile_gry"]
-    wszystkie = plany(luau, dzwiek)
+    dzwiek = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ZR / "klient" / "Dzwiek.luau"
+    pliki, glosy, bledy, naraz_max, najgorsze = {**{n: nagranie(p) for n, (p, _) in gra.PLIKI.items()}, None: nagranie(KOTKI)}, okrzyki(), [], {1: 0, 2: 0, None: 0}, {}
+    spisy = {n: json.loads(s.read_text(encoding="utf-8")) for n, (_, s) in gra.PLIKI.items()}
+    for n, tabela in ((1, "TORY"), (2, "TORY2")):  # tabela w kliencie musi zgadzać się z nagraniem
+        kod = re.search(rf"(?m)^local {tabela} = {{[^\n]*\n(.*?)^}}", dzwiek.read_text(encoding="utf-8"), re.S).group(1)
+        if {a: [float(b), float(c)] for a, b, c in re.findall(r"(\w+) = {{? ([\d.]+), ([\d.]+) }", kod)} != spisy[n]["tory"]:
+            bledy.append(f"tabela {tabela} w {dzwiek.name} nie zgadza się ze spisem {gra.PLIKI[n][1].name}: puść gra.py")
+        for a, (od, dl) in spisy[n]["tory"].items():
+            if (od + dl) * SR > len(pliki[n]):
+                bledy.append(f"tor {a} wychodzi poza plik {gra.PLIKI[n][0].name}")
+    znane = {n.rsplit("_", 1)[0] for s in spisy.values() for n in s["tory"]} | {"zwykly"}
+    bez_toru = [n for n in ATAKI + OBRONY if n not in znane]
+    wszystkie = [p for p in plany(dzwiek) if p["zrodlo"] != "pierwsze" or any(gra.plik(n) == 2 for n in (p["atak"] + "_Gol", p["obrona"] + "_Gol") if n != "zwykly_Gol")]
     for p in wszystkie:
         kto = f"{p['atak']}/{p['obrona']}/{'gol' if p['gol'] else 'obrona'}{'' if p['zrodlo'] == 'tory' else ' (' + p['zrodlo'] + ')'}"
-        tory = p["zrodlo"] == "tory"
+        ma = {n: n in znane and n != "zwykly" and (p["zrodlo"] == "tory" or p["zrodlo"] == "pierwsze" and gra.plik(n + "_Gol") == 1) for n in (p["atak"], p["obrona"])}
+        tory = p["zrodlo"] == "tory" and not {p["atak"], p["obrona"]} & set(bez_toru)
         zle = lambda co: bledy.append(f"{kto}: {co}")
         # odtwarzacz jest zajęty od zaplanowania startu do końca ściszania
-        naraz = max([sum(1 for x in p["k"] if x["od"] <= y["od"] < x["do_"] + (x["wyj"] or 0) + ROZRUCH + 0.05) for y in p["k"]] or [0])
-        naraz_max = max(naraz_max, naraz)
-        if naraz * (2 if tory else 1) > ODTWARZACZE:
-            zle(f"{naraz} naraz, a odtwarzaczy {ODTWARZACZE}")
-        if not p["szybko"] and tory:
+        for plik in (1, 2, None):
+            k1 = [x for x in p["k"] if x["plik"] == plik]
+            naraz = max([sum(1 for x in k1 if x["od"] <= y["od"] < x["do_"] + (x["wyj"] or 0) + ROZRUCH + 0.05) for y in k1] or [0])
+            naraz_max[plik] = max(naraz_max[plik], naraz)
+            if naraz * (2 if plik else 1) > ODTWARZACZE[plik or 1]:
+                zle(f"{naraz} naraz, a odtwarzaczy {ODTWARZACZE[plik or 1]}")
+        for spis in [spisy[n]["chwile_gry"] for n in (1, 2)] if not p["szybko"] and tory else []:
             for k, w in {"KL": p["KL"], "U1": p["U1"], "KON": p["KON"], "ZD": p["ZD"], "PEK": p["PEK"], "U2" if p["gol"] else "LAP": p["WYNIK"], "NAPIS_GOL" if p["gol"] else "NAPIS_OBRONA": p["NAPIS"]}.items():
                 if abs(spis[k] - w) > 0.02:
                     zle(f"nagranie ma {k} w {spis[k]:.2f} s, a scena w {w:.2f} s: puść gra.py i wgraj nowy plik")
         # to, co usłyszy gracz: tory z pliku + chwile stuków
         x = np.zeros((int((p["KONIEC"] + 1) * SR), 2))
         for k in p["k"]:
-            if k["do_"] - k["od"] < (0.3 if tory else 0.1):
+            if k["do_"] - k["od"] < (0.3 if k["plik"] else 0.1):
                 zle(f"kawałek {k['nazwa'] or ''} {k['od']:.2f}–{k['do_']:.2f} za krótki")
             a, n = int(k["od"] * SR), int((k["do_"] - k["od"]) * SR)
             if k["wyj"]:  # kawałek z KOTKI: narasta i cichnie
                 n += int(k["wyj"] * SR)
                 g = np.arange(n) / SR
                 glosnosc = k["sila"] * np.minimum(np.minimum(g / k["wej"], 1), np.clip((n / SR - g) / k["wyj"], 0, 1))
-            kawalek = pliki[p["zrodlo"]][int(k["z"] * SR): int(k["z"] * SR) + n]
+            kawalek = pliki[k["plik"]][int(k["z"] * SR): int(k["z"] * SR) + n]
             if k["wyj"]:
                 kawalek = kawalek * glosnosc[:len(kawalek), None]
             kawalek = kawalek[:len(x) - a]
+            if k["sily"]:  # od tych chwil głośniej albo ciszej, przejście 0,08 s
+                punkty = [(0, 1)] + [q for (od, ile), przed in zip(k["sily"], [1] + [i for _, i in k["sily"]]) for q in ((od, przed), (od + 0.08, ile))]
+                kawalek = kawalek * np.interp(np.arange(len(kawalek)) / SR + k["od"], *zip(*punkty))[:, None]
             x[a: a + len(kawalek)] += kawalek
             if k["nazwa"] in glosy:
                 s1, s2 = glosy[k["nazwa"]]
@@ -141,10 +174,11 @@ def main():
             if len(slowa) != chce:
                 zle(f"okrzyków {len(slowa)}, powinno być {chce}")
         y = miks.filtr(x.mean(1), "highpass", 200)
-        chwile = {"kopnięcie": p["U1"], "uderzenie": p["KON"], "wynik": p["WYNIK"], "napis": p["NAPIS"]}
+        wynik = gra_nowe.WYNIK.get(p["obrona"]) if ma[p["obrona"]] and not p["gol"] and not p["szybko"] else None  # ta obrona rozstrzyga wcześniej niż złapaniem piłki
+        chwile = {"kopnięcie": p["U1"], "uderzenie": p["KON"], "wynik": wynik or p["WYNIK"], "napis": p["NAPIS"]}
         if not p["szybko"]:
             chwile["pęknięcie planszy"] = p["PEK"]
-            if p["zrodlo"] != "wbudowane":
+            if ma[p["obrona"]] or p["zrodlo"] == "kotki":
                 chwile["zderzenie plansz"] = p["ZD"]
         rms = lambda a, b: 20 * np.log10(np.sqrt((y[int(max(0, a) * SR): int(b * SR)] ** 2).mean()) + 1e-6)
         for n, t in chwile.items():
@@ -152,7 +186,7 @@ def main():
                 continue
             skok = rms(t - 0.01, t + 0.11) - rms(t - 0.09, t - 0.02)
             if tory:
-                najgorsze[n, p["atak"], p["obrona"], p["gol"]] = skok
+                najgorsze[n, p["atak"], p["obrona"], p["gol"]] = float(skok)
             if skok < (3 if tory else 0) or rms(t - 0.01, t + 0.11) < -32:
                 zle(f"{n} w {t:.2f} s ledwo słychać (skok {skok:+.1f} dB)")
         if not p["szybko"] and tory:  # cisza: nic głośniejszego niż −45 dB
@@ -162,11 +196,13 @@ def main():
                 dl = dl + 1 if cicho[i] else 0
                 if dl > naj:
                     naj, gdzie = dl, i / SR + 0.25
-            if naj > 200 and p["atak"] != "zwykly":
+            if naj > 200 and p["atak"] != "zwykly" and not (p["atak"] == "lew" and p["gol"] and p["WYNIK"] - 0.1 < gdzie < p["WYNIK"]):  # przed supernową ma być cicho
                 zle(f"cisza {naj / 1000:.2f} s do {gdzie:.2f} s")
             if p["atak"] != "zwykly" and rms(p["U1"] + 0.2, p["KON"] - 0.1) < -30:
                 zle("lotu nie słychać")
-    print(f"par z wynikiem: {len(wszystkie)} (trzy źródła), kawałków naraz najwyżej {naraz_max}, odtwarzaczy {ODTWARZACZE}")
+    print(f"par z wynikiem: {len(wszystkie)} (cztery źródła), w tym z kompletem torów {sum(p['zrodlo'] == 'tory' for p in wszystkie)}; naraz najwyżej: pierwsze nagranie {naraz_max[1]}, drugie {naraz_max[2]}, KOTKI {naraz_max[None]}")
+    if bez_toru:
+        print("BEZ WŁASNEGO TORU (grają dźwięki wbudowane):", ", ".join(bez_toru))
     for n in ("kopnięcie", "uderzenie", "zderzenie plansz", "pęknięcie planszy", "wynik", "napis"):
         w = sorted((v, k) for k, v in najgorsze.items() if k[0] == n)
         if w:

@@ -3,24 +3,30 @@
 
     python -B swiat/strzaly_dzwiek/test_ogona.py [Dzwiek.luau]
 
-Wszystkie tory leżą w jednym pliku, 0,4 s jeden za drugim. Test gra każdą parę strzał + obrona prawdziwym Dzwiek.luau na udawanych odtwarzaczach
-(60 klatek na sekundę, udawany zegar) i co klatkę patrzy, które miejsce pliku słychać. Słychać wolno tylko tory tej pary.
+Wszystkie tory leżą w dwóch plikach, 0,4 s jeden za drugim. Test gra każdą parę strzał + obrona prawdziwym Dzwiek.luau na udawanych odtwarzaczach
+(60 klatek na sekundę, udawany zegar) i co klatkę patrzy, które miejsce pliku słychać. Słychać wolno tylko tory tej pary i trybuny.
 Paweł 25.12.2026: przy Cardboard Titan było słychać okrzyk „Zero Hour”, bo tor Inkborn Dragon po swoim końcu grał dalej.
+Drugi raz to samo bez drugiego nagrania (tak jest w grze, dopóki nie jest wgrane): nie może grać nic z niego ani nic paść.
+Na koniec krótkie dźwięki: każda nazwa z kapsuły, notatnika i trybun coś gra; otwarcie kapsuły brzmi tak samo dla każdej klasy; pętle trybun grają bez dziur; mrok je ucisza.
 """
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
 
 TU = pathlib.Path(__file__).resolve().parent
 ZR = TU.parents[1] / "zrodla"
+DRUGIE = "rbxassetid://drugie"  # udawany numer drugiego nagrania
+ATAKI, OBRONY = (sorted(p.parent.name for p in (ZR / "pojedynek" / r).glob("*/" + s)) for r, s in (("Ataki", "StylAtaku.luau"), ("Obrony", "StylObrony.luau")))
 sys.path[:0] = [str(TU), str(TU.parents[1] / "narzedzia")]
 from gdzie_luau import luau  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 SWIAT = """
 local ZEGAR, CZEKA, GRACZE = 0, {}, {}
+local ZAPIS = nil -- function(co, odtwarzacz, …): test i odsluch.py słuchają tu, co i kiedy rusza
 local os = { clock = function() return ZEGAR end }
 local task = { delay = function(za, f, ...) table.insert(CZEKA, { ZEGAR + za, f, { ... } }) end }
 local TweenInfo = { new = function(czas, _, _, _, _, za) return { czas = czas, za = za or 0 } end }
@@ -32,12 +38,19 @@ local function odtwarzacz()
 	return setmetatable(x, {
 		__index = function(_, k)
 			if k == "TimePosition" then return miejsce() elseif k == "IsPlaying" then return d.od ~= nil end
-			if k == "Play" then return function(_, kiedy) d.od = kiedy or ZEGAR end end
-			if k == "Stop" then return function() d.poz, d.od = miejsce(), nil end end
+			if k == "Play" then return function(_, kiedy)
+				d.od = kiedy or ZEGAR
+				if ZAPIS then ZAPIS("G", x, d.od, d.poz, d.PlaybackSpeed, d.Volume, d.Asset) end
+			end end
+			if k == "Stop" then return function()
+				d.poz, d.od = miejsce(), nil
+				if ZAPIS then ZAPIS("K", x, ZEGAR) end
+			end end
 			return d[k]
 		end,
 		__newindex = function(_, k, w)
 			if k == "TimePosition" then d.poz = w if d.od then d.od = math.max(d.od, ZEGAR) end else d[k] = w end
+			if ZAPIS and k == "Volume" then ZAPIS("V", x, ZEGAR, w) end
 		end,
 	})
 end
@@ -80,11 +93,12 @@ for _, a in ATAKI do for _, o in OBRONY do for _, gol in { false, true } do
 	local obce, slyszane = {}, {}
 	local function sluchaj(g)
 		for _, x in GRACZE do
-			if x.Asset ~= NAGR or not x.IsPlaying or x.Volume < 0.02 then continue end
-			for n, t in D.TORY do
+			local tory = if x.Asset == NAGR then D.TORY elseif x.Asset == NAGR2 then D.TORY2 else nil
+			if not tory or not x.IsPlaying or x.Volume < 0.02 then continue end
+			for n, t in tory do
 				if x.TimePosition > t[1] + 0.02 and x.TimePosition < t[1] + t[2] then
 					slyszane[n] = true
-					if not wolno[n] then obce[n] = obce[n] or g end
+					if not wolno[n] and n:sub(1, 8) ~= "trybuny_" then obce[n] = obce[n] or g end
 				end
 			end
 		end
@@ -92,19 +106,92 @@ for _, a in ATAKI do for _, o in OBRONY do for _, gol in { false, true } do
 	D.przygotuj(a[1], o[1], gol, T, 0.7)
 	for _ = 1, 42 do klatka(1 / 60) sluchaj(-1) end
 	local g = 0
-	while g < T.KONIEC do D.graj(g) klatka(1 / 60) g += 1 / 60 sluchaj(g) end
+	local krzyk = { { T.LOT[1] - 0.5, "cisza" }, { T.NAPIS, if gol then "gol" else "jek" }, { T.NAPIS + 1, "impuls" } } -- trybuny tak, jak woła je gra
+	while g < T.KONIEC do
+		D.graj(g)
+		D.doping(if krzyk[1] and #krzyk == 2 then 0.8 else 0.4, 1 / 60)
+		if krzyk[1] and g >= krzyk[1][1] then D.trybuny(krzyk[1][2], 1) table.remove(krzyk, 1) end
+		klatka(1 / 60)
+		g += 1 / 60
+		sluchaj(g)
+	end
+	D.doping(nil)
 	D.cisza()
 	for _ = 1, 60 do klatka(1 / 60) g += 1 / 60 sluchaj(g) end
-	for n in wolno do if n:sub(1, 4) ~= "miau" and D.TORY[n] and not slyszane[n] then zle += 1 print("ŹLE", a[1], o[1], wynik, "nie słychać toru " .. n) end end
+	for n in wolno do if n:sub(1, 4) ~= "miau" and (D.TORY[n] or MA2 and D.TORY2[n]) and not slyszane[n] then zle += 1 print("ŹLE", a[1], o[1], wynik, "nie słychać toru " .. n) end end
+	if MA2 ~= (slyszane.trybuny_tlo == true) or MA2 ~= (slyszane[if gol then "trybuny_gol" else "trybuny_jek"] == true) then zle += 1 print("ŹLE", a[1], o[1], wynik, "trybuny") end
 	for n, kiedy in obce do zle += 1 print("ŹLE", a[1], o[1], wynik, string.format("w %.2f s słychać cudzy tor %s", kiedy, n)) end
 end end end
-print(string.format("pary: %d, błędów: %d", pary, zle))
+for _ = 1, 120 do klatka(1 / 60) end
+
+-- krótkie dźwięki: każda nazwa coś gra, dla każdej klasy
+local log = {}
+ZAPIS = function(co, x, od, poz, szyb, sila, numer) if co == "G" then table.insert(log, string.format("%s %.3f %.3f %.3f %.3f", tostring(numer), od - ZEGAR, poz, szyb, sila)) end end
+local function slad(f, ...)
+	table.clear(log)
+	f(...)
+	local s = table.concat(log, "; ")
+	for _ = 1, 270 do klatka(1 / 60) end -- wszystko wybrzmiewa i odtwarzacze się zwalniają
+	return s
+end
+local function sprawdz(tak, opis) if not tak then zle += 1 print("ŹLE", opis) end end
+for _, q in NAZWY do
+	for k = 1, 6 do sprawdz(#slad(D[q[1]], q[2], k, 1) > 0 or q[2] == "zarowki" or (q[1] == "notatnik" and q[2] == "cisza") or (q[2] == "awans" and k == 1), q[1] .. " " .. q[2] .. " " .. k .. ": nic nie gra") end
+end
+-- do lądowania zwierzaka tylko awans i mrok wolno zależeć od klasy
+for _, co in { "cisza", "otwarcie", "ladowanie", "rzut" } do
+	local wzor = nil
+	for k = 1, 6 do
+		math.randomseed(1)
+		local s = slad(D.kapsula, co, k):gsub("%d+", function(n) return n end)
+		wzor = wzor or s
+		sprawdz(s == wzor, co .. " zdradza klasę " .. k)
+	end
+end
+-- pętle trybun: przez 40 s suma głośności stoi, a żadna nie wychodzi poza swój kawałek pliku; mrok je gasi, a bez wołania milkną same
+if MA2 then
+	local function pietro(n)
+		local t, ile = D.TORY2[n], 0
+		for _, x in GRACZE do if x.Asset == NAGR2 and x.IsPlaying and x.TimePosition >= t[1] - 0.001 and x.TimePosition <= t[1] + t[2] then ile += x.Volume end end
+		return ile
+	end
+	local naj, min_ = 0, 9
+	for i = 1, 2400 do
+		D.doping(1, 1 / 60)
+		klatka(1 / 60)
+		if i > 240 then for _, n in { "trybuny_tlo", "trybuny_doping" } do naj, min_ = math.max(naj, pietro(n)), math.min(min_, pietro(n)) end end
+	end
+	sprawdz(min_ > 0.18 and naj < 0.33, string.format("pętle trybun: głośność od %.3f do %.3f", min_, naj))
+	D.kapsula("mrok")
+	for _ = 1, 40 do D.doping(1, 1 / 60) klatka(1 / 60) end
+	sprawdz(pietro("trybuny_tlo") + pietro("trybuny_doping") < 0.03, "mrok nie ucisza trybun")
+	for _ = 1, 120 do klatka(1 / 60) end
+	sprawdz(pietro("trybuny_tlo") + pietro("trybuny_doping") == 0, "trybuny nie milkną, gdy nikt ich nie woła")
+end
+print(string.format("%s: par %d, nazw krótkich %d, błędów %d", if MA2 then "oba nagrania" else "bez drugiego nagrania", pary, #NAZWY, zle))
 print(if zle == 0 then "WSZYSTKO DOBRZE" else "SĄ BŁĘDY")
 """
 
 
 def czyt(*p):
     return ZR.joinpath(*p).read_text(encoding="utf-8")
+
+
+def modul(dzwiek, drugie):
+    """Dzwiek.luau z udawanym numerem drugiego nagrania albo bez niego."""
+    t, ile = re.subn(r'(?m)^local NAGRANIE2 = "[^"]*"', f'local NAGRANIE2 = "{DRUGIE if drugie else ""}"', pathlib.Path(dzwiek).read_text(encoding="utf-8"))
+    if ile != 1:
+        sys.exit("W Dzwiek.luau nie ma stałej NAGRANIE2")
+    return t
+
+
+def nazwy():
+    """Każda nazwa dźwięku, którą wołają kapsuła i notatnik (wzięta z ich kodu): [(funkcja, nazwa)]."""
+    kapsula = re.search(r"local function chwile\(s\).*?\n\ttable\.sort", czyt("klient", "Otwieranie.luau"), re.S).group(0)
+    k = re.findall(r'daj\([^\n]*?, "(\w+)"', kapsula) + re.findall(r'\{ [A-Z][^{}"]*, "(\w+)" \}', kapsula) + ["tasma", "wynik"]
+    ks = czyt("klient", "Interfejs", "Ksiega.luau") + czyt("klient", "Notatnik.luau")
+    n = re.findall(r'self\.dzwiek\("(\w+)"', ks) + re.findall(r'self:_graj\("(\w+)"', ks) + re.findall(r'"(\w+)"', re.search(r"local ODGLOSY = \{([^}]*)\}", ks).group(1)) + re.findall(r'\{ (?:o\.|od\[|s\[)[^{}"]*, "(\w+)"', ks)
+    return [("kapsula", x) for x in dict.fromkeys(k)] + [("notatnik", x) for x in dict.fromkeys(n)]
 
 
 def main():
@@ -115,16 +202,20 @@ def main():
 
     def styl(rodzaj, lista, plik):
         return "{ %s }" % ", ".join('{ "%s", %s }' % (i, str("PROSTY = true" in czyt("pojedynek", rodzaj, i, plik)).lower()) for i in lista)
-    kod = (SWIAT + kl + "\nlocal KLOCKI = { klucze = klucze }\nlocal function CZAS(gol, pa, po)\nlocal script = { Parent = { Name = if gol then 'Gol' else 'Obrona', StylAtaku = { PROSTY = pa }, StylObrony = { PROSTY = po } } }\n"
-           "local function require(x) return x end\n" + czyt("pojedynek", "Wspolne", "Czas.luau") + "\nend\nlocal function TEMPO(C)\nlocal script = { Parent = { Klocki = KLOCKI, Czas = C } }\nlocal function require(x) return x end\n"
-           + czyt("pojedynek", "Wspolne", "Tempo.luau") + "\nend\nlocal D = (function()\n" + dzwiek.read_text(encoding="utf-8") + "\nend)()\nlocal NAGR = GRACZE[1].Asset\n"
-           + "local ATAKI = %s\nlocal OBRONY = %s\n" % (styl("Ataki", ("dzwiek", "zycia", "smok", "czas", "klebek", "zwykly"), "StylAtaku.luau"), styl("Obrony", ("twierdza", "fala", "tytan", "zwykla"), "StylObrony.luau")) + GLOWNA)
-    with tempfile.TemporaryDirectory() as d:
-        p = os.path.join(d, "ogon.luau")
-        open(p, "w", encoding="utf-8", newline="\n").write(kod)
-        r = subprocess.run([luau(), p], capture_output=True, text=True, encoding="utf-8", timeout=110)
-    print((r.stdout + r.stderr).strip())
-    sys.exit(0 if r.returncode == 0 and "WSZYSTKO DOBRZE" in r.stdout else 1)
+    zle = 0
+    for drugie in (True, False):
+        kod = (SWIAT + kl + "\nlocal KLOCKI = { klucze = klucze }\nlocal function CZAS(gol, pa, po)\nlocal script = { Parent = { Name = if gol then 'Gol' else 'Obrona', StylAtaku = { PROSTY = pa }, StylObrony = { PROSTY = po } } }\n"
+               "local function require(x) return x end\n" + czyt("pojedynek", "Wspolne", "Czas.luau") + "\nend\nlocal function TEMPO(C)\nlocal script = { Parent = { Klocki = KLOCKI, Czas = C } }\nlocal function require(x) return x end\n"
+               + czyt("pojedynek", "Wspolne", "Tempo.luau") + "\nend\nlocal D = (function()\n" + modul(dzwiek, drugie) + "\nend)()\nlocal NAGR, NAGR2, MA2 = GRACZE[1].Asset, '%s', %s\n" % (DRUGIE, str(drugie).lower())
+               + "local ATAKI = %s\nlocal OBRONY = %s\n" % (styl("Ataki", ATAKI, "StylAtaku.luau"), styl("Obrony", OBRONY, "StylObrony.luau"))
+               + "local NAZWY = { %s }\n" % ", ".join('{ "%s", "%s" }' % x for x in nazwy()) + GLOWNA)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "ogon.luau")
+            open(p, "w", encoding="utf-8", newline="\n").write(kod)
+            r = subprocess.run([luau(), p], capture_output=True, text=True, encoding="utf-8", timeout=110)
+        print((r.stdout + r.stderr).strip())
+        zle += not (r.returncode == 0 and "WSZYSTKO DOBRZE" in r.stdout)
+    sys.exit(bool(zle))
 
 
 if __name__ == "__main__":

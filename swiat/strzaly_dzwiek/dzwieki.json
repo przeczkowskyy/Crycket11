@@ -1245,6 +1245,276 @@
    "prompt": "A thick ship rope stretched to its limit: long deep creaking and groaning of a tight rope under heavy strain, rising in pitch.",
    "bez": "speech, voice, music, water, rattle, background noise, hiss",
    "zlecenie_higgsfield": "b71a5a79-9a10-4d2c-b97b-7fa50891ccd4"
+  },
+  {
+   "id": "glos_strzelca_nowe",
+   "strzal": "nowe strzaly",
+   "opis": "głos strzelca: Frost Comet, Thunder Pounce, Prism Overdrive, Phoenix Flare, Supernova Lion; wzór głosu: glos_strzelca_jp4",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "@Audio 1 と同じ声、同じ話し方で。日本人の若い声優。少年のような明るく元気な声で、スポーツアニメの主人公が必殺技の名前を叫ぶ。英語の名前を、日本語訛りの英語で、短く勢いよく叫ぶ。間に二秒の完全な静寂を入れて、次の五つだけを叫ぶ。「Furosuto Kometto!」「Sandaa Paunsu!」「Purizumu Oobaadoraibu!」「Fenikkusu Furea!」「Suupaanoba Raion!」ほかの言葉は言わない。はっきりした発音、近いマイク、スタジオ録音、音楽なし、効果音なし、残響なし、雑音なし。",
+   "bez": "",
+   "zlecenie_higgsfield": "b82525b4-aa00-4588-8143-524ac09f3e81"
+  },
+  {
+   "id": "glos_bramkarza_nowe",
+   "strzal": "nowe obrony",
+   "opis": "głos bramkarza: Magma Maw dwa razy, Event Horizon dwa razy; wzór głosu: glos_bramkarza_jp6",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "@Audio 1 と同じ声、同じ話し方で。英語が得意な日本人の男性声優。低くて温かく力強い声で、スポーツアニメのゴールキーパーが必殺技の名前を叫ぶ。英語の名前を、日本語訛りの英語で、短く勢いよく叫ぶ。間に二秒の完全な静寂を入れて、次の四つだけを叫ぶ。「Maguma Maw!」「Maguma... Maw!」「Ibento Horaizun!」「Ibento... Horaizun!」最後に二秒の静寂。ほかの言葉は言わない。はっきりした発音、近いマイク、スタジオ録音、音楽なし、効果音なし、残響なし、雑音なし。",
+   "bez": "",
+   "zlecenie_higgsfield": "a87bd647-ea9d-48f6-af7a-0763e510b8d3"
+  },
+  {
+   "id": "lew_ryk",
+   "strzal": "lew",
+   "opis": "długi ryk lwa",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "One mighty male lion roar, a real African lion very close, huge chest, deep and long, swelling and then falling with a rough growl at the end. Clean sound effect, about 2 seconds long, a single event, no speech, no human voice, no words, no background music, no background noise.",
+   "bez": "",
+   "zlecenie_higgsfield": "d9ee2f9f-8e25-4807-ab1a-a492690658f7"
+  },
+  {
+   "id": "feniks_krzyk",
+   "strzal": "feniks",
+   "opis": "krzyk wielkiego ptaka",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "One proud piercing cry of a huge eagle, bright, clear and heroic, gliding down at the end. Clean sound effect, about 1.3 seconds long, a single event, no speech, no human voice, no words, no background music, no background noise.",
+   "bez": "",
+   "zlecenie_higgsfield": "7d0a19c7-61ee-4c72-ab3a-8cd5483e90ce"
+  },
+  {
+   "id": "koty_osiem",
+   "strzal": "kibice",
+   "opis": "osiem różnych kotów miauczy po kolei; z nich robię cały kocioł kibiców",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "Eight different cats meow one after another, happy and excited: a tiny kitten, a big old tomcat, a high short meow, a long rising meow, a trill, a low meow, a squeaky meow, a loud cheerful meow. One second of complete silence between them. Real cats, close microphone, clean recording, no speech, no human voice, no words, no background music, no background noise.",
+   "bez": "",
+   "zlecenie_higgsfield": "6965f2c0-f473-40ad-8ed3-063fffaa6d91"
+  },
+  {
+   "id": "kot_karuzela",
+   "strzal": "dziura",
+   "opis": "bramkarz krąży po orbicie i zawodzi „łiii”",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "A small cartoon cat on a crazy roller coaster yowls one long wobbly comic meow, the pitch goes up and down in waves, funny and harmless, not in pain. Clean sound effect, about 1.5 seconds long, a single event, no speech, no words, no background music, no background noise.",
+   "bez": "",
+   "zlecenie_higgsfield": "87cd00d7-713d-4345-b59f-c1e5a7d7119f"
+  },
+  {
+   "id": "paszcza_bek",
+   "strzal": "paszcza",
+   "opis": "kamienny lew połyka i beka",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "A big friendly monster swallows with one gulp and then lets out one short, low, funny burp. Clean cartoon sound effect, about 1 second long, no speech, no words, no background music, no background noise.",
+   "bez": "",
+   "zlecenie_higgsfield": "558cf4f1-dde3-422b-b38f-535150bc56a7"
+  },
+  {
+   "id": "lod_zamarza",
+   "strzal": "lod",
+   "opis": "lód biegnie po murawie, trzaski gęstnieją",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 2.4,
+   "prompt": "Frost spreads fast over the ground: crisp dry ice crackling, brittle ticks growing denser and louder until it stops. Close microphone, clean single sound effect.",
+   "bez": "speech, voice, music, melody, background noise, hiss",
+   "zlecenie_higgsfield": "05645159-0068-405f-bd90-0d4e6632b267"
+  },
+  {
+   "id": "lod_meteor",
+   "strzal": "lod",
+   "opis": "bryła lodu uderza",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 2.4,
+   "prompt": "A huge block of ice slams into a wall: one deep heavy impact, then thick ice chunks crack and break off. Punchy, crisp, single event.",
+   "bez": "speech, voice, music, melody, background noise, hiss",
+   "zlecenie_higgsfield": "85b788dd-679e-4caa-81de-f7f1ed088c23"
+  },
+  {
+   "id": "lod_wiatr",
+   "strzal": "lod",
+   "opis": "mroźny świst lotu",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 2.4,
+   "prompt": "A freezing blizzard gust rushes past very fast from left to right, with tiny ice grains rattling in the wind. Smooth start, single pass.",
+   "bez": "speech, voice, music, melody",
+   "zlecenie_higgsfield": "8d6a72b7-2134-40ff-9ba9-6e76937fa66a"
+  },
+  {
+   "id": "grom_piorun",
+   "strzal": "grom",
+   "opis": "piorun tuż obok",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 3,
+   "prompt": "A lightning bolt strikes the ground right next to the microphone: one extremely sharp dry crack, then a short rolling thunder tail. Single event.",
+   "bez": "speech, voice, music, melody, rain, wind, hiss",
+   "zlecenie_higgsfield": "05ae3824-fb38-41a7-94da-97df91349dc6"
+  },
+  {
+   "id": "grom_prad",
+   "strzal": "grom",
+   "opis": "prąd buczy i trzaska",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 2.4,
+   "prompt": "A high voltage electric arc buzzes and crackles, sparks snapping irregularly, like a tesla coil. Continuous, close microphone.",
+   "bez": "speech, voice, music, melody",
+   "zlecenie_higgsfield": "de66f9a1-d29e-49b8-a2ec-a45869c07917"
+  },
+  {
+   "id": "skala_tarcie",
+   "strzal": "paszcza",
+   "opis": "skały wychodzą z ziemi",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 2.8,
+   "prompt": "Massive stone blocks grind against each other while rising out of the ground, deep rumble, gravel rolling off, growing louder until it stops with a heavy thud.",
+   "bez": "speech, voice, music, melody, hiss",
+   "zlecenie_higgsfield": "e198dc7b-ffa3-4802-ab1d-b52d3dbad0b1"
+  },
+  {
+   "id": "lawa",
+   "strzal": "paszcza",
+   "opis": "lawa bulgocze",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 2.8,
+   "prompt": "Thick lava boils: big slow heavy bubbles pop, molten rock gurgles and hisses softly. Continuous, close microphone.",
+   "bez": "speech, voice, music, melody",
+   "zlecenie_higgsfield": "87cb5912-f2aa-4e71-966d-917d294e2a48"
+  },
+  {
+   "id": "skala_klap",
+   "strzal": "paszcza",
+   "opis": "kamienna paszcza się zatrzaskuje",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 1.4,
+   "prompt": "Two gigantic slabs of rock slam shut on each other: one hard stone on stone crack with a short heavy boom. Single event.",
+   "bez": "speech, voice, music, melody, background noise, hiss",
+   "zlecenie_higgsfield": "031e5277-444b-4c2b-95e3-389da845c30c"
+  },
+  {
+   "id": "skala_rozpad",
+   "strzal": "paszcza",
+   "opis": "łeb rozpada się na skały",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 3,
+   "prompt": "A big rock formation bursts apart: a sharp explosive crack, then boulders and stones tumble and scatter over hard ground, getting quieter. Single event.",
+   "bez": "speech, voice, music, melody, hiss",
+   "zlecenie_higgsfield": "8ca5eaf8-7c13-4859-beb4-ab9f850ea9ef"
+  },
+  {
+   "id": "odplyw",
+   "strzal": "dziura",
+   "opis": "piłka spływa spiralą jak woda w odpływie",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 2,
+   "prompt": "Water swirls down a bathtub drain, the whirlpool spins faster and faster with a rising gurgling slurp, and ends abruptly with one last suck.",
+   "bez": "speech, voice, music, melody",
+   "zlecenie_higgsfield": "55c00f53-7a9b-45c1-9941-bcabd2354f85"
+  },
+  {
+   "id": "supernowa",
+   "strzal": "dziura i lew",
+   "opis": "wybuch gwiazdy",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 3.4,
+   "prompt": "A star explodes: a very short inward suction, then one gigantic deep blast with a bright shimmering burst of sparks spreading wide and slowly fading. Cinematic, single event.",
+   "bez": "speech, voice, music, melody, hiss",
+   "zlecenie_higgsfield": "bae91f1f-9fe1-4735-a5e9-8d847c896531"
+  },
+  {
+   "id": "plecak",
+   "strzal": "dziura",
+   "opis": "krótkie „psszt” plecaka odrzutowego",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 1,
+   "prompt": "One short burst of compressed air from a small jet thruster, psssht, quick start and quick stop.",
+   "bez": "speech, voice, music, melody",
+   "zlecenie_higgsfield": "2825d4ce-3019-40b9-9db0-06ae83dd4e0c"
+  },
+  {
+   "id": "ptaszki",
+   "strzal": "dziura",
+   "opis": "gwiazdki krążą nad głową",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 1.6,
+   "prompt": "Dizzy cartoon stars: a few tiny birds chirp and tweet in a circle, light and funny. Clean, close, no other sounds.",
+   "bez": "speech, voice, music, melody",
+   "zlecenie_higgsfield": "1e4274a3-6450-4601-b1be-c343da07914c"
+  },
+  {
+   "id": "krysztal_spiew",
+   "strzal": "pryzmat",
+   "opis": "kieliszki śpiewają: nieudane, prawie cisza; w torach gra syn_szklo z synteza.py",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 3,
+   "prompt": "Wet fingers rub the rims of several crystal glasses, a pure bright singing glass tone swells up and shimmers. Continuous, clean, close microphone.",
+   "bez": "speech, voice, drums, background noise, hiss",
+   "zlecenie_higgsfield": "c7b04626-ddbc-44dc-9166-dd75999b32fc"
+  },
+  {
+   "id": "lustro",
+   "strzal": "pryzmat",
+   "opis": "odbicie od lustra",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 1,
+   "prompt": "A thin metal rod hits a large glass mirror once: one clear bright ping with a short glassy ring. Single event.",
+   "bez": "speech, voice, music, melody, background noise, hiss",
+   "zlecenie_higgsfield": "2ff26a26-2f2d-40a9-a2d5-782bc0a2df62"
+  },
+  {
+   "id": "skrzydla",
+   "strzal": "feniks",
+   "opis": "dwa machnięcia wielkich skrzydeł",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 1.6,
+   "prompt": "A gigantic bird flaps its huge feathered wings twice, two heavy slow whooshes of air with feathers rustling. Close microphone.",
+   "bez": "speech, voice, music, melody, background noise, hiss",
+   "zlecenie_higgsfield": "a2f32532-ffdb-4e00-8c7b-33e276c9dd61"
+  },
+  {
+   "id": "tlum_szum",
+   "strzal": "kibice",
+   "opis": "szum trybun do pętli",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 8,
+   "prompt": "Steady murmur of a happy medium-sized outdoor football stadium crowd between actions, wide and even, constant loudness from start to end, no single event stands out.",
+   "bez": "music, melody, drums, whistle, horn, announcer, single voice, words, applause",
+   "zlecenie_higgsfield": "a9f3a1a8-9f76-4101-af53-4bdfb9936029"
+  },
+  {
+   "id": "tlum_ryk",
+   "strzal": "kibice",
+   "opis": "ryk po golu",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 4.5,
+   "prompt": "A football stadium crowd erupts after a goal: a sudden huge joyful roar of thousands of fans, then loud cheering that slowly calms down. Wide, no announcer.",
+   "bez": "music, melody, drums, whistle, horn, announcer, words",
+   "zlecenie_higgsfield": "d5a2218f-e7e9-4ca6-9623-d490f7cc60df"
+  },
+  {
+   "id": "tlum_jek",
+   "strzal": "kibice",
+   "opis": "„ooooh” po obronie",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 2.6,
+   "prompt": "A stadium crowd reacts to a near miss with one long disappointed ooooh that falls in pitch and fades away. Hundreds of people together.",
+   "bez": "music, melody, drums, whistle, horn, announcer, applause, cheering",
+   "zlecenie_higgsfield": "dfa99ab7-329e-4ecc-a2c9-71d890f8ae6a"
+  },
+  {
+   "id": "tlum_klaszcze",
+   "strzal": "kibice",
+   "opis": "równe klaskanie",
+   "model": "mirelo_text_to_sfx_2",
+   "dlugosc_zamowiona_s": 4,
+   "prompt": "A stadium crowd claps together in one steady rhythm, two claps per second, hundreds of hands, even loudness, no voices.",
+   "bez": "speech, voice, music, melody, drums, whistle, shouting",
+   "zlecenie_higgsfield": "b96200ec-1949-4eee-9d31-543170681cb4"
   }
  ]
 }
