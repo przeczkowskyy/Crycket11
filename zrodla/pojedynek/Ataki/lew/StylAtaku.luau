@@ -1,11 +1,11 @@
--- Supernova Lion: wygląd planszy strzelca i dane skilla.
+-- Supernova Lion: wygląd planszy strzelca (granat nocy, malina i złoto grzywy) i dane skilla. Jedyny strzał MYTHIC, dlatego najwyższa moc.
 local RGB = Color3.fromRGB
 return {
-	NAZWA = "Supernova Lion", moc = 66800,
-	pasy = { { 0, RGB(255, 170, 236) }, { 0.08, RGB(222, 34, 158) }, { 0.9, RGB(142, 16, 132) }, { 2.0, RGB(78, 12, 112) }, { 4.3, RGB(132, 26, 150) } },
-	linie = { RGB(255, 96, 206), RGB(120, 150, 255), RGB(190, 90, 255), RGB(50, 6, 80) },
-	slonce = { RGB(255, 176, 240), RGB(196, 84, 255) },
-	pismo = { RGB(255, 250, 255), RGB(255, 178, 238), RGB(238, 48, 184), RGB(120, 24, 170), RGB(38, 6, 60) },
-	sw = RGB(255, 84, 204),
-	blysk = { RGB(255, 240, 252), RGB(255, 130, 220) }, -- zalewa planszę, gdy ta strona przegrywa
+	NAZWA = "Supernova Lion", moc = 152000,
+	pasy = { { 0, RGB(255, 236, 160) }, { 0.08, RGB(255, 186, 40) }, { 0.9, RGB(206, 34, 104) }, { 2.0, RGB(74, 16, 82) }, { 4.3, RGB(146, 26, 100) } },
+	linie = { RGB(255, 206, 84), RGB(255, 240, 200), RGB(255, 92, 158), RGB(36, 8, 58) },
+	slonce = { RGB(255, 240, 176), RGB(255, 178, 48) },
+	pismo = { RGB(255, 252, 228), RGB(255, 208, 72), RGB(232, 70, 60), RGB(132, 18, 88), RGB(34, 8, 52) },
+	sw = RGB(255, 200, 88),
+	blysk = { RGB(255, 246, 214), RGB(255, 198, 92) }, -- zalewa planszę, gdy ta strona przegrywa
 }
