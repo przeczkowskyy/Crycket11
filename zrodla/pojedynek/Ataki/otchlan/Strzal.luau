@@ -11,6 +11,7 @@ local L = require(script.Parent.Klocki)
 local Czas = require(script.Parent.Czas)
 local U = require(script.Parent.Uklad)
 local Mix = require(script.Parent.Mix)
+local Bramka = require(script.Parent.Bramka)
 local Wieloryb = require(script.Parent.Wieloryb)
 local DaneO = require(script.Parent.DaneOka)
 local gladko, udzial, wyjscie, sprezyscie, mix, los, klucze = L.gladko, L.udzial, L.wyjscie, L.sprezyscie, L.mix, L.los, L.klucze
@@ -36,7 +37,10 @@ local OS = CFrame.lookAlong(ZERO, F)
 local PCHNIECIA = { Czas.BOJ + 0.55, Czas.BOJ + 1.52, Czas.BOJ + 2.45 }
 
 ---------------------------------------------------------------- tor piłki
-local DROGA = { { U1, 0 }, { U1 + 0.14, 0.13 }, { NUREK, 0.30 }, { USZY + 0.05, 0.40 }, { NUR2, 0.72 }, { SKOK, 0.80 }, { 4.72, 0.90 }, { KON, 1 } }
+local DROGA -- jaka część drogi za piłką; x0: gdzie wpada pod boisko
+local function ustawDroge(x0)
+	DROGA = { { U1, 0 }, { U1 + 0.14, 0.43 * x0 }, { NUREK, x0 }, { NUREK + 0.10, x0 + 0.01 }, { USZY + 0.05, x0 + 0.10 }, { NUR2, 0.72 }, { SKOK, 0.80 }, { 4.72, 0.90 }, { KON, 1 } }
+end
 local WYS = { { U1, B0.Y }, { U1 + 0.15, 3.3 }, { NUREK, 0.1 }, { NUREK + 0.07, -1.6 }, { USZY, -0.6 }, { USZY + 0.12, 1.45 }, { NUR2 - 0.10, 1.55 }, { NUR2 + 0.04, -1.8 }, { SKOK, 0.5 }, { 4.72, 6.5 }, { 4.84, 6.3 }, { KON, PK.Y } }
 local function lot(t)
 	local x = klucze(DROGA, t, 2)
@@ -93,6 +97,7 @@ for _, s in PCHNIECIA do table.insert(M.WSTRZASY, { s, 0.08 }) end
 for _, w in if GOL then { { PCHA, 0.34 }, { TE + 0.03, 0.20 }, { OLBRZYM + 0.05, 0.55 }, { WPADA + 0.05, 0.60 } } else { { PCHA, 0.22 } } do table.insert(M.WSTRZASY, w) end
 
 ---------------------------------------------------------------- kamera (haczyk w init.luau): nad oknem patrzy w głąb, przy skoku olbrzyma odjeżdża, żeby zmieścić całe zwierzę
+local STRONA = 1 -- 1: olbrzym skacze nad bramką w prawo, −1: w lewo; zawsze ku kamerze, żeby było widać pysk
 function M.ujecie(t, cf, pil, pol) -- pil: piłka na boisku; pol: połowa szerokości kadru na jednostkę głębi
 	local a = gladko(0.35, 1.35, t) * (1 - gladko(NUREK + 0.02, NUREK + 0.42, t))
 	local b = if GOL then gladko(TE - 0.20, TE + 0.55, t) * (1 - gladko(14.1, 15.2, t)) else 0
@@ -105,21 +110,27 @@ function M.ujecie(t, cf, pil, pol) -- pil: piłka na boisku; pol: połowa szerok
 	local cel = p + look * 20
 	p += Y * (6.0 * a) - tyl * (2.5 * a) + tyl * (10.5 * b) + Y * (0.6 * b)
 	cel += Y * (-0.6 * a + 5.3 * b)
+	if GOL then cel += cf.RightVector * (1.9 * STRONA * gladko(OLBRZYM + 0.5, WPADA, t) * (1 - gladko(WPADA + 0.5, WPADA + 1.2, t))) end -- za spadającym olbrzymem
 	p += tyl * (2.0 * c) - Y * (2.6 * c) - cf.RightVector * (1.4 * d)
 	cel += cf.RightVector * (3.6 * o - 1.4 * d)
+	local s = gladko(U1, U1 + 0.2, t) * (1 - gladko(SKOK, SKOK + 0.35, t))
+	if s > 0 then -- kamera nie wyprzedza piłki, która nurkuje tuż przed strzelcem (ważne przy strzale z daleka)
+		local c = 12 + tyl:Dot(pil - p)
+		c = 0.5 * (c + sqrt(c * c + 1)) * s
+		p, cel = p + tyl * c, cel + tyl * c
+	end
 	local w = CFrame.lookAt(p, cel)
 	-- piłka nie ucieka pod dolny brzeg kadru
-	local s = gladko(U1, U1 + 0.2, t) * (1 - gladko(SKOK, SKOK + 0.35, t))
 	if s > 0 then
 		local q = w:PointToObjectSpace(V3(pil.X, max(0.4, pil.Y), pil.Z))
 		local za = -rad(1.5) - math.atan2(q.Y, max(1, -q.Z))
 		za = 0.5 * (za + sqrt(za * za + 0.004))
 		w *= KAT(-za * s, 0, 0)
-		-- … ani pod planszę bramkarza z prawej
+		-- … ani pod planszę bramkarza z prawej, ani za lewy brzeg: kamera jedzie w bok razem z nią
 		q = w:PointToObjectSpace(V3(pil.X, max(0.4, pil.Y), pil.Z))
-		za = q.X / max(1, -q.Z) / pol + 0.16
-		za = 0.5 * (za + sqrt(za * za + 0.004))
-		w = CFrame.fromAxisAngle(Y, -math.atan(min(za, 1) * pol) * s) * w.Rotation + w.Position
+		local gleb = pol * max(1, -q.Z)
+		local a1, a2 = q.X / gleb + 0.20, -0.62 - q.X / gleb
+		w *= CF((0.5 * (a1 + sqrt(a1 * a1 + 0.004)) - 0.5 * (a2 + sqrt(a2 * a2 + 0.004))) * gleb * s, 0, 0)
 	end
 	return w
 end
@@ -154,21 +165,35 @@ local function krzywa(pkt) -- gładka krzywa przez punkty (Catmull-Rom) sparamet
 		return w[a]:Lerp(w[b], (x - dl[a]) / (dl[b] - dl[a]))
 	end, s, kon
 end
--- 1. wyskok na obronę: spod tafli z lewej strony bramki, łukiem na piłkę
 local WS = 1.45 -- wielkość wieloryba w locie i w siłowaniu
-local KIERW = (BX * 0.86 - BZ * 0.50).Unit
-local function wzgledem(d, y) return V3(PK.X, 0, PK.Z) - KIERW * d + Y * y end
+local OS_ = 2.15 -- wielkość olbrzyma w skoku nad bramką
 local TYLP = 26 * rad(1) -- pochylenie nosa przy piłce
-local KONTAKT = PK - (KIERW * cos(TYLP) - Y * sin(TYLP)) * (RP + 0.15)
-local torSkoku, DLS, kierSkoku = krzywa({ wzgledem(18.5, -22), wzgledem(16.0, -10), wzgledem(12.8, -1.5), wzgledem(8.6, PK.Y + 1.9), wzgledem(4.2, PK.Y + 2.2), KONTAKT })
-local BASEN = wzgledem(12.6, 0)
-local BOKW = KIERW:Cross(Y)
--- 2. olbrzym nad bramką: zza bramki po lewej, nad poprzeczką, do morza po prawej przed bramką
-local OS_ = 2.15
-local torOlbrzyma, DLO = krzywa({ BRAMA * V3(-18.5, -34, -9), BRAMA * V3(-16.5, -12, -8), BRAMA * V3(-13.6, 0, -7), BRAMA * V3(-8.0, 8.6, -5.4), BRAMA * V3(0.5, 12.2, -3), BRAMA * V3(8.8, 8.8, 0), BRAMA * V3(14.0, 0, 2.5), BRAMA * V3(16.5, -12, 3.5), BRAMA * V3(18, -50, 4) })
-local BOKO = ((BRAMA * V3(14.0, 0, 2.5) - BRAMA * V3(-13.6, 0, -7)).Unit):Cross(Y)
-local SO = { { OLBRZYM - 0.04, -DLO + 33 }, { OLBRZYM + 0.34, -DLO + 55 }, { OLBRZYM + 0.86, -DLO + 66 }, { WPADA, -DLO + 75.5 }, { WPADA + 0.72, -DLO + 112 } }
-local WEJSCIE, WYJSCIE = BRAMA * V3(-13.4, 0, -6.6), BRAMA * V3(14.0, 0, 2.5)
+local SB = Bramka.SZER -- łuk dopasowuje się do szerokości bramki
+local KIERW, KONTAKT, torSkoku, BASEN, BOKW, WEJSCIE, WYJSCIE, torOlbrzyma, DLO, BOKO, SO
+-- psi: z której strony stoi kamera pod bramką (jak w init.luau), droga: ile studów ma piłka od strzelca do obrony
+local function ustawMiejsce(psi, droga)
+	-- 1. wyskok na obronę: spod tafli z lewej strony kadru, bokiem do kamery
+	local a = rad(mix(6, -30, gladko(-0.6, 0.3, psi)))
+	KIERW = BX * cos(a) + BZ * sin(a)
+	local function wzgledem(d, y) return V3(PK.X, 0, PK.Z) - KIERW * d + Y * y end
+	KONTAKT = PK - (KIERW * cos(TYLP) - Y * sin(TYLP)) * (RP + 0.15)
+	torSkoku = krzywa({ wzgledem(18.5, -22), wzgledem(16.0, -10), wzgledem(12.8, -1.5), wzgledem(8.6, PK.Y + 1.9), wzgledem(4.2, PK.Y + 2.2), KONTAKT })
+	BASEN, BOKW = wzgledem(12.6, 0), KIERW:Cross(Y)
+	-- 2. olbrzym nad bramką: zza bramki, nad poprzeczką, do morza po drugiej stronie, bliżej kamery
+	STRONA = if psi < 0 then -1 else 1
+	local function br(x, y, z) return BRAMA * V3(STRONA * x, y, z) end
+	WEJSCIE, WYJSCIE = br(-SB - 7.2, 0, -6.6), br(SB + 6.4, 0, 0.8)
+	torOlbrzyma, DLO = krzywa({ br(-SB - 12.3, -34, -9), br(-SB - 10.3, -12, -8), WEJSCIE, br(-SB - 1.0, 8.8, -5.4), br(0.3, 12.6, -3.4), br(SB + 1.6, 8.9, -1.2), WYJSCIE, br(SB + 8.6, -12, 1.2), br(SB + 10, -50, 1.4) })
+	BOKO = ((WYJSCIE - WEJSCIE).Unit):Cross(Y)
+	SO = { { OLBRZYM - 0.04, -DLO + 33 }, { OLBRZYM + 0.34, -DLO + 56 }, { OLBRZYM + 0.86, -DLO + 68.5 }, { WPADA, -DLO + 79 }, { WPADA + 0.72, -DLO + 115 } }
+	-- z daleka piłka i tak nurkuje tuż przed strzelcem, resztę drogi płynie pod boiskiem
+	ustawDroge(min(0.30, 13 / max(1, droga)))
+end
+ustawMiejsce(0.5, 30)
+function M.miejsce(G, kier) -- woła init.luau, gdy strzał dostaje miejsce na boisku
+	local fi = math.atan2(-kier:Dot(BX), -kier:Dot(BZ))
+	ustawMiejsce(math.clamp(fi + (if fi <= 0 then 0.68 else -0.68), -0.6, 0.6), ((PK - G) * POZIOM).Magnitude)
+end
 -- 3. (obrona) wieloryb wystawia z wody tylko oczy
 local ZERKA = PK * POZIOM
 local function zerka() -- między kamerą a bramką, z lewej strony kadru: bramkarza widać obok
@@ -343,7 +368,7 @@ function M:_plusk(C, e, sila, n, ziarno, kier, r0) -- r0: promień tego, co wpad
 			local zyc = 2 * vy / g
 			local g_ = if war == 0 then self.roj else kl
 			if war == 0 then g_:grupa(C, OS) end
-			g_:kostka(p, (0.42 + 0.42 * a) * min(1.4, sqrt(sila)) * min(1, e * 16) * (1 - gladko(0.55, 1, e / zyc)), if war == 0 then 1 + i % 2 elseif war == 1 then 2 + i % 3 else 3 + i % 2)
+			g_:kostka(p, (0.42 + 0.42 * a) * min(1.4, sqrt(sila)) * min(1, e * 16) * (1 - gladko(0.45, 0.88, e / zyc)), if war == 0 then 1 + i % 2 elseif war == 1 then 2 + i % 3 else 3 + i % 2)
 		end
 	end
 end
@@ -480,7 +505,7 @@ function M:_gwiazdozbior(t)
 	local kam = L.gdzieKamera()
 	local fw = ((PK - kam) * POZIOM).Unit
 	local pr = fw:Cross(Y)
-	local C = kam * POZIOM + fw * ((BRAMA * V3(0, 0, -14) - kam):Dot(fw)) + pr * 3.0 + Y * 13.2
+	local C = kam * POZIOM + fw * ((BRAMA * V3(0, 0, -14) - kam):Dot(fw)) + pr * 3.0 + Y * 13.8
 	local znika = 1 - gladko(1.35, 1.9, e)
 	local obr = CFrame.lookAlong(ZERO, -fw)
 	local pkt = {}
@@ -612,7 +637,7 @@ end
 local MORZE = BRAMA * V3(0, 0, 0) * POZIOM
 function M:_final(t)
 	local e = t - PCHA
-	local ro = wyjscie(udzial(0.02, 0.55, e), 2) * (1 - gladko(13.6, 14.3, t))
+	local ro = wyjscie(udzial(0.02, 0.55, e), 2) * (1 - gladko(14.0, 14.7, t))
 	if e < 0 or ro < 0.02 then
 		self:_poloz(self.morze)
 	else
@@ -624,7 +649,7 @@ function M:_final(t)
 		end, 1.7)
 		if e < 0.8 then self:_kregi(MORZE, e, 20, 26, 2, 0.7) end
 	end
-	self:_plusk(WEJSCIE, t - OLBRZYM - 0.02, 2.6, 34, 71, BX * 3, 4.6)
+	self:_plusk(WEJSCIE, t - OLBRZYM - 0.02, 2.6, 34, 71, (WYJSCIE - WEJSCIE).Unit * 3, 4.6)
 	self:_plusk(WYJSCIE, t - WPADA - 0.03, 2.8, 38, 81, nil, 5.0)
 	self:_kregi(WYJSCIE, t - WPADA - 0.03, 16, 24, 2, 0.9)
 	-- krople spadają z ciała

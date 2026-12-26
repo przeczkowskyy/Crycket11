@@ -134,6 +134,7 @@ function Atak:naBoisku(m)
 		kier = ((U.PK - A * U.B0) * V3(1, 0, 1)).Unit
 	end
 	self.gra = { A = A, B = U.B0, F = U.F, D = (U.PK - U.B0):Dot(U.F), G = G, kier = kier, bok = bok, kot = m.kot, bramkarz = m.bramkarz }
+	if Strzal.miejsce then Strzal.miejsce(G, kier) end -- (opcjonalnie) strzał dopasowuje się do miejsca: strona kamery, długość drogi
 	self.gra.pilka = if m.pilka then A:Inverse() * m.pilka - U.B0 else ZERO
 end
 local PRZEJSCIE = 0.38 -- tyle trwa przejście z pozy na boisku do pozy skilla

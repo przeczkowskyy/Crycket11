@@ -7,7 +7,7 @@
 local L = require(script.Parent.Klocki)
 local Czas = require(script.Parent.Czas)
 local T = { SZYBKO = Czas.SZYBKO == true }
-local FINAL = if Czas.GOL then require(script.Parent.StylAtaku).FINAL or 0 else 0 -- (opcjonalnie) o ile sekund sceny dłużej po golu trwa naturalne tempo, zanim gra przejdzie do kapsuły
+local FINAL = Czas.FINAL or 0
 local KONIEC = Czas.KONIEC or 15.72 -- ostatnia chwila sceny
 -- { chwila sceny, ile sekund sceny mija w sekundę gry }
 local PREDKOSC = {
