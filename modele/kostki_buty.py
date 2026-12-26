@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Dwanaście butów z małych kostek (styl MIX), wzór: arkusz mix6_buty. Kolejność jak w Katalog.BUTY.
+"""Osiemnaście butów z małych kostek (styl MIX), wzór: arkusze mix6_buty (but01–but12) i mix12_rzeczy (but13–but18). Kolejność jak w Katalog.BUTY.
 
 python -B modele/kostki_buty.py [but01 …]   → zrodla/wspolne/Modele/Buty/<id>.luau
 Podgląd: python -B narzedzia/podglad/podglad_modeli.py <plik.jpg> buty
@@ -257,7 +257,157 @@ def but12():  # skrzydła
     return b
 
 
-WSZYSTKIE = {"but%02d" % i: globals()["but%02d" % i] for i in range(1, 13)}
+KORAL = rampa("ffc8c0 ffaaa8 fa8e94 e66c7c ba4a66 782c50")
+RAFA = rampa("ff9cb4 ff6c94 f8447c d02c6c 9c2060 681850")
+MANDARYNKA = rampa("ffb860 ff9c38 fc7e1c e06414 b04818 783220")
+PLAZA = rampa("fff2d6 ffe4b8 f6cc94 d8a670 ac7c54 78543e")
+REKIN = rampa("6c90f4 4a6ce0 3450c0 28409c 1e3078 162054")
+BRZUCH = rampa("ffffff eef2ff ccd4ec a4aed0 7c86ac 586084")
+OBSYDIAN = rampa("827c96 625c76 443e56 322c40 241f30 18141f")
+AMETYST = rampa("f8dcff dc9cff b864f8 9444e0 6e2eb4 4a1e80")
+SMOCZY = rampa("ff9088 f85a5e dc3044 b61e3c 881838 5a1430")
+KSIEZYC = rampa("ffffff f8f8ff e4e4f2 c2c2da 9898ba 6c6c94")
+GALAKTYKA = rampa("b880ff 9654f4 7436d8 5824b4 40188c 2a1062")
+BLEKITNY, ISKRA, PLOMYK = "3CE4FF", "C8FCFF", "1C9CFF"
+
+
+class ZaButem(dict):
+    """kostki jednej kości widziane razem z drugą: ścianka przyklejona do sąsiada jest zakryta, więc się nie rysuje"""
+    def __contains__(self, p):
+        return dict.__contains__(self, p) or dict.__contains__(self.obok, p)
+
+
+class ButS(But):
+    """but ze świecącą częścią i kryształami (but13–but18). Od tyłu, z kamery gracza, widać piętę i bok zewnętrzny do ok. 8 kostek w górę: wyżej są spodenki."""
+    def __init__(self, *a, **b):
+        super().__init__(*a, **b)
+        self.kosc("Ogien", neon=True)
+
+    def czworokaty(self, k):
+        stare, p = self.pola[k], ZaButem(self.pola[k])
+        p.obok = self.pola["Ogien" if k == B else B]
+        self.pola[k] = p
+        w = super().czworokaty(k)
+        self.pola[k] = stare
+        return w
+
+    def zapisz(self, id_):
+        for p in self.pola["Ogien"]:  # tam, gdzie świeci, nie ma buta
+            self.pola[B].pop(p, None)
+        if not self.pola["Ogien"]:
+            self.kosci = [q for q in self.kosci if q[0] != "Ogien"]
+            self.pola["Ogien"] = {}
+        return super().zapisz(id_)
+
+    def swiatlo(self, barwa, *p):
+        return self.pudlo("Ogien", barwa, *p)
+
+    def walek(self, k, barwa, x0, x1, y0, y1, z0, z1, c=1):
+        """pudło ze ściętymi kantami wzdłuż Z: z tyłu widać ośmiokąt"""
+        return self.bryla(k, lambda x, y, z: barwa if min(x - x0, x1 - x) + min(y - y0, y1 - y) > c else None, x0, x1, y0, y1, z0, z1)
+
+    def kolnierz(self, barwa, y0, y1, w, c):
+        """dookoła cholewki, z rogami ściętymi o c kostek; po wewnętrznej tylko do −5"""
+        return self.bryla(B, lambda x, y, z: barwa if abs(x) + abs(z + .5) <= 2 * w - c else None, -5, w, y0, y1, -w - 1, w)
+
+    def krysztal(self, x, y, z, w, h, sx=0, sz=0, r=AMETYST):
+        """graniasty słup z ostrym końcem: w kostek szeroki, h wysoki, u góry przesunięty o sx, sz; ściana do tyłu jasna, na zewnątrz ciemna, czubek najjaśniejszy"""
+        for i in range(h):
+            q = w if i < h - 2 else max(1, w - 1) if i == h - 2 else max(1, w - 2)
+            o, g = (w - q + 1) // 2, i // 3 * 3 / max(1, (h - 1) // 3 * 3)
+            a, c = x + int(round(sx * g)) + o, z + int(round(sz * g)) + o
+            for u in range(a, a + q):
+                for v in range(c, c + q):
+                    p = (u, y + i, v)
+                    self.pola[B][p] = (r, 2)
+                    self.sciany[B][p, (0, 0, 1)] = (r, 0 if i >= h - 2 else 1.2)
+                    self.sciany[B][p, (1, 0, 0)] = (r, .6 if i >= h - 2 else 2.6)
+        return self
+
+
+def but13():  # koral na pięcie, muszla na boku
+    b = ButS(KORAL, PLAZA, korki=(MANDARYNKA, 1.5), nosek=MANDARYNKA, wnetrze=(KORAL, 4), sznur=(KORAL, 0.4), slot=(KORAL, 3.4), jezyk=(KORAL, .6), kolnierz=(KORAL, .8))
+    k = {"w": (PIANA, 1), "l": (SNIEG, 4)}
+    b.maluj(B, (MANDARYNKA, 2), lambda x, y, z: 2 < y < 6 and z < -4 - y / 2 or 6 < y < 7 and z < -9)
+    b.rzezba(["...www...", ".wlwwwlw.", "wwlwwwlww", "wwwlwlwww", ".wwlwlww.", "...www...", "..wwwww.."], k, 3, 9)
+    for p in list(b.pola[B]):  # ciemna pięta, żeby koral odcinał się także z daleka
+        if p[1] >= 2 and p[1] < 8:
+            b.sciany[B][p, (0, 0, 1)] = (KORAL, 4.2)
+    r = (RAFA, 1.2)
+    b.pudlo(B, r, 0, 2, 2, 11, 6, 8)  # pień
+    b.pudlo(B, r, 2, 8, 5, 7, 6, 8).pudlo(B, r, 6, 8, 7, 10, 6, 8)
+    b.pudlo(B, r, -5, 0, 3, 5, 6, 8).pudlo(B, r, -5, -3, 5, 8, 6, 8)
+    b.pudlo(B, r, 0, 2, 4, 6, 8, 12).pudlo(B, r, 0, 2, 6, 9, 10, 12)
+    return b
+
+
+def but14():  # rekin: płetwa na pięcie, oko i zęby na boku
+    b = ButS(REKIN, (BRZUCH, 2), korki=(BRZUCH, 2.5), wnetrze=(REKIN, 5), sznur=(REKIN, 0.6), slot=(REKIN, 3), jezyk=(REKIN, 1), kolnierz=(REKIN, 1.5))
+    k = {"w": (PIANA, 1), "k": (REKIN, 5), "g": (BRZUCH, 2), "c": "141A3C"}
+    b.maluj(B, (BRZUCH, 2), lambda x, y, z: 2 < y < 3 or 3 < y < 4 and z > 1)
+    b.bok(["....kk....", "....wwkk..", "....wwcwkk", "..........", "ggg.wwwwwwwwwwwww", "gggkkwkkwkkwkkwkk", "ggggkkkkkkkkkkkkk"], k, 4, 8)
+    b.obraz(B, "przod", -4, 4, ["wwwwwwwww", "kwkkwkkwk", "kkkkkkkkk"], k)
+    b.obraz(B, "tyl", -4, 5, ["..gggg...", ".gggggg.."], k)
+    for y, z0, z1 in ((4, 5, 8), (5, 5, 9), (6, 5, 10), (7, 5, 11), (8, 6, 12), (9, 7, 12), (10, 8, 13), (11, 10, 13), (12, 11, 14)):
+        b.pudlo(B, (BRZUCH, 1 if y > 6 else 2), -1, 2, y, y + 1, z0, z1)
+    for x0, x1, y, z0, z1 in ((5, 7, 3, 0, 5), (7, 9, 2, 2, 7), (9, 11, 2, 5, 8)):  # płetwa boczna
+        b.pudlo(B, (REKIN, 1.5), x0, x1, y, y + 2, z0, z1)
+    return b
+
+
+def but15():  # obsydian z ametystami
+    b = ButS(OBSYDIAN, AMETYST, korki=(AMETYST, 2.5), wnetrze=(OBSYDIAN, 5), sznur=(OBSYDIAN, 0.6), slot=(OBSYDIAN, 4), ile=1)
+    b.pudlo(B, (OBSYDIAN, .6), -4, 4, 6, 7, -11, -9)
+    b.krysztal(1, 3, 5, 4, 11, 2, 2)
+    b.krysztal(-4, 2, 6, 3, 7, -1, 1)
+    b.krysztal(5, 2, 0, 3, 8, 2, 1)
+    b.krysztal(5, 2, -5, 3, 10, 1, 0)
+    b.krysztal(5, 2, -9, 2, 5, 1, -1)
+    return b
+
+
+def but16():  # smok: złote łuski, płomień na pięcie
+    b = ButS(SMOCZY, KROL, korki=(SMOCZY, 2), wnetrze=(SMOCZY, 5), sznur=(SMOCZY, 0.6), jezyk=(KROL, 1.5), kolnierz=(SMOCZY, 1.5))
+    k = {"z": (KROL, 1.2), "d": (KROL, 3)}
+    b.rzezba([".zzz.........", ".zzd.........", "...zzz.......", "...zzd.......", "z....zzz.....", "zz...zzd.zzz.", "zzz......zzd."], k, 4, 9)
+    b.pudlo(B, KROL, -3, 3, 2, 4, 5, 7)
+    for barwa, bryly in (("FF5A08", ((-4, 5, 3, 7, 6, 8), (-4, -2, 7, 10, 6, 8), (3, 5, 7, 9, 6, 8), (-1, 2, 7, 11, 6, 9), (0, 1, 11, 14, 8, 10))), ("FF9A10", ((-3, 4, 3, 6, 8, 10), (-2, 0, 6, 9, 8, 10), (2, 3, 6, 8, 8, 10))), ("FFDC3A", ((-1, 2, 3, 6, 10, 12), (0, 1, 6, 8, 10, 11)))):
+        for p in bryly:
+            b.swiatlo(barwa, *p)
+    return b
+
+
+def but17():  # księżycowe: kratery, gruby kołnierz, świecące paski z przodu i na pięcie
+    b = ButS(KSIEZYC, (KSIEZYC, 2.6), korki=(KSIEZYC, 3.5), wnetrze=(OBSYDIAN, 3), sznur=(OBSYDIAN, 1), slot=(OBSYDIAN, 2), ile=2, jezyk=(KSIEZYC, 1))
+    k = {"s": (KSIEZYC, 3.2), "d": (KSIEZYC, 4.4)}
+    b.bok(["......dd.......", ".....dsss......", "dd...dsss......", "ds....ss..dd...", "..........ds.dd", ".............ds"], k, 4, 7)
+    b.kolnierz((KSIEZYC, 1.5), 8, 9, 6, 3).kolnierz((KSIEZYC, .8), 9, 10, 7, 4).kolnierz((KSIEZYC, .8), 10, 11, 6, 3)
+    b.usun(B, -4, 4, 6, 14, -4, 4)
+    b.pudlo(B, (OBSYDIAN, 1), -3, 4, 2, 7, 5, 8).pudlo(B, (KSIEZYC, 2), -2, 3, 7, 8, 5, 7)
+    for y in (3, 5):
+        b.swiatlo(BLEKITNY, -2, 3, y, y + 1, 7, 9)
+    for x, y, z in list(b.pola[B]):  # świeci też spód podeszwy
+        if y == 0:
+            b.swiatlo(BLEKITNY, x, x + 1, 0, 1, z, z + 1)
+    for y, z in ((8, -8), (7, -10)):
+        b.swiatlo(BLEKITNY, -4, 4, y, y + 1, z, z + 1)
+    return b
+
+
+def but18():  # rakieta: złoty pierścień, gwiazdy, błękitny odrzut
+    b = ButS(GALAKTYKA, (GALAKTYKA, 1), korki=(GALAKTYKA, 1.5), wnetrze=(GALAKTYKA, 5), sznur=(GALAKTYKA, 0.4), ile=2, jezyk=(GALAKTYKA, 0.6), kolnierz=(GALAKTYKA, 1), gora=11)
+    k = {"z": (KROL, 1), "c": BLEKITNY}
+    b.rzezba(["...z", "...z", ".zzzzz", "...z", "...z"], k, 3, 6)
+    b.bok(["............c..", "...............", ".........z.....", "............c..", "z..........ccc.", "......c.....c.."], k, 4, 7, (1,))
+    for p in ((6, 8, -4, 4), (5, 7, 4, 6), (-3, 5, 6, 8), (-5, -3, 5, 7), (5, 7, -6, -4), (-3, 5, -8, -6), (-5, -3, -7, -5)):  # pierścień planety, z odstępem od cholewki
+        b.pudlo(B, (KROL, 1.2), p[0], p[1], 8, 10, *p[2:])
+    b.walek(B, (KROL, 1.4), -4, 5, 0, 8, 5, 8)
+    b.walek("Ogien", PLOMYK, -3, 4, 1, 7, 8, 10).walek("Ogien", BLEKITNY, -2, 3, 2, 6, 10, 12).swiatlo(ISKRA, -1, 2, 3, 5, 12, 14)
+    b.swiatlo(BLEKITNY, -3, 3, 2, 5, -14, -12).swiatlo(ISKRA, -1, 1, 3, 4, -15, -14)
+    return b
+
+
+WSZYSTKIE = {"but%02d" % i: globals()["but%02d" % i] for i in range(1, 19)}
 if __name__ == "__main__":
     for n in sys.argv[1:] or WSZYSTKIE:
         print(n, WSZYSTKIE[n]().zapisz(n), "trójkątów")

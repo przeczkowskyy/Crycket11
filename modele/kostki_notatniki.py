@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Trzy notatniki z małych kostek (styl MIX), wzór: arkusz mix2_ikony, drugi wiersz. Kolejność jak w Katalog.NOTATNIKI.
+"""Sześć notatników z małych kostek (styl MIX), wzór: arkusze mix2_ikony, drugi wiersz (notes1–notes3) i mix12_rzeczy (notes4–notes6). Kolejność jak w Katalog.NOTATNIKI.
 
 python -B modele/kostki_notatniki.py [notes1 …]   → zrodla/wspolne/Modele/Notatniki/<id>.luau
 Podgląd: podglad_modeli.py <plik.jpg> notatniki (zamknięte), podglad_notatnik.py (otwieranie).
@@ -130,7 +130,92 @@ def notes3():
     return m
 
 
-WSZYSTKIE = {"notes1": notes1, "notes2": notes2, "notes3": notes3}
+MORZE = rampa("88f4e8 50e0d2 22c4bc 169e9e 127a82 105662")
+PERLA = rampa("ffffff ffffff f4f0fc d0cae6 a49cc4 7c74a0")
+PLAZA = rampa("fff6e0 ffecc8 fad8a4 dcb07c b0845c 785440")
+KULKA = rampa("ffffff f0fbff c8e8ff 98c8f4 6c9cdc 4a70b0")
+ZLOTO2 = rampa("fff09a ffe058 ffc42c f09c18 c07418 844a18")
+BAZALT = rampa("8c869c 6e687e 4c465a 383244 282332 1c1826")
+OKUCIE = rampa("bcb8cc 9a96ae 7a768e 5c5870 444056 302c40")
+OGNISTY = rampa("ffe07c ffbc48 ff9428 f46c14 c84a10 8c3014")
+GALAKTYKA = rampa("b880ff 9654f4 6c2ed0 5020aa 3a1682 260e5a")
+PLANETA = rampa("f4b8ff dc84fc bc58f0 9438d0 6e28a4 4a1c78")
+LAWA, BLEKITNY = "FF9E30", "50ECFF"
+LAPKA = ["..o.o..", "o.o.o.o", "o.....o", "..ooo..", ".ooooo.", ".ooooo."]
+
+
+class NotatnikS(Notatnik):
+    """notes4–notes6. Pod dłońmi (x −17…−12, y −7…−1) okładka jest płaska, żeby otwarta książka na nich leżała."""
+    def rzezba(self, u, v, wiersze, klucz, z0, z1, k="Lewa"):
+        """rysunek z kostek na okładce, tak jak widać go od przodu; u: kolumna przy grzbiecie, v: górny wiersz; boki bez jaśniejszych brzegów"""
+        for r, w in enumerate(wiersze):
+            for c, zn in enumerate(w):
+                if zn not in ". ":
+                    x, y = u - 1 - c, v - r
+                    self.pudlo(k, klucz[zn], x, x + 1, y, y + 1, z0, z1)
+                    for z in range(z0, z1):
+                        for d in KIER[:4]:
+                            self.sciany[k][(x, y, z), d] = klucz[zn]
+        return self
+
+    def kolka(self, barwa):
+        """spirala: kółka wystają za grzbiet, a zaczepy leżą na okładkach, więc po otwarciu nic nie zasłania stron"""
+        for y in (6, 2, -3, -7):
+            for x in range(2):
+                self.rzezba(x + 1, y + 1, ["o", "o"], {"o": barwa}, -3, 3, "Grzbiet")
+            self.rzezba(0, y + 1, ["oo", "oo"], {"o": barwa}, -3, -2).rzezba(0, y + 1, ["oo", "oo"], {"o": barwa}, 2, 3, "Prawa")
+        return self
+
+    def narozniki(self, barwa, z=-3):
+        """ścięte jak na wzorze, przy zewnętrznym brzegu obu okładek"""
+        for s in (-1, 1):
+            for x0, x1, a, b in ((-16, -11, 8, 11), (-16, -13, 6, 8)):
+                y0, y1 = (a, b) if s > 0 else (-b, -a)
+                self.pudlo("Lewa", barwa, x0, x1, y0, y1, z, -1).pudlo("Prawa", barwa, x0, x1, y0, y1, 1, 2)
+        return self
+
+
+def notes4():  # muszla z perłą
+    m = NotatnikS(MORZE, "FFFCF0", "FAE2B8", "2C9CA4", "F0647C").kolka((PERLA, 1.4)).narozniki(PLAZA).wypustki(MORZE, -4, -7)
+    k = {"w": (PERLA, 1), "l": (PERLA, 3.6), "p": (KULKA, 2), "j": (KULKA, 0), "c": (KULKA, 3), "o": (ZLOTO2, 1.5)}
+    m.rzezba(-3, 8, ["....www....", ".wwlwwwlww.", "wwwlwwwlwww", "wwwwlwlwwww", "lwwwlwlwwwl", ".lwwlwlwwl.", "..lwwwwwl..", "...wwwww...", "..wwwwwww.."], k, -3, -2)
+    m.rzezba(-7, 3, ["jpp", "ppp", "ppc"], k, -5, -3)
+    return m.rzezba(-5, -3, LAPKA, k, -3, -2)
+
+
+def notes5():  # skała z żyłami lawy i ognistym kamieniem
+    m = NotatnikS(BAZALT, "FFF0D4", "FF9C34", "9C5A3C", "F05A14").kolka((ZLOTO2, 1.4)).narozniki(OKUCIE).wypustki(OKUCIE, -4, -7)
+    m.gladkie |= {LAWA}
+    zyly = ["........o......", "......ooooo....", "....ooo...ooo..", "..ooo.......ooo", "ooo............", "...............", "...............", "...............", "...............", "...............", ".............oo", "...........ooo.", "...........o...", "...........o...", "ooo............", "..ooo..........", "....o..........", "....ooo........", "......o........"]
+    for k, z0, wiersze in (("Lewa", -2, zyly), ("Prawa", 1, [""] * 10 + zyly[10:])):
+        for r, w in enumerate(wiersze):
+            for c, zn in enumerate(w):
+                if zn == "o":
+                    m.pudlo(k, LAWA, -c - 1, -c, 9 - r, 10 - r, z0, z0 + 1)
+                    for d in KIER:
+                        m.sciany[k][(-c - 1, 9 - r, z0), d] = LAWA
+    k = {"o": (ZLOTO2, 1.4), "j": (OGNISTY, 0), "a": (OGNISTY, 1), "b": (OGNISTY, 2.6), "c": (OGNISTY, 3.6)}
+    m.rzezba(-3, 6, LAPA, k, -4, -2)
+    return m.rzezba(-4, -3, ["...j...", "..jab..", ".jaabb.", "jaaabbb", ".bbbcc.", "..bbc..", "...c..."], k, -4, -2)
+
+
+def notes6():  # łapka i planeta z pierścieniem wśród gwiazd
+    m = NotatnikS(GALAKTYKA, "FBF4FF", "FFC83C", "7C5CD4", "F0A010").kolka((ZLOTO2, 1.4)).narozniki(ZLOTO2).wypustki(OKUCIE, -4, -7)
+    m.gladkie |= {BLEKITNY}
+    for k in ("Lewa", "Prawa"):  # złoty brzeg okładek
+        m.maluj(k, (ZLOTO2, 2), lambda x, y, z: abs(z) < 2 and -15 < x < 0 and (abs(y) > 9 or x < -14))
+    k = {"o": (ZLOTO2, 1.4), "c": BLEKITNY, "j": (PLANETA, .4), "a": (PLANETA, 1.4), "b": (PLANETA, 2.4), "d": (PLANETA, 3.4)}
+    m.rzezba(-3, 8, LAPA, k, -4, -2)
+    m.obraz("Lewa", "przod", 1, 9, ["..c.........", ".c.........."], k)
+    m.obraz("Lewa", "przod", 1, 1, [".c.........c.", "ccc..........", ".c..........."], k)
+    m.obraz("Lewa", "przod", 1, -8, ["cc......c.", "cc......c."], k)
+    m.rzezba(-4, -1, ["..aaa..", ".aaaab.", "aaaabbb", "aaabbbd", "abbbbdd", ".bbbdd.", "..ddd.."], k, -4, -2)
+    m.rzezba(-5, -2, [".jja.", "jjaab", "jaabb", "aabbd", ".bbd."], k, -5, -4)
+    m.rzezba(-3, -2, [".......oo", ".....oooo", "..oooo...", "ooooo....", "oo......."], k, -6, -4)
+    return m
+
+
+WSZYSTKIE = {"notes1": notes1, "notes2": notes2, "notes3": notes3, "notes4": notes4, "notes5": notes5, "notes6": notes6}
 if __name__ == "__main__":
     for n in sys.argv[1:] or WSZYSTKIE:
         m = WSZYSTKIE[n]()

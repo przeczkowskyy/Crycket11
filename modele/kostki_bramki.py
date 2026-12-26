@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Dziewięć bramek do treningu z małych kostek (styl MIX), wzór: arkusz mix7_bramki, kolejność jak w Katalog.BRAMKI.
+"""Piętnaście bramek do treningu z małych kostek (styl MIX), wzór: arkusze mix7_bramki (bramka01–bramka09) i mix12_rzeczy (bramka10–bramka15), kolejność jak w Katalog.BRAMKI.
 
 python -B modele/kostki_bramki.py [bramka01 …]   → zrodla/wspolne/Modele/Bramki/<id>.luau
 Podgląd: python -B narzedzia/podglad/podglad_modeli.py <plik.jpg> bramki
@@ -256,7 +256,201 @@ def bramka09():
     return m
 
 
-WSZYSTKIE = {"bramka%02d" % i: f for i, f in enumerate((bramka01, bramka02, bramka03, bramka04, bramka05, bramka06, bramka07, bramka08, bramka09), 1)}
+KORAL = rampa("ffc0b8 ff9ea0 f87e88 de5c70 b04260 782c50")
+RAFA = rampa("ffa4b4 ff7a94 f4567c cc3866 98285a 641c4c")
+MANDARYNKA = rampa("ffc070 ffa444 fc8626 e2681a b04c1c 783220")
+PLAZA = rampa("fff2d6 ffe4b8 f6cc94 d8a670 ac7c54 78543e")
+MUSZLA = rampa("ffffff ffffff f6f4ff d0cae8 a49cc8 7c74a4")
+OCEAN = rampa("b0ecff 70d0ff 3caaf8 2486dc 1c66b4 1a4a88")
+GLEBIA = rampa("88d4ff 50b4f8 2a90e8 1c70c8 18549c 183c74")
+ZLOTO2 = rampa("fff09a ffe058 ffc42c f09c18 c07418 844a18")
+BAZALT = rampa("8c869c 6e687e 524c62 3c364a 2a2536 1c1826")
+RDZA = rampa("eab48c d09468 b0744c 8c5838 6a402c 4a2c24")
+AMETYST = rampa("f8dcff dc9cff b864f8 9444e0 6e2eb4 4a1e80")
+STACJA = rampa("ffffff fcfcff ecedf8 c8cae0 9c9ec0 6e7098")
+BLACHA = rampa("b4b8d0 989cb8 7a7e9c 5e6280 464a66 32344c")
+OGNIWO = rampa("7cb4ff 4c8cf8 2c68e0 204eb8 1c3c90 182c68")
+GALAKTYKA = rampa("b880ff 9654f4 7436d8 5824b4 40188c 2a1062")
+JOWISZ = rampa("ffe07c ffbe48 fc942c ec6c3c c84858 8c3058")
+LAWA, LAWA2, BLEKITNY = "FF6A08", "FFB020", "3CE4FF"
+
+
+class ObokRamy(dict):
+    """kostki jednej kości widziane razem z drugą: ścianka przyklejona do sąsiada jest zakryta, więc się nie rysuje"""
+    def __contains__(self, p):
+        return dict.__contains__(self, p) or dict.__contains__(self.obok, p)
+
+
+class BramkaS(Bramka):
+    """bramka ze świecącymi częściami (bramka10–bramka15)"""
+    def __init__(self, nitka):
+        super().__init__(nitka)
+        self.kosc("Swiatlo", neon=True)
+
+    def czworokaty(self, k):
+        if k == "Siatka":
+            return super().czworokaty(k)
+        stare, p = self.pola[k], ObokRamy(self.pola[k])
+        p.obok = self.pola["Swiatlo" if k == "Rama" else "Rama"]
+        self.pola[k] = p
+        w = super().czworokaty(k)
+        self.pola[k] = stare
+        return w
+
+    def zapisz(self, id_):
+        self.rowne(-24, 24, 0, 31, -12, 4)  # tył ramy i schodki
+        for p in self.pola["Swiatlo"]:  # tam, gdzie świeci, nie ma ramy
+            self.pola["Rama"].pop(p, None)
+        if not self.pola["Swiatlo"]:
+            self.kosci = [q for q in self.kosci if q[0] != "Swiatlo"]
+        self.model("Bramki/" + id_)
+        return self
+
+    def rowne(self, x0, x1, y0, y1, z0, z1):
+        """boki ozdoby bez jaśniejszych i ciemniejszych brzegów: czytelniejszy rysunek i o jedną trzecią mniej trójkątów"""
+        for p, b in self.pola["Rama"].items():
+            if x0 <= p[0] < x1 and y0 <= p[1] < y1 and z0 <= p[2] < z1:
+                for d in KIER[:4]:
+                    self.sciany["Rama"].setdefault((p, d), b)
+        return self
+
+    def zyla(self, u, v, wiersze, klucz, lustro=False):
+        """świecący rysunek wpuszczony w to, co w danym miejscu ramy jest najbliżej gracza"""
+        for r, w in enumerate(wiersze):
+            for c, zn in enumerate(w):
+                if zn not in ". ":
+                    for x in (u + c, -u - c - 1) if lustro else (u + c,):
+                        z = [p[2] for p in self.pola["Rama"] if p[0] == x and p[1] == v - r]
+                        if z:
+                            self.pudlo("Swiatlo", klucz[zn], x, x + 1, v - r, v - r + 1, max(z), max(z) + 1)
+        return self
+
+    def rzezba(self, u, v, wiersze, klucz, z0, z1, lustro=False):
+        """rysunek z kostek o grubości od z0 do z1, tak jak widzi go gracz od przodu; u: lewa kolumna, v: górny wiersz; barwa "RRGGBB" świeci; lustro: drugi taki sam po przeciwnej stronie osi"""
+        for r, w in enumerate(wiersze):
+            for c, zn in enumerate(w):
+                if zn not in ". ":
+                    b = klucz[zn]
+                    for x in (u + c, -u - c - 1) if lustro else (u + c,):
+                        self.pudlo("Swiatlo" if isinstance(b, str) else "Rama", b, x, x + 1, v - r, v - r + 1, z0, z1)
+        for a in (u, -u - len(wiersze[0])) if lustro else (u,):
+            self.rowne(a, a + len(wiersze[0]), v - len(wiersze) + 1, v + 1, z0, z1)
+        return self
+
+    def krysztal(self, x, y, z, w, h, sx=0, r=AMETYST):
+        """graniasty słup z ostrym końcem; w kostek szeroki, h wysoki, u góry przesunięty o sx; lewa połowa jasna, prawa ciemna"""
+        for i in range(h):
+            o = max(0, i - (h - w) + 1) // 2
+            a = x + int(round(sx * (i // 3) / max(1, (h - 1) // 3))) + o
+            for u in range(a, a + w - 2 * o):
+                t = 1 if u < a + w / 2 - o else 2.8
+                self.r((r, t - (1 if o else 0)), u, u + 1, y + i, y + i + 1, z + o, z + w - o)
+        self.rowne(x - 9, x + w + 9, y, y + h, z, z + w)
+        return self
+
+
+def bramka10():  # muszla między koralami
+    m = BramkaS((LINA, 2.4)).rama(KORAL, MANDARYNKA, MANDARYNKA, PLAZA, stopa=PLAZA)
+    m.dwa(MANDARYNKA, 16, 23, 22, 25, 4, 11).dwa(MANDARYNKA, 15, 24, 25, 31, 3, 12).maluj("Rama", (MANDARYNKA, 1.5), lambda x, y, z: 17 <= abs(x) < 22 and 15 < y < 22 and z > 5)
+    w = {"w": (MUSZLA, 1.6), "l": (MUSZLA, 3.6)}
+    m.rzezba(-10, 44, [".......wwwwww.......", "....wwlwwwwwwlww....", "..wwwwlwwwwwwlwwww..", ".wlwwwlwwwwwwlwwwlw.", ".wwlwwwlwwwwlwwwlww.", "wwwwlwwlwwwwlwwlwwww", "lwwwlwwlwwwwlwwlwwwl", ".lwwwlwwlwwlwwlwwwl.", "..lwwwlwlwwlwlwwwl..", "...lwwwlwwwwlwwwl...", "....lwwwwwwwwwwl....", "......wwwwwwww......", "....wwwwwwwwwwww....", "....wwwwwwwwwwww...."], w, 5, 10)
+    r = (RAFA, 1.5)
+    k = {"r": r}
+    m.rzezba(-26, 43, ["....rrr....", "....rrr....", "....rrr..rr", "rr..rrr..rr", "rr..rrr..rr", "rr..rrrrrrr", "rrrrrrrrrr.", ".rrrrrr....", "....rrr....", "....rrr....", "....rrr....", "....rrr....", "....rrr...."], k, 6, 9, lustro=True)
+    m.rzezba(-26, 17, ["....rr....", "....rr..rr", "rr..rr..rr", "rr..rrrrrr", "rr..rrrrr.", "rrrrrr....", ".rrrrr....", "....rr....", "....rr....", "....rr....", "....rr....", "....rr...."], k, 10, 12, lustro=True)
+    return m.siatka().zapisz("bramka10")
+
+
+def bramka11():  # trójząb między falami
+    m = BramkaS((SNIEG, 2.4)).rama(GLEBIA, OCEAN, (OCEAN, 1.4), (OCEAN, 2), stopa=(OCEAN, 1))
+    m.dwa((OCEAN, 1), 15, 24, 24, 31, 3, 12)
+    m.maluj("Rama", (SNIEG, 1.5), lambda x, y, z: 17 <= abs(x) < 22 and 13 < y < 17 and z > 5)
+    m.maluj("Rama", (OCEAN, 1), lambda x, y, z: 17 <= abs(x) < 22 and 12 < y < 13 and z > 5)
+    m.rzezba(-7, 49, ["......zz......", ".....zzzz.....", "zz...zzzz...zz", "zzz..zzzz..zzz", "zz....zz....zz", "zz....zz....zz", "zz....zz....zz", "zz....zz....zz", "zzz...zz...zzz", ".zzzzzzzzzzzz.", "..zzzzzzzzzz..", "......zz......", "......zz......", "......zz......", ".....zzzz.....", ".....zzzz.....", "......zz......", "......zz......", "......zz......"], {"z": (ZLOTO2, 1.6)}, 7, 10)
+    m.r((ZLOTO2, 2), -4, 4, 29, 33, 5, 12)
+    k = {"w": (SNIEG, 1.5), "b": (GLEBIA, 1.5)}
+    m.rzezba(-26, 42, ["....wwwwww......", "..wwwwwwwwww....", ".wwwwwwwwwwww...", ".wwwwbbbbwwwww..", "wwwwbbbbb..wwww.", "wwwbbbbb....www.", "wwwbbbb..ww.www.", "wwbbbbb..wwwwww.", "wwbbbbbb..wwww..", ".wbbbbbbb.......", ".bbbbbbbbbb.....", "..bbbbbbbbbbb..."], k, 5, 10, lustro=True)
+    return m.siatka().zapisz("bramka11")
+
+
+def bramka12():  # skały z żyłami lawy, środkiem spływa lawa
+    m = BramkaS((RDZA, 1.6)).rama(BAZALT, BAZALT, BAZALT, (BAZALT, 3), stopa=(BAZALT, 1.4))
+    m.dwa((BAZALT, 1.4), 15, 24, 23, 31, 3, 12)
+    for x0, x1, y1, z0, z1, t in ((-22, -16, 35, 4, 10, 1.4), (-14, -8, 34, 4, 10, 2), (-7, 3, 43, 3, 11, 1.4), (3, 11, 36, 4, 11, 2), (11, 16, 37, 4, 10, 1.4), (17, 23, 34, 5, 10, 2)):
+        m.r((BAZALT, t), x0, x1, 30, y1, z0, z1)
+    l = {"o": LAWA, "y": LAWA2}
+    for x0, x1, y, z0, z1 in ((-3, 1, 42, 4, 10), (-20, -17, 34, 5, 9), (18, 21, 33, 6, 9), (-13, -9, 33, 5, 9), (4, 9, 35, 5, 10)):  # w skałach stoi lawa
+        m.pudlo("Swiatlo", LAWA2 if y > 40 else LAWA, x0, x1, y, y + 1, z0, z1)
+    m.zyla(-16, 42, [
+        "..............yyyy..............", "..............oyyo..............", "...............yyo..............", "...............oyo..............", "..............oyy...............", "..............oyo...............", "..............oyyo.........oo...",
+        "..oo...........oyyo........ooo..", "..ooo..........oyyo..........oo.", "...ooo.........oyyo.........ooo.", ".....oo.......ooyyo........oo...", ".....ooo......oyyyoo.....ooo....", "......oooo..oooyyyooo..oooo.....", "........ooooooyyyyyoooooo.......", ".........ooooyyyyyyyoooo........", "............ooyyyyyoo...........", "..............ooooo............."], l)
+    m.zyla(-22, 21, ["...oo", "...oo", "..oo.", ".ooo.", "ooo..", "oo...", "ooo..", ".ooo.", "...oo", "...oo", "..ooo", "..oo.", "...oo", "...oo", "..ooo", "..oo."], l, lustro=True)
+    for s in (-1, 1):  # żyły na schodkach z boku
+        x = 20 if s > 0 else -21
+        for y0, y1, z0, z1 in ((3, 5, -8, -5), (4, 9, -5, -3), (8, 10, -3, 2), (9, 14, 1, 3), (13, 15, 3, 5)):
+            for y in range(y0, y1):
+                for z in range(z0, z1):
+                    if (x, y, z) in m.pola["Rama"]:
+                        m.pudlo("Swiatlo", LAWA, x, x + 1, y, y + 1, z, z + 1)
+    return m.siatka().zapisz("bramka12")
+
+
+def bramka13():  # ametysty, złote łańcuchy, świecące słupy
+    m = BramkaS((NITKA, 1)).rama(AMETYST, BAZALT, (AMETYST, 2.6), (BAZALT, 3), stopa=(BAZALT, 1.6))
+    m.dwa((BAZALT, 1.6), 15, 24, 23, 31, 3, 12).dwa((BAZALT, 2.4), 16, 23, 20, 23, 4, 11).dwa((BAZALT, 2.4), 16, 23, 5, 7, 4, 11)
+    m.dwa((BAZALT, 1.4), 16, 22, 31, 33, 5, 10)
+    m.pudlo("Swiatlo", "C264FF", 17, 22, 7, 20, 5, 11).pudlo("Swiatlo", "C264FF", -22, -17, 7, 20, 5, 11)
+    m.pudlo("Swiatlo", "F0C0FF", 18, 19, 8, 19, 10, 11).pudlo("Swiatlo", "F0C0FF", -21, -20, 8, 19, 10, 11)
+    m.krysztal(-4, 30, 4, 8, 20)
+    m.krysztal(-10, 30, 5, 6, 14, -3).krysztal(5, 30, 5, 6, 11, 2)
+    m.rzezba(-24, 30, ["zz.............zz", "zzz...........zzz", ".zzz.........zzz.", ".z.zzz.....zzz.z.", ".zzz.zzzzzzz.zzz.", "...zzz.zzz.zzz...", ".....zzz.zzz....."], {"z": (ZLOTO2, 1.4)}, 11, 13, lustro=True)
+    return m.siatka().zapisz("bramka13")
+
+
+def bramka14():  # stacja kosmiczna: panele słoneczne i świecące okna
+    m = BramkaS((NITKA, 1)).rama(BLACHA, STACJA, STACJA, (STACJA, 3), stopa=STACJA)
+    m.dwa(STACJA, 15, 24, 22, 31, 3, 12).dwa((BLACHA, 1), 16, 23, 5, 6, 4, 11)
+    m.r(STACJA, -14, 14, 30, 33, 4, 12).r(STACJA, -11, 11, 33, 36, 4, 12).r((STACJA, 1.5), -7, 7, 36, 38, 5, 11)
+    m.rzezba(-8, 34, [".cccccccccccccc.", "cccccccccccccccc", "cccccccccccccccc", ".cccccccccccccc."], {"c": BLEKITNY}, 11, 13)
+    m.rzezba(-22, 19, ["..c..", "..c..", ".ccc.", ".ccc.", ".ccc.", ".ccc.", "..c..", "..c.."], {"c": BLEKITNY}, 9, 11, lustro=True)
+    m.dwa((BLACHA, 1.5), 16, 20, 31, 37, 6, 9).dwa(STACJA, 15, 21, 31, 32, 5, 10)
+    for i in range(12):  # panel pochylony do tyłu
+        z = 9 - i // 3
+        for s in (-1, 1):
+            a = s * 18 - 8
+            ramka = i in (0, 11)
+            m.r(STACJA, a, a + 16, 36 + i, 37 + i, z, z + 2)
+            if not ramka:
+                m.r((OGNIWO, 1 if i in (4, 7) else 2), a + 1, a + 15, 36 + i, 37 + i, z + 1, z + 2)
+                m.r((OGNIWO, 1), a + 5, a + 6, 36 + i, 37 + i, z + 1, z + 2).r((OGNIWO, 1), a + 10, a + 11, 36 + i, 37 + i, z + 1, z + 2)
+    return m.siatka().zapisz("bramka14")
+
+
+def bramka15():  # planeta z pierścieniem, gwiazdy
+    m = BramkaS((NITKA, 1)).rama(GALAKTYKA, GALAKTYKA, (GALAKTYKA, 1.5), (GALAKTYKA, 2.5), stopa=ZLOTO2)
+    m.dwa((GALAKTYKA, 1.5), 15, 24, 22, 31, 3, 12)
+    m.dwa((GALAKTYKA, 1), 16, 22, 31, 33, 5, 10)
+    k = {"z": (ZLOTO2, 1), "c": BLEKITNY, "g": "FFC83C"}
+    m.rzezba(-23, 30, ["...z...", "...z...", ".zzzzz.", "...z...", "...z..."], k, 12, 13, lustro=True)
+    m.zyla(-22, 19, ["...cc", "...cc", ".....", ".g...", "ggg..", ".g...", ".....", "...cc", "...cc"], k, lustro=True)
+    m.zyla(-13, 29, ["cc...........", "cc...........", "......cc.....", "......cc....."], k, lustro=True)
+    m.rowne(-15, 15, 25, 30, 4, 12)
+
+    def planeta(x, y, z):  # z podwójnych kostek
+        x, y, z = [2 * math.floor(q / 2) + 1 for q in (x, y - 40, z - 7)]
+        if x * x + y * y + z * z > 88:
+            return None
+        return (JOWISZ, 1 if y > 3 else 2 if y > -1 else 3.2)
+    m.bryla("Rama", planeta, -10, 10, 30, 50, -3, 17)
+
+    def krag(x, y, z):
+        a, z = 2 * math.floor(x / 2) + 1, 2 * math.floor((z - 7) / 2) + 1
+        return (ZLOTO2, 1.2) if 11.5 < math.hypot(a, z * 1.5) < 16.2 and 0 <= y - 39 - math.floor(x / 4) < 2 else None
+    m.bryla("Rama", krag, -18, 18, 32, 48, -8, 22).rowne(-18, 18, 32, 50, -8, 22)
+    return m.siatka().zapisz("bramka15")
+
+
+WSZYSTKIE = {"bramka%02d" % i: f for i, f in enumerate((bramka01, bramka02, bramka03, bramka04, bramka05, bramka06, bramka07, bramka08, bramka09, bramka10, bramka11, bramka12, bramka13, bramka14, bramka15), 1)}
 if __name__ == "__main__":
     for n in sys.argv[1:] or WSZYSTKIE:
         m = WSZYSTKIE[n]()
