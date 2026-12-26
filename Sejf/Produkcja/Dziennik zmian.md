@@ -6,6 +6,12 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-26 · Claude Code u Pawła (index zwierzaków)
+Zrobione [[Polecenie Pawła – index zwierzaków 26.12.2026]].
+- **Szósta zakładka plecaka, INDEX:** każda kraina ma swój rząd i licznik, na końcu sekretne i kula ROYAL ORB ([[Zwierzaki]]).
+- **Stan gry na dziś:** 9 krain, 22 strzały (z Plain Kick i trzema sekretnymi), 51 zwierzaków (42 z krain, 3 sekretne, 6 z kuli).
+- **Sprawdzone:** testy, podgląd telefonu 667 × 375, okno w Studio. Nie sprawdzone: prawdziwy telefon i pad.
+
 ## 2026-12-26 · Claude Code u Pawła (trzy sekretne zwierzaki)
 Zrobione [[Polecenie Pawła – trzy sekretne zwierzaki 26.12.2026]]. Nazwy, szanse i zarobek to `propozycja`.
 - **Void Axolotl** (0,01%, ×8), **Cosmic Capybara** (0,004%, ×15), **Eclipse Dragon** (0,001%, ×40). Wypadają z kapsuły każdej krainy, szansa jest stała ([[Zwierzaki]]).

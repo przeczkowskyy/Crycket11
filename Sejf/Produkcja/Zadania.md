@@ -4,6 +4,11 @@ tags: [produkcja]
 ---
 # Zadania
 
+## Teraz: index zwierzaków ([[Polecenie Pawła – index zwierzaków 26.12.2026]])
+- [x] Zakładka INDEX w plecaku: wszystkie zwierzaki krainami, sylwetki nieodkrytych, szanse, licznik ✅ 2026-12-26
+- [ ] Obejrzenie przez Pawła
+- [ ] Decyzja: czy komplet krainy ma dawać nagrodę
+
 ## Teraz: trzy sekretne zwierzaki ([[Polecenie Pawła – trzy sekretne zwierzaki 26.12.2026]])
 - [x] Losowanie w każdej krainie, zarobek, zapis, plecak, panel ADMIN, DETAILS ✅ 2026-12-26
 - [x] Modele i ikony: Void Axolotl, Cosmic Capybara, Eclipse Dragon ✅ 2026-12-26

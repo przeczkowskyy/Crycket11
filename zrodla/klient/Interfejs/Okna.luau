@@ -1,4 +1,5 @@
 -- Okna: trzy sklepy (lista kart, co trzy przedmioty inny kolor) i plecak (po lewej kafelki, po prawej opis klikniętego i przyciski; w zwierzakach pod kafelkami zagroda).
+-- Ostatnia zakładka plecaka, INDEX, to spis wszystkich zwierzaków do zdobycia: kraina po krainie, nieodkryte jako ciemne sylwetki.
 local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -8,6 +9,7 @@ local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
 local Skille = require(Crycket:WaitForChild("Skille"))
 local Liczby = require(Crycket:WaitForChild("Liczby"))
+local Oferta = require(Crycket:WaitForChild("Oferta"))
 local UO, US, U2, V2, RGB = UDim2.fromOffset, UDim2.fromScale, UDim2.new, Vector2.new, Color3.fromRGB
 local min, max, floor, ceil = math.min, math.max, math.floor, math.ceil
 local skrot = Liczby.skrot
@@ -19,6 +21,7 @@ local KARTA, ODST = 80, 4 -- karta sklepu 190 × 20 pikseli rysunku; w oknie wid
 local KARTA_N = 108 -- karta notatnika jest wyższa: szanse stoją pod przyciskiem
 local LISTA = 536 -- szerokość kafelków w plecaku
 local W_RZEDZIE, KAF_X, KAF_Y, RZEDOW = 5, 104, 96, 5 -- kafelki: ile obok siebie, odstępy, ile rzędów naraz istnieje
+local KROK_I, NAD_I = 126, 30 -- INDEX: odstęp rzędów i miejsce na nazwę krainy nad kafelkami
 local PANEL = 320 -- szerokość opisu po prawej; jego treść liczy się od lewego górnego rogu opisu
 local ZAGR = -544 -- lewy brzeg pola zagrody w tych samych miarach (pod kafelkami)
 local SERIA = { Green = RGB(132, 220, 92), Blue = RGB(100, 186, 255), Pink = RGB(255, 128, 200), Gold = RGB(255, 200, 70) }
@@ -52,11 +55,11 @@ local function skarb(k) -- SECRET ma być najcenniejszy w plecaku: jasna smuga p
 end
 local WAR = { zwykly = RGB(255, 255, 255), gold = RGB(255, 214, 80), rainbow = RGB(255, 150, 230), diamond = RGB(130, 235, 255), emerald = RGB(56, 230, 140), ruby = RGB(255, 62, 108) }
 local SKORA = { gold = RGB(255, 204, 64), diamond = RGB(150, 226, 255), emerald = RGB(74, 240, 150), ruby = RGB(255, 74, 112) } -- barwi szary obrazek zwierzaka (<id>_g), więc zielony jeż w ruby jest czerwony, a nie brązowy
-local ZAKL = { { "skille", "SKILLS" }, { "notesy", "NOTES" }, { "buty", "BOOTS" }, { "bramki", "GOALS" }, { "pety", "PETS" } }
+local ZAKL = { { "skille", "SKILLS" }, { "notesy", "NOTES" }, { "buty", "BOOTS" }, { "bramki", "GOALS" }, { "pety", "PETS" }, { "index", "INDEX" } }
 
 -- f: { akcja(nazwa, ...) → ok, wynik, otwarto(), zamknieto(), trzymaj(id) }
 function O.nowe(gui, f)
-	local s = setmetatable({ gui = gui, f = f, otwarte = nil, zakl = "skille", wyb = {}, rzeczy = {}, kafle = {} }, O)
+	local s = setmetatable({ gui = gui, f = f, otwarte = nil, zakl = "skille", wyb = {}, rzeczy = {}, kafle = {}, krok = KAF_Y, nad = 0 }, O)
 	local dom = B.ramka(gui, { Name = "okno", Size = US(1, 1), Visible = false })
 	s.dom = dom
 	s.k = B.kontekst("Okno", 2100)
@@ -73,7 +76,7 @@ function O.nowe(gui, f)
 	s.uwaga = B.napis(rama, { Name = "Uwaga", Text = "", Px = 4, Szer = 610, Position = U2(0.5, 0, 1, -28), ZIndex = 8 })
 	s.zakladki = {}
 	for i, z in ZAKL do
-		local b = B.guzik(rama, "zakl2", { Name = "Zakl_" .. z[1], Position = UO(SZER_P / 2 + (i - 3) * 164, 70), ZIndex = 3 })
+		local b = B.guzik(rama, "zakl2", { Name = "Zakl_" .. z[1], Position = UO(SZER_P / 2 + (i - (#ZAKL + 1) / 2) * 148, 70), ZIndex = 3 })
 		B.napis(b, { Text = z[2], Px = 4, Position = US(0.5, 0.52) })
 		b.Activated:Connect(function() s:pokazZakladke(z[1]) end)
 		local palec = B.nowy("TextButton", { Name = "Palec", Text = "", BackgroundTransparency = 1, Selectable = false, AnchorPoint = V2(0.5, 1), Position = U2(0.5, 0, 1, 4), Size = U2(1, 2, 0, 72) }, b) -- na telefonie zakładka jest niska, więc dotyk łapie też miejsce nad nią
@@ -260,6 +263,35 @@ function RZ.pety(st) -- od najlepszego; ptaszek = w zagrodzie
 	end)
 	return w
 end
+-- INDEX: każda grupa zaczyna nowy rząd, a brakujące miejsca to { pusty = true }. Kula za Robux jest osobno i nie liczy się do kompletu
+local CIEN = RGB(34, 24, 66) -- sylwetka nieodkrytego
+local function grupyIndexu(st)
+	local g = {}
+	for i, k in Katalog.STREFY do g[i] = { nazwa = k.nazwa, pety = {} } end
+	for _, p in Katalog.PETY do table.insert(g[Katalog.wg.STREFY[p.strefa].nr].pety, p) end
+	table.insert(g, { nazwa = "ANY CAPSULE", pety = Katalog.SEKRETNE })
+	if not st.losoweZakaz then table.insert(g, { nazwa = "ROYAL ORB", pety = Oferta.PETY, kula = true }) end -- gdzie losowania za Robux są zakazane, kuli nie ma też w spisie
+	return g
+end
+function RZ.index(st) -- → rzeczy, nagłówki { rzad, nazwa, mam, ile }, odkryte, wszystkie
+	local w, nag, mam, ile = {}, {}, 0, 0
+	local odkryte = st.odkryte or {}
+	for _, g in grupyIndexu(st) do
+		local jest = 0
+		table.insert(nag, { rzad = #w // W_RZEDZIE, nazwa = g.nazwa, ile = #g.pety })
+		for _, x in g.pety do
+			local ma = odkryte[x.id] == true
+			if ma then jest += 1 end
+			local szansa = if x.procent then tostring(x.procent) .. "%" else Wzory.napisPeta(x.id, "zwykly", "normal")
+			local szary = not ma and not x.procent -- barwić najłatwiej szary obrazek, ale sekretne i te z kuli go nie mają
+			table.insert(w, { id = x.id, x = x, ma = ma, gdzie = g.nazwa, szansa = szansa, ikona = if szary then x.id .. "_g" else x.id, barwa = KLASY[Katalog.RZADKOSCI[x.rzadkosc].nr], stat = if szansa:find("%d%d%d%d%a") then "1/" .. krotko(Wzory.szansa(x.id)) else (szansa:gsub("1 in ", "1/")), odcien = if ma then nil else CIEN, tajny = not ma and x.rzadkosc == "secret" })
+		end
+		nag[#nag].mam = jest
+		if not g.kula then mam, ile = mam + jest, ile + #g.pety end
+		while #w % W_RZEDZIE > 0 do table.insert(w, { pusty = true }) end
+	end
+	return w, nag, mam, ile
+end
 local PUSTO = { notesy = { "NO NOTEBOOKS.", "BUY ONE IN THE SHOP!", "notes1" }, buty = { "NO BOOTS YET.", "VISIT THE SHOP!", "but01" }, bramki = { "NO GOALS YET.", "VISIT THE SHOP!", "bramka02" }, pety = { "SCORE A GOAL TO", "WIN YOUR FIRST PET!", "kapsula" } }
 
 ---------------------------------------------------------------- kafelki: istnieje tylko kilka rzędów, przy przewijaniu dostają inne rzeczy
@@ -269,6 +301,7 @@ function O:_nowyKafel(nr)
 	x.ik = B.obraz(x.b, "moneta", { ZIndex = 3 })
 	x.pas = B.ramka(x.b, { AnchorPoint = V2(0.5, 1), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT, ZIndex = 4 }) -- liczba stoi na ciemnym pasku pod pyszczkiem
 	x.st = B.rowny(x.pas, { Text = "", Px = 3, Szer = 100, Position = US(0.5, 0.54), Obrys = 0, ZIndex = 2 })
+	x.znak = B.rowny(x.b, { Name = "Znak", Text = "?", Px = 8, Grube = true, Position = UO(52, 40), TextColor3 = B.ZLOTO, ZIndex = 3, Visible = false }) -- nieodkryty SECRET: na czarnym kafelku sylwetki by nie było widać
 	x.kor = B.obraz(x.b, "big_m", { Position = UO(17, 13), ZIndex = 5 })
 	x.pt = B.obraz(x.b, "ptaszek_m", { Position = UO(85, 14), ZIndex = 5 })
 	x.b.Activated:Connect(function() if x.w then self:wybierz(x.w.id) end end)
@@ -278,13 +311,13 @@ function O:_przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie
 	if self.otwarte ~= "plecak" then return end
 	local n = #self.rzeczy
 	local sk = self.lista.AbsoluteSize.X / max(1, self.lista.Size.X.Offset)
-	local r0 = max(0, floor(self.lista.CanvasPosition.Y / max(0.01, sk) / KAF_Y) - 1)
+	local r0 = max(0, floor(self.lista.CanvasPosition.Y / max(0.01, sk) / self.krok) - 1)
 	for r = r0, r0 + RZEDOW - 1 do
 		for q = 1, W_RZEDZIE do
 			local i = r * W_RZEDZIE + q
 			local nr = (r % RZEDOW) * W_RZEDZIE + q
 			local x, w = self.kafle[nr], self.rzeczy[i]
-			if not w then
+			if not w or w.pusty then
 				if x then x.w, x.b.Visible = nil, false end
 				continue
 			end
@@ -294,7 +327,7 @@ function O:_przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie
 			end
 			if x.w == w then continue end
 			x.w = w
-			x.b.Position, x.b.Visible = UO(KAF_X * (q - 0.5) + 2, KAF_Y * r + KAF_Y / 2 + 2), true
+			x.b.Position, x.b.Visible = UO(KAF_X * (q - 0.5) + 2, self.krok * r + self.nad + KAF_Y / 2 + 2), true
 			local tlo, odcien = tloKafla(w.barwa)
 			B.dajObraz(x.b, tlo)
 			x.b.ImageColor3 = odcien
@@ -304,9 +337,10 @@ function O:_przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie
 			x.st.TextColor3 = w.statB or B.BIEL
 			B.pisz(x.st, w.stat)
 			x.pas.Position, x.pas.Size = UO(50, if w.war then 77 else 82), UO(max(if w.war then 68 else 84, min(92, B.szer(w.stat, 3) + 6)), 21) -- „1.6Qa” jest szersze niż ramka wariantu
-			local cenny = tlo == "kafelS"
+			x.znak.Visible, x.ik.Visible = w.tajny == true, not w.tajny
+			local cenny = tlo == "kafelS" and not w.tajny
 			if cenny and not x.skarb then x.skarb, x.iskry = skarb(x.b) end
-			if cenny and not w.statB then x.st.TextColor3 = B.ZLOTO end
+			if tlo == "kafelS" and not w.statB then x.st.TextColor3 = B.ZLOTO end
 			if x.skarb then x.skarb.Visible, x.iskry.Visible = cenny, cenny end
 			x.war.Visible, x.kor.Visible, x.pt.Visible = w.war ~= nil, w.korona ~= nil, w.zal == true
 			if w.war then B.dajObraz(x.war, w.war) end
@@ -316,8 +350,8 @@ function O:_przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie
 end
 function O:_zaznaczony() -- → wybrana rzecz, jej numer; bez wyboru: założona albo pierwsza (zwierzaka trzeba wskazać)
 	local id = self.wyb[self.zakl]
-	for i, w in self.rzeczy do if w.id == id then return w, i end end
-	if self.zakl == "pety" then return nil end
+	for i, w in self.rzeczy do if id and w.id == id then return w, i end end
+	if self.zakl == "pety" or self.zakl == "index" then return nil end
 	for i, w in self.rzeczy do if w.zal then return w, i end end
 	return self.rzeczy[1], 1
 end
@@ -349,9 +383,11 @@ end
 function O:_kafel(w, x, y) -- rzecz na kafelku w barwie jej rzadkości
 	local tlo, odcien = tloKafla(w.barwa)
 	local k = B.obraz(self.info, tlo, { Position = UO(x, y), ZIndex = 2, ImageColor3 = odcien })
+	if w.tajny then return B.rowny(k, { Name = "Znak", Text = "?", Px = 8, Grube = true, Position = UO(52, 46), TextColor3 = B.ZLOTO, ZIndex = 3 }) end
 	if tlo == "kafelS" then skarb(k) end
 	if w.war then B.obraz(k, w.war, { Position = UO(50, 46), ZIndex = 2 }) end
 	B.obraz(k, w.ikona, { Position = UO(50, 44), ZIndex = 3, ImageColor3 = w.odcien or B.BIEL })
+	return nil
 end
 function O:_wiersze(x, y, krok, miejsce, opis) -- { { ikona, tekst, barwa } } na środku x; wszystkie wiersze tej samej wielkości
 	local px = 4
@@ -457,6 +493,23 @@ function OPIS.pety(s, w)
 	end, Wzory.cenaSprzedazy(p))
 	b.Palec.Position = U2(0.5, 0, 0.5, 7) -- niżej, żeby nie wchodziło na pole TO PEN
 end
+function OPIS.index(s, w)
+	local x = w.x
+	local rz = Katalog.RZADKOSCI[x.rzadkosc]
+	s:_glowa(if w.tajny and x.tajny then "???" else x.nazwa:upper(), nil, rz.nazwa, rz.kolor:Lerp(B.BIEL, 0.25)) -- tych z kuli nie ma co ukrywać: sklep pokazuje ich nazwy
+	s:_kafel(w, 62, 112)
+	s:_wiersze(214, 94, 36, 194, { if x.razy then { nil, "x" .. tostring(x.razy) .. " BEST PET", B.ZIELEN } else { nil, "+" .. skrot(Wzory.dochod(x.id)) .. "/s", B.ZIELEN }, { nil, w.szansa:upper(), B.ZLOTO } })
+	B.rowny(s.info, { Name = "Skad", Text = if x.kula then "COMES FROM THE" elseif x.tajny then "CAN HIDE IN" else "SCORE GOALS IN", Px = 3, Position = UO(SR, 182), ZIndex = 2, TextColor3 = B.LILA })
+	B.rowny(s.info, { Name = "Gdzie", Text = w.gdzie, Px = pxDo(w.gdzie, PANEL - 20), Position = UO(SR, 208), ZIndex = 2 })
+	B.rowny(s.info, { Name = "Stan", Text = if w.ma then "FOUND!" else "NOT FOUND YET", Px = 4, Position = UO(SR, 252), ZIndex = 2, TextColor3 = if w.ma then B.ZIELEN else B.LILA })
+end
+function O:_indexRazem() -- opis, zanim gracz coś wskaże: ile już ma
+	B.obraz(self.info, "puchar", { Position = UO(SR, 66), ZIndex = 2 })
+	B.rowny(self.info, { Name = "Razem", Text = self.mam .. "/" .. self.zIlu, Px = 6, Grube = true, Position = UO(SR, 130), ZIndex = 2, TextColor3 = B.ZLOTO })
+	B.rowny(self.info, { Text = "PETS FOUND", Px = 4, Position = UO(SR, 166), ZIndex = 2 })
+	B.pasek(self.info, { Name = "Postep", Szer = 264, Barwa = "Z", Position = UO(SR, 208), ZIndex = 2 }).ustaw(self.mam / self.zIlu)
+	B.rowny(self.info, { Text = "PICK A PET", Px = 3, Position = UO(SR, 256), ZIndex = 2, TextColor3 = B.LILA })
+end
 function O:_zagroda() -- pole pod kafelkami zwierzaków: ile ich jest w zagrodzie, najlepsze jednym przyciskiem, nowe miejsce
 	local st = self.st
 	local cena = Wzory.cenaMiejsca(st.miejsca)
@@ -476,9 +529,9 @@ function O:_opis()
 	for _, x in self.info:GetChildren() do x:Destroy() end
 	local w, i = self:_zaznaczony()
 	self.zazn.Visible = w ~= nil
-	if w then self.zazn.Position = UO(KAF_X * ((i - 1) % W_RZEDZIE + 0.5) + 2, KAF_Y * floor((i - 1) / W_RZEDZIE) + KAF_Y / 2 + 2) end
+	if w then self.zazn.Position = UO(KAF_X * ((i - 1) % W_RZEDZIE + 0.5) + 2, self.krok * floor((i - 1) / W_RZEDZIE) + self.nad + KAF_Y / 2 + 2) end
 	local pety = self.zakl == "pety" and #self.rzeczy > 0
-	self.info.Visible = w ~= nil or pety
+	self.info.Visible = w ~= nil or pety or self.zakl == "index"
 	if not self.info.Visible then return end
 	B.obraz(self.info, "plyta_80x73", { AnchorPoint = V2(0, 0) })
 	if w then
@@ -486,6 +539,8 @@ function O:_opis()
 		if typ then
 			self:_guzik({ Name = "Guzik", Tekst = if w.zal then "EQUIPPED" else "EQUIP", Ikona = if w.zal then "ptaszek_m" else nil, Barwa = if w.zal then "S" else "G" }, SR, 256, if w.zal then nil else function() return self.f.akcja("zaloz", typ, w.id) end)
 		end
+	elseif self.zakl == "index" then
+		self:_indexRazem()
 	else -- zwierzaka trzeba wskazać
 		B.obraz(self.info, "lapka", { Position = UO(SR, 116), ZIndex = 2 })
 		B.rowny(self.info, { Text = "PICK A PET", Px = 4, Position = UO(SR, 172), ZIndex = 2, TextColor3 = B.LILA })
@@ -521,10 +576,18 @@ function O:odswiez()
 	local wKarcie = bylo and wyb.Parent.Name
 	local poz = self.lista.CanvasPosition
 	local plecak = self.otwarte == "plecak"
-	for _, x in self.lista:GetChildren() do if plecak and x.Name:sub(1, 5) == "Pusto" or not plecak and x:GetAttribute("Karta") then x:Destroy() end end
+	for _, x in self.lista:GetChildren() do if plecak and (x.Name:sub(1, 5) == "Pusto" or x.Name:sub(1, 8) == "Naglowek") or not plecak and x:GetAttribute("Karta") then x:Destroy() end end
 	self:_monety()
 	if plecak then
-		self.rzeczy = RZ[self.zakl](self.st)
+		local index = self.zakl == "index"
+		local nag
+		self.krok, self.nad = if index then KROK_I else KAF_Y, if index then NAD_I else 0
+		self.rzeczy, nag, self.mam, self.zIlu = RZ[self.zakl](self.st)
+		for i, n in nag or {} do
+			local barwa, y = if n.mam == n.ile then B.ZLOTO else B.BIEL, n.rzad * KROK_I + 18
+			B.rowny(self.lista, { Name = "Naglowek" .. i, Text = n.nazwa, Px = 4, Do = "Left", Position = UO(6, y), TextColor3 = barwa, ZIndex = 2 })
+			B.rowny(self.lista, { Name = "NaglowekIle" .. i, Text = n.mam .. "/" .. n.ile, Px = 4, Do = "Right", Position = UO(5 * KAF_X - 2, y), TextColor3 = barwa, ZIndex = 2 })
+		end
 		local pety = self.zakl == "pety" and #self.rzeczy > 0
 		self.lista.Size = UO(if #self.rzeczy == 0 then SZER_P - 96 else LISTA, (if pety then 2 else 3) * KAF_Y + 4) -- pusta zakładka nie ma opisu, więc zachęta bierze całą szerokość
 		if #self.rzeczy == 0 then
@@ -534,7 +597,7 @@ function O:odswiez()
 			local n = self.st.notesy[1]
 			self:pusto(if n then "OPEN YOUR NOTEBOOK" else "BUY A NOTEBOOK", "TO GET A NEW SKILL!", n or "notes1", KAF_Y + 56, LISTA, 4)
 		end
-		self.lista.CanvasSize = UO(0, ceil(#self.rzeczy / W_RZEDZIE) * KAF_Y + 4)
+		self.lista.CanvasSize = UO(0, ceil(#self.rzeczy / W_RZEDZIE) * self.krok + 4)
 		self:_przewin()
 		self:_opis()
 	else
@@ -563,9 +626,11 @@ end
 function O:_monety()
 	B.pisz(self.monetyT, skrot(floor(self.st.monety)))
 end
+local TYTULY = { buty = "BOOT SHOP", bramki = "GOAL SHOP", notatniki = "NOTEBOOKS", plecak = "MY BAG" }
 function O:pokazZakladke(z)
 	self.zakl = z
 	self.wyb[z] = nil
+	self.tytul.Text = if z == "index" then "PET INDEX" else TYTULY.plecak
 	for id, b in self.zakladki do
 		B.dajObraz(b, if id == z then "zakl" else "zakl2")
 	end
@@ -579,7 +644,6 @@ function O:pokazZakladke(z)
 		self:_przewin()
 	end
 end
-local TYTULY = { buty = "BOOT SHOP", bramki = "GOAL SHOP", notatniki = "NOTEBOOKS", plecak = "MY BAG" }
 function O:otworz(co, zakl) -- "buty" | "bramki" | "notatniki" | "plecak"
 	if self.otwarte == co or os.clock() - (self.zmiana or 0) < 0.2 then return end -- jedno naciśnięcie nie może zamknąć i od razu otworzyć
 	self.zmiana, self.otwarte = os.clock(), co
@@ -591,7 +655,7 @@ function O:otworz(co, zakl) -- "buty" | "bramki" | "notatniki" | "plecak"
 	self.lista.Position, self.lista.Size = UO(48, if pl then 96 else 50), UO(784, 4 * KARTA + 3 * ODST) -- plecak ustawia rozmiar w odswiez
 	self.zazn.Visible, self.info.Visible = false, false
 	for _, x in self.kafle do x.w, x.b.Visible = nil, false end
-	for _, x in self.lista:GetChildren() do if x:GetAttribute("Karta") or x.Name:sub(1, 5) == "Pusto" then x:Destroy() end end
+	for _, x in self.lista:GetChildren() do if x:GetAttribute("Karta") or x.Name:sub(1, 5) == "Pusto" or x.Name:sub(1, 8) == "Naglowek" then x:Destroy() end end
 	self.lista.CanvasPosition = V2(0, 0)
 	self.dom.Visible, self.k.Enabled = true, true
 	if pl then
@@ -615,7 +679,7 @@ function O:zamknij()
 	self.f.zamknieto()
 end
 -- st: cały stan, klucze: co się zmieniło (same monety nie przebudowują listy, chyba że właśnie wystarcza na coś nowego)
-local PRZEBUDOWA = { buty = true, but = true, bramki = true, bramka = true, notesy = true, skille = true, skill = true, zagroda = true, plecak = true, miejsca = true }
+local PRZEBUDOWA = { buty = true, but = true, bramki = true, bramka = true, notesy = true, skille = true, skill = true, zagroda = true, plecak = true, miejsca = true, odkryte = true }
 function O:stan(st, klucze)
 	local stare = self.monety or 0
 	self.st, self.monety = st, st.monety

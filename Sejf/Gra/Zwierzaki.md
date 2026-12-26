@@ -70,6 +70,15 @@ Zamówił Paweł: trzy, z kapsuły każdej krainy, z małym procentem ([[Polecen
 - Szanse widać w sklepie za Robux, w DETAILS przy 2X LUCK. Co czwarty bieg podpowiedź mówi „ANY CAPSULE CAN HIDE A SECRET PET!”.
 - Kula ROYAL ORB ich nie daje: ma swoje sześć zwierzaków z szansami, które razem dają 100%.
 
+## Index
+Zakładka INDEX w plecaku pokazuje wszystkie zwierzaki do zdobycia ([[Polecenie Pawła – index zwierzaków 26.12.2026]]). Wygląd i zasady to `propozycja` agenta.
+- Każda kraina to rząd z licznikiem, na przykład „MEADOW PITCH 2/4”; komplet robi się złoty. Potem sekretne („ANY CAPSULE”) i kula ROYAL ORB.
+- Nieodkryty zwierzak to ciemna sylwetka, a nieodkryty SECRET to złoty „?”. Szansę widać zawsze.
+- Po kliknięciu: nazwa, rzadkość, zarobek, szansa i gdzie go szukać. Nieodkryty sekretny nazywa się „???”.
+- Szansa i zarobek są dla zwykłego zwierzaka bez wariantu, bez szczęścia.
+- Odkryte zostaje na zawsze, także po sprzedaży. Kula nie liczy się do kompletu 45, żeby nie wymagał Robuxów; gdzie losowania za Robux są zakazane, w ogóle jej tam nie ma.
+- Nagrody za komplet nie ma.
+
 ## Zagroda
 Na start mieści się 5 zwierzaków, kolejne miejsca kupuje się po jednym za monety, do 20. Reszta czeka w ekwipunku.
 

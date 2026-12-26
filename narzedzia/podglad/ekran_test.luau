@@ -298,4 +298,33 @@ do
 	end
 	KON.Admin.Panel.Pressed:Fire() rowne(A.Visible, false, "panel zamknięty")
 end
+-- INDEX: każdy zwierzak z gry dokładnie raz, w rzędzie swojej krainy; nieodkryty to sylwetka, sekretny „???”; kula nie liczy się do kompletu
+do
+	local Oferta, B = require(CR.Oferta), Interfejs.B
+	ekran(667, 375, true) Interfejs.ekran("lobby") klatki(30)
+	st.odkryte, st.losoweZakaz = { krolik = true, kaczka = true, lis = true, jelen = true, aksolotl = true, panda = true }, false
+	Interfejs.stan(st, st) Interfejs.otworz("plecak", "index")
+	local razem, widziane, ile = #Katalog.PETY + #Katalog.SEKRETNE, {}, 0
+	rowne(INF.Razem.Text, "5/" .. razem, "index: ile odkrytych") rowne(L.NaglowekIle1.Text, "4/4", "index: komplet łąki") rowne(L.Naglowek11.Text, "ROYAL ORB", "index: kula")
+	local sk = L.AbsoluteSize.X / L.Size.X.Offset
+	for r = 0, 11 do
+		L.CanvasPosition = Vector2.new(0, r * 126 * sk)
+		for _, x in L:GetChildren() do
+			if x.Name:sub(1, 5) ~= "Kafel" or not x.Visible or math.floor(x.Position.Y.Offset / 126) ~= r then continue end
+			x.Activated:Fire()
+			local nazwa = INF.Nazwa.Text
+			ile += 1
+			if nazwa ~= "???" then rowne(widziane[nazwa], nil, "index: dwa razy " .. nazwa) widziane[nazwa] = INF.Gdzie.Text end
+			for _, n in { "Nazwa", "Gdzie", "Stan" } do rowne(B.szer(INF[n].Text, 4) <= 312 or n == "Nazwa" and B.szer(INF[n].Text, 3, true) <= 312, true, "index: napis " .. INF[n].Text) end
+			for _, d in x:GetChildren() do for _, t in d:GetChildren() do if t.ClassName == "TextLabel" then rowne(B.szer(t.Text, 3) <= 94, true, "index: liczba " .. t.Text) end end end
+		end
+	end
+	rowne(ile, razem + #Oferta.PETY, "index: wszystkie zwierzaki")
+	for _, p in Katalog.PETY do rowne(widziane[p.nazwa:upper()], Katalog.wg.STREFY[p.strefa].nazwa, "index: kraina " .. p.id) end
+	rowne(widziane["VOID AXOLOTL"], "ANY CAPSULE", "index: odkryty sekretny") rowne(widziane["ECLIPSE DRAGON"], nil, "index: nieodkryty sekretny bez nazwy") rowne(widziane["MIDNIGHT KITSUNE"], "ROYAL ORB", "index: z kuli")
+	st.odkryte.jez = true Interfejs.stan(st, { odkryte = true }) rowne(L.NaglowekIle2.Text, "1/4", "index: odświeża się po odkryciu")
+	st.losoweZakaz = true Interfejs.stan(st, st) rowne(L:FindFirstChild("Naglowek11"), nil, "index: bez kuli, gdzie losowania są zakazane") st.losoweZakaz = false
+	KON.Okno.ZaklPrawo.Pressed:Fire() rowne(G.okno.Rama.Tablica.Tytul.Text, "MY BAG", "index: tytuł wraca") rowne(L:FindFirstChild("Naglowek1"), nil, "index: nagłówki znikają")
+	KON.Okno.ZaklLewo.Pressed:Fire() zamknij() Interfejs.otworz("buty") rowne(L:FindFirstChild("Naglowek1"), nil, "index: nagłówki nie zostają w sklepie") zamknij()
+end
 print("TEST OK")
