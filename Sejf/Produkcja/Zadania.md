@@ -7,17 +7,19 @@ tags: [produkcja]
 ## Teraz: trzy krainy i dziesięć strzałów ([[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]])
 Podział pracy: [[Umowa agentów]], „Piąta runda”.
 - [x] Arkusze wzorów i szkielet z plikami zastępczymi ✅ 2026-12-26
-- [ ] ABYSS BREAKER w grze: pusty kadr ok. 4,2 s, piłka zawsze widoczna, ikona, baner, dźwięk
-- [ ] Krainy AURORA GLACIER, NEON CITY, SKY OLYMPUS
-- [ ] Bramkarze i obrony Avalanche Yeti, Neon Ronin, Golden Gates
-- [ ] Piętnaście zwierzaków i trzy kapsuły
-- [ ] Sześć par butów, sześć bramek, trzy notatniki
-- [ ] Osiem strzałów i dwa sekretne: Silent Lotus, Genesis Paw
-- [ ] Liczby: siły, ceny, szanse, większe skróty
-- [ ] Ekrany, notatnik i kapsuła z nowymi rzeczami
-- [ ] Dźwięki nowych pojedynków
-- [ ] Próba w Studio, też wydajność przy dziewięciu krainach
+- [x] ABYSS BREAKER w grze: pusty kadr ok. 4,2 s, piłka zawsze widoczna, ikona, baner, dźwięk ✅ 2026-12-26
+- [x] Krainy AURORA GLACIER, NEON CITY, SKY OLYMPUS ✅ 2026-12-26
+- [x] Bramkarze i obrony Avalanche Yeti, Neon Ronin, Golden Gates ✅ 2026-12-26
+- [x] Piętnaście zwierzaków i trzy kapsuły ✅ 2026-12-26
+- [x] Sześć par butów, sześć bramek, trzy notatniki ✅ 2026-12-26
+- [x] Osiem strzałów i dwa sekretne: Silent Lotus, Genesis Paw ✅ 2026-12-26
+- [x] Liczby: siły, ceny, szanse, większe skróty ✅ 2026-12-26
+- [x] Ekrany, notatnik i kapsuła z nowymi rzeczami ✅ 2026-12-26
+- [x] Dźwięki nowych pojedynków ✅ 2026-12-26
+- [x] Próba w Studio, też wydajność przy dziewięciu krainach ✅ 2026-12-26
 - [ ] Obejrzenie przez Pawła
+- [ ] Odsłuch przez człowieka: najpierw Mecha Meow (okrzyk najmniej wyraźny), Silent Lotus, otwieranie SECRET
+- [ ] Próba na prawdziwym telefonie i w kilka osób
 
 ## Teraz: większe pety, ruletka, tajny strzał ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]])
 - [x] Zwierzaki bazowo większe ✅ 2026-12-26

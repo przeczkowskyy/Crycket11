@@ -6,6 +6,18 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-26 · Claude Code u Pawła (dziewięć krain, trzy sekretne strzały)
+Zrobione wszystko z [[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]]. Pracowało kilkunastu agentów, każdy na swoich plikach.
+- **Trzy krainy:** AURORA GLACIER, NEON CITY, SKY OLYMPUS, z bramkarzami Avalanche Yeti, Neon Ronin i Golden Gates ([[Strefy i bramkarze]]).
+- **Jedenaście strzałów,** w tym trzy sekretne: Abyss Breaker (z poprawkami), Silent Lotus, Genesis Paw. Są w trzech nowych notatnikach, po jednym, z szansą 0,01% ([[Notatniki i skille]]).
+- **Otwieranie SECRET:** notatnik udaje zwykły wynik, baner pęka, świat gaśnie i odsłania się prawdziwy.
+- **Piętnaście zwierzaków,** każdy z własnym ruchem w kapsule, i trzy kapsuły ([[Zwierzaki]]). Sześć par butów, sześć bramek.
+- **Liczby:** ostatnia kraina po ok. 72 godzinach gry ([[Ekonomia i balans]]). Skróty sięgają teraz Qa i Qi, także na planszach pojedynku.
+- **Dźwięki:** trzecie nagranie `crycket11_pojedynki3.ogg`, numer 98603409541445, wgrane przez okno drugiej gry; przy wgraniu „Reviewing”.
+- **Poprawione po próbie w Studio:** z bliska kotek zasłaniał kamerę w Abyss Breaker (teraz odskakuje dalej), Genesis Paw prześwietlał Golden Gates, a plansza pisała „16059T” zamiast „16.05QA”.
+- **Sprawdzone:** pełne testy i 132 sceny nowych obron. W Play: trzy krainy, wszystkie jedenaście strzałów, trzy kapsuły, notatnik z Genesis Paw, prawdziwy gol na olimpie, sklepy, wszystko przy ok. 60 klatkach na sekundę. Na udawanym iPhonie 7: plac, sklepy, zagroda, dwa boiska.
+- **Nie sprawdzone:** dźwięki na słuch, prawdziwy telefon i pad, kilka osób naraz, prawdziwe płatności.
+
 ## 2026-12-26 · Claude Code u Pawła (większe pety, ruletka, większe boiska, sklep za Robux)
 Zrobione wszystko z trzech poleceń z 26.12 ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026|pety i ruletka]], [[Polecenie Pawła – nowe warianty, wielkości i rzadkości 26.12.2026|warianty]], [[Polecenie Pawła – pasek exp i większe boiska 26.12.2026|pasek i boiska]]) i sklep, oprócz tajnego strzału: ten czeka na decyzję Pawła.
 - **Zwierzaki i zagrody:** większe pety, zagrody dalej, tabliczka „PETS 9/9” z powiększaniem pod E ([[Lobby i sklepy]]).
