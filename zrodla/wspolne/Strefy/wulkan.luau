@@ -4,7 +4,7 @@
 -- LAWA ŚWIECI: jej ścianki rysują się z normalną do góry i pełną barwą (lawa(), stok()), więc są tak samo jasne z każdej strony. Rudego kotka i piłkę zasłaniać może tylko murawa: jest popielato-fioletowa.
 local C = require(script.Parent.Czesci)
 local Swiat = require(script.Parent.Parent.Swiat)
-local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(require(script.Parent.Parent:WaitForChild("MieszankaAtlasWulkan")), "rbxassetid://C11AMixWulkan", "rbxassetid://C11AMixWulkanPapier", "rbxassetid://C11AMixWulkanNoc")
+local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(require(script.Parent.Parent:WaitForChild("MieszankaAtlasWulkan")), "rbxassetid://87763201962224", "rbxassetid://88266204785801", "rbxassetid://76235319725975")
 local S = Mi.B
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, abs, max, min, floor, sqrt, sin = math.pi, math.abs, math.max, math.min, math.floor, math.sqrt, math.sin

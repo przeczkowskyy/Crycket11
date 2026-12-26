@@ -3,7 +3,7 @@
 -- Ściany to fale z pianą, a za nimi stoją fale jeszcze większe. Za trybunami fioletowa rafa z koralowcami, wielkimi muszlami i palmami; przy wejściu i przy bramce plaża i woda.
 local C = require(script.Parent.Czesci)
 local Swiat = require(script.Parent.Parent.Swiat)
-local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(require(script.Parent.Parent:WaitForChild("MieszankaAtlasOcean")), "rbxassetid://C11AMixOcean", "rbxassetid://C11AMixOceanPapier", "rbxassetid://C11AMixOceanNoc")
+local Mi = require(script.Parent.Parent:WaitForChild("Mieszanka")).zestaw(require(script.Parent.Parent:WaitForChild("MieszankaAtlasOcean")), "rbxassetid://118984526729282", "rbxassetid://80268504457440", "rbxassetid://78375718721329")
 local S = Mi.B
 local V3, CF, RGB, KAT = Vector3.new, CFrame.new, Color3.fromRGB, CFrame.Angles
 local pi, abs, max, min, floor, sqrt, sin, cos = math.pi, math.abs, math.max, math.min, math.floor, math.sqrt, math.sin, math.cos
