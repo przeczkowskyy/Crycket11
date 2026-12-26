@@ -54,7 +54,8 @@ def main():
                  "skille": ["podglad/skille_test.py", tmp + "/s"],
                  "dźwięk pojedynków": ["../swiat/strzaly_dzwiek/test_ogona.py"],
                  "świat": ["podglad/podglad_strefy.py", tmp + "/swiat.jpg", "trawa", "0,12,30:0,4.2,6", "--plac", "--obok", "pustynia,candy,ocean,wulkan,kosmos", "--roz", "320x148"],
-                 "pasy": ["podglad/pasy_test.py", tmp + "/pasy"]}
+                 "pasy": ["podglad/pasy_test.py", tmp + "/pasy"],
+                 "notatnik": ["podglad/podglad_notatnik.py", "--test"]}
         if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):
             prace["próba"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "proba_test.luau"), tmp + "/p"]
 

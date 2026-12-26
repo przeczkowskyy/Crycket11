@@ -1,25 +1,31 @@
 -- Otwieranie notatnika: zeszyt budzi się pod pachą, z obrotem wskakuje w łapki, szarpie się i strzela okładką, a potem idą trzy akty
--- (literki, żarówki i baner skilla rysuje Interfejs/Ksiega.luau):
---   1 NAPIĘCIE  kartki lecą coraz szybciej i każda zmienia światło na następną rzadkość; gdy serwer odpowie, bęben zwalnia i staje na prawdziwej
---   2 STRZAŁ    kamera najeżdża i zamiera, kotek się kuli, książka się zamyka i wybucha światłem; odrzut kamery pokazuje kotka
---   3 FINAŁ     „1 in N” jest pełne: kotek unosi zeszyt nad głowę, od epickich podskakuje i idzie drugi wybuch
+-- (kostki, światło i godło skilla: NotatnikEfekty.luau; literki, żarówki, tabliczkę szczebla i baner rysuje Interfejs/Ksiega.luau):
+--   1 NAPIĘCIE  kartki lecą coraz szybciej w neutralnym świetle; gdy serwer odpowie, bęben zaczyna WSPINACZKĘ od szarej. Każdy szczebel to osobne wydarzenie: szarpnięcie książki,
+--               inny ruch kamery i nowa warstwa kostek. Ostatnia kartka waha się w pół drogi, jakby miała opaść, i przeskakuje.
+--   2 STRZAŁ    wszystko cichnie i gaśnie, kotek się kuli, książka się zamyka i wybucha kostkami; na mgnienie zawisają w powietrzu i składają się w godło skilla
+--   3 FINAŁ     baner strąca godło nad książkę, znaki nazwy wylatują z godła; gdy „1 in N” jest pełne, kotek unosi zeszyt i podskakuje. Sześć klas = sześć różnych finałów.
+-- MYTHIC (6): na złotej kartce wszystko cichnie jak przed wybuchem legendy, ale zamiast wybuchu złoto PĘKA: czerwone fale, wyrwane kartki, kotek unosi się nad ziemię. Potem wielkie godło
+--               wyrasta przed kotkiem, kamera patrzy z dołu, a świat do końca zostaje nocą.
+-- UCZCIWOŚĆ: na oślep nie widać żadnej barwy rzadkości, a wahanie jest tylko przed szczeblem, na który bęben naprawdę wejdzie. Scena nigdy nie udaje, że mogło być lepiej.
 -- Wszystko jest funkcją czasu sceny `n.e` (sekundy od pierwszego `ustaw`); miejsca liczą się w układzie kotka, więc może stać gdziekolwiek i patrzeć w dowolną stronę.
 --   n = Notatnik.graj({ m = model z Rzeczy.notatnik })        -- kamera rusza z miejsca, w którym jest teraz
 --   pozy = n:ustaw(t, dt, cf)   → pola dla Postac:ustaw (czyta, niesie, lapy, glowa, skok, radosc, smutek, kuca, sklon); cf: kotek w świecie, bez skoku
 --   n:rysuj(R)                  → po Postac:ustaw; ustawia książkę i światło
 --   n:wynik(w)                  → odpowiedź serwera { skill, rzadkosc, szansa, nowy }; od tej chwili n.os ma wszystkie dalsze chwile (w czasie n.e)
---   n:przyspiesz()              → gracz dotknął ekranu: reszta biegnie szybciej, aż stanie baner
---   cf, fov = n:kamera(); n:skad() → środek stron w świecie; n:zamknij(), potem n.koniec = true i n:usun()
---   dla Ksiegi: n.kartka (która ruszyła), n:strona(i) i n:barwaKartki(i), n:stopien() (szczebel wspinaczki 0–5), n.cisza 0–1, n.os (chwile), Notatnik.POCZATEK
+--   n:przyspiesz()              → gracz dotknął ekranu: reszta biegnie szybciej, aż stanie liczba. MYTHIC od pęknięcia gra znowu zwykłym tempem, dopóki gracz nie dotknie jeszcze raz.
+--   cf, fov = n:kamera(); n:skad() → skąd wylatują znaki (strony, potem godło); n:zamknij(), potem n.koniec = true i n:usun()
+--   dla Ksiegi: n.kartka (która ruszyła), n:strona(i) → kiedy zmienia światło, n:barwaKartki(i) → barwa szczebla albo nil, gdy leci na oślep, n:stopien() (szczebel 0–6), n:waha() 0–1,
+--               n.cisza 0–1, n:zamarcie(s od wybuchu) → ten sam czas z zatrzymaniem klatki, n.os (chwile), Notatnik.POCZATEK
+--   n.os: STAJE, WYBUCH, GODLO, BANER, ZNAK_OD, ZNAK_CO, LOT, SIADA, NAZWA, SZANSA, PELNA, NOWY, GUZIKI; tylko MYTHIC: PEKA, TABLICA; SZCZEBLE[k]: kiedy zapala się szczebel k;
+--         dzwieki = { { chwila, co, klasa, i } }: nowe chwile dla Dzwiek.notatnik, po kolei (lista pod N:wynik)
 --   kat = Notatnik.kierunek(p, kat, wolne) → najbliższy obrót kotka, przy którym jest miejsce na książkę i kamerę
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local L = require(game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne"):WaitForChild("Klocki"))
-local Cegielki = require(game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne"):WaitForChild("Cegielki"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
-local Lighting = game:GetService("Lighting")
-local gladko, mix, los = L.gladko, L.mix, L.los
-local V3, CF, KAT, RGB = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB
-local sin, cos, rad, pi, max, min, exp, abs = math.sin, math.cos, math.rad, math.pi, math.max, math.min, math.exp, math.abs
+local Efekty = require(script.Parent:WaitForChild("NotatnikEfekty"))
+local gladko, mix = L.gladko, L.mix
+local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
+local sin, cos, rad, pi, max, min, exp, abs, clamp = math.sin, math.cos, math.rad, math.pi, math.max, math.min, math.exp, math.abs, math.clamp
 local N = {}
 N.__index = N
 
@@ -29,104 +35,92 @@ local SKOK = { 0.20, 0.66 } -- zeszyt, który od początku drży pod pachą, prz
 local OTW = { 0.84, 1.00 } -- wcześniej okładka się szarpie, teraz strzela i lekko odbija
 local BUCH = OTW[1] + 0.05 -- z otwartych stron sypie się światło i pierwsze literki
 N.POCZATEK = { budzi = 0.03, skok = SKOK[1], lapie = SKOK[2], otwiera = OTW[1] } -- chwile dla dźwięku
-N.BUCH = BUCH
--- Bęben: każda kartka przynosi następną barwę rzadkości (szara, zielona, niebieska, fioletowa, złota i od nowa). Najpierw lecą coraz szybciej.
--- Po odpowiedzi serwera wracają do szarej i wspinają się coraz wolniej: common staje od razu, legenda przechodzi przez wszystkie pięć stopni.
+N.BUCH, N.OTW = BUCH, OTW[1]
+-- Bęben na oślep: coraz szybciej, dopóki nie ma odpowiedzi serwera
 local KIEDY, TRWA = { 1.10, 1.38, 1.60, 1.78, 1.93 }, { 0.46, 0.42, 0.38, 0.34, 0.32 }
-local DALEJ, DTRWA = 0.15, 0.30 -- szósta i każda następna, dopóki nie ma odpowiedzi
+local DALEJ, DTRWA = 0.15, 0.30 -- szósta i każda następna
 local SIEGA = 0.24 -- tyle przed pierwszą kartką łapka puszcza okładkę
-local WSPIN, WTRWA = { 0.17, 0.21, 0.29, 0.46 }, { 0.32, 0.36, 0.43, 0.54 } -- stopnie od zielonej do złotej
-local OKRAZENIE = 5 -- tyle jest rzadkości
+local SZARA = 4 -- najwcześniej ta kartka może być szarą, czyli pierwszym szczeblem
+-- Wspinaczka: CO[k] sekund po poprzednim szczeblu zapala się k-ty; ostatni czeka jeszcze WAHA[k], bo kartka unosi się (UNOSI), drży w pół drogi i dopiero przeskakuje (RWIE)
+local CO, LECI = { 0, 0.34, 0.36, 0.44, 0.58 }, { 0.32, 0.32, 0.36, 0.42, 0.50, 0.30 }
+local WAHA, UNOSI, RWIE = { 0, 0.08, 0.20, 0.30, 0.42 }, 0.20, 0.22
+local PEKA, PONAD = 0.60, 1.45 -- MYTHIC: tyle po złotej kartce pęka złoto i tyle po niej zapala się szósty szczebel
+-- Finał, od wybuchu: godlo: kostki złożyły się w godło; baner: uderza; co, lot: znaki nazwy; dalej odstępy: szansa zaczyna rosnąć, stoi, przyciski. cisza: od prawdziwej barwy do wybuchu
+local FINAL = {
+	{ cisza = 0.26, godlo = 0.17, baner = 0.40, co = 0.08, lot = 0.34, szansa = 0.10, pelna = 0.18, guziki = 0.10 },
+	{ cisza = 0.30, godlo = 0.19, baner = 0.46, co = 0.10, lot = 0.36, szansa = 0.12, pelna = 0.24, guziki = 0.14 },
+	{ cisza = 0.36, godlo = 0.22, baner = 0.56, co = 0.12, lot = 0.39, szansa = 0.14, pelna = 0.32, guziki = 0.22 },
+	{ cisza = 0.42, godlo = 0.26, baner = 0.68, co = 0.14, lot = 0.42, szansa = 0.16, pelna = 0.42, guziki = 0.34 },
+	{ cisza = 0.50, godlo = 0.30, baner = 0.90, co = 0.13, lot = 0.42, szansa = 0.16, pelna = 0.50, guziki = 0.40 },
+	{ cisza = 0.74, godlo = 0.50, baner = 1.95, co = 0.22, lot = 0.50, szansa = 0.46, pelna = 0.80, guziki = 0.80 },
+}
+local STOP, OD_STOPU = { 0.03, 0.04, 0.06, 0.08, 0.11, 0.18 }, 0.06 -- na tyle sekund wybuch zastyga w powietrzu
 local ZMIANA = 0.45 -- w tej części ruchu kartki zmienia się światło
 local PUSC = 0.68 -- w tej części ruchu łapka puszcza kartkę
-local SZYBCIEJ = 4 -- tyle razy szybciej po dotknięciu ekranu
+local SZYBCIEJ, SZYBCIEJ_M = 3, 2 -- tyle razy szybciej po dotknięciu ekranu; MYTHIC po pęknięciu
 local function odS(i) return KIEDY[i] or KIEDY[5] + (i - 5) * DALEJ end
 
 ---------------------------------------------------------------- miejsca w układzie kotka (−Z przed nim, stopy w zerze)
-local PION = rad(54) -- jak bardzo strony patrzą w górę
-local NORM, WGORE = V3(0, sin(PION), cos(PION)), V3(0, cos(PION), -sin(PION)) -- normalna stron i kierunek „w górę strony”
-local KSIAZKA = V3(0, 4.20, -3.66)
+local NORM, WGORE, KSIAZKA = Efekty.NORM, Efekty.WGORE, Efekty.KSIAZKA
 local DLON_X, DLON_V, DLON_GR = 1.72, -0.42, 0.345 -- gdzie pod okładką leży dłoń; połowa jej grubości
 local CZYTA = { V3(0.95, 10.15, 0.48), V3(0.04, 4.0, -3.32), 46 } -- kamera nad ramieniem: miejsce, na co patrzy, kąt
-local BLISKO = 5.5 -- o tyle stopni zwęża się kąt, gdy rośnie napięcie
+local BLISKO = 5.0 -- o tyle stopni zwęża się kąt, gdy rośnie napięcie
 local ZBLIZ = 0.26 -- o taką część drogi do książki podjeżdża kamera w ciszy
-local BANER = { V3(1.4, 13.4, 5.8), V3(0, 6.5, -3.6), 48 } -- dalej i wyżej: nad książką jest miejsce na baner, a pod nim widać uszy i łapki kotka
+local BANER = { V3(1.2, 11.4, 7.0), V3(0, 7.2, -3.6), 48 } -- dalej: nad książką jest miejsce na baner i godło, a pod nią widać uszy i łapki kotka
+local BANER_M = { V3(1.2, 12.6, 7.0), V3(0, 8.95, -3.6), 48 } -- MYTHIC: kotek wisi w powietrzu, a baner jest niżej
+local ZDOLU = { V3(1.3, 6.4, 6.6), V3(0.1, 10.4, -8.0), 62 } -- MYTHIC: zza uszu kotka, w górę, na wielkie godło
 local WYJSCIE = { V3(0.4, 11.6, 11.5), V3(0, 4.6, -1.4) } -- przy zamykaniu kamera cofa się w stronę zwykłej, za kotkiem
 local DLON_SR = 0.304 -- kość dłoni jest w nadgarstku, środek dłoni tyle dalej
 local PRZELOT = V3(-3.8, 6.4, -3.0) -- tędy zeszyt leci spod pachy w łapki
-local BLYSK, BIEL = RGB(255, 244, 214), Color3.new(1, 1, 1)
-local NOC, MROK = RGB(204, 194, 242), RGB(52, 34, 96) -- odcień przygaszonego świata i zgaszonych stron
--- światło jest z kostek: iskry z ogonkiem, snopy z grzbietu, kwadratowy pierścień dookoła stron i jedna kostka ciszy
-local ISKIER, SNOPOW, W_SNOPIE, W_PIERSCIENIU = 20, 5, 4, 20
-local OD_SNOPOW = 2 * ISKIER
-local OD_PIERSCIENIA = OD_SNOPOW + SNOPOW * W_SNOPIE
-local PUNKT = OD_PIERSCIENIA + W_PIERSCIENIU + 1
-local DALEKO = CF(0, 4000, 0) -- tu czekają niewidoczne kostki
-
----------------------------------------------------------------- barwy: przy szybkich kartkach zmienia się odcień, a jasność zostaje ta sama, więc nic nie miga
-local function jasnosc(c)
-	local function l(x) return if x <= 0.04045 then x / 12.92 else ((x + 0.055) / 1.055) ^ 2.4 end
-	return 0.2126 * l(c.R) + 0.7152 * l(c.G) + 0.0722 * l(c.B)
-end
-local BARWY, BLADE = {}, {}
-for _, r in Katalog.RZADKOSCI do
-	BARWY[r.nr] = r.kolor
-	local a, b = 0, 1
-	for _ = 1, 12 do
-		local x = (a + b) / 2
-		if jasnosc(r.kolor:Lerp(BIEL, x)) < 0.61 then a = x else b = x end
-	end
-	BLADE[r.nr] = r.kolor:Lerp(BIEL, b)
+-- co robi szczebel (1–6): szarpnięcie książki { w prawo, w górę strony, obrót }, obrót kamery dookoła kotka, o ile kotek unosi się nad ziemię
+local SZARPIE = { { 0, 0.06, 0 }, { -0.10, 0.08, 3 }, { 0.16, 0.10, -4.5 }, { -0.20, 0.18, 6.5 }, { 0.12, 0.30, -9 }, { 0, 0.42, 12 } }
+local OKRAZA = { [0] = 0, 0, 6, -6, 10, -10, 0 }
+local UNOSI_KOTKA = { [0] = 0, 0, 0, 0, 0.07, 0.24, 0.62 }
+local SKOKI = { 1, 1, 2, 2, 3, 0 } -- podskoki przy pełnej liczbie; przy MYTHIC kotek wisi w powietrzu
+local function zTablicy(T, x) -- wartość między szczeblami
+	local i = math.floor(x)
+	return if i >= 6 then T[6] else mix(T[i], T[i + 1], x - i)
 end
 
 function N.graj(o)
-	local s = setmetatable({ m = o.m, e = 0, tempo = 1, kartka = 0, cisza = 0, nap = 0, koniec = false }, N)
-	local function niewidoczna(nazwa)
-		local p = Instance.new("Part")
-		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = nazwa, true, false, false, false, 1, V3(1, 1, 1)
-		return p
-	end
-	local dom = niewidoczna("Notatnik")
-	dom.CFrame = CFrame.identity
-	s.dom = dom
-	s.kostki, s.cfy, s.boki = {}, {}, {}
-	for i = 1, PUNKT do
-		local k = niewidoczna("Kostka")
-		k.Transparency, k.CastShadow, k.Material, k.Color = 0, false, Enum.Material.Neon, BLYSK
-		k.CFrame, k.Parent = DALEKO, dom
-		s.kostki[i], s.cfy[i], s.boki[i] = k, DALEKO, 1
-	end
-	-- lampa barwi łapki i pyszczek, a świat dookoła lekko przygasa
-	s.latarnia, s.lampa = niewidoczna("Latarnia"), Instance.new("PointLight")
-	s.lampa.Range, s.lampa.Brightness, s.lampa.Shadows, s.lampa.Parent = 13, 0, false, s.latarnia
-	s.latarnia.Parent = dom
-	s.cc = Instance.new("ColorCorrectionEffect")
-	s.cc.Name, s.cc.Enabled, s.cc.Parent = "SwiatloNotatnika", false, Lighting
-	dom.Parent = workspace
-	return s
+	return setmetatable({ m = o.m, ef = Efekty.nowe(), e = 0, tempo = 1, kartka = 0, cisza = 0, nap = 0, szcz = 0, okr = 0, koniec = false }, N)
 end
 
 ---------------------------------------------------------------- kartki
 function N:_od(i) -- kiedy rusza i-ta kartka
 	local K = self.K
-	if not K or i <= K then return odS(i) end
-	local x = odS(K)
-	for j = 1, i - K do x += WSPIN[min(j, #WSPIN)] end
-	return x
+	return if not K or i <= K then odS(i) else self.odK[min(i - K + 1, #self.odK)]
 end
 function N:_dl(i) -- jak długo leci
 	local K = self.K
-	return if K and i > K then WTRWA[min(i - K, #WTRWA)] else TRWA[i] or DTRWA
+	return if K and i > K then self.dlK[min(i - K + 1, #self.dlK)] else TRWA[i] or DTRWA
 end
-function N:strona(i) return self:_od(i) + ZMIANA * self:_dl(i) end -- kiedy i-ta kartka zmienia światło
-function N:nrKartki(i) return (i - 1) % OKRAZENIE + 1 end -- która to rzadkość
-function N:barwaKartki(i) return BARWY[(i - 1) % OKRAZENIE + 1] end
+function N:strona(i) -- kiedy i-ta kartka zmienia światło
+	local K = self.K
+	return if K and i >= K then self.os.SZCZEBLE[min(i - K + 1, #self.os.SZCZEBLE)] else odS(i) + ZMIANA * (TRWA[i] or DTRWA)
+end
+function N:nrKartki(i) return if self.K and i >= self.K then i - self.K + 1 else (i - 1) % 5 + 1 end -- szczebel; na oślep tylko numer nuty
+function N:barwaKartki(i) return if self.K and i >= self.K then Efekty.BARWY[i - self.K + 1] else nil end
 function N:swieci() -- która kartka teraz świeci
 	local i = self.kartka
-	return if i > 0 and self.e < self:strona(i) then i - 1 else i
+	while i > 0 and self.e < self:strona(i) do i -= 1 end
+	return i
 end
-function N:stopien() -- na którym szczeblu od szarego (1) do złotego (5) jest wspinaczka; 0, dopóki kartki lecą na oślep
-	return if self.K then math.clamp(self:swieci() - self.K + 1, 0, OKRAZENIE) else 0
+function N:stopien() -- na którym szczeblu jest wspinaczka; 0, dopóki kartki lecą na oślep
+	return if self.K then clamp(self:swieci() - self.K + 1, 0, 6) else 0
+end
+function N:_u(i, q) -- jak daleko (0–1) jest i-ta kartka q sekund po ruszeniu
+	if not self.K or i ~= self.wahaNr or q <= 0 then return clamp(q / self:_dl(i), 0, 1) end
+	if q < UNOSI then return 0.38 * (1 - (1 - q / UNOSI) ^ 2) end
+	q -= UNOSI
+	if q < self.wahaS then return mix(0.38, 0.20, gladko(0, 0.85, q / self.wahaS)) + 0.018 * sin(58 * q) end -- prawie opada
+	return mix(0.20, 1, gladko(0, 1, (q - self.wahaS) / RWIE))
+end
+function N:waha() -- 0–1: kartka zawisła w pół drogi (tabliczka i żarówki drżą razem z nią)
+	local i = self.wahaNr
+	if not i then return 0 end
+	local q = self.e - self:_od(i) - 0.5 * UNOSI
+	return if q > 0 and q < 0.5 * UNOSI + self.wahaS then gladko(0, 0.12, q) else 0
 end
 function N:_kartki(e) -- → jak daleko jest każda z trzech luźnych kartek i która leży wyżej; numer ostatnio ruszonej
 	local ost = self.ost or math.huge
@@ -141,33 +135,30 @@ function N:_kartki(e) -- → jak daleko jest każda z trzech luźnych kartek i k
 		elseif i == ile - 2 and ile < ost and e >= self:_od(ile) + self:_dl(ile) then -- przykryta po lewej: wraca niezauważona na prawą
 			u[j], w[j] = 0, 1
 		else
-			u[j], w[j] = math.clamp((e - self:_od(i)) / self:_dl(i), 0, 1), 3 - (ile - i)
+			u[j], w[j] = self:_u(i, e - self:_od(i)), 3 - (ile - i)
 		end
 	end
 	return u, w, ile
 end
-function N:_swiatlo() -- → barwa, jak mocno barwi strony (0–1), puls po ostatniej zmianie (1 → 0)
-	local e, i = self.e, self:swieci()
-	if i < 1 then return BLYSK, 0, 0 end
+function N:swiatlo() -- → barwa, jak mocno barwi strony (0–1), puls po ostatniej zmianie (1 → 0)
+	local i = self:swieci()
+	if i < 1 then return Efekty.BLYSK, 0, 0 end
 	local K = self.K or math.huge
-	local function barwa(j)
-		if j < 1 then return BLYSK end
-		local nr = self:nrKartki(j)
-		return BLADE[nr]:Lerp(BARWY[nr], if j > K or (j == K and self.ost == K) then 0.45 + 0.14 * (j - K) else 0) -- przy wolnych barwy są pełniejsze
-	end
-	local q = e - self:strona(i)
+	local function barwa(j) return Efekty.odcien(j, if j >= K then j - K + 1 else nil) end
+	local q = self.e - self:strona(i)
 	local x = gladko(0, 0.09, q)
-	local kol = barwa(i - 1):Lerp(barwa(i), x)
-	if i == self.ost then kol = kol:Lerp(BARWY[self:nrKartki(i)], gladko(0, 0.22, q)) end
-	if self.os then kol = kol:Lerp(BARWY[self.os.nr], gladko(1.2, 2.4, self.tempo)) end -- przyspieszony bęben nie miga: od razu świeci prawdziwą barwą
-	local odstep = self:_od(i + 1) - self:_od(i)
-	return kol, if i > K or i == self.ost then 0.85 else 0.95, exp(-8 * q) * x * min(1, odstep / 0.34)
+	return barwa(i - 1):Lerp(barwa(i), x), if i >= K then 0.88 else 0.80, exp(-8 * q) * x * (if i >= K then 1 else 0.35) -- na oślep prawie nie pulsuje
+end
+function N:zamarcie(t) -- sekundy od wybuchu → te same sekundy z zatrzymaniem klatki (na końcu zawsze o tyle samo mniej)
+	local S = STOP[self.os.nr]
+	return if t < OD_STOPU then t elseif t < OD_STOPU + S then OD_STOPU + 0.12 * (t - OD_STOPU) else t - 0.88 * S
 end
 
 ---------------------------------------------------------------- jedna chwila
 local function bezier(a, b, c, x) return a:Lerp(b, x):Lerp(b:Lerp(c, x), x) end
 function N:ustaw(t, dt, cf)
 	local m = self.m
+	local os_ = self.os
 	if not self.od then -- pierwsza klatka: skąd rusza książka i kamera
 		self.od = t
 		self.skala0 = m.sk
@@ -175,69 +166,95 @@ function N:ustaw(t, dt, cf)
 		local k = workspace.CurrentCamera -- punkty w świecie, bo kotek może się jeszcze obracać
 		self.kam0 = { k.CFrame.Position, k.CFrame.Position + k.CFrame.LookVector * max(4, (k.CFrame.Position - cf * V3(0, 3, 0)).Magnitude), k.FieldOfView }
 	end
-	if self.t then -- własny zegar: po dotknięciu ekranu biegnie szybciej, aż ostatni znak siądzie na banerze
-		local cel = if self.chce and self.os and self.e < self.os.SIADA - 0.1 then SZYBCIEJ else 1
-		self.tempo += (cel - self.tempo) * (1 - exp(-(dt or 1 / 60) * 16))
+	if self.t then -- własny zegar: po dotknięciu ekranu biegnie szybciej, aż liczba na banerze jest prawie pełna
+		if os_ and os_.PEKA and self.e >= os_.PEKA and not self.pekla then self.pekla, self.chce = true, false end -- kto odruchowo stuka, nie przegapi jedynego takiego pokazu
+		local cel = if self.chce and os_ and self.e < os_.PELNA - 0.15 then (if self.pekla then SZYBCIEJ_M else SZYBCIEJ) else 1
+		self.tempo += (cel - self.tempo) * (1 - exp(-(dt or 1 / 60) * (if cel < self.tempo then 30 else 16)))
 		self.e += (t - self.t) * self.tempo
 	end
 	self.t, self.dt = t, dt
 	local e = self.e
 	self.cf = cf
 	local zam = if self.zo then e - self.zo else -1 -- od zamknięcia
-	local ozywa = self:_moc()
+	local nr = self:_moc()
 
 	-- książka: skok po łuku w łapki, lekkie ugięcie, potem oddech
 	local x = gladko(SKOK[1], SKOK[2], e)
 	local q = max(0, e - SKOK[2])
-	local os_ = self.os
 	self.nap = if e < OTW[2] then 0 else 1 - exp(-(e - OTW[2]) / 0.85) -- napięcie rośnie aż do wybuchu
-	self.cisza = if os_ then gladko(os_.STAJE + 0.10, os_.WYBUCH - 0.09, e) else 0 -- ostatnie 0,09 s nic się nie rusza
+	local ci, pk = 0, 0
+	if os_ then
+		ci = gladko(os_.STAJE + 0.08, os_.WYBUCH - 0.08, e) -- ostatnie 0,08 s nic się nie rusza
+		if os_.PEKA then
+			ci = max(ci, 0.88 * gladko(os_.SZCZEBLE[5] + 0.08, os_.PEKA - 0.08, e) * (1 - gladko(os_.PEKA, os_.PEKA + 0.07, e))) -- jak przed wybuchem legendy
+			pk = gladko(os_.PEKA, os_.PEKA + 0.10, e) * (1 - ci)
+		end
+	end
+	self.cisza = ci
 	local wyb = if os_ then e - os_.WYBUCH else -1
+	if wyb > 0 then pk = 0 end
 	local cel = KSIAZKA + V3(0, 0.035 * sin(t * 2.1) - 0.46 * exp(-9 * q) * sin(16 * q), 0.02 * sin(t * 1.6))
 	local ku, kw, ile = self:_kartki(e)
 	local kolysz, trzes = 0, 0
 	local rwie = if e < OTW[1] then gladko(SKOK[2] + 0.02, OTW[1], e) else 0 -- zamknięta szarpie się w łapkach
 	trzes = rad(3.4) * rwie * sin(e * 52)
-	local krok = 0 -- kopnięcie przy każdym szczeblu wspinaczki (1 → 0)
-	if self.K and wyb < 0 and self:swieci() >= self.K then krok = exp(-9 * (e - self:strona(self:swieci()))) end
-	self.krok = krok
-	cel += NORM * 0.13 * krok * (1 - self.cisza)
+	-- szczebel wspinaczki: szarpnięcie książki (każdy w inną stronę i mocniej), kopnięcie w stronę kamery
+	local st = self:stopien()
+	self.szcz += (st - self.szcz) * (1 - exp(-(dt or 1 / 60) * 14))
+	local krok, qk = 0, 9
+	if st > 0 and wyb < 0 then
+		qk = e - self:strona(self:swieci())
+		krok = exp(-9 * qk)
+		local s, w = SZARPIE[st], exp(-8 * qk) * sin(21 * qk) * (1 - ci)
+		cel += V3(s[1] * w, 0, 0) + WGORE * (s[2] * w) + NORM * ((0.08 + 0.05 * st) * krok * (1 - ci))
+		trzes += rad(s[3]) * w
+	end
+	self.krok, self.qk = krok, qk
+	local wah = self:waha() * (1 - ci)
 	if ile > 0 and wyb < 0 then
 		local cykl = (e - self:_od(ile)) / self:_dl(ile)
-		if cykl < 1.3 then kolysz = rad(1.6) * sin(pi * math.clamp(cykl / 1.3, 0, 1)) end
-		trzes = rad(1.7) * self.nap ^ 2 * (1 - self.cisza) * sin(e * 41) * (0.6 + 0.4 * sin(e * 27)) -- książka drży coraz mocniej, w ciszy zamiera
+		if cykl < 1.3 then kolysz = rad(1.6) * sin(pi * clamp(cykl / 1.3, 0, 1)) end
+		trzes += rad(1.5 * self.nap ^ 2 + 0.25 * self.szcz + 1.6 * wah + 4.2 * pk) * (1 - ci) * sin(e * 41) * (0.6 + 0.4 * sin(e * 27)) -- książka drży coraz mocniej, w ciszy zamiera
 	end
-	-- kotek: kuli uszy, gdy zeszyt się budzi i w ciszy; wybuch podrzuca go i odchyla; przy pełnej liczbie unosi zeszyt nad głowę i skacze
+	-- kotek: kuli uszy, gdy zeszyt się budzi i w ciszy; złoty szczebel unosi go nad ziemię; wybuch podrzuca go i odchyla; przy pełnej liczbie unosi zeszyt nad głowę i skacze
 	local skok, kuca, sklon, radosc = 0, 0, 0, 0
-	local strach = 0.9 * gladko(0, 0.05, e) * (1 - gladko(0.24, 0.55, e)) + 0.55 * rwie + 0.45 * krok
-	kuca = 0.13 * gladko(0, 0.12, e) * (1 - gladko(0.18, 0.36, e)) + (if q > 0 then 0.24 * exp(-7 * q) * min(1, 14 * q) else 0)
+	local strach = 0.9 * gladko(0, 0.05, e) * (1 - gladko(0.24, 0.55, e)) + 0.55 * rwie + 0.45 * krok + 0.35 * wah + 0.5 * pk
+	kuca = 0.13 * gladko(0, 0.12, e) * (1 - gladko(0.18, 0.36, e)) + (if q > 0 then 0.24 * exp(-7 * q) * min(1, 14 * q) else 0) + 0.07 * wah
+	local lot = zTablicy(UNOSI_KOTKA, self.szcz) * (1 + 0.14 * sin(5 * e))
 	if os_ then
 		if wyb < 0 then
-			strach, kuca, sklon = max(strach, 0.9 * self.cisza), kuca + 0.26 * self.cisza, 6 * self.cisza
+			strach, kuca, sklon = max(strach, 0.9 * ci), kuca + 0.26 * ci, 6 * ci
+			skok = lot * (1 - 0.9 * ci)
 		else
-			local s0 = 0.36 + 0.02 * ozywa
-			if wyb < s0 then skok = (0.16 + 0.06 * ozywa) * sin(pi * wyb / s0) end
-			strach, sklon = exp(-4 * wyb), mix(6, -15 * exp(-3.2 * wyb), min(1, 16 * wyb))
-			kuca = 0.26 * exp(-18 * wyb) + (if wyb > s0 then 0.16 * exp(-9 * (wyb - s0)) * min(1, 16 * (wyb - s0)) else 0)
+			local s0 = 0.36 + 0.02 * nr
+			if nr == 6 then -- unosi się powoli i wisi do końca
+				skok = (0.06 + 1.15 * gladko(0.02, 1.1, wyb) + 0.12 * sin(1.7 * wyb) * gladko(0.6, 1.4, wyb)) * (if zam > 0 then 1 - gladko(0, 0.34, zam) else 1)
+			elseif wyb < s0 then
+				skok = (0.16 + 0.06 * nr) * sin(pi * wyb / s0)
+			end
+			strach, sklon = exp(-4 * wyb), mix(6, -15 * exp(-(if nr == 6 then 1.1 else 3.2) * wyb), min(1, 16 * wyb))
+			kuca = 0.26 * exp(-18 * wyb) + (if wyb > s0 and nr < 6 then 0.16 * exp(-9 * (wyb - s0)) * min(1, 16 * (wyb - s0)) else 0)
 		end
 		local w = e - os_.PELNA
-		local SKOKI, S1 = ({ 0, 0, 1, 2, 3 })[ozywa], 0.38 -- ile podskoków i jak długi jest jeden
-		kuca += (0.06 + 0.03 * ozywa) * gladko(-0.16, -0.03, w) * (1 - gladko(-0.03, 0.05, w)) -- przysiad tuż przed
+		local S1 = 0.38 -- jeden podskok
+		if nr < 6 then kuca += (0.06 + 0.03 * nr) * gladko(-0.16, -0.03, w) * (1 - gladko(-0.03, 0.05, w)) end -- przysiad tuż przed
 		if w > 0 then
-			local nr = w // S1
-			if nr < SKOKI then skok += (0.10 + 0.09 * ozywa) * sin(pi * (w % S1) / S1) * (1 - 0.28 * nr) end
-			local dlugo = 0.5 + 0.28 * ozywa
+			local i = w // S1
+			if i < SKOKI[nr] then skok += (0.07 + 0.09 * nr) * sin(pi * (w % S1) / S1) * (1 - 0.28 * i) end
+			local dlugo = 0.5 + 0.28 * nr
 			local u = min(1, 1 - exp(-11 * w) * cos(13 * w)) * mix(1, 0.25, gladko(dlugo, dlugo + 0.6, w)) * (if zam > 0 then 1 - gladko(0, 0.2, zam) else 1)
-			cel += V3(0, 0.18 + 0.16 * ozywa, 0.05 * ozywa) * u
-			radosc = (0.30 + 0.14 * ozywa) * gladko(0, 0.2, w) * mix(1, 0.4, gladko(1.6, 3, w))
+			cel += V3(0, 0.14 + 0.07 * min(nr, 5), 0.05 * nr) * u
+			radosc = min(1, 0.34 + 0.14 * nr) * gladko(0, 0.2, w) * mix(1, 0.4, gladko(1.6, 3, w))
 		end
+	else
+		skok = lot
 	end
-	cel += V3(0, skok, 0) - NORM * 0.22 * self.cisza * (if wyb < 0 then 1 else 0)
-	if wyb > 0 then cel += NORM * (0.24 + 0.05 * ozywa) * exp(-7 * wyb) * sin(16 * wyb) end -- odrzut
+	cel += V3(0, skok, 0) - NORM * 0.22 * ci * (if wyb < 0 then 1 else 0)
+	if wyb > 0 then cel += NORM * (0.24 + 0.05 * nr) * exp(-7 * wyb) * sin(16 * wyb) end -- odrzut
 	local strona = CFrame.fromMatrix(cel, WGORE:Cross(-NORM), WGORE, -NORM) * KAT(0, kolysz, 0.4 * kolysz + trzes) -- X w lewo od kotka, Y w górę strony, strony patrzą w −Z
 	local qo = e - OTW[1]
 	local otw = if qo > 0.5 then 1 elseif qo > 0 then 1 - exp(-20 * qo) * cos(20 * qo) else 0.11 * rwie * abs(sin(38 * qo))
-	if wyb < 0 then otw *= 1 - 0.52 * self.cisza else otw *= 1 - 0.52 * exp(-26 * wyb) * cos(30 * wyb) * (if wyb < 0.4 then 1 else 0) end -- okładki składają się do środka i odskakują
+	if wyb < 0 then otw *= 1 - 0.52 * ci else otw *= 1 - 0.52 * exp(-26 * wyb) * cos(30 * wyb) * (if wyb < 0.4 then 1 else 0) end -- okładki składają się do środka i odskakują
 	local sk = mix(self.skala0 or 1, 1, x)
 	local srodek = strona
 	if x < 1 then
@@ -248,7 +265,7 @@ function N:ustaw(t, dt, cf)
 	end
 	if zam > 0 then
 		otw *= 1 - gladko(0, 0.16, zam) -- klap, podskakuje, kręci się i znika
-		sk = max(0.04, sk * (1 + 0.10 * sin(pi * math.clamp((zam - 0.10) / 0.16, 0, 1))) * (1 - gladko(0.24, 0.44, zam)))
+		sk = max(0.04, sk * (1 + 0.10 * sin(pi * clamp((zam - 0.10) / 0.16, 0, 1))) * (1 - gladko(0.24, 0.44, zam)))
 		srodek = (srodek + V3(0, 1.0 * sin(0.5 * pi * gladko(0.12, 0.40, zam)), 0)) * KAT(0, 0, 3.6 * gladko(0.14, 0.46, zam))
 	end
 	self.zawias = cf * srodek * CF(m.SZER / 2 * sk * (1 - otw), 0, 0)
@@ -276,10 +293,13 @@ function N:ustaw(t, dt, cf)
 		return strona * CF(-px, DLON_V - 0.25, -h) * KAT(0, kat, 0) * CFrame.fromMatrix(y * DLON_SR, V3(0, 0, 1), y)
 	end
 	local ostk = self.ost
-	local function okres(i) return if i == ostk then self:_dl(i) * 0.72 else self:_od(i + 1) - self:_od(i) end -- jeden ruch łapki tam i z powrotem
+	local function okres(i) -- jeden ruch łapki tam i z powrotem; kartkę, która się waha, trzyma aż do przeskoku
+		if ostk and i == self.wahaNr then return (UNOSI + self.wahaS + 0.5 * RWIE) / PUSC end
+		return if i == ostk then self:_dl(i) * 0.72 else min(self:_od(i + 1) - self:_od(i), 0.6)
+	end
 	local function chwyt(i, c) -- c 0–1: część cyklu tej kartki; za PUSC łapka zostaje, a kartka leci dalej sama
 		if c > PUSC - 0.15 then c = PUSC - 0.15 * exp((PUSC - 0.15 - c) / 0.15) end
-		local b, k = m:brzeg(math.clamp(c * okres(i) / self:_dl(i), 0, 1))
+		local b, k = m:brzeg(self:_u(i, c * okres(i)))
 		local a = mix(rad(90), rad(-55), gladko(0, 0.42, c))
 		local kx, kh = cos(k), sin(k)
 		return V3(-b.X, -b.Z, 0) + (V3(kx, kh, 0) * cos(a) + V3(-kh, kx, 0) * sin(a)) * 0.38, k
@@ -289,213 +309,97 @@ function N:ustaw(t, dt, cf)
 	local lokiec = 0
 	if e > KIEDY[1] - SIEGA and zam <= 0 then
 		local p, kat = CHW, 0
+		local c = 0
 		if ile == 0 then
 			p = bezier(POD, V3(3.05, -0.05, 0), CHW, gladko(KIEDY[1] - SIEGA, KIEDY[1], e))
 		else
-			local ostatnia = ile == ostk
-			local c = (e - self:_od(ile)) / okres(ile)
-			local z, k = chwyt(ile, c)
-			local w = (1 - gladko(0.55, 1, c)) * math.clamp(okres(ile) / 0.26, 0.45, 1) -- przy szybkich kartkach łapka tylko śmiga przy brzegu
-			local wraca = CHW + V3(0, 0.45 * sin(pi * math.clamp((c - 0.5) / 0.5, 0, 1)) ^ 2, 0)
+			local ostatnia, ok = ile == ostk, okres(ile)
+			c = (e - self:_od(ile)) / ok
+			if ostatnia and c > PUSC then c = PUSC + (c - PUSC) * ok / 0.36 end -- po puszczeniu wraca pod okładkę zawsze tak samo szybko
+			local z, k = chwyt(ile, min(c, 3))
+			local w = (1 - gladko(0.55, 1, c)) * clamp(ok / 0.26, 0.45, 1) -- przy szybkich kartkach łapka tylko śmiga przy brzegu
+			local wraca = CHW + V3(0, 0.45 * sin(pi * clamp((c - 0.5) / 0.5, 0, 1)) ^ 2, 0)
 			if ostatnia then wraca = bezier(CHW + V3(0, 0.6, 0), V3(3.2, 0.1, 0), POD, gladko(PUSC, 2.7, c)) end
 			p = wraca:Lerp(z, w)
 			kat = 0.3 * k * w
 		end
 		wzrok = p.X
 		-- na początku i na końcu łapka jest dokładnie tam, gdzie podpiera okładkę
-		lokiec = if ile == 0 then gladko(KIEDY[1] - SIEGA, KIEDY[1] - 0.03, e) elseif ile == ostk then 1 - gladko(1.6, 2.7, (e - self:_od(ile)) / okres(ile)) else 1
+		lokiec = if ile == 0 then gladko(KIEDY[1] - SIEGA, KIEDY[1] - 0.03, e) elseif ile == ostk then 1 - gladko(1.6, 2.7, c) else 1
 		prawa = prawa:Lerp(przy(p.X, p.Y, kat), lokiec)
 	end
 
-	-- głowa: patrzy za łapką, a gdy lecą literki, podnosi wzrok
+	-- głowa: patrzy za łapką, a gdy z książki wyskakuje godło, podnosi wzrok
 	local czy = gladko(LAPY[1], LAPY[2], e) * (if zam > 0 then 1 - gladko(0.12, 0.44, zam) else 1)
-	local wgore = if os_ then gladko(os_.WYBUCH - 0.02, os_.WYBUCH + 0.5, e) else 0
+	local wgore = if os_ then gladko(os_.WYBUCH - 0.02, os_.WYBUCH + 0.4, e) else 0
 	self.hx = (self.hx or 0.5) + (wzrok - (self.hx or 0.5)) * (1 - exp(-(dt or 1 / 60) * 9))
-	local glowa = { mix(-15 - 7 * self.cisza, 3 + 4 * radosc, wgore) + 1.2 * sin(t * 1.9) + 5 * krok, -(self.hx - 0.4) * 8 * (1 - wgore) + 1.5 * sin(t * 0.9) * wgore }
+	local glowa = { mix(-15 - 7 * ci, 5 + 4 * radosc + (if nr == 6 then 8 else 0), wgore) + 1.2 * sin(t * 1.9) + 5 * krok, -(self.hx - 0.4) * 8 * (1 - wgore) + 1.5 * sin(t * 0.9) * wgore }
 	self.koniec = zam > 0.50
 	strach *= 1 - radosc
 	return { radosc = radosc, smutek = strach, kuca = kuca, sklon = sklon - 10 * strach, czyta = czy, niesie = 1 - gladko(0.17, 0.42, e), lapy = { Right = cf * prawa, Left = cf * lewa, lokiec = lokiec }, glowa = glowa, skok = skok, trzyma = 0 }
 end
 function N:_moc() return if self.w then Katalog.RZADKOSCI[self.w.rzadkosc].nr else 0 end
 
----------------------------------------------------------------- odpowiedź serwera: na którym zębie staje bęben i co kiedy się dzieje
+---------------------------------------------------------------- odpowiedź serwera: od której kartki zaczyna się wspinaczka i co kiedy się dzieje
+-- Nowe chwile dla dźwięku (os.dzwieki, gra je Ksiega):
+--   "waha" (szczebel, z którego kartka próbuje się wyrwać; od rzadkich) · "cisza" (klasa; świat gaśnie przed wybuchem; przy MYTHIC dwa razy: 5 na złotej kartce, potem 6) · "peka" (6; złoto pęka) ·
+--   "godlo" (klasa; kostki zderzyły się w godło) · "korona" (6; tabliczka MYTHIC siada na banerze) · "ziemia" (klasa, i: która fala kostek po ziemi; od zielonych)
 function N:wynik(w)
 	if self.w then return end
 	local nr = Katalog.RZADKOSCI[w.rzadkosc].nr
-	local K = OKRAZENIE + 1
-	while odS(K) < self.e do K += OKRAZENIE end
+	local K = SZARA
+	while odS(K) < self.e do K += 1 end
 	self.w, self.K, self.ost = w, K, K + nr - 1
-	local o = { nr = nr }
-	o.STAJE = self:strona(self.ost) -- prawdziwa barwa
-	o.WYBUCH = o.STAJE + 0.26 + 0.05 * nr -- najazd kamery i cisza
-	o.BANER = o.WYBUCH + 0.31 -- baner spada i uderza
-	o.ZNAK_OD, o.ZNAK_CO, o.LOT = o.WYBUCH + 0.04, 0.15 + 0.01 * nr, 0.50 + 0.012 * nr -- cztery znaki nazwy
+	local s, od, dl = { odS(K) + ZMIANA * (TRWA[K] or DTRWA) }, { odS(K) }, { TRWA[K] or DTRWA }
+	local prog = min(nr, 5) -- na tej kartce bęben się waha; przed MYTHIC jest to złota, więc do pęknięcia wszystko biegnie jak u legendy
+	for k = 2, nr do
+		if k == 6 then
+			s[k] = s[5] + PONAD
+			od[k], dl[k] = s[k] - ZMIANA * LECI[k], LECI[k]
+		elseif k == prog then
+			s[k] = s[k - 1] + CO[k] + WAHA[k]
+			od[k], dl[k] = s[k] - (UNOSI + WAHA[k] + 0.09), UNOSI + WAHA[k] + RWIE
+			self.wahaNr, self.wahaS = K + k - 1, WAHA[k]
+		else
+			s[k] = s[k - 1] + CO[k]
+			od[k], dl[k] = s[k] - ZMIANA * LECI[k], LECI[k]
+		end
+	end
+	self.odK, self.dlK = od, dl
+	local F = FINAL[nr]
+	local o = { nr = nr, SZCZEBLE = s }
+	o.STAJE = s[nr] -- prawdziwa barwa
+	o.WYBUCH = o.STAJE + F.cisza
+	o.GODLO = o.WYBUCH + F.godlo
+	o.BANER = o.WYBUCH + F.baner -- baner spada i uderza
+	o.ZNAK_OD, o.ZNAK_CO, o.LOT = o.BANER - 0.06, F.co, F.lot -- cztery znaki nazwy wylatują z godła
 	o.SIADA = o.ZNAK_OD + 3 * o.ZNAK_CO + o.LOT
-	o.NAZWA, o.SZANSA = o.SIADA + 0.08, o.SIADA + 0.24
-	o.PELNA = o.SZANSA + 0.24 + 0.10 * nr -- liczba stoi
-	o.NOWY, o.GUZIKI = o.PELNA + 0.08, o.PELNA + 0.18 + 0.02 * nr + ({ 0, 0, 0, 0.10, 0.22 })[nr] -- rzadki finał ma chwilę dla siebie
+	o.NAZWA, o.SZANSA = o.SIADA + 0.05, o.SIADA + F.szansa
+	o.PELNA = o.SZANSA + F.pelna -- liczba stoi
+	o.NOWY, o.GUZIKI = o.PELNA + 0.08, o.PELNA + F.guziki -- rzadki finał ma chwilę dla siebie
+	if nr == 6 then o.PEKA, o.TABLICA = s[5] + PEKA, o.SIADA + 0.28 end
+	local d = { { o.STAJE + 0.08, "cisza", nr }, { o.GODLO, "godlo", nr } }
+	if nr >= 3 then table.insert(d, 1, { od[prog] + 0.5 * UNOSI, "waha", prog - 1 }) end
+	if nr == 6 then
+		table.insert(d, 2, { s[5] + 0.08, "cisza", 5 }) -- złoto cichnie dokładnie jak u legendy
+		table.insert(d, 3, { o.PEKA, "peka", 6 })
+		table.insert(d, { o.TABLICA, "korona", 6 })
+	end
+	for i, x in Efekty.fale(nr) do table.insert(d, { o.PELNA + x, "ziemia", nr, i }) end
+	o.dzwieki = d
 	self.os = o
+	self.ef:wezGodlo(w.skill)
 	return o
 end
 function N:przyspiesz() self.chce = true end
 function N:zamknij() if not self.zo then self.zo = self.e end end
-function N:skad() return if self.zawias then (self.cf * CFrame.identity) * (KSIAZKA + NORM * 0.15) else self.m.srodek end
+function N:skad() return self.ef.godW or (if self.zawias then self.cf * (KSIAZKA + NORM * 0.15) else self.m.srodek) end
 
----------------------------------------------------------------- książka i światło
 function N:rysuj()
-	local m, e = self.m, self.e
+	local m = self.m
 	m:skaluj(self.sk)
 	m:poloz(self.zawias, self.otw, self.strony, self.wyzej)
-	local cf = self.cf
-	local sr = cf * KSIAZKA
-	local n, wg = cf:VectorToWorldSpace(NORM), cf:VectorToWorldSpace(WGORE)
-	local prawo = cf.XVector
-	local o, moc = self.os, self:_moc()
-	local wyb = if o then e - o.WYBUCH else -1 -- od wybuchu
-	local fin = if o and moc >= 4 then e - o.PELNA else -1 -- od epickich drugi wybuch razem z pełną liczbą
-	local fm = if moc == 5 then 1 else 0.5 -- u epickich o połowę mniejszy
-	local zam = if self.zo then e - self.zo else -1
-	local ga = (if self.zo then 1 - gladko(0, 0.3, e - self.zo) else 1) * gladko(OTW[1], OTW[1] + 0.12, e)
-
-	-- barwa: strony, lampa i kostki świecą tym samym światłem
-	local kol, barwi, puls = self:_swiatlo()
-	if wyb > 0 then barwi = mix(0.30 + 0.09 * moc, 0.85, exp(-3 * wyb)) end
-	barwi *= ga
-	local wolno = 1 - gladko(1.2, 2.4, self.tempo) -- przyspieszona scena przygasa i podjeżdża słabiej, żeby nic nie błyskało
-	local gasnie = if wyb < 0 then (0.30 + 0.38 * wolno) * self.cisza else 0 -- w ciszy strony ciemnieją, zostaje tylko punkt światła na grzbiecie
-	if kol ~= self.kolS or abs(barwi - (self.barwiS or -1)) > 0.01 or gasnie ~= self.gasnieS then
-		self.kolS, self.barwiS, self.gasnieS = kol, barwi, gasnie
-		local k, ok = BIEL:Lerp(kol, barwi):Lerp(MROK, gasnie), BIEL:Lerp(kol, 0.45 * barwi):Lerp(MROK, gasnie)
-		for _, kart in m.kartki do for _, x in ipairs(kart) do Cegielki.barwa(x, k) end end -- strony mają obrazek, więc samo Color nic by nie zmieniło
-		for _, c in m.okl do Cegielki.barwa(c.m, ok) end
-		self.lampa.Color = kol
-		local tony = { kol:Lerp(BLYSK, 0.65), kol:Lerp(BLYSK, 0.28), kol }
-		for j, x in self.kostki do x.Color = if j == PUNKT then BLYSK else tony[j % 3 + 1] end
-	end
-	-- siła światła: rośnie z napięciem i mruga z każdą kartką, w ciszy przygasa, przy wybuchu uderza, potem zostaje tym mocniejsza, im rzadszy skill
-	local sila
-	if wyb < 0 then
-		sila = (0.36 + 0.52 * self.nap + 0.40 * puls) * (1 - 0.80 * self.cisza)
-	else
-		sila = 0.30 + 0.13 * moc + (0.75 + 0.10 * moc) * exp(-4.5 * wyb) + (if fin > 0 then 0.9 * fm * exp(-3 * fin) else 0)
-	end
-	sila *= ga
-	self.latarnia.CFrame = CF(sr + n * 1.5)
-	self.lampa.Brightness = 2.0 * sila
-
-	-- świat przygasa w pierwszym akcie; po wybuchu rozjaśnia się tym wolniej, im rzadszy skill
-	local ciemno = gladko(0.45, 1.25, e) * (1 + 0.45 * wolno * self.cisza * exp(-6 * max(0, wyb))) * (if self.zo then ga else 1) -- w ciszy najciemniej
-	if wyb > 0 then ciemno *= mix(0.10 + 0.13 * moc, 1, exp(-(4.4 - 0.5 * moc) * wyb)) end
-	local cc = self.cc
-	cc.Enabled = ciemno > 0.01
-	cc.Brightness, cc.Contrast, cc.Saturation, cc.TintColor = -0.09 * ciemno, 0.06 * ciemno, 0.08 * ciemno, BIEL:Lerp(NOC, ciemno)
-
-	table.clear(self.cfy)
-	local plasko = CFrame.fromMatrix(sr, prawo, wg, n) -- układ stron: X w prawo, Y w górę strony, Z do czytającego
-
-	-- kwadratowy pierścień: drży dookoła stron, w ciszy zbiega się do jednej kostki na grzbiecie, a przy każdym uderzeniu rozchodzi się falą
-	local bl, br = e - BUCH, 2.6
-	if wyb > 0 then bl, br = wyb, 3.0 + 0.7 * moc end
-	if fin > 0 then bl, br = fin, 3.2 + 3.3 * fm end
-	if self.zo then bl = -1 end
-	local x = bl / (if wyb > 0 and not self.zo then 0.55 else 0.42)
-	local fala = x > 0 and x < 1
-	local duze = if fin > 0 then 1.6 else 1 -- w finale kamera stoi dalej, więc kostki są większe
-	for i = 1, W_PIERSCIENIU do
-		local u = i / W_PIERSCIENIU * 4 + (if fala then 0 else 0.16 * e) -- obwód kwadratu: bok i miejsce na nim
-		local b, m1 = u // 1 % 4, u % 1 * 2 - 1
-		local q = if b == 0 then V3(m1, 1, 0) elseif b == 1 then V3(1, -m1, 0) elseif b == 2 then V3(-m1, -1, 0) else V3(-1, m1, 0)
-		if fala then
-			self:_kostka(OD_PIERSCIENIA + i, plasko * CF(q * (0.9 + br * L.wyjscie(x)) + V3(0, 0, 0.4)), duze * (0.26 + 0.03 * moc) * (1 - x) ^ 0.8)
-		elseif wyb < 0 then
-			local kr = self.krok or 0 -- przy każdym szczeblu ramka odskakuje od stron
-			local zbieg = (1 - 0.92 * self.cisza) * (1 + 0.30 * kr)
-			local p = q * V3(2.35, 1.75, 0) * zbieg + V3(0, 0, 0.25 + 0.12 * sin(e * 3 + i * 1.9))
-			self:_kostka(OD_PIERSCIENIA + i, plasko * CF(p), (0.10 + 0.05 * sin(e * 4.4 + i * 2.4) + 0.12 * kr) * min(1.5, 0.5 + sila) * ga)
-		end
-	end
-	if wyb < 0 and self.cisza > 0 then self:_kostka(PUNKT, plasko * CF(0, 0, 0.5) * KAT(0, 0, 2.5 * e), mix(0.1, 0.34, self.cisza) * (1 + 0.08 * sin(e * 60))) end
-
-	for i = 1, SNOPOW do -- snopy z grzbietu: w napięciu coraz dłuższe, po wybuchu zostają od rzadkich w górę
-		local dr = 0.75 + 0.25 * sin(e * (2.4 + 0.5 * i) + i * 1.7)
-		local a, dlg
-		if wyb < 0 then
-			a, dlg = 0.42 * sila * self.nap, 0.8 + 1.7 * self.nap * (1 - self.cisza)
-		else
-			local zost = if moc >= 3 then 0.10 + 0.10 * (moc - 2) else 0
-			local ud = exp(-5 * wyb) + (if fin > 0 then fm * exp(-1.6 * fin) else 0)
-			a, dlg = zost + 0.65 * ud, 1.6 + 0.45 * moc + (if fin > 0 then 3.4 else 2.2) * min(1, ud) -- w finale snopy strzelają wysoko
-		end
-		local bok = (i - (SNOPOW + 1) / 2) * 0.42
-		local od, kier = V3(bok, 0.35 * sin(i * 2.4), 0), V3(bok * (0.8 + 0.35 * dlg), 0, dlg)
-		for j = 1, W_SNOPIE do -- kostki płyną w górę snopa i maleją
-			local y = (j + 1.1 * e + 0.37 * i) % W_SNOPIE / W_SNOPIE
-			self:_kostka(OD_SNOPOW + (i - 1) * W_SNOPIE + j, plasko * CF(od + kier * y), duze * 0.34 * min(1, 1.5 * a * dr) ^ 0.7 * min(1, 6 * y) * (1 - y) ^ 0.6 * ga)
-		end
-	end
-	local od2 = if fin > 0 then fin elseif wyb > 0 then wyb else e - BUCH
-	local ILE2 = if wyb > 0 then 9 + 2.2 * moc else 10
-	local gdzie = cf * self.gdzie
-	local function iskra(i, tor, y, ogon, bok) -- kostka i mniejsza za nią
-		local kr = KAT(3 * e + i, 2 * e + 2 * i, 0)
-		self:_kostka(2 * i - 1, CF(tor(y)) * kr, bok)
-		self:_kostka(2 * i, CF(tor(y - ogon)) * kr, 0.55 * bok)
-	end
-	for i = 1, ISKIER do
-		local ZYCIE = 0.7 + 0.5 * los(i, 1)
-		if zam > 0 then -- światło zeszytu wpada spiralą w kotka
-			local y = (zam - 0.16 - 0.10 * los(i, 5)) / 0.24
-			if y > 0 and y < 1 then
-				local serce = cf * V3(0, 3.3, -0.9)
-				iskra(i, function(z)
-					local w = math.clamp(z, 0, 1)
-					local a, r = 2 * pi * (i / ISKIER + 0.7 * w), 1.5 * sin(pi * min(1, w + 0.12)) ^ 0.8
-					return gdzie:Lerp(serce, w * w) + prawo * (r * cos(a)) + V3(0, r * sin(a), 0)
-				end, y, 0.12, 0.26 * min(1, 6 * y) * (1 - 0.6 * y))
-			end
-			continue
-		end
-		if e < BUCH then -- zamknięty zeszyt: światło sypie się ze szpar, najpierw spod pachy, potem smugą w locie
-			local y = (e + 0.3 * los(i, 2)) % 0.3 / 0.3
-			if i <= 12 then
-				local kier = V3(los(i, 6) - 0.5, los(i, 7) - 0.3, los(i, 8) - 0.5) * 2.6
-				iskra(i, function(z) return gdzie + kier * (0.35 + max(0, z)) end, y, 0.2, 0.26 * gladko(0, 0.1, e) * min(1, 6 * y) * (1 - y) ^ 0.7)
-			end
-			continue
-		end
-		if od2 > 0 and od2 < 0.85 then -- wybuch: na wszystkie strony i ku kamerze
-			local y = od2 / (0.5 + 0.35 * los(i, 1))
-			if y < 1 and i <= ILE2 then
-				local a = 2 * pi * (i + los(i, 2)) / ILE2
-				local kier = prawo * cos(a) + wg * sin(a) + n * (0.5 + 1.1 * los(i, 3))
-				local zas = 2.0 + 0.3 * moc + 1.2 * los(i, 4)
-				iskra(i, function(z) return sr + kier * (0.3 + zas * (1 - (1 - max(0, z)) ^ 3)) end, y, 0.14, ga * duze * 0.30 * (1 - y) ^ 0.8)
-			end
-			continue
-		end
-		-- stały strumień: w napięciu gęstnieje, potem tyle, ile należy się rzadkości
-		local ile = if wyb < 0 then 3 + 13 * self.nap * (1 - self.cisza) else 1 + 3 * moc
-		if i > ile then continue end
-		local y = ((e + 3 * los(i, 2)) % ZYCIE) / ZYCIE
-		local nr = (e + 3 * los(i, 2)) // ZYCIE + i * 7
-		iskra(i, function(z)
-			local bok = (los(nr, 3) - 0.5) * 2.8 * (0.55 + 0.6 * z) + 0.22 * sin(z * 5 + i)
-			return sr + prawo * bok + wg * ((los(nr, 4) - 0.5) * 1.8 + 0.8 * z) + n * (0.1 + (1.7 + 1.1 * los(nr, 5)) * (1 - (1 - z) ^ 2))
-		end, y, 0.09, ga * 0.22 * min(1, y * 8) * (1 - y) ^ 0.8)
-	end
-	self:_kostki()
-end
-function N:_kostka(i, cf, bok) -- od razu ma dobry rozmiar; zbyt mała się nie pokazuje
-	if bok < 0.03 then return end
-	self.cfy[i] = cf
-	if abs(bok - self.boki[i]) > 0.004 then
-		self.boki[i] = bok
-		self.kostki[i].Size = V3(bok, bok, bok)
-	end
-end
-function N:_kostki() -- wszystkie naraz; te bez miejsca w tej klatce czekają daleko
-	for i = 1, PUNKT do self.cfy[i] = self.cfy[i] or DALEKO end
-	workspace:BulkMoveTo(self.kostki, self.cfy, Enum.BulkMoveMode.FireCFrameChanged)
+	self.ef:rysuj(self)
 end
 
 ---------------------------------------------------------------- kamera: okrąża kotka i staje nad jego ramieniem, potem robi miejsce na baner
@@ -505,12 +409,22 @@ function N:kamera()
 	local a1, a2 = cf:PointToObjectSpace(a[1]), cf:PointToObjectSpace(a[2])
 	local x, xr = gladko(0.04, 1.02, e), 1 - (1 - gladko(0, 0.94, e)) ^ 3 -- najpierw się zbliża, potem okrąża
 	local o = self.os
-	local b = if o then 1 - (1 - math.clamp((e - o.WYBUCH) / 0.95, 0, 1)) ^ 3.2 else 0 -- wybuch odrzuca kamerę: od razu szybko, potem hamuje
-	local ci = self.cisza * (1 - gladko(1.2, 2.4, self.tempo))
-	local cp, cl = CZYTA[1]:Lerp(KSIAZKA, ZBLIZ * ci):Lerp(BANER[1], b), CZYTA[2]:Lerp(KSIAZKA, 0.7 * ci):Lerp(BANER[2], b)
-	local st = self:stopien() -- każdy szczebel wspinaczki podciąga kamerę bliżej
-	self.stK = (self.stK or 0) + (st - (self.stK or 0)) * (1 - exp(-(self.dt or 1 / 60) * 14))
-	local fov = mix(CZYTA[3] - BLISKO * self.nap - 0.8 * self.stK - 1.4 * (self.krok or 0) * (1 - ci) - 2.5 * ci, BANER[3], b)
+	local nr = if o then o.nr else 0
+	local b = if o then 1 - (1 - clamp((e - (if nr == 6 then o.BANER - 0.25 else o.WYBUCH)) / 0.95, 0, 1)) ^ 3.2 else 0 -- wybuch odrzuca kamerę: od razu szybko, potem hamuje
+	local wolno = 1 - gladko(1.2, 2.4, self.tempo) -- przyspieszona scena nie kiwa kamerą, bo szachownica pod kotkiem migałaby
+	local ci = self.cisza * wolno
+	local cp, cl, cf0 = CZYTA[1]:Lerp(KSIAZKA, ZBLIZ * ci), CZYTA[2]:Lerp(KSIAZKA, 0.7 * ci), 0
+	-- każdy szczebel podciąga kamerę bliżej, obraca ją w drugą stronę i na chwilę przechyla
+	local dt, st, kr = self.dt or 1 / 60, self:stopien(), (self.krok or 0) * (1 - ci) * (1 - b) * wolno
+	self.okr += (OKRAZA[st] * (1 - ci) * wolno - self.okr) * (1 - exp(-dt * 8))
+	cf0 = CZYTA[3] - BLISKO * self.nap - 0.9 * self.szcz - (0.8 + 0.5 * st) * kr - 2.5 * ci
+	if nr == 6 then
+		local z = 1 - (1 - clamp((e - o.WYBUCH) / 0.75, 0, 1)) ^ 3
+		cp, cl, cf0 = cp:Lerp(ZDOLU[1], z), cl:Lerp(ZDOLU[2], z), mix(cf0, ZDOLU[3] - 3 * gladko(o.GODLO, o.BANER, e), z)
+	end
+	local BA = if nr == 6 then BANER_M else BANER
+	cp, cl = cp:Lerp(BA[1], b), cl:Lerp(BA[2], b)
+	local fov = mix(cf0, BA[3], b)
 	if self.zo then
 		local w = 0.65 * gladko(0.04, 0.50, e - self.zo)
 		cp, cl = cp:Lerp(WYJSCIE[1], w), cl:Lerp(WYJSCIE[2], w)
@@ -521,39 +435,47 @@ function N:kamera()
 	local dk = dk0 + (kb - ka - dk0 + pi) % (2 * pi) - pi -- raz wybrana strona zostaje, choć kotek się obraca
 	self.dk = dk
 	local ra, rb = (a1 * V3(1, 0, 1)).Magnitude, (cp * V3(1, 0, 1)).Magnitude
-	local k, r = ka + dk * x, mix(ra, rb, xr)
+	local k, r = ka + dk * x + rad(self.okr) * (1 - b), mix(ra, rb, xr)
 	local p = V3(sin(k) * r, mix(a1.Y, cp.Y, xr), cos(k) * r)
 	local q = a2:Lerp(cl, x)
 	-- powolny oddech, a przy wybuchu i pełnej liczbie krótkie pchnięcie; drży lekko i tylko od epickich
 	p += V3(0.07 * sin(e * 0.9), 0.05 * sin(e * 1.3), 0) * x * (1 - ci * (1 - b))
 	local lup = e - BUCH -- okładka strzela
 	if lup > 0 and lup < 1 then fov += 2.2 * exp(-7 * lup) * cos(11 * lup) * min(1, lup * 30) end
+	local przechyl = rad(0.5 + 0.5 * st) * exp(-6 * (self.qk or 9)) * sin(13 * (self.qk or 9)) * (if st % 2 == 0 then 1 else -1) * (1 - ci) * (1 - b) * wolno
 	if o then
-		local moc = o.nr
+		if o.PEKA and e > o.PEKA and e < o.WYBUCH then -- pęka: obraz trzęsie się coraz mocniej
+			local w = gladko(o.PEKA, o.STAJE, e) * (1 - ci)
+			q += V3(sin(37 * e), cos(31 * e), 0) * 0.05 * w
+			przechyl += rad(1.0) * w * sin(19 * e)
+			fov -= 3 * w
+		end
 		if b > 0 then fov -= 2.6 * gladko(o.SZANSA, o.PELNA, e) * (1 - gladko(0, 0.3, e - o.PELNA)) end -- liczba rośnie, kamera powoli najeżdża
-		for _, od in { o.WYBUCH, o.PELNA } do
+		for _, od in { o.WYBUCH, o.PELNA, o.TABLICA or -9 } do
 			local w = e - od
 			if w <= 0 or w > 1.5 then continue end
-			fov -= (0.5 + 0.55 * moc) * exp(-5 * w) * cos(9 * w) * min(1, w * 30)
-			if moc >= 4 then q += V3(sin(w * 47), cos(w * 41), 0) * 0.05 * (moc - 3) * exp(-9 * w) end
+			fov -= (0.5 + 0.55 * nr) * mix(0.4, 1, wolno) * exp(-5 * w) * cos(9 * w) * min(1, w * 30)
+			if nr >= 4 then q += V3(sin(w * 47), cos(w * 41), 0) * 0.05 * (nr - 3) * exp(-9 * w) end
 		end
 	end
-	return cf * CFrame.lookAt(p, q), mix(a[3], fov, x)
+	self.kamP = cf * p
+	return cf * CFrame.lookAt(p, q) * KAT(0, 0, przechyl), mix(a[3], fov, x)
 end
 
--- wolne(p) → true, gdy w tym miejscu (układ lobby, jak p) nic nie stoi. Książka potrzebuje miejsca przed kotkiem, kamera tuż za nim.
+-- wolne(p) → true, gdy w tym miejscu (układ lobby, jak p) nic nie stoi. Książka potrzebuje miejsca przed kotkiem, kamera za nim: najlepiej na sześć studów, a gdy ciasno, tuż za plecami.
 function N.kierunek(p, kat, wolne)
-	for i = 0, 11 do
-		local k = kat + rad(30) * ((i + 1) // 2) * (if i % 2 == 0 then 1 else -1)
-		local przod, bok = V3(-sin(k), 0, -cos(k)), V3(cos(k), 0, -sin(k))
-		if wolne(p + przod * 2.4) and wolne(p + przod * 4.4) and wolne(p + przod * 3.4 + bok * 1.6) and wolne(p + przod * 3.4 - bok * 1.6) and wolne(p - przod * 2.6) then return k end
+	for _, tyl in { 6.0, 2.6 } do
+		for i = 0, 11 do
+			local k = kat + rad(30) * ((i + 1) // 2) * (if i % 2 == 0 then 1 else -1)
+			local przod, bok = V3(-sin(k), 0, -cos(k)), V3(cos(k), 0, -sin(k))
+			if wolne(p + przod * 2.4) and wolne(p + przod * 4.4) and wolne(p + przod * 3.4 + bok * 1.6) and wolne(p + przod * 3.4 - bok * 1.6) and wolne(p - przod * 2.6) and wolne(p - przod * tyl) then return k end
+		end
 	end
 	return kat
 end
 
 function N:usun()
-	self.cc:Destroy()
-	self.dom:Destroy()
+	self.ef:usun()
 	self.m:usun()
 end
 return N

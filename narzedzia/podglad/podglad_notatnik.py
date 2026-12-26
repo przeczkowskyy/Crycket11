@@ -1,7 +1,9 @@
 """Podgląd otwierania notatnika poza Studio: kotek, książka, kamera i napisy z tych samych modułów co w grze.
-python -B narzedzia/podglad/podglad_notatnik.py <folder poza repo> <notes1|notes2|notes3> <strój> <skill> czasy... [--roz SZERxWYS] [--kol n] [--kat stopnie] [--szansa n] [--odp s] [--but id] [--kamera x,y,z,x,y,z] [--ruch 0-1] [--zamknij s] [--dotyk s] [--stary] [--bez-ui] [--migot]
+python -B narzedzia/podglad/podglad_notatnik.py <folder poza repo> <notes1…notes6> <strój> <skill> czasy... [--roz SZERxWYS] [--kol n] [--kat stopnie] [--szansa n] [--odp s] [--but id] [--kamera x,y,z,x,y,z] [--ruch 0-1] [--zamknij s] [--dotyk s] [--stary] [--bez-ui] [--migot]
 czasy mogą być zakresem od:do:co, np. 0:5.1:0.3. --odp: po ilu sekundach odpowiada serwer. --dotyk: kiedy gracz dotyka ekranu, żeby przyspieszyć. --stary: skill już był, bez NEW!. --kamera: własny kadr w układzie kotka (skąd, na co).
 --migot: zamiast planszy liczy, jaka część ekranu błyska częściej niż 3 razy na sekundę (czasy co 0.03 i --roz 240x140).
+python -B narzedzia/podglad/podglad_notatnik.py --klasy <folder> [1,2,3,4,5,6] [chwile...]: plansza zbiorcza, klasy w wierszach, chwile w kolumnach (np. WYBUCH+0.1, S5+0.2, 1.5; z T: na przedzie ekran telefonu 667 × 375).
+python -B narzedzia/podglad/podglad_notatnik.py --test: bez rysowania sześć klas, zwykle, z dotykiem i powtórka z późną odpowiedzią serwera: błędy, czas do przycisków, dźwięki, ile rusza się naraz (ok. 1 min).
 Wypisuje chwile sceny (os), chwile dźwięków (DZWIEK) i ile elementów ekranu ruszało się naraz.
 Czas ujemny: chwila przed otwarciem, notatnik pod pachą (z --ruch kotek biegnie). Potrzebny node i program luau (narzedzia/bin)."""
 import json, math, os, re, subprocess, sys, time
@@ -13,7 +15,8 @@ import podglad as P
 Z = os.path.dirname(P.P)
 REPO = os.path.dirname(Z)
 GRAF = os.path.join(REPO, "assets", "processed", "Crycket11")
-BANERY = {"baner_dzwiek": "BanerMixDzwiek", "baner_klebek": "BanerMixKlebek", "baner_czas": "BanerMixCzas", "baner_zycia": "BanerMixZycia", "baner_smok": "BanerMixSmok"}
+BANERY = {"baner_dzwiek": "BanerMixDzwiek", "baner_klebek": "BanerMixKlebek", "baner_czas": "BanerMixCzas", "baner_zycia": "BanerMixZycia", "baner_smok": "BanerMixSmok",
+          "baner_lod": "BanerMixLod", "baner_grom": "BanerMixGrom", "baner_pryzmat": "BanerMixPryzmat", "baner_feniks": "BanerMixFeniks", "baner_lew": "BanerMixLew"}
 
 
 def japonska():  # znaków japońskich nie ma w czcionce gry, więc Roblox bierze zastępczą
@@ -249,7 +252,8 @@ local function kadr(t)
 	local kam, fov = CurrentCamera.CFrame, CurrentCamera.FieldOfView
 	if #wlasna == 6 then kam, fov = CK * CFrame.lookAt(v3(wlasna[1], wlasna[2], wlasna[3]), v3(wlasna[4], wlasna[5], wlasna[6])), 50 end
 	zrzut({ swiat, workspace }, t + 10, kam, fov)
-	if n and n.cc.Enabled then print(("S|%%.3f|%%.4f %%.4f %%.4f %%.4f %%.4f %%.4f"):format(t + 10, n.cc.Brightness, n.cc.Contrast, n.cc.Saturation, n.cc.TintColor.R, n.cc.TintColor.G, n.cc.TintColor.B)) end
+	local cc = n and n.ef.cc
+	if cc and cc.Enabled then print(("S|%%.3f|%%.4f %%.4f %%.4f %%.4f %%.4f %%.4f"):format(t + 10, cc.Brightness, cc.Contrast, cc.Saturation, cc.TintColor.R, cc.TintColor.G, cc.TintColor.B)) end
 	if ks.dom.Visible then zrzutUI(t + 10, ks.dom, SZER, WYS, skala, PASEK) end
 end
 local LOB = CK * CFrame.new(0, 4.2, 0) * CFrame.Angles(0, math.rad(%(orbita)s), 0) * CFrame.Angles(math.rad(-22), 0, 0) * CFrame.new(0, 0, 25)
@@ -277,6 +281,10 @@ for k = 0, 9000 do
 			ks:wynik(W, function() end)
 			local o = n.os
 			print(("odpowiedz %%.2f, beben staje %%.2f, wybuch %%.2f, znaki siadaja %%.2f, liczba pelna %%.2f, przyciski %%.2f"):format(t, o.STAJE, o.WYBUCH, o.SIADA, o.PELNA, o.GUZIKI))
+			local w = {}
+			for nazwa, v in o do if type(v) == "number" then table.insert(w, nazwa .. "=" .. ("%%.3f"):format(v)) end end
+			for nr, v in o.SZCZEBLE do table.insert(w, "S" .. nr .. "=" .. ("%%.3f"):format(v)) end
+			print("OS|" .. table.concat(w, " "))
 		end
 		if DOTYK and t >= DOTYK then
 			DOTYK = nil
@@ -310,7 +318,7 @@ def sklej(o):
     out = [open(os.path.join(TU, "rbx.luau"), encoding="utf-8").read(), open(os.path.join(TU, "rbx_ui.luau"), encoding="utf-8").read(), "local SPRAWDZ"]
     w = lambda *a: os.path.join(Z, *a)
     pl = {"Klocki": w("pojedynek", "Wspolne", "Klocki.luau"), "Cegielki": w("pojedynek", "Wspolne", "Cegielki.luau"), "Modele": w("wspolne", "Modele", "init.luau"), "DaneKota": w("pojedynek", "Ataki", o["stroj"], "DaneKota.luau"),
-          "Baza": w("klient", "Interfejs", "Baza.luau"), "Ksiega": w("klient", "Interfejs", "Ksiega.luau"), "Notatnik": w("klient", "Notatnik.luau"), "Rzeczy": w("klient", "Rzeczy.luau"),
+          "Baza": w("klient", "Interfejs", "Baza.luau"), "Ksiega": w("klient", "Interfejs", "Ksiega.luau"), "Notatnik": w("klient", "Notatnik.luau"), "NotatnikEfekty": w("klient", "NotatnikEfekty.luau"), "Godla": w("pojedynek", "Wspolne", "Godla.luau"), "Rzeczy": w("klient", "Rzeczy.luau"),
           o["notes"]: w("wspolne", "Modele", "Notatniki", o["notes"] + ".luau")}
     for n in ("Postac", "Katalog", "Wzory", "Skille", "Liczby", "Atlas"):
         pl[n] = w("wspolne", n + ".luau")
@@ -324,9 +332,11 @@ def sklej(o):
     return "\n".join(out)
 
 
+USTAW = {"szer": 960, "wys": 540, "pasek": 0, "kat": "35", "but": "", "szansa": "0", "odp": "0.35", "kamera": "", "ruch": "0", "zamknij": "nil", "dotyk": "nil", "nowy": "true", "orbita": "150", "skmin": "0.62", "dodatek": "", "bez-banera": False}
+
+
 def rob(folder, notes, stroj, skill, czasy, **op):
-    o = dict(szer=960, wys=540, pasek=0, kat="35", but="", szansa="0", odp="0.35", kamera="", ruch="0", zamknij="nil", dotyk="nil", nowy="true", orbita="150", skmin="0.62", dodatek="")
-    o["bez-banera"] = False
+    o = dict(USTAW)
     o.update(op)
     o.update(notes=notes, stroj=stroj, skill=skill, czasy=", ".join("%.3f" % c for c in czasy))
     if o["szansa"] == "0":  # taka sama liczba jak z serwera
@@ -370,6 +380,125 @@ def rob(folder, notes, stroj, skill, czasy, **op):
             x = ma.im
         im.append((c, x))
     return im
+
+
+KLASY = [("notes1", "dzwiek"), ("notes1", "klebek"), ("notes2", "czas"), ("notes4", "grom"), ("notes4", "feniks"), ("notes5", "lew")]  # po jednym skillu na klasę
+CHWILE = ["STAJE-0.12", "WYBUCH-0.12", "WYBUCH+0.08", "GODLO+0.06", "BANER-0.10", "SIADA-0.15", "PELNA+0.15", "T:GUZIKI+0.6"]  # T: ekran telefonu 667 × 375
+
+
+def chwile(notes, skill, folder, **op):  # wszystkie chwile sceny (n.os): { nazwa: sekundy }
+    p, d = os.path.join(folder, "_os.luau"), os.path.join(folder, "_os.txt")
+    o = dict(USTAW, notes=notes, stroj="zwykly", skill=skill, czasy="0.6")
+    o.update(op)
+    if o["szansa"] == "0":
+        o["szansa"] = 'require({ _mod = "Wzory" }).szansaSkilla("%s", "%s")' % (notes, skill)
+    os.makedirs(folder, exist_ok=True)
+    open(p, "w", encoding="utf-8", newline="\n").write(sklej(o))
+    b = P.luau(p, d)
+    w = re.search(r"^OS\|(.*)$", open(d, encoding="utf-8").read(), re.M)
+    if not w:
+        raise SystemExit("BLAD " + b[:3000])
+    return {k: float(v) for k, v in (x.split("=") for x in w[1].split())}
+
+
+def kiedy(k, o):  # "WYBUCH+0.1" albo "2.5" → sekunda sceny
+    m = re.fullmatch(r"([A-Za-z]\w*)?([+-]?[\d.]+)?", k)
+    return round(max(0, (o[m[1]] if m[1] else 0) + float(m[2] or 0)), 3)
+
+
+def klasy(folder, kolumny=CHWILE, ktore=range(1, 7), kol=360):  # plansza zbiorcza: klasy w wierszach, najważniejsze chwile w kolumnach
+    kh = round(kol * 540 / 960)
+    A = Image.new("RGB", (kol * len(kolumny), kh * len(ktore)))
+    for r, nr in enumerate(ktore):
+        notes, skill = KLASY[nr - 1]
+        o = chwile(notes, skill, folder)
+        for tel, roz in ((False, (960, 540)), (True, (667, 375))):
+            t = {i: kiedy(k.removeprefix("T:"), o) for i, k in enumerate(kolumny) if k.startswith("T:") == tel}
+            if not t:
+                continue
+            for c, x in rob(os.path.join(folder, "k%d" % nr), notes, "zwykly", skill, sorted(set(t.values())), cicho=True, szer=roz[0], wys=roz[1]):
+                for i, v in t.items():
+                    if v == c:
+                        y = x.resize((kol, kh), Image.LANCZOS)
+                        ImageDraw.Draw(y).text((5, kh - 13), "%s  %.2f s" % (kolumny[i], c), fill="white", stroke_width=2, stroke_fill="black")
+                        A.paste(y, (i * kol, r * kh))
+    return A
+
+
+# PRÓBA bez rysowania: co klatkę liczy części, które się ruszyły; na końcu mówi, czy wszystko się zamknęło
+TEST = """
+local BYLY, NAJS, NAJST, KONIEC = {}, 0, 0, false
+SPRAWDZ = function(t, kot, m, n)
+	local ile = 0
+	for _, d in n.ef.dom:GetChildren() do
+		if not d.Position then continue end
+		local p = d.CFrame.Position
+		local w = BYLY[d]
+		if w and (w - p).Magnitude > 1e-4 and p.Y < 2000 then ile += 1 end
+		BYLY[d] = p
+	end
+	if ile > NAJS then NAJS, NAJST = ile, t end
+	if n.koniec and not KONIEC then
+		KONIEC = true
+		n:usun()
+		print(("SWIAT|%d|%.2f"):format(NAJS, NAJST))
+		print("KONIEC")
+	end
+end
+"""
+# granice: ile sekund do przycisków (bez dotykania, odpowiedź po 0,35 s), ile elementów ekranu i części świata naraz
+DO_PRZYCISKOW, UI_NAJ, SWIAT_NAJ = (3.6, 4.4, 5.4, 6.4, 7.5, 11.8), 66, 90
+NOWE = {"waha", "cisza", "peka", "godlo", "korona", "ziemia"}
+
+
+def proba(folder, nr, **op):  # → (wiersz, lista błędów)
+    notes, skill = KLASY[nr - 1]
+    o = dict(USTAW, notes=notes, stroj="zwykly", skill=skill, czasy="22", dodatek=TEST, zamknij="14")
+    o.update(op)
+    o["szansa"] = 'require({ _mod = "Wzory" }).szansaSkilla("%s", "%s")' % (notes, skill)
+    os.makedirs(folder, exist_ok=True)
+    p, d = os.path.join(folder, "_t%d.luau" % nr), os.path.join(folder, "_t%d.txt" % nr)
+    open(p, "w", encoding="utf-8", newline="\n").write(sklej(o))
+    b = P.luau(p, d)
+    x = open(d, encoding="utf-8").read()
+    for f in (p, d):
+        os.remove(f)
+    if b:
+        return "", [b[:600]]
+    os_ = {k: float(v) for k, v in (q.split("=") for q in re.search(r"^OS\|(.*)$", x, re.M)[1].split())}
+    dzw = [l.split("|")[1:] for l in x.splitlines() if l.startswith("DZWIEK|")]
+    ui = re.search(r"RUCHOME najwiecej (\d+) .*po ([\d.]+)", x)
+    sw = re.search(r"^SWIAT\|(\d+)\|([\d.]+)", x, re.M)
+    pr = re.search(r"PRZYCISKI po ([\d.]+)", x)
+    zle = []
+    if not sw or "KONIEC" not in x:
+        zle.append("scena się nie zamknęła")
+    if not pr:
+        zle.append("nie ma przycisków")
+    if [float(q[0]) for q in dzw] != sorted(float(q[0]) for q in dzw):
+        zle.append("dźwięki nie po kolei")
+    ma = {q[1] for q in dzw}
+    ch = {"cisza", "godlo"} | ({"ziemia"} if nr > 1 else set()) | ({"waha"} if nr > 2 else set()) | ({"peka", "korona"} if nr == 6 else set())
+    if ma & NOWE != ch:
+        zle.append("dźwięki: jest %s, ma być %s" % (sorted(ma & NOWE), sorted(ch)))
+    if int(ui[1]) > UI_NAJ:
+        zle.append("ekran: %s elementów naraz (po %s s)" % (ui[1], ui[2]))
+    if sw and int(sw[1]) > SWIAT_NAJ:
+        zle.append("świat: %s części naraz (po %s s)" % (sw[1], sw[2]))
+    if op.get("odp", "0.35") == "0.35" and "dotyk" not in op and pr and float(pr[1]) > DO_PRZYCISKOW[nr - 1]:
+        zle.append("za długo: przyciski po %s s" % pr[1])
+    return "przyciski %5s s · ekran %s · świat %s" % (pr and pr[1], ui[1], sw and sw[1]), zle
+
+
+def test(folder):
+    ile = 0
+    for opis, op in (("nowy", {}), ("dotyk od początku", {"dotyk": "0.4"}), ("powtórka, serwer po 2,5 s, dotyk", {"nowy": "false", "odp": "2.5", "dotyk": "2.8"})):
+        for nr in range(1, 7):
+            w, zle = proba(folder, nr, **op)
+            ile += len(zle)
+            print("%-34s klasa %d  %s%s" % (opis, nr, w, "".join("\n    BŁĄD " + q for q in zle)), flush=True)
+    print("NOTATNIK: " + ("dobrze" if not ile else "%d błędów" % ile))
+    return ile
 
 
 def przygas(x, s):  # ColorCorrectionEffect: jasność, kontrast, nasycenie, odcień
@@ -425,6 +554,18 @@ def migot(im):  # błysk = para przeciwnych zmian jasności o co najmniej 10%, g
 
 def main():
     a = sys.argv[1:]
+    if "--test" in a:
+        import tempfile
+        with tempfile.TemporaryDirectory() as f:
+            sys.exit(1 if test(f) else 0)
+    if "--klasy" in a:
+        a.remove("--klasy")
+        ktore = [int(x) for x in a[1].split(",")] if len(a) > 1 else range(1, 7)
+        t0 = time.time()
+        A = klasy(a[0], a[2:] or CHWILE, ktore)
+        A.save(os.path.join(a[0], "klasy.jpg"), quality=90)
+        print(os.path.join(a[0], "klasy.jpg"), A.size, "%.1f s" % (time.time() - t0))
+        return
     op = {"--roz": "960x540", "--kol": "4", "--kat": "35", "--szansa": "0", "--odp": "0.35", "--but": "", "--kamera": "", "--ruch": "0", "--zamknij": "nil", "--dotyk": "nil", "--orbita": "150", "--skala": "1", "--pasek": "0", "--plik": "plansza.jpg"}
     flagi = {f: f in a for f in ("--bez-ui", "--bez-banera", "--stary", "--migot")}
     a = [x for x in a if x not in flagi]

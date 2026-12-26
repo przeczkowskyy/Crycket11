@@ -67,7 +67,10 @@ local LEZY, KONIEC_K = rad(5), rad(175) -- otwarte okładki lekko wznoszą się 
 local POD_PACHA = CF(-1.44, -0.52, -0.02) * KAT(0, rad(90), 0) * KAT(0, 0, rad(90)) -- środek zamkniętej książki w układzie tułowia
 Notes.SKALA, Notes.SZER, Notes.WYS = SKALA, 1.55 * SKALA, 2.10 * SKALA
 Notes.NIESIONA = 0.80 -- pod pachą jest trochę mniejsza
-Notes.GRUB = { notes1 = { 0.21, 0.21 }, notes2 = { 0.22, 0.20 }, notes3 = { 0.285, 0.20 } } -- jak daleko od środka kartek wystaje spód lewej i prawej okładki tam, gdzie leżą dłonie
+Notes.GRUB = { -- jak daleko od środka kartek wystaje spód lewej i prawej okładki tam, gdzie leżą dłonie
+	notes1 = { 0.21, 0.21 }, notes2 = { 0.22, 0.20 }, notes3 = { 0.285, 0.20 },
+	notes4 = { 0.22, 0.20 }, notes5 = { 0.215, 0.20 }, notes6 = { 0.23, 0.20 }, -- policzone z siatek okładek (średnia głębokość pod dłonią); po zmianie modelu policz od nowa
+}
 function Rz.notatnik(id, rodzic)
 	local d = dane("Notatniki", id)
 	if not d then return nil end
