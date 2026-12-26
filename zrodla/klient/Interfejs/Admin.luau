@@ -17,6 +17,8 @@ local A = {}
 A.__index = A
 local SZER, WYS = 240, 108 -- okno w pikselach rysunku, tak jak plecak
 local X0 = 104 -- lewy brzeg przycisków; na lewo od niego stoi ikona rzędu
+local PETY = table.clone(Katalog.PETY) -- na końcu sekretne
+for _, p in Katalog.SEKRETNE do table.insert(PETY, p) end
 local BRAMKARZE = {} -- w kolejności krain, więc nowa kraina sama tu dochodzi
 for i, s in Katalog.STREFY do BRAMKARZE[i] = { s.obrona, s.bramkarz:upper() } end
 local HINT = "P: CLOSE  ·  R: PLAY LAST AGAIN"
@@ -111,12 +113,12 @@ function A.nowy(gui, f)
 		s.wyniki[w[1]] = guzik(pokaz, X0 + 424 + 184 * (i - 1), 244, { Name = w[2], Barwa = "S", Szer = w[3], Tekst = w[2], Ikona = w[4] }, function() s:_wybierz("gol", w[1]) end)
 	end
 	B.obraz(pokaz, "lapka", { Position = UO(72, 302), ZIndex = 3 })
-	s.petT = { pet = przewijak(302, "pet", #Katalog.PETY) }
+	s.petT = { pet = przewijak(302, "pet", #PETY) }
 	-- kilkadziesiąt zwierzaków po jednym to dużo stukania: klik w nazwę przeskakuje na początek następnej krainy
 	local dalej = B.nowy("TextButton", { Name = "petKraina", Text = "", BackgroundTransparency = 1, Position = UO(X0 + 76, 272), Size = UO(264, 60), ZIndex = 4 }, pokaz)
 	dalej.Activated:Connect(function()
-		local i, tu = s.pet, Katalog.PETY[s.pet].strefa
-		repeat i = i % #Katalog.PETY + 1 until Katalog.PETY[i].strefa ~= tu
+		local i, tu = s.pet, PETY[s.pet].strefa
+		repeat i = i % #PETY + 1 until PETY[i].strefa ~= tu
 		s:_wybierz("pet", i)
 	end)
 	for i, w in { { "rozmiar", "ROZMIARY", 44 }, { "wariant", "WARIANTY", 50 } } do -- każde kliknięcie daje następny
@@ -148,7 +150,7 @@ function A:_zakladka(z)
 	end
 end
 function A:_pet()
-	return { id = Katalog.PETY[self.pet].id, wariant = Katalog.WARIANTY[self.wariant].id, rozmiar = Katalog.ROZMIARY[self.rozmiar].id }
+	return { id = PETY[self.pet].id, wariant = Katalog.WARIANTY[self.wariant].id, rozmiar = Katalog.ROZMIARY[self.rozmiar].id }
 end
 function A:_powiedz(tekst, kolor)
 	self.uwaga.Text, self.uwaga.TextColor3 = tekst, kolor or B.CZERWIEN
@@ -160,7 +162,8 @@ end
 function A:_odswiez()
 	for id, g in self.skille do B.dajObraz(g, if id == self.atak then "slotG" else "slot") end
 	for w, g in self.wyniki do B.dajObraz(g, if w == self.gol then "guzZ" else "guzS") end
-	local p, r, w = Katalog.PETY[self.pet], Katalog.ROZMIARY[self.rozmiar], Katalog.WARIANTY[self.wariant]
+	local p, r, w = PETY[self.pet], Katalog.ROZMIARY[self.rozmiar], Katalog.WARIANTY[self.wariant]
+	if p.tajny then r, w = Katalog.wg.ROZMIARY[p.rozmiar], Katalog.WARIANTY[1] end -- sekretny ma jedną postać
 	self.skillT.Text, self.obronaT.Text = Katalog.wg.SKILLE[self.atak].nazwa:upper(), BRAMKARZE[self.obrona][2]
 	local kafel = BRAMKARZE[self.obrona][1]:gsub("^%l", string.upper)
 	B.dajObraz(self.obronaI, if B.rozmiar("Obrona" .. kafel) then "Obrona" .. kafel else "rekawica", true)
@@ -169,7 +172,7 @@ function A:_odswiez()
 	self.petT.wariant.Text = if w.nazwa == "" then "NO VARIANT" else w.nazwa
 	local klasa = Wzory.klasa(p.id, w.id, r.id)
 	for _, x in Katalog.RZADKOSCI do
-		if x.nr == klasa then self.szansaT.Text, self.szansaT.TextColor3 = Wzory.napisSzansy(Wzory.szansa(p.id, w.id, r.id)):upper() .. " · " .. x.nazwa, x.kolor:Lerp(B.BIEL, 0.3) end
+		if x.nr == klasa then self.szansaT.Text, self.szansaT.TextColor3 = Wzory.napisPeta(p.id, w.id, r.id):upper() .. " · " .. x.nazwa, x.kolor:Lerp(B.BIEL, 0.3) end
 	end
 end
 function A:_proba(x)

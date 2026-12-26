@@ -4,6 +4,14 @@ tags: [produkcja]
 ---
 # Zadania
 
+## Teraz: trzy sekretne zwierzaki ([[Polecenie Pawła – trzy sekretne zwierzaki 26.12.2026]])
+- [x] Losowanie w każdej krainie, zarobek, zapis, plecak, panel ADMIN, DETAILS ✅ 2026-12-26
+- [x] Modele i ikony: Void Axolotl, Cosmic Capybara, Eclipse Dragon ✅ 2026-12-26
+- [x] Własny popis każdego w kapsule ✅ 2026-12-26
+- [x] Próba w Studio ✅ 2026-12-26
+- [ ] Obejrzenie przez Pawła
+- [ ] Odsłuch scen przez człowieka, próba na prawdziwym telefonie
+
 ## Teraz: trzy krainy i dziesięć strzałów ([[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]])
 Podział pracy: [[Umowa agentów]], „Piąta runda”.
 - [x] Arkusze wzorów i szkielet z plikami zastępczymi ✅ 2026-12-26

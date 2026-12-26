@@ -208,7 +208,7 @@ O.WAR, O.KLASY = WAR, KLASY
 -- rzecz: { id, ikona, barwa, stat, zal, odcien (barwa obrazka), war (ramka wariantu), korona (znak wielkości) } i to, czego potrzebuje opis: k, n, b, p, ile, z
 local function klasaPeta(p) -- zwierzak z kuli za Robux (pole `kula`) nie ma strefy ani „1 in N”: klasa to jego rzadkość z oferty
 	local d = Katalog.wg.PETY[p.id]
-	return if d.kula then Katalog.RZADKOSCI[d.rzadkosc].nr else Wzory.klasa(p.id, p.wariant, p.rozmiar)
+	return if d.procent then Katalog.RZADKOSCI[d.rzadkosc].nr else Wzory.klasa(p.id, p.wariant, p.rozmiar)
 end
 local function krotko(n) -- na kafelku mieszczą się trzy duże cyfry, bez plusa: 5.625M → 5.6M, 10.95K → 10K
 	local c, d, l = skrot(n):match("^(%d+)%.?(%d*)(%a*)$")
@@ -436,15 +436,15 @@ end
 function OPIS.pety(s, w)
 	local p = w.p
 	local d = dodatek(p)
-	local kula = Katalog.wg.PETY[p.id].kula
-	if kula then -- kupiony: zamiast wariantu rzadkość, zamiast „1 in N” skąd jest
+	local kula, tajny = Katalog.wg.PETY[p.id].kula, Katalog.wg.PETY[p.id].tajny
+	if kula or tajny then -- zamiast wariantu rzadkość; kupiony zamiast „1 in N” ma, skąd jest
 		local rz = Katalog.RZADKOSCI[Katalog.wg.PETY[p.id].rzadkosc]
 		s:_glowa(Katalog.wg.PETY[p.id].nazwa:upper(), nil, rz.nazwa, rz.kolor:Lerp(B.BIEL, 0.25))
 	else
 		s:_glowa(Katalog.wg.PETY[p.id].nazwa:upper(), nil, if d ~= "" then d else nil, if p.wariant == "zwykly" then B.ZLOTO else WAR[p.wariant]:Lerp(B.BIEL, 0.25))
 	end
 	s:_kafel(w, 62, 112)
-	s:_wiersze(214, 94, 36, 194, { { nil, "+" .. skrot(p.dochod) .. "/s", B.ZIELEN }, { nil, if kula then "ROYAL ORB" else Wzory.napisSzansy(Wzory.szansa(p.id, p.wariant, p.rozmiar)):upper(), B.ZLOTO } })
+	s:_wiersze(214, 94, 36, 194, { { nil, "+" .. skrot(p.dochod) .. "/s", B.ZIELEN }, { nil, if kula then "ROYAL ORB" else Wzory.napisPeta(p.id, p.wariant, p.rozmiar):upper() .. (if tajny then " CHANCE" else ""), B.ZLOTO } })
 	s:_guzik({ Name = "Guzik", Tekst = if w.z then "TAKE OUT" else "TO PEN", Barwa = if w.z then "Z" else "G" }, SR, 192, function() return s.f.akcja("zagroda", if w.z then "zdejmij" else "wstaw", p.uid) end)
 	local pewny = -9 -- epicki i lepszy zwierzak oraz każdy z kuli idzie dopiero po drugim stuknięciu, bo palec łatwo zjeżdża tu z TO PEN
 	local b = s:_guzik({ Name = "Sprzedaj", Tekst = "SELL", Barwa = "O" }, SR, 256, function()

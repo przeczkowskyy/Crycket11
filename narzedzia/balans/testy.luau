@@ -11,9 +11,14 @@ local function rowne(a, b, co) spr(a == b, co, "jest", a, "miało być", b) end
 local function blisko(a, b, co) spr(math.abs(a - b) <= 1e-9 * math.max(1, math.abs(b)), co, a, b) end
 
 ---------------------------------------------------------------- losowanie: ile wypadło kontra teoria (do 4,5 odchylenia)
-local function zgodne(ile, p, n, co)
+local function zgodne(ile, p, n, co) -- + 4: przy kilku oczekiwanych sztukach rozkład jest skośny, a sprawdzanych jest ponad dwa tysiące takich rzadkich zestawów
 	local odch = math.sqrt(n * p * (1 - p))
-	spr(math.abs(ile - n * p) <= 4.5 * odch + 1, co, "wypadło", ile, "oczekiwane", n * p)
+	spr(math.abs(ile - n * p) <= 4.5 * odch + 4, co, "wypadło", ile, "oczekiwane", n * p)
+end
+local function zwykle(strefa, S) -- szanse zwykłych zwierzaków krainy, gdy nie wypadł sekretny (te mają własny test niżej)
+	local w = {}
+	for _, z in W.szanseStrefy(strefa, S) do if not K.wg.PETY[z.id].tajny then table.insert(w, { id = z.id, p = z.p / (1 - W.TAJNE) }) end end
+	return w
 end
 local N = 100000
 print("strefa / szczęście: wypadło w " .. N .. " losowaniach | teoria")
@@ -23,6 +28,7 @@ for _, p in { { "trawa", 1 }, { "trawa", 3 }, { "pustynia", 18 }, { "candy", 120
 	local ile, war, roz, razem = {}, {}, {}, {}
 	for _ = 1, N do
 		local z = W.losujZwierzaka(strefa, S, los)
+		while K.wg.PETY[z.id].tajny do z = W.losujZwierzaka(strefa, S, los) end
 		ile[z.id] = (ile[z.id] or 0) + 1
 		war[z.wariant] = (war[z.wariant] or 0) + 1
 		roz[z.rozmiar] = (roz[z.rozmiar] or 0) + 1
@@ -30,7 +36,7 @@ for _, p in { { "trawa", 1 }, { "trawa", 3 }, { "pustynia", 18 }, { "candy", 120
 		razem[k] = (razem[k] or 0) + 1
 	end
 	local suma, brzW, brzR, opis = 0, {}, {}, {}
-	for _, z in W.szanseStrefy(strefa, S) do
+	for _, z in zwykle(strefa, S) do
 		zgodne(ile[z.id] or 0, z.p, N, strefa .. " x" .. S .. " " .. z.id)
 		table.insert(opis, string.format("%s %.3f%% | %.3f%%", z.id, (ile[z.id] or 0) / N * 100, z.p * 100))
 		for _, w in K.WARIANTY do
@@ -127,12 +133,66 @@ for _, p in K.PETY do for _, w in K.WARIANTY do for _, r in K.ROZMIARY do for _,
 end end end end
 for n, napis in { [0] = "1 in ?", [1] = "1 in ?", [1.4] = "1 in ?", [1.6] = "1 in 2", [2.2] = "1 in 2", [2.5] = "1 in 3", [9.4] = "1 in 9", [37] = "1 in 37", [9999] = "1 in 9999", [10000] = "1 in 10K", [12345] = "1 in 12K", [1234567] = "1 in 1235K", [9999600] = "1 in 10M", [84990000] = "1 in 85M", [1e15] = "1 in 1000T", [1.2e16] = "1 in 12Qa", [1e19] = "1 in 10Qi" } do rowne(W.napisSzansy(n), napis, "napis") end
 
+-- SEKRETNE: stała szansa w każdej krainie, zarobek od rekordu gracza, jedna postać, nic nie ginie
+do
+	spr(#K.SEKRETNE == 3, "trzy sekretne")
+	local poprz = 1
+	for _, p in K.SEKRETNE do
+		spr(p.procent < poprz and p.tajny and p.rzadkosc == "secret" and K.wg.ROZMIARY[p.rozmiar] ~= nil and p.strefa == nil and K.wg.PETY[p.id] == p, "wpis sekretnego", p.id)
+		poprz = p.procent
+		rowne(W.klasa(p.id, "zwykly", p.rozmiar), 8, "klasa SECRET") rowne(W.napisPeta(p.id, "zwykly", p.rozmiar), p.procent .. "%", "napis szansy")
+		rowne(W.dochod(p.id, "zwykly", p.rozmiar, 1e6), 1e6 * p.razy, "zarobek od rekordu") spr(W.dochod(p.id) >= p.razy, "zarobek bez rekordu")
+	end
+	rowne(W.napisPeta("krolik", "gold", "big"), W.napisSzansy(W.szansa("krolik", "gold", "big")), "zwykły ma „1 in N”")
+	local function rzuty(x) local i = 0 return { NextNumber = function() i += 1 return if i == 4 then x else 0.5 end } end
+	for _, q in { { 0, "zacmienie" }, { 0.0000099, "zacmienie" }, { 0.0000101, "kapibara" }, { 0.0000499, "kapibara" }, { 0.0000501, "aksolotl" }, { 0.0001499, "aksolotl" }, { 0.0001501, nil }, { 0.9999, nil } } do
+		for _, s in K.STREFY do for _, S in { 1, 50000 } do
+			local z = W.losujZwierzaka(s.id, S, rzuty(q[1]), 1000)
+			if q[2] then spr(z.id == q[2] and z.strefa == s.id and z.wariant == "zwykly" and z.rozmiar == K.wg.PETY[z.id].rozmiar and z.dochod == 1000 * K.wg.PETY[z.id].razy and z.szansa == math.floor(100 / K.wg.PETY[z.id].procent + 0.5), "sekretny z krainy " .. s.id, q[1], z.id)
+			else spr(K.wg.PETY[z.id].strefa == s.id, "zwykły z krainy " .. s.id, z.id) end
+		end end
+	end
+	local los, ile, M = losowe(77), {}, 450000
+	for i = 1, M do
+		local z = W.losujZwierzaka(K.STREFY[i % #K.STREFY + 1].id, 1 + i % 5000, los)
+		if K.wg.PETY[z.id].tajny then ile[z.id] = (ile[z.id] or 0) + 1 end
+	end
+	for _, p in K.SEKRETNE do zgodne(ile[p.id] or 0, p.procent / 100, M, "sekretny " .. p.id) end
+	for _, s in K.STREFY do
+		local suma, taj = 0, 0
+		for _, x in W.szanseStrefy(s.id, 777) do suma += x.p if K.wg.PETY[x.id].tajny then taj += x.p end end
+		spr(math.abs(suma - 1) < 1e-9 and math.abs(taj - W.TAJNE) < 1e-12, "szanse z sekretnymi razem 1", s.id, suma)
+	end
+	-- prawdziwy gol, zapis i sprzedaż
+	local g = Stan.nowy(losowe(5))
+	g.proby = true
+	Stan.ustaw(g, "sila", 1e9)
+	Stan.dodajZwierzaka(g, "lis", "gold", "normal")
+	local rekord = g.stan.najlepszy
+	Akcje.wykonaj(g, 0, "strefa", "candy")
+	local ok = Akcje.wykonaj(g, 1, "proba", { wymusPet = { "zacmienie", "ruby", "infinite" } })
+	local dobrze, x = Akcje.wykonaj(g, 60, "strzal", 5)
+	spr(ok and dobrze and x.gol and x.pet.id == "zacmienie" and x.pet.wariant == "zwykly" and x.pet.rozmiar == "huge" and x.pet.strefa == "candy" and x.pet.nowy and x.pet.dochod == 40 * rekord, "gol z sekretnym", x.pet and x.pet.dochod, rekord)
+	rowne(g.stan.najlepszy, rekord, "sekretny nie podnosi rekordu")
+	Stan.dodajZwierzaka(g, "jelen", "gold", "big")
+	local h = Stan.wczytaj(Stan.doZapisu(g), losowe(6))
+	for _, s in { g, h } do
+		local p
+		for _, y in s.stan.zagroda do if y.id == "zacmienie" then p = y end end
+		spr(p and p.dochod == 40 * s.stan.najlepszy and s.stan.najlepszy > rekord and p.rozmiar == "huge" and s.stan.odkryte.zacmienie, "zarobek rośnie z rekordem, także po wczytaniu")
+	end
+	for _ = 1, K.PLECAK + K.MIEJSCA_MAKS + 5 do Stan.dodajZwierzaka(g, "sfinks", "ruby", "huge") end
+	local jest = 0
+	for _, pole in { "zagroda", "plecak" } do for _, y in g.stan[pole] do if y.id == "zacmienie" then jest += 1 end end end
+	rowne(jest, 1, "pełny plecak nie sprzedaje sekretnego")
+end
+
 -- wariant i wielkość: im większe szczęście, tym lepiej, bez skoku na progu K.LOSOWANIE.od i bez przesady w dalekich krainach
 do
 	local od = K.LOSOWANIE.od
 	local function co(S, wariant, rozmiar) -- szansa na co najmniej taki wariant albo wielkość
 		local s = 0
-		for _, z in W.szanseStrefy("kosmos", S) do for i, w in K.WARIANTY do for j, r in K.ROZMIARY do if (wariant and i >= wariant) or (rozmiar and j >= rozmiar) then s += W.prawdopodobienstwo(z.id, w.id, r.id, S) end end end end
+		for _, z in zwykle("kosmos", S) do for i, w in K.WARIANTY do for j, r in K.ROZMIARY do if (wariant and i >= wariant) or (rozmiar and j >= rozmiar) then s += W.prawdopodobienstwo(z.id, w.id, r.id, S) end end end end
 		return s
 	end
 	for _, x in { { 6, nil }, { 5, nil }, { 4, nil }, { 3, nil }, { nil, 8 }, { nil, 7 }, { nil, 6 }, { nil, 5 }, { nil, 4 } } do
@@ -158,12 +218,12 @@ do
 			local stare = bez(K[gr], x[1], math.min(S, od) ^ x[2] * math.max(1, S / od) ^ K.LOSOWANIE.dalej)
 			for i = 1, x[1] do
 				local suma = 0
-				for _, z in W.szanseStrefy("kosmos", S) do for _, y in K[if gr == "WARIANTY" then "ROZMIARY" else "WARIANTY"] do suma += if gr == "WARIANTY" then W.prawdopodobienstwo(z.id, K[gr][i].id, y.id, S) else W.prawdopodobienstwo(z.id, y.id, K[gr][i].id, S) end end
+				for _, z in zwykle("kosmos", S) do for _, y in K[if gr == "WARIANTY" then "ROZMIARY" else "WARIANTY"] do suma += if gr == "WARIANTY" then W.prawdopodobienstwo(z.id, K[gr][i].id, y.id, S) else W.prawdopodobienstwo(z.id, y.id, K[gr][i].id, S) end end
 				if stare[i] > 0 then spr(math.abs(suma / stare[i] - 1) < 0.005, "stara szansa bez zmian: " .. K[gr][i].id .. " ×" .. S, suma, stare[i]) end
 			end
 		end
 	end
-	for _, z in W.szanseStrefy("trawa", 1) do for i, a in bez(K.WARIANTY, 4, 1) do for j, b in bez(K.ROZMIARY, 5, 1) do -- napis na dotychczasowych zwierzakach
+	for _, z in zwykle("trawa", 1) do for i, a in bez(K.WARIANTY, 4, 1) do for j, b in bez(K.ROZMIARY, 5, 1) do -- napis na dotychczasowych zwierzakach
 		local n = W.szansa(z.id, K.WARIANTY[i].id, K.ROZMIARY[j].id)
 		spr(math.abs(n - 1 / (z.p * a * b)) <= 0.51 + 0.001 * n, "stare „1 in N” bez zmian", z.id, K.WARIANTY[i].id, K.ROZMIARY[j].id, n)
 	end end end
@@ -290,7 +350,7 @@ for _, x in { { "trawa", "zwykly", "czas", 1200, 100 }, { "pustynia", "dzwiek", 
 	local w = {}
 	for i = 2, 3 do
 		local S, k5, k6 = W.szczescie(x[1], x[i]), 0, 0
-		for _, z in W.szanseStrefy(x[1], S) do for _, a in K.WARIANTY do for _, r in K.ROZMIARY do
+		for _, z in zwykle(x[1], S) do for _, a in K.WARIANTY do for _, r in K.ROZMIARY do
 			local q, k = W.prawdopodobienstwo(z.id, a.id, r.id, S), W.klasa(z.id, a.id, r.id)
 			if k == 5 then k5 += q elseif k == 6 then k6 += q end
 		end end end
@@ -305,7 +365,7 @@ do
 	rowne(W.klasaSzansy("trawa", math.huge), 8, "najwyższa klasa to 8") rowne(W.klasaSzansy("trawa", 1), 1, "najniższa to 1")
 	local function razNa(strefa, skill)
 		local S, k = W.szczescie(strefa, skill), { 0, 0, 0, 0, 0, 0, 0, 0 }
-		for _, z in W.szanseStrefy(strefa, S) do for _, a in K.WARIANTY do for _, r in K.ROZMIARY do
+		for _, z in zwykle(strefa, S) do for _, a in K.WARIANTY do for _, r in K.ROZMIARY do
 			local nr = W.klasa(z.id, a.id, r.id)
 			k[nr] += W.prawdopodobienstwo(z.id, a.id, r.id, S)
 		end end end
@@ -332,7 +392,7 @@ end
 -- zwykły zwierzak krainy wypada także graczowi, który ma skill typowy dla tego miejsca i strzela przy pełnym wskaźniku: raz na kilka–kilkanaście goli
 for strefa, x in { pustynia = { "czas", "jez" }, candy = { "zycia", "mis" }, ocean = { "smok", "krab" }, wulkan = { "pryzmat", "salamandra" }, kosmos = { "pryzmat", "ufoludek" }, lodowiec = { "wir", "mors" }, miasto = { "pixel", "mysz" }, olimp = { "mech", "golab" } } do
 	local p = 0
-	for _, z in W.szanseStrefy(strefa, W.szczescie(strefa, x[1])) do if z.id == x[2] then p = z.p end end
+	for _, z in zwykle(strefa, W.szczescie(strefa, x[1])) do if z.id == x[2] then p = z.p end end
 	spr(p > 1 / 30 and p < 1 / 2, "common wypada przy pełnym szczęściu: " .. x[2] .. " z " .. x[1], p)
 end
 -- BIG uncommon jest niebieski: po to epic musi być od niego dość rzadszy

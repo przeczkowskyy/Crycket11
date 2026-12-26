@@ -82,6 +82,7 @@ function P.boisko(st, strefa, u, ma, dotyk, pad) -- u 0–1: ile szczęścia ju�
 	if not ma and u < 0.05 and pokonana(st, strefa.id) and zakup(st) then return "NEW STUFF IN THE SHOP! " .. (if dotyk then "TAP THE HOUSE" elseif pad then "PRESS B" else "PRESS H") end
 	if not ma then return "GET THE BALL!" end
 	if u < 0.05 then return "RUN WITH THE BALL TO GROW YOUR LUCK" end
+	if u < 0.999 and st.gole % 4 == 3 then return "ANY CAPSULE CAN HIDE A SECRET PET!" end -- co czwarty bieg
 	if u < 0.999 then return "MORE LUCK = RARER PETS. KEEP RUNNING!" end
 	return if dotyk then "MAX LUCK! TAP SHOOT!" elseif pad then "MAX LUCK! PRESS X TO SHOOT!" else "MAX LUCK! PRESS E TO SHOOT!"
 end

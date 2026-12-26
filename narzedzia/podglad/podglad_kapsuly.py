@@ -2,7 +2,7 @@
 a kamera rusza tam, gdzie kończy ją skill. Na kadrach są czarne pasy, napis losowania (przybliżenie tego, co rysuje Interfejs/Pokaz) i przygaszenie krainy (ColorCorrection).
 Pod planszą wypisuje oś czasu sceny i najgorętszą chwilę: ile części i trójkątów ma wtedy sama scena, bez boiska i bramkarza.
 python -B narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 30] [--bram 1] [--panel 0] [--roz 480x270] [--kol n] [--podpis 1] [--popis 1]
-    jeden wiersz planszy na zwierzaka; bram 0: scena bez bramkarza; panel 1: kamera rusza zza kotka na środku boiska, jak z panelu admina; popis 1: tylko własny ruch zwierzaka na końcu sceny (bez --od i --do)
+    jeden wiersz planszy na zwierzaka; sekretne (aksolotl, kapibara, zacmienie) nie mają krainy: kapsuła jest ze <strefa>, wariant i wielkość podstawiają się same; bram 0: scena bez bramkarza; panel 1: kamera rusza zza kotka na środku boiska, jak z panelu admina; popis 1: tylko własny ruch zwierzaka na końcu sceny (bez --od i --do)
 python -B narzedzia/podglad/podglad_kapsuly.py --test <folder poza repo> [sceny|pozne|klasy|popisy|poczatek|kadry|zagrody] [kadry i popisy: strefy po przecinku; sceny i klasy: numer części, na przykład 1/4]
 python -B narzedzia/podglad/podglad_kapsuly.py --po-golu <folder poza repo> <obrona> [strzał] [x,z gracza]   gdzie po golu są piłka, bramkarz i kamera: gotowy wiersz do K (niżej) i PO_GOLU (test_kapsuly.luau)
 Potrzebny node i program luau (narzedzia/bin)."""
@@ -114,15 +114,17 @@ local pilka = %(panel)s ~= 1 and BR * CFrame.new(K[1]) or nil
 br:ustaw(BR * CFrame.new(if %(panel)s == 1 then Vector3.new(0, 0, 1.4) else K[2]) * CFrame.Angles(0, math.pi, 0), { t = 1, dt = 0.1, smutek = if %(panel)s == 1 then 0 else 1 })
 local nr = 0
 for _, w in { %(kto)s } do
-	local wyn = { id = w[1], wariant = w[2], rozmiar = w[3], szansa = Wzory.szansa(w[1], w[2], w[3]) }
+	local dp = Katalog.wg.PETY[w[1]]
+	if dp.tajny then w[2], w[3] = "zwykly", dp.rozmiar end -- sekretny: zawsze bez wariantu i w swojej wielkości, kapsuła z krainy podanej w poleceniu
+	local wyn = { id = w[1], wariant = w[2], rozmiar = w[3], szansa = Wzory.szansa(w[1], w[2], w[3]), strefa = "%(strefa)s" }
 	local nap, kl_ = "", 0
 	local rzad = if w[2] ~= "zwykly" or w[3] ~= "normal" then "? ? ? " .. string.upper(w[1]) else string.upper(w[1])
 	local wielkosc, liczba = "", ""
 	local o = Otw.graj({ wynik = wyn, pilka = pilka, bramkarz = if %(bram)s == 1 then { kot = br, od = L.pozy(br), t = 3 } else nil, kamera = kam0, powrot = function() return za, 50 end, napis = function(co, d)
 		local szansa = if d and d.szansa then Wzory.napisSzansy(d.szansa):upper() else ""
 		if co == "tasma" then nap, kl_ = szansa, d.klasa elseif co == "licznik" then nap = szansa elseif co == "wynik" then
-			liczba, kl_ = szansa, Wzory.klasa(w[1], w[2], w[3])
-			nap = szansa .. "~" .. rzad .. "~+ PAWS / SEC"
+			liczba, kl_ = Wzory.napisPeta(w[1], w[2], w[3]):upper() .. (if dp.tajny then " CHANCE" else ""), Wzory.klasa(w[1], w[2], w[3])
+			nap = liczba .. "~" .. rzad .. "~+ PAWS / SEC"
 		elseif co == "rozmiar" then
 			wielkosc = string.upper(d.id)
 			nap = wielkosc .. "!~" .. wielkosc .. " " .. string.upper(w[1]) .. "~+ PAWS / SEC"

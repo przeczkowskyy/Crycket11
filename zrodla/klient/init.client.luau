@@ -583,7 +583,7 @@ local function otworzKapsule(pet, pilka) -- pet: wynik z serwera albo z panelu a
 		bramkarz = bramkarz and { kot = bramkarz, od = zanik and zanik.bramkarz or L.pozy(bramkarz), t = g.t + 3 * g.nr } or nil,
 		powrot = function() return Kamera.za(BC * g.p, g.kat), Kamera.FOV end,
 		napis = function(co, dane)
-			pokaz:kapsula(co, dane, Katalog.wg.PETY[pet.id].strefa)
+			pokaz:kapsula(co, dane, Wzory.kraina(pet))
 			if co == "wynik" or (co == "tasma" and not otw.szybko) then Dzwiek.kapsula(co, klasa, dane.nr and dane.nr / dane.ile) end
 		end,
 	})
@@ -696,8 +696,11 @@ local function naPokaz(nr) -- kotek z piłką przed bramką tego pasa; pasy zas�
 	kotwicz()
 	Kamera.postaw(Swiat.pas(nr) * g.p, 0)
 end
-local function petPokazu(p)
-	return p and { id = p.id, wariant = p.wariant, rozmiar = p.rozmiar, szansa = Wzory.szansa(p.id, p.wariant, p.rozmiar), dochod = Wzory.dochod(p.id, p.wariant, p.rozmiar), nowy = false } or nil
+local function petPokazu(p, strefa) -- strefa: gdzie pokazać sekretnego, bo nie ma swojej krainy
+	if not p then return nil end
+	local x = Katalog.wg.PETY[p.id]
+	local wariant, rozmiar = if x.tajny then "zwykly" else p.wariant, if x.tajny then x.rozmiar else p.rozmiar
+	return { id = p.id, wariant = wariant, rozmiar = rozmiar, szansa = Wzory.szansa(p.id, wariant, rozmiar), dochod = Wzory.dochod(p.id, wariant, rozmiar, st.najlepszy), nowy = false, strefa = x.strefa or strefa }
 end
 local Pokazy = {}
 function Pokazy.strzal(x)
@@ -706,10 +709,10 @@ function Pokazy.strzal(x)
 	for i, s in Katalog.STREFY do if s.obrona == x.obrona then nr = i end end
 	return podZaslona(Skille.A[x.atak], Katalog.wg.SKILLE[x.atak].nazwa:upper(), function()
 		naPokaz(nr)
-		proba = { atak = x.atak, obrona = x.obrona, gol = x.gol, pet = petPokazu(x.pet) }
+		proba = { atak = x.atak, obrona = x.obrona, gol = x.gol, pet = petPokazu(x.pet, Katalog.STREFY[nr].id) }
 		czeka = true -- strzał padnie sam, gdy pasy odjadą; do tej chwili obrońcy nie zabiorą piłki
 		ubierz(kot("Ataki", x.atak))
-		if x.pet then Otwieranie.przygotuj(Katalog.wg.PETY[x.pet.id].strefa) end
+		if x.pet then Otwieranie.przygotuj(Wzory.kraina(proba.pet)) end
 		local od = os.clock()
 		while not (gotowa and gotowa.klucz == klucz()) and os.clock() - od < 25 do task.wait() end
 		if gotowa and gotowa.klucz == klucz() then return end
@@ -719,14 +722,14 @@ function Pokazy.strzal(x)
 end
 function Pokazy.kapsula(p)
 	if not wolnyDoPokazu() then return false, "WAIT A SECOND, THE WORLD IS STILL LOADING" end
-	local strefa = Katalog.wg.STREFY[Katalog.wg.PETY[p.id].strefa]
+	local strefa = Katalog.wg.STREFY[Katalog.wg.PETY[p.id].strefa] or g.strefa or Katalog.STREFY[1] -- sekretny: kraina, na której gracz stoi
 	return podZaslona(Skille.STREFY[strefa.id], Katalog.wg.PETY[p.id].nazwa:upper(), function()
 		naPokaz(strefa.nr)
 		Otwieranie.przygotuj(strefa.id)
 		obroncy:pokaz(false)
 		hud:bramkarze(nil)
 		Kamera.scena()
-		g.odp = { gol = true, pet = petPokazu(p) }
+		g.odp = { gol = true, pet = petPokazu(p, strefa.id) }
 		otworzKapsule(g.odp.pet)
 	end)
 end
@@ -1228,10 +1231,13 @@ local function otwieraj(dt)
 		if d[2] == "awans" or d[2] == "mrok" then pokaz:awans(d[3]) end
 	end
 	if ch then pokaz:dodatek(jest >= ch.dodatek) end -- wielkości i wariantu napis nie zdradza przed sceną
-	if ch and jest >= ch.powrot then pokazKotka() end -- jest wtedy za kamerą
 	pokaz:kino(otw:kino())
 	kamera.CameraType = Enum.CameraType.Scriptable
 	kamera.CFrame, kamera.FieldOfView = otw:kamera()
+	if ch and jest >= ch.powrot then -- kotek wraca, gdy kamera minie go w drodze za jego plecy; tuż przed nią zasłoniłby zwierzaka
+		local q = kamera.CFrame:PointToObjectSpace(BC * g.p + 2.5 * Y)
+		if q.Z < -9 or jest >= ch.koniec - 0.05 then pokazKotka() end
+	end
 end
 
 ---------------------------------------------------------------- start
@@ -1368,7 +1374,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 		local q = scena:split("|")
 		local ok
 		local zna = if q[1] == "kapsula" then Katalog.wg.PETY[q[2]] else Skille.A[if q[1] == "notatnik" then q[2] else q[1]]
-		if not zna or q[1] == "kapsula" and not zna.strefa then -- zwierzak z kuli za Robux nie ma krainy ani kapsuły
+		if not zna or q[1] == "kapsula" and zna.kula then -- zwierzak z kuli za Robux nie ma krainy ani kapsuły
 			ok = true -- zła nazwa: jedno ostrzeżenie zamiast błędu w każdej klatce
 			warn("Pokaz: nie ma takiej nazwy: " .. scena)
 		elseif q[1] == "kapsula" then ok = Pokazy.kapsula({ id = q[2], wariant = q[3], rozmiar = q[4] })

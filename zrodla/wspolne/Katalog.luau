@@ -180,6 +180,14 @@ K.PETY = {
 	{ id = "hydra", nazwa = "Baby Hydra", strefa = "olimp", rzadkosc = "legendary", szansa = 960000, dochod = 7e11 },
 	{ id = "kirin", nazwa = "Celestial Kirin", strefa = "olimp", rzadkosc = "mythic", szansa = 28000000, dochod = 1.2e13 },
 }
+-- SEKRETNE: wypadają z kapsuły KAŻDEJ krainy zamiast zwykłego zwierzaka. procent: stała szansa na gol; szczęście, skill i 2X LUCK jej nie zmieniają, więc nowy gracz na łące ma taką samą jak weteran.
+-- razy: zarobek = razy × zarobek najlepszego zwykłego zwierzaka gracza (st.najlepszy, najmniej Oferta.PODLOGA), jak u zwierzaków z kuli: nie starzeje się i nie psuje początku gry.
+-- Nie mają krainy, `szansa` ani `dochod`; zawsze klasa SECRET, bez wariantu, w jednej wielkości (rozmiar). Razem raz na ok. 6700 goli.
+K.SEKRETNE = {
+	{ id = "aksolotl", nazwa = "Void Axolotl", rzadkosc = "secret", procent = 0.01, razy = 8, rozmiar = "huge", tajny = true },
+	{ id = "kapibara", nazwa = "Cosmic Capybara", rzadkosc = "secret", procent = 0.004, razy = 15, rozmiar = "huge", tajny = true },
+	{ id = "zacmienie", nazwa = "Eclipse Dragon", rzadkosc = "secret", procent = 0.001, razy = 40, rozmiar = "huge", tajny = true },
+}
 -- kolejność od najzwyklejszego; szansa „1 in N”, mnoznik dochodu
 K.WARIANTY = {
 	{ id = "zwykly", nazwa = "", szansa = 1, mnoznik = 1 },
@@ -236,4 +244,5 @@ for _, n in { "BUTY", "BRAMKI", "SKILLE", "NOTATNIKI", "STREFY", "PETY", "WARIAN
 	end
 	K.wg[n] = w
 end
+for _, p in K.SEKRETNE do K.wg.PETY[p.id] = p end -- po id znajduje się je jak każdego innego; na liście K.PETY ich nie ma, bo tam każdy ma krainę
 return K

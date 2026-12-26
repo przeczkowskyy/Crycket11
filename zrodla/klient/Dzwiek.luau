@@ -656,7 +656,7 @@ local POCZATEK = { -- bramkarz i piłka, zanim zacznie się kapsuła: { co, sił
 	ladowanie = { { "kop", 2.2, 0.95 }, { "krok", 1.6, 0.7, 0, 0.14 } },
 }
 -- popisy zwierzaków: nazwa gestu z tabeli POPIS w Otwieranie.luau → { nagranie, siła, szybkość }, a potem dźwięki wbudowane { co, siła, szybkość, od, długość, za ile }.
--- `sam`: wbudowane grają tylko wtedy, gdy nagrania nie ma
+-- `sam`: wbudowane grają tylko wtedy, gdy nagrania nie ma. W dalszych wpisach też może stać nazwa krótkiego nagrania; gdy się nie wczytało, ten wpis milczy.
 local POPISY = {
 	tupie = { "tupie", 0.75, 1, sam = true, { "kop", 4.5, 0.62 }, { "huk", 0.20, 1.1, 0.04, 0.3 } }, -- mamut i trex: ziemia drży
 	ryk = { "ryk", 0.85, 1, sam = true, { "huk", 0.45, 0.75, 0.04, 0.8 }, { "swist", 4, 0.5, 0.5, 0.7 } },
@@ -679,8 +679,24 @@ local POPISY = {
 	czai = { { "swist", 0.8, 0.9, 0.5, 0.25 } }, kopyto = { { "krok", 1.6, 1.0, 0, 0.08 }, { "krok", 1.6, 0.95, 0.6, 0.08, 0.13 } }, taran = { { "swist", 1.8, 2.0, 0.5, 0.18 } }, stop = { { "kop", 4.0, 0.85 }, { "krok", 1.8, 0.7, 0, 0.14 } },
 	wdech = { "wdech", 0.45, 0.8, sam = true, { "swist", 1.2, 1.3, 0.5, 0.25 } }, deba = { { "swist", 1.2, 1.2, 0.5, 0.25 } },
 	glowa = { { "skok", 0.5, 0.9, 0, 0.14 }, { "ton", 0.16, 1.26, 0, 0.08 } }, meander = { { "ton", 0.20, 2.0 }, { "ton", 0.20, 2.52, 0, nil, 0.07 }, { "ton", 0.20, 3.0, 0, nil, 0.14 }, { "ton", 0.20, 4.0, 0, nil, 0.21 } },
+	-- trzy sekretne: akty dłuższe od popisów, więc każdy gest ma tu cięższy dźwięk
+	otchlan = { "mrok", 0.60, 0.70, { "huk", 0.25, 0.55, 0.04, 1.2 } }, -- aksolotl: w murawie otwiera się czarna woda
+	nurkuje = { "plusk", 0.80, 0.62, { "kop", 3.0, 0.60 }, { "woda", 0.5, 0.7, 0, 0.8 } },
+	wynurza = { "plusk", 0.30, 1.60, { "ton", 0.16, 1.5, 0, 0.09, 0.10 }, { "ton", 0.16, 1.89, 0, 0.12, 0.24 } }, -- same oczy nad taflą: dwie nuty jak pytanie
+	fontanna = { "plusk", 0.85, 0.85, { "lomot3", 0.60, 1.05 }, { "skok", 0.8, 0.8, 0, 0.3 }, { "ton", 0.24, 2.0, 0, nil, 0.10 }, { "ton", 0.24, 3.0, 0, nil, 0.17 }, { "ton", 0.24, 4.0, 0, nil, 0.24 } },
+	skrzela = { "korona", 0.55, 1.26, { "ton", 0.18, 4.0 }, { "ton", 0.18, 5.04, 0, nil, 0.06 }, { "ton", 0.18, 6.0, 0, nil, 0.12 } },
+	planeta = { { "ton", 0.26, 1.0, 0, 0.16 }, { "ton", 0.18, 2.0, 0, 0.12, 0.05 }, { "krok", 0.8, 1.5, 0, 0.07 } }, -- kapibara: każda następna planeta wyżej
+	rozped = { "wstecz", 0.50, 0.95, { "swist", 1.0, 0.8, 0.5, 1.2, 0.3 } }, -- układ rozkręca się aż do ciszy przed wybuchem
+	wciaga = { "zbiera", 0.80, 0.80, sam = true, { "swist", 2.0, 2.4, 0.5, 0.4 } },
+	supernowa = { "lomot3", 0.90, 0.88, { "wynik8", 0.70, 1, 0, nil, 0.06 }, { "huk", 0.55, 0.60, 0.04, 2.0 }, { "ton", 0.26, 2.0, 0, nil, 0.03 }, { "ton", 0.26, 3.0, 0, nil, 0.05 }, { "ton", 0.26, 5.04, 0, nil, 0.07 } },
+	mruga = { { "krok", 0.8, 2.4, 0, 0.04 }, { "krok", 0.7, 2.2, 0.6, 0.04, 0.12 } }, -- cała reakcja kapibary: dwa ciche klapnięcia powiek
+	wzbija = { "macha", 0.80, 0.70, { "skok", 0.7, 0.7, 0, 0.3 }, { "swist", 1.6, 0.9, 0.5, 0.35 } }, -- smok: ciężkie skrzydła
+	gasnie = { "mrok", 0.80, 1.20, sam = true, { "swist", 3.0, 0.6, 0.5, 0.62 } }, -- milknie dokładnie wtedy, gdy zapala się korona
+	korona = { "korona", 0.85, 0.75, { "awans7", 0.55, 1 }, { "huk", 0.30, 0.8, 0.04, 1.0 }, { "ton", 0.22, 1.335, 0, nil, 0.02 }, { "ton", 0.22, 2.0, 0, nil, 0.04 }, { "ton", 0.22, 4.0, 0, nil, 0.06 } },
+	smoczy = { "ryk", 1.0, 0.72, { "lomot3", 0.55, 0.80 }, { "huk", 0.50, 0.55, 0.04, 1.6 } },
 }
 local wdechOd = -9 -- lewek bierze przed rykiem wdech, a trex nie: ten sam „ryk” gra wtedy wyżej
+local planetaOd, planetaNr = -9, 0 -- planety kapibary wchodzą po kolei, każda o stopień wyżej
 function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielkości; za: za ile sekund ma zabrzmieć
 	za = za or 0
 	if POCZATEK[co] then
@@ -692,8 +708,16 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 		if not d then return end
 		local maly = ile == "ryk" and os.clock() - wdechOd < 1
 		if ile == "wdech" then wdechOd = os.clock() end
+		local wys = if maly then 1.4 else 1
+		if ile == "planeta" then
+			planetaNr = if os.clock() - planetaOd < 1 then planetaNr % #GAMA + 1 else 1
+			planetaOd, wys = os.clock(), GAMA[planetaNr]
+		end
 		local nagrany = type(d[1]) == "string" and krotki(d[1], d[2] * (if maly then 0.75 else 1), d[3] * (if maly then 1.45 else 1), za)
-		for _, x in d do if type(x) == "table" and not (nagrany and d.sam) then zagraj(x[1], x[2], x[3] * (if maly then 1.4 else 1), x[4], x[5], za + (x[6] or 0)) end end
+		for _, x in d do
+			if type(x) ~= "table" or nagrany and d.sam then continue end
+			if PULE[x[1]] then zagraj(x[1], x[2], x[3] * wys, x[4], x[5], za + (x[6] or 0)) else krotki(x[1], x[2], x[3], za + (x[6] or 0)) end
+		end
 		return
 	end
 	local n = math.floor(tonumber(ile) or 1)
@@ -719,6 +743,15 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 		if not krotki("mrok", 0.8, 1, za) then
 			zagraj("swist", 5, 0.6, 0.5, 0.76, za)
 			for i = 1, 5 do zagraj("krok", 0.7 + 0.35 * i, 0.5 + 0.05 * i, 0.6 * (i % 4), 0.12, za + 0.15 * i) end
+		end
+	elseif co == "zapowiedz" then -- tylko sekretne zwierzaki, już po awansie na SECRET: otwiera się kocie oko (1,3 s), szuka, a gdy patrzy na gracza, bije serce
+		cichoDo = os.clock() + za + 1.3
+		krotki("pytajnik", 0.55, 0.70, za)
+		zagraj("ton", 0.20, 0.75, 0, 0.30, za)
+		zagraj("ton", 0.20, 0.80, 0, 0.30, za + 0.34)
+		if not krotki("serce", 0.95, 0.9, za + 0.86) then
+			zagraj("kop", 3.5, 0.6, 0, nil, za + 0.86)
+			zagraj("kop", 3, 0.68, 0, nil, za + 1.08)
 		end
 	elseif co == "swit" then -- przed DIVINE: fanfara MYTHIC cichnie i coś jeszcze się wspina
 		przycisz(0.25)

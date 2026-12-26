@@ -6,6 +6,15 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-26 · Claude Code u Pawła (trzy sekretne zwierzaki)
+Zrobione [[Polecenie Pawła – trzy sekretne zwierzaki 26.12.2026]]. Nazwy, szanse i zarobek to `propozycja`.
+- **Void Axolotl** (0,01%, ×8), **Cosmic Capybara** (0,004%, ×15), **Eclipse Dragon** (0,001%, ×40). Wypadają z kapsuły każdej krainy, szansa jest stała ([[Zwierzaki]]).
+- **Kapsuła:** po „SECRET!” otwiera się kocie oko, a na końcu zwierzak ma własny akt: aksolotl nurkuje w dziurze, kapibara trzyma układ słoneczny, smok zasłania słońce. Cała scena trwa ok. 23 s, SKIP działa.
+- **Plansza ikon** `C11UIMix11`, numer 80150517202114.
+- **Poprawione po próbie w Studio:** pod koniec sceny kotek gracza wracał za wcześnie i zasłaniał zwierzaka. Teraz pojawia się, gdy kamera go minie. Dotyczy wszystkich kapsuł.
+- **Sprawdzone:** pełne testy. W Play: trzy sceny na łące, prawdziwy gol ze smokiem na olimpie (60 klatek na sekundę), zarobek, plecak, zagroda.
+- **Nie sprawdzone:** dźwięki na słuch, prawdziwy telefon.
+
 ## 2026-12-26 · Claude Code u Pawła (dziewięć krain, trzy sekretne strzały)
 Zrobione wszystko z [[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]]. Pracowało kilkunastu agentów, każdy na swoich plikach.
 - **Trzy krainy:** AURORA GLACIER, NEON CITY, SKY OLYMPUS, z bramkarzami Avalanche Yeti, Neon Ronin i Golden Gates ([[Strefy i bramkarze]]).

@@ -162,12 +162,12 @@ function A.strzal(g, t, nabite)
 	}
 	if w.gol then
 		Stan.ustaw(g, "gole", s.gole + 1)
-		local z = g.wymusPet or W.losujZwierzaka(s.strefa, w.szczescie, g.los)
+		local z = g.wymusPet or W.losujZwierzaka(s.strefa, w.szczescie, g.los, s.najlepszy)
 		g.wymusPet = nil
 		local nowy = not s.odkryte[z.id]
 		local p, gdzie, sprzedany = Stan.dodajZwierzaka(g, z.id, z.wariant, z.rozmiar)
 		w.pet = table.clone(p)
-		w.pet.szansa, w.pet.nowy, w.pet.gdzie = W.szansa(z.id, z.wariant, z.rozmiar), nowy, gdzie
+		w.pet.szansa, w.pet.nowy, w.pet.gdzie, w.pet.strefa = W.szansa(p.id, p.wariant, p.rozmiar), nowy, gdzie, s.strefa -- strefa: skin kapsuły, z której wyskakuje sekretny
 		w.sprzedany = sprzedany
 	end
 	return true, w

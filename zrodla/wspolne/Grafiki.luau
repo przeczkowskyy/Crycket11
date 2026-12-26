@@ -10,6 +10,7 @@ return {
 	UIMix8 = "rbxassetid://111690287013626",
 	UIMix9 = "rbxassetid://90233153452893",
 	UIMix10 = "rbxassetid://85510440709156",
+	UIMix11 = "rbxassetid://80150517202114",
 	baner_czas = "rbxassetid://79714314964939", -- baner skilla w notatniku
 	baner_dzwiek = "rbxassetid://105891609939095", -- baner skilla w notatniku
 	baner_klebek = "rbxassetid://138310858653829", -- baner skilla w notatniku

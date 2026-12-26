@@ -271,7 +271,7 @@ function R.szanse(dzial, strefa, szcz) -- → { { nazwa, p } }
 		for _, b in Katalog[if dzial == "WARIANTY" then "ROZMIARY" else "WARIANTY"] do
 			p += if dzial == "WARIANTY" then Wzory.prawdopodobienstwo(id, a.id, b.id, szcz) else Wzory.prawdopodobienstwo(id, b.id, a.id, szcz)
 		end
-		w[i] = { if a.nazwa ~= "" then a.nazwa elseif dzial == "WARIANTY" then "NO VARIANT" else "NORMAL", p / p0 }
+		w[i] = { if a.nazwa ~= "" then a.nazwa elseif dzial == "WARIANTY" then "NO VARIANT" else "NORMAL", p / p0 * (1 - Wzory.TAJNE) }
 	end
 	return w
 end

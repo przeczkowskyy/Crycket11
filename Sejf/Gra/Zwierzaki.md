@@ -53,6 +53,23 @@ Po pięć nowych zwierzaków na każdą nową krainę zamówił Paweł ([[Polece
 - **Cactus Hedgehog i Gummy Bear** prawie nie wypadały. Uncommony z ich krain są teraz rzadsze (Dune Fennec 1 in 21, Cupcake Hamster 1 in 66), więc jeż i miś wypadają mniej więcej co 14 goli. Paweł zostawił to agentowi 26.12.2026.
 - **Wygląd:** zwierzaki, kapsuła i orb są z małych kostek ([[Styl MIX]]). Wariant to te same kostki w innych barwach, po których biegnie blask, tęcza albo błyski.
 
+## Sekretne
+Zamówił Paweł: trzy, z kapsuły każdej krainy, z małym procentem ([[Polecenie Pawła – trzy sekretne zwierzaki 26.12.2026]]). Nazwy, szanse i zarobek to `propozycja` agenta. Liczby: `K.SEKRETNE` w Katalogu.
+
+| Zwierzak | Szansa na gol | Zarobek (razy najlepszy zwykły zwierzak gracza) |
+|---|---|---|
+| Void Axolotl | 0,01% | ×8 |
+| Cosmic Capybara | 0,004% | ×15 |
+| Eclipse Dragon | 0,001% | ×40 |
+
+- **Szansa jest stała:** nie zmienia jej kraina, szczęście, skill ani 2X LUCK. Nowy gracz na łące ma taką samą jak weteran. Którykolwiek z trzech wypada raz na ok. 6700 goli, a gracz strzela ok. 4600 goli w 100 godzin.
+- **Zawsze klasa SECRET, zawsze HUGE, bez wariantu.** Zamiast „1 in N” gracz widzi procent, bo „1 in 10K” ma w dalekich krainach już uncommon.
+- **Zarobek idzie za rekordem gracza,** tak jak u zwierzaków z kuli, więc nie starzeje się i nie psuje początku gry.
+- **Scena w kapsule** trwa ok. 23 s: po „SECRET!” otwiera się kocie oko, a na końcu zwierzak ma własny akt. SKIP przeskakuje cały akt.
+- **Nie sprzeda się sam,** a SELL działa dopiero po drugim stuknięciu.
+- Szanse widać w sklepie za Robux, w DETAILS przy 2X LUCK. Co czwarty bieg podpowiedź mówi „ANY CAPSULE CAN HIDE A SECRET PET!”.
+- Kula ROYAL ORB ich nie daje: ma swoje sześć zwierzaków z szansami, które razem dają 100%.
+
 ## Zagroda
 Na start mieści się 5 zwierzaków, kolejne miejsca kupuje się po jednym za monety, do 20. Reszta czeka w ekwipunku.
 

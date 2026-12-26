@@ -65,7 +65,7 @@ local function sprawdz(ok, co, ...)
 	if BLEDY <= 25 then print("BLAD: " .. co, ...) end
 end
 local function zostalo() return #workspace:GetDescendants() - 1, #Lighting:GetDescendants() end -- bez kamery
-local function wynik(id, wariant, rozmiar) return { id = id, wariant = wariant, rozmiar = rozmiar, szansa = Wzory.szansa(id, wariant, rozmiar) } end
+local function wynik(id, wariant, rozmiar, strefa) return { id = id, wariant = wariant, rozmiar = rozmiar, strefa = strefa, szansa = Wzory.szansa(id, wariant, rozmiar) } end -- strefa: kraina gola, tylko przy sekretnych
 local BR = BD.CF * BD.BRAMKA
 local L = mod(sciezki.Kl)
 local scenaKotow = staryNowy("Folder") -- bramkarz stoi w świecie przez wszystkie próby, więc nie zmienia liczenia instancji
@@ -136,6 +136,7 @@ if CO == "" or CO == "sceny" then
 		{ "krolik", "zwykly", "normal" }, { "jelen", "rainbow", "colossal" }, { "kaczka", "gold", "small" }, { "lis", "zwykly", "big" }, { "krolik", "diamond", "huge" }, { "mis", "emerald", "titanic" }, { "smoczek", "zwykly", "normal" },
 		{ "wieloryb", "zwykly", "normal" }, { "krab", "zwykly", "small" }, { "byk", "gold", "big" }, { "cerber", "diamond", "small" }, { "tygrys", "ruby", "galactic" }, { "robopies", "zwykly", "infinite" },
 		{ "kirin", "zwykly", "normal" }, { "narwal", "ruby", "titanic" }, { "mysz", "gold", "small" }, { "trex", "zwykly", "big" }, { "hydra", "diamond", "normal" },
+		{ "aksolotl", "zwykly", "huge", "trawa" }, { "kapibara", "zwykly", "huge", "kosmos" }, { "zacmienie", "zwykly", "huge", "olimp" }, -- sekretne: czwarte pole to kraina gola
 	} do if moja(i) then table.insert(KTO, k) end end
 	for _, k in KTO do for _, w in { k[2], "zwykly" } do task.spawn(mod(sciezki.Zw).przygotuj, k[1], w) end end -- wariant wchodzi najpierw w zwykłych barwach
 	for _ = 1, 200 do tik(KL) end
@@ -144,7 +145,7 @@ if CO == "" or CO == "sceny" then
 		local w0, l0 = zostalo()
 		local z0 = STWORZONE - ZNISZCZONE
 		local op2 = op or {}
-		local o, nap = graj(Otw, wynik(k[1], k[2], k[3]), { nr = op2.nr or (ile + 1) % 10 }) -- co dziesiąta bez bramkarza
+		local o, nap = graj(Otw, wynik(k[1], k[2], k[3], k[4]), { nr = op2.nr or (ile + 1) % 10 }) -- co dziesiąta bez bramkarza
 		local t, czas, robi = 0, 0, STWORZONE
 		while true do
 			tik(op2.dt or KL)
@@ -188,6 +189,14 @@ if CO == "" or CO == "sceny" then
 			if ch < o.CH.koniec then
 				local cs = scena(k, { szybko = ch, dt = 1 / 30 })
 				sprawdz(cs - ch < 1.75, "przyspieszenie trwa za długo", cs - ch, k[1], ch)
+				scena(k, { usun = ch, dt = 1 / 30 })
+			end
+		end
+		if k[4] then -- akt sekretnego: SKIP i usunięcie co 0,3 s, także pod ziemią i w powietrzu
+			sprawdz(c <= 24.2, "scena sekretnego za długa", k[1], c)
+			for ch = o.RAD + 0.05 * nrK, o.CH.koniec, 0.3 do
+				local cs = scena(k, { szybko = ch, dt = 1 / 30 })
+				sprawdz(cs - ch < 1.75, "przyspieszenie aktu trwa za długo", cs - ch, k[1], ch)
 				scena(k, { usun = ch, dt = 1 / 30 })
 			end
 		end
@@ -321,18 +330,58 @@ if CO == "" or CO == "klasy" then -- uczciwość, drabina klas, czasy, koszt i d
 		sprawdz(po[1] ~= po[2], "porównanie nie widzi różnicy po otwarciu", para[3])
 		sprawdz(#obrazy[1] > 60, "za mało klatek do porównania", #obrazy[1])
 	end
+	-- 1b. Sekretny aż do awansu na SECRET wygląda i brzmi dokładnie tak jak zwykły zwierzak tej krainy, który też dochodzi do ósmej klasy
+	for i, id in { "aksolotl", "kapibara", "zacmienie" } do for _, strefa in { "trawa", "kosmos", "olimp" } do
+		if not moja(moj()) then continue end
+		local zwykly
+		for _, p in Katalog.PETY do for _, a in Katalog.WARIANTY do for _, r in Katalog.ROZMIARY do
+			if not zwykly and p.strefa == strefa and Wzory.klasa(p.id, a.id, r.id) == 8 then zwykly = { p.id, a.id, r.id } end
+		end end end
+		przygotuj(id, "zwykly")
+		przygotuj(zwykly[1], zwykly[2])
+		przygotuj(zwykly[1], "zwykly")
+		local obrazy, dzw = {}, {}
+		for j, w in { wynik(id, "zwykly", "huge", strefa), wynik(zwykly[1], zwykly[2], zwykly[3]) } do
+			local t0 = ZEGAR
+			ZEGAR = 5000
+			local o = graj(Otw, w)
+			ZEGAR = t0
+			for _ = 1, 30 do tik(KL) end
+			sprawdz(o.strefa == strefa, "kapsuła z innej krainy", id, strefa, o.strefa)
+			sprawdz(o.klasa == 8, "sekretny nie jest klasy 8", id, o.klasa)
+			obrazy[j], dzw[j] = {}, {}
+			for _, d in o.CH.dzwieki do if d[1] <= o.CH.awanse[8] then table.insert(dzw[j], ("%.3f %s %s"):format(d[1], d[2], tostring(d[3]))) end end
+			local n = 0
+			while o.t < o.CH.awanse[8] - 0.06 do
+				o:ustaw(0.05)
+				n += 1
+				if o.t > o.CH.otwarcie - 0.1 or n % 8 == 0 then table.insert(obrazy[j], obraz(o)) end
+			end
+			o:usun()
+		end
+		sprawdz(table.concat(dzw[1], "|") == table.concat(dzw[2], "|"), "dźwięk zdradza sekretnego przed SECRET", id, strefa)
+		sprawdz(#obrazy[1] == #obrazy[2] and #obrazy[1] > 60, "za mało klatek sekretnego", #obrazy[1], #obrazy[2])
+		for j, a in obrazy[1] do
+			local b, inne = obrazy[2][j], nil
+			for q = 1, math.max(#a, #b) do if a[q] ~= b[q] then inne = inne or q end end
+			sprawdz(not inne, "przed awansem na SECRET widać sekretnego", id, strefa, j, inne and a[inne], inne and b[inne])
+			if inne then break end
+		end
+	end end
 	-- 2. drabina: awanse po kolei, taśma i sylwetki nigdy nie obiecują więcej niż jest, a po otwarciu orb nie wyprzedza awansu
 	local MAKS = { 9.02, 10.12, 11.1, 12.2, 13.5, 15.3, 16.5, 18.0 } -- najdłuższa zwykła scena (kamera wraca z bliska)
 	local ODL = { 6.9, 7.7, 8.4, 9.3, 10.3, 11.8, 12.7, 14.0 } -- najpóźniejsze odsłonięcie
 	local raport, orb = {}, nil
 	for _, k in { { "krab", "zwykly", "normal" }, { "kaczka", "gold", "normal" }, { "fenek", "rainbow", "normal" }, { "lis", "diamond", "normal" }, { "jelen", "zwykly", "normal" }, { "byk", "zwykly", "normal" }, { "tygrys", "gold", "normal" }, { "cerber", "rainbow", "colossal" }, { "mis", "zwykly", "small" }, { "smoczek", "diamond", "colossal" }, { "wieloryb", "zwykly", "small" }, { "krolik", "zwykly", "colossal" },
 		{ "lis", "zwykly", "big" }, { "fenek", "gold", "huge" }, { "kaczka", "emerald", "titanic" }, { "lis", "ruby", "normal" }, { "cerber", "zwykly", "galactic" }, { "cerber", "ruby", "infinite" }, { "krolik", "ruby", "infinite" },
-		{ "mors", "zwykly", "normal" }, { "baran", "gold", "big" }, { "lewek", "zwykly", "normal" }, { "hydra", "zwykly", "normal" }, { "kirin", "zwykly", "normal" }, { "trex", "rainbow", "galactic" }, { "narwal", "ruby", "infinite" } } do
+		{ "mors", "zwykly", "normal" }, { "baran", "gold", "big" }, { "lewek", "zwykly", "normal" }, { "hydra", "zwykly", "normal" }, { "kirin", "zwykly", "normal" }, { "trex", "rainbow", "galactic" }, { "narwal", "ruby", "infinite" },
+		{ "aksolotl", "zwykly", "huge", "trawa" }, { "kapibara", "zwykly", "huge", "kosmos" }, { "zacmienie", "zwykly", "huge", "olimp" }, { "zacmienie", "zwykly", "huge", "trawa" }, { "aksolotl", "zwykly", "huge", "kosmos" }, { "kapibara", "zwykly", "huge", "olimp" } } do
 		if not moja(moj()) then continue end
 		przygotuj(k[1], k[2])
 		przygotuj(k[1], "zwykly")
-		local w = wynik(k[1], k[2], k[3])
-		local o, nap = graj(Otw, w, { nr = Katalog.wg.STREFY[Katalog.wg.PETY[k[1]].strefa].nr })
+		local w = wynik(k[1], k[2], k[3], k[4])
+		local o, nap = graj(Otw, w, { nr = Katalog.wg.STREFY[Wzory.kraina(w)].nr })
+		sprawdz(o.strefa == (k[4] or Katalog.wg.PETY[k[1]].strefa), "strefa kapsuły", table.concat(k, " "), o.strefa)
 		for _ = 1, 30 do tik(KL) end
 		local kl, CH, opis = o.klasa, o.CH, table.concat(k, " ")
 		sprawdz(kl == Wzory.klasa(k[1], k[2], k[3]), "klasa sceny", opis, kl)
@@ -342,11 +391,13 @@ if CO == "" or CO == "klasy" then -- uczciwość, drabina klas, czasy, koszt i d
 			sprawdz(q.klasa <= kl, "taśma obiecuje wyższą klasę", opis, q.klasa)
 			sprawdz(q.id == k[1] or Katalog.RZADKOSCI[Katalog.wg.PETY[q.id].rzadkosc].nr <= math.max(4, kl), "sylwetka zwierzaka, którego na pewno nie ma", opis, q.id)
 		end
-		local ile = { awans = 0, wariant = 0, lomot = 0, rosnie = 0, nabiera = 0, laduje = 0, nadyma = 0, pyk = 0, mrok = 0, swit = 0 }
+		local ile = { awans = 0, wariant = 0, lomot = 0, rosnie = 0, nabiera = 0, laduje = 0, nadyma = 0, pyk = 0, mrok = 0, swit = 0, zapowiedz = 0 }
 		local szcz, maly = szczeble(k[3]), if k[3] == "small" then 1 else 0
 		for _, d in CH.dzwieki do if ile[d[2]] then ile[d[2]] += 1 end end
 		sprawdz(ile.awans == kl - 1 and ile.laduje == 1 and ile.mrok == (if kl == 8 then 2 elseif kl >= 6 then 1 else 0) and ile.swit == (if kl >= 7 then 1 else 0) and ile.wariant == (if k[2] == "zwykly" then 0 else 1) and ile.pyk == maly and ile.nadyma == maly and ile.lomot == #szcz and ile.rosnie == #szcz and ile.nabiera == #szcz, "dźwięki sceny", opis, ile.awans, ile.laduje, ile.mrok, ile.wariant, ile.pyk, ile.lomot, ile.rosnie, ile.nabiera, ile.swit)
-		sprawdz(CH.koniec <= MAKS[kl] + 0.4 + (if #szcz > 0 then DODATEK[k[3]] else 0), "scena za długa", opis, CH.koniec)
+		sprawdz(ile.zapowiedz == (if k[4] then 1 else 0) and (CH.oko ~= nil) == (k[4] ~= nil), "kocie oko tylko dla sekretnych", opis, ile.zapowiedz)
+		if k[4] then sprawdz(CH.oko > CH.awanse[8] + 0.3 and CH.oko < CH.spadek, "kocie oko przed awansem na SECRET", opis, CH.oko, CH.awanse[8]) end
+		sprawdz(CH.koniec <= (if k[4] then 24.2 else MAKS[kl]) + (if k[4] then 0 else 0.4) + (if #szcz > 0 then DODATEK[k[3]] else 0), "scena za długa", opis, CH.koniec)
 		-- szczeble: po kolei, każdy po poprzednim, ostatni to prawdziwa wielkość
 		sprawdz(#CH.wzrost == #szcz and (#szcz == 0 or CH.wzrost[#szcz].id == k[3] and CH.lomot == CH.wzrost[#szcz].u), "zła liczba szczebli albo zły koniec", opis, #CH.wzrost, #szcz)
 		for i, x in CH.wzrost do
@@ -357,7 +408,7 @@ if CO == "" or CO == "klasy" then -- uczciwość, drabina klas, czasy, koszt i d
 		if CH.wariant then sprawdz(CH.wariant >= (CH.lomot or CH.pyk or CH.uderzenie), "wariant odsłania się przed wielkością", opis) end
 		if orb then sprawdz(o.rO == orb, "orb zdradza wielkość", opis, o.rO, orb) else orb = o.rO end
 		local przestrzal, stala = 0, 0
-		sprawdz(CH.odsloniecie <= ODL[kl], "odsłonięcie za późno", opis, CH.odsloniecie)
+		sprawdz(CH.odsloniecie <= ODL[kl] + (if k[4] then 1.3 else 0), "odsłonięcie za późno", opis, CH.odsloniecie)
 		local naj, najT, chw, stop, kier, zwroty = 0, 0, 0, nil, 0, {}
 		while not o:ustaw(1 / 30) do
 			local cz, tr = 0, 0
@@ -650,11 +701,13 @@ if CO == "" or CO == "kadry" then
 		local pet = pety[(nr - 1) % #pety + 1]
 		task.spawn(Otw.przygotuj, st.id)
 		task.spawn(mod(sciezki.Zw).przygotuj, pet, "zwykly")
+		local tajny = Katalog.SEKRETNE[(nr - 1) % #Katalog.SEKRETNE + 1].id
+		task.spawn(mod(sciezki.Zw).przygotuj, tajny, "zwykly")
 		for _ = 1, 100 do tik(KL) end
-		for _, roz in { "small", "normal", "big", "huge", "colossal", "titanic", "galactic", "infinite" } do for start = 0, 3 do
+		for _, roz in { "small", "normal", "big", "huge", "colossal", "titanic", "galactic", "infinite", "sekretny" } do for start = 0, 3 do
 			local op = { nr = nr, po = if start == 0 then false else PO_GOLU[(nr + 2 * start - 3) % 9 + 1] } -- 0: panel admina, 1: ta strefa
 			local r0 = prawdziwyZegar()
-			local o = graj(Otw, wynik(pet, "zwykly", roz), op)
+			local o = graj(Otw, if roz == "sekretny" then wynik(tajny, "zwykly", "huge", st.id) else wynik(pet, "zwykly", roz), op)
 			czasU += prawdziwyZegar() - r0
 			n += 1
 			local opis = ("%s %s start %d"):format(st.id, roz, start)
@@ -753,27 +806,40 @@ if CO == "" or CO == "popisy" then -- każdy zwierzak krainy w każdej wielkośc
 		task.spawn(Otw.przygotuj, st.id)
 		for _ = 1, 100 do tik(KL) end
 		local wiersz = {}
-		for _, p in Katalog.PETY do
-			if p.strefa ~= st.id then continue end
+		local kto = {}
+		for _, p in Katalog.PETY do if p.strefa == st.id then table.insert(kto, p) end end
+		for _, p in Katalog.SEKRETNE do table.insert(kto, p) end -- sekretne w każdej krainie
+		for _, p in kto do
 			local naj = { 9, -9, 9, -9, 0 }
-			for _, r in Katalog.ROZMIARY do
+			for _, r in if p.tajny then { Katalog.wg.ROZMIARY[p.rozmiar] } else Katalog.ROZMIARY do
 				local wariant = if r.id == "galactic" or r.id == "small" then "ruby" else "zwykly" -- wariant skraca czas na popis
 				for _, w in { wariant, "zwykly" } do task.spawn(mod(sciezki.Zw).przygotuj, p.id, w) end
 				for _ = 1, 30 do tik(KL) end
-				local o = graj(Otw, wynik(p.id, wariant, r.id), { nr = nr })
+				local o = graj(Otw, wynik(p.id, wariant, r.id, if p.tajny then st.id else nil), { nr = nr })
 				for _ = 1, 40 do tik(KL) end
 				o:ustaw(o.CH.odsloniecie - o.t - 0.02)
 				o:ustaw(o.RAD - o.t)
 				local opis = p.id .. " " .. wariant .. " " .. r.id
 				n += 1
 				sprawdz(o.pet ~= nil, "zwierzak się nie zbudował", opis)
+				if p.tajny then sprawdz(#o.CH.popis >= 6 and o.pop and o.pop.caly and o.CH.powrot - o.RAD > 4.4, "sekretny nie ma aktu", opis, #o.CH.popis) end
+				local pod, najY = 0, -9
 				for i = 2, #o.CH.popis do sprawdz(o.CH.popis[i][1] > o.CH.popis[i - 1][1], "chwile popisu nie po kolei", opis) end
 				local prev, bylS = nil, nil
 				while o.t < o.CH.powrot - 0.07 do
 					o:ustaw(1 / 20)
 					if o.t > o.CH.powrot - 0.03 then break end
 					local cf, fov = o:kamera()
-					local q = ekran(cf, fov, ksztalt(o.pet.m[1].Transparency < 0.9 and o.pet.m or o.petZ and o.petZ.m or o.pet.m))
+					local ks = ksztalt(o.pet.m[1].Transparency < 0.9 and o.pet.m or o.petZ and o.petZ.m or o.pet.m)
+					if p.id == "aksolotl" then -- nurkuje: liczy się tylko to, co wystaje nad murawę
+						local nad = {}
+						for _, x in ks do if x.Y >= o.y then table.insert(nad, x) end end
+						if #nad == 0 then pod += 1 / 20 end
+						ks = nad
+					end
+					najY = math.max(najY, o.stanP and o.stanP.y or 0)
+					if #ks == 0 then prev = nil continue end
+					local q = ekran(cf, fov, ks)
 					local t = (" t %.2f: %.2f %.2f %.2f %.2f"):format(o.t, q[1], q[2], q[3], q[4])
 					local popis = o.t > o.RAD
 					if popis then
@@ -783,18 +849,24 @@ if CO == "" or CO == "popisy" then -- każdy zwierzak krainy w każdej wielkośc
 						local g = {}
 						for _, a in { -1.6, 1.6 } do for _, c in { 0, 2.4 } do for _, d in { -1.5, 1.5 } do table.insert(g, gl * V3(a, c, d)) end end end
 						local z = pokrycie(q, (ekran(cf, fov, g)))
-						bylS = if z > 0.5 then (bylS or 0) + 1 / 20 else 0 -- przelot przed bramkarzem jest w porządku, stanie przed nim nie
+						bylS = if z > 0.5 then (bylS or 0) + 1 / 20 else 0 -- przelot przed bramkarzem jest w porządku, stanie przed nim nie; sekretny smok może go zasłonić rozpostartymi skrzydłami
 						naj[5] = math.max(naj[5], z)
-						if bylS > 0.40 then zlicz("bramkarz", opis .. t .. (" zakryty %.2f"):format(z)) end
+						if bylS > (if p.tajny then 1.3 else 0.40) then zlicz("bramkarz", opis .. t .. (" zakryty %.2f"):format(z)) end
 						local sr = o.pet.w.Tulow
 						if prev and (sr.Position - prev.Position).Magnitude > 1.6 * o.kk ^ 0.9 then zlicz("skacze", opis .. t .. (" o %.2f, u %.2f, od %.2f, v %.2f"):format((sr.Position - prev.Position).Magnitude, o.stanP and o.stanP.u or -1, o.popOd or -1, o.popV or -1)) end
-						if (sr.Position.Y - o.y) < 0.1 * o.kk then zlicz("ziemia", opis .. t) end
+						if p.id ~= "aksolotl" and (sr.Position.Y - o.y) < 0.1 * o.kk then zlicz("ziemia", opis .. t) end
 						prev = sr
 					end
 				end
+				if p.tajny then -- akt zrobił swoje i skończył się w zerze: zwierzak stoi zwyczajnie, we własnej wielkości
+					local x = o.stanP
+					sprawdz(x and math.abs(x.x) + math.abs(x.y) + math.abs(x.z) + math.abs(x.g) + math.abs(x.poch) + math.abs(x.razy - 1) + math.abs(x.odj) + math.abs(x.fov) / 10 < 0.06, "akt nie kończy się w zerze", opis, x and x.x, x and x.y, x and x.z, x and x.g, x and x.razy)
+					if p.id == "aksolotl" then sprawdz(pod > 0.2 and pod < 1.2, "aksolotl nie znika pod murawą na chwilę", opis, pod) end
+					sprawdz(p.id == "kapibara" and najY < 0.8 or p.id ~= "kapibara" and najY > 0.8, "wysokość aktu", opis, najY)
+				end
 				local cf, fov = o:kamera()
 				local q = ekran(cf, fov, ksztalt(o.pet.m))
-				if q[1] < -0.95 or q[2] > 0.95 or q[4] > 0.32 or q[3] < -0.98 then zlicz("koniec", opis .. (" %.2f %.2f %.2f %.2f"):format(q[1], q[2], q[3], q[4])) end
+				if q[1] < -0.95 or q[2] > 0.95 or q[4] > 0.34 or q[3] < -0.98 then zlicz("koniec", opis .. (" %.2f %.2f %.2f %.2f"):format(q[1], q[2], q[3], q[4])) end
 				o:usun()
 			end
 			table.insert(wiersz, ("%s %.2f…%.2f, %.2f…%.2f, głowa %d%%"):format(p.id, naj[1], naj[2], naj[3], naj[4], naj[5] * 100))

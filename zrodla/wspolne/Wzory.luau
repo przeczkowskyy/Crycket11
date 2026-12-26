@@ -13,6 +13,7 @@ local K = require(script.Parent.Katalog)
 local Liczby = require(script.Parent.Liczby)
 local Oferta = require(script.Parent.Oferta)
 -- Zwierzaki z kuli za Robux da się znaleźć po id jak każdego innego, ale nie ma ich na liście K.PETY: nie wypadają po golu i nie mają krainy, `szansa` ani `dochod`. Poznaje się je po polu `kula`.
+-- Sekretne (K.SEKRETNE, pole `tajny`) wypadają po golu w każdej krainie. Jedne i drugie mają stały `procent` i zarobek `razy` rekord gracza, więc to po polu `razy` poznaje się zarobek liczony od rekordu
 -- Dopisuje je ten moduł, a nie Katalog, bo Katalog nie zależy od niczego i podglądy wczytują go samego
 for _, p in Oferta.PETY do K.wg.PETY[p.id] = p end
 local W = {}
@@ -135,11 +136,14 @@ end
 local function szWariantu(szczescie) return szDodatku(szczescie, K.LOSOWANIE.wariant) end
 local function szRozmiaru(szczescie) return szDodatku(szczescie, K.LOSOWANIE.rozmiar) end
 
--- { { id, p } } od najzwyklejszego: prawdziwe szanse zwierzaków strefy przy danym szczęściu (do okna z szansami)
+W.TAJNE = 0 -- szansa (0–1), że w kapsule jest którykolwiek sekretny
+for _, p in K.SEKRETNE do W.TAJNE += p.procent / 100 end
+-- { { id, p } } od najzwyklejszego, na końcu sekretne: prawdziwe szanse zwierzaków strefy przy danym szczęściu (do okna z szansami)
 function W.szanseStrefy(strefa, szczescie)
 	local lista = petyStrefy[wpis("STREFY", strefa).id]
 	local w = {}
-	for i, p in rozklad(lista, max(1, szczescie or 1)) do w[i] = { id = lista[i].id, p = p } end
+	for i, p in rozklad(lista, max(1, szczescie or 1)) do w[i] = { id = lista[i].id, p = p * (1 - W.TAJNE) } end
+	for _, p in K.SEKRETNE do table.insert(w, { id = p.id, p = p.procent / 100 }) end
 	return w
 end
 
@@ -151,7 +155,7 @@ local function szansaZ(lista, id, szczescie)
 end
 -- prawdopodobieństwo (0–1) zwierzaka o tym wariancie i wielkości; bez szczęścia: przy ×1
 function W.prawdopodobienstwo(id, wariant, rozmiar, szczescie)
-	if K.wg.PETY[id].kula then return K.wg.PETY[id].procent / 100 end -- z kuli za Robux: szczęście nic nie zmienia
+	if K.wg.PETY[id].procent then return K.wg.PETY[id].procent / 100 end -- z kuli za Robux i sekretne: szczęście nic nie zmienia
 	local s = max(1, szczescie or 1)
 	return szansaZ(petyStrefy[K.wg.PETY[id].strefa], id, s) * szansaZ(K.WARIANTY, wariant, szWariantu(s)) * szansaZ(K.ROZMIARY, rozmiar, szRozmiaru(s))
 end
@@ -165,7 +169,9 @@ function W.skutekSzczescia(stan, strefa)
 		for i, r in lista do w[i] = { id = r.id, przed = p[i], po = q[i] } end
 		return w
 	end
-	return { pety = para(petyStrefy[wpis("STREFY", strefa).id], a, b), warianty = para(K.WARIANTY, szWariantu(a), szWariantu(b)), rozmiary = para(K.ROZMIARY, szRozmiaru(a), szRozmiaru(b)) }
+	local pety, po = W.szanseStrefy(strefa, a), W.szanseStrefy(strefa, b)
+	for i, x in pety do pety[i] = { id = x.id, przed = x.p, po = po[i].p } end
+	return { pety = pety, warianty = para(K.WARIANTY, szWariantu(a), szWariantu(b)), rozmiary = para(K.ROZMIARY, szRozmiaru(a), szRozmiaru(b)) }
 end
 local function jedenNa(p) -- najbliższa liczba całkowita, ale najmniej 2, gdy wynik nie jest pewny: 72% to „1 in 2”, nigdy „1 in 1”
 	if p <= 0 then return math.huge end
@@ -207,28 +213,45 @@ function W.klasaSzansy(strefa, n) -- klasa samego N w tej strefie, np. dla liczb
 	return if n > g[1] then 2 else 1
 end
 function W.klasa(id, wariant, rozmiar)
-	if K.wg.PETY[id].kula then return K.RZADKOSCI[K.wg.PETY[id].rzadkosc].nr end
+	if K.wg.PETY[id].procent then return K.RZADKOSCI[K.wg.PETY[id].rzadkosc].nr end
 	return W.klasaSzansy(K.wg.PETY[id].strefa, W.szansa(id, wariant, rozmiar))
 end
--- monety na sekundę (bez 2X PAWS). najlepszy: st.najlepszy, potrzebny tylko zwierzakom z kuli
+-- z której krainy jest kapsuła: sekretny nie ma swojej, więc niesie ją wynik losowania (pet.strefa)
+function W.kraina(pet)
+	return K.wg.PETY[pet.id].strefa or pet.strefa or K.STREFY[1].id
+end
+-- napis szansy całego zwierzaka: sekretny ma procent, bo to prawdziwa szansa na każdy gol, a „1 in N” innych jest bez szczęścia; w dalekiej krainie „1 in 10K” ma już uncommon
+function W.napisPeta(id, wariant, rozmiar)
+	local p = K.wg.PETY[id]
+	return if p.tajny then tostring(p.procent) .. "%" else W.napisSzansy(W.szansa(id, wariant, rozmiar))
+end
+-- monety na sekundę (bez 2X PAWS). najlepszy: st.najlepszy, potrzebny tylko zwierzakom z kuli i sekretnym
 function W.dochod(id, wariant, rozmiar, najlepszy)
-	if K.wg.PETY[id].kula then return Oferta.dochod(id, najlepszy) end
+	if K.wg.PETY[id].razy then return Oferta.dochod(id, najlepszy) end
 	local w, r = K.wg.WARIANTY[wariant or "zwykly"], K.wg.ROZMIARY[rozmiar or "normal"]
 	return max(1, floor(K.wg.PETY[id].dochod * w.mnoznik * r.mnoznik + 0.5))
 end
 -- ile monet daje sprzedaż
 function W.cenaSprzedazy(pet)
-	return floor((if K.wg.PETY[pet.id].kula then pet.dochod else W.dochod(pet.id, pet.wariant, pet.rozmiar)) * K.SPRZEDAZ)
+	return floor((if K.wg.PETY[pet.id].razy then pet.dochod else W.dochod(pet.id, pet.wariant, pet.rozmiar)) * K.SPRZEDAZ)
 end
 
--- cały zwierzak po golu: { id, wariant, rozmiar, szansa, dochod }
-function W.losujZwierzaka(strefa, szczescie, los)
+-- cały zwierzak po golu: { id, wariant, rozmiar, szansa, dochod, strefa }. najlepszy: rekord gracza, od niego zarabia sekretny
+function W.losujZwierzaka(strefa, szczescie, los, najlepszy)
 	local s = max(1, szczescie)
 	local lista = petyStrefy[wpis("STREFY", strefa).id]
 	local id = wybierz(lista, rozklad(lista, s), los).id
 	local wariant = wybierz(K.WARIANTY, rozklad(K.WARIANTY, szWariantu(s)), los).id
 	local rozmiar = wybierz(K.ROZMIARY, rozklad(K.ROZMIARY, szRozmiaru(s)), los).id
-	return { id = id, wariant = wariant, rozmiar = rozmiar, szansa = W.szansa(id, wariant, rozmiar), dochod = W.dochod(id, wariant, rozmiar) }
+	local x = los:NextNumber() * 100 -- osobny rzut, który może podmienić zwierzaka na sekretnego
+	for i = #K.SEKRETNE, 1, -1 do
+		x -= K.SEKRETNE[i].procent
+		if x < 0 then
+			id, wariant, rozmiar = K.SEKRETNE[i].id, "zwykly", K.SEKRETNE[i].rozmiar
+			break
+		end
+	end
+	return { id = id, wariant = wariant, rozmiar = rozmiar, szansa = W.szansa(id, wariant, rozmiar), dochod = W.dochod(id, wariant, rozmiar, najlepszy), strefa = wpis("STREFY", strefa).id }
 end
 
 ---------------------------------------------------------------- notatniki

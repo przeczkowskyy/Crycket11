@@ -145,7 +145,7 @@ do
 		rowne(ATLAS.Slot5[5], ATLAS.Slot4[5], "obręcz DIVINE tej samej wysokości") rowne(ATLAS.Slot6[5], ATLAS.Slot4[5], "obręcz SECRET tej samej wysokości")
 		local mialZ, mialP, mialM, mialT = st.zagroda, st.plecak, st.miejsca, st.monety
 		st.miejsca, st.monety, st.zagroda, st.plecak = 5, 1e18, {}, {}
-		local krolewski = { id = "panda", nazwa = "Goalie Panda", rzadkosc = "secret", kula = true } -- zwierzak z kuli za Robux: bez strefy i „1 in N”, a SELL działa dopiero po drugim stuknięciu
+		local krolewski = { id = "panda", nazwa = "Goalie Panda", rzadkosc = "secret", procent = 0.5, razy = 10, kula = true } -- zwierzak z kuli za Robux: bez strefy i „1 in N”, a SELL działa dopiero po drugim stuknięciu
 		local stary = Katalog.wg.PETY.panda
 		Katalog.wg.PETY.panda = krolewski
 		local lista, tla, nr = { { id = "panda", wariant = "zwykly", rozmiar = "normal", kula = true } }, {}, 0
@@ -284,8 +284,9 @@ do
 		rowne(372 + nazwa + 12 <= 918 - szansa, true, "panel: nazwa strzału i szansa obok siebie (" .. nazwa .. " + " .. szansa .. ")")
 	end
 	for _, s in Katalog.STREFY do rowne(widziane[s.bramkarz:upper()], true, "obrona " .. s.bramkarz) end
-	local krainy = {} for _ = 1, #Katalog.STREFY do P.petKraina.Activated:Fire() P["GIVE PET"].Activated:Fire() krainy[Katalog.wg.PETY[proba_.pet.id].strefa] = proba_.pet.id end
+	local krainy = {} for _ = 1, #Katalog.STREFY + 1 do P.petKraina.Activated:Fire() P["GIVE PET"].Activated:Fire() krainy[Katalog.wg.PETY[proba_.pet.id].strefa or "sekretne"] = proba_.pet.id end
 	for _, s in Katalog.STREFY do rowne(krainy[s.id] ~= nil, true, "zwierzak z krainy " .. s.id) end
+	rowne(krainy.sekretne, Katalog.SEKRETNE[1].id, "za ostatnią krainą sekretne")
 	for _, x in D:GetChildren() do if x._klasa == "ImageButton" then rowne(x.Position.X.Offset + x.Size.X.Offset <= 920, true, "w oknie: " .. x.Name) end end
 	local tak = st.monety D["PAW COINS1000000000000000"].Activated:Fire() rowne(proba_.monety, tak + 1e15, "miliony bilionów monet")
 	do -- każda wielkość i każdy wariant dają się wybrać i mieszczą się na przycisku

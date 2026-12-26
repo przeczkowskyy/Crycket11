@@ -773,6 +773,13 @@ POPRAWKI = {
     "pegaz": [("=", 6, 17, 6, 4, 8, 20), ("o", 4, 14), ("o", 10, 14), ("u", 8, 18)],
     "kitsune": [("=", 1, 13, 11, 8, 14, 15), ("k", 4, 12, ["y...y", "yy.yy", ".yyy.", "..y.."], {"y": (255, 206, 52)}), ("k", 2, 16, ["wwa...wwa", "w#a...w#a", "a#a...a#a", "aaa...aaa"], {"a": (255, 168, 32)}),
                 ("k", 3, 20, ["wwwwwww", "ww###ww", ".ww#ww."], {})],
+    # sekretne: po pomniejszeniu ginęły oczy i pyszczki
+    "aksolotl": [("k", 6, 11, ["vvvvvvvvvvvvvv"] * 7, {"v": (62, 34, 122)}), ("k", 6, 12, ["ppp.......ppp", "pw#.......pw#", "p##.......p##", "ppp.......ppp"], {"p": (255, 150, 226)}), ("k", 11, 10, [".y.", "yyy", ".y."], {"y": (255, 206, 52)}),
+                 ("k", 6, 16, ["rr.........rr", "...p.....p...", "....ppppp...."], {"p": (255, 170, 232), "r": (232, 72, 150)})],
+    "kapibara": [("k", 7, 12, ["gggggggggggg"] * 4, {"g": (36, 46, 128)}), ("k", 7, 13, ["fff......fff", "c##......##c", "ccc......ccc"], {"f": (128, 96, 240), "c": (255, 236, 176)}), ("k", 12, 12, ["y"], {"y": (255, 206, 52)}),
+                 ("k", 7, 16, [".lllllllll.", "lllllllllll", "lllllllllll", "ll##lll##ll", "lllllllllll", "lll#####lll", "ddddddddddd"], {"l": (160, 140, 250), "d": (116, 98, 210)})],
+    "zacmienie": [("k", 3, 11, ["sssssssssssss"] * 10, {"s": (46, 38, 54)}), ("k", 4, 13, ["yy.......yy", ".yy.....yy.", "yyyy...yyyy", "yw#y...yw#y", "y##y...y##y", "oooo...oooo"], {"y": (255, 206, 52), "o": (255, 140, 24)}),
+                  ("k", 8, 10, ["yyy", "y#y", "yyy"], {"y": (255, 206, 52)}), ("k", 6, 19, [".gyyyg.", "ggggggg", "gg#g#gg", "yoyoyoy"], {"g": (92, 80, 104), "y": (255, 206, 52), "o": (255, 140, 24)})],
     # muszla na bucie: w tej skali jej żebra się zlewały
     "but13": [("k", 8, 10, ["...wwwww...", ".wwswwwsww.", "wwswwswwsww", "wswwwswwwsw", "wwswwswwsww", ".wwswswsww.", "..wwsssww..", "....www....", "...wwwww..."], {"s": (206, 176, 222)})],
     # skrzydło, piorun, wawrzyn, trójkątny dach i płatek śniegu: po pomniejszeniu zostawały z nich plamy
@@ -846,9 +853,11 @@ def szary(w):
 
 KROL = ["panda", "pingwin", "wilk", "gryf", "pegaz", "kitsune"]  # zwierzaki z kuli za Robux: ikona z obrazu modelu (narzedzia/mix/krol, robi go sklep), bez szarej wersji, bo nie mają wariantów
 
+TAJNE = ["aksolotl", "kapibara", "zacmienie"]  # zwierzaki sekretne: tak samo, obrazy robi modele/kostki_sekret.py --render
+
 
 def z_modelu(n, bok=32):
-    im = Image.open(os.path.join(C11, "narzedzia", "mix", "krol", n + ".png")).convert("RGBa")
+    im = Image.open(os.path.join(C11, "narzedzia", "mix", "sekret" if n in TAJNE else "krol", n + ".png")).convert("RGBa")
     im = im.crop(im.getbbox())
     s = bok / max(im.size)
     a = np.asarray(im.resize((round(im.width * s), round(im.height * s)), Image.BOX).convert("RGBA")).copy()
@@ -1212,7 +1221,7 @@ def ikony(obrecze):
     for n in ZWIERZ:
         o[n] = zwierzak(n)
         o[n + "_g"] = szary(o[n])
-    for n in KROL:
+    for n in KROL + TAJNE:
         o[n] = z_modelu(n)
     for i, nr in enumerate(BUTY):
         n = "but%02d" % (i + 1)
@@ -1323,7 +1332,9 @@ def drobny(n):  # znaki nazw i szare zwierzaki piątej rundy: piksel rysunku to 
 
 
 def runda(n):
-    """0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    """0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne, 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    if n in TAJNE:
+        return 4
     rzecz = re.sub(r"_[mog]$", "", n)
     m = re.match(r"(but|bramka)(\d+)$", rzecz)
     if m and int(m[2]) > {"but": 18, "bramka": 15}[m[1]] or rzecz in KAFLE_OBRON or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_5:
@@ -1409,7 +1420,7 @@ def zapisz():
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
     miejsca, ile = {}, 0
-    for r in (0, 1, 2, 3):
+    for r in (0, 1, 2, 3, 4):
         m, i = uloz({n: w for n, w in razem_.items() if runda(n) == r}, ile + 1)
         miejsca, ile = {**miejsca, **m}, ile + i
     plotna = [np.zeros((1024, 1024, 4), np.uint8) for _ in range(ile)]
@@ -1487,7 +1498,7 @@ def plansza(rzeczy, folder):
     strona([n for n in nazwy[:od] if not n.startswith("guz")], "czesci.jpg", 4)
     strona([n for n in nazwy[:od] if n.startswith("guz")], "guziki.jpg", 3)
     strona([n for n in nazwy[od:] if n in IKONY or n.split("_")[0] in IKONY or n[:3] in ("kop", "str", "big", "hug", "col") or n in KORONY], "ikony.jpg", 5)
-    strona([n for n in nazwy[od:] if n in ZWIERZ or n[:-2] in ZWIERZ or n in KROL or n[:3] == "but" or n[:6] == "bramka" and n[6:7].isdigit()], "rzeczy.jpg", 5)
+    strona([n for n in nazwy[od:] if n in ZWIERZ or n[:-2] in ZWIERZ or n in KROL + TAJNE or n[:3] == "but" or n[:6] == "bramka" and n[6:7].isdigit()], "rzeczy.jpg", 5)
     strona([n for n in nazwy[od:] if n[:5] == "Skill"], "skille.jpg", 5)
 
 

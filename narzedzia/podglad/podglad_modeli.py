@@ -13,7 +13,7 @@ import podglad as P
 import podglad_kapsuly as K
 sys.stdout.reconfigure(encoding="utf-8")
 WSP = os.path.join(os.path.dirname(P.P), "wspolne")
-WSZ = {"zwierzaki": ("zwierzak", ["krolik", "kaczka", "lis", "jelen", "jez", "fenek", "skarabeusz", "sfinks", "mis", "chomik", "owca", "smoczek", "krab", "foka", "osmiornica", "rekin", "wieloryb", "salamandra", "nietoperz", "byk", "feniksik", "cerber", "ufoludek", "robopies", "meduza", "jednorozec", "tygrys", "mors", "sowa", "mamut", "yeti", "narwal", "mysz", "szop", "kameleon", "pantera", "trex", "golab", "baran", "lewek", "hydra", "kirin", "panda", "pingwin", "wilk", "gryf", "pegaz", "kitsune"]),
+WSZ = {"zwierzaki": ("zwierzak", ["krolik", "kaczka", "lis", "jelen", "jez", "fenek", "skarabeusz", "sfinks", "mis", "chomik", "owca", "smoczek", "krab", "foka", "osmiornica", "rekin", "wieloryb", "salamandra", "nietoperz", "byk", "feniksik", "cerber", "ufoludek", "robopies", "meduza", "jednorozec", "tygrys", "mors", "sowa", "mamut", "yeti", "narwal", "mysz", "szop", "kameleon", "pantera", "trex", "golab", "baran", "lewek", "hydra", "kirin", "panda", "pingwin", "wilk", "gryf", "pegaz", "kitsune", "aksolotl", "kapibara", "zacmienie"]),
        "buty": ("but", ["but%02d" % i for i in range(1, 25)]), "bramki": ("bramka", ["bramka%02d" % i for i in range(1, 22)]), "notatniki": ("notatnik", ["notes%d" % i for i in range(1, 10)])}
 WIDOKI = {"3/4": (-32, 18), "przod": (0, 6), "bok": (-90, 8), "tyl": (180, 14), "gora": (-20, 55), "gra": (-20, 24)}
 KOD = '''

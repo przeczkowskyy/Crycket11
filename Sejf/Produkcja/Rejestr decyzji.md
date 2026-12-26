@@ -8,6 +8,7 @@ Najnowsze na górze. `zdecydował` wpisuje się tylko wtedy, gdy człowiek napra
 
 | Nr | Decyzja | Status |
 |---|---|---|
+| C-12 | Trzy sekretne zwierzaki, dostępne z każdej kapsuły, z małym procentem szans ([[Polecenie Pawła – trzy sekretne zwierzaki 26.12.2026]]) | zdecydował: Paweł 2026-12-26 |
 | C-11 | ABYSS BREAKER wchodzi do gry po poprawkach; do tego trzy krainy z bramkarzami i obronami, piętnaście zwierzaków, buty, bramki, notatniki i dziesięć strzałów, w tym dwa sekretne ([[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]]) | zdecydował: Paweł 2026-12-26 |
 | C-10 | Kibice na trybunach dopingują gracza ([[Polecenie Pawła – kibice 26.12.2026]]) | zdecydował: Paweł 2026-12-26 |
 | C-09 | Duży update: trzy nowe krainy, dwie nowe obrony, pięć strzałów, piętnaście zwierzaków, nowe buty, bramki i notatniki, mocniejsze animacje notatnika i kapsuły, ekran ładowania ([[Polecenie Pawła – duży update 26.12.2026]]). Zastępuje „na razie zostaje pięć obecnych” z C-03 | zdecydował: Paweł 2026-12-26 |

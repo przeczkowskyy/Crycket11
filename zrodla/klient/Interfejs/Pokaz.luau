@@ -127,6 +127,7 @@ end
 -- ta sama barwa co orb: klasa liczby N w strefie, z której jest zwierzak
 local function barwaSzansy(strefa, n) return Okna.KLASY[Wzory.klasaSzansy(strefa, n)] end
 P.barwaSzansy = barwaSzansy
+local function szansaPeta(p) return Wzory.napisPeta(p.id, p.wariant, p.rozmiar):upper() .. (if Katalog.wg.PETY[p.id].tajny then " CHANCE" else "") end
 -- tło tablicy z nazwą zwierzaka: ta sama rzadkość co orb i liczba, tylko ciemniejsza, żeby biała nazwa była czytelna (samo przyciemnienie złota dawało błoto)
 local TLO = { RGB(104, 100, 128), RGB(44, 138, 48), RGB(30, 104, 200), RGB(122, 50, 200), RGB(216, 122, 10), RGB(196, 20, 78), RGB(10, 128, 134), RGB(24, 16, 36) }
 local MIENI = { -- tło od MYTHIC wzwyż mieni się skokami, a rama ma co drugi klocek różowy
@@ -188,6 +189,11 @@ function P:_naglowek(tekst, barwa, skala, od) -- wielki napis zamiast liczby: wp
 end
 -- Wspinaczka po wielkościach: na każdym szczeblu wielka nazwa, mały wiersz nad imieniem i zarobek tej wielkości, więc liczba rośnie razem ze zwierzakiem
 -- i nigdy nie pokazuje więcej, niż gracz naprawdę dostanie.
+local function zarobekW(p, rozmiar) -- ile dawałby w tej wielkości, bez wariantu; sekretny zarabia od rekordu gracza, więc liczy się od prawdziwej sumy
+	local r = Katalog.wg.ROZMIARY
+	if Katalog.wg.PETY[p.id].razy then return math.max(1, floor(p.dochod * r[rozmiar].mnoznik / r[p.rozmiar].mnoznik + 0.5)) end
+	return Wzory.dochod(p.id, "zwykly", rozmiar)
+end
 function P:_szczebel(dane)
 	local p, r = self.kapPet, Katalog.wg.ROZMIARY[dane.id]
 	if not p or not r then return end
@@ -195,7 +201,7 @@ function P:_szczebel(dane)
 	self.tecza, self.kapOds = nr == 6, false -- cały podpis dopisze dopiero `dodatek`
 	self:_naglowek(r.nazwa .. "!", WIELKOSCI[math.min(nr, 6)], 0.94 + 0.05 * math.min(nr, 6), if nr == 0 then 0.35 else 1.5 + 0.13 * math.min(nr, 6))
 	self.kapWar.Text, self.kapWar.TextColor3 = r.nazwa, B.BIEL
-	self:_zarobek(Wzory.dochod(p.id, "zwykly", dane.id))
+	self:_zarobek(zarobekW(p, dane.id))
 	B.podskok(self.kapTab, 0.7)
 	B.podskok(self.kapD, 1.3 + 0.08 * nr)
 end
@@ -205,7 +211,7 @@ function P:dodatek(jest) -- wielkość i wariant nad nazwą: do swojej chwili st
 	local p = self.kapPet
 	if jest then self:_zarobek(p.dochod)
 	elseif Katalog.wg.ROZMIARY[p.rozmiar].mnoznik < 1 then self.kapD.Visible = false -- SMALL da mniej niż zwykły, więc liczba czeka na „pyk”
-	else self:_zarobek(Wzory.dochod(p.id, "zwykly", "normal")) end
+	else self:_zarobek(zarobekW(p, "normal")) end
 	self.kapWar.Text, self.kapWar.TextColor3 = if jest then self.kapDod[1] else "? ? ?", if jest then self.kapDod[2] else B.BIEL
 	if jest and p.wariant ~= "zwykly" then B.podskok(self.kapTab, 0.3) end
 end
@@ -221,7 +227,7 @@ function P:kapsula(co, dane, strefa)
 	end
 	self.tecza = false
 	if co == "szansa" then -- po nazwach wraca liczba
-		self:_naglowek(Wzory.napisSzansy(dane.szansa):upper(), barwaSzansy(Katalog.wg.PETY[dane.id].strefa, dane.szansa), 1, 1.4)
+		self:_naglowek(szansaPeta(dane), Okna.KLASY[Wzory.klasa(dane.id, dane.wariant, dane.rozmiar)], 1, 1.4)
 		if dane.nowy == true then
 			self.kapW.Visible = true
 			B.podskok(self.kapW, 1.4)
@@ -231,8 +237,8 @@ function P:kapsula(co, dane, strefa)
 	self.kapO.Visible = true
 	self.kapO.Position = U2(0.5, 0, 0, 12 - 44 / self.skala()) -- w pasku Robloxa na środku nic nie ma, a na telefonie napisy nie wchodzą na zwierzaka
 	local n = dane.szansa or 1 -- napis jest ten sam co w plecaku i notatniku
-	strefa = if co == "wynik" then Katalog.wg.PETY[dane.id].strefa else strefa
-	self.kapT.Text, self.kapT.TextColor3 = Wzory.napisSzansy(n):upper(), if strefa then barwaSzansy(strefa, n) else B.BIEL
+	if co == "wynik" then self.kapT.Text, self.kapT.TextColor3 = szansaPeta(dane), Okna.KLASY[Wzory.klasa(dane.id, dane.wariant, dane.rozmiar)]
+	else self.kapT.Text, self.kapT.TextColor3 = Wzory.napisSzansy(n):upper(), if strefa then barwaSzansy(strefa, n) else B.BIEL end
 	if co == "licznik" then return end
 	if co == "tasma" then -- pod liczbą nic: w bańce jest pytajnik i sylwetka
 		self.kapTab.Visible, self.kapD.Visible, self.kapW.Visible = false, false, false
@@ -247,7 +253,7 @@ function P:kapsula(co, dane, strefa)
 		self.kapDod, self.kapOds = if d ~= "" then { d, barwaWar(dane.wariant):Lerp(B.BIEL, 0.2) } else nil, true
 		self.kapWar.Text, self.kapWar.TextColor3 = d, barwaWar(dane.wariant):Lerp(B.BIEL, 0.2)
 		self.kapTab.Visible, self.kapTab.Size, self.kapTab.Position = true, if d ~= "" then UO(496, 96) else UO(400, 72), U2(0.5, 0, 0, if d ~= "" then 110 else 98)
-		local klasa = Wzory.klasaSzansy(strefa, n)
+		local klasa = Wzory.klasa(dane.id, dane.wariant, dane.rozmiar)
 		B.dajObraz(self.kapTab, if klasa >= 8 then "tablS" elseif klasa == 7 then "tablD" elseif klasa == 6 then "tablM" else "tablR")
 		self.kapTlo.BackgroundColor3 = TLO[klasa]
 		self.mieni = MIENI[klasa]

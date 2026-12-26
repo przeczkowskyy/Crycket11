@@ -33,11 +33,11 @@ local function policzDochod(g)
 	d *= W.razy(g.stan, "monety2")
 	if d ~= g.stan.dochod then Stan.ustaw(g, "dochod", d) end
 end
--- od nowa: zarobek zwierzaków z kuli (idzie za st.najlepszy) i cała zagroda; po zmianie przepustek i rekordu
+-- od nowa: zarobek zwierzaków z kuli i sekretnych (idzie za st.najlepszy) i cała zagroda; po zmianie przepustek i rekordu
 function Stan.przelicz(g)
 	for _, pole in { "zagroda", "plecak" } do
 		for _, p in g.stan[pole] do
-			local d = if K.wg.PETY[p.id].kula then W.dochod(p.id, p.wariant, p.rozmiar, g.stan.najlepszy) else p.dochod
+			local d = if K.wg.PETY[p.id].razy then W.dochod(p.id, p.wariant, p.rozmiar, g.stan.najlepszy) else p.dochod
 			if d ~= p.dochod then
 				p.dochod = d
 				g.zmiany[pole] = true
@@ -74,6 +74,7 @@ end
 
 ---------------------------------------------------------------- zwierzaki
 local function pet(g, id, wariant, rozmiar)
+	if K.wg.PETY[id].tajny then wariant, rozmiar = "zwykly", K.wg.PETY[id].rozmiar end -- sekretny ma jedną postać
 	g.uid += 1
 	return { uid = g.uid, id = id, wariant = wariant, rozmiar = rozmiar, dochod = W.dochod(id, wariant, rozmiar, g.stan.najlepszy) }
 end
@@ -119,7 +120,7 @@ function Stan.dodajZwierzaka(g, id, wariant, rozmiar)
 	table.insert(s[gdzie], p)
 	g.zmiany[gdzie] = true
 	policzDochod(g)
-	if not K.wg.PETY[id].kula and p.dochod > s.najlepszy then -- nowy rekord; po sprzedaży nie maleje
+	if not K.wg.PETY[id].razy and p.dochod > s.najlepszy then -- nowy rekord; po sprzedaży nie maleje
 		Stan.ustaw(g, "najlepszy", p.dochod)
 		Stan.przelicz(g)
 	end
@@ -245,7 +246,7 @@ function Stan.wczytaj(dane, los)
 		end
 	end
 	for _, pole in { "zagroda", "plecak" } do -- zapis sprzed sklepu nie ma rekordu
-		for _, p in s[pole] do if not K.wg.PETY[p.id].kula then s.najlepszy = max(s.najlepszy, p.dochod) end end
+		for _, p in s[pole] do if not K.wg.PETY[p.id].razy then s.najlepszy = max(s.najlepszy, p.dochod) end end
 	end
 	Stan.przelicz(g)
 	if #s.zagroda > s.miejsca then Stan.najlepsze(g) end -- stary zapis miał większą zagrodę: zostają najlepsze, reszta do plecaka
