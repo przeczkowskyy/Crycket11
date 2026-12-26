@@ -11,6 +11,7 @@ from woksele import _rgb, _hex  # noqa: E402
 CEL = os.path.join(C11, "zrodla", "pojedynek", "Ataki", "grom")
 # od światła do cienia; barwy z arkuszy mix13 (kafel) i mix15 (rząd 2)
 ZOL = ["FFF29A", "FFE64E", "FFD630", "FFBE1E", "FFA014", "E27A12"]
+FUTRO = ["FFE07A", "FFC83A", "FFB01E", "FF9814", "F87E10", "CC5C10"]  # futro tygrysa cieplejsze od błyskawic: w Studio nocne światło zjada pomarańcz i żółć wychodziła cytrynowa
 PAS, PASJ = "2E1B78", "4A2CA6"  # pasy: granat z fioletem
 BIEL_, KREM_, SZARY = "FCFFDA", "FFF4AE", "EAE4D8"  # z zapasem zieleni: nocne światło sceny jest fioletowe i ją gasi
 # Tygrys jest zwykłą bryłą, którą cieniuje światło sceny. Świecą tylko ścianki w tych barwach (neon z bloomem zjada rysunek, dlatego jest ich mało i żadna nie jest biała).
@@ -90,7 +91,7 @@ def szum(*p):
 
 
 def zol(t):
-    return ZOL[max(0, min(len(ZOL) - 1, int(t)))]
+    return FUTRO[max(0, min(len(FUTRO) - 1, int(t)))]
 
 
 # ================================================================ TYGRYS
@@ -192,7 +193,7 @@ POL = [
     "swwwww",
     ".wwwww",
 ]
-KL = {"o": ZOL[2], "j": ZOL[1], "s": PAS, "S": PASJ, "w": BIEL_, "C": OKO, "c": OKOJ, "k": "1A0F4A"}
+KL = {"o": FUTRO[2], "j": FUTRO[1], "s": PAS, "S": PASJ, "w": BIEL_, "C": OKO, "c": OKOJ, "k": "1A0F4A"}
 m.obraz(G, "przod", -6, HY + 9, [w + w[::-1] for w in POL], {**KL, "j": ISKRA})  # jasne pola na czole świecą
 # pysk
 for x in range(-4, 4):
@@ -201,7 +202,7 @@ for x in range(-4, 4):
             if (x in (-4, 3) and (y == HY + 3 or z == HZ - 11)) or (y == HY + 3 and z == HZ - 11 and x not in (-1, 0)):
                 continue
             m.pola[G][x, y, z] = BIEL_ if y > HY else SZARY
-m.pudlo(G, ZOL[1], -1, 1, HY + 4, HY + 5, HZ - 10, HZ - 7)  # grzbiet nosa
+m.pudlo(G, FUTRO[1], -1, 1, HY + 4, HY + 5, HZ - 10, HZ - 7)  # grzbiet nosa
 m.pudlo(G, NOS, -1, 1, HY + 2, HY + 4, HZ - 11, HZ - 10)
 m.pudlo(G, NOS, -2, 2, HY + 3, HY + 4, HZ - 11, HZ - 10)
 m.obraz(G, "przod", -4, HY + 1, ["wSwSSwSw", "wwSwwSww"], KL)
@@ -213,13 +214,13 @@ for s in (-1, 1):
     p(G, BIEL_, 2, 3, HY - 4, HY - 2, HZ - 11, HZ - 10)
     p(G, KREM_, 3, 4, HY - 1, HY, HZ - 8, HZ - 5)
     # uszy: zaokrąglone, z jasnym wnętrzem i ciemnym brzegiem
-    p(G, ZOL[2], 3, 7, HY + 9, HY + 12, HZ - 4, HZ - 2)
+    p(G, FUTRO[2], 3, 7, HY + 9, HY + 12, HZ - 4, HZ - 2)
     p(G, PAS, 4, 6, HY + 12, HY + 13, HZ - 4, HZ - 2)
     p(G, PAS, 6, 7, HY + 11, HY + 12, HZ - 4, HZ - 2)
     p(G, ROZOWY, 4, 6, HY + 9, HY + 12, HZ - 5, HZ - 4)
-    p(G, ZOL[2], 3, 7, HY + 8, HY + 10, HZ - 4, HZ - 1)
+    p(G, FUTRO[2], 3, 7, HY + 8, HY + 10, HZ - 4, HZ - 1)
     # policzki: trzy schodkowe kępki, białe z pręgą
-    for y, w, z0, b in ((0, 2, -5, BIEL_), (1, 3, -5, KREM_), (2, 2, -5, PAS), (3, 3, -4, ZOL[1]), (4, 2, -4, ZOL[2]), (5, 1, -4, PAS)):
+    for y, w, z0, b in ((0, 2, -5, BIEL_), (1, 3, -5, KREM_), (2, 2, -5, PAS), (3, 3, -4, FUTRO[1]), (4, 2, -4, FUTRO[2]), (5, 1, -4, PAS)):
         p(G, b, 5 if y == 0 else 6, 6 + w, HY + y, HY + y + 1, HZ + z0, HZ + z0 + 3)
         if b != PAS:
             p(G, ISKRA, 5 + w, 6 + w, HY + y, HY + y + 1, HZ + z0, HZ + z0 + 3)  # iskra na końcu kępki
@@ -285,7 +286,7 @@ def konczyna(gora, dol, st, x, y, z, przod):
         return zol(2.4 if u < 3 else 3.2)
     m.bryla(dol, goln, b0, b1, ys - 4, ys + 1, math.floor(z) - 2, math.ceil(z) + 2)
     zs = math.floor(z)
-    m.pudlo(dol, ZOL[1], b0 - (st < 0), b1 + (st > 0), ys - 6, ys - 3, zs - 4, zs + 2)  # stopa: szersza od nogi
+    m.pudlo(dol, FUTRO[1], b0 - (st < 0), b1 + (st > 0), ys - 6, ys - 3, zs - 4, zs + 2)  # stopa: szersza od nogi
     m.pudlo(dol, BIEL_, b0 - (st < 0), b1 + (st > 0), ys - 6, ys - 4, zs - 5, zs - 3)
     lo, hi = b0 - (st < 0), b1 + (st > 0)
     for i, l in enumerate(("ppp", "ppp", "...", "p.p")):  # poduszki od spodu: widać je, gdy tygrys leci od kamery
