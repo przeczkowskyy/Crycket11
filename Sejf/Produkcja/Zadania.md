@@ -17,6 +17,8 @@ Podział pracy: [[Umowa agentów]], „Trzecia runda”.
 - [ ] Ikona monety przy zarobku nad zwierzakami
 - [ ] Skrajne drzewa na placu nie zasłaniają zagród
 - [ ] Telefon: sześć pasów nie może przeciążyć gry
+- [ ] Kibice na trybunach dopingują gracza ([[Polecenie Pawła – kibice 26.12.2026]])
+- [ ] Sklep GOALS odsunięty spod monet; Cactus Hedgehog i Gummy Bear wypadają częściej (Paweł zostawił decyzję agentowi)
 - [ ] Obejrzenie przez Pawła
 
 ## Uwagi po trzecim graniu ([[Uwagi Pawła po trzecim graniu 25.12.2026]])

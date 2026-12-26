@@ -135,13 +135,14 @@ local wzory = {} -- [dane][wariant] = { { m, kosc, stale }, … }
 local function buduj(dane, wariant)
 	local w, st = {}, {}
 	for _, k in dane.kosci do st[k[1]] = V3(k[3], k[4], k[5]) end
-	local function czesc(v, n, c, tr, od, zwykla)
+	local function czesc(v, n, c, tr, od, zwykla, neon) -- neon: część świeci (fontanna, klejnoty, płomień), tylko w zwykłym wariancie
 		local uv = table.create(#v)
 		for i, p in v do
 			uv[i] = Cegielki.uv(p + od, n[i], dane.krok)
 			c[i] = if zwykla then c[i] else barwa(wariant, c[i], n[i])
+			if neon then c[i] = L.E(c[i]) end
 		end
-		return Cegielki.siatka(v, n, c, tr, uv, { bez = wariant == "cien" })
+		return Cegielki.siatka(v, n, c, tr, uv, { bez = wariant == "cien", neon = neon })
 	end
 	if wariant == "cien" then -- sylwetka: wszystko w jednej części, bez spoin
 		local v, n, c, tr = {}, {}, {}, {}
@@ -155,7 +156,7 @@ local function buduj(dane, wariant)
 	for _, d in dane.siatki do
 		local v, n, c, tr = {}, {}, {}, {}
 		wczytaj(d, dane.zakres, v, n, c, tr, Vector3.zero)
-		local m = czesc(v, n, c, tr, st[d.kosc], d.stale)
+		local m = czesc(v, n, c, tr, st[d.kosc], d.stale, d.neon and wariant == "zwykly")
 		if o and not d.stale then m.TextureContent = Content.fromObject(o.im) end
 		m.Name = d.kosc
 		table.insert(w, { m = m, kosc = d.kosc, stale = d.stale })
