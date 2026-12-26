@@ -134,11 +134,11 @@ K.WARIANTY = {
 	{ id = "diamond", nazwa = "DIAMOND", szansa = 600, mnoznik = 25 },
 }
 K.ROZMIARY = { -- skala: w kapsule; wZagrodzie: chodzi po placu trochę większy
-	{ id = "small", nazwa = "SMALL", szansa = 1, mnoznik = 0.5, skala = 0.75, wZagrodzie = 0.9 },
-	{ id = "normal", nazwa = "", szansa = 2, mnoznik = 1, skala = 1, wZagrodzie = 1.2 },
-	{ id = "big", nazwa = "BIG", szansa = 12, mnoznik = 2, skala = 1.5, wZagrodzie = 1.75 },
-	{ id = "huge", nazwa = "HUGE", szansa = 80, mnoznik = 5, skala = 2.2, wZagrodzie = 2.4 },
-	{ id = "colossal", nazwa = "COLOSSAL", szansa = 700, mnoznik = 15, skala = 3.2, wZagrodzie = 3.3 },
+	{ id = "small", nazwa = "SMALL", szansa = 1, mnoznik = 0.5, skala = 0.9, wZagrodzie = 1.2 },
+	{ id = "normal", nazwa = "", szansa = 2, mnoznik = 1, skala = 1.25, wZagrodzie = 1.6 },
+	{ id = "big", nazwa = "BIG", szansa = 12, mnoznik = 2, skala = 1.8, wZagrodzie = 2.25 },
+	{ id = "huge", nazwa = "HUGE", szansa = 80, mnoznik = 5, skala = 2.5, wZagrodzie = 3 },
+	{ id = "colossal", nazwa = "COLOSSAL", szansa = 700, mnoznik = 15, skala = 3.5, wZagrodzie = 4 },
 }
 
 K.GRACZ = { szybkosc = 17 } -- studów na sekundę bez butów

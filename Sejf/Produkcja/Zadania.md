@@ -4,6 +4,14 @@ tags: [produkcja]
 ---
 # Zadania
 
+## Teraz: większe pety, ruletka, tajny strzał ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]])
+- [ ] Zwierzaki bazowo większe
+- [ ] Zagrody trochę dalej od placu
+- [ ] Tabliczka przed zagrodą: ile zwierzaków na ile miejsc, E powiększa limit
+- [ ] Kapsuła: BIG, HUGE i COLOSSAL przechodzą po kolei przez wszystkie mniejsze wielkości
+- [ ] Ruletka: kotek obraca się z piłką i unika wślizgów
+- [ ] Tajny strzał, bez arkusza wzorów. **Najpierw podgląd dla Pawła, do gry dopiero po jego „tak”**
+
 ## Teraz: duży update ([[Polecenie Pawła – duży update 26.12.2026]])
 Podział pracy: [[Umowa agentów]], „Trzecia runda”.
 - [x] Trzy nowe krainy: CORAL COVE, VOLCANO FORGE, COSMIC ARENA ✅ 2026-12-26

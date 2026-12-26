@@ -7,6 +7,16 @@ tags: [technika]
 Techniczna strona gry z [[Polecenie Pawła 25.12.2026]]: co budujemy, kto co robi, jak części się łączą. Gra po angielsku, kod i komentarze po polsku.
 Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 
+## Czwarta runda ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]])
+**Ma pierwszeństwo przed trzecią.** Własność plików:
+| Kto | Pliki (tylko on je zmienia) |
+|---|---|
+| **ZAGRODA** | `wspolne/{LobbyDane,Lobby}`, `Zwierzaki/{Zagroda,Zarobki}`, `K.ROZMIARY` w Katalogu, `klient/Podpowiedzi`, w `init.client` tylko zagroda i krąg E |
+| **KAPSUŁA** | `klient/{Otwieranie,OtwieranieEfekty,Dzwiek}`, `Interfejs/Pokaz`, `podglad/{podglad_kapsuly.py,test_kapsuly.luau}` |
+| **RULETKA** | `klient/{Obroncy,Trening}`, `wspolne/Postac`, `Interfejs/Hud`, `narzedzia/obroncy_test/**`, w `init.client` ruch na boisku i sterowanie |
+| **SEKRET** | osobna kopia repo `robocze/sekret` (gałąź `tajny-strzal`); do `main` dopiero po zgodzie Pawła |
+| **sesja główna** | reszta, próby w Studio, sejf, git |
+
 ## Trzecia runda: duży update ([[Polecenie Pawła – duży update 26.12.2026]])
 **Ta część ma pierwszeństwo przed resztą notatki.** Wszystko w stylu MIX ([[Styl MIX]]). Modeli kotków nie zmieniamy.
 
