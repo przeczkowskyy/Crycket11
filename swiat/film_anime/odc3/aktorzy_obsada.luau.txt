@@ -1,0 +1,414 @@
+-- OBSADA (odcinek 3): wygodne użycie nowych modeli. Prowadzi OBSADA; gra_scen.py dokleja ten plik sam (wszystko siedzi w tabeli A albo dokłada się do Lalki i Kotka).
+--
+-- 1. Kości, które widać dopiero po o.widac = A.widac(g, "Koszulka"): Koszulka (z rękawami) u całej drużyny, Usmiech i Galaktyka urzędnika, DrutyWlosy pajęczycy, Odrzucone i Przyjete na formularzu, StopkaZ na pieczątce.
+--    Usmiech pokazuje się sam przy minie „usmiech”.
+--    Pajęczyca: miny w_lewo, w_prawo, w_gore, w_dol, wstyd_lewo, wstyd_prawo same przesuwają źrenice. Od pierwszej klatki z miną „niewyspana” aż do końca sceny ma sińce, przekrzywioną kokardę i druty we włosach, także przy innych minach.
+-- 2. mrug u postaci z minami pol i zamkniete (urzednik, urzednik_kosmos, dziewiatka): zamiast zgniatać oko, powieki naprawdę opadają: od 0,3 pol, od 0,7 zamkniete.
+-- 3. Kotek, w k:ustaw i k:poza (także przez A.rola, bo o idzie dalej): o.spojrzenie = "w_lewo" | "w_prawo" | "w_dol" | "w_gore" (strony postaci), o.cien = true albo 0–1 (góra twarzy w cieniu, oczy gasną; z o.blysk = true zostaje w nich mały błysk, widoczny także spod opuszczonej powieki),
+--    o.usta = "ciche" (smutne zdania: zamknięte to prosta, krótka kreska, a "mowi", "mowi_szeroko" i "miau" stają się małym ciemnym owalem; otwarta działa dalej; to samo dają miny "neutralna" i "mowi_cicho"), o.brwi = "smutne" (wewnętrzne końce w górę) albo "spokojne" (prosto),
+--    o.rumieniec = true; łączą się z każdymi ustami (mina = "mowi", "mowi_szeroko", "usmieszek", "kreska" i dawne) i z powiekami. Powieki (o.oczy, o.powieki) są tu przyciętym okiem, a nie płytką: nie widać ich brzegu.
+-- 4. A.ubierz(kot, "koszulka_kota") → u; u.widac = false chowa. Nakładki: koszulka_kota (czerwona 11), koszulka_kota_biala (mistrzowie), sweter_kota. Same idą za kotkiem.
+-- 5. Ogony dziewiątki: A.ogony(p, { otwarcie = 0–1, f = klatka, zywe = 1, tyl = 20 }) → p: 0 to tren ciągnięty z tyłu, 1 to słońce; rozchodzą się od środka i lekko falują.
+--    A.ogon(g, cf, p, i, cel, { u = 0–1, luk = V3 }) → p, miejsce czubka: ogon i (1 = lewy postaci … 9) sięga czubkiem do punktu cel w świecie; u miesza z pozą, którą już ma w p;
+--    luk to strona, w którą wygina się grzbiet ogona (domyślnie w górę i w tył). Wołaj po A.ogony, przed g:ustaw. Za daleki cel wydłuża ogon najwyżej 1,4 raza.
+do
+	local UKRYTE = {
+		urzednik = { "Koszulka", "Usmiech", "Galaktyka" }, urzednik_kosmos = { "Koszulka", "Usmiech" }, formularz = { "Odrzucone", "Przyjete" }, pieczatka = { "StopkaZ" },
+		pisklak = { "Koszulka" }, mama = { "Koszulka" }, tata = { "Koszulka" }, goryl = { "Koszulka" }, golab = { "Koszulka" }, pajeczyca = { "Koszulka", "DrutyWlosy", "PowiekiSince" },
+	}
+	local lalka0 = A.lalka
+	function A.lalka(id, o)
+		local g = lalka0(id, o)
+		for _, q in g.kosci do
+			for _, n in UKRYTE[id] or {} do if string.sub(q.n, 1, #n) == n and g.bez[q.n] == nil then g.bez[q.n] = true end end
+		end
+		return g
+	end
+
+	local BEZ_MRUGU = { zamkniete = true, usmiech = true } -- te miny mają już zamknięte oczy (usmiech: tylko dziewiątka)
+	local LUCZKI = { usmiech = true, duma = true, drzy = true, lzy_usmiech = true, szloch = true, radosc = true } -- zamknięte oczy bez powiek: zgniatanie by je psuło
+	local ZRENICE = { w_lewo = { -0.15, 0 }, w_prawo = { 0.15, 0 }, w_gore = { 0, 0.14 }, w_dol = { 0, -0.13 }, wstyd_lewo = { -0.16, -0.08 }, wstyd_prawo = { 0.16, -0.08 }, niewyspana = { 0, -0.05 } } -- przesunięcie wielkich źrenic pajęczycy w studach
+	local KRZYWO = { Kokarda = { 6, 0, 17 }, KokardaL = { 0, 0, -14 }, KokardaP = { 0, 0, 28 } }
+	local function dodaj(p, n, r, x, y)
+		local c = p[n] or { 0, 0, 0 }
+		p[n] = { (c[1] or 0) + r[1], (c[2] or 0) + r[2], (c[3] or 0) + r[3], (c[4] or 0) + x, (c[5] or 0) + y, c[6] or 0, c[7] }
+	end
+	local ustaw0 = Lalka.ustaw
+	function Lalka:ustaw(cf, p, o)
+		local ma = self.jest
+		local mina = o and o.mina
+		if ma.DrutyWlosy then
+			if mina == "niewyspana" then self.zmeczona = true end
+			local d = ZRENICE[mina or ""]
+			if d or self.zmeczona then
+				p = if p then table.clone(p) else {}
+				if d then for i = 1, 2 do dodaj(p, "Zrenica" .. i, { 0, 0, 0 }, d[1], d[2]) end end -- małe oczy zostają: ich źrenice przy przesunięciu chowały się w białku
+			end
+			if self.zmeczona then
+				for n, r in KRZYWO do dodaj(p, n, r, 0, 0) end
+				o = if o then table.clone(o) else {}
+				o.widac = if o.widac then table.clone(o.widac) else {}
+				for _, n in { "PowiekiSince", "DrutyWlosy" } do if o.widac[n] == nil then o.widac[n] = true end end
+			end
+		elseif o and o.mrug and LUCZKI[mina or ""] and not ma.Mina_pol then
+			o = table.clone(o)
+			o.mrug = nil
+		end
+		if o and ma.Mina_pol and ma.Mina_zamkniete then
+			local m = o.mrug or 0
+			mina = mina or "zwykla"
+			o = table.clone(o)
+			o.mrug = nil
+			if mina == "usmiech" and ma.Usmiech then
+				o.widac = if o.widac then table.clone(o.widac) else {}
+				if o.widac.Usmiech == nil then o.widac.Usmiech = true end
+			end
+			if m > 0.3 and not (BEZ_MRUGU[mina] and not ma.Usmiech) and mina ~= "zamkniete" then
+				local n = if m > 0.7 then "zamkniete" else "pol"
+				local q = p and p["Mina_" .. mina]
+				if q then p = table.clone(p) p["Mina_" .. n] = q end
+				o.mina = n
+			end
+		end
+		ustaw0(self, cf, p, o)
+	end
+
+	---------------------------------------------------------------- KOTEK: twarz (powieki, spojrzenia, cień, ciche usta, brwi), rumieniec, ubrania
+	-- Model zostaje nietknięty. Kiedy kotek przymyka oczy, patrzy w bok, ma cień na twarzy albo ciche usta, zamiast głowy z modelu widać jej wierną kopię bez oczu i ust,
+	-- a na niej oko przycięte linią powieki. Nad kreską jest więc samo futro: ta sama barwa, to samo światło, żadnej krawędzi. Wszystkie części mają pudełko głowy (kotwice o zerowym polu), bo rysownik cieniuje według pudełka.
+	local OX, OY, RX, RY = 0.43, 0.87, 0.174, 0.213 -- oko z modelu
+	local POZIOMY, CIENIE, KRESKA = 15, 4, "20192C" -- powieka co 0,05; cztery stopnie cienia; barwa rzęs (odrobinę inna niż oko, bo po barwie rysownik poznaje oko)
+	local function ciemniej(h, u) return if u <= 0 then h else (function(c) return ("%02X%02X%02X"):format(floor(c.R * 255 + 0.5), floor(c.G * 255 + 0.5), floor(c.B * 255 + 0.5)) end)(HEX(h):Lerp(HEX("2A1038"), u)) end
+	local function utnij(lista, y, gora, os) -- część trójkątów pod linią y (albo nad nią); os: „Z” zamiast „Y”
+		local wy, zn = {}, if gora then 1 else -1
+		os = os or "Y"
+		for _, q in lista do
+			local p = {}
+			for i = 1, 3 do
+				local a, b = q[i], q[i % 3 + 1]
+				local da, db = (a[os] - y) * zn, (b[os] - y) * zn
+				if da >= 0 then table.insert(p, a) end
+				if (da >= 0) ~= (db >= 0) then table.insert(p, a:Lerp(b, da / (da - db))) end
+			end
+			for i = 3, #p do table.insert(wy, { p[1], p[i - 1], p[i], q[4] }) end
+		end
+		return wy
+	end
+	local function plyta(wy, p, z0, z1, h) -- wypukły wielokąt { x, y }: przód na z0, boki do z1 (z1 = nil: sam przód)
+		local pole = 0
+		for i, a in p do local b = p[i % #p + 1] pole += a[1] * b[2] - b[1] * a[2] end
+		if pole > 0 then local r = {} for i = #p, 1, -1 do table.insert(r, p[i]) end p = r end
+		for i = 3, #p do table.insert(wy, { V3(p[1][1], p[1][2], z0), V3(p[i - 1][1], p[i - 1][2], z0), V3(p[i][1], p[i][2], z0), h }) end
+		for i, a in if z1 then p else {} do
+			local b = p[i % #p + 1]
+			local a0, a1, b0, b1 = V3(a[1], a[2], z0), V3(a[1], a[2], z1), V3(b[1], b[2], z0), V3(b[1], b[2], z1)
+			table.insert(wy, { a0, a1, b1, h })
+			table.insert(wy, { a0, b1, b0, h })
+		end
+		return wy
+	end
+	local function elipsa(x, y, rx, ry, w) -- w: przycięcie do większej elipsy { x, y, rx, ry }
+		local p = {}
+		for i = 1, 24 do
+			local t = 2 * pi * (i - 0.5) / 24
+			local a, b = x + rx * cos(t), y + ry * sin(t)
+			local q = if w then sqrt(((a - w[1]) / w[3]) ^ 2 + ((b - w[2]) / w[4]) ^ 2) else 0
+			if q > 1 then a, b = w[1] + (a - w[1]) / q, w[2] + (b - w[2]) / q end
+			p[i] = { a, b }
+		end
+		return p
+	end
+	local function glowaModelu(dk) -- trójkąty głowy podzielone na części, jej pudełko i zasięg
+		local s = { glowa = {}, brwi = {}, oko = {}, usta = {}, r = 0 }
+		local lo, hi = { 9, 9, 9 }, { -9, -9, -9 }
+		for _, d in dk.siatki do
+			if d.kosc ~= "Head" then continue end
+			local function w(i) return V3(d.v[i * 3 - 2], d.v[i * 3 - 1], d.v[i * 3]) / 1000 end
+			for i, x in d.v do
+				local o = (i - 1) % 3 + 1
+				lo[o], hi[o], s.r = min(lo[o], x / 1000), max(hi[o], x / 1000), max(s.r, abs(x) / 1000)
+			end
+			for i = 1, #d.t, 4 do
+				local a, b, c, h = w(d.t[i]), w(d.t[i + 1]), w(d.t[i + 2]), dk.barwy[d.t[i + 3]]
+				local m = (a + b + c) / 3
+				local co = "glowa"
+				if h == "7A3410" then co = "brwi"
+				elseif (h == "1B1625" or h == "F4F1EA") and m.Z < -0.7 then
+					if m.Y > 0.62 and abs(m.X) < 0.62 then co = "oko" elseif m.Y < 0.56 and abs(m.X) < 0.27 then co = "usta" end
+				end
+				table.insert(s[co], { a, b, c, h })
+			end
+		end
+		s.lo, s.hi, s.r = V3(lo[1], lo[2], lo[3]), V3(hi[1], hi[2], hi[3]), s.r + 0.02
+		return s
+	end
+	local function wCieniu(lista, u) -- przód głowy ciemnieje od góry do dolnego brzegu oczu, pod spodem wąski półcień
+		if u <= 0 then return lista end
+		local przod, boki, wy = {}, {}, {}
+		for _, q in lista do
+			local n = (q[2] - q[1]):Cross(q[3] - q[1])
+			table.insert(if n.Z < -0.3 * n.Magnitude or max(q[1].Z, q[2].Z, q[3].Z) < -0.73 then przod elseif abs(n.X) > 0.9 * n.Magnitude then boki else wy, q)
+		end
+		for _, q in utnij(boki, 0.64) do table.insert(wy, q) end -- na bokach głowy z przodu półcień, żeby z ukosa nie wyglądało to jak maska
+		boki = utnij(boki, 0.64, true)
+		for _, q in utnij(boki, -0.30, true, "Z") do table.insert(wy, q) end
+		for _, q in utnij(boki, -0.30, false, "Z") do q[4] = ciemniej(q[4], 0.45 * u) table.insert(wy, q) end
+		for _, q in utnij(przod, 0.575) do table.insert(wy, q) end
+		for _, q in utnij(utnij(przod, 0.575, true), 0.64) do q[4] = ciemniej(q[4], 0.45 * u) table.insert(wy, q) end
+		for _, q in utnij(przod, 0.64, true) do q[4] = ciemniej(q[4], u) table.insert(wy, q) end
+		return wy
+	end
+	local function oczy(s, rodzaj, y) -- para oczu przycięta na wysokości y
+		local wy, ciemne = {}, {}
+		for _, q in s.oko do if q[4] == "1B1625" then table.insert(ciemne, q) end end
+		if rodzaj == "cien" or rodzaj == "cien_blysk" then for _, q in ciemne do table.insert(wy, { q[1], q[2], q[3], "1E0F2A" }) end
+		else wy = table.clone(ciemne) end -- zwykłe oko: odblaski maluje rysownik, kostki odblasków z modelu wystawałyby przed rzęsy
+		local d = ({ w_lewo = { -1, 0 }, w_prawo = { 1, 0 }, w_dol = { 0, -1 }, w_gore = { 0, 1 } })[rodzaj]
+		for _, zn in { -1, 1 } do
+			local x = zn * OX
+			if rodzaj == "cien" or rodzaj == "cien_blysk" then
+				plyta(wy, elipsa(x, OY - 0.1, RX - 0.06, RY - 0.13), -0.7885, nil, "3E2048")
+				if rodzaj == "cien_blysk" then plyta(wy, elipsa(x - 0.045, 0.728, 0.042, 0.026), -0.7900, nil, "F6E9F2") end
+			elseif d then -- białko, przesunięta źrenica z fioletowym odbiciem u dołu i dwa okrągłe odblaski, jak na oku z modelu
+				local px, py, rx, ry = x + d[1] * 0.072, OY + d[2] * 0.075, 0.132, 0.180
+				local oko, zr = { x, OY, RX - 0.006, RY - 0.006 }, { px, py, rx, ry }
+				local function w(a, b, ra, rb, z, h)
+					local p = elipsa(px + a * rx, py + b * ry, ra * rx, rb * ry, zr)
+					for i, q in p do
+						local e = sqrt(((q[1] - oko[1]) / oko[3]) ^ 2 + ((q[2] - oko[2]) / oko[4]) ^ 2)
+						if e > 1 then p[i] = { oko[1] + (q[1] - oko[1]) / e, oko[2] + (q[2] - oko[2]) / e } end
+					end
+					plyta(wy, p, z, nil, h)
+				end
+				plyta(wy, elipsa(x, OY, RX - 0.022, RY - 0.022), -0.7885, nil, "F4F1EA")
+				w(0, 0, 1, 1, -0.7900, "1B1625")
+				w(0, -0.62, 0.66, 0.40, -0.7915, "46387C")
+				w(0, -0.72, 0.40, 0.20, -0.7930, "6F5AB8")
+				w(0.26, 0.44, 0.42, 0.34, -0.7945, "FFFFFF")
+				w(-0.38, -0.42, 0.23, 0.18, -0.7945, "FFFFFF")
+			end
+		end
+		wy = utnij(wy, y)
+		for _, zn in { -1, 1 } do
+			local x = zn * OX
+			local a, b = V3(x - RX, OY - RY, -0.787), V3(x + RX, OY + RY, -0.787) -- kotwica: rysownik mierzy po niej całe oko, więc odblaski nie jadą za powieką
+			table.insert(wy, { a, b, a, "1B1625" })
+			if y < 1.12 then plyta(wy, { { x - 0.23, y - 0.04 }, { x + 0.23, y - 0.04 }, { x + 0.23, y + 0.04 }, { x - 0.23, y + 0.04 } }, -0.808, -0.74, if rodzaj == "zwykle" then KRESKA elseif rodzaj == "cien" or rodzaj == "cien_blysk" then "150A1D" else "1B1625") end
+		end
+		return wy
+	end
+	local function zamkniete(smiech) -- gruba, miękka kreska: w dół (spokój) albo w górę (śmiech)
+		local wy = {}
+		for _, zn in { -1, 1 } do
+			local function p(i, g)
+				local u = i / 3
+				local y = if smiech then 0.90 - 0.10 * u * u else 0.785 + 0.09 * u * u
+				local n = (if smiech then -0.2 else 0.18) * u / 0.225
+				local gr = g * (0.044 - 0.014 * abs(u))
+				local l = sqrt(1 + n * n)
+				return { zn * OX + 0.225 * u - gr * n / l, y + gr / l }
+			end
+			for i = -3, 2 do plyta(wy, { p(i, -1), p(i + 1, -1), p(i + 1, 1), p(i, 1) }, -0.806, -0.74, KRESKA) end
+		end
+		return wy
+	end
+	local function brwi(kat_) -- brwi z modelu opadają do środka (zacięty); tu leżą prosto (0) albo wewnętrzne końce idą w górę
+		local wy = {}
+		for _, zn in { -1, 1 } do
+			local c, s, p = cos(rad(kat_)), sin(rad(kat_)), {}
+			for i, q in { { -0.21, -0.042 }, { 0.21, -0.042 }, { 0.21, 0.042 }, { -0.21, 0.042 } } do p[i] = { zn * (0.42 + q[1] * c + q[2] * s), 1.185 - q[1] * s + q[2] * c } end
+			plyta(wy, p, -0.815, -0.765, "7A3410")
+		end
+		return wy
+	end
+	local function ciche(st) -- st 0: prosta, krótka kreska; 1–4: mały ciemny owal, bez kącików
+		local wy = {}
+		plyta(wy, { { -0.015, 0.45 }, { 0.015, 0.45 }, { 0.015, 0.54 }, { -0.015, 0.54 } }, -0.805, -0.775, "1B1625")
+		if st == 0 then return plyta(wy, { { -0.105, 0.434 }, { 0.105, 0.434 }, { 0.105, 0.466 }, { -0.105, 0.466 } }, -0.806, -0.775, "1B1625") end
+		local rx, ry = 0.058 + 0.007 * st, 0.004 + 0.018 * st
+		local y = 0.452 - ry
+		plyta(wy, elipsa(0, y, rx + 0.026, ry + 0.026), -0.806, -0.775, "1B1625")
+		plyta(wy, elipsa(0, y, rx, ry), -0.8075, nil, "5A1230")
+		if st > 1 then plyta(wy, elipsa(0, y - ry * 0.62, rx * 0.66, ry * 0.42, { 0, y, rx, ry }), -0.809, nil, "9C3A58") end
+		return wy
+	end
+	local kotek0 = A.kotek
+	function A.kotek(o)
+		local s = kotek0(o)
+		if o and o.barwa and not o.twarz then return s end -- kibice zostają przy dawnych powiekach; o.twarz = true daje im tę samą twarz co kotkowi (sędzia w odcinku 4)
+		local g = glowaModelu(require(wezel("RS/DaneKota")))
+		local function farbuj(lista) for _, q in if o and o.barwa then lista else {} do q[4] = o.barwa(q[4]) end return lista end
+		farbuj(g.glowa)
+		farbuj(g.brwi)
+		local tw = { m = {}, teraz = {} }
+		for _, c in s.kot.cz do if c.k == "Head" then tw.glowa = c.m end end
+		local function dodajCzesc(n, lista, nazwa)
+			local em, kol = L.siatka(), {}
+			L.naroza(em, g.r)
+			local function troj(q)
+				kol[q[4]] = kol[q[4]] or em:AddColor(HEX(q[4]), 1)
+				local k = kol[q[4]]
+				em:SetFaceColors(em:AddTriangle(em:AddVertex(q[1]), em:AddVertex(q[2]), em:AddVertex(q[3])), { k, k, k })
+			end
+			troj({ g.lo, g.hi, g.lo, "1B1625" })
+			for _, q in lista do troj(q) end
+			local m = L.czesc(em, Enum.Material.SmoothPlastic, 0)
+			m.Name, m.Size, m.CFrame, m.Transparency, m.Parent = nazwa or "Kotek", tw.glowa.Size, tw.glowa.CFrame, 1, s.kot.dom
+			tw.m[n] = m
+		end
+		for c = 0, CIENIE do
+			local u = 0.55 * c / CIENIE
+			dodajCzesc("glowa" .. c, wCieniu(g.glowa, u))
+			dodajCzesc("brwi" .. c, wCieniu(g.brwi, u))
+			dodajCzesc("brwi_smutne" .. c, wCieniu(farbuj(brwi(13)), u))
+			dodajCzesc("brwi_spokojne" .. c, wCieniu(farbuj(brwi(0)), u))
+		end
+		for _, r in { "zwykle", "cien", "cien_blysk", "w_lewo", "w_prawo", "w_dol", "w_gore" } do
+			for j = 0, POZIOMY do dodajCzesc(r .. j, oczy(g, r, 1.13 - 0.026 * j), if r == "zwykle" then "Kotek" else "OkoKota") end
+		end
+		dodajCzesc("zamkniete", zamkniete(false))
+		dodajCzesc("smiech", zamkniete(true))
+		dodajCzesc("usta", g.usta)
+		for st = 0, 4 do dodajCzesc("ciche" .. st, ciche(st)) end
+		s.twarz = tw
+		return s
+	end
+	function Kot:_kopia(w) -- w: zestaw nazw do pokazania; nil: głowa z modelu
+		local tw = self.twarz
+		tw.glowa.Transparency = if w then 1 else 0
+		for n in tw.teraz do if not (w and w[n]) then tw.m[n].Transparency = 1 end end
+		tw.teraz = w or {}
+		for n in tw.teraz do
+			local m = tw.m[n]
+			m.Transparency, m.CFrame, m.Size = 0, tw.glowa.CFrame, tw.glowa.Size
+		end
+	end
+	local CICHE = { mowi = 0, mowi_szeroko = 1, miau = 0, usmieszek = -9, kreska = -9, mowi_cicho = 0, neutralna = -9 } -- te usta zamienia o.usta = "ciche"; dwie ostatnie są ciche zawsze
+	local twarz0 = Kot._twarz
+	function Kot:_twarz(o)
+		local cicho = self.twarz and (o.mina == "mowi_cicho" or o.mina == "neutralna" or o.usta == "ciche" and (o.mina == nil or CICHE[o.mina] ~= nil))
+		local o1 = o
+		if cicho then
+			o1 = table.clone(o)
+			o1.mina = nil
+		end
+		twarz0(self, o1)
+		local cien = if o.cien == true then 1 else o.cien or 0
+		if self.twarz then
+			local rodzaj = o.oczy or "otwarte"
+			local ile = o.powieki or (if rodzaj == "otwarte" then 0 elseif rodzaj == "przymkniete" then 0.5 else 1)
+			local c = clamp(floor(cien * CIENIE + 0.5), 0, CIENIE)
+			local w = nil
+			if ile >= 0.05 or c > 0 or o.spojrzenie or o.brwi or cicho then
+				w = { ["glowa" .. c] = true, [(if o.brwi then "brwi_" .. o.brwi else "brwi") .. c] = true }
+				if ile > 0.75 then w[if rodzaj == "smiech" then "smiech" else "zamkniete"] = true
+				else w[(if c >= 2 then (if o.blysk then "cien_blysk" else "cien") else o.spojrzenie or "zwykle") .. min(POZIOMY, floor(max(0, ile) * 20 + 0.5))] = true end
+				if not cicho then w.usta = true
+				elseif o.mina == nil or CICHE[o.mina] < 0 then w.ciche0 = true
+				else w["ciche" .. clamp(floor((o.otwarta or 1) * 4 + 0.35) + CICHE[o.mina], 1, 4)] = true end
+			end
+			self:_kopia(w)
+			for _, q in self.kot.oczy do q.lid.Transparency, q.a.Transparency, q.b.Transparency = 1, 1, 1 end
+		end
+		local b = self.buzia
+		if not b then return end
+		if not b.staw then
+			b.staw = {}
+			for _, q in b.d.kosci do b.staw[q[1]] = V3(q[3], q[4], q[5]) end
+		end
+		local na = {}
+		if not self.twarz then
+			if cien > 0.02 then na.cien, na.cien2 = 0, 1 - 0.55 * cien
+			elseif o.spojrzenie then na["oczy_" .. o.spojrzenie] = 0 end
+		end
+		if o.rumieniec then na.rumieniec = 0 end
+		for _, n in o.nakladki or {} do na[n] = 0 end
+		local G, K = self.kot.R.Head, self.kot.k
+		for i, c in b.cz do
+			local t = na[c.kosc]
+			if t then
+				local m = b.m[i]
+				m.Transparency, m.CFrame, m.Size = t, G * CF(b.staw[c.kosc] * K), c.b * K
+			end
+		end
+	end
+	function A.ubierz(k, id, o)
+		local z = Zw.nowy(id, "zwykly", Postac.SKALA)
+		z.dom.Name, z.dom.Parent = id, k.kot.dom
+		local u = { z = z, widac = not (o and o.ukryte) }
+		k.ubrania = k.ubrania or {}
+		table.insert(k.ubrania, u)
+		return u
+	end
+	local function ubrania(s)
+		local k = s.kot
+		for _, u in s.ubrania or {} do
+			for i, c in u.z.cz do
+				local m = u.z.m[i]
+				m.CFrame, m.Size, m.Transparency = k.R[c.kosc] or k.R.UpperTorso, c.b * k.k, if u.widac then 0 else 1
+			end
+		end
+	end
+	local poza0, ustawK0 = Kot.poza, Kot.ustaw
+	function Kot:poza(cf, p, o) poza0(self, cf, p, o) ubrania(self) end
+	function Kot:ustaw(cf, s, o)
+		ustawK0(self, cf, s, o)
+		if not o and self.twarz then self:_kopia(nil) end
+		ubrania(self)
+	end
+
+	---------------------------------------------------------------- OGONY DZIEWIĄTKI
+	local function miekko(x) x = clamp(x, 0, 1) return x * x * (3 - 2 * x) end
+	function A.ogony(p, o)
+		o = o or {}
+		local f, z = o.f or 0, o.zywe or 1
+		local x = o.otwarcie or 1
+		local s = miekko(x)
+		p.Ogony = { 95 + ((o.tyl or 20) - 95) * s, 0, 0 }
+		for i = 1, 9 do
+			local q = 5 - i
+			local w = miekko(x * 1.7 - abs(q) * 0.175) -- najpierw środkowe, skrajne na końcu
+			local function fala(op) return sin(f * 0.12 - abs(q) * 0.55 + q * 0.35 - op) * z end
+			p["Ogon" .. i .. "a"] = { 2.5 * fala(0), 0, q * (3 + 18 * w) + 1.2 * fala(0.4) }
+			p["Ogon" .. i .. "b"] = { -9 * (1 - w) + 4 * fala(0.9), 0, q * 1.2 * (1 - w) + 1.6 * fala(1.3) }
+			p["Ogon" .. i .. "c"] = { -14 * (1 - w) + 7 * fala(1.8), 0, -q * 1.5 * w + 2.2 * fala(2.1) }
+		end
+		return p
+	end
+	function A.ogon(g, cf, p, i, cel, o)
+		o = o or {}
+		local u = o.u or 1
+		local na, nb, nc = "Ogon" .. i .. "a", "Ogon" .. i .. "b", "Ogon" .. i .. "c"
+		g:ustaw(cf, p, {})
+		local st, W0 = g.z.st, g.W.Ogony
+		local L = st[nb].Magnitude
+		local P0 = W0 * st[na]
+		local T0 = g.W[nc] * V3(0, L, 0)
+		local T = T0:Lerp(cf:PointToObjectSpace(cel) / g.k, u)
+		local D = (T - P0).Magnitude
+		local s = clamp(D / (2.97 * L), 1, 1.4)
+		if s > 1 and u < 1 then s = 1 + (s - 1) * u end
+		L *= s
+		if D > 2.985 * L then T = P0 + (T - P0).Unit * 2.985 * L end
+		-- łuk na start, potem kilka razy w tę i z powrotem, aż każda część ma swoją długość
+		local luk = o.luk or V3(0, 1, 0.35)
+		local P1, P2 = (g.W[nb].Position):Lerp(P0 + luk.Unit * L, u), (g.W[nc].Position):Lerp(P0:Lerp(T, 0.62) + luk.Unit * L * 0.9, u)
+		local P3 = T
+		for _ = 1, 14 do
+			P2 = P3 + (P2 - P3).Unit * L
+			P1 = P2 + (P1 - P2).Unit * L
+			P1 = P0 + (P1 - P0).Unit * L
+			P2 = P1 + (P2 - P1).Unit * L
+			P3 = P2 + (T - P2).Unit * L
+			P3 = P3:Lerp(T, 0.7)
+		end
+		P3 = P2 + (T - P2).Unit * L
+		local M0 = W0.Rotation
+		local M1 = A.rama(P0 - P1, M0.ZVector)
+		local M2 = A.rama(P1 - P2, M1.ZVector)
+		local M3 = A.rama(P2 - P3, M2.ZVector)
+		local a, b, c = A.stopnie(M0:Inverse() * M1), A.stopnie(M1:Inverse() * M2), A.stopnie(M2:Inverse() * M3)
+		p[na], p[nb], p[nc] = { a[1], a[2], a[3], 0, 0, 0, s }, b, c
+		return p, cf * CF(P3 * g.k) * M3 -- czubek w świecie; +Y w stronę, w którą celuje ogon
+	end
+end

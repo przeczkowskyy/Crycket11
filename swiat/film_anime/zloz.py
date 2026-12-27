@@ -4,6 +4,7 @@ PYTHONUTF8=1 python -B swiat/film_anime/zloz.py film [--szkic] [--zakres 312-420
 … zloz.py klatka <f> <wynik.png> [--pole] [--bez]                  jedna klatka; --pole: rysuje przyciski TikToka i bezpieczne pole, --bez: sam obraz bez grafiki
 … zloz.py plansza <wynik.jpg> <0,24,60 | od-do[:co] | uderzenia> [szerokość kafla] [kolumn] [--pole] [--bez]
 … zloz.py okladka [wynik.jpg]                                       okładka filmu na TikToka: scena „okladka” (gdy jej nie ma, klatka 64) z tytułem odcinka → robocze/film_anime/okladka.jpg
+… CZESC=1 zloz.py film --zakres 0-<POLOWA + 24>                      część 1 osobno: z kartą „PART 2” i zatrzymaną ostatnią klatką (odcinek 4)
 … zloz.py blyski [plik.mp4]                                         czy film nie miga częściej niż 3 razy na sekundę (kod 1: miga)
 Film powstaje w kawałkach po 48 klatek (robocze/film_anime/kawalki); kawałek, w którym nic się nie zmieniło, nie liczy się drugi raz. Dźwięk: robocze/film_anime/dzwiek/film_anime.wav (gdy go nie ma, film jest niemy)."""
 import ctypes, hashlib, multiprocessing as mp, os, subprocess, sys, time
@@ -60,7 +61,8 @@ def wczytaj(p):
 def zastepcza(id, g):  # plansza zamiast obrazu, którego jeszcze nie ma
     B = dict(zloty=((104, 150, 214), (252, 214, 176)), groza=((14, 16, 44), (44, 80, 110)), noc=((16, 20, 58), (50, 74, 136)), zorza=((20, 30, 80), (70, 160, 160)), trening=((24, 26, 76), (92, 86, 160)), tunel=((24, 24, 40), (214, 196, 170)), burza=((30, 34, 62), (96, 108, 140)),
              mrok=((10, 8, 28), (34, 22, 66)), fiolet=((40, 18, 88), (150, 84, 206)), swit=((132, 150, 216), (250, 198, 190)), dzien=((70, 156, 246), (196, 232, 255)), pastel=((255, 220, 238), (220, 240, 255)),
-             scena=((58, 16, 74), (236, 96, 168)), smutek=((44, 62, 112), (150, 176, 214)), szmaragd=((8, 52, 60), (70, 200, 150)))
+             scena=((58, 16, 74), (236, 96, 168)), smutek=((44, 62, 112), (150, 176, 214)), szmaragd=((8, 52, 60), (70, 200, 150)),
+             zachod=((92, 84, 150), (255, 170, 104)), zmierzch=((26, 30, 84), (176, 110, 150)), swieto=((34, 28, 96), (255, 176, 84)), wspomnienie=((70, 74, 84), (176, 180, 188)))
     s = SC.SCENY[id.removesuffix("g") if id in DRUGA.values() else id]; a, b = B.get(s["swiatlo"], ((60, 60, 80), (120, 120, 140)))
     y = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; im = np.repeat((np.float32(a) * (1 - y) + np.float32(b) * y).astype(np.uint8), W, 1)
     u = max(i for i, q in enumerate(s["ujecia"]) if q <= g); t = "%s %s  %d" % (id, "abcdefghij"[u], g)
@@ -131,7 +133,7 @@ def _start():
 
 def _podpis(od, do, szkic):  # z czego powstaje kawałek: te same pliki → ten sam podpis
     import nakladki
-    h = hashlib.sha1(repr((od, do, szkic, 3)).encode())
+    h = hashlib.sha1(repr((od, do, szkic, 3, *filter(None, [os.environ.get("CZESC")]))).encode())  # CZESC=1: film w częściach, z kartą końcową
     pliki = {n: k for k in reversed(OD.FOLDERY) for n in os.listdir(k)}  # plik z folderu odcinka zastępuje wspólny o tej samej nazwie
     for n in sorted(pliki):
         if n.startswith("nakladki") and n.endswith(".py") or n == "scenariusz.py":
@@ -207,8 +209,8 @@ def film(a):
                 n.append((q, r, szkic, p2, m))
         licz(n); D = [np.load(p[:-4] + ".npz") for _, _, p in czesci]; L, R = (np.concatenate([d[n_] for d in D]) for n_ in "LR")
     lista = os.path.join(kat, "lista.txt"); open(lista, "w", encoding="utf-8").write("".join("file '%s'\n" % p.replace("\\", "/") for _, _, p in czesci))
-    dz = os.path.exists(DZWIEK)
-    k = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista] + (["-ss", str(od / SC.KL), "-i", DZWIEK] if dz else []) + ["-map", "0:v", *(["-map", "1:a", "-c:a", "aac", "-b:a", "256k", "-ar", "48000"] if dz else []), "-c:v", "copy", "-movflags", "+faststart", "-t", str((do - od) / SC.KL), wynik]
+    dz = os.path.exists(DZWIEK); p1 = getattr(SC, "POLOWA", 0); czesc1 = os.environ.get("CZESC") == "1" and od < p1 < do  # część 1 z zatrzymaną ostatnią klatką: dźwięk kończy się razem z nią, a nie wchodzi już w część 2
+    k = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista] + (["-ss", str(od / SC.KL), "-i", DZWIEK] if dz else []) + ["-map", "0:v", *(["-map", "1:a", *(["-af", "atrim=0:%.4f,afade=t=out:st=%.4f:d=0.3,apad" % ((p1 - od) / SC.KL, (p1 - od) / SC.KL - 0.3)] if czesc1 else []), "-c:a", "aac", "-b:a", "256k", "-ar", "48000"] if dz else []), "-c:v", "copy", "-movflags", "+faststart", "-t", str((do - od) / SC.KL), wynik]
     kod = subprocess.run(k, stdin=subprocess.DEVNULL, creationflags=NISKI).returncode
     uz = {p for _, _, p in czesci} | {p[:-4] + ".npz" for _, _, p in czesci}
     if caly:  # stare kawałki tej samej wielkości nie są już potrzebne

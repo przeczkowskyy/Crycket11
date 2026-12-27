@@ -1,0 +1,626 @@
+-- MIEJSCA ODCINKA 3 (OBRAZ): przełęcz z wagą, pagórek, pusty stadion i napisy z klocków. Dokłada funkcje do tabeli A; zmienia je tylko OBRAZ.
+-- Zasada: miejsca (CFrame) mają przód w −Z, tak jak postacie: S.M.klient to stopy klienta twarzą do okienka. S.M liczy się na bieżąco, więc po S:przesun daje nowe miejsce.
+--
+-- S = A.przelecz({ pora = "zloty" | "zachod" | "zmierzch" | "swieto", cienBramy = true })     ziemia y = 0; pora ustawia tylko kierunek słońca (potem można A.slonce); cienBramy: krata rzuca cień (zwykle nie)
+--   S:ustaw(f, { … })  co klatkę (chorągwie, tłum); wszystko nieobowiązkowe, zostaje ostatnia wartość:
+--     brama = 0–1 (otwarta–zamknięta), roleta = 0–1 (zwinięta–zasłonięta), budka = podskok rzeczy na ladzie w studach, dzwignia = 0–1, tlum = 0–1, doping = 0–1 (jak skacze),
+--     lampy = 0–1 (latarnie), blask = 0–1 (światło z bramy), waga = ugięcie w studach, brzeg = 0–1, lampka = 0–1 (czerwona nad wyświetlaczem)
+--   S:waga(ugięcie, brzeg)   blat y = 1 w spoczynku, promień 6;  S:naWadze(x, z, obrót) → CFrame stóp razem z ugięciem (obrót 0: twarzą do kamery +Z)
+--   S:brama(h, z)            dolna krawędź h studów nad podestem: 0 zamknięta, 13.5 otwarta, 20 i więcej leci nad mur; z: inna płaszczyzna bramy na to ujęcie (zwykle −30), otwór 14 szeroki
+--   S:stopien(i, x)          CFrame na środku stopnia 1–6 (po 1 w górę i 2 w głąb od z = −14, szerokość 20), twarzą do kamery; 7 i dalej: podest y = 6 (z −26 … −36)
+--   S:naLadzie(x, z)         CFrame na blacie lady: x w lewo widza, z w głąb budki; lada 5 × 1.3, wierzch y = 1.42
+--   S:przesun("budka" | "wyswietlacz" | "brama" | "dzwignia", CFrame)   przestawia całość na jedno ujęcie; nil wraca na miejsce
+--   S.W:ustaw(f, "2", { barwa = "czerwony" | "zloty" | "bialy", jasnosc = 0–1, razy = 0–1, poswiata = 0–1, kreci = klatka zatrzymania, snieg = 0–1 }) albo S.W:ustaw(f, { tekst = "2", … })
+--     krótkie teksty zaczynają się od drugiego pola („2”, „999”, „1.9K”, „8.0M”), czterocyfrowe zajmują wszystkie („16.0M”); razy: znak × na pierwszym polu; poswiata: złoto wyciekające spod śniegu
+--     snieg 0–1: czapa zsuwa się po wyświetlaczu (przy 1 jej dół jest pod ramą); dalej S.W:czapa(CFrame) albo S.W:czapa(nil, true) chowa
+--   S.M: waga, okno (= lada), klient, urzednik (oś ciała, 1.45 za szybą), wnetrze (kamera w budce), tabliczka, zegar (stopa zegara słonecznego OBSADY), dzwignia (gdzie stoi ciągnący), raczka, brama (próg),
+--        pole1 … pole4, czapa, podCzapa (gołąb), stadion
+-- P = A.pagorek({ pora = "zachod" })    szczyt w (0, 0, 0), siedzą twarzą w −Z; P:ustaw(f, { swiatelko = 0–1 }); k = P.kreski(x1, x2): dwie kreski w śniegu, k(a, b) ile narysowane
+-- T = A.pustyStadion()                  środek murawy (0, 0, 0), gładko na promieniu 15, puste trybuny dookoła; T:ustaw(f, { reflektor = 0–1, reszta = 0–1 })
+-- A.napis3d(bryła, "TEKST", cf, wysokość, barwa, { bok, gr })   pismo 5 × 7 z klocków, przód w −Z cf; zwraca szerokość
+do
+	local PISMO = {
+		["0"] = { 14, 17, 17, 17, 17, 17, 14 }, ["1"] = { 4, 12, 4, 4, 4, 4, 14 }, ["2"] = { 14, 17, 1, 6, 8, 16, 31 }, ["3"] = { 14, 17, 1, 6, 1, 17, 14 }, ["4"] = { 2, 6, 10, 18, 31, 2, 2 },
+		["5"] = { 31, 16, 30, 1, 1, 17, 14 }, ["6"] = { 6, 8, 16, 30, 17, 17, 14 }, ["7"] = { 31, 1, 2, 4, 8, 8, 8 }, ["8"] = { 14, 17, 17, 14, 17, 17, 14 }, ["9"] = { 14, 17, 17, 15, 1, 2, 12 },
+		A = { 14, 17, 17, 31, 17, 17, 17 }, B = { 30, 17, 17, 30, 17, 17, 30 }, C = { 14, 17, 16, 16, 16, 17, 14 }, D = { 30, 17, 17, 17, 17, 17, 30 }, E = { 31, 16, 16, 30, 16, 16, 31 }, F = { 31, 16, 16, 30, 16, 16, 16 },
+		G = { 14, 17, 16, 23, 17, 17, 14 }, H = { 17, 17, 17, 31, 17, 17, 17 }, I = { 14, 4, 4, 4, 4, 4, 14 }, J = { 7, 2, 2, 2, 2, 18, 12 }, K = { 17, 18, 20, 24, 20, 18, 17 }, L = { 16, 16, 16, 16, 16, 16, 31 },
+		M = { 17, 27, 21, 21, 17, 17, 17 }, N = { 17, 25, 21, 19, 17, 17, 17 }, O = { 14, 17, 17, 17, 17, 17, 14 }, P = { 30, 17, 17, 30, 16, 16, 16 }, Q = { 14, 17, 17, 17, 21, 18, 13 }, R = { 30, 17, 17, 30, 20, 18, 17 },
+		S = { 15, 16, 16, 14, 1, 1, 30 }, T = { 31, 4, 4, 4, 4, 4, 4 }, U = { 17, 17, 17, 17, 17, 17, 14 }, V = { 17, 17, 17, 17, 17, 10, 4 }, W = { 17, 17, 17, 21, 21, 27, 17 }, X = { 17, 17, 10, 4, 10, 17, 17 },
+		Y = { 17, 17, 10, 4, 4, 4, 4 }, Z = { 31, 1, 2, 4, 8, 16, 31 }, ["."] = { 0, 0, 0, 0, 0, 12, 12 }, ["×"] = { 0, 17, 10, 4, 10, 17, 0 }, ["?"] = { 14, 17, 1, 2, 4, 0, 4 }, ["!"] = { 4, 4, 4, 4, 4, 0, 4 },
+		["-"] = { 0, 0, 0, 31, 0, 0, 0 }, ["+"] = { 0, 4, 4, 31, 4, 4, 0 }, [":"] = { 0, 12, 12, 0, 12, 12, 0 }, [" "] = { 0, 0, 0, 0, 0, 0, 0 },
+	}
+	local function pali(g, w, s) return g ~= nil and w >= 1 and w <= 7 and s >= 0 and s < 5 and (g[w] // 2 ^ (4 - s)) % 2 == 1 end
+	local function znaki(t) local w = {} for _, c in utf8.codes(t) do w[#w + 1] = utf8.char(c) end return w end
+	-- skrzynia obrócona o cf
+	local function kostka(b, cf, s, r, gora, bok, dol)
+		local x, y, z = r.X / 2, r.Y / 2, r.Z / 2
+		local function p(i, j, k) return cf * (s + V3(i * x, j * y, k * z)) end
+		b:czw(p(-1, 1, 1), p(1, 1, 1), p(1, 1, -1), p(-1, 1, -1), gora)
+		b:czw(p(-1, -1, 1), p(1, -1, 1), p(1, 1, 1), p(-1, 1, 1), bok)
+		b:czw(p(1, -1, -1), p(-1, -1, -1), p(-1, 1, -1), p(1, 1, -1), bok)
+		b:czw(p(1, -1, 1), p(1, -1, -1), p(1, 1, -1), p(1, 1, 1), bok)
+		b:czw(p(-1, -1, -1), p(-1, -1, 1), p(-1, 1, 1), p(-1, 1, -1), bok)
+		if dol then b:czw(p(-1, -1, -1), p(1, -1, -1), p(1, -1, 1), p(-1, -1, 1), dol) end
+	end
+	function A.napis3d(b, tekst, cf, wys, barwa, o)
+		o = o or {}
+		local k, zn = wys / 7, znaki(tekst)
+		local dl, gr = #zn * 6 - 1, o.gr or wys / 9
+		for i, c in zn do
+			local g = PISMO[c] or PISMO["?"]
+			for w = 1, 7 do
+				local od = nil
+				for s = 0, 5 do
+					if pali(g, w, s) then od = od or s
+					elseif od then
+						kostka(b, cf, V3((dl / 2 - (i - 1) * 6 - (od + s) / 2) * k, (4 - w) * k, -gr / 2), V3((s - od) * k, k, gr), barwa, o.bok or barwa, o.bok or barwa)
+						od = nil
+					end
+				end
+			end
+		end
+		return dl * k
+	end
+	-- części jadące razem
+	local function Grupa(cf)
+		local g = { cz = {}, cf = cf }
+		function g:czesc(m, lok) self.cz[#self.cz + 1] = { m, lok or CF() } m.CFrame = self.cf * (lok or CF()) return m end
+		function g:lista(w, lok) for _, m in w do self:czesc(m, lok) end return w end
+		function g:ustaw(q) self.cf = q for _, c in self.cz do c[1].CFrame = q * c[2] end end
+		return g
+	end
+	A.KLOCKI = { PISMO = PISMO, pali = pali, znaki = znaki, kostka = kostka, Grupa = Grupa } -- te same narzędzia dla miejsc odcinka 4
+	local function zar3(x) return if x < 0.5 then HEX("7C86D6"):Lerp(HEX("F58FA4"), x * 2) else HEX("F58FA4"):Lerp(HEX("FFD35C"), x * 2 - 1) end -- lampka: zgaszona → zapalona, bez khaki po drodze
+	local function widac(m, x) m.Transparency = if x then 0 else 1 end
+	-- pierścień albo koło: n boków, od r0 do r1, od y0 do y1; barwy jako funkcje numeru boku
+	local function pierscien(b, r0, r1, y0, y1, n, gora, bok)
+		for i = 0, n - 1 do
+			local a, c = 2 * pi * i / n, 2 * pi * (i + 1) / n
+			local function p(r, t, y) return V3(r * cos(t), y, -r * sin(t)) end
+			b:czw(p(r1, a, y1), p(r1, c, y1), p(r0, c, y1), p(r0, a, y1), gora(i))
+			b:czw(p(r1, a, y0), p(r1, c, y0), p(r1, c, y1), p(r1, a, y1), bok(i))
+			if r0 > 0.01 then b:czw(p(r0, c, y0), p(r0, a, y0), p(r0, a, y1), p(r0, c, y1), bok(i)) end
+		end
+	end
+	local LAPA = { ".##...##.", ".##...##.", "...#.#...", "##.....##", "##.###.##", "..#####..", ".#######.", ".#######.", "..##.##.." } -- wielka łapka 9 × 9
+	local SLONCE = { zloty = V3(-0.30, -0.56, 0.84), zachod = V3(-0.26, -0.30, 0.92), zmierzch = V3(-0.34, -0.20, 0.92), swieto = V3(0.10, -0.36, 0.93) }
+
+	---------------------------------------------------------------- PRZEŁĘCZ
+	function A.przelecz(o)
+		o = o or {}
+		local S, ST = {}, { brama = 0, h = 13.5, roleta = 0, budka = 0, dzwignia = 0, tlum = 1, doping = 0.25, lampy = 0, blask = 0, waga = 0, brzeg = 0, lampka = 0 }
+		if SLONCE[o.pora] then A.slonce(0, SLONCE[o.pora]) end
+		local dw, dw_ = folder("waga", postacie), folder("swiatelka", fx)
+		------------------------------------------------ ziemia, droga, góry
+		A.klocek(V3(2400, 4, 2400), "EEF3FF", { gdzie = tlo, nazwa = "Snieg", cf = CF(0, -2, 0) })
+		do
+			local b = A.bryla()
+			for s = -1, 1, 2 do for i = 0, 46 do -- niskie wały wzdłuż drogi w +Z
+				local z, w = 12 + i * 4.2 + 2 * los(i, 61 + s), mix(0.35, 1.3, los(i, 63 + s))
+				local x = s * (9.5 + 2.4 * los(i, 65 + s) + 0.02 * z)
+				b:skrzynia(V3(x, w / 2, z), V3(3.6, w, 5.0), "FAFCFF", "CBD8F6")
+				b:skrzynia(V3(x + s * 1.6, w * 0.8, z + 1), V3(3.4, w * 1.6, 4.0), "FAFCFF", "CBD8F6")
+			end end
+			for s = -1, 1, 2 do for i = 1, 26 do -- zaspy pod murem i po bokach
+				local x, z = s * (17 + 26 * los(i, 71 + s)), mix(-27, 10, los(i, 73 + s))
+				local w = mix(0.4, 2.2, los(i, 75 + s))
+				b:skrzynia(V3(x, w / 2, z), V3(mix(3, 8, los(i, 77 + s)), w, mix(2, 6, los(i, 79 + s))), "FAFCFF", "CBD8F6")
+			end end
+			b:gotowe("Zaspy", tlo)
+			b = A.bryla()
+			for i = 1, 90 do
+				local z = 8.5 + 150 * los(i, 81) ^ 1.6
+				local x, w, a = 5.6 * (2 * los(i, 82) - 1), mix(0.5, 1.5, los(i, 83) ^ 2), rad(24 * (los(i, 84) - 0.5) + (if los(i, 85) < 0.75 then 0 else 180))
+				local cf = CF(x, 0.012 + 0.0004 * z, z) * KAT(0, a, 0)
+				local function pl(x0, x1, z0, z1) b:czw(cf * V3(x0 * w, 0, z1 * w), cf * V3(x1 * w, 0, z1 * w), cf * V3(x1 * w, 0, z0 * w), cf * V3(x0 * w, 0, z0 * w), "CFD6F2") end
+				pl(-0.32, 0.32, -0.12, 0.42)
+				for k = -1, 1 do pl(k * 0.27 - 0.11, k * 0.27 + 0.11, -0.46 + 0.07 * abs(k), -0.2) end
+			end
+			b:gotowe("Slad", tlo)
+			local GB = { "F4F9FF", "CFE0FA", "8C98CC", "6673B0" }
+			A.gora({ srodek = V3(70, -14, -640), r = 430, h = 330, klocek = 14, ziarno = 3, turnie = 6, barwy = GB, nazwa = "BC_Gora" })
+			A.gora({ srodek = V3(-360, -14, -700), r = 400, h = 250, klocek = 15, ziarno = 8, turnie = 6, barwy = GB, nazwa = "BC_Gora2" })
+			A.gora({ srodek = V3(-380, -14, 720), r = 400, h = 250, klocek = 15, ziarno = 5, turnie = 6, barwy = GB, nazwa = "BC_Gora3" })
+			A.gora({ srodek = V3(545, -14, 700), r = 360, h = 230, klocek = 15, ziarno = 11, turnie = 5, barwy = GB, nazwa = "BC_Gora4" })
+			A.gora({ srodek = V3(430, -20, 1500), r = 190, h = 92, klocek = 9, ziarno = 23, turnie = 4, barwy = GB, nazwa = "BC_Gora5" })
+			A.gora({ srodek = V3(250, -20, 1600), r = 240, h = 60, klocek = 9, ziarno = 29, turnie = 5, barwy = GB, nazwa = "BC_Gora6" })
+			for i, q in { { -112, -8, 88, 84 }, { 116, -6, 90, 92 }, { -118, 110, 92, 70 }, { 122, 118, 96, 80 } } do
+				A.gora({ srodek = V3(q[1], -5, q[2]), r = q[3], h = q[4], klocek = 5, ziarno = 20 + i, turnie = 5, skaly = 0.8, barwy = GB, nazwa = "BC_Gora" })
+			end
+		end
+		------------------------------------------------ mur, wieże, schody
+		do
+			local b = A.bryla()
+			local MB = { "FBE3D2", "F5D8C8", "FFEBDD", "EFCFC4" }
+			local function mur(x0, x1, y0, y1, z, gl, nr) -- cegły z klocków, przód na z
+				local ch, cw = 1.7, 3.4
+				local wi = 0
+				local y = y0
+				while y < y1 - 0.05 do
+					local h = min(ch, y1 - y)
+					local x = x0 - (if wi % 2 == 0 then 0 else cw / 2)
+					while x < x1 - 0.05 do
+						local a, c = max(x, x0), min(x + cw, x1)
+						if c - a > 0.05 then
+							local r = los(wi * 57 + floor(x * 3), nr)
+							local w = if r < 0.16 then 0.28 else 0
+							b:skrzynia(V3((a + c) / 2, y + h / 2, z - gl / 2 + w / 2), V3(c - a - 0.12, h - 0.12, gl + w), "FFF3EC", MB[1 + floor(r * 3.99)])
+						end
+						x += cw
+					end
+					y += h
+					wi += 1
+				end
+				b:skrzynia(V3((x0 + x1) / 2, (y0 + y1) / 2, z - gl / 2 - 0.1), V3(x1 - x0, y1 - y0, gl - 0.1), "DCE5FF", "DDBCC0") -- fuga
+			end
+			local function blanki(x0, x1, y, z, gl)
+				local n = max(1, floor((x1 - x0) / 4.4 + 0.5))
+				local k = (x1 - x0) / n
+				for i = 0, n - 1 do
+					b:skrzynia(V3(x0 + k * (i + 0.5), y + 1.0, z - gl / 2), V3(k * 0.56, 2, gl + 0.4), "FFF3EC", "FBE3D2")
+					b:skrzynia(V3(x0 + k * (i + 0.5), y + 2.25, z - gl / 2), V3(k * 0.62, 0.55, gl + 0.7), "FFFFFF", "DDE7FF")
+				end
+				b:skrzynia(V3((x0 + x1) / 2, y + 0.12, z - gl / 2), V3(x1 - x0 + 0.2, 0.5, gl + 0.6), "FFFFFF", "DDE7FF")
+			end
+			for s = -1, 1, 2 do
+				local x0, x1 = if s < 0 then -62 else 16.5, if s < 0 then -16.5 else 62
+				mur(x0, x1, 0, 24, -32, 4, 3 + s) blanki(x0, x1, 24, -32, 4)
+				x0, x1 = if s < 0 then -16.5 else 8.6, if s < 0 then -8.6 else 16.5
+				mur(x0, x1, 0, 39, -28.4, 9, 7 + s) blanki(x0, x1, 39, -28.4, 9) -- wieże
+				mur(if s < 0 then -8.6 else 7, if s < 0 then -7 else 8.6, 0, 19.5, -31, 4, 11 + s)
+			end
+			mur(-8.6, 8.6, 19.5, 36, -31, 4, 15) blanki(-8.6, 8.6, 36, -31, 4)
+			b:gotowe("BC_Mur", tlo) -- słońce wisi za murem: gdyby rzucał cień, cały plac byłby ciemny
+			b = A.bryla()
+			for i = 1, 6 do -- schody
+				b:skrzynia(V3(0, i / 2, -13 - 2 * i), V3(20, i, 2), "FFFFFF", "C3D0F4")
+				b:skrzynia(V3(0, i - 0.09, -12 - 2 * i - 0.06), V3(20.1, 0.18, 0.3), "FFFFFF", "F1F5FF")
+				for s = -1, 1, 2 do b:skrzynia(V3(s * 10.7, i / 2 + 0.7, -13 - 2 * i), V3(1.4, i + 1.4, 2), "FFFFFF", "AFBDEA") end
+			end
+			b:skrzynia(V3(0, 3, -40), V3(20, 6, 28), "F2F6FF", "C3D0F4")
+			b:gotowe("Schody", tlo)
+		end
+		------------------------------------------------ stadion za bramą
+		local TL = {}
+		do
+			local b = A.bryla()
+			b:skrzynia(V3(0, 2.9, -78), V3(96, 5.8, 48), "D9F0FF", "A8C4F0")
+			for i = 0, 19 do b:skrzynia(V3(0, 4 + i * 0.95, -84 - i * 2.1), V3(96, 8 + i * 1.9, 2.1), if i % 2 == 0 then "7F92DA" else "6E80CC", "5968B4") end
+			b:gotowe("BC_Trybuny", tlo)
+			local KB = { "FF6B8E", "FFD25A", "5CC8FF", "8BE36B", "B58CFF", "FF9A4A", "FFFFFF", "7FE8E0" }
+			for g = 1, 3 do
+				local q = A.bryla()
+				for i = 0, 19 do for j = -26, 26 do
+					local z = i * 60 + j
+					if 1 + floor(los(z, 91) * 2.99) ~= g or los(z, 92) < 0.10 then continue end
+					local p = V3(j * 1.75 + 0.5 * los(z, 93), 8 + i * 1.9, -83.6 - i * 2.1)
+					local c = HEX(KB[1 + floor(los(z, 94) * 7.99)]):Lerp(HEX("93A6F0"), 0.42)
+					q:skrzynia(p + V3(0, 0.75, 0), V3(1.3, 1.5, 1.0), c, c)
+					q:skrzynia(p + V3(0, 1.95, 0.1), V3(1.1, 1.0, 0.9), c, "DCD8F6")
+				end end
+				TL[g] = q:gotowe("BC_Tlum", tlo)
+			end
+			for s = -1, 1, 2 do -- maszty
+				A.klocek(V3(1.6, 62, 1.6), "7C8BCB", { gdzie = tlo, nazwa = "BC_Maszt", cf = CF(s * 31, 31, -100) })
+				A.klocek(V3(11, 7, 1.4), "5968B4", { gdzie = tlo, nazwa = "BC_Maszt", cf = CF(s * 31, 64, -99) })
+			end
+		end
+		local MASZT = {}
+		for s = -1, 1, 2 do for i = 0, 7 do MASZT[#MASZT + 1] = A.klocek(V3(2.0, 2.2, 0.4), "FFF6D8", { gdzie = dw_, nazwa = "Lampa", neon = true, przezr = 1, cf = CF(s * 31 - 3.9 + 2.6 * (i % 4), 62.4 + 3.2 * (i // 4), -98.1) }) end end
+		-- światło z bramy: miękkie smugi, które wychodzą z otworu ku nam (złota łuna nad trybunami jest w świetle `swieto`)
+		local BLASK = {}
+		for i = -2, 2 do
+			local b = A.bryla()
+			b:czw(V3(-1.6, 0, 0), V3(1.6, 0, 0), V3(2.6, 0, 30), V3(-2.6, 0, 30), "FFDF90")
+			local w = b:gotowe("SnopZ", fx, { neon = true, przezr = 1, cf = CF(i * 2.5, 17.5, -31.5) * KAT(rad(20 + 3 * abs(i)), rad(i * 8), rad(i * 9)) })[1]
+			BLASK[#BLASK + 1] = { w, 0.20 }
+		end
+		------------------------------------------------ chorągwie
+		local CH = {}
+		for i, q in { { -12.5, 42, -32 }, { 12.5, 42, -32 }, { -30, 26.5, -33 }, { 30, 26.5, -33 }, { -46, 26.5, -33 }, { 46, 26.5, -33 } } do
+			A.klocek(V3(0.35, 11, 0.35), "FFF3EC", { gdzie = tlo, nazwa = "BC_Drzewce", cf = CF(q[1], q[2] + 5.5, q[3]) })
+			local c = { p = V3(q[1], q[2] + 9.2, q[3]), i = i, m = {} }
+			for j = 1, 7 do c.m[j] = A.klocek(V3(1.06, 3.2 - 0.12 * j, 0.22), if j % 3 == 2 then "FFD257" else "F0506E", { gdzie = tlo, nazwa = "BC_Choragiew" }) end
+			CH[i] = c
+		end
+		------------------------------------------------ waga
+		local blat = Grupa(CF())
+		do
+			local b = A.bryla()
+			pierscien(b, 6.15, 7.0, 0, 0.55, 32, function(i) return if i % 2 == 0 then "F7F9FF" else "DCE5FF" end, function(i) return if i % 2 == 0 then "4A5BA8" else "3E4D96" end)
+			b:gotowe("Obrecz", dw)
+			b = A.bryla()
+			pierscien(b, 0, 6.0, -1.0, 0, 32, function() return "E9EFFF" end, function(i) return if i % 2 == 0 then "FFC94A" else "F2F5FF" end)
+			for i = 0, 31 do for r = 1, 2 do -- szachownica na brzegu
+				if (i + r) % 2 == 0 then
+					local a, c, r0, r1 = 2 * pi * i / 32, 2 * pi * (i + 1) / 32, 3.9 + r, 4.9 + r
+					local function p(q, t) return V3(min(q, 5.95) * cos(t), 0.02, -min(q, 5.95) * sin(t)) end
+					b:czw(p(r1, a), p(r1, c), p(r0, c), p(r0, a), "B4C6F8")
+				end
+			end end
+			for w = 1, 9 do for k = 1, 9 do if string.sub(LAPA[w], k, k) == "#" then b:skrzynia(V3((k - 5) * 0.82, 0.03, (w - 5) * 0.82), V3(0.82, 0.06, 0.82), "B3C8FB", "93AEF2") end end end
+			blat:lista(b:gotowe("Blat", dw))
+		end
+		local LAMPKI = {}
+		for i = 0, 15 do
+			local a = 2 * pi * (i + 0.5) / 16
+			LAMPKI[i + 1] = A.klocek(V3(0.42, 0.40, 0.56), "7C86D6", { gdzie = dw, nazwa = "Dioda", neon = true, cf = CF(6.58 * cos(a), 0.74, 6.58 * sin(a)) * KAT(0, -a + pi / 2, 0) })
+		end
+		function S:waga(ile, brzeg)
+			ST.waga, ST.brzeg = ile or ST.waga, brzeg or ST.brzeg
+			blat:ustaw(CF(0, 1 - ST.waga, 0))
+			for i, m in LAMPKI do m.Color = zar3(clamp(ST.brzeg * 1.3 - 0.3 * ((i * 5) % 16) / 16, 0, 1)) end
+		end
+		function S:naWadze(x, z, obr) return CF(x or 0, 1 - ST.waga, z or 0) * KAT(0, rad(180 + (obr or 0)), 0) end
+		function S:stopien(i, x) return CF(x or 0, min(i, 6), if i <= 6 then -13 - 2 * i else -26 - 2 * (i - 6)) * KAT(0, pi, 0) end
+		------------------------------------------------ wyświetlacz (układ własny: przód w −Z, +X po lewej widza)
+		local W0 = CF(0, 12.5, -8) * KAT(0, pi, 0)
+		local gw, dwy = Grupa(W0), folder("wyswietlacz", postacie)
+		local K, POLE = 0.40, { 3.9, 1.3, -1.3, -3.9 }
+		local W = { gr = gw, pola = {}, czapaL = CF() }
+		S.W, S.wyswietlacz = W, W
+		do
+			local b = A.bryla()
+			b:skrzynia(V3(0, 0, 0.45), V3(11.4, 4.6, 0.7), "3A4785", "222B5C", "222B5C")
+			for s = -1, 1, 2 do
+				b:skrzynia(V3(0, s * 2.18, 0.2), V3(11.6, 0.44, 1.3), "FFD25A", "FFC64A", "D98A34")
+				b:skrzynia(V3(s * 5.58, 0, 0.2), V3(0.44, 4.8, 1.3), "FFD25A", "FFC64A", "D98A34")
+				b:skrzynia(V3(s * 5.6, -7.4, 0.5), V3(0.9, 10.2, 0.9), "4A5BA8", "3E4D96")
+				b:skrzynia(V3(s * 5.6, -12.1, 0.5), V3(1.6, 0.8, 1.6), "FFFFFF", "C3D0F4")
+			end
+			b:skrzynia(V3(0, 2.62, 0.2), V3(11.9, 0.45, 1.6), "FFFFFF", "DDE7FF")
+			b:skrzynia(V3(-2.4, 2.95, 0.25), V3(5.4, 0.35, 1.3), "FFFFFF", "DDE7FF")
+			b:skrzynia(V3(0, 2.9, 0.1), V3(1.1, 0.5, 0.9), "4A5BA8", "3E4D96")
+			gw:lista(b:gotowe("Rama", dwy))
+		end
+		local LAMPKA = gw:czesc(A.klocek(V3(0.74, 0.66, 0.74), "7A2A44", { gdzie = dwy, nazwa = "Dioda", neon = true }), CF(0, 3.46, 0.1))
+		for p = 1, 4 do
+			local P = { c = {}, r = {} }
+			local zg = A.bryla()
+			local function klocek(lok, w) -- zapalony klocek i jaśniejsza plamka w środku
+				local a = gw:czesc(A.klocek(V3(K * w, K * 0.86, 0.3), "FF3B4E", { gdzie = dw_, nazwa = "Dioda", neon = true, przezr = 1 }), lok * CF(0, 0, -0.06))
+				return a, gw:czesc(A.klocek(V3(K * w * 0.56, K * 0.48, 0.3), "FFB0A8", { gdzie = dw_, nazwa = "Dioda", neon = true, przezr = 1 }), lok * CF(K * 0.05, K * 0.05, -0.10))
+			end
+			for w = 1, 7 do for s = 0, 4 do
+				local x, y, i = POLE[p] + (2 - s) * K, (4 - w) * K, (w - 1) * 5 + s
+				zg:skrzynia(V3(x, y, 0.04), V3(K * 0.80, K * 0.80, 0.12), "3C4886", "3C4886")
+				P.c[i], P.r[i] = klocek(CF(x, y, 0), 0.86)
+			end end
+			if p < 4 then
+				zg:skrzynia(V3(POLE[p] - 1.3, -3 * K, 0.04), V3(K * 0.66, K * 0.80, 0.12), "3C4886", "3C4886")
+				P.kropka, P.kr = klocek(CF(POLE[p] - 1.3, -3 * K, 0), 0.74)
+			end
+			gw:lista(zg:gotowe("Zgaszone", dw_))
+			W.pola[p] = P
+		end
+		local czapa, POSW = {}, {}
+		do
+			local b = A.bryla()
+			for _, q in { { 0, 0.2, 2.5, 3.3, 0.62 }, { 0.5, 1.5, 2.3, 1.6, 0.9 }, { -0.5, 0.9, 1.9, 1.5, 0.8 }, { 0.3, -0.4, 1.8, 1.5, 0.76 }, { 0.75, -1.75, 0.5, 0.9, 0.5 }, { -0.1, -1.7, 0.6, 0.6, 0.46 }, { -0.85, -1.6, 0.45, 0.35, 0.4 } } do
+				b:skrzynia(V3(q[1], q[2], -q[5] / 2 - 0.2), V3(q[3], q[4], q[5]), "FFFFFF", "E9F0FF", "C6D4F7")
+			end
+			b:skrzynia(V3(0.2, 2.75, 0), V3(3.2, 0.9, 1.9), "FFFFFF", "E9F0FF", "C6D4F7")
+			b:skrzynia(V3(0.5, 3.35, 0.1), V3(2.0, 0.5, 1.2), "FFFFFF", "E9F0FF", "C6D4F7")
+			for _, m in b:gotowe("Czapa", folder("czapa", postacie)) do czapa[#czapa + 1] = m end
+			for i, q in { { -1.22, -0.5, 0.10, 1.7 }, { -0.5, -1.62, 0.9, 0.10 }, { -1.24, 1.3, 0.08, 0.7 } } do POSW[i] = gw:czesc(A.klocek(V3(q[3], q[4], 0.1), "FFCF4A", { gdzie = dw_, nazwa = "Dioda", neon = true }), CF(POLE[1] + q[1], q[2], -0.2)) end
+		end
+		local swiatCzapy
+		function W:czapa(cf, schowana)
+			swiatCzapy, self.bezCzapy = cf or self.gr.cf * CF(POLE[1], 0, 0) * self.czapaL, schowana
+			for _, m in czapa do m.CFrame = swiatCzapy m.Transparency = if schowana then 1 else 0 end
+		end
+		local BW = { czerwony = "FF3B4E", zloty = "FFC93C", bialy = "F4F8FF" }
+		BW.czerwona, BW.zlota, BW.biala = BW.czerwony, BW.zloty, BW.bialy
+		local function pole(p, znak, kropka, barwa, j, lot) -- lot: o ile wierszy bęben jest przed zatrzymaniem
+			local P, c = W.pola[p], HEX("3A2A50"):Lerp(barwa, clamp(j, 0, 1))
+			local c2 = c:Lerp(HEX("FFFFFF"), 0.05 + 0.26 * clamp(j - 0.25, 0, 1.2))
+			local function zapal(m, r, x) if x then m.Transparency, m.Color, r.Transparency, r.Color = 0, c, 0, c2 else m.Transparency, r.Transparency = 1, 1 end end
+			for w = 1, 7 do for s = 0, 4 do
+				local g, ww = PISMO[znak or " "], w
+				if lot > 0 then
+					local r = w - 1 + lot
+					ww = r % 9 + 1
+					if r // 9 > 0 then g = PISMO[tostring(floor(los(r // 9 * 7 + p, 97) * 9.99))] end
+				end
+				zapal(P.c[(w - 1) * 5 + s], P.r[(w - 1) * 5 + s], j > 0.02 and pali(g, ww, s))
+			end end
+			if P.kropka then zapal(P.kropka, P.kr, kropka and j > 0.02 and lot == 0) end
+		end
+		function W:ustaw(f, t, q)
+			if type(t) == "table" then t, q = t.tekst, t end
+			q = q or {}
+			local zn, kr = {}, {}
+			for _, c in znaki(t or "") do if c == "." then kr[#zn] = true elseif c ~= "×" then zn[#zn + 1] = c end end
+			local od = if #zn >= 4 then 0 else 1
+			local b, j = HEX(BW[q.barwa or "czerwony"] or q.barwa), q.jasnosc or 1
+			local zost = if q.kreci then max(0, q.kreci - f) else 0
+			for p = 1, 4 do
+				local z = zn[p - od]
+				if p == 1 and od == 1 then pole(1, "×", false, HEX(BW.zloty), q.razy or (if string.find(t or "", "×", 1, true) then 1 else 0), 0)
+				elseif zost > 0 then pole(p, z, false, b, j, floor(1.6 * zost ^ 1.25) + (p - 2) * 5)
+				else pole(p, z, kr[p - od], b, j, 0) end
+			end
+			local po = if self.bezCzapy or od == 0 then 0 else q.poswiata or 0.5
+			for _, m in POSW do m.Color, m.Transparency = HEX("4A3A60"):Lerp(HEX("FFCF4A"), clamp(po, 0, 1)), if po < 0.02 then 1 else 0 end
+			if q.snieg or not swiatCzapy then
+				local x = q.snieg or 0
+				self.czapaL = CF(0.05 * sin(40 * x) * (1 - x), -5.2 * x ^ 1.7, -0.25 * min(1, 3 * x)) * KAT(0, 0, rad(-7 * x))
+				self:czapa()
+			end
+		end
+		function W:lampka(x) LAMPKA.Color = HEX("7A2A44"):Lerp(HEX("FF4A5E"), clamp(x, 0, 1)) end
+		function S:cyfry(t, barwa, j) W:ustaw(0, t, { barwa = barwa, jasnosc = j }) end
+		------------------------------------------------ budka (układ własny: przód w −Z, +X po lewej widza; okno stoi w płaszczyźnie z = 0)
+		local dbu = folder("budka", postacie)
+		local LY, OW, OH = 1.42, 4.6, 4.5 -- wierzch lady, szerokość i wysokość otworu
+		local B0 = CFrame.lookAt(V3(9.4, 0, 2.5), V3(9.4 - 0.766, 0, 2.5 + 0.643))
+		local gb = Grupa(B0)
+		do
+			local b = A.bryla()
+			local SC, SB, WN, WB = "4A5BA8", "3E4D96", "FFC9A0", "F7AE86" -- ściana z zewnątrz, w środku ciepło
+			b:skrzynia(V3(0, LY / 2 - 0.1, 0.3), V3(6.2, LY - 0.2, 0.6), SC, SB) -- przód pod ladą
+			for s = -1, 1, 2 do
+				b:skrzynia(V3(s * (OW / 2 + 0.4), 3.6, 0.3), V3(0.8, 7.2, 0.6), SC, SB)
+				b:skrzynia(V3(s * 2.95, 3.6, 4.2), V3(0.3, 7.2, 7.2), SC, SB)
+				b:skrzynia(V3(s * 2.77, 3.6, 4.2), V3(0.06, 7.0, 7.2), WN, WB)
+			end
+			b:skrzynia(V3(0, (LY + OH + 7.2) / 2, 0.3), V3(OW, 7.2 - LY - OH, 0.6), SC, SB, WN)
+			b:skrzynia(V3(0, 0.03, 4.2), V3(5.6, 0.06, 7.2), "F29C7A", WB)
+			b:skrzynia(V3(0, 7.5, 4.1), V3(7.2, 0.7, 8.4), "FFFFFF", "E6EEFF", WN) -- dach ze śniegiem
+			b:skrzynia(V3(0.4, 8.1, 4.2), V3(5.8, 0.6, 7.0), "FFFFFF", "E6EEFF")
+			b:skrzynia(V3(0, LY / 2 - 0.1, 0.64), V3(5.5, LY - 0.2, 0.08), WN, WB)
+			for s = -1, 1, 2 do b:skrzynia(V3(s * (OW / 2 + 0.25), 3.6, 0.64), V3(0.46, 7.0, 0.08), WN, WB) end
+			b:skrzynia(V3(0, (LY + OH + 7.1) / 2, 0.64), V3(OW, 7.1 - LY - OH, 0.08), WN, WB, WN)
+			gb:lista(b:gotowe("Budka", dbu))
+			b = A.bryla()
+			b:skrzynia(V3(0, 3.6, 7.9), V3(6.2, 7.2, 0.3), WN, WB) -- tył osobno: kamera w środku stoi przed nim
+			b:skrzynia(V3(0, 4.35, 7.45), V3(5.4, 0.16, 0.7), "FFE3C4", "E88F78", "C9705F") -- półka z rzeczami znalezionymi
+			b:skrzynia(V3(2.05, 4.72, 7.45), V3(0.5, 0.58, 0.4), "FF5C78", "F0405F") b:skrzynia(V3(1.72, 4.62, 7.45), V3(0.2, 0.26, 0.3), "FF5C78", "F0405F") -- jedna rękawiczka
+			b:skrzynia(V3(2.05, 4.48, 7.42), V3(0.58, 0.14, 0.46), "FFFFFF", "FFF0E6")
+			b:skrzynia(V3(1.05, 4.53, 7.45), V3(0.74, 0.1, 0.6), "4A5BA8", "3A4785") b:skrzynia(V3(1.05, 4.8, 7.45), V3(0.46, 0.5, 0.42), "4A5BA8", "3A4785") -- cylinder
+			b:skrzynia(V3(1.05, 4.62, 7.44), V3(0.5, 0.1, 0.46), "FFD25A", "FFC64A")
+			b:skrzynia(V3(-1.15, 4.78, 7.45), V3(0.46, 0.7, 0.4), "57C7E8", "3FA9D0") b:skrzynia(V3(-1.32, 4.5, 7.35), V3(0.74, 0.22, 0.42), "57C7E8", "3FA9D0") -- jeden but
+			b:skrzynia(V3(-2.1, 4.7, 7.45), V3(0.56, 0.56, 0.46), "FFFFFF", "F6F8FF") b:skrzynia(V3(-2.1, 4.7, 7.2), V3(0.2, 0.2, 0.06), "4A5BA8", "3A4785") -- kwadratowa piłka
+			b:skrzynia(V3(0, 5.9, 7.6), V3(2.9, 0.62, 0.12), "FFF3DC", "FFF3DC")
+			A.napis3d(b, "LOST+FOUND", CF(0, 5.9, 7.53), 0.34, "3A4785", { gr = 0.03 })
+			gb:lista(b:gotowe("Tyl", dbu))
+			b = A.bryla()
+			b:skrzynia(V3(0, LY - 0.13, -0.1), V3(5.0, 0.26, 1.3), "FFF3DC", "FFC94A", "D9962C") -- lada
+			gb:lista(b:gotowe("Lada", dbu))
+			b = A.bryla()
+			local TY = LY + OH + 1.55
+			b:skrzynia(V3(0, TY, -0.35), V3(5.8, 2.8, 0.35), "3A4785", "27305E")
+			for s = -1, 1, 2 do b:skrzynia(V3(0, TY + s * 1.38, -0.4), V3(6.0, 0.2, 0.5), "FFD25A", "FFC64A") b:skrzynia(V3(s * 2.92, TY, -0.4), V3(0.2, 2.9, 0.5), "FFD25A", "FFC64A") end
+			b:skrzynia(V3(0, TY + 1.65, -0.35), V3(6.2, 0.45, 0.9), "FFFFFF", "E6EEFF")
+			A.napis3d(b, "MIN. POWER", CF(0, TY + 0.72, -0.52), 0.64, "FFFFFF", { gr = 0.08 })
+			A.napis3d(b, "100", CF(0, TY - 0.42, -0.52), 1.2, "FFD25A", { gr = 0.1 })
+			gb:lista(b:gotowe("Tabliczka", folder("tabliczka", postacie)))
+		end
+		local LAM = {}
+		for i = 1, 10 do LAM[i] = A.klocek(V3(OW, OH / 10 + 0.02, 0.12), if i % 2 == 0 then "F2F5FF" else "D5DFFB", { gdzie = dbu, nazwa = "Roleta" }) end
+		gb:czesc(A.klocek(V3(OW + 0.1, 0.4, 0.5), "FFC94A", { gdzie = dbu, nazwa = "Roleta" }), CF(0, LY + OH - 0.05, -0.1))
+		-- rzeczy na ladzie: { części, miejsce, jak wysoko skacze }
+		local RZ = {}
+		do
+			local r = folder("lada", postacie)
+			local b = A.bryla()
+			for i = 0, 6 do b:skrzynia(V3(0.06 * (los(i, 3) - 0.5), 0.05 + i * 0.09, 0.06 * (los(i, 4) - 0.5)), V3(0.85, 0.08, 0.64), "FFFFFF", if i % 2 == 0 then "DDE5FF" else "F6F8FF") end
+			RZ[1] = { b:gotowe("Stos", r), CF(1.75, 0, 0) * KAT(0, rad(8), 0), 0.8 }
+			b = A.bryla()
+			pierscien(b, 0, 0.32, 0, 0.08, 12, function() return "3E4D96" end, function() return "3E4D96" end)
+			pierscien(b, 0, 0.27, 0.08, 0.22, 12, function() return "FFE08A" end, function() return "FFC94A" end)
+			pierscien(b, 0, 0.16, 0.22, 0.30, 12, function() return "FFE08A" end, function() return "FFC94A" end)
+			b:skrzynia(V3(0, 0.35, 0), V3(0.1, 0.12, 0.1), "FFFFFF", "D9962C")
+			RZ[2] = { b:gotowe("Dzwonek", r), CF(-1.35, 0, -0.35), 1.3 }
+			b = A.bryla()
+			b:skrzynia(V3(0, 0.07, 0), V3(0.8, 0.14, 0.52), "3A4785", "27305E")
+			b:skrzynia(V3(0, 0.15, 0), V3(0.64, 0.04, 0.38), "E8405C", "C22F4C")
+			RZ[3] = { b:gotowe("Poduszka", r), CF(-1.95, 0, 0.15), 0.5 }
+		end
+		function S:naLadzie(x, z) return gb.cf * CF(x or 0, LY, (z or 0) - 0.1) end
+		------------------------------------------------ dźwignia
+		local D0 = CF(6.6, 0, -12.4) * KAT(0, pi, 0) -- postać ciągnąca staje twarzą do kamery obok słupka
+		local gd, dr = Grupa(D0), Grupa(D0)
+		do
+			local dd = folder("dzwignia", postacie)
+			local b = A.bryla()
+			b:skrzynia(V3(0, 0.3, 0), V3(1.8, 0.6, 1.6), "FFFFFF", "C3D0F4")
+			b:skrzynia(V3(0, 1.1, 0), V3(1.1, 1.0, 1.0), "4A5BA8", "3E4D96")
+			b:skrzynia(V3(0, 1.62, 0), V3(1.34, 0.16, 1.24), "FFE08A", "FFC64A", "D98A34")
+			b:skrzynia(V3(0, 0.62, 0), V3(1.34, 0.14, 1.24), "FFE08A", "FFC64A", "D98A34")
+			b:skrzynia(V3(0, 1.12, -0.53), V3(0.96, 0.46, 0.08), "FFF3DC", "FFF3DC")
+			A.napis3d(b, "GATE", CF(0, 1.12, -0.575), 0.25, "3A4785", { gr = 0.03 })
+			for s = -1, 1, 2 do b:skrzynia(V3(s * 0.32, 1.76, 0), V3(0.14, 0.24, 0.92), "8E9BE8", "5A69C0") end -- prowadnica, w której chodzi drążek
+			gd:lista(b:gotowe("Slupek", dd))
+			b = A.bryla()
+			b:skrzynia(V3(0, 1.3, 0), V3(0.26, 2.6, 0.26), "F2F5FF", "C3D0F4")
+			b:skrzynia(V3(0, 2.75, 0), V3(0.62, 0.62, 0.62), "FF6B7E", "E8405C", "C22F4C")
+			dr:lista(b:gotowe("Raczka", dd))
+		end
+		------------------------------------------------ brama: krata z łapką, układ własny: dolna krawędź na środku w (0, 0, 0), przód w −Z
+		local gk = Grupa(CF())
+		local OGN = {}
+		do
+			local db = folder("brama", postacie)
+			local b = A.bryla()
+			for i = -3, 3 do b:skrzynia(V3(i * 2.2, 7, 0), V3(0.62, 13.4, 0.6), "6E7DD2", "5563B8") end
+			for j = 0, 4 do b:skrzynia(V3(0, 0.6 + 3.2 * j, 0), V3(15.4, if j == 0 or j == 4 then 1.2 else 0.62, if j == 0 or j == 4 then 1.1 else 0.8), "A9B6F2", "7F8EE0", "5563B8") end
+			for s = -1, 1, 2 do
+				b:skrzynia(V3(s * 7.3, 7, 0), V3(1.0, 14, 1.1), "A9B6F2", "7F8EE0", "5563B8")
+				for j = 0, 4 do b:skrzynia(V3(s * 7.3, 0.6 + 3.2 * j, -0.62), V3(0.46, 0.46, 0.2), "FFE08A", "FFC64A", "D98A34") end -- złote nity
+				for i = 2, 3 do b:skrzynia(V3(s * i * 2.2, -0.35, 0), V3(0.7, 0.7, 0.7), "5A6BC0", "44539E", "33407F") end -- zęby, środek wolny
+			end
+			b:skrzynia(V3(0, 7.2, -0.35), V3(8.2, 8.2, 0.5), "FFD25A", "FFC64A", "D98A34")
+			b:skrzynia(V3(0, 7.2, -0.45), V3(7.4, 7.4, 0.6), "3A4785", "27305E", "27305E")
+			for w = 1, 9 do for k = 1, 9 do if string.sub(LAPA[w], k, k) == "#" then b:skrzynia(V3((5 - k) * 0.74, 7.2 + (5 - w) * 0.74, -0.85), V3(0.74, 0.74, 0.4), "FFE36B", "FFD75A", "D98A34") end end end
+			gk:lista(b:gotowe(if o.cienBramy then "Krata" else "BC_Krata", db))
+			for s = -1, 1, 2 do for i = 0, 15 do OGN[#OGN + 1] = { gk:czesc(A.klocek(if i % 2 == 0 then V3(0.55, 0.9, 0.2) else V3(0.2, 0.9, 0.55), "8E9BD6", { gdzie = db, nazwa = "BC_Lancuch" }), CF(s * 5.5, 14.4 + i * 0.72, 0)), 14.4 + i * 0.72 } end end
+		end
+		local zb, przB = -30, nil
+		function S:brama(h, z)
+			ST.h, zb = h or ST.h, z or zb
+			gk:ustaw((przB or CF(0, 6, zb) * KAT(0, pi, 0)) * CF(0, ST.h, 0))
+			for _, q in OGN do widac(q[1], q[2] + ST.h < 29.5) end
+		end
+		------------------------------------------------ latarnie
+		local LAT = {}
+		for i, p in { V3(-10.7, 3.2, -13.9), V3(10.7, 3.2, -13.9), V3(-7.8, 15, -29.6), V3(7.8, 15, -29.6) } do
+			local b = A.bryla()
+			if i <= 2 then b:skrzynia(V3(0, -1.0, 0), V3(0.5, 2.6, 0.5), "4A5BA8", "3E4D96") end
+			b:skrzynia(V3(0, 0.35, 0), V3(1.3, 0.25, 1.3), "FFD25A", "FFC64A", "D98A34")
+			b:skrzynia(V3(0, 1.85, 0), V3(1.5, 0.35, 1.5), "FFFFFF", "DDE7FF", "C9822A")
+			b:gotowe("Latarnia", folder("latarnie", postacie), { cf = CF(p) })
+			LAT[i] = { p = p + V3(0, 1.1, 0), m = A.klocek(V3(0.95, 1.2, 0.95), "FFE3A0", { gdzie = dw_, nazwa = "Dioda", neon = true, cf = CF(p + V3(0, 1.1, 0)) }) }
+		end
+		------------------------------------------------ miejsca
+		local MI = {
+			waga = function() return S:naWadze(0, 0, 0) end, okno = function() return gb.cf * CF(0, LY, -0.1) end, klient = function() return gb.cf * CF(0, 0, -1.9) * KAT(0, pi, 0) end,
+			urzednik = function() return gb.cf * CF(0, 0, 1.45) end, wnetrze = function() return gb.cf * CF(0, 3.2, 6.9) end, tabliczka = function() return gb.cf * CF(0, LY + OH + 1.55, -0.6) end,
+			zegar = function() return gb.cf * CF(-4.3, 0, -0.9) end, dzwignia = function() return gd.cf * CF(1.6, 0, 0) end, raczka = function() return dr.cf * CF(0, 2.75, 0) end,
+			brama = function() return CF(0, 6, zb) * KAT(0, pi, 0) end, czapa = function() return swiatCzapy or gw.cf * CF(POLE[1], 0, 0) end, podCzapa = function() return CF((gw.cf * V3(POLE[1], 0, 0)) * V3(1, 0, 1) + V3(0, 0, 1.0)) * KAT(0, pi, 0) end,
+			stadion = function() return CF(0, 14, -86) end,
+		}
+		MI.lada = MI.okno
+		for p = 1, 4 do MI["pole" .. p] = function() return gw.cf * CF(POLE[p], 0, -0.25) end end
+		S.M = setmetatable({}, { __index = function(_, n) return MI[n] and MI[n]() end })
+		------------------------------------------------ przestawianie na jedno ujęcie
+		local function dzwig() dr:ustaw(gd.cf * CF(0, 1.5, 0) * KAT(rad(mix(32, -38, ST.dzwignia)), 0, 0)) end
+		local function rolet()
+			for i, m in LAM do
+				local y = LY + OH * (1 - ST.roleta) + (i - 0.5) * OH / 10
+				widac(m, y < LY + OH + 0.1)
+				m.CFrame = gb.cf * CF(0, y, -0.02)
+			end
+		end
+		local function rzeczy() for i, r in RZ do for _, m in r[1] do m.CFrame = gb.cf * CF(0, LY + ST.budka * r[3], -0.1) * r[2] * KAT(rad(14 * ST.budka * (i - 2)), 0, rad(11 * ST.budka * (2 - i))) end end end
+		function S:przesun(co, cf)
+			if co == "budka" then gb:ustaw(cf or B0) rolet() rzeczy()
+			elseif co == "wyswietlacz" then gw:ustaw(cf or W0) W:czapa()
+			elseif co == "brama" then przB = cf S:brama()
+			elseif co == "dzwignia" then gd:ustaw(cf or D0) dzwig() end
+		end
+		------------------------------------------------ co klatkę
+		local pierwszy = true
+		function S:ustaw(f, p)
+			p = p or {}
+			for n, v in p do ST[n] = v end
+			if p.brama then S:brama(13.5 * (1 - ST.brama)) end
+			S:waga()
+			rolet() rzeczy() dzwig()
+			W:lampka(ST.lampka)
+			for g, w in TL do for _, m in w do widac(m, ST.tlum > (g - 1) / 3 + 0.01) m.CFrame = CF(0, 1.1 * ST.doping * abs(sin(f * 0.21 + g * 2.1)), 0) end end
+			for _, c in CH do
+				local x = c.p
+				for j, m in c.m do
+					local a = 0.30 * sin(f * 0.22 - j * 0.75 + c.i)
+					local n = x + V3(cos(a), 0.06 * sin(f * 0.16 + c.i) - 0.03, sin(a)) * 1.0
+					m.CFrame = CFrame.lookAt((x + n) / 2, n) * KAT(0, pi / 2, 0)
+					x = n
+				end
+			end
+			local lb = HEX("6E6A86"):Lerp(HEX("FFE3A0"), clamp(ST.lampy, 0, 1))
+			for i, q in LAT do
+				q.m.Color = lb
+				if ST.lampy > 0 or not pierwszy then A.lampa(f, "latarnia" .. i, q.p + V3(0, 0, 0.8), "FFB765", 1.3 * ST.lampy, if i > 2 then 10 else 13) end
+			end
+			for _, q in BLASK do q[1].Transparency = 1 - ST.blask * q[2] end
+			for _, m in MASZT do m.Transparency = if ST.lampy > 0.3 or ST.blask > 0.1 then 0 else 1 end
+			if ST.blask > 0 or not pierwszy then
+				A.lampa(f, "trybuny", V3(0, 40, -64), "FFDC92", 1.5 * ST.blask, 84)
+				A.lampa(f, "brama", V3(0, 4, -10), "FFD98A", 1.2 * ST.blask, 17)
+			end
+			pierwszy = false
+		end
+		S:brama() S:waga() W:ustaw(0, "", {}) rolet() rzeczy() dzwig()
+		return S
+	end
+
+	---------------------------------------------------------------- PAGÓREK
+	function A.pagorek(o)
+		o = o or {}
+		local P = {}
+		A.slonce(0, SLONCE[o.pora or "zachod"])
+		local b = A.bryla()
+		-- do nas płasko, za szczytem opada w pustą dolinę
+		local function h(x, z)
+			local r = sqrt(x * x + min(0, z) ^ 2)
+			return if z >= 0 then -0.0016 * max(0, z - 12) ^ 1.5 - 0.010 * max(0, abs(x) - 14) ^ 1.25 else -0.055 * max(0, r - 6) ^ 1.45
+		end
+		local XS, ZS = {}, {}
+		for i = -26, 26 do XS[#XS + 1] = (if i < 0 then -1 else 1) * (abs(i) * 1.6 + 0.10 * i * i * (1 + abs(i) / 30)) end
+		for j = -22, 30 do ZS[#ZS + 1] = j * 1.7 + 0.05 * abs(j) * j end
+		for i = 1, #XS - 1 do for j = 1, #ZS - 1 do
+			local x0, x1, z0, z1 = XS[i], XS[i + 1], ZS[j], ZS[j + 1]
+			b:czw(V3(x0, h(x0, z1), z1), V3(x1, h(x1, z1), z1), V3(x1, h(x1, z0), z0), V3(x0, h(x0, z0), z0), "FAFBFF")
+		end end
+		b:gotowe("Pagorek", tlo)
+		A.klocek(V3(2600, 4, 2600), "E9EEFF", { gdzie = tlo, nazwa = "Snieg", cf = CF(0, -46, 0) })
+		local GB = { "FFFFFF", "D9E2FC", "8C98CC", "6673B0" }
+		A.gora({ srodek = V3(36, -46, -900), r = 520, h = 330, klocek = 16, ziarno = 3, turnie = 5, stok = 1.5, barwy = GB, nazwa = "BC_Gora" })
+		A.gora({ srodek = V3(-400, -46, -1150), r = 520, h = 260, klocek = 20, ziarno = 8, turnie = 6, barwy = GB, nazwa = "BC_Gora2" })
+		A.gora({ srodek = V3(470, -46, -1200), r = 520, h = 240, klocek = 20, ziarno = 5, turnie = 6, barwy = GB, nazwa = "BC_Gora3" })
+		A.gora({ srodek = V3(-260, -46, 980), r = 520, h = 230, klocek = 20, ziarno = 13, turnie = 6, barwy = GB, nazwa = "BC_Gora4" })
+		A.gora({ srodek = V3(420, -46, 1050), r = 480, h = 190, klocek = 20, ziarno = 17, turnie = 6, barwy = GB, nazwa = "BC_Gora5" })
+		-- daleko za plecami: mur stadionu i światełko bramy
+		local q = A.bryla()
+		q:skrzynia(V3(0, 12, 0), V3(120, 24, 12), "E6ECFF", "A9B7E6")
+		for s = -1, 1, 2 do q:skrzynia(V3(s * 11, 20, 0), V3(9, 40, 14), "E6ECFF", "A9B7E6") end
+		for i = -6, 6 do q:skrzynia(V3(i * 9, 25.5, 0), V3(5, 3, 13), "FFFFFF", "C3D0F4") end
+		P.brama = CF(-46, -44, 430)
+		q:gotowe("Mur", tlo, { cf = P.brama * KAT(0, rad(6), 0) })
+		local SW = A.klocek(V3(11, 14, 1), "FFD98A", { gdzie = fx, nazwa = "Dioda", neon = true, cf = P.brama * KAT(0, rad(6), 0) * CF(0, 9, -6.6) })
+		function P:ustaw(f, p) if p and p.swiatelko then SW.Color, SW.Transparency = HEX("6E6A86"):Lerp(HEX("FFD98A"), p.swiatelko), 0 end end
+		-- dwie kreski w śniegu: k = P.kreski(x1, x2, { z = −1.6, dl = 1.5, szer = 0.24 }); k(a, b) ile narysowane (0–1)
+		function P.kreski(x1, x2, u)
+			u = u or {}
+			local m = {}
+			for i = 1, 2 do m[i] = A.klocek(V3(1, 0.02, 1), u.barwa or "A9A6DE", { gdzie = tlo, nazwa = "Kreska", przezr = 1 }) end
+			return function(a, c)
+				for i, x in { a, c } do
+					local dl, sz = (u.dl or 1.5) * x, u.szer or 0.24
+					widac(m[i], x > 0.02)
+					m[i].Size = V3(sz, 0.02, max(0.02, dl))
+					m[i].CFrame = CF(if i == 1 then x1 else x2, 0.014, (u.z or -1.6) - (u.dl or 1.5) / 2 + dl / 2)
+				end
+			end
+		end
+		P.M = { maly = CF(-1.05, 0, 0), kotek = CF(1.45, 0, 0), brama = P.brama }
+		P.wys = h
+		return P
+	end
+
+	---------------------------------------------------------------- PUSTY STADION
+	function A.pustyStadion(o)
+		o = o or {}
+		local T = {}
+		A.klocek(V3(400, 4, 400), "E3E9F8", { gdzie = tlo, nazwa = "Murawa", cf = CF(0, -2, 0) })
+		local b = A.bryla()
+		local n = 28
+		for i = 0, n - 1 do -- trybuny dookoła: 14 rzędów krzesełek
+			local a = 2 * pi * (i + 0.5) / n
+			local cf = CFrame.lookAt(V3(46 * sin(a), 0, 60 * cos(a)), V3(0, 0, 0))
+			local sz = 13.8
+			kostka(b, cf, V3(0, 1, 0), V3(sz, 2, 1.2), "F2F5FF", "B9C3E2")
+			for r = 1, 14 do
+				kostka(b, cf, V3(0, 0.7 + r * 0.75, 1.4 + r * 1.9), V3(sz + r * 0.5, 1.4 + r * 1.5, 1.9), "D5DCF0", "A6B1D6")
+				for k = -5, 5 do kostka(b, cf, V3(k * 1.2, 1.9 + r * 1.5, 1.7 + r * 1.9), V3(0.8, 0.9, 0.3), "EEF2FF", if (k + r) % 5 == 0 then "7E8CC0" else "8F9CCB") end
+			end
+		end
+		b:gotowe("BC_Trybuny", tlo)
+		local LA = {}
+		for i = 1, 4 do
+			local a = rad(45 + 90 * (i - 1))
+			local p = V3(78 * sin(a), 0, 92 * cos(a))
+			A.klocek(V3(1.8, 58, 1.8), "8794C4", { gdzie = tlo, nazwa = "BC_Maszt", cf = CF(p + Y * 29) })
+			local cf = CFrame.lookAt(p + Y * 60, V3(0, 10, 0))
+			A.klocek(V3(13, 8, 1.4), "5D6AA0", { gdzie = tlo, nazwa = "BC_Maszt", cf = cf })
+			for k = 0, 7 do LA[#LA + 1] = { i, A.klocek(V3(2.4, 2.8, 0.3), "FFFFFF", { gdzie = fx, nazwa = "Dioda", neon = true, cf = cf * CF(-4.5 + 3 * (k % 4), -1.8 + 3.6 * (k // 4), -0.9) }) } end
+		end
+		function T:ustaw(f, p)
+			p = p or {}
+			for _, q in LA do q[2].Color = HEX("4C567E"):Lerp(HEX("FFFFFF"), if q[1] == 1 then p.reflektor or 1 else p.reszta or 0) end
+		end
+		T.reflektor = V3(78 * sin(rad(45)), 60, 92 * cos(rad(45))) -- skąd świeci
+		return T
+	end
+end

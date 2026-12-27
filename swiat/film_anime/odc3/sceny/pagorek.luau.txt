@@ -1,0 +1,125 @@
+-- PAGOREK (odc. 3): 1 kadr z memu o zachodzie, mały bez szalika idzie coraz wolniej i siada; 2 od tyłu jedne małe plecy, z prawej wchodzi kotek i siada obok; 3 od przodu we dwóch, kotek podsuwa szalik bokiem, bez patrzenia;
+-- 4 zbliżenie: „I'm… just a two.”; 5 profil kotka pod słońce, długo nic, drga ucho, „I was number eleven.” (ten sam profil otwiera scenę `wspomnienie`).
+local PG = A.sePagorek()
+local PM, PK = CF(A.SEM.maly), CF(A.SEM.kotek)
+local p = A.lalka("pisklak", { bez = { Szalik = true } })
+local k = A.kotek({ nazwa = "kotek" })
+local SZ = A.seSzalikZlozony()
+local U, ZS, ZK, ZP = UJECIA, ZD.siada_maly, ZD.siada_kotek, ZD.podaje
+local KR, KROKI = 0.46, 4
+local function faza(f) return KROKI * (1 - (1 - clamp(f / (ZS - 9), 0, 1)) ^ 1.5) end -- coraz wolniej, staje 9 klatek przed siadem
+local function droga(n) -- skąd przyszedł: ku kamerze lekkie S
+	local z = (KROKI - n) * KR
+	return PM * CF(if z <= 0 then 0 else 3.4 * sin(z * 0.13) * (1 - math.exp(-z / 7)), 0, z)
+end
+local SLADY = A.seSlady(droga, -64, KROKI - 1)
+local PUF = A.bryzg({ f0 = ZS, ile = 26, p = PM * V3(0, 0.1, 0.1), r = 0.4, v = V3(0, 2.4, 0), roz = 3.4, g = 20, bok = { 0.04, 0.13 }, ziemia = 0, zycie = { 7, 14 }, ziarno = 2 })
+local PUF2 = A.bryzg({ f0 = ZK, ile = 50, p = PK * V3(0, 0.15, 0.3), r = 0.8, v = V3(0, 3.4, 0.6), roz = 4.6, g = 22, bok = { 0.05, 0.18 }, ziemia = 0, zycie = { 8, 17 }, ziarno = 3 })
+local SN = A.snieg({ ile = 120, obszar = V3(34, 20, 40), wiatr = V3(-7, -2, 2), bok = { 0.04, 0.12 } })
+local function mina(a, b) return if p.jest["Mina_" .. a] then a else b end
+local SMUTNO = { Glowa = { -20, 0, 0 }, SkrzL1 = { 0, 0, 8 }, SkrzP1 = { 0, 0, -8 }, Czub = { 14, 0, 0 } }
+
+local function kotekWchodzi(d) -- z prawej, bokiem; siada w ZK
+	local x = clamp((d - (ZK - 18)) / 13, 0, 1)
+	local xx = mix(6.4, 0, 1 - (1 - x) ^ 1.3)
+	local kr = xx / 0.95
+	local obr = 90 * (1 - gladko(ZK - 7, ZK - 2, d))
+	local cf = PK * CF(xx, 0, 0) * KAT(0, rad(obr), 0)
+	local s = sin(kr * pi)
+	if d < ZK - 3 then
+		return cf, A.pelna({ bio = { 0, 0.06 * abs(s), 0, -3, 0, 0 }, tul = { 0, 6 * s, 0 }, glowa = { -4, 0, 0 }, reP = { 22 * s - 6, 12, 26, 0 }, reL = { -22 * s - 6, 12, 26, 0 }, stP = { 0.42, 0.29 + 0.3 * max(0, cos(kr * pi)), -0.62 * s, 0, 0 }, stL = { -0.42, 0.29 + 0.3 * max(0, -cos(kr * pi)), 0.62 * s, 0, 0 } })
+	elseif d < ZK then return cf, A.pelna({ bio = { 0, 0.10, 0.1, -10, 0, 0 }, tul = { -4, 0, 0 }, glowa = { -8, 0, 0 }, reP = { 30, 20, 30, 0 }, reL = { 30, 20, 30, 0 } }) end
+	return PK, nil
+end
+
+A.film(function(f, d, u, x)
+	local t = d / KL
+	PG:ustaw(f)
+	SN:ustaw(f, V3(0, 8, if u == 1 then 16 else 0))
+	PUF:ustaw(f) PUF2:ustaw(f)
+	for _, s in SLADY do s.m.Transparency = if u > 1 or faza(f) >= s.faza + 0.98 then 0 else 1 end
+	local odd = 0.02 * sin(f / KL * 3.0) -- oddech
+	---------------------------------------------------------------- mały
+	local cf, q, o = PM, nil, { mina = "smutek" }
+	if u == 1 then
+		if d < ZS - 9 then
+			local fz = faza(d)
+			q, o.zgniot = A.seChod(fz, { krok = KR, kiwa = 10 })
+			q = A.dodaj(q, { Glowa = { -16, 0, 0 }, Czub = { 12, 0, 0 } })
+			cf = droga(fz)
+		elseif d < ZS - 4 then q = { bio = { 0, 0, 0, -4, 0, 0 }, Glowa = { -20 + 6 * gladko(ZS - 9, ZS - 4, d), 0, 0 } }
+		elseif d < ZS then q = { bio = { 0, 0.10, 0, -8, 0, 0 }, Glowa = { -8, 0, 0 }, SkrzL1 = { 0, 0, -34 }, SkrzP1 = { 0, 0, 34 } } o.zgniot = { 0.95, 1.06 }
+		else
+			q = A.seSiadM({ Glowa = { -14 - 8 * gladko(ZS, ZS + 10, d), 0, 0 }, Czub = { 12, 0, 0 } })
+			o.zgniot = if d < ZS + 2 then { 1.20, 0.80 } elseif d < ZS + 4 then { 0.95, 1.05 } else nil
+		end
+	else
+		q = A.seSiadM(SMUTNO)
+		q.bio[2] += odd
+	end
+	---------------------------------------------------------------- kotek
+	local kcf, kp, ko = PK, nil, { t = t * 0.5, wiatr = V3(-16, 0, 6), oczy = "przymkniete", powieki = 0.22, brwi = "spokojne" }
+	local kam, fov
+	if u == 1 then
+		kcf, kp = CF(3000, 0, 3000), A.pelna({})
+		local xx = f / max(1, U[2])
+		kam, fov = CFrame.lookAt(V3(1.6 + PM.X, 5.5 - 0.3 * xx, 46 - 3.4 * xx), V3(1.25 + PM.X + 0.15 * xx, 4.98 + 0.05 * xx, 0)), 40
+	elseif u == 2 then
+		local pod = hop(f, ZK, ZK + 5) -- podrzuciło go, gdy usiadł kotek
+		q.bio[2] += 0.26 * pod
+		if d >= ZK and d < ZK + 2 then o.zgniot = { 0.94, 1.08 } elseif d >= ZK + 5 and d < ZK + 7 then o.zgniot = { 1.10, 0.90 } end
+		local us = A.usta("g23", d)
+		q.Glowa = { -20 + 9 * us + 8 * gladko(GLOS.g23.od - 6, GLOS.g23.od, f) * (1 - gladko(GLOS.g23.do_, GLOS.g23.do_ + 8, f)), 0, 0 }
+		kcf, kp = kotekWchodzi(d)
+		if not kp then
+			kp = A.seSiadK({ ogon = { 0, 16 * sin(f * 0.09) } })
+			if d < ZK + 2 then kp.bio[2] -= 0.10 kp.tul[1] -= 6 end
+			kp.uszy = { 0.35 * gladko(GLOS.g23.od, GLOS.g23.od + 5, f) }
+			kp.glowa = { -2, 0, 3 * gladko(GLOS.g23.od, GLOS.g23.od + 8, f) }
+		end
+		kam, fov = CFrame.lookAt(V3(0.55, 2.4, 14.6), V3(0.55, 1.45, 0)), 41
+	else
+		-- szalik na lewej łapie: podsunięty bokiem
+		local xx = wyjscie(udzial(ZP - 1, ZP + 6, d), 2.4)
+		if u == 5 then xx = 1 end
+		local dl = V3(mix(-0.55, -1.72, xx), mix(1.25, 0.80, xx) + odd, mix(-1.15, -0.92, xx))
+		kp = A.seSiadK({})
+		kp.siL = { dl.X, dl.Y, dl.Z, 1 }
+		kp.bio[2] += odd
+		if u == 3 then
+			local g = GLOS.g24
+			local us = A.usta("g24", d)
+			A.seUsta(ko, us, "prosta")
+			kp.glowa = { -3 + 3 * us, 0, 0 }
+			-- mały: najpierw oczy (głowa po 3 klatkach) na szalik, potem w dół i od niego
+			local na, od = gladko(ZP + 5, ZP + 10, d), gladko(g.do_ - 8, g.do_ - 1, d)
+			q.Glowa = { -14 - 8 * na + 2 * od, -26 * na * (1 - od) + 10 * od, 0 }
+			o.mina = if d < ZP + 3 then mina("pusto", "smutek") elseif d < g.do_ - 10 then mina("w_prawo", "smutek") else mina("w_dol", "smutek") -- oczy przed głową
+			kam, fov = CFrame.lookAt(V3(-1.9, 1.7, -13.4), V3(0.62, 1.55, 0)), 42
+		elseif u == 4 then
+			local g = GLOS.g25
+			local us = A.usta("g25", d)
+			local w = gladko(g.od - 2, g.od + 6, d) -- unosi głowę
+			local kon = gladko(g.do_ + 1, g.do_ + 8, d)
+			q.Glowa = { -22 + 20 * w - 14 * kon + 4 * us, -14 * (1 - w) + 4 * kon, 2 * sin(d * 0.3) * w }
+			q.Szczeka = { -26 * us }
+			local _, zd2 = A.przerwa("g25") -- „I'm…” i dopiero po oddechu „just a two.”
+			o.mina = if d < g.od - 4 then mina("w_dol", "smutek") elseif d < (zd2 or g.od + 20) - 6 then mina("pusto", "smutek") else "smutek"
+			q.bio[2] += 0.012 * sin(d * 1.7) * w
+			kam, fov = CFrame.lookAt(PM * V3(-2.05, 1.18, -5.6), PM * V3(0.10, 1.02, 0)), 34 -- z tej strony łapa kotka nie zasłania oka
+		else
+			local g = GLOS.g26
+			local us = A.usta("g26", d)
+			local uc = bije(d, g.od - 7, 2.2) -- drga mu ucho
+			A.seUsta(ko, us, "prosta")
+			kp.uszy = { 0.9 * uc }
+			kp.glowa = A.seProfilGlowa(us)
+			ko.powieki = 0.30
+			kam, fov = A.seProfil(PK * V3(0, 3.55, 0), gladko(U[5], N - 1, f))
+		end
+	end
+	p:ustaw(cf, q, o)
+	k:poza(kcf, kp, ko)
+	if u >= 3 then SZ(CF(k:gdzie("LeftHand", V3(0, -0.28, 0)) + Y * 0.10) * KAT(0, rad(12), 0), true) else SZ(CF(3000, 0, 3000), false) end
+	return kam, fov
+end)

@@ -136,6 +136,10 @@ def ktory(nazwa, grupa, proba):  # → (klasa, aktor)
 
 TWARZ = ("Oko", "Mina", "Brew", "Zren", "Blik", "Powiek", "Buzia")  # bez cienia; do tego „Oczy”, „OczyL”, „OczyP”
 SKRZYDLA, NICI = ("Motyl", "Skrzydlo"), ("Nic", "Siec")  # odcinek 2: świecą własną barwą; białe nici, które nigdy nie są cieńsze niż ok. 2 px
+DIODY = ("Dioda", "BlaskZ", "SnopZ")  # odcinek 3: klocki wyświetlacza i lampki, świecą dokładnie podaną barwą, także przygaszoną; światła na „Z” nie robią się fioletowe, gdy są blade
+OLBRZYM = "-" if os.environ.get("ODC") in ("3", "4") else "olbrzym"  # motyl-olbrzym z odcinka 2 świeci jak skrzydła; olbrzymy z kolejki w odcinku 3 to zwykłe postacie
+CIEMNE = ("wyswietlacz", "czapa")  # odcinek 3: lampy prawie ich nie barwią
+BUDOWLE = ("budka", "brama", "wyswietlacz", "tabliczka", "waga", "dzwignia", "latarnie", "lada", "bramka")  # aktorzy z płaskimi ścianami: cień bez zaokrąglania
 SWIATLA = ("Snop", "Smuga", "Promien", "Odblask", "Blask")  # przezroczyste części, które są samym światłem: dodają jasność; trzy pierwsze gasną wzdłuż
 BEZ_NIEBA = ("Niebo", "Tarcza", "Noc", "Papier", "gwiazdy", "chmura", "Chmury", "slonce", "mglawica", "zorza")  # klockowe niebo z gry: niebo maluje program
 FMT = GPUVertFormat()
@@ -209,10 +213,12 @@ class Scena:
         d = pickle.load(open(z["pkl"], "rb"))
         self.d, self.z, self.n, proba = d, z, d["n"], z.get("proba")
         nowe = {gr for naz, gr in d["czesci"].values() if naz == "Srodek"}  # kule z prawdziwych nitek mają już gotowe, nasycone barwy
-        energia = set(); egz, wier, ME = {}, [], {}  # egzemplarz = (część, siatka, obrazek, dwustronna)
+        energia, bez_cienia = set(), set(); egz, wier, ME = {}, [], {}  # egzemplarz = (część, siatka, obrazek, dwustronna)
         self.czesci, akt, self.czesci_od = [], {}, {}
         tex = {}
         for nr, (naz, gr) in d["czesci"].items():
+            if naz.startswith("BC_"):  # część nie rzuca cienia (mur, za którym wisi słońce)
+                naz = naz[3:]; bez_cienia.add(nr)
             if gr.split("/")[0] == "tlo" and naz.startswith(BEZ_NIEBA) or "/Niebo" in gr:
                 continue
             kl, ak = ktory(naz, gr, proba); akt.setdefault((kl, ak), len(akt)); od, kl_f = len(wier), []
@@ -228,8 +234,8 @@ class Scena:
                 if te:
                     tex.setdefault(te, None)
                 r0 = m["roz"] if m is not None else (1, 1, 1)
-                wier.append([egz[k][0], *cf[:3], *cf[3:12], *[a / b if b > 1e-6 else a for a, b in zip(roz, r0)], *(zar(bar[:3])[0] if neon and kl > 1 and gr not in nowe and not naz.startswith(SKRZYDLA + NICI) else bar[:3]), bar[3], 1 if neon else 0, 0])
-                if neon and kl > 1 and gr not in nowe and not naz.startswith(SKRZYDLA + NICI):
+                wier.append([egz[k][0], *cf[:3], *cf[3:12], *[a / b if b > 1e-6 else a for a, b in zip(roz, r0)], *(zar(bar[:3])[0] if neon and kl > 1 and gr not in nowe and not naz.startswith(SKRZYDLA + NICI + DIODY) else bar[:3]), bar[3], 1 if neon else 0, 0])
+                if neon and kl > 1 and gr not in nowe and not naz.startswith(SKRZYDLA + NICI + DIODY):
                     energia.add(k)
             self.czesci.append((od, kl_f)); self.czesci_od[nr] = od
         self.wier = np.array(wier, np.float64).reshape(-1, 22); self.ile = max(1, len(egz)); self.akt = akt; self.ile_akt = max(1, len(akt))
@@ -267,14 +273,14 @@ class Scena:
                 OK[(s, naz)] = uklad_oka(naz, w, k)
             self.srod[i], self.pol[i] = (w.min(0) + w.max(0)) / 2, np.maximum((w.max(0) - w.min(0)) / 2, 1e-4); self.kratka[i] = OK[(s, naz)][1]
             self.klasa[i], self.aktor[i] = kl, ak
-            self.miesz[i] = 0 if kl in (0, 3) else .5
+            self.miesz[i] = 0 if kl in (0, 3) or kl == 1 and gr.split("/")[1:2] and gr.split("/")[1] in BUDOWLE else .5
             if kl == 0 and naz.rstrip("0123456789") in ("Gora", "szczyt"):  # góra: jeden jasny i jeden ciemny stok
                 self.miesz[i] = .62; self.srod[i, 1] = w[:, 1].min(); self.pol[i, 1] = np.ptp(w[:, 1])
             self.siatka[i] = kl == 0 and naz == "Siatka"; self.platki[i] = kl == 3 and naz == "Snieg"
             self.nici[i] = 0 if not naz.startswith(NICI) else 1 if s in ("blok", "walec") else 2; self.rola[i] = 1 if kl and "/pisklak" in gr else 2 if kl and "motylek" in gr else 0
             if naz.startswith("Szyba") or kl == 2 and "klebek" in gr:
                 szyby.setdefault((ak, kl), []).append((i, nr)); self.miesz[i] = 1
-            zn = (2 if dw else 0) | (4 if kl == 1 and (naz.startswith(TWARZ) or naz in ("Oczy", "OczyL", "OczyP") or "/Mina" in gr) else 0) | (64 if naz.startswith("Szyba") else 0) | (8 if kl > 1 and naz in ("Nitka", "Petla") else 0) | (128 if naz == "Strona" else 0) | (256 | 16 if kl == 2 and naz == "Srodek" and "klebek" in gr else 0) | (512 if kl == 2 and naz.startswith("Lod") else 0) | (1024 if naz.startswith(SWIATLA) else 0) | (2048 if naz.startswith(SWIATLA[:3]) else 0) | (4096 if kl and (naz.startswith(SKRZYDLA) or "motylek" in gr or "olbrzym" in gr) else 0) | (8192 if kl and naz.startswith(NICI) else 0) | (16384 if "motylek" in gr or "olbrzym" in gr and naz.startswith(("Skraj", "Oko", "Zrenica", "Pol", "Zam")) else 0) | (32768 if kl == 1 and "pajeczyca" in gr and naz.startswith("Mina") else 0)
+            zn = (2 if dw else 0) | (4 if kl == 1 and (naz.startswith(TWARZ) or naz in ("Oczy", "OczyL", "OczyP") or "/Mina" in gr) else 0) | (64 if naz.startswith("Szyba") else 0) | (8 if kl > 1 and naz in ("Nitka", "Petla") else 0) | (128 if naz == "Strona" else 0) | (256 | 16 if kl == 2 and naz == "Srodek" and "klebek" in gr else 0) | (512 if kl == 2 and naz.startswith("Lod") else 0) | (1024 if naz.startswith(SWIATLA) else 0) | (2048 if naz.startswith(SWIATLA[:3]) else 0) | (4096 if kl and (naz.startswith(SKRZYDLA) or "motylek" in gr or OLBRZYM in gr) else 0) | (8192 if kl and naz.startswith(NICI) else 0) | (16384 if "motylek" in gr or OLBRZYM in gr and naz.startswith(("Skraj", "Oko", "Zrenica", "Pol", "Zam")) else 0) | (32768 if kl == 1 and "pajeczyca" in gr and naz.startswith("Mina") else 0) | (65536 if kl == 1 and "koszulka" in gr else 0) | (131072 if kl and naz.startswith(DIODY) else 0) | (16 if nr in bez_cienia else 0) | (262144 if kl == 1 and gr.split("/")[1:2] and gr.split("/")[1] in CIEMNE else 0)
             self.stale[i] = kl * 1000 + ak, 0, zn, -1 if not te or tex.get(te) is None else tex[te]
             paczki[1 if kl else 0].append((w, n, k, uv, np.full(len(w), i, np.float32), SR[(s, te)], OK[(s, naz)][0])); self.trojk += len(w) // 3
         del obr; self.partie = {}
@@ -464,7 +470,7 @@ def ustaw(K, S, f, i, Sr, r):
             U[9] = x + .05, 1.12, x, y; U[10, :3] = max(.02, wi * .55), max(.045, wi * 1.75), .30 * sl; U[11, :3] = b[:3]
             if not any(n.startswith("blade") for n in S.d.get("lampy", {})):
                 la.append(np.array([*(c + np.array([0, 2.6 * ro, 0]) + R[:, 2] * [1, 0, 1] * .7 * ro), *b[:3], .85 * b[3], 5.2 * ro, 0]))
-    U[4, :2] = s["reflektory"], s["iskry"]; U[5, :3] = s["refl_1"]; U[6, :3] = s["refl_2"]; U[7, :3] = s["iskry_1"]; U[8, :3] = s["iskry_2"]
+    U[4] = s["reflektory"], s["iskry"], s["szew"], s["szarosc"]; U[5] = *s["refl_1"], s["gladko"]; U[6, :3] = s["refl_2"]; U[7, :3] = s["iskry_1"]; U[8, :3] = s["iskry_2"]
     la = sorted(la, key=lambda q: np.linalg.norm(q[:3] - P) / max(abs(q[7]), .1))[:8]
     U[41] = *s["tlo_mnoz"], len(la)
     for i, q in enumerate(la):
@@ -502,7 +508,7 @@ def klatka(K, S, f):
             w = np.maximum(1, mn / np.maximum(2 * D[i[q], 7, k], 1e-5)); D[i[q], 1 + k, 3] *= w; D[i[q], 6, k] *= w; D[i[q], 7, k] *= w
         D[i[S.nici[i] == 2], 0, 3] = 1.6
     if S.siatka.any() and (S.klasa[i] == 1).any():  # siatka bramki między kamerą a najbliższą postacią: prawie przezroczysta
-        gl = -((Sr - P) @ R)[:, 2]; m = (S.klasa[i] == 1) & (gl > .5); q = S.siatka[i] & (gl < (gl[m].min() if m.any() else 0)); D[i[q], 4, 3] = s["siatka"]
+        gl = -((Sr - P) @ R)[:, 2]; m = (S.klasa[i] == 1) & (gl > .5); q = S.siatka[i] & (gl < (gl[m].min() - (1.5 if any(k[1] == "postacie/bramka" for k in S.akt) else 0) if m.any() else 0)); D[i[q], 4, 3] = s["siatka"]
     if S.platki.any():
         gl = np.maximum(-((Sr - P) @ R)[:, 2], .05); q = S.platki[i] & (r * 1920 / t / gl > 78); D[i[q], 1:4, 3] *= (78 * t * gl[q] / 1920 / np.maximum(r[q], 1e-6))[:, None]
     kaskady(U, S, slo, P, R, t, i, Sr, r)

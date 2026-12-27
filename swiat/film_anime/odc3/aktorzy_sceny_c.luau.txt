@@ -1,0 +1,103 @@
+-- SCENY C: wspólne pomocniki scen `brama`, `waga2`, `zapisani` i `okladka` (tabela A.C). Kto inny też może z nich korzystać; zmienia je tylko SCENY C.
+--   C.twarza(θ)            obrót postaci: 0 twarzą do kamery po stronie +Z, + w prawo kadru, 90 profilem w prawo, 180 plecami
+--   C.reka(poza, "L1", nadgarstek, łokieć, palce, wnętrze, pięść 0–1)   jedna ręka Lady Eight (skala modelu, jak A.rece), wszystko jako listy { x, y, z }
+--   C.doModelu(cf, skala, p)   punkt świata → liczby { x, y, z } w skali modelu stojącego w cf
+--   F = C.lzy(folder aktora); F(lalka, moc 0–1, f, { mina, x, y, v = { w bok, w górę, w tył }, gr, T, od })   fontanny łez z obu oczu
+--   K = C.konfetti({ ile, obszar, srodek, v, ziarno }); K(f, f0, środek)   spadające konfetti; przed f0 schowane
+--   C.krople(folder)(lalka, kość miny, a, b, x, bok)   jedna łza po policzku
+--   C.BARKI = ile nad stopami goryla leży dolna krawędź bramy na jego barkach; C.dzwiga(x, o)   poza goryla pod bramą: x 0–1 jak głęboko ugięty; o.drga, o.f, o.stopa = { x, y, z, skręt, palce } prawa stopa gdzie indziej, o.biodra = o ile w przód
+--   C.wBarwie(o, a, b, x)  barwa między a i b (HEX)
+do
+	local C = {}
+	A.C = C
+	C.DALEKO = CF(3000, 0, 3000) -- w bok, bo nogi kotka trzymają się ziemi
+	C.SK = { goryl = 1.34, pajeczyca = 1.09, tata = 1, mama = 1, golab = 1, pisklak = 1 } -- stałe rozmiary odcinka 3
+	for n, q in A.DRUZYNA or {} do C.SK[n] = q.skala end -- te same co u SCEN A
+	function C.twarza(th) return KAT(0, rad(180 + (th or 0)), 0) end
+	function C.doModelu(cf, s, p) local q = cf:Inverse() * p / s return { q.X, q.Y, q.Z } end
+	function C.reka(po, n, r, lok, palce, wn, zg)
+		po["r" .. n] = { r[1], r[2], r[3], lok[1], lok[2], lok[3] }
+		po["d" .. n] = { palce[1], palce[2], palce[3], wn[1], wn[2], wn[3] }
+		if zg then A.palce(po, n, zg) end
+		return po
+	end
+	---------------------------------------------------------------- łzy
+	function C.lzy(dom, barwy)
+		local S = {}
+		for s = -1, 1, 2 do
+			local q = { s = s, n = A.nitka(14, barwy or { "A9E1FF", "7CCBFF" }, 1, { neon = true, gdzie = dom, nazwa = "Lza" }), kr = {} }
+			for i = 1, 7 do q.kr[i] = A.klocek(V3(1, 1, 1), if i % 3 == 0 then "FFFFFF" else "8FD4FF", { neon = true, gdzie = dom, nazwa = "Lza", przezr = 1 }) end
+			S[#S + 1] = q
+		end
+		return function(l, moc, f, o)
+			for _, q in S do
+				if moc <= 0.01 then
+					q.n:schowaj()
+					for _, c in q.kr do c.Transparency = 1 end
+					continue
+				end
+				local G = l:kosc("Glowa")
+				local p0 = l:gdzie(o.mina or "Mina_zwykla", V3(q.s * o.x, o.y, -0.06))
+				local bok = (G.XVector * V3(1, 0, 1)).Unit * q.s
+				local tyl = (G.ZVector * V3(1, 0, 1)).Unit
+				local v = (bok * o.v[1] + Y * o.v[2] + tyl * o.v[3]) * sqrt(moc)
+				local T0 = o.T * min(1, (f - (o.od or 0) + 1) / 6)
+				local function tor(t) return p0 + v * t - Y * (13 * t * t) end
+				q.n:ustaw(function(s) return tor(s * T0), o.gr * (0.55 + 0.75 * s ^ 0.7) * (0.80 + 0.28 * sin(11 * s - f * 1.25 + q.s)) end)
+				for i, c in q.kr do
+					local x = (f * 0.11 + i / 7) % 1
+					local t = T0 * (0.75 + 0.55 * x)
+					local b = o.gr * 1.05 * sin(pi * x) ^ 0.6
+					c.Transparency = if b < 0.02 then 1 else 0
+					c.Size = V3(b, b * 1.2, b)
+					c.CFrame = CF(tor(t) + bok * (0.35 * (los(i, 7) - 0.5) + 0.3 * x) + Y * (0.5 * x * los(i, 8)))
+				end
+			end
+		end
+	end
+	function C.krople(dom)
+		local m = A.klocek(V3(0.1, 0.1, 0.1), "A9E1FF", { nazwa = "Lza", gdzie = dom, neon = true, przezr = 1 })
+		return function(lal, mina, a, b, x, bok)
+			if x <= 0 or x >= 1 then m.Transparency = 1 return end
+			local s = bok * (if x < 0.25 then x * 4 elseif x > 0.85 then (1 - x) / 0.15 else 1)
+			m.Transparency, m.Size = 0, V3(s, s * 1.25, s * 0.7)
+			m.CFrame = lal:kosc("Glowa").Rotation + lal:gdzie(mina, a:Lerp(b, x ^ 1.6))
+		end
+	end
+	---------------------------------------------------------------- konfetti
+	function C.konfetti(o)
+		o = o or {}
+		local BA = o.barwy or { "FF5C8A", "FFD23F", "5CC8FF", "8BE36B", "B58CFF", "FF9A4A", "FFFFFF" }
+		local dom, cz, z0 = folder(o.nazwa or "konfetti", fx), {}, (o.ziarno or 1) * 53
+		local ob = o.obszar or V3(20, 20, 20)
+		for i = 1, o.ile or 90 do
+			local b = mix((o.bok or { 0.12, 0.28 })[1], (o.bok or { 0.12, 0.28 })[2], los(z0 + i, 1))
+			cz[i] = { m = A.klocek(V3(b * 1.5, b, 0.04), BA[1 + i % #BA], { gdzie = dom, nazwa = "Konfetti", przezr = 1 }), p = V3(los(z0 + i, 2), los(z0 + i, 3), los(z0 + i, 4)), v = mix(0.7, 1.3, los(z0 + i, 5)), f = 6.28 * los(z0 + i, 6), w = mix(3, 8, los(z0 + i, 7)) }
+		end
+		return function(f, f0, srodek)
+			local t = (f - (f0 or 0)) / KL
+			for _, q in cz do
+				if t < 0 then q.m.Transparency = 1 continue end
+				local y = 1 - (q.p.Y + (o.v or 5) * t * q.v / ob.Y) % 1
+				q.m.Transparency = if t < 0.5 and y < 1 - 2 * t then 1 else 0 -- najpierw od góry
+				q.m.CFrame = CF((srodek or o.srodek or Vector3.zero) + V3((q.p.X - 0.5) * ob.X + 0.7 * sin(2 * t + q.f), (y - 0.5) * ob.Y, (q.p.Z - 0.5) * ob.Z + 0.7 * cos(1.7 * t + q.f))) * KAT(q.w * t + q.f, 0.6 * q.w * t, 0.8 * q.w * t)
+			end
+		end
+	end
+	---------------------------------------------------------------- goryl dźwiga bramę: belka leży na karku i dłoniach (między zębami kraty)
+	C.BARKI = 7.95
+	function C.dzwiga(x, o)
+		o = o or {}
+		local dr = (o.drga or 0) * sin((o.f or 0) * 2.3)
+		local b = o.biodra or 0
+		local po = {
+			bio = { 0.05 * dr, -0.35 - 0.45 * x, 0.1 - b, -8 - 6 * x + 13 * b, 0, 0.8 * dr }, Klatka = { -10 - 8 * x + 3 * b, 0, 0 }, Glowa = { 16 + 8 * x - 10 * b, 0, 3 * dr }, Szczeka = { o.Szczeka or -6, 0, 0 },
+			rP = { 2.55, 6.0 - 0.3 * x, 0.1, 1, -0.6, -0.4 }, rL = { -2.55, 6.0 - 0.3 * x, 0.1, -1, -0.6, -0.4 }, dP = { 176, 0, 14 }, dL = { 176, 0, -14 },
+			sP = { 1.75, 0.62, 0.2, -16, 0 }, sL = { -1.75, 0.62, 0.2, 16, 0 },
+			PalecP = { -30, 0, 0 }, PalceP = { -34, 0, 0 }, PalecL = { -30, 0, 0 }, PalceL = { -34, 0, 0 },
+		}
+		if o.stopa then po.sP = o.stopa end
+		for n, v in o.poza or {} do po[n] = v end
+		return po
+	end
+end

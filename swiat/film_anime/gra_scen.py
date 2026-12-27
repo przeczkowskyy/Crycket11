@@ -35,7 +35,9 @@ def naglowek(n):
 
 def modele():
     pod = {"RS/DaneKlebka": os.path.join(K.ZR, "pojedynek", "Ataki", "klebek", "DaneKlebka.luau"),
-           "RS/DaneRoju": os.path.join(K.ZR, "pojedynek", "Ataki", "skrzydla", "DaneRoju.luau")}  # małe motyle (odcinek 2)
+           "RS/DaneRoju": os.path.join(K.ZR, "pojedynek", "Ataki", "skrzydla", "DaneRoju.luau"),  # małe motyle (odcinek 2)
+           "RS/DaneLwa": os.path.join(K.ZR, "pojedynek", "Ataki", "lew", "DaneLwa.luau"),  # Supernova Lion (odcinek 4)
+           "RS/DaneGwiazdy": os.path.join(K.ZR, "pojedynek", "Ataki", "lew", "DaneGwiazdy.luau")}
     for k in OBS:
         for f in os.listdir(k) if os.path.isdir(k) else ():
             if f.endswith(".luau"):
@@ -92,9 +94,9 @@ def parsuj(plik):
 
 def zrob(n):
     kod = czytaj(KOR, "swiat", "film_promo", "zrzut.luau") + "\n" + naglowek(n) + czytaj(TU, "aktorzy.luau.txt") + "\n"
-    d = os.path.join(OD.TU, "aktorzy_dodatki.luau.txt")  # rzeczy potrzebne tylko w tym odcinku: dokładają swoje do tabeli A
-    if os.path.exists(d):
-        kod += "do " + czytaj(d) + "\nend\n"
+    for k in reversed(OD.FOLDERY):  # dodatki odcinków (aktorzy_*.luau.txt), od najstarszego: każdy plik dokłada swoje do tabeli A
+        for d in sorted(q for q in os.listdir(k) if q.startswith("aktorzy_") and q.endswith(".luau.txt")):
+            kod += "do " + czytaj(k, d) + "\nend\n"
     kod = K.sklej(kod, podmien=modele())
     pierwszy = kod.count("\n") + 1
     p, t = os.path.join(WY, n + ".luau"), os.path.join(WY, n + ".txt")

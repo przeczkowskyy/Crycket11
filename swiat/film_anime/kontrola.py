@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Kontrola gotowego filmu anime (ok. 40 s): zapis pliku, czarne i zacięte klatki, pętla (ostatnia klatka → pierwsza), błyski (najwyżej 3 na sekundę), głośność, szczyt i chwile, które mają być ciche.
 PYTHONUTF8=1 python -B swiat/film_anime/kontrola.py [plik.mp4]                 domyślnie robocze/film_anime/film_anime.mp4; kod 1: coś jest źle
-PYTHONUTF8=1 python -B swiat/film_anime/kontrola.py --kopia [plik.mp4]         dwie lżejsze kopie: <plik>_telefon.mp4 do wysłania w rozmowie (poniżej 29 MB, dźwięk MP3, bo podgląd w VS Code nie gra AAC) i <plik>_tiktok.mp4 do wrzucenia (poniżej 72 MB)"""
+PYTHONUTF8=1 python -B swiat/film_anime/kontrola.py --kopia [plik.mp4]         dwie lżejsze kopie (przy filmie dłuższym niż minuta trzecia, <plik>_wyslij.mp4, z dźwiękiem AAC na telefon): <plik>_telefon.mp4 do wysłania w rozmowie (poniżej 29 MB, dźwięk MP3, bo podgląd w VS Code nie gra AAC) i <plik>_tiktok.mp4 do wrzucenia (poniżej 72 MB)"""
 import json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -83,13 +83,14 @@ def dzwiek(p):
 
 # dwie kopie: „telefon” dla Pawła (wysyłka do 30 MB, VS Code nie gra AAC) i „tiktok” do wrzucenia (aplikacja na Androidzie bierze do 72 MB)
 KOPIE = {"telefon": (29e6, (26, 23), ["-c:a", "libmp3lame", "-b:a", "192k"], 192), "tiktok": (71e6, (64, 58), ["-c:a", "copy"], 256)}
+if SC.N > 60 * SC.KL: KOPIE["wyslij"] = (29e6, (26, 23), ["-c:a", "aac", "-b:a", "192k"], 192)  # to samo co „telefon”, ale z dźwiękiem, który gra na telefonie
 
 
 def kopia(p, ktora):
     wy, (granica, proby, audio, ka) = p[:-4] + "_%s.mp4" % ktora, KOPIE[ktora]
     for mb in proby:  # drugi raz tylko, gdy pierwszy wyszedł za duży
-        kb = int(mb * 8000 / (SC.N / SC.KL)) - ka
-        r = polecenie("ffmpeg", "-y", "-v", "error", "-i", p, "-c:v", "libx264", "-preset", "slow", "-b:v", "%dk" % kb, "-maxrate", "%dk" % (kb * 1.4), "-bufsize", "%dk" % (kb * 2), "-pix_fmt", "yuv420p",
+        kb = int(mb * 8000 / (SC.N / SC.KL)) - ka; maly = ["-vf", "scale=720:1280:flags=lanczos"] if ktora != "tiktok" and SC.N > 60 * SC.KL else []  # film dłuższy niż minuta: na telefon mniejszy kadr zamiast kaszy
+        r = polecenie("ffmpeg", "-y", "-v", "error", "-i", p, *maly, "-c:v", "libx264", "-preset", "slow", "-b:v", "%dk" % kb, "-maxrate", "%dk" % (kb * 1.4), "-bufsize", "%dk" % (kb * 2), "-pix_fmt", "yuv420p",
                       "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", *audio, "-movflags", "+faststart", wy)
         if r.returncode: sys.exit(r.stderr.decode("utf-8", "replace")[:800])
         if os.path.getsize(wy) < granica: break

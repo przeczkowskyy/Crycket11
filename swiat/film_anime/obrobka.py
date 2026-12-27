@@ -3,6 +3,8 @@
 Kolejność przebiegów: cień słońca → bufory tła → niebo i tło jak malowane (pędzel Kuwahary) → bufory postaci → gładkie oczy → stopnie światła → kreska → szkło i smugi → poświata, promienie, barwa kadru.
 Wszystkie barwy są takie, jak na ekranie (sRGB), bo to malowanie, a nie liczenie światła. Kierunki w świecie Roblox (Y w górę)."""
 
+import os
+
 # ------------------------------------------------------------------ zestawy świateł
 # slonce: (obrót w prawo od kierunku patrzenia, wysokość) w stopniach, liczone od pierwszej klatki ujęcia; scena może podać własny kierunek (slonce[f])
 # klucz: mnożnik barwy w świetle. Cień najpierw zmienia odcień (rudy → malinowy, biel → jasny fiolet, granat → ciemny fiolet: cien_barwa niżej), potem mnoży go cien1, a w głębokim cieniu jeszcze cien2
@@ -13,6 +15,7 @@ Wszystkie barwy są takie, jak na ekranie (sRGB), bo to malowanie, a nie liczeni
 # od_dolu: światło odbite od ziemi (barwa, siła); rim: barwa obwódki, szerokość w px (przy 1080), siła, (x, y) skąd na ekranie
 # reflektory: siła snopów światła zza trybun (dwie barwy); iskry: barwne iskry niesione wiatrem po niebie (dwie barwy); swiatelko: (barwa, siła) blady snop światła z góry na pingwinie, robi się sam
 # „a>b:0.4” zamiast nazwy zestawu: światło w drodze z zestawu a do b (0–1); tak zmienia się w środku ujęcia
+# szew: gdzie malowane niebo się styka (obrót w radianach, 0: dokładnie za kamerą patrzącą w −Z, jak w odc. 1 i 2); szarosc: 0–1 bez koloru, zostaje tylko granat na koszulkach; gladko: w tym promieniu od środka miejsca śnieg bez rysunku zasp
 # tlo_*: światło na tle; mgla: barwa, po ilu studach gęstnieje, ile najwyżej, do jakiej wysokości; niebo: zenit, środek, horyzont
 DOM = dict(
     slonce=(-140, 42), klucz=(1.04, 1.02, .98), prog=.10, cien1=(1, 1, 1), cien2=(.82, .75, .93), nasyc=1.05, ton=(1, 1, 1, 0), od_dolu=(.70, .82, 1, .30),
@@ -23,7 +26,7 @@ DOM = dict(
     tarcza=.022, tarcza_b=(1, .96, .84), halo=.5, chmury=0, chm_skala=1, chm_ziarno=0, chm_wys=.30, chm_jasne=(1, 1, 1), chm_cien=(.62, .68, .93), cirrus=.25,
     gwiazdy=0, ksiezyc=0, ksiezyc_k=(30, 28), zorza=0, zorza_el=.22, zorza_1=(.25, 1, .62), zorza_2=(.52, .30, .98), zorza_az=0,
     gora=(1, 1, 1, 0), dol=(.2, .15, .45, 0), oczy_zas=.62, oczy_dol=.9, lampy_sila=1, siatka=.28, snop=(1, 1, 1), poswiata=.55, prog_posw=.80, winieta=.14, promienie=0, postac=(1, 1, 1), blask=.40, przezr=0,
-    reflektory=0, refl_1=(1, .30, .66), refl_2=(1, .66, .46), iskry=0, iskry_1=(1, .42, .78), iskry_2=(1, .82, .40), swiatelko=(1, 1, 1, 0),
+    reflektory=0, refl_1=(1, .30, .66), refl_2=(1, .66, .46), szew=0, szarosc=0, gladko=0, iskry=0, iskry_1=(1, .42, .78), iskry_2=(1, .82, .40), swiatelko=(1, 1, 1, 0),
 )
 ZESTAWY = dict(
     zloty=dict(slonce=(-24, 13), klucz=(1.12, 1.0, .86), prog=.04, cien1=(1.04, .95, 1.0), od_dolu=(.66, .78, 1, .42), rim=(1, .90, .62), rim_px=14, rim_sila=1.0, rim_skad=(.85, .45),
@@ -80,8 +83,47 @@ ZESTAWY = dict(
                   gwiazdy=.5, iskry=1.0, zorza=.75, zorza_el=.24, zorza_1=(.26, 1, .66), zorza_2=(.10, .78, .88), chmury=1, chm_wys=.30, chm_skala=1.6, chm_jasne=(.20, .62, .58), chm_cien=(.07, .36, .44), poswiata=1.0, winieta=.30, kreska=(.02, .07, .15), cirrus=0, gora=(.0, .05, .12, .18), dol=(.0, .14, .20, .20)),
     dzien=dict(slonce=(-140, 48), nasyc=1.12, tlo_klucz=(1.08, 1.05, 1.02), tlo_cien=(.62, .72, 1.0), zaspy=.45, chmury=1, chm_wys=.30, poswiata=.6),
     pastel=dict(slonce=(-130, 50), klucz=(1.03, 1.01, 1.0), cien1=(1.10, 1.06, 1.06), cien2=(.90, .82, .94), nasyc=1.0, od_dolu=(1, .80, .92, .30), rim=(1, 1, 1), rim_px=10, rim_sila=.8, kreska=(.36, .16, .40), poswiata=.5, winieta=0, przezr=1),
+    # odcinek 3: dzień gaśnie razem z nadzieją (zloty → zachod → zmierzch) i wraca z bramy (swieto); wspomnienie: szary błękit
+    zachod=dict(szew=-1.4, gladko=40, slonce=(-16, 17), klucz=(1.14, .93, .80), prog=.05, cien1=(1.02, .85, .98), cien2=(.92, .86, .97), od_dolu=(.86, .62, 1, .42), rim=(1, .76, .42), rim_px=15, rim_sila=1.0, rim_skad=(.8, .5),
+                tlo_klucz=(1.07, .84, .80), tlo_cien=(.54, .47, .88), zaspy=1.0, dal=(.60, .48, .92, .6), mgla=(1, .62, .56), mgla_d=900, mgla_max=.52, mgla_h=80, mgla_niebo=.55, mgla_dol=.7,
+                zenit=(.24, .24, .64), srodek=(.84, .44, .62), horyzont=(1, .68, .40), el_srodek=.11, el_zenit=.38, tarcza=.040, tarcza_b=(1, .90, .62), halo=1.0,
+                chmury=1, chm_wys=.16, chm_skala=.72, chm_ziarno=.4, chm_jasne=(1, .74, .62), chm_cien=(.56, .38, .70), cirrus=.8, promienie=.4, gora=(.12, .10, .50, .16), dol=(.50, .22, .60, .10), poswiata=.8, winieta=.18, kreska=(.12, .06, .24)),
+    zmierzch=dict(szew=-1.4, gladko=40, slonce=(-20, 12), klucz=(.80, .78, 1.04), ton=(.94, .90, 1.12, .08), prog=.12, cien1=(.92, .78, 1.04), cien2=(.92, .88, .97), od_dolu=(.42, .42, .92, .30), rim=(1, .64, .46), rim_px=13, rim_sila=1.0, rim_skad=(.8, .5),
+                  tlo_klucz=(.62, .60, .96), tlo_cien=(.32, .32, .68), zaspy=.8, dal=(.34, .32, .74, .6), mgla=(.44, .34, .68), mgla_d=700, mgla_max=.60, mgla_h=90, mgla_niebo=.55, mgla_dol=.6,
+                  zenit=(.05, .07, .28), srodek=(.26, .21, .54), horyzont=(1, .54, .42), el_srodek=.075, el_zenit=.42, tarcza=0, halo=.5,
+                  gwiazdy=.6, chmury=1, chm_wys=.12, chm_skala=.72, chm_ziarno=.4, chm_jasne=(.86, .48, .56), chm_cien=(.22, .18, .46), cirrus=.4, gora=(.03, .04, .20, .16), dol=(.10, .08, .32, .14), poswiata=1.0, winieta=.24, kreska=(.06, .05, .20)),
+    swieto=dict(szew=-1.4, gladko=40, slonce=(8, 22), klucz=(1.12, 1.0, .82), prog=.06, cien1=(1.08, .92, .90), cien2=(.94, .88, .93), od_dolu=(1, .80, .56, .40), rim=(1, .88, .50), rim_px=18, rim_sila=1.0, rim_skad=(.6, .7),
+                tlo_klucz=(1.0, .80, .66), tlo_cien=(.46, .36, .70), zaspy=.8, dal=(.62, .44, .80, .5), mgla=(1, .78, .48), mgla_d=420, mgla_max=.60, mgla_h=60, mgla_niebo=.5, mgla_dol=.6,
+                zenit=(.10, .10, .40), srodek=(.62, .34, .58), horyzont=(1, .80, .44), el_srodek=.26, el_zenit=.62, tarcza=0, tarcza_b=(1, .90, .60), halo=1.0,
+                gwiazdy=.5, reflektory=.9, refl_1=(1, .84, .46), refl_2=(1, .66, .40), chmury=1, chm_wys=.14, chm_skala=.72, chm_ziarno=.4, chm_jasne=(1, .72, .52), chm_cien=(.44, .28, .60), cirrus=.4, iskry=.5, iskry_1=(1, .80, .36), iskry_2=(1, .94, .70), snop=(1, .86, .54), promienie=.7, poswiata=1.0, winieta=.18, kreska=(.12, .06, .20)),
+    wspomnienie=dict(szew=-1.4, gladko=40, slonce=(-35, 40), klucz=(.96, 1.0, 1.06), prog=.10, cien1=(.72, .76, .90), cien2=(.80, .80, .90), szarosc=.93, od_dolu=(.70, .78, .92, .22), rim=(.94, .97, 1), rim_px=10, rim_sila=.8,
+                     tlo_klucz=(.80, .84, .92), tlo_cien=(.42, .47, .60), zaspy=.2, dal=(.62, .67, .78, .4), mgla=(.62, .67, .78), mgla_d=170, mgla_max=.70, mgla_niebo=.5, zenit=(.30, .34, .44), srodek=(.46, .51, .62), horyzont=(.70, .75, .84), tarcza=0, halo=0,
+                     cirrus=0, poswiata=.5, winieta=.40, kreska=(.12, .14, .22)),
+    # odcinek 4: pierwszy raz pełne słońce (poludnie), ciasna szatnia pod jedną lampą (szatnia), biały mecz przy reflektorach (sniezny), niskie słońce po meczu (po_meczu), noc w środku dnia (zacmienie; krążek na niebie stawia scena)
+    poludnie=dict(slonce=(-24, 25), klucz=(1.10, 1.05, .95), prog=.06, cien1=(1.0, .96, 1.02), nasyc=1.12, od_dolu=(.72, .98, .74, .34), rim=(1, .98, .84), rim_px=12, rim_sila=1.0, rim_skad=(.8, .55),
+                  tlo_klucz=(1.08, 1.05, .98), tlo_cien=(.70, .79, 1.0), zaspy=0, mgla=(.74, .88, 1), mgla_d=900, mgla_max=.45, mgla_h=90, mgla_niebo=.5, mgla_dol=.4, dal=(.62, .76, 1, .55),
+                  zenit=(.03, .27, .80), srodek=(.14, .55, .98), horyzont=(.74, .93, 1), el_srodek=.30, el_zenit=.95, tarcza=.030, tarcza_b=(1, .98, .88), halo=.7,
+                  chmury=1, chm_wys=.17, chm_skala=.62, chm_ziarno=.4, chm_jasne=(1, 1, 1), chm_cien=(.60, .74, 1), cirrus=.25, promienie=.25, poswiata=.55, winieta=.10),
+    szatnia=dict(slonce=(-150, 55), klucz=(1.10, .98, .84), ton=(1.06, .98, .92, .10), prog=.12, cien1=(.78, .74, 1.0), od_dolu=(1, .74, .62, .30), rim=(1, .86, .58), rim_px=11, rim_sila=1.0, rim_skad=(.3, .9),
+                 tlo_klucz=(1.04, .90, .82), tlo_cien=(.36, .34, .62), zaspy=0, mgla=(.20, .16, .40), mgla_d=130, mgla_max=.45, mgla_h=0, mgla_niebo=0, mgla_dol=0, dal=(1, 1, 1, 0), zenit=(.10, .08, .24), srodek=(.12, .10, .28), horyzont=(.16, .12, .32), tarcza=0, halo=0,
+                 cirrus=0, snop=(.90, .95, 1), poswiata=.9, winieta=.22, kreska=(.09, .06, .20), dol=(.16, .06, .24, .12), gora=(.05, .04, .22, .22)),
+    sniezny=dict(slonce=(-28, 31), klucz=(1.03, 1.03, 1.05), prog=.10, cien1=(.92, .92, 1.04), nasyc=1.08, od_dolu=(.80, .88, 1, .40), rim=(1, .97, .90), rim_px=12, rim_sila=.95, rim_skad=(.75, .6),
+                 tlo_klucz=(.95, .97, 1.02), tlo_cien=(.66, .74, .98), zaspy=.35, mgla=(.84, .90, 1), mgla_d=190, mgla_max=.72, mgla_h=140, mgla_niebo=.75, mgla_dol=.5, dal=(.80, .86, 1, .5),
+                 zenit=(.52, .64, .90), srodek=(.70, .80, .97), horyzont=(.92, .95, 1), el_srodek=.24, el_zenit=.8, tarcza=0, halo=.35,
+                 chmury=1, chm_wys=.60, chm_skala=1.2, chm_ziarno=.4, chm_jasne=(.90, .94, 1), chm_cien=(.66, .74, .94), cirrus=0, reflektory=.55, refl_1=(1, .97, .86), refl_2=(.92, .96, 1), promienie=.15, poswiata=.75, winieta=.14),
+    po_meczu=dict(slonce=(-35, 15), klucz=(1.11, .98, .86), prog=.05, cien1=(1.02, .90, 1.02), nasyc=1.08, od_dolu=(.84, .78, 1, .42), rim=(1, .84, .50), rim_px=15, rim_sila=1.0, rim_skad=(.85, .45),
+                  tlo_klucz=(1.07, .93, .85), tlo_cien=(.60, .60, .98), zaspy=.6, dal=(.64, .62, 1, .6), mgla=(1, .78, .68), mgla_d=700, mgla_max=.46, mgla_h=80, mgla_niebo=.55, mgla_dol=.6,
+                  zenit=(.20, .40, .86), srodek=(.88, .66, .82), horyzont=(1, .80, .60), el_srodek=.16, el_zenit=.62, tarcza=.034, tarcza_b=(1, .93, .76), halo=.7,
+                  chmury=1, chm_wys=.24, chm_skala=.66, chm_ziarno=.4, chm_jasne=(1, .88, .74), chm_cien=(.66, .54, .84), cirrus=.6, promienie=.45, gora=(.10, .16, .60, .12), dol=(.44, .28, .70, .10), poswiata=.8, winieta=.16, kreska=(.11, .07, .24)),
+    zacmienie=dict(slonce=(-6, 24), klucz=(.74, .68, 1.06), ton=(.86, .76, 1.18, .22), prog=.14, cien1=(.62, .54, .94), cien2=(.84, .78, .96), od_dolu=(.50, .34, .92, .28), rim=(1, .62, .30), rim_px=17, rim_sila=1.0, rim_skad=(.35, .9),
+                   tlo_klucz=(.42, .36, .72), tlo_cien=(.20, .16, .46), zaspy=.4, dal=(.24, .18, .56, .6), mgla=(.26, .14, .48), mgla_d=300, mgla_max=.60, mgla_h=70, mgla_niebo=.4, mgla_dol=.6,
+                   zenit=(.02, .02, .12), srodek=(.13, .06, .32), horyzont=(.62, .24, .52), el_srodek=.16, el_zenit=.60, tarcza=0, halo=.42, tarcza_b=(.64, .24, .66),
+                   gwiazdy=1.0, chmury=1, chm_wys=.10, chm_skala=.72, chm_ziarno=.4, chm_jasne=(.66, .28, .50), chm_cien=(.12, .07, .28), cirrus=.2, gora=(.03, .02, .16, .16), dol=(.10, .04, .28, .16), poswiata=1.0, winieta=.30, kreska=(.05, .03, .16)),
 )
 
+
+if os.environ.get("ODC") in ("3", "4"):  # odcinki 3 i 4: miejsca mają środek w (0, 0, 0), a kamery patrzą we wszystkie strony
+    DOM.update(szew=-1.4, gladko=40, cien2=(.93, .89, .97))  # cien2: twarze pod słońce mają być czytelne
 
 # poprawki pojedynczych ujęć: (scena, pierwsza klatka ujęcia) → zmiany w zestawie
 POPRAWKI = {
@@ -190,7 +232,10 @@ NAZWY = """
 #define SNOP u.p[33].w, u.p[76].zw
 #define REFLS u.p[4].x
 #define ISKRY u.p[4].y
+#define SZEW u.p[4].z
+#define SZAROSC u.p[4].w
 #define REFL1 u.p[5].xyz
+#define GLADKO u.p[5].w
 #define REFL2 u.p[6].xyz
 #define ISK1 u.p[7].xyz
 #define ISK2 u.p[8].xyz
@@ -329,8 +374,8 @@ vec3 niebo_gradient(float el) {
   vec3 c = mix(HORYZ, SRODEK, smoothstep(0., ELS, t)); c = mix(c, ZENIT, smoothstep(ELS * .7, ELZ, t));
   return mix(c, HORYZ * .92, smoothstep(0., -.25, el) * .5);
 }
-vec3 niebo(vec3 d, out float sw) {
-  float el = asin(clamp(d.y, -1., 1.)) / 1.5708, az = atan(d.x, -d.z);
+vec3 niebo_az(vec3 d, float az, out float sw) {
+  float el = asin(clamp(d.y, -1., 1.)) / 1.5708;
   sw = 0.;
   float pas = fbm2(vec2(az * 2.2 + 3., el * 13.)) - .5;
   vec3 c = niebo_gradient(el + .045 * pas);
@@ -353,13 +398,19 @@ vec3 niebo(vec3 d, out float sw) {
   if (ZORZA.x > 0.) { float j; vec3 q = zorza(d, el, az + ZORZA.z, j); float m = ZORZA.x; c = 1. - (1. - min(c, 1.)) * (1. - clamp(q * m, 0., .97)); sw += j * m * .38; }
   if (TARCZA > 0.) { float k = acos(clamp(dot(d, SLONIE), -1., 1.)); float t = smoothstep(TARCZA + PXS, TARCZA - PXS, k); c = mix(c, mix(TARCZAB, vec3(1.), .6), t); sw = max(sw, max(t, .55 * exp(-k / (TARCZA * 1.6)))); }
   if (CHM.x > 0.) {
-    float a = atan(SLONIE.x, -SLONIE.z) - az; a = atan(sin(a), cos(a)); vec2 lp = normalize(vec2(clamp(a, -1.2, 1.2), .45)), q = vec2(az + CHM.z, el); // światło na kłębach: od słońca i trochę z góry
+    float a = atan(SLONIE.x, -SLONIE.z) - SZEW - az; a = atan(sin(a), cos(a)); vec2 lp = normalize(vec2(clamp(a, -1.2, 1.2), .45)), q = vec2(az + CHM.z, el); // światło na kłębach: od słońca i trochę z góry
     float W = CHM.w, D = CHM.w * .42 * CHM.y;
     vec4 k = chm_warstwa(q + vec2(3.7, 0.), .012, W * .62, D * .55, 3.0, lp, .50); k.a *= min(CHM.x, 1.); c = mix(c, k.rgb, k.a); sw *= 1. - k.a;
     k = chm_warstwa(q, .004, W, D, 11.0, lp, .20); k.a *= min(CHM.x, 1.); c = mix(c, k.rgb, k.a); sw *= 1. - k.a;
     if (TARCZA > 0.) c = mix(c, TARCZAB, .55 * pow(s, 40.));
   }
   if (ISKRY > 0.) c = iskry(c, el, az, sw);
+  return c;
+}
+vec3 niebo(vec3 d, out float sw) { // wzory nieba nie są okresowe: tam, gdzie się stykają, przechodzą jeden w drugi
+  float az = atan(d.x, -d.z); if (SZEW == 0.) return niebo_az(d, az, sw);
+  az = atan(sin(az - SZEW), cos(az - SZEW)); vec3 c = niebo_az(d, az, sw); float w = .5 * smoothstep(2.79, 3.1416, abs(az));
+  if (w > 0.) { float s2; vec3 c2 = niebo_az(d, az - sign(az) * 6.283185, s2); c = mix(c, c2, w); sw = mix(sw, s2, w); }
   return c;
 }
 """
@@ -461,7 +512,7 @@ void main() {
   if (A.a > .5) { float f = MGLAMAX * (1. - exp(-C.x / MGLAD)); oK = vec4(mix(a, mix(vec3(1.), a, .4), .35 * jasn(a)), 1.); oK.rgb = mix(oK.rgb, MGLA, f * .35); return; }
   float p1 = pedz(w * vec3(.55, 1.4, 1.), C.x, 150.), p2 = pedz(w * vec3(1.5, .8, .6) + 31., C.x, 42.); // smugi pędzla
   float pl = (p1 - .5) * .9 + (p2 - .5) * .6;
-  float sn = ZASPY * smoothstep(.60, .78, jasn(a)) * smoothstep(.55, .8, nt.y) * (1. - smoothstep(.22, .42, nas(a))); // śnieg i lód
+  float sn = ZASPY * (GLADKO > 0. ? smoothstep(GLADKO * .6, GLADKO * 1.4, length(w.xz)) : 1.) * smoothstep(.60, .78, jasn(a)) * smoothstep(.55, .8, nt.y) * (1. - smoothstep(.22, .42, nas(a))); // śnieg i lód
   float nl = dot(n, SLO) + .10 * pl * PEDZEL * mix(.20, 1., max(smoothstep(.75, .95, nt.y), smoothstep(60., 200., C.x))), fala = 1., grzbiet = 0.;
   if (sn > .01) {
     vec2 k = normalize(SLO.xz + 1e-4), g = vec2(dot(w.xz, vec2(-k.y, k.x)), dot(w.xz, k)); float e = .35; // grzbiety w poprzek światła
@@ -483,12 +534,12 @@ void main() {
   for (int i = 0; i < ILELAMP; i++) { // lampy na tle: miękkie plamy w dwóch stopniach
     vec4 P = u.p[42 + 2 * i], K = u.p[43 + 2 * i]; vec3 q = P.xyz - w; float dl = length(q); float m = min(K.w, 1.6) * clamp(1. - dl / abs(P.w), 0., 1.); if (m <= 0.) continue;
     float v = m * (.45 + .55 * clamp(dot(nt, q / dl), 0., 1.)) + .05 * pl;
-    float k = .42 * smoothstep(.17, .185, v) + .36 * smoothstep(.44, .46, v) + .26 * v; c = 1. - (1. - min(c, 1.)) * (1. - clamp((a * .8 + .10) * K.rgb * k, 0., .95));
+    float k = (GLADKO > 0. ? .42 * smoothstep(.08, .34, v) + .36 * smoothstep(.34, .66, v) : .42 * smoothstep(.17, .185, v) + .36 * smoothstep(.44, .46, v)) + .26 * v; c = 1. - (1. - min(c, 1.)) * (1. - clamp((a * .8 + .10) * K.rgb * k, 0., .95));
   }
   float hf = MGLAH > 0. ? mix(.30, 1., exp(-max(w.y, 0.) / MGLAH)) : 1.;
   { float dd = smoothstep(.12, .5, C.x / MGLAD) * exp(-max(w.y, 0.) / (.11 * MGLAD)) * DAL.a; c = mix(c, c * DAL.rgb, dd * (1. - .6 * smoothstep(.6, .9, nt.y)) * (1. - .55 * l)); }
   if (ZORZA.x > 0. && nt.y > .5) { float az = atan(d.x, -d.z), od = smoothstep(.50, .60, szum2(vec2(az * 5. + 3., 2.)) * .6 + szum2(vec2(az * 17., w.z * .02)) * .4 + .12 * pl); c = 1. - (1. - min(c, 1.)) * (1. - ZOR1 * .20 * min(ZORZA.x, 1.2) * od * smoothstep(4., 40., C.x)); } // zorza odbita w śniegu
-  float f = MGLAMAX * (1. - exp(-max(C.x - 25., 0.) / MGLAD)) * hf; f = 1. - (1. - f) * (1. - MGLADOL * exp(-max(w.y, 0.) / (MGLAD * .025)) * (1. - exp(-max(C.x - .2 * MGLAD, 0.) / (.3 * MGLAD))));
+  float f = MGLAMAX * (1. - exp(-max(C.x - 25., 0.) / MGLAD)) * hf; float dol = GLADKO > 0. ? 1. / (1. + exp((w.y - 6.) / 15.)) : exp(-max(w.y, 0.) / (MGLAD * .025)); f = 1. - (1. - f) * (1. - MGLADOL * dol * (1. - exp(-max(C.x - .2 * MGLAD, 0.) / (.3 * MGLAD))));
   vec3 mg = mix(MGLA, niebo_gradient(max(asin(d.y) / 1.5708, .015)), MGLANIE);
   float ss = max(dot(d, SLONIE), 0.); if (HALO > 0.) mg = mix(mg, TARCZAB, .55 * HALO * pow(ss, 7.));
   c = mix(c, mg, f);
@@ -551,6 +602,7 @@ void main() {
   vec4 d5 = texelFetch(dane, ivec2(5, i), 0), d7 = texelFetch(dane, ivec2(7, i), 0), d8 = texelFetch(dane, ivec2(8, i), 0); int fl = int(d5.z + .5); int klasa = int(floor(d5.x / 1000. + .0005));
   vec3 r = promien(gl_FragCoord.xy, RSS), w = KAM + r * C.x, V = -normalize(r), n = normalize(D.xyz), nt = normalize(B.xyz), a = A.rgb;
   oM = klasa == 1 ? vec4(1., 0., 0., 1.) : vec4(0., 1., 0., 1.);
+  if ((fl & 131072) != 0) { oK = vec4(a, 1.); oS = vec4(a * smoothstep(.45, .9, max(a.r, max(a.g, a.b))) * smoothstep(.1, .4, nas(a) + .3 * jasn(a)), 1.); return; } // dioda: podana barwa, poświata tylko gdy jasna
   if ((fl & 4096) != 0) { // skrzydła motyli: spokojnie świecą własną barwą, dwa tony od pochylenia, ciemny rysunek zostaje ciemny; złoty motylek świeci mocniej
     float zl = (fl & 16384) != 0 ? 1. : 0., ja = smoothstep(.20, .52, max(a.r, max(a.g, a.b))), st = smoothstep(.40, .44, abs(dot(nt, normalize(SLO + V * .6)))); vec3 b = mix(a, min(nasyc(a, 1.14) * 1.06, vec3(1.)), ja);
     oK = vec4(mix(mix(b * vec3(.70, .80, .98), b, .35 * zl), mix(b, vec3(1.), ja * (.10 + .12 * zl)), st), 1.); oS = vec4(b * ja * mix(.55, 1.15, zl), 1.); return; }
@@ -618,11 +670,11 @@ void main() {
   // lampy: barw się nie dodaje (wyszłaby biel); każde miejsce bierze najmocniejszą lampę, więc granica między nimi jest twarda
   float v1 = -9., v2 = -9.; int k1 = -1;
   for (int k = 0; k < ILELAMP; k++) {
-    vec4 P = u.p[42 + 2 * k], K = u.p[43 + 2 * k]; float m = lampa(P, K, w); if (m <= .02) continue;
+    vec4 P = u.p[42 + 2 * k], K = u.p[43 + 2 * k]; float m = lampa(P, K, w) * ((fl & 262144) != 0 ? .14 : 1.); if (m <= .02) continue;
     float v = (dot(n, normalize(P.xyz - w)) + .12) * min(m, 1.); if (v > v1) { v2 = v1; v1 = v; k1 = k; } else v2 = max(v2, v);
   }
   if (k1 >= 0 && v1 > 0.) {
-    vec4 P = u.p[42 + 2 * k1], K = u.p[43 + 2 * k1]; float sila = clamp(lampa(P, K, w), 0., 1.), dn = dot(n, normalize(P.xyz - w)), ks = smoothstep(.20, .65, nas(K.rgb));
+    vec4 P = u.p[42 + 2 * k1], K = u.p[43 + 2 * k1]; float sila = clamp(lampa(P, K, w) * ((fl & 262144) != 0 ? .14 : 1.), 0., 1.), dn = dot(n, normalize(P.xyz - w)), ks = smoothstep(.20, .65, nas(K.rgb));
     float t1 = smoothstep(.16 - e, .16 + e, dn), t2 = smoothstep(.62 - e, .62 + e, dn);
     vec3 am = mix(vec3(jasn(a)), a, .30), b = mix(a * mix(vec3(1.), K.rgb, .35) * 1.04, K.rgb * (.20 + .92 * am) + am * .05, ks), bj = min(vec3(1.), b * 1.10 + mix(vec3(.10), (K.rgb * .5 + .5) * am * .26, ks));
     vec3 ca = a0 - jasn(a0), ck = K.rgb - jasn(K.rgb); float obce = P.w > 0. && u.p[78 + k1 / 4][k1 % 4] < .5 ? smoothstep(.55, .0, dot(normalize(ca + 1e-4), normalize(ck + 1e-4))) * smoothstep(.06, .16, nas(a0)) : 0.;
@@ -646,6 +698,7 @@ void main() {
   ob = smoothstep(.20, .55, ob) * smoothstep(-.35, .05, dot(n, KPR * kier.x + KGO * kier.y)) * (1. - gl) * (zren || biel ? 0. : 1.);
   c = mix(c, min(vec3(1.), mix(RIM * (.90 + .16 * a) + .06, a * 1.35 + .30, .40 * nas(a) * smoothstep(.2, .5, jasn(a)))), clamp(ob * RIMSILA, 0., 1.));
   oK = vec4(c, 1.); oS = vec4(0., 0., 0., 1.);
+  if (SZAROSC > 0. && (fl & 65536) != 0 && a0.b > 1.2 * max(a0.r, a0.g)) { oK.rgb = mix(oK.rgb, nasyc(a0, 1.5) * mix(vec3(.85), vec3(1.25), l1), .8); oS.a = .5; } // granatowy numer zostaje w kolorze
 }
 """
 
@@ -724,7 +777,7 @@ void main() {
   if ((fl & 1025) == 1025) { // samo światło: dodaje jasność, zamiast zasłaniać; snop jest najjaśniejszy przy źródle (reflektor u góry, kapsuła i notatnik u dołu) i gaśnie wzdłuż
     vec3 b = k.rgb / max(max(k.r, max(k.g, k.b)), .02), e = clamp((v_l - d6.xyz) / d7.xyz, -1., 1.); int os = d7.x > d7.y ? (d7.x > d7.z ? 0 : 2) : (d7.y > d7.z ? 1 : 2);
     float s = 1.; if ((fl & 2048) != 0) { float t = .5 + .5 * e[os] * sign(texelFetch(dane, ivec2(1 + 1, i), 0)[os]) * (klasa == 0 ? 1. : -1.); s = pow(t, 1.25) * 1.45; }
-    float al = min(k.a * s, .95); b = mix(mix(b, vec3(jasn(b)) * vec3(1.02, .72, 1.45), .75), b, smoothstep(.10, .55, al)); vec3 dod = b * al * 1.25; oK = vec4(dod, al * .30); oS = vec4(dod * .55, al * .30); oM = vec4(0., 0., 0., 0.); return;
+    float al = min(k.a * s, .95); if ((fl & 131072) == 0) b = mix(mix(b, vec3(jasn(b)) * vec3(1.02, .72, 1.45), .75), b, smoothstep(.10, .55, al)); vec3 dod = b * al * 1.25; oK = vec4(dod, al * .30); oS = vec4(dod * .55, al * .30); oM = vec4(0., 0., 0., 0.); return;
   }
   if ((fl & 1) != 0) { oK = vec4(k.rgb * k.a, k.a); oS = oK; oM = vec4(M.rgb * k.a, k.a); return; }
   if ((fl & 64) != 0) { // szyba kapsuły: gładka kula z rysunkowym odblaskiem, jaśniejszy brzeg, środek prawie przezroczysty
@@ -748,6 +801,7 @@ void main() { // tło (już pomalowane, w rozdzielczości wyjścia) + postacie +
   float g = 0.; { vec2 a = texelFetch(tloC, px, 0).rg; if (a.x > 0. && a.x < 400.) { vec2 b = texelFetch(tloC, min(px + ivec2(1, 0), ivec2(RSS) - 1), 0).rg, c = texelFetch(tloC, min(px + ivec2(0, 1), ivec2(RSS) - 1), 0).rg; float pr = .06 + a.x * .03; g = max(b.x <= 0. || b.x > a.x + pr ? 1. : 0., c.x <= 0. || c.x > a.x + pr ? 1. : 0.) * exp(-a.x / 90.); } }
   vec3 t = T.rgb * (1. - .22 * g);
   vec3 c = mix(t, P.rgb, P.a); c = mix(c, K.rgb, K.a);
+  if (SZAROSC > 0.) c = mix(c, jasn(c) * vec3(.94, .985, 1.09), SZAROSC * (P.a > .5 && M.r > .5 && S.a < .75 ? K.a : 1.));
   vec3 s = mix(nasyc(T.rgb, 1.2) * T.a, S.rgb, P.a) * (1. - K.a);
   oK = vec4(c, 1.); oS = vec4(s, 1.); oM = vec4(M.rg, K.a, P.a > .5 ? M.a : 1.);
 }

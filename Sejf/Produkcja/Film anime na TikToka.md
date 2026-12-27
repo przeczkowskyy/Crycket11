@@ -83,6 +83,14 @@ Z polecenia [[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.20
 - **Koniec pyta widza:** brakuje trzech do jedenastki, kto następny?
 - Scenariusz: `swiat/film_anime/odc3/SCENARIUSZ.md`.
 
+**Wrzucenie (dopiero za zgodą Pawła):** po odcinku 2, w dwóch częściach, druga dzień po pierwszej. Tekst to `propozycja` agenta.
+- **Pliki:** `robocze/film_anime3/film_anime3_cz1_tiktok.mp4` i `film_anime3_cz2_tiktok.mp4`, okładka `okladka.jpg` obok. Cały film w jednym kawałku: `film_anime3_tiktok.mp4`.
+- **Podpis części 1:** `they said he's just a two 🥺 (part 1)`
+- **Podpis części 2:** `look at the scale again 😭 (part 2)`
+- **Hasztagi:** `#roblox #anime #penguin #animation #scoreanimegoalsforanimals`
+- **Przypięty komentarz (część 2):** `we need 3 more. who's next? 👇`
+- Te same dwa przełączniki co w odcinku 1 i bez dokładania piosenki.
+
 ## Odcinek 4: „One step short” (あと一歩)
 Z polecenia [[Polecenie Pawła – film anime, odcinek 4 27.12.2026]]: ciąg dalszy, pierwszy mecz turnieju. Około 110 s, w dwóch częściach.
 - **Fabuła:** mistrzem okazuje się jeden lis, który robi z siebie dziewięciu i podaje tylko sobie. Nasi też grają każdy dla siebie i do przerwy jest 0:1, a kopnięcie małego jak zawsze staje po jednym kroku. W szatni urzędnik przykłada miarkę i widzi, że to najdokładniejszy strzał świata: zawsze równo jeden krok. Druga połowa to niesienie małego o krok od bramki, a kotek pierwszy raz w życiu podaje zamiast strzelać.

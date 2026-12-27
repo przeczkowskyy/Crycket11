@@ -23,7 +23,7 @@ Mniej scen, dłuższe ujęcia, prawdziwe rozmowy i jedna fabuła od początku do
 - [x] Fabuła, dialogi i scenariusz co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
 - [x] Głosy: najpierw nagrane rozmowy, obraz układany pod mowę ✅ 2026-12-27
 - [x] Nowe postacie: urzędnik kapibara i Dziewiątka (lis o dziewięciu ogonach); brama turnieju z wagą ✅ 2026-12-27
-- [ ] Sceny, napisy, muzyka, film pionowy i okładka
+- [x] Sceny, napisy, muzyka, film pionowy i okładka ✅ 2026-12-27
 - [ ] Obejrzenie przez Pawła
 
 ## Teraz: bohaterowie filmu w grze ([[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]])

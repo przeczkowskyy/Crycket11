@@ -1,0 +1,59 @@
+-- WSPOMNIENIE (odc. 3): 1 ten sam profil co na końcu `pagorek`, tylko szaro i w białej 11; odjazd: puchar dwa razy większy od niego, konfetti, tysiące pustych miejsc;
+-- 2 prosto z góry gasną światła, zostaje jeden reflektor i jeden długi cień: wygląda jak 1 (ten sam kadr co `jedenascie` 2).
+local ST = A.sePusty()
+local k = A.kotek({ nazwa = "kotek", szalik = false })
+local KO = A.seJedenastka(k)
+local PU = A.sePuchar()
+local CK = A.seCien("kotek", { barwa = "262E46" })
+local U, PUS = UJECIA, ZD.pusto
+A.slonce(0, V3(-0.45, -0.62, 0.64)) -- światło z przodu, na numer
+A.slonce(U[2], A.SE_PION) -- jeden cień: tylko ten narysowany
+local KF = A.C and A.C.konfetti and A.C.konfetti({ ile = 150, obszar = V3(20, 24, 30), v = 4.2, barwy = { "FFFFFF", "DDE4F2", "B9C4DC", "F2F5FB" }, bok = { 0.14, 0.32 }, ziarno = 3 })
+-- krąg światła jednego reflektora (rysowany, żeby cień i krąg były czytelne)
+local krag = {}
+for i = 1, 9 do krag[i] = A.klocek(V3(1, 0.02, 1), "E8EEFA", { gdzie = tlo, nazwa = "Krag", przezr = 1 }) end
+local function swiatlo(x) -- owal z pasków: x 0–1
+	for i, m in krag do
+		local s = (i - 5) / 4.6
+		m.Transparency = if x <= 0 then 1 else 1 - 0.55 * x
+		m.Size, m.CFrame = V3(12.4 * sqrt(1 - s * s), 0.02, 1.86), CF(0, 0.012, 5.6 + (i - 5) * 1.84)
+	end
+end
+A.film(function(f, d, u, x)
+	local t = d / KL
+	ST:ustaw(f)
+	local kp = A.pelna({ uszy = { 0 }, ogon = { 0, 0 } })
+	local ko = { t = t * 0.4, oczy = "przymkniete", powieki = 0.30, brwi = "spokojne" }
+	local kcf, kam, fov = CF(0, 0, 0), nil, nil
+	if u == 1 then
+		local us = A.usta("g27", d)
+		-- odjazd i obejście: z profilu na trzy czwarte, z białą 11 na piersi; obok wyrasta puchar
+		local z = gladko(4, 30, f)
+		kp.glowa = { -2 + 2.5 * us, mix(-36, -15, z), 0 }
+		A.seUsta(ko, us, "prosta")
+		kp.reP, kp.reL = { 2, 12, 12, 0 }, { 2, 12, 12, 0 }
+		-- środek głowy stojącego kotka: o 0,64 wyżej niż siedzącego
+		local E = kcf * V3(0, 3.55 + 0.64, 0)
+		local k0, f0 = A.seProfil(E, 1)
+		local od = k0.Position - E
+		local a = mix(math.atan2(od.X, -od.Z), rad(33), z) -- kąt od przodu kotka
+		local r = mix(sqrt(od.X * od.X + od.Z * od.Z), 15.8, z ^ 1.1)
+		local p = E + V3(r * sin(a), mix(od.Y, -2.3, z), -r * cos(a))
+		kam, fov = CFrame.lookAt(p, (E + V3(0, -0.05, -0.50)):Lerp(V3(-0.95, 2.00, -0.62), z)), mix(f0, 44, z)
+		swiatlo(0) CK:schowaj()
+		PU(CF(-5.6, 0, 2.5) * KAT(0, rad(-33), 0), true)
+	else
+		kam, fov = A.seZGory(CF(0, 0, 0), udzial(U[2], N, f))
+		local us = A.usta("g28", d)
+		kp.glowa = { -14 * gladko(GLOS.g28.od, GLOS.g28.do_, d), 0, 0 }
+		kp.reP, kp.reL = { 0, 6, 8, 0 }, { 0, 66, 6, 0 } -- lewa łapa w bok: chorągiewka jedynki
+		kp.ogon = { -20, -70 }
+		swiatlo(gladko(PUS, PUS + 4, f))
+		CK.ustaw(nil, kcf, 1)
+		PU(CF(3000, 0, 3000), false)
+	end
+	k:poza(kcf, kp, ko)
+	KO(true)
+	if KF then KF(f + 60, 0, V3(if u == 1 then -6.5 else 0, 9, -4)) end -- nie przed samym obiektywem
+	return kam, fov
+end)

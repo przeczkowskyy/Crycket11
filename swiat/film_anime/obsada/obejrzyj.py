@@ -3,7 +3,7 @@
 PYTHONUTF8=1 python -B swiat/film_anime/obsada/obejrzyj.py <wynik.jpg> <kto> … [--widok 34] [--roz 460x460] [--kol 0] [--kot] [--gra] [--tlo 9FB4E8] [--slonce 0.5,0.8,-0.6] </dev/null
   kto: <id>[:mina][:Kość=pochyl,w_bok,na_ramie;Kość=…][:-Szalik,-Kokarda][:+Sweter]   np. pisklak:zaciecie:SkrzL1=0,0,-120;Szczeka=-35,0,0:-Szalik
        obroty w stopniach jak CFrame.Angles(x, y, z) w stawie kości; Kość*sx,sy,sz skaluje ją (rozciąganie); bez miny: pierwsza z listy
-       kot: nasz kotek; buzia_kota:<nakładka>: kotek z nakładką na pyszczku; sweter_kota: kotek w swetrze (odcinek 2); id z gry (pingwin, goryl …) z przedrostkiem gra_: gra_pingwin
+       kot: nasz kotek; buzia_kota:<nakładka>: kotek z nakładką na pyszczku; sweter_kota: kotek w swetrze (odcinek 2); koszulka_kota, koszulka_kota_biala: kotek w koszulce (odcinek 3); id z gry (pingwin, goryl …) z przedrostkiem gra_: gra_pingwin
   --widok: przod, 34 (z lewej patrzącego), 34p, bok (od +X), bokp, tyl, tyl34, gora, dol, twarz, twarz34, twarzbok, oczy, albo kąt/wysokość/część (np. 20/-10/Glowa); kilka po przecinku = kolumny
   Obrót może mieć sześć liczb (trzy ostatnie to przesunięcie w studach). Bez kotka model czyta się prosto z pliku; --luau: jednak przez kod gry.
   --kot: obok stoi kotek dla skali; --gra: światło jak w grze, bez kreski; --kol: ile obrazów w wierszu (0: jeden wiersz na postać)"""
@@ -64,7 +64,7 @@ for nr, q in { %s } do
 	elseif q.id == "buzia_kota" then
 		local kot = kotek(dom, 0)
 		aktor(dom, { id = q.id, obr = q.obr, skl = q.skl, bez = q.bez, tylko = q.mina }, kot.R.Head, Postac.SKALA)
-	elseif q.id == "sweter_kota" then -- nakładka na tułów: kości nazywają się jak u kotka
+	elseif string.find(q.id, "^sweter_kota") or string.find(q.id, "^koszulka_kota") then -- nakładka na tułów: kości nazywają się jak u kotka
 		local kot = kotek(dom, 0)
 		for _, x in Siatka.wzor(Zw.dane(q.id), "zwykly") do
 			local m = x.m:Clone()
@@ -82,7 +82,8 @@ end
 '''
 
 
-UKRYTE = {"pajeczyca": ("Sweter", "Drut", "Oko")}  # przedrostki kości, które w filmie widać dopiero po o.widac; tu pokazuje je +Sweter,+DrutP2
+UKRYTE = {"pajeczyca": ("Sweter", "Drut", "Oko", "Koszulka", "PowiekiSince"), "urzednik": ("Usmiech", "Galaktyka", "Koszulka"), "urzednik_kosmos": ("Usmiech", "Koszulka"), "formularz": ("Odrzucone", "Przyjete"), "pieczatka": ("StopkaZ",),
+          **{k: ("Koszulka",) for k in ("pisklak", "mama", "tata", "goryl", "golab")}}  # przedrostki kości, które w filmie widać dopiero po o.widac; tu pokazuje je +Sweter,+DrutP2
 
 
 def lua(x):
@@ -345,11 +346,16 @@ DANE_GRY = os.path.join(KOR, "zrodla", "wspolne", "Zwierzaki", "Dane")
 PAMIEC = {}
 
 
+def odcinki():
+    """foldery obsady kolejnych odcinków, najnowszy pierwszy: ODC=3 → [odc3/obsada, odc2/obsada]; OBSADA_PROBA=<folder>: modele na próbę przed wszystkimi"""
+    return ([os.environ["OBSADA_PROBA"]] if os.environ.get("OBSADA_PROBA") else []) + [k for k in (os.path.join(os.path.dirname(TU), "odc%d" % n, "obsada") for n in range(int(os.environ.get("ODC", "1")), 1, -1)) if os.path.isdir(k)]
+
+
 def dane(id_, gra=False):
     """model prosto z pliku .luau, bez uruchamiania kodu gry: → (kości [(nazwa, rodzic, staw)], siatki [(kość, neon, wierzchołki, trójkąty, barwy, normalne, normalne do cieniowania)])"""
     if (id_, gra) in PAMIEC:
         return PAMIEC[id_, gra]
-    odc = [os.path.join(os.path.dirname(TU), "odc%s" % os.environ["ODC"], "obsada")] if os.environ.get("ODC", "1") != "1" else []
+    odc = odcinki()
     plik = next(p for p in (os.path.join(k, id_ + ".luau") for k in ([DANE_GRY] if gra else [*odc, TU, DANE_GRY])) if os.path.exists(p))
     s = open(plik, encoding="utf-8").read()
     zakres = float(re.search(r"zakres = ([\d.e+-]+)", s)[1])
@@ -414,10 +420,10 @@ def sceny_wprost(kto):  # jak sceny(), ale bez uruchamiania kodu gry (nie umie k
 
 
 def sceny(kto, kot=False, podmien=None):
-    if not kot and not podmien and not any(x.split(":")[0] in ("kot", "buzia_kota", "sweter_kota") for x in kto) and "--luau" not in sys.argv:
+    if not kot and not podmien and not any(x.split(":")[0] in ("kot", "buzia_kota", "sweter_kota", "koszulka_kota", "koszulka_kota_biala") for x in kto) and "--luau" not in sys.argv:
         return sceny_wprost(kto)
     tmp = tempfile.mkdtemp(prefix="c11_obsada_")
-    odc = [os.path.join(os.path.dirname(TU), "odc%s" % os.environ["ODC"], "obsada")] if os.environ.get("ODC", "1") != "1" else []  # ODC=2: także postacie tego odcinka
+    odc = odcinki()[::-1]  # ODC=2: także postacie tego odcinka
     pod = {"RS/Crycket/Zwierzaki/Dane/" + f[:-5]: os.path.join(k, f) for k in [TU, *odc] for f in os.listdir(k) if f.endswith(".luau")}
     for x in kto:  # model z gry: bez podmiany
         if x.startswith("gra_"):

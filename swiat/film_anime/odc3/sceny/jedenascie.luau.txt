@@ -1,0 +1,186 @@
+-- JEDENASCIE (odc. 3): 1 skrzydełko rysuje w śniegu dwie kreski, mały dziwi się, że kotek tego nie widzi; 2 z góry dwa długie cienie jak 11 (ten sam kadr co `wspomnienie` 2, tylko ciepły);
+-- 3 kotek owija małego szalikiem (gest i ustawienie z odcinka 1, sceny/kotek.luau.txt, ujęcie b), łapa na głowie: „One is a player.” oddech „Two… is a team.”; 4 z bliska łzy i uśmiech, kotek odwraca głowę: „No.”;
+-- 5 gong: obie głowy w bok, obłok śniegu, zostaje 11.
+local PG = A.sePagorek()
+local PM, PK = CF(A.SEM.maly), CF(A.SEM.kotek)
+local p = A.lalka("pisklak", { bez = { Szalik = true } })
+local sz = A.szalik({ gdzie = p.z.dom, czlony = 6, dl = 0.30, szer = 0.34 })
+local k = A.kotek({ nazwa = "kotek" })
+local SZ = A.seSzalikZlozony()
+local WST = A.seWstazka()
+local CM, CK = A.seCien("maly"), A.seCien("kotek")
+local LZ = { A.seLza(0.15), A.seLza(0.15), A.seLza(0.12) }
+local U = UJECIA
+local RYS, CIE, OW, GO, PE = ZD.rysuje, ZD.cienie, ZD.owija, ZD.gong, ZD.pedza
+A.slonce(U[2], A.SE_PION) -- w ujęciu z góry jeden komplet cieni: narysowane
+A.slonce(U[3], V3(-0.26, -0.30, 0.92))
+local DALEKO = CF(3000, 0, 3000)
+local SN = A.snieg({ ile = 120, obszar = V3(30, 18, 34), wiatr = V3(-6, -2, 2), bok = { 0.04, 0.11 } })
+
+---------------------------------------------------------------- 11 w śniegu: dwa rowki (ciemniejsze dno, jaśniejszy brzeg) rysowane od góry do dołu
+local KRX, KRZ, KRD = { -0.72, -1.22 }, -1.05, 1.0 -- x kresek, początek (przy małym), długość w stronę −Z
+local kreski = {}
+for i = 1, 2 do
+	kreski[i] = { d = A.klocek(V3(1, 0.02, 1), "B9849E", { gdzie = tlo, nazwa = "Kreska" }), l = A.klocek(V3(1, 0.06, 1), "FFF4F0", { gdzie = tlo, nazwa = "Brzeg" }), r = A.klocek(V3(1, 0.06, 1), "FFF4F0", { gdzie = tlo, nazwa = "Brzeg" }) }
+end
+local function rysuj(i, x, M, s) -- x 0–1: ile kreski już jest; M, s: w ujęciu 5 to samo 11, większe i po stronie kamery
+	s = s or 1
+	for n, m in kreski[i] do
+		m.Transparency = if x < 0.03 then 1 else 0
+		local dl = max(0.02, KRD * x)
+		local dx = if n == "l" then -0.13 elseif n == "r" then 0.13 else 0
+		m.Size = V3((if n == "d" then 0.20 else 0.07) * s, if n == "d" then 0.02 else 0.06, (dl + (if n == "d" then 0 else 0.10)) * s)
+		m.CFrame = (M or CF()) * CF((KRX[i] + dx) * s, if n == "d" then 0.022 else 0.03, (KRZ - dl / 2) * s)
+	end
+end
+local PYL = {}
+for i = 1, 2 do PYL[i] = A.bryzg({ f0 = RYS + 14 * (i - 1) + 1, ile = 14, p = V3(KRX[i], 0.08, KRZ - 0.7), r = 0.35, v = V3(0, 1.3, -0.8), roz = 1.6, g = 14, bok = { 0.03, 0.08 }, ziemia = 0, zycie = { 6, 12 }, ziarno = 10 + i }) end
+local OBL = A.bryzg({ f0 = PE, ile = 120, p = V3(0.2, 0.4, 0.2), r = 1.5, v = V3(2, 4.5, 3.5), roz = 7, g = 12, bok = { 0.10, 0.42 }, ziemia = 0, zycie = { 9, 26 }, ziarno = 7 })
+
+---------------------------------------------------------------- ujęcie 3: ustawienie i gest z odcinka 1 (tam klatki 45–55, tu od OW)
+local KBCF = CF(0.95, 0, -0.2) * KAT(0, rad(118), 0)
+local PBCF = CF(-1.15, 0, 0.75) * KAT(0, rad(-160), 0)
+local NOGI = { stP = { 0.55, 0.29, 0.30, 0, -10 }, stL = { -0.60, 0.29, -0.30, 0, 10 } }
+local function kb(t) for n, v in NOGI do t[n] = v end return t end
+local g30, g31, g32, g33 = GLOS.g30, GLOS.g31, GLOS.g32, GLOS.g33
+local LAPA = g30.od - 3 -- łapa ląduje na głowie
+local KB = A.pozyKota({
+	{ 0, kb({ tul = { 4, 0, 0 }, glowa = { -12, 6, 0 }, reL = { 60, 6, 96 }, reP = { -14, 16, 30 } }) },
+	{ OW - 3, kb({ tul = { 4, -12, 0 }, glowa = { -8, 6, 0 }, reL = { 60, 6, 110 }, reP = { -14, 16, 30 } }), 3, "szybko" }, -- zamach pasem
+	{ OW + 1, kb({ bio = { 0, -0.05, 0 }, tul = { 0, 16, -3 }, glowa = { -10, -8, 0 }, reL = { 60, 60, 8 }, reP = { -14, 16, 30 } }), 2, "szybko" }, -- zarzuca
+	{ OW + 6, kb({ tul = { 0, 10, -2 }, glowa = { -7, -4, 0 }, reL = { 44, 40, 10 }, reP = { -14, 16, 30 } }), 5 },
+})
+local PB = {
+	{ 0, { Glowa = { 16, 0, 5 }, SkrzL1 = { 0, 0, 10 }, SkrzP1 = { 0, 0, -10 } } },
+	{ OW + 4, { bio = { 0, 0.08, 0, 2, 0, 0 }, Glowa = { 8, 0, 0 }, SkrzL1 = { 0, 0, -50 }, SkrzP1 = { 0, 0, 50 } }, 0 }, -- szalik dociągnięty
+	{ OW + 7, { Glowa = { 20, 0, 6 }, SkrzL1 = { 0, 0, 2 }, SkrzP1 = { 0, 0, -2 } }, 3 },
+	{ LAPA, { bio = { 0, -0.07, 0, 0, 0, 0 }, Glowa = { 2, 0, 0 }, SkrzL1 = { 0, 0, -20 }, SkrzP1 = { 0, 0, 20 } }, 0 }, -- ugina się pod łapą
+	{ LAPA + 3, { Glowa = { 17, 0, 5 }, SkrzL1 = { 0, 0, 4 }, SkrzP1 = { 0, 0, -4 } }, 5 },
+}
+local function mina(a, b) return if p.jest["Mina_" .. a] then a else b end
+local function siega(cf, v) local q = cf:Inverse() * v return { q.X, q.Y, q.Z, 1 } end
+local function mrug(f, lista) for _, m in lista do local e = f - m if e >= 0 and e < 4 then return ({ [0] = 0.6, 1, 0.9, 0.4 })[e] end end return nil end
+
+A.film(function(f, d, u, x)
+	local t = d / KL
+	PG:ustaw(f)
+	SN:ustaw(f, V3(0, 7, 0))
+	OBL:ustaw(f)
+	for i = 1, 2 do PYL[i]:ustaw(f) rysuj(i, if u == 1 then gladko(RYS + 14 * (i - 1), RYS + 14 * (i - 1) + 7, f) elseif u == 5 then 1 else 0, if u == 5 then CF(2.35, 0, 5.4) else nil, if u == 5 then 2.4 else 1) end
+	if u ~= 2 then CM:schowaj() CK:schowaj() end
+	local odd = 0.02 * sin(f / KL * 3.0)
+	local pcf, q, o = PM, nil, { mina = "zwykla" }
+	local kcf, kp, ko = PK, nil, { t = t * 0.5, wiatr = V3(-16, 0, 6) }
+	local kam, fov
+	local szalik = false
+	if u == 1 then ---------------------------------------------------------------- dwie kreski
+		local g = GLOS.g29
+		local us = A.usta("g29", d)
+		-- skrzydełko prowadzi kreskę: od siebie; między kreskami unosi się
+		local x1, x2 = udzial(RYS, RYS + 7, d), udzial(RYS + 14, RYS + 21, d)
+		local pis = d < RYS + 23
+		local prz = gladko(RYS + 7, RYS + 13, d) -- przejście do drugiej
+		local wz = gladko(g.od + 34, g.od + 44, d) -- podnosi głowę na kotka
+		local pok = gladko(g.od + 2, g.od + 8, d) * (1 - gladko(g.od + 26, g.od + 32, d)) -- jeszcze patrzy na kreski
+		local pochyl = if pis then 1 else 1 - gladko(RYS + 23, RYS + 31, d) -- w kucki, pochylony nad śniegiem; potem się prostuje
+		local kt = if d < RYS + 7 then 0 elseif d < RYS + 14 then prz else 1 -- która kreska
+		local e = if d < RYS + 10 then x1 else x2
+		q = { bio = { mix(0.42, -0.06, kt) * pochyl, mix(-0.16, -0.24, pochyl), mix(-0.05, -0.12 - 0.16 * e, pochyl), mix(2, -30, pochyl), 0, 0 }, Glowa = { mix(mix(-10, -6, pochyl), 20, wz) + 4 * us, mix(0, -34, wz), mix(0, -8, wz) }, NogaL = { mix(78, 34, pochyl), 0, -20 }, NogaP = { mix(78, 34, pochyl), 0, 20 },
+			SkrzL1 = { -20 * pochyl, 0, -18 * pochyl }, SkrzP1 = { mix(6, mix(52, 78, e), pochyl) + 22 * sin(pi * prz) * pochyl, 0, -14 * pochyl, 0, 0, 0, mix(1, 1.22, pochyl) } }
+		if not pis then -- pokazuje: jedna, druga
+			local pk = gladko(g.od + 34, g.od + 40, d) * (1 - gladko(g.od + 58, g.od + 66, d))
+			q.SkrzP1 = { mix(q.SkrzP1[1], 58 + 8 * sin(d * 0.9), pk), 0, mix(q.SkrzP1[3], if d < g.od + 46 then 4 else -16, pk), 0, 0, 0, q.SkrzP1[7] }
+		end
+		q.Szczeka = { -26 * us }
+		q.bio[2] += odd
+		-- patrzy na kreski, przy „two ones” oczy (przed głową) idą w górę na kotka
+		o.mina = if pis then mina("w_dol", "zwykla") elseif d < g.od + 30 then mina("wesola", "zwykla") else mina("w_prawo", "zwykla")
+		o.mrug = mrug(d, { g.od + 34, g.do_ + 2 })
+		kp = A.seSiadK({ glowa = { -26, 28, 0 } })
+		kp.siL = { -1.15, 0.62, -0.9, 1 }
+		ko.powieki, ko.oczy = 0, "otwarte"
+		kam, fov = A.kam({ { 0, V3(-0.80, 5.6, -9.6), V3(-0.62, -0.09, -0.9), 32 }, { U[2] - 1, V3(-0.76, 5.4, -9.3), V3(-0.62, -0.10, -0.88), 32 } }, f, "rowno") -- całe „1 1” nad y 1185 (niżej jest napis)
+	elseif u == 2 then ---------------------------------------------------------------- dwa cienie
+		-- dwie jedynki: te same, co jedna we `wspomnienie`; między nimi czysty śnieg
+		pcf, kcf = CF(-2.55, 0, 0), CF(3.0, 0, 0)
+		q = { Glowa = { 0, 0, 0 }, SkrzL1 = { 0, 0, -72 } }
+		o.mina = "zwykla"
+		kp = A.pelna({ uszy = { 0.45 * (1 - gladko(CIE + 16, CIE + 20, d)) }, reP = { 0, 6, 8, 0 }, reL = { 0, 66, 6, 0 }, ogon = { -20, -70 } })
+		local ros = 0.90 + 0.10 * wyjscie(udzial(CIE - 1, CIE + 10, f), 2)
+		CM.ustaw(nil, pcf, ros)
+		CK.ustaw(nil, kcf, ros)
+		kam, fov = A.seZGory(CF(0, 0, 0), udzial(U[2], U[3], f))
+	elseif u == 3 then ---------------------------------------------------------------- szalik i „team”
+		pcf, kcf = PBCF, KBCF
+		szalik = d >= OW + 4
+		q = A.os(PB, d)
+		kp = A.os(KB, d)
+		o.zgniot = if d >= OW + 4 and d < OW + 6 then { 0.90, 1.12 } elseif d >= LAPA and d < LAPA + 2 then { 1.18, 0.78 } elseif d >= LAPA + 2 and d < LAPA + 4 then { 0.97, 1.04 } else nil
+		o.mina = if d >= OW + 4 and d < OW + 9 then "zamkniete" elseif d >= LAPA and d < LAPA + 6 then "zamkniete" elseif d < g31.od + 6 then mina("w_gore", "zwykla") else mina("wzruszony", "zwykla")
+		o.mrug = mrug(d, { LAPA + 14, g31.od - 6, g31.do_ + 6 })
+		p:ustaw(pcf, q, o)
+		local na = p:gdzie("Glowa", V3(0.10, 1.18, 0)) + Y * 0.30
+		local glaszcze = 0.10 * sin((d - g31.do_) * 0.45) * gladko(g31.do_, g31.do_ + 6, d)
+		if d >= LAPA - 5 then
+			local w = gladko(LAPA - 5, LAPA, d)
+			kp = table.clone(kp)
+			local s = siega(kcf, na + V3(glaszcze, 0.7 * sin(pi * w), 0))
+			s[4] = w
+			kp.siL = s
+		end
+		local us = max(A.usta("g30", d), A.usta("g31", d))
+		A.seUsta(ko, us, if d > g31.do_ + 2 then "usmieszek" else nil)
+		ko.brwi = "spokojne"
+		local cie = gladko(g31.od, g31.od + 10, d)
+		kp = A.dodaj(kp, { glowa = { -4 * cie + 3 * us, 0, 0 }, tul = { -5 * cie, 0, 0 }, bio = { 0, odd } })
+		ko.oczy = "przymkniete"
+		ko.powieki = max(0.16 + 0.16 * cie, mrug(d, { OW + 9, g30.do_ + 3 }) or 0)
+		ko.wiatr = V3(-26, 2, -4)
+		kam, fov = A.kam({ { U[3], V3(-0.55, 0.85, 8.9), V3(-0.12, 2.45, 0), 48 }, { U[4] - 1, V3(-0.62, 0.95, 7.9), V3(-0.22, 2.30, 0), 46 } }, f, "rowno")
+	elseif u == 4 then ---------------------------------------------------------------- „say it again?” „no.”
+		pcf, kcf = CF(-1.02, 0, 1.2) * KAT(0, rad(186), 0), CF(0.62, 0, -1.5) * KAT(0, rad(176), 0)
+		szalik = true
+		local us, uk = A.usta("g32", d), A.usta("g33", d)
+		local sm = gladko(g33.od + 5, g33.od + 9, d) -- chichocze za skrzydełkiem
+		q = { bio = { 0, 0.06 * abs(sin(d * 0.9)) * sm, 0, 0, 0, 0 }, Glowa = { 13 + 5 * us - 6 * sm, 24 * (1 - gladko(g33.od + 1, g33.od + 6, d)), 7 + 4 * sin(d * 0.9) * sm }, Szczeka = { -24 * max(us, 0.35 * sm) }, SkrzL1 = { 20 * sm, 0, 4 }, SkrzP1 = { 0, 0, -4 } }
+		o.mina = if d >= g33.od + 4 then mina("usmiech", "radosc") else mina("lzy_usmiech", "placz")
+		if sm > 0.02 then
+			p:ustaw(pcf, q, o)
+			local bok = p:kosc("SkrzP1").Position
+			q = A.seSkrzydla(p, pcf, q, o, { P = bok:Lerp(p:kosc("Szczeka") * V3(0.06, 0.02, -0.52), sm) + V3(0, 0, 0.35 * sin(pi * sm)) })
+		end
+		local od = wyjscie(udzial(g33.od - 5, g33.od - 1, d), 3) -- kotek błyskawicznie odwraca zaczerwienioną buzię, oczy uciekają dalej niż głowa
+		kp = A.seSiadK({ tul = { -6, mix(-8, 5, od), 0 }, glowa = { mix(-14, 3, od), mix(-34, 31, od), mix(0, -5, od) }, uszy = { 1.9 * od } })
+		A.seUsta(ko, uk, if od > 0.5 then "kreska" else nil)
+		ko.oczy, ko.powieki = "otwarte", 0
+		ko.rumieniec = od > 0.5
+		ko.brwi = if od > 0.5 then "smutne" else "spokojne" -- zakłopotany
+		local zerka = d >= g33.do_ + 4 and d < g33.do_ + 10 -- raz zerka na małego
+		ko.spojrzenie = if od <= 0.5 then nil elseif zerka then "w_prawo" else "w_lewo"
+		ko.wiatr = V3(-26, 2, -4)
+		kam, fov = A.kam({ { U[4], V3(-0.75, 1.75, 9.6), V3(-0.06, 2.02, 0), 39 }, { U[5] - 1, V3(-0.72, 1.72, 9.2), V3(0.04, 1.98, 0), 39 } }, f, "rowno")
+	else ---------------------------------------------------------------- gong
+		local na = wyjscie(udzial(GO + 3, GO + 7, d), 3)
+		szalik = f < PE
+		pcf, kcf = CF(-1.45, 0, 0.3) * KAT(0, pi, 0), CF(1.15, 0, 0) * KAT(0, pi, 0)
+		if f >= PE then pcf, kcf = DALEKO, DALEKO end
+		local prz = gladko(PE - 6, PE - 2, d) -- przysiad do biegu
+		q = { bio = { 0, 0.18 * hop(f, GO + 4, GO + 9) - 0.10 * prz, 0, 0, 0, 0 }, Glowa = { 6 * na, 72 * na, 0 }, SkrzL1 = { 0, 0, -30 * na }, SkrzP1 = { 0, 0, 30 * na } }
+		o.mina = if na > 0.4 then "szok" else "radosc"
+		kp = A.pelna({ bio = { 0, -0.34 * prz, 0, -8 * prz, 0, 0 }, glowa = { 0, 58 * na, 0 }, tul = { 0, 10 * na, 0 }, uszy = { 0 }, reP = { -8 + 30 * prz, 14, 40, 0 }, reL = { -8 - 30 * prz, 14, 40, 0 } })
+		ko.oczy, ko.powieki = "otwarte", 0
+		kam, fov = CFrame.lookAt(V3(0.1, 6.0, 16.5), V3(0.1, 1.7, 0)), 42
+		kam = A.trzes(kam, f, { { PE, 0.10, 5 } })
+	end
+	p:ustaw(pcf, q, (function() o.widac = { Szalik = szalik } return o end)())
+	k:poza(kcf, kp, ko)
+	for _, w in k.kot.konce do for _, m in w.cz do m.Transparency = if u == 2 then 1 else 0 end end -- z góry końce szalika nie zasłaniają cieni
+	sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), V3(-12, 1.5, 3), t, szalik)
+	if u == 3 then WST(f, OW - 1, k:gdzie("LeftHand", V3(0, -0.2, 0)), p:kosc("Tulow") * V3(0, 0.62, 0), CF()) else WST(-1, 0) end
+	-- złożony szalik: w 1 leży między nimi na śniegu, w 3 jest w łapie aż do zamachu
+	if u == 1 then SZ(CF(0.42, 0.02, -1.0) * KAT(0, rad(8), 0), true)
+	elseif u == 3 and f < OW - 1 then SZ(CF(k:gdzie("LeftHand", V3(0, -0.28, 0)) + Y * 0.10) * KAT(0, rad(110), 0), true)
+	else SZ(DALEKO, false) end
+	LZ[1](nil, 0) LZ[2](nil, 0) LZ[3](nil, 0)
+	return kam, fov
+end)

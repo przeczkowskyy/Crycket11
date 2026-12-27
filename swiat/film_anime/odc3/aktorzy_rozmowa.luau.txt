@@ -1,0 +1,629 @@
+-- ROZMOWA (odcinek 3): jak postacie mówią, słuchają i na siebie patrzą. Prowadzą SCENY A; gra_scen.py dokleja ten plik sam (wszystko siedzi w tabeli A).
+--
+--   local maly = A.rola(A.lalka("pisklak"), "maly", { cf = CF(0, 1, 2) })   -- typy: maly, mama, tata, golab, goryl, dama (Lady Eight), urzednik, dziewiatka, kot
+--   local kot = A.rola(A.kotek(), "kot", { cf = CF(2, 1, 0) })              -- cf: miejsce na start, żeby inni już w klatce 0 wiedzieli, gdzie patrzeć; { skala = … } podaje się w A.lalka
+--   A.film(function(f, d, u, x)
+--       maly:graj(CF(0, 1, 2), f, POZA, { patrz = { { 0, kot }, { ZD.spuszcza, "dol", "wolno" } }, mina = "zwykla", reakcje = { { GLOS.g14.do_, "opada" } } })
+--
+-- ROLA:graj(cf, f, poza, o): f to PRAWDZIWA klatka (na dwójki przechodzi samo). Rola zna swoje kwestie (g01…g44) i sama bierze wdech przed zdaniem, otwiera pyszczek z głośnością,
+--   akcentuje głową słowa z ^, a gdy milczy: oddycha, mruga w nierównych odstępach i patrzy na cel. Poza (zwykła albo z A.os(KLUCZE, d)) leży pod spodem, reszta się do niej DOKŁADA.
+--   o.patrz    { { klatka, cel, jak }, … }: cel = rola, punkt V3, funkcja(f) → V3, "przod", "dol", "gora", "lewo", "prawo" (strony postaci), "widz" (scena ustawia A.widz = pozycja kamery);
+--              jak = nic, "szybko", "wolno", "oczy" (rusza samymi oczami), "odrazu". Najpierw idą oczy, 2–3 klatki później głowa, na końcu ciało; granice kątów pilnują karku.
+--   o.reakcje  { { klatka słowa, co, siła }, … }: kiwa, przechyl, cofa, podskok, wzdryga, nie, uszy, kuli, opada (trzy ostatnie zostają na stałe). Spóźnia się sama o 4–8 klatek, zależnie od postaci.
+--   o.profil   np. 55: głowa nie odwróci się od kamery (A.widz) bardziej niż o tyle stopni, resztę robią oczy; w rozmowie bokiem widz ma widzieć twarz, a nie potylicę
+--   Kotek: o.spojrzenie, o.cien (oczy w cieniu), o.rumieniec jak w aktorzy_obsada; źrenice przy patrz ustawiają się same.
+--   o.idzie    ile studów postać już przeszła: krok bez ślizgania stóp (maly, mama, tata, kot, golab, dziewiatka)
+--   o.cicho = true nic nie mówi · o.mowi = { "g04" } tylko te kwestie · o.oddech = 0–2 · o.niemruga = true · mina, mrug, powieki, widac, wiatr, zgniot … jak w g:ustaw i k:poza
+--   Ręce do punktu: w pozie rP, rL = { x, y, z dłoni, kierunek łokcia (3) } w skali modelu względem cf, dP, dL = kąty albo { kierunek palców (3), wnętrza (3) }: goryl idzie przez A.kolos,
+--   urzędnik i dziewiątka tak samo, a Lady Eight z rL1…rP4 przez A.rece. Punkt świata → taki punkt: rola:pkt(cf, V3). rola:przystaw(cf, poza, V3) → cf, przy którym oczy są w tym punkcie.
+--   A.rzecz("formularz", { gdzie, skala }, { V3 rozmiar, barwa }) rekwizyt z obsady, a dopóki go nie ma, klocek tej wielkości (spód w środku, przód −Z); :ustaw(cf, poza, o)
+-- RZECZY: rzecz:ustaw(maly:wlapach(CF(…))) między skrzydłami albo łapami · :wlapie("P" | "L", CF) · :naglowie(CF) czubek głowy · :twarz() punkt między oczami
+-- POZY:   A.POZY.maly.siad, trzyma, duma, wola, pusto, szalik · A.POZY.kot.siad, trzyma
+-- GŁOSY:  A.akcenty("g04") → klatki akcentów · A.przerwa("g11") → koniec pierwszego zdania, początek drugiego · A.sila("g04", f) → wygładzona głośność · A.dwojki(f)
+-- WAGA:   A.kadrWagi(S, x) → kamera, kąt (x = 0: pierwsza i ostatnia klatka filmu) · A.kolejka({ ktore }):ustaw(f, { patrz }) olbrzymy z A.KOLEJKA · S:przesun("budka", A.BUDKA0) i A.wychyl(S) → cf, poza urzędnika wychylonego z prawej · A.DRUZYNA kto gdzie stoi przy wadze
+do
+	local deg, atan2, asin = math.deg, math.atan2, math.asin
+	local function dwojki(f) local od = 0 for _, q in UJECIA do if f >= q then od = q end end return od + (f - od) // 2 * 2 end
+	A.dwojki = dwojki
+	local function obrot(y, p) return KAT(0, rad(y), 0) * KAT(rad(p), 0, 0) end -- najpierw w bok, potem w górę
+	local function kierunek(v) return deg(atan2(-v.X, -v.Z)), deg(atan2(v.Y, sqrt(v.X * v.X + v.Z * v.Z))) end -- wektor → lewo–prawo, góra–dół
+	local function d(t, ...) for i, q in { ... } do t[i] = (t[i] or 0) + q end end
+	local function miekko(x) x = clamp(x, 0, 1) return x * x * (3 - 2 * x) end
+
+	---------------------------------------------------------------- GŁOSY: akcenty i przerwy
+	-- które miejsce kwestii (0–1) jest najważniejsze: policzone z japońskiego zdania (napis jest angielski, więc jego słowa nie pasują do głosu); potem przyciąga je najgłośniejsza sylaba obok
+	local AKCENT = { g01 = { 0.72 }, g02 = { 0.08, 0.5 }, g03 = { 0.08 }, g04 = { 0.1, 0.72 }, g05 = { 0.12 }, g07 = { 0.05, 0.3, 0.82 }, g08 = { 0.32 }, g09 = { 0.06, 0.55 }, g10 = { 0.1, 0.8 }, g11 = { 0.3, 0.86 },
+		g12 = { 0.1, 0.65 }, g13 = { 0.1, 0.55 }, g14 = { 0.25, 0.7 }, g15 = { 0.2, 0.86 }, g16 = { 0.5 }, g17 = { 0.12, 0.8 }, g18 = { 0.08, 0.6, 0.9 }, g19 = { 0.35 }, g20 = { 0.1, 0.82 }, g21 = { 0.2, 0.6 }, g22 = { 0.3 },
+		g23 = { 0.18, 0.6 }, g24 = { 0.3 }, g25 = { 0.1, 0.72 }, g26 = { 0.42 }, g27 = { 0.12, 0.7 }, g28 = { 0.5 }, g29 = { 0.15, 0.5, 0.66 }, g30 = { 0.1, 0.6 }, g31 = { 0.1, 0.72 }, g32 = { 0.25, 0.8 }, g33 = { 0.3 },
+		g34 = { 0.12 }, g35 = { 0.4 }, g36 = { 0.15, 0.6 }, g37 = { 0.12, 0.8 }, g38 = { 0.25, 0.75 }, g39 = { 0.1, 0.55 }, g40 = { 0.12 }, g41 = { 0.15, 0.4, 0.85 }, g42 = { 0.1, 0.66, 0.9 }, g43 = { 0.4, 0.75 }, g44 = { 0.12 } }
+	local PRZERWA = { g03 = 0.6, g11 = 0.62, g14 = 0.4, g15 = 0.52, g17 = 0.42, g25 = 0.26, g29 = 0.45, g31 = 0.32, g42 = 0.6, g43 = 0.3 }
+	local akc, prz = {}, {}
+	function A.akcenty(id)
+		if akc[id] then return akc[id] end
+		local g, w = GLOS[id], {}
+		if not g then return w end
+		local n = g.do_ - g.od
+		for i, u in AKCENT[id] or { 0.4 } do
+			local c, naj = floor(g.od + u * n + 0.5), -1
+			w[i] = c
+			if g.x then
+				for q = c - floor(0.13 * n), c + floor(0.13 * n) do
+					local s = 0
+					for j = -1, 1 do s += (g.x[q + j - g.od + 1] or 0) / 3 end
+					s -= 0.6 * abs(q - c) / n
+					if s > naj then naj, w[i] = s, q end
+				end
+			end
+		end
+		akc[id] = w
+		return w
+	end
+	function A.przerwa(id) -- najdłuższa cisza w środku kwestii → klatka, w której pierwsze zdanie się kończy, i klatka, w której zaczyna się drugie
+		if prz[id] then return prz[id][1], prz[id][2] end
+		local g = GLOS[id]
+		if not g then return 0, 0 end
+		local n = g.do_ - g.od
+		local a = floor(g.od + (PRZERWA[id] or 0.5) * n)
+		local naj, od, a0, b0 = 3, nil, a, a + 4
+		if g.x then
+			for q = floor(0.12 * n), floor(0.92 * n) do
+				if (g.x[q + 1] or 0) < 0.1 then
+					od = od or q
+					if q - od + 1 > naj then naj, a0, b0 = q - od + 1, g.od + od, g.od + q + 1 end
+				else od = nil end
+			end
+		end
+		prz[id] = { a0, b0 }
+		return a0, b0
+	end
+	function A.sila(id, f) local s, w = 0, 0 for i = -4, 4 do local q = 5 - abs(i) s += q * A.usta(id, f + i) w += q end return s / w end
+
+	---------------------------------------------------------------- KTO JAK GRA
+	-- gy, gp: granice głowy w bok i { w dół, w górę }; swob: tyle głowa skręca sama, resztę dokłada ciało (najwyżej maks); op, ile / opc, ilec: opóźnienie i czas ruchu głowy / ciała; refleks: po ilu klatkach reaguje
+	-- otw: kąt szczęki przy pełnym głosie; oddech: klatek na oddech; pow: jak bardzo opuszczone są powieki na co dzień; oczy: o ile (skala modelu) przesuwają się całe oczy, zanim obsada ma miny spojrzeń; czub: wysokość czubka głowy nad stawem
+	local ROLE = {
+		maly = { kwestie = { "g02", "g04", "g15", "g17", "g23", "g25", "g29", "g32", "g35" }, szczeka = "Szczeka", otw = -44, cialo = "bio", gy = 62, gp = { -40, 46 }, swob = 26, maks = 50, op = 2, ile = 6, opc = 5, ilec = 9, refleks = 4, oddech = 58, pow = 0, oczy = 0.045, czub = 1.05, zywy = true },
+		mama = { kwestie = { "g20" }, szczeka = "Szczeka", otw = -34, cialo = "bio", gy = 55, gp = { -34, 40 }, swob = 24, maks = 45, op = 3, ile = 8, opc = 6, ilec = 11, refleks = 5, oddech = 74, pow = 0.05, oczy = 0.045, czub = 1.05 },
+		tata = { kwestie = {}, szczeka = "Szczeka", otw = -30, cialo = "bio", gy = 50, gp = { -34, 36 }, swob = 22, maks = 40, op = 4, ile = 10, opc = 8, ilec = 14, refleks = 7, oddech = 88, pow = 0.1, oczy = 0.05, czub = 1.3 },
+		golab = { kwestie = { "g12" }, szczeka = "Dziob", otw = -24, cialo = "Klatka", gy = 104, gp = { -40, 40 }, swob = 70, maks = 34, op = 2, ile = 9, opc = 9, ilec = 12, refleks = 5, oddech = 70, pow = 0.12, oczy = 0.03, czub = 1.0, skoki = 3 },
+		goryl = { kwestie = { "g07", "g18", "g36" }, szczeka = "Szczeka", otw = -38, cialo = "Klatka", gy = 46, gp = { -40, 30 }, swob = 16, maks = 36, op = 3, ile = 9, opc = 6, ilec = 13, refleks = 6, oddech = 84, pow = 0, oczy = 0.1, czub = 1.75 },
+		dama = { kwestie = { "g08", "g19", "g41" }, szczeka = "Szczeka", otw = -28, cialo = "bio", gy = 60, gp = { -36, 36 }, swob = 34, maks = 30, op = 3, ile = 11, opc = 8, ilec = 16, refleks = 6, oddech = 92, pow = 0.12, oczy = 0.06, czub = 2.7 },
+		urzednik = { kwestie = { "g01", "g03", "g05", "g09", "g10", "g16", "g21", "g34", "g38", "g39", "g40", "g43", "g44" }, szczeka = "Szczeka", otw = -26, cialo = "bio", gy = 46, gp = { -30, 30 }, swob = 40, maks = 24, op = 4, ile = 12, opc = 10, ilec = 16, refleks = 9, oddech = 110, pow = 0, oczy = 0.04, czub = 1.5, ospaly = true, dlon = V3(0, -0.25, 0.1) },
+		dziewiatka = { kwestie = { "g11", "g13", "g14", "g42" }, szczeka = "Szczeka", otw = -26, cialo = "Klatka", gy = 58, gp = { -40, 36 }, swob = 34, maks = 34, op = 3, ile = 13, opc = 8, ilec = 18, refleks = 8, oddech = 100, pow = 0, oczy = 0.05, czub = 1.9, dlon = V3(0, -0.3, 0.05) },
+		kot = { kwestie = { "g22", "g24", "g26", "g27", "g28", "g30", "g31", "g33", "g37" }, cialo = "tul", gy = 58, gp = { -19, 26 }, swob = 30, maks = 40, op = 3, ile = 11, opc = 7, ilec = 15, refleks = 7, oddech = 90, pow = 0.08, czub = 1.95 },
+	}
+	-- sposób mówienia: w = { u: usta, s: wygładzona siła głosu, a: akcent (bije i gaśnie), a2: to samo 3 klatki później (włosy, ogon, końce rąk), z: cofnięcie tuż przed akcentem, wd: wdech, bok: ±1 na zmianę co akcent, x: ile kwestii minęło, f }
+	-- G to dodatki do pozy: gl głowa, cz klatka piersiowa, bi całe ciało { x, y, z, góra–dół, lewo–prawo, przechył }, rL, rP ręce { w przód, w bok }, og ogon, us uszy, cb czub, sx i sy zgniot, po powieki
+	local MOWA = {}
+	function MOWA.maly(G, w) -- cały jest rozmową: podskakuje na sylabach, macha skrzydłami, każda myśl to nowe przechylenie głowy
+		local m = 11 * w.s * sin(w.f * 0.78)
+		d(G.gl, 5 * w.s + 11 * w.a - 10 * w.z + 7 * w.wd, 4 * w.s * w.bok, (4 * w.s + 8 * w.a) * w.bok)
+		d(G.bi, 0, 0.05 * w.u + 0.13 * w.a - 0.05 * w.z, 0, -2 * w.s - 6 * w.a + 5 * w.z + 3 * w.wd, 0, 2.4 * w.s * w.bok)
+		d(G.rL, 10 * w.s + 18 * w.a, 12 * w.wd + 16 * w.s + 30 * w.a + m)
+		d(G.rP, 10 * w.s + 18 * w.a, 12 * w.wd + 16 * w.s + 30 * w.a - m)
+		G.cb += 12 * w.a - 20 * w.a2
+		G.sx, G.sy = G.sx * (1 + 0.04 * w.z - 0.045 * w.a - 0.015 * w.wd), G.sy * (1 - 0.055 * w.z + 0.075 * w.a + 0.035 * w.wd)
+	end
+	function MOWA.mama(G, w)
+		d(G.gl, 3 * w.s + 6 * w.a - 4 * w.z + 4 * w.wd, 0, 4 * w.s * w.bok)
+		d(G.bi, 0, 0.04 * w.a, 0, -2 * w.s - 3 * w.a + 2 * w.wd)
+		d(G.rL, 8 * w.s + 12 * w.a, 6 * w.s + 9 * w.a) d(G.rP, 8 * w.s + 12 * w.a, 6 * w.s + 9 * w.a)
+		G.sy *= 1 + 0.025 * w.wd + 0.02 * w.a
+	end
+	MOWA.tata = MOWA.mama
+	function MOWA.kot(G, w) -- prawie nic: ledwie kiwnięcie na najważniejszym słowie i koniec ogona
+		d(G.gl, 1.4 * w.wd - 2.6 * w.a, 0, 0)
+		d(G.cz, 1.2 * w.wd)
+		d(G.og, 7 * w.a2, 0)
+	end
+	function MOWA.goryl(G, w) -- mówi całym ciałem: nabiera powietrza, wali się do przodu na akcent, barki idą w górę
+		d(G.cz, 7 * w.wd - 5 * w.s - 8 * w.a + 4 * w.z, 3 * w.s * w.bok, 2.5 * w.a * w.bok)
+		d(G.gl, 4 * w.wd + 3 * w.s + 9 * w.a - 6 * w.z, 0, 4 * w.s * w.bok, 0, 0, -0.14 * w.a)
+		d(G.bi, 0, 0.07 * w.wd - 0.08 * w.a, -0.06 * w.s)
+		d(G.rL, 7 * w.s + 16 * w.a, 6 * w.wd + 8 * w.s + 14 * w.a) d(G.rP, 7 * w.s + 16 * w.a, 6 * w.wd + 8 * w.s + 14 * w.a)
+		G.sx, G.sy = G.sx * (1 + 0.014 * w.wd + 0.014 * w.a), G.sy * (1 + 0.022 * w.wd - 0.014 * w.a)
+	end
+	function MOWA.urzednik() end -- sam pyszczek
+	function MOWA.golab(G, w) d(G.gl, -3 * w.a, 0, 0, 0, 0, -0.04 * w.u - 0.09 * w.a) end -- wysuwa szyję na akcent, poza tym kamień
+	function MOWA.dama(G, w) -- broda w górę na akcent, głowa powoli płynie na bok przez całe zdanie
+		local fala = sin(clamp(w.x, 0, 1) * pi)
+		d(G.gl, 2 * w.s + 7 * w.a - 4 * w.z + 2 * w.wd, 0, 6 * fala)
+		d(G.bi, 0, 0, 0, 1.5 * w.wd, 0, 1.6 * fala)
+	end
+	function MOWA.dziewiatka(G, w) -- spokojny drapieżnik: pochyla się, przekrzywia głowę i nic więcej
+		local fala = sin(clamp(w.x, 0, 1) * pi)
+		d(G.gl, 1.5 * w.wd - 4 * w.a, 0, 7 * fala)
+		d(G.bi, 0, 0, 0, -2.6 * fala)
+		d(G.og, 6 * w.a2, 3 * w.s)
+		G.us += 0.1 * w.a
+	end
+	-- reakcje: x = klatki od reakcji, s = siła
+	local REAKCJE = {}
+	function REAKCJE.kiwa(G, x, s) if x < 26 then local e = 14 * s * sin(x / 13 * pi) ^ 2 * (if x < 13 then 1 else 0.55) d(G.gl, -e) d(G.bi, 0, 0, 0, -0.15 * e) end end
+	function REAKCJE.nie(G, x, s) if x < 28 then d(G.gl, 0, 16 * s * sin(x / 28 * 4 * pi) * (1 - x / 36)) end end
+	function REAKCJE.przechyl(G, x, s) local e = s * miekko(x / 6) * (1 - miekko((x - 36) / 10)) d(G.gl, 2 * e, 0, 14 * e) end
+	function REAKCJE.cofa(G, x, s) local e = s * wyjscie(min(1, x / 4), 2) * (1 - 0.75 * miekko((x - 12) / 14)) d(G.gl, 7 * e, 0, 0, 0, 0, 0.05 * e) d(G.bi, 0, 0, 0.07 * e, 6 * e) d(G.cz, 3 * e) d(G.rL, 0, 14 * e) d(G.rP, 0, 14 * e) G.sx, G.sy = G.sx * (1 - 0.03 * e), G.sy * (1 + 0.05 * e) end
+	function REAKCJE.podskok(G, x, s) d(G.bi, 0, 0.42 * s * hop(x, 1, 10)) d(G.rL, 0, 46 * s * hop(x, 0, 12)) d(G.rP, 0, 46 * s * hop(x, 0, 12)) G.sy *= 1 - 0.10 * s * hop(x, 9, 15) + 0.05 * s * hop(x, 1, 8) G.sx *= 1 + 0.07 * s * hop(x, 9, 15) end
+	function REAKCJE.wzdryga(G, x, s) local e = s * bije(x, 0, 4) * cos(x * 1.57) d(G.bi, 0.03 * e, 0, 0, 0, 0, 3 * e) d(G.gl, 4 * s * bije(x, 0, 6)) end
+	function REAKCJE.uszy(G, x, s) G.us += s * wyjscie(min(1, x / 4), 2) d(G.gl, -2.5 * s * miekko(x / 6)) end
+	function REAKCJE.kuli(G, x, s) local e = s * miekko(x / 8) d(G.gl, -15 * e) d(G.bi, 0, 0, 0, -3 * e) d(G.rL, 8 * e, -14 * e) d(G.rP, 8 * e, -14 * e) G.cb -= 16 * e G.sx, G.sy = G.sx * (1 + 0.03 * e), G.sy * (1 - 0.06 * e) end
+	function REAKCJE.opada(G, x, s) local e = s * miekko(x / 26) d(G.gl, -19 * e) d(G.cz, -3 * e) d(G.rL, 2 * e, -15 * e) d(G.rP, 2 * e, -15 * e) G.cb -= 14 * e G.po = max(G.po, 0.22 * e) G.sx, G.sy = G.sx * (1 + 0.02 * e), G.sy * (1 - 0.05 * e) end
+
+	---------------------------------------------------------------- MRUGANIE: stałe, ale nierówne odstępy; liczone od początku filmu, więc cięcie sceny ich nie zaczyna od nowa
+	local ODSTEPY = { 52, 88, 37, 71, 110, 44, 63, 95, 31, 78 }
+	local NIEMRUGA = { zamkniete = true, radosc = true, smiech = true, oczko = true, placz = true, sen = true }
+	local function mrugniecie(x, wolno) -- x: klatki od początku mrugnięcia
+		if wolno then return miekko(x / 6) * (1 - miekko((x - 9) / 8)) end
+		return if x < 0 or x >= 6 then 0 elseif x < 2 then 0.65 elseif x < 4 then 1 else 0.45
+	end
+	local function mruga(f, ziarno, wolno)
+		local t, i = 9 + (ziarno * 41) % 67, ziarno
+		local przed = -99
+		while t <= f do przed = t t += ODSTEPY[i % #ODSTEPY + 1] * (if wolno then 1.6 else 1) i += 1 end
+		return mrugniecie(f - przed, wolno)
+	end
+	A.mruga, A.mrugniecie = mruga, mrugniecie
+
+	---------------------------------------------------------------- KROK bez ślizgania: stopa na ziemi cofa się względem ciała dokładnie tak szybko, jak ciało idzie
+	-- L: studów na pełny cykl (dwa kroki), h: wysokość kroku; wszystko w studach świata
+	local KROK = { maly = { L = 1.5, h = 0.17 }, mama = { L = 2.3, h = 0.22 }, tata = { L = 3.2, h = 0.3 }, golab = { L = 2.6, h = 0.34 }, dziewiatka = { L = 5.4, h = 0.5 }, urzednik = { L = 2.2, h = 0.2 }, kot = { L = 4.6, h = 0.42 } }
+	local function stopa(p, L, h) -- faza kroku → do przodu (−Z), w górę, palce
+		p = p % 1
+		local S = 0.56 * L -- przez 56% cyklu stoi
+		if p < 0.56 then return -S / 2 + S * p / 0.56, 0, 0 end
+		local x = (p - 0.56) / 0.44
+		return S / 2 - S * x * x * (3 - 2 * x), h * sin(pi * x), 26 * sin(pi * x) * (1 - 1.6 * x)
+	end
+	A.stopa = stopa
+
+	---------------------------------------------------------------- ROLA
+	local Rola = {}
+	Rola.__index = Rola
+	local ile = 0
+	A.AKCENT, A.PRZERWA, A.ROLE, A.MOWA = AKCENT, PRZERWA, ROLE, MOWA -- następne odcinki wpisują tu swoje kwestie i nowe postacie (odc4/aktorzy_mecz.luau.txt)
+	function A.rola(g, typ, o)
+		o = o or {}
+		ile += 1
+		local s = setmetatable({ g = g, typ = typ, c = ROLE[typ], ziarno = o.ziarno or ile * 3, cf = o.cf, by = 0 }, Rola)
+		s.kwestie = o.kwestie or s.c.kwestie
+		if g.kot then
+			s.kot = true
+			local function odNowa() if g.kot.konce[1] then g:cialem() end end -- kot bez szalika (kibic, sędzia) nie ma czego puszczać od nowa
+			g:poza(CF(), {}, {})
+			odNowa()
+			s.oko0, s.okoG = g:gdzie("Head", V3(0, 1.13, -0.83)), V3(0, 1.13, -0.83)
+			s.buzie = {}
+			if g.buzia then for _, q in g.buzia.d.kosci do s.buzie[q[1]] = true end end
+			g:poza(CF(900, -400, 900), {}, {})
+			odNowa()
+		else
+			local st, rodz = g.z.st, {}
+			for _, q in g.kosci do rodz[q.n] = q.r end
+			s.rodz = rodz
+			local m = V3(0, 0.4, -0.5)
+			for _, q in g.kosci do if string.sub(q.n, 1, 5) == "Mina_" and q.r == "Glowa" then m = st[q.n] break elseif q.n == "Oczy" and q.r == "Glowa" then m = st[q.n] end end
+			s.okoG = m
+			local p, n = m, "Glowa"
+			while n ~= nil and n ~= "" and st[n] do p += st[n] n = rodz[n] end
+			s.oko0 = p * g.k
+			s.lancuch = {} -- kości nad głową, od tułowia
+			n = rodz.Glowa
+			while n ~= nil and n ~= "" do table.insert(s.lancuch, 1, n) n = rodz[n] end
+			s.rL, s.rP = nil, nil
+			for _, n2 in { "SkrzL1", "RekaL1", "RekaL" } do if g.jest[n2] then s.rL, s.rP = n2, string.gsub(n2, "L", "P", 1) break end end
+		end
+		return s
+	end
+	function Rola:twarz() -- punkt między oczami; zanim postać pierwszy raz stanie, liczy się z miejsca na start
+		if self.byl then return if self.kot then self.g:gdzie("Head", self.okoG) else self.g:gdzie("Glowa", self.okoG) end
+		return self.cf and self.cf * self.oko0
+	end
+	local STRONY = { przod = { 0, 0 }, dol = { 0, -36 }, gora = { 0, 34 }, lewo = { 50, 0 }, prawo = { -50, 0 } }
+	function Rola:_cel(cf, f, cel)
+		if cel == nil then return 0, 0 end
+		if type(cel) == "string" and STRONY[cel] then return STRONY[cel][1], STRONY[cel][2] end
+		if cel == "widz" then cel = A.widz or workspace.CurrentCamera.CFrame.Position end
+		if type(cel) == "function" then cel = cel(f) end
+		if type(cel) == "table" and getmetatable(cel) == Rola then cel = cel:twarz() end
+		if not cel then return 0, 0 end
+		return kierunek(cf:VectorToObjectSpace(cel - cf * self.oko0))
+	end
+	-- → oczy (lewo, góra), głowa (lewo, góra), ciało (lewo), mrugnięcie przy dużym zwrocie; wszystko względem cf
+	function Rola:_spojrz(cf, f, lista, profil)
+		local c = self.c
+		local hy, hp, by, mr = 0, 0, 0, 0
+		local cy, cp = 0, 0
+		local kam = if profil then (self:_cel(cf, f, "widz")) else nil
+		for i, q in lista do
+			if i > 1 and f < q[1] then break end
+			local y, p = self:_cel(cf, f, q[2])
+			while y - hy > 180 do y -= 360 end
+			while y - hy < -180 do y += 360 end
+			cy, cp = y, p
+			if kam then y = clamp(y, kam - profil, kam + profil) end
+			local cb = math.sign(y) * clamp((abs(y) - c.swob) * 1.1, 0, c.maks)
+			if i == 1 or q[3] == "odrazu" then hy, hp, by = y, p, cb continue end
+			local t = if q[3] == "szybko" then 0.6 elseif q[3] == "wolno" then 2.2 else 1
+			local n = f - q[1]
+			local x = clamp((n - c.op * min(t, 1.4)) / (c.ile * t), 0, 1)
+			if c.skoki and q[3] ~= "wolno" then x = min(1, (floor(x * c.skoki) + miekko((x * c.skoki % 1) * 2.4)) / c.skoki) -- gołąb: głowa idzie skokami
+			elseif c.zywy and q[3] ~= "wolno" then x = sprez(x, 1.2) else x = miekko(x) end
+			if q[3] == "oczy" then x = 0.12 * miekko(n / 8) end
+			local kat_ = abs(y - hy) + abs(p - hp)
+			if kat_ > 32 and q[3] ~= "oczy" and n >= c.op + 1 then mr = max(mr, mrugniecie(n - c.op - 1)) end
+			hy, hp = mix(hy, y, x), mix(hp, p, x)
+			by = mix(by, cb, if q[3] == "oczy" then 0 else miekko((n - c.opc * t) / (c.ilec * t)))
+		end
+		return cy, cp, hy, hp, by, mr
+	end
+	local function dokat(p, n, a, b, c, x, y, z) -- dokłada kąty (i przesunięcie) do kości w pozie
+		local o = p[n]
+		p[n] = { (o and o[1] or 0) + (a or 0), (o and o[2] or 0) + (b or 0), (o and o[3] or 0) + (c or 0), (o and o[4] or 0) + (x or 0), (o and o[5] or 0) + (y or 0), (o and o[6] or 0) + (z or 0), o and o[7] }
+	end
+	function Rola:poza(cf, f, poza, o) -- → gotowa poza i opcje dla ustaw albo poza
+		o = o or {}
+		local c, kot = self.c, self.kot
+		local dd = if o.jedynki then f else dwojki(f)
+		local F = dd + OD
+		local p, q = table.clone(poza or {}), table.clone(o)
+		if q.widac == nil then q.widac = self.widac end -- rola.widac: co widać zawsze (na przykład czerwona koszulka)
+		if kot then p = A.pelna(p) end
+		local G = { gl = {}, cz = {}, bi = {}, rL = {}, rP = {}, og = {}, us = 0, cb = 0, sx = 1, sy = 1, po = 0 }
+
+		-- mówi
+		local w = nil
+		if not o.cicho then
+			for _, id in o.mowi or self.kwestie do
+				local g = GLOS[id]
+				if g and dd >= g.od - 9 and dd <= g.do_ + 14 then
+					local ak = A.akcenty(id)
+					local a, a2, z, nr = 0, 0, 0, 0
+					for i, k in ak do
+						a = max(a, if dd < k then gladko(k - 3, k, dd) else bije(dd, k, 6))
+						a2 = max(a2, bije(dd, k + 3, 6))
+						z = max(z, gladko(k - 7, k - 3, dd) * (1 - gladko(k - 3, k, dd)))
+						if dd >= k - 7 then nr = i end
+					end
+					local cisza = 1 - gladko(g.do_, g.do_ + 10, dd)
+					w = { u = A.usta(id, dd), s = A.sila(id, dd), a = a * cisza, a2 = a2, z = z, wd = gladko(g.od - 8, g.od - 2, dd) * (1 - gladko(g.od, g.od + 7, dd)), bok = if nr % 2 == 0 then -1 else 1, x = (dd - g.od) / (g.do_ - g.od), f = dd, id = id }
+					break
+				end
+			end
+		end
+		if w then MOWA[self.typ](G, w) end
+		-- oddycha
+		local od = sin(2 * pi * F / c.oddech + self.ziarno) * (o.oddech or 1) * (if w then 1 - 0.8 * gladko(0, 0.12, w.s) else 1)
+		if self.typ == "goryl" then d(G.cz, 0.9 * od) d(G.rL, 0, 1.2 * od) d(G.rP, 0, 1.2 * od) G.sy *= 1 + 0.005 * od
+		elseif kot then d(G.cz, 0.9 * od) d(G.bi, 0, 0.012 * od) d(G.gl, -0.6 * od)
+		else G.sx, G.sy = G.sx * (1 + 0.007 * od), G.sy * (1 + 0.010 * od) d(G.rL, 0, 1.5 * od) d(G.rP, 0, 1.5 * od) end
+		-- reaguje
+		for _, r in o.reakcje or {} do
+			local x = dd - r[1] - c.refleks
+			if x >= 0 then REAKCJE[r[2]](G, x, r[3] or 1) end
+		end
+		-- idzie
+		if o.idzie and KROK[self.typ] then self:_krok(p, G, o.idzie, o.krok or 1) end
+
+		-- patrzy: ciało
+		local cy, cp, hy, hp, by, mr = 0, 0, 0, 0, 0, 0
+		if o.patrz then cy, cp, hy, hp, by, mr = self:_spojrz(cf, dd, o.patrz, o.profil) end
+		self.by = by
+		local B = G.bi
+		if kot then
+			dokat(p, "tul", G.cz[1], (G.cz[2] or 0) + clamp(by, -30, 30), G.cz[3])
+			local b = p.bio
+			p.bio = { b[1] + (B[1] or 0), b[2] + (B[2] or 0), b[3] + (B[3] or 0), b[4] + (B[4] or 0), b[5] + (B[5] or 0) + by - clamp(by, -30, 30), b[6] + (B[6] or 0) }
+			p.uszy = { clamp((p.uszy[1] or 0) + G.us, 0, 1.1) }
+			p.ogon = { (p.ogon[1] or 0) + (G.og[1] or 0), (p.ogon[2] or 0) + (G.og[2] or 0) }
+			if G.rL[2] then
+				p.reL = { p.reL[1] + (G.rL[1] or 0), p.reL[2] + G.rL[2], p.reL[3], p.reL[4] }
+				p.reP = { p.reP[1] + (G.rP[1] or 0), p.reP[2] + G.rP[2], p.reP[3], p.reP[4] }
+			end
+		else
+			local b = p.bio or {}
+			p.bio = { (b[1] or 0) + (B[1] or 0), (b[2] or 0) + (B[2] or 0), (b[3] or 0) + (B[3] or 0), (b[4] or 0) + (B[4] or 0), (b[5] or 0) + (B[5] or 0), (b[6] or 0) + (B[6] or 0) }
+			if c.cialo == "bio" then
+				p.bio[5] += by
+				for i = 1, 3 do p.bio[3 + i] += G.cz[i] or 0 end
+				local rusza = if o.patrz then abs(by - select(5, self:_spojrz(cf, dd - 2, o.patrz, o.profil))) else 0 -- obraca się całym sobą, więc drobi nóżkami
+				if rusza > 0.6 and self.g.jest.NogaL and not o.idzie then
+					local r = min(1, rusza / 5)
+					p.bio[2] += 0.05 * r * abs(sin(dd * 0.8))
+					dokat(p, "NogaL", 0, 0, 0, 0, 0.10 * r * max(0, sin(dd * 0.8))) dokat(p, "NogaP", 0, 0, 0, 0, 0.10 * r * max(0, -sin(dd * 0.8)))
+				end
+			else dokat(p, c.cialo, G.cz[1], (G.cz[2] or 0) + by, G.cz[3]) end
+			-- ręce
+			local a, b2 = G.rL, G.rP
+			if self.typ == "goryl" and (p.rL or p.rP) then -- dłonie z odwrotnej kinematyki: barki w górę i dłonie lekko na zewnątrz
+				for i, n in { "rL", "rP" } do
+					local r, zn = if i == 1 then a else b2, if i == 1 then -1 else 1
+					if p[n] and not p[n].stoi then local v = table.clone(p[n]) v[1] += zn * 0.030 * (r[2] or 0) v[2] += 0.035 * (r[2] or 0) + 0.02 * (r[1] or 0) v[3] -= 0.035 * (r[1] or 0) p[n] = v end
+				end
+			elseif self.rL and self.typ ~= "dama" then
+				dokat(p, self.rL, a[1], 0, -(a[2] or 0)) dokat(p, self.rP, b2[1], 0, b2[2])
+			end
+			if self.g.jest.Czub then dokat(p, "Czub", G.cb) end
+			if G.us ~= 0 then for i, n in { "UchoL", "UchoP" } do if self.g.jest[n] then dokat(p, n, 40 * G.us, 0, (if i == 1 then 1 else -1) * 30 * G.us) end end end
+			-- usta
+			if w and self.g.jest[c.szczeka] then dokat(p, c.szczeka, c.otw * w.u + (if w.wd > 0 then -7 * w.wd else 0)) end
+			if w and not self.g.jest[c.szczeka] then d(G.gl, 3 * w.u) end -- zastępca bez szczęki: kiwa głową w rytm
+			local zg = o.zgniot or { 1, 1 }
+			q.zgniot = { zg[1] * G.sx, zg[2] * G.sy }
+		end
+
+		-- patrzy: głowa i oczy
+		local gn = if kot then "glowa" else "Glowa"
+		local tx, ty = 0, 0
+		if o.patrz then
+			local Rp
+			if kot then local b = p.bio Rp = KAT(rad(b[4]), rad(b[5]), rad(b[6])) * kat(p.tul)
+			else
+				local b = p.bio
+				Rp = KAT(rad(b[4]), rad(b[5]), rad(b[6]))
+				for _, n in self.lancuch do if p[n] then Rp = Rp * kat(p[n]) end end
+			end
+			local ly, lp = kierunek((Rp:Inverse() * obrot(hy, hp)).LookVector)
+			ly, lp = clamp(ly, -c.gy, c.gy), clamp(lp, c.gp[1], c.gp[2])
+			local R = obrot(ly, lp)
+			local ry, rp = kierunek((Rp * R).LookVector)
+			tx, ty = cy - ry, cp - rp
+			if tx > 180 then tx -= 360 elseif tx < -180 then tx += 360 end
+			local b = p[gn] or {}
+			local k = A.stopnie(R * kat(b) * kat(G.gl))
+			p[gn] = { k[1], k[2], k[3], (b[4] or 0) + (G.gl[4] or 0), (b[5] or 0) + (G.gl[5] or 0), (b[6] or 0) + (G.gl[6] or 0), b[7] }
+		else dokat(p, gn, unpack(G.gl, 1, 6)) end
+
+		-- oczy, powieki, pyszczek kotka
+		local po = if o.niemruga or NIEMRUGA[o.mina or ""] then 0 else max(mr, mruga(F, self.ziarno, c.ospaly))
+		po = max(po, o.mrug or o.powieki or c.pow, G.po)
+		if kot then
+			if NIEMRUGA[o.mina or ""] or (o.oczy and o.oczy ~= "otwarte" and not o.powieki) then q.powieki = o.powieki
+			else q.powieki = max(po, clamp(-ty / 60, 0, 0.3) + clamp((-hp - 12) / 60, 0, 0.35)) end -- patrzy w dół: powieki lecą za wzrokiem
+			q.t = o.t or dd / KL
+			if o.patrz and o.spojrzenie == nil then -- źrenice z obsady, gdy głowa jeszcze nie nadążyła albo dalej się nie skręci
+				q.spojrzenie = if abs(tx) > 13 and abs(tx) >= abs(ty) then (if tx > 0 then "w_lewo" else "w_prawo") elseif ty < -11 then "w_dol" elseif ty > 11 then "w_gore" else nil
+			end
+			if w and w.u > 0.08 then q.mina, q.otwarta = if self.buzie.Mina_mowi or self.buzie.mowi then "mowi" else "miau", 0.25 + 0.75 * w.u end
+		else
+			q.mrug = if NIEMRUGA[o.mina or ""] then o.mrug else po
+			local mina = o.mina or "zwykla"
+			if mina == "zwykla" and c.mina0 then mina = c.mina0 end -- goryl nie ma miny „zwykla”: bez tego zostałby bez oczu
+			if o.patrz and mina == "zwykla" and not o.wzrok then -- miny spojrzeń, gdy głowa jeszcze nie nadążyła albo dalej się nie skręci
+				local j = self.g.jest
+				local m = if abs(tx) > 14 and abs(tx) >= abs(ty) then (if tx > 0 then (j.Mina_w_lewo and "w_lewo" or j.Mina_w_bok and "w_bok") else (j.Mina_w_prawo and "w_prawo")) elseif ty < -12 then (j.Mina_w_dol and "w_dol") elseif ty > 12 then (j.Mina_w_gore and "w_gore") else nil
+				if m then mina, tx, ty = m, 0, 0 end
+			end
+			q.mina = mina
+			if o.patrz then
+				local n = "Mina_" .. mina
+				if not self.g.jest[n] then n = if self.g.jest.Mina_zwykla then "Mina_zwykla" else "Oczy" end
+				if self.g.jest[n] and (abs(tx) > 4 or abs(ty) > 4) then dokat(p, n, 0, 0, 0, -c.oczy * clamp(tx / 26, -1, 1), 0.8 * c.oczy * clamp(ty / 26, -1, 1)) end
+			end
+		end
+		return p, q, G
+	end
+	local rama = A.rama
+	local function siegaj(g, cf, p, q, rodz) -- dłonie rP, rL dla postaci z kośćmi RekaX1, RekaX2, DlonX; za daleki cel wydłuża rękę najwyżej 1,7 raza
+		g:ustaw(cf, p, q)
+		local st = g.z.st
+		for _, n in { "P", "L" } do
+			local c = p["r" .. n]
+			if c then
+				local na, nb, nd = "Reka" .. n .. "1", "Reka" .. n .. "2", "Dlon" .. n
+				local W, sk = g.W[rodz[na]] or CF(), g.S[rodz[na]] or 1
+				local dl_ = V3(c[1], c[2], c[3]) - W * (st[na] * sk)
+				local L1, L2 = st[nb].Magnitude * sk, st[nd].Magnitude * sk
+				local D = max(0.02, dl_.Magnitude)
+				local s = clamp(D / (0.995 * (L1 + L2)), 1, c[7] or 1.7)
+				L1, L2 = L1 * s, L2 * s
+				D = clamp(D, abs(L1 - L2) * 1.001, 0.9999 * (L1 + L2))
+				local e = dl_.Unit
+				local v = V3(c[4] or (if n == "P" then 0.6 else -0.6), c[5] or -1, c[6] or 0.4)
+				v = v - e * v:Dot(e)
+				v = if v.Magnitude > 1e-3 then v.Unit else rama(e, Z).ZVector
+				local x0 = clamp((L1 * L1 - L2 * L2 + D * D) / (2 * D), -L1, L1)
+				local E = e * x0 + v * sqrt(max(0, L1 * L1 - x0 * x0))
+				local M1, M2 = rama(E, v) * rama(st[nb], Z):Inverse(), rama(e * D - E, v) * rama(st[nd], Z):Inverse()
+				local a, b = A.stopnie(W.Rotation:Inverse() * M1), A.stopnie(M1:Inverse() * M2)
+				p[na], p[nb] = { a[1], a[2], a[3], 0, 0, 0, s }, b
+				local h = p["d" .. n]
+				h = if h then A.stopnie(M2:Inverse() * (if #h == 6 then rama(V3(h[1], h[2], h[3]), V3(h[4], h[5], h[6])) else kat(h))) else p[nd] or { 0, 0, 0 }
+				p[nd] = { h[1], h[2], h[3], 0, 0, 0, 1 / s }
+			end
+		end
+		g:ustaw(cf, p, q)
+	end
+	function Rola:przystaw(cf, poza, cel) -- cf przesunięte tak, żeby w tej pozie oczy były w punkcie cel (kadr na twarz bez liczenia nóg)
+		local g = self.g
+		if self.kot then g:poza(cf, poza, {}) return CF(cel - g:gdzie("Head", self.okoG)) * cf end
+		if self.typ == "goryl" and (poza.rP or poza.rL) then A.kolos(g, cf, poza, {}) else g:ustaw(cf, poza, {}) end
+		return CF(cel - g:gdzie("Glowa", self.okoG)) * cf
+	end
+	function Rola:pkt(cf, v) return cf:PointToObjectSpace(v) / (if self.kot then 1 else self.g.k) end
+	function A.rzecz(id, o, zast)
+		o = o or {}
+		if DRZEWO["RS/Crycket/Zwierzaki/Dane/" .. id] then return A.lalka(id, { skala = o.skala, nazwa = o.nazwa or id, gdzie = o.gdzie or postacie }) end
+		local roz = zast and zast[1] or V3(1, 1, 1)
+		local m = A.klocek(roz, zast and zast[2] or "FFFFFF", { gdzie = o.gdzie or postacie, nazwa = o.nazwa or id })
+		local s = { zast = true, jest = {}, m = m }
+		function s:ustaw(cf, _, q) m.CFrame = cf * CF(0, roz.Y / 2, 0) m.Transparency = if q and q.niewidoczna then 1 else 0 self.cf = cf end
+		return s
+	end
+	function Rola:graj(cf, f, poza, o)
+		local p, q = self:poza(cf, f, poza, o)
+		self.cf, self.byl = cf, true
+		local g = self.g
+		if self.kot then
+			g:poza(cf, p, q)
+			local cien = if q.cien == true then 1 else q.cien or 0
+			if cien > 0 or self.ciemne then -- powieki w cieniu ciemnieją razem z twarzą
+				for _, z in g.kot.oczy do z.lid.Color = HEX(g.futro):Lerp(HEX("2A1038"), 0.55 * cien) end
+				self.ciemne = cien > 0
+			end
+		elseif self.typ == "goryl" and (p.rP or p.rL or p.sP or p.sL) then A.kolos(g, cf, p, q)
+		elseif self.typ == "dama" and (p.rL1 or p.rP1 or p.rL2 or p.rP2 or p.rL3 or p.rP3 or p.rL4 or p.rP4) then A.rece(g, cf, p, q)
+		elseif (p.rP or p.rL) and g.jest.RekaP1 and g.jest.DlonP then siegaj(g, cf, p, q, self.rodz)
+		else g:ustaw(cf, p, q) end
+		return p, q
+	end
+	function Rola:schowaj() if self.kot then self.g:poza(CF(900, -400, 900), {}, {}) else self.g:ustaw(CF(900, -400, 900), {}, { niewidoczna = true }) end self.byl = false end
+	function Rola:_krok(p, G, droga, ile_) -- droga w studach
+		local K = KROK[self.typ]
+		local faza = droga / K.L
+		local s, c = sin(2 * pi * faza), cos(2 * pi * faza)
+		local zP, yP, aP = stopa(faza, K.L * min(1, ile_), K.h * ile_)
+		local zL, yL, aL = stopa(faza + 0.5, K.L * min(1, ile_), K.h * ile_)
+		if self.kot then
+			p.stP, p.stL = { 0.42, 0.29 + yP, zP, aP, 0 }, { -0.42, 0.29 + yL, zL, aL, 0 }
+			d(G.bi, 0.06 * s, 0.07 * abs(s) - 0.10, 0, -3, 0, 2.5 * s)
+			d(G.cz, -2, 7 * c, -2 * s) d(G.gl, 3, -5 * c, 0)
+			d(G.rP, 22 * c, 0) d(G.rL, -22 * c, 0)
+			d(G.og, 0, 10 * s)
+			return
+		end
+		local k = self.g.k
+		local j = self.g.jest
+		if j.NogaL then
+			dokat(p, "NogaP", aP, 0, 0, 0, yP / k, zP / k) dokat(p, "NogaL", aL, 0, 0, 0, yL / k, zL / k)
+			d(G.bi, 0.07 * s, 0.05 * abs(s) - 0.02, 0, -3, -7 * c, 9 * s * ile_) d(G.gl, 3, 8 * c, -6 * s * ile_)
+			d(G.rP, 22 * c, 6 + 7 * s) d(G.rL, -22 * c, 6 - 7 * s)
+			G.cb += 6 * s
+		elseif j.NogaL1 and j.NogaL2 then -- udo i łydka: kąt z położenia stopy
+			local dl = -(self.g.z.st.NogaL2.Y + (self.g.z.st.StopaL and self.g.z.st.StopaL.Y or self.g.z.st.NogaL2.Y))
+			for i, n in { "P", "L" } do
+				local z, y, a = if i == 1 then zP else zL, if i == 1 then yP else yL, if i == 1 then aP else aL
+				local ud, ly = deg(atan2(-z / k, dl)) + 60 * y / K.h * 0.5, -70 * y / K.h * 0.5
+				dokat(p, "Noga" .. n .. "1", ud) dokat(p, "Noga" .. n .. "2", ly)
+				if j["Stopa" .. n] then dokat(p, "Stopa" .. n, -(ud + ly) + 0.4 * a) end
+			end
+			d(G.bi, 0.05 * s, 0.05 * abs(s) - 0.05, 0, 1.5, -5 * c, 3 * s) d(G.gl, 0, 5 * c, -2 * s)
+			d(G.rP, 16 * c, 2) d(G.rL, -16 * c, 2)
+		end
+	end
+
+	---------------------------------------------------------------- RZECZY w łapach i na głowie (po graj)
+	local KONIEC = { SkrzP2 = V3(0, -0.34, 0), DlonP = V3(0, -0.75, -0.35), DlonP1 = V3(0, -0.6, 0), SkrzP1 = V3(0, -0.6, 0) } -- środek dłoni albo końca skrzydła, od stawu
+	function Rola:_dlon(str)
+		if self.kot then return self.g.kot.R[if str == "P" then "RightHand" else "LeftHand"] end
+		for _, n in { "DlonP1", "DlonP", "SkrzP2", "SkrzP1", "RekaP" } do
+			local m = if str == "P" then n else string.gsub(n, "P", "L", 1)
+			if self.g.jest[m] then return self.g:kosc(m) * CF((self.c.dlon or KONIEC[n] or V3(0, -0.6, 0)) * self.g.k) end
+		end
+		return self.g:kosc("Glowa")
+	end
+	function Rola:wlapie(str, c) return self:_dlon(str or "P") * (c or CF()) end
+	function Rola:przod() -- kierunek ciała bez kołysania
+		return self.cf.Rotation * KAT(0, rad(self.by), 0)
+	end
+	function Rola:wlapach(c)
+		local a, b = self:_dlon("L").Position, self:_dlon("P").Position
+		return CF((a + b) / 2) * self:przod() * (c or CF())
+	end
+	function Rola:naglowie(c)
+		if self.kot then return self.g.kot.R.Head * CF(0, self.c.czub * self.g.kot.k, 0) * (c or CF()) end
+		return self.g:kosc("Glowa") * CF(0, self.c.czub * self.g.kk, 0) * (c or CF())
+	end
+
+	---------------------------------------------------------------- POZY do rozmowy (lalka: kąty kości; kotek: przez A.pelna)
+	A.POZY = {
+		maly = {
+			siad = { bio = { 0, -0.26, 0, 5 }, NogaL = { 74, 10, 0, 0, 0.02, -0.14 }, NogaP = { 74, -10, 0, 0, 0.02, -0.14 }, SkrzL1 = { 6, 0, -4 }, SkrzP1 = { 6, 0, 4 } },
+			trzyma = { SkrzL1 = { 62, -26, 12 }, SkrzP1 = { 62, 26, -12 }, SkrzL2 = { 22, -12, 0 }, SkrzP2 = { 22, 12, 0 } },
+			duma = { bio = { 0, 0.02, -0.03, 7 }, Glowa = { 6 }, SkrzL1 = { 8, 0, -108 }, SkrzP1 = { 8, 0, 108 }, SkrzL2 = { 0, 0, -16 }, SkrzP2 = { 0, 0, 16 } },
+			wola = { Glowa = { 14 }, SkrzL1 = { 20, 0, -128 }, SkrzP1 = { 20, 0, 128 } },
+			pusto = { SkrzL1 = { 0, 0, 14 }, SkrzP1 = { 0, 0, -14 }, Czub = { -12 } },
+			szalik = { SkrzL1 = { 66, -34, 20 }, SkrzP1 = { 66, 34, -20 }, SkrzL2 = { 52, -6, 10 }, SkrzP2 = { 52, 6, -10 } },
+		},
+		kot = {
+			siad = { bio = { 0, -0.80, 0.1, 8, 0, 0 }, tul = { -10, 0, 0 }, stP = { 0.52, 0.34, -1.35, 58, -8 }, stL = { -0.52, 0.34, -1.35, 58, 8 }, reP = { 26, 10, 34, 0 }, reL = { 26, 10, 34, 0 }, ogon = { -34, 0 } },
+			trzyma = { reP = { 52, 6, 62, 0 }, reL = { 52, 6, 62, 0 } },
+		},
+	}
+
+	---------------------------------------------------------------- WAGA: kadr klatki 0, olbrzymy, urzędnik, drużyna
+	-- mały stoi w (0, 1, 2); wyświetlacz z = −8, środek y = 12,5. W klatce 0 stopy małego są na y ≈ 1190, a wyświetlacz na y 190–540; x to klatka ujęcia (bardzo wolny najazd).
+	A.MALY = CF(0, 1, 2) * KAT(0, pi, 0) -- przodem do kamery
+	function A.kadrWagi(_, x)
+		local n = max(1, (UJECIA[2] or N) - UJECIA[1])
+		if ID ~= "waga" then n = 93 end
+		local e = clamp((x or 0) / n, 0, 1)
+		local p = V3(0, 1.8, mix(20, 18.2, e))
+		return CF(p) * KAT(rad(4), 0, 0), 51.2
+	end
+	function A.kamWaga(x) return A.kadrWagi(nil, x) end
+	-- olbrzymy po bokach wagi (przód każdego patrzy na małego); 1 i 2 z lewej strony kadru, 3 z prawej, dalej kolejka na drodze po lewej
+	local function przodem(x, z, cx, cz) return CFrame.lookAt(V3(x, 0, z), V3(cx or 0, 0, cz or 2)) end
+	A.KOLEJKA = {
+		{ id = "tygrys", cf = przodem(-5.7, -5.2), skala = 2.8, pochyl = -10 },
+		{ id = "mamut", cf = przodem(-10.8, -7.4), skala = 3.4, pochyl = -5 },
+		{ id = "trex", cf = przodem(5.5, -6.4), skala = 2.8, pochyl = -10 },
+		{ id = "byk", cf = przodem(-12.6, 1.4), skala = 3.0, pochyl = -4 },
+		{ id = "wieloryb", cf = przodem(-17.0, -6.0), skala = 3.4, pochyl = 0 },
+	}
+	A.BUDKA0 = CFrame.lookAt(V3(5.2, 0, 4.6), V3(5.2 - 0.90, 0, 4.6 + 0.44)) -- S:przesun("budka", A.BUDKA0): w klatce 0 budka stoi bliżej, inaczej nie wejdzie w pionowy kadr
+	function A.zaLada(S) return S.M.urzednik * CF(0, 1.1, 0) end -- urzędnik w okienku stoi na stołku: mały przed ladą nie zasłania mu pyszczka
+	function A.wychyl(S) -- urzędnik wychylony z okienka → miejsce stóp i poza (szyja wysuwa się jak peryskop)
+		return S.M.okno * CF(0, -0.85, -0.55), { bio = { 0, 0, 0, -46 }, Szyja = { 28, 0, 0, 0, 0.8, 0 }, rP = { 0.95, 1.1, -0.35, 1, -0.2, 0.4 }, rL = { -0.95, 1.1, -0.35, -1, -0.2, 0.4 }, dP = { 0, -0.2, -1, 0, -1, 0 }, dL = { 0, -0.2, -1, 0, -1, 0 } }
+	end
+	do local cf, p = A.wychyl({ M = { okno = A.BUDKA0 * CF(0, 1.42, -0.1) } }) A.URZEDNIK = { cf = cf, poza = p } end -- to samo bez S
+	A.DRUZYNA = { -- przy wadze, przodem do okienka albo do kamery: kto, gdzie, w jakiej skali (stałe rozmiary: mały 2,2, gołąb 3,4, mama 3,6, kotek 4,6, tata 5,5, Nine 6,2, goryl i Lady Eight 10)
+		pisklak = { cf = A.MALY, skala = 1 }, golab = { cf = przodem(2.6, -1.0, 0, 20), skala = 1 }, mama = { cf = przodem(-2.4, -0.4, 0, 20), skala = 1 }, kotek = { cf = przodem(1.7, 1.2, 0, 20), skala = 1 },
+		tata = { cf = przodem(-4.0, -2.4, 0, 20), skala = 1 }, goryl = { cf = przodem(4.6, -5.0, 0, 20), skala = 1.34 }, pajeczyca = { cf = przodem(-3.0, -6.4, 0, 20), skala = 1.09 },
+	}
+	-- barwy sylwetki jak u nieodkrytych zwierzaków w grze (Siatka.luau, wariant „cien”): granatowy fiolet, od góry jaśniejszy; świecą tylko oczy
+	local CIEN = { { -1, HEX("1A1140") }, { 0.1, HEX("251A58") }, { 0.75, HEX("3A2C80") }, { 1, HEX("4A3A98") } }
+	local function sylwetka(id, swieci) -- swieci: początek nazw kości, które świecą (zwykle „Oczy”, u lalek z minami „Mina_”); A.lalka(id, { wariant = "sylwetka" }) zrobiona PO tym jest ciemna, ta sprzed zostaje kolorowa
+		local dane = Zw.dane(id)
+		if dane.sylwetka then return end
+		dane.sylwetka = true
+		local function znak(x) return string.char(35 + floor(clamp(x, 0, 1) * 89 + 0.5)) end
+		local function cyfra(c) return if c == 125 then 58 else c - 35 end
+		for _, s in dane.siatki do
+			local oczy = s.kosc == "Oczy" or (swieci ~= nil and string.sub(s.kosc, 1, #swieci) == swieci)
+			s.neon = oczy
+			s.v = string.gsub(s.v, "(......)(...)(...)", function(m, n, b)
+				local c
+				if oczy then
+					local r, g, b2 = cyfra(string.byte(b, 1)) / 89, cyfra(string.byte(b, 2)) / 89, cyfra(string.byte(b, 3)) / 89
+					c = if 0.3 * r + 0.6 * g + 0.1 * b2 > 0.30 then HEX("FFF0B8") else HEX("2A1B50")
+				else
+					local y = cyfra(string.byte(n, 2)) / 44.5 - 1
+					c = CIEN[#CIEN][2]
+					for i = 2, #CIEN do if y <= CIEN[i][1] then c = CIEN[i - 1][2]:Lerp(CIEN[i][2], (y - CIEN[i - 1][1]) / (CIEN[i][1] - CIEN[i - 1][1])) break end end
+				end
+				return m .. n .. znak(c.R) .. znak(c.G) .. znak(c.B)
+			end)
+		end
+	end
+	A.sylwetka = sylwetka
+	local Kolejka = {}
+	Kolejka.__index = Kolejka
+	function A.kolejka(o) -- o.ktore = { 1, 2, 3 }, o.gdzie; ciemne sylwetki, świecą tylko oczy
+		o = o or {}
+		local s = setmetatable({ cz = {} }, Kolejka)
+		for nr, i in o.ktore or { 1, 2, 3, 4, 5 } do
+			local q = A.KOLEJKA[i]
+			sylwetka(q.id)
+			local g = A.lalka(q.id, { skala = q.skala, nazwa = "olbrzym" .. i, gdzie = o.gdzie })
+			s.cz[nr] = { g = g, q = q, i = i }
+		end
+		return s
+	end
+	-- o.patrz: punkt V3 albo funkcja(i, f) → V3 (na kogo patrzy olbrzym i); o.gasnie = 0–1 oczy gasną
+	function Kolejka:ustaw(f, o)
+		o = o or {}
+		local dd = dwojki(f)
+		for _, c in self.cz do
+			local q = c.q
+			local od = sin(2 * pi * (dd + OD) / (96 + 9 * c.i) + c.i)
+			local cel = if type(o.patrz) == "function" then o.patrz(c.i, dd) else o.patrz
+			local y, p = 0, 0
+			if cel then y, p = kierunek(q.cf:VectorToObjectSpace(cel - q.cf * V3(0, 1.9 * q.skala, -0.6 * q.skala))) end
+			c.g:ustaw(q.cf, { bio = { 0, 0, 0, q.pochyl, clamp(y * 0.3, -20, 20), 0 }, Glowa = A.stopnie(obrot(clamp(y * 0.7, -46, 46), clamp(p - q.pochyl, -30, 34)) * KAT(0, 0, rad(2 * od))) }, { zgniot = { 1 + 0.006 * od, 1 + 0.010 * od }, mrug = 0 })
+			local mr = mruga(dd + OD, c.i * 5)
+			for j, w in c.g.z.cz do if w.kosc == "Oczy" then local m = c.g.z.m[j] m.Size = V3(m.Size.X, m.Size.Y * max(0.06, 1 - mr), m.Size.Z) end end
+		end
+	end
+	function Kolejka:schowaj() for _, c in self.cz do c.g:ustaw(CF(900, -400, 900), {}, { niewidoczna = true }) end end
+	function Kolejka:twarz(i) for _, c in self.cz do if c.i == i then return c.q.cf * V3(0, 1.9 * c.q.skala, -0.6 * c.q.skala) end end return nil end
+end

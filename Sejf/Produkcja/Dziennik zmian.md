@@ -6,6 +6,14 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-27 · Claude Code u Pawła (film anime, odcinek 3)
+Z polecenia [[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]].
+- **„Just a two” (ただの2) gotowy w pełnej jakości:** 113 s, 44 zdania, jedna historia zamiast migawek ([[Film anime na TikToka]]). Cały film i dwie części na TikToka (54 s i 60 s, pierwsza kończy się planszą „PART 2”), okładka. Pliki: `robocze/film_anime3/`.
+- **Nowe:** czas ujęć wynika z nagranych głosów, a nie odwrotnie; nowi bohaterowie to urzędnik kapibara i Dziewiątka.
+- **Kontrola:** obraz nie miga ponad normę, żadnej pustej klatki. Głośność −14,0 LUFS, czyli trochę ciszej niż odcinki 1 i 2.
+- **Bez Higgsfielda:** Blender, kod i głosy liczone na tym komputerze. Koszt: 0 kredytów.
+- **Nie zrobione:** uwagi Pawła i wrzucenie na TikToka (tylko za jego zgodą).
+
 ## 2026-12-27 · Claude Code u Pawła (bohaterowie filmu w grze)
 Z polecenia [[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]].
 - **Two the Penguin i Lady Eight są zwierzakami w grze:** pewna nagroda za gole, nie losowanie. Two przychodzi przy 2. golu (zarobek ×1 najlepszego zwierzaka), Lady Eight przy 88. (×3). Rzadkość HERO, po jednym na gracza, nie na sprzedaż ([[Zwierzaki]]). Liczby to `propozycja` agenta; Paweł dostał pytanie, czy zostaje pewna nagroda, czy losowanie.

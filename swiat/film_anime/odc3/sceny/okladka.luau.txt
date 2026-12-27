@@ -1,0 +1,41 @@
+-- OKŁADKA (jedna klatka): mały na wielkiej wadze z formularzem „2”, dumny, ze łzą w oku; za nim ogromne czerwone „2” i dwa cienie olbrzymów.
+-- Układ pod okladka_tytul.py: obraz w y 240–1190, niżej granat i tytuł, x 910–1030 i y 250–730 zajmuje japoński napis. Wyświetlacz jest opuszczony za głowę małego: w kadrze klatki 0 „2” byłoby za małe na miniaturkę.
+local C = A.C
+local tw = C.twarza
+local S = A.przelecz({ pora = "zmierzch" })
+local Lp = A.lalka("pisklak")
+local maly = A.rola(Lp, "maly", { cf = A.MALY })
+local form = A.rzecz("formularz", { skala = 0.5 }, { V3(1.9, 2.7, 0.06), "FFF8E6" })
+-- dwa cienie, mniejsze niż w filmie (tam mają 8 studów i zasłoniłyby cały wyświetlacz): tygrys nad formularzem, trex pod japońskim napisem
+for i, q in { [1] = { V3(-3.2, 2.1, -5.5), 1.35 }, [3] = { V3(2.45, 0.8, -5.0), 1.3 } } do
+	A.KOLEJKA[i] = table.clone(A.KOLEJKA[i])
+	A.KOLEJKA[i].cf, A.KOLEJKA[i].skala = CFrame.lookAt(q[1], V3(0, q[1].Y, 5)), q[2]
+end
+local kol = A.kolejka({ ktore = { 1, 3 } })
+local sz = A.szalik({ gdzie = Lp.z.dom, dl = 0.36, czlony = 7 })
+local lza = C.krople(Lp.z.dom)
+-- zaspa przed brzegiem wagi: pasy brzegu łączą się dokładnie na środku kadru i bez niej dół okładki wygląda jak przecięty na pół
+for _, q in { { -1.75, 1.06, 6.35, 1.5 }, { -0.35, 0.98, 6.42, 1.6 }, { 0.95, 1.03, 6.36, 1.3 }, { 2.1, 1.10, 6.30, 1.4 }, { -1.1, 0.86, 7.0, 1.7 }, { 0.75, 0.82, 7.1, 1.9 }, { 2.2, 0.88, 7.0, 1.3 } } do
+	local k = A.klocek(V3(q[4], 1.2, 1.0), "C4CEF4")
+	k.CFrame = CF(q[1], q[2] - 0.6, q[3]) -- q[2]: wysokość wierzchu
+end
+A.film(function(f, d, uj, x)
+	S:przesun("wyswietlacz", CF(1.3 - 0.32, 6.97, -9.2) * KAT(0, pi, 0)) -- „2” świeci w polu 2, czyli 1,3 studa w lewo od środka
+	S:brama(13.5)
+	S:ustaw(f, { lampy = 0, tlum = 0, lampka = 0 })
+	S:waga(0, 0)
+	S.W:czapa(nil, true)
+	S.W:ustaw(f, "2", { barwa = "czerwony", jasnosc = 1.05 })
+	local kam, fov = CF(0, 1.90, 10.3) * KAT(rad(4), 0, 0), 40
+	A.widz = kam.Position
+	A.swiatlo(f, "zmierzch>mrok:0.45")
+	A.lampa(f, "czerwona", V3(-0.5, 6.2, -5.4), "FF2B30", 3, 22)
+	A.lampa(f, "zlota", V3(-2.0, 4.6, 5.0), "FFD9A0", 2, 9)
+	kol:ustaw(f, { patrz = V3(-0.13, 2.4, 2) })
+	local M, mina = CF(0.13, 1, 2), "wzruszony"
+	maly:graj(M * tw(-6), f, { bio = { 0, 0.02, 0, 5, 0, 0 }, SkrzP1 = { 36, 0, 50 }, SkrzP2 = { 10, 0, 14 }, SkrzL1 = A.POZY.maly.szalik.SkrzL1, SkrzL2 = A.POZY.maly.szalik.SkrzL2 }, { patrz = { { 0, "widz" } }, mina = mina, niemruga = true })
+	form:ustaw(CF(-1.0, 1.66, 2.35) * KAT(0, pi, 0) * KAT(rad(4), rad(-8), rad(6)), {}, {})
+	lza(Lp, "Mina_" .. mina, V3(0.44, -0.27, -0.03), V3(0.44, -0.31, -0.03), 0.5, 0.10)
+	for i = 1, 40 do sz:ustaw(Lp:kosc("Glowa") * CF(-0.05, -0.05, 0.5), V3(-13, 5, 1), i / KL) end
+	return kam, fov
+end)

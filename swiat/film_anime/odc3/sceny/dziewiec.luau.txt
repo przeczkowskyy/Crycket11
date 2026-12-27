@@ -1,0 +1,184 @@
+-- Odcinek 3, scena „dziewiec”: Nine schodzi po swojego dawnego asa. Trzy klaśnięcia, koszulka z numerem 11, ogon przestawia małego jak walizkę, a potem jedno długie milczenie.
+-- Czas tylko z UJECIA, ZD i GLOS. W ujęciu 5 nic nie dokładać: nadzieja małego, cisza kotka, spuszczony wzrok.
+local S = A.przelecz({ pora = "zloty" })
+local g11, g12, g13, g14 = GLOS.g11, GLOS.g12, GLOS.g13, GLOS.g14
+local AK11, AK12, AK13, AK14 = A.akcenty("g11"), A.akcenty("g12"), A.akcenty("g13"), A.akcenty("g14")
+local KL_, OG, KO, PRZ, MIL, SPU = ZD.klask, ZD.ogony, ZD.koszulka, ZD.ogon, ZD.milczy, ZD.spuszcza
+local DAL = CF(900, -400, 900)
+
+local lis = A.lalka("dziewiatka")
+local nine = A.rola(lis, "dziewiatka", { ziarno = 4 })
+local p = A.lalka("pisklak")
+local maly = A.rola(p, "maly", { ziarno = 3 })
+local sz = A.szalik({ gdzie = p.z.dom, czlony = 5, dl = 0.22, szer = 0.30 })
+local kot = A.rola(A.kotek({ nazwa = "kotek" }), "kot", { ziarno = 24 })
+local gor = A.rola(A.lalka("goryl", { skala = 1.34 }), "goryl", { ziarno = 9 })
+local gol = A.rola(A.lalka("golab"), "golab", { ziarno = 15 })
+local zlo = A.rzecz("koszulka_zlozona", {}, { V3(1.0, 0.35, 0.8), "FFFFFF" })
+local kos = A.rzecz("koszulka_11", {}, { V3(2.2, 2.2, 0.1), "FFFFFF" })
+
+local function schowaj(...) for _, q in { ... } do if q.schowaj then q:schowaj() else q:ustaw(DAL, {}, { niewidoczna = true }) end end end
+local function szal(d, wiatr) sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), wiatr, d / KL) end
+local function reka(rola, cf, v, lok) local q = rola:pkt(cf, v) return { q.X, q.Y, q.Z, lok and lok[1], lok and lok[2], lok and lok[3] } end
+-- Nine z ogonami: og = otwarcie, ogony = { { który, cel w świecie, ile, grzbiet }, … }
+local function lisem(cf, f, d, poza, o, og, ogony)
+	local q = table.clone(poza)
+	A.ogony(q, { otwarcie = og, f = d, tyl = o.tyl })
+	for _, g in ogony or {} do A.ogon(lis, cf, q, g[1], g[2], { u = g[3], luk = g[4] }) end
+	return nine:graj(cf, f, q, o)
+end
+
+---------------------------------------------------------------- 1. SPOD SCHODÓW, POD SŁOŃCE
+local P1K, P1D = A.przerwa("g11")
+local function klas(d) -- 0 = dłonie razem: powoli się rozchodzą, szybko schodzą
+	local w = 1
+	for i = 0, 2 do
+		local k = KL_ + 12 * i
+		if d >= k - 3 and d < k then w = min(w, 1 - gladko(k - 3, k, d)) elseif d >= k then w = min(w, wyjscie(udzial(k, k + 7, d), 2)) end
+	end
+	return w
+end
+local function stopniami(s) -- s: numer stopnia jako liczba ciągła; schodzenie: najpierw do przodu, potem w dół
+	local a = floor(s)
+	local x = s - a -- 0 na stopniu a, 1 prawie na a + 1
+	local A0, A1 = S:stopien(a), S:stopien(a + 1)
+	local y = mix(A0.Position.Y, A1.Position.Y, gladko(0.35, 0.95, x))
+	return CF(0, y, mix(A0.Position.Z, A1.Position.Z, x)) * KAT(0, pi, 0)
+end
+-- do „Eleven” jest ciemną sylwetką ze świecącymi oczami; wtedy światło spływa po nim od korony do stóp
+A.sylwetka("dziewiatka", "Mina_")
+local ciemny = A.lalka("dziewiatka", { wariant = "sylwetka", nazwa = "sylwetka9" })
+local SW = AK11[2] - 2
+local KIEDY = { Klatka = 2, Kurtka = 2, KurtkaL = 3, KurtkaP = 3, KurtkaD = 4, RekaL1 = 2, RekaP1 = 2, RekaL2 = 3, RekaP2 = 3, DlonL = 4, DlonP = 4, PalceL = 4, PalceP = 4, Tulow = 4, NogaL1 = 5, NogaP1 = 5, NogaL2 = 6, NogaP2 = 6, StopaL = 7, StopaP = 7 }
+for i = 1, 9 do for j, c in { "a", "b", "c" } do KIEDY["Ogon" .. i .. c] = 2 + abs(i - 5) + j end end
+local function swiatlo(f) -- → co widać na kolorowym, co na ciemnym
+	local a, b = { Mina_zwykla = f >= SW }, { Mina_zwykla = f < SW }
+	for n in lis.jest do
+		if string.sub(n, 1, 5) ~= "Mina_" and not lis.bez[n] then
+			local j = f >= SW + (KIEDY[n] or 0)
+			a[n], b[n] = j, not j
+		end
+	end
+	return a, b
+end
+local function ujecie1(f, d, x)
+	S:ustaw(f, { tlum = 0, blask = 1 })
+	local kam, fov = A.kam({ { 0, V3(0.5, 1.0, -8.9), V3(0, 8.0, -23), 47 }, { UJECIA[2], V3(0.4, 1.0, -9.1), V3(0, 7.0, -21), 47 } }, f, "rowno")
+	A.widz = kam.Position
+	local kr1, kr2 = gladko(g11.od - 4, g11.od + 14, d), gladko(P1D - 2, P1D + 16, d) -- jeden stopień na każde zdanie
+	local cf = stopniami(6 - kr1 - kr2)
+	local c = 1 - max(sin(pi * kr1), sin(pi * kr2)) -- gdy nie schodzi, stoi na jednej nodze, biodro w bok
+	local w, rozl, zap = klas(d), gladko(KL_ + 28, KL_ + 40, d), gladko(AK11[2] - 9, AK11[2] + 2, d)
+	-- prawa: klaszcze i ląduje na biodrze; lewa: klaszcze, opada, a na „Eleven” otwiera się ku kotkowi
+	local hP = V3(0.10 + 0.62 * w, 3.05 - 0.10 * w, -1.15):Lerp(V3(0.66, 2.66, -0.16), rozl)
+	local hL = V3(-0.10 - 0.62 * w, 3.05 - 0.10 * w, -1.15):Lerp(V3(-1.04, 2.46, -0.30), rozl):Lerp(V3(-1.20, 3.05, -1.15), zap)
+	local a, b = swiatlo(f)
+	local p2, o2 = lisem(cf, f, d, {
+		bio = { 0.12 * c, -0.02 * c, 0, 0, 0, 5 * c }, Klatka = { 2 * c, 0, -10 * c }, Glowa = { 0, 0, 9 * c },
+		NogaP1 = { 0, 0, -5 * c }, NogaL1 = { 17 * c, 12 * c, -15 * c }, NogaL2 = { -28 * c }, StopaL = { 11 * c },
+		rP = { hP.X, hP.Y, hP.Z, 1, mix(-0.7, 0.10, rozl), mix(0.3, 0.75, rozl) }, rL = { hL.X, hL.Y, hL.Z, -1, -0.7, 0.3 },
+		dP = { mix(-0.25, -0.55, rozl), mix(0.9, -0.35, rozl), mix(-0.5, -0.75, rozl), -1, 0.1 * rozl, 0.3 * rozl },
+		dL = { mix(mix(0.25, -0.15, rozl), -0.2, zap), mix(mix(0.9, -1, rozl), 0.15, zap), mix(mix(-0.5, -0.3, rozl), -1, zap), 1 - zap, zap, -0.15 * zap },
+	}, { patrz = { { 0, V3(0, 4.4, -7) } }, mina = "zwykla", niemruga = true, idzie = 2.0 * (kr1 + kr2), krok = 0.02 + 0.8 * (sin(pi * kr1) + sin(pi * kr2)), widac = a }, gladko(OG, OG + 24, d))
+	o2 = table.clone(o2)
+	o2.widac = b
+	ciemny:ustaw(cf, p2, o2)
+	A.lampa(f, "twarz", nine:twarz() + V3(-1.4, 0.4, 3.4), "FFE0AE", 1.9 * gladko(SW - 1, SW + 4, f), 10)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2. GOŁĄB szepcze gorylowi, za nimi plecy kotka
+local STOI9, STOIK = S:stopien(1), CF(0, 0, -11.4) -- Nine zostaje na pierwszym stopniu (patrzy z góry), kotek pod schodami, przodem do niego
+local GO2 = CFrame.lookAt(V3(1.38, 0, -7.3), V3(-1.5, 0, -6.2))
+local OKO2 = V3(-1.15, 3.75, -7.5) -- oczy goryla
+local G2 = { bio = { 0, 0, 0, -30, 0, 8 }, Klatka = { -20, 0, 8 }, Glowa = { 48, 0, 24 } }
+local G2CF = gor:przystaw(CF(-1.6, 0, -9) * KAT(0, pi - rad(6), 0), G2, OKO2)
+local KOT2 = STOIK * CF(1.0, 0, 0)
+local function ujecie2(f, d, x)
+	S:ustaw(f, { blask = 1, tlum = 0 })
+	local kam, fov = A.kam({ { UJECIA[2], V3(0.12, 3.1, 3.4), V3(0.12, 3.45, -8), 39 }, { UJECIA[3], V3(0.12, 3.1, 2.8), V3(0.12, 3.45, -8), 39 } }, f, "rowno")
+	A.widz = kam.Position
+	local pod = gladko(UJECIA[2] - 8, UJECIA[2] + 10, d) -- dochyla ucho
+	gor:graj(G2CF * CF(0, 0.5 * (1 - pod), 0.3 * (1 - pod)), f, { bio = G2.bio, Klatka = G2.Klatka, Glowa = { 0, 0, 8 + 16 * pod } }, { patrz = { { 0, OKO2 + V3(0.9, -0.1, 3), "odrazu" }, { AK12[2] + 1, kot, "oczy" } }, mina = if d >= AK12[2] + 5 then "szok" else "zwykla", oddech = 0.6 })
+	gol:graj(GO2, f, {}, { patrz = { { 0, OKO2 + V3(0.6, -0.2, 0), "odrazu" } }, mina = "pewny", profil = 74 })
+	kot:graj(KOT2, f, {}, { patrz = { { 0, V3(0, 7, -17), "odrazu" } }, reakcje = { { AK12[2] - 5, "uszy", 1 } } }) -- bez wiatru: szalik wisi na plecach, inaczej zasłania gołębia
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. PROFIL NA PROFIL, koszulka 11
+local HAK3 = V3(-1.0, 4.34, -13.5)
+local function ujecie3(f, d, x)
+	S:ustaw(f, {})
+	local kam, fov = A.kam({ { UJECIA[3], V3(-9.6, 3.6, -12.9), V3(0, 3.4, -13.05), 52 }, { UJECIA[4], V3(-9.2, 3.6, -12.9), V3(0, 3.4, -13.05), 52 } }, f, "rowno")
+	A.widz = kam.Position
+	local roz = sprez(udzial(KO, KO + 7, d), 1.5) -- strzepnięcie: dół leci z wymachem i wraca
+	local wj = gladko(UJECIA[3] - 6, KO, d)
+	local hak = HAK3 + V3(0, 0.5 * (1 - wj) + 0.42 * hop(d, KO - 4, KO + 5), 0)
+	lisem(STOI9, f, d, { rP = { 0.95, 2.35, -0.3, 1, -0.3, 0.4 }, rL = { -0.95, 2.35, -0.3, -1, -0.3, 0.4 } }, { patrz = { { 0, kot, "odrazu" } }, profil = 64, mina = if d >= AK13[2] - 4 then "lagodna" else "zwykla" }, 0.35, { { 9, hak + V3(0.12, if d < KO then -0.05 else 0.16, 0), 1, V3(-1, 0.7, 0) } })
+	local prz = CF(hak) * KAT(0, rad(90), 0) -- przód koszulki do kamery (−X)
+	zlo:ustaw(prz * CF(0, 0.08, 0), {}, { niewidoczna = d >= KO }) -- leży na czubku ogona jak na tacy
+	kos:ustaw(prz, { Koszulka = { 10 * bije(d, KO, 6) }, KoszulkaD = { 165 * (1 - roz) } }, { niewidoczna = d < KO })
+	kot:graj(STOIK * CF(0, 0, 0.5), f, {}, { patrz = { { 0, nine, "odrazu" }, { KO + 2, function() return hak + V3(0, -1, 0) end, "oczy" } }, profil = 62, mina = "kreska", wiatr = V3(4, 0, 12) })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 4. Z WYSOKOŚCI MAŁEGO: przestawiony jak walizka
+local M4A, M4B = V3(0.62, 0, -11.6), V3(-0.62, 0, -11.6)
+local ODCH = g14.do_ - 7
+local function ujecie4(f, d, x)
+	S:ustaw(f, { tlum = 0, blask = 1 })
+	local kam, fov = A.kam({ { UJECIA[4], V3(0.65, 1.45, -6.2), V3(0.05, 2.5, -14), 66 }, { UJECIA[5], V3(0.65, 1.45, -6.35), V3(0.05, 2.5, -14), 66 } }, f, "rowno")
+	A.widz = kam.Position
+	local pch = gladko(PRZ, PRZ + 13, d) -- powoli i uprzejmie
+	local mp = M4A:Lerp(M4B, pch)
+	-- odwraca się, a ogony zamiatają obiektyw
+	local ob = gladko(ODCH, UJECIA[5] - 2, d)
+	local ncf = STOI9 * CF(0, 0, -2.9 * ob) * KAT(0, -rad(200) * ob, 0)
+	ncf = CF(ncf.Position.X, mix(1, 0, gladko(0.2, 0.6, ob)), ncf.Position.Z) * ncf.Rotation
+	local dot = gladko(UJECIA[4] - 4, PRZ, d) * (1 - gladko(PRZ + 14, PRZ + 24, d))
+	local og = {}
+	if dot > 0.01 then og[1] = { 1, mp + V3(0.72, 1.05, 0.05), dot, V3(1, 0.5, 0) } end
+	for j = 1, 3 do -- kurtyna: trzy ogony jeden po drugim zakrywają obiektyw i cięcie wypada na zakrytym kadrze
+		local e = gladko(UJECIA[5] - 13 + 2 * j, UJECIA[5] - 6 + 1.5 * j, d)
+		if e > 0 then og[#og + 1] = { 3 + j, (kam * CF(mix(3.4, -0.80 + 0.40 * j, e), mix(-0.2, -1.05, e), -1.0 + 0.08 * j)).Position, e, V3(0.3, 0.6, 1) } end
+	end
+	lisem(ncf, f, d, { rP = { 0.95, 2.35, -0.3, 1, -0.3, 0.4 }, rL = { -0.95, 2.35, -0.3, -1, -0.3, 0.4 } }, { patrz = { { 0, maly, "odrazu" }, { ODCH, "przod" } }, mina = "zwykla", tyl = mix(20, 88, ob) }, mix(0.45, 0.80, ob), og)
+	-- mały: patrzy na niego, na ogon, a przy „leave the two” ogląda się na kotka (stoi tuż za obiektywem)
+	maly:graj(CF(mp), f, { bio = { 0, 0.05 * abs(sin((d - PRZ) * 0.9)) * hop(d, PRZ, PRZ + 13), 0, 0, 0, 7 * hop(d, PRZ, PRZ + 14) } }, { patrz = { { 0, nine, "odrazu" }, { AK14[2] + 1, V3(1.7, 3.6, -8.6) } }, reakcje = { { PRZ - 3, "cofa", 0.6 } } })
+	szal(d, V3(-6, 0, 6))
+	return kam, fov
+end
+
+---------------------------------------------------------------- 5. CISZA. Nic więcej.
+local M5 = CF(-0.93, 0, -9.4) * KAT(0, pi - rad(38), 0) -- stoi bokiem, żeby mógł spojrzeć w górę na kotka
+local K5 = CF(0.27, 0, -11.7) * KAT(0, pi, 0)
+-- blat wagi zasłaniałby dół kadru pustą deską: na to jedno ujęcie znika, zostaje śnieg i droga małego od wagi do schodów
+local BLAT = {}
+for _, m in postacie:FindFirstChild("waga"):GetChildren() do BLAT[#BLAT + 1] = m end
+for _, m in fx:FindFirstChild("swiatelka"):GetChildren() do local q = m.CFrame.Position if abs(q.Y - 0.6) < 0.05 and abs(sqrt(q.X * q.X + q.Z * q.Z) - 6.58) < 0.1 then BLAT[#BLAT + 1] = m end end
+local SLAD = {}
+for i = 0, 9 do SLAD[i + 1] = A.klocek(V3(0.26, 0.03, 0.34), "A9BDE8", { gdzie = tlo, nazwa = "Slad", przezr = 1, cf = CF(-0.98 + 0.05 * i * sin(i) * 0.3 + (if i % 2 == 0 then 0.17 else -0.17), 0.012, -8.75 + 0.52 * i) * KAT(0, rad(12 * sin(i * 1.7)), 0) }) end
+local function ujecie5(f, d, x)
+	if x == 0 then for _, m in BLAT do m.Transparency = 1 end for _, m in SLAD do m.Transparency = 0 end end
+	S:ustaw(f, { tlum = 0, blask = 0.6 })
+	A.lampa(f, "brama", V3(0, 4, -10), "FFD98A", 0, 17) -- lampa miejsca stoi pół studa przed czołem kotka: robiła mu na twarzy okrągłą plamę
+	local kam, fov = A.kam({ { UJECIA[5], V3(-0.12, 2.75, 2.2), V3(-0.12, 2.12, -11), 30.5 }, { N, V3(-0.12, 2.75, 1.8), V3(-0.12, 2.12, -11), 30.5 } }, f, "rowno")
+	A.widz = kam.Position
+	kot:graj(K5, f, { siP = { 0.80, 2.35, -1.10, 1 }, siL = { -0.80, 2.35, -1.10, 1 } }, { patrz = { { 0, "dol", "odrazu" } }, cien = 1, blysk = true, usta = "ciche", brwi = if d < SPU - 13 then "spokojne" else "smutne", cicho = true, niemruga = true, powieki = mix(0.6, 1, A.mrugniecie(d - (SPU - 18), true)), wiatr = V3(-16, 0, 6) })
+	kos:ustaw(K5 * CF(0, 2.42, -1.22) * KAT(rad(-6), 0, 0), { KoszulkaD = { 1.4 * sin(d * 0.16) + 2.6 } }, {})
+	local lap = gladko(SPU + 6, SPU + 18, d)
+	local po = {}
+	for n, v in A.POZY.maly.szalik do local w = {} for i, q in v do w[i] = q * lap end po[n] = w end
+	local oczy = M5.Position + V3(0, 1.55, 0)
+	maly:graj(M5, f, po, { patrz = { { 0, oczy + V3(2.0, 1.5, 0.75), "odrazu" }, { SPU, oczy + V3(0.55, -0.95, 1.7), "wolno" } }, mina = if d < SPU + 3 then "w_gore" elseif d < SPU + 12 then "w_dol" else "smutek", reakcje = { { SPU + 4, "opada", 0.35 } } })
+	szal(d, V3(-13, 0, 5))
+	return kam, fov
+end
+
+local function wszystko() schowaj(nine, ciemny, maly, kot, gor, gol, zlo, kos) sz:odnowa() sz:ustaw(DAL, V3(), 0) sz:odnowa() end
+wszystko()
+A.film(function(f, d, u, x)
+	if x == 0 and u > 1 then wszystko() kot.g:cialem() A.lampa(f, "twarz", V3(0, 5, -15), "FFE0AE", 0, 9) end
+	if u == 1 then return ujecie1(f, d, x) elseif u == 2 then return ujecie2(f, d, x) elseif u == 3 then return ujecie3(f, d, x) elseif u == 4 then return ujecie4(f, d, x) end
+	return ujecie5(f, d, x)
+end)

@@ -1,0 +1,363 @@
+-- SERCE ODCINKA 3 (SCENY B): wspólne rzeczy scen szalik, cisza, pagorek, wspomnienie, jedenascie. Dokłada funkcje do tabeli A (nazwy na „se…”).
+-- PG = A.sePagorek()                     pagórek OBRAZU (A.pagorek) albo zastępca; PG.M: gdzie kto siedzi (oboje twarzą w −Z), PG:ustaw(f)
+-- poza = A.seSiadM(o), A.seSiadK(o)      siedzący mały i siedzący kotek; o: poprawki (te same klucze co w pozie), dodawane do siadu
+-- poza, zg = A.seChod(faza, o)           krok małego: faza liczona w krokach (stopa, na której stoi, nie ślizga się, gdy ciało jedzie o o.krok na jeden krok fazy)
+-- cf, fov = A.seProfil(E, x)             profil kotka na cięcie na podobieństwo: E środek głowy w świecie, x 0–1 najazd; pagorek 5 i wspomnienie 1 używają tego samego
+-- cf, fov = A.seZGory(M, x)              kadr prosto z góry: wspomnienie 2 i jedenascie 2 używają tego samego; cienie: A.seCien(kto, M) → c:ustaw(długość 0–1, krycie)
+-- A.seWstazka()(f, f0, a, b, os)         pasek szalika: leci z łapy (a) i owija się wokół szyi (b); gest z odcinka 1 (sceny/kotek.luau.txt, ujęcie b): f0 rzut, f0 + 5 koniec
+-- A.seLza()                              łza: w oku, na policzku, porwana przez wiatr
+-- S = A.sePrzelecz()                     przełęcz OBRAZU o zachodzie; S.B: układ budki (ziemia, okno w z = 0, −Z do klienta, z zewnątrz +X jest po lewej), S.LY wierzch lady
+-- poza = A.seSkrzydla(g, cf, poza, o, { L = punkt, P = punkt })   skrzydła małego, mamy, taty sięgają końcem do punktu w świecie; dalej g:ustaw albo rola:graj z tą pozą
+-- A.seStoi(poza, b)                     Lady Eight stoi na dolnych rękawicach (b = −1, 1)
+-- D = A.seDruzyna(); D:kloci(M, d)       drużyna kłóci się w głębi: M środek grupy, −Z w stronę kamery; D:schowaj()
+local S11, NAVY = "F7F5EE", "1E2A5E"
+
+---------------------------------------------------------------- PAGÓREK
+function A.sePagorek()
+	if A.pagorek then
+		local s = A.pagorek()
+		s.M = s.M or {}
+		return s
+	end
+	-- zastępca: wzniesienie, dolina, góry i tarcza słońca
+	local b = A.bryla()
+	local function h(x, z)
+		local r = sqrt(x * x + (z * 0.8) ^ 2)
+		return if z > 0 then -0.012 * max(0, r - 6) ^ 1.2 else -0.06 * max(0, r - 5) ^ 1.35
+	end
+	for i = -30, 30 do for j = -20, 34 do
+		local q = 2
+		local x, z = i * q, j * q
+		local function p(a, c) return V3(x + a, h(x + a, z + c), z + c) end
+		b:czw(p(-1, 1), p(1, 1), p(1, -1), p(-1, -1), if (i + j) % 2 == 0 then "F6D9D2" else "F3D2CC")
+	end end
+	b:gotowe("Pagorek", tlo)
+	A.gora({ srodek = V3(30, -60, -420), r = 330, h = 260, klocek = 14, ziarno = 3, barwy = { "FFC9A8", "C98FB4", "7A5C9C", "5A4684" }, nazwa = "Gora" })
+	A.gora({ srodek = V3(-260, -60, -520), r = 260, h = 170, klocek = 16, ziarno = 5, barwy = { "F0B0A8", "B884B4", "7A5C9C", "5A4684" }, nazwa = "Gora2" })
+	A.klocek(V3(2, 44, 44), "FFE2A0", { gdzie = tlo, nazwa = "Slonce", neon = true, walec = true, cf = CF(-110, 70, -560) * KAT(0, pi / 2, 0) })
+	return { M = {}, ustaw = function() end }
+end
+A.SEM = { maly = V3(-1.05, 0, 0), kotek = V3(1.45, 0, 0) } -- gdzie siedzą na szczycie
+
+---------------------------------------------------------------- SIAD
+local function dodaj(p, o) -- { część = { liczby } } dodane do pozy
+	for n, v in o or {} do
+		local a = p[n]
+		if a == nil then p[n] = v else
+			local t = {}
+			for i = 1, max(#a, #v) do t[i] = (a[i] or 0) + (v[i] or 0) end
+			p[n] = t
+		end
+	end
+	return p
+end
+function A.seSiadM(o)
+	return dodaj({ bio = { 0, -0.20, 0, 7, 0, 0 }, Glowa = { 0, 0, 0 }, NogaL = { 84, 0, -18, 0, 0, -0.12 }, NogaP = { 84, 0, 18, 0, 0, -0.12 }, SkrzL1 = { 6, 0, 4 }, SkrzP1 = { 6, 0, -4 }, Ogon = { -10, 0, 0 } }, o)
+end
+-- jedno kolano wyżej, łapa na kolanie, druga podpiera z tyłu
+function A.seSiadK(o)
+	return dodaj({ bio = { 0, -0.64, 0.10, 8, 0, 0 }, tul = { -6, 0, 0 }, glowa = { -2, 0, 0 }, stP = { 0.62, 0.30, -1.12, 0, -10 }, stL = { -0.52, 0.34, -1.72, 58, 12 },
+		reP = { 40, 14, 34, 0 }, reL = { -26, 16, 14, 0 }, siP = { 0.80, 1.18, -1.02, 1 }, siL = { -1.05, 0.22, 0.52, 1 }, uszy = { 0 }, ogon = { -18, 34 } }, o)
+end
+
+---------------------------------------------------------------- KROK MAŁEGO
+-- o: krok = 0,46 studa, kiwa = 11 (stopni na boki), noga = 0,18 (jak wysoko), opor = 0–1 (sztywność: 1 szura, mniej się kiwa)
+function A.seChod(faza, o)
+	o = o or {}
+	local K, KI, H = o.krok or 0.46, o.kiwa or 11, o.noga or 0.18
+	local n, x = floor(faza), faza % 1
+	local bok = if n % 2 == 0 then -1 else 1
+	local prz = bok * sin(pi * clamp(x, 0, 1)) ^ 0.7
+	local function stopa(n0)
+		local t = (faza - n0) % 2
+		if t < 1 then return mix(-K / 2, K / 2, t), 0, if t < 0.1 then 14 else -10 * t end
+		t -= 1
+		return mix(K / 2, -K / 2, t), H * sin(pi * min(1, t * 1.15)), mix(-30, 22, t)
+	end
+	local zL, yL, aL = stopa(0)
+	local zP, yP, aP = stopa(1)
+	return {
+		bio = { 0.07 * prz, 0.05 * abs(prz) - 0.03, 0, -3, -6 * bok * (1 - 2 * x), -KI * prz },
+		Glowa = { 0, 4 * bok * (1 - 2 * x), 0.6 * KI * prz },
+		SkrzL1 = { 6 * prz, 0, -8 - KI * 0.7 * prz }, SkrzP1 = { -6 * prz, 0, 8 - KI * 0.7 * prz },
+		NogaL = { aL, 0, KI * prz, 0, yL, zL }, NogaP = { aP, 0, KI * prz, 0, yP, zP },
+		Ogon = { 6 * abs(prz), 12 * prz, 0 }, Czub = { -6 * abs(prz), 0, 7 * prz },
+	}, if x < 0.12 and faza > 0.2 then { 1.04, 0.96 } else nil
+end
+-- ślady małego: miejsca kroków n = od … do na drodze cf(faza); zwraca listę { faza, część }
+function A.seSlady(cfFaza, od, do_, o)
+	o = o or {}
+	local w = {}
+	for n = od, do_ do
+		local b = A.bryla()
+		local function pl(x0, x1, z0, z1, kol) b:czw(V3(x0, 0, z1), V3(x1, 0, z1), V3(x1, 0, z0), V3(x0, 0, z0), kol) end
+		local kol = o.barwa or "C08FA6"
+		pl(-0.15, 0.15, -0.10, 0.20, kol)
+		for i = -1, 1 do pl(i * 0.155 - 0.065, i * 0.155 + 0.065, -0.32 + 0.05 * abs(i), -0.08, kol) end
+		local bok = if n % 2 == 0 then -0.25 else 0.25
+		w[#w + 1] = { faza = n, m = b:gotowe("Slad", tlo, { cf = cfFaza(n) * CF(bok, 0.014, -(o.krok or 0.46) / 2) * KAT(0, rad(if n % 2 == 0 then 9 else -9), 0) })[1] }
+	end
+	return w
+end
+
+---------------------------------------------------------------- KAMERY WSPÓLNE
+-- profil: kamera z +X, głowa patrzy w prawo kadru; E to środek głowy (między uszami, na wysokości oczu)
+function A.seProfil(E, x)
+	local d = mix(13.6, 12.2, x)
+	return CFrame.lookAt(E + V3(d, 0.15, -1.6), E + V3(0, -0.05, -0.50)), 30
+end
+function A.seProfilGlowa(us) return { -2 + 2.5 * (us or 0), -36, 0 } end -- głowa odwrócona od małego, trochę do kamery: z czystego profilu kotka widać tylko bok pudełka, bez oka
+-- prosto z góry: góra kadru to −Z; postacie stoją u góry, cienie biegną prosto w dół; cała „1” albo „11” w y 110–1150, pod nią jest napis
+function A.seZGory(M, x)
+	local h = mix(31, 29.9, x)
+	return M * CF(0.2, h, 9.3) * KAT(-pi / 2, 0, 0), 50
+end
+-- cień narysowany z klocków jak cyfra 1, biegnie od stóp w +Z: chorągiewka to łapa albo skrzydełko, podstawa to głowa (uszy albo czubek). Prawdziwy cień chowa słońce prosto z góry (A.SE_PION).
+-- kto: "kotek" | "maly"; ustaw(_, M, x): M = CFrame na ziemi pod stopami, x = 0–1 długość
+A.SE_PION = V3(0.015, -1, 0.02)
+local CIEN1 = { { 0.2, 9.4, -1.12, 1.12 }, { 9.4, 11.2, -2.25, 2.25 }, { 0.9, 2.5, -2.0, -1.12 }, { 1.7, 3.3, -2.88, -2.0 } } -- { z od, z do, x od, x do }: trzon, podstawa, chorągiewka
+local KONCE = { kotek = { { 11.2, 11.95, -2.25, -1.25 }, { 11.2, 11.95, 1.25, 2.25 } }, maly = { { 11.2, 11.8, -0.40, 0.40 } } }
+function A.seCien(kto, o)
+	o = o or {}
+	local cz = {}
+	local function dodaj_(q, chor) cz[#cz + 1] = { q = q, chor = chor, m = A.klocek(V3(1, 0.02, 1), o.barwa or "2E2080", { gdzie = tlo, nazwa = "Sylwetka", przezr = 1, neon = true }) } end
+	for i, q in CIEN1 do dodaj_(q, i > 2) end
+	for _, q in KONCE[kto] do dodaj_(q) end
+	return { ustaw = function(_, M, x)
+		for _, c in cz do
+			local e = if c.chor then 1 else x -- chorągiewka zostaje przy ramieniu
+			local a, b = (if c.q[1] < 1 then c.q[1] else c.q[1] * e), c.q[2] * e
+			c.m.Transparency = 0
+			c.m.Size = V3(c.q[4] - c.q[3], 0.02, b - a)
+			c.m.CFrame = M * CF((c.q[3] + c.q[4]) / 2, 0.06, (a + b) / 2)
+		end
+	end, schowaj = function() for _, c in cz do c.m.Transparency = 1 end end }
+end
+-- małe, spokojne usta kotka w cichych zdaniach (dawne „miau” się uśmiecha); spocz: usta, gdy milczy („prosta”: pusto, bez uśmiechu i bez złości).
+-- Bierze miny OBSADY „mowi_cicho” i „neutralna”, a dopóki ich nie ma: mało otwarte „mowi” i spłaszczoną „kreska”.
+function A.seUsta(ko, us, spocz)
+	if not A.SE_BUZIA then
+		A.SE_BUZIA = {}
+		if DRZEWO["RS/Crycket/Zwierzaki/Dane/buzia_kota"] then for _, q in require(wezel("RS/Crycket/Zwierzaki/Dane/buzia_kota")).kosci do A.SE_BUZIA[q[1]] = true end end
+	end
+	local ma = A.SE_BUZIA
+	if us > 0.12 then
+		if ma.mowi_cicho then ko.mina, ko.otwarta = "mowi_cicho", 0.35 + 0.65 * us else ko.mina, ko.otwarta = "mowi", 0.24 + 0.34 * us end
+	elseif spocz == "prosta" then
+		if ma.neutralna then ko.mina, ko.otwarta = "neutralna", nil else ko.mina, ko.otwarta = "kreska", 0.30 end
+	else ko.mina, ko.otwarta = spocz, nil end
+end
+
+---------------------------------------------------------------- SZALIK: pasek w locie, złożony w kostkę; koszulka 11
+function A.seWstazka(o)
+	o = o or {}
+	local w = A.nitka(18, { "CE263C", "CE263C", "A41A32" }, o.gr or 0.3, { gdzie = o.gdzie or fx, nazwa = "Wstazka" })
+	return function(f, f0, a, b, OB) -- a: łapa, b: środek szyi (świat), OB: obrót, w którym krąży wokół szyi
+		if f < f0 or f >= f0 + 5 then w:schowaj() return end
+		local q = udzial(f0 - 1, f0 + 4, f)
+		local function na(k) return b + OB * V3(0.66 * cos(k), 0.10 - 0.16 * clamp((k + 0.6) / 9.5, 0, 1), 0.66 * sin(k)) end
+		w:ustaw(function(s)
+			local e = s * q * 1.05
+			local kr = clamp((e - 0.35) / 0.65, 0, 1)
+			return a:Lerp(na(-0.6), clamp(e / 0.35, 0, 1)):Lerp(na(-0.6 + kr * 9.5), if e > 0.35 then 1 else 0) + Y * 0.5 * sin(pi * clamp(e / 0.35, 0, 1)), 1
+		end)
+	end
+end
+-- modele OBSADY, a dopóki ich nie ma: klocki o tych samych wymiarach. Zwraca funkcję (cf spodu, widać, zgniot)
+local function rzecz(nazwy, zast)
+	for _, n in nazwy do
+		if DRZEWO["RS/Crycket/Zwierzaki/Dane/" .. n] then
+			local g = A.lalka(n, { gdzie = fx, nazwa = n })
+			return function(cf, widac, zg) g:ustaw(cf, {}, { niewidoczna = widac == false, zgniot = zg }) end, g
+		end
+	end
+	local cz = zast()
+	return function(cf, widac, zg)
+		local a, b = if zg then zg[1] else 1, if zg then zg[2] else 1
+		for _, c in cz do
+			c.m.Transparency = if widac == false then 1 else 0
+			c.m.CFrame, c.m.Size = cf * CF(c.p.X * a, c.p.Y * b, c.p.Z * a), V3(c.r.X * a, c.r.Y * b, c.r.Z * a)
+		end
+	end
+end
+local function kostki(lista, nazwa) -- { x, y, z, sx, sy, sz, barwa }
+	local cz = {}
+	for i, q in lista do cz[i] = { p = V3(q[1], q[2], q[3]), r = V3(q[4], q[5], q[6]), m = A.klocek(V3(q[4], q[5], q[6]), q[7], { gdzie = fx, nazwa = nazwa }) } end
+	return cz
+end
+function A.seSzalikZlozony()
+	return rzecz({ "szalik_zlozony", "zlozony_szalik" }, function() return kostki({
+		{ 0, 0.07, 0, 1.0, 0.13, 0.80, "CE263C" }, { 0, 0.20, 0, 0.98, 0.12, 0.78, "A41A32" }, { 0, 0.32, 0, 0.96, 0.12, 0.76, "CE263C" }, { 0.30, 0.325, 0, 0.14, 0.13, 0.78, "F2B544" },
+		{ -0.36, 0.05, -0.46, 0.10, 0.08, 0.16, "F2B544" }, { -0.18, 0.05, -0.46, 0.10, 0.08, 0.16, "F2B544" }, { 0, 0.05, -0.46, 0.10, 0.08, 0.16, "F2B544" }, { 0.18, 0.05, -0.46, 0.10, 0.08, 0.16, "F2B544" } }, "SzalikZlozony") end)
+end
+function A.seKoszulkaZlozona()
+	return rzecz({ "koszulka11_zlozona", "koszulka_zlozona", "zlozona_koszulka" }, function() return kostki({
+		{ 0, 0.07, 0, 1.15, 0.14, 0.95, S11 }, { 0, 0.20, 0, 1.10, 0.12, 0.90, S11 }, { -0.20, 0.27, 0, 0.14, 0.03, 0.56, NAVY }, { 0.20, 0.27, 0, 0.14, 0.03, 0.56, NAVY }, { 0, 0.20, -0.45, 1.12, 0.05, 0.03, NAVY } }, "KoszulkaZlozona") end)
+end
+function A.sePuchar()
+	return rzecz({ "puchar" }, function() return kostki({
+		{ 0, 0.5, 0, 3.4, 1.0, 3.4, "3A4260" }, { 0, 1.3, 0, 2.4, 0.7, 2.4, "D8B24A" }, { 0, 2.4, 0, 0.9, 1.8, 0.9, "E8C45A" }, { 0, 3.7, 0, 2.6, 0.9, 2.6, "E8C45A" }, { 0, 5.4, 0, 4.2, 2.8, 4.2, "F0CE66" }, { 0, 7.6, 0, 4.8, 1.8, 4.8, "F6D978" }, { 0, 8.7, 0, 5.2, 0.5, 5.2, "FFE9A0" },
+		{ -3.1, 6.4, 0, 1.4, 0.5, 0.6, "E8C45A" }, { -3.7, 5.4, 0, 0.5, 2.2, 0.6, "E8C45A" }, { 3.1, 6.4, 0, 1.4, 0.5, 0.6, "E8C45A" }, { 3.7, 5.4, 0, 0.5, 2.2, 0.6, "E8C45A" } }, "Puchar") end)
+end
+-- biała 11 na kotku: nakładka OBSADY (nazwa z listy) albo pudełko na tułowiu; K = A.seJedenastka(k); po k:poza: K(widać)
+function A.seJedenastka(k)
+	for _, n in { "koszulka_kota_biala" } do
+		if DRZEWO["RS/Crycket/Zwierzaki/Dane/" .. n] then
+			local z = Zw.nowy(n, "zwykly", Postac.SKALA)
+			z.dom.Name, z.dom.Parent = "koszulka", k.kot.dom
+			local s = {}
+			for i, c in z.cz do
+				local st = V3(0, 0, 0)
+				for _, q in z.d.kosci do if q[1] == c.kosc then st = V3(q[3], q[4], q[5]) end end
+				s[i] = { m = z.m[i], b = c.b, k = c.kosc, st = st }
+			end
+			return function(widac)
+				for _, c in s do
+					c.m.Transparency = if widac == false then 1 else 0
+					local R = k.kot.R[c.k] or k.kot.R.UpperTorso
+					c.m.CFrame, c.m.Size = R, c.b * k.kot.k
+				end
+			end
+		end
+	end
+	local cz = {}
+	for i, q in { { 0, 0.34, 0, 1.62, 1.00, 1.30, S11 }, { -0.22, 0.30, -0.67, 0.18, 0.60, 0.04, NAVY }, { 0.22, 0.30, -0.67, 0.18, 0.60, 0.04, NAVY }, { -0.22, 0.30, 0.67, 0.18, 0.60, 0.04, NAVY }, { 0.22, 0.30, 0.67, 0.18, 0.60, 0.04, NAVY } } do
+		cz[i] = { p = V3(q[1], q[2], q[3]), m = A.klocek(V3(q[4], q[5], q[6]) * k.kot.k, q[7], { gdzie = k.kot.dom, nazwa = "Koszulka" }) }
+	end
+	return function(widac)
+		for _, c in cz do
+			c.m.Transparency = if widac == false then 1 else 0
+			c.m.CFrame = k.kot.R.UpperTorso * CF(c.p * k.kot.k)
+		end
+	end
+end
+
+---------------------------------------------------------------- ŁZA
+-- L_ = A.seLza(r): L_(punkt, rozmiar 0–1) kropla w punkcie; rozmiar 0 chowa
+function A.seLza(r) -- łza z pikseli (5 × 6), r = ok. szerokość; f(punkt, wielkość 0–1, wydłużenie, obrót: przodem w +Z)
+	local WZ, cz = { "..#..", "..#..", ".###.", "#o###", "#o###", ".###." }, {}
+	local e = r / 4
+	for j, w in WZ do for i = 1, 5 do
+		local zn = string.sub(w, i, i)
+		if zn ~= "." then cz[#cz + 1] = { x = i - 3, y = 3.5 - j, m = A.klocek(V3(e, e, e), if zn == "o" then "FFFFFF" elseif i >= 4 then "2F7FD6" else "4FA9F2", { neon = true, nazwa = "Lza", przezr = 1 }) } end
+	end end
+	return function(p, x, wyd, R)
+		local jest = p and x > 0.02
+		for _, c in cz do
+			c.m.Transparency = if jest then 0 else 1
+			if jest then
+				local w = wyd or 1
+				c.m.Size = V3(e, e * w, e) * x
+				c.m.CFrame = CF(p) * (R or CF()) * CF(c.x * e * x, c.y * e * w * x, 0)
+			end
+		end
+	end
+end
+function A.sePusty()
+	local f_ = A.pusty or A.pustyStadion or A.pusty_stadion or A.stadionPusty
+	if f_ then
+		local s = f_()
+		s.M = s.M or {}
+		return s
+	end
+	A.klocek(V3(160, 2, 160), "8A93A8", { gdzie = tlo, nazwa = "Murawa", cf = CF(0, -1, 0) })
+	local b = A.bryla()
+	for i = 0, 47 do
+		local a = i / 48 * 2 * pi
+		for p = 0, 7 do
+			local r = 26 + 3.0 * p
+			local c = V3(r * cos(a), 2.5 + 1.7 * p, r * sin(a))
+			b:skrzynia(c, V3(4.2, 1.7, 4.2), if (i + p) % 2 == 0 then "9AA4BC" else "8E98B2", "5C6684")
+		end
+	end
+	b:gotowe("Trybuny", tlo)
+	return { M = {}, ustaw = function() end }
+end
+
+---------------------------------------------------------------- PRZEŁĘCZ
+function A.sePrzelecz()
+	local S = A.przelecz({ pora = "zachod" })
+	S.LY = 1.42
+	S.B = S.M.okno * CF(0, -S.LY, 0.1)
+	return S
+end
+
+---------------------------------------------------------------- SKRZYDŁA DO CELU: całe skrzydło prosto od barku do punktu, za daleki cel lekko je wydłuża
+function A.seSkrzydla(g, cf, p, o, cele)
+	p = table.clone(p or {})
+	g:ustaw(cf, p, o)
+	local st = g.z.st
+	for str, c in cele do
+		if not c then continue end
+		local a, b = "Skrz" .. str .. "1", "Skrz" .. str .. "2"
+		local W, sk = g.W.Tulow, g.S.Tulow
+		local q = cf:Inverse() * c / g.k
+		local zg = o and o.zgniot or { 1, 1 }
+		q = V3(q.X / zg[1], q.Y / zg[2], q.Z / zg[1])
+		local w = q - W * (st[a] * sk)
+		local dl = st[b].Magnitude * 2.05 * sk -- do końca skrzydła
+		local s = clamp(w.Magnitude / dl, 0.7, 1.55)
+		local h = A.stopnie(W.Rotation:Inverse() * A.rama(w, V3(0, 1, 0)) * A.rama(st[b], Z):Inverse())
+		p[a], p[b] = { h[1], h[2], h[3], 0, 0, 0, s }, { 0, 0, 0 }
+	end
+	return p
+end
+
+---------------------------------------------------------------- DRUŻYNA KŁÓCI SIĘ W GŁĘBI (bez głosu, same wielkie gesty; na dwójki)
+function A.seStoi(po, b) -- Lady Eight stoi na dwóch dolnych parach rękawic; b = −1 albo 1
+	local L = if b < 0 then "L" else "P"
+	A.C.reka(po, L .. 3, { b * 2.5, 0.55, -1.1 }, { b, 1.0, 0 }, { b * 0.35, -0.25, -1 }, { 0, -1, 0 }, 0.1)
+	A.C.reka(po, L .. 4, { b * 2.1, 0.55, 1.0 }, { b, 1.0, 0.3 }, { b * 0.8, -0.25, 0.5 }, { 0, -1, 0 }, 0.1)
+	return po
+end
+local Druz = {}
+Druz.__index = Druz
+function A.seDruzyna(o)
+	o = o or {}
+	local SK = A.C.SK
+	local s = setmetatable({ g = A.lalka("goryl", { skala = SK.goryl }), P = A.lalka("pajeczyca", { skala = SK.pajeczyca }), T = A.lalka("tata", { skala = SK.tata }), m = A.lalka("mama"), t = A.lalka("golab") }, Druz)
+	if o.kotek ~= false then s.k = A.kotek({ nazwa = "kotek" }) end
+	return s
+end
+function Druz:schowaj()
+	for _, q in { self.g, self.P, self.T, self.m, self.t } do q:ustaw(CF(3000, 0, 3000), {}) end
+	if self.k then self.k:poza(CF(3000, 0, 3000), A.pelna({}), {}) end
+end
+local KLG, KLT, KLM -- klucze pętli
+function Druz:kloci(M, d, o)
+	o = o or {}
+	local tw = A.C.twarza
+	local M0 = M * KAT(0, pi, 0) -- dalej liczę jak kamera od +Z
+	if not KLG then
+		KLG = A.kolosPelny({
+			{ 0, { bio = { 0, 0, 0, -4, 0, 0 }, Klatka = { -6, 0, 0 }, Glowa = { 4, 0, -6 }, Szczeka = { -24, 0, 0 }, rP = { 0.7, 4.7, -2.5, 1, -0.2, 0.3 }, rL = { -0.7, 4.5, -2.5, -1, -0.2, 0.3 }, dP = { 100, 0, 60 }, dL = { 100, 0, -60 } } },
+			{ 7, { bio = { 0, 0.15, 0, 6, 0, 0 }, Klatka = { 8, 0, 0 }, Glowa = { 10, 0, 6 }, Szczeka = { -36, 0, 0 }, rP = { 4.4, 7.6, -0.6, 1, -0.4, 0.3 }, rL = { -4.4, 7.6, -0.6, -1, -0.4, 0.3 }, dP = { 170, 0, 20 }, dL = { 170, 0, -20 } }, 5 },
+			{ 18, { bio = { 0, 0.1, 0, 4, 0, 0 }, Klatka = { 6, 8, 0 }, Glowa = { 8, 10, -4 }, Szczeka = { -14, 0, 0 }, rP = { 4.2, 7.0, -0.9, 1, -0.4, 0.3 }, rL = { -4.6, 7.8, -0.6, -1, -0.4, 0.3 }, dP = { 170, 0, 20 }, dL = { 170, 0, -20 } }, 5 },
+			{ 25, { bio = { 0, -0.2, 0, -8, 0, 0 }, Klatka = { -10, -14, 0 }, Glowa = { 2, -16, 4 }, Szczeka = { -34, 0, 0 }, rP = { 1.6, 5.2, -4.0, 1, -0.4, 0.3 }, rL = { -3.2, 3.0, -1.0, -1, -0.2, 0.4 }, dP = { 90, 0, 0 }, dL = { 20, 0, 0 } }, 4 },
+			{ 36, { bio = { 0, -0.1, 0, -6, 0, 0 }, Klatka = { -8, -10, 0 }, Glowa = { 6, -12, -4 }, Szczeka = { -10, 0, 0 }, rP = { 1.8, 5.8, -3.8, 1, -0.4, 0.3 }, rL = { -3.2, 3.2, -1.0, -1, -0.2, 0.4 }, dP = { 90, 0, 0 }, dL = { 20, 0, 0 } }, 5 },
+			{ 44, { bio = { 0, 0, 0, -4, 0, 0 }, Klatka = { -6, 0, 0 }, Glowa = { 4, 0, -6 }, Szczeka = { -24, 0, 0 }, rP = { 0.7, 4.7, -2.5, 1, -0.2, 0.3 }, rL = { -0.7, 4.5, -2.5, -1, -0.2, 0.3 }, dP = { 100, 0, 60 }, dL = { 100, 0, -60 } }, 4 },
+		})
+		KLT = { { 0, { bio = { 0, 0, 0, -6 }, Glowa = { 6, 0, 0 }, Szczeka = { -20 }, SkrzL1 = { 30, 0, -70 }, SkrzP1 = { 30, 0, 70 } } }, { 9, { bio = { 0, 0, 0, 3 }, Glowa = { 0, 18, 0 }, Szczeka = { 0 }, SkrzL1 = { 10, 0, -20 }, SkrzP1 = { 10, 0, 20 } }, 4 }, { 22, { bio = { 0, 0, 0, -4 }, Glowa = { 10, 14, 6 }, Szczeka = { -22 }, SkrzL1 = { 80, 0, -30 }, SkrzP1 = { 0, 0, 14 } }, 4 }, { 34, { bio = { 0, 0, 0, -6 }, Glowa = { 6, 0, 0 }, Szczeka = { -20 }, SkrzL1 = { 30, 0, -70 }, SkrzP1 = { 30, 0, 70 } }, 5 } }
+		KLM = { { 0, { Glowa = { 20, -20, 0 }, SkrzL1 = { 20, 0, -40 }, SkrzP1 = { 20, 0, 40 } } }, { 12, { Glowa = { 24, 20, 0 }, SkrzL1 = { 60, 0, -70 }, SkrzP1 = { 60, 0, 70 } }, 5 }, { 30, { Glowa = { 20, -20, 0 }, SkrzL1 = { 20, 0, -40 }, SkrzP1 = { 20, 0, 40 } }, 6 } }
+	end
+	local function petla(kl, x) local n = kl[#kl][1] return A.os(kl, x % n) end
+	A.kolos(self.g, M0 * CF(-3.6, 0, 0.4) * tw(38), petla(KLG, d), { mina = "grozna" })
+	-- osiem rękawic: na czterech stoi, cztery kłócą się każda po swojemu
+	local po = { bio = { 0, 0.1 * sin(d * 0.21), 0, -4 + 3 * sin(d * 0.15), 0, 0 }, Glowa = { 8 + 4 * sin(d * 0.4), 0, 6 * sin(d * 0.19) }, Szczeka = { -12 - 12 * sin(d * 0.55), 0, 0 } }
+	for _, b in { -1, 1 } do
+		local L = if b < 0 then "L" else "P"
+		local f1, f2 = sin(d * 0.36 + b), sin(d * 0.29 + 1.7 * b + 1)
+		A.C.reka(po, L .. 1, { b * (2.0 + 0.3 * f1), 6.6 + 0.9 * f1, -1.0 }, { b, -0.5, 0.3 }, { b * 0.2, 1, -0.2 }, { 0, 0.2, -1 }, 0.15)
+		A.C.reka(po, L .. 2, { b * (3.0 + 0.4 * f2), 4.9 + 0.8 * f2, -1.4 }, { b, -0.7, 0.2 }, { b * 0.8, 0.4, -0.5 }, { 0, 1, -0.2 }, 0.1)
+		A.seStoi(po, b)
+	end
+	A.rece(self.P, M0 * CF(3.8, 0, 0) * tw(-40), po, { mina = "hmph" })
+	self.T:ustaw(M0 * CF(-0.6, 0, -2.6) * tw(-12), petla(KLT, d + 9), { mina = "powazna" })
+	self.m:ustaw(M0 * CF(0.9, 0, 1.8) * tw(-30), petla(KLM, d + 4), { mina = "strach" })
+	local gl = ({ 60, -58, 60, -20 })[1 + (d // 22) % 4] -- gołąb stoi w środku i skokami patrzy to na jedno, to na drugie
+	self.t:ustaw(M0 * CF(-0.9, 0, 2.4) * tw(0), { Glowa = { 24, gl, 0 } }, { mina = "zwykla" })
+	if self.k then -- kotek z boku, plecami do wszystkich, z koszulką w opuszczonej łapie
+		local kc = o.kot or (M0 * CF(7.0, 0, 4.0) * tw(150))
+		self.k:poza(kc, A.pelna({ bio = { 0, 0.012 * sin(d * 0.07), 0 }, glowa = { -14, 0, 0 }, tul = { -3, 0, 0 } }), { t = d / KL, wiatr = V3(-10, 0, 3) })
+	end
+end

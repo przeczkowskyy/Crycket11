@@ -337,12 +337,12 @@ def _wiersz(font, szer, wys, przerwa, slowa, swiatla):  # → wysokość liter i
 
 
 @pam
-def japonski(tekst, font, em, uklad, ile):  # pierwsze „ile” znaków japońskiego napisu → duszek całej wielkości (miejsce nie skacze, gdy znaków przybywa)
+def japonski(tekst, font, em, uklad, ile, cyfry=1.0):  # pierwsze „ile” znaków japońskiego napisu → duszek całej wielkości (miejsce nie skacze, gdy znaków przybywa); cyfry: ile miejsca zajmuje cyfra (część znaku)
     S = 2; e = em * S; calosc = tekst; tekst = tekst[:ile]
     if uklad == "pion":
         A = P.litery_pion(calosc, font, e); m = np.zeros_like(A); q = P.litery_pion(tekst, font, e); m[:q.shape[0]] = q[:m.shape[0]]
     else:
-        kr = lambda z: 0.52 if z in "、。" else 1.0
+        kr = lambda z: 0.52 if z in "、。" else cyfry if z.isdigit() else 1.0
         A = np.zeros((int(e * 1.5), int(e * (sum(map(kr, calosc)) + 0.6))), np.uint8); m = A; x = e * 0.3
         for z in tekst:
             g, a, b, _ = P.glif(font, z, e)

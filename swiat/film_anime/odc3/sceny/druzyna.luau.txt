@@ -1,0 +1,162 @@
+-- Odcinek 3, scena „druzyna”: „ten two mnie pokonał”. Goryl w okienku, Lady Eight przyznaje się półgębkiem, siedem łapek, krąg spojrzeń, roleta.
+-- Czas tylko z UJECIA, ZD i GLOS.
+local S = A.przelecz()
+local g7, g8, g9, g10 = GLOS.g07, GLOS.g08, GLOS.g09, GLOS.g10
+local BUM, STR, ROL = ZD.piesc, ZD.strona, ZD.roleta
+local DAL = CF(900, -400, 900)
+
+local p = A.lalka("pisklak")
+local maly = A.rola(p, "maly", { ziarno = 3 })
+local sz = A.szalik({ gdzie = p.z.dom, czlony = 5, dl = 0.22, szer = 0.30 })
+local kap = A.lalka("urzednik")
+local urz = A.rola(kap, "urzednik", { ziarno = 6 })
+local gor = A.rola(A.lalka("goryl", { skala = 1.34 }), "goryl", { ziarno = 9 })
+local dama = A.rola(A.lalka("pajeczyca", { skala = 1.09 }), "dama", { ziarno = 12 })
+local gol = A.rola(A.lalka("golab"), "golab", { ziarno = 15 })
+local mama = A.rola(A.lalka("mama"), "mama", { ziarno = 18 })
+local tata = A.rola(A.lalka("tata"), "tata", { ziarno = 21 })
+local kot = A.rola(A.kotek({ nazwa = "kotek" }), "kot", { ziarno = 24 })
+local tab = A.rzecz("tablica_lapek", {}, { V3(2.08, 1.7, 0.06), "FFF8E6" })
+local man = A.rzecz("mandarynka", {}, { V3(0.58, 0.58, 0.58), "FF9A2E" })
+local zeg = A.rzecz("zegar_sloneczny", {}, { V3(1.6, 2.5, 1.6), "C9CDE0" })
+local BEZ = A.widac(kap, "-Mandarynka") -- owoc lata osobno
+
+local function schowaj(...) for _, q in { ... } do if q.schowaj then q:schowaj() else q:ustaw(DAL, {}, { niewidoczna = true }) end end end
+local function szal(d, wiatr) sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), wiatr, d / KL) end
+local function reka(rola, cf, v, lok) local q = rola:pkt(cf, v) return { q.X, q.Y, q.Z, lok and lok[1], lok and lok[2], lok and lok[3] } end -- dłoń do punktu świata
+local function naGlowie(rola) return kap:kosc("Mandarynka") end
+
+---------------------------------------------------------------- 1. ZZA PLECÓW URZĘDNIKA: gęba goryla w okienku
+local AK7 = A.akcenty("g07")
+local OLSN = min(AK7[3] + 6, UJECIA[2] - 15) -- dociera do niego, co powiedział
+local GPOZA = { bio = { 0, 0, 0, -14 }, Klatka = { -14 }, Glowa = { 24 } }
+local GBAZA = gor:przystaw(CFrame.lookAt(S.M.okno * V3(0, -1.42, -8), S.M.okno * V3(0, -1.42, 0)), GPOZA, S.M.okno * V3(0, 3.35, -1.7)) -- oczy goryla w górnej połowie okienka
+local function ujecie1(f, d, x)
+	local O = S.M.okno
+	local skok = bije(f, BUM, 5) * abs(cos((f - BUM) * 0.7))
+	S:ustaw(f, { budka = 0.55 * skok })
+	local kam, fov = A.kam({ { 0, O * V3(-1.75, 3.9, 6.4), O * V3(0.12, 1.85, -0.4), 58 }, { UJECIA[2], O * V3(-1.75, 3.9, 6.2), O * V3(0.12, 1.92, -0.4), 58 } }, f, "rowno")
+	A.widz = kam.Position
+	-- kapibara nawet nie drgnie, podskakuje razem ze stołkiem
+	local ucf = S.M.urzednik * CF(0.35, -0.55 + 0.45 * hop(d, BUM, BUM + 7), 0)
+	urz:graj(ucf, f, { rP = { 0.95, 1.5, -0.7, 1, -0.2, 0.3 }, rL = { -0.95, 1.5, -0.7, -1, -0.2, 0.3 } }, { widac = BEZ, patrz = { { 0, O * V3(0, 2.6, -3) } } })
+	local lot = udzial(BUM, BUM + 16, d) -- mandarynka: w górę, obrót, z powrotem na głowę
+	man:ustaw(kap:kosc("Mandarynka") * CF(0, 1.45 * hop(d, BUM, BUM + 16), 0) * KAT(rad(360 * lot), 0, 0) * CF(0, 0.0, 0), {}, {})
+	-- goryl: gęba wpada w okienko z góry razem z pięścią, na końcu powoli się wycofuje
+	local wj = sprez(udzial(BUM - 3, BUM + 6, d), 1.3)
+	local cof = gladko(OLSN + 7, UJECIA[2] + 14, d)
+	local gcf = GBAZA * CF(0, 3.2 * (1 - wj) - 0.7 * cof, 1.6 * (1 - wj) + 2.6 * cof)
+	local pi_ = O * V3(1.75, 0.35 + 3.4 * (1 - gladko(BUM - 3, BUM, d)) + 0.25 * bije(d, BUM, 3) - 1.4 * cof, -0.15 - 1.2 * cof)
+	local olsn = d >= OLSN
+	gor:graj(gcf, f, { bio = GPOZA.bio, Klatka = GPOZA.Klatka, Glowa = { 6 * gladko(OLSN, OLSN + 6, d) }, rL = reka(gor, gcf, pi_, { -1, 0.4, 0.3 }), dL = { 0, 0, 0 }, PalceL = { -82 }, PalecL = { -82 }, rP = reka(gor, gcf, O * V3(-1.85, 0.2 - 1.6 * cof, -0.35 - 1.2 * cof), { 1, 0.4, 0.3 }), PalceP = { -40 }, PalecP = { -40 } }, {
+		patrz = { { 0, urz }, { OLSN + 3, O * V3(5, 1.2, 1), "oczy" } }, mina = if olsn then "szok" else "grozna", reakcje = { { OLSN - 6, "cofa", 0.8 } },
+	})
+	return A.trzes(kam, f, { { BUM, 0.16, 5 } }), fov
+end
+
+---------------------------------------------------------------- 2. LADY EIGHT ogląda rękawice, gołąb skokami odwraca głowę
+local DCF, GCF2 = CFrame.lookAt(V3(1.9, 0, 5.2), V3(-6, 0, 6.6)), CFrame.lookAt(V3(-1.15, 0, 7.6), V3(-1.8, 0, 20))
+local ODW, PCHA = g8.od + 12, g8.do_ - 9 -- gołąb odwraca głowę; rękawica odwraca mu dziób z powrotem
+local function ujecie2(f, d, x)
+	S:ustaw(f, { budka = 0 })
+	local kam, fov = A.kam({ { UJECIA[2], V3(0.2, 4.2, 25.6), V3(0.35, 3.5, 5), 36 }, { UJECIA[3], V3(0.2, 4.2, 24.6), V3(0.35, 3.55, 5), 36 } }, f, "rowno")
+	A.widz = kam.Position
+	local pch = gladko(PCHA, PCHA + 5, d)
+	local ob = sin((d - g8.od) * 0.16) -- obraca przed sobą dłoń, niby nic
+	local dz = gol:twarz() or V3(-1.2, 3, 7)
+	local dlon3 = (DCF * V3(-1.9, 2.2, -1.6)):Lerp(dz + V3(0.95 - 0.25 * pch, -0.15, -0.1), pch)
+	dama:graj(DCF, f, {
+		bio = { 0, 0, 0, 2 }, rL1 = { -1.2, 3.9, -2.9, -1, -0.8, 0.2 }, dL1 = { 0, 1, 0.1, 0.5 * ob, 0, 1 }, rP1 = { 0.9, 3.4, -2.7, 1, -0.8, 0.2 }, dP1 = { 0, 1, 0.2, -0.4 * ob, 0, 1 },
+		rL2 = { -1.5, 2.6, -0.9, -1, 0, 0.4 }, rP2 = { 1.5, 2.6, -0.9, 1, 0, 0.4 }, rL3 = reka(dama, DCF, dlon3, { -1, 0.3, 0 }), dL3 = { -0.35, 0.15, 1, -1, 0, -0.35 },
+	}, { patrz = { { 0, DCF * V3(-0.2, 5.0, -2.6), "odrazu" }, { g8.od + 4, DCF * V3(0.4, 6.4, -7), "wolno" } }, mina = "hmph", profil = 78 })
+	gol:graj(GCF2, f, {}, { patrz = { { 0, "widz", "odrazu" }, { ODW, dama }, { PCHA + 2, V3(-4.5, 3.2, 18), "szybko" } }, mina = "pewny", niemruga = d > ODW and d < PCHA })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. SIEDEM ŁAPEK: sześć zielonych, jedna mała szara
+local AK9 = A.akcenty("g09")
+local function ujecie3(f, d, x)
+	local O = S.M.okno
+	S:ustaw(f, {})
+	local kam, fov = A.kam({ { UJECIA[3], O * V3(-0.10, 0.90, -9.2), O * V3(-0.10, 0.64, 1), 41 }, { UJECIA[4], O * V3(-0.10, 0.90, -8.8), O * V3(-0.10, 0.66, 1), 41 } }, f, "rowno")
+	A.widz = kam.Position
+	local wst = sprez(udzial(UJECIA[3] - 2, STR + 6, d), 1.1)
+	local tcf = O * CF(0, -0.02, -0.25) * KAT(rad(-78 * (1 - wst) + 10), 0, 0)
+	local mala, zie = bije(d, AK9[1] + 2, 9), {}
+	local pz = { LapkaMala = { 0, 0, 0, 0, 0, 0, 1.22 + 0.34 * mala } }
+	for i = 1, 6 do pz["Lapka" .. i] = { 0, 0, 0, 0, 0, 0, 1 + 0.32 * bije(d, AK9[2] + 2 + 3 * i, 6) } end -- „you're all in”: zielone po kolei
+	tab:ustaw(tcf, pz, {})
+	local ucf = A.zaLada(S) * CF(0, 0.80, -0.15)
+	local stuk = bije(d, AK9[1] + 2, 3)
+	local pal = tcf * V3(-1.52 - 0.9 * (1 - gladko(AK9[1] - 8, AK9[1] + 1, d)) + 0.10 * stuk, 0.44, -0.12)
+	local lewa = reka(urz, ucf, pal, { -1.1, -1.4, 0.3 })
+	lewa[7] = 2.4 -- ręka obchodzi tablicę z tyłu
+	urz:graj(ucf, f, { rL = lewa, dL = { 1, 0, -0.12, 0, 0, 1 }, rP = reka(urz, ucf, tcf * V3(1.27, 0.9, 0.05), { 1, -0.6, 0 }), dP = { -0.4, 0.4, -1, -1, 0, 0 } }, { patrz = { { 0, tcf * V3(0, 0.9, 0), "odrazu" }, { AK9[1] + 14, "widz", "oczy" } } })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 4. Z GÓRY: krąg olbrzymów, w środku mały
+local KRAG = V3(1.5, 0, 10.5)
+local function naKregu(x, z) return CFrame.lookAt(KRAG + V3(x, 0, z), KRAG) end
+local G4 = { bio = { 0, 0, 0, -22 }, Klatka = { -18 }, Glowa = { 26 }, rP = { 1.5, 0.9, -1.9, 0.3, 0, 1 }, rL = { -1.7, 0.9, -1.9, -0.3, 0, 1 } }
+local D4 = { bio = { 0, 0, 0, -12 }, Glowa = { 6 } }
+-- Trzy wielkie głowy pochylone nad małym, wszystkie twarzą do widza: spojrzenie i ucieczkę wzroku widać z góry na raz. Gołąb i mama domykają krąg w dolnych rogach, tata przy prawym brzegu.
+local MGOR = gor:przystaw(CFrame.lookAt(KRAG + V3(-2.4, 0, -3), KRAG + V3(-2.1, 0, -2)), G4, KRAG + V3(-2.2, 4.3, -0.9))
+local MDAM = dama:przystaw(CFrame.lookAt(KRAG + V3(2.4, 0, -3), KRAG + V3(2.1, 0, -2)), D4, KRAG + V3(2.5, 4.3, -0.9))
+local MKOT, MGOL, MTAT, MMAM = naKregu(0, -3.5), naKregu(-1.95, 4.3), naKregu(3.3, 1.5), naKregu(2.1, 5.0)
+local function ujecie4(f, d, x)
+	S:ustaw(f, {})
+	local c = ZD.narada
+	local e = udzial(UJECIA[4], UJECIA[5], f)
+	local cel = KRAG + V3(0, 1.75, -0.4)
+	local kam, fov = CFrame.lookAt(cel + V3(0, 0.60, 0.80) * mix(13.6, 12.4, e), cel), 50
+	A.widz = kam.Position
+	-- patrzy na każdego po kolei, a każdy odwraca wzrok w chwili, gdy mały na niego spojrzy; kotek stoi za nim, więc do niego zadziera głowę
+	local t1, t2, t3, t4 = c + 2, c + 12, c + 23, c + 34
+	local gasnie = gladko(t4 - 3, t4 + 5, d)
+	maly:graj(CF(KRAG + V3(0, 0, 0.6)) * KAT(0, pi, 0), f, { Szczeka = { -18 * (1 - gasnie) }, SkrzL1 = { 0, 0, -26 * (1 - gasnie) }, SkrzP1 = { 0, 0, 26 * (1 - gasnie) } },
+		{ patrz = { { 0, KRAG + V3(-4, 5.4, 1.6), "odrazu" }, { t2 - 2, KRAG + V3(4, 5.4, 1.6), "szybko" }, { t3 - 2, KRAG + V3(0, 9, 2.4), "szybko" }, { t4 - 2, KRAG + V3(0.1, 0.8, 4.4), "wolno" } }, profil = 58, mina = if d < t4 + 1 then "zwykla" else "smutek", niemruga = d < t4, reakcje = { { t4 - 2, "opada", 1 } } })
+	szal(d, V3(-4, 0, 2))
+	local function ucieka(t, v, od) return { { 0, od or maly, "odrazu" }, { t, KRAG + v, "szybko" } } end
+	local NAD = KRAG + V3(0, 3.1, 1.6) -- wielkie głowy schylają się tylko trochę, resztę robią oczy: inaczej widać same czubki
+	gor:graj(MGOR, f, { bio = G4.bio, Klatka = G4.Klatka, rP = G4.rP, rL = G4.rL }, { patrz = ucieka(t1 + 1, V3(-3.2, 8, 7), NAD), profil = 26, mina = if d < t1 + 5 then "zwykla" else "w_prawo" })
+	dama:graj(MDAM, f, { bio = D4.bio }, { patrz = ucieka(t2 + 1, V3(6.5, 7, 5), NAD), profil = 26, mina = if d < t2 + 4 then "zwykla" else "hmph" })
+	kot:graj(MKOT, f, {}, { patrz = ucieka(t3 + 1, V3(-3.4, 7.5, 5)), profil = 26, usta = "ciche", brwi = "spokojne", spojrzenie = if d >= t3 + 5 then "w_prawo" else nil, reakcje = { { t3 - 1, "uszy", 0.8 } } })
+	gol:graj(MGOL, f, {}, { patrz = ucieka(t1 + 8, V3(-6, 1, 5)), mina = "pewny" })
+	mama:graj(MMAM, f, {}, { patrz = ucieka(t2 + 5, V3(5, 1.6, 4.3)) })
+	tata:graj(MTAT, f, {}, { patrz = ucieka(t2 + 8, V3(4, 6, 7)) })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 5. „DECIDE BY SUNSET”, roleta, mandarynka
+local function ujecie5(f, d, x)
+	local O = S.M.okno
+	local rl = clamp((f - (ROL - 3)) / 3, 0, 1) ^ 2
+	S:ustaw(f, { roleta = rl - 0.13 * (gladko(ROL + 5, ROL + 8, f) - gladko(ROL + 12, ROL + 14, f)), budka = 0.25 * bije(f, ROL, 4) * abs(cos((f - ROL) * 0.9)) })
+	local kam, fov = A.kam({ { UJECIA[5], O * V3(-0.95, 1.7, -21.0), O * V3(-0.95, 1.15, 0), 40 }, { N, O * V3(-0.85, 1.7, -19.6), O * V3(-0.85, 1.15, 0), 40 } }, f, "rowno")
+	A.widz = kam.Position
+	zeg:ustaw(S.M.zegar * CF(0.55, 0, -0.6), {}, {})
+	local ucf = A.zaLada(S)
+	local cofa = gladko(ROL - 3, ROL, d) -- chowa się za roletę szybciej niż jego owoc
+	urz:graj(ucf * CF(0, -0.5 * cofa, 1.4 * cofa), f, { rP = { 0.95, 0.42, -1.2, 1, -0.2, 0.3 }, rL = { -0.95, 0.42, -1.2, -1, -0.2, 0.3 }, dP = { 0, 0, -1, 0, -1, 0 }, dL = { 0, 0, -1, 0, -1, 0 } }, { widac = BEZ, patrz = { { 0, V3(0, 2, 12), "odrazu" }, { g10.od + 4, S.M.zegar.Position + V3(0, 1.8, 0), "oczy" }, { g10.do_ - 10, "widz", "oczy" } } })
+	local para = S:naLadzie(-0.1, -0.45)
+	local glowa = kap:kosc("Mandarynka")
+	local sp = udzial(ROL - 1, ROL + 4, d)
+	local mcf = if d < ROL - 1 then glowa else CF((O * V3(0, 2.35, 0)):Lerp(para.Position, sp ^ 1.8) + V3(0, 0.22 * hop(d, ROL + 4, ROL + 9), 0)) * O.Rotation * KAT(0, 0, rad(14 * sin((d - ROL) * 0.9) * bije(d, ROL + 4, 4)))
+	-- spod rolety wysuwa się łapa i zabiera owoc
+	local bierze = gladko(ROL + 7, ROL + 11, d) - gladko(ROL + 11, ROL + 14, d)
+	if d >= ROL + 11 then mcf = mcf * CF(0, 0, 1.4 * gladko(ROL + 11, ROL + 14, d)) end
+	man:ustaw(mcf, {}, { niewidoczna = d >= ROL + 14 })
+	if d >= ROL + 6 then
+		local lcf = ucf * CF(0, -0.9, 0.4)
+		urz:graj(lcf, f, { rP = reka(urz, lcf, para.Position + V3(0, 0.3, 0) + O.Rotation * V3(0.1, 0, 1.6 * (1 - bierze)), { 1, -0.2, 0.3 }), dP = { 0, -0.2, -1, 0, -1, 0 } }, { widac = BEZ })
+	end
+	return kam, fov
+end
+
+schowaj(maly, urz, gor, dama, gol, mama, tata, kot, tab, man, zeg) sz:ustaw(DAL, V3(), 0)
+A.film(function(f, d, u, x)
+	if x == 0 and u > 1 then schowaj(maly, urz, gor, dama, gol, mama, tata, kot, tab, man, zeg) sz:odnowa() sz:ustaw(DAL, V3(), 0) sz:odnowa() end
+	if u == 1 then return ujecie1(f, d, x) elseif u == 2 then return ujecie2(f, d, x) elseif u == 3 then return ujecie3(f, d, x) elseif u == 4 then return ujecie4(f, d, x) end
+	return ujecie5(f, d, x)
+end)

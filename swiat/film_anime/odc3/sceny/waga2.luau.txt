@@ -1,0 +1,254 @@
+-- WAGA2 (zmierzch): razy dwa. a: od dołu: łup kotek 999, stopa goryla 1.9K, rękawice 8.0M, radość. b: kadr z klatki 0 filmu, mały na brzegu, łapa kotka, hop; wszystko gaśnie, czerwone „2”, wszyscy zastygają z rękami w górze.
+-- c: czapa śniegu trzeszczy i spada gołębiowi na głowę (mina bez zmian), spod śniegu złote ×. d: urzędnik: mandarynka spada, szept, wdech, krzyk. e: 8.0M → 16.0M, brama strzela w górę razem z uczepionym gorylem, stadion i konfetti.
+-- W ciszy (w_maly … RAZY) stoi wszystko oprócz wiatru, śniegu i szalika: role dostają zatrzymaną klatkę q. Brama w tej scenie stoi tuż za wyświetlaczem (DZ): z przodu nikt nie widzi, że to nie schody.
+local C = A.C
+local U = UJECIA
+local tw = C.twarza
+local S = A.przelecz({ pora = "zmierzch" })
+---------------------------------------------------------------- postacie i miejsca
+local DZ = -10.3
+local GCF = CF(0.6, 0, -10.0) * tw(2)
+local LAP = V3(1.25, 1, -5.2) -- stopa goryla na brzegu wagi
+local DCF = CF(4.0, -0.6, -4.9) * tw(-14)
+local TCF = CF(-3.9, 0.6, -6.7) * tw(8) -- tata, a na jego koronie gołąb: głową tuż pod zaśnieżonym polem
+local GOF = CF(TCF.Position + Y * 4.72) * tw(6)
+local MCF = CF(1.15, 1, -0.7) * tw(-6) -- mama tuż za małym
+local K1, K0, K2 = V3(-2.1, 1, 2.2), V3(-1.35, 1, 3.7), V3(-2.35, 1, 2.4) -- kotek: gdzie spada, skąd podaje łapę, gdzie zastyga
+local M0 = V3(1.75, 0.55, 6.25) -- mały na brzegu
+local MM = V3(0, 1, 2) -- mały ląduje dokładnie tam, gdzie stał w klatce 0
+local Lp, Lk, Lu = A.lalka("pisklak"), A.kotek({ nazwa = "kotek" }), A.lalka("urzednik")
+local Lg, LP, Lgo = A.lalka("goryl", { skala = C.SK.goryl }), A.lalka("pajeczyca", { skala = C.SK.pajeczyca }), A.lalka("golab")
+local maly, kot, urz = A.rola(Lp, "maly", { cf = CF(MM) * tw() }), A.rola(Lk, "kot", { cf = CF(K1) * tw() }), A.rola(Lu, "urzednik", { cf = A.zaLada(S) })
+local goryl, dama, golab = A.rola(Lg, "goryl", { cf = GCF }), A.rola(LP, "dama", { cf = DCF }), A.rola(Lgo, "golab", { cf = GOF })
+local tata, mama = A.rola(A.lalka("tata"), "tata", { cf = TCF }), A.rola(A.lalka("mama"), "mama", { cf = MCF })
+local WSZYSCY = { maly, kot, urz, goryl, dama, golab, tata, mama }
+local sz = A.szalik({ gdzie = Lp.z.dom, dl = 0.36, czlony = 7 })
+local ost = 0
+local function supel() return Lp:kosc("Glowa") * CF(0, -0.05, 0.5) end
+local function tylko(...)
+	local w = {}
+	for _, q in { ... } do w[q] = true end
+	for _, q in WSZYSCY do if not w[q] then q:schowaj() end end
+	if not w[maly] then sz:ustaw(C.DALEKO, V3(), 0) end
+end
+---------------------------------------------------------------- efekty
+local function lup(f0, ile, p, r, roz, b, zi) return A.bryzg({ f0 = f0, ile = ile, p = p, r = r, v = V3(0, roz, 2), roz = roz, g = 26, bok = { 0.10, b }, zycie = { 10, 20 }, ziarno = zi }) end
+local LUP = { lup(ZD.w_kotek, 34, K1, 0.9, 6, 0.34, 1), lup(ZD.w_goryl, 54, LAP, 1.4, 9, 0.5, 2), lup(ZD.w_dama, 44, V3(3.6, 1, -2.4), 1.8, 8, 0.4, 3), lup(ZD.w_maly, 8, MM, 0.4, 2.4, 0.16, 4) }
+local P1 = S.M.pole1.Position
+local OKR = A.bryzg({ f0 = ZD.skrzypi, ile = 30, p = P1 + V3(0, -1.4, 0.7), r = 1.2, v = V3(0, -1, 1), roz = 1.6, g = 16, bok = { 0.05, 0.2 }, zycie = { 14, 24 }, ziarno = 6 })
+local CZUB = GOF.Position + V3(0, 3.55, 0.1)
+local ROZ = A.bryzg({ f0 = ZD.spada, ile = 70, p = CZUB + V3(0, 0.1, 0.4), r = 0.9, v = V3(0, -0.5, 3), roz = 4, g = 28, bok = { 0.08, 0.4 }, zycie = { 9, 15 }, ziarno = 7 }) -- nisko: cyfry mają zostać czyste
+local GW = A.gwiazdka({ gdzie = fx })
+local KON = C.konfetti({ ile = 150, obszar = V3(16, 22, 16), srodek = V3(0, 9, 3), v = 6, bok = { 0.14, 0.32 } })
+local SNG = A.snieg({ ile = 160, obszar = V3(20, 20, 22), srodek = V3(0, 8, 4), wiatr = V3(-2, -2.4, 0), bok = { 0.05, 0.12 } })
+local ZNAK = A.klocek(V3(0.05, 0.05, 0.05), "FFC93C", { gdzie = fx, nazwa = "ZnakRazy", neon = true }) -- środek pola ×: znacznik dla GRAFIKI
+local mand, MP = A.rzecz("mandarynka", {}, { V3(0.7, 0.6, 0.7), "FF9A3C" }), CF()
+local KART = {}
+for i = 1, 6 do KART[i] = A.klocek(V3(0.85, 0.03, 0.64), if i % 2 == 0 then "FFFFFF" else "E9EEFF", { nazwa = "Kartka", przezr = 1 }) end
+local CZAPKA -- to, co ze śniegu zostaje gołębiowi na głowie
+do
+	local w = A.bryla()
+	for i, q in { { 1.9, 0.5 }, { 1.7, 0.42 }, { 1.3, 0.4 }, { 0.8, 0.36 }, { 0.36, 0.3 } } do
+		w:skrzynia(V3(0.04 * i, ({ 0, 0.46, 0.86, 1.24, 1.56 })[i] + q[2] / 2, 0.03 * i), V3(q[1], q[2], q[1] * 0.94), "FFFFFF", if i % 2 == 0 then "E4ECFF" else "D2DEFA", "C8D6F8")
+	end
+	CZAPKA = w:gotowe("Snieg", fx)[1]
+end
+local function czapka(x) CZAPKA.CFrame = if x then Lgo:kosc("Glowa").Rotation + Lgo:gdzie("Glowa", V3(0, 0.95, -0.05)) else CF(0, -60, 0) end
+---------------------------------------------------------------- pozy
+local HURA_K = A.pozyKota({
+	{ 0, { bio = { 0, 1.2, 0, -10, 0, 0 }, reP = { 60, 40, 30, 0 }, reL = { 60, 40, 30, 0 }, stP = { 0.6, 0.9, 0.3 }, stL = { -0.6, 0.9, 0.3 } } },
+	{ ZD.w_kotek, { bio = { 0, -0.5, 0, -12, 0, 0 }, glowa = { 10, 0, 0 }, reP = { 30, 60, 10, 0 }, reL = { 30, 60, 10, 0 }, stP = { 0.8, 0.29, 0 }, stL = { -0.8, 0.29, 0 } }, 0 },
+	{ ZD.w_kotek + 4, { bio = { 0, 0, 0, 0, 0, 0 }, glowa = { 4, 0, 0 }, reP = { -8, 14, 22, 0 }, reL = { -8, 14, 22, 0 } }, 6, "sprez" },
+	{ ZD.w_dama + 5, { bio = { 0, 0.18, 0, 4, 0, 0 }, glowa = { 4, 0, 0 }, reP = { 172, 12, 6, 0.1 }, reL = { 30, 20, 70, 0 } }, 5, "sprez" },
+})
+local function rekawice(q, x) -- Lady Eight: x 0 osiem rękawic leży na wadze, 1 wszystkie w górze
+	local po = { bio = { 0, 0, 0, mix(-16, 2, x), 0, 0 }, Szczeka = { -14 * x, 0, 0 } }
+	local bl = (1 - DCF.Y) / C.SK.pajeczyca + 0.22
+	for n = 1, 4 do for _, b in { -1, 1 } do
+		local op = gladko(0.12 * (n - 1), 0.55 + 0.12 * (n - 1), x)
+		local a, c = V3(b * (0.75 + 0.62 * n), bl, -2.4 + 0.32 * n), V3(b * (0.7 + 0.85 * n), 8.2 - 0.95 * n + 0.10 * sin(q * 0.9 + n * 1.3 + b), -0.7)
+		local r = a:Lerp(c, op) + V3(b * 0.8, 0, -0.8) * sin(pi * op)
+		C.reka(po, (if b < 0 then "L" else "P") .. n, { r.X, r.Y, r.Z }, { b, mix(0.7, -0.4, op), 0.2 }, if op < 0.5 then { b * 0.2, -0.05, -1 } else { b * 0.25, 1, 0 }, if op < 0.5 then { 0, -1, 0 } else { 0, 0, -1 }, 0.05)
+	end end
+	return po
+end
+local CYFRY = V3(0, 13, -7.6)
+-- drużyna wokół wagi. q: klatka gry (w ciszy stoi), h: radość 0–1, o.stopa 0–1, o.dama 0–1 (rękawice), o.leci (goryl na bramie), o.minaP
+local function druzyna(q, h, o)
+	local st = o.stopa or 1
+	local GCF = o.gcf or GCF
+	if not o.leci then
+		local gp = C.dzwiga(0.5, { f = q, drga = o.drga or 0.7, biodra = 1, Szczeka = mix(-6, -24, h) })
+		local sp = goryl:pkt(GCF, V3(LAP.X, mix(4.0, 1, st), mix(-7.8, LAP.Z, st)))
+		gp.sL = { sp.X, sp.Y + 0.62, sp.Z, 8, if st < 1 then 24 else 0 }
+		goryl:graj(GCF, q, gp, { patrz = { { 0, V3(0, 4, 24) } }, mina = if o.pusto then "szok" else "smiech" })
+	end
+	dama:graj(DCF, q, rekawice(q, o.dama or h), { patrz = { { 0, V3(-1, 5, 22) }, { ZD.w_dama + 3, CYFRY, "szybko" }, { ZD.w_dama + 12, V3(-1, 6, 20) } }, mina = if o.pusto then "szok" else o.minaP or if h > 0.3 then "zachwyt" else "szok" })
+	local hp = abs(sin(q * 0.42)) * h
+	mama:graj(MCF * CF(0, 0.55 * hp, 0), q, { SkrzL1 = { 0, 0, -20 - 110 * h }, SkrzP1 = { 0, 0, 20 + 110 * h }, Szczeka = { -20 * h, 0, 0 } }, { patrz = { { 0, CYFRY } , { ZD.w_dama + 9, V3(0, 4, 20) } }, mina = if o.pusto then "strach" elseif h > 0.3 then "radosc" else "zwykla" })
+	tata:graj(TCF, q, { SkrzL1 = { 0, 0, -20 - 100 * h }, SkrzP1 = { 0, 0, 20 + 100 * h } }, { patrz = { { 0, V3(-3, 5, 20) } }, mina = if o.pusto then "zwykla" elseif h > 0.3 then "radosc" else "powazna" })
+	golab:graj(GOF, q, { SkrzP1 = { 160 * h, 0, 6 * h } }, { patrz = { { 0, V3(-3.6, 9, 20) } }, zgniot = o.zgniotG, mrug = o.mrugG })
+end
+local LICZ = { { ZD.w_kotek, "999" }, { ZD.w_goryl, "1.9K" }, { ZD.w_dama, "8.0M" } }
+local LB = "7CF0FF"
+local CMN = "zmierzch>mrok:%.2f"
+local function podnies(x) S:przesun("wyswietlacz", if x then CF(0, 12.5 + x, -8) * KAT(0, pi, 0) else nil) end -- z dołu olbrzymy zasłaniałyby cyfry
+
+A.film(function(f, d, uj, x)
+	local t = d / KL
+	if uj ~= ost then ost = uj sz:odnowa() Lk:cialem() end
+	for _, b in LUP do b:ustaw(f) end
+	OKR:ustaw(f) ROZ:ustaw(f) SNG:ustaw(f, if uj == 3 or uj == 4 then V3(0, 8, -24) else nil)
+	KON(f, ZD.SWIATLO)
+	if uj ~= 3 then GW(CF(0, -50, 0), 0, 0) czapka(false) end
+	if uj ~= 4 then mand:ustaw(C.DALEKO, {}, { niewidoczna = true }) for _, q in KART do q.Transparency = 1 end end
+	local WM = ZD.w_maly
+	local cisza = f >= WM and f < ZD.RAZY
+	if f == WM then A.swiatlo(f, CMN:format(0.72)) elseif f == U[4] then A.swiatlo(f, CMN:format(0.38)) end
+	if uj <= 2 then
+		S:ustaw(f, { lampy = if cisza then 0 else 1, tlum = 0, lampka = gladko(WM - 1, WM, f) * (0.35 + 0.65 * cos((f - WM) / 20 * 2 * pi) ^ 2) })
+		S:brama(C.BARKI - 6, DZ)
+		S:waga(0.42 * bije(f, ZD.w_kotek, 4) + 0.6 * bije(f, ZD.w_goryl, 5) + 0.5 * bije(f, ZD.w_dama, 5) + 0.05 * bije(f, WM, 3), if cisza then 0.9 * (0.75 + 0.25 * cos((d - WM) / 24 * 2 * pi)) else 0)
+		local q = min(f, WM)
+		local h = sprez(udzial(ZD.w_dama + 5, ZD.w_dama + 12, q), 1.2)
+		local wd = ZD.w_dama
+		local PU = WM + 10 -- po dziesięciu klatkach radość znika z twarzy; ręce dalej w górze
+		druzyna(q, h, { stopa = gladko(ZD.w_goryl - 7, ZD.w_goryl, d) ^ 2, dama = if d < wd then mix(0.62, 1, gladko(wd - 16, wd - 5, d)) * (1 - gladko(wd - 4, wd, d) ^ 2) else h, drga = if cisza then 0 else 0.7, pusto = f >= PU, minaP = if d < wd - 8 then "dama" elseif d < wd + 4 then "szok" else nil })
+		if uj == 1 then ------------------------------------------------------ a
+			if x == 0 then podnies(1.3) end
+			local tekst, n0 = "", 0
+			for _, w in LICZ do if f >= w[1] - 1 then tekst, n0 = w[2], w[1] end end
+			S.W:ustaw(f, tekst, { barwa = LB, kreci = n0 + 3, jasnosc = 1 + 0.4 * bije(f, n0 + 3, 4) })
+			local w0 = udzial(0, ZD.w_kotek, d)
+			kot:graj(S:naWadze(K1.X - 1.6 * (1 - w0), K1.Z, 8) * CF(0, 5 * (1 - w0 ^ 2), 0), f, A.os(HURA_K, d), { patrz = { { 0, V3(0, 3, 14) }, { ZD.w_kotek + 5, CYFRY }, { wd + 6, V3(0, 5, 20), "szybko" } }, profil = 48, wiatr = V3(-8, 1, 0), mina = if d >= wd + 6 then "zeby" else nil })
+			tylko(goryl, dama, tata, golab, kot)
+			ZNAK.CFrame = S.M.pole1
+			local kam, fov = A.kam({ { 0, V3(-0.2, 1.3, 13.9), V3(-0.1, 5.2, -5), 60 }, { U[2], V3(-0.1, 1.3, 13.3), V3(0, 5.3, -5), 60 } }, f, "rowno")
+			A.widz = kam.Position
+			return A.trzes(kam, f, { { ZD.w_kotek, 0.12, 4 }, { ZD.w_goryl, 0.3, 5 }, { wd, 0.22, 5 } }), fov
+		end
+		---------------------------------------------------------------------- b
+		if x == 0 then podnies(nil) end
+		S.W:ustaw(f, if f >= WM then "2" else "8.0M", { barwa = if f >= WM then "czerwony" else LB, jasnosc = 1 + 0.6 * bije(f, WM, 5) * (if f >= WM then 1 else 0) })
+		if f >= WM then A.lampa(f, "czerwona", V3(-1.3, 9.6, -3.4), "FF2B30", 2.4 + 1.6 * bije(f, WM, 8), 24) end
+		A.lampa(f, "twarz", V3(-0.7, 3.7, 4.2), "FFD2C8", 0.9 * gladko(WM + 2, WM + 10, f), 3.6) -- gdy wszystko zgasło, widać jeszcze buzię małego
+		local a1 = WM - 7
+		local sk = udzial(a1, WM, d)
+		local mp = M0:Lerp(MM, sk) + Y * 1.5 * hop(d, a1, WM)
+		local w = gladko(WM, WM + 3, d)
+		local qm = if f < PU then min(f, WM + 4) else f
+		local op = gladko(WM + 17, WM + 31, d) -- skrzydełka powoli opadają
+		maly:graj(CF(mp) * tw(mix(236, 360, gladko(a1, WM + 1, d))), qm, A.miedzy({ SkrzL1 = { 10, 0, -14 - 40 * sin(pi * sk) }, SkrzP1 = { 60 * (1 - sk), 0, 18 + 40 * sin(pi * sk) } }, A.miedzy(A.POZY.maly.wola, A.POZY.maly.pusto, op), w), { patrz = { { 0, kot }, { a1, V3(0, 6, 20), "szybko" }, { PU + 1, V3(-3.4, 9.6, 5.2), "wolno" } }, profil = 44, mina = if d < WM then "zwykla" elseif d < PU then "radosc" elseif d < WM + 22 then "pusto" else "drzy", zgniot = if d >= WM and d < WM + 3 then { 1.10, 0.90 } else nil })
+		sz:ustaw(supel(), V3(-7, 1, 0), t)
+		-- kotek kuca i podaje łapę; po hopie prostuje się z drugą łapą w górze i tak zastyga
+		local po = gladko(a1 + 2, WM + 1, d)
+		local kp = K0:Lerp(K2, po)
+		local kcf = S:naWadze(kp.X, kp.Z, mix(38, 6, po)) * CF(0, 0.5 * sin(pi * po), 0)
+		local dl = kot:pkt(kcf, V3(1.0, 2.1, 5.7))
+		kot:graj(kcf, min(f, WM + 2), { bio = { 0, -0.45 * (1 - po), 0, -7 * (1 - po), 0, 0 }, tul = { -4 * (1 - po), 0, 0 }, siL = { dl.X, dl.Y, dl.Z, 1 - po }, reL = { mix(60, 172, po), 12, 6, 0 }, reP = { mix(-8, 30, po), 20, mix(22, 70, po), 0 } }, { patrz = { { 0, maly }, { WM - 4, V3(-0.5, 4.5, 20), "odrazu" } }, profil = 48, wiatr = V3(-8, 1, 0), mina = if f >= PU then "kreska" else "zeby", oczy = if f >= PU then "otwarte" else nil, spojrzenie = if f >= PU + 4 then "w_gore" else nil })
+		tylko(goryl, dama, mama, tata, golab, kot, maly)
+		ZNAK.CFrame = S.M.pole1
+		local _, fov = A.kadrWagi(S, 0)
+		local naj = gladko(WM + 8, U[3] + 6, f) -- w ciszy bardzo powolny najazd na małego i „2”
+		local kam = CF(0, 1.8, mix(20, 15.5, naj)) * KAT(rad(mix(4, 5.6, naj)), 0, 0)
+		A.widz = kam.Position
+		return kam, fov
+	elseif uj == 3 then ---------------------------------------------------------------- c
+		local rz = f - ZD.RAZY
+		local zl = gladko(ZD.RAZY + 3, ZD.RAZY + 6, f)
+		if x == 0 then A.lampa(f, "twarz", V3(), "FFFFFF", 0) end
+		S:ustaw(f, { lampy = 0, lampka = 0 }) S:waga(0, 0)
+		S:brama(C.BARKI - 6, DZ)
+		-- czapa: pęka, drga, zjeżdża, spada
+		local z1 = 0.14 * gladko(ZD.skrzypi, ZD.skrzypi + 2, f) + 1.1 * wejscie(udzial(ZD.skrzypi + 4, ZD.spada - 3, f), 2)
+		local dr = 0.05 * sin(f * 3.1) * gladko(ZD.skrzypi, ZD.skrzypi + 6, f)
+		local sp = udzial(ZD.spada - 3, ZD.spada, f)
+		local baza = S.M.pole1 * CF(0, 0, 0.25)
+		S.W:czapa(baza * CF(dr, -z1 - 3.2 * sp ^ 1.6, -0.6 * z1) * KAT(0, 0, rad(-5 * z1)), f >= ZD.spada)
+		S.W:ustaw(f, "2", { barwa = if zl > 0.5 then "zloty" else "czerwony", razy = if rz < 0 then 0 else min(1.25, sprez(min(1, (rz + 1) / 7), 3)), poswiata = 0.35 + 0.65 * udzial(ZD.skrzypi, ZD.spada, f), jasnosc = 1 + 0.4 * bije(f, ZD.RAZY + 5, 6) * zl })
+		druzyna(WM, 1, { drga = 0, gcf = CF(2.3, 0, -10) * tw(2), zgniotG = if d >= ZD.spada and d < ZD.spada + 2 then { 1.16, 0.82 } elseif d < ZD.spada + 4 and d >= ZD.spada then { 0.96, 1.05 } else nil, mrugG = A.mrugniecie(d - ZD.RAZY - 9, true) })
+		tylko(goryl, dama, mama, tata, golab)
+		czapka(f >= ZD.spada)
+		local pp = S.M.pole1.Position
+		ZNAK.CFrame = CF(pp)
+		GW(CF(pp + V3(0, 0, 1.4)), if rz >= 0 and rz < 5 then 2.2 * (1 - rz / 5) ^ 1.2 else 0, 8 * rz)
+		if rz >= 0 then A.lampa(f, "zlota", pp + V3(0.6, -1.4, 3), "FFC850", 1.6 + 1.6 * bije(f, ZD.RAZY, 5), 26) A.lampa(f, "czerwona", V3(), "FF2B30", 0) else A.lampa(f, "czerwona", V3(-1.3, 10.4, -4.6), "FF2B30", 2, 20) end
+		local kam, fov = A.kadr(V3(-2.75, 11.0, -7.7), 540, 660, 138 + 6 * x / (U[4] - U[3]), 34, V3(-0.05, -0.10, 1))
+		A.widz = kam.Position
+		return kam, fov
+	elseif uj == 4 then ---------------------------------------------------------------- d
+		S:ustaw(f, { lampy = 0.6 })
+		S.W:czapa(nil, true)
+		S.W:ustaw(f, "2", { barwa = "zloty", razy = 1 })
+		tylko(urz)
+		local O = S.M.okno
+		local a0, a1, kr = GLOS.g38.od, GLOS.g38.do_, GLOS.g39.od
+		local wd = gladko(a1 - 3, kr - 2, d) * (1 - gladko(kr - 2, kr, d)) -- łapy w górę i wdech przed krzykiem
+		local ud = gladko(kr - 2, kr, d)
+		local wy = gladko(U[4] + 2, U[4] + 14, d) -- wychyla się do światła
+		-- mandarynka: przechyla się razem z głową, zsuwa na skraj daszka, wisi i kiwa się, a spada dokładnie między zdaniami; w `kr` leży na ladzie i podskakuje razem z papierami
+		local zs, wisi = gladko(a0 + 8, a1 - 14, d), gladko(a1 - 16, a1 - 12, d)
+		local spada = f >= a1 - 1
+		S:ustaw(f, { budka = 0.95 * hop(f, kr, kr + 11) + 0.22 * hop(f, kr + 11, kr + 17) })
+		local cf = A.zaLada(S) * CF(0, 0.12 * ud, -0.35 * wy)
+		local yl = 0.42 + 1.75 * wd
+		urz:graj(cf, f, {
+			bio = { 0, 0, 0, -7 * wy + 10 * wd - 9 * ud, 0, 0 }, Szyja = { 0, 0, 0, 0, 0.22 * wy - 0.15 * wd + 0.42 * ud, 0 }, Glowa = { 0, 0, 9 * gladko(a0 + 4, a1 - 14, d) * (1 - ud) },
+			rP = { 0.95, yl, -1.2 + 0.35 * wd, 1, -0.2, 0.3 }, rL = { -0.95, yl, -1.2 + 0.35 * wd, -1, -0.2, 0.3 }, dP = { 0, 0.2 * wd, -1, 0, -1, 0 }, dL = { 0, 0.2 * wd, -1, 0, -1, 0 },
+			Szczeka = { -13 * gladko(kr - 1, kr + 1, d) * (1 - gladko(GLOS.g39.do_ - 3, GLOS.g39.do_ + 3, d)), 0, 0 }, Mandarynka = { -5 * zs, 0, 20 * zs + 7 * wisi * sin((d - a1) * 0.8), -0.62 * zs, -0.10 * zs, -0.12 * zs },
+		}, { patrz = { { 0, O * V3(2.2, 3.4, -20) } }, niemruga = true, mina = if d >= kr - 1 then "krzyk" elseif d >= U[4] + 8 then "zloto" else "szok", widac = { Mandarynka = not spada }, zgniot = if d >= kr - 1 and d < kr + 2 then { 1.08, 0.93 } else nil })
+		if not spada then
+			MP = Lu:kosc("Mandarynka")
+			mand:ustaw(C.DALEKO, {}, { niewidoczna = true })
+		else
+			local u = udzial(a1 - 1, kr, f)
+			local cel = O * V3(-1.05, 0.05, -0.42)
+			local m = MP.Position:Lerp(cel, u) * V3(1, 0, 1) + Y * mix(MP.Position.Y, cel.Y, u ^ 2)
+			local sk = 1.25 * hop(f, kr, kr + 12) + 0.35 * hop(f, kr + 12, kr + 19)
+			mand:ustaw(CF(m + Y * sk) * MP.Rotation * KAT(0, 0, rad(-70 * u - 220 * udzial(kr, kr + 12, f) - 50 * udzial(kr + 12, kr + 19, f))), {}, {})
+		end
+		for i, q in KART do -- wierzchnie kartki ze stosu lecą w górę i opadają
+			local tt = (f - kr) / KL
+			q.Transparency = if tt < 0 then 1 else 0
+			local x1, z1 = 1.75 + 2.2 * (los(i, 61) - 0.62) * tt, -0.2 - (0.6 + 1.4 * los(i, 62)) * tt
+			local y1 = 0.62 + (4.6 + 2.6 * los(i, 63)) * tt - 6.2 * tt * tt
+			q.CFrame = O * CF(x1 + 0.25 * sin(6 * tt + i), max(0.04, y1), z1) * KAT(rad(40 * sin(5 * tt + i)), rad(90 * tt + 40 * i), rad(34 * sin(4 * tt + 2 * i)))
+		end
+		A.lampa(f, "zlota", O * V3(3, 4, -6), "FFDDA0", 0.8 + 0.7 * bije(f, kr, 8), 26) -- słabo: mandarynka musi się odcinać od ściany
+		local E = (A.zaLada(S) * CF(0, 2.65, -0.8)).Position
+		local kam, fov = A.kadr(E, 540, 640, mix(196, 214, udzial(U[4], U[5], f)), 34, O.LookVector + V3(0, 0.02, 0))
+		A.widz = kam.Position
+		return A.trzes(kam, f, { { kr, 0.14, 4 } }), fov
+	end
+	-------------------------------------------------------------------------------------- e
+	if x == 0 then podnies(1.3) end
+	local SW = ZD.SWIATLO
+	local bum = f - SW
+	local mn = gladko(ZD.mnozy, SW, f)
+	A.swiatlo(f, if bum < 0 then CMN:format(0.38 * (1 - mn)) else ("zmierzch>swieto:%.2f"):format(gladko(-1, 7, bum)))
+	S:ustaw(f, { lampy = 1, blask = if bum < 0 then 0.15 * mn else gladko(0, 5, bum), tlum = if bum >= 0 then 1 else 0, doping = if bum >= 0 then 1 else 0 })
+	S:waga(0.3 * bije(f, SW, 6), 0)
+	local w = 8 + 8 * udzial(ZD.mnozy + 2, SW, f) ^ 1.6
+	S.W:czapa(nil, true)
+	S.W:ustaw(f, ("%.1fM"):format(w), { barwa = "zloty", jasnosc = 1 + 0.12 * sin(f * 0.9) + 0.5 * bije(f, SW, 6) })
+	ZNAK.CFrame = S.M.pole1
+	local hb = C.BARKI + (if bum < 0 then 0.12 * sin(f * 2.4) * mn else 13.5 * wyjscie(min(1, (bum + 1) / 7), 2.4) + 0.5 * sin(f * 0.35) * math.exp(-bum / 20))
+	S:brama(hb - 6, if bum >= 0 then -12.6 else DZ) -- w locie dalej od wyświetlacza, żeby goryl nie przeszedł przez cyfry
+	local wm = if bum >= 0 then 1 else 0
+	local jp = abs(sin((d - SW) * 0.36)) * wm
+	druzyna(d, if bum >= 0 then 1 else 0.35 * mn, { minaP = if bum >= 0 then "zachwyt" else "szok", leci = bum >= 0 })
+	if bum >= 0 then -- goryl uczepiony bramy leci z nią w górę
+		local hu = 10 * sin(d * 0.3) * math.exp(-bum / 30)
+		goryl:graj(CF(GCF.X, hb - 9.0, -12.4) * tw(4), f, { bio = { 0, 0, 0, 0, 0, hu * 0.5 }, Szczeka = { -34, 0, 0 }, rP = { 2.4, 7.4, 0.2, 1, -0.3, 0.4 }, rL = { -2.4, 7.4, 0.2, -1, -0.3, 0.4 }, dP = { 176, 0, 0 }, dL = { 176, 0, 0 }, PalceP = { -80, 0, 0 }, PalceL = { -80, 0, 0 }, sP = { 1.3 + 0.4 * sin(d * 0.8), 0.7, 0.2 + 0.7 * sin(d * 0.7), -10, -30 }, sL = { -1.3 + 0.4 * sin(d * 0.8 + 1), 0.7, 0.2 - 0.7 * sin(d * 0.7), 10, -30 } }, { patrz = { { 0, V3(0, 3, 16) } }, mina = if bum < 14 then "szok" else "smiech" })
+	end
+	czapka(true)
+	-- mały ogląda się na cyfry, potem rozumie
+	maly:graj(CF(MM + V3(0, 1.4 * jp, 0)) * tw(), f, A.miedzy({ SkrzL1 = { 0, 0, -24 }, SkrzP1 = { 0, 0, 24 } }, { SkrzL1 = { 0, 0, -132 - 14 * sin(d * 1.2) }, SkrzP1 = { 0, 0, 132 + 14 * sin(d * 1.2) }, Szczeka = { -30, 0, 0 } }, wm), { patrz = { { 0, V3(0, 5, 20) }, { U[5] + 1, CYFRY + Y * 1.3 }, { SW - 8, "widz", "szybko" } }, mina = if bum >= 0 then "radosc" elseif d < U[5] + 8 then "zwykla" else "szok" })
+	sz:ustaw(supel(), V3(-7, 3 + 8 * jp, 4), t)
+	kot:graj(S:naWadze(K2.X, K2.Z, 8) * CF(0, 0.5 * jp, 0), f, { reP = { mix(-8, 176, wm), 14, 6, 0 }, reL = { mix(-8, 176, wm), 14, 6, 0 } }, { patrz = { { 0, CYFRY + Y * 1.3 }, { SW - 14, maly }, { SW, V3(0, 6, 20), "szybko" } }, profil = 50, wiatr = V3(-8, 4, 4), mina = if bum >= 0 then "krzyk" else nil, oczy = if bum >= 0 then "smiech" else nil, otwarta = 1 })
+	tylko(goryl, dama, mama, tata, golab, kot, maly)
+	A.lampa(f, "zlota", V3(0, 11, -3), "FFC850", 1.5 + 2 * mn, 40)
+	local kam, fov = A.kam({ { U[5], V3(0, 1.3, 15.0), V3(0, 6.0, -5), 57 }, { SW, V3(0, 1.3, 15.8), V3(0, 6.2, -5), 58 }, { SW + 10, V3(0, 1.3, 17.6), V3(0, 7.6, -5), 63 }, { N, V3(0, 1.3, 18.2), V3(0, 7.8, -5), 63 } }, f)
+	A.widz = kam.Position
+	return A.trzes(kam, f, { { SW, 0.45, 6 } }), fov
+end)
