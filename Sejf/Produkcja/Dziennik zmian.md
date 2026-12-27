@@ -6,6 +6,33 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (film anime, odcinek 4 gotowy)
+Z polecenia [[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]].
+- **„One step short” (あと一歩) w pełnej jakości:** 114 s, 46 kwestii, jedna historia ([[Film anime na TikToka]]). Cały film, dwie części na TikToka (51 s z planszą „PART 2” i 63 s), okładka. Pliki: `robocze/film_anime4/`.
+- **Poprawki Pawła:** strzał kotka to teraz najgłośniejszy moment filmu, po trzech klatkach ciszy; lis broni się skillem Nine-Tail Gate.
+- **Kontrola:** żadnej pustej klatki, błyski w normie, −12,6 LUFS.
+- **Składanie filmu** zajmuje mniej pamięci: proces zaczyna od nowa co sześć kawałków, wcześniej rósł do 2 GB.
+- **Bez Higgsfielda,** koszt 0 kredytów. Wrzucenie na TikToka tylko za zgodą Pawła.
+
+## 2026-12-27 · Claude Code u Pawła (obrońcy zamarzają)
+Z polecenia [[Polecenie Pawła – obrońcy zamarzają 27.12.2026]].
+- **Przyczyny:** obrońcom nie było wolno wejść na ostatnie 12 studów przed bramką, więc stawali na niewidzialnej linii; po naciśnięciu E (gdy strzał się jeszcze budował) i przez 2,5 s po scenie nikt nie gonił; kto doszedł na miejsce, stał jak słup.
+- **Teraz:** biegną do gracza wszędzie aż do płotu, a gdy piłki nie wolno jeszcze zabrać, stają przed nim murem ([[Obrońcy]]). Na postoju drobią, bez piłki u gracza truchtają. W przejściu za płotem szczęście nie rośnie.
+- **Trudność bez zmian:** te same udawane gry przed i po we wszystkich 11 krainach.
+- **Nowy stały test** „obrońcy” w `narzedzia/sprawdz.py`.
+- **Sprawdzone w Studio 28.12.2026:** pod bramką, w rogu i z tyłu boiska obrońca zabiera piłkę po 6–7 s; przedtem pod bramką nie robił tego nigdy.
+
+## 2026-12-27 · Claude Code u Pawła (gra zapisana na Roblox)
+- **Gra jest na Roblox, prywatnie, na grupie** ([[Gra na Roblox]]). Narzędzia same poznają nowe okno Studio.
+- **Dźwięki drugi raz, jako własność grupy:** z konta Pawła były w grze grupy nieme. `tools/roblox_upload_audio.py --grupa`; gra sama wybiera właściwe numery (`Dzwiek.luau`).
+- **Paweł włączył „Enable Mesh / Image APIs”**, bez tego gra grupy nie wstawała. Sprawdzone w Play: 726 siatek, bez błędu.
+- **Ikony ze sceny bohaterów** są już na koncie, więc uwaga z wcześniejszego wpisu o brakujących ikonach jest nieaktualna.
+
+## 2026-12-27 · Claude Code u Pawła (film anime, scenariusz odcinka 5)
+Z polecenia [[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]].
+- **„I can't see you” (見えない):** mecz z drużyną z kosmosu w całkowitej ciemności, kapitanem jest smok. 133 s, 11 scen, 54 kwestie, dziesięć pojedynków, wynik 3:2 ([[Film anime na TikToka]]). Pliki: `swiat/film_anime/odc5/`.
+- **Czeka na zgodę Pawła**, produkcja nie ruszyła.
+
 ## 2026-12-27 · Claude Code u Pawła (film anime, odcinek 3)
 Z polecenia [[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]].
 - **„Just a two” (ただの2) gotowy w pełnej jakości:** 113 s, 44 zdania, jedna historia zamiast migawek ([[Film anime na TikToka]]). Cały film i dwie części na TikToka (54 s i 60 s, pierwsza kończy się planszą „PART 2”), okładka. Pliki: `robocze/film_anime3/`.

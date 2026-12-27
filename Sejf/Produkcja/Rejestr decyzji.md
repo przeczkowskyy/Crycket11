@@ -8,6 +8,8 @@ Najnowsze na górze. `zdecydował` wpisuje się tylko wtedy, gdy człowiek napra
 
 | Nr | Decyzja | Status |
 |---|---|---|
+| C-26 | Odcinek 5 filmu anime „I can't see you” powstaje według scenariusza z 27.12.2026, spokojnym tempem ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]) | zdecydował: Paweł 2026-12-28 |
+| C-25 | Bohaterowie filmu w grze zostają pewną nagrodą za gole, nie losowaniem (wariant A); dochodzą następni: goryl i Nine, lis o dziewięciu ogonach ([[Polecenie Pawła – nowi bohaterowie 28.12.2026]]). Przy ilu golach przychodzą i ile zarabiają, to `propozycja` agenta | zdecydował: Paweł 2026-12-28 |
 | C-24 | Serial anime na TikToka: po odcinku 1 od razu odcinek 2, równie mocny ([[Polecenie Pawła – film anime na TikToka 27.12.2026]], [[Polecenie Pawła – film anime, odcinek 2 27.12.2026]]). Fabuła i postacie to `propozycja` agenta; wrzucenie dopiero za zgodą Pawła | zdecydował: Paweł 2026-12-27 |
 | C-23 | Ikona i animacja zdobywania strzału Butterfly Effect powstają w Blenderze, bez Higgsfielda, na próbę, żeby zobaczyć, jak to wyjdzie ([[Polecenie Pawła – strzał Butterfly Effect 27.12.2026]]) | zdecydował: Paweł 2026-12-27 |
 | C-22 | Nowy strzał Butterfly Effect z banera zrobionego w Blenderze wchodzi do gry: znaki 胡蝶乱舞 i angielska nazwa stoją wprost na banerze, bez żadnego tła, a strzał ma własną animację ([[Polecenie Pawła – strzał Butterfly Effect 27.12.2026]]). Nazwa, przebieg, klasa PRIMAL, szansa 1 IN 8M i miejsce w Molten Notebook to `propozycja` agenta | zdecydował: Paweł 2026-12-27 |

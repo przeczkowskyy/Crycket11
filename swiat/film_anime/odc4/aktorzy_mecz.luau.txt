@@ -1,0 +1,428 @@
+-- MECZ (odcinek 4): wspólne rzeczy boiska. Prowadzą SCENY A; gra_scen.py dokleja ten plik sam (wszystko siedzi w tabeli A).
+--
+-- PIŁKA:  A.KROK = 2 · A.krok(x, ile) → droga po „pof” 0–2 (x: klatki od „pof”; ile: po ilu klatkach staje, domyślnie 20, w POF2 34): rusza żwawo, coraz wolniej, staje i lekko się kołysze
+--         kam, fov = A.kadrPof(P): kadr „pof” z boku, taki sam wszędzie (mecz1 6, podanie 5); P = CFrame na ziemi pod piłką przed kopnięciem, przodem do bramki (−Z); ziemia wypada na y = 1150, pod nią napis
+--         A.smuga({ barwa }):ustaw(p0, kier, droga)  ślad piłki na trawie albo śniegu: pasek tak długi, jak piłka przejechała (miarka jednego kroku), droga 0 chowa
+--         A.toczy(p0, kier, droga) → CFrame piłki, która przetoczyła się tyle studów od p0 (środek piłki) w stronę kier, z obrotem · A.RP promień piłki (0.9, jak w odcinku 1): p0.Y = A.RP
+-- NASI:   local n = A.nasi() → n.pisklak, n.mama, n.tata, n.golab, n.goryl, n.pajeczyca, n.urzednik, n.kotek: role w czerwonych koszulkach, w stałej skali; A.nasi({ "pisklak", "kotek" }) tylko ci
+--         n.szal(d, wiatr) końce szalika małego, wołać po n.pisklak:graj · n.schowaj("tata", …) albo n.schowaj() wszystkich
+-- KOPIE:  local K = A.kopie(8) → K[i] to role bez głosu (lekki model dziewiatka_kopia), bez cienia. Miejsce zawsze CFrame stóp, przodem w −Z.
+--         K:graj(i, cf, f, poza, o)                      zwykła gra; o.og = 0–1 rozłożenie ogonów, o.tyl jak w A.ogony, reszta jak w rola:graj
+--         K:wyjdz(i, f, od, skad, dokad, poza, o)        do klatki od jej nie ma, potem wyskakuje zza ogonów (skad: Nine) i ląduje w dokad; o.czas klatek (9)
+--         K:peka(i, f, kiedy, cf, poza, o)               do klatki kiedy zwyczajnie, potem „puf”: dym z kostek, kopii nie ma; każdą można zgasić osobno
+--         K:schowaj(i) albo K:schowaj()                  bez dymu
+--         A.klucz(i, o) → miejsce i-tej kopii w kluczu za Nine'em (nieparzyste z lewej kadru): o.bok, o.wglab
+-- TARCZA: local T = A.tarcza9({ r = 8.8 }) ; T:ustaw(cf, f, o) ; T:schowaj()   NINE-TAIL GATE: 81 ogonów w jednej okrągłej tarczy: dziewięć wielkich i złoto-fioletowe koło; cf = środek tarczy, przodem (−Z) do strzelca; Nine stoi przed nią (ok. 1,3) jak źrenica; wielkie ogony stoją od ziemi do ziemi (co 28,5 stopnia), a gdy środek wisi wyżej niż 0,8 r, zamykają pełne koło (co 40); własny odstęp: A.tarcza9({ luk = 40 })
+--         o.otw = 0–1 jak rozłożona (0: zwinięta i niewidoczna), o.ugi = 0–1 ogony gną się w tył, o.drga = 0–1 drżenie, o.rysa = 0–1 światło w szczelinach, o.rozpad = klatki od pęknięcia, o.puls = 0–1 (zatrzaśnięcie), o.kreci = klatka obrotu warstw (stała: stoją), o.bez = 1 | -1 wycina ogony od strony +X | −X tarczy (kamera z boku)
+-- PROMIENIE: local P = A.promienie({ ile = 18, barwa = "FFF1C4" }) ; P:ustaw(V3 środek, kamera, od, do, grubość, ziarno, przezr)   ostre kliny dookoła punktu, płasko do kamery ; P:schowaj()
+-- DYM:    local D = A.dym({ ile = 16 }) ; D:ustaw(f, klatka, V3 środek, wielkość)
+-- GŁOSY:  akcenty i przerwy kwestii odcinka 4 działają same (A.akcenty, A.przerwa); A.zdania("g08") → klatki, w których zaczynają się kolejne zdania
+-- ROLE:   nowe typy: "komentator" (kaczor) i "sedzia" (A.kibic: zero emocji)
+-- KADR 0: A.KADR0 = { kam, fov, tablica (do S:przesun), miejsca = { pisklak = CF, …, lis = CF }, pozy = { … } }: pierwszy i ostatni kadr filmu (otwarcie 1, cien4 3); słońce: otwarcie A.slonceZa(f, A.KADR0.kam, -1, 19), cien4 zza lisa
+do
+	local function jestModel(id) return DRZEWO["RS/Crycket/Zwierzaki/Dane/" .. id] ~= nil end
+	---------------------------------------------------------------- GŁOSY
+	-- miejsce akcentu w japońskim zdaniu (0–1), jak w odcinku 3; potem przyciąga je najgłośniejsza sylaba obok
+	table.clear(A.AKCENT)
+	for id, w in { g01 = { 0.08, 0.68 }, g02 = { 0.68 }, g03 = { 0.08, 0.55 }, g04 = { 0.06, 0.32, 0.66 }, g06 = { 0.12, 0.66 }, g07 = { 0.1, 0.62 }, g08 = { 0.05, 0.42, 0.82 }, g09 = { 0.1, 0.62 }, g10 = { 0.1, 0.55 },
+		g11 = { 0.08, 0.5, 0.8 }, g12 = { 0.08, 0.72 }, g13 = { 0.28, 0.72 }, g14 = { 0.1, 0.42, 0.75 }, g15 = { 0.12, 0.5 }, g16 = { 0.06, 0.35, 0.72 }, g17 = { 0.05, 0.4, 0.88 }, g18 = { 0.1, 0.5 }, g19 = { 0.06, 0.35, 0.8 },
+		g20 = { 0.15, 0.68 }, g21 = { 0.35 }, g22 = { 0.08, 0.5, 0.78 }, g23 = { 0.1, 0.35, 0.72 }, g24 = { 0.15 }, g25 = { 0.1, 0.72 }, g26 = { 0.12, 0.68 }, g27 = { 0.1, 0.62 }, g28 = { 0.08, 0.55 }, g29 = { 0.12, 0.65 },
+		g30 = { 0.08, 0.55 }, g31 = { 0.05, 0.3, 0.9 }, g32 = { 0.06, 0.55, 0.85 }, g33 = { 0.2 }, g34 = { 0.5 }, g35 = { 0.15, 0.65 }, g36 = { 0.35 }, g37 = { 0.05, 0.25, 0.52, 0.72 }, g38 = { 0.15, 0.6 }, g39 = { 0.08, 0.7 },
+		g40 = { 0.06, 0.5 }, g41 = { 0.12, 0.55 }, g42 = { 0.08, 0.55 }, g43 = { 0.15, 0.65 }, g44 = { 0.05, 0.35 }, g45 = { 0.08, 0.5, 0.72 }, g46 = { 0.1, 0.49, 0.84 } } do A.AKCENT[id] = w end
+	table.clear(A.PRZERWA)
+	for id, u in { g01 = 0.35, g03 = 0.3, g06 = 0.48, g07 = 0.5, g08 = 0.35, g10 = 0.35, g11 = 0.42, g12 = 0.35, g13 = 0.52, g16 = 0.5, g17 = 0.33, g19 = 0.2, g22 = 0.35, g23 = 0.5, g25 = 0.28, g26 = 0.5, g27 = 0.4, g29 = 0.5,
+		g31 = 0.75, g32 = 0.22, g35 = 0.5, g37 = 0.48, g38 = 0.35, g41 = 0.4, g43 = 0.5, g44 = 0.2, g45 = 0.45, g46 = 0.34 } do A.PRZERWA[id] = u end
+	local ZDANIA = { g08 = { 0, 0.37, 0.74 }, g17 = { 0, 0.31, 0.62 }, g29 = { 0, 0.52 }, g13 = { 0, 0.52 }, g16 = { 0, 0.55 }, g23 = { 0, 0.55 }, g37 = { 0, 0.5 }, g46 = { 0, 0.47 } }
+	function A.zdania(id)
+		local g = GLOS[id]
+		if not g then return { 0, 0, 0 } end
+		local n, w = g.do_ - g.od, {}
+		for i, u in ZDANIA[id] or { 0 } do
+			local c = g.od + floor(u * n + 0.5)
+			if g.x and i > 1 then -- pierwszy dźwięk po ciszy, najbliżej spodziewanego miejsca
+				local naj, gdzie = 0.2 * n, c
+				for q = 3, n do
+					if (g.x[q] or 0) >= 0.12 and (g.x[q - 1] or 0) < 0.12 and (g.x[q - 2] or 0) < 0.12 and abs(g.od + q - 1 - c) < naj then naj, gdzie = abs(g.od + q - 1 - c), g.od + q - 1 end
+				end
+				c = gdzie
+			end
+			w[i] = c
+		end
+		return w
+	end
+	---------------------------------------------------------------- KTO JAK GRA: nowe kwestie i dwa nowe typy
+	local ROLE, MOWA = A.ROLE, A.MOWA
+	for typ, k in { maly = { "g01", "g19", "g21", "g40", "g42" }, mama = {}, tata = {}, golab = { "g06", "g16", "g31" }, goryl = { "g03", "g09", "g14", "g27" }, dama = { "g07", "g15", "g30", "g44" },
+		urzednik = { "g10", "g17", "g18", "g29", "g35" }, dziewiatka = { "g02", "g13", "g23", "g25", "g32", "g38", "g41", "g43" }, kot = { "g20", "g26", "g33", "g34", "g39" } } do ROLE[typ].kwestie = k end
+	local function wpisz(t, i, x) t[i] = (t[i] or 0) + x end
+	ROLE.komentator = { kwestie = { "g04", "g11", "g12", "g22", "g24", "g28", "g37", "g45" }, szczeka = "Dziob", otw = -30, cialo = "bio", gy = 70, gp = { -40, 40 }, swob = 40, maks = 40, op = 1, ile = 5, opc = 3, ilec = 7, refleks = 2, oddech = 34, pow = 0, oczy = 0.04, czub = 1.0, zywy = true }
+	function MOWA.komentator(G, w) -- przeżywa wszystko trzy razy mocniej niż trzeba: pcha się do mikrofonu, trzęsie głową, skrzydła latają
+		local m = sin(w.f * 1.3)
+		wpisz(G.gl, 1, 7 * w.s + 12 * w.a - 14 * w.z) wpisz(G.gl, 2, 7 * w.s * m) wpisz(G.gl, 3, 9 * w.a * w.bok)
+		wpisz(G.cz, 1, -9 * w.a + 8 * w.z)
+		wpisz(G.bi, 2, 0.10 * w.a) wpisz(G.bi, 3, -0.16 * w.a)
+		wpisz(G.rL, 1, 26 * w.a) wpisz(G.rL, 2, 30 * w.s + 46 * w.a2 + 14 * w.s * m)
+		wpisz(G.rP, 1, 26 * w.a) wpisz(G.rP, 2, 30 * w.s + 46 * w.a2 - 14 * w.s * m)
+		G.cb += 24 * w.a2
+		G.sx, G.sy = G.sx * (1 - 0.05 * w.a), G.sy * (1 + 0.08 * w.a - 0.05 * w.z)
+	end
+	ROLE.sedzia = { kwestie = { "g08", "g36" }, cialo = "tul", gy = 50, gp = { -19, 26 }, swob = 42, maks = 20, op = 7, ile = 18, opc = 14, ilec = 22, refleks = 14, oddech = 120, pow = 0.5, czub = 1.95, ospaly = true }
+	function MOWA.sedzia(G, w) wpisz(G.gl, 1, -2.5 * w.a) end
+
+	---------------------------------------------------------------- JEDEN KROK
+	A.KROK, A.RP = 2, 0.9
+	function A.krok(x, ile)
+		local t = (x or 0) * 20 / (ile or 20)
+		if t <= 0 then return 0 end
+		local s = A.KROK * (1 - (1 - clamp(t / 20, 0, 1)) ^ 2.3)
+		if t > 16 then s += 0.055 * sin((t - 16) * pi / 7.5) * math.exp(-(t - 16) / 7) end -- przetacza się o włos za daleko i wraca
+		return s
+	end
+	function A.toczy(p0, kier, droga)
+		local k = (kier * V3(1, 0, 1)).Unit
+		return CF(p0 + k * droga) * CFrame.fromAxisAngle(Y:Cross(k), droga / A.RP)
+	end
+
+	function A.kadrPof(P) return CFrame.lookAt(P * V3(15, 3.6, 2.4), P * V3(0, 1.55, 0.3)), 50 end -- trochę z góry, żeby było widać ślad i linię: to jest miarka jednego kroku
+	function A.smuga(o)
+		o = o or {}
+		local s = { a = A.klocek(V3(1, 0.05, 1), o.barwa or "4FB45A", { nazwa = "BC_Smuga", gdzie = o.gdzie or tlo, przezr = 1 }), w = {} }
+		for i = 1, 2 do s.w[i] = A.klocek(V3(1.0, 0.05, 1.0), o.barwa or "4FB45A", { nazwa = "BC_Smuga", gdzie = o.gdzie or tlo, przezr = 1 }) end -- wgniecenia: skąd ruszyła i gdzie stoi
+		function s:ustaw(p0, kier, droga)
+			local jest = (droga or 0) > 0.02
+			self.a.Transparency, self.w[1].Transparency, self.w[2].Transparency = if jest then 0 else 1, if jest then 0 else 1, if jest then 0 else 1
+			if not jest then return end
+			local k = (kier * V3(1, 0, 1)).Unit
+			local g = V3(p0.X, 0.035, p0.Z)
+			self.a.Size, self.a.CFrame = V3(o.szer or 0.9, 0.05, droga), CFrame.lookAlong(g + k * (droga / 2), k)
+			self.w[1].CFrame, self.w[2].CFrame = CFrame.lookAlong(g + Y * 0.005, k), CFrame.lookAlong(g + k * droga + Y * 0.005, k)
+		end
+		return s
+	end
+
+	---------------------------------------------------------------- PROMIENIE
+	local Prom = {}
+	Prom.__index = Prom
+	function A.promienie(o)
+		o = o or {}
+		local b, s = A.bryla(), setmetatable({ m = {} }, Prom)
+		b:czw(V3(-0.5, -0.5, 0), V3(0.5, -0.5, 0), V3(0.02, 0.5, 0), V3(-0.02, 0.5, 0), o.barwa or "FFF1C4")
+		b:czw(V3(0.5, -0.5, 0), V3(-0.5, -0.5, 0), V3(-0.02, 0.5, 0), V3(0.02, 0.5, 0), o.barwa or "FFF1C4")
+		local wz = b:gotowe("BC_Promien", o.gdzie or fx, { neon = true, przezr = 1 })[1]
+		s.b = wz.Size
+		for i = 1, o.ile or 18 do
+			s.m[i] = if i == 1 then wz else wz:Clone()
+			s.m[i].Parent = wz.Parent
+		end
+		return s
+	end
+	function Prom:schowaj() for _, m in self.m do m.Transparency = 1 end end
+	function Prom:ustaw(p, kam, od, do_, gr, z, przezr)
+		local ile = #self.m
+		for i, m in self.m do
+			local a = 2 * pi * (i + 0.8 * los(i, z)) / ile
+			local d, w = kam.XVector * cos(a) + kam.YVector * sin(a), kam.ZVector
+			local a0, a1 = od * (0.85 + 0.35 * los(i, z + 1)), do_ * (0.55 + 0.6 * los(i, z + 2))
+			local dl = max(0.05, a1 - a0)
+			m.Transparency = przezr or 0
+			m.Size = V3(self.b.X * gr * (0.45 + 0.9 * los(i, z + 3)), self.b.Y * dl, self.b.Z)
+			m.CFrame = CFrame.fromMatrix(p + d * (a0 + dl / 2), d:Cross(w), d, w)
+		end
+	end
+
+	---------------------------------------------------------------- DYM
+	local Dym = {}
+	Dym.__index = Dym
+	local BARWY_DYMU = { "FFFFFF", "EDE6FF", "D3C6F7", "FFFFFF", "BFAEEF" }
+	function A.dym(o)
+		o = o or {}
+		local s = setmetatable({ cz = {} }, Dym)
+		local n, z = o.ile or 16, 300 + 5 * (o.ziarno or 0)
+		for i = 1, n do
+			local h = 1 - 2 * (i - 0.5) / n
+			local a, q = 2.39996 * i + z, sqrt(1 - h * h)
+			s.cz[i] = { m = A.klocek(V3(1, 1, 1), BARWY_DYMU[1 + i % #BARWY_DYMU], { nazwa = "BC_Dym", gdzie = o.gdzie or fx, przezr = 1 }), k = V3(q * cos(a), 0.85 * h, q * sin(a)), b = mix(0.55, 1.15, los(i, z)), z = los(i, z + 1) }
+		end
+		return s
+	end
+	function Dym:ustaw(f, kiedy, p, w)
+		local t = if kiedy then f - kiedy else -1
+		local zyje = t >= 0 and t < 17
+		w = w or 1
+		for _, c in self.cz do
+			c.m.Transparency = if zyje then 0 else 1
+			if zyje then
+				local x = t / 17
+				local b = c.b * w * (if t < 2 then 0.9 + 0.35 * t else 1.6 * (1 - clamp((x - 0.12 - 0.25 * c.z) / 0.6, 0, 1) ^ 1.5))
+				if b < 0.03 then c.m.Transparency = 1 b = 0.03 end
+				c.m.Size = V3(b, b, b)
+				c.m.CFrame = CF(p + c.k * ((0.75 + 1.9 * wyjscie(x, 2.6)) * w) + V3(0, 1.3 * x * w, 0)) * KAT(t * 0.22 * (c.z - 0.5), 6 * c.z, t * 0.14 * (0.5 - c.z))
+			end
+		end
+	end
+
+	---------------------------------------------------------------- NASI W CZERWONYCH KOSZULKACH
+	local TYPY = { pisklak = "maly", mama = "mama", tata = "tata", golab = "golab", goryl = "goryl", pajeczyca = "dama", urzednik = "urzednik", kotek = "kot" }
+	A.NASI = { "goryl", "pajeczyca", "tata", "kotek", "urzednik", "mama", "golab", "pisklak" } -- kolejność z ławki w szatni
+	A.SKALE = { goryl = 1.34, pajeczyca = 1.09 }
+	function A.nasi(ktorzy, o)
+		o = o or {}
+		local w = {}
+		for i, id in ktorzy or A.NASI do
+			local r
+			if id == "kotek" then
+				local k = A.kotek({ nazwa = "kotek" })
+				if jestModel("koszulka_kota") then A.ubierz(k, "koszulka_kota") end
+				r = A.rola(k, "kot", { ziarno = 5 + 4 * i })
+			else
+				local g = A.lalka(id, { skala = A.SKALE[id] })
+				r = A.rola(g, TYPY[id], { ziarno = 5 + 4 * i })
+				r.widac = A.widac(g, "Koszulka")
+				r:schowaj()
+			end
+			w[id] = r
+		end
+		local role = table.clone(w)
+		if w.pisklak then
+			local g = w.pisklak.g
+			local sz = A.szalik({ gdzie = g.z.dom, czlony = 5, dl = 0.24, szer = 0.30 })
+			function w.szal(d, wiatr) sz:ustaw(g:kosc("Glowa") * CF(0, -0.05, 0.5), wiatr or V3(-3, 0, 2), d / KL) end
+		end
+		function w.schowaj(...)
+			local l = { ... }
+			if #l == 0 then for id in role do table.insert(l, id) end end
+			for _, id in l do
+				if role[id] then role[id]:schowaj() end
+				if id == "pisklak" and w.szal then w.szal(0) end
+			end
+		end
+		return w
+	end
+
+	---------------------------------------------------------------- NINE I JEGO KOPIE
+	local Kopie = {}
+	Kopie.__index = Kopie
+	function A.kopie(n, o)
+		o = o or {}
+		local id = o.model or (if jestModel("dziewiatka_kopia") then "dziewiatka_kopia" else "dziewiatka")
+		local s = setmetatable({ n = n or 8, dym = {} }, Kopie)
+		for i = 1, s.n do
+			local g = A.lalka(id, { nazwa = "kopia" .. i, gdzie = o.gdzie })
+			for _, m in g.z.m do m.Name = "BC_" .. m.Name end -- kopie nie rzucają cienia; prawdziwy Nine rzuca
+			s[i] = A.rola(g, "dziewiatka", { kwestie = {}, ziarno = 31 + 7 * i })
+			s.dym[i] = A.dym({ ziarno = i, ile = o.dym or 14 })
+			s[i]:schowaj()
+		end
+		return s
+	end
+	function Kopie:schowaj(i)
+		for j = i or 1, i or self.n do self[j]:schowaj() self.dym[j]:ustaw(0, nil) end
+	end
+	function Kopie:graj(i, cf, f, poza, o, bezDymu)
+		o = o or {}
+		local p = table.clone(poza or {})
+		A.ogony(p, { otwarcie = o.og or 0.8, f = f + 9 * i, tyl = o.tyl })
+		if not bezDymu then self.dym[i]:ustaw(0, nil) end
+		return self[i]:graj(cf, f, p, o)
+	end
+	function Kopie:wyjdz(i, f, od, skad, dokad, poza, o) -- wyskok zza ogonów: nisko i szeroko, potem przysiad przy lądowaniu
+		o = o or {}
+		self.dym[i]:ustaw(0, nil)
+		if f < od then return self[i]:schowaj() end
+		local n = o.czas or 9
+		local x = udzial(od, od + n, f)
+		if x >= 1 and f > od + n + 7 then return self:graj(i, dokad, f, poza, o) end
+		local u = wyjscie(x, 2.2)
+		local bok = math.sign(skad:PointToObjectSpace(dokad.Position).X)
+		local cf = skad:Lerp(dokad, u) + V3(0, 1.5 * 4 * x * (1 - x) * (o.skok or 1), 0)
+		local lad = bije(f, od + n, 3)
+		local q = A.miedzy({ bio = { 0, 0, 0, -16, 0, -26 * bok }, NogaL1 = { 34 }, NogaL2 = { -46 }, NogaP1 = { -26 }, NogaP2 = { -20 }, RekaL1 = { -40, 0, -30 }, RekaP1 = { -40, 0, 30 } }, poza or {}, gladko(0.45, 1, x))
+		q = A.dodaj(q, { bio = { 0, -0.32 * lad, 0, -5 * lad } })
+		local oo = table.clone(o)
+		oo.zgniot = { 1 + 0.10 * lad - 0.10 * (1 - x), (1 - 0.13 * lad) * (0.8 + 0.2 * wyjscie(x, 2)) }
+		oo.og = mix(0.15, o.og or 0.8, u)
+		return self:graj(i, cf, f, q, oo, true)
+	end
+	function Kopie:peka(i, f, kiedy, cf, poza, o) -- jak bańka: ostatnie dwie klatki puchnie, potem dym
+		o = o or {}
+		if f < kiedy then
+			local x = gladko(kiedy - 3, kiedy, f)
+			local oo = o
+			if x > 0 then oo = table.clone(o) oo.zgniot = { 1 + 0.16 * x, 1 + 0.10 * x } end
+			return self:graj(i, cf, f, poza, oo)
+		end
+		self[i]:schowaj()
+		self.dym[i]:ustaw(f, kiedy, cf * V3(0, 2.9, 0), o.dym or 1.25)
+	end
+	function A.klucz(i, o) -- CFrame i-tej kopii względem Nine'a (przodem w −Z): na zmianę z lewej i z prawej kadru, coraz dalej za nim
+		o = o or {}
+		local r = (i + 1) // 2
+		return CF((if i % 2 == 1 then 1 else -1) * (o.bok or 1.35) * r, 0, (o.wglab or 1.7) * r)
+	end
+
+	---------------------------------------------------------------- NINE-TAIL GATE: 81 ogonów w jednej okrągłej tarczy
+	local Tarcza = {}
+	Tarcza.__index = Tarcza
+	-- warstwa: ile ogonów, zasięg (część r), przesunięcie kąta, głębokość, kierunek obrotu, szerokość ogona; skr = skręt na człon (wir, nie kwiat), luk = stopnie między ogonami (stoją), b = ogony fioletowe z taką końcówką
+	-- pierwsza to dziewięć wielkich ogonów od ziemi do ziemi: tyle ma się dać policzyć; reszta składa się w złoto-fioletową tarczę
+	local WAR9 = {
+		{ 9, 1.20, 0, 0.84, 0, 2.9, skr = 19, luk = 28.5 },
+		{ 27, 0.96, 0.5, 0.62, 1, 2.3, skr = -13, b = "B48CFF" },
+		{ 27, 0.68, 0, 0.44, -1, 1.55, skr = 15 },
+		{ 18, 0.45, 0.5, 0.27, 1, 1.5, skr = -13, b = "9A66F5" },
+	}
+	-- człon ogona w innych barwach (kształt z obsada/dziewiatka.py): profil { wysokość, promień } w pikselach, od wysokości „gr” druga barwa, granica w ząbki
+	local function czlonOgona(profil, gr, dol, gora, dom)
+		local b, kola = A.bryla(), {}
+		local function kolo(h, r, zab)
+			local s, c, w = 0.8 * r, 0.42 * r, {}
+			for i, q in { { r, s - c }, { r, c - s }, { r - c, -s }, { c - r, -s }, { -r, c - s }, { -r, s - c }, { c - r, s }, { r - c, s } } do w[i] = V3(q[1], h + (zab or 0) * (if i % 2 == 0 then 1 else -1), q[2]) * 0.1 end
+			table.insert(kola, { w = w, h = h })
+		end
+		for i, q in profil do
+			local p = profil[i - 1]
+			if p and p[1] < gr and q[1] > gr then kolo(gr, mix(p[2], q[2], (gr - p[1]) / (q[1] - p[1])), 0.7) end
+			kolo(q[1], q[2])
+		end
+		for i = 2, #kola do
+			for j = 1, 8 do
+				local k = j % 8 + 1
+				b:czw(kola[i - 1].w[j], kola[i - 1].w[k], kola[i].w[k], kola[i].w[j], if kola[i].h <= gr then dol else gora)
+			end
+		end
+		local m = b:gotowe("wzor_czlonu", dom, { przezr = 1, cf = CF(0, -400, 0) })[1]
+		return m, m.Size
+	end
+	local SZPARY9 = { -128, -74, -31, 14, 52, 97, 151 } -- kąty szczelin, przez które na końcu idzie światło
+	function A.tarcza9(o)
+		o = o or {}
+		local s = setmetatable({ r = o.r or 8.8, luk = o.luk, p = {}, dom = folder(o.nazwa or "tarcza9", o.gdzie or postacie) }, Tarcza)
+		local g = A.lalka("dziewiatka", { nazwa = "wzor_ogona", gdzie = s.dom })
+		s.L = g.z.st.Ogon5b.Magnitude
+		local wz = {}
+		for i, c in g.z.cz do
+			local j = table.find({ "Ogon5a", "Ogon5b", "Ogon5c" }, c.kosc)
+			if j then table.insert(wz, { j = j, b = c.b, m = g.z.m[i] }) end
+		end
+		local fiol = {}
+		for w, q in WAR9 do
+			if q.b then -- ogony fioletowe
+				local t = {}
+				for j, x in { { { { -1.2, 0.9 }, { 3, 1.5 }, { 9, 2.1 }, { 17.4, 2.8 } }, 99, "2A1468" }, { { { -0.6, 2.55 }, { 3, 3.0 }, { 10, 3.7 }, { 17.2, 4.1 } }, 99, "4B25A8" }, { { { -0.6, 3.9 }, { 3, 4.2 }, { 7.5, 3.9 }, { 12, 2.7 }, { 15.2, 1.3 }, { 16.8, 0.12 } }, 8.4, "6A3BD8", q.b } } do
+					local m, b = czlonOgona(x[1], x[2], x[3], x[4] or x[3], s.dom)
+					t[j] = { j = j, m = m, b = b }
+				end
+				fiol[w] = t
+			end
+			for i = 1, q[1] do
+				local e = { w = w, i = i, z = 100 * w + i, m = {} }
+				local function czlon(v, j)
+					local m = v.m:Clone()
+					m.Name, m.Parent, m.Transparency = "BC_Tarcza", s.dom, 1
+					if j == 3 and not q.b then m.Color = HEX("FFD98A") end -- złote końcówki
+					table.insert(e.m, { m = m, j = j, b = v.b })
+				end
+				for _, v in if q.b then fiol[w] else wz do czlon(v, v.j) end
+				table.insert(s.p, e)
+			end
+		end
+		g:ustaw(CF(0, -400, 0), {}, { niewidoczna = true })
+		local function krag(r, gr, barwa, neon) return { r = r, m = A.klocek(V3(gr, 2 * r, 2 * r), barwa, { gdzie = s.dom, nazwa = "BC_Oko", walec = true, przezr = 1, neon = neon }) } end
+		s.oko = { krag(2.95, 0.30, "2C1160"), krag(2.6, 0.40, "FFB52E"), krag(1.8, 0.46, "FFD65A") } -- złote lisie oko: źrenicą jest sam Nine
+		s.sz, s.snop = {}, {}
+		for i in SZPARY9 do
+			s.sz[i] = A.klocek(V3(1, 1, 1), "FFF3C0", { gdzie = fx, nazwa = "BC_Szpara", neon = true, przezr = 1 })
+			s.snop[i] = A.klocek(V3(1, 1, 1), "FFD774", { gdzie = fx, nazwa = "BC_Snop", neon = true, przezr = 1 })
+		end
+		return s
+	end
+	function Tarcza:schowaj()
+		for _, e in self.p do for _, q in e.m do q.m.Transparency = 1 end end
+		for _, q in self.oko do q.m.Transparency = 1 end
+		for i in SZPARY9 do self.sz[i].Transparency, self.snop[i].Transparency = 1, 1 end
+	end
+	function Tarcza:ustaw(cf, f, o)
+		o = o or {}
+		local otw, ugi, drga, rysa, t, r = o.otw or 1, o.ugi or 0, o.drga or 0, o.rysa or 0, o.rozpad, self.r
+		if otw <= 0.01 then return self:schowaj() end
+		local ex, ey, n = cf.XVector, cf.YVector, cf.ZVector -- n: w głąb, od strzelca
+		for _, e in self.p do
+			local q = WAR9[e.w]
+			local u = clamp(otw * 1.6 - 0.2 * (4 - e.w), 0, 1.2) -- najpierw wewnętrzne, na końcu dziewięć wielkich
+			local kat, ds = wyjscie(min(u, 1), 1.7), max(0.12, sprez(min(u, 1), 1.35)) * (1 + 0.09 * (o.puls or 0))
+			local fi = (if q.luk then (e.i - (q[1] + 1) / 2) * (self.luk or if cf.Position.Y > 0.8 * r then 40 else q.luk) else (e.i - 1 + q[3]) / q[1] * 360 - 180) * kat + q[5] * 0.4 * (o.kreci or f) * kat
+			for _, s in SZPARY9 do local d = (fi - s + 180) % 360 - 180 if abs(d) < 9 then fi += (if d < 0 then -5 else 5) * rysa end end
+			fi = rad(fi + drga * 2.2 * sin(f * 2.3 + e.z * 1.7))
+			local d0, tau = ex * sin(fi) + ey * cos(fi), ex * cos(fi) - ey * sin(fi)
+			local widac = u > 0.02 and not (o.bez and d0:Dot(ex) * o.bez > 0.5) -- wycięte promienie od strony kamery, żeby było widać, kto za nimi stoi
+			local r0 = 0.9
+			local krok = (r * q[2] - r0) / 3 * ds
+			local P = cf.Position + d0 * r0 + n * q[4]
+			local sk, ob = 1, nil
+			if t and t > 0 then -- pękła: każdy ogon leci osobno i maleje
+				sk = 1 - clamp((t - 3) / (9 + 6 * los(e.z, 2)), 0, 1)
+				P += (d0 * (0.55 + 0.7 * los(e.z, 3)) + n * (0.9 * los(e.z, 4) - 0.55)) * t - Y * (0.012 * t * t)
+				ob = KAT(0.20 * t * (los(e.z, 5) - 0.5), 0.12 * t * (los(e.z, 6) - 0.5), 0.34 * t * (los(e.z, 7) - 0.5))
+				if sk <= 0.02 then widac = false end
+			end
+			local bs = 0
+			local C = CF(P)
+			for j = 1, 3 do
+				bs = rad(({ 5, 0, -7 })[j] + ugi * ({ 20, 46, 68 })[j] + drga * 6 * sin(f * 1.9 + e.z * 2.3 + j)) -- ugięte w tył coraz mocniej ku końcowi
+				local sw = rad((q.skr or 0) * (j - 0.7))
+				local dj, tj = d0 * cos(sw) + tau * sin(sw), tau * cos(sw) - d0 * sin(sw)
+				local d = dj * cos(bs) + n * sin(bs)
+				for _, k in e.m do
+					if k.j == j then
+						k.m.Transparency = if widac then 0 else 1
+						if widac then
+							k.m.Size = V3(k.b.X * q[6], k.b.Y * krok / self.L * 1.12, k.b.Z * q[6] * 0.7) * sk
+							local M = CFrame.fromMatrix(P, tj, d, tj:Cross(d))
+							k.m.CFrame = if ob then C * ob * C:ToObjectSpace(M) else M
+						end
+					end
+				end
+				P += d * krok
+			end
+		end
+		local ok = if t and t > 0 then 0 else clamp(otw * 2.2, 0, 1)
+		for i, q in self.oko do
+			q.m.Transparency = if ok > 0.02 then 0 else 1
+			if ok > 0.02 then
+				local w = q.r * sprez(ok, 1.2)
+				q.m.Size = V3(0.3 + 0.06 * i, 2 * w, 2 * w)
+				q.m.CFrame = CFrame.fromMatrix(cf.Position + n * (0.05 - 0.08 * i), n, ey, n:Cross(ey))
+			end
+		end
+		for i, s in SZPARY9 do -- światło przebija się między ogonami i idzie snopami na drugą stronę
+			local jest = rysa > 0.02 and not (t and t > 1)
+			self.sz[i].Transparency, self.snop[i].Transparency = if jest then 0 else 1, if jest then 0.25 else 1
+			if jest then
+				local fi = rad(s)
+				local d0 = ex * sin(fi) + ey * cos(fi)
+				local dl = r * (0.55 + 0.5 * los(i, 81)) * rysa
+				self.sz[i].Size = V3(0.34, dl, 0.7)
+				self.sz[i].CFrame = CFrame.fromMatrix(cf.Position + d0 * (0.7 + dl / 2) + n * 0.2, d0:Cross(n), d0, n)
+				local b = (d0 * (0.35 + 0.5 * los(i, 82)) + n).Unit
+				local l2 = 11 * rysa
+				local x = b:Cross(Y).Unit
+				self.snop[i].Size = V3(0.30, l2, 0.30)
+				self.snop[i].CFrame = CFrame.fromMatrix(cf.Position + d0 * 1.6 + b * l2 / 2, x, b, x:Cross(b))
+			end
+		end
+	end
+
+	---------------------------------------------------------------- KADR 0: od tyłu nasza ósemka, przed nią ogromne boisko i jeden lis z długim cieniem
+	do
+		local function st(x, z, skret) return CF(x, 0, z) * KAT(0, rad(skret or 0), 0) end
+		A.KADR0 = {
+			kam = CFrame.lookAt(V3(0, 8, 26), V3(0, 1.28, 0)), fov = 66,
+			tablica = CF(0, 21, -47) * KAT(0, pi, 0), -- S:przesun("tablica", A.KADR0.tablica): w tym kadrze wisi niżej, przed trybuną
+			miejsca = { pisklak = st(-0.1, 10, 0), kotek = st(2.6, 8, 4), golab = st(-2.3, 7.6, -6), mama = st(-4.0, 6.4, -6), urzednik = st(5.3, 6.2, 5), tata = st(-5.3, 3.2, -6), goryl = st(-8.3, 0.2, -10), pajeczyca = st(7.8, -1.6, 12), lis = CF(0.1, 0, -12) * KAT(0, pi, 0) },
+			pozy = {
+				goryl = { Klatka = { 2, 0, 0 } },
+				lis = { bio = { 0, 0, 0, 0, 0, 3 }, RekaL1 = { 0, 0, -10 }, RekaP1 = { 0, 0, 10 } },
+			},
+		}
+	end
+end

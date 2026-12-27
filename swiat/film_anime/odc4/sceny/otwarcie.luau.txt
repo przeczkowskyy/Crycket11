@@ -1,0 +1,146 @@
+-- Odcinek 4, scena „otwarcie”: ogromne boisko i jeden lis. „Just one guy?” – i zza jego ogonów wychodzi ośmiu takich samych.
+-- Czas tylko z UJECIA, ZD i GLOS. Klatka 0 to A.KADR0 (ten sam kadr co na końcu filmu, cien4 3).
+local S = A.mecz({})
+local g01, g02, g03, g04 = GLOS.g01, GLOS.g02, GLOS.g03, GLOS.g04
+local AK1, AK2, AK3, AK4 = A.akcenty("g01"), A.akcenty("g02"), A.akcenty("g03"), A.akcenty("g04")
+local K0 = A.KADR0
+local n = A.nasi()
+local nine = A.rola(A.lalka("dziewiatka"), "dziewiatka", { ziarno = 4 })
+local K = A.kopie(8)
+local kacz = A.rola(A.lalka("komentator"), "komentator", { ziarno = 2 })
+local SED = A.sedzia({})
+local sed = A.rola(SED, "sedzia", { ziarno = 8 })
+
+local function lisem(cf, f, d, poza, o)
+	local q = table.clone(poza)
+	A.ogony(q, { otwarcie = o.og, f = d, tyl = o.tyl })
+	return nine:graj(cf, f, q, o)
+end
+local function reka(rola, cf, v, lok) local q = rola:pkt(cf, v) return { q.X, q.Y, q.Z, lok and lok[1], lok and lok[2], lok and lok[3] } end
+local LIS = K0.miejsca.lis
+
+---------------------------------------------------------------- 1. KADR 0: „Wait… just one guy?”
+local WZR = max(AK1[2] + 5, g01.do_ - 8) -- wzruszenie ramion goryla
+local function ujecie1(f, d, x)
+	if x == 0 then A.slonceZa(f, K0.kam, -1, 19) S:przesun("tablica", K0.tablica) nine:schowaj() kacz:schowaj() end
+	S:ustaw(f, { doping = 0.35 })
+	S.T:ustaw(f, "0:0")
+	A.widz = K0.kam.Position
+	local M = K0.miejsca
+	local przod = V3(LIS.X, 4.6, LIS.Z)
+	n.pisklak:graj(M.pisklak, f, {}, { patrz = { { 0, przod, "odrazu" }, { g01.od - 3, n.kotek, "szybko" }, { g01.do_ + 1, przod, "szybko" } }, mina = "zwykla" })
+	n.szal(d, V3(-7, 0, 3))
+	n.kotek:graj(M.kotek, f, {}, { patrz = { { 0, przod, "odrazu" }, { AK1[2] + 4, n.pisklak, "wolno" } } })
+	local w = gladko(WZR, WZR + 6, d) - 0.35 * gladko(WZR + 9, WZR + 16, d)
+	local P = K0.pozy.goryl
+	n.goryl:graj(M.goryl, f, A.dodaj(A.miedzy(P, { Klatka = { 6, 0, 0 }, rP = { 3.9, 4.5, -1.1, 1, -0.7, 0.3 }, rL = { -3.9, 4.5, -1.1, -1, -0.7, 0.3 }, dP = { 95, 0, 60 }, dL = { 95, 0, -60 } }, w), { Glowa = { 0, 0, 12 * w } }), { patrz = { { 0, przod, "odrazu" }, { WZR, V3(-1, 3.5, 8), "wolno" } }, mina = "zwykla" })
+	n.pajeczyca:graj(M.pajeczyca, f, {}, { patrz = { { 0, przod, "odrazu" } } })
+	n.tata:graj(M.tata, f, {}, { patrz = { { 0, przod, "odrazu" } } })
+	n.urzednik:graj(M.urzednik, f, {}, { patrz = { { 0, przod, "odrazu" } } })
+	n.mama:graj(M.mama, f, {}, { patrz = { { 0, przod, "odrazu" }, { WZR, n.tata } } })
+	n.golab:graj(M.golab, f, {}, { patrz = { { 0, przod, "odrazu" }, { AK1[2] + 6, n.goryl } } })
+	lisem(LIS, f, d, K0.pozy.lis, { og = 0.1, tyl = 60, patrz = { { 0, "widz" } }, mina = "zwykla" })
+	return K0.kam * CF(0, 0, -0.012 * x), K0.fov
+end
+
+---------------------------------------------------------------- 2. „Count again.”: klucz dziewięciu lisów
+local KO = ZD.kopie
+local KR = if UJECIA[3] - KO >= 42 then 3 else 2 -- co tyle klatek wychodzi następny; w krótkim ujęciu szybciej
+local RAZEM = KO + 7 * KR + 6 -- wszyscy naraz krzyżują łapy
+local STOI = { bio = { 0, 0, 0, 0, 0, 2.5 }, RekaL1 = { 4, 0, -9 }, RekaP1 = { 4, 0, 9 }, RekaL2 = { 14 }, RekaP2 = { 14 }, NogaL1 = { 0, 0, -5 }, NogaP1 = { 0, 0, 5 } }
+local SKRZ = { bio = { 0, 0, 0, 3, 0, 0 }, RekaL1 = { 34, 0, 16 }, RekaP1 = { 40, 0, -16 }, RekaL2 = { 62, 0, 74 }, RekaP2 = { 56, 0, -74 }, NogaL1 = { 0, 0, -9 }, NogaP1 = { 0, 0, 9 } }
+local TARCZA = A.klocek(V3(17, 17, 17), "FFF3C4", { nazwa = "BC_Slonce", neon = true, kula = true, przezr = 1 })
+local function ujecie2(f, d, x)
+	if x == 0 then n.schowaj() S:przesun("tablica", CF(0, -300, 0)) A.slonce(f, V3(0.10, -0.52, 0.85)) end
+	S:ustaw(f, { doping = 0.35 })
+	local r = gladko(KO - 2, KO + 19, f)
+	local kam, fov = CFrame.lookAt(LIS.Position + V3(mix(0.9, 0, r), mix(0.45, 1.0, r), mix(6.6, 17.5, r)), LIS.Position + V3(0, mix(4.0, 3.4, r), 0)), mix(54, 50, r)
+	kam = A.trzes(kam, f, { { KO, 0.10, 3 }, { RAZEM, 0.16, 4 } })
+	A.widz = kam.Position
+	TARCZA.Transparency = 0
+	TARCZA.CFrame = CF(kam.Position + (LIS * V3(0, 5.3, 0) - V3(LIS.X + 0.9, 0.45, LIS.Z + 6.6)).Unit * 100)
+	local sk = gladko(RAZEM - 1, RAZEM + 4, d)
+	local bum = bije(d, KO, 5)
+	local og = mix(0.06 + 0.05 * sin(d * 0.1), 1, sprez(udzial(KO - 1, KO + 7, d), 1.5)) * (1 - 0.6 * gladko(KO + 8, RAZEM, d))
+	lisem(LIS, f, d, A.dodaj(A.miedzy(STOI, SKRZ, sk), { bio = { 0, -0.12 * bum, 0, 5 * bum } }), { og = og, tyl = mix(52, 26, gladko(KO - 1, KO + 7, d)), patrz = { { 0, "widz" } }, mina = if d >= KO - 3 and d < KO + 6 then "zwykla" else "pol", niemruga = true })
+	for i = 1, 8 do
+		K:wyjdz(i, d, KO + KR * (i - 1), LIS * CF(0, 0, 0.9), LIS * A.klucz(i), A.miedzy(STOI, SKRZ, sk), { czas = 6, og = 0.4, tyl = 26, patrz = { { 0, "widz" } }, mina = "zwykla" })
+	end
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. „N-nine?!”: palców nie starcza
+local LISY = V3(0.4, 4.4, -10)
+local PG, PD = { bio = { 0, 0, 0, -10 }, Klatka = { -10 } }, { bio = { 0, 0, 0, -9 } }
+local MG = n.goryl:przystaw(CF(-2.2, 0, 11) * KAT(0, rad(-6), 0), PG, V3(-2.2, 8.5, 9.0))
+local MD = n.pajeczyca:przystaw(CF(2.8, 0, 11.5) * KAT(0, rad(8), 0), PD, V3(2.3, 8.3, 9.5))
+local function ujecie3(f, d, x)
+	if x == 0 then K:schowaj() nine:schowaj() TARCZA.Transparency = 1 A.slonce(f, V3(-0.38, -0.62, 0.68)) end
+	S:ustaw(f, { doping = 0.3 })
+	local od = UJECIA[3]
+	local kam = CFrame.lookAt(V3(0.2, 1.2, mix(-4, -3.3, udzial(od, UJECIA[4], f))), V3(0.2, 4.5, 9.2))
+	A.widz = kam.Position
+	-- prawa rękawica goryla obok twarzy, palce rozkładają się po kolei; potem brakuje i z lewej strony kadru wsuwają się ręce damy
+	local ile = udzial(od + 1, od + 11, d)
+	local BR = max(od + 10, AK3[2] - 6)
+	local wej = sprez(udzial(BR, BR + 6, d), 1.3)
+	local szok = d >= AK3[2] - 1
+	local dl = V3(0.15, 7.9 + 0.12 * bije(d, AK3[2], 4), 8.0)
+	n.goryl:graj(MG, f, { bio = PG.bio, Klatka = PG.Klatka, rP = reka(n.goryl, MG, dl, { 1, -0.9, 0.2 }), dP = { 172, 0, 6 }, PalceP = { -80 * (1 - gladko(0.15, 0.8, ile)) }, PalecP = { -80 * (1 - gladko(0, 0.35, ile)) }, KciukP = { -50 * (1 - gladko(0.7, 1, ile)) } },
+		{ patrz = { { 0, dl + V3(0, 0.6, 0), "odrazu" }, { AK3[2] - 3, LISY, "szybko" } }, mina = if szok then "szok" else "zwykla", niemruga = true })
+	local pd = { bio = PD.bio }
+	for i, q in { { "L1", 1.35, 9.2, 7.6 }, { "L2", 1.45, 6.9, 7.4 } } do
+		local c = n.pajeczyca:pkt(MD, V3(q[2] + 4.5 * (1 - wej), q[3], q[4]))
+		pd["r" .. q[1]], pd["d" .. q[1]] = { c.X, c.Y, c.Z, -1, -0.6, 0.3 }, { 0, 1, 0.1, 0, 0, -1 }
+	end
+	n.pajeczyca:graj(MD, f, pd, { patrz = { { 0, n.goryl, "odrazu" }, { AK3[2] - 2, LISY, "szybko" } }, mina = if szok then "szok" else "zwykla" })
+	local licz = { { 0, function(k) local c = floor((k - od) / 3) return V3(-3 + (c % 5) * 1.6, 5, -10) end, "odrazu" } } -- pozostali liczą lisy: głowy skaczą od jednego do drugiego
+	n.pisklak:graj(CF(0.35, 0, 1.6), f, { Szczeka = { -14 } }, { patrz = licz, mina = "szok" })
+	n.szal(d, V3(5, 0, 2))
+	n.kotek:graj(CF(1.75, 0, 7.5), f, {}, { patrz = { { 0, LISY, "odrazu" } } })
+	n.golab:graj(CF(-1.2, 0, 5.0), f, {}, { patrz = licz, mina = "szok" })
+	n.urzednik:graj(CF(-2.7, 0, 7.2), f, {}, { patrz = { { 0, LISY, "odrazu" } } })
+	n.mama:graj(CF(0.05, 0, 7.0), f, {}, { patrz = licz })
+	n.tata:graj(CF(3.4, 0, 8.6), f, {}, { patrz = licz })
+	return kam, 60
+end
+
+---------------------------------------------------------------- 4. BUDKA: kaczor prawie wchodzi w mikrofon, pod nim cały stadion i dziewięć lisów
+local BU = S.M.budka
+local PIORA = A.bryzg({ f0 = AK4[3], ile = 16, p = BU * V3(0, 2.4, -0.4), r = 0.6, v = V3(0, 5, 0), roz = 6, g = 9, bok = { 0.12, 0.26 }, barwy = { "FFE27A", "FFF2C8", "FFFFFF" }, zycie = { 22, 34 }, opor = 0.5, ziarno = 9 })
+local function ujecie4(f, d, x)
+	if x == 0 then n.schowaj() S:przesun("tablica", nil) S:przesun("mikrofon", BU * CF(-1.75, 2.3, -1.7) * KAT(0, rad(-35), 0)) A.slonce(f, V3(-0.62, -0.62, -0.48)) A.lampa(f, "budka", BU * V3(-2.5, 4.6, -4), "FFF4C8", 1.2, 14) end
+	S:ustaw(f, { doping = 0.8 })
+	S.T:ustaw(f, "0:0")
+	local pcha = 0.30 * gladko(AK4[2] - 6, AK4[2], f) + 0.70 * gladko(AK4[3] - 5, AK4[3] + 1, f)
+	local kam = CFrame.lookAt(BU * V3(-3.6, 4.4, 1.9), BU * V3(-0.95, 2.6, -2.1))
+	kam = A.trzes(kam, f, { { AK4[1], 0.05, 4 }, { AK4[2], 0.06, 4 }, { AK4[3], 0.16, 7 } })
+	A.widz = kam.Position
+	kacz:graj(BU * CF(-0.45, 0, -0.55 - 0.35 * pcha), f, { bio = { 0, 0, 0, -8 - 14 * pcha } }, { patrz = { { 0, BU * V3(-2.2, 2.2, -4), "odrazu" }, { AK4[2] - 5, BU * V3(-3, 2.9, -1.6), "szybko" } }, mina = "krzyk", profil = 62 })
+	PIORA:ustaw(f)
+	for i = 0, 8 do
+		local M = CF(6, 0, -22) * KAT(0, rad(-90), 0) * (if i == 0 then CF() else A.klucz(i, { bok = 2.4, wglab = 1.6 }))
+		if i == 0 then lisem(M, f, d, SKRZ, { og = 0.4, tyl = 26 }) else K:graj(i, M, d, SKRZ, { og = 0.4, tyl = 26 }) end
+	end
+	return kam, 52
+end
+
+---------------------------------------------------------------- 5. SĘDZIA: gwiżdże tak, jakby wzdychał
+local MS = CF(0, 0, 0) * KAT(0, pi, 0)
+local function ujecie5(f, d, x)
+	if x == 0 then kacz:schowaj() nine:schowaj() K:schowaj() PIORA:ustaw(-1) A.gwizdek(SED, true) A.slonceZa(f, CFrame.lookAt(V3(0, 3.7, 9.4), V3(0, 3.3, 0)), -1) end
+	S:ustaw(f, { doping = 0.5 })
+	local w = bije(d, ZD.gwizdek + 2, 7)
+	local kam = CFrame.lookAt(V3(0, 3.7, 9.4), V3(0, 3.3, 0))
+	A.widz = kam.Position
+	sed:graj(MS, f, { tul = { -7 * w }, glowa = { 5 * w }, siP = { 0.3, 2.95, -1.75, 1 } }, { patrz = { { 0, "widz" } }, oczy = "przymkniete", powieki = 0.5, brwi = "spokojne", usta = "ciche", niemruga = true, zgniot = { 1, 1 - 0.03 * w } })
+	return kam, 46
+end
+
+A.film(function(f, d, u, x)
+	if u == 1 then return ujecie1(f, d, x)
+	elseif u == 2 then return ujecie2(f, d, x)
+	elseif u == 3 then return ujecie3(f, d, x)
+	elseif u == 4 then return ujecie4(f, d, x) end
+	return ujecie5(f, d, x)
+end)

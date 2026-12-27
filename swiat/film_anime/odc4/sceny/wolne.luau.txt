@@ -1,0 +1,202 @@
+-- WOLNE (odc. 4): 1 środek boiska, przestaje padać: Nine siedzi po turecku, osiem takich samych kopii za nim pęka jedna po drugiej jak bańki (od najdalszej), odsłania się biała ławka z jedenastoma koszulkami; z prawej dochodzi
+-- kotek z pomarańczową piłką i siada o łapę dalej, patrzą przed siebie; „with two”: szturcha piłkę, toczy się równo jeden krok do lisa; 2 od śniegu: wielka czerwona 9 na dwóch małych stopach, za nią ślad; 3 Nine z bliska: mrugnięcie,
+-- aksamit znika, uszy w dół; 4 mały wychyla się zza koszulki, kręci głową, uśmiech, daleko za nim reszta; 5 ogon zabiera koszulkę i przykłada ją do lisa; lis patrzy na ogon, ogon udaje, że nic; Lady Eight z założonymi rękami, na jej dłoni stoi trener; powoli
+-- odwraca do niej głowę; a ogony merdają.
+-- M: układ ujęcia. Środek boiska, −Z w stronę widza (ujęcia 1, 3, 5), za plecami dokładnie biała ławka. Od widza: +X to lewa strona kadru; w ujęciach 2 i 4 (oczami lisa) +X to prawa.
+local S = A.sbMecz({ snieg = true, pora = "po_meczu" })
+local D = A.sbDruzyna()
+local maly, kot, gor, dama, tata, mama, gol, urz = D.r.pisklak, D.r.kotek, D.r.goryl, D.r.pajeczyca, D.r.tata, D.r.mama, D.r.golab, D.r.urzednik
+local U = UJECIA
+local g38, g39, g40, g41, g42, g43, g44 = GLOS.g38, GLOS.g39, GLOS.g40, GLOS.g41, GLOS.g42, GLOS.g43, GLOS.g44
+local NG = A.lalka("dziewiatka")
+local nine = A.rola(NG, "dziewiatka", { ziarno = 8 })
+local K = A.kopie(8)
+local PIL = A.pilkaZimowa({})
+local KOSZ = A.lalka("koszulka_9_rzecz")
+local DALEKO, R = CF(900, -400, 900), A.RP or 0.9
+local M = CFrame.lookAt(V3(0, 0, 0), V3(27, 0, 10))
+local function m(x, y, z) return M * V3(x, y, z) end
+local NCF = M * CF(1.7, 0, 0) -- lis
+local KCF = M * CF(-1.75, 0, 0) -- kotek, o łapę dalej
+local TUREK = A.sbTurek(NG, { pochyl = 10 })
+
+---------------------------------------------------------------- ŚLADY: do lisa prowadzi jeden trop, kopie nie mają żadnego
+local function trop(n, skad, dokad, roz, krok, sz)
+	local w = {}
+	local v = (dokad - skad).Unit
+	for i = 0, n - 1 do
+		local b = if i % 2 == 0 then -1 else 1
+		local p = dokad - v * (krok * (i + 0.6))
+		w[i + 1] = A.klocek(V3(sz, 0.03, sz * 1.5), "B4C8F0", { gdzie = tlo, nazwa = "Slad", cf = CFrame.lookAlong(p, v) * CF(b * roz, 0.02, 0) })
+	end
+	return w
+end
+trop(12, m(9, 0, 22), m(1.7, 0, 0.9), 0.34, 1.7, 0.42)
+local TROPK = trop(6, m(-9, 0, 0.6), m(-2.2, 0, 0.6), 0.42, 1.25, 0.6)
+-- bruzda po koszulce ciągniętej przez całe boisko: łuk z głębi do małego
+local BR = {}
+do
+	local p0
+	for i = 0, 9 do
+		local t = i / 9
+		local p = m(1.7 + 4.2 * sin(t * 2.9), 0, -8.4 - 25 * t)
+		if p0 then BR[i] = { A.C4.bruzda(1.7, "BFD0F6"), p0, p } BR[i + 20] = { A.C4.bruzda(0.5, "93ABE4"), p0, p } end
+		p0 = p
+	end
+end
+
+---------------------------------------------------------------- KOSZULKA jak materiał: fala w dół, rękawki osobno
+local function material(fala, kierunek_, rek, tyl)
+	local a = fala or 0
+	return { KoszulkaB = { (kierunek_ or 0) + 5 * sin(a) }, KoszulkaC = { (kierunek_ or 0) + 7 * sin(a - 0.8) }, KoszulkaD = { (kierunek_ or 0) + (tyl or 0) + 9 * sin(a - 1.6) }, RekL = { 0, 0, -(rek or 10) }, RekP = { 0, 0, rek or 10 } }
+end
+
+---------------------------------------------------------------- 1. JEDEN LIS I KTOŚ OBOK
+local OST = ZD.znikaja + 35 -- pęka ostatnia kopia
+local PCH = (A.przerwa("g39")) -- szturchnięcie piłki w przerwie „…z kimś”
+local IDZ, STAN = ZD.znikaja + 4, g38.od - 10 -- kotek wchodzi, staje
+local DR = 6.6
+local function ujecie1(f, d, x)
+	local kam, fov = A.kam({ { 0, m(1.7, 7.6, -20), m(1.7, 1.2, 0), 43 }, { 18, m(1.7, 7.6, -19.7), m(1.7, 1.2, 0), 43 }, { g38.od + 6, m(-0.15, 7.2, -18.4), m(-0.15, 1.2, 0), 43 }, { U[2], m(-0.15, 7.0, -17.4), m(-0.15, 1.25, 0), 43 } }, f)
+	A.widz = kam.Position
+	S:pada(f, kam, 0.5 * (1 - gladko(20, 80, f)))
+	-- kopie: ta sama poza, ten sam oddech; pękają od najdalszej
+	for i = 1, 8 do
+		local kiedy = ZD.znikaja + 5 * (8 - i)
+		local cf = NCF * A.klucz(i, { bok = 1.95, wglab = 1.9 })
+		local p = A.sbRozlozone(table.clone(TUREK), d, {})
+		K:peka(i, f, kiedy, if f < kiedy then cf else cf * CF(0, -1.3, 0), p, { og = 0.02, patrz = { { 0, cf * V3(0.3, 1.2, -7), "odrazu" } }, mina = "zwykla", dym = 0.85 })
+	end
+	-- kotek z piłką przy nodze
+	local e = udzial(IDZ, STAN, d)
+	local dr = DR * wyjscie(e, 1.25)
+	local sd = gladko(STAN - 1, STAN + 8, d)
+	local ob = gladko(STAN - 5, STAN + 4, d)
+	local kcf = M * CF(mix(-1.95 - DR + dr, -1.75, sd), 0, mix(0.5, 0, sd)) * KAT(0, mix(-pi / 2, 0, ob), 0)
+	local sz = A.os({ { -99, { siP = { 0.80, 1.18, -1.02, 1 } } }, { PCH - 9, { siP = { 0.55, 1.05, -1.50, 1 } }, 6 }, { PCH - 1, { siP = { 1.25, 1.00, -1.62, 1 } }, 3, "szybko" }, { PCH + 10, { siP = { 0.80, 1.18, -1.02, 1 } }, 10 } }, d)
+	local siad = A.pelna(A.seSiadK({}))
+	siad.siP = sz.siP
+	local kp = A.miedzy(A.pelna({}), siad, sd)
+	local PRZED = m(-1.6, 2.4, -14)
+	local P1 = m(-0.75 - DR, R, -1.75)
+	local kula = A.toczy(P1, M.RightVector, DR * wyjscie(udzial(IDZ - 2, STAN + 2, f), 1.35) + A.krok(f - PCH))
+	PIL:ustaw(kula, R)
+	D:graj("kotek", kcf, f, kp, { idzie = if sd <= 0 then dr else nil, patrz = { { 0, nine, "odrazu" }, { STAN - 6, PRZED }, { g38.do_ - 6, nine, "oczy" }, { g39.od - 2, PRZED, "oczy" }, { PCH - 8, m(-0.5, 0.9, -2), "oczy" }, { PCH + 14, PRZED } }, usta = "ciche", brwi = "spokojne", mina = if d > PCH + 6 then "usmieszek" else nil })
+	for i, q in TROPK do q.Transparency = if dr > DR - 1.25 * (i - 0.4) then 0 else 1 end
+	-- Nine: patrzy w śnieg; gdy pęka ostatnia, same oczy w bok, uszy w dół
+	local WSN = NCF * V3(0.3, 1.2, -7)
+	local uszy = gladko(OST + 1, OST + 7, d) * (1 - 0.7 * gladko(PCH + 14, PCH + 24, d))
+	local p = A.sbRozlozone(table.clone(TUREK), d, { x = 0.10 * gladko(PCH + 12, PCH + 26, d) })
+	p.UszL, p.UszP = { 0, 0, 26 * uszy }, { 0, 0, -26 * uszy }
+	local ak = A.akcenty("g38")
+	nine:graj(NCF, f, p, { patrz = { { 0, WSN, "odrazu" }, { OST + 1, NCF * V3(-3, 2.2, 0.5), "oczy" }, { OST + 9, WSN, "wolno" }, { (ak[2] or g38.do_ - 16) - 3, kot, "oczy" }, { g38.do_ + 5, WSN }, { PCH + 9, function() return kula.Position end } }, mina = if d > PCH + 16 then "lagodna" else "zwykla" })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2. CZERWONA 9 NA DWÓCH STOPACH
+local MZ = -8.2
+local function ujecie2(f, d, x)
+	local kam, fov = A.kam({ { U[2], m(1.75, 1.7, -0.6), m(1.75, 0.78, -8), 50 }, { U[3], m(1.75, 1.7, -0.9), m(1.75, 0.82, -8), 50 } }, f, "rowno")
+	A.widz = kam.Position
+	for _, q in BR do q[1](q[2], q[3]) end
+	local ST = g40.od - 3
+	local e = udzial(U[2] - 4, ST, d)
+	local dr = 2.4 * e
+	local cf = M * CF(1.7, 0, MZ - 2.4 + dr) * KAT(0, pi, 0)
+	local krok = sin(2 * pi * dr / 1.5) * (1 - gladko(ST - 3, ST, d))
+	local s = A.sila("g40", d)
+	local hopk = 0
+	for _, a in A.akcenty("g40") do hopk = max(hopk, bije(d, a, 5)) end
+	D:graj("pisklak", cf * CF(0, 0.10 * hopk, 0), f, { SkrzL1 = { 0, 0, -158 }, SkrzP1 = { 0, 0, 158 }, NogaP = { 0, 0, 0, 0, 0.05 * hopk } }, { idzie = if e < 1 then dr else nil, cicho = true, patrz = { { 0, "przod", "odrazu" } }, mina = "radosc" })
+	local osiada = sprez(udzial(ST - 1, ST + 6, d), 1.3)
+	KOSZ:ustaw(cf * CF(0, 3.02 + 0.20 * osiada + 0.10 * abs(krok) + 0.16 * hopk, -0.88) * KAT(rad(-3), 0, rad(4.5 * krok + 1.2 * sin(d * 0.13))), material(d * 0.24, 1.5 * (1 - osiada), 14 + 34 * hopk + 16 * s, 0))
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. AKSAMIT ZNIKA
+local function ujecie3(f, d, x)
+	local kam, fov = A.kam({ { U[3], m(1.60, 3.0, -14.5), m(1.7, 2.32, 0), 17.5 }, { U[4], m(1.62, 3.0, -13.2), m(1.7, 2.42, 0), 17.5 } }, f, "rowno")
+	A.widz = kam.Position
+	local pa, pb = A.przerwa("g41")
+	local zm = pa + 1 -- mrugnięcie i nie ma już pana świata
+	local ot = gladko(U[3] + 2, U[3] + 8, d)
+	local op = gladko(zm, zm + 9, d)
+	local p = A.sbRozlozone(table.clone(TUREK), d, {})
+	p.UszL, p.UszP = { 0, 0, -6 * ot + 40 * op }, { 0, 0, 6 * ot - 40 * op }
+	p.Korona = { 4 * op, 0, 9 * op, 0, -0.10 * op, 0 }
+	p.Klatka = { p.Klatka[1] + 5 * ot - 4 * op, 0, 0 }
+	nine:graj(NCF, f, p, { patrz = { { 0, m(1.7, 2.0, -8), "odrazu" }, { zm, m(1.7, 1.4, -8), "wolno" }, { g41.do_ - 12, m(1.7, 2.2, -8), "oczy" } }, mina = if d < zm then "zdziwiona" else "wzruszona", mrug = if d >= zm - 2 and d < zm + 2 then 1 else nil, wzrok = true })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 4. NAJGŁUPSZE PYTANIE ŚWIATA
+local function ujecie4(f, d, x)
+	local kam, fov = A.kam({ { U[4], m(2.25, 2.05, -1.6), m(2.25, 1.22, -8), 43 }, { U[5], m(2.3, 2.05, -2.2), m(2.3, 1.28, -8), 43 } }, f, "rowno")
+	A.widz = kam.Position
+	for _, q in BR do q[1](q[2], q[3]) end
+	local wy = sprez(udzial(U[4] + 1, U[4] + 8, d), 1.3)
+	local hopk = 0
+	for _, a in A.akcenty("g42") do hopk = max(hopk, bije(d, a, 5)) end
+	-- głowa wychyla się zza koszulki w prawo, koszulka zjeżdża w lewo
+	local cf = M * CF(1.7 + 0.80 * wy, 0, MZ) * KAT(0, pi, 0)
+	D:graj("pisklak", cf, f, { bio = { 0, 0, 0, 0, 0, 9 * wy }, SkrzP1 = { 0, 0, 20 }, SkrzL1 = { 0, 0, -96 } }, { patrz = { { 0, m(1.7, 2.9, 0), "odrazu" } }, reakcje = { { g42.od - 7, "nie", 1.25 } }, mina = if d > (A.akcenty("g42")[2] or g42.od + 24) then "radosc" else "wesola" })
+	D:szalik(d, M.RightVector * 2 - Y * 2)
+	KOSZ:ustaw(M * CF(1.7 - 0.85 * wy, mix(3.06, 2.62, wy) + 0.10 * hopk, MZ + 0.55) * KAT(0, pi, 0) * KAT(rad(-3), rad(-10 * wy), rad(-9 * wy)), material(d * 0.22, 2, 12 + 22 * hopk, 0))
+	return kam, fov
+end
+
+---------------------------------------------------------------- 5. „THE TAIL DID IT.”
+local NR = 8 -- ten ogon
+local TUREK5 = A.sbTurek(NG, { pochyl = -2, tyl = 0.42 }) -- dłonie cofnięte, bo przed nimi wisi koszulka
+local PCF5 = M * CF(3.85, -1.2, 4.2) * KAT(0, rad(-8), 0)
+local function ujecie5(f, d, x)
+	local kam, fov = A.kam({ { U[5], m(2.7, 3.6, -17.5), m(2.7, 1.56, 0), 46 }, { N, m(2.7, 3.6, -16.8), m(2.7, 1.62, 0), 46 } }, f, "rowno")
+	A.widz = kam.Position
+	local t0 = ZD.ogon9
+	local e = gladko(t0 + 1, t0 + 12, d)
+	local pa, pb = A.przerwa("g43")
+	local ak = A.akcenty("g44")
+	-- koszulka: od małego łukiem na pierś lisa; ogon ją poprawia, gdy myśli, że nikt nie patrzy
+	local skad, na = m(4.10, 2.60, -1.3), NCF * V3(0, 2.02, -1.10)
+	local popr = hop(d, g43.do_ + 4, g43.do_ + 12) + 0.7 * hop(d, g43.do_ + 13, g43.do_ + 20)
+	local srodek = skad:Lerp(na, e) + Y * (0.15 * 4 * e * (1 - e) + 0.16 * popr)
+	local merda = gladko(ak[1] or g44.od + 4, (ak[1] or g44.od + 4) + 14, d)
+	local p = A.sbRozlozone(table.clone(TUREK5), d, { x = 0.5 * merda, merda = merda })
+	local pod = gladko(U[5] + 2, U[5] + 8, d)
+	p.UszL, p.UszP = { 0, 0, 18 * (1 - pod) - 4 * pod }, { 0, 0, -18 * (1 - pod) + 4 * pod }
+	local OGON = NCF * V3(2.9, 4.1, -2.7) -- cele o 2 wyżej, niż widać: wzrok liczy się ze stojącej głowy, a on siedzi
+	local q, w = nine:poza(NCF, f, p, { patrz = { { 0, m(3.6, 3.9, -3), "odrazu" }, { t0 + 5, NCF * V3(0.3, 3.1, -3.4), "szybko" }, { g43.od - 1, OGON, "szybko" }, { pb, NCF * V3(-3.2, 3.7, -4.4) } }, profil = 50,
+		mina = if d < g43.od then "zdziwiona" elseif d < pb + 3 then "pol" else "wstyd_lewo", mrug = if abs(d - pb - 2) <= 1 then 1 else nil })
+	local czub
+	q, czub = A.ogon(NG, NCF, q, NR, srodek + M.RightVector * 0.68 + Y * 0.08 + M.LookVector * 0.10, { u = 1, luk = V3(0.75, 1, -0.05) })
+	NG:ustaw(NCF, q, w)
+	nine.cf, nine.byl = NCF, true
+	local lezy = gladko(t0 + 8, t0 + 16, d)
+	KOSZ:ustaw(CF(srodek) * M.Rotation * KAT(rad(mix(-14 * sin(pi * e), 4, lezy)), 0, rad(9 * (1 - e) * sin(d * 0.5))), { KoszulkaB = { mix(-16 * sin(pi * e), 6, lezy) }, KoszulkaC = { mix(-20 * sin(pi * e), 50, lezy) }, KoszulkaD = { mix(-22 * sin(pi * e), 26, lezy) }, RekL = { 0, 0, -12 }, RekP = { 0, 0, 12 } }, { skala = 0.84 })
+	-- mały: skrzydła jeszcze w górze, a w nich nic
+	local puste = 1 - gladko(t0 + 12, t0 + 20, d)
+	D:graj("pisklak", CFrame.lookAt(m(4.30, 0, -1.4), m(1.9, 0, -1.2)), f, { SkrzL1 = { 0, 0, -6 - 146 * puste }, SkrzP1 = { 0, 0, 6 + 146 * puste } }, { patrz = { { 0, function() return srodek end, "odrazu" }, { g43.od + 6, nine } }, profil = 64, mina = if d < g43.do_ + 4 then "wesola" else "radosc", cicho = true })
+	D:szalik(d, M.RightVector * 2 - Y * 2)
+	-- Lady Eight (przysiadła w śniegu, żeby zmieścić się nad napisem): założone ręce, a na jednej z dolnych stoi trener; odwraca tylko głowę, skokami, w jej stronę
+	local po = A.sbSkrzyz({ bio = { 0, 0, 0, -4, 0, 0 } }, 4.35)
+	A.seStoi(po, 1) A.seStoi(po, -1)
+	A.C.reka(po, "L2", { -3.45, 4.85, -0.9 }, { -1, -0.8, 0.2 }, { -0.3, 0.05, -1 }, { 0, 1, 0 }, 0)
+	D:graj("pajeczyca", PCF5, f, po, { patrz = { { 0, NCF * V3(0, 5.0, -2.5), "odrazu" }, { g44.od - 4, m(2.4, 5.0, -14) } }, profil = 30, mina = if d < g44.od - 3 then "zwykla" elseif d < (ak[2] or g44.od + 14) then "hmph" else "dama" })
+	local GP = PCF5 * CF(-3.45 * A.C.SK.pajeczyca, 4.85 * A.C.SK.pajeczyca + 0.42, -1.25 * A.C.SK.pajeczyca)
+	D:graj("golab", CF(GP.Position) * M.Rotation * KAT(0, rad(6), 0), f, {}, { patrz = { { 0, m(2.2, 4.2, -14), "odrazu" }, { g43.od + 10, NCF * V3(0, 2.2, -0.5) }, { (ak[2] or g44.od + 16) + 2, m(3.85, 5.0, 1.7), "wolno" } }, mina = "zwykla", cicho = true })
+	return kam, fov
+end
+
+A.film(function(f, d, u, x)
+	if x == 0 then
+		D:schowaj() D.sz:odnowa() D.l.kotek:cialem() nine:schowaj() K:schowaj() KOSZ:ustaw(DALEKO, {}, { niewidoczna = true }) PIL:ustaw(DALEKO, 0)
+		for _, q in BR do q[1]() end
+	end
+	S:ustaw(f, { doping = 0.04, lampy = 1 })
+	S.T:ustaw(f, "2:1", { zlota = 1 })
+	local kam, fov
+	if u == 1 then kam, fov = ujecie1(f, d, x) elseif u == 2 then kam, fov = ujecie2(f, d, x) elseif u == 3 then kam, fov = ujecie3(f, d, x) elseif u == 4 then kam, fov = ujecie4(f, d, x) else kam, fov = ujecie5(f, d, x) end
+	if u > 1 then S:pada(f, kam, 0) end
+	if x == 0 then A.slonceZa(f, kam, if u == 2 or u == 4 then 1 else -1, 24) end
+	return kam, fov
+end)

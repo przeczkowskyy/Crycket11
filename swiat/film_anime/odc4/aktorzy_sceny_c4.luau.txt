@@ -1,0 +1,73 @@
+-- SCENY C, odcinek 4: wspólne rzeczy scen `niesiemy` i `podanie` (tabela A.C4). Kto inny też może z nich korzystać; zmienia je tylko SCENY C.
+--   D.brzuch("tata" | "mama" | "pisklak", { tok = 0–1 odbicie piłki dziobem, kolysz = −1…1, x = 0–1 ile już leży })   poza ślizgu na brzuchu; cf jak przy staniu (stopy), brzuch wychodzi przed nim
+--   D.lot({ { klatka, punkt V3 albo funkcja() → V3, łuk w studach do następnego }, … }, f) → środek piłki, który dotyk był ostatni, ile klatek temu
+--   B = D.bruzda(szerokość, barwa); B(skąd, dokąd) rozgarnięty ślad na śniegu, B() chowa
+--   D.osiem(dama, K, cf, f, { x = 0 (lisy dopiero spadają) … 1 (złapane), od = klatka złapania, patrz, mina, spok = 1, lisy = { L1 = V3 karku, … } }) Lady Eight trzyma osiem kopii za karki; K = A.kopie(8); z `lisy` tylko te wymienione, reszta rąk splecionych, reszta kopii schowana
+--   D.srodkiem(cf, y) → CFrame stóp postaci, której środek ciała (y nad stopami) ma być w cf: do lotów z obrotem
+do
+	local C = A.C
+	local D = {}
+	A.C4 = D
+	D.DALEKO = CF(900, -400, 900)
+	local PODN = { pisklak = 0.42, mama = 0.40, tata = 0.60 }
+	function D.brzuch(id, o)
+		o = o or {}
+		local u, k, x = o.tok or 0, o.kolysz or 0, o.x or 1
+		return {
+			bio = { 0, (PODN[id] + 0.14 * u) * x, 0, (-86 + 13 * u) * x, 0, 0 }, Glowa = { (58 + 16 * u) * x, 7 * k * x, 0 },
+			SkrzL1 = { -20 * x, 0, (-62 - 14 * k - 18 * u) * x }, SkrzP1 = { -20 * x, 0, (62 - 14 * k + 18 * u) * x }, NogaL = { (-60 + 12 * k) * x, 0, 0 }, NogaP = { (-60 - 12 * k) * x, 0, 0 },
+		}
+	end
+	local function pkt(q) return if type(q) == "function" then q() else q end
+	function D.lot(w, f)
+		local i = 1
+		for j, q in w do if f >= q[1] then i = j end end
+		local a, b = w[i], w[min(i + 1, #w)]
+		local x = if b == a then 0 else clamp((f - a[1]) / max(1, b[1] - a[1]), 0, 1)
+		return pkt(a[2]):Lerp(pkt(b[2]), x) + Y * (4 * (a[3] or 1) * x * (1 - x)), i, f - a[1]
+	end
+	function D.bruzda(sz, barwa)
+		local m = A.klocek(V3(sz, 0.02, 1), barwa or "A9BFEA", { gdzie = tlo, nazwa = "Slad", przezr = 1 })
+		return function(a, b)
+			if not a or (b - a).Magnitude < 0.05 then m.Transparency = 1 return end
+			local p, q = V3(a.X, 0.025, a.Z), V3(b.X, 0.025, b.Z)
+			m.Transparency, m.Size, m.CFrame = 0, V3(sz, 0.02, (q - p).Magnitude), CFrame.lookAt((p + q) / 2, q)
+		end
+	end
+	function D.srodkiem(cf, y) return cf * CF(0, -y, 0) end
+
+	-- gdzie wiszą: względem Lady Eight (studa, −Z przed nią, +X jej prawa strona); punkt to kark lisa
+	D.KARK = V3(0, 4.55, 0.45)
+	D.LISY = { L1 = V3(-2.7, 11.8, -1.0), L2 = V3(-5.2, 11.0, -1.3), L3 = V3(-5.0, 5.9, -1.6), L4 = V3(-3.2, 4.3, -3.8) }
+	for i = 1, 4 do local q = D.LISY["L" .. i] D.LISY["P" .. i] = V3(-q.X, q.Y, q.Z) end
+	-- skok z pazurami i wiszenie jak kocię niesione za kark
+	D.SKOK = { bio = { 0, 0, 0, -34, 0, 0 }, Glowa = { 22, 0, 0 }, RekaL1 = { 132, 0, -26 }, RekaP1 = { 132, 0, 26 }, RekaL2 = { 26, 0, 0 }, RekaP2 = { 26, 0, 0 }, NogaL1 = { -30, 0, -8 }, NogaP1 = { 46, 0, 8 }, NogaL2 = { -52, 0, 0 }, NogaP2 = { -74, 0, 0 } }
+	D.WISI = { bio = { 0, 0, 0, 0, 0, 0 }, Glowa = { -8, 0, 0 }, RekaL1 = { 62, 0, -14 }, RekaP1 = { 62, 0, 14 }, RekaL2 = { 34, 0, 0 }, RekaP2 = { 34, 0, 0 }, NogaL1 = { 58, 0, -10 }, NogaP1 = { 58, 0, 10 }, NogaL2 = { -66, 0, 0 }, NogaP2 = { -66, 0, 0 } }
+	function D.osiem(dama, K, cf, f, o)
+		o = o or {}
+		local x, od = o.x or 1, o.od or f - 60
+		local d = f - f % 2
+		local po = { bio = { 0, 0, 0, 0, 0, 0 } }
+		for i, n in A.RECE do
+			local b = if i <= 4 then -1 else 1
+			local q = (o.lisy or D.LISY)[n]
+			local pusta = not q
+			q = q or V3()
+			local nr = (i - 1) % 4 + 1
+			local lapie = if pusta then 0 else gladko(0.45, 1, x) -- rękawice wyskakują z założonych rąk w ostatniej chwili
+			local bz = max(0, d - od)
+			local buja = (o.spok or 1) * (9 * math.exp(-bz / 14) * sin(bz * 0.42 + nr) + 1.6 * sin(d * 0.07 + i))
+			-- lis: spada z góry i z boku prosto na środek, zatrzymuje się w miejscu
+			local z = q + V3(b * (3.5 + nr), 9 + 1.5 * nr, -2.5) * (1 - x)
+			local obr = KAT(0, rad(b * (16 + 5 * nr)), rad(buja)) -- pyszczkiem do małego
+			local lcf = cf * CF(z) * obr * CF(-D.KARK)
+			local po2 = A.miedzy(D.SKOK, D.WISI, if x >= 1 then gladko(od, od + 5, d) else 0)
+			if x >= 1 then po2 = A.dodaj(po2, { NogaL1 = { 10 * sin(d * 0.11 + i) }, NogaP1 = { -10 * sin(d * 0.11 + i) }, Glowa = { 0, 8 * sin(d * 0.05 + 2 * i), 0 } }) end
+			if pusta then K:schowaj(i) else K:graj(i, lcf, f, po2, { og = if x >= 1 then 0.12 else 0.75, tyl = if x >= 1 then 6 else 30, patrz = o.patrzL, mina = if x >= 1 then o.minaL or "zdziwiona" else "usmiech", niemruga = true }) end
+			local r0 = V3(b * (0.75 + 0.18 * nr), 4.6 - 0.35 * nr, -1.7)
+			local r = r0:Lerp(q + V3(-b * 0.85, 0.2, 0.05), lapie) / C.SK.pajeczyca
+			C.reka(po, n, { r.X, r.Y, r.Z }, { b, -0.5, 0.5 }, { b * mix(0.25, 1, lapie), mix(-1, -0.2, lapie), -0.2 }, { 0, -0.2, -1 }, 0.6 * lapie) -- dłoń z boku karku, od jej strony: widać, że to ona trzyma
+		end
+		dama:graj(cf, f, A.dodaj(po, o.poza or {}), { patrz = o.patrz, mina = o.mina, reakcje = o.reakcje, profil = o.profil })
+	end
+end

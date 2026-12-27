@@ -1,0 +1,69 @@
+-- OBSADA (odcinek 4): wygodne użycie nowych modeli. Prowadzi OBSADA; gra_scen.py dokleja ten plik sam. Wszystko z ../odc3/aktorzy_obsada.luau.txt działa dalej.
+--
+-- 1. Nine i kopie: nine = A.lalka("dziewiatka"); kopia = A.lalka("dziewiatka_kopia", { nazwa = "kopia1" }) wygląda tak samo, ma 21 widocznych części zamiast 63, bierze te same pozy i A.ogony; miny: zwykla, usmiech, zdziwiona, zamkniete.
+--    Finał: czerwona 9 zamiast kurtki: nine:ustaw(cf, p, { widac = A.widac(nine, "Koszulka", "-Kurtka") }).
+--    Nowe miny Nine'a: wzruszona (aksamit znika: wielkie, szkliste oczy), wstyd_lewo i wstyd_prawo (odwraca wzrok, rumieniec). Mały: A.widac(maly, "Koszulka", "Jezyk") pokazuje czubek języka w kąciku dzioba, z miną w_dol albo zaciecie wygląda na skupionego.
+-- 2. kom = A.lalka("komentator"): kości jak u gołębia (Dziob −24 mówi, −45 krzyczy), do tego Czub, Wezel, Sluchawki; miny zwykla, krzyk, panika, placz, w_gore, w_dol, zamkniete. A.lalka("pioro") to jedno żółte pióro.
+--    W cieniu żółte pióra robią się pomarańczowe, więc w budce świeć na niego z przodu: A.lampa(f, "budka", <punkt 5 studów przed nim, 4 nad jego stopami, 1,5 w bok>, "FFF4C8", 1.4, 14).
+-- 3. s = A.sedzia({ gdzie }): szary kot w czarnej koszulce. s:ustaw i s:poza jak u kotka, z twarzą z odcinka 3 (o.powieki, o.spojrzenie, o.brwi = "spokojne", o.usta = "ciche").
+--    A.gwizdek(s, true) gwizdek w pyszczku, A.gwizdek(s, false) wisi na szyi (tak zaczyna); s.kartka.widac = true: żółta kartka w prawej łapie.
+-- 4. m = A.miarka({ gdzie }); m:ustaw(cf, x): cf = początek na ziemi, biegnie w −Z; x: 0 złożona (1 stud), 1 rozłożona (4 study), człony otwierają się po kolei; czerwona kreska z numerem 1 wypada równo 2 study od początku. m:gdzie(d) → punkt nad miarką d studów od początku.
+-- 5. t = A.lalka("tablica_taktyczna"): widac = A.widac(t, "Strzalki") albo "Rachunek" (9 − 8 =), także po kolei "Rachunek1" … "Rachunek4", na końcu "Wynik" (1). A.lalka("kreda") pisze końcem −Z.
+-- 6. k = A.lalka("koszulka_9_rzecz"): luźna czerwona 9, staw na linii ramion; Koszulka, KoszulkaB, KoszulkaC, KoszulkaD zginają się góra–dół jak materiał, RekL i RekP to rękawki.
+-- 7. A.pilkaZimowa({}) to A.pilka() w pomarańczowym.
+do
+	local UKRYTE = { pisklak = { "Jezyk" }, dziewiatka = { "Koszulka" }, tablica_taktyczna = { "Strzalki", "Rachunek", "Wynik" } }
+	local lalka0 = A.lalka
+	function A.lalka(id, o)
+		local g = lalka0(id, o)
+		for _, q in g.kosci do
+			for _, n in UKRYTE[id] or {} do if string.sub(q.n, 1, #n) == n and g.bez[q.n] == nil then g.bez[q.n] = true end end
+		end
+		return g
+	end
+
+	local function barwaSedziego(h) -- ten sam szary kot co na trybunach (A.kibic), tylko szalik w czarno-białe klocki, a reszta ubrania czarna
+		local stale = ({ B01C34 = "2A2740", DE2A3E = "F4F1FF", ["7A3410"] = "3B3560" })[h]
+		if stale then return stale end
+		local c = HEX(h)
+		local r, g, b = c.R, c.G, c.B
+		if b > r + 0.12 and b > g then return if b > 0.5 then "2B2840" else "1B1829" end
+		if r > g and g > b and r - b > 0.25 then
+			local j = 0.30 * r + 0.55 * g + 0.15 * b
+			return ("%02X%02X%02X"):format(floor(255 * min(1, j * 0.92 + 0.06)), floor(255 * min(1, j * 0.93 + 0.08)), floor(255 * min(1, j * 0.98 + 0.13)))
+		end
+		return h
+	end
+	function A.sedzia(o)
+		o = o or {}
+		o.nazwa, o.twarz, o.barwa = o.nazwa or "sedzia", true, o.barwa or barwaSedziego
+		local s = A.kibic(o)
+		s.koszulka = A.ubierz(s, "koszulka_sedzia")
+		s.naszyi = A.ubierz(s, "gwizdek_szyja")
+		s.wpysku = A.ubierz(s, "gwizdek_usta", { ukryte = true })
+		s.kartka = A.ubierz(s, "kartka_sedzia", { ukryte = true })
+		return s
+	end
+	function A.gwizdek(s, wpysku) s.wpysku.widac, s.naszyi.widac = wpysku, not wpysku end
+
+	function A.miarka(o)
+		local m = { g = A.lalka("miarka", o) }
+		function m:ustaw(cf, x, op)
+			local p = {}
+			for i = 2, 4 do
+				local u = clamp((x or 1) * 3 - (i - 2), 0, 1)
+				u = u * u * (3 - 2 * u)
+				p["M" .. i] = { 0, (if i % 2 == 0 then 180 else -180) * (1 - u), 0 }
+			end
+			self.g:ustaw(cf, p, op)
+		end
+		function m:gdzie(d) return self.g.cf * V3(0, 0.2, -d) end
+		return m
+	end
+
+	function A.pilkaZimowa(o)
+		local p = A.pilka(o)
+		for _, c in p.cz do c.m.Color = HEX("FF8A24") c.m.Name = "PilkaZimowa" end
+		return p
+	end
+end

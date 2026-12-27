@@ -201,8 +201,9 @@ def sila_wiatru():  # klatka, dB: wiatr rośnie tam, gdzie nikt nic nie mówi
 
 WIATR_DB = -32.0  # głośność wiatru przy 0 dB w tabeli wyżej
 CICHO = dict(g15=1.0, g16=0.5, g23=0.5, g25=0.5, g28=1.0, g38=1.0)  # o ile dB głośniej szepty
-USTAP = dict({i: 6 for i in _G}, g06=3, g07=4, g18=3, g35=3, g36=3, g39=2, g40=4)  # o ile dB muzyka ustępuje pod kwestią
-PASMO = dict({i: 4 for i in _G}, g06=2, g07=3, g18=3, g35=3, g36=3, g39=3)  # o ile dB jeszcze w samym paśmie mowy, w muzyce i w efektach
+JASNIEJ = dict(g38=(190, 13.0))  # szept kapibary leży prawie cały poniżej 300 Hz, a tego głośnik telefonu nie zagra: odcięcie dołu (Hz) i podgłośnienie reszty (dB)
+USTAP = dict({i: 6 for i in _G}, g27=10, g06=3, g07=4, g18=3, g35=3, g36=3, g39=2, g40=4)  # o ile dB muzyka ustępuje pod kwestią
+PASMO = dict({i: 4 for i in _G}, g27=7, g06=2, g07=3, g18=3, g35=3, g36=3, g39=3)  # o ile dB jeszcze w samym paśmie mowy, w muzyce i w efektach
 RUCH = dict()  # muzyka scena po scenie, dB
 CEL = -14.0  # LUFS całości: rozmowa potrzebuje oddechu, więc o 2 dB ciszej niż w odcinkach 1 i 2
 
@@ -222,6 +223,9 @@ def main(gdzie=""):
     os.makedirs(os.path.join(D, gdzie), exist_ok=True); wczytaj = lambda n: np.load(os.path.join(D, n)).astype(np.float64); czas = np.arange(N) / R * KL
     gl = wczytaj("glosy_surowe.npy"); mu = wczytaj("muzyka_surowa.npy") if os.path.exists(os.path.join(D, "muzyka_surowa.npy")) else np.zeros((N, 2)); mu = np.concatenate([mu, np.zeros((max(0, N - len(mu)), 2))])[:N]
     mu = W.uciszaj(mu, bez_muzyki()); wi = wiatr() * W.krzywa(sorted(sila_wiatru())) * 10 ** (WIATR_DB / 20); ef = 0.42 * skladaj(); t, g = W.okna(CICHO, 1, 1, 2); gl = gl * 10 ** (np.interp(czas, t, g) / 20)[:, None]
+    for i, (hz, d) in JASNIEJ.items():
+        q = next(q for q in S.GLOSY if q["id"] == i); a, b = P(q["od"] - 1), P(q["do"] + 6); k = R // 50; m = np.interp(np.arange(b - a), [0, k, b - a - k, b - a], [0, 1, 1, 0])[:, None]
+        gl[a:b] = gl[a:b] * (1 - m) + sosfiltfilt(butter(4, hz, "high", fs=R, output="sos"), gl[a:b], axis=0) * 10 ** (d / 20) * m
     b = sorted((q["od"], q["do"]) for q in S.GLOSY); mu = 0.34 * mu * W.ustepuje(1.0, USTAP); pkt = [x for k, s in S.SCENY.items() for x in ((s["od"] + 0.5, RUCH.get(k, 0)), (s["do"] - 0.5, RUCH.get(k, 0)))]; mu *= W.krzywa(pkt); ef *= W.ustepuje(0.5, USTAP); wi *= W.ustepuje(0.35, USTAP)
     ef = garb(ef, 2600, 2) - 0.5 * sosfiltfilt(butter(2, 75, "low", fs=R, output="sos"), ef, axis=0); mu, ef, wi = (W.wneka(x, *W.okna(PASMO)) for x in (mu, ef, wi)); ef = ef + wi
     s = gl + mu + ef; s = sosfilt(butter(2, 30, "high", fs=R, output="sos"), s, axis=0); wzm = 1.0

@@ -4,11 +4,50 @@ tags: [produkcja]
 ---
 # Zadania
 
+## Teraz: nowi bohaterowie w grze ([[Polecenie Pawła – nowi bohaterowie 28.12.2026]])
+Goryl i Nine, lis o dziewięciu ogonach. Pewna nagroda za gole, tak jak Two i Lady Eight.
+- [ ] Modele, ikony, liczby
+- [ ] Sceny zdobywania i popisy w zagrodzie
+- [ ] THE TEAM z czworgiem, licznik NEXT HERO, dźwięki, testy
+- [ ] Wgranie do Studio i obejrzenie przez Pawła
+
+## Teraz: samouczek ([[Samouczek]], [[Polecenie Pawła – tutorial 27.12.2026]])
+Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
+- [x] Projekt: sześć kroków, zdania „na później”, pomiar ✅ 2026-12-27
+- [x] Two chodzi po świecie i prowadzi do piłki i zagrody ✅ 2026-12-27
+- [ ] Dymek, pierścienie, logika, zapis na serwerze: w pracy ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]])
+- [ ] Wgranie do Studio i próba od zera na telefonie i komputerze
+- [ ] Obejrzenie przez Pawła
+
+## Teraz: obrońcy zamarzają ([[Polecenie Pawła – obrońcy zamarzają 27.12.2026]])
+- [x] Przyczyny znalezione i naprawione, trudność bez zmian, nowy stały test ([[Obrońcy]]) ✅ 2026-12-27
+- [x] Wgrane do Studio i sprawdzone w Play: pod bramką, w rogu i z tyłu boiska obrońca dobiega i zabiera piłkę po 6–7 s ✅ 2026-12-28
+- [ ] Potwierdzenie Pawła, że już nie stają
+
+## Teraz: gra w Creator Hub ([[Gra na Roblox]])
+- [x] Gra zapisana na Roblox, prywatnie, na grupie Pawła ✅ 2026-12-27
+- [x] Dźwięki wgrane drugi raz jako własność grupy, bo z konta były w tej grze nieme ✅ 2026-12-27
+- [x] Paweł włączył „Enable Mesh / Image APIs”, gra w Studio znów się wczytuje ✅ 2026-12-27
+- [ ] Próba całej gry w Studio po włączeniu, z bohaterami filmu
+- [ ] Próba na prawdziwym telefonie
+- [ ] Wypuszczenie do graczy: osobna decyzja Pawła
+
+## Teraz: film anime, odcinek 5 ([[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]])
+- [x] Scenariusz: fabuła, dialogi, dziesięć pojedynków, czas co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
+- [x] Zgoda Pawła na scenariusz: „zacznij skladac 5 film pomalu” ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]) ✅ 2026-12-28
+- [ ] Głosy, z nich prawdziwy czas scen
+- [ ] Postacie: mały i wielki smok, kosmiczna drużyna, czarny kot
+- [ ] Światła i ciemność: same oczy, kontury rysowane dźwiękiem
+- [ ] Sceny, napisy i panele pojedynków, muzyka i efekty, film, okładka
+- [ ] Obejrzenie przez Pawła
+
 ## Teraz: film anime, odcinek 4 ([[Polecenie Pawła – film anime, odcinek 4 27.12.2026]])
 Pierwszy mecz turnieju: nasza ósemka gra z mistrzem, który podaje tylko sobie.
 - [x] Fabuła, dialogi i scenariusz co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
-- [ ] Głosy, boisko, szatnia, nowe postacie (kaczor-komentator, kot-sędzia)
-- [ ] Sceny, napisy, muzyka, film pionowy i okładka
+- [x] Głosy, boisko, szatnia, nowe postacie (kaczor-komentator, kot-sędzia) ✅ 2026-12-27
+- [x] Szkic całego filmu wysłany Pawłowi, uwaga „dobra” i dwie poprawki ✅ 2026-12-27
+- [x] Poprawki: huk przy strzale kotka, obrona Nine-Tail Gate ([[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]]) ✅ 2026-12-27
+- [x] Pełna jakość, okładka, dwie części; wysłany Pawłowi ✅ 2026-12-28
 - [ ] Obejrzenie przez Pawła
 
 ## Teraz: ikona i miniatura gry ([[Polecenie Pawła – ikona i miniatura gry 27.12.2026]])
@@ -31,7 +70,8 @@ Tylko Blender i kod, bez Higgsfielda.
 - [x] Pingwin w szaliku i Lady Eight: modele, ikony, index ✅ 2026-12-27
 - [x] Jak się ich zdobywa i ile zarabiają, sprawdzone w symulacji ✅ 2026-12-27
 - [x] Własne sceny zdobywania i popisy w zagrodzie, dźwięk ✅ 2026-12-27
-- [ ] Wgranie arkusza ikon i dźwięku na konto (czeka na zalogowanie Pawła w Roblox Studio), wgranie do gry i próba w Studio
+- [x] Wgranie arkusza ikon i dźwięku, wgranie do gry ✅ 2026-12-27
+- [ ] Próba scen Two i Lady Eight w Studio
 
 ## Teraz: film anime, odcinek 2 ([[Polecenie Pawła – film anime, odcinek 2 27.12.2026]])
 - [x] Fabuła i scenariusz co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27

@@ -92,8 +92,18 @@ Z polecenia [[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.20
 - Te same dwa przełączniki co w odcinku 1 i bez dokładania piosenki.
 
 ## Odcinek 4: „One step short” (あと一歩)
-Z polecenia [[Polecenie Pawła – film anime, odcinek 4 27.12.2026]]: ciąg dalszy, pierwszy mecz turnieju. Około 110 s, w dwóch częściach.
+Z polecenia [[Polecenie Pawła – film anime, odcinek 4 27.12.2026]]: ciąg dalszy, pierwszy mecz turnieju. 114 s, 46 kwestii; na TikToka w dwóch częściach (51 s z planszą „PART 2” i 63 s). Pliki: `robocze/film_anime4/`.
 - **Fabuła:** mistrzem okazuje się jeden lis, który robi z siebie dziewięciu i podaje tylko sobie. Nasi też grają każdy dla siebie i do przerwy jest 0:1, a kopnięcie małego jak zawsze staje po jednym kroku. W szatni urzędnik przykłada miarkę i widzi, że to najdokładniejszy strzał świata: zawsze równo jeden krok. Druga połowa to niesienie małego o krok od bramki, a kotek pierwszy raz w życiu podaje zamiast strzelać.
 - **Rachunki dla dzieci:** 9 lisów − 8 rękawic Lady Eight = 1, a wynik 2:1 to „dwójka wygrywa z jedynką”.
 - **Koniec:** samotny mistrz dostaje od małego czerwoną koszulkę 9 i jego własne zdanie z odcinka 3: „Your spot is still open”. Widz pyta sam siebie, kto dostanie 3 i 7. Następny przeciwnik gasi słońce: to nasz Eclipse Dragon.
 - Scenariusz: `swiat/film_anime/odc4/SCENARIUSZ.md`.
+
+**Poprawki po szkicu** ([[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]]): strzał kotka słychać jako mocny huk, a Nine broni się własnym skillem **Nine-Tail Gate**: dziewięć ogonów zamyka się przed bramką jak brama, lew ją pcha i dopiero pękając robi miejsce dziewiątej piłce.
+
+## Odcinek 5: „I can't see you” (見えない)
+W produkcji od 28.12.2026 za zgodą Pawła ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]). Z polecenia [[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]]: smok jest kapitanem kosmicznej drużyny, dużo pojedynków, zacięty mecz, zwrot akcji. Około 133 s, w dwóch częściach.
+- **Fabuła:** kapitan Eclipse Dragon jest tak wielki, że małego nie zauważa („I can't see you”). Przy 1:1 gasi wszystkie światła i strzela po ciemku. Nasi zaczynają grać na słuch, a obelga staje się planem: skoro go nie widzą, mały przechodzi olbrzymom między nogami i wyrównuje. Za bramką odkrywa prawdę: olbrzym to cień na mgle, a na pudełku stoi smok jego wzrostu.
+- **Zdanie do zapamiętania:** „Shadows can't kick. That was you.”
+- **Dziesięć pojedynków** ze strzałami i obronami z gry: Zero Hour, Supernova Lion, Moonfall Howl, Nine Lives, Bullet Express, Prism Overdrive, High Noon, Shadow Swarm i na koniec Twin Dragons kontra Supernova Lion ×2; bronią Event Horizon, Cardboard Titan i Avalanche. Wynik 3:2, różnica siły: dokładnie 2.
+- **Koniec:** smok dostaje czerwoną 3. Zostaje numer 7: czarny kot, do którego kotek mówi „…Brother.” To haczyk na finał.
+- Scenariusz: `swiat/film_anime/odc5/SCENARIUSZ.md`.

@@ -1,0 +1,40 @@
+-- OKŁADKA (jedna klatka): Lady Eight zwisa na nici prosto przed obiektywem, osiem rękawic rozchyla się jak kwiat (poza z mecz1, ujęcie 2), a w środku kwiatu stoi na piłce mały: cała drużyna w jednym obrazku. Za nimi osłupiałe lisy.
+-- Układ pod okladka_tytul.py: twarze w x 60–890 i y 260–1050, tytuł od y 1090, x 910–1030 i y 250–730 zajmuje japoński napis.
+local S = A.sbMecz({ pora = "poludnie" })
+local D = A.sbDruzyna({ "pajeczyca", "pisklak" })
+local dama, maly = D.r.pajeczyca, D.r.pisklak
+local K = A.kopie(4)
+local PIL = A.pilka({})
+local R = A.RP or 0.9
+local function kwiat(rola, cf, C, r, roz, poza) -- osiem dłoni dookoła punktu C (świat): r promień, roz = 0–1 palce od środka
+	local p = table.clone(poza or {})
+	local c = rola:pkt(cf, C)
+	for i = 1, 4 do for _, b in { -1, 1 } do
+		local a = rad(({ 52, 84, 115, 147 })[i]) -- góra kwiatu zostaje otwarta: tam jest jej twarz
+		local nn = (if b < 0 then "L" else "P") .. i
+		local v = V3(c.X + b * sin(a) * r, c.Y + cos(a) * r, c.Z - mix(0.15, -0.5, roz))
+		local pal = V3(mix(-b * sin(a) * 0.5, b * sin(a), roz), mix(-cos(a) * 0.5, cos(a), roz), mix(-0.9, -0.40, roz))
+		p["r" .. nn], p["d" .. nn] = { v.X, v.Y, v.Z, b, 0.2, 0.5 }, { pal.X, pal.Y, pal.Z, -b * sin(a), -cos(a), -0.3 * roz }
+	end end
+	return p
+end
+local C = V3(0, 3.95, 2.7)
+local PD = { bio = { 0, 0, 0, -6 } }
+local MD = dama:przystaw(CF(0, 0, 0) * KAT(0, pi, 0), PD, V3(0.05, 7.15, 0.4))
+local STOI = { bio = { 0, 0, 0, 0, 0, 2.5 }, RekaL1 = { 4, 0, -9 }, RekaP1 = { 4, 0, 9 }, RekaL2 = { 14 }, RekaP2 = { 14 }, NogaL1 = { 0, 0, -5 }, NogaP1 = { 0, 0, 5 } }
+A.film(function(f, d, u, x)
+	S:ustaw(f, { doping = 0.6 })
+	S:przesun("tablica", CF(0, -300, 0))
+	local kam, fov = CFrame.lookAt(V3(0.35, 4.6, 21.5), V3(0.35, 1.75, 0)), 50
+	A.widz = kam.Position
+	A.slonceZa(f, kam, -1, 34)
+	D:graj("pajeczyca", MD, f, kwiat(dama, MD, C, 1.88, 0.55, { bio = PD.bio, Glowa = { 0, 0, 5 } }), { patrz = { { 0, "widz" } }, mina = "zachwyt", niemruga = true })
+	PIL:ustaw(CF(C - V3(0, 1.25, 0)) * KAT(0.3, 0.6, 0), R)
+	D:graj("pisklak", CF(C + V3(0, R - 1.25, 0)) * KAT(0, pi, 0), f, { bio = { 0, 0, 0, 0, 0, -3 }, SkrzL1 = { 0, 0, -100 }, SkrzP1 = { 0, 0, 100 } }, { patrz = { { 0, "widz" } }, mina = "radosc", niemruga = true })
+	for i = 1, 30 do D:szalik(i, V3(6, 1, 1)) end
+	for i = 1, 4 do
+		local b, r = if i % 2 == 0 then 1 else -1, (i + 1) // 2 - 1
+		K:graj(i, CF(b * (4.3 + 1.5 * r), 0, -6 - 3.5 * r) * KAT(0, pi, 0), f, STOI, { patrz = { { 0, C, "odrazu" } }, mina = "zdziwiona", og = 0.35 })
+	end
+	return kam, fov
+end)

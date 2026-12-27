@@ -191,7 +191,7 @@ def film(a):
     def licz(zad):
         if not zad:
             return
-        with mp.Pool(min(proc, len(zad)), _start) as pula:
+        with mp.Pool(min(proc, len(zad)), _start, maxtasksperchild=6) as pula:  # po sześciu kawałkach proces zaczyna od nowa: duszki napisów w pamięci podręcznej urosłyby inaczej do 2 GB na proces
             for i, (q, p, puste, t) in enumerate(pula.imap_unordered(_kawalek, zad)):
                 print("  %d/%d klatki od %d, %.0f s%s" % (i + 1, len(zad), q, t, ", bez obrazu %d" % puste if puste else ""), flush=True)
     licz(zad)

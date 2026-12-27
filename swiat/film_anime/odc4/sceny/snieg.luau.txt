@@ -1,0 +1,386 @@
+-- Odcinek 4, scena „snieg”: druga połowa. Kotek przyjmuje pojedynek jak dawniej, strzela Supernova Lion i jest 1:1, czyli nic się nie zmieniło.
+-- Kopie nie zostawiają śladów ani cienia; prawdziwy Nine tak. Czas tylko z UJECIA, ZD i GLOS.
+local S = A.mecz({ snieg = true })
+local g22, g23, g24, g25, g26, g46 = GLOS.g22, GLOS.g23, GLOS.g24, GLOS.g25, GLOS.g26, GLOS.g46
+local AK23, AK25 = A.akcenty("g23"), A.akcenty("g25")
+local n = A.nasi()
+local kot = n.kotek
+local nine = A.rola(A.lalka("dziewiatka"), "dziewiatka", { ziarno = 4 })
+nine:schowaj()
+local K = A.kopie(8)
+local PILKA = A.pilkaZimowa({})
+local LEW = A.lew({})
+local RP = A.RP
+local GORA = CF(0, -400, 0)
+local SLAD = "A9BEE8"
+LEW:ustaw(GORA, 0.01)
+
+local STOI = { NogaL1 = { 0, 0, -5 }, NogaP1 = { 0, 0, 5 }, RekaL1 = { 4, 0, -9 }, RekaP1 = { 4, 0, 9 }, RekaL2 = { 14 }, RekaP2 = { 14 } }
+local function lis(i, cf, f, d, poza, o)
+	o = o or {}
+	if i > 0 then return K:graj(i, cf, f, poza, o) end
+	local q = table.clone(poza)
+	A.ogony(q, { otwarcie = o.og or 0.4, f = d, tyl = o.tyl or 26 })
+	return nine:graj(cf, f, q, o)
+end
+local function widac(l, x) for _, m in l do m.Transparency = if x then 0 else 1 end end
+
+---------------------------------------------------------------- 1. Z GÓRY: osiem czerwonych kropek i osiem różnych śladów
+local V1 = 0.205 -- studów na klatkę
+local X0 = -31.5
+-- z toru, krok, rozstaw, kształty śladu { długość, szerokość, przód, bok }, wyprzedzenie
+local TORY = {
+	{ "pajeczyca", 7.0, 1.15, 0, { { 0.55, 0.55, 0, 2.1 }, { 0.55, 0.55, 0.25, 1.0 }, { 0.55, 0.55, 0.25, -1.0 }, { 0.55, 0.55, 0, -2.1 } }, 1.0 },
+	{ "tata", 4.0, 1.25, 0.55, { { 0.85, 0.62, 0, 0 } }, 1.5 },
+	{ "kotek", 2.1, 1.35, 0.42, { { 0.66, 0.5, 0, 0 } }, -0.4 },
+	{ "pisklak", 0.55, 0.62, 0.24, { { 0.36, 0.28, 0, 0 } }, 2.4 },
+	{ "golab", -0.8, 0.95, 0.28, { { 0.5, 0.12, 0, 0 }, { 0.36, 0.1, 0.12, 0.17 }, { 0.36, 0.1, 0.12, -0.17 } }, 0.2 },
+	{ "mama", -2.3, 0.95, 0.38, { { 0.58, 0.42, 0, 0 } }, 1.3 },
+	{ "urzednik", -4.0, 0.9, 0.42, { { 0.46, 0.46, 0, 0 } }, -1.2 },
+	{ "goryl", -7.0, 2.3, 1.05, { { 1.7, 1.15, 0, 0 }, { 0.8, 0.9, 1.7, 0.5 } }, 0.6 },
+}
+local function tor(z, x) return V3(x, 0, z * mix(0.62, 0.92, clamp((x + 31) / 16, 0, 1))) end
+local ODCISKI = {}
+for t, q in TORY do
+	local lista = {}
+	for i = 0, floor(16 / q[3]) do
+		local x = X0 + q[6] + i * q[3]
+		if x > -30.5 then
+			local cf = CFrame.lookAt(tor(q[2], x), tor(q[2], x + 0.2)) * CF((if i % 2 == 0 then 1 else -1) * q[4], 0.03, 0)
+			for _, s in q[5] do lista[#lista + 1] = { x = x + 0.4, m = A.klocek(V3(s[2], 0.05, s[1]), SLAD, { gdzie = tlo, nazwa = "BC_Slad", przezr = 1, cf = cf * CF(s[4], 0, -s[3]) }) } end
+		end
+	end
+	ODCISKI[t] = lista
+end
+local function ujecie1(f, d, x)
+	local CX = -21 + 0.088 * x -- kamera wisi nad drużyną i trochę zostaje w tyle: ślady ciągną się za nimi aż do tunelu
+	local kam = CFrame.lookAt(V3(CX + 15.5, 33.5, 0), V3(CX, 0, 0))
+	S:ustaw(f, { doping = 0.6 })
+	S:pada(f, kam, 1)
+	S.T:ustaw(f, "0:1")
+	A.widz = kam.Position
+	for t, q in TORY do
+		local id, z = q[1], q[2]
+		local xx = X0 + 6 + q[6] + V1 * d * (if id == "pisklak" then 1.04 else 1)
+		local po = {}
+		if id == "goryl" then
+			local a = sin(d * 0.32)
+			po = { bio = { 0, 0.12 * abs(cos(d * 0.32)), 0, -26, 0, 4 * a }, Klatka = { -8 }, rP = { 1.9, 0.35, -2.4 - 0.9 * a, 1, 0.3, 0.7 }, rL = { -1.9, 0.35, -2.4 + 0.9 * a, -1, 0.3, 0.7 }, NogaL1 = { 24 * a }, NogaP1 = { -24 * a } }
+		elseif id == "pajeczyca" then
+			A.seStoi(po, 1) A.seStoi(po, -1)
+			po.bio = { 0, 0.14 * abs(sin(d * 0.4)), 0, -4, 0, 5 * sin(d * 0.4) }
+		end
+		n[id]:graj(CFrame.lookAt(tor(z, xx), tor(z, xx + 0.2)), f, po, { idzie = if id == "goryl" or id == "pajeczyca" then nil else V1 * d, patrz = { { 0, "przod", "odrazu" } } })
+		for _, o in ODCISKI[t] do o.m.Transparency = if o.x < xx then 0 else 1 end
+	end
+	n.szal(d, V3(-6, 0, 2))
+	return kam, 50
+end
+
+---------------------------------------------------------------- 2. „Come alone, Eleven. …Like before.”: zaproszenie do tańca
+local M2, N2 = CFrame.lookAt(V3(2.6, 0, 2.4), V3(-1.6, 0, -3.0)), CFrame.lookAt(V3(-1.6, 0, -3.0), V3(2.6, 0, 2.4)) -- znad ramienia kotka: Nine cały po lewej
+local SL2 = A.slady(V3(-0.6, 0, -26), V3(-1.6, 0, -4.0), { krok = 1.5, szer = 0.32, bok = 0.62, barwa = SLAD })
+for _, m in A.slady(V3(2.1, 0, 17), V3(2.6, 0, 3.4), { krok = 1.35, szer = 0.42, bok = 0.5, barwa = SLAD }) do SL2[#SL2 + 1] = m end
+widac(SL2, false)
+local KRAG = {}
+for i, q in { { -4.6, -8.4 }, { 0.6, -9.4 }, { 4.9, -8.2 }, { -5.0, -4.2 }, { 6.6, -4.6 }, { -5.8, 1.6 }, { 6.8, 0.6 }, { -5.0, 6.4 } } do -- Nine na wprost, kopie po obu stronach
+	KRAG[i] = CFrame.lookAt(V3(q[1], 0, q[2]), V3(0.5, 0, -0.3))
+end
+local UKLON = UJECIA[3] - 15
+local function ujecie2(f, d, x)
+	local kam, fov = A.kam({ { UJECIA[2], V3(0.2, 9.6, 15.0), V3(0.2, 2.3, -1.5), 50 }, { UJECIA[3], V3(0.2, 9.1, 14.4), V3(0.2, 2.4, -1.5), 48.5 } }, f, "rowno")
+	if x == 0 then n.schowaj() for _, l in ODCISKI do for _, o in l do o.m.Transparency = 1 end end widac(SL2, true) end
+	S:ustaw(f, { doping = 0.1 })
+	S:pada(f, kam, 0.8)
+	S.T:ustaw(f, "0:1")
+	A.widz = kam.Position
+	-- ukłon i zaproszenie łapą, na „before” dłoń otwiera się szerzej
+	local ukl = gladko(g23.od - 2, AK23[1] + 4, d) * (1 - 0.55 * gladko(AK23[2], AK23[2] + 12, d))
+	local zap = gladko(g23.od, AK23[2], d)
+	lis(0, N2, f, d, { bio = { 0, 0, 0, -13 * ukl }, Klatka = { -9 * ukl }, NogaL1 = { 10 * ukl, 0, -5 }, NogaP1 = { -8 * ukl, 0, 5 }, rL = { -mix(0.9, 2.35, zap), mix(2.4, 3.2, zap), -mix(0.3, 1.5, zap), -1, -0.7, 0.2 }, dL = { -0.8, 0.05, -0.6, 0, 1, -0.1 }, RekaP1 = { -14, 0, 10 + 16 * ukl }, RekaP2 = { 60 * ukl } }, { patrz = { { 0, kot, "odrazu" } }, mina = "zwykla", og = 0.3 + 0.1 * sin(d * 0.07), tyl = 30 })
+	for i = 1, 8 do lis(i, KRAG[i], f, d, STOI, { patrz = { { 0, kot, "odrazu" } }, mina = "zwykla", og = 0.3 }) end
+	local u = gladko(UKLON, UKLON + 5, d) - gladko(UKLON + 8, UKLON + 12, d)
+	local wd = gladko(UKLON + 9, UKLON + 13, d)
+	kot:graj(M2, f, { bio = { 0, -0.05 * u, 0.1 * wd, -16 * u + 5 * wd }, tul = { -14 * u + 7 * wd, 0, 0 }, stP = { 0.42, 0.29 + 0.35 * wd, 0.75 * wd, -20 * wd, 0 } }, { patrz = { { 0, nine, "odrazu" } }, wiatr = V3(26, 0, 10), reakcje = { { AK23[1], "uszy", 0.5 } } })
+	PILKA:ustaw(CF(M2 * V3(0.35, RP, -1.75)), RP)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. POJEDYNEK: SUPERNOVA LION kontra NINE-TAIL GATE
+-- Chwile, które słychać (czyta je chwile.py): dziewięć „fsz” tarczy, zatrzaśnięcie, trzy klatki ciszy, odloty lisów i ich pęknięcia.
+local FSZ = { ZD.BRAMA + 6, ZD.BRAMA + 9, ZD.BRAMA + 12, ZD.BRAMA + 15, ZD.BRAMA + 18, ZD.BRAMA + 21, ZD.BRAMA + 24, ZD.BRAMA + 27, ZD.BRAMA + 29 } -- osiem skoków kopii i na końcu wszystkie ogony naraz
+local ZATRZASK = ZD.STARCIE - 5
+local CISZA3 = { ZD.PEKA + 2, ZD.PEKA + 5 }
+local LECA = { ZD.PEKA + 5, ZD.PEKA + 5, ZD.PEKA + 6, ZD.PEKA + 6, ZD.PEKA + 7, ZD.PEKA + 7, ZD.PEKA + 8, ZD.PEKA + 8 }
+local PEKAJA = { ZD.GOL2 + 5, ZD.GOL2 + 6, ZD.GOL2 + 8, ZD.GOL2 + 9, ZD.GOL2 + 11, ZD.GOL2 + 12, ZD.GOL2 + 14, ZD.GOL2 + 15 }
+local function ciecie(k) return UJECIA[3] + 2 * floor((k - UJECIA[3]) / 2) end -- cięcia wypadają na dwójkach
+local CB, CS, CP, CK = ciecie(ZD.BRAMA), ciecie(ZD.STARCIE), ciecie(ZD.PEKA), ciecie(ZD.GOL2 + 24)
+local GRZMOT = CB - 8 -- lew rusza na bramkę; dłużej byłaby tylko pomarańczowa ściana
+local Z3 = -11
+local MK3 = CF(0.1, 0, Z3)
+local TAR = A.tarcza9({})
+local BIEL = A.klocek(V3(30, 30, 0.1), "FFFFFF", { nazwa = "BC_Biel", neon = true, przezr = 1 })
+local MROK = A.klocek(V3(1, 1, 1), "1A0D4D", { nazwa = "BC_Mrok", neon = true, przezr = 1 }) -- gdy działa technika, za bramką gaśnie światło
+local GWIAZDA, KRESKI = A.promienie({ ile = 16, barwa = "FFF3C9" }), A.promienie({ ile = 26, barwa = "FFD98A" })
+local function mrok(cf, roz, ile) MROK.Size, MROK.CFrame, MROK.Transparency = roz, cf, 1 - 0.72 * ile end
+local PARA = {}
+for i = 1, 3 do PARA[i] = A.bryzg({ f0 = ZD.LEW + 1 + 6 * i, ile = 26, p = V3(0, 0.4, Z3 - 2 - 4 * i), r = 5, v = V3(0, 8, 1), roz = 5, g = -6, bok = { 0.25, 0.8 }, barwy = { "FFFFFF", "FFE9C8", "FFD9A0" }, zycie = { 14, 26 }, opor = 0.2, ziarno = 20 + i }) end
+local OGIEN = A.bryzg({ f0 = ZD.strzalK, ile = 22, p = MK3 * V3(0, 1.0, -2.0), r = 0.7, v = V3(0, 6, -3), roz = 4, g = -8, bok = { 0.2, 0.55 }, barwy = { "FFB02E", "FF7A1F", "FFE07A" }, zycie = { 6, 14 }, neon = true, ziarno = 41 })
+local PIERSCIEN = {} -- śnieg odskakuje pierścieniem: od kopnięcia i od zatrzaśniętej tarczy
+for i = 1, 30 do PIERSCIEN[i] = A.klocek(V3(1, 1, 1), if i % 3 == 0 then "D6E6FF" else "FFFFFF", { nazwa = "BC_Pierscien", przezr = 1 }) end
+local function pierscien(f, od, p, r, wys)
+	local t = (f - od) / 15
+	for i, m in PIERSCIEN do
+		local jest = t > 0 and t < 1
+		m.Transparency = if jest then 0 else 1
+		if jest then
+			local a, q = 2 * pi * (i + 0.6 * los(i, 61)) / #PIERSCIEN, 0.8 + 0.4 * los(i, 62)
+			local bok = (0.75 + 0.5 * los(i, 63)) * (1 - t ^ 3)
+			m.Size = V3(bok, bok, bok)
+			m.CFrame = CF(p + V3(cos(a), 0, sin(a)) * (0.9 + r * q * wyjscie(t, 2.2)) + Y * (wys * q * sin(pi * min(1, t * 1.1)) + 0.2)) * KAT(t * 7 * q, i, t * 5)
+		end
+	end
+end
+-- lisy za tarczą: czterech na ziemi, czterech na ich ramionach; KREGLE: dokąd który leci po pęknięciu
+local KREGLE, STOS = {}, {}
+for i = 1, 8 do
+	local b, r = if i % 2 == 0 then 1 else -1, (i + 1) // 2
+	STOS[i] = CF(if i <= 4 then V3(b * 2.1 * r, 0, -36.9) else V3(b * (2.1 * (r - 2) - 1.05), 4.3, -36.9)) * KAT(0, pi, 0)
+	local kat = rad(({ 62, 84, 22, 48 })[r] + 6 * los(i, 3))
+	KREGLE[i] = { v = V3(b * sin(kat), cos(kat) * 0.9 + 0.28, 0.55 + 0.3 * los(i, 4)) * (0.72 + 0.12 * los(i, 5)), ob = V3(0.06, 0.05 * b, b * (0.25 + 0.08 * los(i, 6))) }
+end
+local TC = CF(0, 3.9, -34.3) * KAT(0, pi, 0) -- środek tarczy; Nine stoi przed nią jak źrenica
+local N3 = CF(0, 0, -33.0) * KAT(0, pi, 0)
+local PEDY = {} -- wiatr od lwa: śnieg leci z kamery na bramkę
+for i = 1, 3 do PEDY[i] = A.bryzg({ f0 = FSZ[9] + 8 * i - 4, ile = 26, p = V3(0, 5, -8), r = 9, v = V3(0, 0, -46), roz = 5, g = 3, bok = { 0.12, 0.34 }, barwy = { "FFFFFF", "FFE2B0" }, zycie = { 14, 20 }, ziarno = 50 + i }) end
+local ISKRY3, BRUZDY, PIETY = {}, {}, {}
+for i = 1, 8 do ISKRY3[i] = A.bryzg({ f0 = CS + 4 * (i - 1), ile = 16, p = V3(0.6, 3.9, -30.6), r = 0.5, v = V3(5, 5, 2), roz = 17, g = 30, bok = { 0.10, 0.30 }, barwy = { "FFF6D0", "FFC23A", "FF8A2A", "B98CFF" }, zycie = { 7, 14 }, neon = true, ziarno = 70 + i }) end
+for i = 1, 2 do BRUZDY[i] = A.klocek(V3(1, 1, 1), "7D99D8", { nazwa = "BC_Bruzda", gdzie = tlo, przezr = 1 }) end
+local ZASPY3 = {} -- śnieg zgarnięty piętami
+for i = 1, 10 do ZASPY3[i] = A.klocek(V3(1, 1, 1), if i % 3 == 0 then "DCE8FF" else "FFFFFF", { nazwa = "BC_Zaspa", gdzie = tlo, przezr = 1 }) end
+for i = 1, 4 do PIETY[i] = A.bryzg({ f0 = CS + 7 * (i - 1), ile = 14, p = V3(0, 0.2, -34.6 - 0.3 * i), r = 0.4, v = V3(1, 4, -5), roz = 3, g = 22, bok = { 0.14, 0.4 }, zycie = { 10, 18 }, ziemia = 0, ziarno = 90 + i }) end
+local OKRUCHY = A.bryzg({ f0 = ZD.GOL2, ile = 60, p = V3(0, 8.2, -35.6), r = 6, v = V3(0, -2, 4), roz = 6, g = 34, bok = { 0.2, 0.7 }, barwy = { "FFFFFF", "E6EEFF" }, zycie = { 16, 30 }, ziemia = 0, ziarno = 31 })
+local NIE = CF(0, -300, 0)
+
+local function strzal3(f, d, x) -- a. kopnięcie i lew; kamera stoi tam, gdzie bramkarz
+	local kam = CFrame.lookAt(V3(0.2, 2.0, -34), V3(0.1, 6.4, -11))
+	if x == 0 then nine:schowaj() widac(SL2, false) A.slonceZa(f, kam, 1, 30) S:przesun("tablica", NIE) end
+	S:ustaw(f, { doping = 1 })
+	S:pada(ZD.LEW + (f - ZD.LEW) * 0.4, kam, 0.35)
+	BIEL.Transparency, BIEL.CFrame = if f == ZD.strzalK then 0 else 1, kam * CF(0, 0, -3)
+	kam = A.trzes(kam, f, { { ZD.strzalK, 0.30, 5 }, { ZD.LEW + 8, 0.16, 14 }, { GRZMOT, 0.3, 14 } })
+	A.widz = kam.Position
+	local k = f - ZD.LEW
+	local kp = A.miedzy(A.pelna({ stP = { 0.42, 1.55, -1.75, 30, 0 }, bio = { 0, 0.05, 0, 9, 0, 0 }, tul = { 8, 0, 0 }, reP = { -50, 40, 20, 0 }, reL = { 60, 30, 30, 0 } }), A.pelna({}), gladko(9, 20, d - ZD.strzalK))
+	kot:graj(MK3, f, kp, { patrz = { { 0, V3(0, 3, -34), "odrazu" } }, wiatr = V3(4, 6, 40), cien = 1, blysk = true })
+	pierscien(f, ZD.strzalK, MK3 * V3(0, 0, -1.6), 9, 2.4)
+	OGIEN:ustaw(f)
+	-- lew: wstaje z piłki, rozkłada grzywę jak słońce, ryczy, rusza
+	local wst = sprez(udzial(1, 9, k), 1.25)
+	local ata = wejscie(udzial(GRZMOT, CB, f), 1.8)
+	local w = mix(0.4, 2.7, wst) + 0.55 * gladko(9, GRZMOT - ZD.LEW, k) + 0.09 * sin(f * 1.1) * wst
+	local pl = V3(0.1 * sin(f * 1.7), mix(1.4, 7.0, wst) + 0.7 * gladko(9, 24, k) - 3.2 * ata, Z3 - 2.4 - 17.5 * ata)
+	if k >= 0 then LEW:ustaw(CF(pl) * KAT(rad(-4 + 8 * ata + 2 * sin(f * 0.9)), 0, rad(3 * sin(f * 0.6))), w, { paszcza = 8 + 40 * gladko(4, 11, k) + 5 * sin(f * 1.5), odch = mix(70, 8, gladko(3, 13, k)) + 26 * ata + 5 * sin(f * 0.8), dl = mix(0.4, 1.12, gladko(3, 13, k)) + 0.10 * sin(f * 0.7) }) end
+	PILKA:ustaw(CF(if k < 1 then MK3 * V3(0, RP + 0.05 * (k + 5), -1.8 - 0.12 * (k + 5)) else pl + V3(0, -0.80 * w, -1.16 * w)) * KAT(-f, 0, 0), RP * mix(1, 1.5, wst))
+	A.lampa(f, "lew", V3(0, 7, Z3 - 8), "FFA840", 2.6 * gladko(-4, 6, k), 34)
+	for i = 1, 8 do -- lisy: ryk przygina je do tyłu, a potem wszystkie naraz skaczą w stronę bramki
+		local b, r = if i % 2 == 0 then 1 else -1, (i + 1) // 2
+		local ryk, od = gladko(ZD.LEW + 8, ZD.LEW + 14, d), GRZMOT - 6 + r
+		local t = max(0, f - od)
+		if t > 11 then K:schowaj(i) else
+			K:graj(i, CF(b * (1.4 + 1.3 * r + 0.10 * t), 0.75 * t - 0.012 * t * t, Z3 - 9 + 1.9 * r - 0.9 * t) * KAT(0, pi, 0), f, A.miedzy(A.miedzy(STOI, { bio = { 0, -0.2, 0, 12 }, RekaL1 = { 96, 0, 12 }, RekaP1 = { 96, 0, -12 }, RekaL2 = { 50 }, RekaP2 = { 50 }, NogaL1 = { 16, 0, -8 }, NogaP1 = { -14, 0, 8 } }, ryk), { bio = { 0, 0, 0, 20 }, RekaL1 = { 150, 0, -30 }, RekaP1 = { 150, 0, 30 }, NogaL1 = { -30 }, NogaP1 = { -10 }, NogaL2 = { -60 }, NogaP2 = { -40 } }, gladko(od - 3, od + 2, f)), { og = 0.05 + 0.25 * ryk, tyl = 60 - 20 * ryk })
+		end
+	end
+	for _, b in PARA do b:ustaw(f) end
+	return kam, 60
+end
+
+local function brama3(f, d, x) -- b. „Shut. …Nine-Tail Gate.”
+	local kam, fov = A.kam({ { CB, V3(1.1, 2.2, -23.6), V3(0, 4.6, -35), 46 }, { FSZ[1] - 2, V3(0.9, 2.1, -23.2), V3(0, 4.6, -35), 46 }, { FSZ[9] + 3, V3(0, 1.5, -4.6), V3(0, 4.3, -35), 61.5 }, { CS, V3(0, 1.5, -5.6), V3(0, 4.3, -35), 61.5 } }, f)
+	if f == CB then
+		n.schowaj() K:schowaj() LEW:ustaw(GORA, 0.01) for _, b in PARA do b:ustaw(-1) end OGIEN:ustaw(-1) pierscien(0, 0, V3(), 1, 1) PILKA:ustaw(GORA, 0)
+		A.slonceZa(f, kam, -1, 34)
+	end
+	S:ustaw(f, { doping = 0.6, siatkaI = 0 })
+	S:pada(f, kam, 0.7)
+	kam = A.trzes(kam, f, { { FSZ[9], 0.14, 5 }, { ZATRZASK, 0.30, 6 } })
+	A.widz = kam.Position
+	A.lampa(f, "lew", V3(0, 5, mix(4, -20, gladko(FSZ[9], CS, f))), "FF8A24", 0.2 + 0.7 * gladko(FSZ[9] + 6, CS, f), 40) -- lew się zbliża: na tarczy rośnie jego blask
+	-- Nine: spokojnie unosi łapę
+	local un = gladko(CB + 1, g46.od + 6, d)
+	local za = gladko(FSZ[9] - 5, FSZ[9], d)
+	lis(0, N3, f, d, { bio = { 0, 0, 0, 0, 0, 2 }, RekaL1 = { 4, 0, -9 - 40 * za }, RekaL2 = { 14 + 30 * za }, NogaL1 = { 0, 0, -7 }, NogaP1 = { 0, 0, 7 }, rP = { mix(0.9, 0.62, un), mix(2.3, 4.5, un), mix(-0.2, -1.7, un), 1, -0.6, 0.2 }, dP = { 0, mix(-1, 0.1, un), -1, 0, 1, mix(-0.6, 0.1, un) } }, { patrz = { { 0, "widz", "odrazu" } }, mina = "pol", niemruga = true, og = 0.05 + 0.03 * sin(d * 0.1), tyl = 60 })
+	-- kopie skaczą zza niego jedna na drugą, a na dziewiąte „fsz” wszystkie ogony naraz składają się w tarczę
+	for i = 1, 8 do
+		if f >= FSZ[9] + (if i > 4 then 7 else 5) then K:schowaj(i) else K:wyjdz(i, f, FSZ[i], N3 * CF(0, 0, 1.6), STOS[i], STOI, { czas = 6, skok = if i > 4 then 2.2 else 1, og = 0.1, tyl = 60, mina = "zwykla", patrz = { { 0, "widz", "odrazu" } } }) end
+	end
+	TAR:ustaw(TC, f, { otw = udzial(FSZ[9] - 1, FSZ[9] + 12, f), kreci = min(f, ZATRZASK), drga = 0.05 + 0.12 * gladko(ZATRZASK, CS, f), puls = bije(f, ZATRZASK, 5) })
+	pierscien(f, ZATRZASK, V3(0, 0, -33.5), 12, 1.6)
+	for _, b in PEDY do b:ustaw(f) end
+	mrok(CF(0, 30, -43), V3(150, 90, 0.2), gladko(FSZ[9] - 1, FSZ[9] + 6, f))
+	if f >= ZATRZASK - 1 then KRESKI:ustaw(V3(0, 3.9, -42.4), kam, 13, 26, 1.3, 5 + f // 3, 0.35) end
+	return kam, fov
+end
+
+local function starcie3(f, d, x) -- c. z boku, nisko: lew napiera, pięty Nine'a jadą po śniegu aż do linii
+	local t = udzial(CS, CP, f)
+	local nap = 0.25 + 0.75 * gladko(0, 1, t) + 0.10 * sin(f * 0.55) * (1 - t) -- kto wygrywa: raz jeden, raz drugi
+	local NZ = -33.7 - 1.35 * (0.8 * t + 0.2 * gladko(0, 0.3, t))
+	local kam, fov = A.kam({ { CS, V3(17.5, 2.0, -31.6), V3(0, 5.3, -32.2), 60 }, { CS + 10, V3(17.2, 2.0, -31.7), V3(0, 5.2, -32.3), 59 }, { CP + 2, V3(16, 2.4, -33.0), V3(0, 4.5, -33.7), 50 } }, f) -- coraz bliżej jego twarzy
+	if f == CS then
+		for _, b in PEDY do b:ustaw(-1) end
+		pierscien(0, 0, V3(), 1, 1) A.slonceZa(f, kam, -1, 26)
+		S:przesun("ich", CF(-9, 0, -36) * KAT(0, pi, 0)) -- bramka schowana za tarczą: słupek nie zasłania ogonów
+		for _, m in BRUZDY do m.Transparency = 0 end
+		for _, m in ZASPY3 do m.Transparency = 0 end
+	end
+	S:ustaw(f, { doping = 1 })
+	S:pada(f, kam, 0.5)
+	local tr = {}
+	for i = 0, 10 do tr[i + 1] = { CS + 3 * i, 0.06 + 0.022 * i, 4 } end
+	kam = A.trzes(kam, f, tr) * KAT(0, 0, rad(2.5 * t))
+	A.widz = kam.Position
+	local M = CF(0, 0, NZ) * KAT(0, pi, 0)
+	local dr = 0.05 * (0.4 + t)
+	local un = gladko(CS + 17, CS + 22, f) -- pierwszy raz znika mu uśmiech
+	nine:graj(M * CF(dr * sin(f * 2.9), 0, dr * sin(f * 2.3)), f, A.ogony({ bio = { 0, -0.25 - 0.15 * nap, 0.2, -9 - 5 * nap + 1.2 * sin(f * 1.7) }, Glowa = { 6 }, rP = { 0.72, 4.1, -2.55 + 0.3 * nap, 1, -0.5, 0.3 }, rL = { -0.72, 3.5, -2.55 + 0.3 * nap, -1, -0.5, 0.3 }, dP = { 0, 0.05, -1, 0, 1, 0.05 }, dL = { 0, 0.05, -1, 0, 1, 0.05 }, NogaP1 = { -30 - 6 * nap, 0, 4 }, NogaP2 = { -8 }, StopaP = { 24 }, NogaL1 = { 26 + 8 * nap, 0, -4 }, NogaL2 = { -48 - 8 * nap }, StopaL = { 0 } }, { otwarcie = 0.03, f = f, tyl = 60 }), { patrz = { { 0, V3(1.5, 6.2, NZ + 7), "odrazu" } }, mina = if un < 0.5 then "usmiech" else "zdziwiona", niemruga = true })
+	TAR:ustaw(M * CF(0, 3.9, 1.3), f, { kreci = ZATRZASK, ugi = 0.12 + 0.75 * nap + 0.05 * sin(f * 1.3), drga = 0.25 + 0.75 * t })
+	-- lew: pysk wbity w tarczę, piłka z jego paszczy na łapach Nine'a
+	local w = 3.1 + 0.12 * sin(f * 1.9)
+	local pz = NZ + 3.95 - 0.3 * nap
+	local PP = V3(0, 3.75, pz)
+	PILKA:ustaw(CF(PP) * KAT(-f * 0.9, 0, 0), RP * 1.4)
+	local OL = KAT(0, rad(-30), 0) * KAT(rad(-14 - 6 * nap + 3 * sin(f * 1.2)), 0, rad(3 * sin(f * 0.9))) -- napiera z góry, trochę twarzą do kamery
+	LEW:ustaw(CF(PP + V3(0, 0.08 * sin(f * 2.1), 0)) * OL * CF(0, 0.80 * w, 1.16 * w), w, { paszcza = 40 + 5 * sin(f * 1.7), odch = 18 + 8 * sin(f * 1.1), dl = 1.08 + 0.12 * sin(f * 0.8) })
+	A.lampa(f, "lew", V3(4, 6, pz + 3), "FF9A34", 0.45 + 0.3 * los(f // 2, 7), 18)
+	mrok(CF(-24, 30, -20), V3(0.2, 90, 200), 1)
+	GWIAZDA:ustaw(PP + V3(-1.7, 0, -0.8), kam, 0.7, 2.8 + 1.4 * nap + 8 * bije(f, CS, 5), 0.75, 11 + f // 2)
+	KRESKI:ustaw(V3(-23, 4.5, pz - 0.6), kam, 15, 40, 2.2, 5 + f // 3, 0.35)
+	for _, b in ISKRY3 do b:ustaw(f) end
+	for _, b in PIETY do b:ustaw(f) end
+	for i, m in BRUZDY do -- dwie bruzdy od pięt
+		local a, z = -33.2, NZ - 1.1 + 0.9 * (i - 1)
+		m.Size, m.CFrame = V3(0.6, 0.07, max(0.05, a - z)), CF((i - 1.5) * 1.1, 0.035, (a + z) / 2)
+	end
+	for i, m in ZASPY3 do
+		local q = (0.35 + 0.75 * t) * (0.6 + 0.7 * los(i, 91))
+		m.Size, m.CFrame = V3(q, q, q), CF(((i - 1) % 5 - 2) * 0.55, q * 0.3, NZ - (if i % 2 == 0 then 1.35 else 0.75) - 0.35 * los(i, 92)) * KAT(i, 2 * i, 0)
+	end
+	return kam, fov
+end
+
+local function peka3(f, d, x) -- d. na wprost: światło w szczelinach, trzy klatki ciszy, kręgle, siatka, 1:1
+	local ff = if f >= CISZA3[1] and f < CISZA3[2] then CISZA3[1] else f
+	local W = CISZA3[2] -- wybuch
+	local kam = CFrame.lookAt(V3(0, 1.6, -5.4), V3(0, 4.4, -35))
+	if f == CP then
+		for _, b in ISKRY3 do b:ustaw(-1) end
+		for _, b in PIETY do b:ustaw(-1) end
+		for _, m in ZASPY3 do m.Transparency = 1 end
+		KRESKI:schowaj() S:przesun("ich", nil)
+		LEW:ustaw(GORA, 0.01) A.slonceZa(f, kam, -1, 34) S:przesun("tablica", CF(0, 21.4, -60) * KAT(0, pi, 0))
+	end
+	S:ustaw(ff, { doping = if f < W then 0.2 else 1, siatkaI = bije(f, ZD.GOL2, 9) })
+	S:pada(ff, kam, 0.6)
+	S.T:ustaw(f, if f >= ZD.GOL2 + 4 then "1:1" else "0:1", { jasnosc = 1 })
+	if f >= W then kam = A.trzes(kam, f, { { W, 0.4, 5 }, { ZD.GOL2, 0.3, 5 }, { ZD.GOL2 + 4, 0.12, 4 } }) end
+	A.widz = kam.Position
+	local p = f - W
+	A.lampa(f, "lew", V3(0, 4.5, -33), "FFC060", if f < W then 0.8 else 3 * max(0, 1 - p / 14), 30)
+	TAR:ustaw(TC, ff, { kreci = ZATRZASK, ugi = 0.35, drga = if f < CISZA3[1] then 0.8 else 0.3, rysa = clamp((f - CP + 1) / 2, 0, 1), rozpad = if p >= 0 then p + 1 else nil })
+	mrok(CF(0, 30, -43), V3(150, 90, 0.2), if p < 0 then 1 else 0) -- wybuch zapala światło z powrotem
+	if p >= 0 and p < 6 then GWIAZDA:ustaw(V3(0, 4, -35.6), kam, 1.2 * p, 9 + 3.2 * p, 3.4 * (1 - p / 6), 23) else GWIAZDA:schowaj() end
+	-- Nine: oczy szeroko, a potem siedzi w siatce z koroną na bakier
+	local rz = wyjscie(udzial(W, W + 7, f), 1.8)
+	local L3 = { bio = { 0, -1.9 * rz, 0, 8 * rz }, NogaL1 = { 82 * rz, 0, -14 * rz }, NogaP1 = { 82 * rz, 0, 14 * rz }, RekaL1 = { mix(70, -10, rz), 0, -20 - 14 * rz }, RekaP1 = { mix(70, -10, rz), 0, 20 + 14 * rz }, Korona = { 0, 0, 24 * rz, 0.25 * rz, -0.1 * rz, 0 } }
+	lis(0, CF(0, 1.6 * 4 * rz * (1 - rz), mix(-34.2, -37.3, rz)) * KAT(0, pi, 0), ff, d, L3, { patrz = { { 0, "widz", "odrazu" } }, mina = if f < CISZA3[1] - 1 then "zwykla" else "zdziwiona", niemruga = true, og = 0.12, tyl = 60 })
+	PILKA:ustaw(if p < 0 then GORA else CF(1.7, max(RP, mix(3.9, 2.6, udzial(0, 3, p)) - 0.03 * max(0, p - 3) ^ 2), mix(-34, -38.2, udzial(0, 3, p))) * KAT(f * 0.3, 0, 0), RP)
+	for i, q in KREGLE do
+		local t = max(0, f - LECA[i])
+		if f < W then K:schowaj(i) else
+			local cf = CF(STOS[i].Position + V3(0, 0, 1.2) + q.v * t - Y * (0.010 * t * t)) * CF(0, 3, 0) * KAT(q.ob.X * t, q.ob.Y * t, q.ob.Z * t) * CF(0, -3, 0) * KAT(0, pi, 0)
+			K:peka(i, f, PEKAJA[i], cf, { bio = { 0, 0, 0, 14 }, RekaL1 = { 130, 0, -50 }, RekaP1 = { 130, 0, 50 }, NogaL1 = { 40, 0, -20 }, NogaP1 = { -20, 0, 26 } }, { mina = "zdziwiona", og = 0.5, dym = 1.6, jedynki = true })
+		end
+	end
+	if f >= ZD.GOL2 then OKRUCHY:ustaw(f) end
+	return kam, 58
+end
+
+local function sam3(f, d, x) -- e. kotek sam, tyłem do cieszącej się drużyny
+	local kam = CFrame.lookAt(V3(1.2, 9, -27.5), V3(-0.1, 2.9, -8))
+	if f == CK then
+		nine:schowaj() K:schowaj() TAR:schowaj() OKRUCHY:ustaw(-1) PILKA:ustaw(GORA, 0)
+		for _, m in BRUZDY do m.Transparency = 1 end
+		S:przesun("tablica", nil) A.slonceZa(f, kam, 1, 30) A.lampa(f, "lew", V3(0, 3, -34), "FFA840", 0, 16)
+	end
+	S:ustaw(f, { doping = 1, siatkaI = 0 })
+	S:pada(f, kam, 0.8)
+	A.widz = kam.Position
+	kot:graj(MK3, f, {}, { patrz = { { 0, V3(0, 1.0, -30), "odrazu" } }, wiatr = V3(18, 0, 14) })
+	local MINY = { goryl = "smiech", pajeczyca = "zachwyt", pisklak = "radosc", urzednik = "usmiech", golab = "pewny" }
+	local function hopsa(id, xx, z, w, faza, po, y0)
+		local h = abs(sin(d * 0.27 + faza))
+		n[id]:graj(CF(xx, (y0 or 0) + w * h, z), f, po, { patrz = { { 0, n.pisklak, "odrazu" } }, mina = MINY[id] or "zwykla", zgniot = { 1 + 0.06 * (1 - h), 1 - 0.08 * (1 - h) } })
+	end
+	local GORA_ = { SkrzL1 = { 0, 0, -125 }, SkrzP1 = { 0, 0, 125 } }
+	hopsa("goryl", -3.4, 4.5, 1.1, 0, { rP = { 2.9, 8.4, -0.8, 1, 0, 0.5 }, rL = { -2.9, 8.4, -0.8, -1, 0, 0.5 }, dP = { 172, 0, 10 }, dL = { 172, 0, -10 } })
+	hopsa("pajeczyca", 4.6, 5.5, 0.8, 1.2, A.wachlarz(n.pajeczyca.g, 1, {}))
+	hopsa("tata", 1.9, 2.6, 0.9, 2.1, GORA_)
+	hopsa("mama", 3.2, 1.2, 0.8, 0.7, GORA_)
+	hopsa("golab", -0.9, 1.4, 0.8, 2.8, { SkrzL1 = { 0, 0, -95 - 45 * sin(d * 1.1) }, SkrzP1 = { 0, 0, 95 + 45 * sin(d * 1.1) } }, 4.0)
+	hopsa("urzednik", -5.9, 1.0, 0.35, 0.4, {})
+	hopsa("pisklak", -4.1, -0.6, 1.9, 1.7, GORA_)
+	n.szal(d, V3(-6, 0, 3))
+	return kam, 48
+end
+local function ujecie3(f, d, x)
+	if f < CB then return strzal3(f, d, x) elseif f < CS then return brama3(f, d, x) elseif f < CP then return starcie3(f, d, x) elseif f < CK then return peka3(f, d, x) end
+	return sam3(f, d, x)
+end
+
+---------------------------------------------------------------- 4. „There. That's you.”: profil na profil, między nimi 1 : 1
+local Z4 = 26
+local N4, M4 = CF(-2.2, 0, Z4) * KAT(0, rad(-90), 0), CF(2.0, 0, Z4) * KAT(0, rad(90), 0)
+local WYC = AK25[2] - 1
+local DOKAD = { V3(-1.4, 0, Z4 - 7), V3(-4.4, 0, Z4 - 5.5), V3(0.6, 0, Z4 - 10), V3(-3.6, 0, Z4 - 9.5), V3(2.3, 0, Z4 - 13), V3(-2.0, 0, Z4 - 13), V3(4.6, 0, Z4 - 11), V3(-6.0, 0, Z4 - 12) }
+local function ujecie4(f, d, x)
+	local kam, fov = A.kam({ { UJECIA[4], V3(0.25, 3.6, Z4 + 14), V3(0.25, 3.45, Z4), 52 }, { UJECIA[5], V3(0.25, 3.6, Z4 + 13.4), V3(0.25, 3.45, Z4), 52 } }, f, "rowno")
+	if x == 0 then n.schowaj() S:przesun("tablica", CF(0, 26, -59) * KAT(0, pi, 0)) S:przesun("nasza", GORA) A.slonceZa(f, kam, -1, 26) end
+	S:ustaw(f, { doping = 0.15 })
+	S:pada(f, kam, 0.8)
+	S.T:ustaw(f, "1:1")
+	A.widz = kam.Position
+	local og = mix(0.15, 1, sprez(udzial(WYC - 1, WYC + 9, d), 1.4))
+	lis(0, N4, f, d, A.dodaj(STOI, { bio = { 0, 0, 0, -5 * gladko(g25.od - 6, g25.od + 8, d) } }), { patrz = { { 0, kot, "odrazu" } }, profil = 74, mina = if d >= g25.od + 4 then "usmiech" else "zwykla", og = og, tyl = mix(46, 16, og) })
+	kot:graj(M4, f, {}, { patrz = { { 0, nine, "odrazu" }, { WYC + 10, function() return DOKAD[1] + V3(0, 5, 0) end, "oczy" } }, profil = 66, wiatr = V3(6, 0, 16), reakcje = { { WYC, "uszy", 0.7 } } })
+	for i = 1, 8 do
+		K:wyjdz(i, d, WYC + 2 + 3 * (i - 1), N4 * CF(0, 0, 0.8), CF(DOKAD[i]) * KAT(0, rad(150 + 60 * los(i, 9)), 0), STOI, { czas = 8, og = 0.35, mina = "zwykla", patrz = { { 0, kot, "odrazu" } } })
+	end
+	return kam, fov
+end
+
+---------------------------------------------------------------- 5. „One on one… never ends.”, a daleko z boku macha mały
+local M5 = CF(0, 0, 18)
+local T5 = V3(-13, 0, 22.5)
+local function ujecie5(f, d, x)
+	local kam = CFrame.lookAt(V3(8.6, 4.2, 10.6), V3(-2.2, 3.0, 17.6))
+	if x == 0 then nine:schowaj() K:schowaj() S:przesun("nasza", nil) A.slonceZa(f, kam, 1, 28) end
+	S:ustaw(f, { doping = 0.1 })
+	S:pada(f, kam, 0.8)
+	A.widz = kam.Position
+	kot:graj(M5, f, {}, { patrz = { { 0, V3(0, 26, -59), "odrazu" }, { g26.od - 4, V3(0, 12, -40), "wolno" }, { ZD.macha - 1, n.pisklak, "szybko" } }, wiatr = V3(10, 0, 14), reakcje = { { g26.do_ - 12, "uszy", 0.9 } } })
+	local m = d - (ZD.macha - 7)
+	local h = if m > 0 then abs(sin(m * 0.36)) else 0
+	local s = if m > 0 then 118 + 34 * sin(m * 0.9) else 6
+	n.pisklak:graj(CFrame.lookAt(T5 + Y * (0.95 * h), M5.Position + Y * (0.95 * h)), f, { SkrzL1 = { 0, 0, -s }, SkrzP1 = { 0, 0, s } }, { patrz = { { 0, kot, "odrazu" } }, mina = if m > 0 then "radosc" else "zwykla", zgniot = { 1 + 0.06 * (1 - h), 1 - 0.07 * (1 - h) } })
+	n.szal(d, V3(-6, 0, 3))
+	return kam, 44
+end
+
+A.film(function(f, d, u, x)
+	if u == 1 then return ujecie1(f, d, x)
+	elseif u == 2 then return ujecie2(f, d, x)
+	elseif u == 3 then return ujecie3(f, d, x)
+	elseif u == 4 then return ujecie4(f, d, x) end
+	return ujecie5(f, d, x)
+end)

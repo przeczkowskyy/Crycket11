@@ -1,0 +1,167 @@
+-- CIEN4 (odc. 4): 1 zdjęcie drużyny jak na plakacie: dziewięcioro w czerwonym, Nine z boku i udaje, że to przypadek, ale jeden ogon obejmuje małego; dwa puste miejsca trzymają cienie 3 i 7 (u góry logo, na dole pytanie: robi je GRAFIKA);
+-- 2 budka: kaczor zaczyna pewnie, na słońce nachodzi czarny krążek, gaśnie światło, w przerwie kwestii patrzy w niebo i kończy piskiem; 3 kadr 0 jeszcze raz (A.KADR0, ta sama kamera i te same miejsca), tylko ciemno, naszych jest
+-- dziewięcioro, a tam, gdzie stał lis, siedzi ktoś ogromny w ognistej obwódce; otwierają się dwoje złotych oczu, ogony Nine'a się jeżą, mały zadziera głowę i nabiera powietrza. Ostatnia klatka zamyka pętlę.
+local S = A.sbMecz({ snieg = true, pora = "po_meczu" })
+local D = A.sbDruzyna()
+local maly, kot, gor, dama, tata, mama, gol, urz = D.r.pisklak, D.r.kotek, D.r.goryl, D.r.pajeczyca, D.r.tata, D.r.mama, D.r.golab, D.r.urzednik
+local U = UJECIA
+local g45 = GLOS.g45
+local NG = A.lalka("dziewiatka")
+local CZERW = A.widac(NG, "Koszulka", "-Kurtka") -- wreszcie w czerwonej 9
+local nine = A.rola(NG, "dziewiatka", { ziarno = 8 })
+local kacz = A.rola(A.lalka("komentator"), "komentator", { ziarno = 2 })
+local DALEKO = CF(900, -400, 900)
+-- cienie: 3 i 7 jeszcze nikt nie nosi; tylko sylwetka i oczy, jak nieodkryte zwierzaki w grze
+A.sylwetka("panda") A.sylwetka("krolik")
+local C3 = A.lalka("panda", { skala = 1.25, nazwa = "BC_cien3", wariant = "sylwetka" })
+local C7 = A.lalka("krolik", { skala = 1.9, nazwa = "BC_cien7", wariant = "sylwetka" })
+local CI = A.sbCien4() -- ktoś ogromny, pierścień, mgła i oczy jego drużyny (aktorzy_serce4.luau.txt)
+local function znak(tekst, wys) -- tabliczka nad głową: ciemna, z numerem ze złotych klocków
+	local b = A.bryla()
+	b:skrzynia(V3(0, 0, 0.14), V3(1.15 * wys, 1.45 * wys, 0.26), "2A1F63", "1B1440", "1B1440")
+	A.napis3d(b, tekst, CF(), wys, "FFD25A")
+	return b:gotowe("BC_Znak", fx)
+end
+local PYT = { znak("3", 1.0), znak("7", 1.0) }
+local function daj(w, cf) for _, q in w do q.Transparency = if cf then 0 else 1 if cf then q.CFrame = cf end end end
+-- słońce, krążek i ognista obwódka
+local PILZ = A.pilkaZimowa({})
+local TARCZA = A.klocek(V3(17, 17, 17), "FFF3C4", { nazwa = "BC_Slonce", neon = true, kula = true, przezr = 1 })
+local OGIEN = A.klocek(V3(20.5, 20.5, 20.5), "FF8A2E", { nazwa = "BC_Slonce", neon = true, kula = true, przezr = 1 })
+local KRAZ = A.klocek(V3(17.2, 17.2, 17.2), "0E0820", { nazwa = "BC_Krazek", kula = true, przezr = 1 })
+
+---------------------------------------------------------------- 1. ZDJĘCIE
+local function twarza(x, z, th) return CF(x, 0, z) * KAT(0, pi + rad(th or 0), 0) end
+local GC, PC, NC = twarza(-3.05, -2.0, 6), twarza(3.25, -2.3, -5), twarza(4.45, 0.7, -10)
+local RZ = A.RP or 0.9
+local MP = V3(2.55, 2 * RZ - 0.04, 1.7) -- mały stoi na piłce, inaczej by go nie było widać
+local function ujecie1(f, d, x)
+	if x == 0 then S:przesun("tablica", CF(0, -300, 0)) S:przesun("nasza", CF(0, -300, 0)) A.slonceZa(f, CFrame.lookAt(V3(0, 5.2, 40), V3(0, 2, 0)), -1, 26) end
+	local e = udzial(0, U[2], f)
+	local kam, fov = CFrame.lookAt(V3(0, 5.2, 41.5 - 1.2 * e), V3(0.05, 1.55, 0)), 30
+	A.widz = kam.Position
+	local ser = 0.5 * bije(d, 0, 6) -- wszyscy wskoczyli w kadr
+	local W = { { 0, "widz", "odrazu" } }
+	local OBOK = 20 -- potem oczy po kolei uciekają na puste miejsca
+	local P3, P7 = V3(-4.7, 1.8, 1.4), V3(0.10, 7.2, -1.6)
+	local function na(kto, od) return { { 0, "widz", "odrazu" }, { OBOK + od, kto, "oczy" } } end
+	D:graj("goryl", GC, f, { bio = { 0, -1.75 - 0.12 * ser, 0.3, -14, 0, 0 }, Klatka = { -6, 0, 0 }, Glowa = { 10, 0, 0 }, sP = { 1.9, 0.62, 0.0, -20, 0 }, sL = { -1.9, 0.62, 0.0, 20, 0 }, rP = { 1.75, 2.55, -1.6, 1, 0.1, 0.4 }, rL = { -1.75, 2.55, -1.6, -1, 0.1, 0.4 }, dP = { 20, 0, 0 }, dL = { 20, 0, 0 } }, { patrz = na(P7, 6), mina = "slodka", cicho = true })
+	local po = A.sbSkrzyz({ bio = { 0, 0, 0, -2, 0, 0 } }, 4.35)
+	A.seStoi(po, 1) A.seStoi(po, -1)
+	D:graj("pajeczyca", PC, f, po, { patrz = na(P7, 3), mina = "dama", cicho = true })
+	D:graj("tata", twarza(-1.62, 0.5, 3), f, { SkrzL1 = { 0, 0, -26 }, SkrzP1 = { 0, 0, 26 } }, { patrz = W, mina = "powazna", cicho = true })
+	D:graj("urzednik", twarza(-3.45, 1.0, 5), f, {}, { patrz = na(P3, 2), mina = "usmiech", cicho = true })
+	D:graj("golab", twarza(-2.50, 1.9, 4), f, {}, { patrz = W, mina = "pewny", cicho = true })
+	D:graj("mama", twarza(-0.72, 1.7, 0), f, { SkrzL1 = { 0, 0, -12 }, SkrzP1 = { 0, 0, 12 } }, { patrz = W, mina = "radosc", cicho = true })
+	D:graj("kotek", twarza(0.42, 0.4, 0), f, {}, { patrz = na(maly, 4), usta = "ciche", brwi = "spokojne", mina = "usmieszek" })
+	local hopk = hop(d, 0, 8)
+	D:graj("pisklak", CF(MP + Y * 0.35 * hopk) * KAT(0, pi, 0), f, { SkrzL1 = { 0, 0, -8 - 96 * (1 - gladko(OBOK - 2, OBOK + 4, d)) }, SkrzP1 = { 0, 0, 8 + 96 * (1 - gladko(OBOK - 2, OBOK + 4, d)) } }, { patrz = { { 0, "widz", "odrazu" }, { OBOK, P3, "szybko" }, { OBOK + 18, "widz", "szybko" } }, profil = 46, mina = if d < OBOK + 1 then "radosc" else "zwykla" })
+	PILZ:ustaw(CF(MP - Y * (RZ - 0.04)) * KAT(0.4, 0.5, 0), RZ)
+	D:szalik(d, V3(3, -2, 1))
+	-- Nine: założone łapy, patrzy gdzie indziej; ogon robi swoje
+	local p = { bio = { 0, 0, 0, 0, 0, 2 }, RekaL1 = { 34, 0, 16 }, RekaP1 = { 40, 0, -16 }, RekaL2 = { 62, 0, 74 }, RekaP2 = { 56, 0, -74 }, NogaL1 = { 0, 0, -5 }, NogaP1 = { 0, 0, 5 } }
+	A.ogony(p, { otwarcie = 0.34, f = d, tyl = 38, zywe = 1 })
+	local q, w = nine:poza(NC, f, p, { widac = CZERW, patrz = { { 0, "widz", "odrazu" }, { 10, NC * V3(-5, 4.6, -4) }, { OBOK + 14, maly, "oczy" } }, mina = if d < 12 then "pol" elseif d < OBOK + 14 then "zamkniete" else "zwykla" })
+	q = A.ogon(NG, NC, q, 8, MP + V3(0.10, 0.95 + 0.05 * sin(d * 0.3), 1.05), { u = 1, luk = NC:VectorToObjectSpace(V3(-1.3, 0.25, -0.7)) })
+	NG:ustaw(NC, q, w)
+	nine.cf, nine.byl = NC, true
+	-- puste miejsca
+	local buja = 0.05 * sin(d * 0.14)
+	C3:ustaw(CF(-4.7, 0, 1.4) * KAT(0, pi + 0.1, 0), { Glowa = { 0, 0, 40 * buja } })
+	C7:ustaw(CF(0.10, 3.6 + buja, -1.6) * KAT(0, pi, 0), { Glowa = { 0, 0, -40 * buja } })
+	daj(PYT[1], CF(-4.7, 4.75 - buja, 1.4) * KAT(0, pi, 2 * buja))
+	daj(PYT[2], CF(0.10, 9.55 - buja, -1.5) * KAT(0, pi, -2 * buja))
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2. „WHERE'S THE SUN?!”
+local BU = S.M.budka
+local pa, pb = A.przerwa("g45")
+local SL = BU:VectorToWorldSpace(V3(sin(rad(25)) * cos(rad(31)), sin(rad(31)), -cos(rad(25)) * cos(rad(31)))) -- skąd świeci słońce
+local PIORA = A.bryzg({ f0 = pb + 1, ile = 14, p = BU * V3(-0.6, 2.6, -1.2), r = 0.6, v = V3(0, 5, 0), roz = 6, g = 9, bok = { 0.12, 0.26 }, barwy = { "FFE27A", "FFF2C8", "FFFFFF" }, zycie = { 22, 34 }, opor = 0.5, ziarno = 5 })
+local ZG0, ZG1 = ZD.gasnie + 6, pa + 1 -- od „widz jeszcze myśli, że to nic” do ciemności: widz widzi krążek pierwszy
+local function ujecie2(f, d, x)
+	if x == 0 then
+		PILZ:ustaw(DALEKO, 0)
+		S:przesun("tablica", nil) S:przesun("mikrofon", BU * CF(-2.15, 2.3, -1.9) * KAT(0, rad(-52), 0))
+		A.slonce(f, -SL)
+		A.lampa(f, "budka", BU * V3(-3.4, 4.2, -3.6), "FFF4C8", 1.1, 14)
+	end
+	local e = udzial(U[2], U[3], f)
+	local kam, fov = CFrame.lookAt(BU * V3(-3.4, 1.9, 2.0 - 0.15 * e), BU * V3(0.35, 4.35, -4.0)), 56
+	kam = A.trzes(kam, f, { { pb + 1, 0.10, 6 } })
+	A.widz = kam.Position
+	-- krążek
+	local z = gladko(ZG0, ZG1, f)
+	TARCZA.Transparency, KRAZ.Transparency = if z < 1 then 0 else 1, 0
+	TARCZA.CFrame = CF(kam.Position + SL * 100)
+	local bok = SL:Cross(Y).Unit
+	KRAZ.CFrame = CF(kam.Position + (SL + (bok * 0.40 + Y * 0.10) * (1 - z)).Unit * 92)
+	OGIEN.Transparency = if z > 0.93 then 0 else 1
+	OGIEN.CFrame = CF(kam.Position + SL * 104) * CF(0, 0, 0)
+	OGIEN.Size = V3(1, 1, 1) * (22.6 + 0.7 * sin(d * 0.9))
+	-- światło gaśnie razem z nim
+	local c = floor(gladko(0.45, 1, z) * 20 + 0.5) / 20
+	if f % 2 == 0 or x == 0 then A.swiatlo(f, if c <= 0 then "po_meczu" elseif c >= 1 then "zacmienie" else ("po_meczu>zacmienie:%.2f"):format(c)) end
+	A.lampa(f, "budka", BU * V3(-3.4, 4.2, -3.6), "FFF4C8", floor((1.1 - 0.65 * c) * 20) / 20, 14)
+	S:ustaw(f, { doping = 0.5 * (1 - c), lampy = 1 - 0.8 * c })
+	-- kaczor: pierś do przodu, oczy przymknięte z zadowolenia; w przerwie coś mu nie pasuje; pisk
+	local NIEBO = BU * V3(-1.6, 7.6, -6.5)
+	local pan = d >= pb - 1
+	local kc = BU * CF(-0.75, 0, -1.35) * KAT(0, rad(62), 0)
+	local pych = (1 - gladko(pa, pa + 5, d))
+	D.kwacz = hop(d, pb - 1, pb + 8)
+	kacz:graj(kc * CF(0, 0.45 * D.kwacz, 0), f, { bio = { 0, 0, 0, 9 * pych - 6 * (1 - pych), 0, 0 }, Sluchawki = { 0, 0, 0, 0, 0.30 * hop(d, pb, pb + 9), 0 } }, { patrz = { { 0, kc * V3(0, 2.7, -5), "odrazu" }, { pa + 1, NIEBO, "szybko" }, { g45.do_ + 2, "widz", "szybko" } }, profil = 66, mina = if pan then "panika" elseif d >= pa + 2 then "w_gore" elseif d < pa - 6 then "zwykla" else "zamkniete", niemruga = pan })
+	PIORA:ustaw(f)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. KADR 0 PO CIEMKU
+local K0 = A.KADR0
+local OKO = ZD.oko
+local function ujecie3(f, d, x)
+	if x == 0 then
+		S:przesun("mikrofon", nil) S:przesun("nasza", nil) S:przesun("tablica", CF(0, -300, 0)) S:przesun("ich", CF(0, -300, 0)) -- ich bramka ginie w ciemności
+		A.swiatlo(f, "zacmienie") A.slonce(f, V3(-0.08, -0.15, 0.985)) -- nisko za trybunami: całe boisko leży w cieniu A.lampa(f, "budka", V3(0, 0, 0), "FFF4C8", 0, 14)
+	end
+	S:ustaw(f, { doping = 0, lampy = 0 }) -- na trybunach nie świeci nic
+	A.widz = K0.kam.Position
+	local M_ = K0.miejsca
+	local OCZY = V3(0, 15.4, -37.6)
+	local ot = wyjscie(udzial(OKO + 1, OKO + 6, d), 2)
+	-- ktoś ogromny: czarny cień na mgle, tylko oczy i cienki pierścień; po jego oczach zapalają się po kolei oczy drużyny, leniwiec długo po wszystkich i tylko do połowy
+	local DR = {}
+	for i, k in { 7, 9, 12, 14, 17 } do DR[i] = sprez(udzial(OKO + k, OKO + k + 4, d), 1.2) end
+	DR[6] = gladko(OKO + 25, OKO + 33, d)
+	CI:ustaw(f, d, { oczy = ot, rosnie = gladko(OKO, N, d), druzyna = DR })
+	A.lampa(f, "oczy", V3(0, 4.0, -3.5), "FFC93C", floor(1.7 * ot * 10) / 10, 13) -- blask oczu pada na śnieg i na naszych; na niego nie pada nic
+	-- nasi: dreszcz idzie od środka na boki; mały ostatni raz w tym odcinku zadziera głowę
+	local przod = V3(M_.lis.X, 4.6, M_.lis.Z)
+	local function na(od) return { { 0, przod, "odrazu" }, { OKO + 2 + od, OCZY, "szybko" } } end
+	local wdech = gladko(OKO + 16, N - 2, d)
+	D:graj("pisklak", M_.pisklak, f, { bio = { 0, 0.05 * wdech, 0, 5 * wdech, 0, 0 }, SkrzL1 = { 0, 0, -16 * wdech }, SkrzP1 = { 0, 0, 16 * wdech } }, { patrz = { { 0, przod, "odrazu" }, { OKO + 8, OCZY, "wolno" } }, mina = "zwykla", zgniot = { 1 + 0.03 * wdech, 1 + 0.07 * wdech } })
+	D:szalik(d, V3(-7, 0, 3))
+	D:graj("kotek", M_.kotek, f, {}, { patrz = na(3), reakcje = { { OKO + 2, "wzdryga", 0.8 } } })
+	D:graj("goryl", M_.goryl, f, K0.pozy.goryl, { patrz = na(4), mina = "zwykla", reakcje = { { OKO + 6, "cofa", 1 } } })
+	for i, id in { "pajeczyca", "tata", "urzednik", "mama", "golab" } do D:graj(id, M_[id], f, {}, { patrz = na(2 + i), reakcje = { { OKO + 3 + i, "cofa", 0.8 } } }) end
+	-- dziewiąty: Nine po naszej stronie, dokładnie naprzeciw miejsca, z którego zaczynał film; ogony się jeżą
+	local jez = sprez(udzial(OKO + 3, OKO + 9, d), 1.6)
+	local p = { bio = { 0, 0, 0, 0, 0, 2 }, RekaL1 = { 0, 0, -9 }, RekaP1 = { 0, 0, 9 } }
+	A.ogony(p, { otwarcie = mix(0.10, 0.60, jez), f = d, tyl = mix(62, 26, jez), zywe = 1 })
+	nine:graj(CF(0.30, 0, 2.6) * KAT(0, rad(2), 0), f, p, { widac = CZERW, patrz = na(1), mina = "zwykla" })
+	return K0.kam, K0.fov
+end
+
+A.film(function(f, d, u, x)
+	if x == 0 then
+		D:schowaj() D.sz:odnowa() D.l.kotek:cialem() nine:schowaj() kacz:schowaj()
+		for _, g in { C3, C7 } do g:ustaw(DALEKO, {}, { niewidoczna = true }) end
+		CI:schowaj()
+		daj(PYT[1], nil) daj(PYT[2], nil)
+		TARCZA.Transparency, OGIEN.Transparency, KRAZ.Transparency = 1, 1, 1
+		PIORA:ustaw(-1)
+	end
+	if u ~= 3 then A.lampa(f, "oczy", V3(0, 0, 0), "FFC93C", 0, 60) end
+	if u == 1 then S:ustaw(f, { doping = 0.25, lampy = 1 }) S.T:ustaw(f, "2:1", { zlota = 1 }) return ujecie1(f, d, x) elseif u == 2 then return ujecie2(f, d, x) end
+	return ujecie3(f, d, x)
+end)

@@ -54,7 +54,9 @@ def obraz(p):
     petla = np.abs(x[-1] - x[0]).mean()
     zwykle = np.median(r[:46])
     print("obraz    %d klatek, jasność średnio %.0f, pętla: różnica ostatniej i pierwszej klatki %.2f (sąsiednie na początku filmu: %.2f)" % (len(x), j.mean(), petla, zwykle))
-    if petla > max(6, 6 * zwykle): zle.append("pętla skacze: ostatnia klatka różni się od pierwszej o %.1f" % petla)
+    if petla > max(6, 6 * zwykle):
+        if OD.NR < 3: zle.append("pętla skacze: ostatnia klatka różni się od pierwszej o %.1f" % petla)
+        else: print("         od odcinka 3 film kończy się zapowiedzią następnego, więc różnica z pierwszą klatką to nie błąd")
     return zle
 
 
