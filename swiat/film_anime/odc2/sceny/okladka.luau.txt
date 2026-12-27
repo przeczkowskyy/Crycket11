@@ -1,0 +1,99 @@
+-- OKŁADKA odcinka 2 (1 klatka, poza filmem): plakat na profil TikToka. Rysowanie z ODC=2: gra_scen.py okladka, rysuj.py pelny okladka, zloz.py okladka (tytuł nakłada GRAFIKA).
+-- UMOWA Z GRAFIKĄ jak w odcinku 1: profil pokazuje środkowe 3:4 (y 240–1680). Pas y 1330–1680 to sam śnieg (tytuł), kolumna x 913–1031 (y 257–1187) bez twarzy (katakana pędzlem).
+-- Ona pochyla się nad maleńkim pingwinem: cztery rękawice pokazują serduszka, cztery sięgają w dół. Na piłce siedzi złoty motylek i od dołu oświetla jej twarz.
+local FOV, HOR, OKO, ZK = 64, 1200, 0.97, 16 -- kąt widzenia; wiersz horyzontu; wysokość kamery nad śniegiem; miejsce kamery na boisku
+local F = 960 / math.tan(rad(FOV / 2))
+local S = A.arena()
+local C = S.C
+local KAM = C * CF(0, OKO, ZK) * KAT(math.atan((HOR - 960) / F), 0, 0)
+local function px(x, y, s) return KAM * V3((x - 540) / s, (960 - y) / s, -F / s) end -- punkt świata w pikselu (x, y), w odległości, przy której 1 stud ma s pikseli
+local function gdzie(n, p) local q = KAM:Inverse() * p print(("PX %s: x %.0f, y %.0f, 1 stud = %.0f px"):format(n, 540 - q.X / q.Z * F, 960 + q.Y / q.Z * F, -F / q.Z)) end
+local function ob(x, y, z) return C.Rotation * V3(x, y, z) end
+local PRZOD = C.Rotation * KAT(0, pi, 0)
+S:ustaw(0, 0.6, 0)
+S:swiatla(0, 0.35)
+A.slonce(0, ob(0.60, -0.66, -0.52))
+
+---------------------------------------------------------------- zaspa z przodu: tło tytułu
+do
+	local w = A.bryla()
+	local function h(x, z)
+		local g = if z > -7.6 then max(0, 1 - ((z + 7.6) / 4.6) ^ 2) else math.exp(-((z + 7.6) / 1.4) ^ 2)
+		return (0.52 + 0.030 * sin(x * 1.5 + 2.1) + 0.018 * sin(x * 3.7) - 0.004 * x * x) * g
+	end
+	local a = 0.18
+	for i = -34, 33 do
+		for j = -58, -15 do
+			local x, z = i * a, j * a
+			w:czw(V3(x, h(x, z + a), z + a), V3(x + a, h(x + a, z + a), z + a), V3(x + a, h(x + a, z), z), V3(x, h(x, z), z), "FBF6FF")
+		end
+	end
+	w:gotowe("Zaspa", tlo, { cf = C * CF(0, 0.01, ZK) })
+	A.klocek(V3(60, 0.04, 30), "EDE6FF", { gdzie = tlo, nazwa = "Snieg", cf = C * CF(0, 0.02, ZK + 2) })
+end
+---------------------------------------------------------------- pajęczyca
+local g = A.lalka("pajeczyca", { skala = 3.2 })
+local GS = 3.2
+local POZA = { bio = { 0, 0, 0, -16, 0, 0 }, Glowa = { -12, 0, 5 }, Szczeka = { -24, 0, 0 }, KokardaL = { 0, 0, 7 }, KokardaP = { 0, 0, -7 } }
+local MINA = "zwykla"
+g:ustaw(PRZOD, POZA, { mina = MINA })
+local OCZY = V3(0, 5.03, -1.76)
+local GCF = CF(px(478, 720, 33) - (g:kosc("Glowa").Position + (g:kosc("Glowa").Rotation * V3(0, 1.0 * GS, -1.7 * GS)))) * PRZOD
+g:ustaw(GCF, POZA, { mina = MINA })
+local w = table.clone(POZA)
+local WIELKA = {} -- dłonie bliżej kamery rysunkowo większe
+local function reka(n, x, y, s, palce, wnetrze, zg, lokiec, ile)
+	WIELKA[n] = ile or 1
+	local I = GCF:Inverse()
+	local r, q, v = I * px(x, y, s) / GS, I.Rotation * ob(palce[1], palce[2], palce[3]), I.Rotation * ob(wnetrze[1], wnetrze[2], wnetrze[3])
+	local e = I.Rotation * ob(lokiec[1], lokiec[2], lokiec[3])
+	w["r" .. n], w["d" .. n] = { r.X, r.Y, r.Z, e.X, e.Y, e.Z }, { q.X, q.Y, q.Z, v.X, v.Y, v.Z }
+	A.palce(w, n, zg)
+end
+-- P jest na ekranie po lewej, L po prawej
+reka("P1", 150, 540, 48, { -0.12, 1, 0.20 }, { 0.10, -0.2, 1 }, 0.12, { -1, 0.2, 0.2 })
+reka("L1", 790, 526, 48, { 0.12, 1, 0.20 }, { -0.10, -0.2, 1 }, 0.12, { 1, 0.2, 0.2 })
+reka("P2", 96, 812, 48, { -0.35, 1, 0.20 }, { 0.20, -0.25, 1 }, 0.12, { -1, -0.4, 0.2 })
+reka("L2", 846, 802, 48, { 0.35, 1, 0.20 }, { -0.20, -0.25, 1 }, 0.12, { 1, -0.4, 0.2 })
+reka("P3", 170, 1010, 47, { -0.95, 0.55, 0.20 }, { 0.20, -0.25, 1 }, 0.12, { -0.4, -1, 0.2 }, 1.12)
+reka("L3", 770, 1000, 47, { 0.95, 0.55, 0.20 }, { -0.20, -0.25, 1 }, 0.12, { 0.4, -1, 0.2 }, 1.12)
+reka("P4", 318, 936, 46, { 0.22, -1, 0.12 }, { 0.45, 0.1, -0.9 }, 0.32, { -1, 0.6, 0.3 }, 1.28)
+reka("L4", 640, 930, 46, { -0.22, -1, 0.12 }, { -0.45, 0.1, -0.9 }, 0.32, { 1, 0.6, 0.3 }, 1.28)
+w = A.rece(g, GCF, w, { mina = MINA })
+for n, ile in WIELKA do local q = w["Dlon" .. n] q[7] = (q[7] or 1) * ile end
+g:ustaw(GCF, w, { mina = MINA })
+for _, n in A.RECE do gdzie("dlon " .. n, g:gdzie("Dlon" .. n)) end
+gdzie("oczy", g:kosc("Glowa") * V3(0, 1.0 * GS, -1.7 * GS))
+---------------------------------------------------------------- pingwin, piłka, motylek
+local p = A.lalka("pisklak")
+local PCF = CF(px(420, 1290, 116) * V3(1, 0, 1)) * C.Rotation * KAT(0, rad(180 - 10), 0)
+p:ustaw(PCF, { bio = { 0, 0, 0, 5, 0, 0 }, Glowa = { 6, 10, -3 }, SkrzL1 = { -20, 0, -40 }, SkrzP1 = { -20, 0, 40 }, Czub = { 0, 0, 16 } }, { mina = "zaciecie" })
+for q, v in { V3(-19, 4.5, 7), V3(-19, 0.6, 9) } do
+	local sz = A.szalik({ gdzie = p.z.dom, ile = 1, czlony = 9, dl = 0.27, szer = if q == 1 then 0.38 else 0.34 })
+	for i = 1, 50 do sz:ustaw(p:kosc("Glowa") * CF(0, -0.05 - 0.06 * q, 0.5), C.Rotation * v, i / 15 + q * 0.17, true) end
+end
+local PI, MO = A.pilka(), A.lalka("motylek", { gdzie = fx, skala = 2.3 })
+local PIL = px(622, 1236, 128)
+PI:ustaw(CF(PIL) * C.Rotation * KAT(0.4, 0.5, 0), 0.62)
+MO:ustaw(CF(PIL + Y * 0.72) * C.Rotation * KAT(0, rad(180 + 12), 0) * KAT(rad(4), 0, rad(-7)), { SkrzL = { 0, 16, 0 }, SkrzP = { 0, -16, 0 } })
+gdzie("pingwin", p:gdzie("Mina_zaciecie"))
+gdzie("motylek", PIL + Y * 0.9)
+A.lampa(0, "motylek", PIL + Y * 1.0 + ob(0, 0, 0.6), "FFC74A", 0.75, 4.5)
+A.lampa(0, "zlota", PIL + Y * 4 + ob(-1, 0, -9), "FFB070", 0.35, 24)
+A.lampa(0, "twarz", px(478, 640, 48), "FFB8E6", 0.9, 15) -- żeby oczy czytały się na miniaturze
+local gw = A.gwiazdka({ barwy = { "FFD25A", "FFF6CC" } })
+gw(CFrame.new(PIL + Y * 1.1) * KAM.Rotation * CF(0, 0, -1.6), 1.5, 11) -- błysk za motylkiem
+---------------------------------------------------------------- powietrze: złote drobiny przy motylku, śnieg; nic na twarzach
+local TWARZE = { { 230, 470, 730, 900 }, { 300, 1040, 540, 1300 }, { 560, 1120, 690, 1310 }, { 0, 1300, 1080, 1920 } }
+local function czysto(lista)
+	for _, q in lista do
+		local v = KAM:Inverse() * q.m.CFrame.Position
+		local x, y = 540 - v.X / v.Z * F, 960 + v.Y / v.Z * F
+		for _, t in TWARZE do if x > t[1] - 14 and x < t[3] + 14 and y > t[2] - 14 and y < t[4] + 14 then q.m.Transparency = 1 end end
+	end
+end
+local s1 = A.snieg({ ile = 90, obszar = V3(16, 12, 14), srodek = C * V3(0, 5, ZK - 17), bok = { 0.04, 0.13 } })
+local s2 = A.bryzg({ f0 = -9, ile = 70, p = PIL + Y, r = 1.0, v = V3(0, 3.0, 0), roz = 4.6, g = -2, opor = 0.2, bok = { 0.03, 0.10 }, barwy = { "FFD25A", "FFE99A", "FFFFFF" }, zycie = { 12, 22 }, neon = true, ziarno = 9 })
+s1:ustaw(20) s2:ustaw(0)
+for _, q in { s1, s2 } do czysto(q.cz) end
+A.film(function() return KAM, FOV end)

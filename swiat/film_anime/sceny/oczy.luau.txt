@@ -1,0 +1,60 @@
+-- OCZY (48–72): od przodu, bardzo blisko: sam pingwin i wiatr. 0–5 wielkie szkliste oczy (smutek, zbiera się łza), 6–7 mruga, od 8 w oczach zapala się ogień, w 9 („WASN'T”, film 57) brwi schodzą w dół i kamera dopycha:
+-- nie zgubił się, on wie, dokąd idzie. Szyję zasłania gładka zaspa tuż przed nim (szalika tu jeszcze nie widać), a na niej na dole mieści się napis.
+-- Pingwin stoi twarzą do +Z, kamera patrzy w stronę −Z (patrząc w +Z, na niebie widać było pionowy szew).
+A.slonce(0, V3(0.88, -0.25, -0.40)) -- to samo słońce co w `pustkowie`, tylko my jesteśmy obróceni: pada z lewej strony kadru
+local TYL = KAT(0, pi, 0)
+local p = A.lalka("pisklak", { bez = { Szalik = true } })
+A.klocek(V3(900, 4, 900), "EDF3FF", { gdzie = tlo, nazwa = "Snieg", cf = CF(0, -2, -200) })
+do
+	local w = A.bryla() -- daleki grzbiet za plecami, prawie bez rysunku
+	for i = -40, 40 do
+		local h = floor((16 + 9 * sin(i * 0.31) + 6 * sin(i * 0.83 + 1) + 4 * los(i, 5)) / 3) * 3
+		w:skrzynia(V3(i * 6, h / 2, -230), V3(6, h, 6), "E3ECFF", "BFCFF4")
+	end
+	w:gotowe("Grzbiet", tlo)
+	-- zaspa: jedna gładka bryła, grzbiet na wysokości podbródka, łagodnie schodzi w stronę kamery
+	w = A.bryla()
+	local function h(x, z)
+		local g = if z > -0.95 then 1 - ((z + 0.95) / 0.75) ^ 2 else math.exp(-((z + 0.95) / 1.05) ^ 2)
+		return max(0, (1.00 + 0.055 * sin(x * 1.7 + 0.9) - 0.035 * x * x) * g)
+	end
+	local a = 0.09
+	for i = -34, 33 do
+		for j = -34, 7 do
+			local x, z = i * a, -0.95 + j * a
+			w:czw(V3(x, h(x, z + a), z + a), V3(x + a, h(x + a, z + a), z + a), V3(x + a, h(x + a, z), z), V3(x, h(x, z), z), "F8FBFF")
+		end
+	end
+	w:gotowe("Zaspa", tlo, { cf = TYL })
+end
+local W1 = A.snieg({ ile = 70, obszar = V3(5, 5, 5), wiatr = V3(15, -2.5, 0), bok = { 0.012, 0.045 } }) -- lecą między nami a pingwinem
+local W2 = A.snieg({ ile = 120, obszar = V3(24, 20, 30), wiatr = V3(24, -4, 0), bok = { 0.05, 0.14 } })
+local smugi = {} -- wiatr: kilka cienkich smug, nie nad napisem
+for i = 1, 14 do smugi[i] = { m = A.klocek(V3(0.3, 0.008, 0.008), "FFFFFF", { nazwa = "Smuga" }), x = los(i, 71), y = mix(1.05, 2.35, los(i, 72)), z = mix(1.0, 1.9, los(i, 73)), v = mix(9, 17, los(i, 74)), dl = mix(0.12, 0.45, los(i, 75)) } end
+local ISKRY = A.bryzg({ f0 = 9, ile = 26, p = V3(0, 1.62, 0.85), r = 0.42, v = V3(2.2, 1.6, 0.6), roz = 1.6, g = -1.5, opor = 0.3, bok = { 0.012, 0.038 }, barwy = { "FFD25A", "FF8A2E", "FFF1B8" }, zycie = { 6, 14 }, neon = true, ziarno = 8 })
+local POZY = {
+	{ 0, { bio = { 0, -0.02, 0 }, Glowa = { -3, 0, 4 } } },
+	{ 4, { bio = { 0, -0.03, 0 }, Glowa = { -5, 0, 5 } }, 4 },
+	{ 6, { bio = { 0, -0.05, 0 }, Glowa = { -9, 0, 2 } }, 0 }, -- mruga i opuszcza głowę
+	{ 8, { bio = { 0, 0.03, 0 }, Glowa = { 7, 0, -2 } }, 0 }, -- podnosi ją, a tam ogień
+	{ 10, { Glowa = { 3, 0, -1 } }, 0 },
+	{ 20, { Glowa = { 0, 0, 0 } }, 8 },
+}
+A.film(function(f, d)
+	local t = d / KL
+	local dr = (if f < 8 then 0.8 else 0.35) * sin(d * 2.1) -- drży z zimna
+	p:ustaw(TYL, A.dodaj(A.os(POZY, d), { Glowa = { 0, 0, dr }, Czub = { 10 * sin(t * 19), 0, -26 + 14 * sin(t * 23) } }),
+		{ mina = if f < 7 then "smutek" elseif f < 8 then "zamkniete" else "zaciecie", mrug = if f == 6 then 0.55 elseif f == 8 then 0.45 else nil, zgniot = if f == 9 then { 1.02, 0.985 } else nil })
+	W1:ustaw(f, V3(0, 1.4, 3.4))
+	W2:ustaw(f, V3(0, 5, -16))
+	ISKRY:ustaw(f)
+	for _, q in smugi do
+		local x = (q.x + q.v * f / KL / 3.4) % 1
+		local g = sin(pi * x) ^ 0.6
+		q.m.Size = V3(q.dl, 0.012 * g, 0.012 * g)
+		q.m.CFrame = CF((x - 0.5) * 3.4, q.y + 0.03 * sin(x * 14 + q.x * 9), q.z)
+	end
+	-- kamera: spokojny najazd, w 9 krótkie dopchnięcie; oba oczka cały czas całe w kadrze
+	local z = 4.22 - 0.008 * f - 0.20 * wyjscie(udzial(8, 12, f), 3)
+	return A.trzes(CFrame.lookAt(V3(-0.03, 1.42, z), V3(0.0, 1.36, 0)) * KAT(0, 0, rad(-2 + 0.05 * f)), f, { { 9, 0.018, 4 } }), 34
+end)

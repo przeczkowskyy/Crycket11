@@ -1,0 +1,379 @@
+-- BURZA2 (792–888). a (0): zza pleców maleńkiego pingwina: skrzydła olbrzyma zamykają się z obu stron jak wrota (1), piłka rusza w wirze motyli, kamera przelatuje nad pingwinem i goni ją aż do ośmiu rękawic.
+-- b (24): osiem uderzeń co 6 klatek (24, 30 … 66). Za każdym razem inna rękawica zatrzymuje piłkę, odpada i leci w kamerę własną drogą; pajęczyca najpierw zadowolona, od trzeciej przerażona. Ósma dłoń zasłania obiektyw i jest cięciem.
+-- c (72): zza bramki: chciała uciec, świecąca piłka wpycha ją od tyłu buzią w sieć: twarz rośnie do 90% kadru i rozpłaszcza się, policzki wychodzą przez oczka, źrenice zbiegają się do środka; od 84 wszystko stoi.
+local S = A.arena()
+local C, M = S.C, S.M
+local OBR = C.Rotation
+local sk = M.pajeczyca.skala
+local function pkt(x, y, z) return C * V3(x, y, z) end -- punkt w układzie boiska
+local function wek(x, y, z) return OBR * V3(x, y, z) end
+for _, q in tlo:GetDescendants() do if q.Name == "brama" or q.Name == "latarnia" then q.Transparency = 1 end end
+local P = A.lalka("pajeczyca", { skala = sk })
+local SWETER = A.widac(P, "Sweter")
+local p = A.lalka("pisklak")
+local sz = A.szalik({ gdzie = p.z.dom, czlony = 7, dl = 0.30, szer = 0.34 })
+local O = A.lalka("olbrzym", { skala = 19, gdzie = fx })
+local PK = A.pysk(O)
+local MO, PI = A.lalka("motylek", { gdzie = fx }), A.pilka()
+local KOL = { "P1", "L1", "P2", "L2", "P3", "L3", "P4", "L4" } -- kolejność rękawic
+local RK = {}
+for i, n in KOL do RK[i] = A.lalka(if string.sub(n, 1, 1) == "L" then "rekawica" else "rekawica_p", { skala = sk, nazwa = "rekawica_" .. i }) end
+local DALEKO = CF(3000, 0, 3000)
+local KK = A.kokony(S) -- ekipa wisi w kokonach po bokach i patrzy
+local RP = 1.25 -- piłka w burzy większa, żeby było ją widać
+---------------------------------------------------------------- fx: motyle, śnieg, smugi, gwiazda uderzenia
+local WIR = A.motyle({ ile = 84, wielkosc = { 0.7, 1.5 }, ziarno = 11, nazwa = "motyle_wir" })
+local SN = A.snieg({ ile = 140, obszar = V3(30, 24, 44), wiatr = V3(0, 0, 60), bok = { 0.05, 0.16 } })
+local PODM = A.bryzg({ f0 = 1, ile = 110, p = pkt(0, 0.3, 31), r = 2.5, v = wek(0, 5, -14), roz = 17, g = 22, bok = { 0.07, 0.26 }, ziemia = 0, zycie = { 9, 20 }, ziarno = 5 })
+local SMUGI = {}
+for i = 1, 46 do SMUGI[i] = A.klocek(V3(0.07, 0.07, 1), if i % 3 == 0 then "FFFFFF" else "8CFFD0", { nazwa = "Smuga", neon = true, przezr = 1 }) end
+local function smugi(f, sr, moc, r) -- tunel smug wzdłuż boiska wokół punktu sr
+	for i, o in SMUGI do
+		local x = (los(i, 401) + f * (0.10 + 0.05 * los(i, 402))) % 1
+		local a, R = 2 * pi * los(i, 403), r * mix(0.8, 2.0, los(i, 404))
+		local dl = moc * mix(3, 9, los(i, 405))
+		o.Transparency = if moc < 0.05 then 1 else 1 - 0.75 * moc
+		o.Size = V3(0.05 + 0.07 * los(i, 406), 0.05 + 0.07 * los(i, 406), max(0.1, dl))
+		o.CFrame = CF(sr + wek(R * cos(a), R * sin(a), mix(-26, 14, x))) * OBR
+	end
+end
+local GW = {} -- ośmioramienna gwiazda, biała w mięcie
+for j, q in { { 1, "3CF0A8", 0 }, { 0.74, "FFFFFF", 0.05 }, { 0.40, "FFE98A", 0.10 } } do
+	local w = A.bryla()
+	for i = 0, 15 do
+		local a = i / 16 * 2 * pi
+		local function pk(b, r) return V3(r * q[1] * sin(b), r * q[1] * cos(b), q[3]) end
+		w:czw(V3(0, 0, q[3]), pk(a + pi / 16, 0.36), pk(a, if i % 4 == 0 then 1.15 elseif i % 2 == 0 then 0.86 else 0.60), pk(a - pi / 16, 0.36), q[2])
+	end
+	GW[j] = w:gotowe("Gwiazda", fx, { neon = true, przezr = 1 })[1]
+	GW[j] = { m = GW[j], r = GW[j].Size }
+end
+local function gwiazda(kam, c, r, obr)
+	for j, o in GW do
+		o.m.Transparency = if r <= 0.01 then 1 else 0
+		if r > 0.01 then
+			o.m.Size = V3(o.r.X * r, o.r.Y * r, 0.03)
+			o.m.CFrame = kam.Rotation * KAT(0, 0, rad(obr * (if j == 2 then -1 else 1))) + (c + (kam.Position - c).Unit * (0.12 * j))
+		end
+	end
+end
+local OGON = {} -- jasna smuga za piłką w a
+for i = 1, 5 do OGON[i] = A.nitka(14, ({ "FFF0A8", "8CFFD0", "FFFFFF", "FF9AD5", "FFE07A" })[i], 1, { neon = true, nazwa = "Smuga" }) end
+local PROM, TARCZA = {}, {} -- promienie i poświata zza jej pleców w c
+for j, c in { "8CFFD0", "FFE98A", "FF9AD5" } do
+	local w = A.bryla()
+	for i = 0, 5 do
+		local a = 2 * pi * (i + (j - 1) / 3) / 6 + 0.16 * (los(i * 3 + j, 71) - 0.5)
+		local sz_, dl = mix(0.05, 0.10, los(i * 3 + j, 72)), mix(0.72, 1, los(i * 3 + j, 73))
+		local function pk(x, y) return V3(x * cos(a) + y * sin(a), y * cos(a) - x * sin(a), 0.004 * j) end
+		w:czw(pk(-0.012, 0.05), pk(0.012, 0.05), pk(sz_, dl), pk(-sz_, dl), c)
+	end
+	local m = w:gotowe("Promien", fx, { neon = true, przezr = 1 })[1]
+	PROM[j] = { m = m, r = m.Size }
+end
+for j, c in { "3CD9A0", "FFE9A8" } do
+	local w = A.bryla()
+	for i = 0, 27 do local a, b = 2 * pi * i / 28, 2 * pi * (i + 1) / 28 w:czw(V3(), V3(cos(a), sin(a), 0), V3(cos(b), sin(b), 0), V3(), c) end
+	local m = w:gotowe("Poswiata", fx, { neon = true, przezr = 1 })[1]
+	TARCZA[j] = { m = m, r = m.Size }
+end
+local function zza(kam, c, r, dl, obr) -- c: środek w świecie, r: promień poświaty, dl: długość promieni; r = 0 chowa
+	for j, o in PROM do
+		o.m.Transparency = if r <= 0.01 then 1 else 0.30
+		if r > 0.01 then o.m.Size, o.m.CFrame = V3(o.r.X * dl, o.r.Y * dl, 0.02), kam.Rotation * KAT(0, 0, rad(obr * (if j == 2 then -0.7 else 1))) + (c - kam.LookVector * (0.1 * j)) end
+	end
+	for j, o in TARCZA do
+		local q = r * (if j == 1 then 1 else 0.66)
+		o.m.Transparency = if r <= 0.01 then 1 else if j == 1 then 0.70 else 0.35
+		if r > 0.01 then o.m.Size, o.m.CFrame = V3(o.r.X * q, o.r.Y * q, 0.02), kam.Rotation + (c - kam.LookVector * (0.4 + 0.1 * j)) end
+	end
+end
+local GLOWY = { Glowa = true, Szczeka = true, Kokarda = true, KokardaL = true, KokardaP = true }
+for _, c in P.z.cz do if string.sub(c.kosc, 1, 5) == "Mina_" or string.sub(c.kosc, 1, 7) == "Zrenica" then GLOWY[c.kosc] = true end end
+local PRZOD = -5.85 / sk -- przód twarzy w układzie kości głowy
+local function splaszcz(q, w, h) -- głowa rozpłaszcza się na sieci: przód zostaje na miejscu, reszta dojeżdża do niego
+	local G = P:kosc("Glowa")
+	local zf = PRZOD * sk
+	for i, c in P.z.cz do
+		if GLOWY[c.kosc] then
+			local m = P.z.m[i]
+			local l = G:Inverse() * m.CFrame
+			local v = l.Position
+			m.CFrame = G * CF(v.X * w, 1.5 + (v.Y - 1.5) * h, zf + (v.Z - zf) * q) * l.Rotation
+			m.Size = V3(m.Size.X * w, m.Size.Y * h, m.Size.Z * q)
+		end
+	end
+end
+local OCZKA = {} -- skóra wypchnięta przez oczka sieci na policzkach; te same wzory co w A.siec (20 promieni, 11 kręgów, środek 0, 17)
+do
+	local W, H, cy, nP, nK = 17, 33, 17, 20, 11
+	local pr = {}
+	for i = 1, nP do
+		local a = 2 * pi * (i - 1 + 0.34 * (los(i, 301) - 0.5)) / nP + 0.16
+		local c, s = cos(a), sin(a)
+		pr[i] = { c = c, s = s, dl = min(if abs(c) > 1e-6 then W / abs(c) else 1e9, if s > 1e-6 then (H - cy) / s elseif s < -1e-6 then (0.05 - cy) / s else 1e9) }
+	end
+	local function wezel_(i, j)
+		local k = pr[(i - 1) % nP + 1]
+		local r = (j / (nK + 0.8)) ^ 1.15 * (0.66 * k.dl + 0.34 * 16) * (1 + 0.06 * (los(((i - 1) % nP + 1) * 17 + j, 302) - 0.5))
+		return V3(r * k.c, cy + r * k.s, 0)
+	end
+	for i = 1, nP do
+		for j = 2, nK - 1 do
+			local a, b, c, e = wezel_(i, j), wezel_(i + 1, j), wezel_(i + 1, j + 1), wezel_(i, j + 1)
+			local s = (a + b + c + e) / 4
+			local d = sqrt(((abs(s.X) - 4.6) / 2.7) ^ 2 + ((s.Y - 11.5) / 1.75) ^ 2) -- 0 w środku policzka
+			if d < 1 then
+				local function zwis(p1, p2) local m = (p1 + p2) / 2 return m + (V3(0, cy, 0) - m).Unit * (0.15 * (p1 - p2).Magnitude) end
+				local ob = { a, zwis(a, b), b, c, zwis(c, e), e } -- obrys oczka
+				local w = A.bryla()
+				local skora = if d < 0.6 then { "E29BDC", "F0A9E0", "F7B8E6", "FFCDEE" } else { "C59AE8", "D3A8F2", "DDB6F6", "E9CBFF" }
+				local function pk(k, r, h) local q = (ob[(k - 1) % 6 + 1] - s) * r return V3(q.X, q.Y, -h) end
+				for k = 1, 6 do
+					for q, v in { { 1.0, 0, 0.90, 0.42 }, { 0.90, 0.42, 0.72, 0.74 }, { 0.72, 0.74, 0.42, 0.95 } } do w:czw(pk(k, v[1], v[2]), pk(k + 1, v[1], v[2]), pk(k + 1, v[3], v[4]), pk(k, v[3], v[4]), skora[q]) end
+					w:czw(pk(k, 0.42, 0.95), pk(k + 1, 0.42, 0.95), V3(0, 0, -1), V3(0, 0, -1), skora[4])
+				end
+				local m = w:gotowe("Policzek", postacie, { przezr = 1 })[1]
+				table.insert(OCZKA, { m = m, r = m.Size, s = s, moc = mix(1.15, 0.55, d), i = i + j })
+			end
+		end
+	end
+end
+local PLASKO = nil -- przód rozpłaszczonej twarzy w układzie bramki: tam sieć leży na niej płasko
+do
+	local stara = S.siec._pkt
+	S.siec._pkt = function(s, x, y, f)
+		local v = stara(s, x, y, f)
+		if not PLASKO then return v end
+		local e = sqrt((v.X / 7.5) ^ 2 + ((v.Y - 14.5) / 5.4) ^ 2)
+		return if e < 1.8 then V3(v.X, v.Y, mix(PLASKO, v.Z, gladko(1, 1.8, e))) else v
+	end
+end
+local KAMERA = V3()
+local function wir(f, sr, o) -- lejek motyli za piłką (w stronę +Z), środek pusty, żeby było widać piłkę
+	WIR:ustaw(f, function(q, e)
+		local c, s = A.wir(q, e, { srodek = sr + wek(0, 0, o.dl / 2 - 1.5), os = wek(0, 0, -1), r = o.r, dl = o.dl, obr = o.obr or 1.5, plynie = o.plynie or 1.6, ksztalt = function(s) return mix(2.2, 0.62, s ^ 0.8) end })
+		return c, (if (c - KAMERA).Magnitude < 7 or (o.widac and not o.widac(q, c)) then 0 else mix(1.15, 0.75, s) * (o.k or 1)), nil, wek(0, 0.55, 0.85) -- przed samym obiektywem żadnego
+	end)
+end
+---------------------------------------------------------------- a: droga piłki i kamera (układ boiska)
+local Z0 = 30 -- skąd rusza
+local function lotA(f)
+	local x = clamp((f - 1) / 22, 0, 1)
+	local y = 1 - (1 - x) ^ 1.3
+	return V3(0.42 * (1 - x), mix(0.62, 14.3, x ^ 1.35), mix(Z0, -17.6, y))
+end
+---------------------------------------------------------------- b: gdzie trafia piłka (układ boiska), z której strony patrzy kamera i dokąd leci rękawica
+local HIT = { { 0.9, 14.4, -19.6 }, { -0.8, 15.2, -20.2 }, { 1.5, 13.5, -20.8 }, { -1.5, 14.8, -21.4 }, { 0.9, 15.8, -22.0 }, { -0.5, 13.3, -22.6 }, { 1.0, 15.0, -23.2 }, { 0, 14.8, -23.8 }, { 0, 14.6, -26.0 } }
+local STR = { { 9, -4 }, { -10, 5 }, { 13, -6 }, { -7, 4 }, { 10, -5 }, { -13, 7 }, { 7, -3 }, { 0, 0 } } -- { stopnie wokół, przechył }
+-- { cel w kamerze x, y; łuk x, y; obroty na klatkę w stopniach x, y, z; ile klatek leci }
+local LOT = {
+	{ -5.2, 4.2, 0.5, 2.5, 34, 6, 0, 8 }, { 5.6, -2.2, 3.0, 1.0, 0, 8, 41, 8 }, { 1.6, 5.0, -3.4, 0.5, 26, 30, 0, 7.5 }, { -6.0, -2.6, -1.0, -3.4, -8, 10, -46, 8 },
+	{ 5.2, 3.8, 1.6, 3.0, -30, 22, 12, 8 }, { -1.2, -7.6, 1.0, 1.6, 44, 0, 0, 8.5 }, { 6.0, 1.0, -2.4, 3.4, 10, 48, 14, 8 }, { 0.0, -1.2, 0, 0.8, 0, 0, 3.5, 5.6 },
+}
+local function H(i) local q = HIT[min(i, 9)] return V3(q[1], q[2], q[3]) end
+local function pilkaB(f) -- uderza w klatce 24 + 6(i − 1), odskakuje i nabiera rozpędu
+	local i = (f - 24) // 6 + 1
+	local e = (f - 24) % 6
+	local a, b = H(i), H(i + 1)
+	return if e == 0 then a + V3(0, 0, 0.30) elseif e == 1 then a - V3(0, 0, 0.30) elseif e == 2 then a + V3(0, 0, 0.9) elseif e == 3 then a:Lerp(b, 0.45) + V3(0, 0, 2.7) elseif e == 4 then a:Lerp(b, 0.75) + V3(0, 0, 3.0) else a:Lerp(b, 0.95) + V3(0, 0, 1.5), i, e
+end
+local function kamB(f)
+	local i, e = (f - 24) // 6 + 1, (f - 24) % 6
+	local x = if e < 3 then 0 else gladko(2, 6, e)
+	local a, b = STR[min(i, 8)], STR[min(i + 1, 8)]
+	local th, ro = rad(mix(a[1], b[1], x)), rad(mix(a[2], b[2], x))
+	local c = H(i):Lerp(H(i + 1), x)
+	local cel = V3(c.X * 0.35, 17.4 + 0.25 * (c.Y - 14.6), c.Z)
+	local R = mix(18.4, 16.2, (f - 24) / 48)
+	return C * (CFrame.lookAt(cel + V3(R * sin(th), -4.6, R * cos(th)), cel - V3(0, 0.9, 0)) * KAT(0, 0, ro))
+end
+---------------------------------------------------------------- pajęczyca: ręce
+local PC = M.pajeczyca.cf
+local function lok(v) return PC:PointToObjectSpace(C * v) / sk end -- punkt boiska → układ modelu
+local function gotowa(n, f) -- czuwa: dłoń otwarta przed ciałem
+	local b, r = if string.sub(n, 1, 1) == "L" then -1 else 1, tonumber(string.sub(n, 2))
+	local w = 0.07 * sin(f * 0.6 + r + b)
+	return { b * (2.35 + 0.42 * r), 6.0 - 1.45 * (r - 1) + w, -1.9 + 0.2 * r, b, -0.7, 0.3 }, { b * 0.30, 0.95, -0.05, -b * 0.15, 0, -1 }
+end
+local function rece(f, u) -- → poza rąk i co widać
+	local po, wid = {}, table.clone(SWETER)
+	for i, n in KOL do
+		local fi = 24 + 6 * (i - 1)
+		local b = if string.sub(n, 1, 1) == "L" then -1 else 1
+		local g_, d_ = gotowa(n, f)
+		if f < fi then
+			local x = udzial(fi - 5, fi - 1, f) ^ 1.6
+			if x > 0 then
+				local h = lok(H(i) - V3(0, 0, 1.0)) - Y * 0.85
+				for q = 1, 3 do g_[q] = mix(g_[q], ({ h.X, h.Y, h.Z })[q], x) end
+				d_ = { mix(d_[1], 0.08 * b, x), 1, 0, 0, 0, -1 }
+			end
+		else -- bez rękawicy: odrzut, potem zwisa i się trzęsie
+			local e = f - fi
+			local x = wyjscie(udzial(0, 3, e), 2)
+			local h = lok(H(i)) - Y * 0.6
+			local r = tonumber(string.sub(n, 2))
+			local op = gladko(3, 9, e)
+			g_ = { mix(h.X, b * mix(4.3, 2.9, op), x), mix(h.Y, mix(6.9 - 0.9 * r, 3.4 - 0.75 * r, op), x) + 0.10 * sin(f * 2.4 + i), mix(h.Z, mix(0.8, -0.9, op), x), b, -0.6, 0.4 }
+			d_ = { b * 0.5, mix(0.6, -0.8, op), -0.3, 0, 0, -1 }
+			wid["Dlon" .. n], wid["Palce" .. n], wid["Kciuk" .. n] = false, false, false
+		end
+		po["r" .. n], po["d" .. n] = g_, d_
+	end
+	return po, wid
+end
+A.film(function(f, d, u)
+	local t = d / KL
+	S:swiatla(f, 0)
+	PODM:ustaw(f)
+	KK:ustaw(if u == 3 then min(f, 84) else f, 5, { wiatr = if u == 1 then 10 * gladko(0, 5, f) else 12, goryl = { mina = "ryk" }, golab = { mina = "zwykla" }, kotek = { oczy = "otwarte", bok = if u == 1 then -7 * gladko(0, 3, f) else 0 } })
+	local kam, fov
+	if u ~= 1 then p:ustaw(DALEKO, {}) sz:ustaw(DALEKO, V3(), 0) end
+	if u ~= 2 then for i, r in RK do r:ustaw(DALEKO, {}) end end
+	if u == 3 then gwiazda(CF(), V3(), 0, 0) else zza(CF(), V3(), 0, 1, 0) for _, o in OCZKA do o.m.Transparency = 1 end end
+	if u ~= 1 then for _, n in OGON do n:schowaj() end end
+	if u == 1 then ---------------------------------------------------------------- a
+		S:ustaw(t, 0, f)
+		local x = lotA(f)
+		local kl = A.kam({ { 0, V3(1.0, 2.7, Z0 + 13), V3(0, 1.0, -14), 60 }, { 2, V3(1.0, 2.7, Z0 + 12.6), V3(0, 1.4, -14), 61 }, { 7, V3(0.9, 3.9, Z0 - 1), V3(0.1, 6.2, -20), 63 }, { 13, V3(0.4, 7.6, 10.5), V3(0, 9.6, -22), 60 }, { 19, V3(0.8, 10.2, -0.4), V3(0, 13.0, -23), 56 }, { 23, V3(1.5, 12.2, -3.0), V3(0, 16.2, -22), 53 } }, f, "rowno")
+		kam = C * kl
+		local _, fv = A.kam({ { 0, V3(), Z, 60 }, { 2, V3(), Z, 62 }, { 7, V3(), Z, 64 }, { 13, V3(), Z, 60 }, { 19, V3(), Z, 55 }, { 23, V3(), Z, 50 } }, f, "rowno")
+		fov = fv
+		-- wrota ze skrzydeł
+		local a = ({ [0] = 66, 85, 83, 78, 70, 60, 50, 42 })[min(f, 7)]
+		O:ustaw(C * CF(0, 20, Z0 + 29), { PrzodL = { 0, -a, 0 }, PrzodP = { 0, a, 0 }, TylL = { 0, -a, 0 }, TylP = { 0, a, 0 }, SkrajL = { 0, 5, 0 }, SkrajP = { 0, -5, 0 } }, { widac = { PolL = false, PolP = false, ZamL = false, ZamP = false }, niewidoczna = f > 9 })
+		PK:ustaw(f, { widac = false })
+		p:ustaw(C * CF(-1.35, 0, Z0 + 1.6), { bio = { 0, 0, 0, if f < 1 then -4 else -14 * bije(f, 1, 6), 0, 0 }, Glowa = { 4, 0, 0 }, SkrzL1 = { -30 * bije(f, 1, 6), 0, -10 }, SkrzP1 = { -30 * bije(f, 1, 6), 0, 10 } }, { mina = "zaciecie" })
+		sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), wek(3 * sin(f), 5, -26), t)
+		local po, wid = rece(f, u)
+		local otw = gladko(4, 11, d)
+		po.bio, po.Glowa, po.Szczeka = { 0, 0, 0, mix(-5, 4, otw), 0, 0 }, { mix(-8, 4, otw), 0, 0 }, { mix(-22, -6, otw) }
+		if otw < 1 then for _, n in KOL do po["r" .. n][3] += 1.6 * (1 - otw) po["r" .. n][2] -= 1.4 * (1 - otw) end end
+		A.rece(P, PC, po, { mina = if d < 8 then "szok" else "dama", widac = wid })
+		local r = mix(0.62, RP, gladko(1, 8, f))
+		PI:ustaw(C * CF(x) * KAT(-f * 1.1, 0, 0), r)
+		MO:ustaw(C * (CF(x + V3(0, r + 0.1, 0)) * KAT(rad(14), 0, 0)), { SkrzL = { 0, if f % 4 < 2 then 20 else 62, 0 }, SkrzP = { 0, if f % 4 < 2 then -20 else -62, 0 } }, { skala = if f < 1 then 0.8 else 1.2 })
+		KAMERA = kam.Position
+		local xw = C * x
+		local dp = (xw - KAMERA).Magnitude
+		wir(f, xw, { r = mix(1.7, 2.5, gladko(0, 8, f)), dl = mix(4, 8, gladko(0, 9, f)), k = mix(0.9, 1.25, gladko(0, 5, f)), widac = function(q, c) -- tylko przy piłce i nigdy przed nią
+			local od = c - KAMERA
+			local wz = od:Dot(kam.LookVector)
+			local bok = (od - (xw - KAMERA) * (wz / dp)).Magnitude * dp / max(1, wz)
+			return q.i % 5 < 3 and bok < 4.4 * r and (wz > dp + 0.5 or (wz > 0.62 * dp and bok > 1.9 * r))
+		end })
+		for i, n in OGON do
+			n:ustaw(function(s)
+				local g_ = f - 2.9 * s
+				local kt = 2 * pi * i / 5 + 0.7 * f - 2.6 * s
+				local R = r * mix(1.12, 2.5, s ^ 0.8)
+				return C * (lotA(max(0, g_)) + V3(R * cos(kt), R * sin(kt), 0.2 + (if g_ < 0 then -1.2 * g_ else 0))), (0.17 * (1 - s) ^ 0.7 + 0.01) * gladko(0, 3, f)
+			end)
+		end
+		gwiazda(kam, xw + (xw - KAMERA).Unit * (r + 0.6), if f < 1 then 0 else r * (2.7 + (if f % 2 == 0 then 0.25 else 0) + 2.4 * bije(f, 1, 2.5)), 7 * f)
+		smugi(f, kam.Position + wek(0, 0, -12), 0.8 * gladko(2, 7, f), 7.5)
+		SN:ustaw(f, kam.Position + wek(0, 0, -14))
+		return A.trzes(kam, f, { { 1, 0.35, 6 } }), fov
+	elseif u == 2 then ---------------------------------------------------------------- b
+		S:ustaw(t, 0, f)
+		O:ustaw(DALEKO, {}) PK:ustaw(f, { widac = false })
+		kam = kamB(f)
+		local x, i, e = pilkaB(f)
+		local kop = if e == 0 then 1 elseif e == 1 then 0.8 elseif e == 2 then 0.4 else 0.15 -- odrzut ciała po uderzeniu
+		local b = if string.sub(KOL[min(i, 8)], 1, 1) == "L" then -1 else 1
+		local po, wid = rece(f, u)
+		po.bio = { -0.10 * b * kop, 0.05 * kop, 0.35 * kop + 0.02 * i, -5 + 11 * kop, 5 * b * kop, -4 * b * kop }
+		po.Glowa = { (if i < 3 then 3 else -5) + 8 * kop, -7 * b * kop, 6 * b * kop }
+		po.Szczeka = { if i < 3 then -5 - 12 * kop else -18 - 16 * kop }
+		po.KokardaL, po.KokardaP = { 0, 0, -10 * kop + (if i > 4 then 14 else 0) }, { 0, 0, 10 * kop - (if i > 4 then 14 else 0) }
+		if i >= 3 then for q = 1, 8 do po["Zrenica" .. q] = { 0, 0, 0, 0, 0, if q > 2 then -0.08 else 0, if q > 2 then 0.7 else 0.5 } end end
+		A.rece(P, PC, po, { mina = if f < 25 then "dama" elseif i < 3 then "zwykla" else "szok", widac = wid, zgniot = if e == 0 then { 1.04, 0.96 } elseif e == 2 then { 0.98, 1.02 } else nil })
+		local xw = C * x
+		PI:ustaw(C * CF(x) * KAT(-f * 1.4, f * 0.3, 0), RP * (if e == 0 then 1.08 else 1))
+		MO:ustaw(C * (CF(x + V3(0, RP + 0.12, 0)) * KAT(rad(14), 0, 0)), { SkrzL = { 0, if f % 4 < 2 then 20 else 62, 0 }, SkrzP = { 0, if f % 4 < 2 then -20 else -62, 0 } }, { skala = 1.2 })
+		KAMERA = kam.Position
+		wir(f, xw, { r = 2.9 * (if e < 2 then 1.35 else 1), dl = 13, obr = 1.3 })
+		smugi(f, C * V3(0, 15, -18), 0.7, 7.5)
+		SN:ustaw(f, kam.Position + wek(0, 0, -12))
+		-- gwiazda w miejscu trafienia
+		local h = C * (H(i) + V3(0, 0, -0.4))
+		gwiazda(kam, h, ({ [0] = 3.6, 5.0, 4.2, 2.2 })[e] or 0, 11 * i + 5 * e)
+		-- rękawice w locie: najpierw jeszcze na dłoni (uderzenie), potem każda swoją drogą obok kamery
+		for n, r in RK do
+			local fi = 24 + 6 * (n - 1)
+			local l = LOT[n]
+			local e_ = f - fi
+			if e_ < 0 or e_ > l[8] then r:ustaw(DALEKO, {}) continue end
+			local g_ = clamp(e_ / l[8], 0, 1) ^ 1.45
+			local a = C * (H(n) - V3(0, 0, 1.1)) - Y * (0.85 * sk)
+			local z = kam * V3(l[1], l[2], if n == 8 then -2.2 else 1.0)
+			local c = a:Lerp(z, g_) + kam.Rotation * V3(l[3], l[4], 0) * sin(pi * g_)
+			local srd = V3(0, -0.85 * sk, 0) -- obraca się wokół środka dłoni
+			local ob = OBR:Lerp(kam.Rotation, g_) * KAT(rad(l[5] * e_), rad(l[6] * e_), rad(l[7] * e_)) * KAT(0, 0, pi)
+			r:ustaw(CF(c + Y * (0.85 * sk)) * ob * CF(-srd), { PalceL = { if e_ < 2 then 28 else 16 * sin(e_ * 1.7 + n) }, PalceP = { if e_ < 2 then 28 else 16 * sin(e_ * 1.7 + n) }, Kciuk = { 0, 0, 10 * sin(e_ * 2 + n) } }, { zgniot = if e_ == 0 then { 1.12, 0.92 } elseif e_ == 1 then { 0.92, 1.10 } else nil })
+		end
+		local lista = {}
+		for q = 1, 8 do lista[q] = { 24 + 6 * (q - 1), 0.30, 4 } end
+		return A.trzes(kam, f, lista), 58
+	end
+	---------------------------------------------------------------- c: zza bramki
+	local e = f - 72
+	local fs = min(f, 84) -- od 84 czas stoi
+	S:ustaw(min(t, 84 / KL), 0, fs)
+	local zg = ({ [0] = -27.5, -34.5, -39.5 })[e] or mix(-39.5, -51.0, wyjscie(udzial(74, 84, f), 1.7))
+	local drg = if f >= 84 then 0.05 * sin(f * 2.6) * math.exp(-(f - 84) / 5) else 0
+	local ge = V3(0, 13.4, zg + drg) -- środek głowy
+	S.siec:naciagnij(C * (ge + V3(0, 0, 3.4)), 10.4, if e < 1 then 0 else 1) -- sieć obejmuje całą buzię
+	PLASKO = if e < 1 then nil else S.siec.cf:PointToObjectSpace(C * V3(0, 0, ge.Z - 6.95)).Z
+	S.siec:ustaw(fs)
+	local usta = A.usta("g21", f)
+	local nac = udzial(73, 84, f)
+	local pl = gladko(73, 82, f) -- jak bardzo rozpłaszczona
+	local po = { bio = { 0, 0, 0, -56, 0, 0 }, Glowa = { 54, 0, 5 * sin(fs * 0.5) * (1 - nac) }, Szczeka = { -14 - 24 * usta }, KokardaL = { 0, 0, 16 }, KokardaP = { 0, 0, -16 } }
+	local wid = table.clone(SWETER)
+	local PCc = C * CF(ge - V3(0, 4.38 * sk, -2.0 * sk)) -- ciało pochylone: środek głowy wypada w ge
+	P:ustaw(PCc, po, { mina = "szok" })
+	PCc = CF(wek(0, 0, ge.Z - 6.75 - C:PointToObjectSpace(P:gdzie("Glowa", V3(0, 4.7 / sk, PRZOD))).Z)) * PCc -- przód twarzy tuż za nitkami
+	for i, n in KOL do -- końce rąk trzymają się sieci tam, gdzie akurat jest
+		local b, r = if string.sub(n, 1, 1) == "L" then -1 else 1, tonumber(string.sub(n, 2))
+		local kat_ = rad(({ 48, 16, -16, -46 })[r] - (if e < 3 then ({ 30, 12, 0, 0 })[r] else 0)) -- na początku niżej, żeby ręka nie szła przez kokardę
+		local R = 11.2 + 0.7 * sin(i * 2.1)
+		local h = PCc:PointToObjectSpace(S.siec:miejsce(b * R * cos(kat_), 14.5 + R * sin(kat_), fs)) / sk
+		po["r" .. n] = { h.X, h.Y, h.Z + 0.12, b * 0.5, 0.2, 1 }
+		po["d" .. n] = { b * cos(kat_), sin(kat_), -0.3, 0, 0, -1 }
+		wid["Dlon" .. n], wid["Palce" .. n], wid["Kciuk" .. n] = false, false, false
+	end
+	for q = 1, 8 do -- wielkie oczy zbiegają się do nosa, małe tylko się kurczą
+		po["Zrenica" .. q] = { 0, 0, 0, if q > 2 then 0 else (if q == 1 then 1 else -1) * 0.40 * gladko(74, 81, d), if f >= 86 then -0.08 else 0, if q > 2 then -0.08 else 0, if q > 2 then 0.7 else mix(0.46, 0.60, pl) }
+	end
+	A.rece(P, PCc, po, { mina = "szok", widac = wid })
+	splaszcz(mix(1, 0.60, pl), 1 + 0.10 * pl, 1 - 0.05 * pl)
+	for _, o in OCZKA do
+		local x = sprez(udzial(75, 84, f + 0.6 * sin(o.i * 2.3)), 1.2)
+		o.m.Transparency = if x < 0.05 then 1 else 0
+		if x >= 0.05 then
+			o.m.Size = V3(o.r.X, o.r.Y, o.r.Z * 0.95 * x * o.moc)
+			o.m.CFrame = S.siec.cf * CF(o.s.X, o.s.Y, PLASKO + 0.12)
+		end
+	end
+	-- piłka świeci zza jej głowy i pcha
+	local pcha = if f < 84 then 0.35 * sin(f * 1.9) else 0
+	local x = ge + V3(0, 12.0 + 2.0 * (1 - gladko(72, 77, f)), 5.4 + pcha)
+	local RB = 3.4
+	PI:ustaw(C * CF(x) * KAT(-fs * 0.9, 0, 0), RB)
+	MO:ustaw(C * (CF(x + V3(0, RB + 0.30, 0)) * KAT(rad(58), 0, 0)), { SkrzL = { 0, if fs % 4 < 2 then 26 else 58, 0 }, SkrzP = { 0, if fs % 4 < 2 then -26 else -58, 0 } }, { skala = 1.9 })
+	WIR:ustaw(fs, function(q, ff) -- wieniec motyli za jej plecami
+		local a = 2 * pi * (q.b + ff / KL * 0.7 * mix(0.8, 1.2, q.c))
+		local R = mix(11, 19, q.a) * (1 + 0.25 * (1 - nac))
+		return C * (ge + V3(R * cos(a) * 0.72, 2 + R * sin(a), 9 + 7 * q.d)), 1.25, nil, wek(0, 0.5, -0.85)
+	end)
+	smugi(fs, C * V3(0, 16, -40), 0.6 * (1 - nac), 9)
+	SN:ustaw(fs, C * V3(0, 14, -60))
+	local b = 4 + 3 * sin(fs * 0.3)
+	O:ustaw(C * CF(0, 50, 205), { PrzodL = { 0, b, 0 }, PrzodP = { 0, -b, 0 }, TylL = { 0, b, 0 }, TylP = { 0, -b, 0 } }, { widac = { PolL = false, PolP = false, ZamL = false, ZamP = false }, skala = 1.1 })
+	PK:ustaw(fs, { otwarty = true, wasy = 0.9 })
+	kam = C * (CFrame.lookAt(V3(mix(3.5, 1.2, gladko(72, 95, f)), 10.5, mix(-87.5, -86.5, gladko(72, 95, f))), V3(0, 14.6, -40)))
+	zza(kam, C * (x + V3(0, 0, 3.8)), (7.2 + 0.5 * sin(fs * 1.9)) * gladko(71, 75, f), 34, 2.2 * fs)
+	return A.trzes(kam, f, { { 73, 0.4, 5 } }), 50
+end)

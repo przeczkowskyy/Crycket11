@@ -1,0 +1,38 @@
+-- RUNDA2 (600–636), warstwa 1: oczy KOTKA. Druga warstwa tego samego kadru to runda2g (oczy goryla); obie rysują cały kadr, a GRAFIKA składa je po skosie.
+-- UMOWA Z GRAFIKĄ (nakladki_sceny.py, polacz): szew to prosta y = 960 − 0,42 · (x − 540), wznosi się w prawo. Pod linią: ta warstwa; nad linią: runda2g.
+--   Od 12 (612) wzdłuż szwu idzie pas „ROUND 2” (±118 px), więc oczy są co najmniej 130 px od linii: kotek y 950–1300, goryl y 330–800, obie pary w x 100–930 i pochylone tak jak szew.
+-- Ruch: do 24 (624) kadr prawie stoi, w ostatnich 12 klatkach bardzo wolny najazd na oba; w 12 kotek mruży oczy, w 24 goryl zwęża swoje; wiatr sypie śniegiem z prawej na lewo w obu warstwach tak samo.
+local k = A.kotek({ nazwa = "kotek" })
+local FOV, TG = 20, math.tan(rad(10))
+local function wiatrownia(n, ziarno, z1, z2, gr, barwy) -- smugi śniegu lecące w poprzek kadru: układ kamery, dal od z1 do z2
+	local w = {}
+	for i = 1, n do w[i] = { m = A.klocek(V3(1, 1, 1), barwy[i % #barwy + 1], { nazwa = "Smuga", neon = true }), a = los(i, ziarno), b = los(i, ziarno + 1), c = los(i, ziarno + 2), v = mix(1.3, 2.6, los(i, ziarno + 3)) } end
+	return function(kam, f)
+		for _, q in w do
+			local dal = mix(z1, z2, q.c)
+			local s = (q.a + f / KL * q.v) % 1
+			local x, y = 0.75 - 1.5 * s, (q.b - 0.5) * 2.5 - 0.42 * s + 0.20
+			local dl = gr * mix(3, 11, q.b) * q.v
+			q.m.Size = V3(dl, gr * mix(0.6, 1.5, q.a), gr)
+			q.m.CFrame = kam * CF(x * TG * dal, y * TG * dal, -dal) * KAT(0, 0, rad(16))
+		end
+	end
+end
+local W1, W2 = wiatrownia(34, 11, 9, 13.5, 0.010, { "FFFFFF", "CFE6FF" }), wiatrownia(26, 31, 18, 40, 0.05, { "9FB6E8", "FFFFFF" })
+local sn = A.snieg({ ile = 70, obszar = V3(5, 7, 3), wiatr = V3(17, -5, 0), bok = { 0.02, 0.07 } })
+A.film(function(f, d)
+	local t = d / KL
+	local zm = gladko(10, 14, d) -- mruży oczy
+	k:poza(CF(), { bio = { 0, 0.01 * sin(t * 4), 0, 0, 0, 0 }, tul = { 2, 0, 0 }, glowa = { 5 - 2 * zm, 15, 0 }, uszy = { 0.25 + 0.1 * sin(d * 1.7) } },
+		{ t = t, oczy = "przymkniete", powieki = 0.40 + 0.17 * zm, wiatr = V3(44, 8, 14), dt = 1 / 15 })
+	local G = k.kot.R.Head
+	local E = G * (V3(0, 0.94, -0.83) * k.kot.k) -- środek między oczami
+	local ps = mix(452, 460, f / 24) * (1 + 0.055 * gladko(23, 36, f)) -- pikseli na stud: najazd
+	local D = 960 / (ps * TG)
+	local R = CFrame.lookAlong(Vector3.zero, V3(-0.05, 0.05, 1).Unit) * KAT(0, 0, rad(-22.8))
+	local px, py = 505, 1192
+	local kam = R + (E - R * V3((px - 540) / 960 * TG * D, (960 - py) / 960 * TG * D, -D))
+	W1(kam, f) W2(kam, f)
+	sn:ustaw(f, E + V3(-0.4, 0, -1.6))
+	return kam, FOV
+end)

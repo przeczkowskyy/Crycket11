@@ -1,0 +1,127 @@
+-- SAM (432–504), chłodno i cicho. a (0): szeroko: na sieci huśtają się trzy kokony, pod nimi maleńki pingwin; ona podnosi się w bramce, a jej ośmioręki cień (prawdziwy: słońce świeci zza niej) wpełza na niego.
+-- b (24): kadr „I'll take it from here” z odcinka 1 (../../sceny/kotek.luau.txt, ujęcie c), role odwrócone: złoty drut celuje w kokon kotka, w 30 przed czubek wskakuje pingwin, w 36 uderza wiatr i szalik strzela w bok. Kotek patrzy głową w dół, wielkimi oczami.
+local S = A.arena()
+local C, M = S.C, S.M
+local MS = M.sam
+local g, GCF, GS = A.lalka("pajeczyca", { skala = M.pajeczyca.skala }), M.pajeczyca.cf, M.pajeczyca.skala
+local SWETER, Z_DRUTEM = A.widac(g, "Sweter"), A.widac(g, "Sweter", "DrutL1")
+local KK = A.kokony(S)
+local OCZ = A.oczyska(KK.kotek)
+local p = A.lalka("pisklak")
+local sz = A.szalik({ gdzie = p.z.dom, czlony = 7, dl = 0.30, szer = 0.34 })
+local PI, NO = A.pilka(), A.notatnik()
+local function sw(x, y, z) return MS * V3(x, y, z) end
+local function ob(x, y, z) return C.Rotation * V3(x, y, z) end
+
+local SN = A.snieg({ ile = 120, obszar = V3(40, 26, 40), wiatr = ob(-1.4, -1.8, 0.6), bok = { 0.05, 0.16 } })
+local WI = A.snieg({ ile = 120, obszar = V3(26, 14, 26), wiatr = ob(56, -3, 6), bok = { 0.05, 0.17 } })
+local LAD = A.bryzg({ f0 = 30, ile = 26, p = sw(0.74, 0.1, -0.72), r = 0.5, v = ob(0, 3, 1), roz = 4, g = 20, bok = { 0.05, 0.16 }, ziemia = 0, zycie = { 7, 13 }, ziarno = 3 })
+local PODM = A.bryzg({ f0 = 36, ile = 60, p = sw(-3.5, 0.2, -1.2), r = 1.2, v = ob(17, 3, 2), roz = 7, g = 14, bok = { 0.05, 0.20 }, ziemia = 0, zycie = { 9, 20 }, ziarno = 6 })
+local TING = A.gwiazdka({ barwy = { "FFD25A", "FFFFFF" } })
+
+local PA = { -- a: rozgląda się za kolegami, potem widzi cień
+	{ 0, { Glowa = { 20, -34, 0 } } }, { 6, { Glowa = { 22, -34, 0 } } }, { 9, { Glowa = { 20, 34, 0 } }, 3 }, { 13, { Glowa = { 22, 34, 0 } } },
+	{ 16, { bio = { 0, -0.06, 0, 4, 0, 0 }, Glowa = { 26, 0, 0 }, SkrzL1 = { 0, 0, 8 }, SkrzP1 = { 0, 0, -8 } }, 3 }, { 24, { bio = { 0, -0.10, 0, 7, 0, 0 }, Glowa = { 32, 0, 0 }, SkrzL1 = { 0, 0, 14 }, SkrzP1 = { 0, 0, -14 } } },
+}
+local TARCZA = { bio = { 0, 0, 0, 4, 0, 0 }, Glowa = { 12, 0, 0 }, SkrzL1 = { 0, 0, -78, 0, 0, 0, 1.3 }, SkrzP1 = { 0, 0, 78, 0, 0, 0, 1.3 }, NogaL = { 0, 0, -10 }, NogaP = { 0, 0, 10 } }
+local PB = { -- b: wskakuje, zasłania skrzydłami, wiatr go pcha, a on się nie rusza
+	{ 24, { bio = { 0, -0.14, 0, -16, 34, 0 }, Glowa = { 16, 0, 0 }, SkrzL1 = { -30, 0, -20 }, SkrzP1 = { -30, 0, 20 } } },
+	{ 27, { bio = { 0, 0, 0, -20, 20, 12 }, Glowa = { 14, 0, 0 }, SkrzL1 = { 30, 0, -70 }, SkrzP1 = { 30, 0, 70 }, NogaL = { 30 }, NogaP = { -30 } }, 2 },
+	{ 30, { bio = { 0, -0.10, 0, -6, 0, 0 }, Glowa = { 10, 0, 0 }, SkrzL1 = { 0, 0, -92, 0, 0, 0, 1.3 }, SkrzP1 = { 0, 0, 92, 0, 0, 0, 1.3 }, NogaL = { 0, 0, -14 }, NogaP = { 0, 0, 14 } }, 2 },
+	{ 33, TARCZA, 3 }, { 35, TARCZA },
+	{ 37, A.dodaj(TARCZA, { bio = { 0, 0, 0, 0, 0, -13 }, Glowa = { -4, 0, -6 }, SkrzL1 = { 0, 0, -16 }, SkrzP1 = { 0, 0, -18 } }), 1 },
+	{ 41, A.dodaj(TARCZA, { bio = { 0, 0, 0, 0, 0, 7 }, Glowa = { 0, 0, -4 } }), 4 }, { 47, A.dodaj(TARCZA, { bio = { 0, 0, 0, 0, 0, 5 } }) },
+	{ 52, { bio = { 0, 0.02, 0, 5, 0, 3 }, Glowa = { 16, 0, 0 }, SkrzL1 = { 0, 0, -58, 0, 0, 0, 1.3 }, SkrzP1 = { 0, 0, 58, 0, 0, 0, 1.3 }, NogaL = { 0, 0, -10 }, NogaP = { 0, 0, 10 } }, 4 },
+}
+-- czubek druta i dokąd celuje (układ MS). L to jej lewa ręka: na ekranie po prawej
+local CZUBEK = { { 24, V3(1.5, 5.6, -4.2) }, { 28.5, V3(-0.75, 2.9, -0.6) }, { 30, V3(-0.35, 2.95, -0.9) }, { 32, V3(1.05, 3.45, -3.5) }, { 35, V3(0.62, 2.95, -2.8) }, { 48, V3(0.62, 2.95, -2.8) }, { 60, V3(1.0, 3.7, -3.8) }, { 72, V3(1.3, 4.5, -4.6) } }
+local function czubek(f)
+	for i = 2, #CZUBEK do
+		local a, b = CZUBEK[i - 1], CZUBEK[i]
+		if f <= b[1] then return a[2]:Lerp(b[2], gladko(a[1], b[1], f)) end
+	end
+	return CZUBEK[#CZUBEK][2]
+end
+local function drut(w, n, cf, tip, kier, palce) -- pięść z drutem tak, żeby czubek wypadł w punkcie `tip` świata
+	local I = cf:Inverse()
+	local t, k, q = I * tip / GS, I.Rotation * kier.Unit, I.Rotation * palce
+	q = (q - k * q:Dot(k)).Unit
+	local wn = q:Cross(k)
+	local r = t - k * 1.6 - q * 0.85 - wn * 0.3
+	w["r" .. n], w["d" .. n] = { r.X, r.Y, r.Z, -0.8, 0.6, 0.1 }, { q.X, q.Y, q.Z, wn.X, wn.Y, wn.Z }
+	A.palce(w, n, 0.9)
+end
+
+local W_GLAB = -1.6
+-- każdy kokon buja się po swojemu: na długiej nitce kotka 1 stopień to pół studa
+local function kokony(f, moc, ko, bok, op, wglab)
+	for i, n in { "goryl", "golab", "kotek" } do
+		local m, q = M.kokony[n], if n == "kotek" then op else {}
+		q.uklad, q.t = C, f / KL
+		if n == "goryl" then q.widac, q.mina = { Kokarda = true }, "szok" elseif n == "golab" then q.mina = "pewny" end
+		local a = if n == "kotek" then ko else moc
+		KK.K[n]:ustaw(m.zaczep, { 0.5 * a * sin(f * 0.17 + 1.7 * i) + (if n == "kotek" then wglab or 0 else 0), a * sin(f * 0.19 + 2.1 * i) + (if n == "kotek" then bok else 0) }, m.dl, q)
+	end
+end
+
+A.film(function(f, d, u, x)
+	local t = d / KL
+	S:ustaw(t, 0, f)
+	S:swiatla(f, if u == 1 then 0.25 else 0.5)
+	local kam, fov
+	PI:ustaw(CF(M.pilka.p), M.pilka.r)
+	NO:ustaw(C * CF(2.35, 0.30, 2.7) * KAT(0, rad(24), 0) * KAT(pi / 2, 0, 0), 76, 0.78)
+	LAD:ustaw(f) PODM:ustaw(f)
+	TING(CF(0, -400, 0), 0)
+	if u == 1 then
+		---------------------------------------------------------------- a
+		local wst = gladko(2, 15, f)
+		A.slonce(f, ob(0.03, -1, mix(0.66, 1.12, gladko(1, 17, f)))) -- zza niej, coraz niżej: cień wpełza na pingwina
+		local cf = GCF * CF(0, -4.5 * (1 - wst), 0)
+		g:ustaw(cf, {})
+		local w = A.wachlarz(g, function(nr) return 0.25 + 0.75 * gladko(3 + 2 * nr, 12 + 2 * nr, f) end, { od = 34, co = 25, sx = 0.52, dl = 0.95, z = 0.9 })
+		w.bio, w.Glowa = { 0, 0, 0, -6 * wst, 0, 0 }, { -14 * wst, 0, 5 * wst }
+		A.rece(g, cf, w, { mina = "dama", widac = SWETER })
+		kokony(f, 7, 0.9, -1.2, { obr = 25, oczy = "otwarte", powieki = 0.1 })
+		OCZ:ustaw(0.3, 0)
+		p:ustaw(M.pingwin, A.os(PA, d), { mina = "smutek" })
+		sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), ob(4, 0.5, 4), t)
+		SN:ustaw(f, C * V3(0, 10, 4)) WI:ustaw(f, sw(0, -300, 0))
+		A.lampa(f, "blade", sw(0.35, 7, 1.2), "A8C4FF", 0.9 * (1 - 0.8 * gladko(10, 17, f)), 13) -- blady krąg gaśnie pod cieniem
+		kam, fov = C * CF(4, 9, 40 - 1.4 * x / 24) * KAT(0, rad(3.8), 0) * KAT(rad(-1.3), 0, 0), 52 -- z prawej, żeby nitka kotka nie przecinała jej twarzy
+		return kam, fov
+	end
+	---------------------------------------------------------------- b
+	if f == 24 then A.slonce(24, ob(0.55, -0.62, -0.45)) end -- z lewej, żeby plecy pingwina i pyszczek kotka były jasne
+	local wi = if f < 36 then 0 else 1 - 0.45 * gladko(40, 60, f) -- podmuch
+	local cf = GCF * CF(0, -3.6 + 0.12 * sin(t * 2.4), -4.6)
+	local cofa = gladko(47, 62, f)
+	g:ustaw(cf, {})
+	local w = A.wachlarz(g, 1, { od = 34, co = 25, sx = 0.78, dl = 0.88 + 0.02 * sin(t * 2.4), z = 0.7 })
+	w.bio = { 0, 0, 0, -9, 0, -7 + 4 * cofa }
+	w.Glowa = { -13, -4, -4 + 15 * cofa }
+	w.KokardaL, w.KokardaP = { 8 * wi * sin(f * 2.1), 0, 0 }, { 8 * wi * sin(f * 2.3 + 1), 0, 0 }
+	local dr = if f >= 30 and f < 48 then 0.05 * sin(f * 2.6) else 0
+	local tip = czubek(f) + V3(dr, dr, 0)
+	drut(w, "L1", cf, sw(tip.X, tip.Y, tip.Z), ob(-0.60, -0.58, 0.55), ob(0.3, -0.5, 0.85))
+	A.rece(g, cf, w, { mina = if f >= 31 and f < 40 then "szok" else "dama", widac = Z_DRUTEM })
+	kokony(f, 3 + 4 * wi, 0.25 + 0.25 * wi, -1.0 + 0.3 * wi, { obr = 40 + 3 * sin(f * 0.3) * (1 + wi), oczy = "otwarte", powieki = 0 }, W_GLAB)
+	OCZ:ustaw(mix(0.40, 0.84, gladko(28, 31, f)), 0.6)
+	local sk = udzial(25, 30, d)
+	local pc = CF(0.74 + 1.55 * (1 - sk), 1.15 * 4 * sk * (1 - sk), -0.72 + 1.0 * (1 - sk))
+	local us = A.usta("g13", f)
+	local poza = A.dodaj(A.os(PB, d), { Glowa = { 4 * us, 0, 0 }, Szczeka = { -30 * us, 0, 0 } })
+	if f >= 36 then poza = A.dodaj(poza, { SkrzL1 = { 0, 0, 3 * sin(f * 1.9) * wi }, SkrzP1 = { 0, 0, 3 * sin(f * 1.7 + 1) * wi } }) end
+	p:ustaw(MS * pc, poza, { mina = "zaciecie", zgniot = if d == 30 then { 1.16, 0.80 } elseif d == 32 then { 0.95, 1.06 } else nil })
+	sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), if f < 36 then ob(3 - 10 * (if d < 30 then 1 else 0), 0.5, 5) else ob(34, 3.0, 4), t)
+	if f >= 30 and f < 35 then TING(CFrame.new(sw(tip.X, tip.Y, tip.Z)) * C.Rotation, ({ 0.5, 1.1, 0.8, 0.5, 0.2 })[f - 29], 14 * f) end
+	SN:ustaw(if f < 36 then f else 36, C * V3(0, if f < 36 then 10 else -300, 4))
+	WI:ustaw(f, sw(0, if f >= 36 then 5 else -300, 0))
+	A.lampa(f, "blade", sw(0.1, 6.5, 4.0), "A8C4FF", 1.0, 16)
+	fov = 64
+	local naj = gladko(34, 80, f) -- przez całą kwestię powolny najazd na pingwina, kotek zostaje na brzegu kadru
+	kam = MS.Rotation + sw(mix(-0.2, 0.22, naj), 0.36, mix(12.4, 9.5, naj))
+	kam = kam * KAT(math.atan((1165 - 960) / 1536), 0, 0)
+	A.oszczedz(kam.Position, 0.045, fx, "Snieg")
+	return A.trzes(kam, f, { { 30, 0.08, 4 }, { 36, 0.16, 5 } }), fov
+end)

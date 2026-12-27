@@ -1,0 +1,137 @@
+-- GOŁĄB (564–600). a (0): tunel stadionu, światło z tyłu; gołąb-trener idzie na nas jak gwiazda filmu. Klatka 9 (573) stoi potem na ekranie do 581 z planszą imienia (GRAFIKA),
+-- więc tam jest najmocniejsza poza: noga w powietrzu tuż przy obiektywie, pierś do przodu, pół oka na widza, lewa strona kadru wolna. b (18): rzuca notatnik, w 24 otwiera się przed nami i bije z niego fiolet.
+local g = A.lalka("golab")
+A.slonce(0, V3(0.10, -0.30, 1))
+---------------------------------------------------------------- tunel: x ±5, wysoki na 9, koniec w z = −46
+do
+	local w = A.bryla()
+	for i = 0, 17 do
+		local z = 9 - i * 3
+		for q = 0, 2 do -- ściany z dużych klocków
+			local kol = if (i + q) % 3 == 0 then "3C4378" else "343A6C"
+			for _, s in { -1, 1 } do w:skrzynia(V3(s * 6, 1.5 + 3 * q, z), V3(2, 2.94, 2.94), "4A528C", kol) end
+		end
+		w:skrzynia(V3(0, -0.5, z), V3(10, 1, 2.96), if i % 2 == 0 then "474E86" else "3F467C", "2B305C")
+		w:skrzynia(V3(0, 9.5, z), V3(14, 1, 2.96), "2B305C", "2B305C", if i % 2 == 0 then "30366A" else "2B305C")
+		if i % 2 == 1 then -- żebra
+			for _, s in { -1, 1 } do w:skrzynia(V3(s * 4.7, 4.5, z), V3(0.8, 9, 1), "5A63A2", "4A528C") end
+			w:skrzynia(V3(0, 8.7, z), V3(10, 0.7, 1), "5A63A2", "4A528C", "4A528C")
+		end
+	end
+	w:gotowe("Tunel", tlo)
+	A.klocek(V3(24, 18, 1), "FFF0CC", { gdzie = tlo, nazwa = "Swiatlo", neon = true, cf = CF(0, 6, -58) })
+	for i = 0, 8 do for _, s in { -1, 1 } do A.klocek(V3(0.25, 0.22, 1.8), "FFD98A", { gdzie = tlo, nazwa = "Lampka", neon = true, cf = CF(s * 4.9, 0.5, 6 - i * 6) }) end end
+	A.klocek(V3(3.4, 0.03, 60), "FFE3AE", { gdzie = tlo, nazwa = "Odblask", przezr = 0.72, neon = true, cf = CF(0, 0.02, -20) }) -- światło na posadzce
+	for i, q in { { -2.6, 22, 5 }, { 0.8, 34, 9 }, { 3.0, 26, -7 } } do -- smugi światła
+		A.klocek(V3(0.9 + 0.3 * i, 8.6, q[2]), "FFE6B8", { gdzie = tlo, nazwa = "Smuga", przezr = 0.88, neon = true, cf = CF(q[1], 4.2, -26) * KAT(0, rad(q[3] * 0.4), rad(q[3])) })
+	end
+end
+local PYL = A.snieg({ ile = 70, obszar = V3(9, 8, 22), srodek = V3(0, 4, -6), wiatr = V3(1.2, -0.7, 3), bok = { 0.03, 0.08 }, neon = true })
+---------------------------------------------------------------- notatnik z techniką: na lewej stronie czerwony kłębek, na prawej niebieski
+local ksiega = folder("notatnik", pilka)
+local function klebek_px(b, c0, barwy) -- kłębek z pikseli, środek c0, pole 0,085
+	local px = 0.085
+	for i = -5, 5 do
+		for j = -5, 5 do
+			local r = sqrt(i * i + j * j)
+			if r <= 5.3 then
+				local kol = if r > 4.5 then barwy[3] elseif (i + 2 * j) % 5 == 0 or (2 * i - j) % 7 == 0 then barwy[2] else barwy[1]
+				local x, y = c0.X + i * px, c0.Y + j * px
+				b:czw(V3(x - px / 2, y - px / 2, c0.Z), V3(x + px / 2, y - px / 2, c0.Z), V3(x + px / 2, y + px / 2, c0.Z), V3(x - px / 2, y + px / 2, c0.Z), kol)
+			end
+		end
+	end
+end
+local STRONY = {}
+for i, s in { -1, 1 } do -- strona: zawias w x = 0, przód w +Z
+	local b = A.bryla()
+	b:skrzynia(V3(s * 0.80, 0, -0.10), V3(1.60, 2.16, 0.12), "6B3FD0", "4A2A9C", "4A2A9C")
+	b:czw(V3(s * 0.80 - 0.80, -1.08, -0.039), V3(s * 0.80 + 0.80, -1.08, -0.039), V3(s * 0.80 + 0.80, 1.08, -0.039), V3(s * 0.80 - 0.80, 1.08, -0.039), "8A5CF0")
+	b:czw(V3(s * 0.80 + 0.80, -1.08, -0.161), V3(s * 0.80 - 0.80, -1.08, -0.161), V3(s * 0.80 - 0.80, 1.08, -0.161), V3(s * 0.80 + 0.80, 1.08, -0.161), "5A34B8")
+	for _, r in { -1, 1 } do b:skrzynia(V3(s * 1.52, r * 1.0, -0.10), V3(0.24, 0.24, 0.17), "FFC93C", "E8A21E", "E8A21E") b:czw(V3(s * 1.52 + 0.12, r * 1.0 - 0.12, -0.186), V3(s * 1.52 - 0.12, r * 1.0 - 0.12, -0.186), V3(s * 1.52 - 0.12, r * 1.0 + 0.12, -0.186), V3(s * 1.52 + 0.12, r * 1.0 + 0.12, -0.186), "FFC93C") end
+	b:skrzynia(V3(s * 0.74, 0, 0.0), V3(1.44, 1.96, 0.08), "F3E6FF", "D9C6F6", "D9C6F6")
+	b:czw(V3(s * 0.74 - 0.72, -0.98, 0.041), V3(s * 0.74 + 0.72, -0.98, 0.041), V3(s * 0.74 + 0.72, 0.98, 0.041), V3(s * 0.74 - 0.72, 0.98, 0.041), "FBF4FF")
+	klebek_px(b, V3(s * 0.76, 0.22, 0.048), if s < 0 then { "FF5A48", "FFB08A", "B3122A" } else { "3C9CFF", "B4E4FF", "1546C2" })
+	for q = 0, 2 do b:czw(V3(s * 0.76 - 0.42, -0.50 - 0.15 * q, 0.046), V3(s * 0.76 + 0.42 - 0.18 * q, -0.50 - 0.15 * q, 0.046), V3(s * 0.76 + 0.42 - 0.18 * q, -0.43 - 0.15 * q, 0.046), V3(s * 0.76 - 0.42, -0.43 - 0.15 * q, 0.046), "B79BE6") end
+	STRONY[i] = b:gotowe("Strona", ksiega)[1]
+end
+local luzem = {}
+for i = 1, 7 do luzem[i] = A.klocek(V3(0.62, 0.84, 0.02), if i % 2 == 0 then "F6ECFF" else "E4D2FF", { nazwa = "Kartka" }) end
+local promien = {}
+for i = 1, 9 do promien[i] = A.klocek(V3(0.16, 1, 0.02), if i % 2 == 0 then "C78CFF" else "8E4DFF", { nazwa = "Promien", neon = true, przezr = 0.45 }) end
+local serce = A.klocek(V3(0.07, 1.25, 0.07), "E9C8FF", { nazwa = "Serce", neon = true })
+local ISKRY = A.bryzg({ f0 = 24, ile = 60, p = V3(-0.30, 1.75, 0.9), r = 0.5, v = V3(0, 1.5, 3), roz = 7, g = 2, bok = { 0.03, 0.10 }, barwy = { "D9A8FF", "9B5CFF", "FF9CF0", "FFFFFF" }, zycie = { 7, 16 }, neon = true, ziarno = 8 })
+-- cf: środek grzbietu, przód (strony) w +Z; kat: ile stopni otwarta każda okładka (0 zamknięta, 90 na płask)
+local STR0 = {}
+for i, m in STRONY do STR0[i] = m.Size end
+local function ustawKsiege(cf, kat_, skala)
+	for i, m in STRONY do
+		m.Transparency = if skala > 0.01 then 0 else 1
+		if skala > 0.01 then m.Size, m.CFrame = STR0[i] * skala, cf * KAT(0, rad((if i == 1 then 1 else -1) * (90 - kat_)), 0) end
+	end
+end
+---------------------------------------------------------------- ruch
+local CHOD = {
+	{ 0, { bio = { 0, -0.10, 0, 2, 5, -4 }, Klatka = { -4, 4, 0 }, Glowa = { -6, 0, 3 }, NogaP1 = { 34, 0, 0 }, NogaP2 = { -16, 0, 0 }, StopaP = { -18, 0, 0 }, NogaL1 = { -26, 0, 0 }, NogaL2 = { -22, 0, 0 }, StopaL = { 40, 0, 0 }, SkrzL1 = { 20, 0, -14 }, SkrzP1 = { -26, 0, 14 }, SkrzL2 = { 16, 0, 0 }, SkrzP2 = { 20, 0, 0 } } },
+	{ 2, { bio = { 0.05, 0.02, 0, 3, 2, -6 }, Klatka = { 0, 0, 0 }, Glowa = { -2, 0, 4, 0, 0, -0.16 }, NogaP1 = { 8, 0, 0 }, StopaP = { -8, 0, 0 }, NogaL1 = { 26, 0, 0 }, NogaL2 = { -64, 0, 0 }, StopaL = { 20, 0, 0 }, SkrzL1 = { 6, 0, -14 }, SkrzP1 = { -6, 0, 14 }, SkrzL2 = { 16, 0, 0 }, SkrzP2 = { 20, 0, 0 } }, 0 },
+	{ 4, { bio = { 0.05, 0.06, 0, 5, -3, -6 }, Klatka = { 5, -4, 0 }, Glowa = { 2, 0, 4, 0, 0, -0.05 }, NogaP1 = { -8, 0, 0 }, StopaP = { 6, 0, 0 }, NogaL1 = { 62, 0, 0 }, NogaL2 = { -70, 0, 0 }, StopaL = { 24, 0, 0 }, SkrzL1 = { -14, 0, -16 }, SkrzP1 = { 16, 0, 16 }, SkrzL2 = { 20, 0, 0 }, SkrzP2 = { 26, 0, 0 } }, 0 },
+	{ 6, { bio = { 0.05, 0.04, 0, 9, -8, -5 }, Klatka = { 9, -6, 0 }, Glowa = { -4, 4, 2, 0, 0, 0.06 }, NogaP1 = { -20, 0, 0 }, StopaP = { 16, 0, 0 }, NogaL1 = { 78, 0, -4 }, NogaL2 = { -36, 0, 0 }, StopaL = { 34, 0, 0 }, SkrzL1 = { -26, 0, -12 }, SkrzP1 = { 30, 0, 12 }, SkrzL2 = { 22, 0, 0 }, SkrzP2 = { 40, 0, 0 } }, 0 },
+	{ 8, { bio = { 0.05, 0.02, 0, 9, -12, -6 }, Klatka = { 10, -8, 0 }, Glowa = { -10, 14, -8, 0, 0.02, 0.10 }, NogaP1 = { -26, 0, 0 }, StopaP = { 20, 0, 0 }, NogaL1 = { 80, 0, -6 }, NogaL2 = { -8, 0, 0 }, StopaL = { 46, 0, 0 }, SkrzL1 = { -30, 0, -9 }, SkrzP1 = { 50, 0, 8 }, SkrzL2 = { 34, 0, 0 }, SkrzP2 = { 66, 0, 0 }, Gwizdek = { 18, 0, 26 } }, 0 }, -- stopklatka
+	{ 12, { bio = { 0, -0.08, 0, 4, -4, 4 }, Klatka = { 4, 0, 0 }, Glowa = { -4, 6, 0 }, NogaL1 = { 30, 0, 0 }, NogaL2 = { -14, 0, 0 }, StopaL = { -14, 0, 0 }, NogaP1 = { -26, 0, 0 }, StopaP = { 30, 0, 0 }, SkrzL1 = { -20, 0, -14 }, SkrzP1 = { 20, 0, 14 } }, 4 },
+}
+local RZUT = {
+	{ 18, { bio = { 0, -0.08, 0, 2, -16, 0 }, Klatka = { 4, -18, 0 }, Glowa = { 0, 26, 0 }, SkrzP1 = { -40, 0, 40 }, SkrzP2 = { 70, 0, 0 }, SkrzL1 = { 8, 0, -16 }, SkrzL2 = { 14, 0, 0 } } }, -- zamach
+	{ 20, { bio = { 0, 0, -0.1, -4, 14, 0 }, Klatka = { -4, 20, 0 }, Glowa = { 2, -20, 0 }, SkrzP1 = { 104, 0, 26 }, SkrzP2 = { 10, 0, 0 }, SkrzL1 = { -14, 0, -22 }, SkrzL2 = { 14, 0, 0 } }, 0 }, -- rzut
+	{ 24, { bio = { 0, 0, 0, 2, 6, 0 }, Klatka = { 6, 6, 0 }, Glowa = { 4, -6, 5 }, SkrzP1 = { 40, 0, 16 }, SkrzP2 = { 30, 0, 0 }, SkrzL1 = { 0, 0, -10 }, SkrzL2 = { 14, 0, 0 } }, 6 },
+}
+local KS = 0.605 -- wielkość notatnika
+A.film(function(f, d, u, x)
+	PYL:ustaw(f)
+	ISKRY:ustaw(f)
+	for _, q in { luzem, promien } do for _, m in q do m.Transparency = 1 end end
+	serce.Transparency = 1
+	local t = d / KL
+	if u == 1 then
+		ustawKsiege(CF(), 0, 0)
+		local z = -4.3 + 0.115 * d
+		g:ustaw(CF(-0.12, 0, z) * KAT(0, pi, 0), A.os(CHOD, d), { mina = "pewny" })
+		A.lampa(f, "notes", V3(0, 2, 3), "A050FF", 0)
+		return A.trzes(A.kam({ { 0, V3(-0.35, 0.62, 3.2), V3(-0.12, 1.95, -4), 50 }, { 9, V3(-0.35, 0.50, 3.0), V3(-0.12, 2.0, -4), 50 }, { 17, V3(-0.35, 0.50, 3.0), V3(-0.12, 2.0, -4), 50 } }, f, "rowno"), f, { { 0, 0.05, 3 } }), 50
+	end
+	local pz = A.os(RZUT, d)
+	pz = A.dodaj(pz, { Dziob = { -24 * A.usta("g09", f), 0, 0 } })
+	g:ustaw(CF(0.58, 0, -4.2) * KAT(0, pi, 0), pz, { mina = if d >= 30 then "oczko" else "pewny" })
+	-- lot notatnika: z ręki na nas, obraca się; w 24 staje i otwiera się
+	local cel = V3(-0.30, 1.75, 0.7)
+	if f < 20 then
+		local r = g:gdzie("SkrzP2", V3(0, -0.75, 0))
+		ustawKsiege(CF(r) * KAT(0.4, 0.6, 0.5), 0, KS)
+	else
+		local q = udzial(20, 24, f)
+		local od = g:gdzie("SkrzP2", V3(0, -0.75, 0))
+		local p = od:Lerp(cel, wyjscie(q, 1.6)) + Y * 0.9 * sin(pi * q)
+		local otw = if f < 24 then 0 else 90 * sprez(udzial(23, 28, f), 1.4)
+		local kr = (1 - q)
+		local dr = if f >= 24 then 0.02 * sin(f * 2.3) * bije(f, 24, 6) else 0
+		ustawKsiege(CF(p + V3(dr, 0.05 * sin(f * 0.35), 0)) * KAT(rad(-540 * kr - 8), rad(200 * kr), rad(-6 + 90 * kr)), min(100, otw) * 0.86, KS)
+		if f >= 24 then
+			local s = bije(f, 24, 14)
+			serce.Transparency, serce.CFrame = 0, CF(p + V3(0, 0, 0.04)) * KAT(rad(-8), 0, rad(-6))
+			for i, m in promien do -- promienie z grzbietu
+				local a = rad(-100 + 25 * (i - 1) + 5 * sin(f * 0.6 + i))
+				local dl = (1.7 + 1.2 * los(i, 9)) * wyjscie(udzial(24, 28, f), 2) * (0.85 + 0.15 * sin(f * 1.1 + 2 * i))
+				m.Transparency = 0.5
+				m.Size = V3(0.10 + 0.10 * los(i, 10), dl, 0.02)
+				m.CFrame = CF(p + V3(0, 0, -0.35)) * KAT(0, 0, a) * CF(0, dl / 2 + 0.3, 0)
+			end
+			for i, m in luzem do -- kartki wirują do góry
+				local a = f * 0.22 + i * 0.9
+				local y = ((f - 24) * 0.10 + i * 0.37) % 2.8
+				m.Transparency = if f >= 25 then 0 else 1
+				m.CFrame = CF(p + V3((1.35 + 0.15 * (i % 3)) * cos(a), y - 1.2, -0.7 + 0.5 * sin(a))) * KAT(a * 1.3, a, i)
+			end
+			A.lampa(f, "notes", p + V3(0, 0, 1.0), "A050FF", 4 * (0.8 + 0.2 * sin(f * 1.3)), 12)
+		end
+	end
+	return A.trzes(A.kam({ { 18, V3(-0.2, 1.7, 5.6), V3(-0.1, 2.05, -4), 44 }, { 24, V3(-0.3, 1.9, 6.4), V3(-0.25, 2.2, -4), 44 }, { 35, V3(-0.32, 2.0, 6.0), V3(-0.28, 2.25, -4), 44 } }, f), f, { { 24, 0.10, 4 } })
+end)

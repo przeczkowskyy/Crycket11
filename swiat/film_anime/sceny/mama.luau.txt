@@ -1,0 +1,251 @@
+-- MAMA (936–1032). a (0): świt, kapsuła spada wolno jak piórko, w 12 osiada w śniegu, w 18 i 21 pęka; mały pingwin stoi tyłem do nas i patrzy. b (24): góra się odchyla, promienie, na środku mama rozkłada skrzydła;
+-- pingwin stoi jak wryty, nabiera powietrza, w 32 woła, biegnie i się przewraca. c (42): z boku; biegnie, skacze, w 48 wpada w mamę aż ją odchyla, potem policzek przy policzku, łzy, kołyszą się, kamera powoli podjeżdża.
+-- d (78): kotek patrzy z boku i się uśmiecha, w 86 szybko odwraca głowę i ociera oko łapą, jakby nic się nie stało.
+local m = A.lalka("mama")
+local p = A.lalka("pisklak")
+local sz = A.szalik({ gdzie = p.z.dom, czlony = 4, dl = 0.20, szer = 0.28 }) -- krótkie końce: nie zasłaniają dołu kadru
+local kap = A.lalka("kapsula", { bez = { Lancuch = true } })
+local k = A.kotek({ nazwa = "kotek" })
+p:ustaw(CF(), {})
+A.slonce(0, V3(-0.35, -0.24, 0.90)) -- a: słońce wschodzi za kapsułą, trochę z prawej (tajemnica)
+A.slonce(24, V3(-0.34, -0.42, -0.84)) -- b, c: od przodu z prawej, żeby twarze były jasne
+A.slonce(78, V3(0.62, -0.34, -0.70)) -- d: z lewej, tam kotek odwraca głowę
+---------------------------------------------------------------- śnieżna równina o świcie, daleko góry i choinki
+A.klocek(V3(1600, 4, 1000), "F3F1FF", { gdzie = tlo, nazwa = "Snieg", cf = CF(0, -2, -380) })
+do
+	local w = A.bryla()
+	for i = -46, 46 do
+		for r = 1, 2 do
+			local x = i * 9
+			local h = floor(((if r == 1 then 16 else 34) + 13 * sin(i * 0.23 * r + 2 * r) + 7 * sin(i * 0.61 + r) + 6 * los(i, r)) / 4) * 4
+			if h > 0 then w:skrzynia(V3(x, h / 2, -230 - 90 * r), V3(9, h, 9), if r == 1 then "EDE8FF" else "DDD9FA", if r == 1 then "C9C6F0" else "BDBBEA") end
+		end
+	end
+	w:gotowe("Gory", tlo)
+	w = A.bryla() -- miękkie zaspy
+	for i = -20, 20 do
+		for j = -34, 6 do
+			local x, z = i * 1.5, j * 1
+			local h = 0.30 * sin(x * 0.10 + 1.2 * sin(z * 0.11)) * sin(z * 0.27 + 0.8 * sin(x * 0.07)) + 0.14 * sin(x * 0.21 - z * 0.3) - 0.06
+			h = if h * clamp((sqrt(x * x + 0.5 * z * z) - 5) / 5, 0, 1) > 0.08 then (if h > 0.24 then 0.30 else 0.15) else 0
+			if h > 0 then w:skrzynia(V3(x, h / 2, z), V3(1.5, h, 1), "FFFFFF", "D3D3F6") end
+		end
+	end
+	w:gotowe("Wydmy", tlo)
+	for q, c in { { -13, -24, 1.1 }, { -17, -30, 1.5 }, { 15, -27, 1.3 }, { 20, -22, 0.9 }, { 11, -36, 1.5 }, { -9, -40, 1.4 } } do -- choinki pod śniegiem
+		w = A.bryla()
+		local s = c[3]
+		w:skrzynia(V3(0, 0.6, 0) * s, V3(0.7, 1.2, 0.7) * s, "6A4A5E", "7B5870")
+		for i = 0, 3 do
+			local b = 3.6 - 0.85 * i
+			w:skrzynia(V3(0, 1.6 + 1.25 * i, 0) * s, V3(b, 0.9, b) * s, "FFFFFF", "4E7A92")
+			w:skrzynia(V3(0, 2.05 + 1.25 * i, 0) * s, V3(b * 0.72, 0.5, b * 0.72) * s, "FFFFFF", "F1EEFF")
+		end
+		w:gotowe("Choinka", tlo, { cf = CF(c[1], 0, c[2]) })
+	end
+end
+---------------------------------------------------------------- stałe miejsca
+local KM = V3(0, 0, -3) -- tu siada kapsuła
+local w = A.bryla()
+for i = -12, 12 do
+	for j = -12, 12 do
+		local x, z = i * 0.3, j * 0.3
+		local r = sqrt(x * x + z * z)
+		local h = floor((0.42 * math.exp(-((r - 2.5) / 0.42) ^ 2) + 0.05 * los(i * 41 + j, 2)) / 0.1 + 0.4) * 0.1
+		if h > 0 and r > 1.9 then w:skrzynia(V3(x, h / 2, z), V3(0.3, h, 0.3), "FFFFFF", "D8D4F8") end
+	end
+end
+local wal = w:gotowe("Wal", tlo, { cf = CF(KM) }) -- śnieg wypchnięty przez kapsułę
+local PUF = A.bryzg({ f0 = 12, ile = 90, p = KM + V3(0, 0.15, 0), r = 1.9, v = V3(0, 3.2, 1), roz = 5.5, g = 14, opor = 0.25, bok = { 0.08, 0.30 }, ziemia = 0, zycie = { 12, 24 }, ziarno = 2 })
+local SZKLO = A.bryzg({ f0 = 24, ile = 60, p = KM + V3(0, 3.0, 0.4), r = 1.5, v = V3(0, 3, 2.5), roz = 7, g = 10, bok = { 0.05, 0.16 }, barwy = { "FFFFFF", "FFF3C8", "CFEFFF", "FFD98A" }, zycie = { 10, 22 }, neon = true, ziarno = 3 })
+local POT = A.bryzg({ f0 = 38, ile = 40, p = V3(-0.75, 0.15, 0.1), r = 0.4, v = V3(0, 3, -2), roz = 4.5, g = 22, bok = { 0.05, 0.16 }, ziemia = 0, zycie = { 7, 14 }, ziarno = 5 })
+local TUP = A.bryzg({ f0 = 44, ile = 26, p = V3(-2.6, 0.1, 0.1), r = 0.3, v = V3(-3, 3, 0), roz = 3, g = 24, bok = { 0.05, 0.15 }, ziemia = 0, zycie = { 7, 13 }, ziarno = 6 })
+local WPADL = A.bryzg({ f0 = 48, ile = 46, p = V3(0.9, 0.1, 0.2), r = 0.5, v = V3(2.5, 3, 0.5), roz = 4.5, g = 20, bok = { 0.05, 0.18 }, ziemia = 0, zycie = { 9, 18 }, ziarno = 7 })
+local KROPLE = A.bryzg({ f0 = 48, ile = 12, p = V3(-0.75, 2.75, 0.7), r = 0.25, v = V3(-1.5, 4.5, 1), roz = 4.5, g = 17, bok = { 0.07, 0.13 }, barwy = { "BFEAFF", "8FD4FF", "FFFFFF" }, zycie = { 11, 19 }, neon = true, ziarno = 9 })
+local ISK = A.snieg({ ile = 120, obszar = V3(14, 10, 14), wiatr = V3(-1.2, -1.0, 0.6), bok = { 0.03, 0.10 } })
+local promien = {}
+for i = 1, 14 do promien[i] = A.klocek(V3(0.3, 1, 0.02), if i % 2 == 0 then "FFF6D8" else "FFE3A0", { nazwa = "Promien", neon = true, przezr = 1 }) end
+local blask = A.klocek(V3(3.6, 0.1, 3.6), "FFF2C8", { nazwa = "Blask", neon = true, przezr = 1 })
+local function lza(gdzie_) return A.klocek(V3(0.1, 0.1, 0.1), "A9E1FF", { nazwa = "Lza", gdzie = gdzie_, neon = true, przezr = 1 }) end
+local LP, LM, LK = { lza(p.z.dom), lza(p.z.dom), lza(p.z.dom) }, { lza(m.z.dom) }, { lza(k.kot.dom), lza(k.kot.dom), lza(k.kot.dom) }
+LK[1].Color, LK[2].Color, LK[3].Color = HEX("7CCBFF"), HEX("7CCBFF"), HEX("FFFFFF")
+-- łza na policzku: kość głowy lalki, punkt startu i końca (układ głowy), 0–1 droga
+local function splywa(l, lal, a, b, x, bok)
+	if x <= 0 or x >= 1 then l.Transparency = 1 return end
+	local s = bok * (if x < 0.25 then x * 4 elseif x > 0.85 then (1 - x) / 0.15 else 1)
+	l.Transparency, l.Size = 0, V3(s, s * 1.25, s * 0.7)
+	l.CFrame = lal:kosc("Glowa").Rotation + lal:gdzie("Glowa", a:Lerp(b, x ^ 1.6))
+end
+-- Przy zgniocie pochylonej głowy oczy zapadały się pod powierzchnię: mina przesuwa się teraz tak samo, jak rozciąga się głowa
+local ustaw0 = Lalka.ustaw
+function Lalka:ustaw(cf, q, o)
+	ustaw0(self, cf, q, o)
+	local SX, SY, g = self.SX, self.SY, self.W.Glowa
+	if (SX == 1 and SY == 1) or not g then return end
+	local function dl(v) return sqrt((v.X * SX) ^ 2 + (v.Y * SY) ^ 2 + (v.Z * SX) ^ 2) end
+	local sx, sy, sz_ = dl(g.XVector), dl(g.YVector), dl(g.ZVector)
+	local gp = V3(g.Position.X * SX, g.Position.Y * SY, g.Position.Z * SX)
+	for i, c in self.z.cz do
+		if string.sub(c.kosc, 1, 5) == "Mina_" then
+			local v = g:Inverse() * self.W[c.kosc].Position
+			self.z.m[i].CFrame = self.cf * CF((gp + g.Rotation * V3(v.X * sx, v.Y * sy, v.Z * sz_)) * self.kk) * self.W[c.kosc].Rotation
+		end
+	end
+end
+local function supel() return p:kosc("Glowa") * CF(0, -0.05, 0.5) end -- stąd wychodzą końce szalika
+
+local PP = { -- pingwin w a i b (stoi tyłem do nas, twarzą do kapsuły)
+	{ 0, { bio = { 0, 0, 0, 8, 0, 0 }, Glowa = { 42, -6, 0 }, SkrzL1 = { 0, 0, 6 }, SkrzP1 = { 0, 0, -6 } } },
+	{ 4, { bio = { 0, 0, 0, 4, 0, 0 }, Glowa = { 26, -6, 0 }, SkrzL1 = { 0, 0, 4 }, SkrzP1 = { 0, 0, -4 } }, 8 },
+	{ 12, { bio = { 0, 0.24, 0, 10, 0, 0 }, Glowa = { 6, 0, 0 }, SkrzL1 = { 0, 0, -60 }, SkrzP1 = { 0, 0, 60 } }, 0 }, -- podskoczył od uderzenia
+	{ 14, { bio = { 0, -0.05, 0, 0, 0, 0 }, Glowa = { 4, 0, 0 }, SkrzL1 = { 0, 0, -8 }, SkrzP1 = { 0, 0, 8 } }, 0 },
+	{ 18, { bio = { 0, 0, -0.1, -5, 0, 0 }, Glowa = { 8, -10, 9 }, SkrzL1 = { 0, 0, 0 }, SkrzP1 = { 0, 0, 0 } }, 2 }, -- przekrzywia głowę: co to?
+	{ 24, { bio = { 0, 0, 0.12, 8, 0, 0 }, Glowa = { 12, -4, 0 }, SkrzL1 = { 0, 0, -12 }, SkrzP1 = { 0, 0, 12 } }, 2 }, -- jak wryty
+	{ 30, { bio = { 0, -0.14, 0.05, -12, 0, 0 }, Glowa = { -6, 0, 0 }, SkrzL1 = { -30, 0, 6 }, SkrzP1 = { -30, 0, -6 } }, 2 }, -- nabiera powietrza
+	{ 32, { bio = { 0, 0.18, 0, -8, 0, 0 }, Glowa = { 28, 0, 0 }, SkrzL1 = { 0, 0, -90 }, SkrzP1 = { 0, 0, 90 } }, 0 }, -- MAMA!
+}
+local MM = { -- mama w kapsule i po wyjściu
+	{ 0, { Glowa = { -14, 0, 0 }, SkrzL1 = { 60, 0, 0 }, SkrzP1 = { 60, 0, 0 } } },
+	{ 12, { bio = { 0, -0.05, 0 }, Glowa = { -20, 0, 0 }, SkrzL1 = { 20, 0, -40 }, SkrzP1 = { 20, 0, 40 } }, 0 },
+	{ 15, { Glowa = { -8, 8, 0 }, SkrzL1 = { 40, 0, 0 }, SkrzP1 = { 40, 0, 0 } }, 4 },
+	{ 26, { Glowa = { 2, 0, 0 }, SkrzL1 = { 10, 0, 0 }, SkrzP1 = { 10, 0, 0 } }, 3 },
+	{ 32, { bio = { 0, -0.10, 0, -6 }, Glowa = { -12, 10, 0 }, SkrzL1 = { 26, 0, 12 }, SkrzP1 = { 26, 0, -12 } }, 2 }, -- przygotowanie: skrzydła do środka
+	{ 34, { bio = { 0, 0, 0, 2 }, Glowa = { -8, 10, 0 }, SkrzL1 = { 14, 0, -82 }, SkrzP1 = { 14, 0, 82 }, SkrzL2 = { 0, 0, -10 }, SkrzP2 = { 0, 0, 10 } }, 3, "sprez" }, -- chodź tu!
+}
+local KD = A.pozyKota({ -- patrzy w lewo, na nich; w 86 odwraca się od nas w prawo i ociera oko
+	{ 78, { tul = { 0, -4, 0 }, glowa = { -6, -10, 5 }, reP = { -8, 14, 24 }, reL = { -8, 14, 24 } } },
+	{ 82, { bio = { 0, 0.03, 0 }, tul = { 2, -4, 0 }, glowa = { 0, -12, 9 }, reP = { -8, 14, 24 }, reL = { -8, 14, 24 } }, 4 },
+	{ 84, { bio = { 0, -0.05, 0 }, tul = { -2, -6, 0 }, glowa = { -8, -16, 2 }, reP = { -8, 14, 24 }, reL = { 30, 20, 60 }, uszy = { 0.3 } }, 0 }, -- o, nie: łza
+	{ 86, { tul = { 0, 18, 0 }, glowa = { 0, 32, -4 }, reP = { -8, 14, 24 }, reL = { -8, 14, 24 }, uszy = { 0.6 } }, 0 },
+	{ 88, { bio = { 0, -0.06, 0 }, tul = { 4, 26, 0 }, glowa = { -10, 45, -6 }, reP = { -8, 14, 24 }, reL = { -8, 14, 24 }, uszy = { 0.5 } }, 0 },
+	{ 94, { bio = { 0, -0.03, 0 }, tul = { 4, 26, 0 }, glowa = { -6, 48, -8 }, reP = { -8, 14, 24 }, reL = { -8, 14, 24 }, uszy = { 0.35 } }, 4 },
+})
+local DALEKO = CF(0, 0, 500)
+local ost = 0
+A.film(function(f, d, u, x)
+	local t = d / KL
+	if u ~= ost then ost = u sz:odnowa() k:cialem() end
+	for _, b in { PUF, SZKLO, POT, TUP, WPADL, KROPLE } do b:ustaw(f) end
+	ISK:ustaw(f, V3(0, 4, 0))
+	for _, o in promien do o.Transparency = 1 end
+	for _, o in LP do o.Transparency = 1 end
+	blask.Transparency, LM[1].Transparency = 1, 1
+	for _, o in LK do o.Transparency = 1 end
+	for _, o in wal do o.Transparency = if u <= 2 and f >= 12 then 0 else 1 end
+	local kam, fov
+	if u <= 2 then
+		-- kapsuła: opada jak piórko, siada, chwieje się
+		local yk, kol = 0, 0
+		if f < 12 then
+			local q = 1 - f / 12
+			yk, kol = 7.4 * q ^ 1.25, 11 * sin(f * 0.42 + 0.5) * q ^ 0.5
+		else kol = 5 * sin((f - 12) * 0.9) * bije(f, 12, 5) + (if d == 18 then 2 elseif d == 20 then -2.5 else 0) end
+		local KC = CF(KM + V3(0.3 * kol / 11, yk - (if f >= 12 then 0.18 else 0), 0)) * KAT(0, pi, 0) * KAT(0, 0, rad(kol))
+		local otw = if f < 24 then 0 else 100 * sprez(udzial(24, 31, f), 1.5)
+		kap:ustaw(KC, { Rama = { otw, 0, 0 } }, { widac = { Pekniecie = f >= 18 and f < 24 }, zgniot = if f == 12 or f == 13 then { 1.06, 0.92 } else nil })
+		k:poza(DALEKO, {}, { t = t })
+		local mz = if d < 28 then 0 else 1.5 * gladko(28, 34, d) -- wychodzi krok przed kapsułę
+		local krok = if d >= 28 and d < 34 then sin((d - 28) * pi / 4) else 0
+		m:ustaw(KC * CF(0, 0.88 - 0.72 * gladko(28, 34, d), -mz), A.dodaj(A.os(MM, d), { NogaL = { 26 * krok }, NogaP = { -26 * krok }, bio = { 0, 0.08 * abs(krok), 0, 0, 0, 5 * krok } }), { mina = if d < 28 then "strach" elseif d < 34 then "zwykla" else "radosc", zgniot = if f == 12 or f == 13 then { 1.05, 0.94 } elseif d == 34 then { 0.94, 1.06 } else nil })
+		local ZP = if u == 1 then V3(-1.12, 0, 2.6) else V3(-1.12, 0, 1.0)
+		local KP = -14
+		if d < 34 then
+			p:ustaw(CF(ZP) * KAT(0, rad(KP), 0), A.os(PP, d), { mina = if d < 32 then "szok" else "placz", zgniot = if d == 30 then { 1.1, 0.88 } elseif d == 32 then { 0.9, 1.12 } else nil })
+		else -- dwa kroki, potknięcie, na brzuch
+			local cel = V3(-0.72, 0, 0.1)
+			local q = clamp((d - 34) / 6, 0, 1)
+			local s = if (d // 2) % 2 == 0 then 1 else -1
+			local c = CF(ZP:Lerp(cel, q)) * KAT(0, rad(KP), 0)
+			if d < 38 then p:ustaw(c, { bio = { 0, 0.08 * (s + 1), 0, -20, 0, 14 * s }, Glowa = { 24, 0, -8 * s }, NogaL = { 48 * s, 0, 0 }, NogaP = { -48 * s, 0, 0 }, SkrzL1 = { 30, 0, -80 }, SkrzP1 = { 30, 0, 80 } }, { mina = "placz" })
+			else p:ustaw(c, { bio = { 0, if d == 38 then 0.42 else 0.06, 0, if d == 38 then -52 else -82, 0, if d == 38 then 10 else 0 }, Glowa = { if d == 38 then 30 else 58, 0, 0 }, SkrzL1 = { 60, 0, -70 }, SkrzP1 = { 60, 0, 70 }, NogaL = { -50, 0, 0 }, NogaP = { if d == 38 then 10 else -30, 0, 0 } }, { mina = "placz", zgniot = if d == 40 then { 1.08, 0.9 } else nil }) end
+		end
+		sz:ustaw(supel(), V3(-15, if d >= 34 and d < 38 then 3 else 1, if d >= 34 then 6 else -2), t)
+		if f >= 24 then -- światło z kapsuły
+			local s = 0.55 + 0.45 * bije(f, 24, 8)
+			blask.Transparency, blask.CFrame = 0.25, CF(KM + V3(0, 0.80, 0))
+			for i, o in promien do
+				local a = rad(-78 + 156 * (i - 1) / 13 + 2 * sin(f * 0.3 + i))
+				local dl = (7 + 4 * los(i, 4)) * wyjscie(udzial(24, 29, f), 2)
+				o.Transparency = 1 - 0.34 * s
+				o.Size = V3(0.35 + 0.5 * los(i, 5), dl, 0.02)
+				o.CFrame = CF(KM + V3(0, 0.8, -1.0)) * KAT(0, 0, a) * CF(0, dl / 2 + 0.4, 0)
+			end
+		end
+		A.lampa(f, "kapsula", KM + V3(0, 2.4, 0.6), "FFE2A0", if f < 18 then 0 elseif f < 24 then 1.2 * (0.6 + 0.4 * bije(f, 18, 3) + 0.4 * bije(f, 21, 3)) else 3.2 * (0.7 + 0.5 * bije(f, 24, 6)), 16)
+		if u == 1 then
+			kam, fov = A.kam({ { 0, V3(-0.20, 2.15, 10.6), V3(-0.20, 2.45, 0), 50 }, { 12, V3(-0.22, 2.10, 10.2), V3(-0.22, 2.40, 0), 50 }, { 23, V3(-0.24, 2.05, 9.6), V3(-0.24, 2.35, 0), 50 } }, f, "rowno")
+			kam = A.trzes(kam, f, { { 12, 0.06, 4 }, { 18, 0.03, 2 }, { 21, 0.05, 2 } })
+		else
+			kam, fov = A.kam({ { 24, V3(-0.10, 1.95, 7.9), V3(-0.05, 2.35, -2), 50 }, { 41, V3(-0.04, 1.85, 7.0), V3(-0.02, 2.20, -2), 50 } }, f, "rowno")
+			kam = A.trzes(kam, f, { { 24, 0.08, 4 }, { 39, 0.05, 3 } })
+		end
+		return kam, fov
+	end
+	-- c: przytulenie. Mama z prawej, pingwin wpada z lewej; oboje półprofilem do kamery, policzek przy policzku. Kapsuła świeci spoza kadru po prawej
+	kap:ustaw(DALEKO, {})
+	A.lampa(f, "kapsula", V3(4.6, 2.6, -2.2), "FFE2A0", if u == 3 then 2.0 else 0.8, 16)
+	if u == 3 then
+		k:poza(DALEKO, {}, { t = t })
+		local uder = if d < 48 then 0 else math.exp(-(d - 48) / 2.6) * cos((d - 48) * 0.62) -- odchyla się w tył i wraca
+		local kolys = 3.6 * sin((d - 54) * 2 * pi / 26) * gladko(54, 62, d)
+		local G = CF(0.15, 0, 0) * KAT(0, 0, rad(kolys)) -- kołyszą się razem, stopy mamy w miejscu
+		local noski = 3 * sin((d - 58) * 0.62) * gladko(58, 64, d) * (1 - gladko(70, 76, d)) -- ocierają się policzkami
+		local MC = G * CF(0.52 + 0.42 * max(0, uder), 0, 0) * KAT(0, rad(128), 0)
+		if d < 48 then
+			m:ustaw(MC, { bio = { 0, -0.06, 0, -9, 0, 0 }, Glowa = { -14, -20, 0 }, SkrzL1 = { 74, 0, -26 }, SkrzP1 = { 74, 0, 20 }, SkrzL2 = { 10, 0, 0 }, SkrzP2 = { 10, 0, 0 } }, { mina = "radosc" })
+			local PZ = { -- bieg, wybicie, lot
+				[42] = { -3.55, 0.10, { bio = { 0, 0, 0, -24, 0, 6 }, Glowa = { 26, -14, -4 }, NogaL = { 62, 0, 0 }, NogaP = { -56, 0, 0 }, SkrzL1 = { -50, 0, -34 }, SkrzP1 = { -50, 0, 34 } } },
+				[44] = { -2.75, 0.0, { bio = { 0, -0.12, 0, -14, 0, -4 }, Glowa = { 10, -14, 0 }, NogaL = { -20, 0, 0 }, NogaP = { 30, 0, 0 }, SkrzL1 = { -80, 0, -20 }, SkrzP1 = { -80, 0, 20 } }, { 1.12, 0.84 } },
+				[46] = { -1.65, 0.95, { bio = { 0, 0, 0, -34, 0, 0 }, Glowa = { 40, -20, 0 }, NogaL = { -60, 0, 0 }, NogaP = { -34, 0, 0 }, SkrzL1 = { 96, 0, -54 }, SkrzP1 = { 96, 0, 54 } }, { 0.93, 1.10 } },
+			}
+			local q = PZ[d]
+			q[3].Szczeka = { -16 - 26 * A.usta("g18", f) }
+			p:ustaw(CF(q[1], q[2], 0.25) * KAT(0, rad(-100), 0), q[3], { mina = "placz", zgniot = q[4] })
+			for i, o in LP do -- łzy zostają w powietrzu za nim
+				local s = 0.10 + 0.03 * i
+				o.Transparency, o.Size = 0, V3(s, s, s)
+				o.CFrame = CF(q[1] - 0.55 * i - 0.2, q[2] + 1.75 + 0.22 * sin(i * 2.4 + d), 0.55)
+			end
+		else
+			m:ustaw(MC, { bio = { 0, 0, 0, 15 * uder, 0, 0 }, Glowa = { -4 - 6 * uder, 20, 8 + noski }, SkrzL1 = { 66, 0, 34 }, SkrzL2 = { 22, 0, 46 }, SkrzP1 = { 78, 0, -14 }, SkrzP2 = { 24, 0, -40 } }, { mina = if d < 52 then "radosc" else "zamkniete", zgniot = if d == 48 then { 1.06, 0.94 } elseif d == 50 then { 0.98, 1.03 } else nil })
+			local mina = if d < 62 then "placz" else "zamkniete"
+			local PZ = { bio = { 0, 0, 0, 6 * uder, 0, 0 }, Glowa = { 2 + 3 * uder, -34, 11 + noski }, SkrzP1 = { 84, 0, 4 }, SkrzP2 = { 10, 0, -30 }, SkrzL1 = { 90, 0, 20 }, SkrzL2 = { 10, 0, 30 }, NogaL = { -6 + 16 * sin(d * 0.30), 0, 0 }, NogaP = { -6 - 16 * sin(d * 0.30), 0, 0 }, Ogon = { 10, 14 * sin(d * 0.9), 0 }, Szczeka = { if d < 66 then -8 - 30 * A.usta("g18", f) else 0 } }
+			local op = { mina = mina, zgniot = if d == 48 then { 1.16, 0.86 } elseif d == 50 then { 0.95, 1.05 } else nil }
+			local cf = G * CF(-0.6, 1.2, 0.2) * KAT(0, rad(-108), 0)
+			p:ustaw(cf, PZ, op)
+			local cel = m:gdzie("Glowa", V3(0, 0.42, 0)) + V3(-1.16 + 0.10 * max(0, uder), -0.10, 0.44) -- jego głowa tuż przy jej policzku
+			p:ustaw(cf + (cel - p:gdzie("Glowa", V3(0, 0.45, 0))), PZ, op)
+			if d >= 50 then -- łzy po policzkach
+				local e = (f - 50) / 20
+				splywa(LP[1], p, V3(-0.42, 0.20, -0.64), V3(-0.47, -0.02, -0.62), e % 1, 0.105)
+				splywa(LP[2], p, V3(0.40, 0.20, -0.64), V3(0.46, -0.02, -0.62), (e + 0.5) % 1, 0.105)
+				if f >= 60 then splywa(LM[1], m, V3(0.34, 0.34, -0.60), V3(0.40, 0.02, -0.60), ((f - 60) / 24) % 1, 0.10) end
+			end
+		end
+		sz:ustaw(supel(), V3(-13, if d < 48 then 2 else 0.5, -1), t)
+		kam, fov = A.kam({ { 42, V3(-2.25, 1.75, 14.6), V3(-2.25, 1.80, 0), 30 }, { 47, V3(0.25, 1.95, 14.2), V3(0.25, 1.98, 0), 30 }, { 54, V3(0.22, 2.15, 13.4), V3(0.20, 2.05, 0), 30 }, { 77, V3(0.20, 2.40, 10.6), V3(0.16, 2.32, 0), 30 } }, f)
+		return A.trzes(kam, f, { { 48, 0.07, 4 } }), fov
+	end
+	-- d: kotek z boku; para jest poza kadrem po lewej
+	p:ustaw(DALEKO, {}) m:ustaw(DALEKO, {}) sz:ustaw(supel(), V3(), t)
+	local KD0 = CF(0.1, 0, 0) * KAT(0, rad(168), 0)
+	local poz = A.os(KD, d)
+	if d >= 86 then -- lewa łapa ociera oko, jeździ po policzku; bok głowy i ucho zostają widoczne
+		k:poza(KD0, poz, { t = t, dt = 0 })
+		local v = KD0:Inverse() * k:gdzie("Head", V3(0.34 + 0.12 * cos((d - 86) * 1.35), 0.60 + 0.18 * sin((d - 86) * 1.35), -1.24))
+		poz = table.clone(poz)
+		poz.siL = { v.X, v.Y, v.Z, 1 }
+	end
+	k:poza(KD0, poz, { t = t, wiatr = V3(26, 4, -6), oczy = if d < 84 then "smiech" elseif d < 86 then "otwarte" else "zamkniete" })
+	if f >= 80 and d < 86 then -- jedna błyszcząca łza pod okiem: kropla z dwóch klocków i biały błysk
+		local s = 0.34 * wyjscie(udzial(79, 84, f), 1.6)
+		local g = k.kot.R.Head.Rotation + k:gdzie("Head", V3(0.42, 0.50 - 0.12 * udzial(81, 86, f), -0.86))
+		LK[1].CFrame, LK[1].Size = g, V3(s, s, s * 0.5)
+		LK[2].CFrame, LK[2].Size = g * CF(0, 0.42 * s, 0.002) * KAT(0, 0, pi / 4), V3(0.71 * s, 0.71 * s, s * 0.49)
+		LK[3].CFrame, LK[3].Size = g * CF(0.20 * s, 0.10 * s, -0.27 * s), V3(0.30 * s, 0.38 * s, 0.03)
+		for _, o in LK do o.Transparency = 0 end
+	end
+	fov = 34
+	kam = CF(-0.26 + 0.03 * (f - 78) / 17, 3.9, 15.0 - 0.7 * (f - 78) / 17) * KAT(math.atan((771 - 960) / 3140), 0, 0) -- po lewej u góry wolne na „ぐすっ”
+	return kam, fov
+end)

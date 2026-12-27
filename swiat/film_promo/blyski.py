@@ -48,9 +48,11 @@ def lagodz(L, prog=0.088, ile=6):  # → mnożniki światła (klatki, 8, 8): gdz
     for _ in range(400):
         X, naj = L * g, None
         for y, x, n in [(0, 0, 8)] + [(y, x, 4) for y in range(5) for x in range(5)]:
-            m = X[:, y:y + n, x:x + n].mean((1, 2)); w = zmiany(m, prog, 0.8); k, f = najgorsza(w)
-            if k > ile and (naj is None or k > naj[0]):
-                naj = (k, f, y, x, n, m, w)
+            m = X[:, y:y + n, x:x + n].mean((1, 2))
+            for q in (prog, 0.1):  # także próg miernika: przy niższym progu zmiana czasem zlewa się z poprzednią i wychodzi ich mniej
+                w = zmiany(m, q, 0.8); k, f = najgorsza(w)
+                if k > ile and (naj is None or k > naj[0]):
+                    naj = (k, f, y, x, n, m, w)
         if naj is None:
             break
         k, f, y, x, n, m, w = naj

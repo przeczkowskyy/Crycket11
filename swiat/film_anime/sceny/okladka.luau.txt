@@ -1,0 +1,116 @@
+-- OKŁADKA (1 klatka, poza filmem): plakat na profil TikToka. Światło: fiolet. Rysowanie: gra_scen.py okladka, rysuj.py pelny okladka, zloz.py okladka (tytuł nakłada GRAFIKA).
+-- UMOWA Z GRAFIKĄ: profil pokazuje środkowe 3:4 (y 240–1680). Pas y 1330–1680 to sam śnieg (tytuł), kolumna x 913–1031 przy prawym brzegu (y 257–1187) bez twarzy (katakana pędzlem).
+-- Od przodu: zaspa, pisklak do pasa (ogień w oczach, szalik w prawo), kotek z łapą na kłębku Galaxy (lewa), gołąb-trener mruga (prawa), a za nimi goryl-kolos na całą szerokość, na tle księżyca.
+local FOV, HOR, OKO = 42, 1215, 0.97 -- kąt widzenia; wiersz horyzontu na ekranie; wysokość kamery nad śniegiem
+local F = 960 / math.tan(rad(FOV / 2)) -- ogniskowa w pikselach
+local KAM = CF(0, OKO, 0) * KAT(math.atan((HOR - 960) / F), 0, 0)
+local function px(x, y, s) return KAM * V3((x - 540) / s, (960 - y) / s, -F / s) end -- punkt świata widoczny w pikselu (x, y), w odległości, przy której 1 stud ma s pikseli
+local function gdzie(n, p) -- do sprawdzania: w którym pikselu wypada punkt
+	local q = KAM:Inverse() * p
+	print(("PX %s: x %.0f, y %.0f, 1 stud = %.0f px"):format(n, 540 - q.X / q.Z * F, 960 + q.Y / q.Z * F, -F / q.Z))
+end
+local PRZOD = KAT(0, pi, 0) -- twarzą do kamery
+local WIATR = V3(1, 0, 0) -- w prawo kadru
+local SLO = V3(0.72, -0.52, -0.50).Unit -- dokąd lecą promienie: z lewej, z góry i trochę zza kamery
+local PRZECHYL = CF(0, OKO, 0) * KAT(rad(4), 0, 0) * CF(0, -OKO, 0) -- na końcu cała scena razem z kamerą odchyla się w górę: obraz ten sam, tylko niebo zjeżdża niżej i zorza stoi za barami goryla
+A.slonce(0, PRZECHYL.Rotation * SLO)
+local function lampa(n, p, barwa, moc, zasieg) A.lampa(0, n, PRZECHYL * p, barwa, moc, zasieg) end
+
+---------------------------------------------------------------- śnieg z przodu: gładka zaspa, zasłania nogi wszystkich i jest tłem tytułu
+do
+	A.klocek(V3(900, 4, 900), "EDE6FF", { gdzie = tlo, nazwa = "Snieg", cf = CF(0, -2, -200) })
+	local w = A.bryla()
+	local function h(x, z) -- grzbiet w z = −7,6
+		local g = if z > -7.6 then max(0, 1 - ((z + 7.6) / 4.6) ^ 2) else math.exp(-((z + 7.6) / 1.4) ^ 2)
+		return (0.545 + 0.035 * sin(x * 1.5 + 0.7) + 0.020 * sin(x * 3.7) - 0.004 * x * x) * g
+	end
+	local a = 0.16
+	for i = -26, 25 do
+		for j = -66, -17 do
+			local x, z = i * a, j * a
+			w:czw(V3(x, h(x, z + a), z + a), V3(x + a, h(x + a, z + a), z + a), V3(x + a, h(x + a, z), z), V3(x, h(x, z), z), "FBF6FF")
+		end
+	end
+	w:gotowe("Zaspa", tlo)
+end
+---------------------------------------------------------------- księżyc z klocków za głową goryla: na nim widać jej kształt
+do
+	local w, a, R = A.bryla(), 0.52, 14.3
+	local KR = { { -5.5, 5.0, 2.7 }, { 6.5, 7.5, 1.8 }, { 8.5, -0.5, 2.4 }, { -9.5, -2.0, 2.0 }, { -1.0, 10.2, 1.5 } } -- kratery
+	for i = -15, 15 do
+		for j = -15, 15 do
+			local r = sqrt(i * i + j * j)
+			if r < R then
+				local kol = if i - j > 14 then "C76FE0" elseif j - i > 13 then "F2A6F0" else "E292EC"
+				for _, q in KR do if sqrt((i - q[1]) ^ 2 + (j - q[2]) ^ 2) < q[3] then kol = if i - j > 14 then "B55CD6" else "CC78E2" end end
+				local x, y = i * a, j * a
+				w:czw(V3(x - a / 2, y - a / 2, 0), V3(x + a / 2, y - a / 2, 0), V3(x + a / 2, y + a / 2, 0), V3(x - a / 2, y + a / 2, 0), kol)
+			end
+		end
+	end
+	w:gotowe("Krag", tlo, { neon = true, cf = CF(px(522, 474, 44)) })
+end
+---------------------------------------------------------------- goryl
+local g = A.lalka("goryl", { skala = 3.4 })
+for i, c in g.z.cz do
+	if string.sub(c.kosc, 1, 5) ~= "Mina_" then local m = g.z.m[i] m.Color = Color3.new(m.Color.R * 0.52, m.Color.G * 0.42, m.Color.B * 0.74) end
+end
+local GP = { Klatka = { -10, 0, 0 }, Glowa = { -6, 0, 0 }, Szczeka = { -6, 0, 0 }, RekaL1 = { 8, 0, -8 }, RekaP1 = { 8, 0, 8 } }
+g:ustaw(PRZOD, GP, { mina = "grozna" })
+local GCF = CF(px(522, 488, 57.5) - g:gdzie("Mina_grozna")) * PRZOD
+g:ustaw(GCF, GP, { mina = "grozna" })
+do -- bez opaski kapitana: w cieniu była brązową plamą za gołębiem
+	local ile = 0
+	for i, c in g.z.cz do if c.kosc == "RekaL1" then ile += 1 if ile == 2 then g.z.m[i].Transparency = 1 end end end
+end
+for i, s in { -1, 1 } do lampa("oczy" .. i, g:gdzie("Mina_grozna", V3(0.42 * s, 0, -0.45)), "FF2A20", 0.9, 2.9) end
+A.klocek(V3(26, 24, 1), "20103C", { gdzie = tlo, nazwa = "Zaslona", cf = CFrame.lookAlong(px(522, 650, 57.5) - SLO * 34, SLO) }) -- poza kadrem: rzuca cień na całego goryla, zostaje mu sam rant
+gdzie("goryl oczy", g:gdzie("Mina_grozna"))
+gdzie("goryl bark L", g:gdzie("RekaL1"))
+gdzie("goryl bark P", g:gdzie("RekaP1"))
+---------------------------------------------------------------- kotek i kłębek
+local k = A.kotek({ nazwa = "kotek" })
+local KCF = CF(px(232, 1000, 132) * V3(1, 0, 1) - Y * 0.35) * KAT(0, rad(180 - 14), 0)
+local kula = A.kula("galaktyka", 1.12)
+local KULA = px(112, 1212, 156)
+kula:ustaw(CF(KULA) * KAT(0.5, 0.7, 0.2), 1, 30)
+local na = KCF:Inverse() * (KULA + V3(0.26, 1.18, 0.10))
+for i = 1, 50 do
+	k:poza(KCF, { bio = { 0, 0, 0, 0, 0, 0 }, tul = { 2, -4, 3 }, glowa = { 4, -8, 5 }, reP = { 30, 40, 20 }, siP = { na.X, na.Y, na.Z, 1 }, reL = { -10, 26, 62 }, uszy = { 0.1 } },
+		{ t = i / 15, wiatr = WIATR * 46 + V3(0, 8, -6), oczy = "przymkniete", powieki = 0.24 })
+end
+lampa("kula", KULA + V3(0.5, 0.5, 1.6), "B050FF", 1.5, 4.6)
+gdzie("kotek oczy", k:gdzie("Head", V3(0, 0.94, -0.83)))
+---------------------------------------------------------------- gołąb-trener
+local b = A.lalka("golab")
+local BCF = CF(px(792, 1000, 222) * V3(1, 0, 1) + Y * 0.04) * KAT(0, rad(180 + 14), 0)
+b:ustaw(BCF, { bio = { 0, 0, 0, 0, 0, 0 }, Klatka = { 6, 4, 0 }, Glowa = { 0, -10, -7 }, SkrzP1 = { 66, 0, 54 }, SkrzP2 = { 118, 0, 0 }, SkrzL1 = { -16, 0, -14 }, SkrzL2 = { 24, 0, 0 }, Gwizdek = { 6, 0, 12 } }, { mina = "oczko" })
+gdzie("golab oczy", b:gdzie("Mina_oczko"))
+---------------------------------------------------------------- pisklak
+local p = A.lalka("pisklak", { bez = { Szalik = false } })
+local PCF = CF(px(505, 1100, 318) * V3(1, 0, 1) - Y * 0.10) * KAT(0, rad(180 + 7), 0)
+p:ustaw(PCF, { bio = { 0, 0, 0, 4, 0, 0 }, Glowa = { 2, -7, 3 }, SkrzL1 = { -24, 0, -26 }, SkrzP1 = { -24, 0, 26 }, Czub = { 0, 0, -20 } }, { mina = "zaciecie", widac = { Szalik = true } })
+for q, w in { V3(20, 4.5, 9), V3(20, 0.4, 11) } do -- dwa końce szalika, każdy z własną falą
+	local sz = A.szalik({ gdzie = p.z.dom, ile = 1, czlony = 9, dl = 0.27, szer = if q == 1 then 0.38 else 0.34 })
+	for i = 1, 50 do sz:ustaw(p:kosc("Glowa") * CF(0, -0.05 - 0.06 * q, 0.5), w, i / 15 + q * 0.17, true) end
+end
+A.klocek(V3(0.95, 0.62, 0.72), "39426E", { gdzie = p.z.dom, nazwa = "Rdzen", cf = p:kosc("Glowa") * CF(0, 0.62, 0.02) }) -- w środku głowy: przez włosowatą szparę w siatce prześwitywało tło i kreska robiła na czole kropkę
+gdzie("pisklak oczy", p:gdzie("Mina_zaciecie"))
+gdzie("pisklak szyja", p:gdzie("Szalik"))
+---------------------------------------------------------------- powietrze: śnieg na wietrze, iskry z oczu i z kłębka; żadna drobina nie wchodzi na twarz (prostokąty w pikselach: x0, y0, x1, y1)
+local TWARZE = { { 300, 240, 750, 800 }, { 30, 650, 420, 960 }, { 610, 640, 900, 900 }, { 680, 880, 975, 1140 }, { 290, 790, 730, 1330 }, { 0, 1040, 300, 1360 }, { 0, 1290, 1080, 1920 } }
+local function czysto(lista)
+	for _, q in lista do
+		local v = KAM:Inverse() * q.m.CFrame.Position
+		local x, y = 540 - v.X / v.Z * F, 960 + v.Y / v.Z * F
+		for _, t in TWARZE do if x > t[1] - 14 and x < t[3] + 14 and y > t[2] - 14 and y < t[4] + 14 then q.m.Transparency = 1 end end
+	end
+end
+local s1 = A.snieg({ ile = 110, obszar = V3(12, 9, 8), srodek = V3(0, 3, -13), bok = { 0.03, 0.10 } })
+local s2 = A.snieg({ ile = 30, obszar = V3(4, 3.2, 2.5), srodek = V3(0, 1.4, -5.6), bok = { 0.02, 0.06 } })
+local s3 = A.bryzg({ f0 = -9, ile = 60, p = p:gdzie("Mina_zaciecie", V3(0, 0, -0.2)), r = 0.6, v = V3(2.8, 2.6, 0.4), roz = 2.6, g = -2, opor = 0.2, bok = { 0.02, 0.06 }, barwy = { "FFD25A", "FF8A2E", "FFF1B8" }, zycie = { 14, 24 }, neon = true, ziarno = 8 })
+local s4 = A.bryzg({ f0 = -9, ile = 60, p = KULA, r = 1.2, v = V3(1.2, 2.6, 0.6), roz = 5, g = -1, opor = 0.2, bok = { 0.03, 0.09 }, barwy = { "FF9CF0", "B45CFF", "8AB4FF", "FFFFFF" }, zycie = { 12, 22 }, neon = true, ziarno = 9 })
+s1:ustaw(20) s2:ustaw(33) s3:ustaw(0) s4:ustaw(0)
+for _, q in { s1, s2, s3, s4 } do czysto(q.cz) end
+for _, r in { tlo, postacie, pilka, fx } do for _, m in r:GetDescendants() do if m:IsA("BasePart") then m.CFrame = PRZECHYL * m.CFrame end end end
+A.film(function() return PRZECHYL * KAM, FOV end)

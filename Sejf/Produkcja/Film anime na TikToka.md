@@ -1,0 +1,76 @@
+---
+status: propozycja
+tags: [produkcja, film, trendy]
+---
+# Film anime na TikToka
+
+Z polecenia [[Polecenie Pawła – film anime na TikToka 27.12.2026]]. Trendy i scenariusz wypełnił agent 27.12.2026. Film: 40 s, pion, japońskie głosy, angielskie napisy. Pliki i czas co do klatki: `swiat/film_anime/` (`SCENARIUSZ.md`, `scenariusz.py`).
+
+## Co teraz działa (stan 27.12.2026)
+- **Nasz temat jest na fali.** Hity Roblox z jesieni to gry „… For Animals”: Throw Food For Animals, Snipe For Animals, Shoot Arrows For Animals, a w grudniu na szczyt listy weszło Anime Pixel Legends. Score Anime Goals For Animals łączy oba nurty. Źródła: [baijing.cn](https://www.baijing.cn/article/57674), [rostats.io](https://rostats.io/charts/2026-12), [geeiq.com](https://geeiq.com/top-roblox-games).
+- **Długość:** w próbie 1449 filmów te z największą liczbą wyświetleń miały medianę 41 s. Najlepszy początek od razu pokazuje efekt, najsłabszy to „ustawianie historii”, a 8 na 10 miało wypalone napisy ([opus.pro](https://www.opus.pro/blog/anatomy-of-a-viral-tiktok-2026); to dane sprzedawcy narzędzi do filmów, więc z rezerwą).
+- **TikTok na 2027:** seriale i postacie z własną historią zamiast pojedynczych żartów ([Tubefilter](https://www.tubefilter.com/2026/12/10/tiktok-next-2027-predictions-discovery-lore-drops/), [ppc.land](https://ppc.land/three-seconds-of-fame-is-over-tiktok-tells-brands-in-its-2027-forecast/)). Dlatego nasz film to „EPISODE 1”.
+
+| Trend | Co to jest | Jak u nas |
+|---|---|---|
+| Samotny pingwin | pingwin odchodzi sam w góry, żart o „nihilistycznym” pingwinie z początku 2026 ([Wikipedia](https://en.wikipedia.org/wiki/Nihilistic_penguin)) | bohater filmu; wyjaśniamy, dokąd szedł |
+| „Nobody is locked in except me”, „huss huss huss” | animacja w stylu Roblox z listopada: wszyscy się bawią, jeden trenuje ([New Engen](https://newengen.com/insights/tiktok-trends/), [Trendhaus](https://trendhaus.ai/tiktok-trends)) | trening kotka |
+| Fioletowa kula z anime | spokojne tłumaczenie techniki, czerwone + niebieskie = fiolet; świeże od 21–22 grudnia ([Virlo](https://virlo.ai/trends/gojo-hollow-purple-imaginary-mass)) | dwa kłębki włóczki, z nich nasz strzał Galaxy Yarn |
+| Słodki ending z twardzielem | pastelowe zakończenie anime z groźną postacią w środku, od 14–18 grudnia ([media.io](https://www.media.io/ai/explore/zone/k-on-trend)) | goryl w kokardzie |
+| Obrażony kot „aye brah” | reakcja bez emocji, od 18 grudnia ([Trendhaus](https://trendhaus.ai/tiktok-trends/aye-brah-cat)) | szary kot na trybunach |
+| Pewny siebie gołąb | gołąb idzie jak szef, początek 2026 ([Skibidi Times](https://skibiditimes.com/article/tuff-pigeon-doctor-walking-meme-explained/)) | gołąb-trener |
+
+## Czego nie używamy
+- Cudzych postaci, nazw, piosenek i kadrów (Gojo, K-On, Goku i podobne): za to można dostać zgłoszenie praw autorskich i stracić film albo konto. Wszystkie postacie są nasze, z klocków; muzyka i głosy też.
+- Małpki z pluszakiem: prawdziwa małpka Punch zmarła 11.12.2026 ([Euronews](https://www.euronews.com/2026/12/11/goodbye-punch-the-monkey-who-stole-the-worlds-heart-dies-at-ichikawa-zoo)).
+- Prawdziwych ludzi i marek.
+
+## Fabuła: „Where the penguin was going”
+1. Pingwin z memu idzie sam w góry. Wszyscy myśleli, że się zgubił. Nie zgubił się.
+2. Goryl-bramkarz porwał mu mamę. Pingwin strzela mu gola, ale ma siłę 2. Goryl pęka ze śmiechu i pstryka go w śnieg.
+3. Nasz kotek daje mu szalik i mówi: „I’ll take it from here”. Pierwszy strzał goryl łapie jednym palcem.
+4. Kotek trenuje, kiedy inni imprezują. Dochodzi do 999, a goryl ma 1000.
+5. Gołąb-trener przynosi notatnik z Galaxy Yarn. Kotek spokojnie objaśnia technikę i strzela.
+6. Brakuje 1. Pingwin dobiega i dokłada swoje 2. Gol, goryl odlatuje w gwiazdkę.
+7. Kapsuła pęka: mama. Potem wszystkie zwierzaki z gry i tytuł. Słodki ending z gorylem.
+8. „…Where’s dad?” Na drugiej górze błyszczy korona: tata to Royal Penguin, zwierzak, który już jest w naszej grze. Ostatni kadr przechodzi w pierwszy.
+
+**Dlaczego tak:** pierwsza sekunda wygląda jak znany mem, więc zatrzymuje. „2”, z którego śmieje się goryl, rozstrzyga finał. Szalik, który pingwin ma już w pierwszym kadrze, zdradza, że to początek następnego odcinka: to powód, żeby obejrzeć drugi raz i napisać komentarz.
+
+## Wrzucenie (dopiero za zgodą Pawła)
+- **Plik:** `robocze/film_anime/film_anime_tiktok.mp4` (poniżej 72 MB, tyle bierze aplikacja na Androidzie). Okładka: `okladka.jpg`.
+- **Podpis:** `so that's where the penguin was going 😭 (watch his scarf)`
+- **Hasztagi:** `#roblox #anime #penguin #animation #scoreanimegoalsforanimals`
+- **Pierwszy komentarz:** `episode 2 if this gets 10k likes 🐧`
+- **Dwa przełączniki w „More options”:**
+  - „AI-generated content”: włączyć, bo głosy robi komputer. TikTok wymaga oznaczania treści AI, które wyglądają albo brzmią jak prawdziwe ([zasady](https://www.tiktok.com/safety/en/policies-and-engagement/supporting-responsible-transparent-ai-generated-content)).
+  - „Disclose commercial content” → „Your brand”: włączyć, bo film promuje naszą grę. Pojawi się napis „Promotional content”; według TikToka oznaczenie nie zmienia tego, komu film się pokazuje ([dla twórców](https://ads.tiktok.com/resources/help/article/about-the-content-disclosure-setting-for-creators), [jak włączyć](https://ads.tiktok.com/resources/help/article/how-to-turn-on-the-commercial-content-disclosure-setting-in-tiktok)).
+- Film ma własny dźwięk, więc przy wrzucaniu nie dokładać piosenki.
+- Po wrzuceniu patrzeć na: ilu widzów zostaje po 3 s, ilu ogląda do końca, ile osób pyta o pingwina. Jeśli o pingwina pyta dużo osób, dodać go do gry jako zwierzaka.
+
+## Jak powstał
+- **Obraz:** kotek, zwierzaki, boiska, bramki i notatnik pochodzą z prawdziwego kodu gry. Pisklak, mama, goryl i gołąb to nowe modele z klocków, tylko do filmu (`swiat/film_anime/obsada/`). Blender rysuje to jak anime: czarna kreska, dwa odcienie cienia, malowane chmury i zorza.
+- **Napisy, tusz, plansza odcinka i japońskie dźwięki na ekranie** rysuje nasz kod. Czcionki z Google Fonts na licencji OFL (wolno w reklamie).
+- **Muzyka:** własna, zagrana przez kod na nagraniach prawdziwych instrumentów z licencją CC0 i zestawie GeneralUser GS (wolno zarobkowo, bez podpisu).
+- **Głosy:** japońskie, zrobione na tym komputerze otwartym modelem Irodori-TTS (licencja MIT). Nie naśladują żadnej prawdziwej osoby.
+- **Koszt:** 0 zł i 0 kredytów Higgsfield.
+
+## Odcinek 2: „One tiny flap”
+Z polecenia [[Polecenie Pawła – film anime, odcinek 2 27.12.2026]]. 40 s, ten sam potok i wygląd. Scenariusz co do klatki: `swiat/film_anime/odc2/` (`SCENARIUSZ.md`, `scenariusz.py`).
+
+1. Ten sam kadr co mem: „Everyone thought he was alone”. Nie był: za pingwinem idzie cała ekipa, bo idą po tatę.
+2. Z ciemności wychodzi obrończyni taty: **Lady Eight**, pajęczyca-diwa z ośmioma rękawicami bramkarskimi i śmiechem „ohohoho”. Goryla i gołębia zawija w kokony, a z Galaxy Yarn kotka robi na drutach sweter.
+3. Pingwin zostaje sam, dalej z siłą 2, przeciwko 8 000 000. Kopie piłkę na jeden stud. Siada na niej malutki złoty motylek i macha skrzydłami, raz.
+4. Reakcja łańcuchowa: płatek śniegu, kichnięcie, łąka, kamienne domino, fala, wulkan, burza widoczna z kosmosu. Siła podwaja się 22 razy, do 8 388 608. Zza horyzontu wstaje **BUTTERFLY EFFECT**, nasz nowy strzał z gry ([[Notatniki i skille]]).
+5. Osiem rękawic odpada, jedna po drugiej, gol. Tata się rozkleja i oddaje synowi koronę.
+6. Ending: cała drużyna w takich samych swetrach. Zaproszenie na turniej: jedenaście miejsc, siedem zajętych. „We need 4 more. Who?”
+
+**Dlaczego tak:** koniec prosi widza, żeby dopisał w komentarzu zwierzaka, więc odcinek 3 podpowiedzą komentarze. Film pokazuje strzał, który naprawdę jest w grze.
+**Wrzucenie (dopiero za zgodą Pawła):** kilka dni po odcinku 1, najlepiej gdy widać, że ludzie pytają o tatę.
+- **Plik:** `robocze/film_anime2/film_anime2_tiktok.mp4`, okładka `okladka.jpg` obok (tytuł mieści się w kadrze 3:4 na profilu).
+- **Podpis:** `one tiny flap 🦋 (count her hands)`
+- **Hasztagi:** `#roblox #anime #penguin #animation #scoreanimegoalsforanimals`
+- **Przypięty komentarz:** `we need 4 more. who? 👇`
+- Te same dwa przełączniki co w odcinku 1 i bez dokładania piosenki.
+
+**Nowe postacie tylko do filmu:** Lady Eight, tata z koroną (Royal Penguin z gry w większej wersji), złoty motylek i olbrzym ze strzału. Jeśli komentarze polubią pingwina albo Lady Eight, warto dodać je do gry jako zwierzaki.

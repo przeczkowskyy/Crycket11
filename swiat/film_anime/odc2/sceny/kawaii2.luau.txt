@@ -1,0 +1,141 @@
+-- KAWAII2 (1092–1140), pastele: a (0): pajęczyca robi na drutach maleńki sweterek, dookoła wszyscy w swetrach w paski galaktyki kiwają się w rytm; pozy w 0 i 12 (3 klatki wcześniej przysiad, potem przestrzelenie), tata i gołąb mają przy tym kamienne twarze.
+-- b (24): zbliżenie: składa osiem rąk, para po parze (25, 27, 29, 31), rumieni się, w 36 odwraca głowę: „hmph!”; w 42 małe oczka jednak zerkają na widza.
+-- Tła i podłogi nie ma: rysuje je GRAFIKA, postacie są jak naklejki. Rozmieszczenie w pikselach kadru: miejsce(px, py, odległość od kamery).
+local FOV, DK, YC = 30, 60, 4
+local OG = 960 / math.tan(rad(FOV / 2))
+local function miejsce(px, py, dal) return V3(-(px - 540) * dal / OG, YC - (py - 960) * dal / OG, dal - DK) end
+local PRZODEM = CFrame.lookAt(V3(0, YC, -DK), V3(0, YC, 0)) -- postacie patrzą w −Z, kamera w +Z
+local sk = 2.2
+local P = A.lalka("pajeczyca", { skala = sk })
+local g, T, m, p, tr = A.lalka("goryl"), A.lalka("tata"), A.lalka("mama"), A.lalka("pisklak"), A.lalka("golab")
+local k, s = A.kotek({ nazwa = "kotek" }), A.kibic()
+local sz = A.szalik({ gdzie = p.z.dom, czlony = 4, dl = 0.24 })
+local SW = { [k] = Zw.nowy("sweter_kota", "zwykly", Postac.SKALA), [s] = Zw.nowy("sweter_kota", "zwykly", Postac.SKALA) } -- sweter nakładany na kotka i kibica
+for kt, w in SW do w.dom.Name, w.dom.Parent = "sweter", kt.kot.dom end
+local function kot(kt, cf, po, o)
+	kt:poza(cf, po, o)
+	local w = SW[kt]
+	for i, c in w.cz do w.m[i].CFrame, w.m[i].Size = kt.kot.R[c.kosc], c.b * kt.kot.k end
+end
+local function wid(q, ...) local w = A.widac(q, "Sweter", ...) w.Kokarda = true return w end
+local DALEKO = CF(3000, 0, 3000)
+local KOL = { "L1", "P1", "L2", "P2", "L3", "P3", "L4", "P4" }
+---------------------------------------------------------------- maleńki sweterek na drutach: paski galaktyki, rękawki, pół serca; i kłębek, z którego idzie nitka
+local w = A.bryla()
+do
+	local PASKI = { "5A34E0", "FF5CCE", "588EFF", "8A4CF0", "FF8ADB", "3A1C8C" }
+	local WZ = { ".#.....#.", "####.####", "#########", "#########", "##.###.##", "..#####..", "..#####..", "..#####..", "..#####.." }
+	for j, r in WZ do for i = 1, 9 do if string.sub(r, i, i) == "#" then w:skrzynia(V3((i - 5) * 0.16, (5 - j) * 0.16, 0), V3(0.165, 0.165, 0.16), PASKI[1 + (j - 1) % 6], PASKI[1 + (j - 1) % 6], PASKI[1 + (j - 1) % 6]) end end end
+	for _, q in { { -1, -1 }, { 1, -1 }, { -1, 0 }, { 0, 0 }, { 1, 0 }, { 0, -2 } } do w:skrzynia(V3(q[1] * 0.10, q[2] * 0.10 - 0.02, -0.09), V3(0.10, 0.10, 0.02), "FFFFFF", "FFFFFF", "FFFFFF") end
+end
+local SWET = w:gotowe("Sweterek", postacie)[1]
+local SWR = SWET.Size
+local KLB = A.klebek("galaktyka", { nazwa = "wloczka", gdzie = postacie })
+local NIT = A.nitka(14, "FF8ADB", 0.10, { nazwa = "Wloczka", gdzie = postacie })
+local SERCA = A.serca({ ile = 12, r = 9, wielkosc = { 0.9, 1.9 }, ziarno = 4 })
+---------------------------------------------------------------- kiwanie w rytm: +1 w takcie parzystym, −1 w nieparzystym
+local function rytm(f)
+	local x = f % 12
+	local zn = if (f // 12) % 2 == 0 then 1 else -1
+	local wy = sprez(clamp((x + 2) / 3, 0, 1), 1.7)
+	if x >= 10 then zn, wy = -zn, sprez((x - 9) / 3, 1.7) end
+	local pol = hop(x, 5, 9)
+	local zg = 0.05 * bije(x, 0, 2.2) * cos(x * 1.4) - 0.03 * pol + (if x >= 9 then 0.06 else 0)
+	return zn * wy, pol, { 1 + zg, 1 - zg }, f // 12
+end
+local function stoi(px, py, dal, prz, pol, ile, obr) -- stopy w pikselu (px, py)
+	return CF(miejsce(px, py, dal) + Y * (0.45 * pol)) * KAT(0, rad(obr or 0), 0) * KAT(0, 0, rad(-ile * prz))
+end
+A.film(function(f, d, u)
+	local t = d / KL
+	if u == 1 then ---------------------------------------------------------------- a
+		local prz, pol, zg, takt = rytm(f)
+		local usta = A.usta("g25", f)
+		-- ona: dwie pary rąk na drutach (stuk co 2 klatki), pozostałe obejmują ekipę; oczy uciekają w bok
+		local st = (f // 2) % 2
+		local po = {
+			bio = { 0, 0.04 * pol, 0, 0, 0, -3.5 * prz }, Glowa = { -5, 8 * (if takt == 0 then 1 else -1), -6 * prz }, Szczeka = { -3 - 24 * usta },
+			Kokarda = { 0, 0, -3 * prz }, KokardaL = { 0, 0, -8 * pol - 4 }, KokardaP = { 0, 0, 8 * pol + 4 },
+		}
+		for q = 1, 2 do po["Zrenica" .. q] = { 0, 0, 0, if takt == 0 then -0.16 else 0.16, -0.05, 0, 1 } end
+		for n = 1, 2 do
+			for _, b in { -1, 1 } do
+				local nn = (if b < 0 then "L" else "P") .. n
+				local z = if (st + n) % 2 == 0 then 1 else 0
+				po["r" .. nn] = { b * (1.02 + 0.34 * z), 2.45 - 0.55 * (n - 1) + b * (0.20 - 0.44 * z), -2.5 - 0.12 * n, b, -0.5, 0.4 }
+				po["d" .. nn] = { -b * 0.62, 0.62, -0.5, -b * 0.5, -0.3, 0.8 }
+				A.palce(po, nn, 0.85)
+			end
+		end
+		for n = 3, 4 do
+			for _, b in { -1, 1 } do
+				local nn = (if b < 0 then "L" else "P") .. n
+				po["r" .. nn] = { b * (4.0 + 0.15 * n), (if n == 3 then 4.1 else 2.3) + 0.10 * b * prz, 0.3, b * 0.4, -1, 0.5 }
+				po["d" .. nn] = { b * 0.55, -0.75, -0.3, 0, 0.2, 1 }
+			end
+		end
+		local cf = CF(miejsce(540, 1330, DK))
+		A.rece(P, cf, po, { mina = "dama", widac = wid(P, "DrutL1", "DrutP1", "DrutL2", "DrutP2"), zgniot = zg })
+		local rob = cf * CF(V3(0.04 * sin(f * 2.4), 1.30, -3.15) * sk)
+		SWET.Size, SWET.CFrame = SWR * 2.1, rob * KAT(0, 0, rad(-8 * prz + 3 * (if st == 0 then 1 else -1)))
+		local kl = miejsce(655, 1075, 40)
+		KLB:ustaw(CF(kl) * KAT(0, 0, rad(-9 * f)), 0.85)
+		local a = rob * V3(0.9, -0.6, 0)
+		NIT:ustaw(function(x) return a:Lerp(kl + Y * 0.9, x) + V3(0.4 * sin(8 * x + f * 0.9), -1.2 * sin(pi * x), 0), 1 end)
+		-- tył: goryl i tata
+		local h = 1 + (f % 12) / 12
+		A.kolos(g, stoi(172, 1105, 52, prz, pol, 8, 8), {
+			Klatka = { 3, 0, 0 }, Glowa = { 3, 0, -9 * prz }, Kokarda = { 0, 0, -6 * prz },
+			rL = { -1.5, 3.3, -1.7, -1, -0.5, 0.2 }, rP = { 1.75, 5.15 + 0.1 * pol, -1.75, 1, -0.8, 0 }, dP = { 180, 0, -18 }, -- łapa od strony Lady Eight nisko, żeby nie zasłaniała jej twarzy
+		}, { mina = "slodka", widac = wid(g), zgniot = zg })
+		T:ustaw(stoi(905, 1010, 46, prz, 0.6 * pol, 6, -8), { Glowa = { 6, 0, 3 * prz }, SkrzL1 = { 62, 0, 26 }, SkrzL2 = { 40, 0, 0 }, SkrzP1 = { 62, 0, -26 }, SkrzP2 = { 40, 0, 0 }, Korona = { 0, 0, 5 * prz } }, { mina = "powazna", widac = wid(T), zgniot = zg })
+		-- przód: kotek, mama, mały, gołąb, szary kot
+		local lapy = if takt == 0 then { 34, -10, 96 } else { 150, 24, 20 }
+		local lapy2 = if takt == 0 then { 150, 24, 20 } else { 34, -10, 96 }
+		kot(k, stoi(138, 1290, 41, prz, pol, 9, 10), A.pelna({ glowa = { -3, 0, -7 * prz }, tul = { 0, 0, -3 * prz }, reP = lapy, reL = lapy, ogon = { 10, 26 * prz } }), { t = t, wiatr = V3(-14 * prz, 3, 0), oczy = if takt == 0 then "otwarte" else "smiech", mina = if takt == 1 then "miau" else nil })
+		kot(s, stoi(944, 1290, 41, prz, pol, 9, -10), A.pelna({ glowa = { -3, 0, -7 * prz }, tul = { 0, 0, -3 * prz }, reP = lapy2, reL = lapy2, ogon = { 10, 26 * prz } }), { t = t, wiatr = V3(), oczy = if takt == 0 then "smiech" else "otwarte" })
+		local gora = if takt == 0 then 0 else 1
+		m:ustaw(stoi(338, 1325, 34, prz, pol, 9, 5), { Glowa = { 6, 0, -8 * prz }, SkrzL1 = { mix(95, 20, gora), 0, mix(30, -86, gora) }, SkrzL2 = { mix(50, 0, gora), 0, 0 }, SkrzP1 = { mix(95, 20, gora), 0, mix(-30, 86, gora) }, SkrzP2 = { mix(50, 0, gora), 0, 0 } }, { mina = "radosc", widac = wid(m), zgniot = zg })
+		tr:ustaw(stoi(748, 1325, 34, prz, 0.6 * pol, 6, -6), { Klatka = { 6, 0, 0 }, Glowa = { 2, 0, 4 * prz }, SkrzL1 = { 62, 0, 26 }, SkrzL2 = { 40, 0, 0 }, SkrzP1 = { 62, 0, -26 }, SkrzP2 = { 40, 0, 0 } }, { mina = "pewny", widac = wid(tr), zgniot = zg })
+		p:ustaw(stoi(540, 1335, 29, prz, 1.3 * pol, 11, 0), { Glowa = { 8, 0, -8 * prz }, SkrzL1 = { mix(20, 95, gora), 0, mix(-78, 26, gora) - 16 * sin(f * 1.3) * (1 - gora) }, SkrzP1 = { mix(20, 95, gora), 0, mix(78, -26, gora) + 16 * sin(f * 1.3) * (1 - gora) } }, { mina = "radosc", widac = wid(p), zgniot = zg })
+		sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), V3(8 * prz, 1, 5), t)
+		SERCA(f, 0, miejsce(540, 700, 64), PRZODEM)
+		return PRZODEM, FOV - 0.5 * bije(f % 12, 0, 3)
+	end
+	---------------------------------------------------------------- b
+	if f == 24 then
+		for _, q in { g, T, m, p, tr } do q:ustaw(DALEKO, {}) end
+		kot(k, DALEKO, A.pelna({}), { t = 0 }) kot(s, DALEKO, A.pelna({}), { t = 0 })
+		KLB:ustaw(DALEKO, 0) NIT:schowaj() SWET.Transparency = 1
+	end
+	sz:ustaw(DALEKO, V3(), 0)
+	local usta = max(A.usta("g25", f), A.usta("g26", f))
+	local e = f - 24
+	local hm = wyjscie(udzial(35, 38, f), 2) -- odwraca głowę
+	local pr = bije(f, 36, 2.5)
+	local pok = gladko(32, 35, f) * (1 - gladko(35, 36, f)) -- przygotowanie: w drugą stronę
+	local po = {
+		bio = { 0, 0.05 * bije(f, 24, 3) - 0.05 * pok, 0, 3 * hm, 6 * pok - 9 * hm, -4 * hm }, Glowa = { -7 + 21 * hm, 10 * pok - 32 * hm, 7 * (1 - hm) - 7 * hm }, Szczeka = { -2 - 12 * usta },
+		Kokarda = { 0, 0, 9 * pr }, KokardaL = { 0, 0, -12 * pr * cos((f - 36) * 1.3) }, KokardaP = { 0, 0, 12 * pr * cos((f - 36) * 1.3) },
+	}
+	for q = 1, 2 do po["Zrenica" .. q] = { 0, 0, 0, 0.18 * (if f < 30 then -1 else 1), -0.06, 0, 1 } end
+	if f >= 42 then for q = 3, 8 do po["Zrenica" .. q] = { 0, 0, 0, -0.06, -0.02, 0, 1 } end end
+	for n = 1, 4 do -- para po parze: z boku przed siebie i na krzyż, z małym przestrzeleniem
+		local x = sprez(udzial(24 + 2 * (n - 1), 27 + 2 * (n - 1), f), 1.9)
+		for _, b in { -1, 1 } do
+			local nn = (if b < 0 then "L" else "P") .. n
+			local y = 3.05 - 0.60 * (n - 1) + (if b < 0 then 0.12 else -0.12)
+			local a, c = V3(b * 3.6, y + 1.0, -1.4), V3(-b * 0.55, y, -2.35 - (if b < 0 then 0.42 else 0) - 0.05 * n)
+			local r = a:Lerp(c, x)
+			po["r" .. nn] = { r.X, r.Y + 0.03 * sin(f * 0.5 + n) * x, r.Z, b, -0.75, -0.2 }
+			po["d" .. nn] = { mix(b * 0.4, -b, min(1, x)), mix(0.9, 0.12, min(1, x)), -0.10, 0, 0, 1 }
+			A.palce(po, nn, 0.15 * x)
+		end
+	end
+	local zg = 0.05 * bije(f, 24, 2.2) * cos(e * 1.4) + 0.06 * pr * cos((f - 36) * 1.3)
+	A.rece(P, CF(miejsce(540, 960, DK)) * CF(0, -5.35 * sk, 0), po, { mina = if f >= 36 then "hmph" else "dama", widac = wid(P), zgniot = { 1 + zg, 1 - zg } })
+	SERCA(f, 24, miejsce(540, 800, 64), PRZODEM)
+	-- od pasa w górę: twarz na y ≈ 610
+	local kam, fov = A.kam({ { 24, V3(0, YC - 3.6, -44), V3(0, YC - 3.6, 0), 30 }, { 36, V3(0, YC - 3.5, -42.6), V3(0, YC - 3.5, 0), 30 }, { 47, V3(0, YC - 3.4, -41.4), V3(0, YC - 3.4, 0), 30 } }, f, "rowno")
+	return A.trzes(kam, f, { { 36, 0.10, 3 } }), fov
+end)

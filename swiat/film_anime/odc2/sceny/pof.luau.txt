@@ -1,0 +1,170 @@
+-- POF (504–588), chłodno i cicho. a (0): twarz pajęczycy zjeżdża z góry nad maleńkiego pingwina, patrzy jak na okruszek, w 16–24 „ohohoho”. b (24): z boku: rozbieg krótkich nóg (26–34), kopnięcie w 36, „pof”: piłka toczy się o stud i staje w 46. Cisza do 52.
+-- c (48): przy samym śniegu: z notatnika leżącego okładką do góry wychodzi malutki złoty motylek, otrzepuje się, leci chwiejnie jak jajko, w 66 siada na piłce, w 76 unosi skrzydła. W głębi ona ziewa. Nic więcej się nie rusza.
+local S = A.arena()
+local C, M = S.C, S.M
+local OBR = C.Rotation
+local sk = M.pajeczyca.skala
+local function wek(x, y, z) return OBR * V3(x, y, z) end
+for _, q in tlo:GetDescendants() do if q.Name == "brama" or q.Name == "latarnia" then q.Transparency = 1 end end
+local P = A.lalka("pajeczyca", { skala = sk })
+local SWETER = A.widac(P, "Sweter")
+local KOL = { "L1", "P1", "L2", "P2", "L3", "P3", "L4", "P4" }
+local p = A.lalka("pisklak")
+local sz = A.szalik({ gdzie = p.z.dom, czlony = 7, dl = 0.30, szer = 0.34 })
+local KK = A.kokony(S)
+local MO, PI = A.lalka("motylek", { gdzie = fx }), A.pilka()
+local NO = A.notatnik()
+local DALEKO = CF(0, -300, 0)
+local RP = M.pilka.r
+local PIL = C:PointToObjectSpace(M.pilka.p) -- piłka i pingwin w układzie boiska
+local PIN = C:PointToObjectSpace(M.pingwin.Position)
+---------------------------------------------------------------- fx
+local SN = A.snieg({ ile = 90, obszar = V3(26, 16, 30), wiatr = wek(-1.4, -1.6, 0.6), bok = { 0.04, 0.12 } })
+local DOL = A.bryzg({ f0 = 6, ile = 70, p = C * V3(0, 0.1, -3.5), r = 7, v = wek(0, 4, 3), roz = 8, g = 20, bok = { 0.10, 0.36 }, ziemia = 0, zycie = { 9, 16 }, ziarno = 3 })
+local KROKI = {}
+for i, f in { 26, 28, 30, 32, 34 } do KROKI[i] = A.bryzg({ f0 = f, ile = 7, ziarno = i, p = C * V3(PIN.X + 0.22 * (if i % 2 == 0 then 1 else -1), 0.05, PIL.Z + 6.3 - 1.02 * i), r = 0.12, v = wek(0, 2.0, 1.4), roz = 2.2, g = 16, bok = { 0.05, 0.14 }, zycie = { 6, 11 }, ziemia = 0 }) end
+local POFF = A.bryzg({ f0 = 36, ile = 9, p = C * V3(PIL.X, 0.35, PIL.Z + 0.5), r = 0.12, v = wek(0, 1.5, 0), roz = 1.9, g = 7, bok = { 0.08, 0.20 }, zycie = { 7, 12 }, ziemia = 0 })
+local ZLOTE = { "FFD45A", "FFE99A", "FFFFFF" }
+local OTRZ = A.bryzg({ f0 = 53, ile = 16, p = C * V3(1.6, 0.5, 3.4), r = 0.12, v = V3(0, 1.2, 0), roz = 1.7, g = 2.5, bok = { 0.02, 0.06 }, barwy = ZLOTE, zycie = { 7, 13 }, neon = true, ziarno = 7 })
+local TING = A.bryzg({ f0 = 66, ile = 14, p = C * V3(PIL.X, 1.42, PIL.Z - 1.05), r = 0.10, v = V3(0, 0.9, 0), roz = 1.5, g = 1.5, bok = { 0.02, 0.06 }, barwy = ZLOTE, zycie = { 8, 14 }, neon = true, ziarno = 9 })
+local BLASK = A.klocek(V3(1.9, 0.03, 1.6), "FFE08A", { nazwa = "Blask", neon = true, przezr = 1 })
+local KRAG = A.nitka(24, "FFE99A", 0.035, { neon = true, nazwa = "Krag" })
+local NIC_ = A.nitka(4, "FFFFFF", 0.20, { nazwa = "Nic" }) -- nitka, na której zjeżdża
+---------------------------------------------------------------- pajęczyca nad pingwinem: podpiera się czterema rękami, buzia nad śniegiem
+local function nadNim(dy, ha, sm, f)
+	local cf = C * CF(0, -3.6 + dy, -15.0) * KAT(0, pi, 0)
+	local po = { bio = { 0, 0.05 * ha, 0, -70 + 2 * ha, 0, 0 }, Glowa = { 60 + 7 * ha + 5 * sm, -4, 5 + 3 * ha }, Szczeka = { -6 - 16 * sm - 14 * ha }, KokardaL = { 0, 0, -5 * ha }, KokardaP = { 0, 0, 5 * ha } }
+	local z0 = 1.12 + 0.36 -- nadgarstek nad śniegiem
+	for _, n in KOL do
+		local b, r = if string.sub(n, 1, 1) == "L" then -1 else 1, tonumber(string.sub(n, 2))
+		if r == 1 then po["r" .. n], po["d" .. n] = { b * 2.35, z0, -3.3, b, 0.6, 0.6 }, { b * 0.12, -0.18, -1, 0, -1, 0 }
+		elseif r == 2 then po["r" .. n], po["d" .. n] = { b * 3.5, z0, -2.5, b, 0.6, 0.6 }, { b * 0.35, -0.18, -1, 0, -1, 0 }
+		elseif r == 3 then po["r" .. n], po["d" .. n] = { b * 2.5, 4.6, 1.2, b, 0.3, 0.6 }, { -b * 0.8, -0.2, -0.3, 0, 0, 1 }
+		else po["r" .. n], po["d" .. n] = { b * 3.1, 3.6, 0.9, b, 0.2, 0.7 }, { b * 0.3, -1, 0, 0, 0, 1 } end
+	end
+	if sm > 0 then -- grzbiet rękawicy przy ustach
+		local a = po.rP3
+		for q, v in { 1.75, 2.55, -4.75, 1, -0.4, 0.4 } do a[q] = mix(a[q], v, sm) end
+		po.dP3 = { -0.35, 0.93, 0, 0.3, 0, -1 }
+	end
+	return cf, po
+end
+---------------------------------------------------------------- pingwin
+local GOTOW = { bio = { 0, -0.04, 0, 14, 0, 0 }, Glowa = { -12, 0, 0 }, SkrzL1 = { -30, 0, -24 }, SkrzP1 = { -30, 0, 24 }, NogaP = { -20, 0, 0 } }
+local ZAMACH = { bio = { 0, 0.06, 0, 22, 0, 0 }, Glowa = { -18, 0, 0 }, SkrzL1 = { 30, 0, -50 }, SkrzP1 = { -40, 0, 50 }, NogaP = { -75, 0, 0 }, NogaL = { 10, 0, 0 } }
+local KOP = { bio = { 0, 0.08, 0, 18, 0, -8 }, Glowa = { -10, 0, 0 }, SkrzL1 = { -40, 0, -60 }, SkrzP1 = { 50, 0, 50 }, NogaP = { 80, 0, 0 }, NogaL = { -8, 0, 0 } }
+local SPOKOJ = { bio = { 0, 0, 0, 0, 0, 0 }, Glowa = { -6, 0, 0 }, SkrzL1 = { 0, 0, 0 }, SkrzP1 = { 0, 0, 0 }, NogaP = { 0, 0, 0 }, NogaL = { 0, 0, 0 } }
+local PB = { { 24, GOTOW }, { 34, ZAMACH, 2, "szybko" }, { 36, KOP, 0 }, { 40, SPOKOJ, 4 } }
+---------------------------------------------------------------- droga motylka (układ boiska): wyłazi, otrzepuje się, leci
+local NT = V3(2.35, 0, 2.7) -- notatnik
+local WYJ, STOI_ = V3(1.75, 0.10, 3.15), V3(1.45, 0.10, 3.45)
+local NAP = V3(PIL.X, 2 * RP + 0.03, PIL.Z - 1.05) -- czubek piłki po „pof”
+local TRASA = { STOI_, V3(1.30, 0.95, 3.30), V3(1.05, 0.62, 2.55), V3(0.72, 1.62, 1.75), V3(0.70, 1.18, 0.95), V3(0.42, 2.10, 0.10), NAP }
+local function lot(x) -- 0–1 po łamanej z zaokrąglonymi rogami
+	local n = #TRASA - 1
+	local s = clamp(x, 0, 1) * n
+	local i = min(n - 1, floor(s))
+	local t = s - i
+	local a, b, c, e = TRASA[max(1, i)], TRASA[i + 1], TRASA[i + 2], TRASA[min(n + 1, i + 3)]
+	return 0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t * t * t)
+end
+A.film(function(f, d, u)
+	local t = d / KL
+	S:ustaw(if u == 3 then 48 / KL else t, 0, if u == 3 then 48 else f)
+	S:swiatla(f, 0.35)
+	for _, b in { DOL, POFF, OTRZ, TING } do b:ustaw(f) end
+	for _, b in KROKI do b:ustaw(f) end
+	KK:ustaw(f, 2.2, { goryl = { mina = "szok" }, golab = {}, kotek = { bok = if u == 1 then -7 elseif u == 3 then -20 else 0, oczy = "otwarte", poza = { glowa = { 0, if u == 2 then mix(30, -20, udzial(26, 36, f)) else 0, 0 } } } })
+	-- piłka: toczy się o stud, staje w 46
+	local pz = -1.05 * wyjscie(udzial(36, 46, f), 2.2)
+	PI:ustaw(C * CF(PIL + V3(0, 0, pz)) * KAT(pz / RP, 0, 0), RP)
+	BLASK.Transparency = 1
+	KRAG:schowaj()
+	if u ~= 1 then NIC_:schowaj() end
+	if u ~= 3 then MO:ustaw(DALEKO, {}) end
+	NO:ustaw(C * CF(NT + V3(0, 0.30, 0)) * KAT(0, rad(24), 0) * KAT(pi / 2, 0, 0), 76, if u == 3 then 0.78 else 0)
+	A.lampa(f, "notes", C * (NT + V3(-0.5, 0.35, 0.6)), "FFC94A", if u == 3 then 0.9 + 0.25 * sin(f * 0.35) else 0, 5)
+	local kam, fov
+	if u == 1 then ---------------------------------------------------------------- a
+		local usta = A.usta("g14", f)
+		local sm = gladko(12, 14, f) -- śmieje się w 14, 16, 19, 22
+		local ha = if f >= 14 and usta > 0.45 then 1 else 0
+		local dy = if f < 7 then 24 * (1 - udzial(-1, 7, f)) ^ 1.4 else 0
+		local od_ = 0.35 * bije(f, 7, 2.5) * cos((f - 7) * 1.2)
+		local cf, po = nadNim(dy - od_, ha, sm, f)
+		po.Szczeka = { -5 - (if sm > 0 then 27 else 22) * usta }
+		if d >= 8 and d < 13 then po.Glowa[3] += 9 * gladko(8, 11, d) end -- przekrzywia głowę: co to jest?
+		if dy > 0.5 then for _, n in KOL do po["r" .. n][2] += 0.4 end end
+		A.rece(P, cf, po, { mina = if sm > 0 then "smiech" elseif d < 8 then "zwykla" else "dama", widac = SWETER, zgniot = if f == 7 or f == 8 then { 1.03, 0.96 } else nil })
+		local cz = P:gdzie("Kokarda", V3(0, 0.6, 0))
+		NIC_:ustaw(function(s) return cz + Y * (60 * s) end)
+		local wia = if ha == 1 then 1 else 0
+		p:ustaw(M.pingwin * CF(0, 0, 0.02 * max(0, f - 16)), { bio = { 0, 0, 0, 3 + 5 * sm + 3 * wia, 0, 0 }, Glowa = { 22 + 4 * wia, 0, 0 }, SkrzL1 = { -14 * sm, 0, -4 - 14 * wia }, SkrzP1 = { -14 * sm, 0, 4 + 14 * wia } }, { mina = "zaciecie" })
+		sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), wek(-3, 1, 5 + 16 * wia), t)
+		SN:ustaw(f, C * V3(0, 7, -2))
+		kam, fov = A.kam({ { 0, V3(1.9, 1.05, 13.4), V3(0.0, 3.0, -8), 60 }, { 23, V3(1.7, 1.00, 12.4), V3(0.0, 2.9, -8), 60 } }, f, "rowno")
+		return A.trzes(C * kam, f, { { 6, 0.22, 4 } }), fov
+	elseif u == 2 then ---------------------------------------------------------------- b
+		local cf, po = nadNim(0, 0, 0, f)
+		po.rL1, po.rP1 = { -2.6, 1.48, -1.4, -1, 0.6, 0.6 }, { 2.9, 1.48, -3.0, 1, 0.6, 0.6 }
+		A.rece(P, cf, po, { mina = "dama", widac = SWETER })
+		local bieg = clamp((d - 25) / 10, 0, 1)
+		local q = A.os(PB, d)
+		if d >= 26 and d < 34 then
+			local s = if ((d - 26) // 2) % 2 == 0 then 1 else -1
+			q = A.dodaj(q, { bio = { 0.05 * s, 0.10, 0, -28, 0, 14 * s }, NogaL = { 52 * s }, NogaP = { 10 - 52 * s }, SkrzL1 = { -20, 0, -22 }, SkrzP1 = { -20, 0, 22 } })
+		end
+		local pp = V3(PIN.X - 0.10, 0, mix(PIL.Z + 6.2, PIL.Z + 1.02, bieg))
+		local eh = A.usta("g15", f)
+		p:ustaw(C * CF(pp) * KAT(0, rad(-26), 0), A.dodaj(q, { Glowa = { 0, -30, 0 }, Szczeka = { -34 * eh } }), { mina = if f < 45 then "zaciecie" else "smutek" })
+		sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), wek(-1, 0.5, if d < 36 then 13 else 1), t)
+		SN:ustaw(min(f, 52), C * V3(-2, 6, 1))
+		kam, fov = A.kam({ { 24, V3(14.2, 1.25, 4.6), V3(0.3, 1.15, 4.2), 42 }, { 34, V3(14.2, 1.25, 1.2), V3(0.3, 1.15, 0.8), 42 }, { 47, V3(13.7, 1.20, 0.9), V3(0.3, 1.10, 0.5), 42 } }, f, "miekko")
+		return C * kam, fov
+	end
+	---------------------------------------------------------------- c
+	-- ona w głębi leży na śniegu z brodą na dłoniach i ziewa (54–66)
+	local zi = gladko(53, 57, d) * (1 - gladko(65, 69, d))
+	local cf, po = nadNim(0, 0, 0, f)
+	cf = C * CF(-0.4, -3.6, -28.0) * KAT(0, pi, 0)
+	po.Glowa, po.Szczeka = { 58 + 12 * zi, 5, -7 + 4 * zi }, { -4 - 38 * max(0.75 * zi, A.usta("ziewa", f)) }
+	po.rL1, po.dL1 = { -1.55, 1.42, -4.6, -1, 0.5, 0.6 }, { 1, 0, -0.2, 0, -1, 0 }
+	po.rP1, po.dP1 = { 1.75, 1.42, -4.4, 1, 0.5, 0.6 }, { -1, 0, -0.2, 0, -1, 0 }
+	A.rece(P, cf, po, { mina = if zi > 0.3 then "hmph" else "dama", widac = SWETER })
+	-- pingwin stoi ze zwieszoną głową, w 66 podnosi wzrok na piłkę
+	local wz = gladko(66, 69, d)
+	p:ustaw(C * CF(-0.74, 0, PIL.Z - 2.25) * KAT(0, rad(-137), 0), { bio = { 0, -0.03 * (1 - wz), 0, -5 * (1 - wz), 0, 0 }, Glowa = { mix(-20, -8, wz), -8, 7 * wz } }, { mina = if d < 66 then "smutek" else "szok" })
+	sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), wek(1, 0, -0.5), 0)
+	SN:ustaw(52 + 0.35 * (f - 52), C * V3(0, 6, -4))
+	BLASK.Transparency = 0.25 - 0.10 * sin(f * 0.35)
+	BLASK.CFrame = C * CF(NT + V3(-0.05, 0.03, 0)) * KAT(0, rad(24), 0)
+	-- motylek z charakterem
+	local pos, kier, skrz, prz, wys = nil, nil, 74, 0, 0
+	local patrz = V3(-0.55, 0, 0.84) -- w stronę kamery, trochę w bok
+	if f < 53 then -- wyłazi: trzy kroczki
+		local x = clamp((d - 47) / 5, 0, 1)
+		pos = WYJ:Lerp(STOI_, x) + Y * (0.05 * (if (d // 2) % 2 == 0 then 1 else 0))
+		kier, skrz, prz = patrz, 82, 6 * (if (d // 2) % 2 == 0 then 1 else -1)
+	elseif f < 57 then -- otrzepuje się
+		pos, kier = STOI_ + Y * 0.05, patrz
+		skrz, prz = if f % 2 == 0 then 18 else 66, 20 * (if f % 2 == 0 then 1 else -1)
+	elseif f < 59 then pos, kier, skrz, prz = STOI_ - Y * 0.02, patrz, 84, 0 -- przysiad
+	elseif f < 66 then
+		local x = ((f - 58) / 8) ^ 0.92
+		pos = lot(x)
+		local n = lot(min(1, x + 0.06)) - pos
+		kier = V3(n.X, 0.15 * n.Y, n.Z).Unit
+		skrz, prz = if f % 2 == 0 then 6 else 74, 24 * sin(f * 1.5)
+	else
+		pos, kier = NAP - Y * (0.04 * bije(f, 66, 2)), V3(-0.35, 0, 0.94)
+		skrz = if f < 76 then 46 + 24 * sin((f - 66) * 0.42 - 1.2) else mix(46, 84, wyjscie(udzial(75, 79, f), 2))
+	end
+	local cf = C * CF(pos + V3(0, 0.20, 0)) * CFrame.lookAlong(V3(), kier) * KAT(rad(if f >= 59 and f < 66 then 14 else 4), 0, rad(prz))
+	MO:ustaw(cf, { SkrzL = { 0, skrz, 0 }, SkrzP = { 0, -skrz, 0 }, Czulki = { 8 * sin(f * 0.8), 0, 0 } }, { skala = 0.95 })
+	if f >= 66 and f < 74 then -- „ting”
+		local r = 0.35 + 1.5 * wyjscie(udzial(66, 74, f), 2)
+		KRAG:ustaw(function(s) local a = 2 * pi * s return C * (NAP + V3(r * cos(a), 0.04, r * sin(a))), 1 - udzial(66, 74, f) end)
+	end
+	kam, fov = A.kam({ { 48, V3(1.40, 0.62, 9.6), V3(0.62, 0.95, 0.2), 42 }, { 58, V3(1.35, 0.62, 9.2), V3(0.58, 0.97, 0.2), 42 }, { 68, V3(0.95, 0.80, 6.6), V3(0.22, 1.12, -1.2), 42 }, { 83, V3(0.90, 0.80, 6.2), V3(0.22, 1.12, -1.2), 42 } }, f, "miekko")
+	return C * kam, fov
+end)

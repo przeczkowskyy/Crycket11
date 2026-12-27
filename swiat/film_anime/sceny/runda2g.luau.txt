@@ -1,0 +1,48 @@
+-- RUNDA2G (600–636), warstwa 2: oczy GORYLA, prawa górna połowa kadru. Umowa z GRAFIKĄ (szew, miejsca oczu, ruch) jest na górze runda2.luau.txt.
+-- Oczy świecą na czerwono i odbija się w nich mały kotek z powiewającym szalikiem.
+local g = A.lalka("goryl")
+local FOV, TG = 20, math.tan(rad(10))
+local function wiatrownia(n, ziarno, z1, z2, gr, barwy) -- to samo co w runda2: smugi śniegu w poprzek kadru
+	local w = {}
+	for i = 1, n do w[i] = { m = A.klocek(V3(1, 1, 1), barwy[i % #barwy + 1], { nazwa = "Smuga", neon = true }), a = los(i, ziarno), b = los(i, ziarno + 1), c = los(i, ziarno + 2), v = mix(1.3, 2.6, los(i, ziarno + 3)) } end
+	return function(kam, f)
+		for _, q in w do
+			local dal = mix(z1, z2, q.c)
+			local s = (q.a + f / KL * q.v) % 1
+			local x, y = 0.75 - 1.5 * s, (q.b - 0.5) * 2.5 - 0.42 * s + 0.20
+			q.m.Size = V3(gr * mix(3, 11, q.b) * q.v, gr * mix(0.6, 1.5, q.a), gr)
+			q.m.CFrame = kam * CF(x * TG * dal, y * TG * dal, -dal) * KAT(0, 0, rad(16))
+		end
+	end
+end
+local W1, W2 = wiatrownia(34, 51, 9, 12.5, 0.010, { "FFFFFF", "CFE6FF" }), wiatrownia(26, 71, 18, 40, 0.05, { "9FB6E8", "FFFFFF" })
+local sn = A.snieg({ ile = 70, obszar = V3(5, 7, 3), wiatr = V3(17, -5, 0), bok = { 0.02, 0.07 } })
+-- odbicie kotka w każdym oku: { x, y, szerokość, wysokość, przechył, barwa }, środek w źrenicy
+local ODB = { { 0, 0.055, 0.105, 0.080, 0, "2A0A1E" }, { -0.036, 0.107, 0.026, 0.036, 12, "2A0A1E" }, { 0.036, 0.107, 0.026, 0.036, -12, "2A0A1E" }, { 0, -0.012, 0.070, 0.062, 0, "2A0A1E" }, { -0.022, -0.062, 0.022, 0.040, 0, "2A0A1E" }, { 0.022, -0.062, 0.022, 0.040, 0, "2A0A1E" }, { 0, 0.016, 0.092, 0.016, 0, "7A0A22" } }
+local odb = {}
+for s = -1, 1, 2 do
+	for _, q in ODB do table.insert(odb, { m = A.klocek(V3(q[3], q[4], 0.01), q[6], { gdzie = g.z.dom, nazwa = "Odbicie" }), q = q, s = s }) end
+	for i = 1, 4 do table.insert(odb, { m = A.klocek(V3(0.03, 0.014, 0.01), "7A0A22", { gdzie = g.z.dom, nazwa = "Odbicie" }), i = i, s = s }) end
+end
+A.film(function(f, d)
+	local t = d / KL
+	local zm = gladko(22, 26, d)
+	local dr = 0.35 * sin(d * 2.3) -- cały się trzęsie ze złości
+	g:ustaw(CF(), { Glowa = { -7 - 3 * zm, -15, dr }, Szczeka = { -4, 0, 0 } }, { mina = "grozna", mrug = 0.06 + 0.16 * zm })
+	local E = g:gdzie("Mina_grozna", V3(0, 0, -0.05))
+	for _, q in odb do
+		local b = CF(g:gdzie("Mina_grozna", V3(q.s * 0.42 + 0.01, 0, -0.065))) * g:kosc("Mina_grozna").Rotation
+		if q.q then q.m.CFrame = b * CF(q.q[1], q.q[2], 0) * KAT(0, 0, rad(q.q[5]))
+		else q.m.CFrame = b * CF(0.045 + 0.024 * q.i, 0.018 + 0.010 * sin(t * 13 - q.i * 1.1) * q.i * 0.5, 0) * KAT(0, 0, 0.35 * cos(t * 13 - q.i * 1.1)) end
+	end
+	local ps = mix(560, 570, f / 24) * (1 + 0.055 * gladko(23, 36, f))
+	local D = 960 / (ps * TG)
+	local R = CFrame.lookAlong(Vector3.zero, V3(0.05, 0.02, 1).Unit) * KAT(0, 0, rad(-22.8))
+	local px, py = 520, 640
+	local kam = R + (E - R * V3((px - 540) / 960 * TG * D, (960 - py) / 960 * TG * D, -D))
+	W1(kam, f) W2(kam, f)
+	sn:ustaw(f, E + V3(0.4, 0, -1.6))
+	local mig = 1 + 0.12 * sin(f * 1.9)
+	A.lampa(f, "oczy", E + V3(0, -0.1, -1.2), "FF2A22", (0.36 + 0.16 * zm) * mig, 3.2)
+	return kam, FOV
+end)

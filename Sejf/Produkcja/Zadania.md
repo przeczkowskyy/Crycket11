@@ -4,6 +4,33 @@ tags: [produkcja]
 ---
 # Zadania
 
+## Teraz: film anime, odcinek 2 ([[Polecenie Pawła – film anime, odcinek 2 27.12.2026]])
+- [x] Fabuła i scenariusz co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
+- [x] Nowe postacie: Lady Eight, tata z koroną, złoty motylek, motyl olbrzym ✅ 2026-12-27
+- [x] Siedemnaście scen, obraz, muzyka i japońskie głosy ✅ 2026-12-27
+- [x] Film pionowy z dźwiękiem i okładka ✅ 2026-12-27
+- [ ] Obejrzenie przez Pawła
+
+## Teraz: strzał Butterfly Effect ([[Polecenie Pawła – strzał Butterfly Effect 27.12.2026]])
+Wszystko z kodu i Blendera, bez Higgsfielda.
+- [x] Szkic banera ✅ 2026-12-27
+- [x] Japońskie znaki i angielska nazwa na banerze, bez teł ✅ 2026-12-27
+- [x] Ikona z Blendera: kafel, okrągły przycisk, mini ikona ✅ 2026-12-27
+- [x] Animacja strzału na boisku, ze wszystkimi obronami ✅ 2026-12-27
+- [x] Animacja zdobywania z notatnika, zrobiona w Blenderze ✅ 2026-12-27
+- [x] Dźwięki strzału i zdobywania ✅ 2026-12-27
+- [x] Wgranie do gry i próba w Studio ✅ 2026-12-27
+- [ ] Obejrzenie przez Pawła
+
+## Teraz: film w stylu anime na TikToka ([[Polecenie Pawła – film anime na TikToka 27.12.2026]])
+- [x] Decyzja Pawła: TAP zostaje w wariancie A ✅ 2026-12-27
+- [x] Trendy TikToka: co działa w grudniu 2026 i czego nie wolno ruszać ([[Film anime na TikToka]]) ✅ 2026-12-27
+- [x] Fabuła i scenariusz co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
+- [x] Nowe postacie: pisklak pingwina, mama, goryl-bramkarz, gołąb-trener ✅ 2026-12-27
+- [x] Siedemnaście scen, obraz anime, muzyka i japońskie głosy ✅ 2026-12-27
+- [x] Film pionowy z dźwiękiem ✅ 2026-12-27
+- [ ] Obejrzenie przez Pawła
+
 ## Teraz: bonus za komplet, karty, INDEX i TAP ([[Polecenie Pawła – bonus, karty, INDEX i TAP 27.12.2026]])
 - [x] TAP TAP TAP!!! widać częściej: od 75% siły bramkarza, z podpowiedzią i złotą liczbą przed strzałem ([[Szczęście i strzał]]) ✅ 2026-12-27
 - [x] Karty strzałów bez teł pod szczęściem, „1 IN N” i japońskim napisem ✅ 2026-12-27

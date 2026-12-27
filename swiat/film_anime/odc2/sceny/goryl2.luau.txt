@@ -1,0 +1,163 @@
+-- GORYL 2 (216–264): a (0) ryczy, trzy susy na pięściach (9, 12, 15), noga w tył i w 18 kopniak: piłka staje w ogniu, śnieg odskakuje kręgiem.
+-- b (24): ona łapie ją jedną rękawicą (nic się nie rusza do 30), a przed oczami ma drugą i ogląda paznokcie. W 30 pstryka nitką, w 31 zip: goryl w kokonie wisi obok niej głową w dół i się huśta.
+local S = A.arena()
+local C, B, M = S.C, S.B, S.M
+local g, GCF = A.lalka("pajeczyca", { skala = M.pajeczyca.skala }), M.pajeczyca.cf
+local gor = A.lalka("goryl", { skala = M.kokony.goryl.skala })
+local KO = A.kokon({ kto = gor, wys = M.kokony.goryl.wys, nazwa = "kokon_goryla" })
+local kap = A.lalka("kapsula", { skala = 1.5, nazwa = "kapsula_taty", bez = { Lancuch = true } })
+local tata = A.lalka("tata", { skala = 0.98 })
+local KOK = { Kokarda = true }
+
+---------------------------------------------------------------- PIŁKA W OGNIU: płomień to płaski rysunek z klocków, zawsze przodem do kamery (trzy warianty na zmianę), do tego iskry
+local pil, RP = A.pilka({ skala = 1 }), 1.25
+local OG = folder("ogien", fx)
+local WAR = {} -- [wariant][warstwa] = { m, rozmiar, środek }; miara: promień piłki = 1, ogon w +X
+for v = 1, 3 do
+	WAR[v] = {}
+	for w, q in { { 1.62, 6.6, "FF3A1C" }, { 1.36, 4.9, "FF861E" }, { 1.16, 3.3, "FFD23E" }, { 0.95, 1.9, "FFF7CF" } } do
+		local b = A.bryla()
+		local r, dl = q[1], q[2]
+		local x, i = -r, 0
+		while x < dl do
+			i += 1
+			local kr = if x < 0 then 0.28 else 0.46
+			local x1, sr = min(dl, x + kr), x + kr / 2
+			local h = if sr < 0 then r * sqrt(max(0, 1 - (sr / r) ^ 2)) else r * (1 - sr / dl) ^ 0.72
+			local jz = if sr < 0 then 0.08 else 0.42 * r * min(1, sr) -- im dalej w ogonie, tym bardziej poszarpany
+			local g, d = h + jz * (los(i + 40 * w, 200 + v) - 0.42), h + jz * (los(i + 40 * w, 210 + v) - 0.42)
+			b:czw(V3(x, -max(0.05, d), 0.10 * w), V3(x1, -max(0.05, d), 0.10 * w), V3(x1, max(0.05, g), 0.10 * w), V3(x, max(0.05, g), 0.10 * w), q[3])
+			x = x1
+		end
+		if w <= 2 then for e = 1, 5 do -- oderwane iskry
+			local a, c, k = mix(2.2, dl + 1.6, los(e, 220 + v)), (los(e, 230 + v) - 0.5) * 2.6, 0.16 + 0.16 * los(e, 240 + v)
+			b:czw(V3(a, c - k, 0.10 * w), V3(a + 1.6 * k, c - k, 0.10 * w), V3(a + 1.6 * k, c + k, 0.10 * w), V3(a, c + k, 0.10 * w), q[3])
+		end end
+		local m = b:gotowe("Ogien", OG, { neon = true, przezr = 1 })[1]
+		WAR[v][w] = { m = m, b = m.Size, c = m.CFrame.Position }
+	end
+end
+local ISK = A.strumien({ ile = 46, trwa = 9, bok = { 0.14, 0.50 }, roz = 13, r = 0.8, g = -6, barwy = { "FFE98A", "FF9A2A", "FF5A20", "FFD25A" }, neon = true, ziarno = 5 })
+local function ogien(f, p, kier, moc, dl, kam) -- p: środek piłki, kier: dokąd wieje płomień, dl: ile razy wydłużony, kam: punkt kamery w świecie
+	for v, w in WAR do for _, q in w do q.m.Transparency = 1 end end
+	if moc <= 0.02 then return end
+	local T = kier.Unit
+	local N = kam - p
+	N = (N - T * N:Dot(T)).Unit
+	local cf = CFrame.fromMatrix(p - N * (RP * 0.35), T, N:Cross(T), N)
+	for _, q in WAR[1 + f % 3] do
+		local sk = V3(RP * moc * (if q.c.X > 0 then dl else 1), RP * moc, RP)
+		q.m.Transparency, q.m.Size, q.m.CFrame = 0, V3(q.b.X * sk.X, q.b.Y * sk.Y, max(0.02, q.b.Z)), cf * CF(q.c.X * sk.X, q.c.Y * sk.Y, q.c.Z * sk.Z)
+	end
+end
+
+---------------------------------------------------------------- pozy goryla
+local RYK = { bio = { 0, -0.3, 0, -4, 0, 0 }, Klatka = { 10, 0, 0 }, Glowa = { 12, 0, 0, 0, 0, -0.2 }, Szczeka = { -42, 0, 0 }, rP = { 4.5, 5.3, -1.0, 0.6, -1, 0.3 }, dP = { 160, 0, 40 }, rL = { -4.5, 5.3, -1.0, -0.6, -1, 0.3 }, dL = { 160, 0, -40 }, PalecP = { -62, 0, 0 }, PalceP = { -70, 0, 0 }, PalecL = { -62, 0, 0 }, PalceL = { -70, 0, 0 }, sP = { 1.8, 0.62, 0.2, -20, 0 }, sL = { -1.8, 0.62, 0.2, 20, 0 } }
+local WDECH = A.dodaj(RYK, { bio = { 0, -0.25, 0.3, 8 }, Klatka = { 6 }, Glowa = { 10 }, Szczeka = { 30 }, rP = { -0.9, -2.2, 0.8 }, rL = { 0.9, -2.2, 0.8 } })
+local PIESC = { PalecP = { -62, 0, 0 }, PalceP = { -70, 0, 0 }, PalecL = { -62, 0, 0 }, PalceL = { -70, 0, 0 } }
+local function pz(q) for n, v in PIESC do q[n] = v end return q end
+local ODBICIE = pz({ bio = { 0, -0.55, 0.2, -26, 0, 0 }, Glowa = { 20, 0, 0 }, Szczeka = { -20, 0, 0 }, rP = { 2.4, 0.9, -2.0, 1, 0.3, 0.6 }, rL = { -2.4, 0.9, -2.0, -1, 0.3, 0.6 }, dP = { 10, 0, 0 }, dL = { 10, 0, 0 }, sP = { 1.5, 0.62, -0.5, -16, 0 }, sL = { -1.5, 0.62, -0.3, 16, 0 } })
+local LOT = pz({ bio = { 0, 1.0, 0, -44, 0, 0 }, Glowa = { 40, 0, 0 }, Szczeka = { -26, 0, 0 }, rP = { 1.8, 3.6, -3.4, 1, 0, 0.4 }, rL = { -1.8, 3.6, -3.4, -1, 0, 0.4 }, dP = { 60, 0, 0 }, dL = { 60, 0, 0 }, sP = { 1.3, 1.9, 2.4, -10, -46 }, sL = { -1.3, 1.6, 2.7, 10, -46 } })
+local ZAMACH = pz({ bio = { -0.3, 0.05, 0.3, -6, -26, 10 }, Klatka = { 8, -16, 0 }, Glowa = { 6, 34, -6 }, Szczeka = { -24, 0, 0 }, rP = { 3.6, 5.0, 1.8, 0.6, 0.4, 1 }, rL = { -3.6, 4.4, -2.6, -1, 0.2, 0.2 }, dP = { 60, 0, 60 }, dL = { 80, 0, -40 }, sL = { -0.7, 0.62, -0.7, 10, 0 }, sP = { 1.9, 2.5, 2.6, -30, -60 } })
+local KOP = pz({ bio = { -0.5, 0.25, 0.3, 20, 16, 14 }, Klatka = { 6, 14, 0 }, Glowa = { -18, -20, -10 }, Szczeka = { -42, 0, 0 }, rP = { 4.0, 3.2, 1.6, 0.6, 0.2, 1 }, rL = { -3.9, 5.4, -1.2, -0.8, -0.3, 0.6 }, dP = { 20, 0, 60 }, dL = { 120, 0, -50 }, sL = { -0.6, 0.62, 0.0, 14, 0 }, sP = { 0.2, 1.05, -2.3, 0, 30 } })
+local PO = pz({ bio = { -0.4, 0.35, 0.4, 24, 20, 8 }, Klatka = { 6, 18, 0 }, Glowa = { -26, -30, -12 }, Szczeka = { -36, 0, 0 }, rP = { 4.3, 2.8, 1.4, 0.6, 0.2, 1 }, rL = { -3.6, 6.4, -0.8, -0.8, -0.3, 0.6 }, dP = { 10, 0, 70 }, dL = { 150, 0, -50 }, sL = { -0.6, 0.62, 0.0, 18, 0 }, sP = { -0.2, 4.3, -3.3, 10, 62 } })
+local PG = A.kolosPelny({ { 0, WDECH }, { 1, RYK, 3, "sprez" }, { 7, RYK }, { 8, ODBICIE, 0 }, { 9, LOT, 0 }, { 11, ODBICIE, 0 }, { 12, LOT, 0 }, { 14, ODBICIE, 0 }, { 15, LOT, 0 }, { 16, ZAMACH, 0 }, { 17, A.dodaj(ZAMACH, { bio = { 0, 0.05, 0.1, 4, -8, 2 }, sP = { 0, 0.3, 0.3 } }), 0 }, { 18, KOP, 0 }, { 20, PO, 2, "szybko" } })
+local XG, ZP = 6, 4 -- piłka stoi w (XG, ZP)
+local TOR = { [0] = 27, 27, 27, 27, 27, 27, 27, 27, 26.4, 23.4, 21.6, 20.8, 17.6, 16.0, 15.2, 12.6, 11.2, 10.7, 10.0 }
+local FALA = A.fala({ f0 = 18, p = C * V3(XG, 0, ZP), r = 30, ile = 90, bok = 1.3, wys = 4.2, trwa = 12 })
+local PUCH = {}
+for i, q in { { 8, 26 }, { 11, 20.8 }, { 14, 15.2 }, { 16, 9.6 } } do
+	PUCH[i] = A.bryzg({ f0 = q[1], ile = 34, p = C * V3(XG, 0.3, q[2] - 1), r = 2.2, v = C.Rotation * V3(0, 13, 9), roz = 11, g = 42, bok = { 0.2, 0.9 }, zycie = { 8, 16 }, ziarno = 20 + i })
+end
+local RYKS = A.bryzg({ f0 = 2, ile = 60, p = C * V3(XG, 0.4, 25), r = 4, v = C.Rotation * V3(0, 11, -14), roz = 15, g = 26, bok = { 0.12, 0.5 }, zycie = { 9, 20 }, ziarno = 31 })
+local WYB = A.bryzg({ f0 = 18, ile = 70, p = C * V3(XG, 1.2, ZP), r = 0.8, v = C.Rotation * V3(0, 12, -10), roz = 26, g = 18, bok = { 0.12, 0.55 }, barwy = { "FFE98A", "FF9A2A", "FF5A20", "FFFFFF" }, zycie = { 7, 16 }, neon = true, ziarno = 8 })
+local LAP = A.bryzg({ f0 = 24, ile = 46, p = V3(), r = 0.6, v = C.Rotation * V3(0, 3, 6), roz = 17, g = 12, bok = { 0.12, 0.5 }, barwy = { "FFE98A", "FF9A2A", "FFD9EC", "FFFFFF" }, zycie = { 6, 14 }, neon = true, ziarno = 9 })
+local STRZAL = A.nitka(16, "FFFFFF", 0.34, { nazwa = "Nic", gdzie = fx })
+---------------------------------------------------------------- pajęczyca: łapie bez patrzenia
+local function dlonie(p, n, zg) p["Palce" .. n], p["Kciuk" .. n] = { -78 * zg, 0, 0 }, { -50 * zg, 0, 0 } end
+local GB = C * CF(6.2, 0, -16) -- tu stoi goryl w b, plecami do nas
+
+A.film(function(f, d, u, x)
+	local t = d / KL
+	S:swiatla(f, 0.55)
+	g:ustaw(GCF, {})
+	kap:ustaw(C * CF(-12.5, 0, -24) * KAT(0, pi - 0.3, 0), {})
+	tata:ustaw(C * CF(-12.5, 1.43, -24) * KAT(0, pi - 0.3, 0), { Glowa = { if f >= 24 then 10 else 0, if f >= 30 then -40 else -10, 0 } }, { mina = "powazna" })
+	FALA(f) for _, b in PUCH do b:ustaw(f) end
+	RYKS:ustaw(f) WYB:ustaw(f)
+	if f == 18 then S.siec:drga(18, 0.4) end
+	STRZAL:schowaj()
+	if u == 1 then
+		S:ustaw(t, 0.6, f)
+		LAP:ustaw(-1)
+		KO:schowaj()
+		local w = A.wachlarz(g, 0.55, { od = 30, co = 36 })
+		w.Glowa = { 4, 0, 0 }
+		A.rece(g, GCF, w, { mina = "zwykla" })
+		local drzy = if f >= 2 and f < 8 then 0.05 * sin(f * 2.9) else 0
+		A.kolos(gor, C * CF(XG + drzy, 0, TOR[f] or 10 - 0.10 * (f - 18)), A.os(PG, f), { mina = if f < 1 then "grozna" else "ryk", widac = KOK })
+		-- kamera przy piłce, z przodu z lewej, patrzy w górę na niego; ryk bliżej (dłuższy obiektyw), potem szeroko
+		local cel = V3(XG + mix(0.2, -1.5, gladko(8, 16, f)) + 2.0 * gladko(18, 21, f), mix(8.6, 6.0, gladko(8, 17, f)), mix(27, 6.6, gladko(8, 16, f)))
+		local fov = mix(37 - 0.5 * f, 62, gladko(7, 11, f))
+		local k = C * CFrame.lookAt(V3(-3.4, 1.3, -8.2), cel)
+		for _, n in { "Pyl", "Bryzg", "Fala" } do A.oszczedz(k.Position, 0.055, fx, n) end
+		local lot = f - 18
+		local p = V3(XG, RP, ZP) -- po kopniaku leci prosto w obiektyw i w 21 zalewa kadr ogniem
+		if lot > 0 then
+			local o = V3(-3.4, 1.3, -8.2)
+			local q = ({ 0.74, 0.44, 0.20 })[lot]
+			p = if q then o + (p - o) * q + V3(0, ({ 0.9, 1.5, 0.7 })[lot], 0) else V3(-30, 20, -60)
+		end
+		pil:ustaw(C * CF(p) * KAT(-1.7 * max(0, lot), 0, 0), RP / 0.62 * (if lot == 0 then 0.94 else 1))
+		ogien(f, C * p, C.Rotation * V3(0.35, 1.5, -0.1), if lot < 0 or lot > 3 then 0 elseif lot == 0 then 1.15 else 1.05, if lot == 0 then 0.45 else 0.8, k.Position)
+		ISK(f, if lot >= 0 and lot <= 3 then C * p else nil, C.Rotation * V3(0, 5, 14), 1)
+		return A.trzes(k, f, { { 2, 0.16, 7 }, { 11, 0.22, 3 }, { 14, 0.28, 3 }, { 16, 0.2, 2 }, { 18, 1.0, 6 } }), fov
+	end
+	---------------------------------------------------------------- b
+	local cisza = if f < 30 then 0 else 1
+	S:ustaw(if f < 30 then 0.8 else t, if f < 30 then 0 else 0.4, f)
+	local w = A.wachlarz(g, 1, { od = 44, co = 26, sx = 0.80, dl = 0.86, z = 0.6 })
+	local cof = bije(f, 24, 3) -- rękawica odskakuje
+	local zj = gladko(30, 34, f) -- kamera ucieka w prawo za kokonem, więc piłka zjeżdża pod policzek: cały czas widać, że trzyma ją jedną ręką
+	w.rP2, w.dP2 = { mix(2.30, 1.38, zj), mix(4.55, 3.05, zj) + 0.2 * cof, mix(-2.55, -2.95, zj) + 0.75 * cof, 1, -0.5, 0.4 }, { mix(-0.16, -0.30, zj), 0.98, 0.08, 0.10, 0, -1 }
+	local ruch = gladko(33, 37, f) -- potem ta sama ręka zakrywa uśmiech
+	w.rL1 = { mix(-1.45, -1.55, ruch), mix(4.05, 3.75, ruch) + 0.03 * sin(f * 0.9), mix(-2.95, -1.9, ruch), -1, -0.7, 0 }
+	w.dL1 = { mix(0.12, 0.45, ruch), 1, mix(0.10, -0.1, ruch), mix(0.25, 0.9, ruch), 0, mix(1, 0.3, ruch) }
+	for i, n in A.RECE do dlonie(w, n, 0.15 + 0.08 * sin(i * 2 + f * 0.2 * cisza)) end
+	dlonie(w, "P2", 0.55)
+	w.PalceL1, w.KciukL1 = { mix(-46, -8, ruch) + (if f < 31 then 14 * sin(f * 1.05) else 0), 0, 0 }, { -30, 0, 0 }
+	if f >= 29 and f < 34 then -- pstryknięcie nitką z trzeciej ręki, bez patrzenia
+		local e = f - 29
+		w.rL3 = { -3.6, 2.9 + 0.3 * e, if e == 0 then -1.2 else -3.0, -1, 0, 0.6 }
+		w.dL3 = { -0.4, 0.4, if e == 0 then 0.4 else -1, 0, -1, 0.1 }
+		dlonie(w, "L3", if e == 0 then 0.9 else 0)
+	end
+	local he = A.usta("g08", f)
+	w.bio = { 0, 0.03 * sin(f * 0.3) * cisza, 0, 0, 0, 0 }
+	w.Glowa = { mix(-4, 2, ruch) + 2 * he, mix(-20, -24, ruch), mix(-7, 9, ruch) }
+	w.Szczeka = { -20 * he, 0, 0 }
+	A.rece(g, GCF, w, { mina = if f < 33 then "dama" else "zwykla" })
+	local q = gladko(30, 34, f)
+	local kx, kz = mix(-0.7, 4.9, q), mix(14.5, 23.5 - 1.2 * gladko(36, 47, f), q)
+	local k = C * CF(kx, mix(9, 10, q), kz) * KAT(rad(mix(11, 9.5, q)), 0, 0)
+	local r = RP * (if f == 24 then 0.86 else 1)
+	local p = g:gdzie("DlonP2", V3(0, -0.72, 0.30 + r / 3.2))
+	pil:ustaw(CF(p) * C.Rotation * KAT(0.5, 0.4 + (if f < 27 then 0.9 * f else 24), 0), r / 0.62)
+	ogien(f, p, C.Rotation * V3(0.35, 0.9, 0), ({ [24] = 1.25, [25] = 1.05, [26] = 0.92, [27] = 0.72 })[f] or 0, ({ [24] = 0.75, [25] = 0.6, [26] = 0.42 })[f] or 0.2, k.Position)
+	ISK(f, if f < 27 then p else nil, C.Rotation * V3(0, 10, 8), 1)
+	for _, q in LAP.cz do if not q.p0 then q.p0 = q.p end q.p = q.p0 + p end
+	LAP:ustaw(f)
+	if f == 24 then S.siec:drga(24, 0.9, V3(-8, 20, 0)) elseif f == 34 then S.siec:drga(34, 0.6, V3(12, 32, 0)) end
+	local gp = A.os(A.kolosPelny({ { 24, { bio = { 0, 0.1, 0, 5, 0, 0 }, Klatka = { 6, 0, 0 }, Glowa = { 0, 8, 0 }, Szczeka = { -42, 0, 0 }, rP = { 3.6, 3.4, -0.8, 1, 0, 1 }, rL = { -3.4, 3.4, -0.8, -1, 0, 1 }, sP = { 1.2, 0.62, -1.2, -10, 0 }, sL = { -1.3, 0.62, 0.6, 10, 0 } } }, { 28, { bio = { 0, -0.2, 0, -4, 0, 0 }, Klatka = { -10, 0, 0 }, Glowa = { 10, 14, 6 }, Szczeka = { -34, 0, 0 }, rP = { 2.7, 1.9, -0.6, 1, 0, 1 }, rL = { -2.7, 1.9, -0.6, -1, 0, 1 }, sP = { 1.3, 0.62, -0.2, -10, 0 }, sL = { -1.3, 0.62, 0.6, 10, 0 } }, 3 } }), f) -- bary opadają: nie do wiary
+	if f == 30 then
+		local a = g:gdzie("DlonL3", V3(0, -1.0, 0))
+		STRZAL:ustaw(function(s) return a:Lerp(GB * V3(0, 9, 0), s) + Y * 2.5 * sin(pi * s) end)
+	end
+	local mm = A.usta("kokon_goryl", f) -- „mmf!” z kokonu
+	if not KO:zip(f, 31, GB, M.kokony.goryl.zaczep, M.kokony.goryl.dl, { uklad = C, widac = KOK, mina = "szok", obr = 9 * mm * sin(f * 2.4), poza = { Szczeka = { -10 - 26 * mm, 0, 0 } }, t = t }) then
+		if f < 31 then KO:schowaj() end
+		A.kolos(gor, GB, gp, { mina = "szok", widac = KOK })
+	end
+	for _, n in { "Pyl", "Bryzg" } do A.oszczedz(k.Position, 0.03, fx, n) end
+	return A.trzes(k, f, { { 24, 0.5, 2 }, { 31, 0.25, 3 }, { 34, 0.35, 4 } }), 50
+end)

@@ -1,0 +1,101 @@
+-- GOŁĄB 2 (264–300): gołąb-trener idzie na nas pewnym krokiem jak w odcinku 1 (0, 6), w 10 otwiera notatnik motyla (złoty blask) i zaczyna mówić. Za jego plecami wisi ona, wielka jak dom.
+-- W 20, w połowie słowa, zip: kokon głową w dół, a mina bez zmian. Notatnik wisi jeszcze chwilę w powietrzu i w 28 wpada w śnieg okładką do góry, dokładnie tam, gdzie leży w `sam` i `pof`.
+local S = A.arena()
+local C, B, M = S.C, S.B, S.M
+local g = A.lalka("pajeczyca", { skala = M.pajeczyca.skala })
+local GCF = CF(0, -3.4, 0) * M.pajeczyca.cf -- zjechała niżej, żeby zajrzeć mu przez ramię
+local SK = M.kokony.golab.skala
+local tr = A.lalka("golab", { skala = SK })
+local K2 = A.kokon({ kto = tr, wys = M.kokony.golab.wys, nazwa = "kokon_golebia" })
+local gor = A.lalka("goryl", { skala = M.kokony.goryl.skala })
+local K1 = A.kokon({ kto = gor, wys = M.kokony.goryl.wys, nazwa = "kokon_goryla" })
+local N, BL = A.notatnik({ strony = A.stronyMotyla }), A.blask()
+local KS = 0.78
+local LEZY = C * CF(2.35, 0.30, 2.7) * KAT(0, rad(24), 0) * KAT(pi / 2, 0, 0) -- jak w `pof`: rozłożony, okładką do góry
+local OBR = KAT(0, pi, 0)
+local PG = V3(0.75, 0, 1.0) -- tu staje (układ boiska), twarzą do nas
+local ZAC, DL = C * V3(1.05, 25, 0.2), 15.6 -- kokon wisi tuż przy kamerze; na sieć wciągnie go dopiero po cięciu
+local PLASK = A.bryzg({ f0 = 28, ile = 60, p = LEZY.Position - Y * 0.15, r = 0.7, v = V3(0, 6.5, 0), roz = 5.5, g = 24, bok = { 0.05, 0.24 }, zycie = { 8, 18 }, ziarno = 3 })
+local PYL = A.bryzg({ f0 = 0, ile = 16, p = C * V3(PG.X, 0.1, PG.Z - 3.4), r = 0.4, v = V3(0, 3, 0), roz = 3, g = 14, bok = { 0.04, 0.14 }, zycie = { 6, 12 }, ziarno = 4 })
+local PYL2 = A.bryzg({ f0 = 6, ile = 16, p = C * V3(PG.X, 0.1, PG.Z), r = 0.4, v = V3(0, 3, 0), roz = 3, g = 14, bok = { 0.04, 0.14 }, zycie = { 6, 12 }, ziarno = 5 })
+local ISKRY = A.bryzg({ f0 = 10, ile = 46, p = C * V3(PG.X + 1.5, 3.4, PG.Z + 1.5), r = 0.7, v = V3(0, 5, 0), roz = 6.5, g = 5, bok = { 0.04, 0.15 }, barwy = { "FFE9A0", "FFC23C", "FFFFFF" }, zycie = { 9, 20 }, neon = true, ziarno = 6 })
+local STRZAL = A.nitka(18, "FFFFFF", 0.20, { nazwa = "Nic", gdzie = fx })
+---------------------------------------------------------------- chód z odcinka 1 (tamte klatki 0–8), potem staje w lekkim rozkroku
+local CHOD = {
+	{ 0, { bio = { 0, -0.10, 0, 2, 5, -4 }, Klatka = { -4, 4, 0 }, Glowa = { -6, 0, 3 }, NogaP1 = { 34, 0, 0 }, NogaP2 = { -16, 0, 0 }, StopaP = { -18, 0, 0 }, NogaL1 = { -26, 0, 0 }, NogaL2 = { -22, 0, 0 }, StopaL = { 40, 0, 0 }, SkrzL1 = { 20, 0, -14 }, SkrzP1 = { -26, 0, 14 }, SkrzL2 = { 16, 0, 0 }, SkrzP2 = { 20, 0, 0 } } },
+	{ 2, { bio = { 0.05, 0.02, 0, 3, 2, -6 }, Klatka = { 0, 0, 0 }, Glowa = { -2, 0, 4, 0, 0, -0.16 }, NogaP1 = { 8, 0, 0 }, StopaP = { -8, 0, 0 }, NogaL1 = { 26, 0, 0 }, NogaL2 = { -64, 0, 0 }, StopaL = { 20, 0, 0 }, SkrzL1 = { 6, 0, -14 }, SkrzP1 = { -6, 0, 14 }, SkrzL2 = { 16, 0, 0 }, SkrzP2 = { 20, 0, 0 } }, 0 },
+	{ 4, { bio = { 0.05, 0.06, 0, 5, -3, -6 }, Klatka = { 5, -4, 0 }, Glowa = { 2, 0, 4, 0, 0, -0.05 }, NogaP1 = { -8, 0, 0 }, StopaP = { 6, 0, 0 }, NogaL1 = { 58, 0, 0 }, NogaL2 = { -50, 0, 0 }, StopaL = { 20, 0, 0 }, SkrzL1 = { -14, 0, -16 }, SkrzP1 = { 16, 0, 16 }, SkrzL2 = { 20, 0, 0 }, SkrzP2 = { 26, 0, 0 } }, 0 },
+	{ 6, { bio = { 0, -0.12, 0, 2, -5, 4 }, Klatka = { -3, -4, 0 }, Glowa = { -6, 0, -2 }, NogaL1 = { 30, 0, 0 }, NogaL2 = { -14, 0, 0 }, StopaL = { -16, 0, 0 }, NogaP1 = { -24, 0, 0 }, NogaP2 = { -18, 0, 0 }, StopaP = { 34, 0, 0 }, SkrzL1 = { -20, 0, -14 }, SkrzP1 = { 20, 0, 14 }, SkrzL2 = { 20, 0, 0 }, SkrzP2 = { 20, 0, 0 } }, 0 },
+	{ 8, { bio = { 0, 0, 0, 2, 0, 2 }, Klatka = { 2, 4, 0 }, Glowa = { 0, 4, 0 }, NogaL1 = { 6, 0, -5 }, NogaP1 = { -4, 0, 6 }, SkrzL1 = { 24, 0, -34 }, SkrzP1 = { 0, 0, 12 }, SkrzL2 = { 30, 0, 0 }, SkrzP2 = { 20, 0, 0 } }, 0 },
+	{ 10, { bio = { 0, 0.03, 0, 5, 6, 0 }, Klatka = { 5, 6, 0 }, Glowa = { 3, 10, 4 }, NogaL1 = { 6, 0, -5 }, NogaP1 = { -4, 0, 6 }, SkrzL1 = { 66, 0, -40 }, SkrzP1 = { -6, 0, 14 }, SkrzL2 = { 34, 0, 0 }, SkrzP2 = { 24, 0, 0 } }, 1 }, -- notatnik się otwiera
+	{ 14, { bio = { 0, 0, 0, 3, 4, 0 }, Klatka = { 4, 4, 0 }, Glowa = { -2, 2, -5, 0, 0.02, 0.08 }, NogaL1 = { 6, 0, -5 }, NogaP1 = { -4, 0, 6 }, SkrzL1 = { 62, 0, -38 }, SkrzL2 = { 34, 0, 0 }, SkrzP1 = { 84, 0, 26 }, SkrzP2 = { 62, 0, 0 } }, 2 }, -- drugie skrzydło: uwaga
+	{ 19, { bio = { 0, -0.02, 0, 2, 3, 0 }, Klatka = { 3, 3, 0 }, Glowa = { 3, 0, -3, 0, 0, 0.12 }, NogaL1 = { 6, 0, -5 }, NogaP1 = { -4, 0, 6 }, SkrzL1 = { 62, 0, -38 }, SkrzL2 = { 34, 0, 0 }, SkrzP1 = { 76, 0, 20 }, SkrzP2 = { 74, 0, 0 } }, 2 },
+}
+local function dlonie(p, n, zg) p["Palce" .. n], p["Kciuk" .. n] = { -78 * zg, 0, 0 }, { -50 * zg, 0, 0 } end
+
+A.film(function(f, d)
+	local t = d / KL
+	S:swiatla(f, 0.55)
+	S:ustaw(t, 0.35, f)
+	-- ona: nachyla się nad nim z ciekawości, w 17 bierze zamach nitką, w 19 strzela; potem zakrywa uśmiech
+	g:ustaw(GCF, {})
+	local w = A.wachlarz(g, 1, { od = 34, co = 28, sx = 0.80, dl = 0.86, z = 0.8 })
+	for i, n in A.RECE do dlonie(w, n, 0.2 + 0.1 * sin(i * 2 + f * 0.25)) end
+	local ch = gladko(1, 9, f)
+	w.bio = { 0, -0.55 * ch, 0, -14 * ch, 0, 0 }
+	w.Glowa = { mix(4, -10, ch), -5, mix(0, 8, ch) }
+	if f >= 16 and f < 23 then
+		local s = if f < 19 then gladko(15, 18, f) else 0
+		w.rP2, w.dP2 = { mix(2.4, 3.0, s), mix(3.4, 6.2, s), mix(-3.6, 0.3, s), 1, 0.4, 0.4 }, { 0, mix(0.1, 1, s), mix(-1, 0.4, s), 0, -1, -0.2 }
+		dlonie(w, "P2", if f < 19 then 0.8 else 0.1)
+	end
+	local sm = gladko(25, 28, f)
+	if sm > 0 then
+		local r, dd = w.rP1, w.dP1
+		w.rP1 = { mix(r[1], 1.15, sm), mix(r[2], 4.0, sm), mix(r[3], -2.6, sm), 1, -0.6, 0 }
+		w.dP1 = { mix(dd[1], -0.80, sm), mix(dd[2], 0.55, sm), 0, 0.1, 0, -1 }
+	end
+	A.rece(g, GCF, w, { mina = if f >= 25 then "smiech" else "zwykla" })
+	K1:ustaw(M.kokony.goryl.zaczep, { 0, 5 * sin(f * 0.24 + 1) }, M.kokony.goryl.dl, { uklad = C, widac = { Kokarda = true }, mina = "szok", t = t })
+
+	-- gołąb
+	local z = if f < 6 then mix(-3.4, 0, (f // 2 * 2) / 6) else 0
+	local cf = C * CF(PG + V3(0, 0, z)) * OBR
+	local pz = A.dodaj(A.os(CHOD, d), { Dziob = { -26 * A.usta("g09", f), 0, 0 } })
+	if f == 19 then STRZAL:ustaw(function(s) return g:gdzie("DlonP2", V3(0, -1, 0)):Lerp(cf * V3(0, 3, 0.4), s) + Y * 1.6 * sin(pi * s) end) else STRZAL:schowaj() end
+	local mm = A.usta("kokon_golab", f)
+	if not K2:zip(f, 20, cf, ZAC, DL, { uklad = C, mina = "pewny", obr = 8 * mm * sin(f * 2.4), poza = { Dziob = { -8 - 24 * mm, 0, 0 } }, t = t, r = 1.2, husta = { 3.4, 26, 60 } }) then
+		if f < 20 then K2:schowaj() end
+		tr:ustaw(cf, pz, { mina = "pewny" })
+	end
+
+	-- notatnik: spod skrzydła przed pierś, w 10 otwarty; po zipie wisi, w 24 spada i zamyka się w locie
+	PYL:ustaw(f) PYL2:ustaw(f) ISKRY:ustaw(f) PLASK:ustaw(f)
+	local BOK, PRZ = V3(PG.X + 0.95, 2.1, PG.Z + z - 0.2), V3(PG.X + 1.62, 3.05, PG.Z + 1.5)
+	local bl = if f < 10 then 0 else 1.05 * sprez(udzial(9, 14, f), 1.5) * (1 - gladko(23, 27, f))
+	if f < 24 then
+		local q = gladko(5, 10, d)
+		local p = BOK:Lerp(PRZ, q) + V3(0, 0.05 * sin(f * 0.5) * q, 0)
+		N:ustaw(C * CF(p) * KAT(rad(mix(20, -8, q)), rad(mix(80, -12, q)), rad(mix(50, -5, q))), if f < 9 then 0 else 74 * sprez(udzial(8, 12, f), 1.5), KS)
+		BL(C * CF(p) * KAT(rad(-8), rad(-12), rad(-5)), if f < 10 then 0 else bl, KS, f)
+	elseif f < 28 then
+		local q = (f - 23) / 5
+		local od = CF(PRZ) * KAT(rad(-8), rad(-12), rad(-5))
+		local cel = C:Inverse() * LEZY
+		local r = od.Rotation:Lerp(cel.Rotation, gladko(0, 1, q)) * KAT(0, 0, rad(16 * sin(q * 9) * (1 - q))) -- trzepocze stronami
+		local cf2 = C * (CFrame.new(PRZ:Lerp(cel.Position, q) + V3(0, PRZ.Y * 0.9 * (q - q * q), 0)) * r)
+		N:ustaw(cf2, 74 - 22 * sin(pi * q), KS)
+		BL(cf2, bl, KS, f)
+	else
+		N:ustaw(LEZY * CF(0, 0, -0.10 * bije(f, 28, 2)), 76, KS)
+		BL(LEZY, 0, KS, f)
+	end
+	A.lampa(f, "notes", C * (PRZ + V3(-0.3, 0.2, 1.0)), "FFC850", 2.6 * bl, 9)
+
+	-- kamera: gołąb ok. 870 px, jej twarz nad nim; po zipie patrzy z góry: głowa w kokonie i notatnik, który ląduje pod nią, jeszcze nad opisem TikToka
+	local fov = 44
+	local og = 960 / math.tan(rad(fov / 2))
+	local q = gladko(22, 28, f)
+	local k = C * CF(mix(0.95, 1.5, q), mix(1.9, 2.8, q), PG.Z + mix(12.8, 11.6, q) - 0.4 * f / 35) * KAT(math.atan((mix(1290, 690, q) - 960) / og), 0, 0)
+	return A.trzes(k, f, { { 10, 0.04, 3 }, { 20, 0.14, 3 }, { 28, 0.06, 3 } }), fov
+end)

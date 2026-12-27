@@ -1,0 +1,135 @@
+-- WSZYSCY2 (1044–1092), błękitny dzień, jedno ujęcie: czysta radość jak zdjęcie grupowe. 0–4: notatnik rozkłada się do widza na środku kadru i wypluwa kartę strzału (karta to grafika, startuje z (500, 1180)), od odrzutu spada na śnieg (12).
+-- Z notatnika w rytm wyskakują zwierzaki z gry (4, 8, 12, 16) i chmura motyli, która układa się po obu stronach karty i tytułu. Za śnieżnym murkiem cała ekipa w podskokach, mały w koronie taty; za kartą Lady Eight: na początku widać jej twarz, potem chowa się za kartę i macha ośmioma rękami.
+-- W 36 wszyscy wyskakują i zawisają. Miejsca na grafikę: tytuł y 204–544, karta y 585–1080, „COMING SOON” 1286, „ON ROBLOX” 1374 (tam murek jest gładki).
+local FOV = 40
+local OG = 960 / math.tan(rad(FOV / 2))
+local HOR, OKO = 930, 6 -- horyzont na kadrze, wysokość kamery
+local OBR = KAT(0, pi, 0) -- układ liczony jest w głąb kadru (+Z), a kamera patrzy w −Z: w stronę +Z niebo ma szew
+local KAM = CF(0, OKO, 0) * KAT(math.atan((HOR - 960) / OG), 0, 0)
+local function wy(py, dal) return OKO - (py - HOR) * dal / OG end -- wysokość w świecie dla wiersza kadru
+local function na(px, dal, y, obr) return OBR * CF(-(px - 540) * dal / OG, y or 0, dal) * KAT(0, rad(obr or 0), 0) end
+A.slonce(0, V3(0.42, -0.52, -0.74))
+---------------------------------------------------------------- śnieg, wzgórza, murek
+A.klocek(V3(1600, 4, 900), "D3E2FC", { gdzie = tlo, nazwa = "Snieg", cf = CF(0, -2, -430) })
+do
+	local w = A.bryla()
+	for i = -40, 40 do
+		for r = 1, 2 do
+			local h = floor(((if r == 1 then 12 else 30) + 10 * sin(i * 0.29 * r + 2.6 * r) + 6 * sin(i * 0.73 + r) + 6 * los(i, 310 + r)) / 4) * 4
+			if h > 0 then w:skrzynia(V3(i * 9, h / 2, 190 + 90 * r), V3(9, h, 9), if r == 1 then "F4F8FF" else "E2ECFF", if r == 1 then "C2D3F7" else "B4C8F2", "B4C8F2") end
+		end
+	end
+	w:gotowe("Wzgorza", tlo, { cf = OBR })
+	w = A.bryla()
+	local WM = wy(1322, 25)
+	for i = -6, 6 do
+		w:skrzynia(V3(i * 2.4, (WM - 0.3) / 2, 25.8), V3(2.36, WM - 0.3, 1.6), if i % 2 == 0 then "5A48D8" else "5040C8", if i % 2 == 0 then "5A48D8" else "5040C8", "5040C8")
+		w:skrzynia(V3(i * 2.4, WM - 0.16, 25.7), V3(2.4, 0.42 + 0.12 * (i % 2), 1.9), "FFFFFF", "E4EDFF", "C2D3F7")
+	end
+	w:gotowe("Murek", tlo, { cf = OBR })
+end
+---------------------------------------------------------------- rzeczy i postacie
+local N, BL = A.notatnik({ strony = A.stronyMotyla }), A.blask()
+local MOT = A.motyle({ ile = 27, wielkosc = { 0.9, 1.7 }, ziarno = 9 })
+local MOZ = A.motyle({ ile = 6, wielkosc = { 0.8, 1.2 }, ziarno = 12, nazwa = "zlote", barwy = "zlote" })
+local KONF = A.snieg({ ile = 80, obszar = V3(16, 22, 16), wiatr = V3(1.5, -5, -1), bok = { 0.10, 0.24 } })
+for i, q in KONF.cz do
+	q.m.Color = HEX(({ "FF5C8A", "FFD23F", "5CC8FF", "8BE36B", "B58CFF", "FF9A4A", "FFFFFF" })[1 + i % 7])
+	q.m.Size = V3(q.m.Size.X * 1.5, q.m.Size.Y, 0.05)
+end
+local P = A.lalka("pajeczyca", { skala = 2.2 })
+local k = A.kotek({ nazwa = "kotek" })
+local p, m, T, tr, g = A.lalka("pisklak"), A.lalka("mama"), A.lalka("tata"), A.lalka("golab"), A.lalka("goryl")
+local KOR = A.lalka("korona", { nazwa = "korona" })
+local sz = A.szalik({ gdzie = p.z.dom, czlony = 4, dl = 0.24 })
+local PUPILE = { -- { zwierzak, wariant, skala, kolumna, odległość, klatka wyskoku, faza podskoków }
+	{ "aksolotl", nil, 0.74, 128, 21.0, 4, 0 }, { "jednorozec", "rainbow", 0.76, 956, 21.0, 8, 6 },
+	{ "kapibara", nil, 0.60, 196, 15.4, 12, 6 }, { "kaczka", nil, 0.92, 884, 15.4, 16, 0 },
+}
+for i, q in PUPILE do q.l = A.lalka(q[1], { wariant = q[2], nazwa = "pupil" .. i .. "_" .. q[1] }) end
+local DALEKO = CF(3000, 0, 3000)
+---------------------------------------------------------------- rytm
+local function podskok(d, h, faza) -- na uderzeniu na ziemi (przysiad), między uderzeniami w górze → studa, zgniecenie 0–1
+	local x = ((d + faza) % 12) / 12
+	return h * 4 * x * (1 - x), if x < 0.1 then 0.9 elseif x > 0.9 then 0.3 else 0
+end
+local function wyskok(d, h, faza, dol) -- od 36 wspólny skok: przysiad w 34, w 36 w górę, od 44 wisi
+	if d < 34 then return podskok(d, h * 0.5, faza) end
+	if d < 36 then return 0, 1 end
+	return h * (dol or 1) * wyjscie(udzial(34, 44, d), 2.6), 0
+end
+local function zg(z) return if z > 0.5 then { 1.09, 0.89 } elseif z > 0.1 then { 1.03, 0.97 } else nil end
+A.film(function(f, d)
+	local t = d / KL
+	KONF:ustaw(f, V3(0, 9, -22))
+	---------------------------------------------------------------- notatnik: 0–4 na środku, potem odrzut i spokojne kołysanie na śniegu
+	local otw = ({ [0] = 14, 44, 78, 98, 86 })[f] or 90
+	local x = wyjscie(udzial(4, 11, f), 2)
+	local py = mix(1180, 1612, x) - 70 * hop(f, 4, 9) + (if f > 11 then 6 * sin((f - 11) * 0.5) else 0)
+	local s = 1.35 * ((({ [0] = 0.80, 0.96, 1.14, 1.08 })[f]) or 1) * (1 + 0.05 * bije(f % 12, 0, 2.5) * (if f >= 12 then 1 else 0))
+	local NC = CF((mix(500, 540, x) - 540) * 19 / OG, wy(py, 19), -19) * KAT(rad(-14 * x), 0, rad(5 * (1 - x) - 2 * x + 2 * sin(f * 0.5) * x))
+	N:ustaw(NC, otw, s)
+	BL(NC * CF(0, 0.2, 0.08), if f < 1 then 0.4 elseif f < 5 then 1 else 0.62 + 0.18 * bije(f % 12, 0, 3), s * mix(1.25, 0.52, gladko(4, 9, f)), f) -- potem krótkie, żeby nie zasłaniały ekipy
+	---------------------------------------------------------------- motyle: z grzbietu notatnika łukiem na boki, potem krążą w dwóch kolumnach obok karty i tytułu
+	local function lot(q, e)
+		local f0 = 1 + 6 * q.d
+		if e < f0 then return nil end
+		local st = if q.i % 2 == 0 then 1 else -1
+		local dal = mix(20.5, 24, q.e)
+		local px, py2 = 540 + st * (mix(425, 560, q.b) + 26 * sin(e * 0.16 + 6.28 * q.c)) + (if st > 0 then -20 else 0), mix(300, 1000, (q.i // 2 * 0.382) % 1)
+		if q.i % 3 == 0 then px, py2 = 540 + st * (mix(40, 500, q.b) + 30 * sin(e * 0.13 + 6.28 * q.c)), mix(40, 165, q.c) end -- nad tytułem
+		local cel = na(px, dal, wy(py2 + 34 * sin(e * 0.21 + 6.28 * q.a), dal)).Position
+		local y = wyjscie(udzial(f0, f0 + 13, e), 2.2)
+		return (NC.Position + V3(0, 0.6, 0.4)):Lerp(cel, y) + V3(st * 1.6, 1.2, 1.5) * (4 * y * (1 - y)), mix(0.35, 1, y), nil, V3(0, 0.6, 0.8)
+	end
+	MOT:ustaw(f, lot)
+	MOZ:ustaw(f, lot)
+	---------------------------------------------------------------- zwierzaki z gry: łuk z notatnika na swoje miejsce, przysiad i podskoki w rytm
+	for i, q in PUPILE do
+		local z, b = q.l.z, q[6]
+		local cel = na(q[4], q[5], 0).Position
+		if d < b then z:ustaw(DALEKO, { t = t }) continue end
+		local y = min(1, (f - b) / 9)
+		local kier = math.atan2(cel.X, cel.Z) -- buzią do kamery
+		if y < 1 then
+			z:rozmiar(q[3] * mix(0.45, 1.08, min(1, y * 1.6)))
+			local c = (NC.Position + V3(0, 0, 0.6)):Lerp(cel, y) + Y * (3.4 * 4 * y * (1 - y))
+			z:ustaw(CF(c) * KAT(0, kier, 0) * KAT(rad(26 * (1 - y) - 8), 0, rad((if q[4] < 540 then 16 else -16) * (1 - y))), { t = f / KL, radosc = 1, skok = 0.02 })
+		else
+			z:rozmiar(q[3])
+			local sk, zn = wyskok(d, 1.1, q[7])
+			if f - b < 11 then sk, zn = 0, 1 end
+			z:ustaw(CF(cel) * KAT(0, kier + 0.10 * sin(d * 0.52 + i), 0), { t = t, radosc = 1, skok = max(0.02, sk), zgniot = zn })
+		end
+	end
+	---------------------------------------------------------------- ekipa za murkiem
+	local kol = sin(d * 2 * pi / 24)
+	local a1, z1 = wyskok(d, 0.62, 0, 0.45) -- na końcu niżej: twarze zostają pod kartą
+	local a2, z2 = wyskok(d, 0.62, 6, 0.45)
+	local gr = if d >= 36 then 1 else 0
+	local mach = 26 * sin(d * 1.3)
+	k:poza(na(128, 28, wy(1092, 28) - 4.6 + a1, -8), A.pelna({ bio = { 0, -0.22 * z1, 0 }, glowa = { 2, 0, 5 * kol }, reP = { 158, 26, 16 }, reL = { 158, 26, 16 }, ogon = { 16, 20 * kol } }), { t = t, wiatr = V3(20, 5, 0), oczy = "smiech", mina = if d % 24 < 12 then "miau" else nil })
+	m:ustaw(na(326, 28, wy(1106, 28) - 3.76 + a2, -4), { bio = { 0, 0, 0, 0, 0, 5 * kol }, Glowa = { 8, 0, -5 * kol }, SkrzL1 = { 20, 0, -88 - 0.7 * mach }, SkrzP1 = { 20, 0, 88 + 0.7 * mach } }, { mina = "radosc", zgniot = zg(z2) })
+	p:ustaw(na(506, 27.4, wy(1134, 27.4) - 2.3 + 1.2 * a1, 0), { bio = { 0, 0, 0, 0, 0, -6 * kol }, Glowa = { 8, 0, 5 * kol }, SkrzL1 = { 10, 0, -84 - mach }, SkrzP1 = { 10, 0, 84 + mach } }, { mina = "radosc", zgniot = zg(z1) })
+	sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), V3(-10, 3, -4), t)
+	KOR:ustaw(p:kosc("Glowa") * CF(0, 0.74 + (if z1 > 0.5 then -0.10 elseif a1 > 0.2 and d < 36 then 0.10 else 0), 0) * KAT(rad(12), rad(8), rad(-9 + 4 * kol)), {}, { skala = 1.34 })
+	T:ustaw(na(690, 28, wy(1100, 28) - 4.3 + 0.8 * a2, 5), { bio = { 0, 0, 0, 0, 0, -3 * kol }, Glowa = { 6, 6, 4 * kol }, SkrzL1 = { 10, 0, -70 - 0.5 * mach }, SkrzP1 = { 10, 0, 70 + 0.5 * mach }, Peleryna1 = { -10, 0, 0 } }, { mina = "radosc", zgniot = zg(z2), widac = { Korona = false } })
+	local ag = if d < 36 then 0 else a1 -- gołąb stoi z kamienną twarzą, dopiero na końcu nie wytrzymuje
+	tr:ustaw(na(848, 27.2, wy(1128, 27.2) - 3.4 + ag, 6), { Klatka = { 6, 0, 0 }, Glowa = { if d % 12 < 4 then -7 else 4, 6, 0 }, SkrzL1 = { 34, 0, if gr == 0 then 6 else -80 }, SkrzP1 = { 34, 0, if gr == 0 then -6 else 80 } }, { mina = if gr == 0 then "pewny" else "oczko" })
+	A.kolos(g, na(986, 31, wy(1030, 31) - 7.5 + 1.2 * a1, 10), { bio = { 0, 0, 0, 0, 0, 5 * kol }, Klatka = { 5, 0, 0 }, Glowa = { 6, 0, 6 * kol }, Kokarda = { 0, 0, -6 * kol }, rL = { -3.0, 8.6 + 0.4 * sin(d * 1.3), -0.4, -1, 0, 0 }, rP = { 2.6, 5.0, -1.4, 1, -0.4, 0 }, dL = { 0, 0, 8 } }, { mina = "smiech", zgniot = zg(z1) })
+	---------------------------------------------------------------- Lady Eight za kartą: twarz widać tylko przez pierwsze klatki, potem osiem machających rąk po bokach
+	local dol = 5.6 * wyjscie(udzial(4, 11, f), 2) -- zjeżdża za kartę, żeby kokarda nie wchodziła pod tytuł; dłonie zostają na miejscu
+	local ps = { bio = { 0, 0.10 * a2, 0, 0, 0, 3 * kol }, Glowa = { 2, 0, -5 * kol }, Szczeka = { -16, 0, 0 } }
+	for n = 1, 4 do
+		for _, b in { -1, 1 } do
+			local nn = (if b < 0 then "L" else "P") .. n
+			local fa = d * 0.9 + 1.3 * n + (if b < 0 then 0 else 1.6)
+			ps["r" .. nn] = { b * (2.95 + 0.14 * sin(fa)), 6.9 - 0.86 * n + 0.10 * cos(fa) + dol / 2.2, -1.2, b * 0.3, -1, 0.2 }
+			ps["d" .. nn] = { b * (0.25 + 0.38 * sin(fa)), 1, -0.1, 0, 0.1, -1 }
+			A.palce(ps, nn, 0.10 + 0.12 * sin(fa))
+		end
+	end
+	A.rece(P, na(540, 36, -4 - dol + 0.4 * a2, 0), ps, { mina = "zachwyt", widac = A.widac(P, "Sweter") })
+	local fov = FOV - 0.7 * bije(f, 12, 3) - 0.7 * bije(f, 24, 3) - 1.2 * bije(f, 36, 4)
+	return A.trzes(KAM, f, { { 2, 0.10, 3 }, { 12, 0.06, 3 }, { 24, 0.06, 3 }, { 36, 0.12, 5 } }), fov
+end)

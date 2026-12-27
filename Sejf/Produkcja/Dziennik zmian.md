@@ -6,6 +6,36 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-27 · Claude Code u Pawła (film anime, odcinek 2: One tiny flap)
+Z polecenia [[Polecenie Pawła – film anime, odcinek 2 27.12.2026]].
+- **Film:** 40 s, pion 1080 × 1920, japońskie głosy, angielskie napisy, w `robocze/film_anime2/` (poza gitem). `film_anime2_tiktok.mp4` jest do wrzucenia, `film_anime2_telefon.mp4` do oglądania w VS Code, `film_anime2_wyslij.mp4` do wysłania na telefon, `okladka.jpg` to okładka. Scenariusz co do klatki: `swiat/film_anime/odc2/SCENARIUSZ.md`, skrót w [[Film anime na TikToka]].
+- **Co widać:** pingwin wcale nie był sam, bo idzie z nim cała ekipa po tatę. Broni go Lady Eight, pajęczyca z ośmioma rękawicami. Pingwin ma dalej siłę 2, ale jedno machnięcie motylka uruchamia lawinę zdarzeń i siła podwaja się do 8 388 608. Gol naszym nowym strzałem Butterfly Effect. Koniec zaprasza na turniej i pyta widza, kogo jeszcze zabrać.
+- **Nowe postacie tylko do filmu:** Lady Eight i tata z koroną. W grze ich jeszcze nie ma.
+- **Poprawione przygaszanie błysków** (`swiat/film_promo/blyski.py`, `swiat/film_anime/zloz.py`): używa teraz także progu kontroli i mierzy drugi raz po poprawce. Wcześniej zostawiło w jednym miejscu 3,5 błysku na sekundę.
+- **Sprawdzone:** 1200 klatek bez dziur, najwyżej 3 błyski na sekundę (nasz pomiar, nie oficjalny test), głośność −12,1 LUFS, koniec przechodzi w początek.
+- **Koszt:** 0 zł i 0 kredytów Higgsfield.
+- **Nie sprawdzone:** dźwięk i japońska wymowa uchem człowieka. Wrzucenie na TikToka wymaga zgody Pawła.
+
+## 2026-12-27 · Claude Code u Pawła (nowy strzał: Butterfly Effect)
+Z polecenia [[Polecenie Pawła – strzał Butterfly Effect 27.12.2026]].
+- **Butterfly Effect** (PRIMAL, moc 131K, szczęście ×45, notatnik Molten 0,75%, znaki 胡蝶乱舞): maleńki złoty motylek siada na piłce i macha raz, z tego rodzi się rój, a z roju olbrzym, którego skrzydła są pyskiem kota. W połowie siłowania olbrzym gaśnie, robi się cicho, motylek macha drugi raz i olbrzym wraca. Gol: klaśnięcie skrzydłami. Obrona: olbrzym opada jak liście, a motylek siada bramkarzowi na nosie. Ma osobny strój kotka i dźwięki. 31. strzał w grze ([[Notatniki i skille]]).
+- **Bez Higgsfielda** (decyzja C-23): baner, ikona i animacja zdobywania zrobione w Blenderze i kodzie. Okrzyk liczony na tym komputerze, dźwięki ze wzorów i ze starych nagrań. Koszt: 0 kredytów.
+- **Napisy bez tła** na banerze. Obwódka nazwy i liczby „1 IN N” ma teraz na wszystkich kartach ciemniejszy odcień banera zamiast fioletu, bo fiolet wyglądał jak podkładka.
+- **Własne tempo strzału:** `WOLNO` w `StylAtaku.luau` zwalnia wybrany kawałek siłowania tylko w tym strzale. Bez tego drugie machnięcie trwało w grze jedną klatkę.
+- **Panel ADMIN** mieści 31 strzałów (mniejsze kafelki). Dane skrzydeł skrócone z 284 do 173 tys. znaków, bo Roblox nie przyjmuje skryptów od 200 tys.
+- **Zasoby:** atlas ekranu 135299735627147, baner 114862919757263, czwarte nagranie dźwięku 72203865550822.
+- **Sprawdzone:** pełne `sprawdz.py --testy` (57 części) bez błędów, osobno TAP tego strzału ze wszystkimi 11 obronami. W Studio obejrzane gol, obrona i zdobywanie z notatnika: równe 60 klatek na sekundę na tym komputerze, nagranie się wczytuje, konsola bez błędów.
+- **Nie sprawdzone:** prawdziwy telefon i dźwięk uchem człowieka.
+
+## 2026-12-27 · Claude Code u Pawła (film w stylu anime na TikToka)
+Z polecenia [[Polecenie Pawła – film anime na TikToka 27.12.2026]].
+- **Trendy z grudnia 2026** sprawdzone w kilkunastu źródłach; wybrane sześć i to, czego nie używamy, w notatce [[Film anime na TikToka]].
+- **Film „Where the penguin was going”:** 40 s, pion 1080 × 1920, japońskie głosy, angielskie napisy, w `robocze/film_anime/` (poza gitem). `film_anime_tiktok.mp4` jest do wrzucenia, `film_anime_telefon.mp4` do wysłania i oglądania w VS Code, `okladka.jpg` to okładka.
+- **Co widać:** pingwin z memu nie zgubił się, tylko szedł po mamę, którą porwał goryl-bramkarz. Pomaga mu nasz kotek: trening od 100 do 999, gołąb-trener, notatnik z Galaxy Yarn, wielki strzał i gol za 1001, bo pingwin dokłada swoje 2. Koniec urywa się na pytaniu o tatę i przechodzi w pierwszą klatkę.
+- **Nowe postacie tylko do filmu:** pisklak pingwina, mama, goryl i gołąb-trener, z klocków, w `swiat/film_anime/obsada/`. W grze ich jeszcze nie ma.
+- **Sprawdzone:** 1200 klatek bez dziur, najwyżej 3 błyski na sekundę (nasz pomiar, nie oficjalny test), głośność −12,1 LUFS, koniec przechodzi w początek.
+- **Nie sprawdzone:** dźwięk i japońska wymowa uchem człowieka. Wrzucenie na TikToka wymaga zgody Pawła.
+
 ## 2026-12-27 · Claude Code u Pawła (film promocyjny od nowa, pełna jakość)
 Z poleceń [[Polecenie Pawła – nazwa A, nowy film i ekran ładowania 27.12.2026]] i [[Polecenie Pawła – bonus, karty, INDEX i TAP 27.12.2026]].
 - **Dwa filmy po 35 s z dźwiękiem:** pion 1080 × 1920 i poziom 1920 × 1080, w `robocze/film_promo/` (poza gitem). `zapowiedz2_pion.mp4` i `zapowiedz2_poziom.mp4` są do wrzucenia, `…_podglad.mp4` do oglądania w VS Code, `…_telefon.mp4` to lżejsze kopie do wysłania. Okładki: `okladka2.jpg`, `okladka2_poziom.jpg`.

@@ -1,0 +1,421 @@
+-- TATA (1128–1200): po fajerwerkach cisza. Pingwin ma mamę, ale obok niej jest puste miejsce: „…PAPA WA?”. Na drugiej górze, w mroku, w kapsule błyska złota korona i otwierają się czerwone oczy.
+-- Ostatnie klatki (od 54 = film 1182) to kadr z `pustkowie`: film się zapętla. Wspólna scenografia, pingwin, wiatr i kamera stoją między znacznikami, identycznie jak w pustkowie.luau.txt:
+-- zmieniasz tam, przenieś tutaj (blok w całości). Klatka wspólna p = f − 72.
+--[[ POCZĄTEK WSPÓLNEGO Z tata.luau.txt ]]
+local PU = {}
+do
+	local SZCZYT = V3(24, 0, -900) -- podstawa góry pod szczytem
+	local WYS = 170 -- na tej wysokości stoi stadion
+	PU.stadion = SZCZYT + Y * WYS
+	-- GÓRA: { x, z, wysokość, promień, kąty grani w stopniach (0 = w prawo, 90 = do nas) … }; między graniami zbocze jest cofnięte, więc od szczytu biegną ostre krawędzie
+	local function pasmo(o)
+		local b, k, ks = A.bryla(), o.k, o.ks
+		local n1, n2, m1, m2 = floor(o.x0 / k), math.ceil(o.x1 / k), floor(o.z0 / k), math.ceil(o.z1 / k)
+		local C1, C2, C3, C4, MG = HEX(o.barwy[1]), HEX(o.barwy[2]), HEX(o.barwy[3]), HEX(o.barwy[4]), HEX(o.mgla)
+		local zi = o.z
+		local function szum(x, z) return 0.5 * sin(x * 0.041 + 1.3 * zi) * cos(z * 0.037 - zi) + 0.32 * sin(x * 0.093 + z * 0.071 + zi) + 0.24 * sin(x * 0.21 - z * 0.19 + 2 * zi) end
+		local function wys(x, z)
+			local h, zeb = 0, 0
+			for nr, g in o.szczyty do
+				local dx, dz = x - g[1], z - g[2]
+				local d = sqrt(dx * dx + dz * dz)
+				local r0 = g.plasko or 0
+				if d < r0 then return g[3], -9 end
+				local a = math.deg(math.atan2(dz, dx)) + 9 * sin(d * 0.030 + nr + zi) -- granie lekko się wiją
+				local bl, dr = 999, 999 -- odległość kątowa do najbliższej i drugiej grani
+				for q = 5, #g do
+					local e = abs((a - g[q] + 180) % 360 - 180)
+					if e < bl then bl, dr = e, bl elseif e < dr then dr = e end
+				end
+				local tri = clamp(2 * bl / max(1, bl + dr), 0, 1) -- 0 na grani, 1 w środku zbocza
+				local q = (d - r0) * (1 + 0.62 * tri ^ 0.8) / (g[4] - r0)
+				local hh = if q >= 1 then 0 else g[3] * (1 - q ^ 0.80)
+				if hh > h then
+					h = hh
+					zeb = sin(rad(a) * 13 + 0.022 * d + zi) + 0.8 * sin(rad(a) * 21 - 0.017 * d + 2 * nr) + 0.7 * szum(x * 1.7, z * 1.7) + 0.9 * (1 - tri) - 0.35 -- żebra skał biegną od szczytu w dół
+				end
+			end
+			h += (o.szum * szum(x, z) + 0.45 * o.szum * sin(x * 0.37 + z * 0.29)) * clamp(h / 24, 0, 1) * clamp((o.do_ * 1.35 - h) / 30, 0.15, 1)
+			return max(0, floor(h / ks + 0.5) * ks), zeb
+		end
+		local T, ZE = {}, {}
+		for i = n1 - 1, n2 + 1 do
+			T[i], ZE[i] = {}, {}
+			for j = m1 - 1, m2 + 1 do
+				if i < n1 or i > n2 or j < m1 or j > m2 then T[i][j], ZE[i][j] = 0, 0 else T[i][j], ZE[i][j] = wys(i * k, j * k) end
+			end
+		end
+		local function ton(c, h) return c:Lerp(MG, o.ile * (1 - clamp(h / o.do_, 0, 1)) ^ 1.5) end -- u stóp góry mgła
+		for i = n1, n2 do
+			for j = m1, m2 do
+				local h = T[i][j]
+				if h <= 0 then continue end
+				local x, z, q = i * k, j * k, k / 2
+				b:czw(V3(x - q, h, z + q), V3(x + q, h, z + q), V3(x + q, h, z - q), V3(x - q, h, z - q), ton(C1, h))
+				for m, s in { { 0, 1 }, { 1, 0 }, { -1, 0 } } do -- przód i boki; tyłu nikt nie zobaczy
+					local d = T[i + s[1]][j + s[2]]
+					if d >= h then continue end
+					local p1 = if m == 1 then V3(-q, 0, q) elseif m == 2 then V3(q, 0, q) else V3(-q, 0, -q)
+					local p2 = if m == 1 then V3(q, 0, q) elseif m == 2 then V3(q, 0, -q) else V3(-q, 0, q)
+					local g, nr = h, 0
+					while g > d + 0.01 do
+						local w = max(d, g - ks)
+						local skala = ZE[i][j] > (if nr == 0 then 1.15 else 0.35) - 0.5 * clamp(g / o.do_, 0, 1) or nr >= 4
+						local kol = if not skala then (if nr == 0 then C1 else C2) elseif (i * 3 + j + nr) % 4 == 0 then C4 else C3
+						b:czw(V3(x, w, z) + p1, V3(x, w, z) + p2, V3(x, g, z) + p2, V3(x, g, z) + p1, ton(kol, (w + g) / 2))
+						g, nr = w, nr + 1
+					end
+				end
+			end
+		end
+		b:gotowe(o.nazwa, tlo, { cf = CF(o.srodek) })
+	end
+	pasmo({ nazwa = "Gora", srodek = SZCZYT, k = 5, ks = 4, z = 3, x0 = -320, x1 = 300, z0 = -40, z1 = 250, szum = 6, do_ = 130, ile = 0.55, mgla = "DCE4FA",
+		barwy = { "FAFCFF", "D3E0FA", "7587C2", "56669F" }, szczyty = {
+			{ 0, 0, WYS, 262, -8, 38, 72, 112, 150, 187, 270, plasko = 17 },
+			{ -128, 26, 98, 150, 5, 62, 118, 172, 270 }, { -232, 60, 66, 130, 20, 84, 150, 270 },
+			{ 118, 34, 84, 128, 0, 66, 122, 180, 270 }, { 226, 44, 74, 140, 24, 92, 160, 270 }, { -46, 118, 52, 90, 40, 96, 150, 270 }, { 62, 128, 40, 80, 30, 88, 160, 270 } } })
+	for i, q in { { "Gora2", V3(-350, 0, -1280), 7, { { 0, 0, 150, 260, 0, 60, 110, 180, 270 }, { 150, 10, 104, 180, 10, 80, 170, 270 }, { -150, 20, 100, 190, 0, 70, 130, 180, 270 } } },
+		{ "Gora3", V3(420, 0, -1300), 11, { { 0, 0, 158, 250, 0, 72, 120, 180, 270 }, { -160, 10, 112, 190, 0, 84, 140, 184, 270 }, { 170, 20, 96, 190, 0, 90, 180, 270 } } } } do
+		pasmo({ nazwa = q[1], srodek = q[2], k = 9, ks = 7, z = q[3], x0 = -320, x1 = 320, z0 = -36, z1 = 130, szum = 8, do_ = 150, ile = 0.66, mgla = "D3DCF8", barwy = { "E8EFFF", "C6D4F6", "93A3D6", "7F90C8" }, szczyty = q[4] })
+	end
+
+	-- STADION na szczycie: misa z klocków, ciepłe światło w środku, cztery maszty; w środku na słupie kapsuła ze złotą koroną (zobaczy ją ten, kto obejrzy film drugi raz)
+	local w = A.bryla()
+	for i = 0, 23 do
+		local a = i / 24 * 6.2832
+		local c, s = cos(a), sin(a)
+		for p = 0, 2 do w:skrzynia(V3((15.2 + 1.5 * p) * c, 1.6 + 2.2 * p, (12.2 + 1.5 * p) * s), V3(4.6, 2.3 + (i % 2) * 0.1, 4.6), if p == 2 then "F4F8FF" else "8E9CD0", if (i + p) % 2 == 0 then "46539A" else "39448A") end
+	end
+	w:skrzynia(V3(0, 0.5, 0), V3(27, 1, 22), "FFE7A6", "FFD67A")
+	w:gotowe("Stadion", tlo, { cf = CF(PU.stadion) })
+	for i = 0, 15 do -- okna w koronie
+		local a = (i + 0.5) / 16 * 6.2832
+		A.klocek(V3(3.4, 1.5, 0.5), "FFDf8A", { gdzie = tlo, nazwa = "Okno", neon = true, cf = CF(PU.stadion + V3(20.8 * cos(a), 5.6, 17.8 * sin(a))) * KAT(0, pi / 2 - a, 0) })
+	end
+	for i, m in { { -19, -11 }, { 19, -11 }, { -21, 9 }, { 21, 9 } } do
+		local p = PU.stadion + V3(m[1], 0, m[2])
+		A.klocek(V3(1.3, 21, 1.3), "2E3672", { gdzie = tlo, nazwa = "Maszt", cf = CF(p + Y * 10.5) })
+		A.klocek(V3(7.4, 4.8, 1.2), "2E3672", { gdzie = tlo, nazwa = "Maszt", cf = CF(p + Y * 22) * KAT(rad(-12), 0, 0) })
+		for x = -1, 1 do for y = 0, 1 do A.klocek(V3(1.9, 1.7, 0.5), "FFF3CC", { gdzie = tlo, nazwa = "Reflektor", neon = true, cf = CF(p + Y * 22) * KAT(rad(-12), 0, 0) * CF(2.35 * x, -1.05 + 2.1 * y, 0.75) }) end end
+	end
+	w = A.bryla()
+	for p = 0, 3 do w:skrzynia(V3(0, 1.5 + 2 * p, 0), V3(9 - 1.3 * p, 2.1, 9 - 1.3 * p), "C9D4F4", if p % 2 == 0 then "5563A8" else "46539A") end
+	w:gotowe("Slup", tlo, { cf = CF(PU.stadion + V3(0, 0, 2)) })
+	PU.kapsula = A.lalka("kapsula", { skala = 2, nazwa = "kapsula_taty", bez = { Lancuch = true } })
+	PU.tata = A.lalka("pingwin", { skala = 2.1, nazwa = "tata" })
+	PU.mk = CF(PU.stadion + V3(0, 9.4, 2)) * KAT(0, pi, 0)
+
+	-- ŚNIEG: płyta aż po horyzont i niskie wydmy z warstw; ścieżka pingwina zostaje płaska
+	A.klocek(V3(2600, 4, 1500), "EDF3FF", { gdzie = tlo, nazwa = "Snieg", cf = CF(0, -2, -650) })
+	function PU.sciezka(z) return if z <= 0 then 0 else 4.6 * sin(z * 0.115) * (1 - math.exp(-z / 9)) end -- droga pingwina: lekkie S, od zera idzie prosto na górę
+	local function wydma(x, z)
+		local h = 0.34 * sin(x * 0.055 + 1.1 * sin(z * 0.09) + 0.6) * sin(z * 0.30 + 0.9 * sin(x * 0.045)) + 0.16 * sin(x * 0.12 - z * 0.21 + 2) - 0.10
+		return if h * clamp((abs(x - PU.sciezka(z)) - 3) / 6, 0, 1) > 0.10 then (if h > 0.27 then 0.26 else 0.13) else 0 -- daleko od śladów, najwyżej dwa stopnie
+	end
+	w = A.bryla()
+	local S1, S2 = HEX("F6FAFF"), HEX("CBD9F8")
+	for i = -26, 26 do
+		for j = -90, 34 do
+			local kx = 2
+			local h = wydma(i * kx, j)
+			if h <= 0 then continue end
+			local x, z, q = i * kx, j, 0.5
+			w:czw(V3(x - 1, h, z + q), V3(x + 1, h, z + q), V3(x + 1, h, z - q), V3(x - 1, h, z - q), S1)
+			for _, s in { { 0, 1 }, { 1, 0 }, { -1, 0 } } do
+				local d = wydma((i + s[1]) * kx, j + s[2])
+				if d < h then
+					local p1 = if s[2] == 1 then V3(-1, 0, q) elseif s[1] == 1 then V3(1, 0, q) else V3(-1, 0, -q)
+					local p2 = if s[2] == 1 then V3(1, 0, q) elseif s[1] == 1 then V3(1, 0, -q) else V3(-1, 0, q)
+					w:czw(V3(x, d, z) + p1, V3(x, d, z) + p2, V3(x, h, z) + p2, V3(x, h, z) + p1, S2)
+				end
+			end
+		end
+	end
+	w:gotowe("Wydmy", tlo)
+
+	-- CHMURY: pas u stóp góry i kilka na zboczu; każda to klocki w kształcie kopuły na płaskim spodzie
+	w = A.bryla()
+	local function chmura(x, y, z, dl, wy, k)
+		local n = math.ceil(dl / k)
+		local gr = {}
+		for q = 1, 4 do gr[q] = { (los(x + q, 61) - 0.5) * 1.5, 0.35 + 0.5 * los(x + q, 62), 0.45 + 0.55 * los(x + q, 63) } end
+		local function g(i) -- wysokość kolumny 0–1
+			local u, h = i / n * 2, 0
+			for _, e in gr do h = max(h, e[3] * sqrt(max(0, 1 - ((u - e[1]) / e[2]) ^ 2))) end
+			return h * sqrt(max(0, 1 - u * u))
+		end
+		for i = -floor(n / 2), floor(n / 2) do
+			local h = floor(g(i) * wy / k + 0.6) * k
+			if h > 0 then w:skrzynia(V3(x + i * k, y + h / 2, z), V3(k, h, k * 2.2), "FFFFFF", "EEF3FF", "C9D6F6") end
+		end
+	end
+	for i = 1, 15 do chmura(mix(-300, 330, (i - 0.5 + 0.7 * (los(i, 66) - 0.5)) / 15), mix(-4, 2, los(i, 67)), mix(-600, -650, los(i, 68)), mix(60, 120, los(i, 69)), mix(12, 26, los(i, 70)), 5) end
+	for _, q in { { -150, 58, -700, 96, 20 }, { -205, 70, -720, 60, 16 }, { 172, 66, -700, 110, 22 }, { 236, 80, -730, 60, 14 }, { -20, 30, -652, 70, 14 } } do chmura(q[1], q[2], q[3], q[4], q[5], 5) end
+	w:gotowe("Chmury", tlo)
+
+	-- PINGWIN: krok co 6 klatek (0, 6, 12 …), trzy pozy na krok; stopa, na której stoi, nie ślizga się po śniegu
+	local KROK = 0.60 -- studa
+	local V = KROK / 6
+	PU.p = A.lalka("pisklak")
+	PU.sz = A.szalik({ gdzie = PU.p.z.dom })
+	local function slad(b, x, z, kr_) -- trzy palce i pięta
+		local cf = CF(x, 0.012, z) * KAT(0, rad(kr_), 0)
+		local function pl(x0, x1, z0, z1, kol) b:czw(cf * V3(x0, 0, z1), cf * V3(x1, 0, z1), cf * V3(x1, 0, z0), cf * V3(x0, 0, z0), kol) end
+		pl(-0.15, 0.15, -0.10, 0.20, "93ABE6")
+		for i = -1, 1 do pl(i * 0.155 - 0.065, i * 0.155 + 0.065, -0.32 + 0.05 * abs(i), -0.08, "93ABE6") end
+	end
+	local function krokX(n) return if n % 2 == 0 then -0.25 else 0.25 end -- parzysty krok: lewa stopa
+	local function krokZ(n) return -V * 6 * n - KROK / 2 end
+	w = A.bryla()
+	for n = -70, -4 do
+		local z = krokZ(n)
+		local d = (PU.sciezka(z + 0.1) - PU.sciezka(z - 0.1)) / 0.2
+		slad(w, PU.sciezka(z) + krokX(n) + 0.05 * (los(n, 51) - 0.5), z, math.deg(math.atan(d)) + (if n % 2 == 0 then 9 else -9))
+	end
+	w:gotowe("Slady", tlo)
+	PU.nowe = {}
+	for n = -3, 9 do
+		w = A.bryla()
+		slad(w, 0, 0, if n % 2 == 0 then 9 else -9)
+		PU.nowe[n] = w:gotowe("Slad", tlo, { cf = CF(krokX(n), 0, krokZ(n)) })[1]
+	end
+	local START = -12 -- w tej klatce rusza z miejsca (widać to w `tata`)
+	local function stopa(d, n0) -- n0: 0 lewa, 1 prawa → z względem ciała, uniesienie, palce
+		local t = (d / 6 - n0) % 2 -- 0–1 stoi, 1–2 w powietrzu
+		if t < 1 then return mix(-KROK / 2, KROK / 2, t), 0, if t < 0.1 then 16 else -10 * t end
+		t -= 1
+		return mix(KROK / 2, -KROK / 2, t), 0.20 * sin(pi * min(1, t * 1.15)), mix(-34, 24, t)
+	end
+	-- p: klatka wspólna (ujemna w `tata`)
+	function PU.pingwin(p)
+		local d = p // 2 * 2
+		local s = max(d, START)
+		local n, x = s // 6, (s % 6) / 6
+		local bok = if n % 2 == 0 then -1 else 1 -- na której nodze stoi
+		local prz = bok * (if x < 0.1 then 0.25 elseif x < 0.5 then 1 else 0.72) -- przechyla się nad stojącą nogą
+		local gora = if x < 0.1 then -0.05 elseif x < 0.5 then 0.05 else 0.03
+		local zL, yL, aL = stopa(s, 0)
+		local zP, yP, aP = stopa(s, 1)
+		if d <= START then prz, gora, zL, yL, aL, zP, yP, aP = 0, 0, 0, 0, 0, 0, 0, 0 end
+		local t = d / KL
+		PU.p:ustaw(CF(0, 0, -V * s), {
+			bio = { 0.07 * bok * abs(prz), gora, 0, -5, -7 * bok * (1 - 2 * x), -13 * prz },
+			Glowa = { 9, 5 * bok * (1 - 2 * x), 8 * prz },
+			SkrzL1 = { 6 * prz, 0, -20 - 13 * prz }, SkrzP1 = { -6 * prz, 0, 20 - 13 * prz },
+			SkrzL2 = { 0, 0, -8 + 6 * prz }, SkrzP2 = { 0, 0, 8 + 6 * prz },
+			NogaL = { aL, 0, 13 * prz, 0, yL, zL }, NogaP = { aP, 0, 13 * prz, 0, yP, zP },
+			Ogon = { 8 * abs(prz), 16 * prz, 0 }, Czub = { -14 + 9 * sin(t * 21), 0, -10 + 12 * sin(t * 17 + 1) },
+		}, { mina = "zaciecie", zgniot = if x < 0.1 and d > START then { 1.05, 0.95 } else nil })
+		PU.sz:ustaw(PU.p:kosc("Glowa") * CF(0, -0.05, 0.5), V3(-15, 0.6, 3), t)
+		for q, m in PU.nowe do m.Transparency = if p >= 6 * q then 0 else 1 end
+	end
+
+	-- WIATR: płatki w powietrzu i smugi śniegu tuż nad ziemią (z prawej na lewo)
+	PU.S = A.snieg({ ile = 150, obszar = V3(46, 30, 60), wiatr = V3(-20, -4, 5), bok = { 0.05, 0.15 } })
+	PU.B = A.snieg({ ile = 16, obszar = V3(9, 13, 9), wiatr = V3(-26, -5, 4), bok = { 0.05, 0.11 } }) -- blisko obiektywu
+	local smugi = {}
+	for i = 1, 70 do
+		smugi[i] = { m = A.klocek(V3(1, 0.04, 0.04), "FFFFFF", { nazwa = "Smuga" }), x = los(i, 71), z = mix(24, -70, los(i, 72) ^ 1.2), y = 0.06 + 0.55 * los(i, 73) ^ 3, v = mix(15, 27, los(i, 74)), dl = mix(0.7, 2.6, los(i, 75)), f = 6.28 * los(i, 76) }
+	end
+	function PU.wiatr(p)
+		local t = p / KL
+		PU.S:ustaw(p, V3(0, 13, 12))
+		PU.B:ustaw(p, V3(0, 6.5, 36))
+		for _, q in smugi do
+			local x = (q.x - q.v * t / 64) % 1
+			local g = sin(pi * x) ^ 0.6 -- pojawia się i znika przez grubość
+			q.m.Size = V3(q.dl * g, 0.045 * g, 0.05 * g)
+			q.m.CFrame = CF((x - 0.5) * 64, q.y + 0.10 * sin(x * 21 + q.f), q.z + 0.6 * sin(x * 9 + q.f)) * KAT(0, 0.10 * sin(x * 9 + q.f), 0.05 * cos(x * 21 + q.f))
+		end
+	end
+	-- KAMERA: powolny najazd, w każdej klatce tyle samo, żeby pętla nie miała szwu
+	function PU.kamera(p)
+		local x = p / 47
+		return CFrame.lookAt(V3(1.6, 5.5 - 0.3 * x, 46 - 3.4 * x), V3(1.25 + 0.15 * x, 4.98 + 0.05 * x, 0)), 40
+	end
+	PU.SLONCE = V3(-0.88, -0.25, 0.40) -- nisko z prawej, trochę zza góry
+	function PU.tatus(t, o) -- korona w kapsule
+		PU.kapsula:ustaw(PU.mk, {}, o)
+		PU.tata:ustaw(PU.mk * CF(0, 0.95 * 2, 0), { Glowa = { 6 + 2 * sin(t * 2), 0, 0 } }, o)
+	end
+end
+--[[ KONIEC WSPÓLNEGO ]]
+---------------------------------------------------------------- a (0–29): świt po fajerwerkach, portret rodziny: pisklak z przodu na środku, za nim z prawej mama i kotek, a z lewej, gdzie powinien stać tata, nikogo.
+-- Pisklak patrzy w to puste miejsce i pyta; na chwilę (12–24) widać tam to, co sobie wyobraża: tatę ze światła, który rozsypuje się w płatki. Nad pustym miejscem stoi góra ze stadionem na szczycie.
+-- b (30–47): ten szczyt w mroku: na słupie kapsuła, w niej tata; w 42 błyska korona. Nad nim od 30 wielkie czerwone oczy, w 44 zwężają się. 48–53: zamieć z klocków zasłania kadr od prawej do lewej.
+-- od 54 (film 1182): dokładnie kadr i ruch z `pustkowie` (klatka p = f − 72); po klatce 71 następuje klatka 0 filmu.
+local MA = CF(134, 0, 3) -- polana: szczyt góry wypada nad pustym miejscem
+local k = A.kotek({ nazwa = "kotek" })
+local m = A.lalka("mama")
+local p2 = A.lalka("pisklak", { nazwa = "pisklak2" })
+local sz2 = A.szalik({ gdzie = p2.z.dom, czlony = 4, dl = 0.22 })
+p2:ustaw(CF(), {})
+local duch = A.lalka("pingwin", { skala = 1.05, wariant = "gold", nazwa = "duch", gdzie = fx }) -- tata z wyobraźni: cały ze złotego światła
+for _, q in duch.z.m do q.Material = Enum.Material.Neon end
+do -- zaspy polany
+	local w = A.bryla()
+	for i = -16, 16 do
+		for j = -26, 5 do
+			local x, z = i * 1.5, j * 1.5
+			local h = 0.34 * sin(x * 0.17 + 1.2 * sin(z * 0.13)) * sin(z * 0.24 + 0.8 * sin(x * 0.09)) + 0.12 * sin(x * 0.27 - z * 0.3) - 0.07
+			h = if h * clamp((sqrt(x * x + z * z) - 6) / 5, 0, 1) > 0.09 then (if h > 0.25 then 0.32 else 0.16) else 0
+			if h > 0 then w:skrzynia(V3(x, h / 2, z), V3(1.5, h, 1.5), "FFFFFF", "D3D3F6") end
+		end
+	end
+	for i, q in { { 7.4, 5.2, 0.55 }, { 6.0, 3.8, 1.1 } } do w:skrzynia(V3(5.2 + 0.5 * i, q[3] - 0.275, -9.6), V3(2 * q[1], 0.55, 2 * q[2]), "FFFFFF", "D3D3F6") end -- wzniesienie, na którym stoi kotek: widać go całego nad mamą
+	w:gotowe("Wydmy", tlo, { cf = MA })
+end
+local PL = A.snieg({ ile = 90, obszar = V3(14, 10, 14), wiatr = V3(-1.0, -1.1, 0.4), bok = { 0.03, 0.10 } })
+local PLATKI = A.bryzg({ f0 = 20, ile = 70, p = MA * V3(-1.9, 1.9, -2.6), r = 1.2, v = V3(-1.5, 2.6, 0), roz = 2.4, g = -1, opor = 0.2, bok = { 0.05, 0.15 }, barwy = { "FFFFFF", "CFEBFF", "FFE9A8" }, zycie = { 8, 16 }, neon = true, ziarno = 12 })
+---------------------------------------------------------------- CIEŃ: czarny kolos za stadionem, rogi, wielkie oczy (na razie wiemy o nim tylko tyle). Sylwetka mieści się w kadrze, wokół niej widać niebo
+local G0 = PU.stadion + V3(0, 0, -34)
+local mrok = {}
+do
+	local w = A.bryla()
+	local function warstwa(x, y, z, sx, sy, sz_) w:skrzynia(V3(x, y, z), V3(sx, sy, sz_), "0D0B26", "080617", "050410") end
+	for i, sz_ in { 8.6, 11.2, 12.8, 13.5, 13.7, 13.5, 12.9, 11.6, 9.8, 8.4 } do warstwa(0, 37.4 - 1.7 * i, 2, 2 * sz_, 1.72, 28) end -- głowa od góry do dołu (połowa szerokości)
+	for i, sz_ in { 11.0, 14.6, 17.4, 19.6, 21.4, 23, 24, 25, 26, 27, 28, 29 } do warstwa(0, 22.2 - 1.7 * i, 0, 2 * sz_, 1.72, 30) end -- barki, szersze niż kadr
+	warstwa(0, -20, 0, 60, 44, 30)
+	for s = -1, 1, 2 do for i, q in { { 6.9, 37.4, 5.4 }, { 8.6, 38.9, 4.6 }, { 10.0, 40.3, 3.7 }, { 10.9, 41.7, 2.8 }, { 11.3, 43.0, 1.9 }, { 11.2, 44.1, 1.1 } } do warstwa(s * q[1], q[2], 6, q[3], 1.5, 6 - 0.7 * i) end end -- rogi
+	for _, q in w:gotowe("Mrok", postacie, { cf = CF(G0) }) do table.insert(mrok, q) end
+end
+local OCZY = {} -- oko: pochyły migdał z klocków w czterech barwach, od ciemnej obwódki do rozżarzonego środka
+for s = -1, 1, 2 do
+	for i = -4, 4 do
+		local h = ({ [0] = 4.7, 4.6, 4.0, 3.0, 1.5 })[abs(i)]
+		for j, q in { { 1.0, 1.0, "8A0C22" }, { 0, 1, "FF2A20" }, { -2.0, 0.92, "FF7A34" }, { -3.2, 0.74, "FFE7B0" } } do
+			local hh = h + q[1]
+			if hh > 0.7 and (j < 3 or abs(i) <= 5 - j) then table.insert(OCZY, { m = A.klocek(V3(1.16, hh, 0.6), q[3], { nazwa = "Oko", gdzie = postacie, neon = true, przezr = 1 }), x = s * 6.3 + 1.14 * i, y = 31.2 + s * 0.44 * 1.14 * i, h = hh, z = 0.3 * j }) end
+		end
+	end
+end
+local BLYSK = {} -- gwiazdka na koronie: cztery długie ramiona i cztery krótkie, biała w złotej
+for j, q in { { 1, "FFD25A", 0 }, { 0.6, "FFFFFF", 0.1 } } do
+	local w = A.bryla()
+	for i = 0, 7 do
+		local function pkt(a, r) return V3(r * q[1] * sin(a), r * q[1] * cos(a), q[3]) end
+		local a = i / 8 * 2 * pi
+		w:czw(V3(0, 0, q[3]), pkt(a + pi / 8, 0.13), pkt(a, if i % 2 == 0 then 1 else 0.42), pkt(a - pi / 8, 0.13), q[2])
+	end
+	BLYSK[j] = w:gotowe("Blysk", fx, { neon = true, przezr = 1 })[1]
+end
+local BLR = BLYSK[1].Size
+local SWIATLA, MASZTY = {}, {} -- w mroku okna stadionu gasną, a maszty nie zasłaniają nieba
+for _, q in tlo:GetChildren() do
+	if q.Name == "Okno" then table.insert(SWIATLA, { m = q, b = q.Color }) elseif q.Name == "Reflektor" or q.Name == "Maszt" then table.insert(MASZTY, q) end
+end
+---------------------------------------------------------------- ZAMIEĆ: wiatr od prawej do lewej tuż przed obiektywem. Trzy warstwy: ściana bladoniebieskich klocków, jasne smugi i wielkie płatki; nigdy pusta biel
+local SC_, RZ = {}, 21
+local function platek(barwa, o) o.m = A.klocek(V3(1, 1, 1), barwa, { nazwa = "Zamiec", neon = true, przezr = 1 }) SC_[#SC_ + 1] = o end
+for j = 1, RZ do
+	for i = 1, 16 do
+		local q = i * 57 + j * 131
+		platek(({ "B4CAF2", "A3BCEC", "C4D7F7", "ABC3EF", "98B3E8" })[1 + floor(los(q, 81) * 4.99)], { x = (i - 8.5) * 0.115 + 0.05 * (los(q, 82) - 0.5), y = (j - (RZ + 1) / 2) * 0.088 + 0.03 * (los(q, 83) - 0.5), z = 0.06 * los(q, 84), s = mix(0.15, 0.21, los(q, 85)), kr = los(q, 86), v = 1 })
+	end
+end
+for i = 1, 60 do platek("E9F1FF", { x = (los(i, 91) - 0.5) * 2.6, y = (los(i, 92) - 0.5) * 1.9, z = 0.14, s = 0.010 + 0.018 * los(i, 93), dl = 0.14 + 0.42 * los(i, 94), kr = 0, v = 1.35 }) end
+for i = 1, 46 do platek(if i % 3 == 0 then "DCE8FF" else "FFFFFF", { x = (los(i, 95) - 0.5) * 3.0, y = (los(i, 96) - 0.5) * 1.9, z = 0.20, s = mix(0.035, 0.13, los(i, 97) ^ 2), kr = 3 * los(i, 98), v = 1.7, ob = true }) end
+local function zamiec(f, kam, fov) -- 47 pierwsze płatki, 48 ściana wchodzi z prawej, 50–51 cały kadr, 53 schodzi w lewo
+	local g = math.tan(rad(fov / 2)) -- wszystko w ułamkach połowy wysokości kadru, więc wygląda tak samo przy każdym kącie widzenia
+	local dx = ({ [47] = 1.60, [48] = 1.02, [49] = 0.42, [50] = 0.08, [51] = -0.10, [52] = -0.62, [53] = -1.18, [54] = -1.75 })[f]
+	for _, q in SC_ do
+		if not dx or (f == 47 or f == 54) and not q.ob then q.m.Transparency = 1 continue end
+		q.m.Transparency = 0
+		local s = q.s * g
+		q.m.Size = if q.dl then V3(q.dl * g, s, s) elseif q.ob then V3(s, s, s * 0.2) else V3(s * 1.15, s, s * 0.5)
+		q.m.CFrame = kam * CF((q.x + dx * q.v) * g, (q.y + 0.03 * sin(f * 1.7 + q.x * 6) - (if q.ob then 0.05 * (f - 50) else 0)) * g, -1 + q.z * g) * KAT(0, 0, if q.dl then 0.06 else 0.5 * (q.kr - 0.5) + (if q.ob then 0.35 else 0.1) * f)
+	end
+end
+---------------------------------------------------------------- gra aktorska (stoją twarzą do nas: + w „lewo–prawo” to w prawo na ekranie)
+local PD = { -- pisklak
+	{ 0, { bio = { 0, 0, 0, -4, 0, -6 }, Glowa = { 10, 14, -10 }, SkrzP1 = { 10, 0, -4 }, SkrzL1 = { 10, 0, 4 } } }, -- wtulony plecami w mamę
+	{ 6, { bio = { 0, 0, 0, 0, 0, -3 }, Glowa = { 22, 30, -8 }, SkrzP1 = { 10, 0, -4 }, SkrzL1 = { 10, 0, 4 } }, 0 }, -- patrzy w górę na mamę
+	{ 10, { bio = { 0, -0.05, 0, 0, -10, 2 }, Glowa = { 2, -20, 4 }, SkrzP1 = { 0, 0, 10 }, SkrzL1 = { 0, 0, -10 } }, 0 }, -- a po drugiej stronie…
+	{ 12, { bio = { 0.05, 0, 0, 2, -22, 3 }, Glowa = { 10, -34, 6 }, SkrzP1 = { 0, 0, 16 }, SkrzL1 = { 0, 0, -6 } }, 2 },
+	{ 22, { bio = { 0, -0.06, 0, -5, -8, 0 }, Glowa = { -12, -18, 4 }, SkrzP1 = { 0, 0, -4 }, SkrzL1 = { 0, 0, 4 } }, 2 }, -- nie ma go
+	{ 25, { bio = { 0, -0.04, 0, -2, 0, 0 }, Glowa = { 13, 4, -7 }, SkrzP1 = { 0, 0, -2 }, SkrzL1 = { 0, 0, 2 } }, 2 }, -- patrzy na nas
+}
+local MD = { -- mama: skrzydło nad pisklakiem, potem też patrzy w puste miejsce i spuszcza głowę
+	{ 0, { bio = { 0, 0, 0, 0, 0, -3 }, Glowa = { -10, -10, -8 }, SkrzP1 = { 34, 0, 14 }, SkrzL1 = { 0, 0, 0 } } },
+	{ 8, { bio = { 0, 0, 0, 0, 0, -2 }, Glowa = { -14, -12, -5 }, SkrzP1 = { 34, 0, 14 }, SkrzL1 = { 0, 0, 0 } }, 2 },
+	{ 14, { bio = { 0, 0, 0, 0, -8, 0 }, Glowa = { -2, -36, 0 }, SkrzP1 = { 34, 0, 14 }, SkrzL1 = { 0, 0, -4 } }, 2 },
+	{ 23, { bio = { 0, -0.05, 0, -4, -6, 0 }, Glowa = { -26, -20, -4 }, SkrzP1 = { 34, 0, 14 }, SkrzL1 = { 0, 0, 2 } }, 3 },
+}
+local KD = A.pozyKota({
+	{ 0, { glowa = { -6, -12, -4 }, reP = { -8, 14, 24 }, reL = { -8, 14, 24 } } },
+	{ 14, { glowa = { -2, -26, 0 }, reP = { -8, 14, 24 }, reL = { -8, 14, 24 }, uszy = { 0.2 } }, 2 },
+	{ 24, { tul = { 0, -8, 0 }, glowa = { 8, -30, 0 }, reP = { -16, 20, 50 }, reL = { -16, 20, 50 }, uszy = { 0.5 } }, 2 }, -- podnosi wzrok na górę i zaciska łapy
+})
+for p = -40, -19 do PU.pingwin(p) end
+A.slonce(0, V3(0.50, -0.42, -0.76))
+A.swiatlo(30, "groza") A.slonce(30, V3(-0.25, -0.55, -0.80))
+A.swiatlo(51, "zloty") A.slonce(51, PU.SLONCE)
+local DALEKO = CF(0, -300, 600)
+A.film(function(f, d, u)
+	local t = d / KL
+	PU.pingwin(f - 72)
+	PU.wiatr(f - 72)
+	PU.tatus(0)
+	for _, o in BLYSK do o.Transparency = 1 end
+	PLATKI:ustaw(f)
+	local ciemno = f >= 30 and f < 51
+	for _, q in SWIATLA do q.m.Color, q.m.Material = if ciemno then HEX("232A5C") else q.b, if ciemno then Enum.Material.SmoothPlastic else Enum.Material.Neon end
+	for _, q in mrok do q.Transparency = if ciemno then 0 else 1 end
+	for _, q in MASZTY do q.Transparency = if ciemno then 1 else 0 end
+	A.lampa(f, "stadion", PU.stadion + V3(0, 16, 14), "FFDC8C", if ciemno then 0 else 5, 90)
+	if u == 1 then
+		zamiec(-1, CF(), 40)
+		for _, q in OCZY do q.m.Transparency = 1 end
+		PL:ustaw(f, MA * V3(0, 4, 3))
+		k:poza(MA * CF(1.80, 1.1, -8.5) * KAT(0, rad(180 - 6), 0), A.os(KD, d), { t = t, wiatr = V3(24, 2, 0), oczy = if d < 6 then "smiech" else "otwarte", powieki = if d == 12 then 1 else nil })
+		m:ustaw(MA * CF(0.62, 0, -2.0) * KAT(0, rad(180), 0), A.os(MD, d), { mina = if d < 8 or d == 22 then "zamkniete" else "zwykla" })
+		p2:ustaw(MA * CF(-0.34, 0, 0.6) * KAT(0, rad(180), 0), A.dodaj(A.os(PD, d), { Szczeka = { -36 * A.usta("g19", f) } }), { mina = if d < 6 or d == 10 then "zamkniete" elseif d < 10 then "radosc" elseif d < 22 then "zwykla" else "smutek" })
+		sz2:ustaw(p2:kosc("Glowa") * CF(0, -0.05, 0.5), V3(-6, 0.3, 0), t)
+		-- tata z wyobraźni: pojawia się w 12, od 20 rozsypuje się w płatki
+		local w = if f < 12 then 0 else udzial(12, 15, f) * (1 - udzial(20, 25, f))
+		duch:ustaw(MA * CF(-1.8, 0, -2.6) * KAT(0, rad(180 + 14), 0), { Glowa = { -6, 12, 0 }, RekaP = { 0, 0, 0 } }, { niewidoczna = w <= 0.01 })
+		if w > 0.01 then for _, q in duch.z.m do q.Transparency = 1 - 0.62 * w end end
+		-- horyzont na wysokości 780 px; twarze w x 60–940, nad pustym miejscem stadion
+		local a = CF(V3(-0.02 * f / 29, 2.2 - 0.04 * f / 29, 14.2 - 0.8 * f / 29)) * KAT(math.atan((780 - 960) / 2788), 0, 0)
+		local fov = 38
+		return MA * a, fov
+	end
+	PL:ustaw(f, V3(0, -80, 0))
+	k:poza(DALEKO, {}, { t = t })
+	m:ustaw(DALEKO, {}) p2:ustaw(DALEKO, {}) sz2:ustaw(p2:kosc("Glowa"), V3(), t) duch:ustaw(DALEKO, {}, { niewidoczna = true })
+	if ciemno then
+		PU.tata:ustaw(PU.mk * CF(0, 0.95 * 2, 0), { Glowa = { if d < 36 then -20 elseif d < 40 then -8 else 10, if d < 40 then 6 else -8, 0 } }) -- spuszczona głowa, potem podnosi wzrok
+		local otw = if f < 31 then 0.10 elseif f < 32 then 0.45 elseif f < 34 then 1.15 else 1
+		if f >= 44 then otw = if f < 45 then 0.55 else 0.30 + 0.03 * sin(f * 1.3) end -- zwężają się
+		for _, q in OCZY do
+			q.m.Transparency = 0
+			q.m.Size = V3(q.m.Size.X, max(0.22, q.h * otw), 0.6)
+			q.m.CFrame = CF(G0 + V3(q.x, q.y, 16.2 + q.z))
+		end
+		for i, x in { -6.6, 6.6 } do A.lampa(f, "oczy" .. i, G0 + V3(x, 31.2, 20), "FF2A1A", 1.1 * min(1, otw), 11) end
+		A.lampa(f, "korona", PU.mk * V3(0, 9, -9), "FFD778", 2.2 + 2.4 * bije(f, 42, 4), 26)
+		local e = f - 42 -- korona błyska
+		if e >= 0 and e < 6 then
+			local c = PU.tata:gdzie("OczyKorona", V3(0.30, -0.36, -0.3)) + V3(0, 0, 5)
+			local r = ({ [0] = 2.6, 5.2, 4.6, 3.2, 1.8, 0.8 })[e]
+			for j, o in BLYSK do
+				o.Transparency, o.Size = 0, V3(BLR.X * r, BLR.Y * r, 0.02) * (if j == 1 then V3(1, 1, 1) else V3(0.6, 0.6, 1))
+				o.CFrame = CF(c + V3(0, 0, 0.1 * j)) * KAT(0, 0, rad(6 * e - 6))
+			end
+		end
+		-- kapsuła x 330–750, y 700–1180; oczy y 240–560; kamera patrzy lekko w górę i powoli podjeżdża
+		local og, pxs = 960 / math.tan(rad(20)), 46
+		local D = og / pxs - 2.4 * udzial(30, 47, f)
+		local kam = CF(PU.stadion + V3(0, 8, 2 + D)) * KAT(math.atan((1244 - 960) / og), 0, 0)
+		kam = A.trzes(kam, f, { { 30, 0.22, 5 }, { 42, 0.06, 2 } })
+		zamiec(f, kam, 40)
+		return kam, 40
+	end
+	for _, q in OCZY do q.m.Transparency = 1 end
+	for i = 1, 2 do A.lampa(f, "oczy" .. i, G0, "FF2A1A", 0, 11) end
+	A.lampa(f, "korona", PU.mk * V3(0, 9, -9), "FFD778", 0, 26)
+	local kam, fov = PU.kamera(f - 72)
+	zamiec(f, kam, fov)
+	return kam, fov
+end)

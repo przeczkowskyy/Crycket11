@@ -1,0 +1,131 @@
+-- OCZY8 (744–792). a (0): pajęczyca w swetrze z galaktyki śmieje się z zamkniętymi oczami, różowe światło na jej twarzy zielenieje; w 8 otwiera jedno oko, w 10–17 źrenice kurczą się po jednej na klatkę, „…eh?”, kokarda klapnie.
+-- b (24): co ona widzi: maleńki spokojny pingwin, a za nim całe niebo to skrzydła olbrzyma, które są pyskiem kota. W 30 otwierają się oczy na skrzydłach, w 36 skrzydła biją i na niebie stają znaki 胡蝶乱舞 (GRAFIKA). Pingwin stoi przed znakami, w środku, poniżej y 980.
+local S = A.arena()
+local C, M = S.C, S.M
+local OBR = C.Rotation
+local sk = M.pajeczyca.skala
+local P = A.lalka("pajeczyca", { skala = sk })
+local p, O = A.lalka("pisklak"), A.lalka("olbrzym", { skala = 17.6, gdzie = fx })
+local PK = A.pysk(O)
+local sz = A.szalik({ gdzie = p.z.dom, czlony = 7, dl = 0.30, szer = 0.34 })
+local MO = A.lalka("motylek", { gdzie = fx })
+local PI = A.pilka()
+local PC = CF(OBR * V3(0, 0, 3.6)) * M.pajeczyca.cf -- trochę przed bramką: gdy odchyla się ze śmiechu, kokarda nie przechodzi przez poprzeczkę
+local DALEKO = CF(0, -300, 0)
+for _, q in tlo:GetDescendants() do if q.Name == "brama" or q.Name == "latarnia" then q.Transparency = 1 end end -- napisy na bramach odciągałyby wzrok od pingwina
+---------------------------------------------------------------- a: powieka na drugie oko (te same barwy co w minie „smiech”)
+local w = A.bryla()
+local function elipsa(rx, ry, z, barwa, y0) -- y0: tylko poniżej tej wysokości
+	for i = 0, 15 do
+		local a, b = pi * i / 8, pi * (i + 1) / 8
+		local function pkt(t) return V3(rx * cos(t), min(ry * sin(t), y0 or 9), z) end
+		w:czw(V3(0, min(0, y0 or 9), z), pkt(b), pkt(a), pkt(a), barwa)
+	end
+end
+elipsa(0.62, 0.74, 0, "B452D8")
+elipsa(0.60, 0.72, -0.012, "E070D6", 0.16)
+elipsa(0.57, 0.70, -0.024, "FF9CCB", -0.18)
+for i = 0, 11 do -- łuk zamkniętego oka
+	local function pkt(t, r) return V3(r * 0.57 * cos(t), -0.20 + r * 0.48 * sin(t), -0.04) end
+	local a, b = pi * (0.05 + 0.90 * i / 12), pi * (0.05 + 0.90 * (i + 1) / 12)
+	w:czw(pkt(a, 0.88), pkt(b, 0.88), pkt(b, 1.10), pkt(a, 1.10), "2A1040")
+end
+local LID = w:gotowe("Powieka", postacie, { przezr = 1 })
+local LR = {}
+for i, o in LID do o.Size, LR[i] = o.Size * sk, o.CFrame.Position * sk end
+local function powieka(widac, bok)
+	for i, o in LID do
+		o.Transparency = if widac then 0 else 1
+		o.CFrame = P:kosc("Glowa") * CF(V3(bok * 0.82, 5.06 - 3.9, -1.90) * sk) * CF(LR[i])
+	end
+end
+local KOLEJ = { 7, 5, 3, 4, 6, 8, 1, 2 } -- 10–17: fala przez diadem, na końcu wielkie oczy
+local function zrenice(f)
+	local t = {}
+	for i, n in KOLEJ do
+		local e = f - (9 + i)
+		t["Zrenica" .. n] = { 0, 0, 0, 0, 0, if n > 2 and e >= 0 then -0.10 else 0, (if e < 0 then 1 elseif e == 0 then 0.6 elseif e == 1 then 0.26 elseif e == 2 then 0.38 else 0.34) * (if n > 2 and e >= 0 then 1.55 else 1) }
+	end
+	return t
+end
+---------------------------------------------------------------- b: pył, motyle, śnieg
+local CHM = A.motyle({ ile = 120, wielkosc = { 1.1, 2.6 }, ziarno = 4, nazwa = "motyle_burza" })
+local SN = A.snieg({ ile = 170, obszar = V3(34, 16, 46), wiatr = V3(-5, -1.5, -30), bok = { 0.04, 0.15 } })
+local PD = V3(0, 0, 0) -- pingwin w świecie
+PD = M.pingwin.Position
+local function wb(x, y, z) return OBR * V3(x, y, z) end -- przesunięcie w osiach boiska
+local PP = M.pilka.p + wb(1.65, 0, 0.5) -- piłka w tym ujęciu obok pingwina, żeby go nie zasłaniała
+A.film(function(f, d, u)
+	local t = d / KL
+	S:ustaw(t, if u == 1 then 0.2 else 0, f)
+	if u == 1 then ---------------------------------------------------------------- a
+		local x = gladko(2, 17, f) -- ile już zieleni
+		A.swiatlo(f, ("scena>szmaragd:%.2f"):format(x))
+		S:swiatla(f, 1 - 0.9 * x)
+		A.lampa(f, "zielona", PC * V3(-14, 16, -34), "49FFB4", 3.2 * x, 70)
+		p:ustaw(DALEKO, {}) O:ustaw(DALEKO, {}) PK:ustaw(f, { widac = false }) MO:ustaw(DALEKO, {}) sz:ustaw(DALEKO, V3(), 0) PI:ustaw(DALEKO, 0) CHM:schowaj() SN:ustaw(f, V3(0, -300, 0))
+		local smieje = d < 8
+		local ha = if f % 3 < 2 then 1 else 0 -- „ho, ho, ho” w 0, 3, 6: przy każdym głowa odskakuje
+		local sm = A.usta("smiech3", f)
+		local eh = A.usta("g18", f)
+		local opad = wyjscie(udzial(10, 20, d), 2)
+		local po = if smieje then {
+				bio = { 0, 0.06 * ha, 0, 5 + 3 * ha, 0, 0 }, Glowa = { 9 + 5 * ha, -5, -5 }, Szczeka = { -16 - 24 * sm }, Kokarda = { 0, 0, 3 * ha }, KokardaL = { 0, 0, -4 - 7 * ha }, KokardaP = { 0, 0, 4 + 7 * ha },
+			} else {
+				bio = { 0, -0.03, 0, mix(5, -3, opad), 0, 0 }, Glowa = { mix(9, -3, opad), mix(-5, 5, opad), if d >= 16 then 7 else -5 }, Szczeka = { if f >= 14 then -4 - 16 * eh elseif f >= 10 and f < 13 then -17 else -9 }, KokardaL = { 0, 0, 26 * opad }, KokardaP = { 0, 0, -26 * opad },
+			}
+		for n, v in zrenice(f) do po[n] = v end
+		-- prawa ręka: grzbiet rękawicy przy ustach, potem opada; reszta w wachlarzu za nią
+		local h = mix(0, 1, opad)
+		po.rP1 = { mix(1.62, 1.9, h), mix(3.15, 2.5, h), mix(-2.55, -2.2, h), 1, -0.9, 0.1 }
+		po.dP1 = { -0.45, 0.88, -0.05, 0.25, 0.1, -1 }
+		po.rL1 = { -2.35, 3.45 + 0.05 * ha - 0.5 * h, -1.5, -1, -0.8, 0.3 }
+		po.dL1 = { -0.35, 0.9, -0.1, 0.35, 0, -1 }
+		for i, n in { "L2", "P2", "L3", "P3", "L4", "P4" } do
+			local b = if string.sub(n, 1, 1) == "L" then -1 else 1
+			local r = tonumber(string.sub(n, 2))
+			po["r" .. n] = { b * (3.4 + 0.2 * r), 5.0 - 1.7 * (r - 2) + 0.06 * ha - 0.9 * h, 0.4, b * 0.3, -1, 0.4 }
+			po["d" .. n] = { b * 0.5, 0.85, 0, 0, 0, -1 }
+		end
+		A.rece(P, PC, po, { mina = if smieje then "smiech" elseif d < 16 then "zwykla" else "szok", widac = A.widac(P, "Sweter"), zgniot = if smieje and ha == 1 then { 0.985, 1.015 } elseif d == 16 then { 0.94, 1.07 } else nil })
+		powieka(f == 8 or f == 9, -1)
+		if smieje then for i = 1, 8 do for j, c in P.z.cz do if c.kosc == "Zrenica" .. i then P.z.m[j].Transparency = 1 end end end end
+		local cel = PC * V3(0, 5.55 * sk, -1.4 * sk)
+		local D = if f < 10 then mix(27.5, 26.8, f / 10) else mix(25.6, 23.6, gladko(10, 23, f))
+		local kam = CFrame.lookAt(cel + OBR * V3(mix(5.5, 3.5, f / 23), -6.5, D), cel + OBR * V3(0.7, -1.6, 0))
+		return A.trzes(kam, f, { { 17, 0.10, 3 } }), 50
+	end
+	---------------------------------------------------------------- b
+	if f == 24 then A.swiatlo(f, "szmaragd") A.lampa(f, "zielona", PC * V3(-14, 16, -34), "49FFB4", 0, 70) S:swiatla(f, 0) sz:odnowa() end
+	A.rece(P, DALEKO, {}, {}) powieka(false, 1)
+	local eh = A.usta("g19", f)
+	local bicie = bije(f, 36, 5) -- uderzenie znaków
+	-- pingwin: spokojny, tylko szalik szaleje
+	p:ustaw(M.pingwin, { bio = { 0, 0, 0, 2 - 3 * bicie, 0, 0 }, Glowa = { 5, 0, 0 }, Szczeka = { -30 * eh }, SkrzL1 = { 0, 0, -4 - 3 * sin(f * 0.9) }, SkrzP1 = { 0, 0, 4 + 3 * sin(f * 0.9 + 1) } }, { mina = "zaciecie" })
+	sz:ustaw(p:kosc("Glowa") * CF(0, -0.05, 0.5), wb(-15 - 6 * bicie, 5 + 2 * sin(f * 0.7), -7), t)
+	PI:ustaw(CF(PP) * OBR, M.pilka.r)
+	MO:ustaw(CF(PP + Y * (M.pilka.r - 0.04)) * OBR * KAT(0, pi, 0) * CF(0, 0.12, 0), { SkrzL = { 0, 22 + 10 * sin(f * 0.5), 0 }, SkrzP = { 0, -22 - 10 * sin(f * 0.5), 0 } }, { skala = 0.8 })
+	-- olbrzym: skrzydła rozkładają się do 29, oczy 30–32, w 36 uderzenie
+	local roz = sprez(udzial(23, 31, f), 1.35)
+	local od_ = 34 * (1 - roz) - 9 * bicie * sin((f - 36) * 0.9 + 0.6) + 3 * sin(f * 0.22)
+	local sf = 34 * (1 - sprez(udzial(24, 34, f), 1.5)) - 12 * bicie * sin((f - 37) * 0.9)
+	local oko = if f < 30 then "Zam" elseif f < 32 then "Pol" else "Oko"
+	local wid = {}
+	for _, n in { "Zam", "Pol", "Oko", "Zrenica" } do for _, b in { "L", "P" } do wid[n .. b] = n == oko or (n == "Zrenica" and oko == "Oko") end end
+	local zr = if f < 34 then 1.12 elseif f < 36 then 0.72 else 0.82
+	local wt = 0.07 + 0.010 * max(0, od_) -- odchylone skrzydła cofają się, żeby ich nasada nie wychodziła przez futro przy nosie
+	local yy = mix(38, 52.5, wyjscie(udzial(23, 33, f), 2)) + 1.2 * sin(f * 0.25)
+	O:ustaw(CF(PD + wb(0, yy, 205)) * OBR, {
+		PrzodL = { 0, od_, 0, 0, 0, wt }, PrzodP = { 0, -od_, 0, 0, 0, wt }, TylL = { 0, 1.2 * od_, 0, 0, 0, wt }, TylP = { 0, -1.2 * od_, 0, 0, 0, wt }, SkrajL = { 0, sf, 0 }, SkrajP = { 0, -sf, 0 }, Skraj2L = { 0, sf, 0 }, Skraj2P = { 0, -sf, 0 },
+		CzulekL = { 6 * sin(f * 0.4), 0, 4 * sin(f * 0.33) }, CzulekP = { 6 * sin(f * 0.4 + 1), 0, -4 * sin(f * 0.33 + 1) }, ZrenicaL = { 0, 0, 0, 0, 0, 0, zr }, ZrenicaP = { 0, 0, 0, 0, 0, 0, zr },
+	}, { widac = wid, skala = 1 + 0.12 * wyjscie(udzial(36, 39, f), 2) - 0.03 * udzial(40, 47, f) })
+	PK:ustaw(f, { otwarty = f >= 36, wasy = if f < 30 then -0.5 elseif f < 36 then 0.25 else 0.9 + 0.3 * bicie })
+	CHM:ustaw(f, function(q, e)
+		local c, s = A.wir(q, e, { srodek = PD + wb(0, 12, 34), os = wb(0, -0.05, -1), r = 15, dl = 96, obr = 0.38, plynie = 0.55, ksztalt = function(s) return mix(2.3, 0.85, s) end })
+		return c, mix(1.7, 0.9, s), nil, wb(0, 0.7, -0.8)
+	end)
+	SN:ustaw(f, PD + wb(0, 8, 0))
+	local x = gladko(24, 47, f)
+	local kam = CF(PD + wb(0, 1.0, -mix(24.2, 21.6, x))) * OBR * KAT(0, pi, 0) * KAT(math.atan(150 / 2059), 0, 0)
+	return A.trzes(kam, f, { { 24, 0.05, 4 }, { 36, 0.16, 5 } }), 50
+end)

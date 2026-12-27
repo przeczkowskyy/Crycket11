@@ -1,0 +1,200 @@
+-- GNIAZDO (96–180): a (0) ostatni kadr odcinka 1: w mroku rogi, dwoje czerwonych oczu i kapsuła z tatą; od 10 co dwie klatki otwiera się kolejne oko, razem osiem.
+-- b (24, HUK): zapalają się różowe reflektory, kadr i głowa stoją tam gdzie w a, ale rogi to kokarda z włóczki, a osiem rękawic rozkłada się jak ogon pawia; śmieje się z grzbietem rękawicy przy ustach.
+-- c (60): zbliżenie, przytula kapsułę do policzka; tata w środku stoi z założonymi skrzydłami i z godnością patrzy w bok.
+-- Stadion ze szczytu, sylwetka i oczy z a są przeniesione z ../sceny/tata.luau.txt (ujęcie b): zmieniasz tam, zmień i tu.
+local PU = { stadion = V3(24, 170, -900) }
+do
+	-- STADION na szczycie: misa z klocków, ciepłe światło w środku, cztery maszty; w środku na słupie kapsuła ze złotą koroną (zobaczy ją ten, kto obejrzy film drugi raz)
+	local w = A.bryla()
+	for i = 0, 23 do
+		local a = i / 24 * 6.2832
+		local c, s = cos(a), sin(a)
+		for p = 0, 2 do w:skrzynia(V3((15.2 + 1.5 * p) * c, 1.6 + 2.2 * p, (12.2 + 1.5 * p) * s), V3(4.6, 2.3 + (i % 2) * 0.1, 4.6), if p == 2 then "F4F8FF" else "8E9CD0", if (i + p) % 2 == 0 then "46539A" else "39448A") end
+	end
+	w:skrzynia(V3(0, 0.5, 0), V3(27, 1, 22), "FFE7A6", "FFD67A")
+	w:gotowe("Stadion", tlo, { cf = CF(PU.stadion) })
+	for i = 0, 15 do -- okna w koronie
+		local a = (i + 0.5) / 16 * 6.2832
+		A.klocek(V3(3.4, 1.5, 0.5), "FFDf8A", { gdzie = tlo, nazwa = "Okno", neon = true, cf = CF(PU.stadion + V3(20.8 * cos(a), 5.6, 17.8 * sin(a))) * KAT(0, pi / 2 - a, 0) })
+	end
+	for i, m in { { -19, -11 }, { 19, -11 }, { -21, 9 }, { 21, 9 } } do
+		local p = PU.stadion + V3(m[1], 0, m[2])
+		A.klocek(V3(1.3, 21, 1.3), "2E3672", { gdzie = tlo, nazwa = "Maszt", cf = CF(p + Y * 10.5) })
+		A.klocek(V3(7.4, 4.8, 1.2), "2E3672", { gdzie = tlo, nazwa = "Maszt", cf = CF(p + Y * 22) * KAT(rad(-12), 0, 0) })
+		for x = -1, 1 do for y = 0, 1 do A.klocek(V3(1.9, 1.7, 0.5), "FFF3CC", { gdzie = tlo, nazwa = "Reflektor", neon = true, cf = CF(p + Y * 22) * KAT(rad(-12), 0, 0) * CF(2.35 * x, -1.05 + 2.1 * y, 0.75) }) end end
+	end
+	w = A.bryla()
+	for p = 0, 3 do w:skrzynia(V3(0, 1.5 + 2 * p, 0), V3(9 - 1.3 * p, 2.1, 9 - 1.3 * p), "C9D4F4", if p % 2 == 0 then "5563A8" else "46539A") end
+	w:gotowe("Slup", tlo, { cf = CF(PU.stadion + V3(0, 0, 2)) })
+	PU.mk = CF(PU.stadion + V3(0, 9.4, 2)) * KAT(0, pi, 0)
+end
+local G0 = PU.stadion + V3(0, 0, -34)
+local mrok = {}
+do
+	local w = A.bryla()
+	local function warstwa(x, y, z, sx, sy, sz_) w:skrzynia(V3(x, y, z), V3(sx, sy, sz_), "0D0B26", "080617", "050410") end
+	for i, sz_ in { 8.6, 11.2, 12.8, 13.5, 13.7, 13.5, 12.9, 11.6, 9.8, 8.4 } do warstwa(0, 37.4 - 1.7 * i, 2, 2 * sz_, 1.72, 28) end -- głowa od góry do dołu (połowa szerokości)
+	for i, sz_ in { 11.0, 14.6, 17.4, 19.6, 21.4, 23, 24, 25, 26, 27, 28, 29 } do warstwa(0, 22.2 - 1.7 * i, 0, 2 * sz_, 1.72, 30) end -- barki, szersze niż kadr
+	warstwa(0, -20, 0, 60, 44, 30)
+	for s = -1, 1, 2 do for i, q in { { 6.9, 37.4, 5.4 }, { 8.6, 38.9, 4.6 }, { 10.0, 40.3, 3.7 }, { 10.9, 41.7, 2.8 }, { 11.3, 43.0, 1.9 }, { 11.2, 44.1, 1.1 } } do warstwa(s * q[1], q[2], 6, q[3], 1.5, 6 - 0.7 * i) end end -- rogi
+	for _, q in w:gotowe("Mrok", postacie, { cf = CF(G0) }) do table.insert(mrok, q) end
+end
+local OCZY = {} -- oko: pochyły migdał z klocków w czterech barwach, od ciemnej obwódki do rozżarzonego środka
+for s = -1, 1, 2 do
+	for i = -4, 4 do
+		local h = ({ [0] = 4.7, 4.6, 4.0, 3.0, 1.5 })[abs(i)]
+		for j, q in { { 1.0, 1.0, "8A0C22" }, { 0, 1, "FF2A20" }, { -2.0, 0.92, "FF7A34" }, { -3.2, 0.74, "FFE7B0" } } do
+			local hh = h + q[1]
+			if hh > 0.7 and (j < 3 or abs(i) <= 5 - j) then table.insert(OCZY, { m = A.klocek(V3(1.16, hh, 0.6), q[3], { nazwa = "Oko", gdzie = postacie, neon = true, przezr = 1 }), x = s * 6.3 + 1.14 * i, y = 31.2 + s * 0.44 * 1.14 * i, h = hh, z = 0.3 * j }) end
+		end
+	end
+end
+local BLYSK = {} -- gwiazdka na koronie: cztery długie ramiona i cztery krótkie, biała w złotej
+for j, q in { { 1, "FFD25A", 0 }, { 0.6, "FFFFFF", 0.1 } } do
+	local w = A.bryla()
+	for i = 0, 7 do
+		local function pkt(a, r) return V3(r * q[1] * sin(a), r * q[1] * cos(a), q[3]) end
+		local a = i / 8 * 2 * pi
+		w:czw(V3(0, 0, q[3]), pkt(a + pi / 8, 0.13), pkt(a, if i % 2 == 0 then 1 else 0.42), pkt(a - pi / 8, 0.13), q[2])
+	end
+	BLYSK[j] = w:gotowe("Blysk", fx, { neon = true, przezr = 1 })[1]
+end
+local BLR = BLYSK[1].Size
+for _, q in tlo:GetChildren() do -- w mroku okna stadionu nie świecą, a maszty nie zasłaniają nieba
+	if q.Name == "Okno" then q.Color, q.Material = HEX("232A5C"), Enum.Material.SmoothPlastic elseif q.Name == "Reflektor" or q.Name == "Maszt" then q.Transparency = 1 end
+end
+local NOWE = {} -- sześcioro nowych oczu: para nad nosem, para na skroniach, para niżej; { x, y, wielkość, klatka }
+for i, q in { { -2.1, 35.0, 0.34, 10 }, { 2.1, 35.0, 0.34, 12 }, { -11.1, 27.2, 0.42, 14 }, { 11.1, 27.2, 0.42, 16 }, { -4.3, 25.4, 0.38, 18 }, { 4.3, 25.4, 0.38, 20 } } do
+	local s = if q[1] < 0 then -1 else 1
+	for x = -3, 3 do
+		local h = ({ [0] = 4.9, 4.6, 3.7, 2.1 })[abs(x)]
+		for j, b in { { 1.2, "8A0C22" }, { 0, "FF2A20" }, { -2.0, "FF7A34" }, { -3.3, "FFE7B0" } } do
+			local hh = h + b[1]
+			if hh > 0.9 and (j < 3 or abs(x) <= 4 - j) then table.insert(NOWE, { m = A.klocek(V3(1.5 * q[3], hh, 0.6), b[2], { nazwa = "Oko", gdzie = postacie, neon = true, przezr = 1 }), x = q[1] + 1.48 * q[3] * x, y = q[2] + s * 0.42 * 1.48 * q[3] * x, h = hh * q[3], od = q[4], z = 0.3 * j }) end
+		end
+	end
+end
+
+---------------------------------------------------------------- ARENA pajęczycy, ona, kapsuła i tata
+local S = A.arena()
+local C, B, M = S.C, S.B, S.M
+local g, GCF = A.lalka("pajeczyca", { skala = M.pajeczyca.skala }), M.pajeczyca.cf
+local kap = A.lalka("kapsula", { skala = 2, nazwa = "kapsula_taty", bez = { Lancuch = true } })
+local tata = A.lalka("tata")
+local SLUP = B * CF(0, 0, 15.5) -- w b kapsuła stoi przed nią na niskim słupku
+do
+	local w = A.bryla()
+	for p = 0, 1 do w:skrzynia(V3(0, 0.55 + 1.1 * p, 0), V3(8.2 - 1.4 * p, 1.1, 8.2 - 1.4 * p), "FFB4D8", if p == 0 then "8E4AAA" else "A566C0", "54286E") end
+	w:gotowe("Slupek", tlo, { cf = SLUP })
+end
+local ISKRY = A.bryzg({ f0 = 27, ile = 70, p = B * V3(0, 18, 10), r = 9, v = V3(0, 9, 6), roz = 22, g = 16, bok = { 0.10, 0.42 }, barwy = { "FFD9EC", "FF8CC8", "FFF3C4", "FFFFFF" }, zycie = { 14, 32 }, neon = true, ziarno = 6 })
+
+local function dlonie(p, n, zg) -- palce rękawicy: 0 proste, 1 pięść
+	p["Palce" .. n], p["Kciuk" .. n] = { -78 * zg, 0, 0 }, { -50 * zg, 0, 0 }
+end
+local function rekaDo(p, n, a, b, x) -- p["r"..n], p["d"..n]: od pozy a do b
+	local r, d = {}, {}
+	for i = 1, 6 do r[i], d[i] = mix(a["r" .. n][i], b[1][i], x), mix(a["d" .. n][i], b[2][i], x) end
+	p["r" .. n], p["d" .. n] = r, d
+end
+A.swiatlo(24, "scena")
+A.slonce(0, V3(-0.25, -0.55, -0.80))
+A.film(function(f, d, u, x)
+	local t = d / KL
+	local ciemno = u == 1
+	for _, o in BLYSK do o.Transparency = 1 end
+	for _, q in mrok do q.Transparency = if ciemno then 0 else 1 end
+	for _, l in { OCZY, NOWE } do for _, q in l do q.m.Transparency = 1 end end
+	S:swiatla(f, if ciemno then 0 elseif f == 24 then 1.3 else 0.6)
+	ISKRY:ustaw(f)
+	A.lampa(f, "stadion", PU.stadion + V3(0, 16, 14), "FFDC8C", 0, 90)
+	if ciemno then
+		S:ustaw(0, 0.1, f)
+		g:ustaw(CF(0, -300, 0), {})
+		kap:ustaw(PU.mk, {})
+		tata:ustaw(PU.mk * CF(0, 1.9, 0), { Glowa = { if f < 4 then 8 elseif f < 12 then -4 else 4, if f < 4 then -8 else 0, 0 } }, { mina = "powazna", skala = 1.28 })
+		local otw = if f < 3 then 0.30 + 0.03 * sin(f * 1.3) elseif f < 4 then 0.7 elseif f < 6 then 1.12 else 1
+		local mrug = ({ [22] = 0.5, [23] = 0.35 })[f] or 1 -- wszystkie osiem zwęża się tuż przed hukiem
+		for _, q in OCZY do
+			q.m.Transparency, q.m.Size = 0, V3(q.m.Size.X, max(0.22, q.h * otw * mrug), 0.6)
+			q.m.CFrame = CF(G0 + V3(q.x, q.y, 16.2 + q.z))
+		end
+		for _, q in NOWE do
+			local e = f - q.od
+			if e >= 0 then
+				q.m.Transparency, q.m.Size = 0, V3(q.m.Size.X, max(0.16, q.h * (({ [0] = 0.4, 1.3 })[e] or 1) * mrug), 0.6)
+				q.m.CFrame = CF(G0 + V3(q.x, q.y, 16.6 + q.z))
+			end
+		end
+		for i, xx in { -6.6, 6.6 } do A.lampa(f, "oczy" .. i, G0 + V3(xx, 31.2, 20), "FF2A1A", 1.1 * min(1, otw), 11) end
+		A.lampa(f, "korona", PU.mk * V3(0, 9, -9), "FFD778", 2.2 + 2.4 * bije(f, 5, 4), 26)
+		local e = f - 5 -- korona błyska
+		if e >= 0 and e < 6 then
+			local c = tata:gdzie("Korona", V3(0.30, 0.45, -0.3)) + V3(0, 0, 5)
+			local r = ({ [0] = 2.6, 5.2, 4.6, 3.2, 1.8, 0.8 })[e]
+			for j, o in BLYSK do
+				o.Transparency, o.Size = 0, V3(BLR.X * r, BLR.Y * r, 0.02) * (if j == 1 then V3(1, 1, 1) else V3(0.6, 0.6, 1))
+				o.CFrame = CF(c + V3(0, 0, 0.1 * j)) * KAT(0, 0, rad(6 * e - 6))
+			end
+		end
+		local og, pxs = 960 / math.tan(rad(20)), 46
+		local kam = CF(PU.stadion + V3(0, 8, 2 + og / pxs - 2.4 - 2.2 * f / 23)) * KAT(math.atan((1244 - 960) / og), 0, 0) -- dalej ten sam najazd co w odcinku 1
+		return kam, 40
+	end
+	for i = 1, 2 do A.lampa(f, "oczy" .. i, G0, "FF2A1A", 0, 11) end
+	A.lampa(f, "korona", PU.mk * V3(0, 9, -9), "FFD778", 0, 26)
+	S:ustaw(t, 0.5, f)
+	g:ustaw(GCF, {})
+	if u == 2 then
+		-- wachlarz: ręce otwierają się parami od góry, każda z przestrzeleniem
+		local otw = function(nr) return 1.0 * sprez(udzial(4 + 1.1 * nr, 10 + 1.1 * nr, x), 1.3) end
+		local w = A.wachlarz(g, otw, { od = 41, co = 20, sx = 0.72, dl = 0.97, z = 1.1 })
+		local he, ha = A.usta("g04", f), 0
+		for _, q in { 26, 36, 42, 48 } do ha = max(ha, bije(f, q, 3)) end -- sylaby śmiechu: podskakuje cała, razem z rękami i kokardą
+		for i, n in A.RECE do
+			local r = w["r" .. n]
+			r[2] += 0.10 * sin(f * 0.42 + i * 1.7) * udzial(12, 20, x) + 0.16 * ha
+			dlonie(w, n, if x < 5 then 0.8 else 0.10 + 0.08 * sin(f * 0.5 + i))
+		end
+		local reka = gladko(13, 18, x) -- grzbiet rękawicy przy ustach
+		rekaDo(w, "P2", w, { { 1.35, 3.98, -2.55, 1, -0.6, -0.2 }, { -0.80, 0.55, 0.05, 0.10, -0.1, -1 } }, reka)
+		dlonie(w, "P2", 0.42 * reka)
+		w.bio = { 0, 0.05 * he + 0.12 * ha, 0, 3 * ha, 0, 0 }
+		w.Glowa = { (if x < 3 then -9 else mix(-9, 9, gladko(3, 8, x))) + 4 * he + 5 * ha, 0, 5 * sin(f * 0.25) * udzial(10, 16, x) }
+		w.Szczeka = { -38 * he, 0, 0 }
+		w.KokardaL, w.KokardaP = { 0, 0, 5 * sin(f * 0.6) * bije(f, 24, 20) - 5 * ha }, { 0, 0, -5 * sin(f * 0.6) * bije(f, 24, 20) + 5 * ha }
+		A.rece(g, GCF, w, { mina = if x < 5 then "zwykla" else "smiech" })
+		kap:ustaw(SLUP * CF(0, 2.2, 0) * KAT(0, pi, 0), {})
+		tata:ustaw(SLUP * CF(0, 4.1, 0) * KAT(0, pi, 0), { Glowa = { 4, 30, 0 } }, { mina = "powazna", skala = 1.28 })
+		if f == 24 then S.siec:drga(24, 1.3, V3(0, 18, 0)) elseif f == 36 then S.siec:drga(36, 0.7, V3(0, 14, 0)) end
+		local og = 960 / math.tan(rad(20))
+		local pxs = if x < 3 then 45 - 0.3 * x else mix(44, 36.5, wyjscie(udzial(3, 10, x), 2.4)) + 1.6 * udzial(10, 35, x)
+		local kam = C * CF(0, 8, -28 + og / pxs) * KAT(math.atan((1244 - 960) / og), 0, 0)
+		return A.trzes(kam, f, { { 24, 0.55, 6 }, { 36, 0.30, 5 } }), 40
+	end
+	-- c: przytula kapsułę do policzka i kołysze się z nią; ona nachylona, on stoi prosto
+	local ko = sin(x * 0.42)
+	local he = A.usta("g05", f)
+	local SK = 1.55
+	local kk = V3(-2.42 - 0.04 * ko, 4.15, -1.60) -- środek kapsuły (skala modelu)
+	local ps = { bio = { 0, 0, 0, 0, 0, 0 }, Glowa = { 2, 8, -12 + 2.4 * ko }, Szczeka = { -26 * he, 0, 0 } }
+	local kapCF = GCF * CF(kk * 3.2) * KAT(0, rad(8), rad(-8 + 3.2 * ko))
+	ps.rL1, ps.dL1 = { kk.X - 1.20, kk.Y + 0.35, kk.Z + 0.10, -1, 0.1, 0.4 }, { 0.12, 0.95, -0.30, 1, 0, -0.25 }
+	ps.rL2, ps.dL2 = { kk.X - 1.05, kk.Y - 0.85, kk.Z - 0.10, -1, -0.3, 0.3 }, { 0.62, -0.10, -0.75, 0.6, 0.8, 0 }
+	ps.rL3, ps.dL3 = { kk.X - 0.30, kk.Y - 1.72, kk.Z - 0.20, -1, -0.6, 0.2 }, { 0.85, 0.05, -0.45, 0, 1, 0 }
+	ps.rP1, ps.dP1 = { 2.02, 3.75, -1.60, 1, -0.6, 0.3 }, { -0.35, 0.92, -0.1, -0.9, -0.2, 0.3 }
+	ps.rP2, ps.dP2 = { 3.05, 2.35, -1.6, 1, -0.2, 0.5 }, { 0.15, 1, -0.2, -0.2, 0, -1 }
+	ps.rP3, ps.dP3 = { 2.6, 1.05, -1.6, 1, 0.2, 0.5 }, { -0.1, 1, -0.2, 0, 0, -1 }
+	ps.rL4, ps.dL4 = { -1.9, 0.55, -1.6, -1, 0.2, 0.5 }, { 0.3, 0.9, -0.3, 0, 0, -1 }
+	ps.rP4, ps.dP4 = { 1.5, 0.0, -1.7, 1, 0.2, 0.5 }, { -0.4, 0.9, -0.3, 0, 0, -1 }
+	for i, n in A.RECE do dlonie(ps, n, if n == "L1" or n == "L2" or n == "L3" or n == "P1" then 0.30 else 0.22 + 0.2 * sin(f * 0.7 + i)) end
+	A.rece(g, GCF, ps, { mina = if x < 8 then "zachwyt" else "zwykla" })
+	kap:ustaw(kapCF * CF(0, -2.5 * SK, 0), {}, { skala = SK / 2 })
+	tata:ustaw(kapCF * CF(0, -1.55 * SK, 0) * KAT(0, 0, rad(8 - 3.2 * ko) * 0.7), {
+		Glowa = { 7, -46, 0 }, SkrzL1 = { 52, 0, 26 }, SkrzP1 = { 46, 0, -26 }, SkrzL2 = { 0, 0, 74 }, SkrzP2 = { 0, 0, -74 }, Wasy = { 0, 0, 3 * sin(f * 0.5) },
+	}, { mina = if x % 24 >= 17 and x % 24 < 20 then "zamkniete" else "powazna", skala = 0.98 })
+	local og, pxs = 960 / math.tan(rad(20)), 51 + 3 * x / 23
+	local cel = GCF * (V3(-0.98, 4.6, -1.6) * 3.2)
+	local kam = CFrame.new(cel) * C.Rotation * CF(0, 0, og / pxs)
+	return A.trzes(kam * CF(0, (730 - 960) / pxs, 0), f, { { 60, 0.05, 3 } }), 40
+end)

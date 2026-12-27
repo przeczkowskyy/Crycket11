@@ -1,0 +1,313 @@
+-- WŁÓCZKA (300–432), główny żart odcinka: najpierw widz ma uwierzyć, że to gol, potem szybkie druty, na końcu poza ze swetrem.
+-- a (0): kotek spokojny, czerwony kłębek w jednej łapie, niebieski w drugiej, w 18 galaktyka. b (24): cisza, pyszczek z bliska, w 28 „miau”. c (36): kopniak, kula wielka jak dom pędzi przez całe boisko na bramkę.
+-- d (54): jej świecą się wszystkie oczy (WŁÓCZKA!); hamuje kulę, wyciąga nitkę i od 60 robi na drutach ośmioma rękami, stuk co 2 klatki do 84, kula maleje do zera. e (84): TA-DAM, sweter z galaktyki.
+-- f (108): kotek z otwartym pyszczkiem, biały jak kartka, drga mu jedna rzęsa; w 120 zip i kokon z wystającymi uszami.
+local S = A.arena()
+local C, B, M = S.C, S.B, S.M
+local MK = M.sam
+local g, GCF, GS = A.lalka("pajeczyca", { skala = M.pajeczyca.skala }), M.pajeczyca.cf, M.pajeczyca.skala
+local k = A.kotek({ nazwa = "kotek" })
+local kb = A.kotek({ nazwa = "kotek_bialy", barwa = function(h) -- blady jak kartka: jaśniejsze barwy prawie białe, ciemne zostają kreską
+	local c = HEX(h)
+	local j = 0.35 * c.R + 0.5 * c.G + 0.15 * c.B
+	if j < 0.16 then return h end
+	local v = 0.72 + 0.28 * min(1, j * 1.25)
+	return ("%02X%02X%02X"):format(floor(248 * v), floor(249 * v), floor(255 * v))
+end })
+local KO = A.kokon({ kto = kb, wys = M.kokony.kotek.wys, nazwa = "kokon_kotka" })
+local gor, gol = A.lalka("goryl", { skala = M.kokony.goryl.skala }), A.lalka("golab", { skala = M.kokony.golab.skala })
+local K1 = A.kokon({ kto = gor, wys = M.kokony.goryl.wys, nazwa = "kokon_goryla" })
+local K2 = A.kokon({ kto = gol, wys = M.kokony.golab.wys, nazwa = "kokon_golebia" })
+local function sw(x, y, z) return MK * V3(x, y, z) end
+local function kier(x, y, z) return MK.Rotation * V3(x, y, z) end
+local DALEKO = CF(900, -400, 900) -- w bok też: końce szalika nie schodzą pod lód
+for _, q in kb.kot.konce do for i, m in q.cz do m.Color = HEX(if i % 2 == 0 then "D3D2E2" else "E6E6F2") end end
+local cz, nb = A.kula("czerwony", 1), A.kula("niebieski", 1)
+local GAL = A.galaktyka({ luki = 8, lod = 0, wir = 60, uklad = C })
+local function chowajKule() cz:ustaw(DALEKO, 0) nb:ustaw(DALEKO, 0) end
+
+---------------------------------------------------------------- a, b: kłębki i pyszczek
+local SR = V3(0, 2.75, -2.5) -- tu kłębki się łączą
+local ISK_C = A.bryzg({ f0 = 3, ile = 26, p = sw(-1.15, 2.5, -2.0), r = 0.3, v = V3(0, 2, 0), roz = 7, g = 6, bok = { 0.03, 0.11 }, barwy = { "FF8A6A", "FFD0B0", "FF4A3C" }, zycie = { 6, 14 }, neon = true, ziarno = 2 })
+local ISK_N = A.bryzg({ f0 = 10, ile = 26, p = sw(1.15, 2.5, -2.0), r = 0.3, v = V3(0, 2, 0), roz = 7, g = 6, bok = { 0.03, 0.11 }, barwy = { "7CC4FF", "D2F0FF", "3CA0FF" }, zycie = { 6, 14 }, neon = true, ziarno = 3 })
+local ISK_G = A.bryzg({ f0 = 18, ile = 60, p = sw(SR.X, SR.Y, SR.Z), r = 0.4, v = V3(0, 2, 0), roz = 15, g = 4, bok = { 0.04, 0.17 }, barwy = { "FF9AE8", "C08CFF", "7FB0FF", "FFFFFF" }, zycie = { 8, 18 }, neon = true, ziarno = 4 })
+local gw = A.gwiazdka({ barwy = { "E9A8FF", "FFFFFF" } })
+
+---------------------------------------------------------------- c: kula jak dom. Kotek stoi na drugim końcu boiska
+local CK = C * CF(0, 0, 56)
+local function kula(f) -- środek (układ boiska) i promień
+	local e = f - 36
+	local r = if e < 1 then 1.1 else mix(1.4, 8.2, wyjscie(udzial(1, 8, e), 1.8))
+	local z = if e < 0 then 53.4 else mix(53.2, -13.5, (e / 17) ^ 1.12)
+	return V3(0, r + 0.3 * abs(sin(e * 0.9)), z), r
+end
+local SPR_L = A.strumien({ ile = 90, trwa = 11, bok = { 0.3, 1.7 }, roz = 14, r = 1.6, g = 70, ziarno = 11 })
+local SPR_P = A.strumien({ ile = 90, trwa = 11, bok = { 0.3, 1.7 }, roz = 14, r = 1.6, g = 70, ziarno = 12 })
+local ROW = A.klocek(V3(1, 0.04, 1), "7C86E6", { gdzie = tlo, nazwa = "Slad" }) -- ślad po kuli
+local KOPF = A.fala({ f0 = 36, p = CK * V3(0, 0, -2), r = 15, ile = 50, bok = 0.6, wys = 2.2, trwa = 9 })
+local KOP = { bio = { -0.10, 0.45, 0.5, 14, 10, 13 }, tul = { 6, -18, 6 }, glowa = { -14, 6, -12 }, reP = { 20, 118, 14, 0.35 }, reL = { -10, 70, 20, 0.35 }, stL = { -0.70, 0.29, 0.5, 0, 20 }, stP = { 0.2, 1.4, -1.0, 60, 0 }, uszy = { 0.9 }, ogon = { 40, -30 } }
+
+---------------------------------------------------------------- d: druty. Sweter rośnie rządkami z pikseli galaktyki, kula maleje
+local RZAD, NR, NK, PX = {}, 15, 15, 0.21
+local GALB = { "3A1C8C", "4A24A8", "2A1470", "6A2CC8", "9A3CE0", "FF5CCE", "FFB0EE", "588EFF", "FFF2C8" }
+local CIEMNE = {}
+for _, h in GALB do local c = HEX(h) CIEMNE[h] = ("%02X%02X%02X"):format(floor(200 * c.R), floor(200 * c.G), floor(200 * c.B)) end
+local function pikselGalaktyki(i, j)
+	local a = math.atan2(j - 7, i - 8) + 0.55 * sqrt((i - 8) ^ 2 + (j - 7) ^ 2)
+	local s = 0.5 + 0.5 * sin(2 * a)
+	local l = los(i * 31 + j, 77)
+	if l > 0.955 then return GALB[9] end
+	return GALB[1 + floor(clamp(s * 6.2 + 1.6 * (l - 0.5), 0, 7.9))]
+end
+for j = 1, NR do
+	local b = A.bryla()
+	for i = 1, NK do
+		local x, kol = (i - (NK + 1) / 2) * PX, pikselGalaktyki(i, j)
+		for q = -1, 1, 2 do -- oczko: litera V, prawa połówka ciemniejsza
+			local r1, r2, r3, r4 = V3(x + q * PX / 2, 0, 0), V3(x, -PX * 0.62, 0.05), V3(x, PX * 0.44, 0.05), V3(x + q * PX / 2, PX * 1.04, 0)
+			local kk = if q > 0 then kol else CIEMNE[kol]
+			if q < 0 then b:czw(r1, r2, r3, r4, kk) else b:czw(r4, r3, r2, r1, kk) end
+		end
+	end
+	local m = b:gotowe("Rzadek", postacie, { przezr = 1 })[1]
+	RZAD[j] = { m = m, b = m.Size, c = m.CFrame.Position }
+end
+local ISKD = A.strumien({ ile = 70, trwa = 7, bok = { 0.10, 0.42 }, roz = 24, r = 0.4, g = 30, barwy = { "FFFFFF", "FFE08A", "FF9AE8" }, neon = true, ziarno = 21 })
+local NITKA = A.nitka(24, { "FF5CCE", "B468FF", "FFB0EE", "588EFF" }, 0.34, { gdzie = fx, nazwa = "Wloczka", neon = true })
+local SMUGI = {}
+for i = 1, 8 do SMUGI[i] = A.nitka(10, { "FFFFFF", "FFD9EC" }, 0.30, { gdzie = fx, nazwa = "Smuga", neon = true }) end
+local OCZKA = {}
+for i = 1, 8 do OCZKA[i] = A.gwiazdka({ barwy = { "FFD25A", "FFFFFF" } }) end
+
+---------------------------------------------------------------- e: TA-DAM
+local BUM = A.bryzg({ f0 = 84, ile = 110, p = GCF * V3(0, 3.4 * GS, -1 * GS), r = 3, v = C.Rotation * V3(0, 8, 14), roz = 34, g = 16, bok = { 0.18, 0.7 }, barwy = { "FF9AE8", "FFD25A", "C08CFF", "7FB0FF", "FFFFFF" }, zycie = { 12, 30 }, neon = true, ziarno = 31 })
+local SERCA = A.serca({ ile = 16, r = 13, wielkosc = { 1.1, 2.6 }, ziarno = 5, wolne = 0.62 })
+local BL_E = {}
+for i = 1, 5 do BL_E[i] = A.gwiazdka({ barwy = { "FFD25A", "FFFFFF" } }) end
+
+---------------------------------------------------------------- f: rzęsa
+local RZESA = {}
+for i = 1, 3 do RZESA[i] = A.klocek(V3(0.07, 0.32, 0.05), "1B1625", { gdzie = kb.kot.dom, nazwa = "Rzesa", przezr = 1 }) end
+local PLASK = A.bryzg({ f0 = 121, ile = 26, p = sw(0, 0.2, 0), r = 0.8, v = V3(0, 5, 0), roz = 5, g = 20, bok = { 0.05, 0.2 }, zycie = { 7, 14 }, ziarno = 41 })
+
+local function pose(p, n, r, d_, zg) p["r" .. n], p["d" .. n] = r, d_ A.palce(p, n, zg or 0.15) end
+A.film(function(f, d, u, x)
+	local t = d / KL
+	S:ustaw(t, if u == 3 then 1 elseif u == 2 then 0 else 0.4, f)
+	S:swiatla(f, if u >= 3 and u <= 5 then 0.55 else 0.3)
+	local kam, fov
+	---- domyślnie wszystko schowane; każde ujęcie wyciąga swoje
+	chowajKule()
+	GAL(V3(0, -400, 0), 0.01, 0, 0)
+	ISK_C:ustaw(f) ISK_N:ustaw(f) ISK_G:ustaw(if u == 1 then f else -1) BUM:ustaw(f) PLASK:ustaw(f) KOPF(f)
+	gw(DALEKO, 0)
+	NITKA:schowaj()
+	for i = 1, 8 do SMUGI[i]:schowaj() OCZKA[i](DALEKO, 0) end
+	for _, q in BL_E do q(DALEKO, 0) end
+	for _, q in RZAD do q.m.Transparency = 1 end
+	for _, q in RZESA do q.Transparency = 1 end
+	ROW.Transparency = 1
+	if u ~= 3 then SPR_L(f) SPR_P(f) end
+	if u ~= 4 then ISKD(f) end
+	if u ~= 5 then SERCA(-1, 0, V3(), CF()) end
+	K1:ustaw(M.kokony.goryl.zaczep, { 0, 3 * sin(f * 0.21 + 1.7) }, M.kokony.goryl.dl, { uklad = C, widac = { Kokarda = true }, mina = "szok", t = t })
+	K2:ustaw(M.kokony.golab.zaczep, { 0, 3.5 * sin(f * 0.19 + 3.4) }, M.kokony.golab.dl, { uklad = C, mina = "pewny", t = t })
+	if u ~= 1 and u ~= 2 and u ~= 3 then k:poza(DALEKO, {}, { t = t }) end
+	if u ~= 6 then kb:poza(DALEKO, {}, { t = t }) KO:schowaj() end
+	g:ustaw(GCF, {})
+
+	if u == 1 then
+		---------------------------------------------------------------- a
+		A.rece(g, GCF, A.wachlarz(g, 0.5), { mina = "dama" })
+		local zl = gladko(13, 17, f)
+		local a = 0.2 + 7.5 * zl ^ 2 -- kłębki okrążają środek i wpadają na siebie
+		local l, r = V3(mix(-1.15, -0.62, zl), mix(1.55, 1.75, zl), mix(-2.0, -2.3, zl)), V3(mix(1.15, 0.62, zl), mix(1.55, 1.75, zl), mix(-2.0, -2.3, zl))
+		local rC, rN = 0.66 * sprez(udzial(2, 7, f), 1.6), 0.66 * sprez(udzial(9, 14, f), 1.6)
+		local pC, pN = l + V3(0, 1.0 + 0.05 * sin(t * 4), 0), r + V3(0, 1.0 + 0.05 * sin(t * 4 + 2), 0)
+		local ro = mix(1.0, 0.25, zl)
+		pC, pN = pC:Lerp(SR + V3(-cos(a) * ro, 0.4 * ro * sin(a), -sin(a) * ro * 0.7), zl), pN:Lerp(SR + V3(cos(a) * ro, -0.4 * ro * sin(a), sin(a) * ro * 0.7), zl)
+		if f < 18 then
+			if f >= 2 then cz:ustaw(CF(sw(pC.X, pC.Y, pC.Z)) * KAT(0.5, t * 4 + 9 * zl, 0.3), rC) end
+			if f >= 9 then nb:ustaw(CF(sw(pN.X, pN.Y, pN.Z)) * KAT(-0.4, -t * 4 - 9 * zl, 0.3), rN) end
+		else
+			local rg = ({ [18] = 0.35, [19] = 1.45, [20] = 1.28, [21] = 1.14, [22] = 1.08 })[f] or 1.05
+			GAL(sw(SR.X, SR.Y, SR.Z), rg, f, if f < 19 then 0 else 1)
+		end
+		local bum = bije(d, 18, 6)
+		k:poza(MK, { bio = { 0, 0.012 * sin(t * 3), 0.08 * bum, 0, 0, 0 }, tul = { 1.5 + 4 * bum, 0, 0 }, glowa = { -4 + 5 * bum, 0, 0 }, uszy = { 0.3 * bum }, ogon = { 8, 10 }, siL = { l.X, l.Y, l.Z, 1 }, siP = { r.X, r.Y, r.Z, 1 } },
+			{ t = t, wiatr = kier(9, 6 + 26 * bum, 20 + 40 * bum), oczy = "przymkniete", powieki = 0.5, dt = 1 / 15 })
+		A.lampa(f, "czerwona", sw(-2.2, 3.2, -3.0), "FF3A2A", 1.0 * udzial(2, 5, f) * (1 - zl), 7)
+		A.lampa(f, "niebieska", sw(2.2, 3.2, -3.0), "2E8CFF", 1.0 * udzial(9, 12, f) * (1 - zl), 7)
+		A.lampa(f, "galaktyka", sw(0, 3.0, -4.2), "C860FF", if f < 18 then 0 else 1.6 + 1.2 * bije(f, 18, 3), 14)
+		kam, fov = A.kadr(sw(0, 3.5, 0), 540, 850, mix(150, 166, x / 23), 42, kier(-0.40, -0.04, -1))
+		if f >= 18 and f < 23 then gw(CFrame.new(sw(SR.X, SR.Y, SR.Z)) * kam.Rotation * CF(0, 0, 1.6), ({ 1.6, 4.2, 3.2, 2.0, 0.9 })[f - 17], 8 * f) end
+		return A.trzes(kam, f, { { 18, 0.10, 4 } }), fov
+	elseif u == 2 then
+		---------------------------------------------------------------- b
+		A.rece(g, GCF, A.wachlarz(g, 0.5), { mina = "dama" })
+		local us = A.usta("g11", f)
+		k:poza(MK, { bio = { 0, 0.012 * sin(t * 3), 0, 0, 0, 0 }, tul = { 1.5, 0, 0 }, glowa = { -2 + 3 * us, 0, 0 }, uszy = { 0.15 * us }, ogon = { 0, 10 }, siL = { -0.9, 1.55, -2.0, 1 }, siP = { 0.9, 1.55, -2.0, 1 } },
+			{ t = t, wiatr = kier(4, -3, 8), oczy = "przymkniete", powieki = mix(1, 0.06, gladko(24, 27, f)), mina = if f >= 28 then "miau" else nil, otwarta = max(0.35, us), dt = 1 / 15 })
+		GAL(sw(0, 0.6, -2.6), 1.05, f, 1)
+		A.lampa(f, "czerwona", sw(0, 0, 0), "FF3A2A", 0, 7) A.lampa(f, "niebieska", sw(0, 0, 0), "2E8CFF", 0, 7)
+		A.lampa(f, "galaktyka", sw(0, 1.6, -4.5), "C860FF", 0.9 + 0.15 * sin(f * 0.8), 16)
+		return A.kadr(sw(0, 3.95, 0), 540, 900, mix(385, 415, x / 11), 20, kier(-0.25, -0.03, -1))
+	elseif u == 3 then
+		---------------------------------------------------------------- c
+		local p, r = kula(f)
+		local pw = C * p
+		GAL(pw, r, f * 1.6, 1)
+		k:poza(CK, KOP, { t = t, wiatr = kier(20, 26, 60), oczy = "otwarte", powieki = 0.2, dt = 1 / 6 })
+		local bl = gladko(46, 53, f) -- podmuch dobiega do bramki przed kulą
+		local w = A.wachlarz(g, 1, { od = 34, co = 26, sx = 0.8, dl = 0.9 })
+		w.Glowa = { -2, 0, 0 }
+		w.KokardaL, w.KokardaP = { 14 * bl + 3 * bl * sin(f * 2.3), 0, 0 }, { 14 * bl - 3 * bl * sin(f * 2.3), 0, 0 }
+		A.rece(g, GCF, w, { mina = "zwykla" })
+		S.siec:naciagnij(V3(0, 15, 0), 15, 5 * bl)
+		local sila = if f < 38 then 0 else 1
+		SPR_L(f, if sila > 0 then C * V3(p.X - r * 0.72, 0.4, p.Z + 0.2 * r) else nil, C.Rotation * V3(-26, 26, 12), 1)
+		SPR_P(f, if sila > 0 then C * V3(p.X + r * 0.72, 0.4, p.Z + 0.2 * r) else nil, C.Rotation * V3(26, 26, 12), 1)
+		ROW.Transparency = 0
+		local dl = 53 - p.Z
+		ROW.Size, ROW.CFrame = V3(r * 0.95, 0.05, max(0.1, dl)), C * CF(0, 0.03, 53 - dl / 2)
+		A.lampa(f, "galaktyka", pw + V3(0, r * 0.4, r + 3), "C860FF", 2.2, 34)
+		-- najpierw nisko za kotkiem, potem kamera pędzi za kulą; nad kulą widać, jak ona i bramka rosną
+		local q = gladko(37, 43, f)
+		local e = f - 36
+		local od = V3(2.15, 1.7, 68.5 - 0.3 * e)
+		local za = V3(6.0, 15.5 - 1.5 * udzial(43, 53, f), p.Z + mix(30, 21, udzial(42, 53, f)))
+		local cel = V3(0.6, 3.4, 40):Lerp(V3(0, 15.5, -33), q)
+		kam = CFrame.lookAt(od:Lerp(za, q), cel)
+		fov = mix(58, 66, q)
+		A.oszczedz((C * kam).Position, 0.05, fx, "Bryzg") A.oszczedz((C * kam).Position, 0.05, fx, "Fala")
+		return A.trzes(C * kam, f, { { 36, 0.7, 4 }, { 41, 0.22, 30 } }), fov
+	elseif u == 4 then
+		---------------------------------------------------------------- d
+		local e = f - 60
+		local pr = clamp(e / 23, 0, 1)
+		local r = if f < 60 then mix(7.6, 7.2, udzial(54, 57, f)) else 7.2 * (1 - pr) ^ 0.62
+		local sz = V3(0, r + 0.15 * bije(f, 54, 4), if f < 60 then -16.4 - 1.0 * bije(f, 54, 3) else mix(-16.4, -19.5, pr))
+		if r > 0.05 then GAL(C * sz, r, if f < 56 then 36 * 1.6 + f else f * mix(1.2, 5, pr), if f < 57 then 0.6 * (57 - f) / 3 else 0) end
+		local w = A.wachlarz(g, 1, { od = 34, co = 26, sx = 0.8, dl = 0.86 })
+		local wl = GCF:Inverse() * (C * sz) / GS -- środek kuli w skali modelu
+		local rr = r / GS
+		local stuk = f % 2 == 0
+		w.bio = { 0, if f < 60 then 0 else (if stuk then -0.05 else 0.04), 0, if f < 60 then -4 else -8, 0, 0 }
+		w.Glowa = { if f < 57 then 6 else -9, 0, if f < 60 then 0 else 3 * sin(f * 0.8) }
+		local TYP = {}
+		if f < 60 then
+			-- cztery dolne rękawice zapierają się o kulę, dwie środkowe przy policzkach, górna para sięga po nitkę
+			for i, n in { "L3", "L4", "P3", "P4" } do
+				local b = if i <= 2 then -1 else 1
+				local kr = V3(b * (if i % 2 == 1 then 0.78 else 0.98), if i % 2 == 1 then 0.62 else 0.05, 0.62).Unit
+				local q = wl + kr * (rr + 0.12)
+				pose(w, n, { q.X, q.Y, q.Z, b, 0.4, 0.5 }, { -b * 0.35, 0.75, -0.75, -kr.X, -kr.Y, -kr.Z }, 0.25)
+			end
+			pose(w, "L2", { -1.75, 4.05, -1.95, -1, -0.6, 0.2 }, { 0.30, 0.95, 0, 0.9, 0, 0.4 }, 0.1)
+			pose(w, "P2", { 1.75, 4.05, -1.95, 1, -0.6, 0.2 }, { -0.30, 0.95, 0, -0.9, 0, 0.4 }, 0.1)
+			local s = gladko(56, 59, f)
+			for b = -1, 1, 2 do
+				local q = V3(b * 1.9, 5.0, -2.2):Lerp(wl + V3(b * 0.22, rr + 0.45, -0.3), s)
+				pose(w, if b < 0 then "L1" else "P1", { q.X, q.Y, q.Z, b, 0.6, 0.3 }, { -b * 0.4 * s, mix(1, -0.9, s), mix(-0.2, -0.5, s), 0, mix(0, -0.2, s), mix(-1, 1, s) }, mix(0, 0.7, s))
+			end
+		else
+			-- cztery pary drutów jedna nad drugą; co klatkę ręce są w innej z dwóch póz, a między nimi zostaje smuga
+			for n = 1, 4 do
+				local faza = (f + n) % 2
+				local y = 2.52 - 0.56 * (n - 1)
+				for b = -1, 1, 2 do
+					local q = V3(b * (if faza == 0 then 0.95 else 1.5) + 0.1 * sin(f * 1.9 + n), y + b * (if faza == 0 then 0.22 else -0.30), -2.55 - 0.12 * n)
+					local q0 = V3(b * (if faza == 0 then 1.5 else 0.95), y + b * (if faza == 0 then -0.30 else 0.22), -2.55 - 0.12 * n)
+					local nn = (if b < 0 then "L" else "P") .. n
+					pose(w, nn, { q.X, q.Y, q.Z, b, -0.5, 0.4 }, { -b * 0.62, 0.62, -0.5, -b * 0.5, -0.3, 0.8 }, 0.88)
+					TYP[#TYP + 1] = { a = q, c = q0, b = b, n = n }
+				end
+			end
+		end
+		w.Szczeka = { if f < 57 then -30 else -14 - 8 * abs(sin(f * 0.9)), 0, 0 }
+		A.rece(g, GCF, w, { mina = "zachwyt", widac = if f >= 60 then A.widac(g, "Drut") else nil })
+		for i, q in TYP do
+			local a, c = GCF * (q.a * GS), GCF * (q.c * GS)
+			local bok = GCF.Rotation * V3(q.b * 1.2, 0.8, -1.6)
+			SMUGI[i]:ustaw(function(s) return a:Lerp(c, s) + bok * sin(pi * s), (1 - s) ^ 0.6 end)
+		end
+		-- w 54–58 po kolei błyskają wszystkie oczy
+		if f < 60 then
+			for i = 1, 8 do
+				local z = f - 54 - 0.5 * ((i * 3) % 8)
+				if z >= 0 and z < 4 then
+					local kr = if i <= 2 then 1.7 else 0.95
+					OCZKA[i](CFrame.new(g:gdzie("Zrenica" .. i, V3(0.12, 0.12, -0.35))) * C.Rotation, kr * (({ 0.9, 1.6, 1.1, 0.5 })[1 + floor(z)] or 0), 10 * z)
+				end
+			end
+		end
+		-- nitka z kuli do drutów i rosnący sweter
+		local rob = GCF * (V3(0, 1.75, -2.75) * GS)
+		if f >= 58 and pr < 1 then
+			local a = C * (sz + V3(0, r * 0.96, 0.6))
+			local cel = if f < 60 then g:gdzie("DlonP1", V3(0, -0.6, 0)) else rob
+			NITKA:ustaw(function(s) return a:Lerp(cel, s) + C.Rotation * V3(1.5 * sin(s * 9 + f * 2.2) * sin(pi * s), 0, 1.0 * cos(s * 8 + f * 1.7) * sin(pi * s)), 1 end)
+		end
+		if f >= 61 then
+			local ile = (f - 60) / 23 * NR
+			for j, q in RZAD do
+				if j <= ile then
+					q.m.Transparency = 0
+					q.m.Size = q.b * GS
+					q.m.CFrame = GCF * CF(V3(0.04 * sin(f * 1.4 + j * 0.5), 1.72 + 0.05 * (if stuk then 1 else -1) - (ile - j) * PX * 0.98, -2.62 + 0.012 * (ile - j)) * GS) * KAT(0, pi, 0) * CF(q.c * GS)
+				end
+			end
+		end
+		ISKD(f, if f >= 60 and stuk then GCF * (V3(0.3 * sin(f * 5), 2.55 - 0.56 * ((f // 2) % 4), -2.9) * GS) else nil, C.Rotation * V3(0, 6, 8), 1)
+		A.lampa(f, "galaktyka", C * (sz + V3(0, 3, r + 3)), "C860FF", 1.6 * (1 - pr) + 0.4, 28)
+		local q = gladko(57, 61, f)
+		kam, fov = A.kadr(GCF * (V3(0, 4.9, -1.5) * GS), 540, mix(800, 640, q), mix(62, 43 + 3 * pr, q), 40, C.Rotation * V3(0, mix(-0.06, 0.05, q), 1))
+		return A.trzes(kam, f, { { 54, 0.8, 4 }, { 60, 0.16, 26 } }), fov
+	elseif u == 5 then
+		---------------------------------------------------------------- e
+		local s = sprez(udzial(83, 90, f), 1.5)
+		local he = A.usta("g12", f)
+		local ko = sin(x * 0.30)
+		local dr = gladko(97, 100, f) -- druga poza: dłonie przy policzkach
+		local w = { bio = { -0.10 * s, 0.05 * bije(f, 84, 4) + 0.03 * ko, 0, 0, 7 * s, 5 * s + 1.2 * ko }, Glowa = { 6 + 2 * he, -9 * s, mix(-13, 9, dr) * s + 2 * ko }, Szczeka = { -24 * he, 0, 0 } }
+		local function m2(a, b) local z = {} for i = 1, #a do z[i] = mix(a[i], b[i], dr) end return z end
+		pose(w, "P1", m2({ 1.55, 5.75, 0.35, 1, 0.8, 0.2 }, { 1.70, 3.95, -1.85, 1, -0.6, 0.2 }), m2({ -0.75, 0.10, 0.65, -0.5, -0.8, 0 }, { -0.34, 0.92, 0, -0.9, -0.1, 0.4 }), 0.25) -- za głową
+		pose(w, "L1", m2({ -3.0, 5.7, -1.3, -1, 0.2, 0.3 }, { -1.70, 3.95, -1.85, -1, -0.6, 0.2 }), m2({ -0.62, 0.75, -0.15, 0.2, 0.2, -1 }, { 0.34, 0.92, 0, 0.9, -0.1, 0.4 }), 0.05)
+		pose(w, "L2", { -1.35, 2.55, -1.15, -1, 0.1, 0.5 }, { 0.75, -0.55, -0.35, 0.8, 0, 0.5 }, 0.2) -- na biodrze
+		pose(w, "P2", { 3.25, 3.9 + 0.1 * ko, -1.5, 1, -0.4, 0.3 }, { 0.72, 0.52, -0.4, 0, 0.45, -0.9 }, 0.05)
+		pose(w, "L3", { -3.4, 2.2 - 0.1 * ko, -1.4, -1, -0.4, 0.3 }, { -0.82, 0.38, -0.35, 0, 0.45, -0.9 }, 0.05)
+		pose(w, "P3", { 1.35, 1.95, -1.55, 1, 0.1, 0.5 }, { -0.75, -0.35, -0.4, -0.7, 0.2, 0.6 }, 0.2)
+		pose(w, "P4", { 2.7, 0.55, -1.4, 1, -0.4, 0.3 }, { 0.80, -0.20, -0.45, 0, 0.6, -0.8 }, 0.05)
+		pose(w, "L4", { -2.4, 0.45, -1.4, -1, -0.4, 0.3 }, { -0.75, -0.30, -0.45, 0, 0.6, -0.8 }, 0.05)
+		if f < 88 then for _, n in A.RECE do local q = w["r" .. n] for i = 1, 3 do q[i] = mix(({ 0, 3.0, -2.6 })[i], q[i], max(0.2, s)) end end end
+		A.rece(g, GCF, w, { mina = if f >= 98 then "smiech" else "zachwyt", widac = A.widac(g, "Sweter") })
+		if f == 84 then S.siec:drga(84, 1.0, V3(0, 16, 0)) end
+		A.lampa(f, "galaktyka", GCF * (V3(0, 3, -4) * GS), "FF9AE0", 1.0 + 1.6 * bije(f, 84, 4), 40)
+		kam, fov = A.kadr(GCF * (V3(0, 4.3, 0) * GS), 540, 800, mix(50, 41, wyjscie(udzial(84, 90, f), 2)) + 2.5 * udzial(90, 107, f), 40, C.Rotation * V3(0.10, -0.12, 1))
+		for i, q in { { -9, 29, 84, 3.4 }, { 10, 27, 87, 2.8 }, { -8.5, 12, 91, 2.6 }, { 8, 13, 96, 3.0 }, { 1, 34, 100, 2.6 } } do
+			local z = f - q[3]
+			BL_E[i](CFrame.new(C * V3(q[1], q[2], -18)) * kam.Rotation, if z < 0 or z > 7 then 0 else q[4] * sin(pi * (z + 1) / 9), 12 * z)
+		end
+		SERCA(f, 88, GCF * (V3(0, 3.0, -3.2) * GS), kam)
+		return A.trzes(kam, f, { { 84, 0.45, 5 }, { 98, 0.10, 3 } }), fov
+	end
+	---------------------------------------------------------------- f
+	A.rece(g, GCF, A.wachlarz(g, 0.5), { mina = "dama", widac = A.widac(g, "Sweter") })
+	A.lampa(f, "galaktyka", sw(0, 3, -4), "C860FF", 0, 14)
+	kam, fov = A.kadr(sw(-1.9 * gladko(121, 126, f), if f < 120 then 3.75 else 3.6, 0), if f < 120 then 560 else 540, if f < 120 then 820 else 870, if f < 120 then mix(268, 292, udzial(108, 119, f)) else mix(150, 156, udzial(120, 131, f)), 34, kier(-0.36, -0.02, -1)) -- z bliska, żeby było widać rzęsę; na zip kamera odskakuje
+	local drg = if f >= 112 and f < 119 then ({ 0, 1, -0.6, 0, 1, -0.7, 0 })[f - 111] else 0
+	local o = { t = t, wiatr = V3(), oczy = "otwarte", powieki = 0, mina = "miau", otwarta = 1.25, dt = 1 / 15 }
+	local az, glos = 180 - math.deg(math.atan(0.36)), A.usta("kokon_kotek", f)
+	if not KO:zip(f, 120, MK, M.kokony.kotek.zaczep, M.kokony.kotek.dl, { uklad = C, husta = { 1.5, 22, 30 }, obr = az + 5 * glos * sin(f * 2.4), t = t, dt = 0, oczy = "otwarte", powieki = 0, mina = "miau", otwarta = 0.45 + 0.95 * glos }) then
+		if f < 120 then KO:pusc() end
+		kb:poza(MK, { bio = { 0, if f < 110 then 0.06 - 0.04 * x else 0, 0, 0, 0, 0 }, tul = { 2, 0, 0 }, glowa = { 2, 0, if f < 112 then 0 else 1.5 }, uszy = { 0.7 }, ogon = { -10, 0 }, reP = { -4, 12, 6 }, reL = { -4, 12, 6 } }, o)
+		if f < 120 then
+			local G, K = kb.kot.R.Head, kb.kot.k
+			for i, m in RZESA do -- rzęsy nad jego prawym okiem; drga środkowa
+				m.Transparency = 0
+				m.CFrame = G * CF(V3(0.45 + 0.13 * (i - 2), 1.00, -0.87) * K) * KAT(0, 0, rad(-16 * (i - 2) + (if i == 2 then 46 * drg else 0))) * CF(0, 0.13, 0)
+			end
+		end
+	end
+	return A.trzes(kam, f, { { 120, 0.16, 3 }, { 124, 0.06, 4 } }), fov
+end)

@@ -1,0 +1,819 @@
+-- TRENING (420–564): kotek haruje jak opętany, a świat się bawi. Pięć ujęć, każde na innym boisku z gry:
+-- a) noc na łące: zza siatki bramki (rysownik robi ją prawie przezroczystą) widać kotka, który wali piłką za piłką (6, 18, 30, 42), za nim impreza; ostatnia piłka leci w sam obiektyw;
+-- b) pustynia: ciągnie na linie kamiennego sfinksa, na nim gołąb-trener z gwizdkiem (kroki 48, 54, 60, 66);
+-- c) wulkan: cały czas przodem do nas, dwa kopniaki z wyskoku rozbijają skały tuż obok pyszczka (78 po prawej kadru, 90 po lewej); d) kosmos: nożyce w powietrzu, meteor (108) rozbija planetę (112);
+-- e) cisza, śnieg: kotek śpi oparty o piłkę, pisklak na palcach okrywa go swoim szalikiem (132) i siada obok.
+-- Kadr: y 200–440 zawsze puste na licznik KICK POWER, w a) także y 450–760 na napis. Światła: trening_laka, od 48 _pustynia, od 72 _wulkan, od 96 _kosmos, od 120 _snieg.
+local SD, LDane = {}, RSW("LobbyDane")
+local NAZWY = { "trawa", "pustynia", "wulkan", "kosmos", "lodowiec" }
+for i, n in NAZWY do
+	SD[i] = A.stadion(n)
+	if i == 1 then -- noc tylko na łące: nastroj trzeba wołać, zanim powstaną następne strefy
+		SD[1].b:czynne(true) -- żywa siatka bramki
+		SD[1].b:nastroj("noc", SD[1].C.Position, SD[1].C.Position)
+		SD[1].b:fala(600, 0)
+	end
+	SD[i].b.dom.Parent = nil
+end
+local C = SD[1].C
+local function P(x, y, z) return C * V3(x, y, z) end
+local function K3(x, y, z) return C.Rotation * V3(x, y, z) end
+
+-- rzeczy jednego ujęcia: w innych ujęciach nie ma ich w świecie
+local G = { {}, {}, {}, {}, {} }
+local function dla(u, o) table.insert(G[u], { o, o.Parent }) o.Parent = nil return o end
+local function fol(u, gdzie) return dla(u, folder("u" .. u, gdzie)) end
+local teraz
+local function strefa(i)
+	if teraz ~= i then
+		if teraz then
+			SD[teraz].b.dom.Parent = nil
+			for _, q in G[teraz] do q[1].Parent = nil end
+		end
+		teraz = i
+		SD[i].b.dom.Parent = tlo
+		for _, q in G[i] do q[1].Parent = q[2] end
+		local nr = Katalog.wg.STREFY[NAZWY[i]].nr
+		Swiat.kotwicz(nr)
+		Swiat.nastroj("noc", if i == 1 then 1 else 0)
+		Swiat.niebo(LDane.Z[nr])
+	end
+	return SD[i]
+end
+local k = A.kotek({ nazwa = "kotek" })
+-- punkt świata, który wypada w danym miejscu kadru: px, py w pikselach 1080 × 1920, dal w studach od obiektywu
+local function zKadru(kam, fov, px, py, dal)
+	local tg = math.tan(rad(fov / 2))
+	return kam * V3((px - 540) / 960 * tg * dal, (960 - py) / 960 * tg * dal, -dal)
+end
+
+-- kamera z kompozycji: punkt E wypada w pikselu (px, py), stud przy nim ma `skala` pikseli, w = kierunek patrzenia
+local function kadr(E, px, py, skala, fov, w, prz)
+	local tg = math.tan(rad(fov / 2))
+	local D = 960 / (skala * tg)
+	local R = CFrame.lookAlong(Vector3.zero, w.Unit) * KAT(0, 0, rad(prz or 0))
+	return R + (E - R * V3((px - 540) / 960 * tg * D, (960 - py) / 960 * tg * D, -D))
+end
+-- pierścień z kostek (fala uderzenia): R:ustaw(x 0–1, środek, dwie osie płaszczyzny, promień, grubość)
+local function pierscien(n, barwy, gdzie, neon)
+	local w = {}
+	for i = 1, n do w[i] = A.klocek(V3(1, 1, 1), barwy[i % #barwy + 1], { nazwa = "Fala", przezr = 1, gdzie = gdzie, neon = neon }) end
+	return { ustaw = function(_, x, sr, a, b, R, gr)
+		for i, m in w do
+			if x <= 0 or x >= 1 then m.Transparency = 1 continue end
+			local q = i / n * 6.2832
+			local ro = R * wyjscie(x, 2.6) * (0.94 + 0.12 * los(i, 91))
+			local g = gr * (1 - x) ^ 0.8 * (0.6 + 0.8 * los(i, 92))
+			local kier = a * cos(q) + b * sin(q)
+			m.Transparency, m.Size = 0, V3(g * 1.9, g, g)
+			m.CFrame = CFrame.fromMatrix(sr + kier * ro, kier, (b * cos(q) - a * sin(q)))
+		end
+	end }
+end
+-- para albo dym: kostki idą w górę i rosną; ustaw(f, punkt, siła 0–1)
+local function para(n, barwy, ziarno, gdzie, przezr)
+	local w = {}
+	for i = 1, n do w[i] = A.klocek(V3(1, 1, 1), barwy[i % #barwy + 1], { nazwa = "Para", przezr = 1, gdzie = gdzie }) end
+	return function(f, p, sila, rozrzut, wys)
+		for i, m in w do
+			local a, b, c = los(i, ziarno), los(i, ziarno + 1), los(i, ziarno + 2)
+			local x = (f / (14 + 12 * a) + b) % 1
+			local g = (0.16 + 0.30 * c) * (0.5 + x) * sin(pi * x) * sila
+			if g < 0.03 then m.Transparency = 1 continue end
+			m.Transparency, m.Size = przezr or 0.35, V3(g, g, g)
+			m.CFrame = CF(p + K3((a - 0.5) * (rozrzut or 1.6) + 0.5 * sin(x * 4 + i), x * (wys or 2.6), (c - 0.5) * (rozrzut or 1.6))) * KAT(x * 3 + i, x * 4, i)
+		end
+	end
+end
+
+---------------------------------------------------------------- a) noc na łące
+local function laka()
+	local T, F = fol(1, tlo), fol(1, fx)
+	local X0, UC, ZK = { 2.4, 0.8, -0.8, -2.4 }, { 6, 18, 30, 42 }, -27.5
+	local PX, PY = -5.0, 3.2 -- impreza stoi na podeście za kotkiem
+	local DISCO = { "FF3CA5", "FFCD28", "28CDFF", "8C5FFF", "69E646", "FF8228" }
+	local b = A.bryla()
+	b:skrzynia(V3(PX, PY / 2, 3), V3(52, PY, 8), "4A3C8C", "2C2360")
+	b:skrzynia(V3(PX, PY / 2 + 0.8, 8.5), V3(52, PY + 1.6, 4), "4A3C8C", "2C2360")
+	b:gotowe("Podest", T, { cf = C })
+	local panele = {}
+	for i = 0, 23 do for j = 0, 1 do table.insert(panele, { m = A.klocek(V3(1.9, 1.3, 0.2), "FFFFFF", { gdzie = T, neon = true, nazwa = "Panel", cf = C * CF(PX - 24.2 + i * 2.1, 0.85 + 1.5 * j, -1.1) }), i = i, j = j }) end end
+	local snopy = {}
+	for i = 1, 7 do snopy[i] = { m = A.klocek(V3(1, 1, 1), "FFFFFF", { gdzie = T, neon = true, przezr = 0.80, nazwa = "Snop" }), x = PX - 18 + (i - 1) * 6 } end
+	local kb = A.bryla()
+	for i = 0, 9 do for j = -4, 3 do -- kula dyskotekowa z lusterek
+		local a1, a2, h1, h2 = i / 10 * 2 * pi, (i + 0.92) / 10 * 2 * pi, j / 8 * pi, (j + 0.92) / 8 * pi
+		local function q(a, h) return V3(cos(h) * sin(a), sin(h), cos(h) * cos(a)) * 1.5 end
+		kb:czw(q(a1, h1), q(a2, h1), q(a2, h2), q(a1, h2), ({ "FFFFFF", "FF8AD0", "A8E8FF", "D8B8FF", "FFE68A" })[(i * 3 + j * 2) % 5 + 1])
+	end end
+	local kulaM = kb:gotowe("Kula", T, { neon = true })
+	local GOSCIE = {
+		{ "flaming", -6.0, 0.4, 1.75, 0 }, { "kapibara", -11.8, 0.6, 1.75, 0 }, { "kaczka", -1.4, 0.0, 1.95, 0 }, { "panda", 4.0, 0.4, 1.85, 0 }, { "owca", 9.4, 0.6, 1.8, 0 }, { "mis", -17.6, 0.6, 1.7, 0 }, { "krolik", 14.6, 0.6, 1.8, 0 },
+		{ "lis", -9.0, 8.2, 1.6, 1.6 }, { "sowa", -3.6, 8.4, 1.6, 1.6 }, { "chomik", 1.4, 8.2, 1.7, 1.6 }, { "zolw", -14.8, 8.2, 1.2, 1.6 }, { "malpa", 6.8, 8.2, 1.6, 1.6 },
+	}
+	local goscie = {}
+	for i, q in GOSCIE do
+		local l = A.lalka(q[1], { nazwa = "gosc_" .. q[1] })
+		dla(1, l.z.dom)
+		l.z:rozmiar(q[4])
+		goscie[i] = { z = l.z, x = q[2], zz = q[3], y = PY + q[5], k = q[4], i = i, id = q[1] }
+	end
+	local konf = {}
+	for i = 1, 40 do konf[i] = A.klocek(V3(0.34, 0.34, 0.1), DISCO[i % 6 + 1], { gdzie = F, nazwa = "Konfetti" }) end
+	local pil = {}
+	for i = 1, 4 do
+		pil[i] = A.pilka()
+		dla(1, pil[i].cz[1].m.Parent)
+	end
+	local pot, pyl = {}, {}
+	for i, c in UC do
+		pot[i] = A.bryzg({ f0 = c - 1, ile = 9 + 5 * i, p = P(X0[i], 4.6, ZK - 0.4), r = 0.9, v = K3(0, 5, -2), roz = 7 + 1.5 * i, g = 26, bok = { 0.09, 0.22 }, barwy = { "BFEAFF", "7CC8FF", "EAF8FF" }, zycie = { 8, 15 }, ziarno = 20 + i, gdzie = F, nazwa = "Pot" })
+		pyl[i] = A.bryzg({ f0 = c, ile = 10 + 8 * i, p = P(X0[i], 0.3, ZK - 1.6), r = 0.5, v = K3(0, 5 + i, 5), roz = 6 + 3 * i, g = 24, bok = { 0.14, 0.30 + 0.09 * i }, barwy = { "5E8C6A", "8FB890", "D8E8D0" }, zycie = { 7, 14 }, opor = 0.2, ziemia = 0, ziarno = 30 + i, gdzie = F, nazwa = "Pyl" })
+	end
+	local fale = pierscien(30, { "FFFFFF", "FFE08A", "FF9A3C" }, F, true)
+	local ogien = A.nitka(12, { "FFF0A0", "FFB03C", "FF6A28", "FF3C78" }, 0.9, { neon = true, gdzie = F, nazwa = "Ogien" })
+	local par = para(22, { "FFFFFF", "DDE6FF" }, 40, F)
+	-- przeskok do następnej piłki między c − 8 i c − 4
+	local function miejsce(d)
+		for i = 4, 2, -1 do
+			if d >= UC[i] - 4 then return X0[i], 0 elseif d >= UC[i] - 7 then return (X0[i] + X0[i - 1]) / 2, 0.55 end
+		end
+		return X0[1], if d < 2 then 0.45 else 0
+	end
+	local FOV = 58
+	local function xKam(f)
+		local x = X0[1]
+		for i = 2, 4 do x += (X0[i] - X0[i - 1]) * gladko(UC[i] - 9, UC[i] - 2, f) end
+		return x
+	end
+	local function kamera(f) -- jedzie za kotkiem i powoli okrąża go od przodu; kotek trzyma się lewej trzeciej kadru
+		local x = xKam(f)
+		local th = rad(mix(-5, 8, clamp(f / 47, 0, 1)))
+		local o = V3(x, 2.5, ZK)
+		local poz = o + V3(-sin(th) * 13.1, 0, -cos(th) * 13.1)
+		return C * CFrame.lookAt(poz, o) * KAT(0, rad(-6.2), 0) * KAT(rad(9.3), 0, 0)
+	end
+	-- dokąd leci każda piłka: punkt siatki, który w chwili trafienia wypada w tym miejscu kadru
+	local LOT, CEL, MOC = { 4, 3, 3, 2 }, { { 720, 1230 }, { 760, 900 }, { 640, 1120 }, { 540, 980 } }, { 0.8, 1.3, 1.9, 3.5 }
+	local NA = {}
+	for i, c in UC do
+		local kam = kamera(c + LOT[i])
+		local o, q = kam.Position, zKadru(kam, FOV, CEL[i][1], CEL[i][2], 1)
+		local a, v = C:PointToObjectSpace(o), C:PointToObjectSpace(q) - C:PointToObjectSpace(o)
+		local s = 4
+		for _ = 1, 12 do -- przecięcie z pochyłą siatką
+			local y = a.Y + v.Y * s
+			s = (-33 - (3.6 - 2.1 * y / 7.4) - a.Z) / v.Z
+		end
+		NA[i] = a + v * s
+	end
+	-- siatka przed obiektywem: cienka, ciemna i sunie razem z kamerą, żeby oczy kotka były zawsze w środku oczka 0,8 × 0,74
+	local br = SD[1].b.bramka
+	for _, n in br.nitki do n.bok = n.bok * 0.55 end
+	br.siatka.Color = HEX("98A4DC")
+	local SIA = br.siatka.CFrame
+	local function oczko(f) -- gdzie w siatce wypada spojrzenie kamery na oczy
+		local a = C:PointToObjectSpace(kamera(f).Position)
+		local v, s = V3(xKam(f), 4.1, ZK - 1.0) - a, 0.3
+		for _ = 1, 12 do s = (-33 - (3.6 - 2.1 * (a.Y + v.Y * s) / 7.4) - a.Z) / v.Z end
+		return a.X + v.X * s, a.Y + v.Y * s
+	end
+	local ox, oy = oczko(24)
+	ox, oy = floor((ox + 8) / 0.8) * 0.8 - 7.6, floor(oy / 0.74) * 0.74 + 0.37
+	local POZA = {
+		skok = { bio = { 0, 0, 0, -6, 0, 8 }, stP = { 0.75, 0.75, 0.2, -20, 0 }, stL = { -0.55, 0.55, 0.35, -25, 0 }, reP = { 20, 60, 40 }, reL = { 10, 62, 40 }, uszy = { 0.2 }, glowa = { 2, 0, -5 } },
+		zamach = { bio = { 0, -0.12, 0.1, -8, -30, 6 }, tul = { -6, -16, 0 }, glowa = { 8, 40, -4 }, stP = { 0.85, 1.35, 1.45, -70, -30 }, stL = { -0.45, 0.29, -0.35, 0, 10 }, reP = { -50, 30, 30 }, reL = { 70, 30, 50 }, uszy = { 0.5 } },
+		napina = { bio = { 0, -0.22, 0.2, -12, -42, 8 }, tul = { -8, -24, 0 }, glowa = { 12, 58, -6 }, stP = { 1.05, 1.85, 1.6, -95, -40 }, stL = { -0.45, 0.29, -0.40, 0, 10 }, reP = { -70, 40, 20 }, reL = { 85, 36, 40 }, uszy = { 0.7 } },
+		kop = { bio = { 0, 0.02, -0.25, 16, 24, -8 }, tul = { 10, 18, 0 }, glowa = { -18, -28, 6 }, stP = { 0.10, 1.55, -2.05, 30, 0 }, stL = { -0.50, 0.29, 0.10, 0, 20 }, reP = { -30, 85, 10, 0.2 }, reL = { -40, 80, 10, 0.2 }, uszy = { 1 } },
+		wymach = { bio = { 0, 0.30, -0.25, 26, 34, -12 }, tul = { 12, 22, 0 }, glowa = { -26, -40, 8 }, stP = { -0.35, 3.25, -1.75, 62, 0 }, stL = { -0.50, 0.42, 0.05, -28, 24 }, reP = { -55, 95, 0, 0.3 }, reL = { -50, 88, 0, 0.3 }, uszy = { 1 } },
+		opada = { bio = { 0, -0.10, -0.1, 4, 14, -4 }, tul = { 2, 8, 0 }, glowa = { -6, -14, 3 }, stP = { 0.40, 1.10, -1.20, 20, 0 }, stL = { -0.50, 0.29, 0.05, 0, 10 }, reP = { -20, 50, 30 }, reL = { 10, 50, 40 }, uszy = { 0.4 } },
+	}
+	return function(f, d)
+		SD[1]:ustaw(f / KL, 0.9)
+		local t = f / KL
+		local bt, a = f // UD, f % UD / UD
+		-- impreza
+		for _, q in panele do
+			local w = (q.i + 2 * q.j + bt * 2) % 6
+			q.m.Color = L.E(HEX(DISCO[w + 1])):Lerp(L.E(HEX("241A50")), if (q.i + q.j + bt) % 2 == 0 then 0.15 + 0.5 * a else 0.72)
+		end
+		for i, q in snopy do
+			local kt = 20 * sin((f / UD + i * 0.5) * pi * 0.5) + (i - 4) * 5
+			q.m.Color = L.E(HEX(DISCO[(i + bt) % 6 + 1]))
+			q.m.Size = V3(1.5, 30, 1.5)
+			q.m.CFrame = C * CF(q.x, PY, 11) * KAT(rad(-8), 0, rad(kt)) * CF(0, 15, 0)
+		end
+		for _, m in kulaM do m.CFrame = C * CF(-12.6, 13.0, 3) * KAT(0, f * 0.09, 0) end
+		local bd, ad = d // UD, d % UD / UD
+		for _, q in goscie do
+			local h = 4 * ad * (1 - ad)
+			local zn = if (bd + q.i) % 2 == 0 then 1 else -1
+			local s = { t = d / KL, skok = h * 0.62 * q.k, zgniot = if ad < 0.1 then 0.9 else 0, radosc = if (bd + q.i) % 2 == 0 then 1 else 0.25 }
+			if q.id == "flaming" then s.gest = { taniec = 1, takt = d / UD, kula = f * 0.12 } s.skok = h * 0.35 * q.k end
+			q.z:ustaw(C * CF(q.x, q.y, q.zz) * KAT(0, zn * 0.35, zn * 0.13 * (1 - 0.6 * h)), s)
+		end
+		for i, m in konf do
+			local y = (los(i, 3) - t * (0.10 + 0.07 * los(i, 4))) % 1
+			m.CFrame = C * CF(PX - 18 + 36 * los(i, 5) + sin(t * 3 + i), 2 + 14 * y, -3 + 12 * los(i, 6)) * KAT(t * 6 + i, t * 4, i)
+		end
+		-- kotek
+		local x, y = miejsce(d)
+		local nr = if d >= UC[4] - 7 then 4 elseif d >= UC[3] - 7 then 3 elseif d >= UC[2] - 7 then 2 else 1
+		local g = d - UC[nr]
+		local p, mina = POZA.skok, "zeby"
+		if g <= -5 then p = POZA.skok elseif g == -4 then p = POZA.zamach elseif g <= -1 then p = POZA.napina elseif g == 0 then p = POZA.kop mina = "krzyk" elseif g == 2 then p = POZA.wymach mina = "krzyk" elseif g == 4 then p = if nr == 4 then POZA.wymach else POZA.opada end
+		p = table.clone(p)
+		local bi = table.clone(p.bio)
+		local lot = if nr == 4 and g >= 0 then 0.35 + 0.1 * g else 0 -- przy ostatnim strzale siła odrywa go od ziemi
+		bi[2] = (bi[2] or 0) + y + lot
+		p.bio = bi
+		if y + lot > 0 then
+			local s1, s2 = table.clone(p.stP), table.clone(p.stL)
+			s1[2] += y + lot * 0.5 s2[2] += y + lot
+			p.stP, p.stL = s1, s2
+		end
+		k:poza(C * CF(x, 0, ZK), p, { t = d / KL, mina = mina, powieki = 0.12, wiatr = K3(4 * sin(d), 6, if g >= 0 and g <= 3 then 46 else 20), dt = 1 / 15 })
+		-- piłki
+		local moc, pk, fz = 0, V3(0, 3, -3), 0
+		for i, c in UC do
+			local start, n = V3(X0[i] + 0.12, 1.35, ZK - 2.75), NA[i]
+			local q = f - c
+			local pos, r = nil, 0.62
+			if q < 0 then
+				pos = V3(X0[i] + 0.12, r, ZK - 2.2)
+			elseif q < LOT[i] then
+				local s = (q + 0.35) / (LOT[i] + 0.35)
+				pos = start:Lerp(n + Z * r, s)
+				ogien:ustaw(function(s2) return C * (pos + (start - n).Unit * (s2 * min(1, q + 0.6) * (1.5 + 0.9 * i))), (1 - s2) * (0.35 + 0.28 * i) end)
+			else
+				local u = q - LOT[i]
+				local M = MOC[i]
+				moc = if i == 4 then M * wyjscie((u + 0.6) / 3.2, 2) else (if u < 2 then M * (0.55 + 0.45 * u) else M * math.exp(-(u - 1) / 3.2) * cos((u - 1) * 0.75))
+				pk, fz = V3(n.X, n.Y, 33 + n.Z), u
+				local yy = if i == 4 then n.Y else max(r, n.Y - 0.032 * u * u)
+				pos = V3(n.X, yy, n.Z + r - max(moc, -0.4) + (if i < 4 and u > 3 then min(1.2, (u - 3) * 0.16) else 0))
+			end
+			pil[i]:ustaw(C * CF(pos) * KAT(-max(q, 0) * 0.9, i, 0), r)
+		end
+		local ost = 0
+		for i, c in UC do if f >= c then ost = i end end
+		if ost == 0 or f - UC[ost] >= LOT[ost] then ogien:schowaj() end
+		local sx, sy = oczko(f)
+		br.siatka.CFrame = SIA * CF(sx - ox, sy - oy, 0)
+		pk -= V3(sx - ox, sy - oy, 0)
+		br:ustaw(pk, moc, 0.10 * math.exp(-fz / 5) * (if ost > 0 then 1 else 0), fz * 1.4)
+		if ost > 0 then
+			fale:ustaw((f - UC[ost] + 0.4) / (6 + ost), P(X0[ost] + 0.12, 1.5, ZK - 2.4), C.XVector, C.YVector, 1.4 + 0.95 * ost, 0.16 + 0.10 * ost)
+		else fale:ustaw(0) end
+		for i = 1, 4 do pot[i]:ustaw(f) pyl[i]:ustaw(f) end
+		par(f, P(x, 4.0, ZK + 0.6), 0.25 + 0.95 * f / 47, 2.2, 3.4)
+		-- światło: róż i błękit na zmianę w rytm
+		local A1, A2 = if bt % 2 == 0 then "FF4AB0" else "3CC8FF", if bt % 2 == 0 then "3CC8FF" else "FFC83C"
+		A.lampa(f, "disco1", P(PX + 7, 11, 0), A1, 2.6 * (1 - 0.5 * a), 26)
+		A.lampa(f, "disco2", P(PX - 7, 11, 0), A2, 2.6 * (1 - 0.5 * a), 26)
+		A.lampa(f, "kontra", P(x - 3.5, 6.5, ZK + 5), A1, 1.6 * (1 - 0.4 * a), 13)
+		local ws = {}
+		for i, c in UC do ws[i] = { c + LOT[i], 0.05 + 0.05 * i, 3 } end
+		return A.trzes(kamera(f), f, ws), FOV
+	end
+end
+
+---------------------------------------------------------------- b) pustynia: sfinks na linie
+local function pustynia()
+	local F, T = fol(2, fx), fol(2, tlo)
+	local M = C * CF(0, 0, 12) * KAT(0, rad(-118), 0)
+	local function m(x, y, z) return M * V3(x, y, z) end
+	local function mk(x, y, z) return M.Rotation * V3(x, y, z) end
+	local KS, ZS = 2.75, 8.4
+	local sf = A.lalka("sfinks", { nazwa = "posag" })
+	dla(2, sf.z.dom)
+	sf.z:rozmiar(KS)
+	for _, q in sf.z.m do -- barwy siedzą w wierzchołkach: przemalowanie na piaskowiec
+		local e = rawget(q, "_em")
+		if e and e.em then
+			for _, c in e.em.k do
+				if c[1] then
+					local j = 0.30 * c[1].R + 0.55 * c[1].G + 0.15 * c[1].B
+					j = floor(j * 9 + 0.5) / 9
+					c[1] = Color3.new(min(1, 0.30 + 0.62 * j), min(1, 0.24 + 0.54 * j), min(1, 0.20 + 0.42 * j))
+				end
+			end
+		end
+	end
+	local go = A.lalka("golab", { skala = 0.92, nazwa = "golab" })
+	dla(2, go.z.dom)
+	local lina = A.nitka(16, { "C98A4A", "8E5A2C" }, 0.26, { gdzie = F, nazwa = "Lina" })
+	local lina2 = A.nitka(10, { "C98A4A", "8E5A2C" }, 0.26, { gdzie = F, nazwa = "Lina" })
+	local KROKI = { 48, 54, 60, 66 }
+	local pyl, pot = {}, {}
+	for i, c in KROKI do
+		pyl[i] = A.bryzg({ f0 = c + 1, ile = 34, p = m(0, 0.4, ZS - 4.2 - 0.62 * (i - 1)), r = 2.4, v = mk(0, 6, -5), roz = 7, g = 22, bok = { 0.2, 0.75 }, barwy = { "F8DCA0", "E8B870", "FFF0C8" }, zycie = { 8, 17 }, opor = 0.2, ziemia = 0, ziarno = 50 + i, gdzie = F, nazwa = "Pyl" })
+		pot[i] = A.bryzg({ f0 = c, ile = 9, p = m(0, 3.5, -1.7 - 0.62 * (i - 1)), r = 0.6, v = mk(0, 6, 3), roz = 6, g = 30, bok = { 0.1, 0.24 }, barwy = { "BFEAFF", "7CC8FF", "EAF8FF" }, zycie = { 8, 14 }, ziarno = 60 + i, gdzie = F, nazwa = "Pot" })
+	end
+	local gwizd = {}
+	for i = 1, 9 do gwizd[i] = A.klocek(V3(1, 1, 1), if i % 2 == 0 then "FFFFFF" else "FFE14A", { gdzie = F, neon = true, przezr = 1, nazwa = "Gwizd" }) end
+	local bruzda = {}
+	for i = 1, 26 do bruzda[i] = A.klocek(V3(0.7, 0.5, 0.8), if i % 2 == 0 then "F2CE8C" else "DDAA62", { gdzie = T, nazwa = "Bruzda" }) end
+	return function(f, d)
+		SD[2]:ustaw(f / KL, 0.5)
+		local nr = clamp((d - 48) // 6 + 1, 1, 4)
+		local g = d - KROKI[nr] -- 0 stawia nogę i szarpie, 2 posąg rusza, 4 zapiera się na nowo
+		local function droga(fr, spoz) -- schodkami: szarpnięcie po każdym kroku
+			local s = 0
+			for _, c in KROKI do s += 0.62 * wyjscie(clamp((fr - c - spoz) / 3, 0, 1), 2.4) end
+			return s
+		end
+		local zk, zs = -droga(d, -1), -droga(f, 1)
+		local lewa = nr % 2 == 0
+		local nap = if g == 0 then 1 elseif g == 2 then 0.7 else 0.25
+		local p = { bio = { 0, -0.34 - 0.10 * nap, -0.2, -34 - 8 * nap, if lewa then -18 else -2, if lewa then 5 else -5 }, tul = { -10 - 4 * nap, if lewa then -12 else 0, 0 }, glowa = { 26 + 8 * nap, if lewa then -8 else -22, 4 * sin(d) }, uszy = { 0.6 + 0.4 * nap }, ogon = { 40, 10 * sin(d) },
+			siP = { 0.42, 1.75, -2.35, 1 }, siL = { -0.30, 1.50, -2.55, 1 } }
+		local przod, tyl = { 0.29, -1.35 }, { 0.29, 1.35 }
+		if g == 4 then przod, tyl = { 0.29, -0.55 }, { 0.75, 0.55 } elseif g == 2 then przod, tyl = { 0.29, -1.0 }, { 0.29, 1.65 } end
+		p.stL = { -0.55, (if lewa then przod else tyl)[1], (if lewa then przod else tyl)[2], if lewa then 0 else -42, 0 }
+		p.stP = { 0.55, (if lewa then tyl else przod)[1], (if lewa then tyl else przod)[2], if lewa then -42 else 0, 0 }
+		local MK = M * CF(0, 0, zk)
+		k:poza(MK, p, { t = d / KL, mina = if g == 0 then "krzyk" else "zeby", powieki = 0.18, wiatr = mk(10, 4, 16), dt = 1 / 15 })
+		-- posąg jedzie skokami i lekko się buja
+		local prz = bije(f, KROKI[nr] + 1, 3)
+		local MS = M * CF(0, 0, ZS + zs) * KAT(rad(-2.2 * prz), 0, rad(1.4 * prz * (if lewa then 1 else -1)))
+		sf.z:ustaw(MS, { t = 0 })
+		local ry = sf.z.wys
+		-- gołąb-trener na głowie sfinksa: gwiżdże i pokazuje skrzydłem, gdzie ciągnąć
+		local gw = g == 0 or g == 2
+		local gp = if gw then { bio = { 0, 0.05, 0, -6, 0, 0 }, Klatka = { 8, 0, 0 }, Glowa = { 10, 0, 0 }, SkrzP1 = { 86, 0, 20 }, SkrzP2 = { 8, 0, 0 }, SkrzL1 = { -14, 0, -44 }, SkrzL2 = { 64, 0, 0 }, Gwizdek = { 60, 0, 0, 0, 0.78, 0.12 } }
+			else { bio = { 0, -0.04, 0, 3, 0, 0 }, Klatka = { -3, 0, 0 }, Glowa = { -4, 0, 4 }, SkrzP1 = { 118, 0, 26 }, SkrzP2 = { 24, 0, 0 }, SkrzL1 = { -10, 0, -38 }, SkrzL2 = { 60, 0, 0 }, Gwizdek = { 60, 0, 0, 0, 0.78, 0.12 } }
+		local GC = MS * CF(0, ry * 0.985 + 0.12 * prz, -0.9) * KAT(0, rad(-26), 0) -- zerka też do nas
+		go:ustaw(GC, gp, { mina = "pewny", zgniot = if gw then { 1.05, 0.95 } else { 0.98, 1.03 } })
+		for i, q in gwizd do
+			local a = (i - 5) / 5
+			local x = (f - KROKI[nr]) / 5
+			if x < 0 or x > 1 then q.Transparency = 1 continue end
+			local kier = (mk(a * 1.3 + 0.5, 0.25 + 0.5 * los(i, 9), -1)).Unit
+			local o = go:gdzie("Dziob", V3(0, 0, -0.6)) + kier * (0.5 + 2.2 * wyjscie(x, 2))
+			q.Transparency, q.Size = 0, V3(0.10, 0.10, 0.75 * (1 - x) + 0.05)
+			q.CFrame = CFrame.lookAlong(o, kier)
+		end
+		-- lina: od piersi sfinksa przez bark do łap
+		local bark = k.kot.R.UpperTorso * V3(0.62, 0.95, 0.35)
+		local lapy = MK * V3(0.42, 1.75, -2.35)
+		local pas = MS * V3(0, ry * 0.36, -3.6)
+		local luz = if g == 4 then 0.35 else 0.05
+		lina:ustaw(function(s) return pas:Lerp(bark, s) - Y * (luz * 4 * s * (1 - s)) + Y * (0.06 * sin(f * 2.4 + s * 9) * prz), 1 end)
+		lina2:ustaw(function(s) return bark:Lerp(lapy, s) + Y * (0.30 * 4 * s * (1 - s)) * 0.5, 1 end)
+		for i, q in bruzda do -- piasek spiętrzony przed posągiem
+			local a = (i / 26 - 0.5) * 2
+			q.CFrame = M * CF(a * 4.0, 0.12 + 0.55 * (1 - a * a) * los(i, 7), ZS + zs - 3.8 - 0.7 * (1 - a * a) + 0.4 * los(i, 8)) * KAT(los(i, 1) * 2, los(i, 2) * 3, los(i, 3))
+		end
+		for i = 1, 4 do pyl[i]:ustaw(f) pot[i]:ustaw(f) end
+		-- z boku, cofa się równo z kotkiem: pyszczek zawsze po prawej, posąg i gołąb za nim po lewej
+		local n = clamp((f - 48) / 22, 0, 1)
+		local kam, fov = kadr(m(0.1, 3.15, -1.5 - 2.48 * n), 632, 880, mix(106, 113, n), 58, mk(-0.64, 0.14, 0.77)), 58
+		local ws = {}
+		for i, c in KROKI do ws[i] = { c + 1, 0.10, 2.5 } end
+		return A.trzes(kam, f, ws), fov
+	end
+end
+
+---------------------------------------------------------------- skały (wulkan, meteor): nieregularna bryła z sześcianów, w szparach żar
+local function skala(n, bok, ziarno, gdzie, zar)
+	local pelne, b, bz = {}, A.bryla(), A.bryla()
+	local function kl(i, j, q) return i * 100 + j * 10 + q end
+	local h = (n - 1) / 2
+	for i = 0, n - 1 do for j = 0, n - 1 do for q = 0, n - 1 do
+		local v = V3(i - h, j - h, q - h)
+		if v.Magnitude < n / 2 * (0.86 + 0.26 * los(kl(i, j, q), ziarno)) then pelne[kl(i, j, q)] = true end
+	end end end
+	local KIER = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } }
+	for i = 0, n - 1 do for j = 0, n - 1 do for q = 0, n - 1 do
+		if not pelne[kl(i, j, q)] then continue end
+		for nr, s in KIER do
+			local a, e, c = i + s[1], j + s[2], q + s[3]
+			if a >= 0 and e >= 0 and c >= 0 and a < n and e < n and c < n and pelne[kl(a, e, c)] then continue end
+			local N = V3(s[1], s[2], s[3])
+			local u = if abs(s[2]) == 1 then X else Y
+			local w = N:Cross(u)
+			local o = (V3(i - h, j - h, q - h) + N * 0.5) * bok
+			local U, W = u * (bok / 2), w * (bok / 2)
+			local ll = los(kl(i, j, q) + nr * 7, ziarno + 3)
+			local cel, barwa = b, if ll < 0.33 then "4A3A5E" elseif ll < 0.66 then "3A2C4C" else "5C4870"
+			if ll > 0.76 then cel, barwa = bz, zar[floor(ll * 97) % #zar + 1] end
+			cel:czw(o - U - W, o + U - W, o + U + W, o - U + W, barwa)
+		end
+	end end end
+	local cz = b:gotowe("Skala", gdzie)
+	for _, m in bz:gotowe("Zar", gdzie, { neon = true }) do table.insert(cz, m) end
+	local roz = {}
+	for i, m in cz do roz[i] = m.Size end
+	return function(cf, s)
+		for i, m in cz do
+			m.Transparency = if s > 0.001 then 0 else 1
+			m.CFrame, m.Size = cf, roz[i] * max(s, 0.001)
+		end
+	end
+end
+local ZAR = { "FFD24A", "FF8A28", "FF5A1E" }
+
+-- prosta, przerysowanie długa noga: biodro → kostka `st` (świat), stopa `cfS`, grubość `gr`
+local function dlugaNoga(n, st, cfS, gr)
+	local R = k.kot.R
+	local H = R[n .. "UpperLeg"].Position
+	local dd = st - H
+	local y = -dd.Unit
+	local pr = R.LowerTorso.ZVector
+	local x = y:Cross((pr - y * pr:Dot(y)).Unit)
+	R[n .. "UpperLeg"], R[n .. "LowerLeg"], R[n .. "Foot"] = CFrame.fromMatrix(H, x, y), CFrame.fromMatrix(H + dd * (0.30 / 0.57), x, y), cfS
+	for _, c in k.kot.cz do
+		if c.k == n .. "Foot" then c.m.CFrame, c.m.Size = cfS, c.b * gr
+		elseif c.k == n .. "UpperLeg" or c.k == n .. "LowerLeg" then c.m.CFrame, c.m.Size = R[c.k], c.b * V3(gr, dd.Magnitude / (0.57 * k.kot.k), gr) end
+	end
+end
+---------------------------------------------------------------- c) wulkan: dwie skały, cały czas przodem do nas
+local function prawo0(c) return (c.RightVector * V3(1, 0, 1)).Unit end
+local function wulkan()
+	local F = fol(3, fx)
+	local PS = folder("skala", F)
+	local s1, s2 = skala(5, 0.55, 3, PS, ZAR), skala(5, 0.62, 8, PS, ZAR)
+	local OKO = P(12, 1.0, 14)
+	local KA = CFrame.lookAt(P(12, 1.3, 14), P(-5.2, 8.4, -4.2)) -- wulkan wypada po lewej stronie kadru, nad uszami kotka jest czyste niebo
+	-- jasny, szeroki dym z gry wyglądał nad głową jak czapka kucharza: zamiast niego wąski, ciemny słup z pomarańczowym spodem
+	for _, m in SD[3].b.dom:GetDescendants() do if m.Name == "dym" then m.Transparency = 1 end end
+	local slup = A.bryla()
+	for i = 1, 13 do
+		local w = 5.2 + 0.55 * i + 2.2 * los(i, 12)
+		local s = V3(2.6 * (los(i, 13) - 0.5), 3.4 * (i - 1), 2.6 * (los(i, 14) - 0.5)) - prawo0(KA) * (0.05 * i * i)
+		slup:skrzynia(s, V3(w, w * 0.72, w), if i % 2 == 0 then "4E3268" else "432A5C", if i % 3 == 0 then "38224E" else "2E1C42", if i <= 5 then "FF8A34" elseif i <= 9 then "B04A48" else "5A3058")
+		slup:skrzynia(s + V3(w * 0.42 * (if i % 2 == 0 then 1 else -1), -w * 0.12, w * 0.3), V3(w * 0.6, w * 0.5, w * 0.6), "432A5C", "38224E", if i <= 5 then "FFB04A" elseif i <= 9 then "C85A40" else "5A3058")
+	end
+	local prawo = (KA.RightVector * V3(1, 0, 1)).Unit
+	local doKam = -(KA.LookVector * V3(1, 0, 1)).Unit
+	local MC = CFrame.lookAlong(P(12, 0, 14) - doKam * 10.6 - prawo * 0.2, doKam) -- przodem do nas; jego prawa strona (+X) jest po lewej stronie kadru
+	slup:gotowe("Dym", F, { cf = CF(zKadru(CFrame.lookAt(OKO, MC * V3(0, 3.75, 0)), 66, 215, 1060, 92)) }) -- wyrasta zza trybun po lewej
+	local T1, T2 = MC * V3(-2.0, 4.25, -3.1), MC * V3(2.0, 4.35, -3.1) -- skały pękają obok pyszczka: pierwsza po prawej kadru, druga po lewej
+	local odl = {}
+	for i, q in { { 78, T1, 1 }, { 90, T2, -1 } } do
+		table.insert(odl, A.bryzg({ f0 = q[1], ile = 40, p = q[2], r = 0.7, v = prawo * (9 * q[3]) + Y * 6 + doKam * 7, roz = 13, g = 24, bok = { 0.14, 0.50 }, barwy = { "4A3A5E", "3A2C4C", "5C4870" }, zycie = { 9, 18 }, opor = 0.12, ziarno = 68 + 2 * i, gdzie = F, nazwa = "Odlamek" }))
+		table.insert(odl, A.bryzg({ f0 = q[1], ile = 34, p = q[2], r = 0.6, v = prawo * (10 * q[3]) + Y * 7 + doKam * 6, roz = 15, g = 20, bok = { 0.10, 0.32 }, barwy = ZAR, zycie = { 7, 15 }, opor = 0.12, neon = true, ziarno = 69 + 2 * i, gdzie = F, nazwa = "Iskra" }))
+	end
+	local fale = pierscien(30, { "FFFFFF", "FFE08A", "FF9A3C" }, F, true)
+	local ogon = A.nitka(14, { "FFE68A", "FFB03C", "FF6A28", "C83A28" }, 0.9, { neon = true, gdzie = F, nazwa = "Ogon" })
+	local sierp = {}
+	for i = 1, 3 do sierp[i] = A.nitka(14, ({ { "FFFFFF", "FFF0C0" }, { "FFD070", "FFB040" }, { "FF8A3C", "FF6A28" } })[i], 0.24, { neon = true, gdzie = F, nazwa = "Smuga" }) end
+	local par = para(14, { "FFFFFF", "FFE6D8" }, 44, F)
+	-- pozy na prawą nogę; pierwszy kopniak to te same pozy w lustrze
+	local ZAM = { bio = { 0, 0.95, 0.2, -4, -34, -8 }, tul = { -6, -24, 0 }, glowa = { 12, 50, 6 }, stP = { 1.3, 2.3, 1.2, -60, -30 }, stL = { -0.5, 1.0, 0.3, -40, 20 }, reP = { -60, 70, 10 }, reL = { 60, 70, 20 }, uszy = { 1 } }
+	local KOP = { bio = { -0.45, 1.00, 0.1, 10, 12, 18 }, tul = { 4, 12, 4 }, glowa = { -10, -14, -16 }, stP = { 1.3, 2.9, -1.2, 40, 0 }, stL = { -0.75, 0.95, 0.9, -60, 20 }, reP = { -20, 96, 0, 0.35 }, reL = { -40, 104, 0, 0.35 }, uszy = { 1 } }
+	local KOP2 = { bio = { -0.50, 1.10, 0.1, 13, 18, 22 }, tul = { 5, 14, 5 }, glowa = { -13, -20, -19 }, stP = { 1.3, 2.9, -1.2, 40, 0 }, stL = { -0.80, 1.05, 0.9, -60, 20 }, reP = { -26, 100, 0, 0.35 }, reL = { -46, 108, 0, 0.35 }, uszy = { 1 } }
+	local function lustro(p)
+		local w = table.clone(p)
+		local function bok(v, nr) v = table.clone(v) for _, i in nr do v[i] = -(v[i] or 0) end return v end
+		w.bio, w.tul, w.glowa = bok(p.bio, { 1, 5, 6 }), bok(p.tul, { 2, 3 }), bok(p.glowa, { 2, 3 })
+		w.stP, w.stL, w.reP, w.reL = bok(p.stL, { 1, 5 }), bok(p.stP, { 1, 5 }), p.reL, p.reP
+		return w
+	end
+	local nisko = lustro(ZAM)
+	nisko.bio = table.clone(nisko.bio)
+	nisko.bio[2] = 0.45
+	local POZY = A.pozyKota({
+		{ 72, nisko }, { 75, lustro(ZAM), 1 }, { 78, lustro(KOP) }, { 81, lustro(KOP2), 1 },
+		{ 84, { bio = { 0, -0.40, 0.1, -10, -26, 0 }, tul = { -8, -18, 0 }, glowa = { 14, 42, 0 }, stP = { 0.8, 0.29, 0.6, 0, -30 }, stL = { -0.6, 0.29, -0.4, 0, 20 }, reP = { -50, 36, 40 }, reL = { 60, 40, 50 }, uszy = { 0.6 } } },
+		{ 87, ZAM, 1 }, { 90, KOP }, { 93, KOP2, 1 },
+	})
+	return function(f, d, x)
+		SD[3]:ustaw(f / KL, 0.7)
+		local drugi = f >= 84
+		local UD_, T, zn = if drugi then 90 else 78, if drugi then T2 else T1, if drugi then 1 else -1
+		if x == 12 then
+			k:cialem()
+			for _, c in k.kot.cz do if c.k == "LeftFoot" then c.m.Size = c.b end end
+		end
+		local kam = CFrame.lookAt(OKO - prawo * (0.2 - 0.03 * (x % 12)) + doKam * (0.5 - 0.035 * (x % 12)), MC * V3(0, 3.75, 0)) * KAT(0, 0, rad(if drugi then -6 else 5))
+		k:poza(MC, A.os(POZY, d), { t = d / KL, powieki = 0.12, dt = 1 / 15, mina = if f >= UD_ and f < UD_ + 5 then "krzyk" else "zeby", wiatr = -doKam * 40 + Y * 14 + prawo * (14 * zn) })
+		-- kopiąca noga: prosta, za długa, wielka łapa obok pyszczka
+		if f >= UD_ and f < UD_ + 5 then
+			local e = f - UD_
+			local st = MC * V3(zn * (1.82 + 0.05 * e), 3.95 + 0.04 * e, -2.55)
+			dlugaNoga(if drugi then "Right" else "Left", st, CF(st) * MC.Rotation * KAT(0, rad(-10 * zn), 0) * KAT(rad(26), 0, rad(-14 * zn)), if e == 0 then 1.45 else 1.3)
+		elseif f == UD_ + 5 then
+			for _, c in k.kot.cz do if c.k:sub(-4) == "Foot" then c.m.Size = c.b end end
+		end
+		for i, n in sierp do
+			local e = f - UD_
+			if e < 0 or e > 1 then n:schowaj() continue end
+			local a0, a1, a2 = V3(zn * 1.6, 1.0, 1.2), V3(zn * 3.6, 1.6, -1.6), V3(zn * 1.9, 3.9, -2.6)
+			n:ustaw(function(s)
+				local q = mix(if e == 0 then 0.05 else 0.5, 1, s)
+				local w = a0 * (1 - q) ^ 2 + a1 * (2 * q * (1 - q)) + a2 * q ^ 2
+				return MC * (w + V3(zn * (i - 2) * 0.24 * sin(pi * s), 0, 0)), sin(pi * min(1, 0.05 + 0.92 * s)) ^ 0.8
+			end)
+		end
+		s1(CF(), 0) s2(CF(), 0)
+		-- skała leci z góry zza naszych pleców
+		local od = T + doKam * 13 + Y * 15 + prawo * (-zn * 6)
+		local s = (f - (UD_ - 8)) / 8
+		if s >= 0 and s < 1 then
+			local p = od:Lerp(T, s);
+			(if drugi then s2 else s1)(CF(p) * KAT(f * 0.3, f * 0.24, 0), 0.72)
+			ogon:ustaw(function(q) return p + (od - T).Unit * (q * 6), (1 - q) ^ 0.8 end)
+		else ogon:schowaj() end
+		-- odłamki nie zasłaniają pyszczka i nie wiszą przy obiektywie
+		local G = kam:PointToObjectSpace(k.kot.R.Head * V3(0, 0.9, 0))
+		for _, q in odl do
+			q:ustaw(f)
+			for _, c in q.cz do
+				if c.m.Transparency >= 1 then continue end
+				local w = kam:PointToObjectSpace(c.m.Position)
+				if -w.Z < 4.5 or (w.Z > G.Z and V3(w.X / w.Z - G.X / G.Z, w.Y / w.Z - G.Y / G.Z, 0).Magnitude < 0.20) then c.m.Transparency = 1 end
+			end
+		end
+		fale:ustaw((f - UD_ + 0.5) / 7, T, Y, prawo, 2.3, 0.26)
+		par(f, k.kot.R.UpperTorso.Position + Y * 1.2, 0.7, 1.6, 3)
+		A.lampa(f, "zar", T + doKam * 1.6 + Y * 0.6, "FF8A2A", 0.45 * gladko(UD_ - 6, UD_, f) + 1.2 * bije(f, UD_, 4), 8)
+		return A.trzes(kam, f, { { 78, 0.26, 3 }, { 90, 0.30, 3 } }), 66
+	end
+end
+
+---------------------------------------------------------------- d) kosmos: nożyce w powietrzu, planeta pęka zygzakiem
+local function kosmos()
+	local F, T = fol(4, fx), fol(4, tlo)
+	local meteor = skala(5, 0.46, 14, folder("meteor", F), { "8AF0FF", "4AC8FF", "FFFFFF" })
+	local FOV, KAMP = 62, P(3.4, 1.3, 22.5)
+	local KB = CFrame.lookAt(KAMP, KAMP + K3(-0.22, 0.95, -1)) -- zadarta w niebo: widać same gwiazdy
+	local UD_, WLOT = 108, 112 -- kopniak i trafienie w planetę
+	-- planeta z sześcianów: skorupa pęka zygzakiem, potem zostaje okrągły rdzeń i sześć zwartych brył lecących gwiaździście (światło z prawej góry jest w barwach, bo grupa fx nie cieniuje)
+	local R, nb, rc = 19, 9, 4.6 -- promień w studach, promień w kostkach, promień rdzenia w kostkach
+	local bok = R / nb
+	local ZYG = { { 0.12, 1.12 }, { -0.20, 0.68 }, { 0.26, 0.34 }, { -0.18, 0.02 }, { 0.24, -0.34 }, { -0.20, -0.68 }, { 0.08, -1.12 } } -- pęknięcie z góry na dół: { w bok, w górę } w promieniach
+	local BPL = { { "FFB6DE", "F090CC" }, { "D26CC4", "B656B8" }, { "7C3EAA", "642E96" } } -- światło, środek, cień; po dwa paski
+	local WAR = { "FFFFFF", "FFF6B0", "FFE060", "FFB838" }
+	local BOKI = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } }
+	local SWI = V3(0.62, 0.55, 0.56).Unit
+	local function zKostek(jest, sr, maluj) -- ściany wszystkich kostek, dla których jest(środek); punkty liczone od `sr`
+		for i = -nb, nb - 1 do for j = -nb, nb - 1 do for q = -nb, nb - 1 do
+			local s = V3(i + 0.5, j + 0.5, q + 0.5)
+			if not jest(s) then continue end
+			for _, d in BOKI do
+				local N = V3(d[1], d[2], d[3])
+				if jest(s + N) then continue end
+				local u = if abs(d[2]) == 1 then X else Y
+				local o, U, W = (s - sr) * bok + N * (bok / 2), u * (bok / 2), N:Cross(u) * (bok / 2)
+				local b, barwa = maluj(s, N)
+				b:czw(o - U - W, o + U - W, o + U + W, o - U + W, barwa)
+			end
+		end end end
+	end
+	local function wPlanecie(s) return s.Magnitude < nb - 0.1 end
+	local function skorupa(s, N)
+		local l = 0.6 * s.Unit:Dot(SWI) + 0.4 * N:Dot(SWI)
+		local ton = if l > 0.50 then 1 elseif l > 0.08 then 2 else 3
+		return BPL[min(3, if los(floor(s.X * 37 + s.Y * 11 + s.Z), 6) < 0.07 then ton + 1 else ton)][if (s.Y + 1.6 * sin(s.X * 0.45 + 1)) % 5 < 2.2 then 2 else 1]
+	end
+	local function zrob(nazwa, jest, sr, maluj) -- { zwykłe ściany, świecące }
+		local b, bz, w = A.bryla(), A.bryla(), {}
+		zKostek(jest, sr, function(s, N) return maluj(s, N, b, bz) end)
+		local fo = folder(nazwa, F)
+		if #b.cw > 0 then for _, m in b:gotowe("Planeta", fo) do table.insert(w, { m = m, b = m.Size }) end end
+		if #bz.cw > 0 then for _, m in bz:gotowe("Zar", fo, { neon = true }) do table.insert(w, { m = m, b = m.Size }) end end
+		return w
+	end
+	local function stan(cz, cf, s) for _, c in cz do c.m.Transparency, c.m.CFrame, c.m.Size = if s > 0 then 0 else 1, cf, c.b * max(s, 0.01) end end
+	local cala = zrob("planeta", wPlanecie, Vector3.zero, function(s, N, b) return b, skorupa(s, N) end)
+	local rdzen = zrob("rdzen", function(s) return s.Magnitude < rc end, Vector3.zero, function(s, _, _, bz) return bz, WAR[clamp(floor((sqrt(s.X ^ 2 + s.Y ^ 2) / rc) ^ 1.6 * 4.2) + 1, 1, 4)] end)
+	local kaw = {}
+	for i, q in { { 88, 3.3, 20.5 }, { 146, 2.7, 23 }, { 40, 2.1, 25 }, { -6, 2.9, 24 }, { -46, 2.3, 24 }, { 214, 2.8, 24 } } do -- { kierunek w kadrze, promień w kostkach, odległość na końcu }
+		local kier = V3(cos(rad(q[1])), sin(rad(q[1])), 0.25).Unit
+		local s0 = kier * (nb - 0.7 * q[2])
+		kaw[i] = { kier = kier, od = s0.Magnitude * bok, do_ = q[3], cz = zrob("bryla" .. i, function(s) return wPlanecie(s) and (s - s0).Magnitude < q[2] * (0.90 + 0.22 * los(floor(s.X * 7 + s.Y * 31 + s.Z * 101), 60 + i)) end, s0, function(s, N, b, bz)
+			if not wPlanecie(s + N) then return b, skorupa(s, N) end
+			if s.Magnitude > nb - 1.5 then return bz, "FFB030" end -- płonie tylko krawędź przełomu
+			return b, if (s.X + s.Y + s.Z) % 2 < 1 then "5C2A74" else "4A2064"
+		end) }
+	end
+	local PL = zKadru(KB, FOV, 318, 640, 150)
+	local wzrok = (PL - KAMP).Unit
+	local pr = wzrok:Cross(Y).Unit
+	local gora = pr:Cross(wzrok).Unit
+	local OS = CFrame.fromMatrix(PL, pr, gora) * KAT(0, 0, rad(-24)) -- oś pęknięcia pochylona
+	-- kotek leci przodem do nas i kładzie się w powietrzu na bok: głowa po lewej, nogi po prawej (własny układ: stoi prosto, cały układ się obraca)
+	local function korzen(f)
+		local s = wyjscie(clamp((f - 94) / 10, 0, 1), 2.2)
+		local wisi = max(0, f - 110)
+		local sr = zKadru(KB, FOV, mix(700, 455, s) - 1.5 * wisi, mix(1640, 1030, s) + 2.6 * wisi, 12.4)
+		local ob = mix(-20, 74, gladko(94, 104, f)) + 1.2 * max(0, f - 106)
+		return CF(sr) * KB.Rotation * KAT(0, 0, rad(ob)) * KAT(0, pi + rad(-14), 0) * CF(0, -2.6, 0)
+	end
+	local KU = korzen(UD_)
+	local STOPA = V3(-2.35, 1.30, -0.35) -- wyprostowana lewa noga (w kadrze górna)
+	local kierNogi = (STOPA - V3(-0.48, 1.12, 0)).Unit
+	local ST = KU * (STOPA + kierNogi * 1.45) -- środek meteoru w chwili uderzenia
+	local slad = A.nitka(18, { "FFFFFF", "BFF4FF", "7AD8FF", "8C8CFF", "C070FF" }, 0.9, { neon = true, gdzie = F, nazwa = "Slad" })
+	local sierp = {}
+	for i = 1, 4 do sierp[i] = A.nitka(16, ({ { "FFFFFF", "E8FBFF" }, { "BFF4FF", "A8ECFF" }, { "7AD8FF", "5CC8FF" }, { "8C8CFF", "7A78F0" } })[i], 0.30, { neon = true, gdzie = F, nazwa = "Smuga" }) end
+	local rysa = A.nitka(12, "FFFBE0", 1.5, { neon = true, gdzie = F, nazwa = "Rysa" })
+	local gwiazda = {} -- błysk trafienia: cztery promienie
+	for i = 1, 4 do gwiazda[i] = A.nitka(7, "FFFFFF", 3.4, { neon = true, gdzie = F, nazwa = "Blysk" }) end
+	local gruz = {}
+	for i = 1, 44 do gruz[i] = A.klocek(V3(1, 1, 1), if i % 4 == 0 then WAR[i % 3 + 2] else BPL[i % 2 + 1][i % 3 // 2 + 1], { gdzie = F, neon = i % 4 == 0, przezr = 1, nazwa = "Gruz" }) end
+	local fale = pierscien(34, { "FFFFFF", "9AE8FF", "B08CFF" }, F, true)
+	local kurz = {}
+	for i = 1, 130 do kurz[i] = A.klocek(V3(1, 1, 1), ({ "FFF0CC", "FFD2E6", "F2A6DC", "C99AFF" })[i % 4 + 1], { gdzie = F, przezr = 1, nazwa = "Kurz" }) end
+	local iskr = A.bryzg({ f0 = UD_, ile = 50, p = ST, r = 0.6, v = KB.LookVector * 6, roz = 17, g = 4, bok = { 0.10, 0.40 }, barwy = { "FFFFFF", "8AF0FF", "B08CFF" }, zycie = { 7, 15 }, neon = true, opor = 0.3, ziarno = 77, gdzie = F, nazwa = "Iskra" })
+	local W1 = { reP = { -30, 96, 12, 0.2 }, reL = { 24, 112, 10, 0.2 } }
+	local POZY = A.pozyKota({
+		{ 96, { bio = { 0, 0, 0, -12, 0, 0 }, tul = { -12, 0, 0 }, glowa = { 16, 0, 8 }, stP = { 0.55, 0.75, -0.75, 20, 0 }, stL = { -0.55, 0.35, 0.9, -50, 0 }, reP = { -60, 30, 40 }, reL = { -50, 34, 40 }, uszy = { 0.6 }, ogon = { 20, 20 } } },
+		{ 98, { bio = { 0, 0, 0, 0, 10, 0 }, tul = { -4, 10, 0 }, glowa = { 6, -8, 16 }, stP = { 0.65, 0.95, -0.95, 30, 0 }, stL = { -0.6, -0.1, 0.9, -60, 0 }, reP = { 60, 60, 30 }, reL = { 100, 60, 20 }, uszy = { 0.7 }, ogon = { 20, 30 } } },
+		{ 100, { bio = { 0, 0, 0, 8, 16, 4 }, tul = { 2, 16, 4 }, glowa = { 0, -14, 24 }, stP = { 0.95, 0.55, -0.9, 20, 0 }, stL = { -0.55, -0.15, 1.0, -70, 0 }, reP = { 20, 90, 20, 0.1 }, reL = { 70, 90, 20, 0.1 }, uszy = { 0.8 }, ogon = { 30, 40 } } },
+		{ 102, { bio = { 0, 0, 0, 12, 20, 6 }, tul = { 6, 22, 6 }, glowa = { -4, -20, 28 }, stP = { 1.10, 0.25, -0.75, 10, 0 }, stL = { -0.35, 0.10, 1.35, -90, 0 }, reP = W1.reP, reL = { 40, 104, 14, 0.2 }, uszy = { 0.9 }, ogon = { 36, 50 } } },
+		{ 104, { bio = { 0, 0, 0, 15, 24, 8 }, tul = { 8, 28, 8 }, glowa = { -6, -26, 30 }, stP = { 1.20, 0.10, -0.60, 0, 0 }, stL = { -0.20, 0.30, 1.55, -100, 0 }, reP = W1.reP, reL = W1.reL, uszy = { 1 }, ogon = { 40, 60 } }, 2 },
+		{ UD_, { bio = { 0, 0, 0, 0, -10, -10 }, tul = { 0, -14, -8 }, glowa = { -4, 8, 32 }, stP = { 1.05, -0.25, 0.25, -20, 0 }, stL = { -1.6, 0.9, -0.3, 0, 0 }, reP = { -10, 100, 8, 0.35 }, reL = { -40, 104, 8, 0.35 }, uszy = { 1 }, ogon = { 20, -30 } } },
+		{ 110, { bio = { 0, 0, 0, -6, -20, -14 }, tul = { -4, -20, -8 }, glowa = { 0, 18, 34 }, stP = { 1.00, -0.25, 0.45, -30, 0 }, stL = { -1.6, 1.4, -0.7, 0, 0 }, reP = { 0, 104, 8, 0.35 }, reL = { -50, 100, 8, 0.35 }, uszy = { 1 }, ogon = { 20, -40 } }, 1 },
+		{ 114, { bio = { 0, 0, 0, -8, -24, -12 }, tul = { -6, -20, -6 }, glowa = { 4, 24, 30 }, stP = { 0.90, 0.0, 0.40, -30, 0 }, stL = { -1.5, 1.1, -0.8, 0, 0 }, reP = { 10, 90, 14, 0.2 }, reL = { -30, 90, 14, 0.2 }, uszy = { 0.8 }, ogon = { 20, -30 } }, 6 },
+	})
+	return function(f, d)
+		SD[4]:ustaw(f / KL, 0.8)
+		local cf = korzen(f)
+		k:poza(cf, A.os(POZY, d), { t = d / KL, mina = if d >= UD_ - 1 and d < 112 then "krzyk" else "zeby", powieki = 0.12, wiatr = KB.Rotation * V3(34, -10, -16), dt = 1 / 15 })
+		-- kopiąca noga: w uderzeniu prosta i za długa, potem przechodzi nad głowę
+		if f >= UD_ then
+			local q = wyjscie(clamp((f - UD_) / 5, 0, 1), 2)
+			local lok = STOPA:Lerp(V3(-2.15, 2.15, -0.85), q):Lerp(V3(-1.95, 1.6, -0.8), gladko(114, 119, f))
+			local st = cf * lok
+			local dd = (lok - V3(-0.48, 1.12, 0)).Unit
+			local tyl = cf.Rotation * V3(0, 0.25, 1)
+			local yy = cf.Rotation * -dd -- podeszwa skierowana wzdłuż nogi, palce w górę kadru
+			dlugaNoga("Left", st, CFrame.fromMatrix(st, yy:Cross((tyl - yy * tyl:Dot(yy)).Unit), yy), if f < UD_ + 2 then 1.35 else 1.2)
+		end
+		local kat0 = { V3(-0.3, 0.2, 1.7), V3(-1.4, -0.7, 1.7), V3(-2.6, 0.1, 0.9), STOPA }
+		for i, n in sierp do
+			local e = f - UD_
+			if e < 0 or e > 2 then n:schowaj() continue end
+			n:ustaw(function(s)
+				local q = mix(({ 0.05, 0.40, 0.75 })[e + 1], 1, s)
+				local a, b = 1 - q, q
+				local p = kat0[1] * a ^ 3 + kat0[2] * (3 * a * a * b) + kat0[3] * (3 * a * b * b) + kat0[4] * b ^ 3
+				p += (p - V3(-0.48, 1.12, 0)).Unit * ((i - 2.5) * 0.24 * sin(pi * min(1, 0.05 + 0.95 * s)))
+				return KU * p, sin(pi * min(1, 0.04 + 0.92 * s)) ^ 0.8
+			end)
+		end
+		-- meteor: wpada z prawej zza naszych pleców, po kopniaku leci nad głową kotka w planetę
+		if f < UD_ then
+			local s = clamp((f - 97) / (UD_ - 97), 0, 1)
+			local od = zKadru(KB, FOV, 1900, 420, 7)
+			local p = od:Lerp(ST, s ^ 0.8)
+			meteor(CF(p) * KAT(f * 0.21, f * 0.27, 0), if f >= 97 then 1 else 0)
+			slad:ustaw(function(q) return p + (od - ST).Unit * (q * 7), (1 - q) ^ 0.7 end)
+		elseif f < WLOT then
+			local s = ((f - UD_) / (WLOT - UD_)) ^ 1.1
+			local p = ST:Lerp(PL, s)
+			meteor(CF(p) * KAT(f, f * 0.7, 0), 1 + 1.6 * s)
+			slad:ustaw(function(q) return p:Lerp(ST, q * 0.96), (1 - q) ^ 0.5 * (0.6 + 4 * s) end)
+		else
+			meteor(CF(), 0)
+			local g = clamp((f - WLOT) / 4, 0, 1)
+			if g < 1 then slad:ustaw(function(q) return PL:Lerp(ST, q * 0.9), (1 - g) * 3 * (1 - q) ^ 0.7 end) else slad:schowaj() end
+		end
+		-- planeta: 0 błysk i drgnięcie, 1–2 zygzak pęknięcia, od 3 kawałki skorupy lecą na boki, zostaje okrągły rdzeń i pierścień kurzu po skosie jak u Saturna
+		local u = f - WLOT
+		local drg = if u < 0 then 0 else 1.6 * math.exp(-u / 2) * cos(u * 2.4)
+		local OD = OS * CF(drg, -0.5 * drg, -2 * drg)
+		local OP = CFrame.fromMatrix(PL, pr, gora) -- bryły lecą w kierunkach liczonych w kadrze
+		stan(cala, OD, if u < 3 then 1 else 0)
+		stan(rdzen, OD, if u < 3 then 0 else 1 + 0.26 * math.exp(-(u - 3) / 1.4) + 0.02 * sin(u * 2))
+		for i, w in kaw do
+			local s = wyjscie(clamp((u - 2) / 5.5, 0, 1), 2.3)
+			stan(w.cz, OP * CF(w.kier * mix(w.od, w.do_, s)) * CFrame.fromAxisAngle(V3(los(i, 62) - 0.5, los(i, 63) - 0.5, los(i, 64) - 0.5).Unit, s * mix(0.7, 1.5, los(i, 65))), if u < 3 then 0 else 1)
+		end
+		if u >= 0 and u < 3 then
+			local a, b = ({ 0.30, 0, 0 })[u + 1], ({ 0.66, 1, 1 })[u + 1]
+			rysa:ustaw(function(s)
+				local q = mix(a, b, s) * (#ZYG - 1)
+				local i = min(floor(q), #ZYG - 2)
+				local p, r = ZYG[i + 1], ZYG[i + 2]
+				local x, y = mix(p[1], r[1], q - i), mix(p[2], r[2], q - i)
+				return OD * V3(x * R, y * R, sqrt(max(0, 1 - x * x - y * y)) * R + 1.6), ({ 0.8, 1.25, 1.6 })[u + 1] * (0.45 + 0.55 * sin(pi * mix(a, b, s)))
+			end)
+		else rysa:schowaj() end
+		for i, n in gwiazda do
+			if u < 0 or u > 1 then n:schowaj() continue end
+			local kier, dl = ({ pr, gora, -pr, -gora })[i], (if i % 2 == 1 then 21 else 27) * (if u == 0 then 1 else 0.45)
+			n:ustaw(function(s) return PL - wzrok * (R + 3) + kier * (dl * s), (1 - s) ^ 1.3 * (if u == 0 then 1 else 0.5) end)
+		end
+		for i, m in gruz do
+			if u < 2 then m.Transparency = 1 continue end
+			local s = (u - 1.4) / 7
+			local kier = OS.YVector * ((los(i, 1) - 0.5) * 2.2) + OS.XVector * ((los(i, 2) - 0.5) * 2.2) + OS.ZVector * (0.4 + los(i, 3))
+			local b = mix(0.7, 2.6, los(i, 4) ^ 2) * (1 - 0.35 * clamp(s, 0, 1))
+			m.Transparency, m.Size = 0, V3(b, b, b)
+			m.CFrame = CF(PL + kier * (12 + 28 * wyjscie(clamp(s, 0, 1), 2))) * KAT(i + s * 3, s * 4, i)
+		end
+		local osA, osB = OS.XVector, (OS.YVector * -0.30 + OS.ZVector * 0.95).Unit
+		for i, m in kurz do
+			if u < 3 then m.Transparency = 1 continue end
+			local s = wyjscie(clamp((u - 2) / 4.5, 0, 1), 2.2)
+			local q, b = (i + 0.7 * los(i, 71)) / #kurz * 6.2832 + 0.04 * u, mix(1.1, 2.7, los(i, 73) ^ 1.4)
+			m.Transparency, m.Size = 0, V3(b, b, b)
+			m.CFrame = CF(PL + (osA * cos(q) + osB * sin(q)) * mix(15, 25 + 5 * los(i, 72), s)) * KAT(i, i * 2 + 0.2 * u, i * 3)
+		end
+		fale:ustaw((f - UD_ + 0.5) / 7, ST, KB.RightVector, KB.UpVector, 4.2, 0.36)
+		iskr:ustaw(f)
+		A.lampa(f, "meteor", if f < UD_ then ST else ST + KB.LookVector * -1, "8AE6FF", (if f < UD_ then 0.7 * gladko(100, UD_, f) else 0.2) + 1.0 * bije(f, UD_, 4), 9)
+		local n = (f - 96) / 23
+		local kam = KB * CF(0, 0, 0.4 - 0.8 * n) * KAT(0, 0, rad(-2 + 4 * n))
+		return A.trzes(kam, f, { { UD_, 0.22, 3 }, { WLOT, 0.16, 4 } }), FOV
+	end
+end
+
+---------------------------------------------------------------- e) cisza: kotek śpi, pisklak okrywa go szalikiem
+local function snieg()
+	local F = fol(5, fx)
+	local ZK = 8
+	local M = C * CF(0.5, 0, ZK) * KAT(0, rad(180 - 24), 0) -- przodem do nas, lekko w bok
+	local RP = 1.55
+	local pil = A.pilka()
+	dla(5, pil.cz[1].m.Parent)
+	local pi1 = A.lalka("pisklak", { nazwa = "pisklak" })
+	dla(5, pi1.z.dom)
+	local sn = A.snieg({ ile = 170, obszar = V3(16, 13, 26), wiatr = K3(-0.5, -1.5, 0), bok = { 0.05, 0.15 } })
+	for _, q in sn.cz do q.m.Parent = F end
+	local zaspy = A.bryla()
+	for i = 1, 26 do
+		local x, z = (los(i, 1) - 0.5) * 20, ZK + 2 - 16 * los(i, 2)
+		if abs(x) < 4 and z > ZK - 4 then continue end
+		local w = mix(0.12, 0.45, los(i, 3))
+		for p = 1, 2 do zaspy:skrzynia(V3(x + 0.2 * p, w * (p - 0.5) / 2, z), V3(mix(1.5, 5, los(i, 4)) / p, w / 2 + 0.01, mix(0.8, 2, los(i, 5)) / p), "F4F9FF", "C6D8F6") end
+	end
+	zaspy:gotowe("Zaspy", fol(5, tlo), { cf = C })
+	-- szalik jako tkanina z klocków: NK wzdłuż, NW w poprzek
+	local NK, NW, BK, FT = 11, 4, 0.36, folder("szalik", F)
+	local tk = {}
+	for i = 1, NK do for j = 1, NW do
+		tk[(i - 1) * NW + j] = A.klocek(V3(BK, 0.12, BK), if i == 1 or i == NK then "F2B544" elseif i % 2 == 0 then "CE263C" else "A41A32", { gdzie = FT, nazwa = "Szalik" })
+	end end
+	local POZK = { bio = { 0, -0.62, 0.15, 14, 0, 4 }, tul = { 6, 0, 3 }, glowa = { -26, 8, 9 }, stP = { 0.62, 0.33, -1.75, 62, -14 }, stL = { -0.55, 0.33, -1.60, 58, 12 }, reP = { 16, 12, 30 }, reL = { 14, 14, 34 }, uszy = { 0.5 }, ogon = { -20, 50 } }
+	return function(f, d)
+		SD[5]:ustaw(0, 0)
+		local x = d - 120
+		local t = d / KL
+		local odd = 0.03 * sin(f / KL * 2.6)
+		local p = table.clone(POZK)
+		p.bio = { 0, -0.62 + odd * 0.5, 0.15, 14 + 40 * odd, 0, 4 }
+		p.glowa = { -26 + odd * 40, 8, 9 + (if x >= 20 then 3 else 0) }
+		k:poza(M, p, { t = t * 0.35, mina = "sen", oczy = "zamkniete", powieki = 1, wiatr = K3(-2, -3, 2), dt = 1 / 15 })
+		pil:ustaw(M * CF(-0.95, RP - 0.05, 2.15) * KAT(0.4, 0.7, 0.2), RP)
+		-- pisklak: na palcach 120, 124, 128; 132 okrywa; 136 siada; 140 kładzie głowę
+		local krok = clamp(x // 4, 0, 3)
+		local w4 = (x % 4) / 4
+		local XS = { 4.0, 3.4, 2.7, 2.05 }
+		local px = XS[krok + 1]
+		if x < 12 and w4 >= 0.5 then px = (XS[krok + 1] + XS[krok + 2]) / 2 end
+		local pp, op, cf = {}, { mina = "zaciecie" }, nil
+		if x < 12 then -- skrada się, szalik rozpostarty w skrzydłach
+			cf = M * CF(px, if w4 >= 0.5 then 0.20 else 0.10, -0.75) * KAT(0, rad(70), 0)
+			pp = { Tulow = { -6, 0, (if krok % 2 == 0 then 6 else -6) }, Glowa = { 4, 0, 0 }, SkrzL1 = { 60, 0, -70 }, SkrzP1 = { 60, 0, 70 }, NogaL = { if krok % 2 == 0 then 30 else -10, 0, 0 }, NogaP = { if krok % 2 == 0 then -10 else 30, 0, 0 } }
+			op.zgniot = if w4 >= 0.5 then { 0.95, 1.08 } else { 1, 1 }
+		elseif x < 16 then -- narzuca
+			cf = M * CF(px, 0.18, -0.70) * KAT(0, rad(80), 0)
+			pp = { Tulow = { -16, 0, 0 }, SkrzL1 = { 95, 0, -30 }, SkrzP1 = { 95, 0, 30 }, NogaL = { -10, 0, 0 }, NogaP = { -10, 0, 0 } }
+			op.zgniot = { 0.96, 1.06 }
+		else -- siada bokiem do kotka
+			local s = if x < 18 then 0.5 else 1
+			cf = M * CF(mix(2.4, 2.75, s), -0.14 * s, -0.9) * KAT(0, rad(60 * (1 - s)), rad(if x >= 20 then 9 else 0))
+			pp = { Tulow = { 6, 0, 0 }, Glowa = { 0, if x >= 20 then 4 else 22, if x >= 20 then 18 else 0 }, NogaL = { 70, 0, 8 }, NogaP = { 70, 0, -8 }, SkrzL1 = { 6, 0, 0 }, SkrzP1 = { 6, 0, 0 } }
+			op.mina = if x >= 20 then "zamkniete" else "zwykla"
+			op.zgniot = if x < 18 then { 1.08, 0.92 } else { 1, 1 }
+		end
+		op.widac = { Szalik = false }
+		pi1:ustaw(cf, pp, op)
+		-- tkanina: w skrzydłach → na kotku
+		local ok = gladko(11, 15, f - 120)
+		for i = 1, NK do for j = 1, NW do
+			local u, v = (i - 1) / (NK - 1), (j - 1) / (NW - 1)
+			local a1 = cf * V3(mix(-1.35, 1.35, u), 1.55 - v * 1.05 - 0.45 * sin(pi * u) + 0.05 * sin(f * 0.3 + i), -0.75 - 0.25 * sin(pi * u))
+			local kt = (u - 0.5) * 3.5 -- owija bok, brzuch i drugi bok
+			local ro = 1.30 + 0.30 * v
+			local b1 = M * V3(0.05 + sin(kt) * ro * 1.12, 2.02 - v * 1.25 + 0.03 * sin(i * 2) + odd, 0.25 - cos(kt) * (ro - 0.05) - 0.55 * v)
+			local n = (-cf.LookVector):Lerp((M.Rotation * V3(sin(kt), 0.45, -cos(kt))).Unit, ok).Unit
+			local xw = (if ok < 0.5 then cf.RightVector else (M.Rotation * V3(cos(kt), 0, sin(kt))))
+			xw = (xw - n * xw:Dot(n)).Unit
+			local m = tk[(i - 1) * NW + j]
+			m.CFrame = CFrame.fromMatrix(a1:Lerp(b1, ok) + Y * (1.1 * sin(pi * ok)), xw, n)
+			m.Size = V3(BK * 1.15, 0.12, BK * 1.1)
+		end end
+		sn:ustaw(f, P(0, 5.5, ZK + 6))
+		A.lampa(f, "cieplo", M * V3(0.9, 1.6, -2.6), "FFC890", 0.55 * gladko(130, 138, f), 6)
+		return A.kam({ { 120, P(0.25, 2.1, ZK + 30), P(0.25, 2.7, ZK), 28 }, { 143, P(0.25, 2.1, ZK + 28.5), P(0.25, 2.7, ZK), 28 } }, f, "rowno") -- mała para w pustym, zaśnieżonym kadrze
+	end
+end
+
+---------------------------------------------------------------- całość
+local UJ = { laka(), pustynia(), wulkan(), kosmos(), snieg() }
+for i, n in { "laka", "pustynia", "wulkan", "kosmos", "snieg" } do if i > 1 then A.swiatlo(UJECIA[i], "trening_" .. n) end end
+A.film(function(f, d, u, x)
+	strefa(u)
+	if x == 0 then
+		k:cialem()
+		for _, c in k.kot.cz do if c.k:sub(-4) == "Foot" then c.m.Size = c.b end end -- po kopniaku stopa wraca do zwykłego rozmiaru
+		for _, n in { "disco1", "disco2", "kontra", "zar", "meteor", "cieplo" } do A.lampa(f, n, C.Position, "FFFFFF", 0, 1) end -- lampy poprzedniego ujęcia gasną
+	end
+	return UJ[u](f, d, x)
+end, { brama = true })

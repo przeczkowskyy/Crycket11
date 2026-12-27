@@ -1,0 +1,431 @@
+-- TECHNIKA (636–756): najważniejszy kadr filmu. Kotek jest przerażająco spokojny, rusza się tylko szalik, a wszystko wokół czarnieje.
+-- a) lewa łapa: czerwony kłębek wyrywa z mroku pół pyszczka; b) prawa: niebieski, druga połowa, kadr na wprost (nad głową miejsce na wielkie 赤 i 青);
+-- c) kłębki krążą coraz szybciej, śnieg i kamienie odrywają się od ziemi; w „razem” kula kurczy się do punktu, gaśnie światło, a 4 klatki później wybucha galaktyka z włóczki;
+-- d) cisza: oczy się otwierają, malutkie „miau”; e) zamach (2 klatki), wielka stopa przy obiektywie, kula zasłania cały kadr.
+-- Kotek patrzy w bramkę (−Z), kamera stoi przed nim, więc jego lewa łapa (czerwona) jest po PRAWEJ stronie kadru, a prawa (niebieska) po lewej.
+local S = A.stadion("lodowiec")
+S:ustaw(0, 0.1)
+local C = S.C
+local M = C * CF(0, 0, 14) -- układ kotka: stoi w zerze
+local function sw(x, y, z) return M * V3(x, y, z) end
+local function kier(x, y, z) return M.Rotation * V3(x, y, z) end
+local CZ, NB, RA, CI, MI, KO = ZD.czerwona, ZD.niebieska, ZD.razem, ZD.cisza, ZD.miau, ZD.FIOLET
+local WY = RA + 4 -- wybuch światła po skurczeniu kuli
+S.b:nastroj("noc", sw(0, 0, 0), sw(0, 0, 0)) -- noc rozlewa się spod kotka, tak jak w grze
+local k = A.kotek({ nazwa = "kotek" })
+local cz, nb, gal = A.kula("czerwony", 1), A.kula("niebieski", 1), A.kula("galaktyka", 1) -- te same kule z prawdziwych nitek co w starciu; skala = promień w studach
+local BC = { "FF4A3C", "FF8A3C", "FFD0B0", "E0203A", "FFC27A", "C4122A" }
+local BN = { "3CA0FF", "40D8FF", "D2F0FF", "2A6CF0", "A8DCFF", "1450D2" }
+local BF = { "FF5CCE", "B468FF", "FFB0EE", "7434D6", "588EFF", "E0B4FF" }
+-- kamera z kompozycji: punkt E wypada w pikselu (px, py), a stud przy nim ma `skala` pikseli
+local function kadr(E, px, py, skala, fov, w, prz)
+	local tg = math.tan(rad(fov / 2))
+	local D = 960 / (skala * tg)
+	local R = CFrame.lookAlong(Vector3.zero, w.Unit) * KAT(0, 0, rad(prz or 0))
+	return R + (E - R * V3((px - 540) / 960 * tg * D, (960 - py) / 960 * tg * D, -D)), fov
+end
+local function naEkranie(kam, fov, p) -- → piksel i odległość od obiektywu
+	local q = kam:PointToObjectSpace(p)
+	local w = 960 / (max(0.05, -q.Z) * math.tan(rad(fov / 2)))
+	return 540 + q.X * w, 960 - q.Y * w, -q.Z
+end
+
+---------------------------------------------------------------- energia: pętle nitki wokół kłębka
+local function petle(barwy)
+	local w = {}
+	for i = 1, 3 do w[i] = A.nitka(20, barwy, 0.085, { neon = true, nazwa = "Petla" }) end
+	return w
+end
+local eC, eN, eG = petle(BC), petle(BN), petle(BF)
+local function energia(w, p, r, t, sila, obrecze) -- sila 0–1: jak szeroko i grubo; obrecze: pętle leżą prawie poziomo i nie przecinają pyszczka
+	for i, n in w do
+		if r < 0.02 or sila < 0.02 then n:schowaj() continue end
+		local os = if obrecze then KAT(0, 0, rad(({ 14, -22, 6 })[i])) * KAT(rad(-10 + 4 * sin(t * 3 + i)), 0, 0) else KAT(0.9 * i + 0.25 * sin(t * 2 + i), 2.1 * i, 0.5 * i) -- każda pętla w innej płaszczyźnie
+		local ro = r * (1.20 + 0.21 * i) * (1.35 - 0.35 * sila)
+		local a0 = t * (9 - 2.2 * i) * (if i == 2 then -1 else 1)
+		n:ustaw(function(s)
+			local a = a0 + s * 4.6
+			local q = ro * (1 + 0.10 * sin(a * 3 + t * 7))
+			return p + M.Rotation * (os * V3(cos(a) * q, 0.10 * r * sin(a * 2 + t * 5), sin(a) * q)), sila * (0.25 + 0.75 * sin(pi * s)) * (r / 0.5) ^ 0.6 * (if obrecze then 0.42 else 1)
+		end)
+	end
+end
+-- iskry: kostki, które odrywają się od kłębka i wirując idą w górę
+local function iskry(n, barwy, ziarno)
+	local w = {}
+	for i = 1, n do w[i] = A.klocek(V3(0.1, 0.1, 0.1), barwy[i % #barwy + 1], { neon = true, nazwa = "Iskra", przezr = 1 }) end
+	return function(p, r, f, sila)
+		for i, m in w do
+			local a, b, c = los(i, ziarno), los(i, ziarno + 1), los(i, ziarno + 2)
+			local x = (f / (16 + 14 * a) + b) % 1
+			local bok = 0.15 * (0.4 + 0.9 * c) * sin(pi * min(1, x * 1.15)) * sila * (r / 0.5) ^ 0.5
+			if bok < 0.012 then m.Transparency = 1 continue end
+			local kt, ro = 6.28 * c + x * 5, r * (1.1 + 0.9 * a + 0.8 * x)
+			m.Transparency, m.Size = 0, V3(bok, bok, bok)
+			m.CFrame = CF(p + kier(cos(kt) * ro, r * (-0.6 + 3.4 * x), sin(kt) * ro * 0.8)) * KAT(x * 5, x * 7 + i, 0)
+		end
+	end
+end
+local iC, iN, iG = iskry(18, BC, 61), iskry(18, BN, 71), iskry(34, BF, 81)
+
+---------------------------------------------------------------- c) śnieg i kamienie odrywają się od ziemi: im bliżej „razem”, tym więcej
+local SR = V3(0, 1.72, -3.0) -- wokół tego krążą kłębki i tu powstaje galaktyka
+local ILE_D = 96 -- pierwsze 96 wisi potem w ciszy (ujęcie d)
+local odr = {}
+for i = 1, 190 do
+	local a, ro = 6.283 * los(i, 5), 2.0 + 7.5 * los(i, 6) ^ 0.8
+	local kam = i % 4 == 0
+	local bok = if kam then mix(0.22, 0.75, los(i, 7) ^ 2) else mix(0.08, 0.32, los(i, 7) ^ 1.5)
+	if i > ILE_D then bok *= 0.8 end
+	odr[i] = { r = V3(bok, bok * mix(0.6, 1, los(i, 8)), bok * mix(0.7, 1, los(i, 9))), x = cos(a) * ro, z = sin(a) * ro - 2.4, bok = bok,
+		op = if i <= ILE_D then 58 + 16 * los(i, 10) else 63 + 13 * los(i, 10) ^ 0.6, -- odrywają się falą, coraz gęściej
+		v = mix(2.2, 6.5, los(i, 11)) / (if kam then 1.5 else 1), ob = V3(los(i, 12) - 0.5, los(i, 13) - 0.5, los(i, 14) - 0.5) * 7, faza = 6.28 * los(i, 15) }
+	odr[i].m = A.klocek(odr[i].r, if kam then (if i % 8 == 0 then "5A6AA8" else "43508C") else (if i % 3 == 0 then "CFE2FF" else "F6FAFF"), { nazwa = if kam then "Kamien" else "Snieg" })
+end
+local function unosi(q, g) -- gdzie jest w klatce g: odrywa się powoli, potem coraz szybciej, i wiruje wokół kotka
+	local t = max(0, g - q.op) / KL
+	local wir = 0.25 * t * t
+	local x, z = q.x * cos(wir) - (q.z + 2.4) * sin(wir), q.x * sin(wir) + (q.z + 2.4) * cos(wir)
+	return V3(x, q.bok * 0.4 + q.v * t * t * 1.15 + 0.35 * t + 0.10 * sin(g * 0.3 + q.faza) * min(1, t), z - 2.4), t
+end
+local function wGorze(f, u, kam, fov)
+	for i, q in odr do
+		local pok = u == 3 or (u == 4 and i <= ILE_D)
+		local p, t, s = nil, 0, 1
+		if u == 4 then -- cisza: wszystko wisi nieruchomo tam, gdzie je rozrzuciło
+			p, t = unosi(q, CI)
+			p += V3(q.x, 0, q.z + 2.4).Unit * (3.4 * wyjscie(1, 3))
+		elseif pok then
+			p, t = unosi(q, min(f, RA))
+			if f >= RA and f < WY then p = p:Lerp(SR, 0.10 * (f - RA + 1)) -- wciąga je do środka
+			elseif f >= WY then
+				local w = wyjscie(clamp((f - WY) / 13, 0, 1), 3)
+				p += V3(q.x, 0.6 + 0.5 * q.v, q.z + 2.4).Unit * (mix(3.5, 6.5, los(i, 16)) * w) + V3(0, 0.02 * (f - WY), 0)
+				t += (f - WY) / KL * 2
+			end
+			-- nic nie zasłania pyszczka ani kuli i nic nie wisi tuż przed obiektywem
+			local px, py, dal = naEkranie(kam, fov, sw(p.X, p.Y, p.Z))
+			local kotek = (kam.Position - sw(0, 2, -2)).Magnitude
+			if dal < kotek then s = clamp((sqrt(((px - 540) / 300) ^ 2 + ((py - 860) / 380) ^ 2) - 1) / 0.35, 0, 1) end
+			s *= clamp((dal - 6.5) / 3, 0, 1)
+		end
+		q.m.Transparency = if pok and s > 0.03 then 0 else 1
+		if pok and s > 0.03 then
+			q.m.Size = q.r * s
+			q.m.CFrame = CF(sw(p.X, p.Y, p.Z)) * M.Rotation * KAT(q.ob.X * t, q.ob.Y * t, q.ob.Z * t)
+		end
+	end
+end
+-- nitki, które wstają z ziemi i wkręcają się w kłębki
+local wst, wsf = {}, {}
+for i = 1, 6 do wst[i] = A.nitka(18, if i % 2 == 0 then BC else BN, 0.11, { neon = true, nazwa = "Nitka" }) end
+for i = 1, 6 do wsf[i] = A.nitka(18, BF, 0.085, { neon = true, nazwa = "Nitka" }) end
+-- smugi za kłębkami: w szybkim krążeniu zlewają się w pierścień
+local smC, smN = {}, {}
+for i = 1, 3 do smC[i], smN[i] = A.nitka(18, { BC[i], BC[i + 1] }, 0.26, { neon = true, nazwa = "Smuga" }), A.nitka(18, { BN[i], BN[i + 1] }, 0.26, { neon = true, nazwa = "Smuga" }) end
+
+---------------------------------------------------------------- galaktyka: tarcza z ramionami spirali za plecami kotka (te same tony co w grze)
+local TON = { { "FFAAEE", "FF58CE", "CE249E" }, { "E0B4FF", "B468FF", "7434D6" }, { "A6CEFF", "548EFF", "3048E2" } }
+local function tarcza(nr, ile)
+	local n = 46
+	local m = L.plaskorzezba(n, 1, function(x, y)
+		local r, a = sqrt(x * x + y * y), math.atan2(-y, x)
+		if r > 1 or r < 0.10 then return nil end
+		local q = (a / 6.2832 + 0.95 * r ^ 0.75 + nr * 0.13) * ile % ile
+		local w = q % 1
+		if w > 0.56 - 0.34 * r then return nil end
+		local rodz = if nr == 1 then ({ 1, 2, 1, 3, 2 })[q // 1 + 1] else ({ 3, 2, 3, 1 })[q // 1 + 1]
+		return L.E(HEX(TON[rodz][if w < 0.12 then 1 elseif r > 0.76 then 3 else 2])), 1.2 / n
+	end, { tyl = 0 })
+	m.Name, m.Parent, m.Transparency = "Galaktyka", fx, 1
+	return { m = m, b = m.Size }
+end
+local TA = { tarcza(1, 5), tarcza(2, 4) }
+-- pierścień z kostek po ziemi (wybuch i kopniak)
+local pier = {}
+for i = 1, 56 do pier[i] = A.klocek(V3(1, 1, 1), if i % 3 == 0 then "FFB0EE" elseif i % 3 == 1 then "F2F6FF" else "C9A6FF", { nazwa = "Fala", przezr = 1 }) end
+local function fala(x, R, gr, srodek, kam)
+	for i, m in pier do
+		local a = i / #pier * 6.2832 + 0.05 * sin(i * 7)
+		local ro = R * wyjscie(clamp(x, 0, 1), 2.6) * (0.97 + 0.06 * los(i, 91))
+		local b = gr * (1 - clamp(x, 0, 1)) ^ 0.8 * (0.7 + 0.6 * los(i, 92))
+		local p = sw(srodek.X + cos(a) * ro, b * 0.5, srodek.Z + sin(a) * ro)
+		if x <= 0 or x >= 1 or (kam.Position - p).Magnitude < 7 or ro < 3 or b < 0.03 then m.Transparency = 1 continue end
+		m.Transparency, m.Size = 0, V3(b, b * (1.2 + 0.8 * los(i, 93)), b)
+		m.CFrame = CF(p) * M.Rotation * KAT(0, -a, 0.3)
+	end
+end
+-- iskra w chwili, gdy kula jest punktem: cztery cienkie promienie
+local blysk = {}
+for i = 1, 2 do blysk[i] = A.klocek(V3(1, 1, 1), "FFF4FF", { neon = true, nazwa = "Blysk", przezr = 1 }) end
+local pyl = A.bryzg({ f0 = CZ, ile = 26, p = sw(-1.24, 3.0, -2.9), r = 0.2, v = kier(0, 2.5, 0), roz = 9, g = 6, bok = { 0.05, 0.16 }, barwy = BC, zycie = { 8, 22 }, neon = true, opor = 0.45, nazwa = "Iskra" })
+local pyl2 = A.bryzg({ f0 = NB, ile = 26, p = sw(1.24, 3.0, -2.9), r = 0.2, v = kier(0, 2.5, 0), roz = 9, g = 6, bok = { 0.05, 0.16 }, barwy = BN, zycie = { 8, 22 }, neon = true, opor = 0.45, ziarno = 2, nazwa = "Iskra" })
+local pyl3 = A.bryzg({ f0 = WY, ile = 80, p = sw(0, 1.9, -2.6), r = 0.5, v = kier(0, 4, 6), roz = 28, g = 4, bok = { 0.08, 0.30 }, barwy = BF, zycie = { 9, 24 }, neon = true, opor = 0.40, ziarno = 3, nazwa = "Iskra" })
+local pyl4 = A.bryzg({ f0 = KO, ile = 70, p = sw(-0.3, 0.3, 0.2), r = 0.8, v = kier(0, 9, 4), roz = 20, g = 40, bok = { 0.12, 0.50 }, zycie = { 9, 20 }, opor = 0.15, ziarno = 4, nazwa = "Snieg" })
+
+---------------------------------------------------------------- łapy i kłębki
+local LG, PG = V3(-1.24, 2.06, -2.9), V3(1.24, 2.06, -2.9) -- gdzie staje lewa i prawa łapa
+local function lapa(f, f0, dol, gora) -- powoli w górę i stop
+	return dol:Lerp(gora, wyjscie(clamp((f - f0) / 10, 0, 1), 2.2))
+end
+local function klRozmiar(f, f0) -- zapłon: iskra, wyskok, uspokojenie
+	local x = f - f0
+	return if x < 0 then 0 else 0.52 * sprez(x / 7, 2.6) + 0.02 * sin(x * 0.9)
+end
+local function orbita(f) -- kąt, promień i prędkość krążenia (radiany na klatkę)
+	local x = clamp((f - 60) / (RA - 60), 0, 1)
+	return (RA - 60) * (0.12 * x + 1.05 * x ^ 2.8 / 2.8), mix(1.62, 0.42, x ^ 1.7), 0.12 + 1.05 * x ^ 1.8
+end
+local function naOrbicie(a, ro, zn, wyzej) return SR + V3(cos(a) * ro * zn, 0.45 * ro * sin(a) * zn + (wyzej or 0), 0.75 * ro * sin(a) * zn) end
+local function promienKuli(f) -- galaktyka: zetknięcie, skurcz do punktu, wybuch z przestrzeleniem, spokojne tętnienie
+	local e = f - RA
+	return ({ 0.60, 0.30, 0.11, 0.05, 0.85, 1.50, 1.32, 1.16, 1.06 })[e + 1] or 1.02 + 0.03 * sin(e * 0.8) + 0.008 * (e - 9)
+end
+local function postaw(kl, p, r, wir, kx) kl:ustaw(CF(sw(p.X, p.Y, p.Z)) * KAT(kx, wir, 0.3), r) end
+local function rozciagnij(kl, p, st, r, ile, wir) -- pędzący kłębek wydłuża się wzdłuż toru
+	for _, c in kl.cz do
+		c.m.Size = c.b * r * V3(1 - 0.15 * ile, 1 - 0.15 * ile, 1 + ile)
+		c.m.CFrame = CFrame.lookAlong(sw(p.X, p.Y, p.Z), M.Rotation * st) * KAT(0, 0, wir)
+	end
+end
+
+---------------------------------------------------------------- a, b) dwa zapłony
+local function zaplony(f, d, u, t, td)
+	local E = sw(0, 4.27, -1.2)
+	local l, r = if u == 1 then lapa(d, -3, V3(-1.3, 1.3, -1.4), LG) else LG, lapa(d, 27, V3(1.3, 1.3, -1.4), PG)
+	local rC, rN = klRozmiar(f, CZ), klRozmiar(f, NB)
+	local pC, pN = l + V3(0, 0.95 + 0.05 * sin(t * 4), -0.05), PG + V3(0, 0.95 + 0.05 * sin(t * 4 + 2), -0.05)
+	postaw(cz, pC, rC, t * 4, 0.5) postaw(nb, pN, rN, -t * 4, -0.4)
+	local gC, gN = sw(pC.X, pC.Y, pC.Z), sw(pN.X, pN.Y, pN.Z)
+	local sC, sN = if rC > 0 then clamp((f - CZ) / 5, 0, 1) else 0, if rN > 0 then clamp((f - NB) / 5, 0, 1) else 0
+	energia(eC, gC, rC, t, sC) energia(eN, gN, rN, t + 5, sN)
+	iC(gC, max(rC, 0.01), f, sC) iN(gN, max(rN, 0.01), f, sN)
+	-- kotek: prawie posąg, w podmuchu zapłonu drgną tylko uszy i szalik
+	local por = max(bije(f, CZ, 8), bije(f, NB, 8))
+	local p = { bio = { 0, 0.012 * sin(td * 3), 0, 0, 0, 0 }, tul = { 1.5, 0, 0 }, glowa = { -5, 0, 0 }, uszy = { 0.22 * max(bije(d, CZ, 6), bije(d, NB, 6)) }, ogon = { 8 * por, 10 }, siL = { l.X, l.Y, l.Z, 1 } }
+	if u == 1 then p.glowa = { -5, -4, -1.5 } else p.siP = { r.X, r.Y, r.Z, 1 } end
+	k:poza(M, p, { t = td, wiatr = kier(9 + 12 * por, 5 + 26 * por, 22 + 26 * por), oczy = "przymkniete", powieki = 0.5, dt = 1 / 15 })
+	-- światło: twarda granica idzie przez środek pyszczka i lekko drży, jak od płomienia; w chwili zapłonu na moment sięga dalej
+	local dr = 0.05 * sin(f * 1.7) + 0.04 * sin(f * 2.9)
+	local jC, jN = if rC > 0 then 0.35 + 0.65 * sC else 0, if rN > 0 then 0.35 + 0.65 * sN else 0
+	local zC, zN = (if u == 1 then 2.66 else 2.82) + dr + 0.9 * bije(f, CZ, 2.5), 2.82 - dr + 0.5 * bije(f, NB, 2.5)
+	A.lampa(f, "czerwona", sw(-2.2, 3.9, -2.6), "FF3A2A", jC, -zC)
+	A.lampa(f, "czerwona2", sw(-1.6, 1.8, -2.6), "FF3A2A", 0.9 * jC, -(2.6 + dr))
+	A.lampa(f, "niebieska", sw(2.2, 3.9, -2.6), "2E8CFF", jN, -zN)
+	A.lampa(f, "niebieska2", sw(1.6, 1.8, -2.6), "2E8CFF", 0.9 * jN, -(2.6 - dr))
+	if u == 1 then return kadr(E, 420, 862, mix(149, 161, f / 29), 44, kier(-1.95, 0.95, 8.1)) end
+	return kadr(E, 540, 868, mix(150, 161, (f - 30) / 29), 42, kier(0, 0.30, 8))
+end
+
+---------------------------------------------------------------- c) razem
+local function razem(f, d, t, td)
+	local zlacz, wybuch = f >= RA, f >= WY
+	local kam, fov = A.kam({ { 60, sw(0, 1.1, -15.0), sw(0, 4.0, 0), 50 }, { RA, sw(0, 1.3, -12.4), sw(0, 3.6, 0), 50 }, { 95, sw(0, 1.7, -10.4), sw(0, 3.0, 0), 50 } }, f, "rowno")
+	kam = kam * CF(0, 0, 0.9 * bije(f, WY, 4) - (if zlacz and not wybuch then 0.25 * (f - RA) else 0)) -- przed wybuchem lekko do środka, potem odrzut
+	kam = A.trzes(kam, f, { { 70, 0.03, 30 }, { WY, 0.26, 5 } })
+	-- kłębki i ich smugi
+	local a, ro, v = orbita(f)
+	local q = clamp((f - 60) / (RA - 60), 0, 1)
+	local wyzej = 0.35 * (1 - clamp((f - 60) / 5, 0, 1))
+	local pC, pN = naOrbicie(a, ro, -1, wyzej), naOrbicie(a, ro, 1, wyzej)
+	local r = if zlacz then 0 else 0.52 + 0.10 * q
+	postaw(cz, pC, r, 0, 0) postaw(nb, pN, r, 0, 0)
+	if not zlacz then
+		local st = V3(-sin(a), 0.45 * cos(a), 0.75 * cos(a))
+		rozciagnij(cz, pC, -st, r, 0.55 * gladko(0.3, 1, v), f * 0.7) rozciagnij(nb, pN, st, r, 0.55 * gladko(0.3, 1, v), -f * 0.7)
+	end
+	local gC, gN, gS = sw(pC.X, pC.Y, pC.Z), sw(pN.X, pN.Y, pN.Z), sw(SR.X, SR.Y, SR.Z)
+	local wolno = 1 - gladko(0.35, 0.8, v) -- w szybkim ruchu pętle zastępuje smuga
+	energia(eC, gC, r, t, if zlacz then 0 else wolno) energia(eN, gN, r, t + 5, if zlacz then 0 else wolno)
+	iC(gC, max(r, 0.01), f, if zlacz then 0 else 1) iN(gN, max(r, 0.01), f, if zlacz then 0 else 1)
+	for i = 1, 3 do
+		for j, w in { smC[i], smN[i] } do
+			if zlacz then w:schowaj() continue end
+			local zn, dl = if j == 1 then -1 else 1, min(2.75, v * 2.7)
+			w:ustaw(function(s)
+				local p = naOrbicie(a - 0.1 - dl * s, ro + (i - 2) * 0.27 * (1 - 0.6 * s) * r / 0.55, zn, wyzej)
+				return sw(p.X, p.Y, p.Z), (1 - s) ^ 0.75 * clamp(v / 0.5, 0.35, 1)
+			end)
+		end
+	end
+	-- galaktyka
+	local rG = if zlacz then promienKuli(f) else 0
+	gal:ustaw(CF(gS) * M.Rotation * KAT(-t * 5, t * 3, 0.4), rG)
+	energia(eG, gS, rG, t, if wybuch then clamp((f - WY) / 4, 0, 1) else 0, true)
+	iG(gS, max(rG, 0.01), f, if wybuch then 1 else 0)
+	for i, w in blysk do
+		local dl = ({ [RA + 1] = 1.6, [RA + 2] = 4.6, [RA + 3] = 2.6 })[f]
+		w.Transparency = if dl then 0 else 1
+		if dl then
+			w.Size = if i == 1 then V3(dl, 0.07, 0.07) else V3(0.07, dl * 0.62, 0.07)
+			w.CFrame = CF(gS) * M.Rotation
+		end
+	end
+	for i, w in TA do
+		local xg = if wybuch then sprez((f - WY) / 11, 1.4) else 0
+		local R = (if i == 1 then 7.6 else 6.2) * xg * (1 + 0.012 * (f - WY))
+		w.m.Transparency = if xg > 0.02 then 0 else 1
+		w.m.Size = w.b * V3(max(R, 0.01), max(R, 0.01), 1)
+		w.m.CFrame = CF(sw(0, 3.6, 3.2 + 0.5 * i)) * M.Rotation * KAT(0, pi, 0) * KAT(0, 0, (if i == 1 then 1 else 1.5) * -(1.9 * t + 7 * wyjscie(clamp((f - WY) / 14, 0, 1), 2)) + i)
+	end
+	fala((f - WY + 1) / 14, 13, 0.7, SR, kam)
+	-- nitki z ziemi do kłębków, a po wybuchu do galaktyki
+	for i = 1, 6 do
+		local w0 = clamp((f - 62 - i) / 8, 0, 1)
+		local cel = (if i % 2 == 0 then pC else pN):Lerp(SR, gladko(66, 73, f))
+		local a0 = i / 6 * 6.2832 + 0.3
+		local wci = if zlacz and not wybuch then 1 - 0.22 * (f - RA + 1) else 1
+		local function tor(s, t_)
+			local kt = a0 + 2.6 * s + t_ * 1.6
+			local od = 5.2 * wci * (1 - s) ^ 0.8 * (1 + 0.08 * sin(9 * s + t_ * 8))
+			local p = V3(SR.X + cos(kt) * od, cel.Y * s ^ 1.5 + 0.12 + 0.35 * sin(5 * s + t_ * 6 + i) * s * (1 - s) * 4, SR.Z + sin(kt) * od * 0.85)
+			return p:Lerp(cel, gladko(0.72, 1, s))
+		end
+		if w0 > 0 and not wybuch then
+			wst[i]:ustaw(function(s) local p = tor(s * w0, t) return sw(p.X, p.Y, p.Z), (0.35 + 0.65 * sin(pi * s)) * (0.4 + 0.6 * wci) end)
+		else wst[i]:schowaj() end
+		if wybuch then
+			local g = 1 - clamp((f - WY - 2) / 8, 0, 1)
+			wsf[i]:ustaw(function(s) local p = tor(s, t * 1.4) return sw(p.X, p.Y, p.Z), (0.35 + 0.65 * sin(pi * s)) * g end)
+		else wsf[i]:schowaj() end
+	end
+	-- kotek zapiera się nogami; podmuch idzie od środka, w skurczu na moment wciąga, w wybuchu odrzuca
+	local moc = gladko(62, RA, d)
+	local wci = if zlacz and not wybuch then 1 else 0
+	local bum = bije(d, WY, 6)
+	local rr = mix(1.75, 0.98, moc) + (if wybuch then 0.62 * sprez((d - WY) / 8, 2) else -0.10 * wci)
+	local yy = mix(2.0, 1.72, moc)
+	local p = { bio = { 0.02 * moc * sin(d * 2.1), 0.012 * sin(td * 3) - 0.10 * moc, 0.10 * moc, 0, 0, 0 }, tul = { 1.5 - 5 * moc - 5 * wci + 7 * bum, 0, 0 },
+		glowa = { -4 + 3 * moc - 5 * wci + 9 * bum, 0, 0 }, uszy = { if zlacz and not wybuch then -0.25 else 0.55 * moc + 0.45 * bum }, ogon = { 10 + 20 * moc, 10 * sin(td * 9) },
+		siL = { -rr, yy, -2.75, 1 }, siP = { rr, yy, -2.75, 1 }, stP = { 0.62 + 0.16 * moc, 0.29, 0.1, 0, -12 }, stL = { -0.62 - 0.16 * moc, 0.29, 0.1, 0, 12 } }
+	local wiatr = if wci > 0 then kier(0, -10, -70) else kier(16 * sin(td * 5) * (1 - 0.6 * moc), 14 + 24 * moc + 20 * bum, 18 + 44 * moc + 50 * bum)
+	k:poza(M, p, { t = td, wiatr = wiatr, oczy = "przymkniete", powieki = 0.5, dt = if wci > 0 or f < WY + 4 then 1 / 6 else 1 / 15 })
+	-- światło: dwie barwy, w pędzie zlewają się w fiolet; w skurczu wszystko gaśnie
+	local zl, mig = gladko(70, 77, f), 1 + 0.08 * sin(f * 1.7)
+	A.lampa(f, "czerwona", gC, "FF3A2A", if zlacz then 0 else 1.0 * (1 - zl) * mig, 8)
+	A.lampa(f, "niebieska", gN, "2E8CFF", if zlacz then 0 else 1.0 * (1 - zl) * mig, 8)
+	A.lampa(f, "czerwona2", gC, "FF3A2A", 0, 8) A.lampa(f, "niebieska2", gN, "2E8CFF", 0, 8)
+	A.lampa(f, "galaktyka", gS, "C860FF", if wybuch then 1.5 elseif zlacz then ({ 0.9, 0.5, 0.25, 0.2 })[f - RA + 1] else 1.0 * zl * mig, if wybuch then 26 elseif zlacz then ({ 9, 6, 4, 4 })[f - RA + 1] else 9)
+	return kam, fov
+end
+
+---------------------------------------------------------------- d) cisza (bez zmian: zamknięte oczy powoli się otwierają, „miau”)
+local usta = {}
+for i, b in { "1B1625", "7A1A34" } do usta[i] = A.klocek(V3(0.03, 0.3, 0.3), b, { walec = true, gdzie = k.kot.dom, nazwa = "Usta", przezr = 1 }) end
+local function cisza(f, d, t, td)
+	local p = { bio = { 0, 0.012 * sin(td * 3), 0, 0, 0, 0 }, tul = { 1.5, 0, 0 }, glowa = { -2 + (if f >= MI and f < MI + 4 then 3 else 0), 0, 0 }, uszy = { 0 }, ogon = { 0, 10 }, siL = { -1.15, 1.55, -2.0, 1 }, siP = { 1.15, 1.55, -2.0, 1 } }
+	local o = { t = td, wiatr = kier(2, -4, 6), powieki = mix(1, 0, gladko(CI + 1, CI + 6, f)), dt = 1 / 15 }
+	o.oczy = if o.powieki > 0.8 then "zamkniete" else "przymkniete"
+	k:poza(M, p, o)
+	local ile = if f < MI then 0 elseif f == MI then 0.6 elseif f <= MI + 2 then 1 else 0.75 -- „miau”: buzia otwiera się i już tak zostaje do cięcia
+	for i, w in usta do
+		w.Transparency = if ile > 0 then 0 else 1
+		w.Size = V3(0.03, (if i == 1 then 0.27 else 0.17) * ile, if i == 1 then 0.29 else 0.19)
+		w.CFrame = k.kot.R.Head * CF(V3(0, 0.40, -0.803 - 0.006 * i) * k.kot.k) * KAT(0, pi / 2, 0)
+	end
+	A.lampa(f, "galaktyka", sw(0, 1.6, -4.5), "C860FF", 0.7 + 0.5 * gladko(CI + 1, CI + 6, f), 18)
+	return A.kam({ { CI, sw(0, 3.55, -12.0), sw(0, 3.95, 0), 17.5 }, { 107, sw(0, 3.55, -11.4), sw(0, 3.95, 0), 17.5 } }, f, "rowno")
+end
+
+---------------------------------------------------------------- e) kopniak w obiektyw
+-- długa noga z przerysowaną perspektywą: udo i goleń w jednej linii do kostki `st`, stopa `cfS` w skali `gr`
+local function dlugaNoga(n, st, cfS, gr, gu, gl)
+	local R = k.kot.R
+	local H, pr = R[n .. "UpperLeg"].Position, M.Rotation.XVector
+	local dd = st - H
+	local y = -dd.Unit
+	local x = (pr - y * pr:Dot(y)).Unit
+	R[n .. "UpperLeg"], R[n .. "LowerLeg"], R[n .. "Foot"] = CFrame.fromMatrix(H, x, y), CFrame.fromMatrix(H + dd * (0.30 / 0.57), x, y), cfS
+	for _, c in k.kot.cz do
+		if c.k == n .. "Foot" then c.m.CFrame, c.m.Size = cfS, c.b * gr
+		elseif c.k == n .. "UpperLeg" or c.k == n .. "LowerLeg" then
+			local g = if c.k == n .. "UpperLeg" then gu else gl
+			c.m.CFrame, c.m.Size = R[c.k], c.b * V3(g, dd.Magnitude / (0.57 * k.kot.k), g)
+		end
+	end
+end
+local sierp = {} -- smuga po stopie: sierp z włóczki
+for i = 1, 5 do sierp[i] = A.nitka(20, ({ { "FFFFFF", "FFE6FB" }, { "FFB0EE", "FF9AE8" }, { "FF5CCE", "E040B8" }, { "B468FF", "A050F0" }, { "7434D6", "6A2CC8" } })[i], 0.34, { neon = true, nazwa = "Smuga" }) end
+local ZAMACH = { bio = { -0.4, 0.15, 0.2, 10, -30, 22 }, tul = { 6, -24, 6 }, glowa = { -18, 50, -20 }, reP = { 150, 10, 30, 0 }, reL = { 30, 78, 16, 0.1 }, stL = { -0.40, 0.29, 0.1, 0, -10 }, stP = { 1.4, 1.9, 0.6, -40, -60 }, uszy = { 0.4 }, ogon = { 30, 60 } }
+local KOP = { bio = { -0.50, 0.60, 0.5, 16, 10, 30 }, tul = { 6, -18, 10 }, glowa = { -18, 6, -30 }, reP = { 20, 118, 14, 0.35 }, reL = { -10, 70, 20, 0.35 }, stL = { -0.70, 0.29, 0.5, 0, 20 }, stP = { 0.2, 1.4, -1.0, 60, 0 }, uszy = { 0.9 }, ogon = { 40, -30 } }
+-- kula: { promień do odległości od obiektywu, promień, piksel x, y } co klatkę od cięcia: wisi, uderzenie, leci w obiektyw, od siódmej klatki zasłania cały kadr
+local KULA = { { 0.106, 0.72, 690, 1170 }, { 0.106, 0.72, 684, 1180 }, { 0.142, 0.72, 392, 600 }, { 0.26, 0.85, 470, 700 }, { 0.43, 1.1, 540, 850 }, { 0.55, 1.4, 540, 900 }, { 0.585, 1.7, 540, 940 }, { 0.60, 1.9, 540, 960 }, { 0.608, 1.9, 540, 960 }, { 0.616, 1.9, 540, 960 }, { 0.623, 1.9, 540, 960 }, { 0.63, 1.9, 540, 960 }, { 0.637, 1.9, 540, 960 }, { 0.644, 1.9, 540, 960 } } -- 0,57 wystarcza na cały kadr, a nitki są jeszcze nitkami
+-- stopa przy obiektywie: piksel, odległość, skala, palce w górę
+local STOPA = { { 575, 1190, 3.6, 1.5, 20 }, { 580, 1400, 3.0, 1.5, 26 }, { 580, 1690, 2.7, 1.5, 32 } }
+local function kopniak(f, d, x, t, td)
+	local e = f - KO -- −2, −1: zamach; 0: uderzenie
+	local fov = 62
+	local tg = math.tan(rad(fov / 2))
+	local kam = if e < 0 then CFrame.lookAt(sw(1.1, 0.9, -10.6), sw(0.42, 2.75, 0)) * KAT(0, 0, rad(5)) else CFrame.lookAt(sw(0.6, 0.9, -8.2), sw(0, 2.6, 0)) * KAT(0, 0, rad(-6))
+	kam = kam * CF(0, 0, if e < 0 then 0.2 * (1 - x) else -0.10 * min(e, 3))
+	local function wKadrze(px, py, dal) return kam * V3((px - 540) / 960 * tg * dal, (960 - py) / 960 * tg * dal, -dal) end
+	k:poza(M, if e < 0 then ZAMACH else KOP, { t = td, wiatr = if e < 0 then kier(-30, 20, 26) else kier(26, 26, 60), oczy = if e < 0 then "przymkniete" else "otwarte", powieki = if e < 0 then 0.5 else 0.3, dt = 1 / 6 })
+	-- noga: wysoko z boku → prosto w obiektyw
+	local st
+	if e < 0 then
+		st = sw(2.15 + 0.08 * x, 2.70 + 0.14 * x, 0.35)
+		dlugaNoga("Right", st, CF(st) * M.Rotation * KAT(0, rad(-12), 0) * KAT(rad(8), 0, rad(68)), 1.45, 1.05, 1.15)
+	else
+		local q = STOPA[min(e, 2) + 1]
+		st = wKadrze(q[1], q[2], q[3])
+		dlugaNoga("Right", st, CF(st) * M.Rotation * KAT(0, rad(8), 0) * KAT(rad(q[5]), 0, rad(-6)), q[4], 1.25, 1.4)
+	end
+	local cel = M:PointToObjectSpace(st)
+	local tor = { V3(2.2, 3.2, 0.3), V3(3.6, 2.6, -2.6), V3(2.0, 1.6, -4.6), cel }
+	for i, n in sierp do
+		if e < 0 or e > 2 then n:schowaj() continue end
+		n:ustaw(function(s)
+			local q = mix(({ 0.10, 0.40, 0.72 })[e + 1], 1, s) -- ogon smugi dogania stopę
+			local a, b = 1 - q, q
+			local p = tor[1] * a ^ 3 + tor[2] * (3 * a * a * b) + tor[3] * (3 * a * b * b) + tor[4] * b ^ 3
+			p += V3(0, (i - 3) * 0.22 * sin(pi * min(1, 0.06 + 0.9 * s)) ^ 0.7, 0)
+			return sw(p.X, p.Y, p.Z), sin(pi * min(1, 0.04 + 0.92 * s)) ^ 0.8
+		end)
+	end
+	-- kula: wisi, w uderzeniu się spłaszcza i rośnie na cały kadr; obiektyw nigdy nie wchodzi do środka
+	local q = KULA[x + 1] or KULA[#KULA]
+	local r = q[2]
+	if x >= 7 then kam = kam + Y * 5 end -- za kulą i tak nic nie widać, a wyżej ziemia nie wchodzi jej w drogę
+	local pG = kam * (V3((q[3] - 540) / 960 * tg, (960 - q[4]) / 960 * tg, -1).Unit * (r / q[1]))
+	gal:ustaw(CF(pG) * M.Rotation * KAT(0, 0.5, 0.35), r, 14 * f)
+	if e == 0 or e == 1 then -- spłaszczona między stopą a obiektywem, potem wyciągnięta
+		for _, c in gal.cz do
+			c.m.CFrame = CFrame.lookAt(pG, kam.Position) * KAT(0, 0, f)
+			c.m.Size = c.b * r * (if e == 0 then V3(1.2, 1.2, 0.62) else V3(0.94, 0.94, 1.12))
+		end
+	end
+	energia(eG, pG, r, t, if e < 0 then 0.8 else 0, true)
+	iG(pG, r, f, if e < 0 then 0.8 else 0)
+	fala(if e >= 0 then (e + 1) / 9 else 0, 12, 0.7, V3(-0.5, 0, 0.3), kam)
+	A.lampa(f, "galaktyka", pG:Lerp(kam.Position, 0.1) + kier(0, 0.2, 0), "C860FF", if e < 0 then 1.0 else 1.5, if e < 0 then 9 else 16)
+	return A.trzes(kam, f, { { KO, 0.16, 3 } }), fov
+end
+
+A.film(function(f, d, u, x)
+	local t, td = f / KL, d / KL
+	if f == WY or f == KO then A.swiatlo(f, "fiolet") elseif f == CI then A.swiatlo(f, "mrok") end
+	S.b:fala(if f < 60 then 6 + 9 * f else 400, 0)
+	if x == 0 then k:cialem() end
+	pyl:ustaw(f) pyl2:ustaw(f) pyl3:ustaw(f) pyl4:ustaw(f)
+	if x == 0 then -- po cięciu chowamy wszystko, co należało do poprzedniego ujęcia
+		for _, w in { eC, eN, eG, wst, wsf, smC, smN, sierp } do for _, n in w do n:schowaj() end end
+		for _, w in { TA[1].m, TA[2].m, blysk[1], blysk[2] } do w.Transparency = 1 end
+		cz:ustaw(CF(), 0) nb:ustaw(CF(), 0) gal:ustaw(CF(), 0)
+		iC(Vector3.zero, 0.01, f, 0) iN(Vector3.zero, 0.01, f, 0) iG(Vector3.zero, 0.01, f, 0)
+		for _, n in { "czerwona", "czerwona2", "niebieska", "niebieska2", "galaktyka" } do A.lampa(f, n, sw(0, 3, -3), "C860FF", 0, 8) end
+	end
+	local kam, fov
+	if u <= 2 then kam, fov = zaplony(f, d, u, t, td)
+	elseif u == 3 then kam, fov = razem(f, d, t, td)
+	elseif u == 4 then kam, fov = cisza(f, d, t, td)
+	else kam, fov = kopniak(f, d, x, t, td) end
+	if u ~= 3 and u ~= 5 then fala(0, 1, 1, SR, kam) end
+	wGorze(f, u, kam, fov)
+	if u == 3 and f >= WY then
+		for _, q in pyl3.cz do
+			local px, py, dal = naEkranie(kam, fov, q.m.Position)
+			if dal < 9.5 and abs(px - 540) < 230 and py > 480 and py < 960 then q.m.Transparency = 1 end
+		end
+	end
+	return kam, fov
+end, { brama = true })
