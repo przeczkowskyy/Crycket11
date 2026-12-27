@@ -41,7 +41,7 @@ Osobna gra na Roblox (Paweł, od 24.12.2026). Od 25.12.2026 ma własny folder i 
 - W grze, plikach i grafikach nie ma słowa „Lego”, logo na wypustkach, minifigurek ani niczego skopiowanego z Minecrafta.
 
 ## Git
-- Gałąź `main`, zdalne `origin`: https://github.com/przeczkowskyy/Crycket11, **publiczne** (decyzja C-27, żeby Karol mógł czerpać z workflow). Wszystko, co tam trafi, widzi każdy: przed wysłaniem sprawdź, czy nie ma sekretów ani prywatnych danych. Po każdej skończonej i sprawdzonej zmianie commit, z wymienionymi plikami (nie `git add -A`), bez `--force`.
+- Gałąź `main`, zdalne `origin`: https://github.com/przeczkowskyy/Crycket11, **publiczne** (decyzja C-27, żeby Karol mógł czerpać z workflow). Wszystko, co tam trafi, widzi każdy: przed wysłaniem sprawdź, czy nie ma sekretów ani prywatnych danych. Po każdej skończonej i sprawdzonej zmianie commit, z wymienionymi plikami (nie `git add -A`), bez `--force`. Po każdym commicie na `main` od razu `git push` (stała zgoda Pawła 28.12.2026); boczne gałęzie tylko na prośbę.
 - Lokalnie zostają: `.rbxl`, `assets/raw/`, `swiat/*/podglad/`, `oryginaly/`, `narzedzia/bin/`, `robocze/`.
 - Historia sprzed 25.12.2026 13:20 jest przeniesiona z repo BLOCKY & CRYCKET (tylko ścieżki tej gry, inne numery commitów).
 
