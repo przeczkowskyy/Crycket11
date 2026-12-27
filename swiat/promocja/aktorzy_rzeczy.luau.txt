@@ -1,0 +1,26 @@
+-- RZECZY z gry w scenach promocyjnych: buty na łapach kotka, bramki i notatniki ze sklepów (zrodla/wspolne/Modele).
+-- m = A.rzecz("Bramki", "bramka25", { skala = 1, gdzie = pilka }) ; m:ustaw(cf)     b = A.buty(k, "but24") ; b:ustaw() po każdym k:poza
+do
+	local Rzecz = {}
+	Rzecz.__index = Rzecz
+	function A.rzecz(grupa, id, o)
+		o = o or {}
+		local d = require(wezel("RS/Crycket/Modele/" .. grupa .. "/" .. id))
+		if o.lewy then d = require(wezel("RS/Crycket/Modele/Buty/Lustro"))(d) end
+		local m = require(wezel("RS/Crycket/Modele")).nowy(d, o.skala or 1)
+		m.dom.Name, m.dom.Parent = o.nazwa or id, o.gdzie or pilka
+		return setmetatable({ m = m, d = d, k = o.skala or 1 }, Rzecz)
+	end
+	function Rzecz:ustaw(cf)
+		for _, c in self.m.cz do c.m.CFrame = cf * CF((c.kosc and self.m.st[c.kosc] or V3(0, 0, 0)) * self.k) end
+	end
+	function A.buty(k, id)
+		local s = k.kot.k
+		local p, l = A.rzecz("Buty", id, { skala = s, gdzie = postacie, nazwa = "but_p" }), A.rzecz("Buty", id, { skala = s, gdzie = postacie, nazwa = "but_l", lewy = true })
+		return { ustaw = function()
+			local q = p.d.przesun or { 0, -0.288, 0 }
+			p:ustaw(k.kot.R.RightFoot * CF(V3(q[1], q[2], q[3]) * s))
+			l:ustaw(k.kot.R.LeftFoot * CF(V3(q[1], q[2], q[3]) * s))
+		end }
+	end
+end

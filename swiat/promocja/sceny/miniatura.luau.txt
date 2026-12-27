@@ -1,0 +1,54 @@
+-- MINIATURA GRY (1920 × 1080): strzał SUPERNOVA LION. Z lewej kotek w locie po kopnięciu, z pingwinem na głowie; środkiem leci ogromny lew z piłką w paszczy; z prawej przerażony bramkarz-goryl i bramka. Prawdziwe boisko z gry (łąka).
+-- Napis („SUPERNOVA LION”, „1 IN 30M”), promienie i ogień nakłada skladanie.py; dół kadru bez ważnych rzeczy, bo Roblox kładzie tam liczbę graczy.
+-- Lew leży w grupie `pilka`, żeby maska oddzieliła go od postaci.
+local W2, H2, FOV = 960, 540, 46
+local F = H2 / math.tan(rad(FOV / 2))
+local S = A.stadion("trawa")
+S:ustaw(2.0, 1)
+local C = S.C
+local KAM = CFrame.lookAt(C * V3(-7, 3.3, 6), C * V3(-18.6, 6.7, -29)) -- nisko na murawie; bramka w prawej części kadru
+local function px(x, y, s) return KAM * V3((x - W2) / s, (H2 - y) / s, -F / s) end
+local function gdzie(n, p) local q = KAM:Inverse() * p print(("PX %s: x %.0f, y %.0f, 1 stud = %.0f px"):format(n, W2 - q.X / q.Z * F, H2 + q.Y / q.Z * F, -F / q.Z)) end
+local PRZOD = KAM.Rotation * KAT(0, pi, 0) -- twarzą do kamery
+A.slonce(0, KAM.Rotation * V3(0.42, -0.58, -0.70))
+---------------------------------------------------------------- lew: leci w prawo i trochę na widza
+local lew = A.lew({ gdzie = pilka })
+local LS = 3.35
+local LCF = CF(px(1062, 580, 66)) * PRZOD * KAT(0, rad(11), 0) * KAT(rad(4), 0, rad(5))
+lew:ustaw(LCF, LS, { paszcza = 38, odch = 12, dl = 0.98 })
+gdzie("lew", LCF.Position)
+local PIL = LCF * (V3(0, -0.80, -1.16) * LS)
+local pi_ = A.futbolowka()
+pi_:przodem(PIL, 1.02, KAM.Position - PIL + KAM.Rotation * V3(-4, 5, 0), 10)
+gdzie("pilka", PIL)
+---------------------------------------------------------------- kotek w locie, noga jeszcze wyciągnięta za piłką
+local k = A.kotek({ nazwa = "kotek" })
+local OBR = KAM.Rotation * KAT(0, rad(180 + 52), 0) * KAT(rad(10), 0, rad(6))
+local POZA = { bio = { 0, 0, 0, 16, 0, 0 }, tul = { 12, -14, 0 }, glowa = { -8, -26, 0 }, reP = { -50, 62, 24 }, reL = { 64, 66, 24 }, stP = { 0.50, 1.55, -2.05, 24, 0 }, stL = { -0.50, 0.55, 1.05, -46, 0 }, uszy = { 0.30 }, ogon = { 30, 0 } }
+local OPIS = { t = 2, wiatr = KAM.Rotation * V3(-50, 16, 4), oczy = "otwarte", powieki = 0.12, mina = "krzyk" }
+k:poza(OBR, POZA, OPIS)
+local g0 = k:gdzie("Head", V3(0, 0.70, 0))
+local KCF = CF(px(392, 545, 122) - g0) * OBR
+for i = 1, 50 do OPIS.t = i / 15 k:poza(KCF, POZA, OPIS) end
+gdzie("kotek glowa", k:gdzie("Head", V3(0, 0.9, 0)))
+gdzie("kotek stopa", k:gdzie("RightFoot"))
+---------------------------------------------------------------- pingwin trzyma się głowy kotka
+local p = A.lalka("pisklak", { skala = 1.22 })
+local PCF = CF(k:gdzie("Head", V3(0.06, 1.36, 0.02))) * PRZOD * KAT(0, rad(14), 0) * KAT(rad(-4), 0, rad(-5))
+p:ustaw(PCF, { Glowa = { 0, -8, 0 }, SkrzL1 = { 30, 0, -96 }, SkrzP1 = { 30, 0, 96 }, Czub = { 0, 0, -20 } }, { mina = "zaciecie" })
+for q, v in { V3(-19, 5.5, 3), V3(-19, 0.6, 5) } do
+	local sz = A.szalik({ gdzie = p.z.dom, ile = 1, czlony = 8, dl = 0.31, szer = if q == 1 then 0.42 else 0.38 })
+	for i = 1, 50 do sz:ustaw(p:kosc("Glowa") * CF(0, -0.05 - 0.06 * q, 0.5), KAM.Rotation * v, i / 15 + q * 0.17, true) end
+end
+gdzie("pingwin", p:gdzie("Mina_zaciecie"))
+---------------------------------------------------------------- bramkarz: oczy z orbit, rękawice przed siebie
+local g = A.lalka("goryl", { skala = 1.02 })
+local GP = px(1612, 700, 66)
+local GCF = CF(GP.X, C.Position.Y, GP.Z) * PRZOD * KAT(0, rad(-20), 0) -- stoi na murawie
+g:ustaw(GCF, { bio = { 0, 0, 0, -10, 0, 4 }, Glowa = { 8, 6, -4 }, RekaL1 = { 14, 0, -92 }, RekaP1 = { 14, 0, 92 }, RekaL2 = { 16, 0, -96 }, RekaP2 = { 16, 0, 96 }, NogaL1 = { 10, 0, -14 }, NogaP1 = { 10, 0, 14 } }, { mina = "szok" })
+gdzie("goryl", g:gdzie("Glowa"))
+gdzie("bramka", S.BR.Position)
+A.lampa(0, "lew", LCF.Position + KAM.Rotation * V3(1, 0, 8), "FFD070", 0.8, 14)
+A.lampa(0, "lewG", GCF.Position + Y * 5 + KAM.Rotation * V3(-5, 0, 2), "FFA030", 0.8, 12)
+A.lampa(0, "lewK", px(620, 420, 118) + KAM.Rotation * V3(1, 0.5, -1), "FFA030", 0.9, 6)
+A.film(function() return KAM, FOV end)

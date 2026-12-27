@@ -1,0 +1,86 @@
+-- MINIATURA „CAŁA GRA” (1920 × 1080; Paweł, 27.12.2026: „miniatura powinna zawierać wszystkie elementy gry, żeby gracz po miniaturze wiedział, czego się spodziewać”).
+-- Od lewej: sekretne zwierzaki → kotek z pingwinem kopie → SUPERNOVA LION z piłką → bramkarz i bramka. Wachlarz jedenastu krain, karty skilli, notatnik, buty, monety, kapsułę i napis dokłada skladanie.py.
+-- Z boiska zostaje sama murawa i bramka. Zwierzaki, lew, murawa i bramka leżą w grupie `pilka` (maska G), postacie w `postacie` (maska R), reszta kadru jest pusta na wachlarz.
+local W2, H2, FOV = 960, 540, 46
+local F = H2 / math.tan(rad(FOV / 2))
+local S = A.stadion("trawa")
+S:ustaw(2.0, 1)
+local C = S.C
+for _, d in tlo:GetDescendants() do
+	if d:IsA("BasePart") then
+		local n = d.Name
+		if n == "Part" or string.find(n, "^ziemia") or string.find(n, "^linie") or string.find(n, "^pas[AB]") then d.Parent = pilka else d:Destroy() end
+	end
+end
+local KAM = CFrame.lookAt(C * V3(-7, 3.3, 6), C * V3(-18.6, 6.7, -29))
+local function px(x, y, s) return KAM * V3((x - W2) / s, (H2 - y) / s, -F / s) end
+local function gdzie(n, p) local q = KAM:Inverse() * p print(("PX %s: x %.0f, y %.0f, 1 stud = %.0f px"):format(n, W2 - q.X / q.Z * F, H2 + q.Y / q.Z * F, -F / q.Z)) end
+local PRZOD = KAM.Rotation * KAT(0, pi, 0) -- twarzą do kamery
+A.slonce(0, KAM.Rotation * V3(0.42, -0.58, -0.70))
+---------------------------------------------------------------- lew
+local lew = A.lew({ gdzie = pilka })
+local LS = 2.55
+local LCF = CF(px(1168, 452, 66)) * PRZOD * KAT(0, rad(8), 0) * KAT(rad(4), 0, rad(4))
+lew:ustaw(LCF, LS, { paszcza = 38, odch = 12, dl = 0.96 })
+gdzie("lew", LCF.Position)
+local PIL = LCF * (V3(0, -0.80, -1.16) * LS)
+local pi_ = A.futbolowka()
+pi_:przodem(PIL, 0.86, KAM.Position - PIL + KAM.Rotation * V3(-4, 5, 0), 10)
+gdzie("pilka", PIL)
+---------------------------------------------------------------- sekretne zwierzaki z gry
+local PLASKO = CFrame.lookAt(V3(0, 0, 0), -(KAM.LookVector * V3(1, 0, 1)).Unit)
+local function zwierz(id, x, s, sk, obrot, poza, wys, o)
+	local z = A.lalka(id, { skala = sk, gdzie = pilka })
+	local p = px(x, H2, s)
+	z:ustaw(CF(p.X, C.Position.Y + (wys or 0), p.Z) * PLASKO * KAT(0, rad(obrot or 0), 0), poza or {}, o)
+	gdzie(id, z:gdzie("Glowa"))
+	return z
+end
+zwierz("zacmienie", 262, 58, 2.0, 14, { bio = { 0, 0, 0, 4, 0, -4 }, Glowa = { -6, 0, -5 } }, 3.1) -- leci, żeby pysk było widać nad resztą
+zwierz("kapibara", 176, 106, 1.06, 20, { Glowa = { 4, 0, 5 } })
+zwierz("motyl", 1822, 100, 0.86, -18, { bio = { 0, 0, 0, 6, 0, -10 } }, 2.42)
+---------------------------------------------------------------- otwarta kapsuła, z której wylatuje motyl
+local kap = A.lalka("kapsula_smocza", { skala = 2.1, gdzie = pilka })
+do
+	local p = px(1766, H2, 100)
+	kap:ustaw(CF(p.X, C.Position.Y + 0.1, p.Z) * PLASKO * KAT(0, rad(-16), 0) * KAT(rad(-6), 0, rad(4)), { Gora = { 104, 0, 0 } })
+	gdzie("kapsula", kap:gdzie("Dol"))
+end
+---------------------------------------------------------------- smocza bramka ze sklepu
+local br = A.rzecz("Bramki", "bramka25", { skala = 1 })
+do
+	local p = px(1650, H2, 60)
+	br:ustaw(CF(p.X, C.Position.Y, p.Z) * PLASKO * KAT(0, rad(-12), 0))
+	gdzie("bramka", V3(p.X, C.Position.Y, p.Z))
+end
+---------------------------------------------------------------- kotek w locie, noga jeszcze wyciągnięta za piłką
+local k = A.kotek({ nazwa = "kotek" })
+local OBR = KAM.Rotation * KAT(0, rad(180 + 52), 0) * KAT(rad(10), 0, rad(6))
+local POZA = { bio = { 0, 0, 0, 16, 0, 0 }, tul = { 12, -14, 0 }, glowa = { -8, -26, 0 }, reP = { -50, 62, 24 }, reL = { 64, 66, 24 }, stP = { 0.50, 1.55, -2.05, 24, 0 }, stL = { -0.50, 0.55, 1.05, -46, 0 }, uszy = { 0.30 }, ogon = { 30, 0 } }
+local OPIS = { t = 2, wiatr = KAM.Rotation * V3(-50, 16, 4), oczy = "otwarte", powieki = 0.12, mina = "krzyk" }
+k:poza(OBR, POZA, OPIS)
+local g0 = k:gdzie("Head", V3(0, 0.70, 0))
+local KCF = CF(px(668, 520, 112) - g0) * OBR
+for i = 1, 50 do OPIS.t = i / 15 k:poza(KCF, POZA, OPIS) end
+gdzie("kotek glowa", k:gdzie("Head", V3(0, 0.9, 0)))
+gdzie("kotek stopa", k:gdzie("RightFoot"))
+A.buty(k, "but24"):ustaw() -- prawdziwe buty ze sklepu
+---------------------------------------------------------------- pingwin trzyma się głowy kotka
+local p = A.lalka("pisklak", { skala = 1.22 })
+local PCF = CF(k:gdzie("Head", V3(0.06, 1.36, 0.02))) * PRZOD * KAT(0, rad(14), 0) * KAT(rad(-4), 0, rad(-5))
+p:ustaw(PCF, { Glowa = { 0, -8, 0 }, SkrzL1 = { 30, 0, -96 }, SkrzP1 = { 30, 0, 96 }, Czub = { 0, 0, -20 } }, { mina = "zaciecie" })
+for q, v in { V3(-19, 5.5, 3), V3(-19, 0.6, 5) } do
+	local sz = A.szalik({ gdzie = p.z.dom, ile = 1, czlony = 8, dl = 0.31, szer = if q == 1 then 0.42 else 0.38 })
+	for i = 1, 50 do sz:ustaw(p:kosc("Glowa") * CF(0, -0.05 - 0.06 * q, 0.5), KAM.Rotation * v, i / 15 + q * 0.17, true) end
+end
+gdzie("pingwin", p:gdzie("Mina_zaciecie"))
+---------------------------------------------------------------- bramkarz: oczy z orbit, rękawice przed siebie
+local g = A.lalka("goryl", { skala = 1.0 })
+local GP = px(1566, 700, 68)
+local GCF = CF(GP.X, C.Position.Y, GP.Z) * PRZOD * KAT(0, rad(-20), 0) -- stoi na murawie
+g:ustaw(GCF, { bio = { 0, 0, 0, -10, 0, 4 }, Glowa = { 8, 6, -4 }, RekaL1 = { 14, 0, -108 }, RekaP1 = { 14, 0, 108 }, RekaL2 = { 16, 0, -132 }, RekaP2 = { 16, 0, 132 }, NogaL1 = { 10, 0, -14 }, NogaP1 = { 10, 0, 14 } }, { mina = "szok" })
+gdzie("goryl", g:gdzie("Glowa"))
+A.lampa(0, "lew", LCF.Position + KAM.Rotation * V3(1, 0, 8), "FFD070", 0.35, 6)
+A.lampa(0, "lewG", GCF.Position + Y * 5 + KAM.Rotation * V3(-3.4, 1.2, 2), "FFA030", 0.7, 5)
+A.lampa(0, "lewK", px(830, 420, 112) + KAM.Rotation * V3(1, 0.5, -1), "FFA030", 0.9, 6)
+A.film(function() return KAM, FOV end)

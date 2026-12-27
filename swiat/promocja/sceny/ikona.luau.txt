@@ -1,0 +1,37 @@
+-- IKONA GRY (kwadrat 1024 × 1024): wielka, zacięta twarz kotka, pingwin w szaliku na jego głowie i płonąca piłka lecąca w widza. Tło maluje skladanie.py, więc tu nie ma świata.
+local W2, FOV = 512, 50
+local F = W2 / math.tan(rad(FOV / 2))
+local KAM = CF(0, 3.2, 0)
+local function px(x, y, s) return KAM * V3((x - W2) / s, (W2 - y) / s, -F / s) end -- punkt świata w pikselu (x, y), w odległości, przy której 1 stud ma s pikseli
+local function gdzie(n, p) local q = KAM:Inverse() * p print(("PX %s: x %.0f, y %.0f, 1 stud = %.0f px"):format(n, W2 - q.X / q.Z * F, W2 + q.Y / q.Z * F, -F / q.Z)) end
+local PRZOD = KAT(0, pi, 0)
+A.slonce(0, V3(0.50, -0.55, -0.67))
+---------------------------------------------------------------- kotek
+local k = A.kotek({ nazwa = "kotek" })
+local OBR = PRZOD * KAT(0, rad(-14), 0) * KAT(rad(-5), 0, rad(-7))
+local POZA = { bio = { 0, 0, 0, 8, 0, 0 }, tul = { 8, 6, 4 }, glowa = { -4, -6, 4 }, reP = { -14, 16, 20 }, reL = { -14, 16, 20 }, uszy = { 0.12 } }
+local OPIS = { t = 2, wiatr = V3(-46, 16, -20), oczy = "otwarte", powieki = 0.16, mina = "zeby" }
+k:poza(OBR, POZA, OPIS)
+local g0 = k:gdzie("Head", V3(0, 0.70, -0.80))
+local KCF = CF(px(420, 640, 206) - g0) * OBR
+for i = 1, 50 do OPIS.t = i / 15 k:poza(KCF, POZA, OPIS) end
+gdzie("oczy", k:gdzie("Head", V3(0, 0.94, -0.83)))
+gdzie("czubek", k:gdzie("Head", V3(0, 1.45, 0)))
+---------------------------------------------------------------- pingwin na głowie
+local p = A.lalka("pisklak", { skala = 0.98 })
+local GL = k.kot.R.Head * CF(V3(0.02, 1.42, -0.10) * k.kot.k)
+local PCF = GL * KAT(rad(-6), rad(8), rad(5))
+p:ustaw(PCF, { bio = { 0, 0, 0, 0, 0, 0 }, Glowa = { -4, -4, 0 }, SkrzL1 = { 10, 0, -84 }, SkrzP1 = { 10, 0, 84 }, Czub = { 0, 0, -20 } }, { mina = "zaciecie" })
+for q, v in { V3(-19, 5.5, 5), V3(-19, 0.6, 7) } do
+	local sz = A.szalik({ gdzie = p.z.dom, ile = 1, czlony = 8, dl = 0.29, szer = if q == 1 then 0.40 else 0.36 })
+	for i = 1, 50 do sz:ustaw(p:kosc("Glowa") * CF(0, -0.05 - 0.06 * q, 0.5), v, i / 15 + q * 0.17, true) end
+end
+gdzie("pingwin", p:gdzie("Mina_zaciecie"))
+---------------------------------------------------------------- piłka (ogień maluje skladanie.py)
+local P0 = px(800, 812, 330)
+local pi_ = A.futbolowka()
+pi_:przodem(P0, 0.545, KAM.Position + V3(-0.95, 0.75, 0) - P0, 12)
+gdzie("pilka", P0)
+A.lampa(0, "pilka", P0 + V3(0.45, 0.75, -0.3), "FF9030", 0.75, 2.4)
+A.lampa(0, "pilka2", P0 + V3(0.1, 0.9, 0.3), "FFC060", 0.35, 1.5)
+A.film(function() return KAM, FOV end)

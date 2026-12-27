@@ -1,0 +1,36 @@
+-- FUTBOLÓWKA do obrazów promocyjnych: prawdziwy układ pięcio- i sześciokątów na kuli z drobnych kwadratów („piksele”), czytelna nawet na kafelku 64 px. Ogień maluje skladanie.py.
+-- p = A.futbolowka({ gdzie = pilka }) ; p:ustaw(cf, promień)
+do
+	local FI = (1 + sqrt(5)) / 2
+	local PIEC, SZESC = {}, {}
+	for _, a in { -1, 1 } do for _, b in { -FI, FI } do table.insert(PIEC, V3(0, a, b).Unit) table.insert(PIEC, V3(a, b, 0).Unit) table.insert(PIEC, V3(b, 0, a).Unit) end end
+	for i = 1, 12 do for j = i + 1, 12 do for k = j + 1, 12 do
+		if PIEC[i]:Dot(PIEC[j]) > 0.4 and PIEC[j]:Dot(PIEC[k]) > 0.4 and PIEC[i]:Dot(PIEC[k]) > 0.4 then table.insert(SZESC, (PIEC[i] + PIEC[j] + PIEC[k]).Unit) end
+	end end end
+	local function barwa(d)
+		local a, b, pie = -1, -1, false
+		for _, n in PIEC do local x = d:Dot(n) / 2.327 if x > a then b, a, pie = a, x, true elseif x > b then b = x end end
+		for _, n in SZESC do local x = d:Dot(n) / 2.267 if x > a then b, a, pie = a, x, false elseif x > b then b = x end end
+		if pie then return if a - b < 0.004 then "2C2350" else "17122B" end
+		return if a - b < 0.0052 then "8E86BC" else "FFFFFF"
+	end
+	function A.futbolowka(o)
+		o = o or {}
+		local dom, w, n = folder(o.nazwa or "futbolowka", o.gdzie or pilka), A.bryla(), o.gestosc or 34
+		for os = 1, 3 do for _, z in { -1, 1 } do
+			local e = ({ X, Y, Z })[os] * z
+			local u = ({ Y, Z, X })[os]
+			local v = e:Cross(u)
+			local function pk(i, j) local a, b = math.tan((i / n - 0.5) * pi / 2), math.tan((j / n - 0.5) * pi / 2) return (e + u * a + v * b).Unit end
+			for i = 0, n - 1 do for j = 0, n - 1 do w:czw(pk(i, j), pk(i + 1, j), pk(i + 1, j + 1), pk(i, j + 1), barwa(pk(i + 0.5, j + 0.5))) end end
+		end end
+		local s = { cz = {}, piec = PIEC }
+		for _, m in w:gotowe("Pilka", dom) do table.insert(s.cz, { m = m, b = m.Size }) end
+		function s:ustaw(cf, r) for _, c in self.cz do c.m.CFrame, c.m.Size = cf, c.b * r end end
+		function s:przodem(p, r, dok, obrot) -- pięciokąt patrzy w stronę `dok`
+			local a = CFrame.lookAlong(Vector3.zero, PIEC[1])
+			self:ustaw(CF(p) * CFrame.lookAlong(Vector3.zero, dok.Unit) * KAT(0, 0, rad(obrot or 0)) * a:Inverse(), r)
+		end
+		return s
+	end
+end

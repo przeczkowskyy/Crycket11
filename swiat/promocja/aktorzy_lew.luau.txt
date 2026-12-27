@@ -1,0 +1,41 @@
+-- SUPERNOVA LION z gry (zrodla/pojedynek/Ataki/lew) do obrazów promocyjnych: twarz lwa, otwierana paszcza i trzy warstwy promieni grzywy.
+-- w = A.lew({ gdzie = folder }) ; w:ustaw(cf głowy, wielkość (1 = dziesięć kostek), { paszcza = stopnie, odch = stopnie promieni do tyłu, dl = długość promieni, faza = 0 })
+do
+	local Mix = require(wezel("RS/Pojedynek/Wspolne/Mix"))
+	local DL, DG = require(wezel("RS/DaneLwa")), require(wezel("RS/DaneGwiazdy"))
+	local WARSTWY = { { { "Zloty1", "Zloty2" }, 0.82, 0.16, 0, 0 }, { { "Ognisty1", "Zar1", "Ognisty2" }, 0.84, 0.32, 0.5, 5 }, { { "Malina1", "Malina2" }, 0.88, 0.46, 0.22, 9 } }
+	local N = 12
+	local Lew = {}
+	Lew.__index = Lew
+	function A.lew(o)
+		o = o or {}
+		local dom = folder(o.nazwa or "lew", o.gdzie or postacie)
+		local s = setmetatable({ dom = dom, grzywa = {} }, Lew)
+		for w, d in WARSTWY do
+			for i = 1, N do
+				local n = d[1][(i - 1) % #d[1] + 1]
+				local m = Mix.czesc(DG, n):Clone()
+				m.Name, m.Transparency, m.Parent = "Promien_" .. n, 0, dom
+				s.grzywa[(w - 1) * N + i] = { m = m, b = m.Size }
+			end
+		end
+		s.rz = Mix.rzezba(dom, DL)
+		return s
+	end
+	function Lew:ustaw(cf, s, o)
+		o = o or {}
+		self.rz:ustaw(cf, s, { Zuchwa = KAT(rad(-(o.paszcza or 0)), 0, 0) })
+		for w, d in WARSTWY do
+			for i = 1, N do
+				local k = self.grzywa[(w - 1) * N + i]
+				local fi = pi / 2 - (i - 1 + d[4]) / N * 2 * pi
+				local dl = (0.98 + 0.14 * sin(fi)) * (0.92 + 0.16 * los(i, w)) * (if w == 3 then 1.38 elseif w == 2 then 1.28 else 1) * (o.dl or 1) * (1 + 0.10 * (2 * los(i, 40 + w) - 1))
+				local b = rad((o.odch or 8) + d[5] * 0.5 + 6 * (2 * los(i, 50 + w) - 1))
+				local f = fi + rad(4 * (2 * los(i, 60 + w) - 1))
+				local cy, cz = V3(cos(f) * cos(b), sin(f) * cos(b), sin(b)), V3(-cos(f) * sin(b), -sin(f) * sin(b), cos(b))
+				k.m.Size = V3(k.b.X, k.b.Y * dl, k.b.Z) * s
+				k.m.CFrame = cf * CFrame.fromMatrix(V3(cos(f) * d[2], sin(f) * d[2], d[3]) * s, cy:Cross(cz), cy, cz)
+			end
+		end
+	end
+end

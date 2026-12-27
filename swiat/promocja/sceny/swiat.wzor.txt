@@ -1,0 +1,7 @@
+-- Sama kraina bez postaci, do wachlarza światów na miniaturze. ID wstawia zrob.py.
+local FOV = 52
+local S = A.stadion("ID")
+S:ustaw(3.0, 1)
+local C = S.C
+A.slonce(0, V3(0.45, -0.62, -0.64))
+A.film(function() return CFrame.lookAt(C * V3(KX, KY, KZ), C * V3(CX, CY, CZ)), FOV end)
