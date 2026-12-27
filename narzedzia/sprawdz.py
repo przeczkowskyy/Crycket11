@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """Szybkie sprawdzenie całej gry poza Studio: kompilacja wszystkich plików .luau, a z „--testy” także testy serwera, ekranu, próby, kapsuły, skilli, budowy świata i chodzenia po wszystkich pasach (równolegle).
-python -B narzedzia/sprawdz.py [--testy] [--tylko "ekran,skille"] [folder gry]
-  --tylko: same testy, których nazwa zaczyna się od któregoś z tych słów; najdłuższe części (kapsuła, zagrody) można puścić osobno, obok reszty"""
+python -B narzedzia/sprawdz.py [--testy] [--tylko "ekran,skille"] [--bez-kompilacji] [folder gry]
+  --tylko: same testy, których nazwa zaczyna się od któregoś z tych słów (gdy w nazwie jest przecinek, rozdziel je średnikiem: "kapsuła, późne;ekran"); najdłuższe części (kapsuła, zagrody) można puścić osobno, obok reszty
+  --bez-kompilacji: gdy kompilacja idzie osobno, w tym samym czasie (same testy, bez 40 sekund czekania)
+  --procesy 5: ile części naraz; na wolnym komputerze 7, obok grającego człowieka albo innych agentów 3"""
 import concurrent.futures as cf, glob, os, shutil, subprocess, sys, tempfile, time
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU)
@@ -23,12 +25,17 @@ def main():
     arg, tylko = sys.argv[1:], None
     if "--tylko" in arg:
         i = arg.index("--tylko")
-        tylko = tuple(x.strip() for x in arg[i + 1].split(","))
+        tylko = tuple(x.strip() for x in arg[i + 1].split(";" if ";" in arg[i + 1] else ","))
+        del arg[i:i + 2]
+    procesy = 5
+    if "--procesy" in arg:
+        i = arg.index("--procesy")
+        procesy = int(arg[i + 1])
         del arg[i:i + 2]
     a = [x for x in arg if not x.startswith("--")]
     gra = os.path.abspath(a[0]) if a else os.path.dirname(TU)
     pl = []
-    for d in ("zrodla", "narzedzia", "swiat"):
+    for d in () if "--bez-kompilacji" in arg else ("zrodla", "narzedzia", "swiat"):
         for k, ds, fs in os.walk(os.path.join(gra, d)):
             ds[:] = [x for x in ds if x not in ("bin", "__pycache__", "podglad_wyniki")]
             pl += [os.path.join(k, f) for f in fs if f.endswith(".luau")]
@@ -37,7 +44,7 @@ def main():
         zle = [(p, t) for p, ok, t in ex.map(kompiluj, pl) if not ok]
     for p, t in zle:
         print("BŁĄD", os.path.relpath(p, gra), t[:400])
-    print("kompilacja: %d plików, błędów %d (%.1f s)" % (len(pl), len(zle), time.time() - t0))
+    print("kompilacja: %d plików, błędów %d (%.1f s)" % (len(pl), len(zle), time.time() - t0) if pl else "kompilacja: pominięta (--bez-kompilacji)")
     kod = 1 if zle else 0
     if "--testy" in arg or tylko:
         P = os.path.join(gra, "narzedzia")
@@ -45,19 +52,23 @@ def main():
             if time.time() - os.path.getmtime(d) > 7200:
                 shutil.rmtree(d, ignore_errors=True)
         tmp = tempfile.mkdtemp(prefix="c11_testy_")
+        K_ = lambda f, *c: ["podglad/podglad_kapsuly.py", "--test", tmp + "/" + f] + list(c)
         prace = {"serwer i liczby": ["balans/uruchom.py", "testy"], "zakupy": ["balans/uruchom.py", "testy_zakupow"], "ekran": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_test.luau"), tmp + "/e"],
                  "ładowanie": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_wczytywanie.luau"), tmp + "/w"],
-                 "kapsuła, sceny 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k1", "sceny", "1/4"], "kapsuła, sceny 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k5", "sceny", "2/4"],
-                 "kapsuła, sceny 3": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k10", "sceny", "3/4"], "kapsuła, sceny 4": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k11", "sceny", "4/4"],
-                 "kapsuła, późne": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k6", "pozne"], "kapsuła, początek": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k2", "poczatek"],
-                 "kapsuła, klasy 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k7", "klasy", "1/2"], "kapsuła, klasy 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k12", "klasy", "2/2"],
-                 "kapsuła, kadry 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k4", "kadry", "trawa,pustynia,candy"], "kapsuła, kadry 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k8", "kadry", "ocean,wulkan,kosmos"], "kapsuła, kadry 3": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k9", "kadry", "lodowiec,miasto,olimp"],
-                 "kapsuła, popisy 1": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k13", "popisy", "lodowiec,miasto,olimp"], "kapsuła, popisy 2": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k14", "popisy", "trawa,pustynia,candy,ocean,wulkan,kosmos"],
-                 "zagrody": ["podglad/podglad_kapsuly.py", "--test", tmp + "/k3", "zagrody"],
-                 "skille 1": ["podglad/skille_test.py", tmp + "/s", "--czesc", "1/2"], "skille 2": ["podglad/skille_test.py", tmp + "/s2", "--czesc", "2/2"],
+                 **{"kapsuła, sceny %d" % i: K_("ks%d" % i, "sceny", "%d/9" % i) for i in range(1, 10)},
+                 **{"kapsuła, klasy %d" % i: K_("kk%d" % i, "klasy", "%d/3" % i) for i in range(1, 4)},
+                 **{"kapsuła, początek %d" % i: K_("kp%d" % i, "poczatek", "%d/2" % i) for i in (1, 2)},
+                 "kapsuła, późne": K_("kz", "pozne"),
+                 **{"kapsuła, popisy %d" % i: K_("ko%d" % i, "popisy", x) for i, x in enumerate(("trawa,pustynia,candy,ocean", "wulkan,kosmos,lodowiec,miasto", "olimp,widmo,smocza"), 1)},
+                 **{"kapsuła, kadry " + x: K_("kd_" + x, "kadry", x) for x in ("trawa", "pustynia", "candy", "ocean", "wulkan", "kosmos", "lodowiec", "miasto", "olimp", "widmo", "smocza")},
+                 **{"zagrody %d" % i: K_("kg%d" % i, "zagrody", "%d/3" % i) for i in (1, 2, 3)},
+                 **{"zagrody, sekretne %d" % i: ["podglad/podglad_sekretow.py", "--test", tmp + "/kq%d" % i, str(i)] for i in (1, 2, 3)},
+                 **{"skille %d" % i: ["podglad/skille_test.py", tmp + "/s%d" % i, "--czesc", "%d/4" % i] for i in range(1, 5)},
+                 "tory piłki": ["podglad/tor_test.py"],
+                 **{"tap %d" % i: ["podglad/test_tap.py", "--procesy", "1", "--czesc", "%d/4" % i] for i in range(1, 5)},
                  "dźwięk pojedynków": ["../swiat/strzaly_dzwiek/test_ogona.py"],
                  "dźwięk, zgranie ze sceną": ["../swiat/strzaly_dzwiek/test_gry.py"],
-                 "świat": ["podglad/podglad_strefy.py", tmp + "/swiat.jpg", "trawa", "0,12,30:0,4.2,6", "--plac", "--obok", "pustynia,candy,ocean,wulkan,kosmos,lodowiec,miasto,olimp", "--roz", "320x148"],
+                 "świat": ["podglad/podglad_strefy.py", tmp + "/swiat.jpg", "trawa", "0,12,30:0,4.2,6", "--plac", "--obok", "pustynia,candy,ocean,wulkan,kosmos,lodowiec,miasto,olimp,widmo,smocza", "--roz", "320x148"],
                  "pasy": ["podglad/pasy_test.py", tmp + "/pasy"],
                  "notatnik": ["podglad/podglad_notatnik.py", "--test"]}
         if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):
@@ -75,7 +86,7 @@ def main():
                     os.makedirs(f, exist_ok=True)
             r = subprocess.run([sys.executable, "-B", os.path.join(P, c[0])] + c[1:], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONUTF8="1", LUAU=luau()), **NISKI)
             return n, r.returncode, (r.stdout + r.stderr).strip(), time.time() - t
-        with cf.ThreadPoolExecutor(5) as ex:
+        with cf.ThreadPoolExecutor(procesy) as ex:
             for n, k, o, t in ex.map(test, prace.items()):
                 w = [x for x in o.splitlines() if x.strip()]
                 print("== %s (kod %d, %.0f s): %s" % (n, k, t, " | ".join(w[-3:])[:600]))

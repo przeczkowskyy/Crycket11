@@ -1,4 +1,4 @@
--- Świat w liczbach: jeden korytarz między ścianami. Wszystko w układzie lobby: rząd sześciu zagród (+Z) → plac → łąka → pustynia → candy → ocean → wulkan → kosmos → lodowiec → miasto → olimp (coraz dalej w −Z).
+-- Świat w liczbach: jeden korytarz między ścianami. Wszystko w układzie lobby: rząd sześciu zagród (+Z) → plac → łąka → pustynia → candy → ocean → wulkan → kosmos → lodowiec → miasto → olimp → widmo → smocza (coraz dalej w −Z).
 -- Boisko każdego pasa ma ten sam układ osi, tylko przesunięty: punkt boiska = punkt lobby − V3(0, 0, Z[nr]). Posadzka wszędzie na y = 0.
 -- Gdzie świat stoi naprawdę, wie u klienta Swiat.luau (Swiat.lobby(), Swiat.pas(nr)); CF to tylko miejsce na start (używa go serwer).
 -- Każdy CFrame stoi na ziemi i patrzy (−Z) tam, gdzie przód: sprzedawca na gracza, zagroda na plac.
@@ -12,14 +12,14 @@ local D = {}
 D.OD, D.DO = B.TYL + 14, -54
 D.KROK = D.OD - D.DO -- od początku pasa do początku następnego
 D.WEJSCIE_NA_PASY = -44 -- tu kończy się plac (układ lobby)
-D.Z = {} -- łąka, pustynia, candy, ocean, wulkan, kosmos, lodowiec, miasto, olimp (kolejność jak Katalog.STREFY)
-for i = 1, 9 do D.Z[i] = D.WEJSCIE_NA_PASY - D.OD - D.KROK * (i - 1) end
+D.Z = {} -- łąka, pustynia, candy, ocean, wulkan, kosmos, lodowiec, miasto, olimp, widmo, smocza (kolejność jak Katalog.STREFY)
+for i = 1, 11 do D.Z[i] = D.WEJSCIE_NA_PASY - D.OD - D.KROK * (i - 1) end
 D.CF = B.CF * CF(0, 0, -D.Z[1])
 D.HX = 73 -- wewnętrzna strona ścian: |x|
 D.DZIEDZINIEC = { z = -4, x = 115 } -- plac jest szerszy: od tego z ściany stoją przy |x| = 115, żeby zmieściło się sześć zagród, a za kotkiem przy skrajnej była kamera (x + 1 dzieli się przez 4: tak leżą płytki w Lobby)
 -- w układzie boiska:
 local PX = B.SZER + 1.6
-D.PLOT = { x = PX, z0 = -35.1, z1 = B.TYL + 1.4, wejscie = { 17, PX - 4, PX - 4, PX - 4, PX - 4, PX - 4, PX - 4, PX - 4, PX - 4 } } -- linie płotu wokół murawy; wejscie: połowa szerokiej przerwy z tyłu (dalej mieszczą się w niej obie ścieżki spod łuków)
+D.PLOT = { x = PX, z0 = -35.1, z1 = B.TYL + 1.4, wejscie = { 17, PX - 4, PX - 4, PX - 4, PX - 4, PX - 4, PX - 4, PX - 4, PX - 4, PX - 4, PX - 4 } } -- linie płotu wokół murawy; wejscie: połowa szerokiej przerwy z tyłu (dalej mieszczą się w niej obie ścieżki spod łuków)
 D.PRZEJSCIE = { x = B.SZER_BRAMKI + 13, szer = 10, luk = -53.5, noga = 6.7 } -- przerwy po obu stronach bramki i łuki nad nimi; noga: jak daleko od środka łuku stoją jego nogi (4 × 4)
 D.PODWORKO = { x = B.SZER_BRAMKI + 3.5, z = -51.6 } -- puste miejsce za bramką dla obron skilli: |x| i dokąd sięga
 D.KONIEC = -80 -- ściana za ostatnim pasem
@@ -127,6 +127,14 @@ end
 for nr, z in D.Z do
 	pole(-B.SZER_BRAMKI - 2.2, B.SZER_BRAMKI + 2.2, z - 37, z - 29) -- bramka razem z miejscem bramkarza
 	if nr < #D.Z then pole(-D.PODWORKO.x - 0.5, D.PODWORKO.x + 0.5, z + D.DO - 1.5, z + D.PLOT.z0) end -- podwórko za bramką
+end
+for nr, l in { -- rzeczy krain, które stoją przy samym płocie w przejściu obok bramki (układ boiska): { |x|, z, bok x, bok z } albo { |x|, z, promień }
+	[8] = { { 30.5, -38.6, 1.2, 6 }, { 30.5, -49, 1.2, 6 } }, -- miasto: świecące pachołki
+	[10] = { { 31.4, -47.6, 1.8 } }, -- widmo: małe dynie
+} do
+	for _, q in l do for _, x in { -1, 1 } do
+		if q[4] then prost(CF(x * q[1], 0, D.Z[nr] + q[2]), q[3], q[4]) else kolo(x * q[1], D.Z[nr] + q[2], q[3]) end
+	end end
 end
 
 -- kolizje w kubełkach wzdłuż z: jedno zapytanie patrzy tylko na to, co jest blisko

@@ -82,6 +82,7 @@ local EKRAN = { x = 0, y = 0, w = 1280, h = 720, gora = 58, bok = 0, dol = 0 } -
 local function skalaW(o) for _, d in o._dz do if d._klasa == "UIScale" then return d._p.Scale end end return 1 end
 local function prost(o)
 	if o._klasa == "ScreenGui" then
+		if o._p.ScreenInsets == "ScreenInsets.TopbarSafeInsets" then return EKRAN.bok + 160, 0, EKRAN.w - 2 * EKRAN.bok - 160, EKRAN.gora, skalaW(o) end -- na prawo od ikon Robloxa
 		local g = if o._p.ScreenInsets == "ScreenInsets.CoreUISafeInsets" then EKRAN.gora else 0
 		if g == 0 then return 0, 0, EKRAN.w, EKRAN.h, skalaW(o) end
 		return EKRAN.bok, g, EKRAN.w - 2 * EKRAN.bok, EKRAN.h - g - EKRAN.dol, skalaW(o)
@@ -216,7 +217,7 @@ local function wezel(o)
 		if d._klasa == "UICorner" then n.rog = { q.CornerRadius.Scale, q.CornerRadius.Offset }
 		elseif d._klasa == "UIStroke" then n.ob = { g = q.Thickness, c = barwa(q.Color), a = q.Transparency, miter = q.LineJoinMode == "LineJoinMode.Miter", ramka = q.ApplyStrokeMode == "ApplyStrokeMode.Border" }
 		elseif d._klasa == "UIPadding" then n.pd = q.PaddingBottom.Scale
-		elseif d._klasa == "UIGradient" and (q.Transparency or q.Color) then
+		elseif d._klasa == "UIGradient" and q.Enabled ~= false and (q.Transparency or q.Color) then
 			local kol = {}
 			for i, e in q.Color or {} do kol[i] = { e[1], barwa(e[2]) } end
 			n.gr = { rot = q.Rotation or 0, a = q.Transparency or { { 0, 0 }, { 1, 0 } }, c = kol }

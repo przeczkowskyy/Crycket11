@@ -9,12 +9,12 @@ Po golu bramkarz podnosi piłkę nad głowę (zbliżenie, gracza nie widać) i r
 
 **Nowa scena od 26.12.2026** (polecenie Pawła: ma być „mega dopaminkowa”; szczegóły to `propozycja` agenta):
 1. **Do otwarcia nic nie zdradza wyniku.** Szarpnięcia, pęknięcia i światło są zawsze takie same.
-2. **Orb wspina się po rzadkościach.** Wypływa szary i awansuje klasa po klasie, za każdym razem z napisem (UNCOMMON!, RARE!, EPIC!…). Staje na prawdziwej klasie, więc nigdy nie obiecuje więcej, niż daje. Orb ma zawsze ten sam rozmiar, żeby nie zdradzał wielkości.
+2. **Orb wspina się po rzadkościach.** Zaczyna od najzwyklejszej w tej krainie (na łące szary COMMON, w Dragon Shrine DIVINE, [[Rzadkości]]) i awansuje klasa po klasie, za każdym razem z napisem (UNCOMMON!, RARE!, EPIC!…). Staje na prawdziwej, więc nigdy nie obiecuje więcej, niż daje. Orb ma zawsze ten sam rozmiar, żeby nie zdradzał wielkości.
 3. **Losowanie:** sylwetki pod znakiem zapytania zmieniają się coraz wolniej, a u góry rośnie „1 in N”, zawsze liczba całkowita.
-4. **Lądowanie:** zwierzak spada na ziemię z falą kostek. Wychodzi w zwykłej wielkości i **wspina się przez wszystkie po kolei** (BIG!, HUGE!, COLOSSAL!…) aż do prawdziwej: każdy skok jest wyższy, a zarobek rośnie razem z nim ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]]). SMALL maleje z „pyk”. Wariant odsłania się na końcu falą koloru, do tego czasu widać „? ? ?”.
-5. **MYTHIC ma osobny pokaz:** cały świat gaśnie, złota skorupa pęka, strzela słup światła i konfetti. DIVINE ma kolumny światła i skrzydła, SECRET drugie zgaśnięcie świata i zaćmienie.
+4. **Lądowanie:** zwierzak spada na ziemię z falą kostek. Wychodzi w zwykłej wielkości i **wspina się przez wszystkie po kolei** (BIG!, HUGE!, COLOSSAL!…) aż do prawdziwej: każdy skok jest wyższy, a zarobek rośnie razem z nim ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]]). SMALL maleje z „pyk”. Pod HUGE ziemia pęka, pod COLOSSAL mocniej, TITANIC zostawia wieniec skał. Wariant odsłania się na końcu falą koloru, do tego czasu widać „? ? ?”.
+5. **Od klasy 6 jest osobny pokaz:** cały świat gaśnie, złota skorupa pęka, strzela słup światła i konfetti. Klasa 7 ma kolumny światła i skrzydła, klasa 8 drugie zgaśnięcie świata i zaćmienie.
 
-Długość: common 9 s, uncommon 10, rare 11, epic 12, legendary 13, mythic 15, divine 16, secret 18. Większy zwierzak trwa dłużej: królik COLOSSAL 15 s, najdłuższa możliwa scena 23 s. Po pierwszym dotknięciu reszta trwa ok. 1,5 s, SKIP kończy od razu.
+Długość według klasy: pierwsza 9 s, druga 10, trzecia 11, czwarta 12, piąta 13, szósta 15, siódma 16, ósma 18. Klasa to rozmach sceny, liczony osobno w każdej krainie; nazwę i barwę daje [[Rzadkości|rzadkość]]. Większy zwierzak trwa dłużej: królik COLOSSAL 15 s, najdłuższa możliwa scena 23 s. Po pierwszym dotknięciu reszta trwa ok. 1,5 s, SKIP kończy od razu.
 
 ![[gra_notatnik_kapsula.jpg]]
 *Dolny rząd: bramkarz z piłką, kapsuła, odsłonięty zwierzak.*
@@ -25,11 +25,14 @@ Długość: common 9 s, uncommon 10, rare 11, epic 12, legendary 13, mythic 15, 
 - **Candy:** cukierek w papierku, lukier z posypką, bita śmietana z wisienką.
 - **Coral Cove, Volcano Forge, Cosmic Arena:** każda ma swoją kapsułę od 26.12.2026.
 - **Aurora Glacier:** śnieżna kula z kryształami. **Neon City:** grafit z neonem i wieżowcami. **Sky Olympus:** marmur ze złotem i świątynią.
+- **Haunted Hollow:** fioletowa dynia, z której paszczy kapie limonkowy śluz. **Dragon Shrine:** czerwone i zielone łuski, złoty pas, kremowe obłoki.
 
 Skin mówi tylko, z której krainy jest zwierzak. Rzadkość pokazuje dopiero orb.
 
 ## Jakie są (`propozycja` agenta: dobór i nazwy)
-| Strefa | Common | Uncommon | Epic | Legendary | Mythic |
+Od najzwyklejszego do najrzadszego. Nazwa rzadkości zależy od krainy: [[Rzadkości]].
+
+| Kraina | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | Trawa | Clover Bunny | Striker Duck | Winger Fox | Golden Stag | – |
 | Pustynia | Cactus Hedgehog | Dune Fennec | Golden Scarab | Little Sphinx | – |
@@ -40,43 +43,61 @@ Skin mówi tylko, z której krainy jest zwierzak. Rzadkość pokazuje dopiero or
 | Aurora Glacier | Tusky Walrus | Snowy Owl | Woolly Mammoth | Baby Yeti | Aurora Narwhal |
 | Neon City | Byte Mouse | Hacker Raccoon | Glitch Chameleon | Neon Panther | Mecha Rex |
 | Sky Olympus | Laurel Dove | Golden Ram | Temple Lion | Baby Hydra | Celestial Kirin |
+| Haunted Hollow | Crypt Crow | Webby Spider | Mummy Croc | Pumpkin Gorilla | Phantom Manta |
+| Dragon Shrine | Lucky Koi | Paper Crane | Drum Monkey | Jade Turtle | Blossom Dragon |
 
-Po pięć nowych zwierzaków na każdą nową krainę zamówił Paweł ([[Polecenie Pawła – duży update 26.12.2026]], [[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]]).
+Po pięć nowych zwierzaków na każdą nową krainę zamówił Paweł ([[Polecenie Pawła – duży update 26.12.2026]], [[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]], [[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Każdy ma w kapsule własny popis, na przykład kruk poprawia cylinder, pająk zjeżdża na nitce, a żuraw rozkłada się z papieru.
 
 - **Warianty:** zwykły, gold, rainbow, diamond, a od 26.12.2026 emerald (1 na 4000, zarobek ×80) i ruby (1 na 30 000, ×250).
 - **Wielkości:** small, normalna, big, huge, colossal, a od 26.12.2026 titanic (1 na 6000, ×45), galactic (1 na 50 000, ×140) i infinite (1 na 400 000, ×450).
+- **Większe zwierzaki naprawdę są większe** ([[Polecenie Pawła – większe rozmiary petów 26.12.2026]]): BIG jest 1,7 raza większy od zwykłego, HUGE 2,6, COLOSSAL 3,8, TITANIC 5, GALACTIC 6, INFINITE 7,4. W kapsule kamera cofa się mniej, niż rośnie zwierzak, więc widać różnicę.
 - Nowe warianty, wielkości i rzadkości zamówił Paweł ([[Polecenie Pawła – nowe warianty, wielkości i rzadkości 26.12.2026]]); szanse, mnożniki i nazwy to `propozycja` agenta.
 - Rodzaj, wariant i wielkość razem dają monety na sekundę.
-- **MYTHIC to też zwykły zwierzak w bardzo rzadkim wydaniu:** klasę orbu liczy się z rodzaju, wariantu i wielkości razem, a próg (`K.MYTHIC`) to 30 razy rzadziej niż legenda krainy.
-- **DIVINE i SECRET** działają tak samo, 800 i 6000 razy rzadziej niż próg MYTHIC (w pięciu pierwszych krainach jeszcze 2–2,5 raza rzadziej, żeby nie opłacało się po nie wracać; `K.WYZEJ`). Dobry gracz trafia DIVINE raz na ok. 6–11 tys. goli, SECRET raz na ok. 40–90 tys. W symulacji po 42 godzinach DIVINE miało 35% graczy, SECRET 6%.
+- **Klasa 6 to też zwykły zwierzak w bardzo rzadkim wydaniu:** klasę orbu liczy się z rodzaju, wariantu i wielkości razem, a próg (`K.MYTHIC`) to 30 razy rzadziej niż klasa 5 krainy.
+- **Klasy 7 i 8** działają tak samo, 800 i 6000 razy rzadziej niż próg klasy 6 (w pięciu pierwszych krainach jeszcze 2–2,5 raza rzadziej, żeby nie opłacało się po nie wracać; `K.WYZEJ`). Dobry gracz trafia klasę 7 raz na ok. 6–11 tys. goli, klasę 8 raz na ok. 40–90 tys. Klasa 8 to w każdej krainie SECRET.
 - **Sześć zwierzaków tylko z kuli za Robux:** [[Sklep za Robux]].
 - **Cactus Hedgehog i Gummy Bear** prawie nie wypadały. Uncommony z ich krain są teraz rzadsze (Dune Fennec 1 in 21, Cupcake Hamster 1 in 66), więc jeż i miś wypadają mniej więcej co 14 goli. Paweł zostawił to agentowi 26.12.2026.
 - **Wygląd:** zwierzaki, kapsuła i orb są z małych kostek ([[Styl MIX]]). Wariant to te same kostki w innych barwach, po których biegnie blask, tęcza albo błyski.
 
 ## Sekretne
-Zamówił Paweł: trzy, z kapsuły każdej krainy, z małym procentem ([[Polecenie Pawła – trzy sekretne zwierzaki 26.12.2026]]). Nazwy, szanse i zarobek to `propozycja` agenta. Liczby: `K.SEKRETNE` w Katalogu.
+Zamówił Paweł: najpierw trzy, z kapsuły każdej krainy, z małym procentem ([[Polecenie Pawła – trzy sekretne zwierzaki 26.12.2026]]), potem trzy następne z własnymi scenami zdobywania ([[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.12.2026]]). Nazwy, szanse i zarobek to `propozycja` agenta. Liczby: `K.SEKRETNE` w Katalogu.
 
 | Zwierzak | Szansa na gol | Zarobek (razy najlepszy zwykły zwierzak gracza) |
 |---|---|---|
 | Void Axolotl | 0,01% | ×8 |
+| **Disco Flamingo** | 0,006% | ×12 |
 | Cosmic Capybara | 0,004% | ×15 |
+| **Chrono Sloth** | 0,002% | ×25 |
 | Eclipse Dragon | 0,001% | ×40 |
+| **Prism Butterfly** | 0,0005% | ×60 |
 
-- **Szansa jest stała:** nie zmienia jej kraina, szczęście, skill ani 2X LUCK. Nowy gracz na łące ma taką samą jak weteran. Którykolwiek z trzech wypada raz na ok. 6700 goli, a gracz strzela ok. 4600 goli w 100 godzin.
-- **Zawsze klasa SECRET, zawsze HUGE, bez wariantu.** Zamiast „1 in N” gracz widzi procent, bo „1 in 10K” ma w dalekich krainach już uncommon.
+- **Szansa jest stała:** nie zmienia jej kraina, szczęście, skill ani 2X LUCK. Nowy gracz na łące ma taką samą jak weteran. Którykolwiek z sześciu wypada raz na ok. 4300 goli, a gracz strzela ok. 4600 goli w 100 godzin. Prism Butterfly to najrzadszy zwierzak w grze: raz na 200 tysięcy goli.
+- **Zawsze rzadkość SECRET, zawsze HUGE, bez wariantu.** Zamiast „1 in N” gracz widzi procent, bo „1 in 10K” ma w dalekich krainach już uncommon.
 - **Zarobek idzie za rekordem gracza,** tak jak u zwierzaków z kuli, więc nie starzeje się i nie psuje początku gry.
-- **Scena w kapsule** trwa ok. 23 s: po „SECRET!” otwiera się kocie oko, a na końcu zwierzak ma własny akt. SKIP przeskakuje cały akt.
+- **Scena w kapsule** trwa ok. 23 s: po „SECRET!” otwiera się kocie oko, a na końcu zwierzak ma własny akt (ok. 5 s). SKIP przeskakuje cały akt.
+- **W zagrodzie** każdy co 11–17 s pokazuje krótszą wersję swojego aktu, zawsze jeden naraz.
 - **Nie sprzeda się sam,** a SELL działa dopiero po drugim stuknięciu.
 - Szanse widać w sklepie za Robux, w DETAILS przy 2X LUCK. Co czwarty bieg podpowiedź mówi „ANY CAPSULE CAN HIDE A SECRET PET!”.
 - Kula ROYAL ORB ich nie daje: ma swoje sześć zwierzaków z szansami, które razem dają 100%.
 
+**Akt zdobywania** (pomysły to `propozycja` agenta; od 27.12.2026 działają w Studio):
+
+| Zwierzak | Co widać |
+|---|---|
+| Void Axolotl | ziemia otwiera się w czarną wodę, on nurkuje, widać tylko oczy, a potem wyskakuje w fontannie klocków |
+| Disco Flamingo | gasną światła, rośnie świecący parkiet i zjeżdża wielka lustrzana kula; taniec, cisza i cały parkiet wybucha kolorem |
+| Cosmic Capybara | siedzi i nic nie robi, a dookoła niej rozkręca się i wybucha układ słoneczny |
+| Chrono Sloth | zatrzymuje czas i świat szarzeje, ucina sobie drzemkę, a o dwunastej wszystko rusza naraz |
+| Eclipse Dragon | zasłania słońce, zapala się korona, smok spada jak głaz i ryczy |
+| Prism Butterfly | z szarej poczwarki wstają olbrzymie skrzydła-witraże, które zapalają się szybka po szybce, i tęcza przez całe boisko |
+
 ## Index
-Zakładka INDEX w plecaku pokazuje wszystkie zwierzaki do zdobycia ([[Polecenie Pawła – index zwierzaków 26.12.2026]]). Wygląd i zasady to `propozycja` agenta.
+Okno PET INDEX pokazuje wszystkie zwierzaki do zdobycia ([[Polecenie Pawła – index zwierzaków 26.12.2026]]). Od 26.12.2026 ma własny przycisk obok plecaka, klawisz X ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Wygląd i zasady to `propozycja` agenta.
 - Każda kraina to rząd z licznikiem, na przykład „MEADOW PITCH 2/4”; komplet robi się złoty. Potem sekretne („ANY CAPSULE”) i kula ROYAL ORB.
 - Nieodkryty zwierzak to ciemna sylwetka, a nieodkryty SECRET to złoty „?”. Szansę widać zawsze.
 - Po kliknięciu: nazwa, rzadkość, zarobek, szansa i gdzie go szukać. Nieodkryty sekretny nazywa się „???”.
 - Szansa i zarobek są dla zwykłego zwierzaka bez wariantu, bez szczęścia.
-- Odkryte zostaje na zawsze, także po sprzedaży. Kula nie liczy się do kompletu 45, żeby nie wymagał Robuxów; gdzie losowania za Robux są zakazane, w ogóle jej tam nie ma.
+- Odkryte zostaje na zawsze, także po sprzedaży. Kula nie liczy się do kompletu (52 z krain i sześć sekretnych), żeby nie wymagał Robuxów; gdzie losowania za Robux są zakazane, w ogóle jej tam nie ma.
 - Nagrody za komplet nie ma.
 
 ## Zagroda
@@ -84,7 +105,9 @@ Na start mieści się 5 zwierzaków, kolejne miejsca kupuje się po jednym za mo
 
 Liczba na start to `propozycja`: Paweł powiedział „na początek masz max 10”, a zaraz potem „możesz mieć 6, 7, 8, 9, 10, max tak do 20”. Zmiana to jedna liczba (`K.MIEJSCA` w Katalogu).
 
-Gdy zagroda i plecak są pełne, najsłabszy zwierzak sprzedaje się sam, a gracz widzi za ile. DIVINE, SECRET i zwierzaki z kuli nigdy nie sprzedają się same (`propozycja` agenta). Gdy pełna jest tylko zagroda, nowy idzie do plecaka, a jeśli zarabiałby więcej od któregoś w zagrodzie, podpowiedź mówi „BETTER PET IN YOUR BAG!” ([[Pytania otwarte]] 5).
+Gdy zagroda i plecak są pełne, najsłabszy zwierzak sprzedaje się sam, a gracz widzi za ile. Klasy 7 i 8, sekretne i zwierzaki z kuli nigdy nie sprzedają się same (`propozycja` agenta). Gdy pełna jest tylko zagroda, nowy idzie do plecaka, a jeśli zarabiałby więcej od któregoś w zagrodzie, podpowiedź mówi „BETTER PET IN YOUR BAG!” ([[Pytania otwarte]] 5).
+
+**Zagroda i plecak są w jednej zakładce** ([[Polecenie Pawła – zakładka zwierzaków 27.12.2026]]): u góry miejsca w zagrodzie, pod nimi reszta, łączny dochód na sekundę, EQUIP BEST i MULTI SELL. Przy pełnej zagrodzie wstawiany zwierzak zamienia się miejscem z najsłabszym. Kilka naraz sprzedaje się tylko z plecaka. Jak to wygląda: [[Ekrany]].
 
 Zwierzaki chodzą po zagrodzie w swojej wielkości, trochę większe niż w kapsule (`K.ROZMIARY` w Katalogu, pole `wZagrodzie`). Od 26.12.2026 wszystkie są większe (zwykły 1,6 zamiast 1,2). W tłoku najpierw maleją największe, od HUGE w górę; olbrzymy trzymają się dalej od wejścia i robią się przezroczyste, gdy zasłaniają kotka.
 

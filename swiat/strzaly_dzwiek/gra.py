@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
 """Dźwięk pojedynków do gry Crycket 11: osobny tor strzelca i osobny bramkarza, od razu w sekundach GRY.
 
-    python swiat/strzaly_dzwiek/gra.py                 # całe trzecie nagranie → assets/audio/arkusz/crycket11_pojedynki3.ogg i tabela TORY3 w Dzwiek.luau
-    python swiat/strzaly_dzwiek/gra.py cien divine     # tylko te tory od nowa (reszta z podglad/gra_*.wav)
-    python swiat/strzaly_dzwiek/gra.py drugie          # drugie nagranie; `stare`: pierwsze. Oba są już wgrane, więc tylko po zmianie Tempo.luau albo Czas.luau
-    python swiat/strzaly_dzwiek/gra.py sprawdz         # bez składania: szczyt i głośność każdej pary
+    python swiat/strzaly_dzwiek/gra.py                 # całe czwarte nagranie → assets/audio/arkusz/crycket11_pojedynki4.ogg i tabela TORY4 w Dzwiek.luau
+    python swiat/strzaly_dzwiek/gra.py karty nb_serce  # tylko te tory od nowa (reszta z podglad/gra_*.wav)
+    python swiat/strzaly_dzwiek/gra.py trzecie         # trzecie nagranie; `drugie`, `stare` (pierwsze). Te trzy są już wgrane, więc tylko po zmianie Tempo.luau albo Czas.luau
+    python swiat/strzaly_dzwiek/gra.py sprawdz [karty dzwon]   # bez składania: szczyt i głośność każdej pary (albo tylko par z tymi skillami)
 
-Są trzy nagrania, bo dwa pierwsze mają już numery w Roblox. Pierwsze: pięć strzałów i cztery obrony z tego pliku. Drugie: skille z gra_nowe.py oraz krótkie dźwięki
-kapsuły, notatnika i trybun (pojedyncze.py). Trzecie: skille piątej rundy (gra_runda5.py), klasy DIVINE i SECRET, popisy zwierzaków. Para może mieszać nagrania.
+Są cztery nagrania, bo trzy pierwsze mają już numery w Roblox. Pierwsze: pięć strzałów i cztery obrony z tego pliku. Drugie: skille z gra_nowe.py oraz krótkie dźwięki
+kapsuły, notatnika i trybun (pojedyncze.py). Trzecie: skille piątej rundy (gra_runda5.py), klasy DIVINE i SECRET, popisy zwierzaków. Czwarte: skille siódmej rundy
+(gra_runda7.py), sceny SECRET w notatniku, TAP TAP TAP i popisy dwóch ostatnich krain. Para może mieszać nagrania.
+Ten sam tor może leżeć w dwóch nagraniach (`lew`: stary w drugim, poprawiony w czwartym): klient bierze nowszy, gdy go ma. W czwartym nowe kawałki dokładają się na końcu
+(kolejność z gra4.json), więc to, co już ustawione, się nie przesuwa.
 FINAL: niektóre strzały po golu grają dłużej w naturalnym tempie (StylAtaku.luau). Ich tory liczy `zegar(FINAL)`, a tor bramkarza klient przesuwa po napisie o tyle samo.
 
 Dlaczego tak: gra skraca scenę (Tempo.luau), a przewijanie odtwarzacza w Roblox to 0,07–0,12 s ciszy. Gdy klient sam kleił
@@ -36,7 +39,7 @@ TU = pathlib.Path(__file__).resolve().parent
 TEMPO = TU.parents[1] / "zrodla" / "pojedynek" / "Wspolne" / "Tempo.luau"
 ARKUSZ = TU.parents[1] / "assets" / "audio" / "arkusz"
 PLIKI = {1: (ARKUSZ / "crycket11_pojedynki.ogg", TU / "gra.json"), 2: (ARKUSZ / "crycket11_pojedynki2.ogg", TU / "gra2.json"),
-         3: (ARKUSZ / "crycket11_pojedynki3.ogg", TU / "gra3.json")}  # nagranie i jego spis
+         3: (ARKUSZ / "crycket11_pojedynki3.ogg", TU / "gra3.json"), 4: (ARKUSZ / "crycket11_pojedynki4.ogg", TU / "gra4.json")}  # nagranie i jego spis
 DZWIEK = TU.parents[1] / "zrodla" / "klient" / "Dzwiek.luau"  # tu sama wpisuje się tabela miejsc w nagraniu
 CISZA_PRZED = 0.40  # tyle ciszy przed każdym torem w pliku
 KONIEC_SCENY = 15.72
@@ -293,51 +296,65 @@ KROTKIE = {  # do krótkiej sceny bez skilli i do strzelca bez skilla: same miau
     "miau_br": [w(0.15, "miau_b", 2, od=0.55, do=1.62, tempo=0.84, dol=200, gora=0.3, wejscie=0.01, wyjscie=0.15, nad=True)]}
 
 
-def skille():
-    """(strzelcy, bramkarze) ze wszystkich nagrań"""
+def skille(ktore=(1, 2, 3, 4)):
+    """(strzelcy, bramkarze) z tych nagrań; skill, który jest w dwóch, bierze nowszą wersję"""
     import gra_nowe as N
     import gra_runda5 as R
-    return {**STRZELCY, **N.STRZELCY, **R.STRZELCY}, {**BRAMKARZE, **N.BRAMKARZE, **R.BRAMKARZE}
+    import gra_runda7 as S
+    z = {1: (STRZELCY, BRAMKARZE), 2: (N.STRZELCY, N.BRAMKARZE), 3: (R.STRZELCY, R.BRAMKARZE), 4: (S.STRZELCY, S.BRAMKARZE)}
+    return tuple({n: f for k in sorted(ktore) for n, f in z[k][i].items()} for i in (0, 1))
+
+
+def pliki_toru(n):
+    """w których nagraniach leży tor, od najstarszego"""
+    import pojedyncze
+    s = n.rsplit("_", 1)[0]
+    w_ = tuple(k for k in PLIKI if n.endswith(("_Gol", "_Obrona")) and any(s in z for z in skille((k,))))
+    return w_ or ((1,) if n in KROTKIE else (3,) if n in pojedyncze.TRZECIE else (4,) if n in pojedyncze.CZWARTE else (2,))
 
 
 def plik(n):
-    """w którym nagraniu leży tor"""
-    import gra_runda5 as R
-    import pojedyncze
-    s = n.rsplit("_", 1)[0]
-    return 1 if n in KROTKIE or s in {**STRZELCY, **BRAMKARZE} else 3 if n in pojedyncze.TRZECIE or s in {**R.STRZELCY, **R.BRAMKARZE} else 2
+    """najnowsze nagranie, w którym leży tor"""
+    return pliki_toru(n)[-1]
 
 
-def tory(ktore=(1, 2, 3)):
+def tory(ktore=(1, 2, 3, 4)):
     """nazwa toru → (zdarzenia, wielkie uderzenia, sekunda końca, cel głośności LUFS); zdarzenia None: krótki dźwięk z pojedyncze.py"""
     import gra_nowe as N
     import gra_runda5 as R
+    import gra_runda7 as S
     import pojedyncze
-    strzelcy, bramkarze = skille()
+    strzelcy, bramkarze = skille(ktore)
     out = {}
     for wynik, gol in (("Obrona", False), ("Gol", True)):
         wielkie = [(t, 0.12) for t in [U, K, ZD, PEK] + ([KR, G] if gol else [SM, LAP])] + [(NG if gol else NO, 0.40)]  # przed napisem łagodniej: gol ma wybrzmieć
         kon = 8.75 if not gol else 8.45
         for n, f in strzelcy.items():
-            glosniej = {**PRZED_STRZALEM, **N.PRZED_STRZALEM, **R.PRZED_STRZALEM}.get(n, 4)
+            glosniej = {**PRZED_STRZALEM, **N.PRZED_STRZALEM, **R.PRZED_STRZALEM, **S.PRZED_STRZALEM}.get(n, 4)
             lista = [(t, d, db + (glosniej if t < U - 0.1 or o.get("koniec") and t <= U else 0) * (not o.get("glos")), o) for t, d, db, o in f(gol)]
-            wl = [x if isinstance(x, tuple) else (x, 0.12) for x in N.WIELKIE.get(n, []) + R.WIELKIE.get(n, lambda _: [])(gol)] if n in R.STRZELCY else N.WIELKIE.get(n, [])
-            dluzej = zegar(R.FINAL.get(n, 0.0))(KONIEC_SCENY) - g(KONIEC_SCENY)  # po golu
-            out[f"{n}_{wynik}"] = (lista, sorted(wielkie + wl), round(kon + dluzej, 2) if gol else {**N.KONIEC_OBRONY, **R.KONIEC_OBRONY}.get(n, 6.10), R.CEL.get(f"{n}_{wynik}", -19.0))
+            nowy = f is S.STRZELCY.get(n)  # tor z czwartego nagrania, a nie jego starsza wersja
+            wl = [x if isinstance(x, tuple) else (x, 0.12) for x in N.WIELKIE.get(n, []) + (S if nowy else R).WIELKIE.get(n, lambda _: [])(gol)] if n in {**R.STRZELCY, **S.STRZELCY} else N.WIELKIE.get(n, [])
+            dluzej = zegar({**R.FINAL, **S.FINAL}.get(n, 0.0))(KONIEC_SCENY) - g(KONIEC_SCENY)  # po golu
+            out[f"{n}_{wynik}"] = (lista, sorted(wielkie + wl), round(kon + dluzej, 2) if gol else {**N.KONIEC_OBRONY, **R.KONIEC_OBRONY, **(S.KONIEC_OBRONY if nowy else {})}.get(n, 6.10), {**R.CEL, **S.CEL}.get(f"{n}_{wynik}", -19.0))
         for n, f in bramkarze.items():
-            out[f"{n}_{wynik}"] = (f(gol), wielkie, kon, -19.0)
+            out[f"{n}_{wynik}"] = (f(gol), sorted(wielkie + S.WIELKIE.get(n, lambda _: [])(gol)), kon, {**R.CEL, **S.CEL}.get(f"{n}_{wynik}", -19.0))
     for n, lista in KROTKIE.items():
         out[n] = (lista, [], 1.6, None)
     for n in pojedyncze.NAZWY:
         out[n] = (None, [], 0, None)
-    return {n: v for n, v in out.items() if plik(n) in ktore}
+    return {n: v for n, v in out.items() if set(pliki_toru(n)) & set(ktore)}
 
 
 SUFIT = 10 ** (-3.5 / 20)  # dwa tory naraz: razem mieszczą się pod ogranicznikiem gry
 
 
-def tor(n):
-    lista, wielkie, kon, cel = tory()[n]
+def wav(n, ktory=None):
+    """gotowy tor w podglad/; starsza wersja toru, który jest w dwóch nagraniach, ma numer nagrania w nazwie"""
+    return TU / "podglad" / (f"gra_{n}.wav" if ktory in (None, plik(n)) else f"gra_{n}_{ktory}.wav")
+
+
+def tor(n, ktory=None):
+    lista, wielkie, kon, cel = tory((ktory or plik(n),))[n]
     if lista is None:
         import pojedyncze
         y = pojedyncze.zloz(n)
@@ -350,14 +367,14 @@ def tor(n):
         if cel is not None:
             x *= 10 ** ((cel - miks.glosnosc_calosci(np.concatenate([x, np.zeros((SR, 2))]))) / 20)
         y = miks.wyrownaj(np.concatenate([x, np.zeros((SR, 2))]), 0, SUFIT)[: len(x)]
-    with wave.open(str(TU / "podglad" / f"gra_{n}.wav"), "wb") as f:
+    with wave.open(str(wav(n, ktory)), "wb") as f:
         f.setnchannels(2), f.setsampwidth(2), f.setframerate(SR)
         f.writeframes((y * 32767).round().astype("<i2").tobytes())
     return n
 
 
-def czytaj(n):
-    with wave.open(str(TU / "podglad" / f"gra_{n}.wav")) as f:
+def czytaj(n, ktory=None):
+    with wave.open(str(wav(n, ktory))) as f:
         return np.frombuffer(f.readframes(f.getnframes()), "<i2").reshape(-1, 2) / 32768
 
 
@@ -370,10 +387,12 @@ def para(a, o, wynik):
     return z
 
 
-def sprawdz():
+def sprawdz(tylko=()):
     strzelcy, bramkarze = skille()
     for a in strzelcy:
         for o in bramkarze:
+            if tylko and not {a, o} & set(tylko):
+                continue
             print(f"{a:7} {o:9}", "  ".join(f"{wy}: {miks.glosnosc_calosci(z):6.1f} LUFS, szczyt {20 * np.log10(abs(z).max()):5.1f} dB, ponad 0 dB {100 * (abs(z) > 1).mean():.3f}%"
                                            for wy in ("Obrona", "Gol") for z in [para(a, o, wy)]))
 
@@ -382,8 +401,12 @@ def zloz(ktory):
     cel, spis = PLIKI[ktory]
     cel.parent.mkdir(parents=True, exist_ok=True)
     cisza, czesci, miejsca, t = np.zeros((int(CISZA_PRZED * SR), 2)), [], {}, 0.0
-    for n in tory((ktory,)):
-        x = czytaj(n)
+    nazwy = list(tory((ktory,)))
+    if ktory == 4 and spis.exists():  # co już ustawione, zostaje na swoim miejscu; nowe na koniec
+        dawne = [n for n in json.loads(spis.read_text(encoding="utf-8"))["tory"] if n in nazwy]
+        nazwy = dawne + [n for n in nazwy if n not in dawne]
+    for n in nazwy:
+        x = czytaj(n, ktory)
         czesci += [cisza, x]
         t += CISZA_PRZED
         miejsca[n] = [round(t, 3), round(len(x) / SR, 3)]
@@ -394,7 +417,7 @@ def zloz(ktory):
     spis.write_text(json.dumps({"plik": f"assets/audio/arkusz/{cel.name}", "chwile_gry": {k: round(v, 4) for k, v in CHWILE.items()}, "tory": miejsca}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{cel.name}: {t:.1f} s, {cel.stat().st_size / 1e6:.2f} MB")
     kod = DZWIEK.read_text(encoding="utf-8")
-    nazwa_tabeli = {1: "TORY", 2: "TORY2", 3: "TORY3"}[ktory]
+    nazwa_tabeli = {1: "TORY", 2: "TORY2", 3: "TORY3", 4: "TORY4"}[ktory]
     tabela = "".join(f"\t{n} = {{ {od:g}, {dl:g} }},\n" for n, (od, dl) in miejsca.items())
     nowy, ile = re.subn(rf"(?m)^(local {nazwa_tabeli} = {{[^\n]*\n)(?:\t\w+ = .*\n)*}}", lambda m: m.group(1) + tabela + "}", kod)
     if ile != 1:
@@ -407,17 +430,19 @@ def zloz(ktory):
 def main():
     a = sys.argv[1:]
     if a[:1] == ["sprawdz"]:
-        return sprawdz()
+        return sprawdz(a[1:])
+    sys.path.insert(0, str(TU.parents[1] / "narzedzia"))
+    import gdzie_luau  # noqa: F401  gdy ktoś gra, samo ustawia niski priorytet
     (TU / "podglad").mkdir(exist_ok=True)
-    ktory = {"stare": 1, "drugie": 2}.get(a[0] if a else "", 3)
-    if ktory != 3:
+    ktory = {"stare": 1, "drugie": 2, "trzecie": 3}.get(a[0] if a else "", 4)
+    if ktory != 4:
         a = a[1:]
-    robic = [n for n in tory((ktory,)) if not a or n in a or n.rsplit("_", 1)[0] in a or not (TU / "podglad" / f"gra_{n}.wav").exists()]
+    robic = [n for n in tory((ktory,)) if not a or n in a or n.rsplit("_", 1)[0] in a or not wav(n, ktory).exists()]
     zle = [x for x in a if not any(x in (n, n.rsplit("_", 1)[0]) for n in robic)]
     if zle:
         sys.exit(f"Nie ma takich torów w tym nagraniu ({ktory}): {', '.join(zle)}")
-    with ProcessPoolExecutor(4) as pula:
-        list(pula.map(tor, robic))
+    with ProcessPoolExecutor(2) as pula:  # komputer bywa zajęty: gra, Studio, inni agenci
+        list(pula.map(tor, robic, [ktory] * len(robic)))
     zloz(ktory)
 
 

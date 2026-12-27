@@ -61,8 +61,8 @@ end
 local A = {}
 
 local SKLEPY = {
-	buty = { grupa = "BUTY", ma = "buty", na = "but", ile = "szybkosc" },
-	bramki = { grupa = "BRAMKI", ma = "bramki", na = "bramka", ile = "kop" },
+	buty = { grupa = "BUTY", ma = "buty", na = "but" },
+	bramki = { grupa = "BRAMKI", ma = "bramki", na = "bramka" },
 	notatniki = { grupa = "NOTATNIKI" },
 }
 -- → { id, zalozone, monety }; lepsze buty i bramka zakładają się od razu
@@ -83,7 +83,7 @@ function A.kup(g, t, sklep, id)
 		s[sk.ma][id] = true
 		g.zmiany[sk.ma] = true
 		local teraz = K.wg[sk.grupa][s[sk.na]]
-		if not teraz or x[sk.ile] > teraz[sk.ile] then
+		if not teraz or x.nr > teraz.nr then -- kolejność w Katalogu, a nie szybkość: od but24 wszystkie są tak samo szybkie, a następne kopią mocniej
 			dolicz(g, t)
 			Stan.ustaw(g, sk.na, id)
 			zalozone = true
@@ -118,7 +118,7 @@ function A.traf(g)
 	return true, { podwojne = proba.podwojne }
 end
 
--- nr: miejsce na liście `notesy` → { skill, rzadkosc, szansa, nowy }
+-- nr: miejsce na liście `notesy` → { skill, rzadkosc, szansa, nowy, rekord }
 function A.otworzNotatnik(g, _, nr)
 	local s = g.stan
 	local id = if liczba(nr) then s.notesy[nr] else nil
@@ -128,9 +128,11 @@ function A.otworzNotatnik(g, _, nr)
 	local skill = g.wymusSkill or W.losujSkill(id, g.los)
 	g.wymusSkill = nil
 	local nowy = not s.skille[skill]
+	local bylo = 1 -- największe szczęście ze zdobytych dotąd skilli; ekran wyniku pokazuje, o ile nowy jest lepszy
+	for id2 in s.skille do bylo = math.max(bylo, K.wg.SKILLE[id2] and K.wg.SKILLE[id2].szczescie or 1) end
 	s.skille[skill] = (s.skille[skill] or 0) + 1
 	g.zmiany.skille = true
-	return true, { skill = skill, rzadkosc = K.wg.SKILLE[skill].rzadkosc, szansa = W.szansaSkilla(id, skill), nowy = nowy, notatnik = id }
+	return true, { skill = skill, rzadkosc = K.wg.SKILLE[skill].rzadkosc, szansa = W.szansaSkilla(id, skill), nowy = nowy, rekord = if K.wg.SKILLE[skill].szczescie > bylo then bylo else nil, notatnik = id }
 end
 
 -- wejście na pas (id) albo zejście na plac (nil) → { strefa, wymagana, sila }. Pasy leżą jeden za drugim, więc przy granicy przychodzi to nieraz
@@ -141,13 +143,28 @@ function A.strefa(g, t, id)
 	local nowa = if x then x.id else false
 	if nowa ~= g.stan.strefa then
 		nowyBieg(g, max(t, g.strzalOd))
+		g.dogrywka = nil
 		Stan.ustaw(g, "strefa", nowa)
 		if g.stan.podwojne > 0 then Stan.ustaw(g, "podwojne", 0) end -- podwójne kopnięcia są tylko na placu
 	end
 	return true, { strefa = g.stan.strefa, wymagana = if x then x.sila else nil, sila = W.silaRazem(g.stan) }
 end
 
--- nabite: szczęście z biegu (bez skilla) → { gol, sila, wymagana, szczescie = nabite × skill, nabite, pet = { uid, id, wariant, rozmiar, dochod, szansa, nowy, gdzie } | nil, sprzedany | nil }
+-- gol: licznik i zwierzak z kapsuły dopisane do wyniku strzału `w`; jedna droga dla zwykłego gola i dla wystukanego
+local function gol(g, w)
+	local s = g.stan
+	w.gol = true
+	Stan.ustaw(g, "gole", s.gole + 1)
+	local z = g.wymusPet or W.losujZwierzaka(s.strefa, w.szczescie, g.los, s.najlepszy)
+	g.wymusPet = nil
+	local nowy = not s.odkryte[z.id]
+	local p, gdzie, sprzedany = Stan.dodajZwierzaka(g, z.id, z.wariant, z.rozmiar)
+	w.pet = table.clone(p)
+	w.pet.szansa, w.pet.nowy, w.pet.gdzie, w.pet.strefa = W.szansa(p.id, p.wariant, p.rozmiar), nowy, gdzie, s.strefa -- strefa: skin kapsuły, z której wyskakuje sekretny
+	w.sprzedany = sprzedany
+end
+-- nabite: szczęście z biegu (bez skilla) → { gol, sila, wymagana, szczescie = nabite × skill, nabite, pet = { uid, id, wariant, rozmiar, dochod, szansa, nowy, gdzie } | nil, sprzedany | nil,
+-- tap = { potrzeba, okno } | nil: brakło mało siły, gola można jeszcze wystukać (A.tap) }
 function A.strzal(g, t, nabite)
 	local s = g.stan
 	if not liczba(nabite) then return false, ZLE end
@@ -160,23 +177,37 @@ function A.strzal(g, t, nabite)
 		gol = W.czyGol(s, s.strefa), sila = W.silaRazem(s), wymagana = K.wg.STREFY[s.strefa].sila,
 		szczescie = nabite * W.mnoznikSzczescia(s), nabite = nabite,
 	}
+	g.dogrywka = nil
 	if w.gol then
-		Stan.ustaw(g, "gole", s.gole + 1)
-		local z = g.wymusPet or W.losujZwierzaka(s.strefa, w.szczescie, g.los, s.najlepszy)
-		g.wymusPet = nil
-		local nowy = not s.odkryte[z.id]
-		local p, gdzie, sprzedany = Stan.dodajZwierzaka(g, z.id, z.wariant, z.rozmiar)
-		w.pet = table.clone(p)
-		w.pet.szansa, w.pet.nowy, w.pet.gdzie, w.pet.strefa = W.szansa(p.id, p.wariant, p.rozmiar), nowy, gdzie, s.strefa -- strefa: skin kapsuły, z której wyskakuje sekretny
-		w.sprzedany = sprzedany
+		gol(g, w)
+	else
+		local potrzeba = W.tap(w.sila, w.wymagana)
+		if potrzeba then
+			g.dogrywka = { t = t, w = table.clone(w), potrzeba = potrzeba }
+			w.tap = { potrzeba = potrzeba, okno = K.STRZAL.tap.okno }
+		end
 	end
 	return true, w
+end
+-- ile: stuknięcia z siłowania po strzale, któremu brakło mało siły → ten sam wynik co po strzale, już z golem. Klient może skłamać co do liczby, ale dogrywkę dostaje tylko od serwera,
+-- raz na strzał i najwyżej za tap.ile brakującej siły; szczęście jest to z chwili strzału. Zła liczba też zużywa dogrywkę
+function A.tap(g, t, ile)
+	local d, x = g.dogrywka, K.STRZAL.tap
+	if not liczba(ile) or ile < 0 or ile % 1 ~= 0 then return false, ZLE end
+	if not d then return false, "No shot to save" end
+	g.dogrywka = nil
+	local minelo = t - d.t
+	if minelo > x.czeka then return false, "Too late" end
+	if ile < d.potrzeba then return false, "Not enough taps" end
+	if ile > min(minelo, x.okno + 1) * x.naSekunde then return false, "Too fast" end -- + 1: ostatnie stuknięcia w klatce, w której zamyka się okno
+	gol(g, d.w)
+	return true, d.w
 end
 
 local Z = {}
 function Z.wstaw(g, gdzie, i)
 	if gdzie == "zagroda" then return false, "Already in the pen" end
-	if #g.stan.zagroda >= g.stan.miejsca then return false, "The pen is full" end
+	if #g.stan.zagroda >= g.stan.miejsca then return true, { zamiast = Stan.zamien(g, i).uid } end
 	Stan.przenies(g, gdzie, i, "zagroda")
 	return true, {}
 end
@@ -189,11 +220,21 @@ end
 function Z.sprzedaj(g, gdzie, i)
 	return true, { monety = Stan.sprzedaj(g, gdzie, i) }
 end
--- → { dochod }, przy sprzedaży też { monety = ile dostał }, po powiększeniu też { miejsca }
+-- uid: numer zwierzaka, a dla "wiele" lista numerów z plecaka
+-- → { dochod }, przy sprzedaży też { monety = ile dostał }, przy wielu { ile = sztuk }, po powiększeniu { miejsca }, przy wstawieniu do pełnej zagrody { zamiast = kto z niej wyszedł }
 function A.zagroda(g, _, co, uid)
 	local w = {}
 	if co == "najlepsze" then
 		Stan.najlepsze(g)
+	elseif co == "wiele" then
+		if type(uid) ~= "table" or #uid < 1 or #uid > K.PLECAK + 1 then return false, ZLE end -- + 1: sam chroniony zwierzak może stać ponad limit
+		local chce = {}
+		for i = 1, #uid do
+			if not liczba(uid[i]) then return false, ZLE end
+			chce[uid[i]] = true
+		end
+		w.ile, w.monety = Stan.sprzedajWiele(g, chce)
+		if w.ile == 0 then return false, "Not owned" end
 	elseif co == "powieksz" then
 		local cena = W.cenaMiejsca(g.stan.miejsca)
 		if not cena then return false, "Your pen is already max size" end
@@ -232,6 +273,7 @@ function A.proba(g, t, x)
 	if x.reset then
 		local czysty = Stan.nowy(g.los)
 		czysty.stan.nrZagrody, czysty.stan.strefa = g.stan.nrZagrody, g.stan.strefa
+		g.dogrywka = nil
 		for _, pole in { "kule", "przepustki", "losoweWolno", "losoweZakaz" } do czysty.stan[pole] = g.stan[pole] end -- kupionego za Robux reset nie zabiera
 		for pole, w in czysty.stan do Stan.ustaw(g, pole, w) end
 	end

@@ -3,6 +3,7 @@ local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
 local Hud = require(script.Parent:WaitForChild("Hud"))
 local Okna = require(script.Parent:WaitForChild("Okna"))
+local Kafle = require(script.Parent:WaitForChild("Kafle"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
 local Liczby = require(Crycket:WaitForChild("Liczby"))
@@ -33,6 +34,7 @@ function P.nowy(gui, swiat)
 	s.kapT = B.napis(s.kapO, { Px = 8, Szer = 640, Position = U2(0.5, 0, 0, 34), ZIndex = 2 })
 	s.kapTab = B.obraz(s.kapO, "tablR", { Name = "Tablica", Position = U2(0.5, 0, 0, 98), Size = UO(400, 72) })
 	s.kapTlo = B.ramka(s.kapTab, { Name = "Tlo", Position = UO(12, 20), Size = U2(1, -24, 1, -32), BackgroundTransparency = 0, ZIndex = 0 }) -- widać je przez dziurę w ramie
+	s.kapRama = B.obraz(s.kapTab, "tablR", { Name = "Rama", Position = US(0.5, 0.5), Size = UO(400, 72) }) -- ta sama rama jeszcze raz, nad tłem: od PRIMAL w górę ozdoby rogów wchodzą w okienko, a tło (dziecko tablicy) by je zakryło
 	s.kapN = B.napis(s.kapTab, { Name = "Nazwa", Px = 5, Szer = 440, ZIndex = 2 })
 	s.kapWar = B.napis(s.kapTab, { Name = "Wariant", Px = 3, Szer = 440, Position = UO(248, 32), ZIndex = 2 }) -- mały wiersz nad nazwą: wielkość i wariant
 	s.kapD = B.napis(s.kapO, { Px = 4, Szer = 640, Position = U2(0.5, 0, 0, 152), TextColor3 = B.ZIELEN, Visible = false, ZIndex = 2 }) -- bez tła (Paweł)
@@ -124,16 +126,22 @@ function P:lot(x, u, kolor, skad, baza)
 end
 
 ---------------------------------------------------------------- kapsuła
--- ta sama barwa co orb: klasa liczby N w strefie, z której jest zwierzak
-local function barwaSzansy(strefa, n) return Okna.KLASY[Wzory.klasaSzansy(strefa, n)] end
-P.barwaSzansy = barwaSzansy
+-- ta sama rzadkość co orb: wpis z Katalog.RZADKOSCI dla liczby N w strefie, z której jest kapsuła, i dla gotowego zwierzaka
+local function rzSzansy(strefa, n) return Katalog.RZADKOSCI[Wzory.rzadkosc(strefa, Wzory.klasaSzansy(strefa, n))] end
+local function rzPeta(p) return Katalog.RZADKOSCI[Wzory.rzadkoscPeta(p.id, p.wariant, p.rozmiar)] end
 local function szansaPeta(p) return Wzory.napisPeta(p.id, p.wariant, p.rozmiar):upper() .. (if Katalog.wg.PETY[p.id].tajny then " CHANCE" else "") end
 -- tło tablicy z nazwą zwierzaka: ta sama rzadkość co orb i liczba, tylko ciemniejsza, żeby biała nazwa była czytelna (samo przyciemnienie złota dawało błoto)
-local TLO = { RGB(104, 100, 128), RGB(44, 138, 48), RGB(30, 104, 200), RGB(122, 50, 200), RGB(216, 122, 10), RGB(196, 20, 78), RGB(10, 128, 134), RGB(24, 16, 36) }
-local MIENI = { -- tło od MYTHIC wzwyż mieni się skokami, a rama ma co drugi klocek różowy
-	[6] = { RGB(196, 20, 78), RGB(222, 36, 104), RGB(240, 60, 132), RGB(222, 36, 104) },
-	[7] = { RGB(10, 128, 134), RGB(16, 148, 150), RGB(28, 168, 166), RGB(16, 148, 150) },
-	[8] = { RGB(24, 16, 36), RGB(24, 16, 36), RGB(62, 42, 30), RGB(116, 80, 26), RGB(62, 42, 30) }, -- SECRET: po czerni przebiega złoto
+local TLO = { common = RGB(104, 100, 128), uncommon = RGB(44, 138, 48), rare = RGB(30, 104, 200), epic = RGB(122, 50, 200), legendary = RGB(216, 122, 10) }
+local MIENI = { -- od MYTHIC wzwyż tło mieni się skokami, a rama ma co drugi klocek w barwie rzadkości; od PRIMAL przechodzi z jednej jej barwy w drugą
+	mythic = { RGB(196, 20, 78), RGB(222, 36, 104), RGB(240, 60, 132), RGB(222, 36, 104) },
+	divine = { RGB(10, 128, 134), RGB(16, 148, 150), RGB(28, 168, 166), RGB(16, 148, 150) },
+	primal = { RGB(206, 88, 14), RGB(206, 88, 14), RGB(150, 112, 18), RGB(62, 142, 34), RGB(62, 142, 34), RGB(150, 112, 18) },
+	astral = { RGB(206, 52, 178), RGB(206, 52, 178), RGB(146, 52, 200), RGB(92, 56, 214), RGB(92, 56, 214), RGB(146, 52, 200) },
+	ascended = { RGB(38, 128, 206), RGB(38, 128, 206), RGB(66, 156, 224), RGB(98, 184, 236), RGB(66, 156, 224) },
+	eternal = { RGB(66, 74, 214), RGB(66, 74, 214), RGB(40, 112, 200), RGB(18, 146, 158), RGB(18, 146, 158), RGB(40, 112, 200) },
+	godly = { RGB(204, 134, 8), RGB(204, 134, 8), RGB(224, 160, 26), RGB(240, 186, 62), RGB(224, 160, 26) },
+	omega = { RGB(178, 14, 22), RGB(178, 14, 22), RGB(204, 48, 16), RGB(226, 96, 12), RGB(204, 48, 16) },
+	secret = { RGB(24, 16, 36), RGB(24, 16, 36), RGB(62, 42, 30), RGB(116, 80, 26), RGB(62, 42, 30) }, -- po czerni przebiega złoto
 }
 -- wielkość jako wielki napis na szczeblu wspinaczki: barwa po numerze szczebla (0: SMALL), ostatnia mieni się tęczą; napis z każdym szczeblem trochę większy
 local WIELKOSCI = { [0] = RGB(170, 226, 255), RGB(255, 244, 214), RGB(255, 222, 110), RGB(255, 160, 62), RGB(255, 104, 72), RGB(186, 148, 255), RGB(255, 255, 255) }
@@ -167,13 +175,13 @@ end
 -- wywołuje Otwieranie: "tasma" { szansa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się do następnej, "wynik" pet, "koniec",
 -- "rozmiar" { id, nr } na szczeblu wielkości, "wariant" pet po fali koloru, "szansa" pet, gdy wraca liczba;
 -- strefa zwierzaka jest potrzebna przy taśmie, wynik ma ją w swoim id
-local NAZWY = {} -- [klasa 1–8] = nazwa rzadkości
-for _, r in Katalog.RZADKOSCI do NAZWY[r.nr] = r.nazwa:upper() .. "!" end
-function P:awans(klasa) -- orb wskoczył na wyższą klasę: jej nazwa wielkimi literami; nil (świat gaśnie przed MYTHIC) chowa napis
+function P:awans(klasa, strefa) -- orb wskoczył na wyższą klasę: nazwa jej rzadkości w tej krainie wielkimi literami; nil (świat gaśnie przed klasą 6) chowa napis
 	self.kapO.Visible = klasa ~= nil
 	if not klasa then return end
 	self.kapTab.Visible, self.kapD.Visible, self.kapW.Visible = false, false, false
-	self.kapT.Text, self.kapT.TextColor3 = NAZWY[klasa], Okna.KLASY[klasa]
+	local rz = Katalog.RZADKOSCI[Wzory.rzadkosc(strefa, klasa)]
+	self.kapT.Text = rz.nazwa .. "!"
+	B.barwaRz(self.kapT, rz)
 	self.kapPuls = nil
 	B.podskok(self.kapT, 1.3 + 0.12 * math.min(klasa, 6))
 end
@@ -181,8 +189,9 @@ function P:_zarobek(n)
 	B.pisz(self.kapD, "+" .. Liczby.skrot(n) .. " PAWS / SEC")
 	self.kapD.Visible, self.kapD.Size = true, UO(B.szer(self.kapD.Text, 4) + 28, 4 * B.WIERSZ)
 end
-function P:_naglowek(tekst, barwa, skala, od) -- wielki napis zamiast liczby: wpada większy i siada na swojej wielkości
-	self.kapT.Text, self.kapT.TextColor3 = tekst, barwa
+function P:_naglowek(tekst, barwa, skala, od, rz) -- wielki napis zamiast liczby: wpada większy i siada na swojej wielkości; rz: rzadkość zamiast barwy
+	self.kapT.Text = tekst
+	if rz then B.barwaRz(self.kapT, rz) else B.jednaBarwa(self.kapT, barwa) end
 	self.kapPuls, self.kapW.Visible = nil, false
 	self.kapSk.Scale = od
 	TweenService:Create(self.kapSk, TweenInfo.new(0.34, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = skala }):Play()
@@ -227,7 +236,7 @@ function P:kapsula(co, dane, strefa)
 	end
 	self.tecza = false
 	if co == "szansa" then -- po nazwach wraca liczba
-		self:_naglowek(szansaPeta(dane), Okna.KLASY[Wzory.klasa(dane.id, dane.wariant, dane.rozmiar)], 1, 1.4)
+		self:_naglowek(szansaPeta(dane), nil, 1, 1.4, rzPeta(dane))
 		if dane.nowy == true then
 			self.kapW.Visible = true
 			B.podskok(self.kapW, 1.4)
@@ -237,8 +246,8 @@ function P:kapsula(co, dane, strefa)
 	self.kapO.Visible = true
 	self.kapO.Position = U2(0.5, 0, 0, 12 - 44 / self.skala()) -- w pasku Robloxa na środku nic nie ma, a na telefonie napisy nie wchodzą na zwierzaka
 	local n = dane.szansa or 1 -- napis jest ten sam co w plecaku i notatniku
-	if co == "wynik" then self.kapT.Text, self.kapT.TextColor3 = szansaPeta(dane), Okna.KLASY[Wzory.klasa(dane.id, dane.wariant, dane.rozmiar)]
-	else self.kapT.Text, self.kapT.TextColor3 = Wzory.napisSzansy(n):upper(), if strefa then barwaSzansy(strefa, n) else B.BIEL end
+	self.kapT.Text = if co == "wynik" then szansaPeta(dane) else Wzory.napisSzansy(n):upper()
+	if co == "wynik" then B.barwaRz(self.kapT, rzPeta(dane)) elseif strefa then B.barwaRz(self.kapT, rzSzansy(strefa, n)) else B.jednaBarwa(self.kapT, B.BIEL) end
 	if co == "licznik" then return end
 	if co == "tasma" then -- pod liczbą nic: w bańce jest pytajnik i sylwetka
 		self.kapTab.Visible, self.kapD.Visible, self.kapW.Visible = false, false, false
@@ -253,10 +262,11 @@ function P:kapsula(co, dane, strefa)
 		self.kapDod, self.kapOds = if d ~= "" then { d, barwaWar(dane.wariant):Lerp(B.BIEL, 0.2) } else nil, true
 		self.kapWar.Text, self.kapWar.TextColor3 = d, barwaWar(dane.wariant):Lerp(B.BIEL, 0.2)
 		self.kapTab.Visible, self.kapTab.Size, self.kapTab.Position = true, if d ~= "" then UO(496, 96) else UO(400, 72), U2(0.5, 0, 0, if d ~= "" then 110 else 98)
-		local klasa = Wzory.klasa(dane.id, dane.wariant, dane.rozmiar)
-		B.dajObraz(self.kapTab, if klasa >= 8 then "tablS" elseif klasa == 7 then "tablD" elseif klasa == 6 then "tablM" else "tablR")
-		self.kapTlo.BackgroundColor3 = TLO[klasa]
-		self.mieni = MIENI[klasa]
+		local rz = rzPeta(dane).id
+		self.kapRama.Size = self.kapTab.Size
+		for _, x in { self.kapTab, self.kapRama } do B.dajObraz(x, Kafle.rama(rz, if d ~= "" then "124x24" else "100x18")) end
+		self.mieni = MIENI[rz]
+		self.kapTlo.BackgroundColor3 = if self.mieni then self.mieni[1] else TLO[rz]
 		self.kapD.Position = U2(0.5, 0, 0, if d ~= "" then 176 else 152)
 		self:_zarobek(dane.dochod)
 		self.kapW.Visible = false

@@ -44,6 +44,9 @@ end
 T.LOT = { T.gra(Czas.U1), T.gra(Czas.KON) }
 T.BRAMKA = T.gra(if Czas.GOL then Czas.U2 else Czas.LAP)
 T.BOJ = T.gra(Czas.BOJ) -- siły zaczynają maleć, a plansze przesuwać się na boki
+-- (scena) „TAP TAP TAP!!!”: od … do rozciąga się na całe okno stukania, w chwili `zamiana` drugi wynik wchodzi za pierwszy (init.client). Stoją już obie plansze i obie liczby,
+-- a oba wyniki wyglądają jeszcze tak samo. W krótkim pojedynku to zamach tuż przed kopnięciem, bo lot piłki zależy tam od wyniku.
+T.TAP = if T.SZYBKO then { od = 0.84, do_ = 0.93, zamiana = 0.94 } else { od = 6.25, do_ = 7.15, zamiana = 7.34 }
 T.NAPIS = T.gra(Czas.NAPIS)
 T.SPOKOJ = T.gra(if T.SZYBKO then Czas.NAPIS + 0.75 else Czas.NAPIS + 1.0 + FINAL)
 T.DZIEN = 12.9 + FINAL -- (scena) od tej chwili nad boisko wraca dzień

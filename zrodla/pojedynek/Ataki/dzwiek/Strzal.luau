@@ -48,7 +48,7 @@ local function gdzie(t)
 	if t <= KON then return math.clamp(klucze(LOT, t, 2), 0, 1) end
 	return if GOL then 1 + udzial(PCHA, TE, t) ^ 1.5 else 1
 end
-local N = kierunek(1) -- w tę stronę piłka napiera
+local N = (PK - tor(0.99)).Unit -- w tę stronę piłka napiera; liczone tylko z drogi do obrony, więc w golu i w obronie jest to samo (dogrywka zmienia wynik w środku siłowania)
 local NB = N:Cross(Y).Unit
 local NG = NB:Cross(N)
 local function walka(t) return gladko(KON, KON + 0.40, t) * (1 - gladko(PCHA, PCHA + 0.30, t)) end

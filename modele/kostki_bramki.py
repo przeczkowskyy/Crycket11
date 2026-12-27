@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Dwadzieścia jeden bramek do treningu z małych kostek (styl MIX), wzór: arkusze mix7_bramki (bramka01–bramka09), mix12_rzeczy (bramka10–bramka15) i mix19_rzeczy (bramka16–bramka21), kolejność jak w Katalog.BRAMKI.
+"""Dwadzieścia pięć bramek do treningu z małych kostek (styl MIX), wzór: arkusze mix7_bramki (bramka01–bramka09), mix12_rzeczy (bramka10–bramka15), mix19_rzeczy (bramka16–bramka21) i mix27_rzeczy (bramka22–bramka25), kolejność jak w Katalog.BRAMKI.
 
 python -B modele/kostki_bramki.py [bramka01 …]   → zrodla/wspolne/Modele/Bramki/<id>.luau
 Podgląd: python -B narzedzia/podglad/podglad_modeli.py <plik.jpg> bramki
@@ -9,6 +9,7 @@ Wspólna rama: dwa słupy, poprzeczka, schodkowe boki do tyłu i siatka z oczek 
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from woksele import *  # noqa: E402,F403
+from kostki_buty import scal  # noqa: E402
 
 K = 0.15
 TYL = (-11, -9, -7, -5, -4)  # gdzie kończy się każdy stopień boku, od dołu; stopień ma 5 kostek wysokości
@@ -637,7 +638,214 @@ def bramka21():  # piorun w chmurze na złotych kolumnach
     return m.siatka().zapisz("bramka21")
 
 
-WSZYSTKIE = {"bramka%02d" % i: f for i, f in enumerate((bramka01, bramka02, bramka03, bramka04, bramka05, bramka06, bramka07, bramka08, bramka09, bramka10, bramka11, bramka12, bramka13, bramka14, bramka15, bramka16, bramka17, bramka18, bramka19, bramka20, bramka21), 1)}
+NAGROBEK = rampa("f4f0fc dcd6ec bab2d0 948cae 6e668a 4c4668")
+SLUZ = rampa("f0ff9c d0f83c a8e020 80b81c 5c8820 40601c")
+LIMONKA = rampa("ecffb0 d4f47c b8de58 90b43e 688830 486024")
+DYNIA = rampa("ffb44c ff942c fc7614 dc5a10 ac4010 7c2c14")
+MIAZSZ = rampa("8c3420 74241a 5c1a16 481212 340c0e 200808")
+PNACZE = rampa("a8ec54 80d440 5cb834 40962c 2c7228 1c5024")
+LAKA = rampa("f0647c d43c5c b42446 90183c 6c1236 480c2c")
+DACHOWKA = rampa("a87c98 8a607c 6c4864 503450 38243c 261828")
+KREM2 = rampa("fffdf4 fff4de f8e6c6 dcc29c b09676 806850")
+LAMPION = rampa("ff9470 ff6448 f43c30 d02830 9c1c30 6c1428")
+JADEIT = rampa("80f0bc 4cdca0 28bc86 189870 107458 0c5046")
+GRZEBIEN = rampa("f4ffd0 dcf8a4 bce87c 8cc45c 649448 446834")
+LAPKA = ["..d.d..", "d.d.d.d", "d.....d", "..ddd..", ".ddddd.", ".ddddd."]
+
+
+class BramkaH(BramkaG):
+    """bramka22–bramka25"""
+    def czworokaty(self, k):  # spodu, który leży na ziemi, i spodu nitek nikt nie widzi
+        return scal([s for s in super().czworokaty(k) if not (s[1][1] < 0 and (s[0][0][1] == 0 or k == "Siatka"))], () if k == "Siatka" else set(self.pola["Rama"]) | set(self.pola["Swiatlo"]))
+
+    def gladko(self, barwa, *p):
+        """pudło bez jaśniejszych i ciemniejszych brzegów"""
+        return self.r(barwa, *p).rowne(*p)
+
+    def dwag(self, barwa, x0, x1, *p):
+        return self.gladko(barwa, x0, x1, *p).gladko(barwa, -x1, -x0, *p)
+
+    def plecy(self, barwa, x0, x1, y0, y1):
+        """tył i boki ozdoby w jednej barwie, rysunek zostaje z przodu"""
+        for p in self.pola["Rama"]:
+            if x0 <= p[0] < x1 and y0 <= p[1] < y1:
+                for d in KIER:
+                    if d[2] < 1:
+                        self.sciany["Rama"][p, d] = barwa
+        return self
+
+    def waz(self, punkty, r, z0, z1, barwa, kratka=2, luski=0, brzuch=None, grzbiet=None):
+        """gruba wstęga po łamanej (x, y): pnącze albo ciało smoka; barwa: (rampa, ton); brzuch i grzbiet: barwy brzegu po lewej i prawej stronie kierunku; luski: co ile kostek ciemniejszy pasek w poprzek"""
+        for a in range(-40, 40, kratka):
+            for b in range(0, 60, kratka):
+                x, y, naj, s = a + kratka / 2, b + kratka / 2, None, 0
+                for (ax, ay), (bx, by) in zip(punkty, punkty[1:]):
+                    dx, dy = bx - ax, by - ay
+                    dl = math.hypot(dx, dy)
+                    q = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / dl / dl))
+                    o = math.hypot(x - ax - q * dx, y - ay - q * dy)
+                    if naj is None or o < naj[0]:
+                        naj = (o, s + q * dl, (dx * (y - ay) - dy * (x - ax)) / dl)
+                    s += dl
+                if naj[0] <= r:
+                    c = barwa
+                    if brzuch and naj[2] > r - 2.4:
+                        c = brzuch
+                    elif grzbiet and naj[2] < 2.4 - r:
+                        c = grzbiet
+                    if luski and naj[1] % luski < kratka:
+                        c = (c[0], c[1] + 1)
+                    self.gladko(barwa, a, a + kratka, b, b + kratka, z0, z1)
+                    for u in range(a, a + kratka):  # rysunek tylko z przodu
+                        for v in range(b, b + kratka):
+                            self.sciany["Rama"][(u, v, z1 - 1), (0, 0, 1)] = c
+        return self
+
+
+def bramka22():  # cmentarna brama: śpiący kamienny kot, nagrobki z łapką, szpice i szlam
+    n = NAGROBEK
+    m = BramkaH((LIMONKA, 1.4)).rama((n, 2), (n, 1.6), (n, 2.6), (n, 3))
+    m.rowne(-23, 23, 0, 31, 4, 12)
+    m.spoiny((n, 3.6), (11, 18), 17, 22, 5, 10)
+    m.dwag((n, 1.4), 15, 24, 23, 30, 3, 12).dwag((n, .8), 16, 23, 30, 31, 4, 11)
+    for x0, x1, y0, y1 in ((18, 21, 31, 34), (16, 23, 34, 37), (17, 22, 37, 39), (18, 21, 39, 41), (19, 20, 41, 43)):  # szpice na słupach
+        g = (x1 - x0) // 2
+        m.dwag((n, 1.4), x0, x1, y0, y1, 7 - g, 8 + g)
+    for x, y in ((9, 42), (13, 38)):  # płotek
+        m.dwag((n, 2.4), x, x + 2, 30, y, 7, 9).dwag((n, 1.4), x - 1, x + 3, y, y + 2, 6, 10).dwag((n, 1), x, x + 2, y + 2, y + 4, 7, 9)
+    m.dwag((n, 2.8), 8, 18, 33, 34, 7, 8).dwag((n, 2.8), 8, 15, 36, 37, 7, 8)
+    m.przod(-22, 16, ["..d..", ".dd..", ".d..."], {"d": (n, 4.4)}).przod(17, 9, ["...d", "..dd", ".dd."], {"d": (n, 4.4)}).przod(6, 29, ["..d.", ".dd.", ".d..", "dd.."], {"d": (n, 4)}).przod(-13, 27, ["d..", "dd.", ".d."], {"d": (n, 4)})
+    k = {"w": (n, 1.2), "d": (n, 4.6), "s": (n, 2.4)}
+    m.gladko((n, .8), -9, 9, 30, 34, 3, 13)
+    m.rzezba(-8, 48, ["ww............ww", "wwww........wwww", "wwwwww....wwwwww", "wwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwww", "wdwwwdwwwwdwwwdw", "wwdddwwwwwwdddww", "wwwwwwwwwwwwwwww", "wwwwwwwddwwwwwww", "wwwwwdwddwdwwwww", "wwwwwwdwwdwwwwww", ".wwwwwwwwwwwwww.", ".ssssssssssssss.", "..ssssssssssss.."], k, 5, 11)
+    m.rzezba(15, 14, ["...wwwwww...", ".wwwwwwwwww.", ".wwwdwwdwww.", ".wdwdwwdwdw.", ".wdwwwwwwdw.", ".wwwwddwwww.", ".wwwddddwww.", ".wwwddddwww.", ".wwwwwwwwww.", ".ssssssssss.", "ssssssssssss", "ssssssssssss", "ssssssssssss"], k, 11, 15, lustro=True)
+    m.dwag((n, 2.4), 15, 27, 2, 5, 15, 17)
+    z = {"z": (SLUZ, 1.4), "c": (SLUZ, 2.6)}
+    m.rzezba(-28, 4, ["zzzzz", "zzzzz", "zczzc", "z..z."], z, 16, 18).rzezba(22, 4, ["zzzzzz", "zzzzzz", "czzczz", ".z..z."], z, 16, 18)
+    m.rzezba(-24, 19, ["zzzzz", "zzzz.", "zczz.", "c.z.."], z, 9, 11).rzezba(19, 24, ["zzzz", "zzzz", ".zcz", ".c.z"], z, 11, 13)
+    m.rzezba(-7, 35, ["zzzzz", "zzcz.", ".z..."], z, 11, 13)
+    return m.siatka().zapisz("bramka22")
+
+
+def bramka23():  # uśmiechnięta dynia w koronie z pnączy
+    d = DYNIA
+    m = BramkaH((LIMONKA, 1.4)).rama((d, 2), (d, 2), (d, 3), (d, 3.4), stopa=(d, 1.4))
+    m.rowne(-23, 23, 0, 31, 4, 12).spoiny((d, 3.2), (12, 19), 17, 22, 5, 10)
+    m.dwag((d, 1.4), 15, 24, 0, 5, 3, 13).dwag((d, 1.4), 16, 24, 24, 31, 3, 12)
+    for hx, y0, y1, z0, z1, c in ((10, 27, 29, 0, 14, 2), (13, 29, 32, -2, 15, 2), (14, 32, 41, -3, 16, 2), (13, 41, 44, -2, 15, 2), (10, 44, 46, 0, 14, 2)):
+        def zebro(x, y, z, t=1.2 if y0 > 40 else 1.8 if y0 > 27 else 2.6, c=c, hx=hx, z0=z0, z1=z1):
+            if (hx - abs(x)) // 2 + min(z - z0, z1 - z) // 2 < c:
+                return None
+            return (DYNIA, t + (1.5 if int(abs(x)) in (5, 10) else 0))
+        m.bryla("Rama", zebro, -hx, hx, y0, y1, z0, z1).rowne(-hx, hx, y0, y1, z0, z1)
+    k = {"y": "FFD21E", "o": "FF9C10", "k": (MIAZSZ, 2)}
+    m.rzezba(-9, 41, ["..kkk........kkk..", ".kkkkk......kkkkk.", "kk...kk....kk...kk", "k.....k....k.....k"], k, 16, 17)
+    m.rzezba(-7, 36, ["yy..........yy", "yyyyyyyyyyyyyy", ".yyyyyyyyyyyy.", "..yyyyyyyyyy..", "...oooooooo..."], k, 16, 17)
+    p = {"barwa": (PNACZE, 1.8), "grzbiet": (PNACZE, .7)}
+    m.gladko((PNACZE, 2), -2, 2, 46, 49, 5, 9).gladko((PNACZE, 1.4), -1, 3, 49, 52, 5, 9).gladko((PNACZE, .8), 1, 6, 52, 54, 5, 9)
+    m.waz([(12, 37), (17, 37), (20, 34), (20, 29), (18, 25), (20, 20), (26, 17), (26, 13), (22, 9), (18, 7)], 2.05, 12, 15, **p)
+    m.waz([(-12, 36), (-17, 35), (-18, 30), (-18, 26), (-24, 22), (-27, 18), (-25, 14), (-19, 12)], 2.05, 12, 15, barwa=(PNACZE, 1.8), brzuch=(PNACZE, .7))
+    l = {"g": (PNACZE, 1), "c": (PNACZE, 2.8)}
+    lisc = ["......gg", "...ggggg", ".ggggccg", "ggggcggg", "ggccgggg", "gcggggg.", "cggggg..", ".ggg...."]
+    odb = [w[::-1] for w in lisc]
+    m.rzezba(-30, 38, odb, l, 8, 11).rzezba(22, 38, lisc, l, 8, 11).rzezba(-22, 46, odb, l, 5, 8).rzezba(14, 47, lisc, l, 5, 8)
+    m.rzezba(-31, 8, odb, l, 13, 16).rzezba(23, 9, lisc, l, 13, 16)
+    for x, y in ((-30, 38), (22, 38), (-22, 46), (14, 47), (-31, 8), (24, 9)):
+        m.plecy((PNACZE, 1.8), x, x + 8, y - 7, y + 1)
+    return m.siatka().zapisz("bramka23")
+
+
+def bramka24():  # brama z dachem o zadartych końcach i świecącymi lampionami
+    m = BramkaH((KREM2, 1.4)).rama((LAKA, 2), (LAKA, 1.6), (LAKA, 2.6), (LAKA, 3), stopa=(ZLOTO2, 1.6))
+    m.rowne(-23, 23, 0, 31, 4, 12)
+    m.dwag((LAKA, 1.4), 23, 25, 25, 30, 4, 12)
+    m.maluj("Rama", (LAKA, 2.8), lambda x, y, z: 25 < y < 26 and z > 4)
+    m.rowne(-25, 25, 25, 30, 4, 12)
+    m.dwag((LAKA, 2), 17, 22, 30, 36, 5, 10)
+    for i in range(9):  # dachówki pod okapem
+        x = -18 + 4 * i
+        m.gladko((DACHOWKA, 1.6 if i % 2 else 2.4), x, x + 4, 30, 39 + (3 if 2 < i < 6 else 0), 5, 9)
+    for x0, x1, y in ((0, 6, 42), (6, 11, 40), (11, 16, 38), (16, 24, 36)):  # kalenica i zadarte końce
+        m.dwag((LAKA, 1.6), x0, x1, y, y + 5, 1, 13).dwag((LAKA, .6), x0, x1, y + 5, y + 6, 0, 14)
+    m.dwag((LAKA, 1.6), 24, 28, 37, 44, 1, 13).dwag((LAKA, 1), 25, 32, 43, 48, 1, 13).dwag((LAKA, .4), 26, 31, 48, 49, 2, 12)
+    z = {"z": (ZLOTO2, 1.4), "d": (ZLOTO2, 3.6)}
+    m.rzezba(-6, 52, [".zzzzzzzzzz.", "zzzzzzzzzzzz", "zzzzdzzdzzzz", "zzdzdzzdzdzz", "zzdzzzzzzdzz", "zzzzzddzzzzz", "zzzzddddzzzz", "zzzzddddzzzz", "zzzzzzzzzzzz", ".zzzzzzzzzz.", "....zzzz....", "....zzzz...."], z, 11, 16)
+    m.rzezba(14, 8, ["zzzzzzzzzzz", "zdddddddddz", "zdzzzzzzzdz", "zdzdddddzdz", "zdzdzzzdzdz", "zdzdzdddzdz", "zdzzzzzzzdz", "zzzzzzzzzzz", "zzzzzzzzzzz"], z, 3, 13, lustro=True)
+    # lampiony pod końcami dachu
+    for y0, y1, g, b in ((16, 18, 2, (ZLOTO2, 1.4)), (18, 20, 4, (LAMPION, 2.4)), (20, 23, 5, (LAMPION, 1.6)), (23, 27, 5, "FFB428"), (27, 30, 5, (LAMPION, 1.6)), (30, 32, 4, (LAMPION, 1)), (32, 34, 3, (ZLOTO2, 1.2))):
+        for s in (-1, 1):
+            for x0, x1, z0, z1 in ((-g, g, -g + 1, g - 1), (-g + 1, g - 1, -g, g)) if g > 3 else ((-g, g, -g, g),):
+                q = (s * 28 + x0, s * 28 + x1, y0, y1, 7 + z0, 7 + z1)
+                if isinstance(b, str):
+                    m.pudlo("Swiatlo", b, *q)
+                else:
+                    m.gladko(b, *q)
+    m.dwag((DACHOWKA, 3), 27, 29, 34, 43, 6, 8).dwag((LAMPION, 1.4), 27, 29, 13, 16, 6, 8).dwag((LAMPION, 1.8), 26, 30, 6, 13, 5, 9)
+    for s in (-1, 1):  # żebra lampionów, prążki chwostów, złote okucia
+        for a, b, c in list(m.pola["Rama"]):
+            if abs(a + .5 - s * 28) < 5 and (18 <= b < 23 or 27 <= b < 32) and 1 < c < 13:
+                for d, u in ((0, 0, 1), a - s * 28), ((0, 0, -1), a - s * 28), ((1, 0, 0), c - 7), ((-1, 0, 0), c - 7):
+                    if u in (-3, 2):
+                        m.sciany["Rama"][(a, b, c), d] = (LAMPION, 3.4)
+        m.zyla(s * 28 - 5, 26, ["..o....o.."] * 4, {"o": "FF8C14"})
+        m.obraz("Rama", "tyl", s * 28 - 2, 11, [".d.d"] * 5, {"d": (LAMPION, 3.4)})
+    m.dwag((ZLOTO2, 1.6), 23, 26, 26, 29, 5, 11)
+    m.dwag((ZLOTO2, 1.4), 16, 23, 9, 11, 4, 11)
+    return m.siatka().zapisz("bramka24")
+
+
+def bramka25():  # jadeitowy smok owinięty wokół ramy, z głową nad poprzeczką
+    j = JADEIT
+    m = BramkaH((GRZEBIEN, 1.6)).rama((KREM2, 1.8), (j, 2.4), (j, 2.8), (j, 3.2), stopa=(KREM2, 1.4))
+    m.rowne(-23, 23, 0, 31, 4, 12)
+    m.dwag((KREM2, 1.2), 16, 23, 29, 34, 4, 11)
+    b = {"barwa": (j, 1.8), "luski": 8, "brzuch": (KREM2, 1.8)}
+    # szyja łukiem nad prawym słupem i w dół w poprzek słupa; ogon na dole
+    m.waz([(4, 41), (12, 42), (20, 41), (26, 36), (28, 30)], 4, 9, 14, (j, 1.8), luski=8, grzbiet=(KREM2, 1.8)).waz([(28, 30), (26, 25), (20, 21), (15, 19)], 3.4, 9, 13, (j, 1.8), luski=8)
+    m.waz([(27, 14), (22, 9), (18, 7)], 3.4, 9, 13, (j, 1.8), luski=8)
+    m.waz([(-10, 28), (-18, 27), (-26, 22)], 3.4, 9, 13, (j, 1.8), luski=8)
+    m.waz([(-15, 17), (-21, 13), (-26, 9)], 3.4, 9, 13, **b)
+    m.dwag((j, 2.6), 15, 26, 16, 21, 1, 4)
+    for x0, x1, y0, y1 in ((23, 26, 14, 22), (-26, -23, 17, 23)):  # bok oplotu
+        m.gladko((j, 2.4), x0, x1, y0, y1, 3, 10)
+    k = {"j": (j, 1.8), "J": (j, 0), "d": (j, 3.8), "c": (KREM2, 1.4), "w": (KREM2, 0), "y": "FFC81E", "k": (MIAZSZ, 3.4), "m": (LAKA, 3.6)}
+    glowa = [
+        "...............jjjjjjj......",
+        ".............jjjjjjjjjj.....",
+        "............jjjjjjjjjjjj....",
+        "....jjjj...jjjjjjjjjjjjjj...",
+        "...jjjjjjjjjjyyyyyjjjjjjjj..",
+        "..jjddjjjjjjjkkyyyjjjjjjjj..",
+        "..jjddjjjjjjjkkyyjjjjjjccjj.",
+        "..jjjjjjjjjjjjjjjjjjjccccj..",
+        "..cccccccccjjjjjjjjccccjjj..",
+        "..cccccccccccccjjjcccccccj..",
+        "...w.mmmmwmmmcccccccccjjjj..",
+        "...w.mmmmmmmmmmccccccccjj...",
+        "......ccccmmmccccccc........",
+        "......cccccccccccc..........",
+        "........ccccccc............."]
+    m.rzezba(-20, 46, glowa, k, 2, 14)
+    m.rzezba(-10, 45, ["JJJJ......", "JJJJJJJJ..", "...JJJJJJJ"], k, 14, 15)  # brew
+    z = (KRAWEDZ, 2)
+    for z0, o in ((10, 0), (3, -8)):  # dalszy róg i wąs są przesunięte, żeby było je widać z przodu
+        for x0, x1, y0, y1 in ((-1, 4, 45, 48), (3, 8, 47, 50), (7, 12, 49, 52), (10, 13, 52, 56)):
+            m.gladko(z, x0 + o, x1 + o, y0, y1, z0, z0 + 3)
+        o = 6 if o else 0
+        for x0, x1, y0, y1 in ((-22, -18, 41, 43), (-24, -22, 42, 47), (-23, -19, 47, 49)):  # wąsy
+            m.gladko((KREM2, 1), x0 + o, x1 + o, y0 + o // 2, y1 + o // 2, z0 + 1, z0 + 3)
+    for x, y in ((10, 46), (18, 45), (25, 40), (30, 33)):  # grzebień
+        m.gladko((GRZEBIEN, 1.4), x, x + 4, y, y + 2, 10, 13).gladko((GRZEBIEN, .8), x + 2, x + 5, y + 2, y + 3, 10, 13)
+    c = {"w": (KREM2, 1), "d": (KREM2, 3.8)}
+    m.rzezba(-31, 10, [
+        "......wwwwww....", ".....wwddddww...", ".....wdwwwwdw...", "..wwwwdwddwdw...", ".wwwwwdwdwwdwww.", ".wwddwwddddwwwww", "wwdwwwwwwwwwwddw", "wwdwdwwwwwwwwwdw", ".wwwwwwwwwwwwww."], c, 12, 16)
+    m.rzezba(15, 10, [
+        "...wwwwww.......", "..wwddddww......", "..wdwwwwdw......", "..wdwddwdwwww...", ".wwdwwdwdwwwww..", "wwwwdddwwwddwww.", "wddwwwwwwdwwdww.", "wdwwwwwwwdwwwww.", ".wwwwwwwwwwwwww."], c, 12, 16)
+    m.plecy(c["w"], -31, -15, 2, 11).plecy(c["w"], 24, 31, 2, 11)
+    return m.siatka().zapisz("bramka25")
+
+
+WSZYSTKIE = {"bramka%02d" % i: f for i, f in enumerate((bramka01, bramka02, bramka03, bramka04, bramka05, bramka06, bramka07, bramka08, bramka09, bramka10, bramka11, bramka12, bramka13, bramka14, bramka15, bramka16, bramka17, bramka18, bramka19, bramka20, bramka21, bramka22, bramka23, bramka24, bramka25), 1)}
 if __name__ == "__main__":
     for n in sys.argv[1:] or WSZYSTKIE:
         m = WSZYSTKIE[n]()

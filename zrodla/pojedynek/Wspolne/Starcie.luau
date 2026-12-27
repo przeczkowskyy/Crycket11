@@ -282,14 +282,8 @@ function W.nowe(dom, kotA, kotB)
 	end
 
 	-- PĘKNIĘCIE: plansza przegranego zamienia się w jasne klocki, które rozlatują się razem z zerem
-	local st = STYL[PRZ]
 	s.mur = kostki(60, "Klocek", s.z)
-	for i, k in s.mur do
-		local r, kol = (i - 1) // 5, (i - 1) % 5
-		k.j, k.q = r - 6, (kol + (if r % 2 == 0 then 0.5 else 0)) * 10 -- rząd od środka; piksele w głąb; co drugi rząd przesunięty jak w murze
-		local c = if kol == 0 then st.pismo[3] else st.pasy[if (kol + r) % 4 == 0 then 1 elseif (kol + r) % 4 == 2 then 4 elseif r % 2 == 0 then 2 else 3][2] -- tony planszy, co czwarty klocek jasny
-		k.barwa, k.start = E(c), E(c:Lerp(st.pasy[1][2], 0.25))
-	end
+	s:_mur()
 	s.zero = kostki(10, "Zero", s.z)
 	local n = 0
 	for x = 0, 2 do
@@ -300,10 +294,73 @@ function W.nowe(dom, kotA, kotB)
 			end
 		end
 	end
-	-- wynik: jeden wielki napis nad boiskiem
-	local txt = if GOL then Napisy.GOL else Napisy.OBRONIONE
-	s.wynik, s.wszer = daj(Napisy.slowo(txt, STYL[-PRZ].pismo, { gesto = 2, wypustki = true }), "Wynik", s.w), Napisy.szer(txt)
+	s:_napisWyniku()
 	return s
+end
+function W:_mur() -- barwy klocków, na które pęka plansza przegranego: { spokojna, na początku }
+	local st = STYL[PRZ]
+	self.murB = {}
+	for i, k in self.mur do
+		local r, kol = (i - 1) // 5, (i - 1) % 5
+		k.j, k.q = r - 6, (kol + (if r % 2 == 0 then 0.5 else 0)) * 10 -- rząd od środka; piksele w głąb; co drugi rząd przesunięty jak w murze
+		local c = if kol == 0 then st.pismo[3] else st.pasy[if (kol + r) % 4 == 0 then 1 elseif (kol + r) % 4 == 2 then 4 elseif r % 2 == 0 then 2 else 3][2] -- tony planszy, co czwarty klocek jasny
+		self.murB[i] = { E(c), E(c:Lerp(st.pasy[1][2], 0.25)) }
+	end
+end
+function W:_napisWyniku() -- jeden wielki napis nad boiskiem
+	local txt = if GOL then Napisy.GOL else Napisy.OBRONIONE
+	local m = Napisy.slowo(txt, STYL[-PRZ].pismo, { gesto = 2, wypustki = true })
+	m.Name, m.Transparency, m.Parent = "Wynik", 1, self.w
+	self.wynik, self.wszer = { m = m, b = m.Size }, Napisy.szer(txt)
+end
+-- Starcie z drugim wynikiem na tych samych planszach (Skladanka.drugi): nowe są tylko barwy muru i napis wyniku. `kot`: moduł kotka z tej pary, rusza portretami
+function W.drugie(x, kot)
+	x:_dogrywka()
+	local s = setmetatable(table.clone(x), W) -- razem ze wspólnymi napisami dogrywki
+	s.st, s.w = {}, Instance.new("Folder")
+	s.w.Name = "Wynik"
+	for z, b in x.st do
+		s.st[z] = table.clone(b)
+		s.st[z].portret = setmetatable(table.clone(b.portret), kot)
+	end
+	s:_mur()
+	s:_napisWyniku()
+	return s
+end
+-- DOGRYWKA „TAP TAP TAP!!!”: słowa z klocków między planszami, u góry. Rządzi nimi gra (init.client): `stan` = { faza = "tap" | "moc" | "slabo", t = sekundy prawdziwe od początku fazy,
+-- stuk = sekundy od ostatniego stuknięcia, znika = 0–1 } albo nil. Jedna tabela dla obu wyników tej samej pary, więc zamiana w środku sceny niczego nie przerywa.
+local ZLOTE = { RGB(255, 252, 226), RGB(255, 208, 66), RGB(238, 132, 40), RGB(176, 74, 34), RGB(38, 26, 78) }
+local SPOKOJNE = { RGB(250, 250, 255), RGB(176, 206, 255), RGB(104, 130, 232), RGB(70, 70, 176), RGB(38, 26, 78) }
+-- faza → wiersze słów; każde słowo podskakuje osobno
+local SLOWA = {
+	tap = { barwy = ZLOTE, wiersze = { { "TAP", "TAP" }, { "TAP", "!!!" } } },
+	moc = { barwy = ZLOTE, wiersze = { { "POWER" }, { "UP!" } } },
+	slabo = { barwy = SPOKOJNE, wiersze = { { "SO" }, { "CLOSE!" } } },
+}
+local ODSTEP_SLOW = 0.42 -- między słowami, w wysokościach litery
+function W:_dogrywka()
+	local d = { stan = nil, f = Instance.new("Folder"), slowa = {} }
+	d.f.Name = "Dogrywka"
+	local wzory = {}
+	for faza, opis in SLOWA do
+		local lista = {}
+		for w, wiersz in opis.wiersze do
+			local caly = -ODSTEP_SLOW
+			for _, s in wiersz do caly += Napisy.szer(s) + ODSTEP_SLOW end
+			local x = -caly / 2
+			for _, s in wiersz do
+				local sz = Napisy.szer(s)
+				local k = s .. faza
+				local m = if wzory[k] then wzory[k]:Clone() else Napisy.slowo(s, opis.barwy, { gesto = 2, wypustki = true })
+				wzory[k] = m
+				m.Name, m.Transparency, m.Parent = "Tap", 1, d.f
+				table.insert(lista, { m = m, b = m.Size, x = x + sz / 2, w = w, caly = caly })
+				x += sz + ODSTEP_SLOW
+			end
+		end
+		d.slowa[faza] = lista
+	end
+	self.dog = d
 end
 
 ---------------------------------------------------------------- jedna chwila
@@ -339,6 +396,7 @@ function W:ustaw(t, C, tg)
 	local peka = t > PEK - 0.10 and t < PEK + 0.95
 	self.z.Parent = if peka then self.dom else nil
 	self:_wynik(t, C, tg)
+	if self.dog then self:_tap(C, tg, asp) end
 	if not (jestPlansza or peka) then return nil end
 
 	-- drżenie całego obrazu: wbijane napisy, zrywy i pęknięcie
@@ -459,6 +517,15 @@ function W:ustaw(t, C, tg)
 		local yl = Y_LICZBA + 0.012 * spada * sin(t * 71)
 		local x0 = sr - caly * hl / 2
 		local barwa = BIEL:Lerp(RGB(255, 96, 70), if s == PRZ then max(0.9 * gladko(0.3, 0.9, spada), 0.9 * zero) else 0)
+		local dog = self.dog and self.dog.stan
+		if dog and s < 0 then -- stukanie: liczba gracza podskakuje przy każdym stuknięciu, a po dobiciu zostaje większa i złota
+			local puls = exp(-9 * dog.stuk)
+			local moc = if dog.faza == "moc" then exp(-2.2 * dog.t) else 0
+			hl *= 1 + 0.09 * puls + 0.07 * moc
+			yl += 0.018 * puls
+			barwa = BIEL:Lerp(RGB(255, 226, 92), max(0.55 * puls, if dog.faza == "moc" then 1 else 0) * (1 - (dog.znika or 0)))
+			x0 = sr - caly * hl / 2
+		end
 		local uzyte, razy = {}, {}
 		if hl > 0 then
 			for i = 1, #txt do
@@ -503,7 +570,7 @@ function W:_peka(t, tg, asp, N)
 		local x, y = e + (k.j + 0.5) * SKOK * P + PRZ * (q + 5 * P + (0.15 + 0.8 * b) * h), (k.j + 0.5) * RZAD * P * (1 + 0.5 * h) + 0.25 * a * h - 0.9 * max(0, ee) ^ 2
 		local u = wlk * tg * mix(d0, d, 0.5)
 		poloz(k, N(x, y, d) * CFrame.Angles((a - 0.5) * 4 * h, (b - 0.5) * 4 * h, (c - 0.5) * 3 * h), (10 - 0.7) * P * u, (RZAD - 0.7) * P * u, 4 * P * u)
-		k.m.Color = k.start:Lerp(k.barwa, gladko(0, 0.10, ee))
+		k.m.Color = self.murB[i][2]:Lerp(self.murB[i][1], gladko(0, 0.10, ee))
 	end
 	local x0 = (e + SKOS * Y_LICZBA + PRZ * (PAS + 0.04) + PRZ * (asp - 0.06)) / 2
 	for i, k in self.zero do
@@ -525,5 +592,39 @@ function W:_wynik(t, C, tg) -- „GOAL!” albo „SAVED!”: spada na środek n
 	local d = 1.02 -- bliżej niż plansza zwycięzcy i lecące klocki
 	local h = min(0.34, asp * 0.84 / self.wszer) * sk * (1 + 0.03 * sin((t - t0) * 5))
 	napis(self.wynik, C * CF((if GOL then -0.46 else -0.50) * asp * tg * d, (0.62 + 0.9 * od) * tg * d, -d) * CFrame.Angles(0, 0, rad(5 - 20 * max(0, sk - 1))), h * tg * d)
+end
+function W:_tap(C, tg, asp) -- słowa dogrywki
+	local d = self.dog
+	local st = d.stan
+	d.f.Parent = if st then self.dom else nil
+	if not st then return end
+	local dl = 1.02
+	local szer = min(1.26, 0.63 * asp) -- tyle miejsca zostaje między planszami na tej wysokości
+	for faza, lista in d.slowa do
+		for i, x in lista do
+			if faza ~= st.faza then
+				widac(x, false)
+				continue
+			end
+			local wej = wyjscie(udzial(0, 0.16, st.t - 0.05 * (i - 1)), 3)
+			local h = min(if faza == "tap" then 0.235 else 0.29, szer / x.caly)
+			local skok, kat, duzo = 0, 0, 1
+			if faza == "tap" then -- słowa podskakują po kolei, a każde stuknięcie podbija wszystkie
+				local u = (st.t * 2.4 - 0.25 * (i - 1)) % 1
+				skok = 0.055 * sin(pi * min(1, u / 0.55))
+				kat = 3 * sin(st.t * 7 + i * 1.7)
+				duzo = 1 + 0.07 * sin(pi * min(1, u / 0.55)) + 0.10 * exp(-10 * st.stuk)
+			elseif faza == "moc" then
+				duzo = 1 + 0.9 * exp(-9 * st.t) * max(0, 1 - st.t * 3) + 0.03 * sin(st.t * 12)
+				kat = 4 - 10 * exp(-8 * st.t)
+			else
+				skok = -0.03 * gladko(0.1, 0.6, st.t)
+				kat = -3
+			end
+			local yy = 0.80 - 0.36 * (x.w - 1) * h / 0.235 * (if faza == "tap" then 1 else 0.86) + skok
+			local u = h * duzo * (0.3 + 0.7 * wej) * (if wej > 0 then 1 else 0) * (1 - (st.znika or 0))
+			napis(x, C * CF((x.x * h + SKOS * yy) * tg * dl, yy * tg * dl, -dl - 0.004 * i) * CFrame.Angles(0, 0, rad(kat)), u * tg * dl)
+		end
+	end
 end
 return W

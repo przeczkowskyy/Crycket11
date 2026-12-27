@@ -15,7 +15,7 @@ local Atlas, Grafiki = require(Wspolne:WaitForChild("Atlas")), require(Wspolne:W
 local V3, V2, UO = Vector3.new, Vector2.new, UDim2.fromOffset
 local min, max, clamp, abs, floor, tan, rad = math.min, math.max, math.clamp, math.abs, math.floor, math.tan, math.rad
 local N = { MAKS = 40, ZASIEG = 66 } -- ZASIEG: studa od kamery (kamera stoi 24 za kotkiem)
-local PULAP, OLBRZYM, DALEJ = 12.5, 4.4, 50 -- najwyższe miejsce napisu; od jakiej skali zwierzak ma większe litery i o ile studów dalej je widać
+local PULAP, OLBRZYM, DALEJ = 12.5, 6.5, 50 -- najwyższe miejsce napisu; od jakiej skali zwierzak ma większe litery i o ile studów dalej je widać
 local CO, WRACA = 0.12, 0.35 -- co ile sekund liczy się, który widać; po jakim czasie wraca zasłonięty
 local ZNAKI = { ["1"] = 5, ["."] = 3, ["+"] = 7, ["/"] = 5, M = 7, T = 5, i = 3 } -- szerokość znaków w pikselach litery, reszta 6 (to samo co w Interfejs/Baza.luau)
 local WIERSZ, LITERA, OD, DO = 12.5, 0.13, 1.5, 4 -- pole napisu w pikselach litery; piksel litery w studach i jego granice w punktach ekranu (na telefonie górna jest niższa)

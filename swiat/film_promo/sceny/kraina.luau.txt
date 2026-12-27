@@ -1,0 +1,31 @@
+-- Jeden pas świata w dzień, z kibicami w ruchu. Kotek biegnie z piłką: krok nie przerywa się między krainami.
+local Swiat, LD, Boisko, Katalog, Kibice = RSW("Swiat"), RSW("LobbyDane"), RSW("Boisko"), RSW("Katalog"), RSW("Kibice")
+local id = "%STREFA%"
+local nr = Katalog.wg.STREFY[id].nr
+Swiat.p = Vector3.new(0, 0, LD.Z[nr])
+Swiat.kotwicz(nr)
+local swiat = nowy("Folder")
+swiat.Name = "tlo"
+local s = Boisko.nowe(swiat, id)
+s:czynne(true)
+local BD = RSW("BoiskoDane")
+local C = BD.CF
+local kot = RSW("Postac").nowa(require(wezel("RS/DaneKota")), swiat, true)
+local NR0 = tonumber(%KTO%) -- która to klatka całego biegu przez krainy
+f_uklad(C)
+local cel = Vector3.new(0, 4, LD.Z[nr] + 20)
+workspace.CurrentCamera.CFrame = CFrame.lookAt(C * Vector3.new(0, 12, 60), C * Vector3.new(0, 4, 20))
+Swiat.dokoncz(cel)
+for _ = 1, 30 do Swiat.ustaw(cel, 1 / 30) end
+for g = -12, N - 1 do
+	local t = (NR0 + g) / 30 + 2
+	local p = Vector3.new(-14, 0, 3 - 23 / 30 * g)
+	local faza = 23 / 5.6 * 2 * math.pi * t
+	kot:ustaw(C * CFrame.new(p), { t = t, dt = 1 / 30, bieg = 1, faza = faza, skret = 0, ped = C:VectorToWorldSpace(Vector3.new(0, 0, -23)) })
+	if g < 0 then continue end
+	local f = g
+	s:ustawPilke(p + Vector3.new(0.42 * math.cos(faza) * 0.65, BD.RP, -2.0 - 0.95 * math.sin(math.pi * ((faza / math.pi) % 1) ^ 0.8)), CFrame.Angles(-23 * t / BD.RP, 0, 0))
+	s:ustaw(3 + f / 30, 1)
+	f_klatka(f, { swiat })
+	f_kotwica("kot", p)
+end

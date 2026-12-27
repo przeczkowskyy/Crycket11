@@ -69,7 +69,7 @@ Notes.SKALA, Notes.SZER, Notes.WYS = SKALA, 1.55 * SKALA, 2.10 * SKALA
 Notes.NIESIONA = 0.80 -- pod pachą jest trochę mniejsza
 Notes.GRUB = { -- jak daleko od środka kartek wystaje spód lewej i prawej okładki tam, gdzie leżą dłonie
 	notes1 = { 0.21, 0.21 }, notes2 = { 0.22, 0.20 }, notes3 = { 0.285, 0.20 },
-	notes4 = { 0.22, 0.20 }, notes5 = { 0.215, 0.20 }, notes6 = { 0.23, 0.20 }, notes7 = { 0.215, 0.20 }, notes8 = { 0.215, 0.20 }, notes9 = { 0.225, 0.20 }, -- policzone z siatek okładek (średnia głębokość pod dłonią); po zmianie modelu policz od nowa
+	notes4 = { 0.22, 0.20 }, notes5 = { 0.215, 0.20 }, notes6 = { 0.23, 0.20 }, notes7 = { 0.215, 0.20 }, notes8 = { 0.215, 0.20 }, notes9 = { 0.225, 0.20 }, notes10 = { 0.245, 0.20 }, notes11 = { 0.29, 0.20 }, -- policzone z siatek okładek (średnia głębokość pod dłonią); po zmianie modelu policz od nowa
 }
 function Rz.notatnik(id, rodzic)
 	local d = dane("Notatniki", id)

@@ -7,8 +7,62 @@ tags: [technika]
 Techniczna strona gry z [[Polecenie Pawła 25.12.2026]]: co budujemy, kto co robi, jak części się łączą. Gra po angielsku, kod i komentarze po polsku.
 Zasady skilli: plik `KONTRAKT.md`. Opis gry dla ludzi: [[00 Start]].
 
+## Siódma runda ([[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.12.2026]])
+**Ma pierwszeństwo przed wcześniejszymi.** Polecenia dla agentów leżą lokalnie w `robocze/runda7/`.
+
+| Kto | Pliki (tylko on je zmienia) |
+|---|---|
+| **OTWIERANIE** | `klient/NotatnikOtwarcia/Otwarcie1…11.luau`: jeden moduł na notatnik |
+| **NAJLEPSZE** | `klient/NotatnikNajlepsze/Naj*.luau`: jeden moduł na skill |
+| **NOTATNIK** | `klient/NotatnikEfekty` (sceny SECRET), `podglad/podglad_notatnik.py` |
+| **TAP** | `klient/Interfejs/Tapy.luau`, `podglad/test_tap.py` i to, co dotyczy stukania w pojedynku |
+| **KSIĘŻYC**, **LEW** | `pojedynek/Ataki/ksiezyc/**`, `pojedynek/Ataki/lew/**` |
+| **SEKRETNE ZWIERZAKI** | `modele/kostki_sekret.py`, ich `Zwierzaki/Dane`, `Zwierzaki/Sekrety.luau` (życie w zagrodzie) |
+| **AKTY** | `klient/{Otwieranie,OtwieranieEfekty}`: sceny trzech nowych sekretnych |
+| **GRAFIKI** | `narzedzia/mix/ui.py`, `wspolne/{Atlas,Grafiki}`, ikony i kafle nowych rzadkości |
+
+- **Zaczepy notatnika:** opis pól modułu jest na górze `NotatnikOtwarcia/init.luau` i `NotatnikNajlepsze/init.luau`. Moduł, który zwraca `false`, daje zwykłe otwieranie, więc niedokończona scena niczego nie psuje.
+- **Rzadkość i klasa to dwie różne rzeczy:** [[Rzadkości]], „Dla programisty”.
+- **Zakładka PETS:** `klient/Interfejs/Pety.luau` (Okna daje jej ramę, opis po prawej i `dopasuj`), testy w `podglad/ekran_pety.luau`, które wkleja `ekran_test.luau`.
+- Kafle, ramki i barwy rzadkości: `klient/Interfejs/Kafle.luau`. Okno indeksu: `klient/Interfejs/Index.luau`. Tor piłki kontra słupki, poprzeczka i murawa we wszystkich parach strzał–obrona: `podglad/tor_test.py`.
+
+## Szósta runda ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]])
+**Ma pierwszeństwo przed piątą.** Szkielet stoi: wszystkie `id` są w `Katalog`, `Skille`, `Atlas`, `Nieba`, a pod nimi leżą pliki zastępcze (komentarz „ZASTĘPCZY” albo kopia: nowe strzały = kopia `lod`, nowe obrony = kopia `dziura`, z gotowym `Napisy*.luau`). Autor podmienia pliki swojej rzeczy. `id` i nazwy są stałe. Zasady wyglądu i limity: [[Styl MIX]], zasady skilli: `KONTRAKT.md`.
+
+| Kraina (nr) | Bramkarz i obrona | Zwierzaki: common, uncommon, epic, legendary, mythic |
+|---|---|---|
+| `widmo` HAUNTED HOLLOW (10) | Pumpkin Reaper 南瓜死神, `dynia` | `kruk`, `pajak`, `mumia`, `goryl`, `manta` |
+| `smocza` DRAGON SHRINE (11, ostatnia) | Temple Bellkeeper 梵鐘守護, `dzwon` | `karp`, `zuraw`, `malpa`, `zolw`, `ryu` |
+
+- **Strzały, od najsłabszego:** `karty` Joker's Trick, `lustro` Mirror Maze, `szachy` Royal Checkmate, `poludnie` High Noon, `duchy` Phantom Parade, `smoki` Twin Dragons. **Sekretne:** `sen` Infinite Dream (notes10), `final` Final Chapter (notes11).
+- **Buty** `but25`–`but28`, **bramki** `bramka22`–`bramka25`, **notatniki** `notes10`, `notes11`, **kapsuły** `kapsula_widmo|smocza`. Nazwy: `Katalog.luau`.
+- **INDEX:** własny przycisk na ekranie i własne okno, znika z zakładek plecaka. Ikona w atlasie: `index` (na razie kopia plecaka).
+
+### Arkusze wzorów (`assets/raw/Crycket11/`)
+`mix25_krainy.png` (2 kolumny × 2 rzędy: widmo, smocza), `mix26_zwierzaki.png` (5 × 2, rząd = kraina), `mix27_rzeczy.png` (4 × 3: buty; bramki; 2 notatniki i 2 kapsuły), `mix28_skille.png` (4 × 3 kafle: karty, lustro, szachy, poludnie / duchy, smoki, sen, final / dynia, dzwon, widmo, smocza), `mix29_banery.png` (8 banerów: karty, lustro, szachy, poludnie, duchy, smoki, sen, final), `mix30_efekty.png` (3 klatki × 6 rzędów: karty, lustro, szachy, poludnie, duchy, smoki), `mix31_efekty.png` (3 × 6: rzędy 1–2 sen, 3–4 final, 5 dynia, 6 dzwon). Wzór pokazuje pomysł i barwy; liczby i napisy z arkuszy są przypadkowe.
+**Nie przenosimy z arkuszy:** krzyża na bramce cmentarnej (w to miejsce łapka albo kocie uszy), papierowych wstążek na pagodzie żółwia i wiru na bębnie małpy (łapka). Bez symboli religijnych i bez prawdziwych kolorów kart.
+
+### Kto co robi
+| Kto | Pliki (tylko on je zmienia) |
+|---|---|
+| **PAS** (po jednym na krainę) | `wspolne/Strefy/<id>.luau`, `wspolne/MieszankaAtlas<Id>.luau`, `narzedzia/mix/<id>.py`, swój wiersz w `Nieba.luau` |
+| **PETY** (po jednym na krainę) | `modele/kostki_<id>.py`, `Zwierzaki/Dane/{pięć zwierzaków, kapsula_<id>}.luau` |
+| **RZECZY** | `modele/kostki_{buty,bramki,notatniki}.py`, `wspolne/Modele/{Buty,Bramki,Notatniki}/<nowe>.luau`, `Notes.GRUB` w `klient/Rzeczy` |
+| **strzał** `<id>` | `pojedynek/Ataki/<id>/**` (bez `NapisyAtaku`), `modele/skille/<id>*`, `swiat/postacie/<id>*` |
+| **obrona** `<id>` | `pojedynek/Obrony/<id>/**` (bez `NapisyObrony`), `modele/skille/<id>*`, `swiat/postacie/<id>*` |
+| **LOGIKA** | `wspolne/{Katalog,Wzory,Liczby}`, `serwer/**`, `narzedzia/balans/**` |
+| **ŚWIAT** | `wspolne/{LobbyDane,Lobby,Boisko,BoiskoDane,Swiat,Kibice}`, `klient/Obroncy`, `Zwierzaki/{Zagroda,Zarobki}`, `narzedzia/obroncy_test/**`, `podglad/{pasy_test,podglad_strefy,podglad_placu}.py` |
+| **INDEX** | `klient/Interfejs/{init,Hud,Okna,Baza}`, `podglad/ekran_test.luau` |
+| **GRAFIKI** | `klient/Interfejs/{Admin,Pokaz}`, `wspolne/{Atlas,Grafiki}`, `narzedzia/mix/ui.py`, `Wspolne/Godla`, `podglad/ekran_nowe.luau` |
+| **NOTATNIK** | `klient/Interfejs/Ksiega`, `klient/{Notatnik,NotatnikEfekty,Rzeczy}`, `podglad/podglad_notatnik.py` |
+| **KAPSUŁA** | `klient/{Otwieranie,OtwieranieEfekty}`, `podglad/{podglad_kapsuly.py,test_kapsuly.luau,podglad_modeli.py}` |
+| **DŹWIĘK** | `klient/Dzwiek`, `swiat/strzaly_dzwiek/**` |
+| **sesja główna** | `klient/init.client`, reszta `pojedynek/Wspolne`, `Skille.luau`, `skille_test.py`, `film_skilla.py`, `sprawdz.py`, Studio, wgrywanie, sejf, `assets/manifest.json`, git |
+
+Potrzebujesz zmiany w cudzym pliku: nie rób jej, dopisz ją do raportu (plik, miejsce, gotowy kod). Agenci nie robią commitów, nie używają Studio, Higgsfield ani wgrywania.
+
 ## Piąta runda ([[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]])
-**Ma pierwszeństwo przed wcześniejszymi.** Szkielet stoi: wszystkie `id` są w `Katalog`, `Skille`, `Atlas`, `Nieba`, a pod nimi leżą pliki zastępcze (komentarz „ZASTĘPCZY” albo kopia: nowe strzały = kopia `lod`, nowe obrony = kopia `dziura`, z gotowym `Napisy*.luau`). Autor podmienia pliki swojej rzeczy. `id` i nazwy są stałe. Zasady wyglądu i limity: [[Styl MIX]], zasady skilli: `KONTRAKT.md`.
+**Ma pierwszeństwo przed czwartą, ale nie przed szóstą.** Szkielet stoi: wszystkie `id` są w `Katalog`, `Skille`, `Atlas`, `Nieba`, a pod nimi leżą pliki zastępcze (komentarz „ZASTĘPCZY” albo kopia: nowe strzały = kopia `lod`, nowe obrony = kopia `dziura`, z gotowym `Napisy*.luau`). Autor podmienia pliki swojej rzeczy. `id` i nazwy są stałe. Zasady wyglądu i limity: [[Styl MIX]], zasady skilli: `KONTRAKT.md`.
 
 | Kraina (nr) | Bramkarz i obrona | Zwierzaki: common, uncommon, epic, legendary, mythic |
 |---|---|---|
@@ -203,9 +257,10 @@ Cudzego pliku nie zmieniasz. Potrzebna zmiana → napisz w raporcie końcowym. N
 ## Sieć (`ReplicatedStorage.Siec`, tworzy serwer)
 - `Akcja` (RemoteFunction): `(nazwa, ...) → ok, wynik | "powód po angielsku"`
   - `"kup", "buty"|"bramki"|"notatniki", id` · `"zaloz", "buty"|"bramki"|"skille", id` (skill `"zwykly"` = bez skilla)
-  - `"otworzNotatnik", nr` → `{ skill, rzadkosc, szansa, nowy }`
+  - `"otworzNotatnik", nr` → `{ skill, rzadkosc, szansa, nowy, rekord }` (rekord: największe szczęście ze zdobytych dotąd skilli, gdy nowy ma większe)
   - `"strefa", id | nil` (wejście i wyjście) · `"strzal", szczescie` → `{ gol, sila, wymagana, szczescie, pet = wynik | nil }`
-  - `"zagroda", "wstaw"|"zdejmij"|"najlepsze"|"sprzedaj", uid`
+  - `"zagroda", "wstaw"|"zdejmij"|"najlepsze"|"sprzedaj", uid`; `"wstaw"` przy pełnej zagrodzie zamienia z najsłabszym → `{ zamiast = uid }`
+  - `"zagroda", "wiele", { uid, … }` → `{ ile, monety, dochod }`: sprzedaż kilku naraz, tylko z plecaka
 - `Kop` (RemoteEvent, klient → serwer): jedno kopnięcie treningowe; serwer pilnuje tempa.
 - `Stan` (RemoteEvent, serwer → klient): kawałek stanu do scalenia; pierwszy raz całość.
 - `Publiczne` (RemoteEvent, serwer → wszyscy): `{ [userId] = { nazwa, zagroda = nr, pety = lista, but, skill, poziom } }`, tylko zmiany; `false`, gdy gracz wyszedł.
@@ -222,16 +277,19 @@ python -B narzedzia/zamek.py oddaj studio <KTO>
 Tak samo `blender`. Zamek sam wygasa po 6 minutach; nie trzymaj go podczas pisania kodu.
 - Okno Studio: tylko `Crycket11.rbxl`, przez `narzedzia/okno.py` (`wgraj`, `luau`, `zrzut`…). Okna CatCraftia nie dotykać.
 - Swój moduł pokazuj w trybie Edit w folderze `workspace.Podglad_<KTO>` i kasuj go po sobie. Kamera i zrzut: `zrzut_edit` w `okno.py`.
-- Sprawdzenie całości: `python -B narzedzia/sprawdz.py` (składnia i długość skryptów) i `--testy` (ok. 40 s, co w nich jest: „Próby i pomiary”).
+- Sprawdzenie całości: `python -B narzedzia/sprawdz.py` (składnia i długość skryptów) i `--testy` (kilka minut, puszczaj w tle; co w nich jest: „Próby i pomiary”).
 - Polecenia do ok. minuty. Obrazy oglądaj na jednej planszy zbiorczej, nie po jednym.
 
 ## Próby i pomiary
-- **Testy poza Studio** (`sprawdz.py --testy`): serwer i liczby, ekran, próba w treningu, kapsuła, zagrody, osiem par skilli i budowa świata (plac z trzema strefami). Wszystkie 48 scen skilli: `python -B narzedzia/podglad/skille_test.py <folder> --wszystkie`.
+- **Testy poza Studio** (`sprawdz.py --testy`): serwer i liczby, zakupy, ekran, próba w treningu, sklep, kapsuła, zagrody (także popisy sekretnych zwierzaków), notatnik, ekran ładowania, skille (każdy strzał i każda obrona co najmniej raz), tory piłki, tap, dźwięk, pasy i budowa świata. Jedna część: `--tylko "ekran"`, kilka: `--tylko "ekran;kapsuła, późne"`. Gdy ktoś jeszcze pracuje na komputerze: `--procesy 3`. Wszystkie 660 scen skilli: `python -B narzedzia/podglad/skille_test.py <folder> --wszystkie`; tylko wybrane: `--strzal smoki --obrona dzwon`.
 - **Próba w Play krok po kroku:** `python -B narzedzia/bieg.py <folder na zrzuty> krok krok …`. Wszystkie kroki są opisane na górze pliku. Nowe:
   - `pokaz:klebek|tytan|gol` — zagra dowolną scenę tak jak panel admina: strzał, obrona, na końcu `gol` albo `obrona`,
   - `klatki`, a po scenie `klatki:koniec` — czas klatki w każdej sekundzie sceny i najdłuższe klatki,
   - `pam` — pamięć skryptów gry u gracza i całego Studio,
-  - `splik:<plik>` — uruchamia plik na serwerze próby.
+  - `splik:<plik>` — uruchamia plik na serwerze próby,
+  - `stukaj:<ile>` — szybkie stukanie myszą i spacją naraz, ok. 6 na sekundę (do TAP TAP TAP!!!).
+- **Klawisze:** I, O i strzałek nie dawać do gry. Domyślna kamera Robloxa zabiera je pierwsza, przy każdej wadze kontekstu (sprawdzone w Studio 27.12.2026).
+- **Błyski w scenach notatnika:** `python -B narzedzia/podglad/podglad_notatnik.py … --migot` liczy je według normy (najwyżej trzy na sekundę na tej samej ćwiartce ekranu).
 - **Udawani gracze:** `bieg.py <folder> graj czekaj:9 splik:narzedzia/boty.luau czekaj:6 zrzut:a`. Pięć kotków biega, zmienia buty i skille i ma pełne zagrody.
 - **Udawany telefon:** `narzedzia/telefon.py`. Prawdziwego telefonu nie zastępuje.
 - **Nowe obrazki:** kod woła je po nazwie (`rbxassetid://C11Nazwa`). `python -B narzedzia/wgraj_obrazki.py` pokazuje, co czeka na numer, a z `--wgraj` wgrywa i wpisuje numery.

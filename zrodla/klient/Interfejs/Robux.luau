@@ -304,9 +304,12 @@ function R:_budujSzczegoly()
 	for i, z in { { "", 40, "Left" }, { "", 560, "Right" }, { "", 896, "Right" } } do
 		o.kol[i] = B.rowny(d, { Name = "Kolumna" .. i, Text = z[1], Px = 3, Szer = 300, Do = z[3], Position = UO(z[2], 114), TextColor3 = B.LILA })
 	end
-	for i = 1, #Katalog.ROZMIARY do
-		local n = B.ramka(d, { Name = "Wiersz" .. i, Position = UO(24, 126 + (i - 1) * 26), Size = UO(888, 24), BackgroundTransparency = if i % 2 == 1 then 0 else 0.5, BackgroundColor3 = RGB(48, 28, 98) })
-		local function pole(nazwa, x, gdzie, barwa) return B.rowny(n, { Name = nazwa, Text = "", Px = 3, Szer = 330, Do = gdzie, Position = UO(x, 13), TextColor3 = barwa }) end
+	local ile = #Katalog.ROZMIARY -- wierszy tyle, żeby zmieściła się każda lista w całości: szanse muszą być podane wszystkie
+	for _, x in Katalog.STREFY do ile = max(ile, #Wzory.szanseStrefy(x.id, 1)) end
+	local krok = min(26, floor(224 / ile))
+	for i = 1, ile do
+		local n = B.ramka(d, { Name = "Wiersz" .. i, Position = UO(24, 126 + (i - 1) * krok), Size = UO(888, krok - 2), BackgroundTransparency = if i % 2 == 1 then 0 else 0.5, BackgroundColor3 = RGB(48, 28, 98) })
+		local function pole(nazwa, x, gdzie, barwa) return B.rowny(n, { Name = nazwa, Text = "", Px = 3, Szer = 330, Do = gdzie, Position = UO(x, krok / 2), TextColor3 = barwa }) end
 		o.w[i] = { n = n, a = pole("Nazwa", 16, "Left", B.BIEL), b = pole("Przed", 536, "Right", B.BIEL), c = pole("Po", 872, "Right", B.ZIELEN) }
 	end
 	o.pod = B.rowny(d, { Name = "Podpis", Text = "", Px = 3, Szer = 700, Do = "Left", Position = UO(24, 353), TextColor3 = B.BIEL })
@@ -615,9 +618,9 @@ function R:_miary()
 	self.sk.Scale = if x >= 1.25 then 1.25 elseif x >= 1 then 1 else x -- na dużym ekranie większe, ale co ćwierć, żeby piksele były równe
 	self.pokaz:dopasuj(min(if x >= 1.25 then 1.25 else 1, self.wys / 476, self.szer / 964))
 end
-function R:dopasuj(wysokosc, szerokosc, dotyk) -- pole ekranu w jednostkach (po skali całego interfejsu)
+function R:dopasuj(wysokosc, szerokosc, dotyk, pad) -- pole ekranu w jednostkach (po skali całego interfejsu)
 	self.wys, self.szer, self.dotyk = wysokosc, szerokosc, dotyk
-	self.guzKl.Visible = not dotyk
+	self.guzKl.Visible = not dotyk and not pad
 	self.guz.Position = if dotyk then UO(388, 74) else U2(0, 48, 0.5, -112) -- dotyk: obok plecaka u góry; komputer: nad plecakiem przy lewym brzegu
 	self:_miary()
 end

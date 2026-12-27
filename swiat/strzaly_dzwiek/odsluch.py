@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Kapsuła, notatnik i boisko tak, jak usłyszy je gracz, bez Studio: prawdziwy Dzwiek.luau na udawanych odtwarzaczach, a skrypt miksuje prawdziwe pliki.
+"""Kapsuła, notatnik, boisko, TAP i popisy w zagrodzie tak, jak usłyszy je gracz, bez Studio: prawdziwy Dzwiek.luau na udawanych odtwarzaczach, a skrypt miksuje prawdziwe pliki.
 
     python -B swiat/strzaly_dzwiek/odsluch.py             # wszystko → podglad/odsluch_*.wav i tabela: ile dźwięków naraz, szczyt, głośność
     python -B swiat/strzaly_dzwiek/odsluch.py mythic      # tylko sceny, których nazwa zawiera to słowo
-    python -B swiat/strzaly_dzwiek/odsluch.py --nowe      # najpierw odczytaj chwile kapsuły i notatnika z ich kodu od nowa (ok. minuty; po zmianie Otwieranie.luau albo Notatnik.luau)
+    python -B swiat/strzaly_dzwiek/odsluch.py --nowe [słowo]   # najpierw odczytaj chwile kapsuły, notatnika i otwierań z ich kodu od nowa (kilka minut; ze słowem tylko te sceny; po zmianie Otwieranie.luau albo Notatnik.luau)
 
-Każda scena trzy razy: ze wszystkimi nagraniami, bez trzeciego i z samym pierwszym (dźwięki zastępcze). Granice: najwyżej 6 dźwięków naraz i szczyt najwyżej 1,0, żeby ogranicznik gry nie musiał nic ściskać.
+Każda scena trzy razy: ze wszystkimi nagraniami, bez czwartego i z samym pierwszym (dźwięki zastępcze). Granice: najwyżej 6 dźwięków naraz i szczyt najwyżej 1,0, żeby ogranicznik gry nie musiał nic ściskać.
 Kod 1, gdy coś je przekracza. Potrzebne: Roblox na tym komputerze (dźwięki wbudowane), ffmpeg, luau; do --nowe także node.
 """
+import collections
 import glob
 import json
 import os
@@ -41,7 +42,7 @@ while ZEGAR < KONIEC do
 	while LISTA[nr] and LISTA[nr][1] <= ZEGAR do
 		local z = LISTA[nr]
 		nr += 1
-		if z[2] == "doping" then moc = z[3] elseif z[2] ~= "" then D[z[2]](z[3], z[4], z[5]) end
+		if z[2] == "doping" then moc = z[3] elseif z[2] == "sekretny" then D.sekretny(z[3], z[4], { Position = punkt(z[5]) }) elseif z[2] ~= "" then D[z[2]](z[3], z[4], z[5]) end
 	end
 	if moc then D.doping(moc, 1 / 60) end
 	klatka(1 / 60)
@@ -59,21 +60,39 @@ def gra_nagranie(p):
     return np.frombuffer(b, "<f4").reshape(-1, 2)
 
 
-def odczytaj_chwile():
-    """Chwile dźwięków prosto z kodu kapsuły i notatnika: { scena: [[sekunda, funkcja, nazwa, a, b]] }."""
+def odczytaj_chwile(tylko):
+    """Chwile dźwięków prosto z kodu kapsuły i notatnika: { scena: [[sekunda, funkcja, nazwa, a, b]] }; `tylko`: kawałki nazw scen, reszta zostaje taka, jak była."""
     import io
     from contextlib import redirect_stdout
 
     import podglad as P
     import podglad_kapsuly as KA
     import podglad_notatnik as N
-    out = {}
+    out = json.loads(CHWILE.read_text(encoding="utf-8")) if tylko and CHWILE.exists() else {}
+    notatniki = {f"notatnik_{i + 1}": (notes, skill, 24.0 if kl == 8 else 14.5) for i, (notes, skill, kl) in enumerate(N.KLASY)}
+    notatniki.update({f"otwarcie_{i}": (f"notes{i}", "dzwiek", 3.0) for i in range(1, 12)})  # własne otwieranie każdego notatnika aż do pierwszych kartek
     with tempfile.TemporaryDirectory() as d:
-        for i, (notes, skill, kl) in enumerate(N.KLASY):
+        p, w = os.path.join(d, "n.luau"), os.path.join(d, "n.txt")
+        kod = KA.SCENA % collections.defaultdict(lambda: "0", strefa="trawa", do="1", co="1", kto="") + '\nfor i = 1, 11 do print(("NAJ|notes%d|%s"):format(i, Wzory.najlepszySkill("notes" .. i))) end\n'
+        open(p, "w", encoding="utf-8", newline="\n").write(KA.sklej(kod))
+        b = P.luau(p, w)
+        for notes, skill in reversed(re.findall(r"NAJ\|(\w+)\|(\w+)", open(w, encoding="utf-8").read())):  # własne sceny najlepszych skilli; gdy skill ma dwa notatniki, gra pierwszy
+            notatniki[f"naj_{skill}"] = (notes, skill, 14.5)
+        if b or not any(n.startswith("naj_") for n in notatniki):
+            sys.exit("najlepsze skille: " + str(b)[-1500:])
+        for n, (notes, skill, kon) in notatniki.items():
+            if tylko and not any(x in n for x in tylko):
+                continue
             b = io.StringIO()
             with redirect_stdout(b):
-                N.rob(d, notes, "zwykly", skill, [24.5 if kl == 8 else 15.0], zamknij="24" if kl == 8 else "14.5", rzadkosc="divine" if kl == 7 else "", szer=64, wys=36, bez_ui=True, wszystko=True)
-            out[f"notatnik_{i + 1}"] = [[float(t), "notatnik", co, k, w] for t, co, k, w in (x.split("|")[1:] for x in b.getvalue().splitlines() if x.startswith("DZWIEK|"))]
+                N.rob(d, notes, "zwykly", skill, [kon + 0.5], zamknij=str(kon), szer=64, wys=36, bez_ui=True, wszystko=True)
+            out[n] = [[float(t), "notatnik", co, k, w] for t, co, k, w in (x.split("|")[1:] for x in b.getvalue().splitlines() if x.startswith("DZWIEK|"))]
+            if not out[n]:
+                sys.exit(f"{n}: podgląd notatnika nie podał żadnej chwili\n" + b.getvalue()[-1500:])
+        if tylko and not any(x in "kapsula_" or x.startswith("kapsula") for x in tylko):
+            CHWILE.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+            return
+        out = {n: v for n, v in out.items() if not n.startswith("kapsula_")}
         p, w = os.path.join(d, "k.luau"), os.path.join(d, "k.txt")
         kod = """
 local function scena(nazwa, klasa, naj)
@@ -95,7 +114,7 @@ for klasa = 1, 8 do
 end
 for _, id in { %s } do scena(id, Wzory.klasa(id, "zwykly", "normal"), { id = id, wariant = "zwykly", rozmiar = "normal" }) end -- popisy
 """
-        s = KA.SCENA % {"strefa": "trawa", "bram": "0", "panel": "0", "popis": "0", "od": "0", "do": "1", "co": "1", "kto": ""}
+        s = KA.SCENA % collections.defaultdict(lambda: "0", strefa="trawa", do="1", co="1", kto="")  # nowe pola sceny same dostają 0
         open(p, "w", encoding="utf-8", newline="\n").write(KA.sklej(s + kod.replace("{ %s }", "{ " + ", ".join(f'"{x}"' for x in POPISY) + " }")))
         b = P.luau(p, w)
         t = open(w, encoding="utf-8").read()
@@ -119,6 +138,14 @@ def boisko():
     return sorted(z, key=lambda q: q[0])
 
 
+def male():
+    """TAP dobity i niedobity oraz popisy sekretnych zwierzaków: swoja zagroda 20 studów od kamery, cudza 46."""
+    stuki = [[0.6 + 0.13 * i, "tap", "stuk", (i + 1) / 14] for i in range(14)]
+    out = {"tap_moc": [[0.1, "tap", "start"]] + stuki + [[stuki[-1][0] + 0.02, "tap", "moc"]], "tap_slabo": [[0.1, "tap", "start"]] + stuki[:8] + [[2.6, "tap", "slabo"]]}
+    out.update({f"zagroda_{i}{k}": [[0.3 + t, "sekretny", i, n, d] for t, n in c] for i, c in TO.sekretne().items() for k, d in (("", 20), ("_obok", 46)) if d == 20 or i == "flaming"})
+    return out
+
+
 def zagraj(zdarzenia, nagran, pliki):
     """→ (stereo, ile dźwięków słychać co 10 ms)"""
     def q(x):
@@ -129,7 +156,7 @@ def zagraj(zdarzenia, nagran, pliki):
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "o.luau")
         open(p, "w", encoding="utf-8", newline="\n").write(kod)
-        r = subprocess.run([luau(), p], capture_output=True, text=True, encoding="utf-8", timeout=110)
+        r = subprocess.run([luau(), p], capture_output=True, text=True, encoding="utf-8", timeout=300)
     if r.returncode or r.stderr.strip():
         sys.exit("luau: " + (r.stderr or r.stdout)[-1500:])
     granie, wszystkie = {}, []
@@ -164,27 +191,26 @@ def zagraj(zdarzenia, nagran, pliki):
 
 
 def main():
-    a = sys.argv[1:]
-    if "--nowe" in a or not CHWILE.exists():
-        odczytaj_chwile()
-    a = [x for x in a if x != "--nowe"]
-    sceny = {**json.loads(CHWILE.read_text(encoding="utf-8")), "boisko": boisko()}
-    pliki, zle = {**wbudowane(), TO.DRUGIE: gra_nagranie(gra.PLIKI[2][0]), TO.TRZECIE: gra_nagranie(gra.PLIKI[3][0])}, 0
+    a = [x for x in sys.argv[1:] if x != "--nowe"]
+    if "--nowe" in sys.argv or not CHWILE.exists():
+        odczytaj_chwile(a if CHWILE.exists() else [])
+    sceny = {**json.loads(CHWILE.read_text(encoding="utf-8")), "boisko": boisko(), **male()}
+    pliki, zle = {**wbudowane(), TO.DRUGIE: gra_nagranie(gra.PLIKI[2][0]), TO.TRZECIE: gra_nagranie(gra.PLIKI[3][0]), TO.CZWARTE: gra_nagranie(gra.PLIKI[4][0])}, 0
     numer = re.search(r'(?m)^local NAGRANIE = "([^"]*)"', (TO.ZR / "klient" / "Dzwiek.luau").read_text(encoding="utf-8")).group(1)
     pliki[numer] = gra_nagranie(gra.PLIKI[1][0])
     for n, z in sceny.items():
         if a and not any(x in n for x in a):
             continue
-        for nagran in (3, 2, 1):
+        for nagran in (4, 3, 1):
             x, ile = zagraj(z, nagran, pliki)
             szczyt = np.abs(x).max()
             y = miks.filtr(x.mean(1), "highpass", 90) + 0.6 * miks.filtr(x.mean(1), "highpass", 1500)
             e = miks.obwiednia(y, 0.4)
             zla = ile.max() > NARAZ or szczyt > SZCZYT
             zle += zla
-            print(f"{n:12} { {3: 'trzy nagrania ', 2: 'bez trzeciego', 1: 'samo pierwsze'}[nagran]:13}  naraz {int(ile.max())} ({ile.argmax() / 100:5.2f} s)  szczyt {szczyt:.2f} ({np.abs(x).max(1).argmax() / SR:5.2f} s)"
+            print(f"{n:12} { {4: 'cztery', 3: 'bez czwartego', 1: 'samo pierwsze'}[nagran]:13}  naraz {int(ile.max())} ({ile.argmax() / 100:5.2f} s)  szczyt {szczyt:.2f} ({np.abs(x).max(1).argmax() / SR:5.2f} s)"
                   f"  najgłośniejsze 0,4 s {20 * np.log10(e.max() + 1e-9):6.1f} dB ({e.argmax() / SR:5.2f} s){'  ZA DUŻO' if zla else ''}")
-            with wave.open(str(TU / "podglad" / f"odsluch_{n}{ {3: '', 2: '_bez3', 1: '_bez'}[nagran]}.wav"), "wb") as f:
+            with wave.open(str(TU / "podglad" / f"odsluch_{n}{ {4: '', 3: '_bez4', 1: '_bez'}[nagran]}.wav"), "wb") as f:
                 f.setnchannels(2), f.setsampwidth(2), f.setframerate(SR)
                 f.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
     sys.exit(bool(zle))

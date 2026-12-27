@@ -46,7 +46,13 @@ local function ekran(szer, wys, dotyk, pad)
 end
 local function klatki(ile) for _ = 1, ile or 60 do czas(1 / 60) Interfejs.klatka(T, 1 / 60) end end
 local function zdjecie(nazwa) zrzut(nazwa, { PG:FindFirstChild("Kino"), PG:FindFirstChild("Swiat"), PG:FindFirstChild("Crycket11"), PG:FindFirstChild("Strzalka") }) end''')
-    out.append(re.sub(r"^--@plik (\S+)$", lambda m: tekst(os.path.join(C11, m[1])), tekst(scena), flags=re.M))  # scena może wkleić skrypt gry (ekran ładowania)
+    kod = re.sub(r"^--@plik (\S+)$", lambda m: tekst(os.path.join(C11, m[1])), tekst(scena), flags=re.M)  # scena może wkleić skrypt gry (ekran ładowania)
+
+    def kawalek(m):  # --@kawalek plik|od|do: prawdziwy kod od wiersza, który zaczyna się tak, do wiersza, który zaczyna się tak (bez niego)
+        s = tekst(os.path.join(C11, m[1]))
+        a = s.index("\n" + m[2]) + 1
+        return s[a:s.index("\n" + m[3], a) + 1]
+    out.append(re.sub(r"^\s*--@kawalek ([^|\n]+)\|([^|\n]+)\|([^|\n]+)$", kawalek, kod, flags=re.M))
     return "\n".join(out)
 
 
@@ -92,6 +98,21 @@ def lam(t, px, w, gr=False):
         else:
             b = n
     return wiersze + [b]
+
+
+def przejscie(gr, W, H, ox, oy, w, h):
+    """UIGradient na płótnie W × H, na którym element w × h zaczyna się w (ox, oy): mnożnik barwy i krycia każdego piksela. Idzie przez środek elementu, od krawędzi do krawędzi (jak w Robloxie)."""
+    si, co = np.sin(np.radians(gr["rot"])), np.cos(np.radians(gr["rot"]))
+    dl = min(w / max(1e-6, abs(co)), h / max(1e-6, abs(si)))
+    yy, xx = np.mgrid[0:H, 0:W]
+    tt = ((xx + 0.5 - ox - w / 2) * co + (yy + 0.5 - oy - h / 2) * si) / max(1, dl) + 0.5
+    kol = np.dstack([np.interp(tt, [q[0] for q in gr["c"]], [q[1][i] for q in gr["c"]]) for i in range(3)]) if gr["c"] else np.ones((H, W, 3))
+    return kol, np.interp(tt, [q[0] for q in gr["a"]], [1 - q[1] for q in gr["a"]])
+
+
+def zgradientem(im, gr, ox, oy, w, h):
+    kol, kr = przejscie(gr, im.width, im.height, ox, oy, w, h)
+    return Image.fromarray((np.asarray(im.convert("RGBA")) * np.dstack([kol, kr])).round().clip(0, 255).astype(np.uint8), "RGBA")
 
 
 def napis(plotno, n, x, y, w, h, sk):
@@ -140,6 +161,8 @@ def napis(plotno, n, x, y, w, h, sk):
         for i, k in enumerate(kolory):
             kol.paste(k + (0,), (round(x0 + szer(czysty[:i], px, gr)), 0, round(x0 + szer(czysty[:i + 1], px, gr)), lay.height))
     kol.putalpha(maska.point(lambda v: round(v * (1 - t["a"]))))
+    if n.get("gr"):
+        kol = zgradientem(kol, n["gr"], 2 * g + 4, 2 * g + 4 - (h - len(wi) * rozm) / 2, w, h)
     lay.alpha_composite(kol)
     naloz(plotno, lay, x - 2 * g - 4, y + (h - len(wi) * rozm) / 2 - 2 * g - 4)
 
@@ -213,20 +236,15 @@ def tlo(plotno, n, x, y, w, h, sk):
         k = Image.new("RGBA", (W, H), tuple(round(q * 255) for q in ob["c"]) + (0,))
         k.putalpha(l.point(lambda v: round(v * (1 - ob["a"]))))
         naloz(plotno, k, x - m, y - m)
-    if n["bt"] < 1:
+    if n["bt"] < 1 and w >= 1 and h >= 1:  # mniejszego niż piksel nie widać
         l = Image.new("L", (W, H))
         ImageDraw.Draw(l).rounded_rectangle([m, m, m + w - 1, m + h - 1], pr, fill=round(255 * (1 - n["bt"])))
         k = Image.new("RGBA", (W, H), tuple(round(q * 255) for q in n["bc"]) + (0,))
         gr = n.get("gr")
-        if gr:  # gradient idzie przez środek elementu, od krawędzi do krawędzi (jak w Robloxie)
-            si, co = np.sin(np.radians(gr["rot"])), np.cos(np.radians(gr["rot"]))
-            dl = min(w / max(1e-6, abs(co)), h / max(1e-6, abs(si)))
-            yy, xx = np.mgrid[0:H, 0:W]
-            tt = ((xx + 0.5 - m - w / 2) * co + (yy + 0.5 - m - h / 2) * si) / max(1, dl) + 0.5
-            l = Image.fromarray((np.asarray(l) * np.interp(tt, [q[0] for q in gr["a"]], [1 - q[1] for q in gr["a"]])).astype(np.uint8), "L")
-            if gr["c"]:
-                kk = np.dstack([np.interp(tt, [q[0] for q in gr["c"]], [q[1][i] for q in gr["c"]]) * n["bc"][i] * 255 for i in range(3)] + [np.zeros((H, W))])
-                k = Image.fromarray(kk.round().clip(0, 255).astype(np.uint8), "RGBA")
+        if gr:
+            kol, kr = przejscie(gr, W, H, m, m, w, h)
+            l = Image.fromarray((np.asarray(l) * kr).astype(np.uint8), "L")
+            k = Image.fromarray(np.dstack([kol * np.array(n["bc"]) * 255, np.zeros((H, W))]).round().clip(0, 255).astype(np.uint8), "RGBA")
         k.putalpha(l)
         naloz(plotno, k, x - m, y - m)
 
@@ -252,6 +270,8 @@ def rysuj(plotno, n, dx=0, dy=0):
         if i and w >= 1 and h >= 1:
             sc = i.get("sc")
             im = grafika(i["o"], tuple(i["r"]), i["typ"], i["ss"] * sk, tuple(sc) if sc else None, round(w), round(h), tuple(i["c"]), i["a"], i["px"])
+            if n.get("gr"):
+                im = zgradientem(im, n["gr"], (im.width - w) / 2, (im.height - h) / 2, w, h)
             naloz(plotno, im, x + (w - im.width) / 2, y + (h - im.height) / 2)
         if n.get("t"):
             napis(plotno, n, x, y, w, h, sk)

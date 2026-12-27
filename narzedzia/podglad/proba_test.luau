@@ -217,6 +217,108 @@ for _, e in { { 667, 375, true }, { 568, 320, true }, { 844, 390, true }, { 932,
 		koniec()
 	end end end
 end
+---------------------------------------------------------------- „TAP TAP TAP!!!”: liczenie stuknięć i cała dogrywka z init.client, z prawdziwym ekranem i udawaną sceną
+do
+	local tapy, SK = Interfejs.tapy, Interfejs.B.konteksty.Scena
+	local KT = Interfejs.B.konteksty.Tapy
+	local TAP = Katalog.STRZAL.tap
+	local mn = PG.Crycket11.Tapy
+	local pominB = PG.Crycket11.Scena.Pomin
+	local function palec(x, y) UIS.InputBegan:Fire({ UserInputType = Enum.UserInputType.Touch, Position = Vector3.new(x or 300, y or 200, 0) }, false) end
+	local function mysza() UIS.InputBegan:Fire({ UserInputType = Enum.UserInputType.MouseButton1, Position = Vector3.new(300, 200, 0) }, true) end
+	ekran(667, 375, true, false)
+	Interfejs.ekran("scena") klatki(2)
+	-- poza oknem nic się nie liczy
+	palec() mysza() rowne(tapy.ile, 0, "stuknięcie poza oknem") rowne(mn.Visible, false, "pasek poza oknem") rowne(KT.Enabled, false, "klawisze poza oknem")
+	-- każdy palec osobno, mysz, klawisz; nic ponad to, co uzna serwer
+	local moc, slabo, stuki = 0, 0, 0
+	tapy.naStuk, tapy.naMoc, tapy.naSlabo = function() stuki += 1 end, function() moc += 1 end, function() slabo += 1 end
+	tapy:start(8, TAP.okno) klatki(30)
+	palec(100, 100) palec(300, 200) palec(500, 300) rowne(tapy.ile, 3, "trzy palce naraz")
+	mysza() KT.Stuk.Pressed:Fire() rowne(tapy.ile, 5, "mysz i klawisz") rowne(stuki, 5, "naStuk") rowne(mn.Visible, true, "pasek widać") rowne(KT.Enabled, true, "klawisze w oknie")
+	palec() palec() rowne(tapy.faza, "tap", "jeszcze nie dobite") palec() rowne(tapy.faza, "moc", "dobite") rowne(moc, 1, "naMoc raz") rowne(tapy.postep, 1, "pasek pełny")
+	palec() rowne(tapy.ile, 8, "po dobiciu już nie liczy") klatki(400) rowne(moc + slabo, 1, "po dobiciu czas nie woła porażki") rowne(mn.Visible, false, "pasek zniknął")
+	tapy:start(200, TAP.okno)
+	for _ = 1, 60 do klatki(1) for _ = 1, 10 do palec() end end
+	spr(tapy.ile <= 1.3 * TAP.naSekunde and tapy.ile >= 0.9 * TAP.naSekunde, "granica stuknięć na sekundę: " .. tapy.ile)
+	klatki(200) rowne(tapy.faza, "slabo", "czas minął") rowne(slabo, 1, "naSlabo raz")
+	tapy:stop() rowne(tapy.faza, nil, "po stop") rowne(KT.Enabled, false, "po stop klawisze wolne") palec() rowne(tapy.ile < 200, true, "po stop nie liczy")
+	-- pasek w ekranie i nie na planszach (667 × 375: między nimi u dołu zostaje ok. 170–430)
+	for _, e in { { 667, 375, true }, { 568, 320, true }, { 844, 390, true }, { 1024, 768, true }, { 1280, 720, false }, { 1920, 1080, false } } do
+		ekran(e[1], e[2], e[3], false) klatki(3)
+		tapy:start(10, TAP.okno) klatki(20)
+		local p, z = mn.AbsolutePosition, mn.AbsoluteSize
+		local rog = PG.Crycket11.AbsolutePosition
+		local x, y = p.X - rog.X, p.Y - rog.Y
+		spr(x >= 0 and y >= 0 and x + z.X <= e[1] and y + z.Y <= e[2], ("pasek stukania w ekranie %d×%d: %.0f, %.0f, %.0f × %.0f"):format(e[1], e[2], x, y, z.X, z.Y))
+		if e[1] == 667 then spr(x >= 165 and x + z.X <= 435, ("pasek stukania na planszy: %.0f–%.0f"):format(x, x + z.X)) end
+		tapy:stop()
+	end
+	ekran(667, 375, true, false) klatki(3)
+
+	-- droga klienta: prawdziwe `dogrywka` z init.client; scena, dźwięk i serwer udawane
+	local TAPY = { [false] = { od = 6.25, do_ = 7.15, zamiana = 7.34 }, [true] = { od = 0.84, do_ = 0.93, zamiana = 0.94 } }
+	local para, g, proba, graDzwiek, czasSceny
+	local min, max = math.min, math.max
+	local function mix(a, b, x) return a + (b - a) * x end
+	local sila, zamian, wyslane, slowa, muzyka
+	local Skladanka = { sily = function(_, a) sila = a end, dogrywka = function(_, s) slowa = s end, zamien = function(p) zamian += 1 return p.drugi end }
+	local Dzwiek = { tap = function() end, przygotuj = function(_, _, gol) muzyka = gol end }
+	local odpowiedz -- () → ok, wynik; może czekać
+	local Stan = { akcja = function(n, ile) table.insert(wyslane, n .. ile) return odpowiedz() end }
+	--@kawalek zrodla/klient/init.client.luau|local MOC, SLABO, CIERPLIWOSC|local function skill(dt)
+	local function scena(co) -- co: { szybko, naS (stuknięcia na sekundę), serwer = funkcja, proba, tap = false: serwer nie dał dogrywki, spoznia } → para na końcu, ile sekund trwało
+		local tempo = { TAP = TAPY[co.szybko == true], gra = function(t) return t end, scena = function(t) return t end }
+		para = { gol = false, tempo = tempo }
+		para.drugi = { gol = true, tempo = tempo }
+		zamian, wyslane, slowa, sila, muzyka, proba = 0, {}, nil, 900, false, co.proba
+		odpowiedz = co.serwer or function() return true, { gol = true, sila = 900, wymagana = 1000, pet = {} } end
+		local odp = { gol = false, sila = 900, wymagana = 1000, tap = if co.tap == false then nil else { potrzeba = 11, okno = TAP.okno } }
+		g = { dog = { faza = "czeka", t = 0, moja = 900, wymagana = 1000 }, odp = if co.spoznia then nil else odp }
+		Interfejs.ekran("scena") Interfejs.pominWolno(false)
+		czasSceny = tempo.TAP.od - 0.1
+		local t, poprz, stukal, skok = 0, czasSceny, 0, 0
+		local koniecS = tempo.TAP.zamiana + 1.5
+		while czasSceny < koniecS and t < 20 do
+			t += 1 / 60
+			if co.spoznia and t > co.spoznia and not g.odp then g.odp = odp end
+			klatki(1)
+			if tapy.faza == "tap" and tapy.zegar * co.naS > stukal + 1 then stukal += 1 palec() end
+			czasSceny = if g.dog then dogrywka(g.dog, czasSceny + 1 / 60, 1 / 60) else czasSceny + 1 / 60
+			skok = math.max(skok, czasSceny - poprz)
+			spr(czasSceny >= poprz - 1e-9, "scena się cofnęła") poprz = czasSceny
+			local d = g.dog
+			if d and d.faza ~= "czeka" and d.faza ~= "koniec" or d and d.faza == "koniec" and d.t < 0.45 then
+				rowne(pominB.Visible, false, "SKIP w czasie stukania") rowne(SK.Enabled, false, "Q i B w czasie stukania")
+			end
+		end
+		spr(skok < 0.05, "skok w czasie sceny " .. skok)
+		spr(t < 20, "scena stanęła")
+		rowne(pominB.Visible, true, "SKIP wrócił") rowne(SK.Enabled, true, "Q i B wróciły") rowne(slowa, nil, "słowa zniknęły") rowne(tapy.faza, nil, "tapy sprzątnięte")
+		tapy:stop() Interfejs.pominWolno(true)
+		return t
+	end
+	for _, szybko in { false, true } do
+		local N = if szybko then "krótki pojedynek: " else ""
+		local t = scena({ szybko = szybko, naS = 5 })
+		rowne(para.gol, true, N .. "dość stuknięć daje gola") rowne(#wyslane, 1, N .. "jedna wiadomość do serwera") rowne(wyslane[1], "tap11", N .. "tyle, ile stuknięć") rowne(zamian, 1, N .. "jedna zamiana")
+		rowne(g.odp.gol, true, N .. "wynik z serwera") spr(sila > 1000, N .. "ATTACK przebija DEFENSE: " .. sila) rowne(muzyka, true, N .. "nagranie gola")
+		print(("tap: %sokno i „POWER UP!” trwały razem z dojazdem %.1f s"):format(N, t))
+		t = scena({ szybko = szybko, naS = 3 })
+		rowne(para.gol, false, N .. "za mało stuknięć zostawia obronę") rowne(#wyslane, 0, N .. "za mało: nic nie idzie do serwera") rowne(zamian, 0, N .. "za mało: bez zamiany") spr(sila < 1000, N .. "za mało: ATTACK pod DEFENSE " .. sila) rowne(g.odp.gol, false, N .. "za mało: wynik obrony")
+		scena({ szybko = szybko, naS = 6, serwer = function() return false, "Too late" end })
+		rowne(para.gol, false, N .. "odmowa serwera zostawia obronę") rowne(sila, 900, N .. "odmowa: prawdziwa siła wraca") rowne(muzyka, false, N .. "odmowa: nagranie obrony") rowne(g.odp.gol, false, N .. "odmowa: wynik obrony")
+		t = scena({ szybko = szybko, naS = 6, serwer = function() return coroutine.yield() end })
+		rowne(para.gol, false, N .. "cisza serwera zostawia obronę") spr(t < 13, N .. "cisza serwera: scena rusza po " .. t)
+		scena({ szybko = szybko, naS = 6, tap = false })
+		rowne(#wyslane, 0, N .. "serwer bez dogrywki: zwykły strzał") rowne(g.dog, nil, N .. "serwer bez dogrywki: koniec sprawy")
+		scena({ szybko = szybko, naS = 5, spoznia = 1.5 })
+		rowne(para.gol, true, N .. "spóźniona odpowiedź na strzał: okno czeka")
+		scena({ szybko = szybko, naS = 5, proba = { gol = "tap", pet = { id = "x" } } })
+		rowne(para.gol, true, N .. "pokaz z panelu bez serwera") rowne(#wyslane, 0, N .. "pokaz nic nie wysyła") rowne(g.odp.pet.id, "x", N .. "pokaz daje zwierzaka do sceny")
+	end
+	Interfejs.ekran("lobby") klatki(5)
+end
 local nazwy = {} for _, o in PG.Crycket11.Hud:GetChildren() do table.insert(nazwy, o.Name) end
 print("części HUD:", table.concat(nazwy, " "))
 print(("koło: najmniejsze %.0f px, największe %.0f%% wysokości ekranu"):format(najmn, najw * 100))

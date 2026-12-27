@@ -11,11 +11,13 @@
 local O = {}
 local sin, cos, max, min, exp, abs, sqrt, pi = math.sin, math.cos, math.max, math.min, math.exp, math.abs, math.sqrt, math.pi
 
----------------------------------------------------------------- PARAMETRY (tu się stroi trudność; gracz bez butów biega 17, na candy wchodzi z ok. 24, na ocean 26, na wulkan 28, na kosmos 31, na lodowiec 35, na miasto i olimp 36, z najlepszymi butami 36,7)
+---------------------------------------------------------------- PARAMETRY (tu się stroi trudność; gracz bez butów biega 17, na candy wchodzi z ok. 24, na ocean 26, na wulkan 28, na kosmos 31, na lodowiec 35, na miasto i olimp 36, na widmo i smoczą 36,7 i szybciej już nie będzie)
 -- goni: szybkość pościgu; zachodzi: szybkość pozostałych; zasieg: z jakiej odległości zaczyna wślizg; wslizg: szybkość wślizgu; slizg: ile trwa (s)
 -- wyprzedza: 0 celuje w gracza tam, gdzie jest, 1 dokładnie tam, gdzie będzie; celuje: przez tyle z zapowiedzi jeszcze poprawia kierunek, potem jest on
 -- zamrożony (im bliżej 0,45, tym trudniej uciec); przerwa: spokój między wślizgami całej drużyny (s); lezy: ile leży po pudle (s)
 -- trafia: promień trafienia w piłkę lub w gracza; odstep: bliżej pozostali nie podchodzą; skret: jak szybko zmienia kierunek
+-- para: co który wślizg jest podwójny. Gdy pierwszy obrońca rusza, drugi (stoi przed graczem, najdalej o parZ od piłki) dopiero się zapowiada, tak samo długo jak zawsze;
+-- po parze cała drużyna odpoczywa parOdd sekund. Od widma szybkość butów stoi, więc trudność rośnie tym, a nie pośpiechem.
 O.PARAMETRY = {
 	trawa = { ilu = 1, goni = 12.5, zachodzi = 10, zasieg = 8.0, wslizg = 20, slizg = 0.42, wyprzedza = 0.55, celuje = 0.24, przerwa = 2.4, lezy = 1.7, trafia = 1.35, odstep = 11, skret = 4.0 },
 	pustynia = { ilu = 2, goni = 18.5, zachodzi = 15, zasieg = 10.0, wslizg = 31, slizg = 0.46, wyprzedza = 0.95, celuje = 0.33, przerwa = 1.1, lezy = 1.3, trafia = 1.6, odstep = 9.5, skret = 5.5 },
@@ -26,6 +28,8 @@ O.PARAMETRY = {
 	lodowiec = { ilu = 3, goni = 37.6, zachodzi = 34.6, zasieg = 17.2, wslizg = 66, slizg = 0.46, wyprzedza = 1.0, celuje = 0.4, przerwa = 0.36, lezy = 0.85, trafia = 1.95, odstep = 7.9, skret = 9.6 },
 	miasto = { ilu = 3, goni = 39, zachodzi = 36.2, zasieg = 17.8, wslizg = 69, slizg = 0.46, wyprzedza = 1.0, celuje = 0.4, przerwa = 0.34, lezy = 0.85, trafia = 1.96, odstep = 7.9, skret = 10 },
 	olimp = { ilu = 3, goni = 39.7, zachodzi = 37.1, zasieg = 18.2, wslizg = 71, slizg = 0.46, wyprzedza = 1.0, celuje = 0.4, przerwa = 0.32, lezy = 0.85, trafia = 2.0, odstep = 7.9, skret = 10.3 },
+	widmo = { ilu = 3, goni = 39.7, zachodzi = 37.1, zasieg = 18.2, wslizg = 71, slizg = 0.46, wyprzedza = 1.0, celuje = 0.4, przerwa = 0.32, lezy = 0.85, trafia = 2.0, odstep = 7.9, skret = 10.3, para = 3, parZ = 18, parOdd = 1.0 },
+	smocza = { ilu = 3, goni = 39.7, zachodzi = 37.1, zasieg = 18.2, wslizg = 71, slizg = 0.46, wyprzedza = 1.0, celuje = 0.4, przerwa = 0.32, lezy = 0.85, trafia = 2.0, odstep = 7.9, skret = 10.3, para = 2, parZ = 18, parOdd = 0.8 },
 }
 O.ZAPOWIEDZ = 0.45 -- tyle trwa przysiad ze znakiem
 O.WSTAJE = 0.40
@@ -53,15 +57,29 @@ function Lg:reset()
 		k.dx, k.dz = if n == 1 then 0 else SZER * ((i - 1) / (n - 1) - 0.5), if i % 2 == 1 then 12 else 20 -- miejsce patrolu
 		k.x, k.z, k.vx, k.vz, k.kat = k.dx, k.dz, 0, 0, pi -- kat jak w pętli gry: 0 patrzy na bramkę (−Z)
 		k.stan, k.od, k.sx, k.sz = "patrol", 0, 0, 1
+		k.para, k.drugi = nil, false
 	end
-	self.t, self.wolne, self.kto, self.zmiana, self.luzna = 0, 1.2, nil, 0, 0
+	self.t, self.wolne, self.kto, self.zmiana, self.luzna, self.wslizgi = 0, 1.2, nil, 0, 0, 0
 end
 local function stan(k, t, s) k.stan, k.od = s, t end
 local function dal(x, z) return sqrt(x * x + z * z) end
 function Lg:lezy(k) return self.P.lezy + (if k.nabrany then O.NABRANY else 0) end -- ile sekund leży po pudle
-function Lg:grozi() -- obrońca, który zapowiada wślizg albo już jedzie
-	for _, k in self.koty do if k.stan == "znak" or (k.stan == "wslizg" and not k.nabrany) then return k end end
-	return nil
+function Lg:grozi() -- obrońca, który zapowiada wślizg albo już jedzie; z pary najpierw ten, który jedzie
+	local w
+	for _, k in self.koty do
+		if k.stan == "wslizg" and not k.nabrany then return k elseif k.stan == "znak" then w = k end
+	end
+	return w
+end
+function Lg:drugi(k, bx, bz, vx, vz) -- kto dokłada drugi wślizg: najbliższy z zachodzących drogę, ale tylko sprzed gracza, bo znaku za plecami nie byłoby widać
+	local naj, nd = nil, self.P.parZ
+	for _, i in self.koty do
+		if i ~= k and i.stan == "zachodzi" and (i.x - bx) * vx + (i.z - bz) * vz > 0 then
+			local d = dal(bx - i.x, bz - i.z)
+			if d < nd then naj, nd = i, d end
+		end
+	end
+	return naj
 end
 -- px, pz gracz; vx, vz jego prędkość; bx, by, bz piłka; ma: gracz prowadzi piłkę; unik: w ruletce → nil | "wybita", vx, vy, vz | "wykopana" | "unik"
 function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik)
@@ -159,9 +177,20 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik)
 			cx, cz, pr = k.x + k.sx, k.z + k.sz, P.goni * 0.25 * (1 - e / O.ZAPOWIEDZ)
 			if not ma then
 				stan(k, t, "patrol")
+				k.para = nil
 			elseif e >= O.ZAPOWIEDZ then
 				stan(k, t, "wslizg")
-				k.nabrany = false
+				k.nabrany, k.drugi, k.para = false, k.para == true, nil
+				self.wslizgi += 1
+				if P.para and not k.drugi and self.wslizgi % P.para == 0 then
+					local i = self:drugi(k, bx, bz, vx, vz)
+					if i then
+						stan(i, t, "znak")
+						local d = max(0.1, dal(bx - i.x, bz - i.z))
+						i.sx, i.sz, i.para = (bx - i.x) / d, (bz - i.z) / d, true
+						kto = i
+					end
+				end
 			end
 		elseif s == "wslizg" then
 			local v = P.wslizg * (1 - 0.45 * min(1, e / P.slizg))
@@ -176,7 +205,8 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik)
 				w, k.nabrany = "unik", true
 			elseif e > P.slizg then
 				stan(k, t, "lezy")
-				self.wolne, kto = P.przerwa, nil
+				self.wolne = if k.drugi then P.parOdd else P.przerwa
+				if kto == k then kto = nil end -- w parze atakuje już ten drugi
 			end
 		elseif s == "bije" then -- dopadł luźnej piłki: zamach i wykop
 			if ma or dal(bx - k.x, bz - k.z) > 2.8 then
@@ -249,6 +279,8 @@ local FUTRO = {
 	lodowiec = { F28A2E = "4F62A6", D9601C = "32417C", ["7A3410"] = "1E2850", FFD9A6 = "F6F8FF", E88A78 = "F0A3B8", FFF6E8 = "FFFFFF", F0544A = "FF4A5E", ["3C5FD0"] = "C22C48", FFF3DC = "FFFFFF" }, -- granatowe husky w bieli i czerwieni: na jasnym lodzie widać je z daleka
 	miasto = { F28A2E = "FF62BE", D9601C = "C22A9A", ["7A3410"] = "4A1A66", FFD9A6 = "FFF0FA", E88A78 = "FF9AD8", FFF6E8 = "2A1F5C", F0544A = "FFD23C", ["3C5FD0"] = "1C1440", FFF3DC = "FFD23C" }, -- neonowy róż w granacie z żółtym: na morskiej murawie świecą, a białe futro zostaje tylko na Olimpie
 	olimp = { F28A2E = "F6EEE6", D9601C = "C2B1C0", ["7A3410"] = "4A3A66", FFD9A6 = "FFFAF2", E88A78 = "F09AA8", FFF6E8 = "7C3CC8", F0544A = "FFD866", ["3C5FD0"] = "4A2A8C", FFF3DC = "FFD866" }, -- marmurowe w fiolecie ze złotem, jak kolumny świątyni
+	widmo = { F28A2E = "C4A4F4", D9601C = "7E55C0", ["7A3410"] = "3A2060", FFD9A6 = "F8F0FF", E88A78 = "FF9AC8", FFF6E8 = "2E2148", F0544A = "FF8E22", ["3C5FD0"] = "E0661A", FFF3DC = "FFD23C" }, -- liliowe duchy w śliwkowych koszulkach i dyniowych spodenkach
+	smocza = { F28A2E = "3F3654", D9601C = "FFC648", ["7A3410"] = "1E182C", FFD9A6 = "FFF0D2", E88A78 = "F28C96", FFF6E8 = "D8303A", F0544A = "FFC648", ["3C5FD0"] = "7C1C32", FFF3DC = "FFC648" }, -- czarne koty strażnicy w czerwieni i złocie
 }
 local OPASKA, WEZEL = "2FB866", "1F8A4C"
 local function klocekDanych(siatka, ax, ay, az, bx, by, bz, barwa) -- prostopadłościan w zapisie DaneKota (tysięczne studa)

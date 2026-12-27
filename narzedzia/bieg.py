@@ -5,16 +5,16 @@ python -B narzedzia/bieg.py <folder na zrzuty> krok krok …
 
 Studio:   wgraj · graj · stop · konsola[:ile] · edit:<luau> · serwer:<luau> · luau:<luau klienta> · plik:<plik.luau klienta> · splik:<plik.luau serwera> · czekaj:<s>
 Obraz:    zrzut:<nazwa> · k:<nazwa>=x,y,z:x,y,z[:fov] (wolna kamera w układzie lobby) · g:<nazwa>=x,z,kat (kotek staje w x,z, kamera gracza patrzy kat stopni)
-Gracz:    klawisz:<One|E|Q|L…> · klik:<Ekran.Przycisk> · idz:x,y,z (przeniesienie) · bieg:x,y,z (samo „bieg:” zatrzymuje) · zpilka:<0-1> (czeka na piłkę i ustawia ładunek)
+Gracz:    klawisz:<One|E|Q|L…> · klik:<Ekran.Przycisk> · stukaj:<ile>[:przerwa ms] (mysz i spacja naraz, razem ok. 6 na sekundę) · idz:x,y,z (przeniesienie) · bieg:x,y,z (samo „bieg:” zatrzymuje) · zpilka:<0-1> (czeka na piłkę i ustawia ładunek)
 Gra:      proba:<pola> (akcja „proba” na serwerze, np. monety = 1e6) · pokaz:<strzał>|<obrona>|<gol|obrona> (scena jak z panelu admina) · pokaz:kapsula|<zwierzak>|<wariant>|<wielkość> · pokaz:notatnik|<skill> · tryb · czekajna:<tryb> · scena:<sekunda> · gotowa:<skill>
 Pomiar:   fps[:s] · klatki … klatki:koniec (czas klatek w scenie) · pam · licz[:skąd:dokąd]
 
 Gdy w oknie gra człowiek, okno.py kończy się kodem 4, a „stop” niczego nie zatrzymuje, jeśli ktoś w tym czasie nacisnął klawisz albo przycisk myszy."""
-import sys, os, time
+import sys, os, threading, time
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [TU, os.path.join(os.path.dirname(TU), "tools")]
 import okno, studio_mcp as SM
-LOB = """local w=workspace local LF=w:FindFirstChild('Lobby') local LC
+LOB = """local w=workspace local LF=w:FindFirstChild('Lobby') or Instance.new('Folder') local LC
 for _,p in LF:GetChildren() do if p.Name=='ziemia' or p.Name=='drogi' or p.Name:match('^ziemia[%d_ ]*$') then LC=p.CFrame break end end
 if not LC then for _,p in LF:GetChildren() do if p.Name:find('ziemia') then LC=p.CFrame break end end end
 if not LC then local M=game:GetService('ReplicatedStorage'):FindFirstChild('LobbyDane',true) LC=M and require(M).CF end -- plac z kafli: miejsce z danych, dobre do pierwszego skilla poza łąką
@@ -50,7 +50,7 @@ with SM.StudioMCP(timeout=90) as s:
         t0 = time.time()
         if r not in ("scena", "zrzut"): pomin = False
         if pomin: continue  # scena już się skończyła, więc jej dalsze zdjęcia nie mają sensu
-        if o.tryb == "Play" and r in ("k", "g", "klawisz", "klik", "zpilka", "idz", "bieg", "pokaz", "proba") and moje >= 0 and czlowiek(o): break
+        if o.tryb == "Play" and r in ("k", "g", "klawisz", "klik", "stukaj", "zpilka", "idz", "bieg", "pokaz", "proba") and moje >= 0 and czlowiek(o): break
         if r == "luau": print(o.luau(w)[:1800])
         elif r == "plik": print(o.luau(open(w, encoding="utf-8").read())[:1800])
         elif r == "splik": print(o.luau(open(w, encoding="utf-8").read(), "Server")[:1800])
@@ -67,6 +67,20 @@ with SM.StudioMCP(timeout=90) as s:
             o.luau("workspace:SetAttribute('Moje',(workspace:GetAttribute('Moje') or 0)+1) return 1")  # kliknięcie też liczy się jako naciśnięcie
             xy = o.luau("local pg=game.Players.LocalPlayer.PlayerGui local x=pg.Crycket11 for n in ('%s'):gmatch('[^.]+') do x=x:FindFirstChild(n) end local c=x.AbsolutePosition+x.AbsoluteSize/2-pg.Przejscie.AbsolutePosition-Vector2.new(0,58) return math.floor(c.X)..' '..math.floor(c.Y)" % w).split()
             print(w, xy, o.s.call("user_mouse_input", dict(actions=[dict(action="moveTo", x=int(xy[0]), y=int(xy[1])), dict(action="wait", wait_time_ms=60), dict(action="mouseButtonClick", mouse_button="left")], datamodel_type="Client", studio_id=o.id))["text"][:160])
+        elif r == "stukaj":  # seria kliknięć w środek ekranu jednym wywołaniem (TAP TAP TAP!!!)
+            ile, _, co = w.partition(":")
+            moje += int(ile)
+            o.luau("workspace:SetAttribute('Moje',(workspace:GetAttribute('Moje') or 0)+%d) return 1" % int(ile))
+            xy = o.luau("local v=workspace.CurrentCamera.ViewportSize return math.floor(v.X*0.5)..' '..math.floor(v.Y*0.62)").split()
+            def seria(akcje, czym):  # mysz i spacja naraz, w osobnych połączeniach: jedno narzędzie klika najwyżej 3 razy na sekundę, a człowiek 6–8
+                with SM.StudioMCP(timeout=30) as s2: s2.call(czym, dict(actions=akcje, datamodel_type="Client", studio_id=o.id))
+            pr = [dict(action="wait", wait_time_ms=int(co))] if co else []
+            mysz = [dict(action="moveTo", x=int(xy[0]), y=int(xy[1]))] + ([dict(action="mouseButtonDown", mouse_button="left"), dict(action="mouseButtonUp", mouse_button="left")] + pr) * ((int(ile) + 1) // 2)
+            spacja = ([dict(action="keyDown", key_code="Space"), dict(action="keyUp", key_code="Space")] + pr) * (int(ile) // 2)
+            w2 = [threading.Thread(target=seria, args=q) for q in ((mysz, "user_mouse_input"), (spacja, "user_keyboard_input"))]
+            for q in w2: q.start()
+            for q in w2: q.join()
+            print("stuknięć", ile)
         elif r == "scena":
             w = czekajna(o, "local w=workspace return w:GetAttribute('Tryb')=='scena' and (w:GetAttribute('CzasSceny') or 0)>=%s" % w, 12)
             pomin = w.startswith("NIE")

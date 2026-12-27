@@ -38,31 +38,10 @@ local RP, B0, T, F, PK, HIT, BRAMA = U.RP, U.B0, U.T, U.F, U.PK, U.HIT, U.BRAMA
 local BZ, BX = BRAMA.ZVector, BRAMA.XVector
 local PCHNIECIA = { Czas.BOJ + 0.55, Czas.BOJ + 1.52, Czas.BOJ + 2.45 }
 
----------------------------------------------------------------- tor piłki: policzony na boisku (tor), do układu sceny wraca przez doSceny() (te same liczby 0,16 i 0,86 co w Klocki.luau)
+---------------------------------------------------------------- tor piłki: policzony na boisku (tor), do układu sceny wraca przez doSceny() (Klocki.luau)
 local mA, mD = CFrame.identity, (PK - B0):Dot(F)
-local function przeloz(p)
-	local x = max(0, min(1, ((p - B0):Dot(F) / mD - 0.16) / 0.70))
-	return (mA * p):Lerp(p, x * x * (3 - 2 * x))
-end
-local function doSceny(q)
-	local p, bl = q, przeloz(q) - q
-	if bl.Magnitude < 1e-3 then return q end
-	local naj, np = bl.Magnitude, p
-	for _, start in { q, mA:Inverse() * q, q:Lerp(mA:Inverse() * q, 0.5) } do -- Newton w poziomie; wysokość się nie zmienia
-		p = start
-		for _ = 1, 10 do
-			local e = przeloz(p) - q
-			if e.Magnitude < naj then naj, np = e.Magnitude, p end
-			if naj < 1e-3 then return np end
-			local a, b = (przeloz(p + V3(0.01, 0, 0)) - q - e) * 100, (przeloz(p + V3(0, 0, 0.01)) - q - e) * 100
-			local w = a.X * b.Z - b.X * a.Z
-			if abs(w) < 0.05 then break end
-			local r = V3((e.X * b.Z - b.X * e.Z) / w, 0, (a.X * e.Z - e.X * a.Z) / w)
-			p -= if r.Magnitude > 12 then r.Unit * 12 else r
-		end
-	end
-	return np
-end
+local PRZ = { A = mA, B = B0, F = F, D = mD }
+local function doSceny(q) return L.doSceny(q, PRZ) end
 -- START: piłka przed dotknięciem (na ziemi), KIER: kierunek lotu, BOK: w prawo od lotu (tu stoi kamera), DROGA: ile studów do obrony. Wszystko na boisku.
 local START, KIER, BOK, DROGA = B0 * POZIOM, F, U.R, mD
 local drogi
@@ -190,6 +169,7 @@ end
 ustawMiejsce(B0, F)
 function M.miejsce(G, k) -- woła init.luau, gdy strzał dostaje miejsce na boisku
 	mA = CF(G) * CFrame.lookAlong(ZERO, k) * CFrame.lookAlong(ZERO, F):Inverse() * CF(-U.O)
+	PRZ.A = mA
 	ustawMiejsce(mA * B0, k)
 end
 

@@ -1645,6 +1645,36 @@
    "prompt": "Two sounds, one after another, with two seconds of complete silence between them. First: one proud loud horse whinny, a real strong stallion, bright and clear, about 1.4 seconds. Second: one deep growling roar of a huge furry snow beast like an angry bear, low, breathy and playful, about 1.4 seconds. Real animal recordings, close microphone, clean, no speech, no human voice, no words, no background music, no background noise.",
    "bez": "",
    "zlecenie_higgsfield": "6f070b47-31c3-4da9-b763-b1d1d6560d4a"
+  },
+  {
+   "id": "glos_strzelca_runda7",
+   "strzal": "runda 7",
+   "opis": "głos strzelca: Joker's Trick, Mirror Maze, Royal Checkmate, High Noon, Phantom Parade, Twin Dragons, Infinite Dream, Final Chapter; wzór głosu: glos_strzelca_jp4",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "@Audio 1 と同じ声、同じ話し方で。日本人の若い声優。少年のような明るく元気な声で、スポーツアニメの主人公が必殺技の名前を叫ぶ。英語の名前を、日本語訛りの英語で、短く勢いよく叫ぶ。間に二秒の完全な静寂を入れて、次の八つだけを叫ぶ。「Jookaazu Torikku!」「Miraa Meizu!」「Roiyaru Chekkumeito!」「Hai Nuun!」「Fantomu Pareedo!」「Tsuin Doragonzu!」「Infinitto Doriimu!」「Fainaru Chaputaa!」ほかの言葉は言わない。はっきりした発音、近いマイク、スタジオ録音、音楽なし、効果音なし、残響なし、雑音なし。",
+   "bez": "",
+   "zlecenie_higgsfield": "1f1ac75f-f53a-46c6-a6bd-46e545c9ef85"
+  },
+  {
+   "id": "glos_bramkarza_runda7",
+   "strzal": "runda 7",
+   "opis": "głos bramkarza: Pumpkin Reaper, Temple Bellkeeper, każda dwa razy; wzór głosu: glos_bramkarza_jp6",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "@Audio 1 と同じ声、同じ話し方で。低くて温かく力強い声の日本人男性声優が、必殺技の名前を日本語訛りの英語で短く勢いよく叫ぶ。間に二秒の完全な静寂を入れて、次の四つだけを叫ぶ。「Panpukin Riipaa!」「Panpukin... Riipaa!」「Tenpuru Berukiipaa!」「Tenpuru... Berukiipaa!」ほかの言葉は言わない。近いマイク、音楽なし、効果音なし、残響なし、雑音なし。",
+   "bez": "",
+   "zlecenie_higgsfield": "a9f62ddb-32dd-4343-a14a-2d8cfde0b815"
+  },
+  {
+   "id": "stwory_piec",
+   "strzal": "runda 7",
+   "opis": "po kolei: chichot jokera, chichot duszków, śmiech dyniowego olbrzyma, ziewnięcie olbrzyma, ryk ognistego smoka",
+   "model": "seed_audio",
+   "dlugosc_zamowiona_s": null,
+   "prompt": "Five cartoon sounds, two seconds of silence between them: a cheeky jester giggles hee-hee-hee; a crowd of tiny ghosts giggles; a huge pumpkin monster laughs ho-ho-ho, deep and jolly; a giant yawns, slow and very deep; a fiery dragon roars, hoarse and high. Clean, close, no words, no music, no noise.",
+   "bez": "",
+   "zlecenie_higgsfield": "dfb5b20c-f498-43f8-8d65-b25469fe021b"
   }
  ]
 }

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Dziewięć notatników z małych kostek (styl MIX), wzór: arkusze mix2_ikony, drugi wiersz (notes1–notes3), mix12_rzeczy (notes4–notes6) i mix19_rzeczy (notes7–notes9). Kolejność jak w Katalog.NOTATNIKI.
+"""Jedenaście notatników z małych kostek (styl MIX), wzór: arkusze mix2_ikony, drugi wiersz (notes1–notes3), mix12_rzeczy (notes4–notes6), mix19_rzeczy (notes7–notes9) i mix27_rzeczy (notes10, notes11). Kolejność jak w Katalog.NOTATNIKI.
 
 python -B modele/kostki_notatniki.py [notes1 …]   → zrodla/wspolne/Modele/Notatniki/<id>.luau
 Podgląd: podglad_modeli.py <plik.jpg> notatniki (zamknięte), podglad_notatnik.py (otwieranie).
@@ -10,6 +10,7 @@ Kostka to 1/14 szerokości kartki, więc na kawałek przypadają dwie, a pismo i
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from woksele import *  # noqa: E402,F403
+from kostki_buty import scal  # noqa: E402
 
 KSZER, KILE = 1.44, 7  # luźna kartka: szerokość i liczba kawałków (te same liczby w Rzeczy.luau)
 K = KSZER / 14
@@ -274,7 +275,90 @@ def notes9():  # marmur w złocie, wieniec z szafirem
     return m.rzezba(-2, -1, ["z........z", "zz......zz", ".zz....zz.", "zz..zz..zz", ".zzzjczzz.", "..zzcdzz..", "....zz...."], k, -4, -2)
 
 
-WSZYSTKIE = {"notes1": notes1, "notes2": notes2, "notes3": notes3, "notes4": notes4, "notes5": notes5, "notes6": notes6, "notes7": notes7, "notes8": notes8, "notes9": notes9}
+OBERZYNA = rampa("a488d8 8464bc 644898 4c3478 38265c 261a42")
+LILIA = rampa("ffffff ece6fa ccc4e4 a69cc6 7e749e 5a5278")
+KREM = rampa("fffdf4 fff2da f6e2c0 d8bc94 ac9072 806850")
+SLUZ = rampa("f0ff9c d0f83c a8e020 80b81c 5c8820 40601c")
+SZKARLAT = rampa("f0647c d43c5c b82848 941a3c 701238 4c0c2c")
+JADEIT = rampa("80f0bc 4cdca0 28bc86 189870 107458 0c5046")
+CHWOST = rampa("ff9470 ff6448 f43c30 d02830 9c1c30 6c1428")
+
+
+class NotatnikH(NotatnikG):
+    """notes10 i notes11"""
+    def czworokaty(self, k):
+        return scal(Woksele.czworokaty(self, k), self.pola[k]) + self.wlasne.get(k, [])
+
+    def spod(self, barwa):
+        """pod kartkami jedna barwa: tego i tak nie widać"""
+        for k, zn in (("Lewa", 1), ("Prawa", -1)):
+            for p in self.pola[k]:
+                self.sciany[k][p, (0, 0, zn)] = barwa
+        return self
+
+    def pajeczyna(self, barwa):
+        """sieć w dolnym rogu przy grzbiecie, z pikseli o połowę mniejszych niż kostka"""
+        promienie = [(0, 15), (7, 13), (13, 7), (15, 0)]
+        linie = [((0, 0), p) for p in promienie] + [((a * q, b * q), (c * q, d * q)) for (a, b), (c, d) in zip(promienie, promienie[1:]) for q in (.5, .85)]
+        piksele = set()
+        for (a, b), (c, d) in linie:
+            n = int(max(abs(c - a), abs(d - b))) + 1
+            piksele |= {(-int(round(a + (c - a) * i / n)) - 1, int(round(b + (d - b) * i / n))) for i in range(n + 1)}
+        d = (0, 0, -1)
+        for rogi, _, kol in scal([([(x, y + 1, 0), (x + 1, y + 1, 0), (x + 1, y, 0), (x, y, 0)], d, barwa) for x, y in piksele]):
+            self.wlasne["Lewa"].append(([(x / 2 - 1, y / 2 - 9.5, -2 - 10 * NAD) for x, y, _ in rogi], d, kol))
+        return self
+
+
+SZEW = ["..s.s", "...s.", "s.s.s", ".s...", "s.s.."]
+
+
+def notes10():  # szwy, szlam spod okucia, pajęczyna i kocie oko w zapince
+    m = NotatnikH(OBERZYNA, "FBF6E6", "D9CCF2", "6A4E9C", "6FA81A").kolka((ZLOTO2, 1.4)).narozniki((LILIA, 1.6)).wypustki((LILIA, 2), -4, -7)
+    for k in ("Lewa", "Prawa"):  # jaśniejszy brzeg okładek
+        m.maluj(k, (OBERZYNA, 1), lambda x, y, z: abs(z) < 2 and -15 < x < 0 and (abs(y) > 9 or x < -14 or x > -1))
+    k = {"w": (KREM, 1), "s": (KREM, 1.6), "n": (LILIA, 1.4), "z": (SLUZ, 1), "c": (SLUZ, 2.4), "v": (OBERZYNA, 1), "V": (OBERZYNA, 0), "k": "181226", "o": (KREM, 1)}
+    m.gladkie |= {ton((LILIA, 1.6))} | {ton((SLUZ, 1), q) for q in (-1, 0, 1)} | {"181226"}
+    m.rysunek(["...." + w for w in SZEW], k, 6, "Prawa", True).pajeczyna(ton((LILIA, 1.6)))
+    m.rzezba(-2, 9, SZEW, k, -3, -2).rysunek(["........" + w for w in SZEW], k, -4)
+    m.rzezba(-8, 10, ["zzz....", "zzzz...", "z.zzz..", "c.zzzzz", "..z.zzz", "..c.z.z", "....z.z", "....c.c"], k, -3, -2)
+    m.narozniki((LILIA, 1.6), -4)
+    m.rzezba(-2, 5, LAPA, k, -4, -2)
+    return m.rzezba(-10, 2, ["..VVVV.", ".vzkzvv", "vzzkzzv", ".vzkzvv", "..vvvv."], k, -3, -2).spod((OBERZYNA, 2))
+
+
+def notes11():  # smocze łuski, obłok, złoty węzeł z chwostem
+    m = NotatnikH(SZKARLAT, "FFF9E6", "FFD868", "A8543C", "1C9C70").kolka((ZLOTO2, 1.4)).wypustki(ZLOTO2, -4, -7)
+    for k in ("Lewa", "Prawa"):
+        m.maluj(k, (SZKARLAT, 1), lambda x, y, z: abs(z) < 2 and -15 < x < 0 and (abs(y) > 9 or x > -1))
+        m.maluj(k, (ZLOTO2, 2), lambda x, y, z: abs(z) < 2 and x < -14)
+    k = {"o": (KREM, 1), "w": (KREM, 1), "d": (KREM, 3.8), "g": (ZLOTO2, 1.4), "G": (ZLOTO2, 3.4), "r": (CHWOST, 1.4), "R": (CHWOST, 3)}
+
+    def luski(kosc, x0, x1, y0, y1, gdzie, z0, z1):  # rzędy łusek, co druga jaśniejsza, z cieniem pod zaokrągleniem
+        for x in range(x0, x1):
+            for y in range(y0, y1):
+                if gdzie(-x - 1, y):
+                    u = x + 40 + (2 if (y + 20) // 2 % 2 else 0)
+                    b = (JADEIT, 3.8) if y % 2 == 0 and u % 4 in (0, 3) else (JADEIT, .6 if u // 4 % 2 else 1.8)
+                    m.pudlo(kosc, b, x, x + 1, y, y + 1, z0, z1)
+                    for z in range(z0, z1):
+                        for d in KIER[:4]:
+                            m.sciany[kosc][(x, y, z), d] = b
+    gora = lambda c, y: c + (9 - y) * 1.2 < 12 and c > 1  # noqa: E731
+    dol = lambda c, y: c - 6 > (y + 10) * .9  # noqa: E731
+    luski("Lewa", -11, 0, 4, 10, gora, -3, -2)
+    luski("Lewa", -15, 0, -10, -3, dol, -2, -1)
+    luski("Prawa", -15, 0, -10, 0, lambda c, y: c > 4 + (y + 10) * .9, 1, 2)
+    m.rzezba(-8, 10, ["gggggggg", "gggGGGGg", "..gGggGg", "..gGgGGg", "..gggggg", ".....ggg"], k, -4, -2)
+    m.rzezba(-8, 10, ["gggggggg", "gggGGGGg", "..gGggGg", "..gGgGGg", "..gggggg", ".....ggg"], k, 1, 2, "Prawa")
+    m.rzezba(-1, -4, ["..wwwww...", ".wwdddww..", ".wdwwwdw..", ".wdwddwwww", "wwwdwwwwwg", "ggggggggg."], k, -4, -2)
+    m.rzezba(-2, 5, LAPA, k, -4, -2)
+    m.pudlo("Lewa", (SZKARLAT, 1), -16, -15, -2, 2, -2, 2)  # zapinka
+    m.rzezba(-10, 3, ["..ggg..", ".gg.gg.", "gg.g.gg", "g.gGg.g", "gg.g.gg", ".gg.gg.", "..ggg.."], k, -3, -2)
+    return m.rzezba(-11, -4, [".ggg.", ".ggg.", ".rRr.", ".rRr.", "rRrRr", "rRrRr", "rRrRr"], k, -3, -2).spod((SZKARLAT, 2))
+
+
+WSZYSTKIE = {"notes1": notes1, "notes2": notes2, "notes3": notes3, "notes4": notes4, "notes5": notes5, "notes6": notes6, "notes7": notes7, "notes8": notes8, "notes9": notes9, "notes10": notes10, "notes11": notes11}
 if __name__ == "__main__":
     for n in sys.argv[1:] or WSZYSTKIE:
         m = WSZYSTKIE[n]()

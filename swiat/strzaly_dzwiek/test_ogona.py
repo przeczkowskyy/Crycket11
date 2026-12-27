@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 """Czy w pojedynku słychać kawałek cudzego nagrania? Bez Studio.
 
-    python -B swiat/strzaly_dzwiek/test_ogona.py [Dzwiek.luau]
+    python -B swiat/strzaly_dzwiek/test_ogona.py [Dzwiek.luau] [4] [3] [2] [1]     # liczby: ile najstarszych nagrań jest wczytanych (domyślnie po kolei wszystkie cztery przypadki)
 
-Wszystkie tory leżą w trzech plikach, 0,4 s jeden za drugim. Test gra każdą parę strzał + obrona prawdziwym Dzwiek.luau na udawanych odtwarzaczach
-(60 klatek na sekundę, udawany zegar) i co klatkę patrzy, które miejsce pliku słychać. Słychać wolno tylko tory tej pary i trybuny.
+Wszystkie tory leżą w czterech plikach, 0,4 s jeden za drugim. Test gra każdą parę strzał + obrona prawdziwym Dzwiek.luau na udawanych odtwarzaczach
+(60 klatek na sekundę, udawany zegar) i co klatkę patrzy, które miejsce pliku słychać. Słychać wolno tylko tory tej pary (a gdy ich nagrania nie ma, podobny skill z ZAMIAST) i trybuny.
 Paweł 25.12.2026: przy Cardboard Titan było słychać okrzyk „Zero Hour”, bo tor Inkborn Dragon po swoim końcu grał dalej.
-Potem to samo bez trzeciego nagrania i bez obu nowszych (tak jest w grze, dopóki nie są wgrane): nie może grać nic z nich ani nic paść.
-Na koniec krótkie dźwięki: każda nazwa z kapsuły, notatnika i trybun coś gra; otwarcie kapsuły brzmi tak samo dla każdej klasy; pętle trybun grają bez dziur; mrok je ucisza.
+Potem to samo bez czwartego, bez dwóch i bez trzech nowszych nagrań (tak jest w grze, dopóki nie są wgrane): nie może grać nic z nich ani nic paść.
+Na koniec krótkie dźwięki: każda nazwa z kapsuły, notatnika, TAP, trybun i popisów w zagrodzie coś gra (popisy cudzej zagrody ledwo słychać); otwarcie kapsuły brzmi tak samo dla każdej klasy; pętle trybun grają bez dziur; mrok je ucisza;
+„cisza” w notatniku gasi wszystko tuż przed wybuchem, także w scenie najlepszego skilla. Chwile z NotatnikOtwarcia i NotatnikNajlepsze, które jeszcze nic nie grają, są tylko wypisane.
 """
 import os
 import pathlib
@@ -18,7 +19,7 @@ import tempfile
 
 TU = pathlib.Path(__file__).resolve().parent
 ZR = TU.parents[1] / "zrodla"
-DRUGIE, TRZECIE = "rbxassetid://drugie", "rbxassetid://trzecie"  # udawane numery nowszych nagrań
+DRUGIE, TRZECIE, CZWARTE = "rbxassetid://drugie", "rbxassetid://trzecie", "rbxassetid://czwarte"  # udawane numery nowszych nagrań
 ATAKI, OBRONY = (sorted(p.parent.name for p in (ZR / "pojedynek" / r).glob("*/" + s)) for r, s in (("Ataki", "StylAtaku.luau"), ("Obrony", "StylObrony.luau")))
 sys.path[:0] = [str(TU), str(TU.parents[1] / "narzedzia")]
 from gdzie_luau import luau  # noqa: E402
@@ -69,6 +70,9 @@ local USLUGI = {
 	end },
 }
 local game = { GetService = function(_, n) return USLUGI[n] end }
+local PUNKT = { __sub = function(a, b) return { Magnitude = math.abs(a.x - b.x) } end }
+local function punkt(x) return setmetatable({ x = x }, PUNKT) end -- miejsce w świecie: tylko odległość od kamery
+local workspace = { CurrentCamera = { CFrame = { Position = punkt(0) } } }
 local function klatka(dt)
 	ZEGAR += dt
 	for x, r in ruchy do
@@ -84,20 +88,23 @@ end
 """
 GLOWNA = """
 local pary, zle = 0, 0
+local function JEST(n) return D.TORY[n] or MA2 and D.TORY2[n] or MA3 and D.TORY3[n] or MA4 and D.TORY4[n] end
 for _, a in ATAKI do for _, o in OBRONY do for _, gol in { false, true } do
 	local T = TEMPO(CZAS(gol, a[2], o[2]))
-	if T.SZYBKO then continue end
+	if T.SZYBKO or (not MA4 and JEST(a[1] .. "_Gol") and JEST(o[1] .. "_Gol")) then continue end -- z niepełnym kompletem tylko pary, którym czegoś brakuje
 	pary += 1
 	local wynik = if gol then "_Gol" else "_Obrona"
-	local wolno = { [a[1] .. wynik] = true, [o[1] .. wynik] = true, miau = true, miau_br = true }
+	local wolno = { miau = true, miau_br = true }
+	for _, n in { a[1], o[1] } do wolno[(if JEST(n .. wynik) then n else D.ZAMIAST[n] or n) .. wynik] = true end
 	local obce, slyszane = {}, {}
 	local function sluchaj(g)
 		for _, x in GRACZE do
-			local tory = if x.Asset == NAGR then D.TORY elseif x.Asset == NAGR2 then D.TORY2 elseif x.Asset == NAGR3 then D.TORY3 else nil
+			local tory = if x.Asset == NAGR then D.TORY elseif x.Asset == NAGR2 then D.TORY2 elseif x.Asset == NAGR3 then D.TORY3 elseif x.Asset == NAGR4 then D.TORY4 else nil
 			if not tory or not x.IsPlaying or x.Volume < 0.02 then continue end
 			for n, t in tory do
 				if x.TimePosition > t[1] + 0.02 and x.TimePosition < t[1] + t[2] then
 					slyszane[n] = true
+					if MA4 and D.TORY4[n] and x.Asset ~= NAGR4 then obce[n .. " (stara wersja)"] = g end
 					if not wolno[n] and n:sub(1, 8) ~= "trybuny_" then obce[n] = obce[n] or g end
 				end
 			end
@@ -118,7 +125,7 @@ for _, a in ATAKI do for _, o in OBRONY do for _, gol in { false, true } do
 	D.doping(nil)
 	D.cisza()
 	for _ = 1, 60 do klatka(1 / 60) g += 1 / 60 sluchaj(g) end
-	for n in wolno do if n:sub(1, 4) ~= "miau" and (D.TORY[n] or MA2 and D.TORY2[n] or MA3 and D.TORY3[n]) and not slyszane[n] then zle += 1 print("ŹLE", a[1], o[1], wynik, "nie słychać toru " .. n) end end
+	for n in wolno do if n:sub(1, 4) ~= "miau" and JEST(n) and not slyszane[n] then zle += 1 print("ŹLE", a[1], o[1], wynik, "nie słychać toru " .. n) end end
 	if MA2 ~= (slyszane.trybuny_tlo == true) or MA2 ~= (slyszane[if gol then "trybuny_gol" else "trybuny_jek"] == true) then zle += 1 print("ŹLE", a[1], o[1], wynik, "trybuny") end
 	for n, kiedy in obce do zle += 1 print("ŹLE", a[1], o[1], wynik, string.format("w %.2f s słychać cudzy tor %s", kiedy, n)) end
 end end end
@@ -126,17 +133,92 @@ for _ = 1, 120 do klatka(1 / 60) end
 
 -- krótkie dźwięki: każda nazwa coś gra, dla każdej klasy
 local log = {}
-ZAPIS = function(co, x, od, poz, szyb, sila, numer) if co == "G" then table.insert(log, string.format("%s %.3f %.3f %.3f %.3f", tostring(numer), od - ZEGAR, poz, szyb, sila)) end end
+local skad, przeciek = {}, {} -- odtwarzacz → skąd ruszył; krótki dźwięk, który dobiegł do następnego w pliku
+local TABELE = { [NAGR2] = D.TORY2, [NAGR3] = D.TORY3, [NAGR4] = D.TORY4 }
+ZAPIS = function(co, x, od, poz, szyb, sila, numer)
+	if co ~= "G" then return end
+	skad[x] = poz
+	table.insert(log, string.format("%s %.3f %.3f %.3f %.3f", tostring(numer), od - ZEGAR, poz, szyb, sila))
+end
+local function krok(...)
+	klatka(1 / 60)
+	for x, p in skad do
+		local g = x.TimePosition
+		for n, t in if x.IsPlaying and x.Volume > 0.06 and TABELE[x.Asset] then TABELE[x.Asset] else {} do
+			if t[1] > p + 0.01 and g > t[1] and g < t[1] + t[2] then przeciek[n] = table.concat({ ... }, " ") end
+		end
+	end
+end
 local function slad(f, ...)
 	table.clear(log)
 	f(...)
+	for _ = 1, 3 do krok(...) end -- jeden dźwięk rusza chwilę później niż zdarzenie
 	local s = table.concat(log, "; ")
-	for _ = 1, 270 do klatka(1 / 60) end -- wszystko wybrzmiewa i odtwarzacze się zwalniają
+	for _ = 1, 270 do krok(...) end -- wszystko wybrzmiewa i odtwarzacze się zwalniają
 	return s
 end
 local function sprawdz(tak, opis) if not tak then zle += 1 print("ŹLE", opis) end end
 for _, q in NAZWY do
 	for k = 1, 8 do sprawdz(#slad(D[q[1]], q[2], if q[2] == "popis" then q[3] else k, 1) > 0 or q[2] == "zarowki" or (q[1] == "notatnik" and q[2] == "cisza") or (q[2] == "awans" and k == 1), q[1] .. " " .. q[2] .. " " .. (q[3] or k) .. ": nic nie gra") end
+end
+local cicho = {}
+for _, n in PRZYSZLE do if n ~= "zamiera" and #slad(D.notatnik, n, 1, 1) == 0 then table.insert(cicho, n) end end
+for i = 1, 6 do slad(D.notatnik, "zapadka", 1, i) end
+for u = 0, 1, 0.25 do slad(D.tap, "stuk", u) end
+-- krótkie dźwięki czwartego nagrania: grają z niego, a gdy go nie ma, zapas
+for n in D.TORY4 do
+	local co, gest = n:match("^(%l+)_([%w_]+)$")
+	local s = if co == "nb" or co == "o" then slad(D.notatnik, if gest == "niuch" then "wacha" else gest, 8, 1) elseif co == "tap" then slad(D.tap, gest, 0.5) elseif co == "g" or co == "a" then slad(D.kapsula, "popis", gest) elseif co == "naj" then slad(D.notatnik, n, 8, 1) else nil
+	if s then sprawdz((s:find(NAGR4, 1, true) ~= nil) == MA4 and #s > 0, n .. ": " .. (if MA4 then "nie gra z czwartego nagrania" else "zapas milczy albo woła czwarte nagranie")) end
+end
+-- nagrania, które mają w sobie wszystkie powtórki gestu (szybki witrażu, disco pod krokiem): druga powtórka nic nie dokłada, a „stoi” ucina muzykę
+for _, n in { "szybka", "slizg" } do
+	table.clear(log)
+	D.kapsula("popis", n)
+	krok(n)
+	local ile = #log
+	table.clear(log)
+	D.kapsula("popis", n)
+	sprawdz(ile > 0 and (#log == 0) == MA4, n .. ": przy powtórce gra " .. #log)
+	D.kapsula("popis", "stoi")
+	for _ = 1, 6 do krok(n) end
+	for _, x in GRACZE do sprawdz(x.Asset ~= NAGR4 or not x.IsPlaying or x.Volume < 0.03, n .. ": „stoi” nie ucina muzyki") end
+	for _ = 1, 270 do krok(n) end
+end
+-- popisy sekretnych zwierzaków w zagrodzie: każda chwila z Sekrety.luau coś gra, przy cudzej zagrodzie ledwo ją słychać, a z daleka i w scenie strzału wcale
+for _, q in SEKRETY do
+	local function sila(d)
+		local w = 0
+		for x in (slad(D.sekretny, q[1], q[2], { Position = punkt(d) }) .. ";"):gmatch("([%d%.]+);") do w = math.max(w, tonumber(x)) end
+		return w
+	end
+	local blisko, obok, daleko = sila(16), sila(46), sila(70)
+	sprawdz(blisko > 0 and obok < 0.2 * blisko and daleko == 0, string.format("zagroda %s %s: blisko %.2f, obok %.2f, daleko %.2f", q[1], q[2], blisko, obok, daleko))
+end
+D.przygotuj(ATAKI[1][1], OBRONY[1][1], true, TEMPO(CZAS(true, ATAKI[1][2], OBRONY[1][2])), 0.7)
+table.clear(log)
+D.sekretny(SEKRETY[1][1], SEKRETY[1][2], { Position = punkt(10) })
+sprawdz(#log == 0, "zagroda gra w scenie strzału")
+D.cisza()
+for _ = 1, 270 do klatka(1 / 60) end
+-- „cisza” w notatniku: { klasa, ile po barwie przychodzi, kiedy potem jest wybuch }; tuż przed nim nic nie może grać, a 0,2 s wcześniej jeszcze coś słychać
+for _, c in { { 1, 0.08, 0.18 }, { 3, 0.08, 0.28 }, { 5, 0.08, 0.42 }, { 6, 0.08, 0.66 }, { 7, 0.08, 0.72 }, { 5, 1.60, 0.40 }, { 6, 2.80, 0.40 }, { 7, 1.90, 0.40 } } do
+	local function glosno() local w = 0 for _, x in GRACZE do if x.IsPlaying and (x.Asset == NAGR2 or x.Asset == NAGR3 or x.Asset == NAGR4) then w = math.max(w, x.Volume) end end return w end
+	D.notatnik("staje", c[1])
+	local t = 0
+	while t < c[2] - 1e-6 do klatka(1 / 120) t += 1 / 120 end
+	if MA3 then D.notatnik("wstecz", 8, 1) end -- długi dźwięk, który trzeba ściszyć
+	D.notatnik("cisza", c[1])
+	local przed, tuz, u = 0, 0, 0
+	while u < c[3] - 0.012 do
+		klatka(1 / 120)
+		u += 1 / 120
+		if u < c[3] - 0.19 then przed = glosno() end
+		tuz = glosno()
+	end
+	sprawdz(tuz < 0.03, string.format("cisza klasy %d, %.2f s po barwie: tuż przed wybuchem gra %.2f", c[1], c[2], tuz))
+	sprawdz(not MA3 or c[3] < 0.3 or przed > 0.2, string.format("cisza klasy %d, %.2f s po barwie: za wcześnie", c[1], c[2]))
+	for _ = 1, 400 do klatka(1 / 60) end
 end
 -- do lądowania zwierzaka tylko awans i mrok wolno zależeć od klasy
 for _, co in { "cisza", "otwarcie", "ladowanie", "rzut" } do
@@ -174,7 +256,9 @@ if MA2 then
 	for _ = 1, 120 do klatka(1 / 60) end
 	sprawdz(pietro("trybuny_tlo") + pietro("trybuny_doping") == 0, "trybuny nie milkną, gdy nikt ich nie woła")
 end
-print(string.format("%s: par %d, nazw krótkich %d, błędów %d", if MA3 then "trzy nagrania" elseif MA2 then "bez trzeciego nagrania" else "samo pierwsze nagranie", pary, #NAZWY, zle))
+for n, po in przeciek do sprawdz(false, "po „" .. po .. "” słychać następny kawałek pliku: " .. n) end
+print(string.format("%s: par %d, nazw krótkich %d, błędów %d", if MA4 then "cztery nagrania" elseif MA3 then "bez czwartego nagrania" elseif MA2 then "dwa pierwsze nagrania" else "samo pierwsze nagranie", pary, #NAZWY, zle))
+if MA4 and #cicho > 0 then print("jeszcze bez dźwięku (otwierania notatników i sceny najlepszych skilli): " .. table.concat(cicho, ", ")) end
 print(if zle == 0 then "WSZYSTKO DOBRZE" else "SĄ BŁĘDY")
 """
 
@@ -184,9 +268,9 @@ def czyt(*p):
 
 
 def modul(dzwiek, ile):
-    """Dzwiek.luau z udawanymi numerami nowszych nagrań; ile: 3 wszystkie, 2 bez trzeciego, 1 samo pierwsze."""
+    """Dzwiek.luau z udawanymi numerami nowszych nagrań; ile: ile najstarszych jest wczytanych (4: wszystkie, 1: samo pierwsze)."""
     t = pathlib.Path(dzwiek).read_text(encoding="utf-8")
-    for nr, numer in ((2, DRUGIE), (3, TRZECIE)):
+    for nr, numer in ((2, DRUGIE), (3, TRZECIE), (4, CZWARTE)):
         t, razy = re.subn(rf'(?m)^local NAGRANIE{nr} = "[^"]*"', f'local NAGRANIE{nr} = "{numer if ile >= nr else ""}"', t)
         if razy != 1:
             sys.exit(f"W Dzwiek.luau nie ma stałej NAGRANIE{nr}")
@@ -201,11 +285,31 @@ def nazwy():
     k = re.findall(r'daj\([^\n]*?, "(\w+)"', kapsula) + re.findall(r'\{ [A-Z][^{}"]*, "(\w+)" \}', kapsula) + ["tasma", "wynik"]
     ks = czyt("klient", "Interfejs", "Ksiega.luau") + czyt("klient", "Notatnik.luau")
     n = re.findall(r'self\.dzwiek\("(\w+)"', ks) + re.findall(r'self:_graj\("(\w+)"', ks) + re.findall(r'"(\w+)"', re.search(r"local ODGLOSY = \{([^}]*)\}", ks).group(1)) + re.findall(r'\{ (?:o\.|od\[|s\[|T\.|Z\b)[^{}"]*, "(\w+)", ', ks)
-    return [("kapsula", x, None) for x in dict.fromkeys(k)] + [("kapsula", "popis", x) for x in gesty] + [("notatnik", x, None) for x in dict.fromkeys(n)]
+    return [("kapsula", x, None) for x in dict.fromkeys(k)] + [("kapsula", "popis", x) for x in gesty] + [("notatnik", x, None) for x in dict.fromkeys(n)] + [("tap", x, None) for x in ("start", "stuk", "moc", "slabo")]
+
+
+def przyszle():
+    """Nazwy chwil z własnych otwierań notatników i scen najlepszych skilli (tabele `chwile` w ich modułach)."""
+    out = {}
+    for p in sorted((ZR / "klient" / "NotatnikOtwarcia").glob("Otw*.luau")) + sorted((ZR / "klient" / "NotatnikNajlepsze").glob("Naj*.luau")):
+        for blok in re.findall(r"(?m)^\tchwile = \{(?:\n(.*?)^\t\}|([^\n]*)\}),?$", p.read_text(encoding="utf-8"), re.S):
+            out.update(dict.fromkeys(x for x in re.findall(r'"(\w+)"', "".join(blok)) if not x.isupper()))
+    return list(out)
+
+
+def sekretne():
+    """Chwile popisów sekretnych zwierzaków w zagrodzie, wzięte z ich kodu: {id: [(sekunda, nazwa)]}."""
+    t = czyt("wspolne", "Zwierzaki", "Sekrety.luau")
+    stale = {n: w.strip() for a, b in re.findall(r"(?m)^local ([A-Z_, ]+) = ([\d., ]+)", t) for n, w in zip(a.split(", "), b.split(", "))}
+    out = {i: [(float(stale.get(x, x)), n) for x, n in re.findall(r'\{ ([\w.]+), "(\w+)" \}', c)] for i, c in re.findall(r"(?m)^ZYCIE\.(\w+) = \{[^\n]*chwile = \{(.*)\} \}", t)}
+    if len(out) < 6:
+        sys.exit(f"Sekrety.luau: znalazłem chwile tylko {len(out)} popisów")
+    return out
 
 
 def main():
-    dzwiek = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ZR / "klient" / "Dzwiek.luau"
+    a = [x for x in sys.argv[1:] if not x.isdigit()]
+    dzwiek = pathlib.Path(a[0]) if a else ZR / "klient" / "Dzwiek.luau"
     kl = czyt("pojedynek", "Wspolne", "Klocki.luau")
     kl = kl[kl.index("local function klucze("):]
     kl = kl[:kl.index("\nend\n") + 5]
@@ -213,16 +317,17 @@ def main():
     def styl(rodzaj, lista, plik):
         return "{ %s }" % ", ".join('{ "%s", %s }' % (i, str("PROSTY = true" in czyt("pojedynek", rodzaj, i, plik)).lower()) for i in lista)
     zle = 0
-    for ile in (3, 2, 1):
+    for ile in [int(x) for x in sys.argv[1:] if x.isdigit()] or (4, 3, 2, 1):
         kod = (SWIAT + kl + "\nlocal KLOCKI = { klucze = klucze }\nlocal function CZAS(gol, pa, po)\nlocal script = { Parent = { Name = if gol then 'Gol' else 'Obrona', StylAtaku = { PROSTY = pa }, StylObrony = { PROSTY = po } } }\n"
                "local function require(x) return x end\n" + czyt("pojedynek", "Wspolne", "Czas.luau") + "\nend\nlocal function TEMPO(C)\nlocal script = { Parent = { Klocki = KLOCKI, Czas = C } }\nlocal function require(x) return x end\n"
-               + czyt("pojedynek", "Wspolne", "Tempo.luau") + "\nend\nlocal D = (function()\n" + modul(dzwiek, ile) + "\nend)()\nlocal NAGR, NAGR2, NAGR3, MA2, MA3 = GRACZE[1].Asset, '%s', '%s', %s, %s\n" % (DRUGIE, TRZECIE, str(ile >= 2).lower(), str(ile >= 3).lower())
+               + czyt("pojedynek", "Wspolne", "Tempo.luau") + "\nend\nlocal D = (function()\n" + modul(dzwiek, ile) + "\nend)()\nlocal NAGR, NAGR2, NAGR3, NAGR4, MA2, MA3, MA4 = GRACZE[1].Asset, '%s', '%s', '%s', %s, %s, %s\n" % (DRUGIE, TRZECIE, CZWARTE, str(ile >= 2).lower(), str(ile >= 3).lower(), str(ile >= 4).lower())
                + "local ATAKI = %s\nlocal OBRONY = %s\n" % (styl("Ataki", ATAKI, "StylAtaku.luau"), styl("Obrony", OBRONY, "StylObrony.luau"))
-               + "local NAZWY = { %s }\n" % ", ".join('{ "%s", "%s"%s }' % (f, x, f', "{g}"' if g else "") for f, x, g in nazwy()) + GLOWNA)
+               + "local NAZWY = { %s }\n" % ", ".join('{ "%s", "%s"%s }' % (f, x, f', "{g}"' if g else "") for f, x, g in nazwy()) + "local PRZYSZLE = { %s }\n" % ", ".join(f'"{x}"' for x in przyszle())
+               + "local SEKRETY = { %s }\n" % ", ".join(f'{{ "{i}", "{n}" }}' for i, c in sekretne().items() for _, n in c) + GLOWNA)
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "ogon.luau")
             open(p, "w", encoding="utf-8", newline="\n").write(kod)
-            r = subprocess.run([luau(), p], capture_output=True, text=True, encoding="utf-8", timeout=110)
+            r = subprocess.run([luau(), p], capture_output=True, text=True, encoding="utf-8", timeout=400)
         print((r.stdout + r.stderr).strip())
         zle += not (r.returncode == 0 and "WSZYSTKO DOBRZE" in r.stdout)
     sys.exit(bool(zle))

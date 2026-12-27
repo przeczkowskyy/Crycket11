@@ -39,7 +39,7 @@ local OS = CFrame.lookAlong(ZERO, F) -- kostki stoją równo z kierunkiem strza�
 
 ---------------------------------------------------------------- tor piłki: proste odcinki od lustra do lustra
 local function po(x, y, bok) return V3(mix(B0.X, PK.X, x), y, mix(B0.Z, PK.Z, x)) + R * bok end
-local KB = B0 + F * 3.5 - R * 1.25 + Y * (3.7 - B0.Y) -- tu kryształ czeka na kopnięcie
+local KB = B0 + F * min(3.5, 0.244 * (PK - B0):Dot(F)) - R * 1.25 + Y * (3.7 - B0.Y) -- tu kryształ czeka na kopnięcie; przy krótkiej drodze (dzwon) bliżej, bo inaczej piłka doskakuje do niego i staje
 local W = { B0, KB - Y * 0.7, po(0.36, 5.8, -3.2), po(0.60, 5.3, -0.4), po(0.82, 8.8, -2.6), PK }
 local CHWILE = { U1, U1 + 0.10, 3.60, 4.06, 4.52, KON } -- kiedy piłka mija kolejne punkty
 local PRZEBICIE = CHWILE[2]

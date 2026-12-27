@@ -71,25 +71,10 @@ local function ustawMiejsce(gra)
 	DROGA = { { U1, 0 }, { CHWYT1, s1 - c }, { CHWYT1 + 0.09, s1 - 0.8 * c }, { RZUT1, s1 + c }, { CHWYT2, s2 - c }, { CHWYT2 + 0.09, s2 - 0.8 * c }, { RZUT2, s2 + c }, { CHWYT3, DL - 6.4 }, { CHWYT3 + 0.12, DL - 6.0 }, { ZAMACH3, DL - 5.4 }, { ZAMACH3 + 0.05, DL - 5.2 }, { KON, DL } }
 	WYS = { { U1, B0.Y }, { 3.24, 4.7 }, { CHWYT1, 4.5 }, { CHWYT1 + 0.09, 3.5 }, { RZUT1, 6.6 }, { 3.81, 6.9 }, { CHWYT2, 5.4 }, { CHWYT2 + 0.09, 4.3 }, { RZUT2, 7.0 }, { 4.34, 7.2 }, { CHWYT3, 6.0 }, { CHWYT3 + 0.10, 5.3 }, { ZAMACH3, 9.4 }, { ZAMACH3 + 0.05, 9.3 }, { KON, PK.Y } }
 	BOK = { { U1, 0 }, { CHWYT1, -0.5 }, { RZUT1, 0.1 }, { 3.81, 0.5 }, { CHWYT2, -0.4 }, { RZUT2, 0.1 }, { 4.34, 0.4 }, { CHWYT3, -0.5 }, { ZAMACH3, 0.3 }, { KON, 0 } }
-	-- przeliczenie na układ sceny: szukam punktu, który L.P przenosi dokładnie tam (Newton w poziomie)
-	local q = B0
+	-- przeliczenie na układ sceny: punkty, które L.P przenosi dokładnie tam
 	local ile = floor((KON - U1) / KROKT + 0.5)
 	for i = 0, ile do
-		local cel = naBoisku(U1 + i * KROKT)
-		q = V3(q.X, cel.Y, q.Z)
-		for _ = 1, 6 do
-			local p = L.P(q)
-			local ex, ez = cel.X - p.X, cel.Z - p.Z
-			if abs(ex) + abs(ez) < 1e-3 then break end
-			local a, b = (L.P(q + V3(0.05, 0, 0)) - p) / 0.05, (L.P(q + V3(0, 0, 0.05)) - p) / 0.05
-			local w = a.X * b.Z - b.X * a.Z
-			if abs(w) < 1e-3 then break end
-			local dx, dz = (ex * b.Z - b.X * ez) / w, (a.X * ez - ex * a.Z) / w
-			local m = sqrt(dx * dx + dz * dz)
-			local k = if m > 1.5 then 1.5 / m else 1
-			q += V3(dx * k, 0, dz * k)
-		end
-		TOR[i] = q
+		TOR[i] = L.doSceny(naBoisku(U1 + i * KROKT))
 	end
 	TOR[0], TOR[ile] = B0, PK
 	L.przeloz(nil)

@@ -1,15 +1,18 @@
--- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Poziom (pasek poziomu), Proba (koło w treningu), Okna (sklepy i plecak), Pokaz (szczęście w locie, kapsuła), Ksiega (notatnik), Admin (panel właściciela), Robux (sklep za Robux), Baza (klocki).
+-- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Poziom (pasek poziomu), Proba (koło w treningu), Okna (sklepy i plecak), Pety (zwierzaki w plecaku), Index (spis zwierzaków), Kafle (kafelki we wszystkich trzech), Pokaz (szczęście w locie, kapsuła), Ksiega (notatnik), Admin (panel właściciela), Robux (sklep za Robux), Baza (klocki).
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local B = require(script:WaitForChild("Baza"))
 local Hud = require(script:WaitForChild("Hud"))
 local Okna = require(script:WaitForChild("Okna"))
+local Pety = require(script:WaitForChild("Pety"))
+local Index = require(script:WaitForChild("Index"))
 local Pokaz = require(script:WaitForChild("Pokaz"))
 local Ksiega = require(script:WaitForChild("Ksiega"))
 local Admin = require(script:WaitForChild("Admin"))
 local Proba = require(script:WaitForChild("Proba"))
 local Robux = require(script:WaitForChild("Robux"))
+local Tapy = require(script:WaitForChild("Tapy"))
 local US, U2, V2 = UDim2.fromScale, UDim2.new, Vector2.new
 local min = math.min
 local K = Enum.KeyCode
@@ -26,7 +29,7 @@ local przejscie = warstwa("Przejscie", Enum.ScreenInsets.None, 50)
 przejscie.Parent = Players.LocalPlayer:WaitForChild("PlayerGui") -- od razu, bo zasłania też wczytywanie
 
 local hud, pokaz, ksiega = Hud.nowy(gui, swiat), Pokaz.nowy(gui, swiat), Ksiega.nowy(gui)
-local okna, admin, robux -- admin: tylko gdy serwer pozwala; robux: sklep za Robux
+local okna, index, admin, robux -- admin: tylko gdy serwer pozwala; robux: sklep za Robux
 I.hud, I.pokaz, I.ksiega = hud, pokaz, ksiega
 hud.cel.Parent = nad
 I.proba = Proba.nowa(gui, swiat, hud) -- koło w treningu
@@ -43,19 +46,27 @@ local kScena = B.kontekst("Scena", 2000)
 local pomin = B.przycisk(scena, { Name = "Pomin", Barwa = "Z", Szer = 38, Tekst = "SKIP", Ikona = "dalej_m", AnchorPoint = V2(1, 0), Position = U2(1, -14, 0, 10) })
 B.palec(pomin, 190, 96) -- palec łapie też miejsce dookoła: na najmniejszym telefonie ok. 120 × 60 punktów
 I.pomin = B.akcja(kScena, "Pomin", { K.Q, K.ButtonB }, pomin)
+I.tapy = Tapy.nowe(gui, swiat) -- „TAP TAP TAP!!!” w siłowaniu
+local bezPomin = false
+function I.pominWolno(tak) -- w czasie stukania i chwilę po nim nie ma czego pominąć, więc nikt nie zrobi tego niechcący; każda nowa scena zaczyna z przyciskiem
+	if bezPomin == not tak then return end
+	bezPomin = not tak
+	pomin.Visible = tak
+	kScena.Enabled = scena.Visible and tak
+end
 
 ---------------------------------------------------------------- ekrany
 local ekran = ""
-function I.wOknie() return (okna ~= nil and okna.otwarte ~= nil) or (admin ~= nil and admin.otwarte) or (robux ~= nil and robux.otwarte) end
-function I.dopieroZamkniete() return okna ~= nil and os.clock() - math.max(okna.zmiana or 0, robux.zmiana or 0) < 0.2 end -- to samo naciśnięcie nie zamyka okna i nie robi jeszcze czegoś pod nim
+function I.wOknie() return (okna ~= nil and okna.otwarte ~= nil) or (index ~= nil and index.otwarte) or (admin ~= nil and admin.otwarte) or (robux ~= nil and robux.otwarte) end
+function I.dopieroZamkniete() return okna ~= nil and os.clock() - math.max(okna.zmiana or 0, index.zmiana or 0, robux.zmiana or 0) < 0.2 end -- to samo naciśnięcie nie zamyka okna i nie robi jeszcze czegoś pod nim
 local function ustaw()
 	local wOknie = I.wOknie()
 	hud:ekran(if wOknie or ekran == "scena" or ekran == "notatnik" then "" else ekran, wOknie)
 	scena.Visible = ekran == "scena"
-	kScena.Enabled = scena.Visible
+	kScena.Enabled = scena.Visible and not bezPomin
 	local galka = not wOknie and (ekran == "lobby" or ekran == "boisko")
 	if GuiService.TouchControlsEnabled ~= galka then GuiService.TouchControlsEnabled = galka end
-	if admin then admin:pokazGuzik((ekran == "lobby" or ekran == "boisko") and okna.otwarte == nil and not robux.otwarte) end
+	if admin then admin:pokazGuzik((ekran == "lobby" or ekran == "boisko") and okna.otwarte == nil and not index.otwarte and not robux.otwarte) end
 	if robux then robux:pokazGuzik(ekran == "lobby" and not wOknie) end
 end
 function I.ekran(n) -- "lobby" | "boisko" | "scena" | "notatnik" | ""
@@ -66,9 +77,12 @@ function I.ekran(n) -- "lobby" | "boisko" | "scena" | "notatnik" | ""
 		okna.zmiana = 0
 		okna:zamknij()
 	end
+	if index and n ~= "lobby" and n ~= "boisko" then index:zamknij(true) end
 	ustaw()
 end
-function I.otworz(co, zakl) okna:otworz(co, zakl) end
+function I.otworz(co, zakl) -- sklep, "plecak" z zakładką albo "index"
+	if co ~= "index" then okna:otworz(co, zakl) elseif not I.wOknie() then index:otworz() end
+end
 
 ---------------------------------------------------------------- przejście: pasy ze schodkowym brzegiem zakrywają ekran, a potem odjeżdżają
 local RZEDY = 10 -- schodki jednego pasa
@@ -131,13 +145,15 @@ local function dopasuj()
 	hud.miejsce = gui.AbsoluteSize.X / skalaS
 	hud:uloz()
 	okna:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS)
+	index:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS)
 	if admin then admin:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS, hud.dotyk) end
-	robux:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS, hud.dotyk)
+	robux:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS, hud.dotyk, hud.pad)
 	ksiega.przes = 0
 end
 pokaz.skala = function() return skalaS end
 ksiega.skala = pokaz.skala
 I.proba.skala = pokaz.skala
+I.tapy.skala = pokaz.skala
 local function sterowanie()
 	local p = UserInputService.PreferredInput
 	hud:sterowanie(p == Enum.PreferredInput.Touch, p == Enum.PreferredInput.Gamepad)
@@ -145,11 +161,13 @@ local function sterowanie()
 	ksiega.zalK.Visible = p ~= Enum.PreferredInput.Touch
 	ksiega.zalKT.Text = if p == Enum.PreferredInput.Gamepad then "X" else "E"
 	ksiega.zalT.Position = US(if p == Enum.PreferredInput.Touch then 0.5 else 0.56, 0.46)
+	index:zaznacz()
 	if p == Enum.PreferredInput.Gamepad then okna:odswiez() robux:_zaznacz() end -- kto bierze pada przy otwartym oknie, musi mieć w nim coś zaznaczonego
 end
 -- f: { akcja(nazwa, …), trzymaj(id notatnika), slot(nr), dzwiek(co, nr) sklepu za Robux, admin = funkcje panelu admina (Admin.luau) albo nil }
 function I.start(f)
-	okna = Okna.nowe(gui, { akcja = f.akcja, trzymaj = f.trzymaj, otwarto = ustaw, zamknieto = ustaw })
+	okna = Okna.nowe(gui, { akcja = f.akcja, trzymaj = f.trzymaj, dzwiek = f.dzwiek or function() end, otwarto = ustaw, zamknieto = ustaw })
+	index = Index.nowy(gui, { zmiana = ustaw, nowosci = function(ile) hud:nowosci(ile) end })
 	hud.naSlot = f.slot
 	if f.admin then
 		f.admin.zmiana = ustaw
@@ -157,8 +175,9 @@ function I.start(f)
 	end
 	robux = Robux.nowy(gui, { akcja = f.akcja, zmiana = ustaw, plecak = function() I.otworz("plecak", "pety") end, dzwiek = f.dzwiek })
 	I.robux = robux
-	hud.plecak:Connect(function() I.otworz("plecak") end)
+	hud.plecak:Connect(function() I.otworz("plecak", if hud.plecakN.ile > 0 then "pety" else nil) end) -- ze znaczkiem od razu tam, gdzie czeka lepszy zwierzak
 	hud.plecak2:Connect(function() I.otworz("plecak", "skille") end)
+	for _, x in { hud.index, hud.index2 } do x:Connect(function() I.otworz("index") end) end
 	skala.Parent = gui
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(dopasuj)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(dopasuj)
@@ -172,7 +191,9 @@ function I.start(f)
 end
 function I.stan(st, klucze)
 	hud:stan(st)
+	if klucze.zagroda or klucze.plecak or klucze.miejsca then hud:lepsze(Pety.lepsze(st)) end
 	okna:stan(st, klucze)
+	index:stan(st, klucze)
 	if admin then admin:stan(st) end
 	robux:stan(st, klucze)
 end
@@ -181,6 +202,7 @@ function I.klatka(t, dt)
 	pokaz:klatka(t)
 	ksiega:klatka(t)
 	robux:klatka(t)
+	I.tapy:klatka(dt)
 	I.proba:klatka(t, not I.wOknie() and (not hud.krzykT.Visible or hud.awansNr == hud.krzykNr)) -- „YOU CAN BEAT …!” stoi w miejscu koła: następne koło czeka, aż zgaśnie
 end
 return I

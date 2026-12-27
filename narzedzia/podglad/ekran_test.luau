@@ -2,7 +2,8 @@ local st = { monety = 300, sila = 1240, poziom = 7, xp = 22, xpMax = 40, buty = 
 for i = 1, 100 do table.insert(if i <= 5 then st.zagroda else st.plecak, { uid = "u" .. i, id = "krolik", wariant = "zwykly", rozmiar = "normal", dochod = 200 - i }) end
 local dziennik, odp = {}, true
 local proba_ -- o co ostatnio poprosił panel admina
-Interfejs.start({ akcja = function(...) table.insert(dziennik, table.concat({ ... }, " ")) if odp then return true, {} end return false, "Not enough coins" end, trzymaj = function(id) table.insert(dziennik, "trzymaj " .. id) end, slot = function(i) table.insert(dziennik, "slot " .. i) end,
+local function slowa(w) for i, x in w do w[i] = if type(x) == "table" then "{" .. table.concat(x, ",") .. "}" else tostring(x) end return table.concat(w, " ") end
+Interfejs.start({ akcja = function(...) table.insert(dziennik, slowa({ ... })) if odp then return true, {} end return false, "Not enough coins" end, trzymaj = function(id) table.insert(dziennik, "trzymaj " .. id) end, slot = function(i) table.insert(dziennik, "slot " .. i) end,
 	admin = { proba = function(x) table.insert(dziennik, "proba") proba_ = x return true end, stan = function() return st end } })
 Interfejs.stan(st, st)
 local hud, pokaz, KON = Interfejs.hud, Interfejs.pokaz, Interfejs.B.konteksty
@@ -55,25 +56,16 @@ end
 hud.pasek:stan(1, 0, 10) hud.pasek:stan(st.poziom, st.xp, st.xpMax) klatki(120) hud:uloz()
 -- puste buty
 klatki(20) Interfejs.otworz("plecak", "buty") rowne(L.Pusto.Text .. " " .. L.Pusto2.Text, "NO BOOTS YET. VISIT THE SHOP!", "pusto") rowne(INF.Visible, false, "bez opisu")
--- zwierzaki: wybór, do zagrody, sprzedaż, przewijanie, ulepszenie
+-- zwierzaki: cała zakładka PETS
 KON.Okno.ZaklPrawo.Pressed:Fire() KON.Okno.ZaklPrawo.Pressed:Fire()
-rowne(L:FindFirstChild("Pusto"), nil, "bez pustego") rowne(INF.Zagroda.Text, "IN PEN 5/5", "zagroda")
-L.Kafel7.Activated:Fire() INF.Guzik.Activated:Fire() rowne(ost(), "zagroda wstaw u7", "TO PEN") INF.Sprzedaj.Activated:Fire() rowne(ost(), "zagroda sprzedaj u7", "SELL")
-INF.Najlepsze.Activated:Fire() rowne(ost(), "zagroda najlepsze", "BEST")
-INF.Powieksz.Activated:Fire() rowne(ost(), "zagroda powieksz", "+1 SLOT")
-st.miejsca, st.monety = 6, 50 Interfejs.stan(st, { miejsca = 6, monety = 50 }) rowne(INF.Zagroda.Text, "IN PEN 5/6", "po ulepszeniu")
-ile = #dziennik INF.Powieksz.Activated:Fire() rowne(#dziennik, ile, "za mało monet") rowne(G.okno.Rama.Uwaga.Text, "YOU NEED 700 MORE PAWS", "uwaga")
-st.miejsca = 20 Interfejs.stan(st, { miejsca = 20 }) ile = #dziennik INF.Powieksz.Activated:Fire() rowne(#dziennik, ile, "MAX nic nie robi")
-odp = false INF.Najlepsze.Activated:Fire() rowne(G.okno.Rama.Uwaga.Text, "NOT ENOUGH COINS", "odmowa") odp = true
-local sk = L.AbsoluteSize.X / L.Size.X.Offset
-for _, r in { 3, 11, 18, 2, 0 } do -- przewijanie: w kadrze zawsze właściwe zwierzaki
-	L.CanvasPosition = Vector2.new(0, r * 96 * sk)
-	local w = {}
-	for _, x in L:GetChildren() do if x.Name:sub(1, 5) == "Kafel" and x.Visible then w[math.floor((x.Position.Y.Offset - 2) / 96) * 5 + math.floor((x.Position.X.Offset - 2) / 104) + 1] = x end end
-	for i = r * 5 + 1, math.min(100, r * 5 + 10) do rowne(w[i] ~= nil, true, "kafelek " .. i) w[i].Activated:Fire() INF.Guzik.Activated:Fire() rowne(ost():match("u%d+"), "u" .. i, "zwierzak " .. i) end
+rowne(L.Visible, false, "zwierzaki mają własną listę") rowne(L:FindFirstChild("Pusto"), nil, "bez pustego")
+local PT = G.okno.Rama.Pety
+local POLE, PASEK, DOL = PT.Lista.Pole, PT.Pasek, PT.NaDol
+do
+--@plik narzedzia/podglad/ekran_pety.luau
 end
-local ileInst = 0 local function licz(o) for _, d in o._dz do ileInst += 1 licz(d) end end licz(L) print("instancje listy przy 100 zwierzakach:", ileInst)
-table.remove(st.plecak, 1) Interfejs.stan(st, { plecak = true }) zamknij()
+local sk = 1 -- punktów ekranu na jednostkę listy; ustawia każdy, kto przewija
+local ileInst = 0 local function licz(o) for _, d in o._dz do ileInst += 1 licz(d) end end
 -- pad: zaznaczenie wchodzi na kafelek, po kliknięciu na przycisk
 ekran(1280, 720, false, true) Interfejs.otworz("plecak", "bramki") rowne(GS.SelectedObject.Name, "Kafel2", "pad: założona bramka") L.Kafel1.Activated:Fire() rowne(GS.SelectedObject.Name, "Guzik", "pad: przycisk")
 INF.Guzik.Activated:Fire() st.bramka = "bramka01" Interfejs.stan(st, { bramka = true }) rowne(GS.SelectedObject.Name, "Guzik", "pad: po odświeżeniu") KON.Okno.ZaklLewo.Pressed:Fire() rowne(GS.SelectedObject.Name, "Zakl_buty", "pad: pusta zakładka") zamknij() rowne(GS.SelectedObject, nil, "pad: po zamknięciu")
@@ -122,27 +114,49 @@ do
 	for _, w in { { 1.5e6, "1.5", "M" }, { 1.234e17, "123.4", "Qa" }, { 1e18, "1", "Qi" } } do B.pisz(l, Liczby.skrot(w[1]) .. "/s") rowne(l.Text, w[2] .. '<font color="#FFDE60">' .. w[3] .. "</font>/s", "złota litera") end
 	l:Destroy()
 	rowne(B.szer("123.4Qa", 4) * 0.9 <= G.okno.Rama.Pieniadze.Napis.Size.X.Offset, true, "portfel w oknie: litery maleją najwyżej o dziesiątą część") rowne(B.szer("+123.4Qa/s", 3) <= 200, true, "zarobek na ekranie") rowne(B.szer("123.4Qa", 4) <= 180, true, "monety na ekranie")
-	-- MYTHIC: obręcz z koroną, piłka w otworze zostaje na miejscu, własny kafelek i rama
-	local function obraz(n) return n.ImageRectOffset == Vector2.new(ATLAS.Slot4[2], ATLAS.Slot4[3]) and n.Image == require(CR.Grafiki)[ATLAS.Slot4[1]] end
+	-- rzadkości: od MYTHIC w górę obręcz z koroną, piłka w otworze zostaje na miejscu, własny kafelek i rama w obu miarach
+	local WIELKA = { mythic = "M", divine = "D", primal = "Primal", astral = "Astral", ascended = "Ascended", eternal = "Eternal", godly = "Godly", omega = "Omega", secret = "Secret" }
+	local OBRECZ = { common = "Slot1", uncommon = "Slot2", rare = "Slot2", epic = "Slot3", legendary = "Slot3", mythic = "Slot4", divine = "Slot5" }
+	for rz, n in WIELKA do
+		local o = OBRECZ[rz] or "Slot" .. n
+		for _, x in { "kafel" .. n, "tabl" .. n .. "_100x18", "tabl" .. n .. "_124x24", o } do jest(x) end
+		rowne(ATLAS[o][5], ATLAS.Slot4[5], "obręcz tej samej wysokości: " .. rz)
+	end
+	-- plecak z zagrodą: miejsca mają miarę kafelka, bo zwierzak staje dokładnie na nich, a biała obwódka miarę złotej
+	for n, wz in { miejsce = "kafel", miejsceP = "kafel", kafelB = "kafelO" } do jest(n) for i = 4, 6 do rowne(ATLAS[n][i], ATLAS[wz][i], n .. " w mierze " .. wz) end end
+	for _, n in { "okno_240x115", "okno_240x150", "plyta_80x80", "plyta_80x115", "plyta_134x15", "guzO_30x14" } do jest(n) end
+	local function wycinek(n) return Vector2.new(ATLAS[n][2], ATLAS[n][3]), require(CR.Grafiki)[ATLAS[n][1]] end
+	local function kafelek(rz) return (wycinek("kafel" .. (WIELKA[rz] or ""))) end
+	local function rama(rz, miara) return (wycinek("tabl" .. (WIELKA[rz] or "R") .. "_" .. miara)) end
+	rowne(#Katalog.DRABINA, 14, "stopni rzadkości")
+	for nr, id in Katalog.DRABINA do rowne(Katalog.RZADKOSCI[id].nr, nr, "miejsce " .. id .. " na drabinie") end
+	local function obraz(n, nazwa) local o, z = wycinek(nazwa) return n.ImageRectOffset == o and n.Image == z end
 	local S = G.Hud.Strzal
 	local function srodek() return S.Size.Y.Offset / 2 - hud.strzalI.Position.Y.Offset end -- od dołu przycisku do środka obrazu
 	local mialS, mialK = st.skill, st.skille
-	st.skille = {} for _, k in Katalog.SKILLE do if k.nr <= Katalog.wg.SKILLE.lew.nr then st.skille[k.id] = 1 end end
-	st.skill = "feniks" Interfejs.stan(st, { skill = true }) local y = srodek() rowne(obraz(S), false, "legendarny bez korony")
-	st.skill = "lew" Interfejs.stan(st, { skill = true }) rowne(obraz(S), true, "MYTHIC z koroną") rowne(srodek(), y, "otwór obręczy w tym samym miejscu")
-	klatki(20) Interfejs.otworz("plecak", "skille") rowne(kafli(), Katalog.wg.SKILLE.lew.nr, "wszystkie skille do lwa") rowne(INF.Nazwa.Text .. " " .. INF.Dodatek.Text, "SUPERNOVA LION MYTHIC", "najmocniejszy pierwszy")
-	rowne(L.Kafel1.ImageRectOffset, Vector2.new(ATLAS.kafelM[2], ATLAS.kafelM[3]), "kafelek MYTHIC") rowne(L.Kafel2.ImageRectOffset, Vector2.new(ATLAS.kafel[2], ATLAS.kafel[3]), "zwykły kafelek")
-	st.skill, st.skille = mialS, mialK Interfejs.stan(st, { skill = true, skille = true }) rowne(L.Kafel1.ImageRectOffset, Vector2.new(ATLAS.kafel[2], ATLAS.kafel[3]), "kafelek wraca do zwykłego") zamknij()
+	local PRYZMAT = Katalog.wg.SKILLE.pryzmat.nr -- najmocniejszy MYTHIC
+	st.skille = {} for _, k in Katalog.SKILLE do if k.nr <= PRYZMAT then st.skille[k.id] = 1 end end
+	st.skill = "smok" Interfejs.stan(st, { skill = true }) local y = srodek() rowne(obraz(S, "Slot4"), false, "legendarny bez korony")
+	st.skill = "grom" Interfejs.stan(st, { skill = true }) rowne(obraz(S, "Slot4"), true, "MYTHIC z koroną") rowne(srodek(), y, "otwór obręczy w tym samym miejscu")
+	local bylyRz = {}
+	for _, k in Katalog.SKILLE do -- każdy skill: obręcz jego rzadkości, otwór zawsze w tym samym miejscu
+		st.skill = k.id Interfejs.stan(st, { skill = true }) bylyRz[k.rzadkosc] = true
+		rowne(obraz(S, OBRECZ[k.rzadkosc] or "Slot" .. WIELKA[k.rzadkosc]), true, "obręcz " .. k.rzadkosc .. ": " .. k.id) rowne(srodek(), y, "otwór obręczy: " .. k.id)
+		if Katalog.RZADKOSCI[k.rzadkosc].nr > Katalog.RZADKOSCI.divine.nr then rowne(-hud.obrotO.Position.Y.Offset >= S.Size.Y.Offset - S.Position.Y.Offset - 8, true, "SPIN nad ozdobą obręczy: " .. k.id) end
+	end
+	for _, id in Katalog.DRABINA do rowne(bylyRz[id], true, "jest skill " .. id) end
+	st.skill = "pryzmat" Interfejs.stan(st, { skill = true })
+	klatki(20) Interfejs.otworz("plecak", "skille") rowne(kafli(), PRYZMAT, "wszystkie skille do pryzmatu") rowne(INF.Nazwa.Text .. " " .. INF.Dodatek.Text, "PRISM OVERDRIVE MYTHIC", "najmocniejszy pierwszy")
+	rowne(L.Kafel1.ImageRectOffset, kafelek("mythic"), "kafelek MYTHIC") rowne(L.Kafel3.ImageRectOffset, kafelek("legendary"), "zwykły kafelek")
+	st.skill, st.skille = mialS, mialK Interfejs.stan(st, { skill = true, skille = true }) rowne(L.Kafel1.ImageRectOffset, kafelek("common"), "kafelek wraca do zwykłego") zamknij()
 	pokaz:kapsula("wynik", { id = "tygrys", wariant = "zwykly", rozmiar = "normal", dochod = 1.5e10, szansa = Wzory.szansa("tygrys", "zwykly", "normal") })
-	rowne(G.Szansa.Tablica.ImageRectOffset, Vector2.new(ATLAS.tablM_100x18[2], ATLAS.tablM_100x18[3]), "rama MYTHIC") klatki(10)
-	pokaz:kapsula("wynik", { id = "krab", wariant = "zwykly", rozmiar = "normal", dochod = 1, szansa = 2 }) rowne(G.Szansa.Tablica.ImageRectOffset, Vector2.new(ATLAS.tablR_100x18[2], ATLAS.tablR_100x18[3]), "zwykła rama") local c = G.Szansa.Tablica.Tlo.BackgroundColor3 klatki(20) rowne(G.Szansa.Tablica.Tlo.BackgroundColor3, c, "zwykłe tło stoi") pokaz:kapsula("koniec")
+	rowne(G.Szansa.Tablica.ImageRectOffset, rama(Wzory.rzadkoscPeta("tygrys", "zwykly", "normal"), "100x18"), "rama tygrysa") rowne(G.Szansa.Tablica.Rama.ImageRectOffset, G.Szansa.Tablica.ImageRectOffset, "ta sama rama nad tłem") klatki(10)
+	pokaz:kapsula("wynik", { id = "krab", wariant = "zwykly", rozmiar = "normal", dochod = 1, szansa = 2 }) rowne(G.Szansa.Tablica.ImageRectOffset, rama("uncommon", "100x18"), "zwykła rama") local c = G.Szansa.Tablica.Tlo.BackgroundColor3 klatki(20) rowne(G.Szansa.Tablica.Tlo.BackgroundColor3, c, "zwykłe tło stoi") pokaz:kapsula("koniec")
 	-- EMERALD, RUBY, trzy największe wielkości, DIVINE i SECRET: obrazki, napisy i liczby w plecaku
 	do
-		for _, n in { "Slot5", "Slot6", "kafelD", "kafelS", "tablD_100x18", "tablD_124x24", "tablS_100x18", "tablS_124x24" } do jest(n) end
 		for i, w in Katalog.WARIANTY do if i > 1 then jest("war_" .. w.id) end end
 		for i, r in Katalog.ROZMIARY do if i > Katalog.wg.ROZMIARY.normal.nr then jest(r.id .. "_m") end end
 		for _, p in Katalog.PETY do jest(p.id .. "_g") end
-		rowne(ATLAS.Slot5[5], ATLAS.Slot4[5], "obręcz DIVINE tej samej wysokości") rowne(ATLAS.Slot6[5], ATLAS.Slot4[5], "obręcz SECRET tej samej wysokości")
 		local mialZ, mialP, mialM, mialT = st.zagroda, st.plecak, st.miejsca, st.monety
 		st.miejsca, st.monety, st.zagroda, st.plecak = 5, 1e18, {}, {}
 		local krolewski = { id = "panda", nazwa = "Goalie Panda", rzadkosc = "secret", procent = 0.5, razy = 10, kula = true } -- zwierzak z kuli za Robux: bez strefy i „1 in N”, a SELL działa dopiero po drugim stuknięciu
@@ -150,15 +164,16 @@ do
 		Katalog.wg.PETY.panda = krolewski
 		local lista, tla, nr = { { id = "panda", wariant = "zwykly", rozmiar = "normal", kula = true } }, {}, 0
 		for _, w in Katalog.WARIANTY do for _, r in Katalog.ROZMIARY do table.insert(lista, { id = "tygrys", wariant = w.id, rozmiar = r.id }) end end
+		for _, p in Katalog.PETY do table.insert(lista, { id = p.id, wariant = "zwykly", rozmiar = "normal" }) end
+		for _, id in { "krolik", "jelen", "ryu" } do for i, w in Katalog.WARIANTY do for j, r in Katalog.ROZMIARY do if i == 1 or j == Katalog.wg.ROZMIARY.normal.nr then table.insert(lista, { id = id, wariant = w.id, rozmiar = r.id }) end end end end -- pierwsza i ostatnia kraina: razem cała drabina nazw
 		for _, p in lista do
 			nr += 1
 			local x = { uid = "n" .. nr, id = p.id, wariant = p.wariant, rozmiar = p.rozmiar, dochod = if p.kula then 5 else Wzory.dochod(p.id, p.wariant, p.rozmiar) }
-			st.plecak = { x } klatki(20) Interfejs.stan(st, st) Interfejs.otworz("plecak", "pety") L.Kafel1.Activated:Fire()
+			st.zagroda = { x } klatki(20) Interfejs.stan(st, st) Interfejs.otworz("plecak", "pety") POLE.Zagr1.Activated:Fire()
 			local co = p.id .. " " .. p.wariant .. " " .. p.rozmiar
-			local klasa = if p.kula then 8 else Wzory.klasa(p.id, p.wariant, p.rozmiar)
-			local tlo = ATLAS[({ [6] = "kafelM", [7] = "kafelD", [8] = "kafelS" })[klasa] or "kafel"]
-			tla[klasa] = true
-			rowne(L.Kafel1.ImageRectOffset, Vector2.new(tlo[2], tlo[3]), "kafelek klasy " .. klasa .. ": " .. co)
+			local rz = if p.kula then "secret" else Wzory.rzadkoscPeta(p.id, p.wariant, p.rozmiar)
+			tla[rz] = true
+			rowne(POLE.Zagr1.ImageRectOffset, kafelek(rz), "kafelek " .. rz .. ": " .. co)
 			rowne(INF:FindFirstChild("Sprzedaj") ~= nil, true, "SELL: " .. co)
 			if p.kula then
 				local bylo = ost() INF.Sprzedaj.Activated:Fire() rowne(ost(), bylo, "zwierzak z kuli: pierwsze SELL tylko pyta")
@@ -166,18 +181,20 @@ do
 			end
 			-- napisy opisu nie wychodzą z pola ani na kafelek
 			for _, t in INF:GetChildren() do
-				if t._klasa == "TextLabel" and t.Position.X.Offset > 0 and t.Name ~= "Zagroda" then
+				if t._klasa == "TextLabel" and t.Position.X.Offset > 0 then
 					local px = t.TextSize / 10.24
 					local szer = B.szer(t.Text, px * 9 / 8, t.Name == "Nazwa")
 					local lewy = t.Position.X.Offset - t.AnchorPoint.X * szer
 					rowne(lewy >= (if t.Position.Y.Offset > 70 then 112 else 0) and lewy + szer <= 320, true, "mieści się w opisie: " .. t.Text .. " (" .. co .. ")")
 				elseif t.Name == "Sprzedaj" then
 					t = t.Cena rowne(t.Position.X.Offset + B.szer(t.Text, 3) <= 264 - 4, true, "cena sprzedaży: " .. t.Text .. " (" .. co .. ")")
+				elseif t.Name == "Guzik" then
+					rowne(t.Napis.Position.X.Offset >= 6 and t.Zmiana.Position.X.Offset + B.szer(t.Zmiana.Text, 3) <= 264 - 6, true, "przycisk zagrody: " .. t.Napis.Text .. " " .. t.Zmiana.Text .. " (" .. co .. ")")
 				end
 			end
 			zamknij()
 		end
-		for _, k in { 6, 7, 8 } do rowne(tla[k], true, "wypróbowana klasa " .. k) end
+		for _, rz in Katalog.DRABINA do rowne(tla[rz], true, "wypróbowana rzadkość " .. rz) end
 		Katalog.wg.PETY.panda = stary
 		st.zagroda, st.plecak, st.miejsca, st.monety = mialZ, mialP, mialM, mialT Interfejs.stan(st, st)
 	end
@@ -192,7 +209,7 @@ do
 		L.CanvasPosition = Vector2.new(0, 84 * sk) st.monety += 1e15 Interfejs.stan(st, { monety = st.monety }) rowne(gora(), 1, "odświeżenie nie przewija") st.monety = mial[3] zamknij()
 	end
 	st.monety = 6e11 Interfejs.stan(st, { monety = st.monety }) Interfejs.otworz("notatniki") rowne(GS.SelectedObject._p.Parent.Name, "notes4", "notatniki: najdroższy, na który stać") zamknij()
-	st.but = "but18" Interfejs.stan(st, { but = true }) Interfejs.otworz("plecak", "buty") rowne(L.CanvasPosition.Y > 0, true, "plecak przewija do założonych butów") rowne(G.okno.Rama.Lista.Zaznaczenie.Visible, true, "zaznaczone") zamknij()
+	st.but = Katalog.BUTY[#Katalog.BUTY].id Interfejs.stan(st, { but = true }) Interfejs.otworz("plecak", "buty") rowne(L.CanvasPosition.Y > 0, true, "plecak przewija do założonych butów") rowne(G.okno.Rama.Lista.Zaznaczenie.Visible, true, "zaznaczone") zamknij()
 	st.buty, st.but, st.monety = table.unpack(mial, 1, 3) Interfejs.stan(st, st) ekran(1280, 720, false)
 	-- trzy ostatnie krainy i sekretne strzały: kafle, godła na plansze starcia, „???” ze złotym „?” przed zdobyciem i najcenniejszy kafelek w plecaku
 	do
@@ -269,7 +286,7 @@ do
 		for _, z in P:GetChildren() do
 			local n = if z._klasa == "ImageLabel" then z:FindFirstChildOfClass("TextLabel") else nil
 			for _, s in Katalog.STREFY do if n and n.Text == s.bramkarz:upper() then
-				local a = ATLAS[({ lawina = "ObronaLawina", ronin = "ObronaRonin", wrota = "ObronaWrota" })[s.obrona] or "rekawica"]
+				local a = ATLAS[({ lawina = "ObronaLawina", ronin = "ObronaRonin", wrota = "ObronaWrota", dynia = "ObronaDynia", dzwon = "ObronaDzwon" })[s.obrona] or "rekawica"]
 				rowne(P.ObronaIkona.ImageRectOffset, Vector2.new(a[2], a[3]), "ikona obrony " .. s.obrona)
 			end end
 		end
@@ -278,10 +295,9 @@ do
 		local nazwa, szansa = 0, 0
 		for _, k in Katalog.SKILLE do nazwa = math.max(nazwa, B.szer(k.nazwa:upper(), 3)) end
 		for _, p in Katalog.PETY do for _, w in Katalog.WARIANTY do for _, r in Katalog.ROZMIARY do
-			local kl = Wzory.klasa(p.id, w.id, r.id)
-			for _, x in Katalog.RZADKOSCI do if x.nr == kl then szansa = math.max(szansa, B.szer(Wzory.napisSzansy(Wzory.szansa(p.id, w.id, r.id)):upper() .. " · " .. x.nazwa, 3)) end end
+			szansa = math.max(szansa, B.szer(Wzory.napisSzansy(Wzory.szansa(p.id, w.id, r.id)):upper() .. " · " .. Katalog.RZADKOSCI[Wzory.rzadkoscPeta(p.id, w.id, r.id)].nazwa, 3))
 		end end end
-		rowne(372 + nazwa + 12 <= 918 - szansa, true, "panel: nazwa strzału i szansa obok siebie (" .. nazwa .. " + " .. szansa .. ")")
+		local A = G.Admin.Rama.Strona_pokaz rowne(A.Skill.Position.X.Offset + nazwa + 12 <= A.Szansa.Position.X.Offset - szansa, true, "panel: nazwa strzału i szansa obok siebie (" .. nazwa .. " + " .. szansa .. ")")
 	end
 	for _, s in Katalog.STREFY do rowne(widziane[s.bramkarz:upper()], true, "obrona " .. s.bramkarz) end
 	local krainy = {} for _ = 1, #Katalog.STREFY + 1 do P.petKraina.Activated:Fire() P["GIVE PET"].Activated:Fire() krainy[Katalog.wg.PETY[proba_.pet.id].strefa or "sekretne"] = proba_.pet.id end
@@ -298,33 +314,143 @@ do
 	end
 	KON.Admin.Panel.Pressed:Fire() rowne(A.Visible, false, "panel zamknięty")
 end
--- INDEX: każdy zwierzak z gry dokładnie raz, w rzędzie swojej krainy; nieodkryty to sylwetka, sekretny „???”; kula nie liczy się do kompletu
+-- PET INDEX: własny przycisk i okno; każdy zwierzak z gry dokładnie raz, w rzędzie swojej krainy; nieodkryty to sylwetka, sekretny „???”; kula nie liczy się do kompletu
 do
 	local Oferta, B = require(CR.Oferta), Interfejs.B
+	local X = G.Hud.Index
+	local function sygnal(n) KON[n].Index.Pressed:Fire() end
+	local function zamknijI() klatki(20) KON.Index.Zamknij.Pressed:Fire() klatki(20) end
+	local function naKadr(l, r) l.CanvasPosition = Vector2.new(0, r * 124 * l.AbsoluteSize.X / l.Size.X.Offset) end
+	-- plecak ma pięć zakładek i żadnego śladu po spisie
+	klatki(20) Interfejs.otworz("plecak", "skille") rowne(G.okno.Rama:FindFirstChild("Zakl_index"), nil, "plecak bez zakładki INDEX")
+	for _, z in { "skille", "notesy", "buty", "bramki", "pety" } do rowne(G.okno.Rama["Zakl_" .. z].Visible, true, "zakładka " .. z) end
+	KON.Okno.ZaklLewo.Pressed:Fire() rowne(PT.Visible, true, "ostatnia zakładka to zwierzaki") KON.Okno.ZaklPrawo.Pressed:Fire() zamknij()
+	-- klawisz I i strzałka w dół na padzie są wolne w każdym miejscu, w którym działa przycisk
+	local function klawisze(kon) local w = {} for _, a in KON[kon]:GetChildren() do for _, b in a:GetChildren() do if b._p.KeyCode then w[b._p.KeyCode] = (w[b._p.KeyCode] or 0) + 1 end end end return w end
+	for _, n in { "Lobby", "Boisko" } do
+		local ma = klawisze(n)
+		for _, k in { "KeyCode.X", "KeyCode.DPadDown" } do rowne(ma[k], 1, n .. ": jeden " .. k) for _, inny in { "SklepRobux", "Admin", "Proba" } do rowne(klawisze(inny)[k], nil, inny .. " nie używa " .. k) end end
+	end
+	-- znaczek: to, co gracz ma od początku, nie jest nowe; odkrycie dolicza się, otwarcie okna gasi, wyzerowanie gry też
 	ekran(667, 375, true) Interfejs.ekran("lobby") klatki(30)
-	st.odkryte, st.losoweZakaz = { krolik = true, kaczka = true, lis = true, jelen = true, aksolotl = true, panda = true }, false
-	Interfejs.stan(st, st) Interfejs.otworz("plecak", "index")
+	rowne(X.Visible, true, "przycisk na placu") rowne(hud.indexK.Visible, false, "na dotyku bez klawisza")
+	st.odkryte, st.losoweZakaz = {}, false Interfejs.stan(st, st) rowne(X.Ile.Visible, false, "na początku bez znaczka")
+	st.odkryte = { krolik = true, kaczka = true } Interfejs.stan(st, { odkryte = true }) rowne(X.Ile.Visible, true, "znaczek po odkryciu") rowne(X.Ile.Napis.Text, "2", "dwa nowe")
+	Interfejs.stan(st, { monety = true }) rowne(X.Ile.Napis.Text, "2", "monety nic nie zmieniają")
+	st.odkryte = {} Interfejs.stan(st, { odkryte = true }) rowne(X.Ile.Visible, false, "wyzerowana gra: bez znaczka")
+	st.odkryte = { krolik = true, kaczka = true, lis = true, jelen = true, aksolotl = true, panda = true } Interfejs.stan(st, { odkryte = true }) rowne(X.Ile.Napis.Text, "6", "sześć nowych")
+	-- otwieranie: przycisk z placu, okno chowa resztę ekranu, to samo naciśnięcie nie zamyka
+	sygnal("Lobby")
+	local R = G.Index.Rama
+	local L, INF = R.Lista, R.Info
+	rowne(G.Index.Visible, true, "okno otwarte") rowne(G.Hud.Visible, false, "ekran schowany") rowne(Interfejs.wOknie(), true, "gra stoi") rowne(KON.Lobby.Enabled, false, "klawisze placu wyłączone") rowne(G.AdminGuzik.Visible, false, "bez przycisku ADMIN") rowne(G.SklepGuzik.Visible, false, "bez przycisku sklepu")
+	KON.Index.Zamknij.Pressed:Fire() rowne(G.Index.Visible, true, "to samo naciśnięcie nie zamyka")
+	rowne(X.Ile.Visible, false, "otwarcie gasi znaczek") rowne(R.Krainy.Kraina1.Nowe.Visible, true, "NEW przy krainie") rowne(L.Kafel1.Nowy.Visible, true, "NEW na zwierzaku")
 	local razem, widziane, ile = #Katalog.PETY + #Katalog.SEKRETNE, {}, 0
-	rowne(INF.Razem.Text, "5/" .. razem, "index: ile odkrytych") rowne(L.NaglowekIle1.Text, "4/4", "index: komplet łąki") rowne(L.Naglowek11.Text, "ROYAL ORB", "index: kula")
-	local sk = L.AbsoluteSize.X / L.Size.X.Offset
-	for r = 0, 11 do
-		L.CanvasPosition = Vector2.new(0, r * 126 * sk)
+	rowne(R.Razem.Napis.Text, "5/" .. razem, "index: ile odkrytych") rowne(L.NaglowekIle1.Text, "4/4", "index: komplet łąki") rowne(R.Krainy.Kraina1.Pelne.Size.Y.Offset, 40, "pełne pole krainy")
+	local grup = #Katalog.STREFY + 2
+	rowne(L["Naglowek" .. grup].Text, "ROYAL ORB", "index: kula") rowne(L["Naglowek" .. grup - 1].Text, "SECRET PETS", "index: sekretne")
+	-- przejście do krainy: jej nazwa u góry listy, wybrane pole, opis krainy; także po ręcznym przewinięciu
+	for i = grup, 1, -1 do
+		R.Krainy["Kraina" .. i].Activated:Fire()
+		local nazwa = if Katalog.STREFY[i] then Katalog.STREFY[i].nazwa elseif i == grup then "ROYAL ORB" else "SECRET PETS"
+		rowne(INF.Nazwa.Text, nazwa, "opis krainy " .. i) rowne(R.Krainy.Wybrana.Position, R.Krainy["Kraina" .. i].Position, "wybrane pole " .. i)
+		rowne(math.abs(L["Naglowek" .. i].AbsolutePosition.Y - L.AbsolutePosition.Y) < 12, true, "nagłówek u góry: " .. nazwa)
+		rowne(B.szer(nazwa, 4) <= 300, true, "nazwa krainy w opisie: " .. nazwa) rowne(B.szer(L["Naglowek" .. i].Text, 4) <= 420, true, "nazwa krainy w liście: " .. nazwa)
+	end
+	naKadr(L, 3) rowne(INF.Nazwa.Text, Katalog.STREFY[4].nazwa, "przewinięcie palcem zmienia krainę")
+	-- wszystkie zwierzaki
+	for r = 0, grup + 2 do
+		naKadr(L, r)
 		for _, x in L:GetChildren() do
-			if x.Name:sub(1, 5) ~= "Kafel" or not x.Visible or math.floor(x.Position.Y.Offset / 126) ~= r then continue end
+			if x.Name:sub(1, 5) ~= "Kafel" or not x.Visible or math.floor(x.Position.Y.Offset / 124) ~= r then continue end
 			x.Activated:Fire()
+			rowne(L.Zaznaczenie.Position, x.Position, "ramka na wskazanym")
 			local nazwa = INF.Nazwa.Text
 			ile += 1
 			if nazwa ~= "???" then rowne(widziane[nazwa], nil, "index: dwa razy " .. nazwa) widziane[nazwa] = INF.Gdzie.Text end
 			for _, n in { "Nazwa", "Gdzie", "Stan" } do rowne(B.szer(INF[n].Text, 4) <= 312 or n == "Nazwa" and B.szer(INF[n].Text, 3, true) <= 312, true, "index: napis " .. INF[n].Text) end
-			for _, d in x:GetChildren() do for _, t in d:GetChildren() do if t.ClassName == "TextLabel" then rowne(B.szer(t.Text, 3) <= 94, true, "index: liczba " .. t.Text) end end end
+			for _, t in INF:GetChildren() do rowne(t.Position.Y.Offset + 10 <= INF.Size.Y.Offset, true, "opis nad dolną ramą: " .. t.Name) end
+			for _, d in x:GetChildren() do for _, t in d:GetChildren() do if t._klasa == "TextLabel" and d.Name ~= "Ile" then rowne(B.szer(t.Text, 3) <= 94, true, "index: liczba " .. t.Text) end end end
 		end
 	end
 	rowne(ile, razem + #Oferta.PETY, "index: wszystkie zwierzaki")
 	for _, p in Katalog.PETY do rowne(widziane[p.nazwa:upper()], Katalog.wg.STREFY[p.strefa].nazwa, "index: kraina " .. p.id) end
 	rowne(widziane["VOID AXOLOTL"], "ANY CAPSULE", "index: odkryty sekretny") rowne(widziane["ECLIPSE DRAGON"], nil, "index: nieodkryty sekretny bez nazwy") rowne(widziane["MIDNIGHT KITSUNE"], "ROYAL ORB", "index: z kuli")
-	st.odkryte.jez = true Interfejs.stan(st, { odkryte = true }) rowne(L.NaglowekIle2.Text, "1/4", "index: odświeża się po odkryciu")
-	st.losoweZakaz = true Interfejs.stan(st, st) rowne(L:FindFirstChild("Naglowek11"), nil, "index: bez kuli, gdzie losowania są zakazane") st.losoweZakaz = false
-	KON.Okno.ZaklPrawo.Pressed:Fire() rowne(G.okno.Rama.Tablica.Tytul.Text, "MY BAG", "index: tytuł wraca") rowne(L:FindFirstChild("Naglowek1"), nil, "index: nagłówki znikają")
-	KON.Okno.ZaklLewo.Pressed:Fire() zamknij() Interfejs.otworz("buty") rowne(L:FindFirstChild("Naglowek1"), nil, "index: nagłówki nie zostają w sklepie") zamknij()
+	-- odkrycie przy otwartym oknie, zakaz losowań: rząd i pole kuli znikają, po powrocie wracają
+	st.odkryte.jez = true Interfejs.stan(st, { odkryte = true }) rowne(L.NaglowekIle2.Text, "1/4", "index: odświeża się po odkryciu") rowne(X.Ile.Visible, false, "oglądane na bieżąco nie zapala znaczka")
+	R.Krainy["Kraina" .. grup].Activated:Fire()
+	st.losoweZakaz = true Interfejs.stan(st, {}) rowne(L["Naglowek" .. grup].Visible or R.Krainy["Kraina" .. grup].Visible, false, "index: bez kuli, gdzie losowania są zakazane") rowne(R.Krainy.Wybrana.Position, R.Krainy["Kraina" .. grup - 1].Position, "wybrana ostatnia, która została") rowne(R.Razem.Napis.Text, "6/" .. razem, "komplet bez kuli ten sam")
+	for _, x in L:GetChildren() do if x.Name:sub(1, 5) == "Kafel" and x.Visible then x.Activated:Fire() rowne(INF.Gdzie.Text ~= "ROYAL ORB", true, "żadnego zwierzaka z kuli") end end
+	st.losoweZakaz = false Interfejs.stan(st, {}) rowne(L["Naglowek" .. grup].Visible and R.Krainy["Kraina" .. grup].Visible, true, "kula wraca")
+	zamknijI() rowne(G.Index.Visible, false, "zamknięte") rowne(G.Hud.Visible, true, "ekran wraca") rowne(KON.Index.Enabled, false, "klawisze okna wyłączone")
+	-- nowość otwiera okno na swojej krainie, a za drugim razem już nie ma NEW
+	st.odkryte.trex = true Interfejs.stan(st, { odkryte = true }) rowne(X.Ile.Napis.Text, "1", "jedna nowość")
+	X.Activated:Fire() if not G.Index.Visible then sygnal("Lobby") end klatki(3) rowne(INF.Nazwa.Text, "NEON CITY", "okno otwiera się na nowości") zamknijI()
+	sygnal("Lobby") klatki(3) rowne(INF.Nazwa.Text, "NEON CITY", "ta sama kraina co ostatnio") for _, x in L:GetChildren() do local n = x.Name:sub(1, 5) == "Kafel" and x:FindFirstChild("Nowy") if n then rowne(n.Visible, false, "NEW tylko raz") end end zamknijI()
+	-- boisko; przejście do sceny zamyka okno od razu; panel admina i plecak nie otwierają się na nim
+	Interfejs.ekran("boisko") klatki(5) rowne(X.Visible and G.Hud.Visible, true, "przycisk na boisku") sygnal("Boisko") rowne(G.Index.Visible, true, "okno z boiska") rowne(KON.Admin.Enabled, false, "panel admina czeka")
+	Interfejs.ekran("scena") rowne(G.Index.Visible, false, "scena zamyka okno") rowne(KON.Index.Enabled, false, "scena wyłącza klawisze") Interfejs.ekran("lobby") klatki(20)
+	Interfejs.otworz("plecak", "buty") Interfejs.otworz("index") rowne(G.Index.Visible, false, "nie na plecaku") zamknij()
+	-- pad: zaznaczony pierwszy zwierzak krainy, bumpery zmieniają krainę, opis idzie za zaznaczeniem, po zamknięciu nic nie jest zaznaczone
+	ekran(1280, 720, false, true) klatki(5) rowne(hud.indexK.Visible and hud.indexS.Visible and not hud.indexKT.Visible, true, "na padzie strzałka zamiast I")
+	sygnal("Lobby") rowne(R.PadLB.Visible, true, "podpowiedź bumperów") KON.Index.Dalej.Pressed:Fire() KON.Index.Dalej.Pressed:Fire() rowne(INF.Nazwa.Text, Katalog.STREFY[10].nazwa, "dwie krainy dalej")
+	local z = GS.SelectedObject rowne(z:IsDescendantOf(L) and z.Visible, true, "zaznaczony kafelek") z.SelectionGained:Fire() rowne(INF.Nazwa.Text, Katalog.STREFY[10].nazwa, "po skoku zostaje opis krainy") z.SelectionGained:Fire() rowne(INF:FindFirstChild("Stan") ~= nil, true, "opis idzie za padem")
+	for _ = 1, grup do KON.Index.Wstecz.Pressed:Fire() end rowne(INF.Nazwa.Text, Katalog.STREFY[10].nazwa, "bumper chodzi w kółko") zamknijI() rowne(GS.SelectedObject, nil, "pad: po zamknięciu")
+	-- otwieranie w kółko i zakazy na przemian nie zostawiają śmieci; kafelków jest najwyżej 25, ile by nie było zwierzaków
+	local function obieg() for _, c in { "Lobby", "Boisko" } do Interfejs.ekran(c:lower()) klatki(20) sygnal(c) for i = 1, grup do R.Krainy["Kraina" .. i].Activated:Fire() end L.Kafel1.Activated:Fire() R.Krainy.Kraina1.Activated:Fire() zamknijI() end Interfejs.ekran("lobby") klatki(60) end
+	obieg() local a = wszystko() for _ = 1, 8 do obieg() end rowne(wszystko(), a, "śmieci po otwieraniu INDEX-u")
+	local n = 0 for _, x in L:GetChildren() do if x.Name:sub(1, 5) == "Kafel" then n += 1 end end rowne(n <= 25, true, "żywych kafelków: " .. n) ileInst = 0 licz(G.Index) print("instancje okna INDEX:", ileInst)
+	-- układ: przycisk (z polem na palec, podpisem, klawiszem i znaczkiem) nie wchodzi na nic, co widać razem z nim, ani na gałkę i skok Robloxa; okno i pola krain mieszczą się na ekranie
+	local mialM, mialD = st.monety, st.dochod
+	st.monety, st.dochod, st.odkryte = 1.234e17, 1.234e17, {} Interfejs.stan(st, st) for _, p in Katalog.PETY do st.odkryte[p.id] = true end Interfejs.stan(st, st) rowne(X.Ile.Napis.Text, tostring(#Katalog.PETY), "same nowości")
+	for _, e in { { 667, 375, true }, { 568, 320, true }, { 844, 390, true }, { 1024, 768, true }, { 1366, 768, false }, { 1280, 720, false, true }, { 1024, 600, false }, { 1920, 1080, false } } do
+		ekran(e[1], e[2], e[3], e[4])
+		for _, g in { "lobby", "boisko" } do
+			Interfejs.ekran(g) hud:szczescie(50, 50, 60, 6.39) hud:rada("YOUR PEN IS FULL. SELL A PET OR BUY A SLOT!") hud:zachec(if g == "lobby" then "OPEN NOTEBOOK SHOP" else nil) klatki(60)
+			local W = e[1] .. "×" .. e[2] .. " " .. g .. ": "
+			local function pole(o) local p, s = o.AbsolutePosition, o.AbsoluteSize return { p.X, p.Y, p.X + s.X, p.Y + s.Y } end
+			local function dodaj(l, o, nazwa) -- widoczny element razem z dziećmi; pusty napis i ramka bez obrazka się nie liczą, a napis to tylko jego litery
+				if not o.Visible then return end
+				local r, k = pole(o), o._klasa
+				if k == "TextLabel" then
+					if o.Text ~= "" then
+						local s = math.min(r[3] - r[1], B.szer(o.Text, 1) * (r[4] - r[2]) / B.WIERSZ)
+						local x = if o.TextXAlignment == "TextXAlignment.Left" then r[1] elseif o.TextXAlignment == "TextXAlignment.Right" then r[3] - s else (r[1] + r[3] - s) / 2
+						table.insert(l, { x, r[2], x + s, r[4] - 0.2 * (r[4] - r[2]), nazwa })
+					end
+				elseif k ~= "Frame" then
+					table.insert(l, { r[1], r[2], r[3], r[4], nazwa })
+				end
+				for _, d in o:GetChildren() do if d:IsA("GuiObject") and d.Name ~= "Wypelnienie" and d.Name ~= "Cien" then dodaj(l, d, nazwa) end end
+			end
+			local ja, inne = {}, {}
+			dodaj(ja, X, "Index")
+			for _, o in G.Hud:GetChildren() do if o ~= X then dodaj(inne, o, o.Name) end end
+			for _, o in { G.SklepGuzik, G.AdminGuzik } do dodaj(inne, o, o.Name) end
+			if e[3] then
+				local m = math.min(e[1], e[2]) <= 500
+				local s, g2 = if m then 70 else 120, if m then 100 else 195
+				local dol = e[2] - 58
+				table.insert(inne, { e[1] - (s * 1.5 - 10), dol - s - 20, e[1] - (s * 0.5 - 10), dol - 20, "skok Robloxa" })
+				table.insert(inne, { 0, dol - g2, g2, dol, "gałka Robloxa" })
+				local p = pole(X.Palec) rowne(p[3] - p[1] >= 44 and p[4] - p[2] >= 44, true, W .. "pole na palec")
+			end
+			local par = 0
+			for _, a in ja do
+				rowne(a[1] >= 0 and a[2] >= -58 and a[3] <= e[1] and a[4] <= e[2] - 58, true, W .. "przycisk na ekranie")
+				for _, b in inne do
+					par += 1
+					rowne(a[1] < b[3] - 0.5 and b[1] < a[3] - 0.5 and a[2] < b[4] - 0.5 and b[2] < a[4] - 0.5, false, W .. "INDEX nachodzi na " .. b[5] .. (" (%.0f %.0f %.0f %.0f; %.0f %.0f %.0f %.0f)"):format(a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4]))
+				end
+			end
+			rowne(par > 50, true, "sprawdzone pary")
+		end
+		sygnal("Boisko") klatki(2)
+		local r = R.AbsolutePosition rowne(r.X >= 0 and r.X + R.AbsoluteSize.X <= e[1] and r.Y >= -58 and r.Y + R.AbsoluteSize.Y <= e[2] - 57, true, e[1] .. ": okno na ekranie")
+		local bylo for i = 1, grup do local p = R.Krainy["Kraina" .. i].Palec local x = p.AbsolutePosition.X rowne(p.AbsoluteSize.X >= (if e[1] < 600 then 35 else 41), true, e[1] .. ": pole krainy na palec " .. p.AbsoluteSize.X) rowne(not bylo or x >= bylo - 1, true, "pola krain obok siebie") bylo = x + p.AbsoluteSize.X end
+		zamknijI()
+	end
+	st.monety, st.dochod, st.odkryte = mialM, mialD, nil Interfejs.stan(st, st) ekran(1280, 720, false) Interfejs.ekran("lobby")
 end
 print("TEST OK")

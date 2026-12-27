@@ -9,6 +9,7 @@ K.KOLORY = { "Green", "Blue", "Pink", "Gold" }
 -- szybkosc: dodatek w procentach; sila: mnożnik siły kopnięcia (1 = bez zmian)
 -- Od but13 szybkość rośnie już tylko o 5 punktów, a siła coraz mocniej: +110% to 35,7 studa na sekundę, a powyżej tego kotek przestaje być sterowny i obrońcy go nie dogonią
 -- Od but19 szybkość rośnie po jednym punkcie (razem do +116%, 36,7 studa): te buty kupuje się dla siły, każde dają jej co najmniej o 15% więcej od poprzednich
+-- Od but24 szybkość stoi: +116% to sufit, pod który strojeni są obrońcy (klient/Obroncy). Nowe buty dają samą siłę, a o tym, które są lepsze, rozstrzyga kolejność na tej liście
 K.BUTY = {
 	{ id = "but01", nazwa = "Canvas Kicks", cena = 100, szybkosc = 5, sila = 1 },
 	{ id = "but02", nazwa = "Leaf Cleats", cena = 500, szybkosc = 10, sila = 1 },
@@ -34,6 +35,10 @@ K.BUTY = {
 	{ id = "but22", nazwa = "Hover Kicks", cena = 9e16, szybkosc = 114, sila = 11 },
 	{ id = "but23", nazwa = "Laurel Wings", cena = 3e17, szybkosc = 115, sila = 13 },
 	{ id = "but24", nazwa = "Olympus Striders", cena = 8e17, szybkosc = 116, sila = 16 },
+	{ id = "but25", nazwa = "Ghost Slippers", cena = 3e18, szybkosc = 116, sila = 19 },
+	{ id = "but26", nazwa = "Pumpkin Stompers", cena = 9e18, szybkosc = 116, sila = 22 },
+	{ id = "but27", nazwa = "Sakura Sandals", cena = 2.5e19, szybkosc = 116, sila = 26 },
+	{ id = "but28", nazwa = "Dragon Claws", cena = 6e19, szybkosc = 116, sila = 30 },
 }
 -- kop: ile siły daje jedno kopnięcie treningowe
 K.BRAMKI = {
@@ -58,29 +63,52 @@ K.BRAMKI = {
 	{ id = "bramka19", nazwa = "Hologram Goal", cena = 1.2e16, kop = 3.8e7 },
 	{ id = "bramka20", nazwa = "Marble Goal", cena = 4e16, kop = 1e8 },
 	{ id = "bramka21", nazwa = "Thunder Goal", cena = 1.5e17, kop = 2.5e8 },
+	{ id = "bramka22", nazwa = "Graveyard Goal", cena = 8e17, kop = 4.5e8 },
+	{ id = "bramka23", nazwa = "Pumpkin Goal", cena = 2.2e18, kop = 8e8 },
+	{ id = "bramka24", nazwa = "Lantern Goal", cena = 1.2e19, kop = 1.6e9 },
+	{ id = "bramka25", nazwa = "Jade Dragon Goal", cena = 4.5e19, kop = 3e9 },
 }
 
+-- Rzadkości od najzwyklejszej. Im dalsza kraina (STREFY.start) albo notatnik (NOTATNIKI.start), tym wyżej na tej drabinie zaczyna się to, co z nich wypada: COMMON jest tylko na początku gry, a SECRET zawsze na szczycie.
+-- Pola dopisuje pętla: id, nr (miejsce 1–14) i moc 1–8, czyli jak wielkie widowisko należy się tej rzadkości tam, gdzie nie ma krainy ani notatnika (trybuny, obręcz przycisku, Royal Orb).
+-- kolor: napisy i kafelki; kolor2: od PRIMAL w górę druga barwa, bo jednolitych, które dziecko odróżni, już nie ma
+K.DRABINA = { "common", "uncommon", "rare", "epic", "legendary", "mythic", "divine", "primal", "astral", "ascended", "eternal", "godly", "omega", "secret" }
 K.RZADKOSCI = {
-	common = { nazwa = "COMMON", kolor = RGB(186, 190, 202), nr = 1 },
-	uncommon = { nazwa = "UNCOMMON", kolor = RGB(110, 226, 120), nr = 2 },
-	rare = { nazwa = "RARE", kolor = RGB(84, 176, 255), nr = 3 },
-	epic = { nazwa = "EPIC", kolor = RGB(178, 96, 255), nr = 4 },
-	legendary = { nazwa = "LEGENDARY", kolor = RGB(255, 200, 60), nr = 5 },
-	mythic = { nazwa = "MYTHIC", kolor = RGB(255, 70, 110), nr = 6 },
-	divine = { nazwa = "DIVINE", kolor = RGB(120, 255, 236), nr = 7 },
-	secret = { nazwa = "SECRET", kolor = RGB(255, 244, 214), nr = 8 }, -- w grze czerń ze złotem i bielą; `kolor` to jasna barwa do napisów
+	common = { nazwa = "COMMON", kolor = RGB(186, 190, 202) },
+	uncommon = { nazwa = "UNCOMMON", kolor = RGB(110, 226, 120) },
+	rare = { nazwa = "RARE", kolor = RGB(84, 176, 255) },
+	epic = { nazwa = "EPIC", kolor = RGB(178, 96, 255) },
+	legendary = { nazwa = "LEGENDARY", kolor = RGB(255, 200, 60) },
+	mythic = { nazwa = "MYTHIC", kolor = RGB(255, 70, 110) },
+	divine = { nazwa = "DIVINE", kolor = RGB(120, 255, 236) },
+	primal = { nazwa = "PRIMAL", kolor = RGB(255, 138, 46), kolor2 = RGB(126, 214, 70) },
+	astral = { nazwa = "ASTRAL", kolor = RGB(255, 126, 236), kolor2 = RGB(126, 92, 255) },
+	ascended = { nazwa = "ASCENDED", kolor = RGB(206, 240, 255), kolor2 = RGB(92, 186, 255) },
+	eternal = { nazwa = "ETERNAL", kolor = RGB(104, 118, 255), kolor2 = RGB(120, 255, 214) },
+	godly = { nazwa = "GODLY", kolor = RGB(255, 214, 70), kolor2 = RGB(255, 255, 235) },
+	omega = { nazwa = "OMEGA", kolor = RGB(255, 52, 52), kolor2 = RGB(255, 170, 40) },
+	secret = { nazwa = "SECRET", kolor = RGB(255, 244, 214) }, -- w grze czerń ze złotem i bielą; `kolor` to jasna barwa do napisów
 }
--- Żaden zwierzak nie jest „rare” z rodzaju: tę klasę (Wzory.klasa) ma ten, kto jest co najmniej tyle razy rzadszy od zwykłego „uncommon” swojej strefy
+for nr, id in K.DRABINA do
+	local r = K.RZADKOSCI[id]
+	r.id, r.nr, r.moc = id, nr, if id == "secret" then 8 else math.min(nr, 7)
+end
+-- KLASA zwierzaka (pole `klasa`, Wzory.klasa) to szczebel 1–8 w jego własnej krainie: 1 najzwyklejszy, 2, 4, 5, 6 kolejne gatunki, 3, 7 i 8 tylko lepszy wariant albo wielkość. Od klasy zależy długość i rozmach otwierania kapsuły,
+-- a nazwa i barwa rzadkości to klasa przesunięta o `start` krainy (Wzory.rzadkosc). Szanse i zarobki od nazwy nie zależą.
+-- Klasy 3 żaden zwierzak nie ma z rodzaju: dostaje ją ten, kto jest co najmniej K.RARE razy rzadszy od zwykłego zwierzaka klasy 2 swojej krainy
 K.RARE = 3
-K.MYTHIC = 30 -- w krainie bez zwierzaka „mythic” tę klasę ma ten, kto jest tyle razy rzadszy od jej zwykłej legendy
--- Dwie najwyższe klasy nie mają własnych gatunków: dostaje je zwierzak tyle razy rzadszy od progu MYTHIC swojej krainy. Od czwartej krainy DIVINE pada raz na 5–14 tysięcy goli, SECRET raz na 35–90 tysięcy.
+K.MYTHIC = 30 -- w krainie bez zwierzaka klasy 6 ma ją ten, kto jest tyle razy rzadszy od jej zwykłego zwierzaka klasy 5
+-- Dwie najwyższe klasy (7: K.DIVINE, 8: K.SECRET) nie mają własnych gatunków: dostaje je zwierzak tyle razy rzadszy od progu klasy 6 swojej krainy. Od czwartej krainy klasa 7 pada raz na 5–14 tysięcy goli, SECRET raz na 35–90 tysięcy.
 K.DIVINE, K.SECRET = 800, 6000
 -- W starszych krainach oba progi są jeszcze tyle razy wyższe: nowe strzały mają tak duże szczęście, że bez tego weteran zbierałby SECRET na łące dużo łatwiej niż w ostatniej krainie.
--- Z Solar Chariot ma je tam raz na 1,5–2,5 (DIVINE) i 10–17 (SECRET) tysięcy goli; nowy gracz strzela w tych krainach za mało, żeby to zauważyć
+-- Z Solar Chariot ma je tam raz na 1,5–2,5 (klasa 7) i 10–17 (SECRET) tysięcy goli; nowy gracz strzela w tych krainach za mało, żeby to zauważyć
 K.WYZEJ = { trawa = 2, pustynia = 2, candy = 2, ocean = 2.5, wulkan = 2 }
 -- szczescie: mnożnik szczęścia; sila: dodaje się do siły kopnięcia. id = folder w Pojedynek/Ataki
--- Kolejność od najsłabszego: każdy następny jest lepszy i w szczęściu, i w sile. Rzadkość mówi, jak trudno o skill w jego notatniku. Każdy skill z notatników 4–6 jest lepszy od wszystkich z 1–3: nowy strzał zawsze cieszy, także po Inkborn Dragon.
--- Trzy sekretne są na końcu, chociaż pierwszy wypada już z siódmego notatnika: kto go trafi (raz na 10 000), ma od razu więcej siły niż bramkarz następnej krainy, ale do ostatniej wystarcza dopiero Genesis Paw
+-- Kolejność od najsłabszego: każdy następny jest lepszy i w szczęściu, i w sile, a jego rzadkość nigdy nie jest niższa od poprzednich: lepsza nazwa to zawsze lepszy strzał. Jak długo wspina się losowanie, zależy od notatnika (Wzory.klasaSkilla).
+-- Każdy skill z notatników 4–6 jest lepszy od wszystkich z 1–3: nowy strzał zawsze cieszy, także po Inkborn Dragon.
+-- Pięć sekretnych stoi na końcu, chociaż pierwszy wypada już z siódmego notatnika: każdy ma większe szczęście niż najlepszy zwykły (Twin Dragons), więc kto trafi raz na 10 000, nie zamieni go na zwykły strzał z następnego notatnika.
+-- Siłę mają za to ze swojego notatnika (nie słabszą niż zwykłe z niego i z następnego): Abyss Breaker i Silent Lotus wystarczają na NEON CITY, Genesis Paw na SKY OLYMPUS, Infinite Dream na HAUNTED HOLLOW, Final Chapter na DRAGON SHRINE. Większa siła pozwalałaby przeskakiwać krainy.
+-- Każda siła tu i w STREFY jest poniżej 2^53 (9Qa): do tej granicy porównanie przy golu jest co do jedności
 K.SKILLE = {
 	{ id = "zwykly", nazwa = "Plain Kick", rzadkosc = "common", szczescie = 1, sila = 0, zawsze = true },
 	{ id = "dzwiek", nazwa = "Sonic Fracture", rzadkosc = "common", szczescie = 1.5, sila = 30 },
@@ -88,105 +116,133 @@ K.SKILLE = {
 	{ id = "czas", nazwa = "Zero Hour", rzadkosc = "rare", szczescie = 3, sila = 800 },
 	{ id = "zycia", nazwa = "Nine Lives", rzadkosc = "epic", szczescie = 5, sila = 3000 },
 	{ id = "smok", nazwa = "Inkborn Dragon", rzadkosc = "legendary", szczescie = 10, sila = 20000 },
-	{ id = "lod", nazwa = "Frost Comet", rzadkosc = "rare", szczescie = 12, sila = 200000 },
-	{ id = "grom", nazwa = "Thunder Pounce", rzadkosc = "epic", szczescie = 15, sila = 1e6 },
-	{ id = "pryzmat", nazwa = "Prism Overdrive", rzadkosc = "epic", szczescie = 20, sila = 5e6 },
-	{ id = "feniks", nazwa = "Phoenix Flare", rzadkosc = "legendary", szczescie = 30, sila = 1e8 },
-	{ id = "lew", nazwa = "Supernova Lion", rzadkosc = "mythic", szczescie = 60, sila = 2e9 },
-	{ id = "kraken", nazwa = "Kraken Crush", rzadkosc = "rare", szczescie = 66, sila = 6e9 },
-	{ id = "wir", nazwa = "Typhoon Drill", rzadkosc = "epic", szczescie = 73, sila = 1.5e10 },
-	{ id = "cien", nazwa = "Shadow Swarm", rzadkosc = "epic", szczescie = 81, sila = 5e10 },
-	{ id = "pixel", nazwa = "Glitch Break", rzadkosc = "legendary", szczescie = 90, sila = 1.5e11 },
-	{ id = "pociag", nazwa = "Bullet Express", rzadkosc = "legendary", szczescie = 102, sila = 5e11 },
-	{ id = "mech", nazwa = "Mecha Meow", rzadkosc = "mythic", szczescie = 115, sila = 1.5e12 },
-	{ id = "ksiezyc", nazwa = "Moonfall Howl", rzadkosc = "mythic", szczescie = 135, sila = 5e12 },
-	{ id = "rydwan", nazwa = "Solar Chariot", rzadkosc = "mythic", szczescie = 160, sila = 2e13 },
-	{ id = "otchlan", nazwa = "Abyss Breaker", rzadkosc = "secret", szczescie = 200, sila = 5e13 },
-	{ id = "lotos", nazwa = "Silent Lotus", rzadkosc = "secret", szczescie = 250, sila = 1e14 },
+	{ id = "lod", nazwa = "Frost Comet", rzadkosc = "legendary", szczescie = 12, sila = 200000 },
+	{ id = "grom", nazwa = "Thunder Pounce", rzadkosc = "mythic", szczescie = 15, sila = 1e6 },
+	{ id = "pryzmat", nazwa = "Prism Overdrive", rzadkosc = "mythic", szczescie = 20, sila = 5e6 },
+	{ id = "feniks", nazwa = "Phoenix Flare", rzadkosc = "divine", szczescie = 30, sila = 1e8 },
+	{ id = "lew", nazwa = "Supernova Lion", rzadkosc = "primal", szczescie = 60, sila = 2e9 },
+	{ id = "kraken", nazwa = "Kraken Crush", rzadkosc = "primal", szczescie = 66, sila = 6e9 },
+	{ id = "wir", nazwa = "Typhoon Drill", rzadkosc = "primal", szczescie = 73, sila = 1.5e10 },
+	{ id = "cien", nazwa = "Shadow Swarm", rzadkosc = "astral", szczescie = 81, sila = 5e10 },
+	{ id = "pixel", nazwa = "Glitch Break", rzadkosc = "astral", szczescie = 90, sila = 1.5e11 },
+	{ id = "pociag", nazwa = "Bullet Express", rzadkosc = "ascended", szczescie = 102, sila = 5e11 },
+	{ id = "mech", nazwa = "Mecha Meow", rzadkosc = "ascended", szczescie = 115, sila = 1.5e12 },
+	{ id = "ksiezyc", nazwa = "Moonfall Howl", rzadkosc = "ascended", szczescie = 135, sila = 5e12 },
+	{ id = "rydwan", nazwa = "Solar Chariot", rzadkosc = "eternal", szczescie = 160, sila = 2e13 },
+	{ id = "karty", nazwa = "Joker's Trick", rzadkosc = "eternal", szczescie = 175, sila = 3.5e13 },
+	{ id = "lustro", nazwa = "Mirror Maze", rzadkosc = "eternal", szczescie = 190, sila = 6e13 },
+	{ id = "szachy", nazwa = "Royal Checkmate", rzadkosc = "godly", szczescie = 205, sila = 1e14 },
+	{ id = "poludnie", nazwa = "High Noon", rzadkosc = "godly", szczescie = 225, sila = 2e14 },
+	{ id = "duchy", nazwa = "Phantom Parade", rzadkosc = "godly", szczescie = 245, sila = 4e14 },
+	{ id = "smoki", nazwa = "Twin Dragons", rzadkosc = "omega", szczescie = 270, sila = 8e14 },
+	{ id = "otchlan", nazwa = "Abyss Breaker", rzadkosc = "secret", szczescie = 300, sila = 5e13 },
+	{ id = "lotos", nazwa = "Silent Lotus", rzadkosc = "secret", szczescie = 340, sila = 1e14 },
 	{ id = "geneza", nazwa = "Genesis Paw", rzadkosc = "secret", szczescie = 400, sila = 2.5e14 },
+	{ id = "sen", nazwa = "Infinite Dream", rzadkosc = "secret", szczescie = 470, sila = 2e15 },
+	{ id = "final", nazwa = "Final Chapter", rzadkosc = "secret", szczescie = 560, sila = 9e15 },
 }
--- szanse: waga każdego skilla w danym notatniku, razem 100, najwyżej dwa miejsca po przecinku i pięć skilli (tyle mieści karta w sklepie). Każdy notatnik ma jedną nagrodę dużo lepszą od reszty; notatniki 7–9 mają po jednym strzale SECRET, zawsze najmniejsza szansa (0.01 = 1 in 10K)
+-- start: od którego miejsca na drabinie rzadkości zaczyna się wspinaczka przy losowaniu (Wzory.szczebleSkilla); im dalszy notatnik, tym wyżej
+-- szanse: waga każdego skilla w danym notatniku, razem 100, najwyżej dwa miejsca po przecinku i pięć skilli (tyle mieści karta w sklepie). Każdy notatnik ma jedną nagrodę dużo lepszą od reszty; notatniki od siódmego mają po jednym strzale SECRET, zawsze najmniejsza szansa (0.01 = 1 in 10K)
 K.NOTATNIKI = {
-	{ id = "notes1", nazwa = "School Notebook", tier = 1, cena = 1000, szanse = { dzwiek = 72, klebek = 25, czas = 2.7, zycia = 0.28, smok = 0.02 } },
-	{ id = "notes2", nazwa = "Leather Notebook", tier = 2, cena = 500000, szanse = { dzwiek = 20, klebek = 45, czas = 31.4, zycia = 3.5, smok = 0.1 } },
-	{ id = "notes3", nazwa = "Ancient Notebook", tier = 3, cena = 2.5e8, szanse = { klebek = 24, czas = 45, zycia = 26, smok = 4, lod = 1 } },
-	{ id = "notes4", nazwa = "Pearl Notebook", tier = 4, cena = 2.5e10, szanse = { lod = 54, grom = 36, pryzmat = 9.8, feniks = 0.2 } },
-	{ id = "notes5", nazwa = "Molten Notebook", tier = 5, cena = 8e11, szanse = { grom = 46, pryzmat = 42, feniks = 11.8, lew = 0.2 } },
-	{ id = "notes6", nazwa = "Cosmic Notebook", tier = 6, cena = 2e13, szanse = { pryzmat = 35, feniks = 57, lew = 8 } },
-	{ id = "notes7", nazwa = "Frozen Notebook", tier = 7, cena = 4.5e14, szanse = { lew = 34.99, kraken = 40, wir = 20, cien = 5, otchlan = 0.01 } },
-	{ id = "notes8", nazwa = "Neon Notebook", tier = 8, cena = 7e15, szanse = { wir = 40, cien = 38, pixel = 17, pociag = 4.99, lotos = 0.01 } },
-	{ id = "notes9", nazwa = "Divine Notebook", tier = 9, cena = 8e16, szanse = { pociag = 60, mech = 28, ksiezyc = 9, rydwan = 2.99, geneza = 0.01 } },
+	{ id = "notes1", nazwa = "School Notebook", tier = 1, start = 1, cena = 1000, szanse = { dzwiek = 72, klebek = 25, czas = 2.7, zycia = 0.28, smok = 0.02 } },
+	{ id = "notes2", nazwa = "Leather Notebook", tier = 2, start = 1, cena = 500000, szanse = { dzwiek = 20, klebek = 45, czas = 31.4, zycia = 3.5, smok = 0.1 } },
+	{ id = "notes3", nazwa = "Ancient Notebook", tier = 3, start = 1, cena = 2.5e8, szanse = { klebek = 24, czas = 45, zycia = 26, smok = 4, lod = 1 } },
+	{ id = "notes4", nazwa = "Pearl Notebook", tier = 4, start = 2, cena = 2.5e10, szanse = { lod = 54, grom = 36, pryzmat = 9.8, feniks = 0.2 } },
+	{ id = "notes5", nazwa = "Molten Notebook", tier = 5, start = 3, cena = 8e11, szanse = { grom = 46, pryzmat = 42, feniks = 11.8, lew = 0.2 } },
+	{ id = "notes6", nazwa = "Cosmic Notebook", tier = 6, start = 4, cena = 2e13, szanse = { pryzmat = 35, feniks = 57, lew = 8 } },
+	{ id = "notes7", nazwa = "Frozen Notebook", tier = 7, start = 4, cena = 4.5e14, szanse = { lew = 34.99, kraken = 40, wir = 20, cien = 5, otchlan = 0.01 } },
+	{ id = "notes8", nazwa = "Neon Notebook", tier = 8, start = 5, cena = 7e15, szanse = { wir = 40, cien = 38, pixel = 17, pociag = 4.99, lotos = 0.01 } },
+	{ id = "notes9", nazwa = "Divine Notebook", tier = 9, start = 6, cena = 8e16, szanse = { pociag = 60, mech = 28, ksiezyc = 9, rydwan = 2.99, geneza = 0.01 } },
+	{ id = "notes10", nazwa = "Haunted Notebook", tier = 10, start = 7, cena = 1.2e18, szanse = { rydwan = 34.99, karty = 38, lustro = 20, szachy = 7, sen = 0.01 } },
+	{ id = "notes11", nazwa = "Dragon Notebook", tier = 11, start = 7, cena = 1.6e19, szanse = { szachy = 50, poludnie = 32, duchy = 14, smoki = 3.99, final = 0.01 } },
 }
 
+-- start: miejsce na drabinie rzadkości (K.DRABINA), które ma tu najzwyklejszy zwierzak: na łące COMMON, w ostatniej krainie DIVINE; najwyżej 7, żeby klasa 7 zmieściła się pod SECRET
 -- obrona: folder w Pojedynek/Obrony; maks: największy mnożnik szczęścia; droga: ile studów biegu bez butów ładuje go do pełna (w butach mniej, patrz K.PED)
 K.STREFY = {
-	{ id = "trawa", nazwa = "MEADOW PITCH", sila = 25, obrona = "zwykla", bramkarz = "Rookie Keeper", maks = 3, droga = 220, obroncy = 1 },
-	{ id = "pustynia", nazwa = "DESERT ARENA", sila = 6000, obrona = "twierdza", bramkarz = "Lucky Fortress", maks = 6, droga = 380, obroncy = 2 },
-	{ id = "candy", nazwa = "CANDY STADIUM", sila = 900000, obrona = "tytan", bramkarz = "Cardboard Titan", maks = 12, droga = 620, obroncy = 3 },
-	{ id = "ocean", nazwa = "CORAL COVE", sila = 3.5e6, obrona = "fala", bramkarz = "Tidal Claw", maks = 20, droga = 780, obroncy = 3 },
-	{ id = "wulkan", nazwa = "VOLCANO FORGE", sila = 2e8, obrona = "paszcza", bramkarz = "Magma Maw", maks = 32, droga = 940, obroncy = 3 },
-	{ id = "kosmos", nazwa = "COSMIC ARENA", sila = 2.5e10, obrona = "dziura", bramkarz = "Event Horizon", maks = 50, droga = 1100, obroncy = 3 },
-	{ id = "lodowiec", nazwa = "AURORA GLACIER", sila = 8e11, obrona = "lawina", bramkarz = "Avalanche Yeti", maks = 58, droga = 1250, obroncy = 3 },
-	{ id = "miasto", nazwa = "NEON CITY", sila = 1.2e13, obrona = "ronin", bramkarz = "Neon Ronin", maks = 66, droga = 1400, obroncy = 3 },
-	{ id = "olimp", nazwa = "SKY OLYMPUS", sila = 2e14, obrona = "wrota", bramkarz = "Golden Gates", maks = 75, droga = 1550, obroncy = 3 },
+	{ id = "trawa", nazwa = "MEADOW PITCH", start = 1, sila = 25, obrona = "zwykla", bramkarz = "Rookie Keeper", maks = 3, droga = 220, obroncy = 1 },
+	{ id = "pustynia", nazwa = "DESERT ARENA", start = 1, sila = 6000, obrona = "twierdza", bramkarz = "Lucky Fortress", maks = 6, droga = 380, obroncy = 2 },
+	{ id = "candy", nazwa = "CANDY STADIUM", start = 2, sila = 900000, obrona = "tytan", bramkarz = "Cardboard Titan", maks = 12, droga = 620, obroncy = 3 },
+	{ id = "ocean", nazwa = "CORAL COVE", start = 2, sila = 3.5e6, obrona = "fala", bramkarz = "Tidal Claw", maks = 20, droga = 780, obroncy = 3 },
+	{ id = "wulkan", nazwa = "VOLCANO FORGE", start = 3, sila = 2e8, obrona = "paszcza", bramkarz = "Magma Maw", maks = 32, droga = 940, obroncy = 3 },
+	{ id = "kosmos", nazwa = "COSMIC ARENA", start = 3, sila = 2.5e10, obrona = "dziura", bramkarz = "Event Horizon", maks = 50, droga = 1100, obroncy = 3 },
+	{ id = "lodowiec", nazwa = "AURORA GLACIER", start = 4, sila = 8e11, obrona = "lawina", bramkarz = "Avalanche Yeti", maks = 58, droga = 1250, obroncy = 3 },
+	{ id = "miasto", nazwa = "NEON CITY", start = 4, sila = 1.2e13, obrona = "ronin", bramkarz = "Neon Ronin", maks = 66, droga = 1400, obroncy = 3 },
+	{ id = "olimp", nazwa = "SKY OLYMPUS", start = 5, sila = 2e14, obrona = "wrota", bramkarz = "Golden Gates", maks = 75, droga = 1550, obroncy = 3 },
+	{ id = "widmo", nazwa = "HAUNTED HOLLOW", start = 6, sila = 1.8e15, obrona = "dynia", bramkarz = "Pumpkin Reaper", maks = 82, droga = 1650, obroncy = 3 },
+	{ id = "smocza", nazwa = "DRAGON SHRINE", start = 7, sila = 8e15, obrona = "dzwon", bramkarz = "Temple Bellkeeper", maks = 90, droga = 1750, obroncy = 3 },
 }
 
--- szansa: „1 in N” bez szczęścia; dochod: monety na sekundę zwykłego zwierzaka
--- Dalsze krainy liczą się ze szczęściem, z jakim się tam gra (setki i tysiące): common wypada przy pełnym wskaźniku tylko ze skillem, z którym się tu wchodzi, legenda mniej więcej raz na 100–150 goli, mythic raz na dwa, trzy tysiące
--- Trzy ostatnie mają te same proporcje co kosmos (epic 5,6, legenda 100, mythic 2900 razy rzadsze od uncommona). Dochód z krainy na krainę ok. 9 razy większy: najdroższy zwierzak (RUBY INFINITE Celestial Kirin) daje 1.35Qi na sekundę i jego cena mieści się pod sufitem monet
--- Common wypada tylko wtedy, gdy uncommon ma N większe od szczęścia, z jakim się tu gra: fenek ponad 18 (Zero Hour), chomik ponad 60 (Nine Lives). Epic musi być przy tym co najmniej 5,6 razy rzadszy
--- od uncommona, bo inaczej BIG uncommon od razu jest fioletowy i niebieskie orby znikają
+-- klasa: szczebel gatunku w jego krainie (1, 2, 4, 5, 6; opis przy K.RZADKOSCI); szansa: „1 in N” bez szczęścia; dochod: monety na sekundę zwykłego zwierzaka
+-- Dalsze krainy liczą się ze szczęściem, z jakim się tam gra (setki i tysiące): klasa 1 wypada przy pełnym wskaźniku tylko ze skillem, z którym się tu wchodzi, klasa 5 mniej więcej raz na 100–150 goli, klasa 6 raz na dwa, trzy tysiące
+-- Krainy od lodowca mają te same proporcje co kosmos (klasa 4: 5,6, klasa 5: 100, klasa 6: 2900 razy rzadsza od klasy 2). Dochód z krainy na krainę 8–9 razy większy: najdroższy zwierzak (RUBY INFINITE Blossom Dragon) daje 90Qi na sekundę, a sprzedaje się za 5.4Sx, czyli pod sufitem monet (Stan.NAJWIECEJ).
+-- Klasa 2 zarabia trochę więcej niż klasa 4 z poprzedniej krainy: inaczej przy szczęściu ze strzału SECRET nowa kraina dawałaby często tyle samo co stara. `dochod` ma jedną, dwie cyfry, bo tylko wtedy największe iloczyny są dokładne
+-- Klasa 1 wypada tylko wtedy, gdy klasa 2 ma N większe od szczęścia, z jakim się tu gra: fenek ponad 18 (Zero Hour), chomik ponad 60 (Nine Lives). Klasa 4 musi być przy tym co najmniej 5,6 razy rzadsza
+-- od drugiej, bo inaczej BIG klasy 2 od razu ma klasę 4 i trzeci szczebel wspinaczki znika
 K.PETY = {
-	{ id = "krolik", nazwa = "Clover Bunny", strefa = "trawa", rzadkosc = "common", szansa = 1, dochod = 2 },
-	{ id = "kaczka", nazwa = "Striker Duck", strefa = "trawa", rzadkosc = "uncommon", szansa = 6, dochod = 8 },
-	{ id = "lis", nazwa = "Winger Fox", strefa = "trawa", rzadkosc = "epic", szansa = 60, dochod = 45 },
-	{ id = "jelen", nazwa = "Golden Stag", strefa = "trawa", rzadkosc = "legendary", szansa = 800, dochod = 350 },
-	{ id = "jez", nazwa = "Cactus Hedgehog", strefa = "pustynia", rzadkosc = "common", szansa = 1, dochod = 25 },
-	{ id = "fenek", nazwa = "Dune Fennec", strefa = "pustynia", rzadkosc = "uncommon", szansa = 21, dochod = 130 },
-	{ id = "skarabeusz", nazwa = "Golden Scarab", strefa = "pustynia", rzadkosc = "epic", szansa = 120, dochod = 700 },
-	{ id = "sfinks", nazwa = "Little Sphinx", strefa = "pustynia", rzadkosc = "legendary", szansa = 2500, dochod = 6000 },
-	{ id = "mis", nazwa = "Gummy Bear", strefa = "candy", rzadkosc = "common", szansa = 1, dochod = 350 },
-	{ id = "chomik", nazwa = "Cupcake Hamster", strefa = "candy", rzadkosc = "uncommon", szansa = 66, dochod = 2000 },
-	{ id = "owca", nazwa = "Cotton Sheep", strefa = "candy", rzadkosc = "epic", szansa = 380, dochod = 20000 },
-	{ id = "smoczek", nazwa = "Rainbow Dragon", strefa = "candy", rzadkosc = "legendary", szansa = 8000, dochod = 180000 },
-	{ id = "krab", nazwa = "Coral Crab", strefa = "ocean", rzadkosc = "common", szansa = 1, dochod = 12000 },
-	{ id = "foka", nazwa = "Beachball Seal", strefa = "ocean", rzadkosc = "uncommon", szansa = 210, dochod = 45000 },
-	{ id = "osmiornica", nazwa = "Pirate Octopus", strefa = "ocean", rzadkosc = "epic", szansa = 1200, dochod = 350000 },
-	{ id = "rekin", nazwa = "Treasure Shark", strefa = "ocean", rzadkosc = "legendary", szansa = 35000, dochod = 4e6 },
-	{ id = "wieloryb", nazwa = "Sapphire Whale", strefa = "ocean", rzadkosc = "mythic", szansa = 650000, dochod = 6e7 },
-	{ id = "salamandra", nazwa = "Ember Newt", strefa = "wulkan", rzadkosc = "common", szansa = 1, dochod = 200000 },
-	{ id = "nietoperz", nazwa = "Cinder Bat", strefa = "wulkan", rzadkosc = "uncommon", szansa = 700, dochod = 800000 },
-	{ id = "byk", nazwa = "Magma Bull", strefa = "wulkan", rzadkosc = "epic", szansa = 4000, dochod = 6e6 },
-	{ id = "feniksik", nazwa = "Phoenix Chick", strefa = "wulkan", rzadkosc = "legendary", szansa = 110000, dochod = 7e7 },
-	{ id = "cerber", nazwa = "Inferno Cerberus", strefa = "wulkan", rzadkosc = "mythic", szansa = 2.1e6, dochod = 1e9 },
-	{ id = "ufoludek", nazwa = "Blobby Alien", strefa = "kosmos", rzadkosc = "common", szansa = 1, dochod = 2.5e6 },
-	{ id = "robopies", nazwa = "Robo Pup", strefa = "kosmos", rzadkosc = "uncommon", szansa = 1700, dochod = 1e7 },
-	{ id = "meduza", nazwa = "Comet Jelly", strefa = "kosmos", rzadkosc = "epic", szansa = 9700, dochod = 8e7 },
-	{ id = "jednorozec", nazwa = "Star Unicorn", strefa = "kosmos", rzadkosc = "legendary", szansa = 170000, dochod = 9e8 },
-	{ id = "tygrys", nazwa = "Nebula Tiger", strefa = "kosmos", rzadkosc = "mythic", szansa = 5e6, dochod = 1.5e10 },
-	{ id = "mors", nazwa = "Tusky Walrus", strefa = "lodowiec", rzadkosc = "common", szansa = 1, dochod = 2.5e7 },
-	{ id = "sowa", nazwa = "Snowy Owl", strefa = "lodowiec", rzadkosc = "uncommon", szansa = 4800, dochod = 1e8 },
-	{ id = "mamut", nazwa = "Woolly Mammoth", strefa = "lodowiec", rzadkosc = "epic", szansa = 27000, dochod = 8e8 },
-	{ id = "yeti", nazwa = "Baby Yeti", strefa = "lodowiec", rzadkosc = "legendary", szansa = 480000, dochod = 1e10 },
-	{ id = "narwal", nazwa = "Aurora Narwhal", strefa = "lodowiec", rzadkosc = "mythic", szansa = 14000000, dochod = 1.6e11 },
-	{ id = "mysz", nazwa = "Byte Mouse", strefa = "miasto", rzadkosc = "common", szansa = 1, dochod = 2.5e8 },
-	{ id = "szop", nazwa = "Hacker Raccoon", strefa = "miasto", rzadkosc = "uncommon", szansa = 6600, dochod = 9e8 },
-	{ id = "kameleon", nazwa = "Glitch Chameleon", strefa = "miasto", rzadkosc = "epic", szansa = 37500, dochod = 7e9 },
-	{ id = "pantera", nazwa = "Neon Panther", strefa = "miasto", rzadkosc = "legendary", szansa = 660000, dochod = 8e10 },
-	{ id = "trex", nazwa = "Mecha Rex", strefa = "miasto", rzadkosc = "mythic", szansa = 20000000, dochod = 1.3e12 },
-	{ id = "golab", nazwa = "Laurel Dove", strefa = "olimp", rzadkosc = "common", szansa = 1, dochod = 2.2e9 },
-	{ id = "baran", nazwa = "Golden Ram", strefa = "olimp", rzadkosc = "uncommon", szansa = 9600, dochod = 8e9 },
-	{ id = "lewek", nazwa = "Temple Lion", strefa = "olimp", rzadkosc = "epic", szansa = 54000, dochod = 6.5e10 },
-	{ id = "hydra", nazwa = "Baby Hydra", strefa = "olimp", rzadkosc = "legendary", szansa = 960000, dochod = 7e11 },
-	{ id = "kirin", nazwa = "Celestial Kirin", strefa = "olimp", rzadkosc = "mythic", szansa = 28000000, dochod = 1.2e13 },
+	{ id = "krolik", nazwa = "Clover Bunny", strefa = "trawa", klasa = 1, szansa = 1, dochod = 2 },
+	{ id = "kaczka", nazwa = "Striker Duck", strefa = "trawa", klasa = 2, szansa = 6, dochod = 8 },
+	{ id = "lis", nazwa = "Winger Fox", strefa = "trawa", klasa = 4, szansa = 60, dochod = 45 },
+	{ id = "jelen", nazwa = "Golden Stag", strefa = "trawa", klasa = 5, szansa = 800, dochod = 350 },
+	{ id = "jez", nazwa = "Cactus Hedgehog", strefa = "pustynia", klasa = 1, szansa = 1, dochod = 25 },
+	{ id = "fenek", nazwa = "Dune Fennec", strefa = "pustynia", klasa = 2, szansa = 21, dochod = 130 },
+	{ id = "skarabeusz", nazwa = "Golden Scarab", strefa = "pustynia", klasa = 4, szansa = 120, dochod = 700 },
+	{ id = "sfinks", nazwa = "Little Sphinx", strefa = "pustynia", klasa = 5, szansa = 2500, dochod = 6000 },
+	{ id = "mis", nazwa = "Gummy Bear", strefa = "candy", klasa = 1, szansa = 1, dochod = 350 },
+	{ id = "chomik", nazwa = "Cupcake Hamster", strefa = "candy", klasa = 2, szansa = 66, dochod = 2000 },
+	{ id = "owca", nazwa = "Cotton Sheep", strefa = "candy", klasa = 4, szansa = 380, dochod = 20000 },
+	{ id = "smoczek", nazwa = "Rainbow Dragon", strefa = "candy", klasa = 5, szansa = 8000, dochod = 180000 },
+	{ id = "krab", nazwa = "Coral Crab", strefa = "ocean", klasa = 1, szansa = 1, dochod = 12000 },
+	{ id = "foka", nazwa = "Beachball Seal", strefa = "ocean", klasa = 2, szansa = 210, dochod = 45000 },
+	{ id = "osmiornica", nazwa = "Pirate Octopus", strefa = "ocean", klasa = 4, szansa = 1200, dochod = 350000 },
+	{ id = "rekin", nazwa = "Treasure Shark", strefa = "ocean", klasa = 5, szansa = 35000, dochod = 4e6 },
+	{ id = "wieloryb", nazwa = "Sapphire Whale", strefa = "ocean", klasa = 6, szansa = 650000, dochod = 6e7 },
+	{ id = "salamandra", nazwa = "Ember Newt", strefa = "wulkan", klasa = 1, szansa = 1, dochod = 200000 },
+	{ id = "nietoperz", nazwa = "Cinder Bat", strefa = "wulkan", klasa = 2, szansa = 700, dochod = 800000 },
+	{ id = "byk", nazwa = "Magma Bull", strefa = "wulkan", klasa = 4, szansa = 4000, dochod = 6e6 },
+	{ id = "feniksik", nazwa = "Phoenix Chick", strefa = "wulkan", klasa = 5, szansa = 110000, dochod = 7e7 },
+	{ id = "cerber", nazwa = "Inferno Cerberus", strefa = "wulkan", klasa = 6, szansa = 2.1e6, dochod = 1e9 },
+	{ id = "ufoludek", nazwa = "Blobby Alien", strefa = "kosmos", klasa = 1, szansa = 1, dochod = 2.5e6 },
+	{ id = "robopies", nazwa = "Robo Pup", strefa = "kosmos", klasa = 2, szansa = 1700, dochod = 1e7 },
+	{ id = "meduza", nazwa = "Comet Jelly", strefa = "kosmos", klasa = 4, szansa = 9700, dochod = 8e7 },
+	{ id = "jednorozec", nazwa = "Star Unicorn", strefa = "kosmos", klasa = 5, szansa = 170000, dochod = 9e8 },
+	{ id = "tygrys", nazwa = "Nebula Tiger", strefa = "kosmos", klasa = 6, szansa = 5e6, dochod = 1.5e10 },
+	{ id = "mors", nazwa = "Tusky Walrus", strefa = "lodowiec", klasa = 1, szansa = 1, dochod = 2.5e7 },
+	{ id = "sowa", nazwa = "Snowy Owl", strefa = "lodowiec", klasa = 2, szansa = 4800, dochod = 1e8 },
+	{ id = "mamut", nazwa = "Woolly Mammoth", strefa = "lodowiec", klasa = 4, szansa = 27000, dochod = 8e8 },
+	{ id = "yeti", nazwa = "Baby Yeti", strefa = "lodowiec", klasa = 5, szansa = 480000, dochod = 1e10 },
+	{ id = "narwal", nazwa = "Aurora Narwhal", strefa = "lodowiec", klasa = 6, szansa = 14000000, dochod = 1.6e11 },
+	{ id = "mysz", nazwa = "Byte Mouse", strefa = "miasto", klasa = 1, szansa = 1, dochod = 2.5e8 },
+	{ id = "szop", nazwa = "Hacker Raccoon", strefa = "miasto", klasa = 2, szansa = 6600, dochod = 9e8 },
+	{ id = "kameleon", nazwa = "Glitch Chameleon", strefa = "miasto", klasa = 4, szansa = 37500, dochod = 7e9 },
+	{ id = "pantera", nazwa = "Neon Panther", strefa = "miasto", klasa = 5, szansa = 660000, dochod = 8e10 },
+	{ id = "trex", nazwa = "Mecha Rex", strefa = "miasto", klasa = 6, szansa = 20000000, dochod = 1.3e12 },
+	{ id = "golab", nazwa = "Laurel Dove", strefa = "olimp", klasa = 1, szansa = 1, dochod = 2.2e9 },
+	{ id = "baran", nazwa = "Golden Ram", strefa = "olimp", klasa = 2, szansa = 9600, dochod = 8e9 },
+	{ id = "lewek", nazwa = "Temple Lion", strefa = "olimp", klasa = 4, szansa = 54000, dochod = 6.5e10 },
+	{ id = "hydra", nazwa = "Baby Hydra", strefa = "olimp", klasa = 5, szansa = 960000, dochod = 7e11 },
+	{ id = "kirin", nazwa = "Celestial Kirin", strefa = "olimp", klasa = 6, szansa = 28000000, dochod = 1.2e13 },
+	{ id = "kruk", nazwa = "Crypt Crow", strefa = "widmo", klasa = 1, szansa = 1, dochod = 1.9e10 },
+	{ id = "pajak", nazwa = "Webby Spider", strefa = "widmo", klasa = 2, szansa = 16500, dochod = 7.2e10 },
+	{ id = "mumia", nazwa = "Mummy Croc", strefa = "widmo", klasa = 4, szansa = 92000, dochod = 5.8e11 },
+	{ id = "goryl", nazwa = "Pumpkin Gorilla", strefa = "widmo", klasa = 5, szansa = 1.65e6, dochod = 6e12 },
+	{ id = "manta", nazwa = "Phantom Manta", strefa = "widmo", klasa = 6, szansa = 4.8e7, dochod = 1e14 },
+	{ id = "karp", nazwa = "Lucky Koi", strefa = "smocza", klasa = 1, szansa = 1, dochod = 1.7e11 },
+	{ id = "zuraw", nazwa = "Paper Crane", strefa = "smocza", klasa = 2, szansa = 22500, dochod = 6.5e11 },
+	{ id = "malpa", nazwa = "Drum Monkey", strefa = "smocza", klasa = 4, szansa = 126000, dochod = 5e12 },
+	{ id = "zolw", nazwa = "Jade Turtle", strefa = "smocza", klasa = 5, szansa = 2.25e6, dochod = 5e13 },
+	{ id = "ryu", nazwa = "Blossom Dragon", strefa = "smocza", klasa = 6, szansa = 6.5e7, dochod = 8e14 },
 }
 -- SEKRETNE: wypadają z kapsuły KAŻDEJ krainy zamiast zwykłego zwierzaka. procent: stała szansa na gol; szczęście, skill i 2X LUCK jej nie zmieniają, więc nowy gracz na łące ma taką samą jak weteran.
 -- razy: zarobek = razy × zarobek najlepszego zwykłego zwierzaka gracza (st.najlepszy, najmniej Oferta.PODLOGA), jak u zwierzaków z kuli: nie starzeje się i nie psuje początku gry.
--- Nie mają krainy, `szansa` ani `dochod`; zawsze klasa SECRET, bez wariantu, w jednej wielkości (rozmiar). Razem raz na ok. 6700 goli.
+-- Nie mają krainy, `szansa` ani `dochod`; zawsze klasa SECRET, bez wariantu, w jednej wielkości (rozmiar). Kolejność od najczęstszego (Wzory.losujZwierzaka odejmuje od końca); razem 0,0235%, czyli raz na ok. 4300 goli.
 K.SEKRETNE = {
 	{ id = "aksolotl", nazwa = "Void Axolotl", rzadkosc = "secret", procent = 0.01, razy = 8, rozmiar = "huge", tajny = true },
+	{ id = "flaming", nazwa = "Disco Flamingo", rzadkosc = "secret", procent = 0.006, razy = 12, rozmiar = "huge", tajny = true },
 	{ id = "kapibara", nazwa = "Cosmic Capybara", rzadkosc = "secret", procent = 0.004, razy = 15, rozmiar = "huge", tajny = true },
+	{ id = "leniwiec", nazwa = "Chrono Sloth", rzadkosc = "secret", procent = 0.002, razy = 25, rozmiar = "huge", tajny = true },
 	{ id = "zacmienie", nazwa = "Eclipse Dragon", rzadkosc = "secret", procent = 0.001, razy = 40, rozmiar = "huge", tajny = true },
+	{ id = "motyl", nazwa = "Prism Butterfly", rzadkosc = "secret", procent = 0.0005, razy = 60, rozmiar = "huge", tajny = true },
 }
 -- kolejność od najzwyklejszego; szansa „1 in N”, mnoznik dochodu
 K.WARIANTY = {
@@ -198,14 +254,14 @@ K.WARIANTY = {
 	{ id = "ruby", nazwa = "RUBY", szansa = 30000, mnoznik = 250 },
 }
 K.ROZMIARY = { -- skala: w kapsule; wZagrodzie: chodzi po placu trochę większy
-	{ id = "small", nazwa = "SMALL", szansa = 1, mnoznik = 0.5, skala = 0.9, wZagrodzie = 1.2 },
+	{ id = "small", nazwa = "SMALL", szansa = 1, mnoznik = 0.5, skala = 0.85, wZagrodzie = 1.05 },
 	{ id = "normal", nazwa = "", szansa = 2, mnoznik = 1, skala = 1.25, wZagrodzie = 1.6 },
-	{ id = "big", nazwa = "BIG", szansa = 12, mnoznik = 2, skala = 1.8, wZagrodzie = 2.25 },
-	{ id = "huge", nazwa = "HUGE", szansa = 80, mnoznik = 5, skala = 2.5, wZagrodzie = 3 },
-	{ id = "colossal", nazwa = "COLOSSAL", szansa = 700, mnoznik = 15, skala = 3.5, wZagrodzie = 4 },
-	{ id = "titanic", nazwa = "TITANIC", szansa = 6000, mnoznik = 45, skala = 4.4, wZagrodzie = 4.8 },
-	{ id = "galactic", nazwa = "GALACTIC", szansa = 50000, mnoznik = 140, skala = 5.4, wZagrodzie = 5.7 },
-	{ id = "infinite", nazwa = "INFINITE", szansa = 400000, mnoznik = 450, skala = 6.6, wZagrodzie = 6.8 },
+	{ id = "big", nazwa = "BIG", szansa = 12, mnoznik = 2, skala = 2.1, wZagrodzie = 2.7 },
+	{ id = "huge", nazwa = "HUGE", szansa = 80, mnoznik = 5, skala = 3.3, wZagrodzie = 4.2 },
+	{ id = "colossal", nazwa = "COLOSSAL", szansa = 700, mnoznik = 15, skala = 4.8, wZagrodzie = 6 },
+	{ id = "titanic", nazwa = "TITANIC", szansa = 6000, mnoznik = 45, skala = 6.2, wZagrodzie = 7.6 },
+	{ id = "galactic", nazwa = "GALACTIC", szansa = 50000, mnoznik = 140, skala = 7.5, wZagrodzie = 9.2 },
+	{ id = "infinite", nazwa = "INFINITE", szansa = 400000, mnoznik = 450, skala = 9.2, wZagrodzie = 11 },
 }
 
 K.GRACZ = { szybkosc = 17 } -- studów na sekundę bez butów
@@ -222,7 +278,9 @@ K.TRENING.proba = { co = { 4, 6 }, podwojne = 6, razy = 2, czas = 1.1, pole = 0.
 -- sila: dodatek do siły rośnie z pierwiastkiem z tego samego nawiasu, bo poziomów są setki: 50. daje +17%, 200. +45%, 1000. +120%. maks: tego poziomu nie da się wytrenować
 K.POZIOM = { xp = 10, rozped = 21, stromo = 3.5, sila = 0.2, maks = 100000 }
 -- odstep: najmniej sekund między strzałami (od tylu sekund po strzale liczy się też nowy bieg); zapas: o ile serwer wybacza różnice w pomiarze drogi
-K.STRZAL = { odstep = 3, zapas = 1.1, sekundy = 0.75 }
+-- tap: „TAP TAP TAP!!!” w siłowaniu, gdy bramkarz jest silniejszy najwyżej o `ile` (0.15 = graczowi brakuje do 15% jego siły). Kto w `okno` sekund stuknie dość razy, strzela gola.
+-- potrzeba stuknięć: od `od` (brakuje prawie nic) do `do_` (brakuje całe `ile`); naSekunde: więcej stuknięć na sekundę serwer nie uzna; czeka: tyle sekund od strzału dogrywka jest ważna
+K.STRZAL = { odstep = 3, zapas = 1.1, sekundy = 0.75, tap = { ile = 0.15, okno = 2.8, od = 6, do_ = 14, naSekunde = 20, czeka = 45 } }
 -- wykładnik: jak mocno szczęście działa na wariant i wielkość (1 = tak jak na zwierzaka); powyżej ×od działa już tylko z wykładnikiem `dalej`, żeby w dalekich krainach nie każdy był złoty i ogromny
 K.LOSOWANIE = { wariant = 0.5, rozmiar = 0.5, od = 60, dalej = 0.1 }
 K.SPRZEDAZ = 60 -- zwierzaka sprzedaje się za tyle sekund jego dochodu
@@ -244,5 +302,6 @@ for _, n in { "BUTY", "BRAMKI", "SKILLE", "NOTATNIKI", "STREFY", "PETY", "WARIAN
 	end
 	K.wg[n] = w
 end
+for _, p in K.PETY do p.rzadkosc = K.DRABINA[p.klasa + K.wg.STREFY[p.strefa].start - 1] end -- rzadkość zwykłego zwierzaka tego gatunku; z wariantem i wielkością: Wzory.rzadkoscPeta
 for _, p in K.SEKRETNE do K.wg.PETY[p.id] = p end -- po id znajduje się je jak każdego innego; na liście K.PETY ich nie ma, bo tam każdy ma krainę
 return K

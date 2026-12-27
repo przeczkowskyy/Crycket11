@@ -1,7 +1,8 @@
--- Stałe elementy ekranu: monety, plecak i siła po lewej, sloty z paskiem poziomu (Poziom.luau) na dole, wskaźnik szczęścia, przycisk strzału, zachęta „E”, napisy przyklejone do świata.
+-- Stałe elementy ekranu: monety, plecak, INDEX i siła po lewej, sloty z paskiem poziomu (Poziom.luau) na dole, wskaźnik szczęścia, przycisk strzału, zachęta „E”, napisy przyklejone do świata.
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
 local Poziom = require(script.Parent:WaitForChild("Poziom"))
+local Sklep = require(script.Parent:WaitForChild("RobuxPokaz")) -- znaczek z liczbą
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
 local Skille = require(Crycket:WaitForChild("Skille"))
@@ -12,14 +13,19 @@ local K = Enum.KeyCode
 local skrot = Liczby.skrot
 local PASEK_MIN = 300 -- pasek poziomu nie robi się węższy
 local ZACHETY = { 50, 66, 84, 108 } -- szerokości zielonego przycisku w pikselach rysunku
-local OBRECZE = { "Slot1", "Slot2", "Slot2", "Slot3", "Slot3", "Slot4", "Slot5", "Slot6" } -- obręcz przycisku strzału według rzadkości skilla; od Slot4 (MYTHIC) ma na górze koronę
-for i = 2, #OBRECZE do if not B.rozmiar(OBRECZE[i]) then OBRECZE[i] = OBRECZE[i - 1] end end -- której jeszcze nie ma w atlasie, tę zastępuje poprzednia
+-- obręcz przycisku strzału według rzadkości skilla; od MYTHIC ma na górze koronę
+local OBRECZE = { common = "Slot1", uncommon = "Slot2", rare = "Slot2", epic = "Slot3", legendary = "Slot3", mythic = "Slot4", divine = "Slot5", primal = "SlotPrimal", astral = "SlotAstral", ascended = "SlotAscended", eternal = "SlotEternal", godly = "SlotGodly", omega = "SlotOmega", secret = "SlotSecret" }
+for id, n in OBRECZE do if not B.rozmiar(n) then OBRECZE[id] = "Slot5" end end -- której jeszcze nie ma w atlasie, tę zastępuje DIVINE
 local H = {}
 
 function H.mnoznik(x) -- „x2.4”, „x12”, „x1.2K”; mały znak × zlewał się z obrysem w kratkę, a „x” Silkscreen rysuje jak wielkie X
 	return "x" .. (if x < 9.95 then string.format("%.1f", x) elseif x < 100 then string.format("%d", floor(x + 0.5)) else skrot(floor(x + 0.5)))
 end
 
+local function znaczek(x, miejsce) -- mała liczba w rogu przycisku
+	local o = Sklep.obraz(x, "ile", { Name = "Ile", Position = miejsce, ZIndex = 6, Visible = false })
+	return { o = o, t = B.napis(o, { Name = "Napis", Text = "", Px = 3, Szer = 40, Position = US(0.52, 0.52) }), ile = 0 }
+end
 function H.nowy(gui, swiat)
 	local s = setmetatable({ dotyk = false, miejsce = 960, gdzie = "", monety = 0, sila = 0, fart = {} }, { __index = H })
 	local dom = B.ramka(gui, { Name = "Hud", Size = US(1, 1), Visible = false })
@@ -41,7 +47,18 @@ function H.nowy(gui, swiat)
 	s.plecakK = B.klawisz(e, "TAB", { Position = U2(0.5, 0, 1, 8), ZIndex = 4 })
 	s.plecakO = e
 	B.palec(e, 76, 76)
+	s.plecakN = znaczek(e, UO(16, 4)) -- tyle zwierzaków z plecaka zarabiałoby więcej niż te w zagrodzie
 	s.plecak = B.akcja(s.kLobby, "Plecak", { K.Tab, K.ButtonSelect }, e)
+	-- spis zwierzaków: na placu i na boisku ten sam przycisk; na padzie strzałka w dół (w górę to sklep)
+	local x = B.guzik(dom, "index", { Name = "Index" })
+	B.napis(x, { Name = "Napis", Text = "INDEX", Px = 3, Position = U2(0.5, 0, 1, 7), ZIndex = 4 })
+	s.indexK, s.indexKT = B.klawisz(x, "X", { Position = U2(1, 0, 0, 6), ZIndex = 5 })
+	s.indexS = B.ramka(s.indexK, { Name = "Strzalka", Size = US(1, 1), Visible = false, ZIndex = 6 })
+	for i, w in { 14, 10, 6, 2 } do B.ramka(s.indexS, { Position = UO(15 - w / 2, 5 + 2 * i), Size = UO(w, 2), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT }) end
+	s.indexN = znaczek(x, UO(6, 4)) -- tyle nowych zwierzaków czeka na obejrzenie
+	B.palec(x, 80, 84)
+	s.indexO = x
+	s.index, s.index2 = B.akcja(s.kLobby, "Index", { K.X, K.DPadDown }, x), B.akcja(s.kBoisko, "Index", { K.X, K.DPadDown }, x)
 
 	-- dół: sloty (bramka i notatniki) i pasek poziomu
 	local r = B.ramka(dom, { Name = "Sloty", AnchorPoint = V2(0.5, 1), Position = U2(0.5, 0, 1, -8) })
@@ -138,12 +155,11 @@ function H:stan(st)
 	B.pisz(self.dochodT, if (st.dochod or 0) > 0 then "+" .. skrot(st.dochod) .. "/s" else "NO PETS YET")
 	local skill = Skille.A[st.skill or "zwykly"]
 	B.dajObraz(self.strzalI, (if skill.id == "zwykly" then "SkillZwykly" else skill.ikona) .. "_o", true)
-	local klasa = Katalog.RZADKOSCI[Katalog.wg.SKILLE[skill.id].rzadkosc].nr
-	local obrecz = OBRECZE[min(klasa, #OBRECZE)]
-	B.dajObraz(self.strzalO, obrecz, true)
-	self.strzalI.Position = U2(0.5, 0, 0.5, if klasa >= 6 then 14 else 4) -- korona podnosi środek obrazka, a otwór obręczy zostaje na miejscu
+	local rz = Katalog.RZADKOSCI[Katalog.wg.SKILLE[skill.id].rzadkosc]
+	B.dajObraz(self.strzalO, OBRECZE[rz.id], true)
+	self.strzalI.Position = U2(0.5, 0, 0.5, if rz.nr >= Katalog.RZADKOSCI.mythic.nr then 14 else 4) -- korona podnosi środek obrazka, a otwór obręczy zostaje na miejscu
 	local szer = self.strzalO.Size.X.Offset
-	self.obrotO.Position = U2(1, -(12 + szer / 2 + 66), 1, if szer > 200 then -152 else -124) -- tuż przy obręczy, a gdy ma skrzydła, nad nimi
+	self.obrotO.Position = U2(1, -(12 + szer / 2 + 66), 1, if rz.nr > Katalog.RZADKOSCI.divine.nr then -188 elseif szer > 200 then -152 else -124) -- tuż przy obręczy, a gdy ma skrzydła, nad nimi; od PRIMAL w górę ozdoby sięgają wyżej
 	for i, x in self.sloty do x.id = if i == 1 then st.bramka else st.notesy[i - 1] end
 	self:uloz()
 end
@@ -176,7 +192,15 @@ function H:uloz()
 	self.silaO.AnchorPoint, self.silaO.Position = V2(0, 1), U2(0, 4, 1, if dotyk then -galka else -10)
 	self.plecakO.Position = if dotyk then UO(296, gora + 34) else U2(0, 44, 0.5, -10)
 	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 44, 0.5, 84) -- zawsze pod plecakiem, na komputerze także pod jego klawiszem TAB
+	self.indexO.Position = if dotyk then UO(206, gora + 106) else U2(0, 134, 0.5, -10) -- na komputerze na prawo od plecaka; na telefonie pod monetami, na lewo od HOME: dalej w prawo stoi koło próby
 end
+local function ustawZnaczek(z, ile)
+	if ile > 0 and ile ~= z.ile then B.podskok(z.o, 0.4) end
+	z.ile = ile
+	z.o.Visible, z.t.Text = ile > 0, tostring(ile)
+end
+function H:nowosci(ile) ustawZnaczek(self.indexN, ile) end -- znaczek przy INDEX
+function H:lepsze(ile) ustawZnaczek(self.plecakN, ile) end -- znaczek przy plecaku
 function H:zaznacz(i) -- świecący slot: trening albo notatnik w łapce
 	if i == self.zazn then return end
 	self.zazn = i
@@ -475,6 +499,7 @@ function H:sterowanie(dotyk, pad)
 	self.dotyk, self.pad = dotyk, pad
 	self.zachK.Visible, self.strzalK.Visible, self.plecakK.Visible = not dotyk, not dotyk, not dotyk and not pad
 	self.zachKT.Text, self.strzalKT.Text = if pad then "X" else "E", if pad then "X" else "E"
+	self.indexK.Visible, self.indexKT.Visible, self.indexS.Visible = not dotyk, not pad, pad == true
 	self.domK.Visible, self.domKT.Text = not dotyk, if pad then "B" else "H"
 	B.dajObraz(self.obrotK, if pad then "klawiszD" else "klawisz", true)
 	self.obrotK.Visible, self.obrotKT.Text, self.obrotKT.Size = not dotyk, if pad then "RB" else "Q", UO(self.obrotK.Size.X.Offset, 3 * B.WIERSZ)

@@ -4,16 +4,16 @@ tags: [gra, skille]
 ---
 # Notatniki i skille
 
-- Dziewięć notatników, po jednym na krainę, kupowanych za monety. Lądują w slotach 2–9, nadmiar w ekwipunku.
+- Jedenaście notatników, po jednym na krainę, kupowanych za monety. Lądują w slotach 2–9, nadmiar w ekwipunku.
 - Klawisz slotu: kotek trzyma notatnik w łapce. Tylko na placu; na boisku HOLD w plecaku mówi „HOLD IT IN THE LOBBY!”.
 - **E: kotek czyta go jak książkę.** Zeszyt budzi się pod pachą, z obrotem wskakuje w łapki, szarpie się i strzela okładką. Kamera staje za kotkiem, strony lecą. Wylatują znaki w kolorze rzadkości, a strony błyskają jej barwą.
 - **Napięcie, strzał, finał** (nowa scena od 26.12.2026, szczegóły to `propozycja` agenta):
   - Każda rzadkość po drodze to osobne wydarzenie: szarpnięcie książki, ruch kamery, kolejne żarówki i tabliczka z nazwą klasy. Ostatnia kartka na chwilę zawisa, ale tylko wtedy, gdy naprawdę będzie lepiej.
   - Cisza, wybuch klocków i z klocków składa się **znak zdobytego skilla**. Potem baner strąca go nad książkę.
-  - MYTHIC ma osobny pokaz: zapada noc, wschodzi wielki znak w promieniach, siada tabliczka MYTHIC.
-  - Do przycisków: COMMON 3,5 s, UNCOMMON 4,2, RARE 5,1, EPIC 6,2, LEGENDARY 7,3, MYTHIC 11,4. Dotknięcie przyspiesza trzy razy, ale nie zamknie strony przed wynikiem.
+  - Najlepsze skille notatnika (od klasy 6) mają osobny pokaz: zapada noc, wschodzi wielki znak w promieniach, siada tabliczka z nazwą rzadkości.
+  - Do przycisków, według klasy w tym notatniku: pierwsza 3,5 s, druga 4,2, trzecia 5,1, czwarta 6,2, piąta 7,3, szósta 11,4. Dotknięcie przyspiesza trzy razy, ale nie zamknie strony przed wynikiem.
   - Żarówki mrugają najwyżej trzy razy na sekundę (grają dzieci). Błysku na cały ekran już nie ma.
-  - Skill, który gracz już ma, dostaje plakietkę OWNED zamiast NEW!.
+  - Skill, który gracz już ma, dostaje plakietkę OWNED. Nowy ma NEW!, a gdy daje więcej szczęścia niż wszystkie dotąd zdobyte, złote **BEST YET!**: nad EQUIP szczęście przeskakuje wtedy ze starego na nowe, na przykład x12 → x15.
 - **Baner skilla:** znaki siadają w jego górnej części, pod nimi pojawia się angielska nazwa, na końcu „1 in N”.
 - **Plecak pokazuje tylko zdobyte skille** i Plain Kick. Czego jeszcze można szukać, widać w sklepie z notatnikami, z dokładnymi szansami.
 - Zakłada się jeden skill naraz.
@@ -21,45 +21,96 @@ tags: [gra, skille]
 | Skill | Rzadkość | Szczęście | Siła | Co widać |
 |---|---|---|---|---|
 | Plain Kick | na start | ×1 | 0 | zwykłe kopnięcie |
-| Sonic Fracture | Common | ×1.5 | 30 | fala dźwięku |
-| Galaxy Yarn | Uncommon | ×2 | 150 | kłębek z galaktyki |
-| Zero Hour | Rare | ×3 | 800 | zatrzymany czas |
-| Nine Lives | Epic | ×5 | 3K | dziewięć żyć |
-| Inkborn Dragon | Legendary | ×10 | 20K | smok z tuszu |
-| **Frost Comet** | Rare | ×12 | 200K | piłka zamarza w kometę, lodowa droga i korona kolców |
-| **Thunder Pounce** | Epic | ×15 | 1M | tygrys z burzy skacze na bramkę i tnie pazurami |
-| **Prism Overdrive** | Epic | ×20 | 5M | kryształ rozszczepia światło, lustra, po golu tęcza nad bramką |
-| **Phoenix Flare** | Legendary | ×30 | 100M | feniks wstaje z popiołu i niesie piłkę w szponach |
-| **Supernova Lion** | Mythic | ×60 | 2B | lew z gwiazdy łapie piłkę w paszczę, po golu supernowa |
-| **Kraken Crush** | Rare | ×66 | 6B | macki podają sobie piłkę, nad bramką wynurza się kraken |
-| **Typhoon Drill** | Epic | ×73 | 15B | wiertło z wiatru, w bramce tajfun |
-| **Shadow Swarm** | Epic | ×81 | 50B | rój cieni kotka podaje piłkę coraz szybciej |
-| **Glitch Break** | Legendary | ×90 | 150B | piłka skacze przez okna zepsutej gry |
-| **Bullet Express** | Legendary | ×102 | 500B | superszybki koci pociąg wjeżdża z piłką w bramkę |
-| **Mecha Meow** | Mythic | ×115 | 1.5T | z części składa się wielki robot i kopie |
-| **Moonfall Howl** | Mythic | ×135 | 5T | kotek wyje, księżyc spada na bramkę |
-| **Solar Chariot** | Mythic | ×160 | 20T | rydwan z ognistymi końmi, w bramce wschodzi słońce |
-| **Abyss Breaker** | SECRET | ×200 | 50T | koci wieloryb z głębiny pod murawą |
-| **Silent Lotus** | SECRET | ×250 | 100T | cisza, czarna woda, a potem ogromny lotos |
-| **Genesis Paw** | SECRET | ×400 | 250T | złota łapa kosmicznego kota trąca piłkę, rodzi się galaktyka |
+| Sonic Fracture | COMMON | ×1.5 | 30 | fala dźwięku |
+| Galaxy Yarn | UNCOMMON | ×2 | 150 | kłębek z galaktyki |
+| Zero Hour | RARE | ×3 | 800 | zatrzymany czas |
+| Nine Lives | EPIC | ×5 | 3K | dziewięć żyć |
+| Inkborn Dragon | LEGENDARY | ×10 | 20K | smok z tuszu |
+| Frost Comet | LEGENDARY | ×12 | 200K | piłka zamarza w kometę, lodowa droga i korona kolców |
+| Thunder Pounce | MYTHIC | ×15 | 1M | tygrys z burzy skacze na bramkę i tnie pazurami |
+| Prism Overdrive | MYTHIC | ×20 | 5M | kryształ rozszczepia światło, lustra, po golu tęcza nad bramką |
+| Phoenix Flare | DIVINE | ×30 | 100M | feniks wstaje z popiołu i niesie piłkę w szponach |
+| Supernova Lion | PRIMAL | ×60 | 2B | lew z gwiazdy łapie piłkę w paszczę i szarżuje z nią prosto na widza, po golu supernowa |
+| Kraken Crush | PRIMAL | ×66 | 6B | macki podają sobie piłkę, nad bramką wynurza się kraken |
+| Typhoon Drill | PRIMAL | ×73 | 15B | wiertło z wiatru, w bramce tajfun |
+| Shadow Swarm | ASTRAL | ×81 | 50B | rój cieni kotka podaje piłkę coraz szybciej |
+| Glitch Break | ASTRAL | ×90 | 150B | piłka skacze przez okna zepsutej gry |
+| Bullet Express | ASCENDED | ×102 | 500B | superszybki koci pociąg wjeżdża z piłką w bramkę |
+| Mecha Meow | ASCENDED | ×115 | 1.5T | z części składa się wielki robot i kopie |
+| Moonfall Howl | ASCENDED | ×135 | 5T | kotek wyje, za bramką wisi ogromny księżyc, a po golu spada za siatkę |
+| Solar Chariot | ETERNAL | ×160 | 20T | rydwan z ognistymi końmi, w bramce wschodzi słońce |
+| **Joker's Trick** | ETERNAL | ×175 | 35T | wirujące karty układają w powietrzu krętą drogę, za bramką śmieje się koci joker |
+| **Mirror Maze** | ETERNAL | ×190 | 60T | piłka wpada w jedno lustro, wypada z następnego i leci zygzakiem |
+| **Royal Checkmate** | GODLY | ×205 | 100T | boisko zmienia się w szachownicę, złoty koń niesie piłkę skokami |
+| **High Noon** | GODLY | ×225 | 200T | boisko staje się zakurzoną ulicą z westernu, piłka leci jak rozżarzona kometa |
+| **Phantom Parade** | GODLY | ×245 | 400T | wesołe duszki niosą piłkę na złotym palankinie, a ogromny duch połyka bramkę |
+| **Twin Dragons** | OMEGA | ×270 | 800T | dwa smoki, jadeitowy i karmazynowy, oplatają lot piłki |
+| Abyss Breaker | SECRET | ×300 | 50T | koci wieloryb z głębiny pod murawą |
+| Silent Lotus | SECRET | ×340 | 100T | cisza, czarna woda, a potem ogromny lotos |
+| Genesis Paw | SECRET | ×400 | 250T | złota łapa kosmicznego kota trąca piłkę, rodzi się galaktyka |
+| **Infinite Dream** | SECRET | ×470 | 2Qa | kotek śni: murawa zwija się w rurę, a piłka spada przez krainy do kolosalnego śpiącego kota |
+| **Final Chapter** | SECRET | ×560 | 9Qa | świat zmienia się w czarno-białą mangę, kolorowa jest tylko piłka; gol rozrywa kartkę |
 
-Pogrubione są nowe (26.12.2026). Pięć pierwszych, potem Abyss Breaker i dziesięć następnych zamówił Paweł ([[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]]); pomysły, nazwy, rzadkości i liczby to `propozycja` agenta. Frost Comet i Thunder Pounce są mocniejsze od smoka celowo: inaczej ponad połowa otwarć czwartego notatnika dawałaby skill słabszy od posiadanego.
+Pogrubione są najnowsze ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Pomysły, nazwy i liczby to `propozycja` agenta. Rzadkości idą teraz jedną drabiną przez wszystkie notatniki → [[Rzadkości]]: lepsza nazwa to zawsze lepszy strzał.
 
 | Notatnik | Cena | Szanse w procentach |
 |---|---|---|
-| School | 1K | Sonic 72, Yarn 25, Zero Hour 2.7, Nine Lives 0.28, Dragon 0.02 |
-| Leather | 500K | Sonic 20, Yarn 45, Zero Hour 31.4, Nine Lives 3.5, Dragon 0.1 |
-| Ancient | 250M | Yarn 24, Zero Hour 45, Nine Lives 26, Dragon 4, Frost 1 |
-| Pearl | 25B | Frost 54, Thunder 36, Prism 9.8, Phoenix 0.2 |
-| Molten | 800B | Thunder 46, Prism 42, Phoenix 11.8, Lion 0.2 |
-| Cosmic | 20T | Prism 35, Phoenix 57, Lion 8 |
-| Frozen | 450T | Lion 34.99, Kraken 40, Typhoon 20, Shadow 5, SECRET 0.01 |
-| Neon | 7Qa | Typhoon 40, Shadow 38, Glitch 17, Express 4.99, SECRET 0.01 |
-| Divine | 80Qa | Express 60, Mecha 28, Moonfall 9, Solar 2.99, SECRET 0.01 |
+| School | 1K | Sonic Fracture 72, Galaxy Yarn 25, Zero Hour 2.7, Nine Lives 0.28, Inkborn Dragon 0.02 |
+| Leather | 500K | Sonic Fracture 20, Galaxy Yarn 45, Zero Hour 31.4, Nine Lives 3.5, Inkborn Dragon 0.1 |
+| Ancient | 250M | Galaxy Yarn 24, Zero Hour 45, Nine Lives 26, Inkborn Dragon 4, Frost Comet 1 |
+| Pearl | 25B | Frost Comet 54, Thunder Pounce 36, Prism Overdrive 9.8, Phoenix Flare 0.2 |
+| Molten | 800B | Thunder Pounce 46, Prism Overdrive 42, Phoenix Flare 11.8, Supernova Lion 0.2 |
+| Cosmic | 20T | Prism Overdrive 35, Phoenix Flare 57, Supernova Lion 8 |
+| Frozen | 450T | Supernova Lion 34.99, Kraken Crush 40, Typhoon Drill 20, Shadow Swarm 5, SECRET 0.01 |
+| Neon | 7Qa | Typhoon Drill 40, Shadow Swarm 38, Glitch Break 17, Bullet Express 4.99, SECRET 0.01 |
+| Divine | 80Qa | Bullet Express 60, Mecha Meow 28, Moonfall Howl 9, Solar Chariot 2.99, SECRET 0.01 |
+| Haunted | 1.2Qi | Solar Chariot 34.99, Joker's Trick 38, Mirror Maze 20, Royal Checkmate 7, SECRET 0.01 |
+| Dragon | 16Qi | Royal Checkmate 50, High Noon 32, Phantom Parade 14, Twin Dragons 3.99, SECRET 0.01 |
 
-**Sekretne strzały** są po jednym w trzech ostatnich notatnikach: Abyss Breaker, Silent Lotus, Genesis Paw. Zanim gracz je zdobędzie, sklep pokazuje „???” z prawdziwą szansą, raz na 10 000 (`propozycja` agenta).
+## Każdy notatnik otwiera się inaczej
+Od 27.12.2026 ([[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.12.2026]]). Pomysły to `propozycja` agenta. Otwieranie trwa od 1,6 s w tanich notatnikach do 2,2 s w najdroższych, stukanie w ekran je przyspiesza, a po samej animacji nie da się zgadnąć, co wypadnie.
 
-Kolory szary, niebieski i różowy są z przykładu Pawła. W grze epicki jest fioletowy, tak samo jak orb w kapsule ([[Pytania otwarte]] 4). Szósta rzadkość MYTHIC jest różowo-czerwona.
+| Notatnik | Co się dzieje |
+|---|---|
+| School | kotek podbija zeszyt nogą i głową jak piłkę, lot rysuje się kredą |
+| Leather | ciągnie za pasek raz, drugi, trzeci, aż strzela klamra |
+| Ancient | sześć kamiennych tabliczek wskakuje w okładkę, potem pęka pieczęć |
+| Pearl | książka odpływa w bańce, kotek przebija ją pazurkiem |
+| Molten | książka spada jak meteor, a lawa wyrzuca ją w łapki; parzy |
+| Cosmic | znika grawitacja, kotek płynie do książki pieskiem |
+| Frozen | książka zamarza w bryłę lodu: puk, puk, PUK |
+| Neon | hologram, w który kotek klaszcze na wylot, zanim skaner zrobi z niego prawdziwą książkę |
+| Divine | książka zstępuje z chmur na białych skrzydłach |
+| Haunted | dwa duszki wyciągają książkę z kałuży szlamu i wyrywają ją sobie |
+| Dragon | długi smok owija książkę jak skarb i oddaje ją kotkowi |
+
+**Sekretne strzały** są po jednym w pięciu ostatnich notatnikach: Abyss Breaker, Silent Lotus, Genesis Paw, Infinite Dream, Final Chapter. Zanim gracz je zdobędzie, sklep pokazuje „???” z prawdziwą szansą, raz na 10 000 (`propozycja` agenta). Każdy ma większe szczęście niż najlepszy zwykły skill.
+
+**Losowanie sekretu** ([[Polecenie Pawła – własna animacja każdego sekretu 26.12.2026]]): zwykły wynik pęka, robi się cicho, wychodzą trzy znaki „???”, po nich cztery znaki nazwy i wielki finał. Trwa ok. 13 s od pęknięcia do przycisków, a stukanie ją przyspiesza. Każdy sekret ma w niej własny świat:
+
+| Sekret | Co widać |
+|---|---|
+| Abyss Breaker | plac zalewa głębia, znaki zapalają gwiazdy na cieniu wieloryba, na końcu wieloryb wyskakuje z fali |
+| Silent Lotus | czarna woda i spadające płatki, znaki maluje pędzel, a zamiast wybuchu kwiat rozkwita w ciszy |
+| Genesis Paw | z punktu światła powstaje świat: światło, woda, lądy, życie, a potem galaktyka w kształcie łapy |
+| Infinite Dream | śpiący kot-olbrzym, który na chwilę otwiera oko |
+| Final Chapter | wszystko rysuje się ołówkiem jak kadry mangi |
+
+**Najlepszy zwykły skill każdego notatnika** też ma własną scenę ([[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.12.2026]]). Trwa ok. 3 s i gra przed wybuchem. Pomysły to `propozycja` agenta:
+
+| Skill (notatnik) | Co widać |
+|---|---|
+| Inkborn Dragon (School, Leather) | jedno pociągnięcie pędzla ożywa jako smok, ryczy na tle słońca i nurkuje w strony |
+| Frost Comet (Ancient) | lodowa kometa rysuje spiralę na niebie, a wybuch zamarza w połowie i dopiero potem pęka |
+| Phoenix Flare (Pearl) | strony spalają się na popiół, popiół łaskocze kotka w nos, a po kichnięciu wylatuje feniks |
+| Supernova Lion (Molten, Cosmic) | gwiazdy układają się w głowę lwa, lew ryczy, po czym wszystko zapada się w jeden punkt |
+| Shadow Swarm (Frozen) | z książki wyskakuje dziewięć cieni kotka, na końcu w ciemności mruga jedna para oczu |
+| Bullet Express (Neon) | z tunelu wypada pociąg, mija kotka o włos i wjeżdża w książkę jak w tunel |
+| Solar Chariot (Divine) | wschodzi słońce, a dwa ogniste konie przeskakują z rydwanem nad głową kotka |
+| Royal Checkmate (Haunted) | piłka w koronie ucieka po szachownicy przed figurami, aż spada na nią królowa |
+| Twin Dragons (Dragon) | dwa smoki obwijają piłkę spiralą, ryczą i uderzają w nią nosami w tej samej chwili |
+
+Kolory szary, niebieski i różowy są z przykładu Pawła. W grze epicki jest fioletowy, tak samo jak orb w kapsule ([[Pytania otwarte]] 4). Od PRIMAL w górę rzadkość ma dwie barwy ([[Rzadkości]]).
 
 ## Jak to wygląda ([[Styl MIX]])
 ![[gra_notatnik_kapsula.jpg]]

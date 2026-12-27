@@ -145,7 +145,7 @@ function M.nowy(dom, sc)
 	s.ryd = Mix.rzezba(dom, DaneR)
 	s.kolo = { Mix.rzezba(dom, DaneO), Mix.rzezba(dom, DaneO) }
 	s.slonce = Mix.rzezba(dom, DaneS)
-	s.roj = Mix.roj(dom, 118, TONY, { obr = OS })
+	s.roj = Mix.roj(dom, if GOL then 118 else 130, TONY, { obr = OS })
 	s.kl = Mix.roj(dom, 64, TONY, { obr = OS })
 	for i, c in TONY do s.kl.barwy[i] = c end
 	for _, x in s.kl.cz do x.m.Material = Enum.Material.SmoothPlastic end

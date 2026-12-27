@@ -52,7 +52,7 @@ for id, r in Katalog.RZADKOSCI do P.BARWY[id] = r.kolor end
 P.BARWY.secret = RGB(255, 206, 70) -- na ekranie czerń ze złotem
 local FIOLET = RGB(176, 92, 255)
 local KOLEJ = {} -- barwy, przez które wspina się blask
-for _, r in Katalog.RZADKOSCI do KOLEJ[r.nr] = r.kolor end
+for _, r in Katalog.RZADKOSCI do if r.nr <= 7 then KOLEJ[r.nr] = r.kolor end end -- w kuli są tylko COMMON–DIVINE i SECRET
 KOLEJ[8] = P.BARWY.secret
 
 ---------------------------------------------------------------- budowa
@@ -124,7 +124,7 @@ function P:dopasuj(sk) self.sk.Scale = sk end
 ---------------------------------------------------------------- plan
 local DUZE = 5 -- od tej rzadkości (LEGENDARY) kula wychodzi na środek
 local TRWA = { [5] = 1.55, [6] = 2.1, [7] = 2.5, [8] = 3.4 } -- wielka chwila razem z powrotem do siatki
-local function klasa(id) return Katalog.RZADKOSCI[Oferta.wg.PETY[id].rzadkosc].nr end
+local function klasa(id) return Katalog.RZADKOSCI[Oferta.wg.PETY[id].rzadkosc].moc end
 function P:_dzwiek(co, nr) if self.f.dzwiek then self.f.dzwiek(co, nr) end end
 
 function P:otworz(zwierzaki, zostalo)

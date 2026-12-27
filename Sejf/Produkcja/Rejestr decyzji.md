@@ -8,6 +8,14 @@ Najnowsze na górze. `zdecydował` wpisuje się tylko wtedy, gdy człowiek napra
 
 | Nr | Decyzja | Status |
 |---|---|---|
+| C-20 | **Nazwa gry: Score Anime Goals For Animals** ([[Polecenie Pawła – nazwa A, nowy film i ekran ładowania 27.12.2026]]); do tego nowy montaż filmu promocyjnego z notatnikami i poprawiony ekran ładowania | zdecydował: Paweł 2026-12-27 |
+| C-19 | Zakładka zwierzaków w plecaku: u góry miejsca w zagrodzie, pod nimi reszta, dochód na sekundę, multi sell, equip best ([[Polecenie Pawła – zakładka zwierzaków 27.12.2026]]). Układ to `propozycja` agenta | zdecydował: Paweł 2026-12-27 |
+| C-18 | Rzadkości rosną z krainą i z notatnikiem, z nowymi nazwami, SECRET zawsze najlepszy; każdy notatnik ma własną animację otwierania, a najrzadszy skill z notatnika własną scenę; do tego trzy nowe sekretne zwierzaki z własnymi animacjami ([[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.12.2026]]). Nazwy, szanse i barwy to `propozycja` agenta | zdecydował: Paweł 2026-12-26 |
+| C-17 | Każdy sekretny strzał ma własną animację losowania z notatnika, także starsze ([[Polecenie Pawła – własna animacja każdego sekretu 26.12.2026]]) | zdecydował: Paweł 2026-12-26 |
+| C-16 | Supernova Lion leci od przodu, a nie od boku ([[Polecenie Pawła – Supernova Lion od przodu 26.12.2026]]); księżyc w Moonfall Howl nie zasłania obrony ([[Polecenie Pawła – tapowanie w pojedynku 26.12.2026]]) | zdecydował: Paweł 2026-12-26 |
+| C-15 | Zwierzaki w większych wielkościach (HUGE i dalej) mają być wyraźnie większe ([[Polecenie Pawła – większe rozmiary petów 26.12.2026]]); dokładne liczby to `propozycja` agenta | zdecydował: Paweł 2026-12-26 |
+| C-14 | Tapowanie w pojedynku: „TAP TAP TAP!!!” pokazuje się tylko wtedy, gdy stukanie może zmienić wynik (wariant A), i pozwala pokonać trochę silniejszego bramkarza ([[Polecenie Pawła – tapowanie w pojedynku 26.12.2026]]); próg 15% i liczba stuknięć to `propozycja` agenta | zdecydował: Paweł 2026-12-26 |
+| C-13 | INDEX pod własnym przyciskiem; do tego dwie krainy z obronami, dziesięć zwierzaków, buty, bramki, notatniki i osiem strzałów, w tym dwa sekretne ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]) | zdecydował: Paweł 2026-12-26 |
 | C-12 | Trzy sekretne zwierzaki, dostępne z każdej kapsuły, z małym procentem szans ([[Polecenie Pawła – trzy sekretne zwierzaki 26.12.2026]]) | zdecydował: Paweł 2026-12-26 |
 | C-11 | ABYSS BREAKER wchodzi do gry po poprawkach; do tego trzy krainy z bramkarzami i obronami, piętnaście zwierzaków, buty, bramki, notatniki i dziesięć strzałów, w tym dwa sekretne ([[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]]) | zdecydował: Paweł 2026-12-26 |
 | C-10 | Kibice na trybunach dopingują gracza ([[Polecenie Pawła – kibice 26.12.2026]]) | zdecydował: Paweł 2026-12-26 |

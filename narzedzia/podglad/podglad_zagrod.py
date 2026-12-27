@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Podgląd zagród ze zwierzakami i napisami „(moneta) +1.2K/s” poza Studio: prawdziwy plac, prawdziwe Zagroda.luau i Zarobki.luau. Litery i monety są z małych klocków w tych miejscach i wielkościach,
 w których rysuje je gra, więc widać też, co je zasłania.
-python -B narzedzia/podglad/podglad_zagrod.py <wynik.jpg> <kamera> … [--ile 20,5,20,12,20,20] [--roz 667x375] [--kol 2] [--sek 8] [--kolosy 1] [--zestaw infinite:1,galactic:2,normal:14] [--miejsca 20] [--hop 0.1]
+python -B narzedzia/podglad/podglad_zagrod.py <wynik.jpg> <kamera> … [--ile 20,5,20,12,20,20] [--roz 667x375] [--kol 2] [--sek 8] [--kolosy 1] [--zestaw infinite:1,galactic:2,normal:14] [--miejsca 20] [--hop 0.1] [--gatunki krolik,trex] [--sama 1]
   kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] (układ lobby); --ile: zwierzaki w zagrodach 1–6; --kolosy: ile pierwszych jest colossal; --sek: ile sekund chodzą przed zdjęciem;
-  --zestaw: wielkości w każdej zagrodzie zamiast --ile i --kolosy; --miejsca: ile miejsc ma nasza zagroda (nr 3); --hop: tyle sekund po zakupie miejsca
+  --zestaw: wielkości w każdej zagrodzie zamiast --ile i --kolosy; --miejsca: ile miejsc ma nasza zagroda (nr 3); --hop: tyle sekund po zakupie miejsca; --gatunki: te po kolei zamiast wszystkich; --sama: zwierzaki tylko w naszej zagrodzie (nr 3), bez wariantów
 Wynik: arkusz, a obok osobne pliki <wynik>_<kamera>.jpg w pełnym rozmiarze. Potrzebny node i program luau (narzedzia/bin)."""
 import os, re, shutil, subprocess, sys, tempfile, time
 from PIL import Image, ImageDraw, ImageFont
@@ -35,12 +35,14 @@ lobby:mojaZagroda(3)
 lobby:ustaw(1, 1 / 60, { gracz = LD.START })
 math.randomseed(5)
 local ZEST = { %(zestaw)s }
+local GAT = { %(gatunki)s }
 local ROZ = { "normal", "small", "normal", "big", "normal", "normal", "huge", "normal", "small", "big" }
 local zag = {}
 for nr, ile in { %(ile)s } do
 	local w = {}
+	if %(sama)d > 0 and nr ~= 3 then continue end
 	if #ZEST > 0 then ile = #ZEST end
-	for i = 1, ile do w[i] = { uid = nr .. "_" .. i, id = Katalog.PETY[(i * 5 + nr) %% #Katalog.PETY + 1].id, wariant = Katalog.WARIANTY[(i // 2 + nr) %% #Katalog.WARIANTY + 1].id, rozmiar = if #ZEST > 0 then ZEST[i] elseif i <= %(kolosy)d then "colossal" else ROZ[(i + nr) %% 10 + 1] } end
+	for i = 1, ile do w[i] = { uid = nr .. "_" .. i, id = GAT[(i + nr) %% math.max(1, #GAT) + 1] or Katalog.PETY[(i * 5 + nr) %% #Katalog.PETY + 1].id, wariant = if %(sama)d > 0 then "zwykly" else Katalog.WARIANTY[(i // 2 + nr) %% #Katalog.WARIANTY + 1].id, rozmiar = if #ZEST > 0 then ZEST[i] elseif i <= %(kolosy)d then "colossal" else ROZ[(i + nr) %% 10 + 1] } end
 	zag[nr] = Zag.nowa(swiat, LD.ZAGRODY[nr])
 	zag[nr]:pety(w)
 	lobby:tabliczka(nr, "PLAYER " .. nr)
@@ -186,7 +188,7 @@ def moneta():  # piksele monety z atlasu ekranu, wiersz po wierszu
 
 def main():
     a = sys.argv[1:]
-    op = {"--ile": "20,5,20,12,20,20", "--roz": "667x375", "--kol": "2", "--sek": "8", "--kolosy": "1", "--zestaw": "", "--miejsca": "12", "--hop": "0"}
+    op = {"--ile": "20,5,20,12,20,20", "--roz": "667x375", "--kol": "2", "--sek": "8", "--kolosy": "1", "--zestaw": "", "--miejsca": "12", "--hop": "0", "--gatunki": "", "--sama": "0"}
     for k in list(op):
         if k in a:
             i = a.index(k); op[k] = a[i + 1]; del a[i:i + 2]
@@ -200,7 +202,7 @@ def main():
         cams.append("{ Vector3.new(%s), Vector3.new(%s), %s }" % (q[0], q[1], q[2] if len(q) > 2 else "50"))
     zw, gr = znaki()
     zest = [r for q in op["--zestaw"].split(",") if q for r in [q.split(":")[0]] * int(q.split(":")[1])]
-    kod = KOD % dict(zestaw=", ".join('"%s"' % r for r in zest), miejsca=int(op["--miejsca"]), hop=op["--hop"], w=roz[0], h=roz[1], ile=op["--ile"], kolosy=int(op["--kolosy"]), sek=int(op["--sek"]), kam=", ".join(cams), znaki=zw, grube=gr, moneta=moneta())
+    kod = KOD % dict(sama=int(op["--sama"]), gatunki=", ".join('"%s"' % g for g in op["--gatunki"].split(",") if g), zestaw=", ".join('"%s"' % r for r in zest), miejsca=int(op["--miejsca"]), hop=op["--hop"], w=roz[0], h=roz[1], ile=op["--ile"], kolosy=int(op["--kolosy"]), sek=int(op["--sek"]), kam=", ".join(cams), znaki=zw, grube=gr, moneta=moneta())
     tmp = tempfile.mkdtemp(prefix="c11_zagrody_")
     p, d = os.path.join(tmp, "g.luau"), os.path.join(tmp, "g.txt")
     open(p, "w", encoding="utf-8", newline="\n").write(K.sklej(kod, podmien={"RS/Pojedynek/Ataki/klebek/DaneKota": K.moduly()["RS/DaneKota"]}))

@@ -7,8 +7,8 @@ local W = require(Crycket:WaitForChild("Wzory"))
 local Oferta = require(Crycket:WaitForChild("Oferta"))
 local Stan = {}
 local floor, min, max = math.floor, math.min, math.max
-local NAJWIECEJ = 1e20 -- tyle monet można mieć („100Qi”); najdroższa rzecz kosztuje 800Qa. Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
-local NAJWIECEJ_SILY = 1e18 -- tyle siły z treningu. Ostatni bramkarz ma 200T, więc wszystko, co porównuje się przy golu, jest dużo poniżej 2^53 i liczy się co do jedności
+local NAJWIECEJ = 1e22 -- tyle monet można mieć („10Sx”): najdroższy zwierzak (RUBY INFINITE Blossom Dragon) sprzedaje się za 5.4Sx, a najdroższa rzecz w sklepie kosztuje 60Qi. Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
+local NAJWIECEJ_SILY = 1e18 -- tyle siły z treningu. Ostatni bramkarz ma 8Qa, więc wszystko, co porównuje się przy golu, jest poniżej 2^53 (9Qa) i liczy się co do jedności
 Stan.NAJWIECEJ, Stan.NAJWIECEJ_SILY = NAJWIECEJ, NAJWIECEJ_SILY
 
 -- zmienione pole idzie do klienta w całości przy najbliższym wysłaniu
@@ -81,7 +81,7 @@ end
 local function mocniejszy(a, b) -- przy tym samym dochodzie starszy
 	return if a.dochod ~= b.dochod then a.dochod > b.dochod else a.uid < b.uid
 end
-local function chroniony(p) -- sprzedaje go tylko sam gracz: z kuli za Robux, DIVINE i SECRET
+local function chroniony(p) -- sprzedaje go tylko sam gracz: z kuli za Robux i klasa 7–8 (dwa najwyższe szczeble krainy)
 	return K.wg.PETY[p.id].kula or W.klasa(p.id, p.wariant, p.rozmiar) >= 7
 end
 function Stan.gdzie(g, uid) -- "zagroda" | "plecak" | nil, miejsce na liście
@@ -106,6 +106,33 @@ function Stan.sprzedaj(g, z, i)
 	local ile = W.cenaSprzedazy(Stan.przenies(g, z, i))
 	Stan.monety(g, ile)
 	return ile
+end
+-- kilka naraz, tylko z plecaka (z zagrody trzeba najpierw wyjąć); chce: { [uid] = true } → ile sztuk, ile monet
+function Stan.sprzedajWiele(g, chce)
+	local zostaje, ile, monety = {}, 0, 0
+	for _, p in g.stan.plecak do
+		if chce[p.uid] then
+			ile += 1
+			monety += W.cenaSprzedazy(p)
+		else
+			table.insert(zostaje, p)
+		end
+	end
+	if ile > 0 then
+		Stan.ustaw(g, "plecak", zostaje)
+		Stan.monety(g, monety)
+	end
+	return ile, monety
+end
+-- pełna zagroda: `i` z plecaka staje na miejscu najsłabszego, a ten wraca do plecaka → zwierzak, który wyszedł
+function Stan.zamien(g, i)
+	local s = g.stan
+	local slaby = 1
+	for nr, p in s.zagroda do if mocniejszy(s.zagroda[slaby], p) then slaby = nr end end
+	s.zagroda[slaby], s.plecak[i] = s.plecak[i], s.zagroda[slaby]
+	g.zmiany.zagroda, g.zmiany.plecak = true, true
+	policzDochod(g)
+	return s.plecak[i]
 end
 -- nowy zwierzak: zagroda, a gdy pełna, plecak; gdy i on pełny, sam sprzedaje się najsłabszy z plecaka, ale nigdy `chroniony`
 -- → zwierzak, "zagroda" | "plecak" | "sprzedany", { pet, monety } | nil (co się sprzedało)
@@ -175,6 +202,7 @@ function Stan.nowy(los)
 		zmiany = {}, uid = 0, reszta = 0, los = los,
 		tempo = {}, bieg = { od = 0, droga = 0 }, strzalOd = 0,
 		odTrafu = 0, -- kopnięcia od ostatniej trafionej próby
+		dogrywka = nil, -- strzał, który można jeszcze uratować stukaniem (Akcje.strzal → Akcje.tap): { t, w = wynik strzału, potrzeba }
 	}
 	for _, b in K.BRAMKI do
 		if b.cena == 0 then g.stan.bramki[b.id] = true end

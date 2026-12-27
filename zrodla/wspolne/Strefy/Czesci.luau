@@ -344,7 +344,7 @@ local function wejscie(c)
 		st.brama(z)
 		local q = st.szyld
 		local _, h = C.szyld(z, CF(0, q.y, q.z), wpis.nazwa, { m = q.m or 0.25, rama = q.rama, tlo = q.tlo, szer = q.szer })
-		local _, h2 = C.szyld(z, CF(0, q.y - h / 2 - 0.9, q.z + 0.12), "POWER " .. Liczby.skrot(wpis.sila), { m = 0.2, rama = q.rama2 or q.rama, bezWyp = true })
+		local _, h2 = C.szyld(z, CF(0, q.y - h / 2 - 0.9, q.z + 0.12), "POWER " .. string.upper(Liczby.skrot(wpis.sila)), { m = 0.2, rama = q.rama2 or q.rama, bezWyp = true })
 		C.szyld(z, CF(0, q.y - (h2 - 0.4) / 2, -q.z) * KAT(0, pi, 0), dalej, { m = 0.25, rama = q.rama, tlo = q.tlo })
 	end, { cien = { 0.86, 1, 8 }, dno = true })
 	c.b("sciezka", function(z) -- 8 × 18, na środku łapki palcami w −Z

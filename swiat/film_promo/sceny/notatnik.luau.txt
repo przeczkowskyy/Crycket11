@@ -1,0 +1,72 @@
+-- Prawdziwe otwieranie notatnika (klient/Notatnik.luau razem z własnym otwieraniem i własną sceną skilla) na prawdziwym placu, puszczone szybciej. Układ sceny to układ kotka: −Z przed nim, stopy w zerze.
+local Swiat, LD, Postac, Katalog, Wzory, Skille = RSW("Swiat"), RSW("LobbyDane"), RSW("Postac"), RSW("Katalog"), RSW("Wzory"), RSW("Skille")
+local Notatnik, Rzeczy = require(wezel("RS/Notatnik")), require(wezel("RS/Rzeczy"))
+local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
+local NOTES, SKILL, GX, GZ, GK = %KTO%
+local cam = workspace.CurrentCamera
+cam.ViewportSize, cam.FieldOfView, cam.CFrame = { X = 1920, Y = 1080 }, 50, Swiat.lobby() * CF(0, 9, 40)
+local swiat = nowy("Folder")
+swiat.Name, swiat.Parent = "tlo", workspace
+local lobby = RSW("Lobby").nowe(swiat)
+lobby:ustaw(1, 1 / 60, { gracz = LD.START })
+Swiat.p = V3(tonumber(GX), 0, tonumber(GZ))
+Swiat.dokoncz(Swiat.p)
+for _ = 1, 30 do Swiat.ustaw(Swiat.p, 1 / 30) end
+local CK = Swiat.lobby() * CF(tonumber(GX), 0, tonumber(GZ)) * KAT(0, math.rad(tonumber(GK)), 0)
+f_uklad(CK)
+local dk = require(wezel("RS/DaneKota"))
+local kot = Postac.nowa({ kosci = dk.kosci, siatki = dk.siatki, barwy = dk.barwy }, swiat, true)
+local m = Rzeczy.notatnik(NOTES, swiat)
+local W = { skill = SKILL, rzadkosc = Katalog.wg.SKILLE[SKILL].rzadkosc, szansa = Wzory.szansaSkilla(NOTES, SKILL), nowy = true }
+local LOB = CK * CF(0, 4.2, 0) * KAT(0, math.rad(150), 0) * KAT(math.rad(-22), 0, 0) * CF(0, 0, 25)
+local n, wyslane, k = nil, false, 0
+local DT = 1 / 60
+local function krok(t)
+	if t < 0 then
+		cam.CFrame, cam.FieldOfView = LOB, 55
+		kot:ustaw(CK, { t = t + 20, dt = DT, bieg = 0, faza = 0, niesie = 1, ped = V3(0, 0, 0) })
+		m:niesiony(kot.R)
+		return
+	end
+	if not n then
+		Notatnik.przygotuj(NOTES)
+		n = Notatnik.graj({ m = m })
+		PRZES = -n.e
+	end
+	local s = n:ustaw(t + 20, DT, CK)
+	s.t, s.dt = t + 20, DT
+	kot:ustaw(CK, s)
+	n:rysuj(kot.R)
+	cam.CFrame, cam.FieldOfView = n:kamera()
+	if t >= 0.35 and not wyslane then
+		wyslane = true
+		n:wynik(W)
+	end
+end
+local OP = { nr = true, PYT_CO = true, ZNAK_CO = true, LOT = true }
+local function os_()
+	for _, o in { n.os, n.os.T } do
+		local w = {}
+		for a, v in o do if type(v) == "number" and v < 1e8 then table.insert(w, ("%s=%.3f"):format(a, if OP[a] then v else v + PRZES)) end end
+		table.sort(w)
+		if o.SZCZEBLE then for i, v in o.SZCZEBLE do table.insert(w, ("S%d=%.3f"):format(i, v + PRZES)) end end
+		print("OS " .. table.concat(w, " "))
+	end
+	print("SZANSA " .. tostring(W.szansa) .. " " .. W.rzadkosc)
+end
+k = -40
+local pokaz = false
+for i, T in CZASY do
+	while k * DT < T - 1e-6 do k += 1 krok(k * DT) end
+	if n and n.os and not pokaz and i >= 1 then pokaz = true os_() end
+	local s = { swiat }
+	for _, d in workspace._dz do if d ~= cam and d ~= swiat then table.insert(s, d) end end
+	f_klatka(i - 1, s)
+	local L = CK:Inverse()
+	local c = L * cam.CFrame
+	f_kotwica("gk", c.Position)
+	f_kotwica("gc", c * V3(0, 0, -10))
+	f_kotwica("gf", V3(cam.FieldOfView, math.deg(math.atan2(c.XVector.Y, c.YVector.Y)), 0))
+	local cc = n and n.ef.cc
+	if cc and cc.Enabled then f_barwa(cc) end
+end

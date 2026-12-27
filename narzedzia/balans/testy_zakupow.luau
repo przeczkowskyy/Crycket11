@@ -231,7 +231,7 @@ do
 	rowne(Oferta.paczka(0), nil, "numer 0 to nie produkt") rowne(Oferta.przepustka(0), nil, "numer 0 to nie przepustka") rowne(Oferta.paczka(nil), nil, "brak numeru")
 	for _, p in K.PETY do spr(not p.kula, "na liście K.PETY nie ma kuli") end
 	for _, p in Oferta.PETY do
-		spr(K.wg.PETY[p.id] == p and W.klasa(p.id) == K.RZADKOSCI[p.rzadkosc].nr and W.szansa(p.id) >= 2 and W.prawdopodobienstwo(p.id, "zwykly", "normal", 3000) == p.procent / 100, "wzory znają " .. p.id)
+		spr(K.wg.PETY[p.id] == p and W.klasa(p.id) == K.RZADKOSCI[p.rzadkosc].moc and W.szansa(p.id) >= 2 and W.prawdopodobienstwo(p.id, "zwykly", "normal", 3000) == p.procent / 100, "wzory znają " .. p.id)
 	end
 	for _, s in K.STREFY do for _, x in W.szanseStrefy(s.id, 500) do spr(not K.wg.PETY[x.id].kula, "z gola nie wypada zwierzak z kuli") end end
 	numery(true)
@@ -585,6 +585,28 @@ do
 		local p, q = 0, 0
 		for _, w in l do p += w.przed q += w.po end
 		spr(math.abs(p - 1) < 1e-9 and math.abs(q - 1) < 1e-9, "skutek 2X LUCK sumuje się do 100%: " .. nazwa)
+	end
+	-- przepustki działają tak samo w każdej krainie, także w dwóch ostatnich: siła i szczęście ×2, zwierzak z kuli idzie za rekordem stamtąd, a liczby mieszczą się w siedmiu znakach
+	for _, x in K.STREFY do
+		local c, d = Stan.nowy(losowe(4)), Stan.nowy(losowe(4))
+		for _, id in { "sila2", "monety2", "szczescie2" } do Zakupy.ustaw(d, id, true) end
+		for _, g in { c, d } do
+			g.stan.sila, g.stan.bramka = x.sila, K.BRAMKI[#K.BRAMKI].id
+			Akcje.wykonaj(g, 10, "strefa", x.id)
+		end
+		local _, w = Akcje.wykonaj(c, 1000, "strzal", x.maks)
+		local _, v = Akcje.wykonaj(d, 1000, "strzal", x.maks)
+		spr(w.gol and v.gol and w.szczescie == x.maks and v.szczescie == 2 * x.maks, "2X LUCK w krainie " .. x.id, w.szczescie, v.szczescie)
+		rowne(W.zaKopniecie(d.stan), 2 * W.zaKopniecie(c.stan), "2X KICK POWER z ostatnią bramką")
+		local naj
+		for _, p in K.PETY do if p.strefa == x.id and (not naj or p.dochod > naj.dochod) then naj = p end end
+		Stan.dodajZwierzaka(d, naj.id, "ruby", "infinite")
+		local kit = Stan.dodajZwierzaka(d, "kitsune", "zwykly", "normal")
+		local suma = 0
+		for _, p in d.stan.zagroda do suma += p.dochod end
+		spr(kit.dochod == 10 * W.dochod(naj.id, "ruby", "infinite") and d.stan.dochod == 2 * suma and #require(RS.Crycket.Liczby).skrot(d.stan.dochod) <= 7, "Royal Orb i 2X PAWS w krainie " .. x.id, kit.dochod, d.stan.dochod)
+		local s = W.skutekSzczescia(c.stan, x.id)
+		spr(s.pety[4].po > s.pety[4].przed, "karta 2X LUCK w krainie " .. x.id)
 	end
 	spr(sk.pety[4].po == 2 * sk.pety[4].przed and sk.pety[4].id == "jelen" and sk.pety[2].po == W.szanseStrefy("trawa", 6)[2].p, "legenda dwa razy częściej", sk.pety[4].po)
 end

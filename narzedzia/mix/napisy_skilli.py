@@ -36,6 +36,16 @@ SKILLE = {  # id: (folder, znaki, czytanie angielskiej nazwy, słowo 1, słowo 2
     "lawina": ("Obrony", "雪崩雪男", "アバランチ・イエティ", "AVALANCHE", "YETI"),
     "ronin": ("Obrony", "電光浪人", "ネオン・ローニン", "NEON", "RONIN"),
     "wrota": ("Obrony", "黄金天門", "ゴールデン・ゲーツ", "GOLDEN", "GATES"),
+    "karty": ("Ataki", "道化札舞", "ジョーカーズ・トリック", "JOKER'S", "TRICK"),
+    "lustro": ("Ataki", "鏡界迷宮", "ミラー・メイズ", "MIRROR", "MAZE"),
+    "szachy": ("Ataki", "王手一撃", "ロイヤル・チェックメイト", "ROYAL", "CHECKMATE"),
+    "poludnie": ("Ataki", "正午決闘", "ハイ・ヌーン", "HIGH", "NOON"),
+    "duchy": ("Ataki", "百鬼夜行", "ファントム・パレード", "PHANTOM", "PARADE"),
+    "smoki": ("Ataki", "双龍昇天", "ツイン・ドラゴンズ", "TWIN", "DRAGONS"),
+    "sen": ("Ataki", "夢幻無限", "インフィニット・ドリーム", "INFINITE", "DREAM"),
+    "final": ("Ataki", "最終之章", "ファイナル・チャプター", "FINAL", "CHAPTER"),
+    "dynia": ("Obrony", "南瓜死神", "パンプキン・リーパー", "PUMPKIN", "REAPER"),
+    "dzwon": ("Obrony", "梵鐘守護", "テンプル・ベルキーパー", "TEMPLE", "BELLKEEPER"),
 }
 
 

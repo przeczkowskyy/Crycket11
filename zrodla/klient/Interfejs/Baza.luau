@@ -51,9 +51,9 @@ function B.dwa(tekst)
 		naj = min(naj, max(B.szer(tekst:sub(1, od - 1), 1), B.szer(tekst:sub(od + 1), 1)))
 	end
 end
--- liczba ze skrótem: litery K, M, B, T, Qa i Qi są złote, bo w tej czcionce B wygląda prawie jak 8
+-- liczba ze skrótem: litery K, M, B, T, Qa, Qi i Sx są złote, bo w tej czcionce B wygląda prawie jak 8
 function B.pisz(n, tekst)
-	for _, wzor in { "(%d)([KMBT])%f[%A]", "(%d)(Q[aAiI])%f[%A]" } do tekst = tekst:gsub(wzor, '%1<font color="#FFDE60">%2</font>') end
+	for _, wzor in { "(%d)([KMBT])%f[%A]", "(%d)(Q[aAiI])%f[%A]", "(%d)(S[xX])%f[%A]" } do tekst = tekst:gsub(wzor, '%1<font color="#FFDE60">%2</font>') end
 	n.RichText, n.Text = true, tekst
 end
 -- { Text, Px, Szer (gdy napis się zmienia; bez tego z pomiaru), Do = "Left"|"Right", Grube, Obrys (0 = bez), reszta jak w TextLabel }. Zamiast Px może być Size.
@@ -83,6 +83,27 @@ function B.rowny(rodzic, wl)
 	local n = B.napis(rodzic, wl)
 	n.TextWrapped = false -- TextScaled włącza zawijanie i samo go nie wyłącza; silnik rysuje litery o włos szersze niż B.szer, więc ostatnie słowo spadało do niewidocznego wiersza
 	return n
+end
+
+-- barwa rzadkości na napisie albo białym obrazku. Od PRIMAL w górę jest dwubarwna: górna połowa jednym kolorem, dolna drugim, bez płynnego przejścia (piksele). rz: wpis z Katalog.RZADKOSCI, biel: ile rozjaśnić (0–1)
+local BIALY = Color3.new(1, 1, 1)
+local function dwie(a, b) return ColorSequence.new({ ColorSequenceKeypoint.new(0, a), ColorSequenceKeypoint.new(0.47, a), ColorSequenceKeypoint.new(0.48, b), ColorSequenceKeypoint.new(1, b) }) end
+local function pole(n) return if n:IsA("TextLabel") then "TextColor3" else "ImageColor3" end
+function B.barwaRz(n, rz, biel)
+	local g = n:FindFirstChild("Dwie")
+	if not rz.kolor2 then
+		if g then g.Enabled = false end
+		n[pole(n)] = rz.kolor:Lerp(B.BIEL, biel or 0)
+		return
+	end
+	g = g or nowy("UIGradient", { Name = "Dwie", Rotation = 90 }, n)
+	g.Color, g.Enabled = dwie(rz.kolor:Lerp(B.BIEL, biel or 0), rz.kolor2:Lerp(B.BIEL, biel or 0)), true
+	n[pole(n)] = BIALY -- gradient mnoży barwę, więc pod nim musi być biel
+end
+function B.jednaBarwa(n, kolor) -- z powrotem zwykły napis (ten sam napis pokazuje raz rzadkość, raz co innego)
+	local g = n:FindFirstChild("Dwie")
+	if g then g.Enabled = false end
+	n[pole(n)] = kolor
 end
 
 ---------------------------------------------------------------- obrazy z atlasu
@@ -311,7 +332,7 @@ function B.drgnij(x)
 end
 
 ---------------------------------------------------------------- sterowanie: te same akcje z klawiatury, pada i dotyku
-B.konteksty = {}
+B.konteksty = {} -- klawiszy I, O i strzałek nie używać: domyślna kamera Robloxa zabiera je pierwsza, przy każdej wadze (sprawdzone w grze 27.12.2026)
 function B.kontekst(nazwa, waga)
 	local k = nowy("InputContext", { Name = nazwa, Priority = waga, Enabled = false }, nil)
 	B.konteksty[nazwa] = k

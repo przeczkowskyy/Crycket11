@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Dwadzieścia cztery buty z małych kostek (styl MIX), wzór: arkusze mix6_buty (but01–but12), mix12_rzeczy (but13–but18) i mix19_rzeczy (but19–but24). Kolejność jak w Katalog.BUTY.
+"""Dwadzieścia osiem butów z małych kostek (styl MIX), wzór: arkusze mix6_buty (but01–but12), mix12_rzeczy (but13–but18), mix19_rzeczy (but19–but24) i mix27_rzeczy (but25–but28). Kolejność jak w Katalog.BUTY.
 
 python -B modele/kostki_buty.py [but01 …]   → zrodla/wspolne/Modele/Buty/<id>.luau
 Podgląd: python -B narzedzia/podglad/podglad_modeli.py <plik.jpg> buty
@@ -582,7 +582,193 @@ def but24():  # piorun w wieńcu laurowym, szafir w złocie
     return b
 
 
-WSZYSTKIE = {"but%02d" % i: globals()["but%02d" % i] for i in range(1, 25)}
+def scal(sciany, pola=()):
+    """te same ścianki z mniejszej liczby prostokątów (modele szóstej rundy, także bramki i notatniki). Każda plama jednej barwy jest cięta na trzy sposoby i zostaje najoszczędniejszy.
+    pola: wszystkie kostki modelu; prostokąt może przejść pod rzeczą, która do ściany przylega, bo w środku bryły nikt go nie zobaczy"""
+    plamy, out = {}, []
+    for rogi, d, kol in sciany:
+        o = next(i for i in range(3) if d[i])
+        a, b = [(1, 2), (2, 0), (0, 1)][o]
+        u, v = [q[a] for q in rogi], [q[b] for q in rogi]
+        plamy.setdefault((d, o, a, b, rogi[0][o], kol), set()).update((x, y) for x in range(min(u), max(u)) for y in range(min(v), max(v)))
+
+    def tnij(trzeba, wolno, zamien):
+        if zamien:
+            trzeba, wolno = {(y, x) for x, y in trzeba}, {(y, x) for x, y in wolno}
+        reszta, w = set(trzeba), []
+        for s in sorted(reszta, key=lambda q: (q[1], q[0])):
+            if s not in reszta:
+                continue
+            x1 = s[0] + 1
+            while (x1, s[1]) in wolno:
+                x1 += 1
+            while (x1 - 1, s[1]) not in reszta:
+                x1 -= 1
+            y1 = s[1] + 1
+            while all((x, y1) in wolno for x in range(s[0], x1)):
+                y1 += 1
+            while not any((x, y1 - 1) in reszta for x in range(s[0], x1)):
+                y1 -= 1
+            nowe = {(x, y) for x in range(s[0], x1) for y in range(s[1], y1)}
+            reszta -= nowe
+            wolno = wolno - nowe
+            w.append((s[1], s[0], y1, x1) if zamien else (s[0], s[1], x1, y1))
+        return w
+
+    def najwieksze(trzeba, wolno):
+        reszta, wolno, w = set(trzeba), set(wolno), []
+        while reszta:
+            naj = None
+            for x0, y0 in wolno:
+                szer, y, suma = 99, y0, []
+                while (x0, y) in wolno:
+                    n = 0
+                    while n < szer and (x0 + n, y) in wolno:
+                        n += 1
+                    szer = n
+                    suma.append([(x0 + i, y) in reszta for i in range(n)])
+                    y += 1
+                    c = (sum(sum(r[:szer]) for r in suma), -szer * (y - y0), -x0, -y0, szer, y - y0)
+                    if naj is None or c > naj:
+                        naj = c
+            x0, y0, x1, y1 = -naj[2], -naj[3], -naj[2] + naj[4], -naj[3] + naj[5]
+            nowe = {(x, y) for x in range(x0, x1) for y in range(y0, y1)}
+            reszta -= nowe
+            wolno -= nowe
+            w.append((x0, y0, x1, y1))
+        return w
+
+    for (d, o, a, b, g, kol), trzeba in plamy.items():
+        def ukryte(x, y):
+            q = [0, 0, 0]
+            q[o], q[a], q[b] = g, x, y
+            r = list(q)
+            r[o] = g - 1
+            return tuple(q) in pola and tuple(r) in pola
+        while trzeba:
+            stos = [min(trzeba)]
+            plama = set(stos)
+            while stos:
+                x, y = stos.pop()
+                for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if q not in plama and (q in trzeba or pola and ukryte(*q)):
+                        plama.add(q)
+                        stos.append(q)
+            moje = trzeba & plama
+            trzeba -= plama
+            for x0, y0, x1, y1 in min((tnij(moje, plama, False), tnij(moje, plama, True), najwieksze(moje, plama)), key=len):
+                rogi = []
+                for u, v in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+                    r = [0, 0, 0]
+                    r[o], r[a], r[b] = g, u, v
+                    rogi.append(tuple(r))
+                out.append((rogi if d[o] > 0 else rogi[::-1], d, kol))
+    return out
+
+MGLA = rampa("ffffff e8fffa c8f4ea 9cd8d0 6cacac 4a8088")
+SZALWIA = rampa("84ecd0 5cdab6 3ec29e 2c9e84 20806c 185e52")
+LILIA = rampa("ffffff f4f0ff e0daf6 bcb4de 9088ba 686290")
+DYNIA = rampa("ffb44c ff942c fc7614 dc5a10 ac4010 7c2c14")
+MIAZSZ = rampa("8c3420 74241a 5c1a16 481212 340c0e 200808")
+PNACZE = rampa("a8ec54 80d440 5cb834 40962c 2c7228 1c5024")
+OGONEK = rampa("b87c60 9c6048 7e4a3a 60362e 462624 30181a")
+BORDO = rampa("f06478 d83c58 b82244 94183a 701234 4c0c2a")
+KREM2 = rampa("fffdf4 fff4de f8e6c6 dcc29c b09676 806850")
+WISNIA = rampa("ffe4f2 ffc0de ff9ccc f472ac cc4c86 983868")
+GALAZ = rampa("b48058 946040 784a34 5c3428 442422 301820")
+DREWNIAK = rampa("f4bc84 e09c64 c47c4a a0603a 7a462e 543024")
+JADEIT = rampa("80f0bc 4cdca0 28bc86 189870 107458 0c5046")
+DYNSWIATLO = "FFD21E"
+
+
+class ButH(ButG):
+    """but25–but28"""
+    def czworokaty(self, k):
+        return scal(super().czworokaty(k), set(self.pola[B]) | set(self.pola["Ogien"]))
+
+
+def but25():  # duszek siedzi z boku pięty, ogon wije się do noska; drugi, mały, wygląda z tyłu
+    b = ButH(SZALWIA, (LILIA, 1.6), korki=(MGLA, 2.4), nosek=(SZALWIA, 1), wnetrze=(SZALWIA, 5), sznur=(LILIA, 1.6), slot=(SZALWIA, 4), kolnierz=(MGLA, 2.8), jezyk=(MGLA, 2.4))
+    b.maluj(B, (LILIA, 2), lambda x, y, z: 2 < y < 6 and z > 1 and y - 2 < (z - 1) * 1.1)
+    k = {"w": (MGLA, 1.4), "s": (MGLA, 2.8), "e": (rampa("2c3454 242c4a 1c2440 161c34 101428 0a0c1c"), 2)}
+    b.gladkie = {ton(MGLA, q) for q in range(-2, 3)} | {ton((MGLA, 1.4), q) for q in (-1, 0, 1)} | {ton((MGLA, 2.8), q) for q in (-1, 0, 1)}  # duch jest gładki, bez spoin
+    b.plaskorzezba([
+        ".......wwwwww......",
+        "..wwwwwwwwwwww.....",
+        ".wwwwwwewwwewww....",
+        ".ws..wwewwwewww....",
+        ".w...wwwwwwwwww....",
+        ".....wwweeewwww....",
+        "..wwwwwwwewwwws....",
+        ".wwwwwwwwwwwws.....",
+        "wwwsswwwwwsss......",
+        "wws..wwwww.........",
+        "w....wwwwwwww......",
+        ".....swwwwwwwww....",
+        "......ssswwwwwwww..",
+        ".........ssswwwwwww"], k, 9, 15, 5, 7)
+    b.tarcza(["...wwww...", ".wwwwwwww.", ".wewwwwew.", ".wewwwwew.", ".wwweewww.", ".wwwwwwww.", ".wwwwwwww.", ".ww.ww.ww.", "..s....s.."], k, 9, -5, 5, 7)
+    return b
+
+
+def but26():  # dynia: świecąca buzia z boku i na pięcie, ogonek z liśćmi, sznurówki z pnącza
+    b = ButH(DYNIA, (rampa("ffdc6c ffc440 fca824 dc8418 ac6014 7c4214"), 1.6), korki=(SLONCE, 3), nosek=(DYNIA, 1.4), wnetrze=(MIAZSZ, 2), sznur=(PNACZE, 1.4), slot=(DYNIA, 3.4), jezyk=(PNACZE, 2), kolnierz=(DYNIA, 1))
+    b.plasko(B, (DYNIA, 2), 5, 6, 2, 8, -7, 5).plasko(B, (DYNIA, 2), -4, 5, 2, 8, 5, 6)  # brzuch dyni
+    k = {"y": DYNSWIATLO, "c": (MIAZSZ, 2), "l": (PNACZE, .8), "d": (PNACZE, 2.6)}
+    buzia = [".yy....yy.", ".yyy..yyy.", "", "yy..yy..yy", ".yyyyyyyy.", "..yy..yy.."]
+    b.plasko(B, (MIAZSZ, 2), 5, 6, 2, 8, -6, 5).plaskorzezba(buzia, k, 4, 7, 6, 7)
+    b.plasko(B, (MIAZSZ, 2), -5, 5, 2, 8, 5, 6)
+    b.tarcza(buzia, k, 7, -5, 6, 7)
+    b.pudlo(B, (OGONEK, 1.6), -1, 1, 8, 13, 5, 8).pudlo(B, (OGONEK, 1), -1, 1, 13, 15, 6, 9)
+    b.plaskorzezba(["..lll...", "lllllll.", "ddddllll", "..lldddd", "...ll..."], k, 10, 13, 3, 5)
+    b.tarcza(["llll..", "ddllll", "..dddd"], k, 11, -7, 6, 8)
+    return b
+
+
+KWIAT = ["..ppp..", "ppdpdpp", "pppyppp", ".pdydp.", "pppdppp", ".pp.pp."]
+KWIATEK = [".pp..", "pp.pp", ".pypp", "pp.p.", ".pp.."]
+
+
+def but27():  # gałąź wiśni: kwiaty z boku, na pięcie i nad cholewką
+    b = ButH(BORDO, (DREWNIAK, 1.6), korki=(DREWNIAK, 3), nosek=(BORDO, 1.4), wnetrze=(BORDO, 5), sznur=(KREM2, 1.4), slot=(BORDO, 4), kolnierz=(KREM2, 1.6), jezyk=(KREM2, 1))
+    k = {"p": (WISNIA, 1.4), "d": (WISNIA, 3.4), "y": (KROL, .8), "b": (GALAZ, 1.6), "k": (KREM2, 1.6)}
+    b.plaskorzezba(["...bb.......", "...bb.......", "...bb..bb...", "...bbbbb....", "...bbb......", "...bb.......", "kk.bb.kkk...", "kkkbbkkkkkk."], k, 6, 9, 5, 6)
+    b.plaskorzezba(KWIAT, k, 8, 14, 5, 7).plaskorzezba(KWIAT, k, 0, 8, 5, 7)
+    b.plaskorzezba([".pp", "ppp", "pp."], k, -8, 4, 5, 6)
+    b.tarcza(["....bb....", "....bb....", "kk..bb..kk", "kkkkbbkkkk"], k, 5, -5, 5, 6).tarcza(KWIAT, k, 10, -3, 5, 8)
+    return b
+
+
+def but28():  # smocza łapa: łuski, obłok na pięcie, złote rogi i pazury
+    b = ButH(JADEIT, (KREM2, 1.6), korki=(JADEIT, 2.4), nosek=(JADEIT, 2), wnetrze=(JADEIT, 5), sznur=(KREM2, 1.4), slot=(JADEIT, 4), kolnierz=(JADEIT, 1.6), jezyk=(JADEIT, 1), ile=2)
+
+    def luska(u, y):  # rzędy łusek na przemian jasnych i ciemniejszych, z zaokrąglonym końcem i cieniem między nimi
+        u += 2 if (y - 2) // 2 % 2 else 0
+        return (JADEIT, 3.9) if y % 2 == 0 and u % 4 in (0, 3) else (JADEIT, .5 if u // 4 % 2 else 1.9)
+    for p in list(b.pola[B]):
+        if 2 <= p[1] < 8:
+            b.sciany[B][p, (1, 0, 0)] = luska(p[2] + 40, p[1]) if p[2] > -9 else (JADEIT, 2)
+            b.sciany[B][p, (-1, 0, 0)] = (JADEIT, 2)
+            b.sciany[B][p, (0, 0, 1)] = luska(p[0] + 40, p[1])
+    k = {"w": (KREM2, 1.2), "d": (KREM2, 4)}
+    b.plaskorzezba([
+        "..wwwww.......",
+        ".wwdddww......",
+        ".wdwwwdw.www..",
+        ".wdwddwwwdddw.",
+        "wwwdwwwwwwwdww",
+        "wwwwwwwwwwwwww"], k, 7, 5, 5, 7)
+    b.tarcza(["..www.....", ".wdddw....", "wdwwwdw.ww", "wdwddwwwdd", "wwdwwwwwwd", "wwwwwwwwww"], k, 5, -5, 5, 7)
+    z = (KROL, 1.4)
+    for x in (-5, 3):  # rogi: esy z tyłu cholewki
+        for y0, y1, z0, z1 in ((8, 10, 5, 7), (9, 11, 7, 9), (10, 13, 9, 11), (12, 15, 8, 10)):
+            b.plasko(B, z, x, x + 2, y0, y1, z0, z1)
+    for x, w in ((-5, 2), (0, 1), (3, 2)):  # pazury; środkowa kolumna jest potem podwójna
+        b.plasko(B, (KROL, 1), x, x + w, 4, 7, -13, -11).plasko(B, z, x, x + w, 2, 6, -15, -13).plasko(B, (KROL, 2.4), x, x + w, 1, 3, -16, -15)
+    return b
+
+
+WSZYSTKIE = {"but%02d" % i: globals()["but%02d" % i] for i in range(1, 29)}
 if __name__ == "__main__":
     for n in sys.argv[1:] or WSZYSTKIE:
         print(n, WSZYSTKIE[n]().zapisz(n), "trójkątów")

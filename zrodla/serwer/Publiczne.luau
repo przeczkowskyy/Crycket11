@@ -5,7 +5,7 @@
 -- zdarzenie może zgubić pakiet, a wtedy kotek, który stanął, biegałby w miejscu; tak samo nowy gracz widzi tych, którzy stoją.
 local Publiczne = {}
 Publiczne.__index = Publiczne
-local ZASIEG = 1400 -- dalej od środka lobby nikt nie stoi (ostatni, dziewiąty pas kończy się ok. 1350 studów od niego)
+local ZASIEG = 1700 -- dalej od środka lobby nikt nie stoi (ostatni, jedenasty pas kończy się ok. 1650 studów od niego)
 local PELNE = 10
 
 local function liczba(x) return type(x) == "number" and x == x and math.abs(x) ~= math.huge end

@@ -12,21 +12,25 @@ Układ rysuje agent, elementy wymienił Paweł. Wszystkie ekrany są w stylu MIX
 ![[gra_telefon.jpg]]
 *Udawany telefon w Studio: plac, próba w treningu, boisko, starcie, kapsuła.*
 
+![[zakladka_pets.jpg]]
+*Podgląd zakładki PETS na telefonie, 27.12.2026.*
+
 | Ekran | Elementy | Stan |
 |---|---|---|
-| **Ekran ładowania** | obraz gry składa się z klocków, nazwa gry na klockach, pasek z 18 klocków w barwach sześciu krain, tocząca się piłka, 13 porad; na koniec ściana klocków się rozsuwa. Postęp jest prawdziwy | działa w Studio |
+| **Ekran ładowania** | nazwa SCORE ANIME GOALS FOR ANIMALS z klocków, obraz ze strzałem dwóch smoków i jedenastoma krainami, pasek z 22 klocków w barwach krain, tocząca się piłka, 16 porad; na koniec ściana klocków się rozsuwa. Postęp jest prawdziwy | działa w Studio |
 | **Przejścia** | cztery pasy z klocków ze schodkowym brzegiem zakrywają ekran, LOADING z ruszającymi się kropkami | działa w Studio |
 | **Plac** | w lewym górnym rogu monety, w lewym dolnym siła, oba bez tła; między nimi przycisk plecaka, sloty na dole (tylko zajęte), nad nimi pasek poziomu; przy sklepie zielony przycisk | działa w Studio |
 | **Próba w treningu** | koło z klocków wokół kotka ze złotym polem, „PERFECT! x2”, znaczek x2 przy sile | działa w Studio |
 | **Sklep** (3) | cztery karty na stronę, przewijanie; na karcie przycisk z ceną, po zakupie EQUIP albo EQUIPPED | działa w Studio |
-| **Ekwipunek** | zakładki: skille (tylko zdobyte), notatniki, buty, bramki, zwierzaki; po lewej kafelki, po prawej opis i przyciski; w zwierzakach zakup miejsca w zagrodzie | działa w Studio |
+| **Ekwipunek** | zakładki: skille (tylko zdobyte), notatniki, buty, bramki, zwierzaki; po lewej kafelki, po prawej opis i przyciski; na komputerze i tablecie okno jest wyższe niż na telefonie. Zwierzaki mają własny układ, opisany niżej | działa w Studio |
+| **PET INDEX** | własny przycisk obok plecaka (klawisz X, na padzie strzałka w dół; I zabiera kamera Robloxa) i własne okno: u góry łączny postęp, pod nim pasek krain, który wypełnia się razem z kompletem; po stuknięciu lista przewija się do krainy. Nieodkryty zwierzak to ciemna sylwetka, nieodkryty SECRET to złoty „?”. Po prawej opis krainy albo wskazanego zwierzaka | działa w Studio |
 | **Sklep za Robux** | baner z żywą kulą i zwierzakami, sześć kart z szansą i zarobkiem, paczki 1, 5 i 10, zakładka 2X PASSES, YOUR ORBS, otwieranie do dziesięciu kul ze SKIP | w grze; sprawdzony w Studio i na udawanym iPhonie 7, zakup udawany |
 | **Boisko** | wskaźnik szczęścia u samej góry (w pasku Robloxa, żeby nie zasłaniał siły bramkarza), HOME pod plecakiem, przycisk strzału z obrazkiem skilla, obok SPIN z odliczaniem (ruletka), wymagana siła nad bramkarzem | działa w Studio |
 | **Strzał** | plansze starcia z liczbami ATTACK i DEFENSE, koniczynka i rosnące szczęście bez tła, GOAL! albo SAVED!, przycisk SKIP | działa w Studio |
-| **Notatnik** | biegnące żarówki, tabliczka z nazwą rzadkości przy każdym awansie, znaki wyskakujące z kartek, znak skilla z klocków, baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N” | działa w Studio |
-| **Kapsuła** | czarne pasy i zbliżenie na bramkarza, napis klasy przy każdym awansie orbu (UNCOMMON! … MYTHIC!), zmieniające się sylwetki, rosnące „1 in N”, nazwa na tablicy w złotej ramie i w barwie rzadkości, wariant, wielkość, monety na sekundę bez tła | działa w Studio |
+| **Notatnik** | biegnące żarówki, tabliczka z nazwą rzadkości przy każdym awansie, znaki wyskakujące z kartek, znak skilla z klocków, baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N”; przy najlepszym dotąd skillu złote BEST YET! i licznik szczęścia nad EQUIP | działa w Studio |
+| **Kapsuła** | czarne pasy i zbliżenie na bramkarza, nazwa rzadkości przy każdym awansie orbu ([[Rzadkości]]), zmieniające się sylwetki, rosnące „1 in N”, nazwa na tablicy w złotej ramie i w barwie rzadkości, wariant, wielkość, monety na sekundę bez tła | działa w Studio |
 
-Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie stylu (25.12.2026) w Studio: klawiatura oraz udawane Galaxy A06, iPhone 7, iPhone 13 i iPad 9. Pad tylko w podglądzie. Niesprawdzone: prawdziwy telefon i pad. „Reset Character” w menu Robloxa jest wyłączone, bo psuło sterowanie.
+Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie stylu (25.12.2026) w Studio: klawiatura oraz udawane Galaxy A06, iPhone 7, iPhone 13 i iPad 9. Ekran ładowania, zakładka PETS i PET INDEX sprawdzone 27.12.2026 na udawanym iPhonie 7 albo 13. Pad tylko w podglądzie. Niesprawdzone: prawdziwy telefon i pad. „Reset Character” w menu Robloxa jest wyłączone, bo psuło sterowanie.
 
 - Pasek pokazuje tylko zajęte sloty; na telefonie najwyżej sześć, na wąskim ekranie komputera tyle, ile się mieści. Reszta jest w plecaku.
 - Na dole zawsze jedno zdanie, co teraz zrobić, a cel pokazuje złota strzałka.
@@ -37,11 +41,18 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 - „LUCK x2” (mnożnik skilla) i „x1.8 FAST” (tempo z butów) stoją bez tła po prawej stronie wskaźnika szczęścia.
 - **Ramy są złote** ([[Uwagi Pawła po trzecim graniu 25.12.2026]]): okna, zakładki, sloty, pasek poziomu, liczniki, ADMIN i SKIP. Wybrany slot ma jasną ramę i bursztynowy środek. Fioletowe zostało tylko to, co znaczy rzadkość, i sam plecak.
 - Siła bramkarza to sama ikona, liczba i nazwa, przyklejone nad nim. Poza ekranem znika.
-- Przycisk strzału ma tym bogatszą obręcz, im rzadszy skill. MYTHIC: różowo-czerwona, z koroną i skrzydłami. DIVINE i SECRET też mają już swoje.
+- Przycisk strzału ma tym bogatszą obręcz, im rzadszy skill. MYTHIC: różowo-czerwona, z koroną i skrzydłami. Rzadkości wyżej na drabinie też mają swoje, dwubarwne.
 - Tablica z nazwą zwierzaka MYTHIC ma mieniące się tło.
 - Kogo nie stać, widzi szary przycisk z czerwoną ceną.
 - Kafelek w plecaku: tło to rzadkość (buty, bramki, notatniki: kolor karty ze sklepu), ramka to wariant zwierzaka, korona to wielkość od BIG w górę, ptaszek znaczy „założone” albo „w zagrodzie”.
-- W zwierzakach: ile jest w zagrodzie („IN PEN 1/5”), BEST PETS i „+1 SLOT” z ceną. Epickiego i legendarnego sprzedaje dopiero drugie stuknięcie w SELL.
+- **Zakładka PETS** ([[Polecenie Pawła – zakładka zwierzaków 27.12.2026]]; układ to `propozycja` agenta):
+  - **Pasek na stałe u góry:** „IN PEN 7/9” (złote, gdy zagroda pełna), łączny dochód na sekundę, EQUIP BEST i MULTI SELL. Gdy dochód się zmienia, liczba rośnie na oczach, a obok ulatuje różnica.
+  - **Zagroda:** trawa z miejscami, po sześć w rzędzie. Kupione i wolne miejsca mają odcisk łapki, a ostatni kafelek to „+” z ceną następnego. Po kupnie rząd rośnie, aż do dwudziestu.
+  - **Plecak:** pod zagrodą, od najlepszego. Gdy duża zagroda zasłania go na telefonie, na dole listy czeka pasek „BAG 60/100”, który do niego przewija.
+  - **Opis po prawej:** TO PEN, TAKE OUT albo SWAP i od razu, o ile zmieni się dochód. Przy pełnej zagrodzie niebieska obwódka pokazuje najsłabszego, który ustąpi miejsca.
+  - **Dwa szybkie stuknięcia** w zwierzaka przenoszą go od razu; kafelek leci na swoje miejsce, a odpowiedź serwera przychodzi w tym czasie.
+  - **EQUIP BEST** jest szary, gdy w zagrodzie stoją już najlepsi. Na ekranie gry plecak ma wtedy znaczek z liczbą lepszych, które czekają, i otwiera się od razu na zwierzakach.
+  - **MULTI SELL:** stuknięcia zaznaczają (pomarańczowa obwódka i moneta), po prawej widać ile sztuk i ile monet. PICK WEAK zaznacza wszystkich słabszych od najsłabszego w zagrodzie, ale nigdy cennych (klasa 7 i 8, sekretne, z kuli). Cennego w grupie sprzedaje dopiero drugie SELL, a pojedynczego klasy 4 i lepszego też.
 
 ## Z czego są okna i przyciski
 `narzedzia/mix/ui.py` tnie arkusze `mix1_ui` … `mix7_bramki` ([[Styl MIX]]) i robi z nich osiem atlasów `C11UIMix1` … `C11UIMix8` (szósty, siódmy i ósmy od 26.12.2026; ósmy jest prawie pełny) i dziesięć banerów skilli `C11BanerMix…`. Sklep za Robux ma osobne cztery arkusze `C11UISklep1` … `4` i własny generator `ui_sklep.py`. `ui.py` pisze też `zrodla/wspolne/Atlas.luau` i `zrodla/wspolne/Grafiki.luau`, więc tych dwóch plików nie poprawia się ręcznie.
@@ -59,7 +70,12 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 - **Mnożnik to litera x**, nie znak ×, bo × zlewał się z obrysem. Litera skrótu (K, M, B, T) jest złota, bo B wyglądało jak 8.
 - **Wciśnięty przycisk** zjeżdża o jeden piksel rysunku i ciemnieje. Na telefonie niskie przyciski mają większe, niewidoczne pole dotyku.
 
-## Ekran ładowania (polecenie Pawła, 26.12.2026)
+## Ekran ładowania (polecenia Pawła, 26 i 27.12.2026)
+![[ekran_ladowania.jpg]]
+- **Nazwa** ([[Rejestr decyzji]], C-20) to jeden obrazek z klocków (`narzedzia/mix/logo.py`). Litery spadają jedna po drugiej, a „O” w SCORE to piłka, która co parę sekund podskakuje z obrotem. Gdy obrazek się nie wczyta, nazwa pokazuje się zwykłymi literami.
+- **Miejsce nazwy:** nad uszami kotka, obok ikon Robloxa albo pod nimi, tam, gdzie wychodzi większa. Nie zasłania kotka, krain ani ikon; pilnuje tego test w pięciu rozmiarach ekranu.
+- **Obraz:** arkusz `mix32_wczytywanie.png` (GPT Image 2.6, jeden wariant). Kotek i piłka zostały z pierwszego obrazu, doszły dwa smoki, Disco Flamingo, Prism Butterfly i wszystkie jedenaście krain.
+- **Ruch:** klocki lecą za piłką, z wulkanu idą iskry, gwiazdy mrugają, nowy klocek paska zapala się na biało.
 - Plik: `zrodla/pierwsze/Wczytywanie.client.luau`, w grze w ReplicatedFirst, żeby pokazał się przed resztą.
 - Postęp bierze z tego, co gra naprawdę zrobiła (`Krok`, `Obrazki`, `Koniec`). Najdłużej 60 s, potem odsłania grę mimo wszystko.
 - W Studio przy zajętym komputerze trwał 11,6 s. Test: `sprawdz.py --tylko "ładowanie"`.

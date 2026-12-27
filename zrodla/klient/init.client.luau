@@ -214,9 +214,9 @@ local function wrog() -- z kim będzie następny pojedynek; na placu: najdalszy 
 	end
 	return nil
 end
-local proba -- pokaz z panelu admina: { atak, obrona, gol, pet }; gra bez serwera, więc bez nagród i bez zmian w postępie
+local proba -- pokaz z panelu admina: { atak, obrona, gol = true | false | "tap", pet }; gra bez serwera, więc bez nagród i bez zmian w postępie
 local function klucz() -- jaka para jest teraz potrzebna
-	if proba then return proba.atak .. "|" .. proba.obrona .. "|" .. tostring(proba.gol), proba.atak, proba.obrona, proba.gol end
+	if proba then return proba.atak .. "|" .. proba.obrona .. "|" .. tostring(proba.gol), proba.atak, proba.obrona, proba.gol == true end
 	local s = st and wrog()
 	if not s then return nil end
 	local w = workspace:GetAttribute("WymusWynik") -- do prób
@@ -244,6 +244,27 @@ local function zbuduj(kl, atak, ob, gol)
 	end
 	return nil
 end
+local function tapTeraz() -- następnemu strzałowi brakuje tylko trochę siły: przyda się drugi wynik („TAP TAP TAP!!!”)
+	if proba then return proba.gol == "tap" end
+	local s = st and wrog()
+	return s ~= nil and workspace:GetAttribute("WymusWynik") == nil and Wzory.tap(Wzory.silaRazem(st), s.sila) ~= nil
+end
+local function dobuduj(p) -- drugi wynik gotowej pary; kosztuje mało, bo prawie wszystko mają wspólne (Skladanka.drugi). Bez niego strzał gra po staremu, tylko bez dogrywki
+	local ok, x = pcall(Skladanka.drugi, p, Wzory.silaRazem(st), g.strefa and g.strefa.sila or 1)
+	if not ok then
+		p.bezDrugiego = (p.bezDrugiego or 0) + 1
+		warn("Drugi wynik " .. p.klucz .. " nie zbudował się: " .. tostring(x))
+		return task.wait(p.bezDrugiego)
+	end
+	x.klucz, x.skill = p.klucz, p.skill
+	x.stan:wejdzPoKawalku(workspace)
+	while para == p do task.wait() end -- gracz zdążył strzelić: wspólne kotki są zajęte
+	x.stan:naBoisku({ G = BC * Dane.START }) -- pierwsze ustawienie trwa najdłużej, więc teraz, pod wyspą
+	x.stan:ustaw(0, kamera.CFrame)
+	Skladanka.schowaj(p)
+	p.drugiGotowy = true
+	workspace:SetAttribute("GotowaTap", p.klucz) -- do prób
+end
 local function pewnie(co, f) -- brak pamięci na siatki mija po sprzątaniu, więc budowa w tle próbuje jeszcze raz; po sześciu razach nil
 	for i = 1, 6 do
 		local ok, w = pcall(f)
@@ -264,6 +285,7 @@ local function robotnik()
 			continue
 		end
 		local kl, atak, ob, gol = klucz()
+		if kl and gotowa and gotowa.klucz == kl and not gotowa.drugi and (gotowa.bezDrugiego or 0) < 3 and (shared.C11Naraz or 5) <= 5 and tapTeraz() then dobuduj(gotowa) end
 		if not kl or (gotowa and gotowa.klucz == kl) then continue end
 		if gotowa then
 			table.insert(zbedne, gotowa)
@@ -304,6 +326,7 @@ local function wezNotes(id) -- poza placem → false, powód
 	if moj ~= numerNotes then return m:usun() end -- w tym czasie gracz wybrał co innego
 	m.m.dom.Parent = workspace
 	notes = { m = m, id = id }
+	task.delay(0.4, Notatnik.przygotuj, id) -- siatki własnego otwierania, zanim gracz wciśnie E
 	local nr = table.find(st.notesy, id)
 	hud:zaznacz(if nr and nr < Katalog.PASEK then nr + 1 else nil)
 	Dzwiek.poziom(1)
@@ -522,8 +545,11 @@ local function strzel()
 	czeka = false
 	para = gotowa
 	local moja = Wzory.silaRazem(st)
-	if proba then moja = if para.gol then max(moja, math.ceil(1.25 * g.strefa.sila)) else min(moja, math.floor(0.8 * g.strefa.sila)) end -- liczby na planszach mają pasować do wyniku
+	if proba then moja = if para.gol then max(moja, math.ceil(1.25 * g.strefa.sila)) elseif proba.gol == "tap" then math.floor(0.9 * g.strefa.sila) else min(moja, math.floor(0.8 * g.strefa.sila)) end -- liczby na planszach mają pasować do wyniku
 	Skladanka.sily(para, moja, g.strefa.sila)
+	-- dogrywka: faza "czeka" → "tap" → "moc" | "slabo" → "koniec". Rusza dopiero, gdy pozwoli na nią także serwer (g.odp.tap)
+	local potrzeba = if para.drugiGotowy and not para.gol and (not proba or proba.gol == "tap") then Wzory.tap(moja, g.strefa.sila) else nil
+	g.dog = if potrzeba then { faza = "czeka", t = 0, moja = moja, wymagana = g.strefa.sila } else nil
 	g.tryb, g.zamach, g.skad, g.dokad, g.v = "zamach", 0, g.p, miejsceStrzalu(para), ZERO
 	g.trwa = 0.30 + 0.022 * (g.dokad - g.p).Magnitude
 	g.odp, g.strzalOd, g.moze = nil, g.t, 0
@@ -532,7 +558,7 @@ local function strzel()
 	Dzwiek.poziom(max(1, g.poziom))
 	graDzwiek = pcall(Dzwiek.przygotuj, para.atak, para.obrona, para.gol, para.tempo, g.trwa) -- już przy odskoku, żeby wolny telefon zdążył; kłopot z nagraniem nie może zatrzymać strzału
 	if proba then
-		g.odp = { gol = para.gol, sila = moja, wymagana = g.strefa.sila, pet = proba.pet }
+		g.odp = { gol = para.gol, sila = moja, wymagana = g.strefa.sila, pet = proba.pet, tap = potrzeba and { potrzeba = potrzeba, okno = Katalog.STRZAL.tap.okno } }
 		return
 	end
 	local nabite = g.szcz
@@ -545,7 +571,10 @@ hud.strzal:Connect(function() if not Interfejs.dopieroZamkniete() then strzel() 
 local function wejdz()
 	g.tryb, czasSceny, g.policzone, g.pomin = "scena", 0, false, false
 	local G = BC * g.p
-	para.stan:naBoisku({ G = G, pilka = BC * g.pp, kot = L.pozy(kotek), bramkarz = L.pozy(bramkarz) })
+	local miejsce = { G = G, pilka = BC * g.pp, kot = L.pozy(kotek), bramkarz = L.pozy(bramkarz) }
+	para.stan:naBoisku(miejsce)
+	if g.dog then para.drugi.stan:naBoisku(miejsce) end
+	Interfejs.pominWolno(g.dog == nil) -- przed stukaniem też nie: kto z przyzwyczajenia pomija, straciłby gola
 	if para.skill.nastroj ~= "dzien" then boisko:nastroj(para.skill.nastroj or "noc", G, BC * Dane.BRAMKA.Position) end
 	bloom.Enabled, para.stan.bloom.Enabled = false, true
 	para.stan:wyjdzNaBoisko()
@@ -565,7 +594,7 @@ end
 local function poStrzale() -- znów zwykłe bieganie, szczęście od zera
 	g.poScenie = g.t
 	g.tryb, g.droga, g.szcz, g.poziom, g.ma, g.v, g.pv = "boisko", 0, 1, 0, false, ZERO, ZERO
-	g.wolnaOd = 0
+	g.wolnaOd, g.dog = 0, nil
 	obroncy:reset()
 	obroncy:pokaz(true)
 	Interfejs.ekran("boisko")
@@ -596,7 +625,7 @@ end
 local function trybunyWynik(gol) -- trybuny dowiadują się raz, z napisem albo przy pominięciu sceny
 	if g.policzone then return end
 	g.policzone = true
-	g.klasaGola = if gol then Katalog.RZADKOSCI[Katalog.wg.SKILLE[para.atak].rzadkosc].nr else nil
+	g.klasaGola = if gol then Katalog.RZADKOSCI[Katalog.wg.SKILLE[para.atak].rzadkosc].moc else nil
 	if gol then doping:gol(g.klasaGola) else doping:jek() end
 end
 local function wyjdz() -- koniec sceny: kotek i piłka zostają dokładnie tam, gdzie skończył je skill
@@ -605,7 +634,9 @@ local function wyjdz() -- koniec sceny: kotek i piłka zostają dokładnie tam, 
 	if g.odp and not g.odp.blad then trybunyWynik(g.odp.gol) end
 	pokaz:lot(nil)
 	local ko, br, pi_ = L.pozy(para.stan.kot), L.pozy(para.stan.bramkarz), para.stan.poz
-	para.stan:schowajSie()
+	Skladanka.schowaj(para)
+	Interfejs.tapy:stop()
+	Interfejs.pominWolno(true)
 	para.stan.bloom.Enabled, bloom.Enabled = false, true
 	boisko:fala(0, 0)
 	boisko:oddaj(false)
@@ -714,8 +745,9 @@ function Pokazy.strzal(x)
 		ubierz(kot("Ataki", x.atak))
 		if x.pet then Otwieranie.przygotuj(Wzory.kraina(proba.pet)) end
 		local od = os.clock()
-		while not (gotowa and gotowa.klucz == klucz()) and os.clock() - od < 25 do task.wait() end
-		if gotowa and gotowa.klucz == klucz() then return end
+		local function jest() return gotowa ~= nil and gotowa.klucz == klucz() and (x.gol ~= "tap" or gotowa.drugiGotowy == true) end
+		while not jest() and os.clock() - od < 25 do task.wait() end
+		if jest() then return end
 		proba, czeka = nil, false
 		hud:krzycz("COULD NOT BUILD THIS ONE", B.CZERWIEN, 2)
 	end)
@@ -1035,7 +1067,8 @@ local function krok(dt)
 		if czyta then skok += czyta.skok end
 		kotek:ustaw(cf, {
 			t = t, dt = dt, bieg = g.bieg * (1 - max(zam, kop, g.rw)), faza = g.faza, stopa = g.stopa, skret = g.skret, ped = C:VectorToWorldSpace(g.v),
-			zamach = zam, kop = kop, radosc = max(g.ra, czyta and czyta.radosc or 0), smutek = max(g.sm, czyta and czyta.smutek or 0), skok = skok, wzrok = if rul.trwa then -0.9 * sin(rul.obrot) else g.wz,
+			zamach = max(zam, czyta and czyta.zamach or 0), kop = max(kop, czyta and czyta.kop or 0), broni = czyta and czyta.broni, zaGlowe = czyta and czyta.zaGlowe, wzrusza = czyta and czyta.wzrusza, -- pozy ze scen notatnika (pole `pozy` modułu)
+			radosc = max(g.ra, czyta and czyta.radosc or 0), smutek = max(g.sm, czyta and czyta.smutek or 0), skok = skok, wzrok = if rul.trwa then -0.9 * sin(rul.obrot) else g.wz,
 			ruletka = if g.rw > 0 then { w = g.rw, p = C * g.pp, r = RP, lapa = g.lapa, strona = rul.strona } else nil,
 			kuca = czyta and czyta.kuca, sklon = czyta and czyta.sklon,
 			niesie = if czyta then czyta.niesie else g.tr, czyta = czyta and czyta.czyta, lapy = czyta and czyta.lapy, glowa = czyta and czyta.glowa,
@@ -1164,6 +1197,80 @@ end)
 
 ---------------------------------------------------------------- jedna chwila skilla i otwierania
 local NOC = Color3.fromRGB(140, 120, 158)
+-- „TAP TAP TAP!!!” (Interfejs/Tapy.luau liczy, Starcie.luau rysuje słowa): siłowanie zwalnia na czas okna. Kto stuknie dość razy, tego liczba przebija bramkarza,
+-- serwer potwierdza gola, a za scenę obrony wchodzi w tej samej klatce scena gola. Tuż przed tym obie wyglądają tak samo (test_tap.py).
+local MOC, SLABO, CIERPLIWOSC = 0.80, 0.70, 7 -- sekundy: „POWER UP!”, „SO CLOSE!” i ile czekać na serwer
+local function koniecDogrywki(d)
+	d.faza, d.t = "koniec", 0
+	Skladanka.dogrywka(para, nil)
+end
+local function dogrywka(d, n, dt) -- d: g.dog, n: chwila, do której doszłaby scena → chwila, w której ma być
+	local T, tapy = para.tempo, Interfejs.tapy
+	local X = T.TAP
+	d.t += dt
+	if d.faza == "koniec" then
+		if d.t > 0.5 and tapy.faza then -- stuknięcie z rozpędu niczego nie pominie
+			tapy:stop()
+			Interfejs.pominWolno(true)
+		end
+		return n
+	elseif d.faza == "czeka" then
+		if g.odp and not g.odp.tap then -- serwer policzył siłę inaczej: zwykły strzał
+			g.dog = nil
+			Interfejs.pominWolno(true)
+			return n
+		end
+		if n < T.gra(X.od) then return n end
+		if not g.odp then return T.gra(X.od) end
+		local ma, x = min(T.scena(n), X.do_), g.odp.tap
+		d.faza, d.t, d.s, d.od, d.stoi, g.pomin = "tap", 0, ma, ma, czasSceny, false
+		local function liczba(ile) -- siła gracza na planszy rośnie z każdym stuknięciem i dopiero ostatnim przebija bramkarza
+			Skladanka.sily(para, if ile >= 1 then max(d.wymagana + 1, d.wymagana * 1.06) else d.moja + 0.97 * ile * (d.wymagana - d.moja), d.wymagana)
+		end
+		tapy.naStuk = function(ile)
+			liczba(ile)
+			Dzwiek.tap("stuk", ile)
+		end
+		tapy.naMoc = function()
+			d.faza, d.t, d.od = "moc", 0, d.s
+			Dzwiek.tap("moc")
+			local y = para.drugi
+			graDzwiek = pcall(Dzwiek.przygotuj, y.atak, y.obrona, y.gol, y.tempo)
+			if proba then
+				d.wynik = { gol = true, sila = d.moja, wymagana = d.wymagana, pet = proba.pet }
+				return
+			end
+			local ile = tapy.ile
+			task.spawn(function()
+				local ok, w = Stan.akcja("tap", ile)
+				d.wynik = if ok then w else { blad = w }
+			end)
+		end
+		tapy.naSlabo = function()
+			d.faza, d.t, d.od = "slabo", 0, d.s
+			Dzwiek.tap("slabo")
+		end
+		Dzwiek.tap("start")
+		tapy:start(x.potrzeba, x.okno)
+	end
+	local ile = if d.faza == "tap" then tapy.u else min(1, d.t / (if d.faza == "moc" then MOC else SLABO))
+	d.s = mix(d.od, if d.faza == "tap" then X.do_ else X.zamiana, ile)
+	Skladanka.dogrywka(para, { faza = d.faza, t = d.t, stuk = tapy.stuk, znika = if d.faza == "tap" then 0 else math.clamp((ile - 0.8) / 0.2, 0, 1) })
+	if d.faza == "slabo" and ile >= 1 then
+		koniecDogrywki(d)
+	elseif d.faza == "moc" and ile >= 1 then
+		if d.wynik and d.wynik.gol then
+			koniecDogrywki(d)
+			g.odp = d.wynik
+			para = Skladanka.zamien(para, X.zamiana)
+		elseif d.wynik or d.t > CIERPLIWOSC then -- serwer odmówił albo milczy: zostaje obrona, z prawdziwą siłą gracza
+			koniecDogrywki(d)
+			Skladanka.sily(para, d.moja, d.wymagana)
+			graDzwiek = pcall(Dzwiek.przygotuj, para.atak, para.obrona, para.gol, para.tempo)
+		end
+	end
+	return T.gra(d.s)
+end
 local function skill(dt)
 	local T = para.tempo
 	local stary, dtGry = czasSceny, dt
@@ -1172,8 +1279,14 @@ local function skill(dt)
 		if g.t - g.strzalOd > 15 then g.odp = { blad = "No answer from the server" } end
 	end
 	local n = stary + dt
+	if g.dog then
+		n = dogrywka(g.dog, n, dtGry)
+		T = para.tempo
+	end
+	local d = g.dog
+	local stuka = d ~= nil and d.faza ~= "czeka" and d.faza ~= "koniec"
 	local s = T.scena(n)
-	if graDzwiek then Dzwiek.graj(n) end
+	if graDzwiek and not stuka then Dzwiek.graj(n) elseif graDzwiek and d.faza ~= "moc" then Dzwiek.graj(d.stoi) end -- nagranie sceny milknie na czas stukania
 	czasSceny = n
 	if g.odp and g.odp.blad then -- serwer odmówił: bez wyniku i bez nagrody
 		local powod = g.odp.blad
@@ -1188,6 +1301,12 @@ local function skill(dt)
 	if n > koniec / 2 then od, fov = Kamera.za(BC * g.p, g.katStrzalu), Kamera.FOV end
 	kamera.FieldOfView = mix(fov, para.modul.KAMERA[3], x)
 	kamera.CFrame = od:Lerp(para.stan:ujecie(s), x)
+	g.zblizenie = mix(g.zblizenie or 0, if stuka then 1 else 0, 1 - math.exp(-(if stuka then 2 else 7) * dtGry))
+	if g.zblizenie > 0.002 then -- w czasie stukania kamera powoli zbliża się do siłowania i lekko drga przy każdym stuknięciu
+		local puls = math.exp(-12 * Interfejs.tapy.stuk) * g.zblizenie
+		kamera.FieldOfView *= 1 - 0.07 * g.zblizenie - 0.012 * puls
+		kamera.CFrame *= CF(0.05 * puls * sin(g.t * 90), 0.07 * puls, 0)
+	end
 	if para.skill.nastroj ~= "dzien" then
 		local noc = boisko:fala(300 * math.clamp((s - 0.05) / 1.1, 0, 1) ^ 2, 300 * math.clamp((s - T.DZIEN) / 1.3, 0, 1) ^ 2)
 		if noc then
@@ -1201,7 +1320,7 @@ local function skill(dt)
 	g.koszt = mix(g.koszt or 0, (os.clock() - t0) * 1000, 0.1)
 	-- w locie piłki szczęście dolicza się od nabitego do nabite × skill; największa liczba pada razem z uderzeniem
 	local od, do_ = T.LOT[1], T.LOT[2]
-	if n >= od and n < max(do_ + 0.3, T.BOJ) then -- znika, gdy plansze ruszają: silniejszy strzelec przesuwa swoją pod licznik i ikona skilla była zasłonięta
+	if n >= od and n < max(do_ + 0.3, T.BOJ) and (T.SZYBKO or not d or d.faza == "czeka") then -- znika, gdy plansze ruszają: silniejszy strzelec przesuwa swoją pod licznik i ikona skilla była zasłonięta
 		local u = math.clamp((n - od) / (do_ - od), 0, 1)
 		local mn = Katalog.wg.SKILLE[para.atak].szczescie * Wzory.razy(st, "szczescie2")
 		local baza = g.szcz
@@ -1228,7 +1347,8 @@ local function otwieraj(dt)
 		local cisza = if otw.szybko then not PUENTA[d[2]] else otw.szybkoP and d[1] < ch.ladowanie -- po przyspieszeniu wszystkie naraz zlałyby się w jeden trzask
 		if cisza then continue end
 		Dzwiek.kapsula(d[2], d[3] or g.klasa)
-		if d[2] == "awans" or d[2] == "mrok" then pokaz:awans(d[3]) end
+		if d[2] == "awans" or d[2] == "mrok" then pokaz:awans(d[3], otw.strefa)
+		elseif d[2] == "otwarcie" and Katalog.wg.STREFY[otw.strefa].start > 1 then pokaz:awans(1, otw.strefa) end -- na łące orb zaczyna od szarego COMMON i nie ma czym się chwalić; w dalszych krainach już pierwsza nazwa jest nagrodą
 	end
 	if ch then pokaz:dodatek(jest >= ch.dodatek) end -- wielkości i wariantu napis nie zdradza przed sceną
 	pokaz:kino(otw:kino())
@@ -1267,8 +1387,9 @@ Interfejs.start({
 	end,
 	trzymaj = wezNotes,
 	slot = slot,
-	dzwiek = function(co, nr) -- sklep za Robux i otwieranie kul
+	dzwiek = function(co, nr) -- sklep za Robux, otwieranie kul i zwierzaki w plecaku
 		if co == "kupione" or co == "przepustka" then Dzwiek.kup()
+		elseif co:sub(1, 4) == "pet_" then Dzwiek.pety(co:sub(5), nr)
 		elseif co == "drga" then Dzwiek.kapsula("drga", 1)
 		elseif co == "laduje" then Dzwiek.kapsula("drga", 2)
 		elseif co == "szczebel" then Dzwiek.kapsula("tasma", 1, nr / 8)
@@ -1369,7 +1490,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 			if nr ~= g.nr then przejdz(nr, cel) else g.p = cel - przesuniecie() end
 		end
 	end
-	local scena = workspace:GetAttribute("Pokaz") -- do prób, tak samo jak panel admina: "klebek|fala|gol", "kapsula|lis|gold|big" albo "notatnik|smok"
+	local scena = workspace:GetAttribute("Pokaz") -- do prób, tak samo jak panel admina: "klebek|fala|gol" (gol, tap albo obrona), "kapsula|lis|gold|big" albo "notatnik|smok"
 	if scena then
 		local q = scena:split("|")
 		local ok
@@ -1379,7 +1500,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 			warn("Pokaz: nie ma takiej nazwy: " .. scena)
 		elseif q[1] == "kapsula" then ok = Pokazy.kapsula({ id = q[2], wariant = q[3], rozmiar = q[4] })
 		elseif q[1] == "notatnik" then ok = Pokazy.notatnik(q[2])
-		else ok = Pokazy.strzal({ atak = q[1], obrona = q[2], gol = q[3] == "gol" }) end
+		else ok = Pokazy.strzal({ atak = q[1], obrona = q[2], gol = if q[3] == "tap" then "tap" else q[3] == "gol" }) end
 		if ok then workspace:SetAttribute("Pokaz", nil) end
 	end
 	kotwicz()

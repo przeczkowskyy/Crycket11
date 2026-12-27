@@ -1,0 +1,33 @@
+-- Prawdziwa scena otwierania kapsuły (klient/Otwieranie.luau), puszczona szybciej. Kamera i napisy ustawiają się do wielkości ekranu, więc pion i poziom mają osobne eksporty.
+local BD, Swiat, Katalog, Wzory, LD = RSW("BoiskoDane"), RSW("Swiat"), RSW("Katalog"), RSW("Wzory"), RSW("LobbyDane")
+local Otw = require(wezel("RS/Otwieranie"))
+workspace.CurrentCamera.CFrame = CFrame.new(0, 10, 30)
+workspace.CurrentCamera.ViewportSize = { X = %SZER%, Y = %WYS% }
+local nr = Katalog.wg.STREFY["%STREFA%"].nr
+Swiat.p = Vector3.new(0, 0, LD.Z[nr])
+Swiat.kotwicz(nr)
+local tlo = nowy("Folder")
+tlo.Name = "tlo"
+local b = RSW("Boisko").nowe(tlo, "%STREFA%")
+b.pilka.m.Parent, b.cien.Parent = nil, nil
+f_uklad(BD.CF)
+local w = { %KTO% }
+local BR = BD.CF * BD.BRAMKA
+local o = Otw.graj({ wynik = { id = w[1], wariant = w[2], rozmiar = w[3], szansa = Wzory.szansa(w[1], w[2], w[3]), strefa = "%STREFA%" }, kamera = BR * CFrame.lookAt(Vector3.new(-13, 6, 20), Vector3.new(0, 3, 0)), napis = function() end })
+print(("KAPSULA %s szansa %s, odsłonięcie %.2f, koniec %.2f, wzrost:"):format(w[1], tostring(Wzory.szansa(w[1], w[2], w[3])), o.CH.odsloniecie, o.CH.koniec))
+for _, x in o.CH.wzrost do print(("  %s: nabiera %.2f wybija %.2f ląduje %.2f"):format(x.id, x.z, x.g, x.u)) end
+for _, x in o.CH.popis or {} do print("  popis", x[1], x[2]) end
+local L = BD.CF:Inverse()
+for i, T in CZASY do
+	while o.t < T - 1e-4 do o:ustaw(math.min(1 / 60, T - o.t)) end
+	b:ustaw(T, 1)
+	local s = { tlo }
+	for _, d in workspace._dz do if d ~= workspace.CurrentCamera then table.insert(s, d) end end
+	f_klatka(i - 1, s)
+	if o.cc and o.cc.Enabled then f_barwa(o.cc) end -- noc przed największymi zwierzakami
+	local kam, fov = o:kamera()
+	local c = L * kam
+	f_kotwica("gk", c.Position)
+	f_kotwica("gc", c * Vector3.new(0, 0, -10))
+	f_kotwica("gf", Vector3.new(fov or 50, math.deg(math.atan2(c.XVector.Y, c.YVector.Y)), 0))
+end

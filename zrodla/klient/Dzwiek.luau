@@ -2,15 +2,17 @@
 -- więc pojedynek to dwa tory puszczone raz, od początku do końca. W trakcie toru NIE zmieniamy TimePosition: samo przewinięcie
 -- to 0,07–0,12 s ciszy (zmierzone 25.12.2026) i właśnie ono rwało słowa. Gdy scena rozjedzie się z dźwiękiem (długa klatka,
 -- czekanie na serwer), drugi odtwarzacz rusza po cichu we właściwym miejscu i dopiero wtedy przejmuje tor.
--- TRZY NAGRANIA: w pierwszym jest pięć pierwszych strzałów i cztery pierwsze obrony, w drugim następne skille oraz krótkie dźwięki kapsuły, notatnika i trybun,
--- w trzecim skille piątej rundy, klasy DIVINE i SECRET oraz popisy zwierzaków. Para może wziąć strzelca z jednego, a bramkarza z drugiego.
--- Dopóki drugie albo trzecie nie jest wgrane (numer pusty) albo się nie wczyta, to, co w nim leży, gra z dźwięków wbudowanych w Roblox, DIVINE i SECRET z przerobionego
--- MYTHIC, a trybuny (drugie) milczą. Gdy brak pierwszego, gra poprzednie nagranie KOTKI pocięte na kawałki, a gdy i jego brak, dźwięki wbudowane.
+-- CZTERY NAGRANIA: w pierwszym jest pięć pierwszych strzałów i cztery pierwsze obrony, w drugim następne skille oraz krótkie dźwięki kapsuły, notatnika i trybun,
+-- w trzecim skille piątej rundy, klasy DIVINE i SECRET oraz popisy zwierzaków, w czwartym skille siódmej rundy, Supernova Lion z nowym rykiem, sceny SECRET w notatniku, TAP
+-- oraz popisy krain widmo i smocza. Para może wziąć strzelca z jednego, a bramkarza z drugiego. Gdy ten sam tor jest w dwóch, gra nowszy.
+-- Dopóki któreś z nowszych nie jest wgrane (numer pusty) albo się nie wczyta, to, co w nim leży, gra z podobnego toru (ZAMIAST) albo z dźwięków wbudowanych w Roblox,
+-- DIVINE i SECRET z przerobionego MYTHIC, a trybuny (drugie) milczą. Gdy brak pierwszego, gra poprzednie nagranie KOTKI pocięte na kawałki, a gdy i jego brak, dźwięki wbudowane.
 -- Wgranie i wpisanie numeru: python swiat/strzaly_dzwiek/wgraj_gre.py. Zwykły strzał gra zawsze z wbudowanych.
 --   D.przygotuj(atak, obrona, gol, tempo, za)   układa plan (za: za ile sekund ruszy scena, można pominąć);  D.graj(g) — g to czas GRY, co klatkę;  D.cisza()
 --   D.poziom(i), D.dotyk(siła), D.kop(siła), D.kup(), D.koniczynka(i), D.proba(co, seria), D.notatnik(co, klasa, i)
 --   D.kapsula(co, ile, u, za)   nazwy i liczby z o.CH.dzwieki w Otwieranie.luau, do tego "tasma" (u 0–1: jak daleko jest losowanie) i "wynik" (klasa 1–8);
 --                               za: za ile sekund ma zabrzmieć (można pominąć). Do lądowania zwierzaka nic nie zdradza jego klasy.
+--   D.sekretny(id, chwila, cf)  popisy sześciu sekretnych zwierzaków w zagrodzie, im dalej od kamery, tym ciszej; pasuje wprost do Sekrety.dzwiek (Zwierzaki/Sekrety.luau)
 --   D.doping(moc, dt)           szum trybun, wołany co klatkę na boisku i w scenie strzału; moc 0–1 (Kibice: d.doping), nil: gracz zszedł z boiska
 --   D.trybuny(co, moc)          "gol" | "jek" | "impuls" | "cisza" | "zacheta"; pasuje wprost do d.naChwile z Kibice.luau
 local SoundService = game:GetService("SoundService")
@@ -19,11 +21,12 @@ local D = {}
 local NAGRANIE = "rbxassetid://118194305715774" -- crycket11_pojedynki.ogg, wgrane 25.12.2026
 local NAGRANIE2 = "rbxassetid://77221466172315" -- crycket11_pojedynki2.ogg, wgrane 26.12.2026
 local NAGRANIE3 = "rbxassetid://98603409541445" -- crycket11_pojedynki3.ogg, wgrane 26.12.2026
+local NAGRANIE4 = "" -- crycket11_pojedynki4.ogg: numer wpisuje wgraj_gre.py; dopóki pusty, gra zapas
 local KOTKI = "rbxassetid://98242704767304" -- poprzednie nagranie: bez okrzyków włóczki i kartonu
 local SILA = 1.15
 
 ---------------------------------------------------------------- nagranie: tor → początek i długość (drukuje gra.py, spis w swiat/strzaly_dzwiek/gra.json)
--- Wszystkie trzy tabele wpisuje gra.py. Tory są złożone pod obecne Tempo.luau i Czas.luau. Po ich zmianie trzeba złożyć i wgrać nowy plik; pilnuje tego swiat/strzaly_dzwiek/test_gry.py.
+-- Wszystkie cztery tabele wpisuje gra.py. Tory są złożone pod obecne Tempo.luau i Czas.luau. Po ich zmianie trzeba złożyć i wgrać nowy plik; pilnuje tego swiat/strzaly_dzwiek/test_gry.py.
 local TORY = {
 	dzwiek_Obrona = { 0.4, 6.1 },
 	zycia_Obrona = { 6.9, 6.1 },
@@ -140,7 +143,146 @@ local TORY3 = { -- tor → początek i długość w nagraniu (swiat/strzaly_dzwi
 	plusk = { 287.15, 0.8 },
 	glitch = { 288.35, 0.24 },
 }
-D.TORY, D.TORY2, D.TORY3 = TORY, TORY2, TORY3
+local TORY4 = { -- tor → początek i długość w nagraniu (swiat/strzaly_dzwiek/gra4.json)
+	karty_Obrona = { 0.4, 8.45 },
+	lustro_Obrona = { 9.25, 8.45 },
+	szachy_Obrona = { 18.1, 8.45 },
+	poludnie_Obrona = { 26.95, 8.45 },
+	duchy_Obrona = { 35.8, 8.45 },
+	smoki_Obrona = { 44.65, 8.45 },
+	sen_Obrona = { 53.5, 8.45 },
+	final_Obrona = { 62.35, 8.45 },
+	lew_Obrona = { 71.2, 8.45 },
+	dynia_Obrona = { 80.05, 8.75 },
+	dzwon_Obrona = { 89.2, 8.75 },
+	karty_Gol = { 98.35, 8.45 },
+	lustro_Gol = { 107.2, 8.45 },
+	szachy_Gol = { 116.05, 9.16 },
+	poludnie_Gol = { 125.61, 9.29 },
+	duchy_Gol = { 135.3, 9.03 },
+	smoki_Gol = { 144.73, 9.03 },
+	sen_Gol = { 154.16, 9.41 },
+	final_Gol = { 163.97, 9.41 },
+	lew_Gol = { 173.78, 8.45 },
+	dynia_Gol = { 182.63, 8.45 },
+	dzwon_Gol = { 191.48, 8.45 },
+	nb_cien = { 200.33, 2.7 },
+	nb_wieloryb = { 203.43, 1.7 },
+	nb_plusk = { 205.53, 1.9 },
+	nb_platek = { 207.83, 1.4 },
+	nb_pedzel = { 209.63, 0.4 },
+	nb_lapa = { 210.43, 0.95 },
+	nb_ksiezyc = { 211.78, 2.4 },
+	nb_olowek = { 214.58, 0.42 },
+	nb_wstazka = { 215.4, 0.95 },
+	nb_zakladka = { 216.75, 0.7 },
+	nb_rekord = { 217.85, 0.95 },
+	tap_stuk = { 219.2, 0.17 },
+	tap_moc = { 219.77, 1.1 },
+	tap_slabo = { 221.27, 0.9 },
+	g_kapelusz = { 222.57, 0.36 },
+	g_otrzepuje = { 223.33, 0.36 },
+	g_czapka = { 224.09, 0.45 },
+	g_nitka = { 224.94, 0.66 },
+	g_nozki = { 226, 0.16 },
+	g_siec = { 226.56, 0.42 },
+	g_krok = { 227.38, 0.17 },
+	g_klap = { 227.95, 0.22 },
+	g_piesci = { 228.57, 0.8 },
+	g_dynie = { 229.77, 0.42 },
+	g_blask = { 230.59, 0.62 },
+	g_beczka = { 231.61, 0.66 },
+	g_duchy = { 232.67, 0.62 },
+	g_wracaja = { 233.69, 0.36 },
+	g_papier = { 234.45, 0.3 },
+	g_zagiecie = { 235.15, 0.16 },
+	g_rozklada = { 235.71, 0.45 },
+	g_beben = { 236.56, 0.55 },
+	g_lampion = { 237.51, 0.34 },
+	g_iskry = { 238.25, 0.6 },
+	g_platki = { 239.25, 0.6 },
+	g_perla = { 240.25, 0.75 },
+	g_zwija = { 241.4, 0.46 },
+	o_kopie = { 242.26, 0.3 },
+	o_glowka = { 242.96, 0.24 },
+	o_skrzyp = { 243.6, 0.16 },
+	o_klamra = { 244.16, 0.18 },
+	o_bicz = { 244.74, 0.26 },
+	o_kamienie = { 245.4, 0.38 },
+	o_zapadka = { 246.18, 0.17 },
+	o_pieczec = { 246.75, 0.34 },
+	o_banka = { 247.49, 0.42 },
+	o_pazurek = { 248.31, 0.3 },
+	o_peka_banka = { 249.01, 0.38 },
+	o_pyk = { 249.79, 0.1 },
+	o_plask = { 250.29, 0.18 },
+	o_zapala = { 250.87, 0.34 },
+	o_meteor = { 251.61, 0.2 },
+	o_uderza = { 252.21, 0.55 },
+	o_lawa = { 253.16, 0.32 },
+	o_parzy = { 253.88, 0.22 },
+	o_bez_ciazenia = { 254.5, 0.5 },
+	o_pierscien = { 255.4, 0.48 },
+	o_ciazenie = { 256.28, 0.15 },
+	o_tup = { 256.83, 0.32 },
+	o_zamarza = { 257.55, 0.42 },
+	o_puk = { 258.37, 0.2 },
+	o_chuch = { 258.97, 0.3 },
+	o_lod_peka = { 259.67, 0.62 },
+	o_paski = { 260.69, 0.2 },
+	o_skan = { 261.29, 0.44 },
+	o_na_wylot = { 262.13, 0.2 },
+	o_prawdziwa = { 262.73, 0.24 },
+	o_wzlot = { 263.37, 0.32 },
+	o_swiatlo = { 264.09, 0.72 },
+	o_chlup = { 265.21, 0.38 },
+	o_duszki = { 265.99, 0.42 },
+	o_szarpie = { 266.81, 0.22 },
+	o_uciekaja = { 267.43, 0.74 },
+	o_smok = { 268.57, 0.5 },
+	o_oczy = { 269.47, 0.55 },
+	o_niuch = { 270.42, 0.13 },
+	o_uznaje = { 270.95, 0.42 },
+	naj_smok_tusz = { 271.77, 0.48 },
+	naj_smok_pedzel = { 272.65, 0.36 },
+	naj_smok_lot = { 273.41, 0.9 },
+	naj_smok_ryk = { 274.71, 0.8 },
+	naj_smok_nur = { 275.91, 0.34 },
+	naj_smok_wybuch = { 276.65, 1 },
+	naj_lod_start = { 278.05, 0.3 },
+	naj_lod_spirala = { 278.75, 0.95 },
+	naj_lod_spada = { 280.1, 0.35 },
+	naj_lod_uderza = { 280.85, 0.17 },
+	naj_lod_stop = { 281.42, 0.6 },
+	naj_lod_trzask = { 282.42, 0.12 },
+	naj_lod_peka = { 282.94, 0.9 },
+	naj_lod_korona = { 284.24, 0.65 },
+	naj_feniks_zar = { 285.29, 0.65 },
+	naj_feniks_apsik = { 286.34, 0.36 },
+	naj_feniks_krzyk = { 287.1, 0.8 },
+	naj_feniks_uderza = { 288.3, 0.35 },
+	naj_feniks_wybuch = { 289.05, 0.8 },
+	naj_feniks_herb = { 290.25, 0.7 },
+	naj_lew_niebo = { 291.35, 0.5 },
+	naj_lew_gwiazda = { 292.25, 0.18 },
+	naj_lew_oczy = { 292.83, 0.36 },
+	naj_lew_ryk = { 293.59, 0.95 },
+	naj_lew_supernowa = { 294.94, 1.3 },
+	naj_lew_grzywa = { 296.64, 0.6 },
+	naj_cien_hop = { 297.64, 0.17 },
+	naj_cien_bieg = { 298.21, 0.8 },
+	naj_cien_wskok = { 299.41, 0.09 },
+	naj_cien_wybuch = { 299.9, 1.1 },
+	naj_cien_chor = { 301.4, 0.8 },
+	a_szybka = { 302.6, 1 },
+	a_tecza = { 304, 1.7 },
+	a_staje = { 306.1, 0.75 },
+	a_cofa = { 307.25, 1 },
+	a_dwunasta = { 308.65, 2.2 },
+	a_slizg = { 311.25, 1.5 },
+	a_disco = { 313.15, 1.6 },
+}
+D.TORY, D.TORY2, D.TORY3, D.TORY4 = TORY, TORY2, TORY3, TORY4
 
 ---------------------------------------------------------------- nagranie KOTKI (swiat/strzaly_dzwiek/arkusz.json): gdzie co jest
 -- strzelec: początek ścieżki; okrzyk (od, do), kopnięcie, skąd brać dźwięk lotu, piłka w siatce; swist: o ile głośniej gra lot
@@ -156,7 +298,7 @@ local BRAMKARZ = {
 	twierdza = { Obrona = 43.6, Gol = 60.6, glos = 3.88 }, fala = { Obrona = 77.6, Gol = 94.6, glos = 3.92 },
 	tytan = { Obrona = 43.6, Gol = 60.6 }, zwykla = { Obrona = 43.6, Gol = 43.6 }, -- pożyczone uderzenia i plansze, bez okrzyku
 }
-for _, o in { "paszcza", "dziura", "lawina", "ronin", "wrota" } do BRAMKARZ[o] = BRAMKARZ.tytan end
+for _, o in { "paszcza", "dziura", "lawina", "ronin", "wrota", "dynia", "dzwon" } do BRAMKARZ[o] = BRAMKARZ.tytan end
 local PELNE = { smok = { "twierdza", 1.34, 2.36 }, zycia = { "fala", 1.18, 2.38 } } -- pary nagrane razem i okrzyk strzelca w tym nagraniu
 local KL, U1, KON, ZDERZENIE, PEK, KR, U2, LAP = 2.45, 3.10, 5.00, 6.12, 10.35, 10.92, 11.32, 11.70 -- chwile sceny (Czas.luau), takie same w nagraniu
 
@@ -164,7 +306,7 @@ local KL, U1, KON, ZDERZENIE, PEK, KR, U2, LAP = 2.45, 3.10, 5.00, 6.12, 10.35, 
 -- kawałek: gra od chwili `od` do `do_` (czas gry), w pliku nr `plik` zaczyna się w `z`; kawałki z KOTKI mają też głośność `sila` oraz `wej` i `wyj`: narastanie i ściszenie po `do_`
 -- `sily`: lista { chwila, ile razy głośniej }, po kolei: od tej chwili kawałek gra tyle razy głośniej albo ciszej
 -- stuk: w chwili `g` wbudowany dźwięk `co` (patrz PULE)
--- zrodlo pierwszego nagrania: "tory" (domyślnie), "kotki" albo "wbudowane"; drugie, trzecie: czy jest drugie i trzecie nagranie
+-- zrodlo pierwszego nagrania: "tory" (domyślnie), "kotki" albo "wbudowane"; drugie, trzecie, czwarte: czy jest to nagranie
 -- CISZE: najrzadsze strzały mają chwile, w których milknie wszystko, także tor bramkarza i trybuny, żeby następne uderzenie spadło z ciszy. W czasie sceny, dla wyniku: { od, do, ile zostaje z bramkarza }
 local CISZE = {
 	lew = { Gol = { { 11.02, 11.32, 0.12 } } }, -- przed wybuchem gwiazdy
@@ -174,8 +316,14 @@ local CISZE = {
 }
 -- Po golu najrzadsze strzały trwają dłużej (FINAL w StylAtaku.luau), a tor bramkarza jest nagrany bez tego. Dlatego jego końcówka (wiadro, głowa tytana) rusza osobno, o tyle później.
 local DOGRYWKA, DOGRYWKA_NAGR = 12.85, 7.752 -- chwila sceny i gdzie leży w nagranym torze; pilnuje tego test_gry.py
+-- Skill, którego nagrania jeszcze nie ma: gra podobny, dopiero od kopnięcia (bramkarz od uderzenia), więc bez cudzego okrzyku
+local ZAMIAST = {
+	karty = "dzwiek", lustro = "pryzmat", szachy = "rydwan", poludnie = "zycia", duchy = "cien", smoki = "smok", sen = "geneza", final = "smok",
+	dynia = "paszcza", dzwon = "wrota",
+}
+D.ZAMIAST = ZAMIAST
 local kotki
-function D.plan(atak, obrona, gol, tempo, zrodlo, drugie, trzecie)
+function D.plan(atak, obrona, gol, tempo, zrodlo, drugie, trzecie, czwarte)
 	zrodlo = zrodlo or "tory"
 	local kawalki, stuki, cisza = {}, {}, nil
 	local gra = tempo.gra
@@ -183,10 +331,22 @@ function D.plan(atak, obrona, gol, tempo, zrodlo, drugie, trzecie)
 	local function stuk(g, co, sila, szybkosc, od, dl)
 		table.insert(stuki, { g = g, co = co, sila = sila, szybkosc = szybkosc or 1, od = od or 0, dl = dl })
 	end
-	local function jest(nazwa) return if zrodlo == "tory" and TORY[nazwa] then TORY[nazwa] elseif drugie and TORY2[nazwa] then TORY2[nazwa] elseif trzecie then TORY3[nazwa] else nil end
+	local function jest(nazwa) -- → miejsce i numer nagrania; najpierw czwarte, bo ma nowsze wersje
+		if czwarte and TORY4[nazwa] then return TORY4[nazwa], 4 end
+		if zrodlo == "tory" and TORY[nazwa] then return TORY[nazwa], 1 end
+		if drugie and TORY2[nazwa] then return TORY2[nazwa], 2 end
+		if trzecie and TORY3[nazwa] then return TORY3[nazwa], 3 end
+		return nil, 0
+	end
 	local function tor(nazwa, od)
-		local t = jest(nazwa)
-		if t then table.insert(kawalki, { od = od, do_ = math.min(od + t[2], tempo.KONIEC), z = t[1], nazwa = nazwa, plik = if t == TORY[nazwa] then 1 elseif t == TORY2[nazwa] then 2 else 3 }) end
+		local t, plik = jest(nazwa)
+		if t then table.insert(kawalki, { od = od, do_ = math.min(od + t[2], tempo.KONIEC), z = t[1], nazwa = nazwa, plik = plik }) end
+		return t ~= nil
+	end
+	local function podobny(kto, od, do_) -- kawałek toru podobnego skilla, od chwili `od`
+		local nazwa = (ZAMIAST[kto] or "") .. wynik
+		local t, plik = jest(nazwa)
+		if t then table.insert(kawalki, { od = od, do_ = math.min(do_, t[2], tempo.KONIEC), z = t[1] + od, nazwa = nazwa, plik = plik, wej = 0.03, wyj = 0.12 }) end
 		return t ~= nil
 	end
 	local function kopniecie(g)
@@ -239,11 +399,13 @@ function D.plan(atak, obrona, gol, tempo, zrodlo, drugie, trzecie)
 		kotki(atak, obrona, gol, tempo, gram, stuk, kroki, kopniecie, siatka, rekawice, dzwonki, miau)
 		return kawalki, stuki
 	end
-	tor(obrona .. wynik, 0)
-	if maB and gol and gra(DOGRYWKA) > DOGRYWKA_NAGR + 0.03 then
+	local kop, reka = tempo.LOT[1], tempo.LOT[2]
+	local dlugi = gol and gra(DOGRYWKA) > DOGRYWKA_NAGR + 0.03
+	local zaB = not tor(obrona .. wynik, 0) and podobny(obrona, reka - 0.06, tempo.KONIEC)
+	if (maB or zaB) and dlugi then
 		local k, w = kawalki[1], gra(DOGRYWKA) - 0.10
 		local ile = k.do_ - DOGRYWKA_NAGR + 0.10
-		table.insert(kawalki, { od = w, do_ = math.min(w + ile, tempo.KONIEC), z = k.z + DOGRYWKA_NAGR - 0.10, nazwa = k.nazwa, plik = k.plik, wej = 0.05 })
+		table.insert(kawalki, { od = w, do_ = math.min(w + ile, tempo.KONIEC), z = k.z - k.od + DOGRYWKA_NAGR - 0.10, nazwa = k.nazwa, plik = k.plik, wej = 0.05 })
 		k.do_, k.wyj = DOGRYWKA_NAGR - 0.20, 0.08
 	end
 	local bram = #kawalki
@@ -261,25 +423,29 @@ function D.plan(atak, obrona, gol, tempo, zrodlo, drugie, trzecie)
 		if gol then kawalki[#kawalki].sily = { { koniec - 0.12, 1.25 } } end
 		for i = 1, bram do kawalki[i].sily = silaB end
 	end
-	local kop, reka = tempo.LOT[1], tempo.LOT[2]
 	if not maS then -- strzelec bez własnego toru
+		local zaS = podobny(atak, kop - 0.05, if dlugi then tempo.BRAMKA + 0.30 else tempo.KONIEC) -- finał dłuższy niż w tamtym torze: dalej grają wbudowane
 		kroki(kop)
-		kopniecie(kop)
-		stuk(kop + 0.03, "swist", 7, 1.7, 0.5, reka - kop - 0.1)
+		if not zaS then
+			kopniecie(kop)
+			stuk(kop + 0.03, "swist", 7, 1.7, 0.5, reka - kop - 0.1)
+		end
 		if gol then
-			siatka(tempo.BRAMKA)
-			miau("miau", tempo.NAPIS + 0.25)
+			if not zaS then siatka(tempo.BRAMKA) end
+			if dlugi or not zaS then miau("miau", tempo.NAPIS + 0.25) end
 		end
 	end
 	if not maB then -- obrona bez własnego toru: uderzenie, pęknięcie planszy, wynik
 		stuk(gra(KL), "kop", 7, 1.35)
-		rekawice(reka)
-		stuk(gra(PEK), "huk", 0.6, 1.3, 0.04, 0.5)
-		if not gol then
-			rekawice(tempo.BRAMKA)
+		if not zaB then
+			rekawice(reka)
+			stuk(gra(PEK), "huk", 0.6, 1.3, 0.04, 0.5)
+			if not gol then
+				rekawice(tempo.BRAMKA)
+			end
 		end
 	end
-	if not maB or (gol and not maS) then dzwonki(tempo.NAPIS, gol) end
+	if not (maB or zaB) or (gol and not maS) then dzwonki(tempo.NAPIS, gol) end
 	return kawalki, stuki, cisza
 end
 
@@ -350,7 +516,7 @@ local function odtwarzacz(nazwa, numer, plik)
 	return { a = g, bilet = 0, plik = plik }
 end
 local zrodlo = if NAGRANIE ~= "" then "tory" else "kotki"
-local glosy, drugie, trzecie = {}, {}, {} -- tory: dwa tory pary i dwa wolne do przejęcia; kotki: kawałki na zmianę; drugie i trzecie: następne skille, krótkie dźwięki i pętle trybun
+local glosy, drugie, trzecie, czwarte = {}, {}, {}, {} -- tory: dwa tory pary i dwa wolne do przejęcia; kotki: kawałki na zmianę; nowsze: następne skille, krótkie dźwięki i pętle trybun (drugie)
 for i = 1, 5 do glosy[i] = odtwarzacz("Pojedynek" .. i, if zrodlo == "tory" then NAGRANIE else KOTKI, 1) end
 if NAGRANIE2 ~= "" then
 	for i = 1, 8 do
@@ -364,8 +530,15 @@ if NAGRANIE3 ~= "" then
 		table.insert(glosy, trzecie[i])
 	end
 end
+if NAGRANIE4 ~= "" then
+	for i = 1, 6 do
+		czwarte[i] = odtwarzacz("Czwarte" .. i, NAGRANIE4, 4)
+		table.insert(glosy, czwarte[i])
+	end
+end
 local function maDrugie() return drugie[1] ~= nil and drugie[1].a.IsReady end
 local function maTrzecie() return trzecie[1] ~= nil and trzecie[1].a.IsReady end
+local function maCzwarte() return czwarte[1] ~= nil and czwarte[1].a.IsReady end
 if zrodlo == "tory" then
 	task.delay(20, function() -- nagranie się nie wczytało (np. czeka na moderację): poprzednie
 		if glosy[1].a.IsReady then return end
@@ -413,10 +586,10 @@ local function wolny(plik) -- odtwarzacz tego nagrania, który nic nie robi; naj
 	end
 	return o
 end
--- krótki dźwięk z drugiego albo trzeciego nagrania; false: nie ma go, trzeba zagrać zastępczy. sila 1 = tak głośno jak najmocniejsze uderzenia w pojedynku
+-- krótki dźwięk z drugiego, trzeciego albo czwartego nagrania; false: nie ma go, trzeba zagrać zastępczy. sila 1 = tak głośno jak najmocniejsze uderzenia w pojedynku
 local function krotki(nazwa, sila, szybkosc, za)
-	local t = TORY2[nazwa] or TORY3[nazwa]
-	local o = if t then wolny(if TORY2[nazwa] then 2 else 3) else nil
+	local t = TORY2[nazwa] or TORY3[nazwa] or TORY4[nazwa]
+	local o = if t then wolny(if TORY2[nazwa] then 2 elseif TORY3[nazwa] then 3 else 4) else nil
 	if not o then return false end
 	szybkosc, za = szybkosc or 1, za or 0
 	o.bilet += 1
@@ -426,12 +599,12 @@ local function krotki(nazwa, sila, szybkosc, za)
 	o.a:Stop()
 	o.a.Volume, o.a.PlaybackSpeed, o.a.TimePosition = sila, szybkosc, t[1]
 	if za > 0 then o.a:Play(SoundService:GetMixerTime() + za) else o.a:Play() end
-	task.delay(za + t[2] / szybkosc + 0.12, function() if o.bilet == moj then wycisz(o, 0.05) end end) -- 0,4 s dalej w pliku zaczyna się następny
+	task.delay(za + t[2] / szybkosc + math.min(0.12, 0.25 / szybkosc), function() if o.bilet == moj then wycisz(o, 0.05) end end) -- 0,4 s dalej w pliku zaczyna się następny
 	return true
 end
 local function przycisz(czas, tylko, za) -- wszystko, co jeszcze wybrzmiewa z kapsuły, notatnika i trybun (albo tylko nazwy zaczynające się od `tylko`); za: za ile sekund zacząć
 	local lista = {}
-	for _, zestaw in { drugie, trzecie } do for _, o in zestaw do if o.krotki and (not tylko or o.krotki:sub(1, #tylko) == tylko) then table.insert(lista, { o, o.bilet }) end end end
+	for _, zestaw in { drugie, trzecie, czwarte } do for _, o in zestaw do if o.krotki and (not tylko or o.krotki:sub(1, #tylko) == tylko) then table.insert(lista, { o, o.bilet }) end end end
 	if not tylko then
 		for _, nazwa in { "ton", "huk", "swist" } do for _, o in ipairs(PULE[nazwa]) do if o.a.IsPlaying then table.insert(lista, { o, o.bilet }) end end end
 	end
@@ -467,7 +640,7 @@ local function silaTeraz(k, g) -- głośność kawałka w chwili g
 end
 function D.przygotuj(atak, obrona, gol, tempo, za) -- za: za ile sekund ruszy scena; podane z góry daje wolnemu telefonowi czas na start odtwarzaczy
 	D.cisza()
-	kawalki, stuki, cisza = D.plan(atak, obrona, gol, tempo, if glosy[1].a.IsReady then zrodlo else "wbudowane", maDrugie(), maTrzecie())
+	kawalki, stuki, cisza = D.plan(atak, obrona, gol, tempo, if glosy[1].a.IsReady then zrodlo else "wbudowane", maDrugie(), maTrzecie(), maCzwarte())
 	teraz, ruch, stoi, przejecie = -0.001, os.clock(), false, 0
 	if not za or za < 0.05 then return end
 	for _, k in kawalki do
@@ -591,6 +764,46 @@ function D.kup() -- zakup: brzdęk i dwie nuty w górę
 	zagraj("krok", 1.6, 1.8, 0, 0.1)
 	nuty(0.55, 0.08, 0, { 1.5, 2, 2.52 })
 end
+-- zwierzaki w plecaku (Interfejs/Pety.luau): "wybor" (nr 2: zaznaczony do sprzedaży), "wstaw", "zdejmij", "najlepsze", "sprzedaz" (nr: ile sztuk); głuchy koniec lotu kafelka jest po 0,2 s
+function D.pety(co, nr)
+	if co == "wybor" then
+		zagraj("ton", 0.16, if nr == 2 then 2 else 1.5, 0, 0.06)
+	elseif co == "wstaw" then
+		zagraj("swist", 3, 1.6, 0.3, 0.2)
+		zagraj("kop", 3, 1.3, 0, 0.12, 0.2)
+		nuty(0.36, 0.06, 0.2, { 1.5, 2 })
+	elseif co == "zdejmij" then
+		zagraj("swist", 3, 1.3, 0.3, 0.2)
+		nuty(0.28, 0.06, 0.2, { 1.26, 1 })
+	elseif co == "najlepsze" then
+		zagraj("swist", 4, 1.2, 0.3, 0.3)
+		nuty(0.42, 0.05, 0.05, { 1, 1.26, 1.5, 2, 2.52 })
+	else
+		for i = 0, math.min(4, (nr or 1) - 1) do zagraj("krok", 1.2, 1.8 + 0.08 * i, 0, 0.08, 0.05 * i) end
+		nuty(0.5, 0.06, 0.12, { 1.5, 2 })
+	end
+end
+-- „TAP TAP TAP!!!”: "start" (okno się otwiera), "stuk" (u: 0–1 postęp, coraz wyżej), "moc" (dobite: krótki błysk), "slabo" (zabrakło: miękkie „ojej”)
+function D.tap(co, u)
+	if co == "moc" or co == "slabo" then przycisz(0.06, "tap_stuk") end
+	if co == "stuk" then
+		local n = math.floor(9 * math.clamp(u or 0, 0, 1) + 0.5)
+		if krotki("tap_stuk", 0.45 + 0.25 * math.clamp(u or 0, 0, 1), 0.80 * GAMA[n % 5 + 1] * 2 ^ (n // 5)) then return end
+		zagraj("ton", 0.30 + 0.16 * (u or 0), 0.75 * GAMA[n % 5 + 1] * 2 ^ (n // 5), 0, 0.12)
+		zagraj("kop", 2.0 + 1.6 * (u or 0), 1.5 + 0.6 * (u or 0), 0, 0.14)
+	elseif co == "start" then
+		zagraj("kop", 4, 0.9)
+		nuty(0.4, 0.07, 0, { 1, 1.5, 2 })
+	elseif krotki("tap_" .. co, if co == "moc" then 0.90 else 0.60) then
+		return
+	elseif co == "moc" then
+		zagraj("kop", 7, 0.8)
+		zagraj("huk", 0.5, 1.5, 0.04, 0.5)
+		nuty(0.6, 0.05, 0, { 1.5, 1.89, 2.25, 3 })
+	else
+		nuty(0.34, 0.14, 0, { 1.26, 1, 0.84 })
+	end
+end
 local listekOd = 0
 function D.koniczynka(i) -- mała koniczynka wpada w licznik: krótka nuta, z każdą kolejną wyżej (i od 1)
 	local teraz2 = os.clock()
@@ -656,7 +869,8 @@ local POCZATEK = { -- bramkarz i piłka, zanim zacznie się kapsuła: { co, sił
 	ladowanie = { { "kop", 2.2, 0.95 }, { "krok", 1.6, 0.7, 0, 0.14 } },
 }
 -- popisy zwierzaków: nazwa gestu z tabeli POPIS w Otwieranie.luau → { nagranie, siła, szybkość }, a potem dźwięki wbudowane { co, siła, szybkość, od, długość, za ile }.
--- `sam`: wbudowane grają tylko wtedy, gdy nagrania nie ma. W dalszych wpisach też może stać nazwa krótkiego nagrania; gdy się nie wczytało, ten wpis milczy.
+-- `sam`: wbudowane grają tylko wtedy, gdy pierwszego nagrania nie ma. W dalszych wpisach też może stać nazwa krótkiego nagrania; gdy się nie wczytało, ten wpis milczy.
+-- `zapas` przy dalszym wpisie: to nagranie gra tylko zamiast pierwszego. `naraz`: nagranie ma w sobie wszystkie powtórki gestu (KOLEJNE). `ucina`: w tej chwili milknie wszystko inne.
 local POPISY = {
 	tupie = { "tupie", 0.75, 1, sam = true, { "kop", 4.5, 0.62 }, { "huk", 0.20, 1.1, 0.04, 0.3 } }, -- mamut i trex: ziemia drży
 	ryk = { "ryk", 0.85, 1, sam = true, { "huk", 0.45, 0.75, 0.04, 0.8 }, { "swist", 4, 0.5, 0.5, 0.7 } },
@@ -694,11 +908,130 @@ local POPISY = {
 	gasnie = { "mrok", 0.80, 1.20, sam = true, { "swist", 3.0, 0.6, 0.5, 0.62 } }, -- milknie dokładnie wtedy, gdy zapala się korona
 	korona = { "korona", 0.85, 0.75, { "awans7", 0.55, 1 }, { "huk", 0.30, 0.8, 0.04, 1.0 }, { "ton", 0.22, 1.335, 0, nil, 0.02 }, { "ton", 0.22, 2.0, 0, nil, 0.04 }, { "ton", 0.22, 4.0, 0, nil, 0.06 } },
 	smoczy = { "ryk", 1.0, 0.72, { "lomot3", 0.55, 0.80 }, { "huk", 0.50, 0.55, 0.04, 1.6 } },
+	-- krainy widmo i smocza (czwarte nagranie)
+	kapelusz = { "g_kapelusz", 0.60, 1, sam = true, { "swist", 1.0, 2.2, 0.5, 0.10 }, { "krok", 1.2, 0.9, 0, 0.08, 0.06 } }, -- spada krukowi na oczy
+	otrzepuje = { "g_otrzepuje", 0.60, 1, sam = true, { "krok", 0.9, 1.9, 0, 0.05 }, { "krok", 0.9, 2.1, 0.6, 0.05, 0.08 }, { "krok", 0.9, 2.0, 1.2, 0.05, 0.16 }, { "krok", 0.8, 2.2, 1.8, 0.05, 0.24 } },
+	czapka = { "g_czapka", 0.65, 1, sam = true, { "krok", 1.3, 1.4, 0, 0.07 }, { "ton", 0.18, 2.52, 0, 0.12, 0.02 } }, -- kapelusz sam wraca na głowę
+	nitka = { "g_nitka", 0.55, 1, sam = true, { "ton", 0.16, 2.0, 0, 0.06 }, { "swist", 0.8, 2.4, 0.5, 0.45, 0.05 } },
+	nozki = { "g_nozki", 0.55, 1, sam = true, { "krok", 0.8, 2.2, 0, 0.04 }, { "krok", 0.8, 2.3, 0.6, 0.04, 0.05 }, { "krok", 0.8, 2.4, 1.2, 0.04, 0.10 } },
+	siec = { "g_siec", 0.65, 1, sam = true, { "ton", 0.16, 2.52, 0, 0.06 }, { "skok", 0.5, 1.5, 0, 0.14, 0.12 } },
+	krok = { "g_krok", 0.65, 1, sam = true, { "krok", 1.7, 0.7, 0, 0.10 }, { "kop", 1.2, 0.9 } }, -- sztywny marsz mumii
+	klap = { "g_klap", 0.60, 1, sam = true, { "kop", 1.8, 1.7 }, { "krok", 1.2, 1.2, 0, 0.06 } },
+	piesci = { "g_piesci", 0.85, 1, sam = true, { "kop", 5.0, 0.60 }, { "huk", 0.30, 1.0, 0.04, 0.4 } },
+	dynie = { "g_dynie", 0.65, 1, sam = true, { "skok", 0.5, 1.4, 0, 0.10 }, { "skok", 0.5, 1.7, 0, 0.10, 0.10 }, { "ton", 0.16, 1.5, 0, 0.08, 0.20 } },
+	blask = { "g_blask", 0.55, 1, sam = true, { "ton", 0.18, 2.0 }, { "ton", 0.18, 3.0, 0, nil, 0.06 }, { "ton", 0.18, 4.0, 0, nil, 0.12 } },
+	beczka = { "g_beczka", 0.60, 1, sam = true, { "swist", 1.5, 1.6, 0.5, 0.45 } },
+	duchy = { "g_duchy", 0.60, 1, sam = true, { "skok", 0.5, 1.6, 0, 0.12 }, { "ton", 0.14, 2.24, 0, 0.08, 0.08 }, { "ton", 0.14, 1.89, 0, 0.12, 0.18 } }, -- strząsa duszki
+	wracaja = { "g_wracaja", 0.60, 1, sam = true, { "swist", 1.4, 2.4, 0.5, 0.30 }, { "ton", 0.14, 2.52, 0, 0.08, 0.30 } },
+	papier = { "g_papier", 0.65, 1, sam = true, { "swist", 1.0, 2.2, 0.5, 0.16 }, { "krok", 0.8, 2.3, 0, 0.05 } },
+	zagiecie = { "g_zagiecie", 0.65, 1, sam = true, { "krok", 1.2, 1.9, 0, 0.06 } },
+	rozklada = { "g_rozklada", 0.65, 1, sam = true, { "krok", 1.2, 1.7, 0, 0.08 }, { "ton", 0.18, 1.5, 0, nil, 0.06 }, { "ton", 0.18, 2.0, 0, nil, 0.12 }, { "ton", 0.18, 2.52, 0, nil, 0.18 } },
+	beben = { "g_beben", 0.80, 1, { "kop", 2.6, 0.80 }, { "krok", 1.2, 0.60, 0, 0.12 } }, -- lewa, prawa, obie
+	lampion = { "g_lampion", 0.55, 1, sam = true, { "skok", 0.35, 1.8, 0, 0.08 }, { "ton", 0.20, 1.5, 0, 0.16 } }, -- zapalają się po kolei
+	iskry = { "g_iskry", 0.65, 1, sam = true, { "ton", 0.12, 5.34, 0, 0.06 }, { "ton", 0.12, 4.0, 0, 0.06, 0.08 }, { "ton", 0.12, 6.0, 0, 0.06, 0.15 }, { "ton", 0.12, 4.5, 0, 0.06, 0.24 } },
+	platki = { "g_platki", 0.60, 1, sam = true, { "ton", 0.14, 2.0 }, { "ton", 0.14, 2.52, 0, nil, 0.05 }, { "ton", 0.14, 3.0, 0, nil, 0.10 }, { "ton", 0.14, 4.0, 0, nil, 0.15 } },
+	perla = { "g_perla", 0.70, 1, sam = true, { "ton", 0.26, 2.67 }, { "ton", 0.18, 4.0, 0, nil, 0.05 } },
+	zwija = { "g_zwija", 0.60, 1, sam = true, { "swist", 1.8, 1.8, 0.5, 0.42 } },
+	-- akt PRISM BUTTERFLY (chwile trzech aktów: POPIS w Otwieranie.luau); chwile główne mają własne nagranie „a_…”
+	owija = { { "swist", 1.4, 1.2, 0.5, 0.40 }, { "krok", 0.7, 1.9, 0, 0.05, 0.10 }, { "krok", 0.8, 1.7, 0.6, 0.05, 0.20 }, { "krok", 0.9, 1.5, 1.2, 0.05, 0.30 }, { "krok", 1.0, 1.3, 1.8, 0.06, 0.40 } }, -- szare klocki, jeden po drugim
+	poczwarka = { { "kop", 1.8, 0.85 }, { "krok", 1.0, 0.8, 0, 0.10 } }, serce = { { "kop", 3.2, 0.62 } }, -- cisza i pojedyncze, głuche uderzenia
+	rysa = { "rysa", 0.70, 1.5, sam = true, { "krok", 1.2, 2.2, 0, 0.04 }, { "krok", 1.2, 2.5, 0.6, 0.04, 0.09 }, { "krok", 1.3, 2.8, 1.2, 0.04, 0.18 } },
+	peka = { "o_lod_peka", 0.80, 1.15, { "rozpad", 0.50, 1.35, zapas = true }, { "lomot2", 0.45, 1.2 }, { "ton", 0.30, 2.0 }, { "ton", 0.30, 3.0, 0, nil, 0.05 }, { "ton", 0.30, 4.0, 0, nil, 0.10 } }, -- skorupa pryska, promień w niebo
+	witraz = { "macha", 1.00, 0.55, { "swist", 1.6, 0.8, 0.5, 0.45 } }, skrzydla = { "wdech", 0.80, 0.9, sam = true, { "swist", 1.4, 1.6, 0.5, 0.25 } }, -- olbrzymie skrzydła; zbierają się do machnięcia
+	szybka = { "a_szybka", 0.85, 1, naraz = true, sam = true, { "ton", 0.34, 1.335 }, { "krok", 0.35, 2.8, 0, 0.03 } }, -- jedenaście szybek witrażu
+	tecza = { "a_tecza", 0.90, 1, sam = true, { "wynik7", 0.80, 1, zapas = true }, { "awans7", 0.55, 1, 0, nil, 0.04, zapas = true }, { "lomot3", 0.60, 1.05 }, { "ton", 0.26, 2.67, 0, nil, 0.02 }, { "ton", 0.26, 4.0, 0, nil, 0.06 }, { "ton", 0.26, 5.34, 0, nil, 0.10 } }, -- szczyt
+	stadko = { { "ton", 0.16, 4.0, 0, 0.06 }, { "ton", 0.16, 5.04, 0, 0.06, 0.07 }, { "ton", 0.16, 6.0, 0, 0.06, 0.14 }, { "ton", 0.14, 5.04, 0, 0.06, 0.21 }, { "krok", 0.5, 2.4, 0, 0.04, 0.05 }, { "krok", 0.5, 2.6, 0.6, 0.04, 0.12 } },
+	wserce = { "godlo", 0.45, 1.26, { "kop", 1.8, 0.7 }, { "ton", 0.26, 2.0 }, { "ton", 0.26, 2.52 }, { "ton", 0.26, 3.0 } },
+	kolory = { "macha", 1.10, 0.65, { "swist", 1.8, 1.0, 0.5, 0.6 }, { "ton", 0.24, 2.0, 0, nil, 0.06 }, { "ton", 0.24, 2.52, 0, nil, 0.11 }, { "ton", 0.24, 3.0, 0, nil, 0.16 }, { "ton", 0.24, 4.0, 0, nil, 0.21 } },
+	-- akt CHRONO SLOTH
+	grudy = { { "kop", 2.6, 0.85 }, { "krok", 1.6, 0.7, 0, 0.14 }, { "swist", 0.8, 2.0, 0.5, 0.22 } }, chrapie = { "o_chuch", 0.60, 0.65, sam = true, { "swist", 2.2, 0.55, 0.5, 0.34 } },
+	staje = { "a_staje", 0.90, 1, sam = true, { "glitch", 0.50, 0.7, zapas = true }, { "kop", 3.2, 0.7 }, { "ton", 0.26, 2.0, 0, 0.10 }, { "ton", 0.26, 1.5, 0, 0.12, 0.07 }, { "ton", 0.26, 1.0, 0, 0.16, 0.15 }, { "ton", 0.24, 0.6, 0, 0.30, 0.25 } }, -- zatrzymana płyta, potem cisza
+	budzik = { { "ton", 0.95, 5.34, 0, 0.04 }, { "ton", 0.95, 4.5, 0, 0.04, 0.05 }, { "ton", 0.95, 5.34, 0, 0.04, 0.10 }, { "ton", 0.95, 4.5, 0, 0.04, 0.15 }, { "ton", 0.95, 5.34, 0, 0.04, 0.20 }, { "skok", 0.5, 1.5, 0, 0.16 } },
+	cofa = { "a_cofa", 1.00, 1, sam = true, { "wstecz", 0.60, 1.85, zapas = true }, { "swist", 1.2, 0.7, 0.5, 0.90 } }, -- melodyjka od tyłu, coraz szybciej, aż do „cyk”
+	tyka = { { "krok", 1.0, 2.0, 0, 0.04 }, { "krok", 1.1, 2.1, 0.6, 0.04, 0.13 }, { "krok", 1.2, 2.2, 1.2, 0.04, 0.24 }, { "krok", 1.3, 2.3, 1.8, 0.04, 0.33 }, { "krok", 1.4, 2.4, 0, 0.04, 0.40 } }, cyk = { { "krok", 1.8, 2.0, 0, 0.05 }, { "ton", 0.24, 1.335, 0, 0.05 } },
+	dwunasta = { "a_dwunasta", 0.95, 1, sam = true, { "awans5", 0.60, 0.75, 0, nil, 0.02, zapas = true }, { "lomot3", 0.45, 0.95 }, { "ton", 0.40, 0.667 }, { "ton", 0.34, 1.335, 0, nil, 0.02 }, { "ton", 0.28, 2.0, 0, nil, 0.04 }, { "huk", 0.45, 0.7, 0.04, 1.4 } }, -- szczyt: BONG
+	smyk = { "macha", 0.80, 1.7, sam = true, { "swist", 3.0, 2.6, 0.5, 0.12 } }, kreci = { { "krok", 1.2, 1.6, 0, 0.06 }, { "ton", 0.22, 3.0, 0, 0.08 }, { "ton", 0.22, 4.0, 0, nil, 0.08 } },
+	chowa = { { "krok", 0.9, 1.9, 0, 0.05 }, { "krok", 0.9, 1.7, 0.6, 0.05, 0.08 }, { "krok", 0.9, 1.5, 1.2, 0.05, 0.16 }, { "krok", 1.2, 1.2, 1.8, 0.06, 0.24 } },
+	-- akt DISCO FLAMINGO: 120 uderzeń na minutę
+	zgas = { { "krok", 2.0, 0.9, 0, 0.08 }, { "swist", 1.2, 0.6, 0.5, 0.30 } }, kulka = { { "skok", 0.8, 1.3, 0, 0.22 }, { "ton", 0.20, 3.0, 0, 0.10, 0.06 }, { "ton", 0.20, 4.0, 0, 0.10, 0.12 } },
+	kafel = { { "kop", 1.6, 1.1, 0, 0.12 }, { "krok", 1.4, 1.2, 0, 0.07 }, { "ton", 0.30, 1.0, 0, 0.16 } }, zjezdza = { { "kop", 1.8, 0.8 }, { "ton", 0.22, 4.0 }, { "ton", 0.22, 5.04, 0, nil, 0.06 }, { "ton", 0.22, 6.0, 0, nil, 0.12 } },
+	slizg = { "a_slizg", 1.10, 1, naraz = true, sam = true, { "kop", 2.0, 0.9, 0, 0.12 }, { "swist", 0.7, 2.2, 0.5, 0.12 }, { "krok", 0.9, 1.9, 0, 0.05, 0.125 } }, -- disco pod krokiem tyłem i piruetem
+	piruet = { { "swist", 1.8, 1.9, 0.5, 0.40 }, { "ton", 0.20, 2.0, 0, 0.10 }, { "ton", 0.20, 2.52, 0, 0.10, 0.08 }, { "ton", 0.20, 3.0, 0, 0.10, 0.16 }, { "ton", 0.20, 4.0, 0, 0.10, 0.24 }, { "ton", 0.20, 5.04, 0, 0.10, 0.32 } },
+	stoi = { ucina = true, { "kop", 4.5, 1.2, 0, 0.10 }, { "swist", 2.4, 3.0, 0.5, 0.08 } }, okulary = { "pytajnik", 0.35, 1.3, sam = true, { "ton", 0.20, 3.0, 0, 0.07 }, { "ton", 0.20, 2.25, 0, 0.10, 0.07 } }, -- muzyka urywa się w pół taktu
+	disco = { "a_disco", 1.10, 1, sam = true, { "awans5", 0.80, 1, zapas = true }, { "lomot2", 0.45, 1.05 }, { "kop", 4.0, 0.8 }, { "ton", 0.30, 2.0, 0, 0.30, 0.02 }, { "ton", 0.30, 3.0, 0, 0.30, 0.02 }, { "ton", 0.26, 4.0, 0, nil, 0.25 }, { "ton", 0.26, 5.04, 0, nil, 0.37 } }, -- szczyt: muzyka wraca z hukiem
+	poza = { { "kop", 2.6, 0.9 }, { "ton", 0.26, 2.25 }, { "ton", 0.26, 3.0 }, { "ton", 0.26, 4.5 } }, naglowe = { { "kop", 1.6, 1.2 }, { "ton", 0.22, 4.0, 0, nil, 0.03 } },
+	parkiet = { { "krok", 0.9, 1.6, 0, 0.05 }, { "krok", 0.9, 1.45, 0.6, 0.05, 0.07 }, { "krok", 0.9, 1.3, 1.2, 0.05, 0.14 }, { "krok", 1.1, 1.15, 1.8, 0.06, 0.21 } },
 }
+local KOLEJNE = { -- gesty, które w jednym popisie wracają: { wysokości, ile razy głośniej }, każdy następny bierze następną liczbę
+	planeta = { GAMA }, -- planety kapibary wchodzą po kolei, każda o stopień wyżej
+	lampion = { GAMA }, beben = { { 1, 1.08, 0.90 }, { 0.85, 0.85, 1.20 } },
+	szybka = { { 1, 1.125, 1.26, 1.5, 1.68, 2, 2.25, 2.52, 3, 3.36, 4 } }, kafel = { { 1, 1.125, 1.26, 1.5 } }, slizg = { { 1, 0.84, 0.75, 0.89 } },
+}
+local kolejOd, kolejNr = {}, {}
+local function wpis(d, moc, szyb, wys, za) -- gra jeden wpis z POPISY, OTWARCIA albo NAJ: nagranie (szyb: ile razy wyżej), a do niego albo zamiast niego dźwięki wbudowane (wys)
+	local nagrany = type(d[1]) == "string" and krotki(d[1], d[2] * moc, d[3] * szyb, za)
+	for _, x in d do
+		if type(x) ~= "table" or nagrany and (x.zapas or d.sam and PULE[x[1]]) then continue end
+		if PULE[x[1]] then zagraj(x[1], x[2] * moc, x[3] * wys, x[4], x[5], za + (x[6] or 0)) else krotki(x[1], x[2] * moc, x[3], za + (x[6] or 0)) end
+	end
+end
+-- Popisy sekretnych zwierzaków w zagrodzie: chwile z tabel `chwile` w Zwierzaki/Sekrety.luau. Popis wraca co kilkanaście sekund, a gracz stoi obok długo, więc nawet z bliska gra cicho.
+-- Zapis jak w POPISY; `razy`, `co`: ile powtórek i co ile sekund (gra podaje tylko pierwszą), `wyzej`: wysokość kolejnych.
+local SEKRETNE = {
+	aksolotl = {
+		pekniecie = { "o_peka_banka", 0.26, 1, sam = true, { "skok", 0.35, 1.9, 0, 0.06 }, { "woda", 0.14, 1.6, 0, 0.30, 0.02 } },
+		obrot = { { "swist", 1.2, 1.4, 0.5, 0.34 } },
+		banka = { "o_banka", 0.24, 1.2, sam = true, { "ton", 0.09, 1.5, 0, 0.18, 0.04 }, { "ton", 0.09, 1.9, 0, 0.20, 0.14 } }, -- krople wracają
+	},
+	flaming = {
+		parkiet = { { "ton", 0.12, 2.0, 0, 0.08 }, { "ton", 0.12, 1.5, 0, 0.08, 0.10 }, { "ton", 0.13, 1.0, 0, 0.12, 0.20 } },
+		takt = { razy = 8, co = 0.50, wyzej = { 1, 1.19, 1.335, 1.19, 1, 1.19, 1.5, 1.335 }, { "kop", 0.70, 1.0, 0, 0.10 }, { "ton", 0.07, 1.0, 0, 0.10 }, { "krok", 0.30, 2.0, 0, 0.04, 0.25 } },
+		piruet = { { "swist", 0.60, 1.8, 0.5, 0.40 } },
+		poza = { { "kop", 0.80, 0.9 }, { "ton", 0.08, 1.5, 0, 0.22 }, { "ton", 0.08, 1.89, 0, 0.22 }, { "ton", 0.08, 2.52, 0, 0.22 } },
+		okulary = { { "ton", 0.10, 2.52, 0, 0.06 }, { "ton", 0.10, 2.0, 0, 0.10, 0.09 } },
+	},
+	kapibara = {
+		siada = { { "kop", 0.70, 0.7 }, { "krok", 0.35, 0.7, 0, 0.10 } },
+		wznosi = { "o_bez_ciazenia", 0.26, 1, sam = true, { "ton", 0.09, 0.95, 0, 0.30 }, { "ton", 0.09, 1.42, 0, 0.30, 0.15 } },
+		opada = { { "ton", 0.10, 1.42, 0, 0.30 }, { "ton", 0.10, 0.95, 0, 0.35, 0.18 } },
+		ziemia = { { "kop", 1.0, 0.62 }, { "krok", 0.50, 0.6, 0, 0.12 } },
+	},
+	leniwiec = {
+		tyka = { razy = 4, co = 0.22, wyzej = { 1, 0.8, 1, 0.8 }, { "krok", 1.2, 2.4, 0, 0.04 } },
+		stop = { { "kop", 0.90, 0.6 }, { "swist", 0.50, 0.6, 0.5, 0.25 } }, -- czas staje, potem cisza aż do „rusza”
+		rusza = { { "swist", 0.80, 2.2, 0.5, 0.16 }, { "krok", 1.0, 2.4, 0, 0.04, 0.05 }, { "krok", 1.0, 1.9, 0, 0.04, 0.17 }, { "ton", 0.09, 2.52, 0, 0.05 } },
+	},
+	zacmienie = {
+		cien = { "mrok", 0.22, 1.1, sam = true, { "swist", 1.2, 0.5, 0.5, 0.60 } },
+		korona = { "korona", 0.22, 1, sam = true, { "ton", 0.11, 2.0 }, { "ton", 0.11, 3.0, 0, nil, 0.05 } },
+		pierscien = { "o_pierscien", 0.22, 0.85, sam = true, { "ton", 0.09, 1.9, 0, 0.10 }, { "ton", 0.09, 2.39, 0, 0.16, 0.08 } },
+		swiatlo = { { "ton", 0.09, 1.5, 0, 0.30 }, { "ton", 0.09, 2.0, 0, 0.30, 0.06 }, { "ton", 0.09, 3.0, 0, 0.40, 0.12 } },
+	},
+	motyl = {
+		sklada = { "macha", 0.24, 0.85, sam = true, { "swist", 0.90, 1.5, 0.5, 0.14 } },
+		otwiera = { "macha", 0.32, 0.65, sam = true, { "swist", 1.1, 1.1, 0.5, 0.20 } },
+		witraz = { "g_platki", 0.20, 1, sam = true, { "ton", 0.10, 1.5 }, { "ton", 0.10, 1.89, 0, nil, 0.07 }, { "ton", 0.10, 2.24, 0, nil, 0.14 }, { "ton", 0.10, 3.0, 0, nil, 0.21 } },
+		gasnie = { { "ton", 0.09, 2.24, 0, 0.12 }, { "ton", 0.09, 1.5, 0, 0.16, 0.12 } },
+	},
+}
+local ZBLISKA, ZDALEKA = 16, 62 -- studów od kamery do zwierzaka: do tylu pełna głośność, dalej coraz mniejsza aż do ciszy; zagrody stoją co 38, więc cudzą ledwo słychać
+local scenaOd = -9 -- ostatnia chwila kapsuły albo notatnika: przy nich zagroda milczy
+function D.sekretny(id, chwila, cf) -- init.client.luau: Sekrety.dzwiek = Dzwiek.sekretny
+	local d = SEKRETNE[id] and SEKRETNE[id][chwila]
+	if not d then return end
+	for i = 1, d.razy or 1 do
+		local function gra()
+			local kam = workspace.CurrentCamera
+			local moc = if kam then math.clamp((ZDALEKA - (kam.CFrame.Position - cf.Position).Magnitude) / (ZDALEKA - ZBLISKA), 0, 1) ^ 2 else 0
+			if moc < 0.02 or kawalki or os.clock() - scenaOd < 4 then return end
+			wpis(d, moc, 1, if d.wyzej then d.wyzej[i] else 1, 0)
+		end
+		if i == 1 then gra() else task.delay(d.co * (i - 1), gra) end
+	end
+end
 local wdechOd = -9 -- lewek bierze przed rykiem wdech, a trex nie: ten sam „ryk” gra wtedy wyżej
-local planetaOd, planetaNr = -9, 0 -- planety kapibary wchodzą po kolei, każda o stopień wyżej
 function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielkości; za: za ile sekund ma zabrzmieć
-	za = za or 0
+	za, scenaOd = za or 0, os.clock()
 	if POCZATEK[co] then
 		for _, d in POCZATEK[co] do zagraj(d[1], d[2], d[3], d[4], d[5], za + (d[6] or 0)) end
 		return
@@ -708,16 +1041,15 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 		if not d then return end
 		local maly = ile == "ryk" and os.clock() - wdechOd < 1
 		if ile == "wdech" then wdechOd = os.clock() end
-		local wys = if maly then 1.4 else 1
-		if ile == "planeta" then
-			planetaNr = if os.clock() - planetaOd < 1 then planetaNr % #GAMA + 1 else 1
-			planetaOd, wys = os.clock(), GAMA[planetaNr]
+		local wys, moc, kol = if maly then 1.4 else 1, if maly then 0.75 else 1, KOLEJNE[ile]
+		if kol then
+			local nr = if os.clock() - (kolejOd[ile] or -9) < 1 then kolejNr[ile] % #kol[1] + 1 else 1
+			kolejOd[ile], kolejNr[ile] = os.clock(), nr
+			if d.naraz and nr > 1 and maCzwarte() then return end -- wszystkie powtórki są w nagraniu puszczonym przy pierwszej
+			wys, moc = kol[1][nr], if kol[2] then kol[2][nr] else 1
 		end
-		local nagrany = type(d[1]) == "string" and krotki(d[1], d[2] * (if maly then 0.75 else 1), d[3] * (if maly then 1.45 else 1), za)
-		for _, x in d do
-			if type(x) ~= "table" or nagrany and d.sam then continue end
-			if PULE[x[1]] then zagraj(x[1], x[2], x[3] * wys, x[4], x[5], za + (x[6] or 0)) else krotki(x[1], x[2], x[3], za + (x[6] or 0)) end
-		end
+		if d.ucina then przycisz(0.03, nil, za) end
+		wpis(d, moc, if maly then 1.45 else wys, wys, za)
 		return
 	end
 	local n = math.floor(tonumber(ile) or 1)
@@ -749,7 +1081,7 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 		krotki("pytajnik", 0.55, 0.70, za)
 		zagraj("ton", 0.20, 0.75, 0, 0.30, za)
 		zagraj("ton", 0.20, 0.80, 0, 0.30, za + 0.34)
-		if not krotki("serce", 0.95, 0.9, za + 0.86) then
+		if not krotki("serce", 0.62, 0.9, za + 0.86) then -- pod nim wybrzmiewa jeszcze fanfara SECRET
 			zagraj("kop", 3.5, 0.6, 0, nil, za + 0.86)
 			zagraj("kop", 3, 0.68, 0, nil, za + 1.08)
 		end
@@ -809,17 +1141,19 @@ end
 
 ---------------------------------------------------------------- notatnik; klasa 1–8 = rzadkość skilla (przy kartce: barwa tej kartki)
 -- D.notatnik(co, klasa, i); woła Interfejs/Ksiega.luau, każde dokładnie w chwili, w której to widać. Kolejno:
---   początek "budzi" | "skok" | "lapie" | "otwiera"; bęben "kartka" (szelest) | "barwa" (nuta, gdy zmienia się światło; i = 0: wspinaczka) | "staje";
+--   początek "budzi" | "skok" | "lapie" | "otwiera", a w notatnikach z własnym otwieraniem jeszcze nazwy z OTWARCIA; sceny najlepszych skilli: nazwy z NAJ (między „staje” a „godlo”); bęben "kartka" (szelest) | "barwa" (nuta, gdy zmienia się światło; i = 0: wspinaczka) | "staje";
 --   "waha" (kartka drży w pół drogi; klasa: szczebel, z którego się wyrywa) | "cisza" (świat gaśnie) | "peka" (6: złoto pęka i z ciszy narasta pomruk; 7: czerwień pęka i wspina się świt);
 --   strzał "wciaga" | "wybuch" | "godlo" (kostki zderzają się w godło) | "baner" | "litera" | "korona" (od MYTHIC: tabliczka siada na banerze);
 --   SECRET (klasa zawsze 8): "rysa" (i 1–3) | "rozpad" | "wstecz" (i 1–15: strony lecą wstecz, 2 s) | "pytajnik" (i 1–3) | "zbiera" | "znak" (i 1–4), "cisza" po kartkach i przed wybuchem
---   finał "liczba" | "zarowki" | "final" | "ziemia" (i: która fala kostek); "zamyka"
+--     chwile jednego sekretu: "cien" | "wieloryb" | "plusk" (ABYSS BREAKER), "platek" | "pedzel" (i 1–4) (SILENT LOTUS), "serce" (i 1–3) | "lapa" (GENESIS PAW),
+--     "ksiezyc" (INFINITE DREAM), "olowek" (i 1–4) | "wstazka" | "zakladka" (FINAL CHAPTER)
+--   finał "liczba" | "zarowki" | "final" | "ziemia" (i: która fala kostek) | "rekord" („BEST YET!”); "zamyka"
 -- Napięcie rośnie wysokością i gęstością, a nie głośnością: szybkie kartki ledwo szeleszczą, dopiero wspinaczka śpiewa tą samą figurą co kapsuła, a przed wybuchem jest cisza.
 -- Rzadszy skill brzmi bogaciej (więcej nut, głębszy wybuch), a tylko trochę głośniej. Naraz słychać najwyżej sześć dźwięków.
 local NUTA_KLASY = { 1, 1.125, 1.26, 1.5, 1.68, 2, 2.25, 2.52 } -- każda rzadkość ma swoją nutę: światło i dźwięk wspinają się razem
 local ZNAKI = { 1, 1.26, 1.5, 2 }
-local DO_WYBUCHU = { 0.26, 0.30, 0.36, 0.42, 0.50, 0.74, 0.80, 0.62 } -- od prawdziwej barwy do wybuchu (FINAL.cisza w Notatnik.luau); „cisza” przychodzi 0,08 s po barwie
-local tykOd, nutaOd = 0, 0
+local DO_WYBUCHU = { 0.26, 0.30, 0.36, 0.42, 0.50, 0.74, 0.80, 0.62 } -- od prawdziwej barwy do wybuchu (FINAL.cisza w Notatnik.luau); „cisza” przychodzi 0,08 s po barwie, a w scenie najlepszego skilla (N.naj) dopiero 0,40 s przed wybuchem
+local tykOd, nutaOd, barwaOd = 0, 0, 0
 local STALE = { -- { co, siła, szybkość, od, długość, za ile }
 	budzi = { { "krok", 0.8, 1.9, 0, 0.05 }, { "krok", 0.9, 2.1, 0.6, 0.05, 0.06 }, { "krok", 1.0, 2.3, 1.2, 0.05, 0.12 } }, -- drży pod pachą
 	skok = { { "skok", 0.45, 1.35, 0, 0.22 } },
@@ -828,17 +1162,128 @@ local STALE = { -- { co, siła, szybkość, od, długość, za ile }
 	wciaga = { { "swist", 1.8, 2.8, 0.5, 0.13 } }, -- literki wpadają do książki; milknie przed wybuchem
 	zamyka = { { "kop", 2.0, 1.7 }, { "krok", 1.2, 1.0, 0, 0.09 }, { "ton", 0.18, 1.88, 0, 0.10, 0.16 }, { "ton", 0.18, 2.52, 0, 0.12, 0.26 } }, -- klap i światło wpada w kotka
 }
+-- Własne otwierania notatników (klient/NotatnikOtwarcia), chwile podają ich moduły. Zapis jak w POPISY; `wyzej`, `mocniej`: wysokość i siła kolejnych powtórek (i).
+-- Pierwsze trzy notatniki otwiera się setki razy, więc grają ciszej niż klaśnięcie okładki. Nic tu nie zdradza, co wypadnie.
+local OTWARCIA = {
+	kopie = { "o_kopie", 0.42, 1, sam = true, { "kop", 2.2, 1.25 }, { "swist", 0.7, 1.9, 0.5, 0.20, 0.03 } }, -- 1 School: kopnięcie i świst w górę
+	glowka = { "o_glowka", 0.40, 1, sam = true, { "kop", 1.6, 1.75 }, { "krok", 0.7, 2.2, 0.6, 0.05, 0.05 }, { "krok", 0.6, 2.5, 1.2, 0.05, 0.10 } },
+	skrzyp = { "o_skrzyp", 0.42, 1, sam = true, wyzej = { 1, 1.12, 1.26 }, { "krok", 0.9, 0.70, 0.6, 0.12 }, { "ton", 0.06, 0.60, 0, 0.10 } }, -- 2 Leather: naciągana skóra
+	klamra = { "o_klamra", 0.40, 1, sam = true, { "ton", 0.16, 3.4, 0, 0.08 }, { "krok", 1.2, 2.4, 0, 0.05 } },
+	bicz = { "o_bicz", 0.45, 1, sam = true, { "swist", 0.9, 2.6, 0.5, 0.06 }, { "kop", 2.2, 2.6, 0, 0.06, 0.05 }, { "krok", 0.7, 1.7, 0.6, 0.06, 0.12 } },
+	kamienie = { "o_kamienie", 0.42, 1, sam = true, { "huk", 0.16, 0.8, 0.04, 0.30 }, { "krok", 0.7, 0.8, 0, 0.09, 0.05 }, { "krok", 0.7, 0.9, 1.2, 0.09, 0.17 } }, -- 3 Ancient: ziemia dudni
+	zapadka = { "o_zapadka", 0.38, 1, sam = true, wyzej = { 1, 1.122, 1.26, 1.498, 1.682, 2 }, { "kop", 1.3, 1.5, 0, 0.07 }, { "ton", 0.15, 1.26, 0, 0.12, 0.01 } }, -- sześć tabliczek, sześć nut
+	pieczec = { "o_pieczec", 0.48, 1, sam = true, { "kop", 2.6, 1.2 }, { "huk", 0.18, 1.3, 0.04, 0.25 }, { "krok", 0.9, 2.2, 0.6, 0.05, 0.05 } },
+	banka = { "o_banka", 0.55, 1, sam = true, { "swist", 0.4, 0.9, 0.5, 0.35 }, { "ton", 0.10, 1.5, 0, 0.18, 0.06 }, { "ton", 0.10, 1.9, 0, 0.20, 0.18 } }, -- 4 Pearl
+	pazurek = { "o_pazurek", 0.70, 1, sam = true, { "ton", 0.20, 3.8, 0, 0.12 } }, -- „dzyń”, potem cisza
+	peka_banka = { "o_peka_banka", 0.60, 1, sam = true, { "kop", 1.8, 2.6, 0, 0.05 }, { "woda", 0.45, 1.5, 0, 0.35, 0.02 } },
+	pyk = { "o_pyk", 0.55, 1, sam = true, wyzej = { 1, 1.12, 1.26 }, { "skok", 0.35, 2.4, 0, 0.05 } },
+	plask = { "o_plask", 0.55, 1, sam = true, { "krok", 1.5, 1.0, 0, 0.09 } }, -- razem z „lapie”
+	zapala = { "o_zapala", 0.55, 1, sam = true, { "swist", 1.3, 0.8, 0.5, 0.12 }, { "huk", 0.18, 1.6, 0.04, 0.20 } }, -- 5 Molten
+	meteor = { "o_meteor", 0.60, 1, sam = true, { "swist", 1.8, 1.7, 0.5, 0.18 } },
+	uderza = { "o_uderza", 0.80, 1, sam = true, { "kop", 4.0, 0.8 }, { "huk", 0.36, 0.8, 0.04, 0.45 }, { "krok", 1.3, 0.8, 0, 0.09, 0.08 }, { "krok", 1.0, 1.0, 1.2, 0.09, 0.17 } },
+	lawa = { "o_lawa", 0.60, 1, sam = true, { "huk", 0.22, 1.3, 0.04, 0.25 }, { "skok", 0.5, 0.9, 0, 0.20 } },
+	parzy = { "o_parzy", 0.60, 1, sam = true, wyzej = { 1, 1.15 }, { "krok", 0.9, 2.6, 0.6, 0.05 }, { "swist", 0.6, 3.0, 0.5, 0.14, 0.02 } },
+	bez_ciazenia = { "o_bez_ciazenia", 0.60, 1, sam = true, { "swist", 0.6, 0.6, 0.5, 0.40 }, { "ton", 0.10, 0.95, 0, 0.26 }, { "ton", 0.10, 1.42, 0, 0.20, 0.12 } }, -- 6 Cosmic
+	pierscien = { "o_pierscien", 0.65, 1, sam = true, { "ton", 0.12, 1.9, 0, 0.10 }, { "ton", 0.12, 2.39, 0, 0.10, 0.08 }, { "ton", 0.12, 2.85, 0, 0.24, 0.16 } },
+	zamiera = {}, -- celowa cisza
+	ciazenie = { "o_ciazenie", 0.55, 1, sam = true, { "swist", 1.5, 2.4, 0.5, 0.11 } },
+	tup = { "o_tup", 0.65, 1, sam = true, { "kop", 3.4, 0.85 }, { "krok", 0.8, 1.9, 0.6, 0.05, 0.10 }, { "krok", 0.7, 2.2, 1.2, 0.05, 0.16 } },
+	zamarza = { "o_zamarza", 0.60, 1, sam = true, { "krok", 0.7, 2.5, 0, 0.05, 0.04 }, { "krok", 0.8, 2.8, 0.6, 0.05, 0.12 }, { "krok", 0.9, 3.1, 1.2, 0.05, 0.19 }, { "ton", 0.12, 3.8, 0, 0.12, 0.28 } }, -- 7 Frozen
+	puk = { "o_puk", 0.60, 1, sam = true, wyzej = { 1, 1.06, 1.12 }, mocniej = { 0.75, 0.90, 1.10 }, { "kop", 2.6, 1.9, 0, 0.08 }, { "krok", 1.4, 2.2, 0, 0.05 }, { "ton", 0.14, 3.0, 0, 0.08, 0.01 } },
+	chuch = { "o_chuch", 0.60, 1, sam = true, { "swist", 0.7, 0.75, 0.5, 0.26 } },
+	lod_peka = { "o_lod_peka", 0.95, 1, sam = true, { "kop", 4.0, 1.5 }, { "huk", 0.34, 1.6, 0.04, 0.35 }, { "krok", 1.5, 2.4, 0, 0.05, 0.03 }, { "krok", 1.3, 2.8, 0.6, 0.05, 0.09 }, { "ton", 0.18, 3.8, 0, 0.16, 0.02 }, { "ton", 0.16, 5.1, 0, 0.22, 0.09 } },
+	paski = { "o_paski", 0.55, 1, sam = true, { "ton", 0.10, 2.4, 0, 0.04 }, { "ton", 0.10, 3.0, 0, 0.04, 0.05 }, { "ton", 0.10, 3.8, 0, 0.04, 0.10 } }, -- 8 Neon
+	skan = { "o_skan", 0.60, 1, sam = true, wyzej = { 1, 2 }, mocniej = { 0.85, 1.15 }, { "swist", 0.8, 1.3, 0.5, 0.30 }, { "ton", 0.10, 1.9, 0, 0.10 }, { "ton", 0.10, 2.39, 0, 0.10, 0.08 }, { "ton", 0.10, 2.85, 0, 0.12, 0.16 } },
+	na_wylot = { "o_na_wylot", 0.65, 1, sam = true, { "swist", 0.9, 2.6, 0.5, 0.12 }, { "ton", 0.12, 1.12, 0, 0.08, 0.02 } },
+	zaklocenie = { "glitch", 0.40, 1.9, sam = true, { "ton", 0.16, 0.63, 0, 0.05 }, { "ton", 0.16, 2.7, 0, 0.03, 0.05 }, { "ton", 0.16, 0.80, 0, 0.05, 0.08 } },
+	prawdziwa = { "o_prawdziwa", 0.70, 1, sam = true, { "kop", 3.6, 1.0 }, { "ton", 0.24, 1.9, 0, 0.16, 0.01 } }, -- obraz staje się książką i buczenie milknie
+	ciezka = { "laduje", 0.55, 0.85, sam = true, { "kop", 4.2, 0.72 }, { "huk", 0.34, 0.8, 0.04, 0.40 }, { "krok", 1.2, 0.8, 0, 0.09, 0.07 } },
+	wzlot = { "o_wzlot", 0.60, 1, sam = true, { "swist", 1.3, 1.5, 0.5, 0.28 } }, -- 9 Divine; chóru tu nie ma, bo ten należy do MYTHIC i DIVINE
+	swiatlo = { "o_swiatlo", 0.60, 1, sam = true, { "ton", 0.12, 1.5, 0, 0.30 }, { "ton", 0.12, 1.9, 0, 0.30, 0.08 }, { "ton", 0.12, 2.25, 0, 0.36, 0.16 } },
+	macha = { "macha", 0.55, 0.80, sam = true, wyzej = { 1, 0.94, 0.88 }, { "swist", 1.1, 0.8, 0.5, 0.24 }, { "skok", 0.3, 0.6, 0, 0.18 } },
+	wieniec = { "o_pierscien", 0.45, 1.26, sam = true, { "o_pierscien", 0.45, 1.68, 0, nil, 0.19 }, { "ton", 0.12, 1.9, 0, 0.12 }, { "ton", 0.12, 2.25, 0, 0.12, 0.09 }, { "ton", 0.12, 2.85, 0, 0.12, 0.18 }, { "ton", 0.14, 3.8, 0, 0.30, 0.27 } },
+	sklada = { "macha", 0.28, 1.5, sam = true, { "macha", 0.24, 1.7, 0, nil, 0.12 }, { "swist", 0.8, 1.4, 0.5, 0.14 }, { "krok", 0.8, 0.9, 0, 0.09, 0.12 } },
+	chlup = { "o_chlup", 0.65, 1, sam = true, { "woda", 0.6, 1.2, 0, 0.35 }, { "kop", 2.0, 0.8, 0, 0.08 } }, -- 10 Haunted
+	bulgot = { "o_pyk", 0.55, 0.72, sam = true, { "o_pyk", 0.55, 0.90, 0, nil, 0.06 }, { "o_pyk", 0.50, 1.12, 0, nil, 0.11 }, { "kop", 0.9, 2.0, 0, 0.05, 0.02 }, { "kop", 0.9, 2.4, 0, 0.05, 0.07 }, { "kop", 0.9, 2.9, 0, 0.05, 0.12 } },
+	duszki = { "o_duszki", 0.70, 1, sam = true, { "skok", 0.7, 1.5, 0, 0.20 }, { "ton", 0.16, 2.0, 0, 0.12, 0.03 }, { "ton", 0.16, 2.52, 0, 0.16, 0.12 } },
+	szarpie = { "o_szarpie", 0.65, 1, sam = true, wyzej = { 1, 1.30, 1.12 }, { "swist", 0.6, 1.4, 0.5, 0.12 }, { "skok", 0.4, 1.8, 0, 0.14, 0.02 } }, -- na zmianę dwa głosy
+	wytrzeszcz = { "o_pyk", 0.95, 0.80, sam = true, { "skok", 0.6, 2.4, 0, 0.12 }, { "ton", 0.18, 3.0, 0, 0.08, 0.03 } },
+	uciekaja = { "o_uciekaja", 0.60, 1, sam = true, { "swist", 1.2, 2.3, 0.5, 0.42 }, { "ton", 0.14, 3.0, 0, 0.09 }, { "ton", 0.14, 3.57, 0, 0.09, 0.08 }, { "ton", 0.12, 4.24, 0, 0.12, 0.16 } }, -- w nagraniu jest też mlaśnięcie gluta przy „otwiera”
+	unosi = { "g_iskry", 0.40, 1.5, sam = true, { "swist", 0.6, 1.1, 0.5, 0.26 } }, -- 11 Dragon
+	smok = { "o_smok", 0.65, 1, sam = true, { "huk", 0.28, 0.6, 0.04, 0.45 }, { "swist", 1.2, 0.7, 0.5, 0.35 } },
+	przelot = { "macha", 0.85, 0.58, sam = true, { "swist", 2.2, 0.55, 0.5, 0.45 }, { "huk", 0.24, 0.5, 0.04, 0.40, 0.05 } },
+	owija = { "g_zwija", 0.50, 1.3, sam = true, { "krok", 0.9, 1.6, 0, 0.06 }, { "krok", 0.9, 1.9, 1.2, 0.06, 0.11 }, { "krok", 1.0, 2.1, 0, 0.06, 0.19 }, { "krok", 1.0, 2.4, 1.2, 0.06, 0.25 } },
+	sciska = { "o_klamra", 0.50, 0.84, { "kop", 3.4, 0.80, 0, 0.12 }, { "krok", 1.2, 0.8, 0, 0.08 } }, -- krótko, bo zaraz potem jest cisza przed „oczy”
+	oczy = { "o_oczy", 0.85, 1, sam = true, { "huk", 0.42, 0.45, 0.04, 0.50 }, { "ton", 0.28, 0.95, 0, 0.30 }, { "ton", 0.24, 1.42, 0, 0.30, 0.02 } },
+	wacha = { "o_niuch", 0.60, 1, sam = true, { "o_niuch", 0.60, 1.12, 0, nil, 0.15 }, { "swist", 0.6, 1.6, 0.5, 0.07 }, { "krok", 0.4, 2.6, 0, 0.04, 0.15 } },
+	platki = { "g_platki", 0.55, 1.15, sam = true, { "ton", 0.10, 3.8, 0, 0.12 }, { "ton", 0.10, 3.38, 0, 0.12, 0.09 }, { "ton", 0.10, 2.85, 0, 0.12, 0.18 }, { "ton", 0.10, 2.25, 0, 0.16, 0.30 } },
+	uznaje = { "o_uznaje", 0.65, 1, sam = true, { "ton", 0.16, 1.9, 0, 0.12 }, { "ton", 0.16, 2.39, 0, 0.18, 0.08 } },
+}
+-- Własne sceny najlepszych skilli (klient/NotatnikNajlepsze): od zatrzymania bębna do godła, chwile podają ich moduły. Zapis jak w OTWARCIA; `gasi`: figura awansu milknie, bo zaczyna się scena;
+-- `ucina`: w tej chwili milknie wszystko inne. Chwile „W+0” (wybuch, peka, supernowa) grają razem z fanfarą klasy, więc są o połowę ciszej.
+local NAJ = {
+	naj_smok_tusz = { "naj_smok_tusz", 0.70, 1, sam = true, gasi = true, { "woda", 0.30, 0.6, 0, 0.40 }, { "skok", 0.3, 0.7, 0, 0.12, 0.08 } }, -- Inkborn Dragon
+	naj_smok_pedzel = { "naj_smok_pedzel", 0.85, 1, sam = true, { "swist", 1.6, 1.6, 0.5, 0.26 } },
+	naj_smok_lot = { "naj_smok_lot", 0.95, 1, sam = true, { "swist", 2.0, 0.6, 0.3, 0.80 }, { "huk", 0.20, 0.6, 0.04, 0.60 } },
+	naj_smok_ryk = { "naj_smok_ryk", 1.20, 1, sam = true, { "huk", 0.50, 0.55, 0.04, 0.55 }, { "kop", 4.0, 0.6 }, { "ton", 0.24, 0.50, 0, 0.40 } },
+	naj_smok_nur = { "naj_smok_nur", 0.85, 1, sam = true, { "woda", 0.60, 1.2, 0, 0.30 }, { "kop", 3.0, 0.8 } },
+	naj_smok_wybuch = { "naj_smok_wybuch", 0.60, 1, sam = true, { "woda", 0.50, 0.8, 0, 0.70 } },
+	naj_lod_mroz = { "o_zamarza", 0.70, 0.85, sam = true, gasi = true, { "krok", 0.7, 2.5, 0, 0.05, 0.04 }, { "krok", 0.8, 2.8, 0.6, 0.05, 0.14 }, { "krok", 0.9, 3.1, 1.2, 0.05, 0.23 }, { "ton", 0.12, 3.8, 0, 0.12, 0.32 } }, -- Frostbite
+	naj_lod_para = { "o_chuch", 0.55, 0.9, sam = true, { "swist", 0.6, 0.75, 0.5, 0.26 } },
+	naj_lod_start = { "naj_lod_start", 0.85, 1, sam = true, { "kop", 2.4, 1.6 }, { "krok", 1.2, 2.4, 0, 0.05, 0.02 } },
+	naj_lod_spirala = { "naj_lod_spirala", 0.90, 1, sam = true, { "swist", 1.4, 0.9, 0.2, 0.85 }, { "ton", 0.08, 1.5, 0, 0.10, 0.10 }, { "ton", 0.08, 2.0, 0, 0.10, 0.35 }, { "ton", 0.09, 3.0, 0, 0.12, 0.60 } },
+	naj_lod_spada = { "naj_lod_spada", 1.00, 1, sam = true, { "swist", 2.0, 1.4, 0.5, 0.30 } },
+	naj_lod_uderza = { "naj_lod_uderza", 1.20, 1, sam = true, { "kop", 5.0, 0.8, 0, 0.14 }, { "huk", 0.50, 1.0, 0.04, 0.12 } }, -- urwane w pół
+	naj_lod_stop = { "naj_lod_stop", 0.75, 1, sam = true, ucina = true, { "ton", 0.10, 3.8, 0, 0.30 } },
+	naj_lod_trzask = { "naj_lod_trzask", 0.95, 1, sam = true, { "krok", 1.8, 2.8, 0, 0.05 } },
+	naj_lod_peka = { "naj_lod_peka", 0.50, 1, sam = true, { "krok", 1.5, 2.4, 0, 0.06, 0.03 }, { "ton", 0.16, 5.1, 0, 0.22, 0.05 } },
+	naj_lod_korona = { "naj_lod_korona", 0.65, 1, sam = true, { "ton", 0.14, 2.0, 0, 0.14 }, { "ton", 0.14, 2.52, 0, 0.14, 0.07 }, { "ton", 0.14, 3.0, 0, 0.14, 0.14 }, { "ton", 0.14, 4.0, 0, 0.30, 0.21 } },
+	naj_feniks_zar = { "naj_feniks_zar", 0.80, 1, sam = true, gasi = true, { "swist", 0.5, 2.6, 0.5, 0.40 } }, -- Phoenix
+	naj_feniks_serce = { { "kop", 2.6, 0.62 } },
+	naj_feniks_apsik = { "naj_feniks_apsik", 0.65, 1, sam = true, { "skok", 0.5, 2.0, 0, 0.06 }, { "swist", 1.2, 3.0, 0.5, 0.12, 0.08 } },
+	naj_feniks_krzyk = { "naj_feniks_krzyk", 0.95, 1, sam = true, { "huk", 0.50, 1.0, 0.04, 0.50 }, { "ton", 0.22, 3.0, 0, 0.30 }, { "ton", 0.20, 3.57, 0, 0.30, 0.03 } },
+	naj_feniks_skrzydla = { "macha", 0.85, 0.62, sam = true, { "swist", 2.0, 0.6, 0.5, 0.30 } },
+	naj_feniks_nur = { "o_meteor", 0.70, 0.85, sam = true, { "swist", 1.8, 1.4, 0.5, 0.22 } },
+	naj_feniks_uderza = { "naj_feniks_uderza", 0.85, 1, sam = true, { "kop", 4.2, 0.72 }, { "huk", 0.30, 0.9, 0.04, 0.22 } },
+	naj_feniks_wybuch = { "naj_feniks_wybuch", 0.45, 1, sam = true, { "swist", 3.0, 0.5, 0.5, 0.70, 0.25 } },
+	naj_feniks_herb = { "naj_feniks_herb", 0.42, 1, sam = true, { "swist", 1.0, 0.8, 0.5, 0.20 }, { "ton", 0.12, 1.5, 0, 0.30, 0.03 }, { "ton", 0.12, 1.89, 0, 0.30, 0.06 }, { "ton", 0.12, 2.24, 0, 0.36, 0.09 } },
+	naj_lew_niebo = { "naj_lew_niebo", 0.75, 1, sam = true, gasi = true, { "huk", 0.20, 0.45, 0.04, 0.40 } }, -- Supernova Lion
+	naj_lew_gwiazda = { "naj_lew_gwiazda", 0.65, 1, sam = true, wyzej = { 1, 1.125, 1.26, 1.5, 1.68, 2, 2.25 }, { "ton", 0.12, 1.9, 0, 0.12 } },
+	naj_lew_oczy = { "naj_lew_oczy", 0.80, 1, sam = true, { "ton", 0.24, 0.95, 0, 0.12 }, { "ton", 0.24, 1.0, 0, 0.16, 0.10 }, { "kop", 2.4, 0.7 } },
+	naj_lew_ryk = { "naj_lew_ryk", 1.25, 1, sam = true, { "huk", 0.55, 0.5, 0.04, 0.60 }, { "kop", 4.0, 0.6 }, { "ton", 0.24, 0.53, 0, 0.45 } },
+	naj_lew_zapada = { "zbiera", 0.70, 1.05, sam = true, { "swist", 2.4, 1.6, 0.5, 0.36 } },
+	naj_lew_punkt = { "o_pazurek", 0.60, 1, sam = true, { "ton", 0.16, 3.8, 0, 0.14 } },
+	naj_lew_supernowa = { "naj_lew_supernowa", 0.42, 1, sam = true, { "huk", 0.40, 0.4, 0.04, 1.00, 0.25 } },
+	naj_lew_grzywa = { "naj_lew_grzywa", 0.50, 1, sam = true, { "ton", 0.10, 1.5, 0, 0.12, 0.03 }, { "ton", 0.10, 2.0, 0, 0.12, 0.12 }, { "ton", 0.10, 3.0, 0, 0.20, 0.21 } },
+	naj_cien_mrok = { "naj_lew_niebo", 0.65, 1.3, sam = true, gasi = true, { "huk", 0.18, 0.5, 0.04, 0.30 } }, -- Thousand Shadows
+	naj_cien_oczy = { "o_pyk", 0.32, 1.3, sam = true, { "skok", 0.25, 2.4, 0, 0.05 } },
+	naj_cien_hop = { "naj_cien_hop", 0.70, 1, sam = true, wyzej = { 1, 1.125, 1.26, 1.335, 1.5, 1.68, 1.89, 2, 2.25 }, { "skok", 0.5, 1.2, 0, 0.10 } },
+	naj_cien_bieg = { "naj_cien_bieg", 0.85, 1, sam = true, { "krok", 0.8, 1.6, 0, 0.05 }, { "krok", 0.8, 1.9, 0.6, 0.05, 0.13 }, { "krok", 0.9, 1.7, 1.2, 0.05, 0.25 }, { "krok", 0.9, 2.0, 0, 0.05, 0.36 },
+		{ "krok", 1.0, 1.8, 0.6, 0.05, 0.46 }, { "krok", 1.0, 2.1, 1.2, 0.05, 0.55 }, { "krok", 1.1, 1.9, 0, 0.05, 0.63 } },
+	naj_cien_wskok = { "naj_cien_wskok", 0.75, 1, sam = true, wyzej = { 1.5, 1.41, 1.335, 1.26, 1.125, 1, 0.94, 0.84, 0.75 }, { "skok", 0.5, 1.1, 0, 0.06 } },
+	naj_cien_cisza = { ucina = true, { "ton", 0.05, 4.0, 0, 0.40 } },
+	naj_cien_mrug = { "o_pyk", 0.30, 1.6, sam = true, { "skok", 0.22, 2.6, 0, 0.05 } },
+	naj_cien_wybuch = { "naj_cien_wybuch", 0.48, 1, sam = true, { "skok", 0.6, 1.5, 0, 0.20, 0.25 } },
+	naj_cien_chor = { "naj_cien_chor", 0.80, 1, sam = true, { "skok", 0.7, 1.26, 0, 0.20 }, { "ton", 0.14, 1.5, 0, 0.30 }, { "ton", 0.14, 2.0, 0, 0.30, 0.03 }, { "ton", 0.14, 2.52, 0, 0.36, 0.06 } },
+}
 local function staje6() -- bęben stanął na MYTHIC
 	zagraj("kop", 5, 1.35)
 	zagraj("huk", 0.5, 1.0, 0.04, 0.5)
 	if not krotki("awans5", 1, 1.335) then nuty(0.45, 0.05, 0, { 2.67, 4, 5.34 }) end
 end
 function D.notatnik(co, klasa, i)
+	scenaOd = os.clock()
 	klasa = math.clamp(math.floor(tonumber(klasa) or 1), 1, 8)
 	local do6 = math.min(klasa, 6) -- głośności i ciężar rosną do MYTHIC; wyżej różni się już sam dźwięk
 	i = i or 0
+	if co == "staje" or (co == "barwa" and i == 0) then barwaOd = os.clock() end
 	if STALE[co] then
 		for _, x in STALE[co] do zagraj(x[1], x[2], x[3], x[4], x[5], x[6]) end
+	elseif OTWARCIA[co] or NAJ[co] then
+		local d = OTWARCIA[co] or NAJ[co]
+		if d.gasi then przycisz(0.6, "awans") elseif d.ucina then przycisz(0.04) end
+		local w, m = if d.wyzej then d.wyzej[math.clamp(i, 1, #d.wyzej)] else 1, if d.mocniej then d.mocniej[math.clamp(i, 1, #d.mocniej)] else 1
+		wpis(d, m, w, w, 0)
 	elseif co == "kartka" then -- i: która kartka; sam szelest
 		if os.clock() - tykOd < 0.06 then return end -- przyspieszone kartki nie terkoczą
 		tykOd = os.clock()
@@ -877,7 +1322,7 @@ function D.notatnik(co, klasa, i)
 			if not krotki("awans7", 1) then nuty(0.45, 0.05, 0, { 3, 4, 5.34, 6 }) end
 		end
 	elseif co == "cisza" then -- „DAA” jeszcze wybrzmiewa, a ostatnie 0,05 s przed wybuchem nie gra nic
-		przycisz(0.12, nil, DO_WYBUCHU[klasa] - 0.25)
+		przycisz(0.12, nil, (if klasa < 8 and os.clock() - barwaOd > 0.3 then 0.40 else DO_WYBUCHU[klasa] - 0.08) - 0.17)
 	elseif co == "peka" and klasa >= 7 then
 		przycisz(0.30) -- figura szóstego szczebla zdąży wybrzmieć
 		zagraj("kop", 4, 1.4)
@@ -926,6 +1371,54 @@ function D.notatnik(co, klasa, i)
 		if not krotki("korona", 0.85, if klasa == 7 then 1.19 elseif klasa == 8 then 0.84 else 1) then
 			zagraj("kop", 6, 0.85)
 			nuty(0.35, 0.05, 0, { 2, 3, 4 })
+		end
+	elseif co == "cien" then -- ABYSS BREAKER: nad kotkiem przepływa olbrzym i śpiewa; ucisza go „cisza” po kartkach
+		if not krotki("nb_cien", 0.75) then
+			zagraj("huk", 0.26, 0.42, 0.04, 2.2)
+			zagraj("ton", 0.30, 0.50, 0, 0.5, 0.30)
+			zagraj("ton", 0.30, 0.42, 0, 0.6, 1.00)
+		end
+	elseif co == "wieloryb" then -- przebija taflę: woda i długi głos (zapas: trąba mamuta prawie oktawę niżej)
+		if not krotki("nb_wieloryb", 0.85) then
+			if not krotki("plusk", 0.55, 0.85) then zagraj("woda", 0.5, 0.9, 0, 0.7) end
+			krotki("trabi", 0.40, 0.55, 0.08)
+		end
+	elseif co == "plusk" then -- cały wieloryb wraca do wody
+		if not krotki("nb_plusk", 0.95) then
+			if not krotki("plusk", 0.80, 0.62) then zagraj("woda", 0.7, 0.7, 0, 0.9) end
+			zagraj("kop", 3.2, 0.60)
+		end
+	elseif co == "platek" then -- SILENT LOTUS: czerwony płatek dotyka czarnej wody, jedna kropla w ciszy. Rusza chwilę później, bo „cisza” przychodzi 0,02 s po nim i ucięłaby jego echo
+		task.delay(0.03, function() if not krotki("nb_platek", 0.60) and not krotki("pytajnik", 0.26, 1.5) then zagraj("ton", 0.6, 3.0) end end)
+	elseif co == "pedzel" then -- miękkie pociągnięcie, 0,36 s, z każdym znakiem ciut wyżej; kończy się uderzeniem „znak”
+		if not krotki("nb_pedzel", 0.75, 0.95 + 0.05 * i) and not krotki("macha", 0.70, 0.92 + 0.05 * i) then zagraj("swist", 4, 1.7 + 0.1 * i, 0.5, 0.26) end
+	elseif co == "serce" then -- GENESIS PAW: punkt światła bije coraz mocniej
+		if not krotki("serce", 0.34 + 0.13 * i, 0.94 + 0.06 * i) then
+			zagraj("kop", 2.4 + 0.6 * i, 0.6)
+			zagraj("kop", 2.0 + 0.6 * i, 0.68, 0, nil, 0.21)
+		end
+	elseif co == "lapa" then -- cztery palce wyskakują co 0,10 s, każdy o stopień wyżej
+		if not krotki("nb_lapa", 0.85) then nuty(0.55, 0.10, 0.11, { 2, 2.52, 3, 4 }) end
+	elseif co == "ksiezyc" then -- INFINITE DREAM: wstaje księżyc-kot, senna pozytywka
+		if not krotki("nb_ksiezyc", 0.80) then
+			zagraj("ton", 0.60, 0.5, 0, nil, 0.03)
+			zagraj("swist", 3.5, 0.6, 0.2, 0.9, 0.03)
+		end
+	elseif co == "olowek" then -- FINAL CHAPTER: ołówek pisze znak pięcioma pociągnięciami, 0,36 s
+		if not krotki("nb_olowek", 0.80, 0.94 + 0.04 * i) then
+			for k = 0, 4 do zagraj("krok", 3.0, 2.4 + 0.15 * (k % 2) + 0.05 * i, 0.6 * (k % 4), 0.05, 0.072 * k) end
+		end
+	elseif co == "wstazka" then
+		if not krotki("nb_wstazka", 0.70) then zagraj("swist", 5, 1.3, 0.3, 0.9) end
+	elseif co == "zakladka" then
+		if not krotki("nb_zakladka", 0.75) then
+			zagraj("krok", 2.6, 1.1, 0, 0.1)
+			zagraj("ton", 0.50, 1.5)
+		end
+	elseif co == "rekord" then -- „BEST YET!”: licznik szczęścia dobił do nowego rekordu
+		if not krotki("nb_rekord", 0.65) then
+			zagraj("kop", 2.2, 1.6)
+			nuty(0.30, 0.06, 0, { 1.68, 2.24, 2.82, 3.36 })
 		end
 	elseif co == "ziemia" then
 		zagraj("krok", 1.3 + 0.15 * do6, 1.0 - 0.05 * math.min(i, 6), 0.6 * (i % 4), 0.12)

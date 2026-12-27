@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Podgląd pasa z boiskiem poza Studio: te same moduły co w grze, ze wszystkimi obrazkami, z tych samych kamer dla każdej strefy.
-python -B narzedzia/podglad/podglad_strefy.py <wynik.jpg> <trawa|pustynia|candy|ocean|wulkan|kosmos|lodowiec|miasto|olimp> <kamera> … [--obok trawa,candy] [--plac] [--okno] [--obroncy] [--nastroj noc|papier] [--t 1] [--radosc 0] [--roz 1600x740] [--kol 2]
+python -B narzedzia/podglad/podglad_strefy.py <wynik.jpg> <trawa|pustynia|candy|ocean|wulkan|kosmos|lodowiec|miasto|olimp|widmo|smocza> <kamera> … [--obok trawa,candy] [--plac] [--okno] [--obroncy] [--nastroj noc|papier] [--t 1] [--radosc 0] [--roz 1600x740] [--kol 2]
   kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] w układzie boiska (bramka z = −33, piłka z = 62, wejście na pas z = 88, x od −73 do 73)
   --obok: zbuduj też sąsiednie pasy (widać je z daleka), --plac: także plac startowy. --okno: w świecie stoi tylko to, co w grze stoi przy kotku (Swiat.blok); pas,
   którego nie ma w --obok, jest wtedy jak jeszcze niezbudowany. Kotek stoi w punkcie, na który patrzy kamera (bez niego: --bezkota).
@@ -30,7 +30,7 @@ KOD = '''
 local RSW = function(n) return require(wezel("RS/Crycket/" .. n)) end
 local Swiat, LD, Boisko, Postac = RSW("Swiat"), RSW("LobbyDane"), RSW("Boisko"), RSW("Postac")
 workspace.CurrentCamera.ViewportSize = { X = %(w)d, Y = %(h)d }
-local NRY = { trawa = 1, pustynia = 2, candy = 3, ocean = 4, wulkan = 5, kosmos = 6, lodowiec = 7, miasto = 8, olimp = 9 }
+local NRY = { trawa = 1, pustynia = 2, candy = 3, ocean = 4, wulkan = 5, kosmos = 6, lodowiec = 7, miasto = 8, olimp = 9, widmo = 10, smocza = 11 }
 local swiat = nowy("Folder")
 local t0 = os.clock()
 local pola = {}

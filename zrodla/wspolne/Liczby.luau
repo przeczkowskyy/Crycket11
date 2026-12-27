@@ -1,6 +1,6 @@
 --!strict
 -- Wspólny zapis dużych liczb w UI (D-252, Paweł 7.12.2026): każda duża liczba pokazywana graczowi dostaje skrót
--- z literą — K, M, B, T, a dalej Qa i Qi — zamiast długiego ciągu cyfr. Zostają najwyżej cztery cyfry (10.95K, próba z D-252).
+-- z literą — K, M, B, T, a dalej Qa, Qi i Sx — zamiast długiego ciągu cyfr. Zostają najwyżej cztery cyfry (10.95K, próba z D-252).
 -- Skrót ucina, nie zaokrągla w górę: gracz nigdy nie widzi więcej, niż ma (10 959 → 10.95K, nie 10.96K).
 --
 -- PRÓG (od jakiej wartości zaczyna się skrót) i wyjątek dla cen czekają na ludzi — pytanie 190 w sejfie
@@ -11,7 +11,7 @@
 local Liczby = {}
 
 Liczby.PROG = 10_000
-local LITERY = { "K", "M", "B", "T", "Qa", "Qi" } -- 1e3, 1e6, 1e9, 1e12, 1e15, 1e18: skróty z gier tego rodzaju
+local LITERY = { "K", "M", "B", "T", "Qa", "Qi", "Sx" } -- 1e3, 1e6, 1e9, 1e12, 1e15, 1e18, 1e21: skróty z gier tego rodzaju
 Liczby.LITERY = LITERY
 
 -- Najwyżej cztery cyfry znaczące, bez zer na końcu części ułamkowej: 10.95, 109.5, 1.095, 12, 1.5

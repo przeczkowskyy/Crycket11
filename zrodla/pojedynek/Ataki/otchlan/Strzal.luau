@@ -40,31 +40,10 @@ local PCHNIECIA = { Czas.BOJ + 0.55, Czas.BOJ + 1.52, Czas.BOJ + 2.45 }
 
 ---------------------------------------------------------------- tor piłki
 -- Droga od kopnięcia do obrony jest policzona od razu NA BOISKU (tor), więc nur, uszy i nos wieloryba są tam, gdzie trzeba, z każdego miejsca strzału.
--- init.luau chce piłkę w układzie sceny, dlatego doSceny() odwraca przełożenie z Klocki.luau (te same liczby 0,16 i 0,86).
+-- init.luau chce piłkę w układzie sceny, dlatego doSceny() odwraca przełożenie (Klocki.luau).
 local mA, mD = CFrame.identity, (PK - B0):Dot(F)
-local function przeloz(p)
-	local x = max(0, min(1, ((p - B0):Dot(F) / mD - 0.16) / 0.70))
-	return (mA * p):Lerp(p, x * x * (3 - 2 * x))
-end
-local function doSceny(q)
-	local p, bl = q, przeloz(q) - q
-	if bl.Magnitude < 1e-3 then return q end
-	local naj, np = bl.Magnitude, p
-	for _, start in { q, mA:Inverse() * q, q:Lerp(mA:Inverse() * q, 0.5) } do -- Newton w poziomie; wysokość się nie zmienia
-		p = start
-		for _ = 1, 10 do
-			local e = przeloz(p) - q
-			if e.Magnitude < naj then naj, np = e.Magnitude, p end
-			if naj < 1e-3 then return np end
-			local a, b = (przeloz(p + V3(0.01, 0, 0)) - q - e) * 100, (przeloz(p + V3(0, 0, 0.01)) - q - e) * 100
-			local w = a.X * b.Z - b.X * a.Z
-			if abs(w) < 0.05 then break end
-			local r = V3((e.X * b.Z - b.X * e.Z) / w, 0, (a.X * e.Z - e.X * a.Z) / w)
-			p -= if r.Magnitude > 12 then r.Unit * 12 else r
-		end
-	end
-	return np
-end
+local PRZ = { A = mA, B = B0, F = F, D = mD }
+local function doSceny(q) return L.doSceny(q, PRZ) end
 local tor -- tor(t): środek piłki na boisku od U1 do KON (ustawMiejsce)
 local function skoki(y, vy, g, r, cz, odb)
 	for _ = 1, 4 do
@@ -242,6 +221,7 @@ ustawMiejsce(0.5, B0 * POZIOM, F)
 function M.miejsce(G, kier) -- woła init.luau, gdy strzał dostaje miejsce na boisku
 	local fi = math.atan2(-kier:Dot(BX), -kier:Dot(BZ))
 	mA = CF(G) * CFrame.lookAlong(ZERO, kier) * CFrame.lookAlong(ZERO, F):Inverse() * CF(-U.O)
+	PRZ.A = mA
 	ustawMiejsce(math.clamp(fi + (if fi <= 0 then 0.68 else -0.68), -0.6, 0.6), (mA * B0) * POZIOM, kier)
 end
 -- 3. (obrona) wieloryb wystawia z wody tylko oczy

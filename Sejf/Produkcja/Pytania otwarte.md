@@ -8,9 +8,8 @@ tags: [produkcja]
 
 ### 1. Jak ma się nazywać gra przed publikacją?
 - „Crycket 11” przypomina Inazuma Eleven.
-- (Na razie zostaje robocza nazwa.)
-
-**Odpowiedź:**
+- 26.12.2026 Paweł podał dwie: „Score Anime Goals For Animals” i „Crycket Eleven: Score Anime Goals For Animals” ([[Polecenie Pawła – film promocyjny i nazwa gry 26.12.2026]]). Zapytany o wybór: A „Score Anime Goals For Animals” (poleca agent), B „Anime Goals For Animals”, C „Crycket Eleven: Score Anime Goals For Animals”.
+**Odpowiedź:** A, „Score Anime Goals For Animals” (Paweł, 27.12.2026, C-20 w [[Rejestr decyzji]]).
 
 ### 2. Czy strefy mają być wspólne, z innymi graczami na boisku?
 - Prywatna: szybka, bez przeszkadzania sobie.
@@ -20,16 +19,16 @@ tags: [produkcja]
 **Odpowiedź:**
 
 ### 3. Co ma robić siła po pokonaniu ostatniego bramkarza?
-- Paweł zamówił 26.12.2026 trzy nowe krainy, więc po candy jest już co robić. Pytanie dotyczy teraz końca Cosmic Arena.
+- Od 26.12.2026 jest jedenaście krain. Pytanie dotyczy teraz końca Dragon Shrine.
 - Odrodzenie: siła od zera, ale stały mnożnik.
 - Kolejne krainy.
-- (Na razie nic; w symulacji dochodzi się tam po ok. 23 godzinach.)
+- (Na razie nic; w symulacji ostatni bramkarz pada po ok. 109 godzinach gry.)
 
 **Odpowiedź:**
 
 ### 4. Epicki skill: fioletowy czy różowy?
 - W nagraniu padł przykład z różowym.
-- W grze jest fioletowy, tak samo jak orb w kapsule.
+- W grze jest fioletowy, tak samo jak orb w kapsule. Różowe są dziś MYTHIC i PRIMAL ([[Rzadkości]]).
 - (Na razie fioletowy.)
 
 **Odpowiedź:**
@@ -37,12 +36,26 @@ tags: [produkcja]
 ### 5. Czy lepszy zwierzak ma sam wchodzić do pełnej zagrody?
 - Sam: wygodniej, najsłabszy wraca do plecaka.
 - Ręcznie: gracz wybiera, kogo pokazuje innym.
-- (Na razie ręcznie: podpowiedź każe nacisnąć BEST PETS.)
+- (Na razie ręcznie: podpowiedź każe nacisnąć EQUIP BEST, a na plecaku świeci liczba lepszych zwierzaków.)
 
 **Odpowiedź:**
 
 ### 6. Czy trafianie prób w treningu ma tak przyspieszać grę?
 - Candy Stadium pada w symulacji po 2,6 godziny bez klikania, a po 1,9 godziny, gdy trafia się zawsze.
 - (Na razie zostaje.)
+
+**Odpowiedź:**
+
+### 7. Czy komplet zwierzaków z krainy w PET INDEX ma dawać nagrodę?
+- A: mały stały bonus za każdy komplet, na przykład +5% monet (poleca agent: powód, żeby wracać do starszych krain).
+- B: jednorazowa nagroda w monetach.
+- C: nic, sama satysfakcja.
+- (Na razie C.)
+
+**Odpowiedź:**
+
+### 8. Czy szanse sekretnych zwierzaków są dobre?
+- Dziś razem raz na ok. 4300 goli, a gracz strzela ok. 4600 goli w 100 godzin.
+- (Na razie tak zostaje.)
 
 **Odpowiedź:**

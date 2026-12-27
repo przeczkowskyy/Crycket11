@@ -15,6 +15,10 @@ workspace.CurrentCamera.ViewportSize = { X = %(szer)d, Y = %(wys)d }
 local swiat, tlo = nowy("Folder"), nowy("Folder")
 require({ _mod = "Swiat" }).kotwicz(require({ _mod = "Katalog" }).wg.STREFY["%(strefa)s"].nr) -- tak jak gra przed strzałem: pas gracza staje w miejscu pojedynku
 local b = Boisko.nowe(tlo, "%(strefa)s")
+do -- w grze niebo jedzie za graczem (Swiat.ustaw), tu trzeba je postawić nad tym pasem
+	local nr = require({ _mod = "Katalog" }).wg.STREFY["%(strefa)s"].nr
+	require({ _mod = "Swiat" }).niebo(require({ _mod = "LobbyDane" }).Z[nr])
+end
 b:oddaj(true)
 local G = Dane.CF * Vector3.new(%(x)s, 0, %(z)s)
 b:nastroj("%(nastroj)s", G, (Dane.CF * Dane.BRAMKA).Position)

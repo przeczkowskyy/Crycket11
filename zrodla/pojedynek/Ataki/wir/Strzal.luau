@@ -62,25 +62,10 @@ local function ustawMiejsce(gra)
 	local n = V3(-f.Z, 0, f.X)
 	STRONA = if (BZ * cos(psi) + BX * sin(psi)):Dot(n) >= 0 then 1 else -1
 	bokK = n * STRONA
-	-- przeliczenie na układ sceny: szukam punktu, który L.P przenosi dokładnie tam (Newton w poziomie)
-	local q = B0
+	-- przeliczenie na układ sceny: punkty, które L.P przenosi dokładnie tam
 	local ile = floor((KON - U1) / KROKT + 0.5)
 	for i = 0, ile do
-		local cel = naBoisku(U1 + i * KROKT)
-		q = V3(q.X, cel.Y, q.Z)
-		for _ = 1, 6 do
-			local p = L.P(q)
-			local ex, ez = cel.X - p.X, cel.Z - p.Z
-			if abs(ex) + abs(ez) < 1e-3 then break end
-			local a, b = (L.P(q + V3(0.05, 0, 0)) - p) / 0.05, (L.P(q + V3(0, 0, 0.05)) - p) / 0.05
-			local w = a.X * b.Z - b.X * a.Z
-			if abs(w) < 1e-3 then break end
-			local dx, dz = (ex * b.Z - b.X * ez) / w, (a.X * ez - ex * a.Z) / w
-			local m = sqrt(dx * dx + dz * dz)
-			local k = if m > 1.5 then 1.5 / m else 1
-			q += V3(dx * k, 0, dz * k)
-		end
-		TOR[i] = q
+		TOR[i] = L.doSceny(naBoisku(U1 + i * KROKT))
 	end
 	TOR[0], TOR[ile] = B0, PK
 	L.przeloz(nil)

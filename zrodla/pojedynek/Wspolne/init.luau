@@ -68,8 +68,12 @@ local function razem(lista)
 	if blad then error(blad, 0) end
 end
 
-function Atak.nowy(rodzic, bezCzesci) -- bezCzesci: strzał albo obrona, które się nie zbudowały, mogą zostać puste
-	local s = setmetatable({}, Atak)
+-- Ten sam obiekt pod rządami modułu z tej pary: wspólne części, własne pozy i klucze.
+local function przejmij(modul, x) return setmetatable(table.clone(x), modul) end
+-- bezCzesci: strzał albo obrona, które się nie zbudowały, mogą zostać puste. wzor: gotowy skill tej samej pary z drugim wynikiem (Skladanka.drugi); bierzemy od niego
+-- kotki, bramkę, piłkę, cienie i plansze, a własne są tylko efekty strzału i obrony oraz napis wyniku. Grać może naraz tylko jeden z nich (`zamiast`)
+function Atak.nowy(rodzic, bezCzesci, wzor)
+	local s = setmetatable({ wzor = wzor }, Atak)
 	local dom = Instance.new("Folder")
 	dom.Name = "Pojedynek"
 	dom:SetAttribute("Wygenerowane", true)
@@ -78,32 +82,43 @@ function Atak.nowy(rodzic, bezCzesci) -- bezCzesci: strzał albo obrona, które 
 	o.Name, o.Anchored, o.CanCollide, o.CanQuery, o.Transparency, o.Size = "Kotwica", true, false, false, 1, V3(1, 1, 1)
 	o.CFrame, o.Parent = CFrame.identity, dom
 	local pm
-	razem({
-		function()
-			s.kot = Kot.nowy(dom, Kot.SKALA)
-			s.kot:ustaw_miejsce(U.O, U.F, U.R)
-		end,
-		function()
-			s.bramkarz = Bramkarz.nowy(dom, Kot.SKALA)
-			s.bramkarz:ustaw_miejsce(U.STOI)
-		end,
-		function()
-			s.bramka = Bramka.nowa(dom, U.BRAMA)
-		end,
-		function() pm = S.pilka() end,
-	})
-	pm.Name, pm.Transparency, pm.Parent = "Pilka", 1, dom
-	s.pilka = { m = pm, b = pm.Size }
-	s.bloom = Lighting:FindFirstChild("BloomSzkicu") or Instance.new("BloomEffect")
-	s.bloom.Name, s.bloom.Enabled, s.bloom.Parent = "BloomSzkicu", false, Lighting -- włącza go gra, gdy zaczyna się scena
+	if wzor then
+		s.kot, s.bramkarz = przejmij(Kot, wzor.kot), przejmij(Bramkarz, wzor.bramkarz)
+		s.kot:ustaw_miejsce(U.O, U.F, U.R)
+		s.bramkarz:ustaw_miejsce(U.STOI)
+		s.bramka, s.pilka, s.bloom, s.cienie = wzor.bramka, wzor.pilka, wzor.bloom, wzor.cienie
+	else
+		razem({
+			function()
+				s.kot = Kot.nowy(dom, Kot.SKALA)
+				s.kot:ustaw_miejsce(U.O, U.F, U.R)
+			end,
+			function()
+				s.bramkarz = Bramkarz.nowy(dom, Kot.SKALA)
+				s.bramkarz:ustaw_miejsce(U.STOI)
+			end,
+			function()
+				s.bramka = Bramka.nowa(dom, U.BRAMA)
+			end,
+			function() pm = S.pilka() end,
+		})
+		pm.Name, pm.Transparency, pm.Parent = "Pilka", 1, dom
+		s.pilka = { m = pm, b = pm.Size }
+		s.bloom = Lighting:FindFirstChild("BloomSzkicu") or Instance.new("BloomEffect")
+		s.bloom.Name, s.bloom.Enabled, s.bloom.Parent = "BloomSzkicu", false, Lighting -- włącza go gra, gdy zaczyna się scena
+	end
 	local sc = { kot = s.kot, bramkarz = s.bramkarz, bramka = s.bramka, pilka = s.pilka, kotwica = o }
-	local czesci = { function() s.starcie = Starcie.nowe(dom, s.kot, s.bramkarz, U.KAM) end }
+	local czesci = { function() s.starcie = if wzor then Starcie.drugie(wzor.starcie, Kot) else Starcie.nowe(dom, s.kot, s.bramkarz, U.KAM) end }
 	for nazwa, modul in { strzal = Strzal, obrona = Obrona } do
 		local f = Instance.new("Folder")
 		f.Name, f.Parent = nazwa, dom
 		table.insert(czesci, function() s[nazwa] = if bezCzesci then probuj(nazwa .. ".nowy", modul.nowy, f, sc) else modul.nowy(f, sc) end)
 	end
 	razem(czesci)
+	if wzor then
+		dom.Parent = rodzic
+		return s
+	end
 	s.cienie = {} -- miękkie cienie na trawie: strzelec, bramkarz, piłka
 	for i = 1, 3 do
 		local c = Instance.new("Part")
@@ -123,7 +138,10 @@ end
 
 -- SKILL NA BOISKU: strzelec stoi tam, gdzie gracz (G, środek między stopami), bramka i obrona zostają na swoim miejscu.
 -- m: { G, pilka = środek piłki w tej chwili, kot, bramkarz = pozy z boiska (Klocki.pozy), z których postacie płynnie przechodzą }
+local OBROT = Strzal.obrot
 function Atak:naBoisku(m)
+	self.zmiana, Strzal.obrot = nil, OBROT -- ślad po dogrywce z poprzedniego strzału
+	Kot.SCENA = nil -- miejsce triumfu z poprzedniego gola (lotos, sen, final): strzał poda nowe, a do tej chwili kotek stoi tam, skąd kopnął
 	local G = m.G * V3(1, 0, 1)
 	local bok = U.B0 - U.O
 	local A
@@ -139,6 +157,7 @@ function Atak:naBoisku(m)
 	self.gra.pilka = if m.pilka then A:Inverse() * m.pilka - U.B0 else ZERO
 end
 local PRZEJSCIE = 0.38 -- tyle trwa przejście z pozy na boisku do pozy skilla
+local ZMIANA = 0.45 -- tyle sceny trwa przejście z pierwszego wyniku do drugiego (`zamiast`)
 
 function Atak:ustaw(t, kamera)
 	t = t % D
@@ -179,6 +198,15 @@ function Atak:ustaw(t, kamera)
 	end
 	self.pilka.m.Transparency = 0
 	self.pilka.m.Size, self.pilka.m.CFrame = self.pilka.b * (2 * U.RP), L.W(CF(r.p) * (Strzal.obrot(t) or CFrame.identity))
+	local z = self.zmiana
+	if z and t < z.t + ZMIANA then -- dogrywka: kotki płynnie przechodzą z pierwszego wyniku do drugiego
+		local x = gladko(0, ZMIANA, t - z.t)
+		L.przenikaj(self.kot, z.kot, x)
+		L.przenikaj(self.bramkarz, z.bramkarz, x)
+		local cf = self.pilka.m.CFrame -- w krótkim pojedynku oba wyniki kopią o włos inaczej: różnica z chwili zamiany znika stopniowo
+		z.o, z.k = z.o or z.pilka.Position - cf.Position, z.k or z.pilka.Rotation * cf.Rotation:Inverse()
+		self.pilka.m.CFrame = CF(cf.Position + z.o * (1 - x)) * z.k:Lerp(CFrame.identity, x) * cf.Rotation
+	end
 	self.poz = self.pilka.m.Position -- gdzie naprawdę jest piłka
 	for i, k in { self.kot, self.bramkarz, self.pilka } do -- cienie: im wyżej, tym mniejszy
 		local c, q = self.cienie[i], self.poz
@@ -276,7 +304,9 @@ function Atak:ujecie(t)
 	end
 	if Strzal.ujecie then cf = Strzal.ujecie(t, cf, cf * odPilki(self, cf, t), U.TG * 1.78 * X) end -- (opcjonalnie) strzał może odsunąć albo unieść kamerę na swoją chwilę
 	local x, y = drgania(t)
-	return cf * CF(x, y, 0) * CFrame.Angles(0, 0, 0.012 * x)
+	cf = cf * CF(x, y, 0) * CFrame.Angles(0, 0, 0.012 * x)
+	local z = self.zmiana
+	return if z and t < z.t + ZMIANA then self.wzor:ujecie(t):Lerp(cf, gladko(0, ZMIANA, t - z.t)) else cf
 end
 
 -- Setki części dołożone do świata albo usunięte naraz zatrzymują grę na ułamek sekundy. Dlatego skill wchodzi do świata po kawałku jeszcze
@@ -299,9 +329,9 @@ function Atak:wejdzPoKawalku(rodzic)
 		if i % 24 == 0 then task.wait() end
 	end
 end
-function Atak:schowajSie()
+function Atak:schowajSie(tylko) -- tylko: jeden folder zamiast całości
 	self.pod = self.pod or {}
-	for _, x in self.dom:GetDescendants() do
+	for _, x in (tylko or self.dom):GetDescendants() do
 		if x:IsA("BasePart") then
 			if x.Transparency < 1 and x.Position.Y > -300 then
 				self.pod[x] = x.CFrame
@@ -317,6 +347,26 @@ end
 function Atak:wyjdzNaBoisko() -- części, których skill sam nie przestawia (bramka), wracają na miejsce
 	for x, cf in self.pod or {} do x.CFrame = cf end
 	self.pod = nil
+end
+
+-- W środku sceny gra dalej drugi wynik tej samej pary: znikają efekty pierwszego (kotki, bramka, piłka i plansze są wspólne). Zaraz potem trzeba zawołać `ustaw`; t: chwila sceny.
+function Atak:zamiast(t)
+	local w = self.wzor
+	self.zmiana = { t = t, kot = L.pozy(self.kot), bramkarz = L.pozy(self.bramkarz), pilka = self.pilka.m.CFrame }
+	local stary, nowy = w.strzal and w.strzal.obrot, OBROT
+	if stary and nowy then -- piłka (i to, co kręci się razem z nią) też nie przeskakuje; strzały biorą obrót z M.obrot
+		function Strzal.obrot(u)
+			local b = nowy(u)
+			if u >= t + ZMIANA then return b end
+			local a = stary(u)
+			return if a and b then a:Lerp(b, gladko(0, ZMIANA, u - t)) else b
+		end
+	end
+	for _, n in { "strzal", "obrona", "Kotwica" } do
+		local x = w.dom:FindFirstChild(n)
+		if x then w:schowajSie(x) end
+	end
+	self:wyjdzNaBoisko()
 end
 
 function Atak:usun()

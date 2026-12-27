@@ -42,6 +42,14 @@ Pierwsza godzina gry nie zmieniła liczb.
 
 **Dziewięć krain (26.12.2026, 30 gier po 110 h, trudność obrońców zmierzona):** Aurora Glacier 35 h, Neon City 52 h, Sky Olympus 72 h; pierwsze sześć krain bez zmian. Do końca dochodzą wszyscy, najszybsi po ok. 59 h, najwolniejsi po ok. 85 h. Nowa rzecz do kupienia trafia się tam co 3–5 h.
 
+**Jedenaście krain (26.12.2026, 24 gry po 160 h):** mediana pierwszego gola
+
+| Aurora Glacier | Neon City | Sky Olympus | Haunted Hollow | Dragon Shrine |
+|---|---|---|---|---|
+| 34 h | 51 h | 71 h | 90 h | 109 h |
+
+Pierwsze sześć krain bez zmian. Do końca dochodzą wszyscy: najszybsi po ok. 83 h, najwolniejsi po ok. 130 h.
+
 **Zakupy za Robux (24 gry po 30 h, wszystko kupione na starcie):**
 
 | Zakup | Pustynia | Candy | Coral Cove | Volcano Forge | Cosmic Arena |
@@ -66,16 +74,16 @@ Szybszy kotek ładuje szczęście więcej niż proporcjonalnie (`K.PED`). Ile se
 
 Na candy bez butów obrońcy prawie nigdy nie dają dobiec do pełna.
 
-Od trzynastej pary butów szybkość rośnie już tylko po trochu (osiemnasta para +110%, ostatnia, dwudziesta czwarta, +116%, czyli 36,7 studa na sekundę), za to mocniej rośnie siła. Szybszy kotek byłby na boisku nie do opanowania.
+Od trzynastej pary butów szybkość rośnie już tylko po trochu (osiemnasta para +110%, od dwudziestej czwartej do ostatniej, dwudziestej ósmej, +116%, czyli 36,7 studa na sekundę), za to mocniej rośnie siła. Szybszy kotek byłby na boisku nie do opanowania.
 
 ## Limity liczb
-Monety mają sufit 1e20, siła 1e18, a skróty idą do Qi: K, M, B, T, Qa, Qi. Siły bramkarzy i strzałów są poniżej 1e15, więc porównanie przy golu jest dokładne.
+Monety mają sufit 1e22 (10Sx), siła 1e18, a skróty idą do Sx: K, M, B, T, Qa, Qi, Sx. Na ekranie liczba ma najwyżej 7 znaków.
 
 ## Miejsca w zagrodzie
 Od 5 do 20, po jednym za monety. Miejsca 17–20 kosztują 25B, 180B, 8T i 30T. Szóste wypada ok. 6. minuty, dziesiąte ok. 15. minuty, piętnaste ok. 2 h, dwudzieste ok. 19 h.
 
 ## Słabe miejsca
-- **Po ok. 80 godzinach** wszystko jest kupione i zostają zwierzaki MYTHIC i wyżej oraz sekretne strzały → [[Pytania otwarte]] 3.
+- **Po ok. 120 godzinach** wszystko jest kupione i zostają zwierzaki MYTHIC i wyżej oraz sekretne strzały → [[Pytania otwarte]] 3.
 - **Między 6. a 9. godziną** nowa rzecz do kupienia trafia się co ok. 30 minut. To najwolniejsze miejsce gry.
 - **Trening leci sam,** więc zostawiona gra nabija siłę.
 - Między trawą a pustynią ceny skaczą ok. 25 razy, bo tak skacze dochód.

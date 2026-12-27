@@ -1,10 +1,11 @@
 --!native
 --!optimize 2
 -- STRZAŁ „MOONFALL HOWL”: zza horyzontu wschodzi ogromny księżyc z klocków, kotek wyje do niego, a księżyc zaczyna drżeć i odrywa się od nieba.
--- Leci za płonącą piłką coraz niżej, na murawie rośnie jego cień. Siłowanie: opiera się o piłkę całym ciężarem, przy każdym pchnięciu pęka i unosi się murawa.
--- Gol: zamach i cios w piłkę, księżyc wybija się wysoko nad bramkę, chwila ciszy (zostaje tylko rosnący cień) i spada za bramkę razem z napisem GOAL!: płyty murawy stają na sztorc,
--- wali się fala pyłu i skał. Obrona: odbity księżyc kurczy się, odskakuje po trawie jak piłeczka i zawstydzony wraca na niebo.
--- Rzeźby: modele/skille/ksiezyc.py, kostki: Mix.luau. Umowa: KONTRAKT.md. Z obrony strzał bierze tylko U.PK.
+-- Spada na bramkę OD TYŁU: wisi ogromny za obroną jak tło (nic nie zasłania) i ściąga do siebie płonącą piłkę. Przy każdym pchnięciu siada niżej,
+-- wypuszcza krąg blasku i porywa z ziemi kamienie, a murawa pęka. Gol: podrywa się wysoko nad bramkę, chwila ciszy (zostaje tylko rosnący cień)
+-- i spada za bramkę razem z napisem GOAL!: płyty murawy stają na sztorc, wali się fala pyłu i skał. Obrona: odbity kurczy się, przelatuje nad bokiem obrony,
+-- odskakuje po trawie jak piłeczka i zawstydzony wraca na niebo.
+-- Rzeźby: modele/skille/ksiezyc.py, kostki: Mix.luau. Umowa: KONTRAKT.md. Z obrony strzał bierze tylko U.PK i `odjazd` (StylObrony).
 -- Księżyc, płyty, skały i pył liczą się od razu NA BOISKU (naBoisku), bo są większe niż droga strzału; miejsce na niebie zależy od gracza (M.miejsce).
 local L = require(script.Parent.Klocki)
 local Czas = require(script.Parent.Czas)
@@ -12,10 +13,11 @@ local U = require(script.Parent.Uklad)
 local Mix = require(script.Parent.Mix)
 local DaneK = require(script.Parent.DaneKsiezyca)
 local DaneS = require(script.Parent.DaneGruzu)
+local ODJAZD = require(script.Parent.StylObrony).odjazd or 0.6 -- 1: obrona jest wysoka, 0: niska
 local gladko, udzial, wyjscie, sprezyscie, mix, los, klucze = L.gladko, L.udzial, L.wyjscie, L.sprezyscie, L.mix, L.los, L.klucze
 local V3, CF, KAT, RGB = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB
 local sin, cos, max, min, exp, pi, sqrt, rad, abs = math.sin, math.cos, math.max, math.min, math.exp, math.pi, math.sqrt, math.rad, math.abs
-local Y, ZERO, POZIOM, BIEL = Vector3.yAxis, Vector3.zero, V3(1, 0, 1), Color3.new(1, 1, 1)
+local Y, ZERO, POZIOM = Vector3.yAxis, Vector3.zero, V3(1, 0, 1)
 local TAU = 2 * pi
 -- 1 krem, 2 złoto, 3 pomarańcz, 4 ogień, 5 jasny błękit, 6 błękit, 7 lila, 8 ciemna lila
 local TONY = { RGB(255, 240, 200), RGB(255, 204, 74), RGB(255, 146, 34), RGB(236, 84, 26), RGB(176, 206, 255), RGB(104, 140, 250), RGB(176, 146, 240), RGB(104, 84, 170) }
@@ -27,7 +29,11 @@ local TE = if GOL then Czas.U2 else 99
 local WSCHOD, WYCIE, DRZY, ZRYW = 0.50, 1.95, 2.14, 2.88 -- księżyc wschodzi, kotek wyje, księżyc drży, odrywa się od nieba
 local SZCZYT, SPADA, UPADEK = TE + 0.02, TE + 0.10, TE + 0.36 -- (gol) najwyżej, rusza w dół, uderza w ziemię (razem z napisem)
 local ODLOT = 13.95 -- (gol) księżyc wraca na niebo
-local RB, RL = 7.4, 11.6 -- promień przy bramce i po upadku
+local SPADL = 0.96 -- (obrona) tyle po odbiciu pierwszy raz uderza w trawę
+-- tak daleko za linią bramki wisi: przed nim mieści się każda obrona (z posągiem Lucky Fortress za płotem) i bramy następnej krainy (21 za bramką).
+-- Zmierzone we wszystkich krainach: bliżej wchodziłby w te bramy, dalej w trybuny następnego boiska.
+local GLAB = 60
+local RB, RL = 28, 14.5 -- promień za obroną i po upadku
 local RP, B0, T, F, R, PK, HIT, BRAMA = U.RP, U.B0, U.T, U.F, U.R, U.PK, U.HIT, U.BRAMA
 local BZ, BX = BRAMA.ZVector, BRAMA.XVector
 local OS = CFrame.lookAlong(ZERO, F)
@@ -85,12 +91,13 @@ function M.pilka(t)
 	return C + Y * skoki(0, 4.0, 26, 0, t - NIES1, 0.40)
 end
 local OBR = if GOL
-	then { { 0, 0 }, { WYCIE, 0 }, { U1, 1.2 }, { KON, 13 }, { PEK, 13.8 }, { PCHA, 14.5 }, { TE, 22 }, { TE + 0.25, 24 }, { TE + 1.4, 23 }, { TE + 2.3, 7 * pi }, { NIES0, 7 * pi }, { NIES1 + 0.1, 4 * pi }, { D, 4 * pi } }
-	else { { 0, 0 }, { WYCIE, 0 }, { U1, 1.2 }, { KON, 10 }, { PEK, 10.8 }, { PCHA, 11.2 }, { Czas.LAP, 15 }, { Czas.RZUT, 15 }, { WRACA, 22.5 }, { 15.7, 8 * pi }, { D, 8 * pi } }
+	then { { 0, 0 }, { WYCIE, 0 }, { U1, 1.2 }, { KON, 13 }, { PEK, 13.8 }, { 10.8, 14.2 }, { PCHA, 14.5 }, { TE, 22 }, { TE + 0.25, 24 }, { TE + 1.4, 23 }, { TE + 2.3, 7 * pi }, { NIES0, 7 * pi }, { NIES1 + 0.1, 4 * pi }, { D, 4 * pi } }
+	else { { 0, 0 }, { WYCIE, 0 }, { U1, 1.2 }, { KON, 13 }, { PEK, 13.8 }, { 10.8, 14.2 }, { PCHA, 14.5 }, { Czas.LAP, 17.5 }, { Czas.RZUT, 17.5 }, { WRACA, 22.5 }, { 15.7, 8 * pi }, { D, 8 * pi } }
+-- do Czas.BOJ obie wersje są takie same: wynik może się zmienić w trakcie siłowania („TAP TAP TAP!!!”)
 function M.obrot(t) return CFrame.fromAxisAngle(R, -klucze(OBR, t, 2)) * KAT(0.35, 0.5, 0.2) end
 M.WSTRZASY = { { WYCIE, 0.10 }, { WYCIE + 0.26, 0.08 }, { ZRYW, 0.26 }, { U1, 0.10 }, { KON, 0.60 } }
 for _, s in PCHNIECIA do table.insert(M.WSTRZASY, { s, 0.13 }) end
-for _, w in if GOL then { { PCHA, 0.40 }, { TE + 0.03, 0.14 }, { UPADEK, 0.95 }, { UPADEK + 0.16, 0.50 } } else { { PCHA, 0.24 }, { PCHA + 0.62, 0.20 } } do table.insert(M.WSTRZASY, w) end
+for _, w in if GOL then { { PCHA, 0.40 }, { TE + 0.03, 0.14 }, { UPADEK, 0.95 }, { UPADEK + 0.16, 0.50 } } else { { PCHA, 0.24 }, { PCHA + SPADL, 0.16 } } do table.insert(M.WSTRZASY, w) end
 
 ---------------------------------------------------------------- miejsce na boisku i kamera
 local GR, KI, DR = U.O * POZIOM, F, 24 -- gracz, kierunek strzału, droga do obrony
@@ -109,15 +116,15 @@ function M.ujecie(t, cf, pil, pol)
 	local bok = gladko(ZRYW - 0.10, U1 + 0.08, t) * (1 - gladko(3.62, 4.10, t)) -- przy kopnięciu kamera odjeżdża w lewo: piłka nie chowa się za kotkiem
 	local b = gladko(U1 + 0.15, U1 + 0.8, t) * (1 - gladko(4.45, KON + 0.25, t)) -- lot: niżej i dalej, nad piłką mieści się księżyc
 	local c = if GOL then gladko(PCHA - 0.1, UPADEK - 0.05, t) * (1 - gladko(14.0, 15.2, t)) else gladko(PCHA + 0.1, PCHA + 0.8, t) * (1 - gladko(13.6, 14.8, t)) * 0.6
-	local d = gladko(KON - 0.2, KON + 0.5, t) * (1 - gladko(PEK - 0.2, PEK + 0.3, t))
+	local d = gladko(KON - 0.2, KON + 0.5, t) * (1 - gladko(PEK - 0.4, PEK + 0.45, t))
 	if max(a, b, c, d, bok) < 1e-3 then return cf end
-	local p, look, prawo = cf.Position, cf.LookVector, cf.RightVector
+	local p, look = cf.Position, cf.LookVector
 	local tyl = -(look * POZIOM).Unit
 	local cel = p + look * 20
 	p += tyl * (5.5 * b + 7.5 * c) - Y * (3.6 * b) + Y * (0.4 * c)
-	cel += Y * (2.6 * b + 4.4 * c + 0.9 * d)
-	if d > 0 then -- siłowanie nigdy z bliska: księżyc musi się zmieścić
-		local za = max(0, 21 - ((PK - p) * POZIOM).Magnitude) * d
+	cel += Y * (2.6 * b + 4.4 * c + (0.9 + 0.9 * ODJAZD) * d)
+	if d > 0 then -- siłowanie nigdy z bliska: księżyc wygląda zza każdej obrony, także wysokiej
+		local za = max(0, 21 + 4.5 * ODJAZD - ((PK - p) * POZIOM).Magnitude) * d
 		p, cel = p + tyl * za, cel + tyl * za
 	end
 	if a > 0 then
@@ -150,10 +157,15 @@ function M.ujecie(t, cf, pil, pol)
 end
 
 ---------------------------------------------------------------- gdzie jest księżyc: środek na boisku, promień, obrót wokół pionu, czy widać pęknięcia
-local LAND = BRAMA * V3(0, 0, -13.5) * POZIOM
+local LAND = BRAMA * V3(0, 0, -25) * POZIOM -- za każdą obroną
 local function ekran() -- w prawo i w głąb ekranu przy bramce
 	local fw = ((PK - L.gdzieKamera()) * POZIOM).Unit
 	return fw:Cross(Y), fw
+end
+local function siada(t) -- 0–1: jak nisko już zszedł w siłowaniu
+	local x = 0
+	for _, s in PCHNIECIA do x += gladko(s - 0.12, s + 0.10, t) / 3 end
+	return x
 end
 local function gdzie(t)
 	local daleko = DR + 24
@@ -167,41 +179,27 @@ local function gdzie(t)
 		return niebo + Y * y + NI * (0.022 * RS * dr * sin(61 * t)) + Y * (0.018 * RS * dr * sin(47 * t + 1)), RS
 	end
 	local prawo, fw = ekran()
-	local p = L.P(if t < KON then lot(t) else M.pilka(min(t, PCHA)))
-	local u = (Y * 0.70 - prawo * 0.74 - fw * 0.06).Unit -- przy bramce opiera się o piłkę z góry i z lewej strony ekranu
-	local styk = p + u * (RB + RP * 0.9)
-	if t < KON then
-		local w = gladko(U1 - 0.1, 4.42, t)
-		local r = mix(RS, RB, w)
-		local nad = p + Y * (RB + RP + 2.2) + KI * 5 - prawo * 3.6 -- leci nad piłką, trochę w lewo, bo z prawej stoi plansza bramkarza
-		local q = gladko(4.15, KON, t)
-		local start = niebo - Y * (0.12 * RS)
-		local c = start:Lerp(nad:Lerp(styk, q ^ 1.5), w)
-		-- z daleka kamera skręca za piłką: księżyc nie wychodzi wtedy za lewy brzeg
+	if t <= PCHA then -- zawsze ZA obroną: w głębi za piłką, trochę w lewo, bo z prawej stoi plansza bramkarza
 		local kam = L.gdzieKamera()
-		local os = ((p - kam) * POZIOM).Unit
-		local bok, gl = os:Cross(Y), (c - kam):Dot(os)
-		local za = -(c - kam):Dot(bok) - 0.10 * gl
-		za = 0.5 * (za + sqrt(za * za + 4)) * gladko(U1 + 0.05, U1 + 0.32, t) * (1 - gladko(4.3, 4.8, t))
-		return c + bok * za, r
+		local os = ((L.P(if t < KON then lot(t) else PK) - kam) * POZIOM).Unit
+		local gl = max(20, ((BRAMA.Position - kam) * POZIOM):Dot(os)) + GLAB
+		local w = gladko(U1, 4.05, t)
+		local zr, si = zryw(t), siada(t)
+		local e = max(0, t - KON)
+		local wys = mix(0.14, 0.28, gladko(3.8, 4.55, t)) -- wysokość na ekranie (tangens kąta nad poziomem); w locie niżej, bo kamera patrzy wtedy pod piłkę
+		wys += 0.030 * exp(-5 * e) * sin(11 * e) + 0.022 * zr - 0.10 * si + 0.006 * sin(2.6 * t) * gladko(0.3, 0.8, e)
+		local c = kam * POZIOM + os * gl + os:Cross(Y) * (gl * (-0.035)) + Y * (kam.Y + wys * gl)
+		c += prawo * (0.14 * zr * sin(37 * t)) + Y * (0.11 * zr * sin(43 * t))
+		if GOL then c += Y * (10 * gladko(PEK + 0.02, PCHA - 0.10, t)) end -- podrywa się do upadku
+		return (niebo - Y * (0.12 * RS)):Lerp(c, w), mix(RS, RB, w)
 	end
-	local e = t - KON
-	if t <= PCHA then
-		local zr = zryw(t)
-		local odb = 1.3 * exp(-6 * e) * abs(sin(9 * e)) + 0.55 * (1 - zr) * gladko(0.3, 0.8, e) * (0.5 + 0.5 * sin(2.6 * t)) -- odskakuje i znowu napiera
-		local c = styk + u * odb + prawo * (0.05 * sin(37 * t)) + Y * (0.04 * sin(43 * t))
-		if GOL then -- zamach: odchyla się w górę i spada całym ciężarem na piłkę
-			local z = gladko(PEK + 0.02, PCHA - 0.14, t) * (1 - udzial(PCHA - 0.13, PCHA, t) ^ 2)
-			c += u * (5.2 * z) + Y * (1.5 * z)
-		end
-		return c, RB
-	end
-	e = t - PCHA
+	local e = t - PCHA
+	local styk = gdzie(PCHA)
 	if GOL then
-		local land = LAND + prawo * 2.0 + Y * (RL * 0.74)
+		local land = LAND + prawo * 1.0 + Y * (RL * 0.70)
 		if t < UPADEK then
 			local x = udzial(PCHA, SZCZYT, t)
-			local gora = land + Y * 30
+			local gora = land + Y * 36
 			local q = V3(mix(styk.X, gora.X, x), mix(styk.Y, gora.Y, 1 - (1 - x) ^ 1.7), mix(styk.Z, gora.Z, x)) -- wybija się wysoko nad bramkę …
 			return q:Lerp(land, udzial(SPADA, UPADEK, t) ^ 2.4), mix(RB, RL, x) -- … i spada
 		end
@@ -209,12 +207,17 @@ local function gdzie(t)
 		local lift = udzial(ODLOT, 15.3, t)
 		return land - Y * (1.5 * wyjscie(udzial(0, 0.16, q), 2) + 0.35 * exp(-5 * q) * sin(30 * q)) + Y * (34 * lift ^ 2.2), RL * (1 - 0.75 * gladko(0.2, 1, lift))
 	end
-	-- odbity: kurczy się, odskakuje po trawie w lewo i na końcu wraca na niebo
-	local r = mix(RB, 1.6, wyjscie(udzial(0, 0.85, e), 2)) * (1 - 0.3 * gladko(2.6, 3.4, e))
-	local g = p - prawo * (3.4 + 5.6 * wyjscie(udzial(0, 1.5, e), 2)) - fw * (1.5 * gladko(0, 1.2, e))
-	local y = skoki(styk.Y - RB, 9.5, 24, 0, e, 0.62)
-	local lift = udzial(1.85, 3.5, e)
-	return V3(mix(styk.X, g.X, gladko(0, 0.4, e)), y + r * 0.97 + 24 * lift ^ 2, mix(styk.Z, g.Z, gladko(0, 0.4, e))), r * (1 - gladko(3.0, 3.5, e))
+	-- odbity: kurczy się, przelatuje lewą górą kadru nad bokiem obrony i spada na trawę przed nią, po lewej. Odbija się tam jak piłeczka i na końcu wraca na niebo.
+	-- trawy dotyka w chwilach stuków z nagrania: 0,96, 1,53 i 1,88 s po odbiciu
+	local r = mix(RB, 1.15, wyjscie(udzial(0, 0.85, e), 2)) * (1 - 0.3 * gladko(2.6, 3.4, e))
+	local kam = L.gdzieKamera()
+	local od, bok = (styk - kam):Dot(fw), (styk - kam):Dot(prawo)
+	local gl = mix(od, ((PK - kam) * POZIOM):Dot(fw) - 5, gladko(0.15, SPADL, e))
+	local ek = if workspace.CurrentCamera then workspace.CurrentCamera.ViewportSize else V3(16, 9)
+	local pol = 0.394 * ek.X / max(1, ek.Y) -- połowa szerokości kadru: na każdym telefonie i tablecie skacze przy lewym brzegu, z dala od bramkarza
+	local w = mix(bok / od, -0.72 * pol, wyjscie(udzial(0, 0.45, e), 2)) - 0.07 * pol * wyjscie(udzial(SPADL, 2.1, e), 2) - 0.28 * pol * gladko(1.95, 3.1, e)
+	local y = if e < SPADL then mix(styk.Y, 1.15 * 0.97, e / SPADL) + 30 * e * (SPADL - e) else skoki(0, 6.9, 24, 0, e - SPADL, 0.60) + r * 0.97
+	return kam * POZIOM + fw * gl + prawo * (w * gl) + Y * (y + 24 * udzial(1.95, 3.5, e) ^ 2), r * (1 - gladko(3.0, 3.5, e))
 end
 M.gdzie = gdzie
 
@@ -238,18 +241,20 @@ function M.nowy(dom, sc)
 		m.Name, m.Transparency, m.Parent = "CienKsiezyca", 1, dom
 		s.cien = { m = m, b = m.Size, wl = false }
 	end
-	s.roj = Mix.roj(dom, 84, TONY, { obr = OS })
+	s.roj = Mix.roj(dom, 100, TONY, { obr = OS })
 	s.kl = Mix.roj(dom, 56, TONY, { obr = OS })
 	for i, c in TONY do s.kl.barwy[i] = c end
 	for _, x in s.kl.cz do x.m.Material = Enum.Material.SmoothPlastic end
 	s.gw = Mix.roj(dom, 9, { TONY[1], TONY[2], TONY[5] }, { wzor = "krzyz" })
-	s.lampaZ, s.lampaK = L.zaczep(sc.kotwica), L.zaczep(sc.kotwica)
+	s.lampaZ, s.blaskK = L.zaczep(sc.kotwica), {}
 	local l = Instance.new("PointLight") -- ogień przy piłce
 	l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = RGB(255, 190, 110), 20, 0, false, s.lampaZ
 	s.lampa = l
-	l = l:Clone() -- blask księżyca: świeci na jego twarz od strony kamery (to zwykłe klocki, nocą byłyby szare)
-	l.Color, l.Range, l.Parent = RGB(255, 236, 200), 60, s.lampaK
-	s.blaskK = l
+	for i = 1, 2 do -- blask księżyca: świeci na jego twarz od strony kamery (to zwykłe klocki, nocą byłyby szare)
+		local k = l:Clone()
+		k.Color, k.Range, k.Parent = RGB(255, 236, 200), 60, L.zaczep(sc.kotwica)
+		s.blaskK[i] = k
+	end
 	return s
 end
 function M:_poloz(k, skala, cf) -- skala: liczba albo Vector3; nil chowa; cf na boisku
@@ -268,7 +273,8 @@ end
 function M:schowaj()
 	for _, r in { self.roj, self.kl, self.gw } do r:schowaj() end
 	for _, g in { self.plyty, self.skaly, self.pyl, { self.ks, self.blask, self.pek, self.cien } } do for _, k in g do self:_poloz(k) end end
-	self.lampa.Brightness, self.blaskK.Brightness = 0, 0
+	self.lampa.Brightness = 0
+	for _, l in self.blaskK do l.Brightness = 0 end
 end
 
 ---------------------------------------------------------------- księżyc, jego cień i ogień
@@ -301,25 +307,24 @@ function M:_ksiezyc(t)
 		k = gladko(U1 + 0.1, 4.2, t) * math.clamp(1.25 - (c.Y - r) / 34, 0.25, 1)
 		if not GOL then k *= 1 - gladko(PCHA + 1.8, PCHA + 2.7, t) else k *= 1 - gladko(ODLOT, ODLOT + 0.8, t) end
 	end
-	local sr = c
-	if GOL and t > PCHA then
-		sr = c:Lerp(LAND + BZ * 7.5, gladko(PCHA, SZCZYT, t))
-		k = mix(k, 1.32, gladko(PCHA + 0.1, UPADEK, t)) * (1 - gladko(ODLOT, ODLOT + 0.8, t))
+	local sr = c -- cień: w siłowaniu wypełza zza bramki na boisko
+	if t > U1 then
+		local s0 = if t <= PCHA then c else gdzie(PCHA)
+		sr = s0 + (PK - s0) * POZIOM * (0.63 * gladko(4.4, KON, t) + 0.085 * siada(t))
+		if t > PCHA then sr = sr:Lerp(if GOL then LAND + BZ * 7.5 else c, gladko(PCHA, if GOL then SZCZYT else PCHA + 0.4, t)) end
 	end
-	local w = r * 0.98 * k
+	if GOL and t > PCHA then k = mix(k, 1.32, gladko(PCHA + 0.1, UPADEK, t)) * (1 - gladko(ODLOT, ODLOT + 0.8, t)) end
+	local w = min(r, 19.5) * 0.98 * k
 	self:_poloz(self.cien, if w > 0.1 then V3(w, 1, w) else nil, CF(sr.X, 0.045, sr.Z) * BRAMA.Rotation)
 end
 function M:_ogien(t) -- języki ognia ciągną się za spadającym księżycem
 	if not self.c then return end
-	local s = gladko(U1 + 0.5, 4.3, t) * (1 - gladko(KON - 0.02, KON + 0.30, t))
+	local s = gladko(U1 + 0.5, 4.3, t) * (1 - 0.45 * gladko(KON, KON + 0.5, t) + 0.45 * zryw(t)) * (1 - gladko(PCHA - 0.3, PCHA, t))
 	if GOL then s = max(s, gladko(SPADA - 0.03, SPADA + 0.08, t) * (1 - gladko(UPADEK, UPADEK + 0.10, t))) end
 	if s < 0.05 then return end
-	local przed = gdzie(t - 0.04)
-	local v = self.c - przed
-	if v.Magnitude < 1e-3 then return end
-	v = v.Unit
+	local v = -Y -- spada, więc języki strzelają w górę zza jego brzegu
 	local c, r, roj = self.c, self.r, self.roj
-	local u = (if abs(v.Y) < 0.9 then Y else BX):Cross(v).Unit
+	local u = BX:Cross(v).Unit
 	local w = v:Cross(u)
 	roj:grupa(c, CFrame.lookAlong(ZERO, ((L.gdzieKamera() - c) * POZIOM).Unit))
 	local doK = (L.gdzieKamera() - c).Unit
@@ -399,16 +404,10 @@ function M:_skaly(t)
 			if self.c and t > DRZY and t < PCHA + 0.4 then
 				local s = gladko(DRZY + 0.07 * i, DRZY + 0.3 + 0.07 * i, t) * (1 - gladko(PCHA, PCHA + 0.4, t))
 				local f = i / 8 * TAU + 0.35 * t
-				local v = self.cf * CFrame.identity
 				local kam = CFrame.lookAlong(self.c, ((L.gdzieKamera() - self.c) * POZIOM).Unit)
 				p = kam * (V3(cos(f) * (1.22 + 0.24 * a), sin(f) * (1.10 + 0.20 * b) + 0.1, -0.2 - 0.3 * g) * self.r)
 				if p.Y < 0.6 then p = V3(p.X, 0.6, p.Z) end
 				w = self.r * (0.085 + 0.075 * g) * s
-				if t > U1 then -- odłamek nigdy nie staje między kamerą a piłką
-					local kam0 = L.gdzieKamera()
-					local d = (L.P(M.pilka(t)) - kam0).Unit
-					w *= gladko(1.6, 3.4, ((p - kam0) - d * (p - kam0):Dot(d)).Magnitude)
-				end
 			end
 		else -- kamienie z murawy unoszą się przy wyciu, po kopnięciu lecą za piłką i spadają
 			local e = t - WYCIE - 0.05 * (i - 8)
@@ -419,6 +418,16 @@ function M:_skaly(t)
 				local q = max(0, t - U1)
 				p = GR + (KI * cos(f) + NI * sin(f)) * ro + KI * (12 * q) + Y * max(0.2, h + 3 * q - 11 * q * q)
 				w = (0.55 + 0.55 * g) * min(1, e * 7) * (1 - gladko(0.35, 0.8, q))
+			elseif t > KON and t < PCHA and self.c then -- siłowanie: za bramką ziemia pęka i kamienie lecą w górę do księżyca
+				local nr = (i - 9) % 4 -- 0 od uderzenia, 1–3 z kolejnymi pchnięciami
+				local x = (t - (if nr == 0 then KON + 0.05 else PCHNIECIA[nr] - 0.05) - 0.10 * ((i - 9) // 4)) / 1.25
+				if x > 0 and x < 1 then
+					local prawo, fw = ekran()
+					local str = if i <= 12 then -1 else 1
+					local od = BRAMA.Position * POZIOM + fw * 14 + prawo * (str * (7 + 5 * a) - 3)
+					p = od:Lerp(self.c + prawo * (str * 0.45 * self.r) - fw * (self.r * 0.95), x ^ 1.7) + prawo * (str * 6 * x * (1 - x) * 2)
+					w = (1.6 + 1.0 * g) * min(1, x * 8) * (1 - gladko(0.80, 1, x))
+				end
 			end
 		end
 		self:_poloz(k, if p then w else nil, if p then CF(p) * krec else nil)
@@ -436,11 +445,11 @@ function M:_plyty(t)
 			-- wieniec przed bramką i po bokach: bliżej krateru płyty stoją stromiej
 			local rzad = i % 2
 			local kat = mix(-1.32, 1.32, ((i - 1) // 2 + 0.5 * rzad + 0.25) / (NPL / 2)) -- 0: prosto do kamery
-			local ro = (if rzad == 0 then 11.5 else 15.6) + 1.6 * a
+			local ro = (if rzad == 0 then 12.5 else 16.2) + 1.4 * a
 			local sx = 1.24
 			local kier = (prawo * (sin(kat) * sx) - fw * cos(kat)).Unit
 			local p = LAND + prawo * (sin(kat) * ro * sx) - fw * (cos(kat) * ro)
-			local op = 0.035 * (ro - 11)
+			local op = 0.035 * (ro - 12)
 			local x = sprezyscie(udzial(op, op + 0.30, e)) * (1 - gladko(ODLOT, ODLOT + 0.9, t))
 			local srodek = 1 - gladko(0.25, 0.55, abs(kat)) * 1 -- przed światłem bramki leżą nisko, żeby było widać piłkę
 			local stoi = mix(if rzad == 0 then 30 else 17, 7, srodek) + 8 * b
@@ -455,7 +464,7 @@ function M:_plyty(t)
 			if e > 0 then
 				local j = (i - 1) // 4
 				local ro = 3.0 + 1.9 * nr + 2.2 * a
-				local kat = mix(-1.25, 1.05, (j + 0.5 * (nr % 2) + 0.2) / 3.6)
+				local kat = mix(-1.45, 0.10, (j + 0.5 * (nr % 2) + 0.2) / 3.6) -- po lewej i przed piłką: bramkarza widać całego
 				local kier = prawo * sin(kat) - fw * cos(kat)
 				local x = sprezyscie(udzial(0, 0.32, e)) * (1 - gladko(PCHA + 0.1, PCHA + 0.6, t))
 				local p = PK * POZIOM + kier * ro
@@ -480,26 +489,26 @@ function M:_pyl(t)
 			local x = udzial(0, 2.3 + 0.5 * a, e)
 			local str = if i % 2 == 0 then 1 else -1
 			local nr = (i - 1) // 2 -- 0 najbliżej kamery … 4 z tyłu
-			local od = ({ 7.5, 11.5, 14.5, 12.0, 6.5 })[nr + 1]
+			local od = ({ 9.5, 13.0, 15.5, 13.0, 7.0 })[nr + 1]
 			local gl = ({ -8.5, -4.0, 1.0, 5.0, 8.0 })[nr + 1]
 			local ucieka = wyjscie(x, 3)
 			p = LAND + prawo * (str * (od * (0.55 + 0.62 * ucieka) + 1.5 * a)) + fw * (gl * (0.6 + 0.5 * ucieka) + (if nr < 2 then -2 else 0))
 			w = (if nr == 0 then 1.35 elseif nr < 3 then 2.2 else 2.6) * (0.85 + 0.3 * b) * wyjscie(udzial(0, 0.30, e), 3) * (1 - gladko(0.42, 1, x)) * (1 + 0.35 * x)
 			p += Y * (w * 0.9 + 1.7 * ucieka * (if nr > 2 then 2.2 else 0.7))
-		elseif i <= 6 and t > KON and t < KON + 1.3 then -- uderzenie w obronę
+		elseif i <= 6 and t > KON and t < KON + 1.3 then -- uderzenie w obronę: pył rozchodzi się na boki, środek z piłką zostaje odsłonięty
 			local e = t - KON
 			local x = udzial(0, 0.9 + 0.35 * a, e)
-			local kat = (i - 0.5) / 6 * TAU
-			p = PK * POZIOM + (prawo * cos(kat) - fw * abs(sin(kat))) * (1.5 + 5.5 * wyjscie(x, 3))
-			w = 0.85 * (0.8 + 0.4 * b) * wyjscie(udzial(0, 0.2, e), 3) * (1 - gladko(0.35, 1, x))
+			local str, nr = if i % 2 == 0 then 1 else -1, (i - 1) // 2
+			p = PK * POZIOM + prawo * (str * (3.2 + 1.3 * nr + 5.5 * wyjscie(x, 3))) - fw * (1.6 - 1.6 * nr)
+			w = (0.70 - 0.08 * nr) * (0.8 + 0.4 * b) * wyjscie(udzial(0, 0.2, e), 3) * (1 - gladko(0.35, 1, x))
 			p += Y * (w * 0.9 + 0.8 * x)
 		elseif not GOL and i <= 6 and t > PCHA + 0.4 then -- przy każdym odbiciu od trawy
 			local nr = (i - 1) // 2
-			local e = t - PCHA - ({ 0.96, 1.52, 1.90 })[nr + 1]
+			local e = t - PCHA - ({ SPADL, 1.53, 1.88 })[nr + 1]
 			if e > 0 and e < 0.7 then
 				local c = gdzie(t - e)
 				local x = e / 0.7
-				p = c * POZIOM + prawo * ((if i % 2 == 0 then 1 else -1) * (1.2 + 1.8 * wyjscie(x, 2)))
+				p = c * POZIOM + prawo * ((if i % 2 == 0 then 0.6 else -1) * (1.2 + 1.8 * wyjscie(x, 2)))
 				w = (0.55 - 0.1 * nr) * wyjscie(min(1, e * 6), 2) * (1 - gladko(0.3, 1, x))
 				p += Y * (w * 0.8)
 			end
@@ -581,17 +590,31 @@ function M:ustaw(t, r)
 		if e > -0.03 and e < 1 then bs = max(bs, z[2] * min(1, (e + 0.03) * 24) * exp(-5 * max(0, e))) end
 	end
 	self.lampa.Brightness = bs
-	if self.c then
-		local ku = (L.gdzieKamera() - self.c)
-		self.lampaK.CFrame = CF(self.c + ku.Unit * (self.r * 1.9) + Y * (self.r * 0.8))
-		self.blaskK.Brightness = 1.5 * gladko(WSCHOD, WSCHOD + 0.5, t) + 1.2 * (if w > 0 then exp(-4 * w) else 0)
-	else
-		self.blaskK.Brightness = 0
+	for i, l in self.blaskK do -- przy zwykłym księżycu obie lampy stoją razem, przy ogromnym rozchodzą się po skosie: jedna (zasięg 60) nie doświetliłaby brzegów
+		if self.c then
+			local c, R = self.c, self.r
+			local ku, od, duzy, str = (L.gdzieKamera() - c).Unit, min(R, 14), gladko(17, 25, R), if i == 1 then 1 else -1
+			l.Parent.CFrame = CF(c + ku * mix(R + 0.9 * od, 0.75 * R + 14, duzy) + Y * mix(0.8 * od, 0.4 * R * str, duzy) + ku:Cross(Y).Unit * (0.5 * R * str * duzy))
+			l.Brightness = (0.5 + 0.5 * duzy) * (1.5 * gladko(WSCHOD, WSCHOD + 0.5, t) + 1.2 * (if w > 0 then exp(-4 * w) else 0))
+		else
+			l.Brightness = 0
+		end
+	end
+end
+function M:_kregi(t) -- uderzenie i każde pchnięcie: spod brzegu księżyca wychodzi krąg blasku; jest za obroną, więc niczego nie zasłania
+	if not self.c or t < KON or t > PCHA + 0.2 then return end
+	local cf = CF(self.c) * self.cf.Rotation * KAT(pi / 2, 0, 0)
+	for i = 0, 3 do
+		local x = (t - (if i == 0 then KON + 0.12 else PCHNIECIA[i])) / 0.85 -- po uderzeniu dopiero wtedy, gdy zniknie warkocz piłki: razem byłoby za dużo kostek
+		if x > 0 and x < 1 then
+			Mix.pierscien(self.roj, 38, cf, self.r * mix(0.98, 1.42, wyjscie(x, 2)), 0.108 * self.r * min(1, x * 9) * (1 - gladko(0.30, 1, x)), function(_, j) return ({ 1, 2, 5, 2 })[j % 4 + 1] end, { kat = 2.4 })
+		end
 	end
 end
 function M:_naMiejscu(t) -- wszystko, co liczy się od razu na boisku
 	L.naBoisku(function()
 		self:_wstep(t)
+		self:_kregi(t)
 		self:_ogien(t)
 		self:_skaly(t)
 		self:_plyty(t)

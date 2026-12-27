@@ -82,6 +82,29 @@ local function wektor(p, d) -- prędkość w punkcie p
 end
 -- x: { A, B, F, D } — przesunięcie do gracza, piłka przy kopnięciu, kierunek strzału, długość drogi; nil wyłącza
 function Klocki.przeloz(x) prz = x end
+-- Odwrotność PP: punkt sceny, który po przełożeniu trafia dokładnie w punkt boiska q. x jak wyżej, domyślnie bieżące przełożenie.
+-- Dla każdej wagi w punkt wynika wprost z (1 − w)·A·p + w·p = q, więc szukamy jednej liczby (połowienie). Metoda Newtona gubiła się
+-- przy strzałach z daleka: piłka skakała nawet o 40 studów. Pilnuje tego narzedzia/podglad/tor_test.py.
+function Klocki.doSceny(q, x)
+	x = x or prz
+	if not x then return q end
+	local A, B, F, D = x.A, x.B, x.F, x.D
+	local c, sn, o = A.XVector.X, A.XVector.Z, A.Position
+	local function punkt(w)
+		local v = 1 - w
+		local a, b = v * c + w, v * sn
+		local X, Z, m = q.X - v * o.X, q.Z - v * o.Z, math.max(a * a + b * b, 1e-4)
+		return V3((a * X + b * Z) / m, q.Y - v * o.Y, (a * Z - b * X) / m)
+	end
+	local lo, hi = 0, 1
+	for _ = 1, 26 do
+		local w = (lo + hi) / 2
+		local s = math.clamp(((punkt(w) - B):Dot(F) / D - U0) / (U1 - U0), 0, 1)
+		if s * s * (3 - 2 * s) > w then lo = w else hi = w end
+	end
+	if hi == 1 then return q end -- przy bramce nic się nie przekłada
+	return punkt(if lo == 0 then 0 else (lo + hi) / 2)
+end
 function Klocki.kameraSceny(p, kcf) -- gdzie stoi kamera, gdy patrzeć na nią z układu sceny w okolicy punktu p
 	if not prz then return kcf end
 	return CF(p) * obrot(p):Inverse() * CF(-PP(p)) * kcf

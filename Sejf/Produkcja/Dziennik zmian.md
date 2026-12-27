@@ -6,6 +6,49 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-27 · Claude Code u Pawła (nazwa gry i ekran ładowania)
+Z polecenia [[Polecenie Pawła – nazwa A, nowy film i ekran ładowania 27.12.2026]].
+- **Ekran ładowania od nowa:** nazwa SCORE ANIME GOALS FOR ANIMALS z klocków, nowy obraz (dwa smoki przy strzale, Disco Flamingo, Prism Butterfly, jedenaście krain), pasek w barwach krain ([[Ekrany]]).
+- **Koszt:** jeden obraz w Higgsfield, 2 kredyty.
+- **Każdy z pięciu sekretnych strzałów** ma własne losowanie: doszły sceny Abyss Breaker, Silent Lotus i Genesis Paw ([[Notatniki i skille]]).
+- **Trzy nowe sekretne zwierzaki** mają własne akty w kapsule, a wszystkie sześć także krótkie popisy w zagrodzie ([[Zwierzaki]]).
+- **Każdy z jedenastu notatników** otwiera się inaczej, a najlepsze zwykłe skille mają własną scenę ([[Notatniki i skille]]).
+- **INDEX pod klawiszem X** zamiast I: klawisze I, O i strzałki zabiera kamera Robloxa, przy każdej wadze.
+- **Poprawiony błąd:** w Prism Overdrive kontra Temple Bellkeeper piłka doskakiwała do kryształu i stawała.
+- **Próba w Studio:** ekran ładowania, zakładka PETS (kupno miejsca, EQUIP BEST, MULTI SELL), INDEX, dwie nowe krainy, osiem nowych strzałów, dwie nowe obrony, trzy losowania sekretu i trzy akty. Zwykle 54–60 klatek na sekundę przy bardzo zajętym komputerze, najmniej ok. 40 w Twin Dragons. Konsola bez błędów.
+- **Błyski:** w scenach najlepszych skilli wybuch to jeden duży błysk; norma pozwala na trzy na sekundę (`podglad_notatnik.py --migot`).
+- **TAP TAP TAP!!!** sprawdzone w Studio myszą i spacją: dość szybkie stukanie zamienia obronę w gola.
+- **Telefon udawany w Studio** (iPhone 7 i 13): ekran ładowania, plac, plecak, PETS i INDEX mieszczą się i są czytelne.
+- **Nie sprawdzone:** prawdziwy telefon.
+
+## 2026-12-27 · Claude Code u Pawła (zakładka zwierzaków)
+Zrobione [[Polecenie Pawła – zakładka zwierzaków 27.12.2026]]. Układ to `propozycja`.
+- **PETS w plecaku od nowa:** u góry miejsca w zagrodzie z „+” na końcu, pod nimi plecak, na stałe łączny dochód na sekundę, EQUIP BEST i MULTI SELL ([[Ekrany]]).
+- **Szybciej:** dwa stuknięcia przenoszą zwierzaka, a gdy zagroda jest pełna, zamieniają go z najsłabszym. Przycisk od razu mówi, o ile zmieni się dochód.
+- **Znaczek na plecaku** z liczbą zwierzaków lepszych od tych w zagrodzie.
+- **Okno plecaka jest wyższe** na komputerze i tablecie, na telefonie takie jak było.
+- **Poprawiony błąd:** w sklepie za Robux okno DETAILS pokazywało szanse tylko ośmiu zwierzaków z dziesięciu.
+- **Sprawdzone:** testy serwera i ekranu, podgląd telefonu, tabletu i komputera. Nie sprawdzone: Studio, prawdziwy telefon.
+
+## 2026-12-27 · Claude Code u Pawła (rzadkości, TAP i animacje zdobywania)
+Z poleceń: [[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.12.2026|rzadkości i animacje]], [[Polecenie Pawła – własna animacja każdego sekretu 26.12.2026|własna animacja każdego sekretu]], [[Polecenie Pawła – tapowanie w pojedynku 26.12.2026|tapowanie]], [[Polecenie Pawła – większe rozmiary petów 26.12.2026|większe rozmiary]], [[Polecenie Pawła – Supernova Lion od przodu 26.12.2026|lew od przodu]].
+- **Sześć nowych rzadkości:** PRIMAL, ASTRAL, ASCENDED, ETERNAL, GODLY, OMEGA. Im dalsza kraina albo droższy notatnik, tym wyżej zaczyna się drabina; SECRET zawsze najwyżej ([[Rzadkości]]).
+- **TAP TAP TAP!!!:** gdy bramkarz jest silniejszy najwyżej o kilkanaście procent, szybkie stukanie w ekran ratuje strzał ([[Szczęście i strzał]]).
+- **Trzy nowe sekretne zwierzaki:** Disco Flamingo, Chrono Sloth, Prism Butterfly ([[Zwierzaki]]).
+- **HUGE i większe** urosły: INFINITE jest w zagrodzie prawie siedem razy większy od zwykłego.
+- **Strzały:** Supernova Lion leci prosto na widza, w Moonfall Howl księżyc wisi za bramką i nie zasłania obrony.
+- **BEST YET!** przy najlepszym dotąd skillu z notatnika.
+
+## 2026-12-26 · Claude Code u Pawła (jedenaście krain, trzydzieści strzałów)
+Zrobione [[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]. Pracowało kilkunastu agentów, każdy na swoich plikach.
+- **Dwie krainy:** HAUNTED HOLLOW i DRAGON SHRINE, bramkarze Pumpkin Reaper i Temple Bellkeeper ([[Strefy i bramkarze]]), dziesięć zwierzaków i dwie kapsuły ([[Zwierzaki]]).
+- **Osiem strzałów:** Joker's Trick, Mirror Maze, Royal Checkmate, High Noon, Phantom Parade, Twin Dragons oraz sekretne Infinite Dream i Final Chapter, każdy z własną sceną losowania ([[Notatniki i skille]]).
+- **Rzeczy:** cztery pary butów, cztery bramki, Haunted Notebook i Dragon Notebook. Skróty liczb sięgają Sx.
+- **PET INDEX** ma własny przycisk i okno ([[Ekrany]]).
+- **Liczby:** ostatni bramkarz pada w symulacji po ok. 109 godzinach ([[Ekonomia i balans]]).
+- **Film promocyjny** z Blendera, pionowy i poziomy ([[Polecenie Pawła – film promocyjny i nazwa gry 26.12.2026]]). Czeka na wybór nazwy gry.
+- **Stan gry:** 11 krain, 30 strzałów (z Plain Kick, pięć sekretnych), 58 zwierzaków i sześć z kuli.
+
 ## 2026-12-26 · Claude Code u Pawła (index zwierzaków)
 Zrobione [[Polecenie Pawła – index zwierzaków 26.12.2026]].
 - **Szósta zakładka plecaka, INDEX:** każda kraina ma swój rząd i licznik, na końcu sekretne i kula ROYAL ORB ([[Zwierzaki]]).

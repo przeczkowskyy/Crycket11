@@ -103,6 +103,13 @@ end
 function W.czyGol(stan, strefa)
 	return W.silaRazem(stan) >= wpis("STREFY", strefa).sila
 end
+-- ile stuknięć („TAP TAP TAP!!!”) da gola mimo słabszego strzału; nil: gol i bez tego albo brakuje za dużo siły
+function W.tap(sila, wymagana)
+	local x = K.STRZAL.tap
+	local brak = 1 - sila / wymagana
+	if sila >= wymagana or brak > x.ile + 1e-9 then return nil end
+	return math.ceil(x.od + (x.do_ - x.od) * brak / x.ile - 1e-6)
+end
 
 ---------------------------------------------------------------- losowanie; los: Random albo cokolwiek z metodą :NextNumber()
 -- szanse kolejnych wpisów listy uporządkowanej od najzwyklejszego (szansa = 1); razem zawsze 1
@@ -194,12 +201,13 @@ function W.napisSzansy(n)
 	return string.format("1 in %d%s", v, Liczby.LITERY[i] or "")
 end
 
--- klasa całego zwierzaka 1–8 (nr z K.RZADKOSCI). Od niej zależy barwa orbu z kapsuły. Liczy się z tego samego N, które gracz widzi w napisie „1 in N”:
--- 8 i 7 = K.SECRET i K.DIVINE (w pięciu pierwszych krainach jeszcze razy K.WYZEJ) razy rzadszy od progu MYTHIC tej krainy (sam rzadki wariant albo wielkość, gatunków tej klasy nie ma), 6 = jak zwykły mythic (w krainie bez niego: K.MYTHIC razy rzadszy od legendy), 5 = rzadki co najmniej jak zwykła legenda jego strefy, 4 = jak zwykły epic, 3 = K.RARE razy rzadszy od zwykłego uncommon,
--- 2 = rzadszy od zwykłego commona, 1 = zwykły common (small albo normal). W jednej strefie większe N nigdy nie ma więc niższej klasy.
+-- KLASA całego zwierzaka 1–8: szczebel w jego własnej krainie. Od niej zależy, jak długo wspina się orb z kapsuły i jak wielkie jest widowisko. Liczy się z tego samego N, które gracz widzi w napisie „1 in N”:
+-- 8 i 7 = K.SECRET i K.DIVINE (w pięciu pierwszych krainach jeszcze razy K.WYZEJ) razy rzadszy od progu klasy 6 tej krainy (sam rzadki wariant albo wielkość, gatunków tej klasy nie ma), 6 = jak zwykły zwierzak klasy 6
+-- (w krainie bez niego: K.MYTHIC razy rzadszy od klasy 5), 5 = rzadki co najmniej jak zwykły zwierzak klasy 5 tej krainy, 4 = jak zwykły klasy 4, 3 = K.RARE razy rzadszy od zwykłego klasy 2,
+-- 2 = rzadszy od zwykłego klasy 1, 1 = najzwyklejszy (small albo normal). W jednej strefie większe N nigdy nie ma więc niższej klasy.
 local progi = {} -- [strefa] = { [klasa] = najmniejsze N }
 for _, s in K.STREFY do progi[s.id] = {} end
-for _, p in K.PETY do progi[p.strefa][K.RZADKOSCI[p.rzadkosc].nr] = W.szansa(p.id) end
+for _, p in K.PETY do progi[p.strefa][p.klasa] = W.szansa(p.id) end
 for strefa, g in progi do
 	g[3], g[6] = g[3] or g[2] * K.RARE, g[6] or g[5] * K.MYTHIC
 	local razy = K.WYZEJ[strefa] or 1
@@ -213,8 +221,17 @@ function W.klasaSzansy(strefa, n) -- klasa samego N w tej strefie, np. dla liczb
 	return if n > g[1] then 2 else 1
 end
 function W.klasa(id, wariant, rozmiar)
-	if K.wg.PETY[id].procent then return K.RZADKOSCI[K.wg.PETY[id].rzadkosc].nr end
-	return W.klasaSzansy(K.wg.PETY[id].strefa, W.szansa(id, wariant, rozmiar))
+	local p = K.wg.PETY[id]
+	if p.procent then return K.RZADKOSCI[p.rzadkosc].moc end -- sekretne i te z kuli nie mają krainy ani N
+	return W.klasaSzansy(p.strefa, W.szansa(id, wariant, rozmiar))
+end
+-- RZADKOŚĆ (id z K.RZADKOSCI), czyli nazwa i barwa: klasa przesunięta o początek krainy. Ta sama klasa 4 to na łące EPIC, a w DRAGON SHRINE ASCENDED; klasa 8 wszędzie nazywa się SECRET
+function W.rzadkosc(strefa, klasa)
+	return if klasa >= 8 then "secret" else K.DRABINA[klasa + wpis("STREFY", strefa).start - 1]
+end
+function W.rzadkoscPeta(id, wariant, rozmiar)
+	local p = K.wg.PETY[id]
+	return if p.procent then p.rzadkosc else W.rzadkosc(p.strefa, W.klasa(id, wariant, rozmiar))
 end
 -- z której krainy jest kapsuła: sekretny nie ma swojej, więc niesie ją wynik losowania (pet.strefa)
 function W.kraina(pet)
@@ -264,6 +281,35 @@ end
 function W.szansaSkilla(notatnik, skill)
 	local n = wpis("NOTATNIKI", notatnik)
 	return jedenNa((n.szanse[wpis("SKILLE", skill).id] or 0) / sumaSzans(n))
+end
+-- KLASA skilla 1–8 w tym notatniku: ile szczebli ma wspinaczka przy losowaniu i jak wielki jest finał. W notatnikach od czwartego najsłabszy skill ma 3, każdy lepszy o jeden więcej, najlepszy zwykły 6 (z trzech skilli: 5), a jedyny OMEGA 7;
+-- w pierwszych trzech klasa to po prostu numer rzadkości (COMMON 1 … LEGENDARY 5). SECRET ma zawsze 8.
+local NAJMNIEJ = 3
+function W.klasaSkilla(notatnik, skill)
+	local n, ten = wpis("NOTATNIKI", notatnik), wpis("SKILLE", skill)
+	if ten.rzadkosc == "secret" then return 8 end
+	local miejsce = 0 -- które jest wśród skilli tego notatnika, od najsłabszego
+	for _, k in K.SKILLE do
+		if k.id == ten.id then break end
+		if (n.szanse[k.id] or 0) > 0 then miejsce += 1 end
+	end
+	return max(1, min(NAJMNIEJ + miejsce + (if ten.rzadkosc == "omega" then 1 else 0), K.RZADKOSCI[ten.rzadkosc].nr - n.start + 1, 7))
+end
+-- po jakich rzadkościach wspina się losowanie: lista id, tyle ich, ile wynosi klasa. Każde losowanie z tego samego notatnika zaczyna od tej samej nazwy, więc początek niczego nie zdradza; ostatnia to rzadkość skilla,
+-- a u słabszych wskakuje się na nią od razu, z pominięciem kilku nazw. SECRET nie ma wspinaczki: scena udaje najpierw zwykły wynik
+function W.szczebleSkilla(notatnik, skill)
+	local n, ten = wpis("NOTATNIKI", notatnik), wpis("SKILLE", skill)
+	if ten.rzadkosc == "secret" then return { "secret" } end
+	local w = {}
+	for i = 1, W.klasaSkilla(notatnik, skill) - 1 do w[i] = K.DRABINA[n.start + i - 1] end
+	table.insert(w, ten.rzadkosc)
+	return w
+end
+-- najlepszy zwykły skill tego notatnika (id): ma w losowaniu własną scenę
+function W.najlepszySkill(notatnik)
+	local n, naj = wpis("NOTATNIKI", notatnik), nil
+	for _, k in K.SKILLE do if (n.szanse[k.id] or 0) > 0 and k.rzadkosc ~= "secret" then naj = k.id end end
+	return naj
 end
 -- id skilla
 function W.losujSkill(notatnik, los)

@@ -4,8 +4,55 @@ tags: [produkcja]
 ---
 # Zadania
 
+## Teraz: zakładka zwierzaków ([[Polecenie Pawła – zakładka zwierzaków 27.12.2026]])
+- [x] U góry miejsca w zagrodzie, pod nimi plecak, łączny dochód na sekundę ✅ 2026-12-27
+- [x] Kupowanie następnego miejsca wprost w rzędzie miejsc ✅ 2026-12-27
+- [x] EQUIP BEST, MULTI SELL, zamiana z najsłabszym przy pełnej zagrodzie ✅ 2026-12-27
+- [x] Szybkie ruchy: dwa stuknięcia przenoszą, zwierzak leci na miejsce, liczby rosną ✅ 2026-12-27
+- [x] Znaczek na plecaku, gdy czeka lepszy zwierzak ✅ 2026-12-27
+- [x] Próba w Studio: loty kafelków, monety ✅ 2026-12-27
+- [ ] Dźwięki zakładki w grze
+- [ ] Obejrzenie przez Pawła
+
+## Teraz: rzadkości i animacje zdobywania ([[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.12.2026]])
+Podział pracy: [[Umowa agentów]], „Siódma runda”.
+- [x] Rzadkości zwierzaków rosną z krainą, skilli z notatnikiem; sześć nowych nazw ([[Rzadkości]]) ✅ 2026-12-26
+- [x] Większe HUGE, COLOSSAL i dalsze ([[Polecenie Pawła – większe rozmiary petów 26.12.2026]]) ✅ 2026-12-26
+- [x] „BEST YET!” i licznik szczęścia, gdy trafi się najlepszy skill w kolekcji ✅ 2026-12-26
+- [x] Własna scena losowania każdego z pięciu sekretnych strzałów ([[Notatniki i skille]]) ✅ 2026-12-27
+- [x] Własne otwieranie każdego z jedenastu notatników ([[Notatniki i skille]]) ✅ 2026-12-27
+- [ ] Własna scena najrzadszego zwykłego skilla z notatnika (dziewięć scen)
+- [x] Trzy nowe sekretne zwierzaki: modele, losowanie i zarobek (Disco Flamingo, Chrono Sloth, Prism Butterfly) ✅ 2026-12-27
+- [x] Ich własne sceny w kapsule i ikony ✅ 2026-12-27
+- [x] Sekretne zwierzaki robią coś swojego także w zagrodzie ✅ 2026-12-27
+- [x] TAP TAP TAP!!! w pojedynku ([[Polecenie Pawła – tapowanie w pojedynku 26.12.2026]]) ✅ 2026-12-27
+- [x] Supernova Lion leci od przodu ([[Polecenie Pawła – Supernova Lion od przodu 26.12.2026]]) ✅ 2026-12-27
+- [x] Moonfall Howl: księżyc wisi za bramką i nie zasłania obrony ✅ 2026-12-27
+- [ ] Obejrzenie przez Pawła
+
+## Teraz: dwie krainy i osiem strzałów ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]])
+Podział pracy: [[Umowa agentów]], „Szósta runda”.
+- [x] Arkusze wzorów i szkielet z plikami zastępczymi ✅ 2026-12-26
+- [x] INDEX pod własnym przyciskiem, w osobnym oknie ✅ 2026-12-26
+- [x] Krainy HAUNTED HOLLOW i DRAGON SHRINE ✅ 2026-12-26
+- [x] Bramkarze i obrony Pumpkin Reaper, Temple Bellkeeper ✅ 2026-12-26
+- [x] Dziesięć zwierzaków i dwie kapsuły ✅ 2026-12-26
+- [x] Cztery pary butów, cztery bramki, dwa notatniki ✅ 2026-12-26
+- [x] Sześć strzałów i dwa sekretne: Infinite Dream, Final Chapter ✅ 2026-12-26
+- [x] Liczby: siły, ceny, szanse, większe skróty ✅ 2026-12-26
+- [x] Ekrany, notatnik i kapsuła z nowymi rzeczami ✅ 2026-12-26
+- [ ] Dźwięki nowych pojedynków
+- [x] Próba w Studio, też wydajność przy jedenastu krainach ✅ 2026-12-27
+- [x] Film promocyjny w Blenderze, pion i poziom ([[Polecenie Pawła – film promocyjny i nazwa gry 26.12.2026]]) ✅ 2026-12-26
+- [x] Decyzja Pawła: nazwa gry, wariant A: Score Anime Goals For Animals ✅ 2026-12-27
+- [ ] Film od nowa: notatniki i wypadanie skilli, najnowsze zmiany, „11 WORLDS”, mocniejsze dźwięki ([[Polecenie Pawła – nazwa A, nowy film i ekran ładowania 27.12.2026]])
+- [x] Ekran ładowania: nowa nazwa i odświeżony obraz ([[Ekrany]]) ✅ 2026-12-27
+- [ ] Nazwa gry w ustawieniach na Roblox (przy publikacji, za zgodą Pawła)
+- [ ] Obejrzenie przez Pawła
+
 ## Teraz: index zwierzaków ([[Polecenie Pawła – index zwierzaków 26.12.2026]])
 - [x] Zakładka INDEX w plecaku: wszystkie zwierzaki krainami, sylwetki nieodkrytych, szanse, licznik ✅ 2026-12-26
+- [x] Własny przycisk i osobne okno PET INDEX ✅ 2026-12-26
 - [ ] Obejrzenie przez Pawła
 - [ ] Decyzja: czy komplet krainy ma dawać nagrodę
 

@@ -42,7 +42,7 @@ for _, e in { { "667", 667, 375, true }, { "844", 844, 390, true }, { "1024", 10
 		for _, z in { "skille", "notesy", "buty", "bramki", "pety" } do
 			klatki(20)
 			Interfejs.otworz("plecak", z)
-			if z == "pety" and w[1] == "pelny" then PG.Crycket11.okno.Rama.Lista.Kafel1.Activated:Fire() end
+			if z == "pety" and w[1] == "pelny" then PG.Crycket11.okno.Rama.Pety.Lista.Pole.Kafel1.Activated:Fire() end
 			klatki(20)
 			zdjecie(e[1] .. "_" .. z .. "_" .. w[1])
 			zamknij()

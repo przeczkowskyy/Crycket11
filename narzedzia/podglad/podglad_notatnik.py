@@ -1,8 +1,8 @@
 """Podgląd otwierania notatnika poza Studio: kotek, książka, kamera i napisy z tych samych modułów co w grze.
-python -B narzedzia/podglad/podglad_notatnik.py <folder poza repo> <notes1…notes9> <strój> <skill> czasy... [--roz SZERxWYS] [--kol n] [--kat stopnie] [--szansa n] [--odp s] [--but id] [--kamera x,y,z,x,y,z] [--ruch 0-1] [--zamknij s] [--dotyk s] [--rzadkosc id] [--stary] [--bez-ui] [--migot]
+python -B narzedzia/podglad/podglad_notatnik.py <folder poza repo> <notes1…notes11> <strój> <skill> czasy... [--roz SZERxWYS] [--kol n] [--kat stopnie] [--szansa n] [--odp s] [--but id] [--kamera x,y,z,x,y,z] [--ruch 0-1] [--zamknij s] [--dotyk s] [--rzadkosc id] [--stary] [--bez-ui] [--migot]
 czasy mogą być zakresem od:do:co, np. 0:5.1:0.3. --odp: po ilu sekundach odpowiada serwer. --dotyk: kiedy gracz dotyka ekranu, żeby przyspieszyć. --stary: skill już był, bez NEW!. --kamera: własny kadr w układzie kotka (skąd, na co).
---migot: zamiast planszy liczy, jaka część ekranu błyska częściej niż 3 razy na sekundę (czasy co 0.03 i --roz 240x140).
-python -B narzedzia/podglad/podglad_notatnik.py --klasy <folder> [1,2,…,13] [chwile...]: plansza zbiorcza, wiersze z listy KLASY (1–6 klasy, 7 DIVINE, 8–10 trzy SECRET, 11–13 notes7–notes9), chwile w kolumnach (np. WYBUCH+0.1, S5+0.2, 1.5; z T: na przedzie ekran telefonu 667 × 375).
+--migot: zamiast planszy liczy, jaka część ekranu błyska częściej niż 3 razy na sekundę (czasy co 0.03 i --roz 240x140). Druga liczba (NARAZ) jest według normy: ile razy na sekundę błyska naraz co najmniej ćwierć ekranu; dozwolone 3.
+python -B narzedzia/podglad/podglad_notatnik.py --klasy <folder> [1,2,…,27] [chwile...]: plansza zbiorcza, wiersze z listy KLASY (1–6 klasy, 7 Phoenix Flare, 8–10 trzy SECRET, 11–13 notes7–notes9, 14–17 notes10 z Infinite Dream na końcu, 18–21 notes11 z Final Chapter na końcu, 22–27 najrzadszy zwykły skill z notes2, 3, 6, 7, 8 i 9), chwile w kolumnach (np. WYBUCH+0.1, S5+0.2, 1.5; z T: na przedzie ekran telefonu 667 × 375).
 python -B narzedzia/podglad/podglad_notatnik.py --test: bez rysowania wszystkie wiersze KLASY, zwykle, z dotykiem i powtórka z późną odpowiedzią serwera: błędy, czas do przycisków, dźwięki, ile rusza się naraz (ok. 2 min).\nSECRET ma dwa komplety chwil: zwykły wynik przed rozpadem ma w nazwach Z_ (Z_PELNA), prawdziwy bez niczego (ROZPAD, PYTAJ, ZNAK_OD, WYBUCH…).
 Wypisuje chwile sceny (os), chwile dźwięków (DZWIEK) i ile elementów ekranu ruszało się naraz.
 Czas ujemny: chwila przed otwarciem, notatnik pod pachą (z --ruch kotek biegnie). Potrzebny node i program luau (narzedzia/bin)."""
@@ -18,7 +18,8 @@ GRAF = os.path.join(REPO, "assets", "processed", "Crycket11")
 BANERY = {"baner_dzwiek": "BanerMixDzwiek", "baner_klebek": "BanerMixKlebek", "baner_czas": "BanerMixCzas", "baner_zycia": "BanerMixZycia", "baner_smok": "BanerMixSmok",
           "baner_lod": "BanerMixLod", "baner_grom": "BanerMixGrom", "baner_pryzmat": "BanerMixPryzmat", "baner_feniks": "BanerMixFeniks", "baner_lew": "BanerMixLew",
           "baner_kraken": "BanerMixKraken", "baner_wir": "BanerMixWir", "baner_cien": "BanerMixCien", "baner_pixel": "BanerMixPixel", "baner_pociag": "BanerMixPociag", "baner_mech": "BanerMixMech",
-          "baner_ksiezyc": "BanerMixKsiezyc", "baner_rydwan": "BanerMixRydwan", "baner_otchlan": "BanerMixOtchlan", "baner_lotos": "BanerMixLotos", "baner_geneza": "BanerMixGeneza"}
+          "baner_ksiezyc": "BanerMixKsiezyc", "baner_rydwan": "BanerMixRydwan", "baner_otchlan": "BanerMixOtchlan", "baner_lotos": "BanerMixLotos", "baner_geneza": "BanerMixGeneza",
+          "baner_karty": "BanerMixKarty", "baner_lustro": "BanerMixLustro", "baner_szachy": "BanerMixSzachy", "baner_poludnie": "BanerMixPoludnie", "baner_duchy": "BanerMixDuchy", "baner_smoki": "BanerMixSmoki", "baner_sen": "BanerMixSen", "baner_final": "BanerMixFinal"}
 BANERY = {k: v for k, v in BANERY.items() if os.path.exists(os.path.join(GRAF, "C11%s.png" % v))}  # czego jeszcze nie narysowano, tego nie ma też w Grafiki
 
 
@@ -222,7 +223,7 @@ ks.dom._p.AbsoluteSize, ks.dom._p.AbsolutePosition = Vector2.new(SZER, WYS - PAS
 ks.dom._p.Size = UDim2.fromScale(1, 1)
 print(("ZBUDOWANE, siatek %%d, trojkatow %%d"):format(LICZ.siatki, LICZ.trojkaty))
 local czasy = { %(czasy)s }
-local W = { skill = "%(skill)s", rzadkosc = if "%(rzadkosc)s" ~= "" then "%(rzadkosc)s" else Katalog.wg.SKILLE["%(skill)s"].rzadkosc, szansa = %(szansa)s, nowy = %(nowy)s }
+local W = { skill = "%(skill)s", rzadkosc = if "%(rzadkosc)s" ~= "" then "%(rzadkosc)s" else Katalog.wg.SKILLE["%(skill)s"].rzadkosc, szansa = %(szansa)s, nowy = %(nowy)s, rekord = %(rekord)s }
 local RUCH, ODP, ZAM, DOTYK = %(ruch)s, %(odp)s, %(zamknij)s, %(dotyk)s
 local TERAZ, NAJ, NAJT, BYLO = 0, 0, 0, {}
 ks.dzwiek = function(co, klasa, i) print(("DZWIEK|%%.3f|%%s|%%s|%%s"):format(TERAZ, co, tostring(klasa), tostring(i))) end
@@ -251,6 +252,9 @@ local n, wyslane, GOT
 local nr = 1
 local DT = 1 / 60
 local start = -1.2
+local PRZES = 0 -- własne otwieranie rusza przed zerem zegara sceny: chwile sceny + PRZES = sekundy podglądu
+local DLUGOSC = { nr = true, PYT_CO = true, ZNAK_CO = true, LOT = true }
+local function czas(nazwa, v) return nazwa .. "=" .. ("%%.3f"):format(if DLUGOSC[nazwa] then v else v + PRZES) end
 local function kadr(t)
 	local kam, fov = CurrentCamera.CFrame, CurrentCamera.FieldOfView
 	if #wlasna == 6 then kam, fov = CK * CFrame.lookAt(v3(wlasna[1], wlasna[2], wlasna[3]), v3(wlasna[4], wlasna[5], wlasna[6])), 50 end
@@ -270,7 +274,9 @@ for k = 0, 9000 do
 	else
 		TERAZ = t
 		if not n then
+			Notatnik.przygotuj("%(notes)s")
 			n = Notatnik.graj({ m = m })
+			PRZES = -n.e
 			ks:otworz(n)
 		end
 		local s = n:ustaw(t + 20, DT, CK)
@@ -283,13 +289,14 @@ for k = 0, 9000 do
 			n:wynik(W)
 			ks:wynik(W, function() end)
 			local o = n.os.T or n.os
-			print(("odpowiedz %%.2f, beben staje %%.2f, wybuch %%.2f, znaki siadaja %%.2f, liczba pelna %%.2f, przyciski %%.2f"):format(t, o.STAJE, o.WYBUCH, o.SIADA, o.PELNA, o.GUZIKI))
+			print(("odpowiedz %%.2f, beben staje %%.2f, wybuch %%.2f, znaki siadaja %%.2f, liczba pelna %%.2f, przyciski %%.2f"):format(t, o.STAJE + PRZES, o.WYBUCH + PRZES, o.SIADA + PRZES, o.PELNA + PRZES, o.GUZIKI + PRZES))
 			local w = {}
-			for nazwa, v in o do if type(v) == "number" then table.insert(w, nazwa .. "=" .. ("%%.3f"):format(v)) end end
+			for nazwa, v in o do if type(v) == "number" then table.insert(w, czas(nazwa, v)) end end
 			if n.os.T then
-				for nazwa, v in n.os do if type(v) == "number" and v < 1e9 then table.insert(w, "Z_" .. nazwa .. "=" .. ("%%.3f"):format(v)) end end
+				for nazwa, v in n.os do if type(v) == "number" and v < 1e9 then table.insert(w, "Z_" .. czas(nazwa, v)) end end
 			end
-			for nr, v in o.SZCZEBLE do table.insert(w, "S" .. nr .. "=" .. ("%%.3f"):format(v)) end
+			for nr, v in o.SZCZEBLE do table.insert(w, czas("S" .. nr, v)) end
+			table.insert(w, ("DLUZEJ=%%.3f"):format(PRZES + (if n.naj then n.naj.od + n.naj.akt + math.max(0, (n.naj.baner or 0) - 0.9) else 0))) -- o tyle dłużej wolno czekać na przyciski
 			print("OS|" .. table.concat(w, " "))
 		end
 		if DOTYK and t >= DOTYK then
@@ -320,17 +327,27 @@ def modul(n, f):
     return 'MOD["%s"] = function(script)\n%s\nend' % (n, s)
 
 
+NAJ = dict(re.findall(r'(\w+) = "(Naj\w+)"', open(os.path.join(Z, "klient", "NotatnikNajlepsze", "init.luau"), encoding="utf-8").read()))  # skill → moduł jego własnej sceny
+
+
 def sklej(o):
     out = [open(os.path.join(TU, "rbx.luau"), encoding="utf-8").read(), open(os.path.join(TU, "rbx_ui.luau"), encoding="utf-8").read(), "local SPRAWDZ"]
     w = lambda *a: os.path.join(Z, *a)
     pl = {"Klocki": w("pojedynek", "Wspolne", "Klocki.luau"), "Cegielki": w("pojedynek", "Wspolne", "Cegielki.luau"), "Modele": w("wspolne", "Modele", "init.luau"), "DaneKota": w("pojedynek", "Ataki", o["stroj"], "DaneKota.luau"),
-          "Baza": w("klient", "Interfejs", "Baza.luau"), "Ksiega": w("klient", "Interfejs", "Ksiega.luau"), "Notatnik": w("klient", "Notatnik.luau"), "NotatnikEfekty": w("klient", "NotatnikEfekty.luau"), "Godla": w("pojedynek", "Wspolne", "Godla.luau"), "Rzeczy": w("klient", "Rzeczy.luau"),
+          "Baza": w("klient", "Interfejs", "Baza.luau"), "Kafle": w("klient", "Interfejs", "Kafle.luau"), "Ksiega": w("klient", "Interfejs", "Ksiega.luau"), "Notatnik": w("klient", "Notatnik.luau"), "NotatnikEfekty": w("klient", "NotatnikEfekty.luau"), "Godla": w("pojedynek", "Wspolne", "Godla.luau"), "Rzeczy": w("klient", "Rzeczy.luau"),
           o["notes"]: w("wspolne", "Modele", "Notatniki", o["notes"] + ".luau")}
     for n in ("Postac", "Katalog", "Oferta", "Wzory", "Skille", "Liczby", "Atlas"):
         pl[n] = w("wspolne", n + ".luau")
     if o["but"]:
         pl[o["but"]], pl["Lustro"] = w("wspolne", "Modele", "Buty", o["but"] + ".luau"), w("wspolne", "Modele", "Buty", "Lustro.luau")
-    out += [modul(n, f) for n, f in pl.items()]
+    # własne otwieranie i własna scena najlepszego skilla: tylko te, które grają; reszta jest pusta, więc cudzy niedokończony moduł niczego tu nie psuje
+    pl["NotatnikOtwarcia"], pl["NotatnikNajlepsze"] = w("klient", "NotatnikOtwarcia", "init.luau"), w("klient", "NotatnikNajlepsze", "init.luau")
+    pl.update({"Otwarcie%d" % i: w("klient", "NotatnikOtwarcia", "Otwarcie%d.luau" % i) if o["notes"] == "notes%d" % i else None for i in range(1, 12)})
+    pl.update({n: w("klient", "NotatnikNajlepsze", n + ".luau") if k == o["skill"] else None for k, n in NAJ.items()})
+    if o["skill"] in NAJ:  # rzeźby z plansz starcia, żeby scena skilla mogła pokazać prawdziwego smoka, pociąg albo rydwan
+        at = w("pojedynek", "Ataki", o["skill"])
+        pl.update({f[:-5]: os.path.join(at, f) for f in os.listdir(at) if f.startswith("Dane") and f != "DaneKota.luau"})
+    out += [modul(n, f) if f else 'MOD["%s"] = function() return false end' % n for n, f in pl.items()]
     nazwy = set(re.findall(r"^\s*(\w+) = \"rbx", open(w("wspolne", "Grafiki.luau"), encoding="utf-8").read(), re.M)) - set(BANERY) | (set() if o["bez-banera"] else set(BANERY))
     out.append('MOD["Grafiki"] = function() return { %s } end' % ", ".join('%s = "@%s"' % (n, n) for n in sorted(nazwy)))
     out.append(o.get("dodatek") or "")
@@ -338,7 +355,7 @@ def sklej(o):
     return "\n".join(out)
 
 
-USTAW = {"szer": 960, "wys": 540, "pasek": 0, "kat": "35", "but": "", "szansa": "0", "odp": "0.35", "kamera": "", "ruch": "0", "zamknij": "nil", "dotyk": "nil", "nowy": "true", "orbita": "150", "skmin": "0.62", "rzadkosc": "", "dodatek": "", "bez-banera": False}
+USTAW = {"szer": 960, "wys": 540, "pasek": 0, "kat": "35", "but": "", "szansa": "0", "odp": "0.35", "kamera": "", "ruch": "0", "zamknij": "nil", "dotyk": "nil", "nowy": "true", "rekord": "nil", "orbita": "150", "skmin": "0.62", "rzadkosc": "", "dodatek": "", "bez-banera": False}
 
 
 def rob(folder, notes, stroj, skill, czasy, **op):
@@ -361,7 +378,7 @@ def rob(folder, notes, stroj, skill, czasy, **op):
         elif l.startswith("S|"):
             _, t, e = l.split("|")
             swiatlo[round(float(t) * 100)] = [float(v) for v in e.split()]
-        else:
+        elif not (o.get("gladka") and l.startswith("P|blok|4.9000 1.0000 4.9000|")):  # jasne płyty podłogi są tylko w podglądzie; przy szybkiej kamerze same migają
             reszta.append(l)
             if l[:2] not in ("P|", "B|", "M|", "F|", "E|"):
                 info.append(l.rstrip())
@@ -388,9 +405,11 @@ def rob(folder, notes, stroj, skill, czasy, **op):
     return im
 
 
-# wiersze plansz i testu: (notatnik, skill, klasa). Pierwsze sześć: po jednym na klasę; DIVINE nie ma jeszcze skilla, więc dostaje ją na próbę rydwan
-KLASY = [("notes1", "dzwiek", 1), ("notes1", "klebek", 2), ("notes2", "czas", 3), ("notes4", "grom", 4), ("notes4", "feniks", 5), ("notes5", "lew", 6), ("notes9", "rydwan", 7),
-         ("notes7", "otchlan", 8), ("notes8", "lotos", 8), ("notes9", "geneza", 8), ("notes7", "kraken", 3), ("notes8", "pixel", 5), ("notes9", "ksiezyc", 6)]
+# wiersze plansz i testu: (notatnik, skill, klasa). Pierwsze sześć: po jednym na klasę. Klasę liczy Wzory.klasaSkilla; test sprawdza, czy scena ma taką samą. Klasę 7 ma tylko smoki (OMEGA)
+KLASY = [("notes1", "dzwiek", 1), ("notes1", "klebek", 2), ("notes2", "czas", 3), ("notes4", "grom", 4), ("notes1", "smok", 5), ("notes5", "lew", 6), ("notes4", "feniks", 6),
+         ("notes7", "otchlan", 8), ("notes8", "lotos", 8), ("notes9", "geneza", 8), ("notes7", "kraken", 4), ("notes8", "pixel", 5), ("notes9", "ksiezyc", 5),
+         ("notes10", "karty", 4), ("notes10", "lustro", 5), ("notes10", "szachy", 6), ("notes10", "sen", 8), ("notes11", "poludnie", 4), ("notes11", "duchy", 5), ("notes11", "smoki", 7), ("notes11", "final", 8),
+         ("notes2", "smok", 5), ("notes3", "lod", 5), ("notes6", "lew", 5), ("notes7", "cien", 6), ("notes8", "pociag", 6), ("notes9", "rydwan", 6)]  # nowe wiersze tylko na końcu: numery są w poleceniach
 CHWILE = ["STAJE-0.12", "WYBUCH-0.12", "WYBUCH+0.08", "GODLO+0.06", "BANER-0.10", "SIADA-0.15", "PELNA+0.15", "T:GUZIKI+0.6"]  # T: ekran telefonu 667 × 375
 
 
@@ -419,13 +438,12 @@ def klasy(folder, kolumny=CHWILE, ktore=range(1, 7), kol=360):  # plansza zbiorc
     A = Image.new("RGB", (kol * len(kolumny), kh * len(ktore)))
     for r, nr in enumerate(ktore):
         notes, skill, kl = KLASY[nr - 1]
-        rz = "divine" if kl == 7 else ""
-        o = chwile(notes, skill, folder, rzadkosc=rz)
+        o = chwile(notes, skill, folder)
         for tel, roz in ((False, (960, 540)), (True, (667, 375))):
             t = {i: kiedy(k.removeprefix("T:"), o) for i, k in enumerate(kolumny) if k.startswith("T:") == tel}
             if not t:
                 continue
-            for c, x in rob(os.path.join(folder, "k%d" % nr), notes, "zwykly", skill, sorted(set(t.values())), cicho=True, szer=roz[0], wys=roz[1], rzadkosc=rz):
+            for c, x in rob(os.path.join(folder, "k%d" % nr), notes, "zwykly", skill, sorted(set(t.values())), cicho=True, szer=roz[0], wys=roz[1]):
                 for i, v in t.items():
                     if v == c:
                         y = x.resize((kol, kh), Image.LANCZOS)
@@ -458,12 +476,14 @@ end
 # granice: ile sekund do przycisków (bez dotykania, odpowiedź po 0,35 s), ile elementów ekranu i części świata naraz
 DO_PRZYCISKOW, UI_NAJ, SWIAT_NAJ = (3.6, 4.4, 5.4, 6.4, 7.5, 11.8, 13.0, 22.5), 66, 90
 SEKRET = {"rysa": 3, "rozpad": 1, "wstecz": 15, "pytajnik": 3, "zbiera": 1, "znak": 4}  # ile razy każdy ma zagrać
+# dźwięki, które ma tylko jeden sekret, bo tylko u niego to widać
+WLASNE = {"otchlan": {"cien": 1, "wieloryb": 1, "plusk": 1}, "lotos": {"platek": 1, "pedzel": 4}, "geneza": {"serce": 3, "lapa": 1}, "sen": {"ksiezyc": 1}, "final": {"olowek": 4, "wstazka": 1, "zakladka": 1}}
 NOWE = {"waha", "cisza", "peka", "godlo", "korona", "ziemia"} | set(SEKRET)
 
 
 def proba(folder, nr, **op):  # → (wiersz, lista błędów)
     notes, skill, kl = KLASY[nr - 1]
-    o = dict(USTAW, notes=notes, stroj="zwykly", skill=skill, czasy="33" if kl == 8 else "22", dodatek=TEST, zamknij="25" if kl == 8 else "14.5", rzadkosc="divine" if kl == 7 else "")
+    o = dict(USTAW, notes=notes, stroj="zwykly", skill=skill, czasy="33" if kl == 8 else "26" if kl > 4 else "22", dodatek=TEST, zamknij="25" if kl == 8 else "18" if kl > 4 else "14.5")  # od klasy 5 wzwyż bywa własna scena najlepszego skilla
     o.update(op)
     o["szansa"] = 'require({ _mod = "Wzory" }).szansaSkilla("%s", "%s")' % (notes, skill)
     os.makedirs(folder, exist_ok=True)
@@ -487,12 +507,17 @@ def proba(folder, nr, **op):  # → (wiersz, lista błędów)
         zle.append("nie ma przycisków")
     if [float(q[0]) for q in dzw] != sorted(float(q[0]) for q in dzw):
         zle.append("dźwięki nie po kolei")
+    if os_["nr"] != kl:
+        zle.append("klasa %d, ma być %d" % (os_["nr"], kl))
     ma = {q[1] for q in dzw}
     ch = {"cisza", "godlo"} | ({"ziemia"} if kl > 1 else set()) | ({"waha"} if kl > 2 else set()) | ({"peka", "korona"} if kl in (6, 7) else set()) | ({"korona"} | set(SEKRET) if kl == 8 else set())
     if ma & NOWE != ch:
         zle.append("dźwięki: jest %s, ma być %s" % (sorted(ma & NOWE), sorted(ch)))
     if kl == 8:
-        for co, ile in SEKRET.items():
+        obce = ma & {co for s, w in WLASNE.items() if s != skill for co in w}
+        if obce:
+            zle.append("dźwięki innego sekretu: %s" % sorted(obce))
+        for co, ile in (SEKRET | WLASNE[skill]).items():
             if sum(q[1] == co for q in dzw) != ile:
                 zle.append("dźwięk %s: %d razy, ma być %d" % (co, sum(q[1] == co for q in dzw), ile))
         if [q[1] for q in dzw].count("baner") != 2 or [q[1] for q in dzw].count("litera") != 8:
@@ -501,7 +526,7 @@ def proba(folder, nr, **op):  # → (wiersz, lista błędów)
         zle.append("ekran: %s elementów naraz (po %s s)" % (ui[1], ui[2]))
     if sw and int(sw[1]) > SWIAT_NAJ:
         zle.append("świat: %s części naraz (po %s s)" % (sw[1], sw[2]))
-    if op.get("odp", "0.35") == "0.35" and "dotyk" not in op and pr and float(pr[1]) > DO_PRZYCISKOW[kl - 1]:
+    if op.get("odp", "0.35") == "0.35" and "dotyk" not in op and pr and float(pr[1]) > DO_PRZYCISKOW[kl - 1] + os_["DLUZEJ"]:
         zle.append("za długo: przyciski po %s s" % pr[1])
     return "przyciski %5s s · ekran %s · świat %s" % (pr and pr[1], ui[1], sw and sw[1]), zle
 
@@ -509,7 +534,7 @@ def proba(folder, nr, **op):  # → (wiersz, lista błędów)
 def test(folder):
     ile = 0
     for opis, op in (("nowy", {}), ("dotyk od początku", {"dotyk": "0.4"}), ("powtórka, serwer po 2,5 s, dotyk", {"nowy": "false", "odp": "2.5", "dotyk": "2.8"})):
-        for nr in range(1, len(KLASY) + 1) if not op else (1, 2, 3, 4, 5, 6, 7, 8) if op["dotyk"] == "0.4" else (3, 6, 10):  # późna odpowiedź serwera: rzadka, MYTHIC i SECRET
+        for nr in range(1, len(KLASY) + 1) if not op else (1, 2, 3, 4, 5, 6, 8, 9, 10, 17, 21) if op["dotyk"] == "0.4" else (3, 6, 8, 9, 10, 17, 21):  # późna odpowiedź serwera: rzadka, MYTHIC i SECRET
             w, zle = proba(folder, nr, **op)
             ile += len(zle)
             print("%-34s klasa %d %-8s %s%s" % (opis, KLASY[nr - 1][2], KLASY[nr - 1][1], w, "".join("\n    BŁĄD " + q for q in zle)), flush=True)
@@ -546,6 +571,7 @@ def migot(im):  # błysk = para przeciwnych zmian jasności o co najmniej 10%, g
     cz, L = [c for c, _ in im], np.stack([jasnosc(x) for _, x in im])
     _, h, w = L.shape
     zm = [[[] for _ in range(w)] for _ in range(h)]  # chwile zmian w każdym polu
+    zn = [[[] for _ in range(w)] for _ in range(h)]  # te same chwile z kierunkiem: 1 jaśniej, -1 ciemniej
     for y in range(h):
         for x in range(w):
             v = L[:, y, x]
@@ -557,15 +583,34 @@ def migot(im):  # błysk = para przeciwnych zmian jasności o co najmniej 10%, g
                     elif abs(v[i] - v[0]) >= 0.1:
                         kier, skraj = (1 if v[i] > v[0] else -1), v[i]
                         zm[y][x].append(cz[i])
+                        zn[y][x].append((cz[i], kier))
                 elif abs(v[i] - skraj) >= 0.1 and min(v[i], skraj) < 0.8:
                     kier, skraj = -kier, v[i]
                     zm[y][x].append(cz[i])
+                    zn[y][x].append((cz[i], kier))
     naj, kiedy = 0, 0
     for t in cz:
         ile = sum(1 for r in zm for p in r if sum(t <= q < t + 1 for q in p) > 6)
         if ile / (h * w) > naj:
             naj, kiedy = ile / (h * w), t
     print("MIGOT najwiecej %.1f%% ekranu blyska czesciej niz 3 razy na sekunde (od %.2f s); srednia jasnosc %.2f-%.2f" % (100 * naj, kiedy, L.mean((1, 2)).min(), L.mean((1, 2)).max()))
+    # to samo według normy: błysk to zmiana w tę i z powrotem w tych samych polach, które naraz (w 0,1 s) zajmują co najmniej ćwierć ekranu. Kostka lecąca przez ekran zapala kolejne pola po kolei
+    przejscia, ost, pola = [], 0, None
+    for t in cz:
+        for z in ((1, -1) if ost == 0 else (-ost,)):
+            teraz = {}
+            for y in range(h):
+                for x in range(w):
+                    if pola is None or (y, x) in pola:
+                        q = [q for q, k in zn[y][x] if k == z and t <= q < t + 0.1 and (pola is None or q > pola[y, x])]
+                        if q:
+                            teraz[y, x] = q[0]
+            if len(teraz) >= 0.25 * h * w:
+                ost, pola = z, teraz
+                przejscia.append((t, z))
+                break
+    ile = max([sum(t <= q < t + 1 for q, _ in przejscia) for t in cz] or [0])
+    print("NARAZ cwierc ekranu: najwiecej %.1f blysku na sekunde (dozwolone 3); zmiany przy %s" % (ile / 2, " ".join("%.2f%s" % (q, "+" if z > 0 else "-") for q, z in przejscia)))
 
 
 def main():
@@ -582,7 +627,7 @@ def main():
         A.save(os.path.join(a[0], "klasy.jpg"), quality=90)
         print(os.path.join(a[0], "klasy.jpg"), A.size, "%.1f s" % (time.time() - t0))
         return
-    op = {"--roz": "960x540", "--kol": "4", "--kat": "35", "--szansa": "0", "--odp": "0.35", "--but": "", "--kamera": "", "--ruch": "0", "--zamknij": "nil", "--dotyk": "nil", "--orbita": "150", "--skala": "1", "--pasek": "0", "--plik": "plansza.jpg", "--rzadkosc": ""}
+    op = {"--roz": "960x540", "--kol": "4", "--kat": "35", "--szansa": "0", "--odp": "0.35", "--but": "", "--kamera": "", "--ruch": "0", "--zamknij": "nil", "--dotyk": "nil", "--orbita": "150", "--skala": "1", "--pasek": "0", "--plik": "plansza.jpg", "--rzadkosc": "", "--rekord": "nil"}
     flagi = {f: f in a for f in ("--bez-ui", "--bez-banera", "--stary", "--migot")}
     a = [x for x in a if x not in flagi]
     for k in list(op):
@@ -597,8 +642,8 @@ def main():
             czasy.append(float(c))
     sz, wy = map(int, op["--roz"].split("x"))
     t0 = time.time()
-    im = rob(a[0], a[1], a[2], a[3], czasy, szer=sz, wys=wy, bez_ui=flagi["--bez-ui"], nowy="false" if flagi["--stary"] else "true", skmin="0" if flagi["--migot"] else "0.62", **{"bez-banera": flagi["--bez-banera"]},
-             **{k[2:]: op[k] for k in ("--kat", "--szansa", "--odp", "--but", "--kamera", "--ruch", "--zamknij", "--dotyk", "--orbita", "--rzadkosc")}, pasek=int(op["--pasek"]))
+    im = rob(a[0], a[1], a[2], a[3], czasy, gladka=flagi["--migot"], szer=sz, wys=wy, bez_ui=flagi["--bez-ui"], nowy="false" if flagi["--stary"] else "true", skmin="0" if flagi["--migot"] else "0.62", **{"bez-banera": flagi["--bez-banera"]},
+             **{k[2:]: op[k] for k in ("--kat", "--szansa", "--odp", "--but", "--kamera", "--ruch", "--zamknij", "--dotyk", "--orbita", "--rzadkosc", "--rekord")}, pasek=int(op["--pasek"]))
     if flagi["--migot"]:
         migot(im)
         print("%.1f s" % (time.time() - t0))

@@ -28,7 +28,8 @@ local TK = { 1.18, 1.52, 1.86, 2.20, U1 } -- tyknięcia; cztery pierwsze to kopn
 local DOTYK = 2.68 -- łapa kładzie się na piłce
 local U3 = TE + 0.34 -- (gol) włócznia w tarczy zegara
 local TI = {} -- tyknięcia siłowania: dwunaste to przebicie obrony; po obronie nie wybija nigdy
-for i = 1, if GOL then 12 else 11 do TI[i] = KON + (PCHA - KON) * i / 12 end
+local DWUNASTA = if GOL then PCHA else 10.92 -- (obrona) Czas.KR z gola: tyknięcia padają w obu wynikach w tych samych chwilach, bo dogrywka zmienia wynik w środku siłowania
+for i = 1, if GOL then 12 else 11 do TI[i] = KON + (DWUNASTA - KON) * i / 12 end
 local RT = 5.2 -- promień tarczy na boisku
 local B0 = V3(U.B0.X, RP + 0.92, U.B0.Z) -- zatrzymana piłka wisi na wysokości kopnięcia
 local ZIEM = V3(B0.X, 0, B0.Z)

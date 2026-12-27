@@ -12,11 +12,12 @@ Osobna gra na Roblox, nie część BLOCKY & CRYCKET. Ten sejf jest jej mózgiem:
 - [[Pętla gry]] — co gracz robi i po co wraca
 - [[Lobby i sklepy]] — zagrody, buty, bramki, notatniki
 - [[Trening i siła]] — klawisz 1, kopnięcia, poziom
-- [[Strefy i bramkarze]] — dziewięć krain, bramkarze, trybuny
+- [[Strefy i bramkarze]] — jedenaście krain, bramkarze, trybuny
 - [[Szczęście i strzał]] — kroki, mnożniki, doliczanie w locie
 - [[Obrońcy]] — po co jest szybkość
 - [[Notatniki i skille]] — jak zdobywa się skille
-- [[Zwierzaki]] — kapsuła, losowanie, zagroda
+- [[Zwierzaki]] — kapsuła, losowanie, zagroda, PET INDEX
+- [[Rzadkości]] — drabina od COMMON do SECRET, wspólna dla zwierzaków i skilli
 - [[Ekonomia i balans]] — liczby i tempo
 - [[Sklep za Robux]] — kula, przepustki, zasady Roblox
 
@@ -32,7 +33,7 @@ Osobna gra na Roblox, nie część BLOCKY & CRYCKET. Ten sejf jest jej mózgiem:
 
 ## Produkcja
 - [[Zadania]] · [[Rejestr decyzji]] · [[Pytania otwarte]] · [[Dziennik zmian]]
-- [[Polecenie Pawła 25.12.2026]] — oryginalny opis gry; [[Decyzja Pawła o stylu 25.12.2026]] — cała gra w MIX; [[Polecenie Pawła – duży update 26.12.2026]] — trzy nowe krainy; [[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]] — trzy następne
+- [[Polecenie Pawła 25.12.2026]] — oryginalny opis gry; [[Decyzja Pawła o stylu 25.12.2026]] — cała gra w MIX; [[Polecenie Pawła – duży update 26.12.2026]] — trzy nowe krainy; [[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]] — trzy następne; [[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]] — dziesiąta i jedenasta; [[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.12.2026]] — rzadkości i sceny zdobywania
 
 ## Statusy
 - `polecenie` — tak powiedział Paweł albo Karol; robimy.

@@ -1,15 +1,18 @@
 --!native
 --!optimize 2
--- STRZAŁ „SUPERNOVA LION”: nad boiskiem zapala się gwiazda, rozwija się z niej grzywa z promieni i twarz lwa. Lew ryczy, łapie kopniętą piłkę w paszczę,
--- odwraca łeb i niesie ją na bramkę. Siłowanie: promienie grzywy gasną i zapalają się jeden po drugim, a ryk rozchodzi się kręgami z klocków.
+-- STRZAŁ „SUPERNOVA LION”: nad boiskiem zapala się gwiazda, rozwija się z niej grzywa z promieni i twarz lwa. Lew ryczy, łapie kopniętą piłkę w paszczę
+-- i szarżuje z nią przodem, prosto na widza (3,50 s: kamera przeskakuje przed niego), a potem kamera schodzi na bok i pokazuje uderzenie w obronę.
+-- Siłowanie: lew napiera twarzą zwróconą trzy czwarte do kamery, promienie grzywy gasną i zapalają się jeden po drugim, a ryk rozchodzi się kręgami z klocków.
 -- Gol: lew zapada się w piłkę, przebija obronę i za bramką wybucha supernowa: tarcza, długie promienie, a z nich ogromna twarz z grzywą na całe niebo.
 -- Obrona: promienie gasną po kolei, lew maleje i zostaje po nim mała, ciepła iskra. Rzeźby robi modele/skille/lew.py, resztę Mix.luau.
 -- Świeci mniejsza część (oczy, 10 z 36 promieni grzywy, tarcza gwiazdy, dwie trzecie belek, połowa iskier): twarz i duże bryły to zwykłe klocki z cieniem,
 -- bo neon z bloomem zlewa jasne ściany w plamę. Dlatego są dwie pule kostek: `roj` świeci, `kl` nie.
--- Umowa jest w KONTRAKT.md. Z obrony strzał bierze tylko lapy(t).
+-- Umowa jest w KONTRAKT.md. Z obrony strzał bierze lapy(t), tulow(t) i BRYLA.
 local L = require(script.Parent.Klocki)
 local Czas = require(script.Parent.Czas)
 local U = require(script.Parent.Uklad)
+local ODJAZD = require(script.Parent.StylObrony).odjazd or 0.6 -- wysoka obrona potrzebuje więcej miejsca w kadrze
+local Starcie = require(script.Parent.Starcie)
 local Mix = require(script.Parent.Mix)
 local DaneL = require(script.Parent.DaneLwa)
 local DaneG = require(script.Parent.DaneGwiazdy)
@@ -35,11 +38,49 @@ local PCHNIECIA = { Czas.BOJ + 0.55, Czas.BOJ + 1.52, Czas.BOJ + 2.45 } -- te sa
 local Obr -- obrona, wczytana dopiero w `nowy`: kolejność wczytywania zostaje dowolna
 
 ---------------------------------------------------------------- tor piłki: prosto w paszczę lwa, chwila zamachu, potem szarża i spadek na obronę
-local DROGA = { { U1, 0 }, { U1 + 0.14, 0.17 }, { LAPIE, 0.46 }, { LAPIE + 0.16, 0.50 }, { 3.86, 0.66 }, { 4.20, 0.80 }, { 4.72, 0.93 }, { KON, 1 } }
-local WYS = { { U1, B0.Y }, { U1 + 0.16, 3.0 }, { LAPIE, 4.5 }, { LAPIE + 0.20, 5.2 }, { 4.10, 5.9 }, { 4.60, 5.8 }, { KON - 0.14, 5.0 }, { KON, PK.Y } }
+-- CIĘCIE: lew kłapie paszczą na piłce przodem do strzelca. W tej samej klatce kamera przeskakuje przed niego, a lew jest już odwrócony ku bramce,
+-- więc na ekranie przez cały czas widać tę samą twarz w tym samym miejscu. Dalej szarżuje na widza, kamera schodzi mu z drogi na bok i dojeżdża z nim do obrony.
+-- Tor liczy się wprost na boisku: prosta z miejsca kopnięcia do obrony, bez skoku przy cięciu (pilnuje tego narzedzia/podglad/tor_test.py).
+local CIECIE = 3.50
+local MIEJSCE = {} -- KI kierunek lotu; STR strona kamery (1: stoi na prawo od toru, więc lew leci po ekranie w prawo), ta sama co w init.luau; C piłka na boisku w chwili cięcia; KAM droga kamery
+local TOR, KROKT = {}, 1 / 120 -- punkty sceny co 1/120 s
+function M.miejsce(G, kier) -- woła init.luau, gdy strzał dostaje miejsce na boisku; A liczy się tak samo jak w Atak:naBoisku
+	local obr = CFrame.lookAlong(ZERO, kier) * CFrame.lookAlong(ZERO, F):Inverse()
+	local fi = math.atan2(-kier:Dot(BX), -kier:Dot(BZ)) -- z której strony osi bramki stoi strzelec
+	local str = if fi <= 0 then 1 else -1
+	L.przeloz({ A = CF(G) * obr * CF(-U.O), B = B0, F = F, D = (PK - B0):Dot(F) })
+	local p0 = L.P(B0) * POZIOM
+	local d = PK * POZIOM - p0
+	local dl, f = d.Magnitude, d.Unit
+	local zl = min((L.P(B0:Lerp(PK, 0.46)) * POZIOM - p0).Magnitude, max(2, dl - 15.5)) -- tu lew łapie piłkę; z bliska zostaje mu co najmniej 15 kroków szarży
+	local za = dl - zl
+	local bl = 1 - gladko(16, 30, za) -- 1: strzał z bliska; lew łapie piłkę wyżej, ponad głową kotka, a kamera staje przed nim jak na poprzeczce, bo pod nią stoi bramkarz, i szybciej schodzi na bok, zanim wyrośnie tam obrona
+	local WYS = { { U1, B0.Y }, { U1 + 0.16, mix(3.0, 4.6, bl) }, { LAPIE, mix(4.5, 6.8, bl) }, { CIECIE, mix(4.75, 7.0, bl) }, { 3.72, mix(5.9, 7.3, bl) }, { 3.92, mix(6.5, 7.2, bl) }, { 4.50, mix(5.8, 6.0, bl) }, { KON - 0.14, 4.7 }, { KON, PK.Y } }
+	local DROGA = { { U1, 0 }, { U1 + 0.14, 0.37 * zl }, { LAPIE, zl }, { CIECIE, zl + 0.015 * za }, { 3.72, zl + 0.09 * za }, { 4.12, zl + 0.42 * za }, { 4.56, zl + 0.78 * za }, { KON, dl } }
+	local ile = math.floor((KON - U1) / KROKT + 0.5)
+	for i = 0, ile do
+		local t = U1 + i * KROKT
+		TOR[i] = L.doSceny(p0 + f * klucze(DROGA, t, 2) + Y * klucze(WYS, t, 2))
+	end
+	TOR[0], TOR[ile] = B0, PK
+	L.przeloz(nil)
+	-- kąt kamery od kierunku lotu przy uderzeniu. Bramkarz stoi na prawo od obrony, więc kamera z prawej staje bliżej osi bramki, żeby nie patrzeć przez niego
+	local kk = if str < 0 then max(110, 121 - math.deg(math.abs(fi))) else max(96, 130 - math.deg(math.abs(fi)))
+	MIEJSCE = {
+		KI = f, STR = str, C = p0 + f * klucze(DROGA, CIECIE, 2) + Y * klucze(WYS, CIECIE, 2),
+		KAM = { -- chwila, pod jakim kątem do kierunku lotu widać lwa (0: dokładnie z przodu, 90: z boku), odległość, wysokość kamery, wysokość celu
+			{ CIECIE, 13, mix(19.0, 17.0, bl), mix(2.8, 9.6, bl), mix(5.8, 8.2, bl) },
+			{ 3.88, mix(24, 40, bl), mix(13.8, 16.0, bl), mix(3.2, 9.6, bl), mix(6.8, 8.0, bl) },
+			{ 4.20, mix(52, 65, bl), mix(17.5, 19.5, bl), mix(5.4, 9.4, bl), mix(6.3, 6.6, bl) },
+			{ 4.54, 80 + 0.2 * (kk - 96), 25.0, 9.2, 5.2 }, { KON, kk, 25.5, 10.0, 4.6 }, { 5.6, kk + 20, 24.0, 8.4, 4.6 },
+		},
+	}
+end
+M.miejsce(U.O, F)
 local function lot(t)
-	local x = klucze(DROGA, t, 2)
-	return V3(mix(B0.X, PK.X, x), klucze(WYS, t, 2), mix(B0.Z, PK.Z, x))
+	local x = math.clamp((t - U1) / KROKT, 0, #TOR - 0.001)
+	local i = math.floor(x)
+	return TOR[i]:Lerp(TOR[i + 1], x - i)
 end
 local function skoki(y, vy, g, r, cz, odb) -- pionowy ruch z odbiciami od posadzki
 	for _ = 1, 4 do
@@ -87,18 +128,19 @@ local OBR = if GOL
 	then { { 0, 0 }, { GRZYWA, 0 }, { U1, 1.4 }, { LAPIE, 9 }, { LAPIE + 0.3, 10 }, { PEK, 10.6 }, { PCHA, 13 }, { TE, 22 }, { TE + 0.25, 24 }, { TE + 1.4, 23 }, { TE + 2.3, 7 * pi }, { NIES0, 7 * pi }, { NIES1 + 0.1, 4 * pi }, { D, 4 * pi } }
 	else { { 0, 0 }, { GRZYWA, 0 }, { U1, 1.4 }, { LAPIE, 9 }, { LAPIE + 0.3, 10 }, { PEK, 10.6 }, { PCHA, 11 }, { Czas.LAP, 15 }, { Czas.RZUT, 15 }, { WRACA, 22.5 }, { 15.7, 8 * pi }, { D, 8 * pi } }
 function M.obrot(t) return CFrame.fromAxisAngle(R, -klucze(OBR, t, 2)) * KAT(0.35, 0.5, 0.2) end
-M.WSTRZASY = { { RYK, 0.10 }, { U1, 0.12 }, { LAPIE, 0.10 }, { KON, 0.46 } }
+M.WSTRZASY = { { RYK, 0.10 }, { U1, 0.12 }, { LAPIE, 0.10 }, { 4.12, 0.07 }, { KON, 0.46 } } -- 4,12: lew mija kamerę
 for _, s in PCHNIECIA do table.insert(M.WSTRZASY, { s, 0.07 }) end
 for _, w in if GOL then { { PCHA, 0.22 }, { TE + 0.03, 0.50 }, { TE + 0.34, 0.16 } } else { { PCHA, 0.22 } } do table.insert(M.WSTRZASY, w) end
 
 ---------------------------------------------------------------- lew: gdzie jest, jak duży i jaką ma minę
--- kąt względem kamery: 180 patrzy w kamerę, 90 patrzy w prawą stronę ekranu. Zawsze widać twarz albo profil, nigdy sam tył głowy.
-local KIER = { { 0, 178 }, { U1, 174 }, { LAPIE, 164 }, { LAPIE + 0.12, 158 }, { 3.86, 112 }, { 4.36, 92 } }
+-- kąt względem kamery: 180 patrzy w kamerę, 90 patrzy w prawą stronę ekranu, 270 w lewą. Zawsze widać twarz.
+local KIER = { { 0, 2 }, { U1, 6 }, { LAPIE, 11 }, { CIECIE, 13 } } -- o ile stopni odwrócony od kamery przed cięciem
+local SKOS = 34 -- (stopnie) od cięcia lew patrzy tam, gdzie leci, ale nigdy dalej od kamery niż tyle: widać oboje oczu i paszczę
 -- chwila, wielkość (1 to dziesięć kostek), pochylenie łba (+ w górę), otwarcie paszczy
 local LEB = {
 	{ TWARZ, 0.4, 0, 0 }, { TWARZ + 0.34, 2.7, 2, 0 }, { RYK - 0.10, 2.65, -6, 2 }, { RYK + 0.10, 3.05, 9, 36 }, { RYK + 0.44, 2.85, 7, 34 }, { U1 - 0.12, 2.8, 0, 14 }, -- ryk do kamery
-	{ U1 + 0.14, 2.95, 3, 34 }, { LAPIE, 2.80, 2, 34 }, { LAPIE + 0.07, 2.75, -4, 19 }, { 3.92, 2.55, 4, 20 }, { 4.36, 2.35, 2, 21 }, { 4.74, 2.45, 6, 23 }, { KON, 2.55, -10, 20 }, -- chwyta piłkę i szarżuje
-	{ KON + 0.16, 2.8, -14, 19 }, { KON + 0.6, 2.20, -4, 20 }, { PEK - 0.05, 2.35, -4, 20 },
+	{ U1 + 0.14, 2.95, 3, 34 }, { LAPIE, 2.80, 2, 34 }, { LAPIE + 0.07, 2.75, -4, 19 }, { 3.62, 2.80, 2, 24 }, { 3.96, 2.75, 3, 31 }, { 4.36, 2.50, 2, 24 }, { 4.74, 2.45, 6, 23 }, { KON, 2.55, -10, 20 }, -- chwyta piłkę i szarżuje
+	{ KON + 0.16, 2.65, -12, 21 }, { KON + 0.6, 2.05, 0, 22 }, { PEK - 0.05, 2.15, 0, 22 },
 }
 if GOL then
 	for _, w in { { PCHA - 0.42, 2.75, -6, 22 }, { PCHA - 0.02, 0.35, -8, 20 }, { PCHA, 0.3, -8, 20 } } do table.insert(LEB, w) end
@@ -113,15 +155,23 @@ function M:_gdzie(t, r)
 	local s, pion = klucze(LEB, t, 2), klucze(LEB, t, 3)
 	local a = L.P(if t < LAPIE then lot(LAPIE) elseif t < KON then r.p elseif t < PCHA then PK:Lerp(r.p, 0.6) else PK)
 	local widok = ((a - kam) * POZIOM).Unit
-	-- przy bramce: trzy czwarte do kamery, a gdy obrona sięga aż do piłki (paszcza), lew stoi bokiem przed nią, żeby w nią nie wchodził
-	local psi = math.deg(math.atan2(-widok:Dot(BX), -widok:Dot(BZ)))
 	-- luz 1: między piłką a bryłą obrony jest miejsce na łeb lwa
 	self.luz = self.luz or gladko(0, 2, (PK - Obr.tulow(KON + 0.5).Position):Dot(BZ) - Obr.BRYLA.Z / 2)
-	local kS = math.clamp(mix(130, 152, self.luz) + psi, mix(108, 126, self.luz), 138)
-	local k = mix(klucze(KIER, t, 2), kS, gladko(3.9, 4.8, t))
+	local k = 180 - klucze(KIER, t, 2) * mix(1, MIEJSCE.STR, gladko(U1 - 0.3, LAPIE, t))
+	if t >= CIECIE then
+		local od = math.deg(math.acos(math.clamp(-widok:Dot(MIEJSCE.KI), -1, 1))) -- kąt między lotem a kierunkiem do kamery
+		local q = od - mix(SKOS, mix(33, 29, self.luz), gladko(KON - 0.3, KON + 0.6, t)) -- gdy jest miejsce, w siłowaniu jeszcze bardziej do kamery
+		k = 180 - MIEJSCE.STR * (od - 0.5 * (q + sqrt(q * q + 120)))
+	end
 	local ciasno = (1 - self.luz) * gladko(4.4, KON, t) * (1 - gladko(PCHA, PCHA + 0.3, t)) -- wewnątrz obrony: większy łeb i płaska grzywa, żeby promienie wystawały na zewnątrz
 	s *= 1 + 0.22 * ciasno
 	self.ciasno = ciasno
+	-- siłowanie: łeb wychyla się przed obronę, żeby jej dłonie, zęby ani ostrza nie zasłaniały twarzy, a piłkę pcha kłami. Z lewej strony bramki zawsze, z prawej gdy jest ciasno
+	local boj = gladko(KON - 0.2, KON + 0.5, t) * (1 - (if GOL then gladko(PCHA - 0.4, PCHA, t) else gladko(PCHA, PCHA + 0.5, t)))
+	local wych = if MIEJSCE.STR < 0 then boj else ciasno * (1 - (if GOL then gladko(PCHA - 0.4, PCHA, t) else gladko(PCHA, PCHA + 0.5, t)))
+	local drobna = if MIEJSCE.STR < 0 and Obr.BRYLA.X < 5 then wych else 0 -- sam bramkarz bez wielkiej obrony: mniejszy łeb dalej w bok, bo bramkarz stoi tuż za piłką
+	s *= 1 - 0.26 * drobna
+	a += (widok:Cross(Y) * (if MIEJSCE.STR < 0 then 1.9 + 1.5 * drobna else -1.5) - widok * (if MIEJSCE.STR < 0 then 3.6 - 2.2 * self.luz else 0.9) + Y * 0.5) * wych
 	local e = t - PCHA
 	if t < LAPIE then -- wisi nad boiskiem między planszą a kotkiem, po kopnięciu cofa się tam, gdzie złapie piłkę
 		local q = gladko(U1 - 0.45, LAPIE - 0.02, t)
@@ -131,13 +181,20 @@ function M:_gdzie(t, r)
 	end
 	local dir = obroc(widok, rad(k))
 	if t > KON and t < PCHA then a += dir * (0.10 * sin(t * 19) + 0.30 * zryw(t) - 0.5 * exp(-9 * (t - KON)) * sin(22 * (t - KON))) end
-	if not GOL and e > 0 then -- odepchnięty: cofa się, odwraca pysk ku kamerze i opada
-		dir = obroc(widok, rad(mix(k, 158, gladko(0, 0.6, e))))
-		a += widok:Cross(Y) * (-4.6 * wyjscie(udzial(0, 0.6, e), 2)) - widok * (1.4 * gladko(0, 0.6, e)) + Y * (1.5 * gladko(0, 0.35, e) - 0.5 * gladko(0.3, 0.9, e))
+	if not GOL and e > 0 then -- odepchnięty: odlatuje w lewo (z prawej bramkarz łapie piłkę), odwraca pysk ku kamerze i opada; gdy stał z prawej, przelatuje łukiem nad piłką
+		local q, luk = gladko(0, 0.6, e), if MIEJSCE.STR < 0 then 1 else 0
+		s *= 1 - 0.34 * luk * gladko(0, 0.2, e) * (1 - gladko(0.45, 0.8, e)) -- mniejszy, żeby po drodze nie zasłonił piłki i zmieścił się w kadrze
+		dir = obroc(widok, rad(mix(k, 158, q)))
+		a += widok:Cross(Y) * (-4.6 * wyjscie(udzial(0, 0.6, e), 2)) - widok * ((1.4 + 2.4 * luk) * q) + Y * (1.5 * gladko(0, 0.35, e) - 0.5 * gladko(0.3, 0.9, e) + 1.5 * luk * sin(pi * udzial(0, 0.6, e)))
 	end
 	local luz = gladko(TWARZ, RYK, t)
 	local obr = CFrame.lookAlong(ZERO, dir) * KAT(rad(pion + 1.5 * luz * sin(1.7 * t)), 0, rad(2.2 * luz * sin(1.3 * t + 1)))
-	return CF(a) * obr * CF(PASZCZA * -s), s, dir, a
+	local cf = CF(a) * obr * CF(PASZCZA * -s)
+	if boj > 0 and Obr.BRYLA.Z < 1.4 then -- cienka siatka z wielkim mieczem nad nią (Neon Ronin): łeb wysuwa się ku kamerze przed klingę i trochę w bok, żeby nie zakryć piłki
+		local ile = boj * max(0, 7.8 - (cf.Position - BRAMA.Position):Dot(BZ)) / max(0.5, -widok:Dot(BZ))
+		cf = CF(widok * -ile - widok:Cross(Y) * (MIEJSCE.STR * (if MIEJSCE.STR < 0 then 0.35 else 0.5) * ile)) * cf
+	end
+	return cf, s, dir, a
 end
 function M:_finalPoz() -- (gol) środek supernowej: za bramką, trochę w prawo i nad poprzeczką, zawsze przodem do kamery
 	local kam = L.gdzieKamera()
@@ -156,7 +213,7 @@ local N = 12
 local CIEMNY = RGB(112, 58, 116) -- zgaszony promień
 -- odchylenie promieni do tyłu (stopnie): 0 płaska tarcza słońca, 50 grzywa na wietrze
 local WIATR = {
-	{ GRZYWA, 10 }, { RYK - 0.1, 12 }, { RYK + 0.10, 30 }, { RYK + 0.5, 22 }, { U1, 14 }, { LAPIE, 18 }, { 3.86, 46 }, { 4.7, 52 }, { KON - 0.02, 50 }, { KON + 0.10, 6 }, { KON + 0.36, 34 }, { KON + 0.7, 26 },
+	{ GRZYWA, 10 }, { RYK - 0.1, 12 }, { RYK + 0.10, 30 }, { RYK + 0.5, 22 }, { U1, 14 }, { LAPIE, 18 }, { 3.90, 24 }, { 4.30, 36 }, { 4.7, 46 }, { KON - 0.02, 46 }, { KON + 0.10, 6 }, { KON + 0.36, 34 }, { KON + 0.7, 26 },
 	{ PCHA - 0.42, 22 }, { PCHA, if GOL then -30 else 14 }, { PCHA + 0.4, 34 }, { PCHA + 0.8, 40 },
 }
 function M:_promienie(t, cf, s, final) -- cf: głowa na boisku; final: supernowa
@@ -380,13 +437,14 @@ for _, s in PCHNIECIA do
 end
 function M:_ryk(t)
 	if self.widac and t < PCHA then
+		local os = if t < KON then self.lebDir else (self.lebDir + MIEJSCE.KI * 0.55).Unit -- w siłowaniu ryk idzie bokiem, ku obronie, więc klocki nie przelatują przed oczami lwa
 		for nr, d in RYKI do
 			local x = (t - d[1]) / d[4]
 			if x > 0 and x < 1 then
 				local p = self.leb * (PASZCZA * self.lebS)
 				local w = 0.62 * min(1, x * 7) * (1 - gladko(0.45, 1, x))
 				L.naBoisku(function()
-					Mix.pierscien(if nr % 2 == 0 then self.roj else self.kl, d[5], CFrame.lookAlong(p + self.lebDir * (0.8 + d[3] * wyjscie(x, 2)), self.lebDir) * KAT(pi / 2, 0, 0), mix(1.0, d[2], wyjscie(x, 2)), w, function(_, i) return ({ 3, 4, 2, 7 })[(i + nr) % 4 + 1] end, { kat = 3 })
+					Mix.pierscien(if nr % 2 == 0 then self.roj else self.kl, d[5], CFrame.lookAlong(p + os * (0.8 + d[3] * wyjscie(x, 2)), os) * KAT(pi / 2, 0, 0), mix(1.0, d[2], wyjscie(x, 2)), w, function(_, i) return ({ 3, 4, 2, 7 })[(i + nr) % 4 + 1] end, { kat = 3 })
 				end)
 			end
 		end
@@ -414,14 +472,14 @@ function M:_slad(t, r)
 		if t0 < U1 then break end
 		pkt[i] = L.P(lot(t0))
 	end
-	local za = gladko(LAPIE, LAPIE + 0.3, t) -- 0: ogon samej piłki, 1: szeroki ogon za głową lwa
-	local od = if self.widac and pkt[1] then (self.leb.Position - pkt[1]) * (0.5 * za) else ZERO
+	local za = gladko(LAPIE, LAPIE + 0.16, t) -- 0: ogon samej piłki, 1: żar odrywa się z całej grzywy, więc z przodu widać go dookoła twarzy
+	local od = if self.widac and pkt[1] then (self.leb.Position - pkt[1]) * za else ZERO
 	L.naBoisku(function()
 		for i, p in pkt do
 			local x = i / 30
 			local pas = i % 3 -- trzy pasma: złoto, pomarańcz, malina; pomarańcz nie świeci
 			local a = 5 * t - 0.42 * i + pas * TAU / 3
-			local ro = mix(0.45, 1.5, za) * (0.5 + x)
+			local ro = mix(0.45 * (0.5 + x), (self.lebS or 1) * (1.75 + 0.75 * x), za)
 			local q = p + od + V3(0, sin(a), 0) * ro + prawo * (cos(a) * ro)
 			if q.Y < 0.3 then q = V3(q.X, 0.3, q.Z) end
 			local g = if pas == 1 then self.kl else self.roj
@@ -531,7 +589,8 @@ end
 
 local UDERZENIA = { -- chwila, miejsce, oś, promień, kostek, dokąd lecą
 	{ U1, B0, F + Y * 0.45, 3.2, 12, F * 4 + Y * 2 },
-	{ LAPIE, lot(LAPIE), F + Y * 0.2, 3.0, 10, Y },
+	{ LAPIE, false, F + Y * 0.2, 3.0, 10, Y }, -- miejsca tych dwóch zależą od gracza, więc liczą się w ustaw
+	{ CIECIE, false, F, 6.5, 10, F * -4 }, -- odbicie: krąg zostaje za lwem
 	{ KON, PK, BZ + Y * 0.25, 6.0, 20, BZ * 2.4 + Y * 1.4 },
 	{ if GOL then PCHA else 99, PK, BZ + Y * 0.2, 5.0, 14, BZ * -3 },
 }
@@ -565,9 +624,10 @@ function M:ustaw(t, r)
 			gw:kostka(U.O + (F * cos(a) + R * sin(a)) * 3.3 + Y * (1.6 + 1.1 * sin(1.7 * t + 2 * i)), 0.95 * s * (0.8 + 0.2 * sin(5 * t + i)), i % 3 + 1)
 		end
 	end
+	UDERZENIA[2][2], UDERZENIA[3][2] = lot(LAPIE), lot(CIECIE) - F * 1.5
 	for i, z in UDERZENIA do
 		local e = t - z[1]
-		if e > 0 and e < 1.2 then
+		if e > 0 and e < 1.2 and not (z[1] == LAPIE and t >= CIECIE) then -- po cięciu klocki z kłapnięcia leciałyby między kamerą a twarzą lwa
 			local x = e / 0.5
 			if x < 1 then Mix.pierscien(kl, 16, CFrame.lookAlong(z[2], z[3]) * KAT(pi / 2, 0, 0), mix(0.8, z[4], wyjscie(x, 3)), 0.62 * (1 - gladko(0.35, 1, x)), function(_, j) return ({ 3, 4, 7 })[j % 3 + 1] end, { kat = 3 }) end
 			Mix.wybuch(roj, z[5], z[2], e, { zas = z[4], zyc = 0.8, bok = 0.44, kier = z[6], ziarno = i, ton = { 2, 3, 4, 7, 5, 6 } })
@@ -589,7 +649,7 @@ function M:ustaw(t, r)
 	kl:skoncz()
 	gw:skoncz()
 	-- światło idzie z piłką: oświetla twarz lwa od przodu
-	self.lampaZ.CFrame = L.W(CF(r.p + V3(0, 1.4, 1.2)))
+	self.lampaZ.CFrame = if self.widac and t >= CIECIE and t < PCHA then CF(L.P(r.p) + self.lebDir * 1.8 + Y * 1.4) else L.W(CF(r.p + V3(0, 1.4, 1.2)))
 	local bs = 0
 	for _, z in { { GWIAZDA, 0.8 }, { RYK, 0.9 }, { U1, 0.8 }, { KON, 1.1 }, { TE, 1.4 } } do
 		local e = t - z[1]
@@ -604,6 +664,41 @@ function M:ustaw(t, r)
 			self.lampaF.CFrame = CF(c - fw * 9 + Y * 1.5)
 		end
 	end
+end
+
+---------------------------------------------------------------- kamera: do cięcia zwykła, tylko dogania piłkę; potem przed lwem, z boku toru i przy obronie; od pęknięcia planszy znów zwykła
+-- gdzie w kadrze jest piłka (−1 lewy brzeg, 0 środek): z prawej stoi plansza bramkarza, a głowa lwa jest za piłką, więc przy locie w prawo stoi bardziej w lewo
+local KADR = {
+	[1] = { { CIECIE, -0.30 }, { 3.80, -0.23 }, { 4.05, -0.26 }, { 4.50, -0.42 }, { KON, -0.30 }, { 5.4, 0 } },
+	[-1] = { { CIECIE, -0.30 }, { 3.80, -0.45 }, { 4.05, -0.45 }, { 4.50, -0.30 }, { KON, -0.10 }, { 5.4, 0 } },
+}
+local function przodem(t, pil, pol) -- kamera przed lwem i z boku toru
+	local K = MIEJSCE.KAM
+	local bok = klucze(KADR[MIEJSCE.STR], t, 2) * pol -- lew stoi w bok od osi kadru, więc oś kadru ma inny kąt niż spojrzenie na lwa
+	local przy, b = gladko(4.3, KON, t), rad(klucze(K, t, 2)) - MIEJSCE.STR * math.atan(bok)
+	local ku = MIEJSCE.KI * cos(b) + MIEJSCE.KI:Cross(Y) * (MIEJSCE.STR * sin(b)) -- od lwa do kamery
+	local dl = klucze(K, t, 3) + 3.0 * ODJAZD * przy
+	local cel = pil * POZIOM - Y:Cross(ku) * (bok * dl)
+	return CFrame.lookAt(cel + ku * dl + Y * klucze(K, t, 4), cel + Y * (klucze(K, t, 5) + 1.4 * ODJAZD * przy))
+end
+local function szpara(t) -- o ile przerwa między planszami jest przesunięta przez różnicę sił (jak w Starcie.luau)
+	if t < Czas.BOJ - 0.1 then return 0 end
+	local a, o = Starcie.sila(-1, t), Starcie.sila(1, t)
+	return 0.17 * math.tanh(3 * (a - o) / max(1, a + o)) * gladko(Czas.BOJ - 0.1, Czas.BOJ + 0.6, t)
+end
+function M.ujecie(t, cf, pil, pol)
+	if t < CIECIE then -- dogania piłkę tak, że w chwili cięcia pysk jest dokładnie tam, gdzie zaraz po nim
+		local q = cf:PointToObjectSpace(pil)
+		return cf * CF(q - q:Lerp(przodem(CIECIE, MIEJSCE.C, pol):PointToObjectSpace(MIEJSCE.C), gladko(U1 + 0.08, CIECIE, t)))
+	end
+	local str = MIEJSCE.STR
+	local zwykla = gladko(KON + 0.05, 5.75, t) -- siłowanie i wynik: ujęcie z init.luau
+	if t < PCHA + 0.4 then -- siłowanie: lew i obrona stoją w przerwie między planszami; z lewej strony bramki kamera patrzy z góry, ponad dłońmi obrony
+		local x = 1 - gladko(PEK, PCHA + 0.4, t)
+		local q = cf.Position - cf.RightVector * ((1.6 * str + 21 * pol * szpara(t)) * x)
+		cf = CFrame.lookAt(q + Y * ((if str < 0 then 6 else 1.5) * x), q + cf.LookVector * 22)
+	end
+	return if zwykla >= 1 then cf else przodem(t, if t < KON then pil else PK, pol):Lerp(cf, zwykla)
 end
 
 function M:sila(t) -- bloom: do 0,5, tylko w samym wybuchu supernowej na mgnienie 1

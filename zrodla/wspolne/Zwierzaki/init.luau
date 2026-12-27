@@ -9,6 +9,7 @@
 local Katalog = require(script.Parent:WaitForChild("Katalog"))
 local L = require(game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne"):WaitForChild("Klocki"))
 local Siatka = require(script:WaitForChild("Siatka"))
+local Sekrety = require(script:WaitForChild("Sekrety"))
 local Dane = script:WaitForChild("Dane")
 local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
 local sin, cos, pi, max, min, clamp, abs = math.sin, math.cos, math.pi, math.max, math.min, math.clamp, math.abs
@@ -19,7 +20,7 @@ local Z = {}
 Z.__index = Z
 
 -- jak kto chodzi: skok (cztery łapy w podskokach), dwa (kołysze się na dwóch łapach), owad (drobi), babeczka (skacze cała), lot (wisi nad ziemią i macha skrzydłami)
-local STYL = { kaczka = "dwa", mis = "dwa", smoczek = "dwa", skarabeusz = "owad", chomik = "babeczka", krab = "owad", rekin = "dwa", feniksik = "dwa", nietoperz = "lot", ufoludek = "dwa", meduza = "lot", panda = "dwa", pingwin = "dwa", sowa = "dwa", yeti = "dwa", szop = "dwa", trex = "dwa", golab = "lot", aksolotl = "lot", kapibara = "dwa" }
+local STYL = { kaczka = "dwa", mis = "dwa", smoczek = "dwa", skarabeusz = "owad", chomik = "babeczka", krab = "owad", rekin = "dwa", feniksik = "dwa", nietoperz = "lot", ufoludek = "dwa", meduza = "lot", panda = "dwa", pingwin = "dwa", sowa = "dwa", yeti = "dwa", szop = "dwa", trex = "dwa", golab = "lot", aksolotl = "lot", kapibara = "dwa", kruk = "dwa", pajak = "owad", mumia = "dwa", goryl = "dwa", manta = "lot", zuraw = "lot", malpa = "dwa", zolw = "owad", ryu = "lot", leniwiec = "dwa", motyl = "lot" }
 local ORBITA = KAT(0, 0, math.rad(-8)) * KAT(math.rad(-12), 0, 0) -- pochylenie pierścienia tygrysa z kosmosu
 local ORBITA_1 = ORBITA:Inverse()
 local dane = {}
@@ -137,7 +138,7 @@ end
 function Z.tempo(k) return 2.3 / math.sqrt(max(k, 0.3)) end -- podskoków na sekundę: duży skacze wolniej
 
 -- s: t, bieg (0–1), skok (studa nad ziemią, z wymachem łap), faza (podskoku; bez niej liczy się z t), patrz (obrót głowy, radiany),
--- zgniot (0–1), radosc (0–1: łapy i skrzydła w górę), oko (sylwetka: skąd patrzymy; bez tego kamera gracza)
+-- zgniot (0–1), radosc (0–1: łapy i skrzydła w górę), oko (sylwetka: skąd patrzymy; bez tego kamera gracza), gest (poza sekretnego zwierzaka: opis w Sekrety.luau)
 function Z:ustaw(cf, s)
 	local k, t = self.k, s.t + self.ziarno
 	if self.jest then -- sylwetka: jedna bryła, lekko oddycha i się buja
@@ -184,14 +185,16 @@ function Z:ustaw(cf, s)
 	local przech = max(0, sin(t * 0.37 + 2)) ^ 6 * 0.20 * spok
 	w.Glowa = w.Tulow * CF((st.Glowa + V3(0, 0.014 * odd * spok - 0.10 * zgn + 0.03 * lot, 0)) * k) * KAT(-poch * 0.7 + 0.03 * odd * spok + 0.10 * lot, (s.patrz or 0) + rozgl, przech - kolys * 0.6)
 	local strzyg = max(0, sin(t * 0.83 + 0.7)) ^ 24 * sin(t * 26) * 0.16
+	local wlasny = Sekrety.RUCH[self.id]
 	for _, c in self.kosci do
 		local r, typ, z = w[c.r] * c.staw, c.typ, c.z
+		local o = if wlasny then wlasny(c, t, bieg, radosc, v, s, k) else nil
 		if typ == "Oczy" then
-			w[c.n] = r
+			w[c.n] = if o then r * o else r
 			continue
 		end
-		local o
-		if c.orbita then -- planetki krążą po pierścieniu tygrysa
+		if o then -- sekretny zwierzak rusza tą częścią po swojemu
+		elseif c.orbita then -- planetki krążą po pierścieniu tygrysa
 			o = ORBITA * KAT(0, t * 0.9, 0) * ORBITA_1
 		elseif c.glowa then -- boczne głowy cerbera: każda rozgląda się w swoim tempie
 			o = KAT(v * 0.2 + 0.04 * sin(t * 2.1 + 2 * z), (sin(t * (0.55 + 0.12 * z) + 2 * z) + 0.6 * sin(t * 1.13 - z)) * 0.17 * spok, 0.05 * sin(t * 1.7 + z) - z * 0.10 * zgn)
@@ -218,7 +221,7 @@ function Z:ustaw(cf, s)
 			end
 		else -- skrzydła
 			local mach = max(if styl == "lot" then 0.45 + 0.35 * bieg else bieg * 0.7, radosc)
-			o = KAT(0, 0, z * (0.06 + 0.05 * odd + mach * (0.35 + 0.45 * sin(t * 19))))
+			o = KAT(0, 0, z * (0.06 + 0.05 * odd + mach * (0.35 + 0.45 * sin(t * (if self.id == "manta" then 7 else 19))))) -- manta macha wolno, jak pod wodą
 		end
 		w[c.n] = r * o
 	end

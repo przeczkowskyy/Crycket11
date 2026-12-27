@@ -273,6 +273,7 @@ function M:_gwiazda(t, r)
 		if t > U1 + 0.03 then sk, cf = odlot(cf, g.sk, t - U1 - 0.03, L.P(B0 - F * 1.4 - Y * 0.6), 9, i, 0.6) end
 		if t < U1 + 0.9 then poloz(self.kolce[i], sk, cf) end
 	end
+	if t < U1 + 0.9 then for i = #GW + 1, #self.kolce do poloz(self.kolce[i], 0) end end -- reszta korony: poprzednia scena mogła się urwać w środku siłowania (SKIP, dogrywka)
 	if t > TUP and t < TUP + 1.0 then -- od łapy do piłki: rząd kryształków z kostek
 		for i = 1, 7 do
 			local x = (i - 0.5) / 7

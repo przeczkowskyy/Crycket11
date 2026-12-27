@@ -1,0 +1,57 @@
+---
+status: propozycja
+tags: [gra, zwierzaki, skille]
+---
+# Rzadkości
+
+Paweł 26.12.2026: późniejsze krainy mają mieć wyższe rzadkości, bez common i rare, z nowymi nazwami w rodzaju „primal”; to samo skille z dalszych notatników; SECRET zawsze najlepszy ([[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.12.2026]]). Nazwy, kolejność i barwy to `propozycja` agenta.
+
+## Drabina
+COMMON → UNCOMMON → RARE → EPIC → LEGENDARY → MYTHIC → DIVINE → **PRIMAL → ASTRAL → ASCENDED → ETERNAL → GODLY → OMEGA** → SECRET
+
+- Pogrubione są nowe. Każda z nich ma **dwie barwy**, które przechodzą jedna w drugą, bo jednolitych, które dziecko odróżni, już nie ma.
+- Im dalsza kraina albo droższy notatnik, tym wyżej na drabinie zaczyna to, co z nich wypada. Szanse i zarobki się od tego nie zmieniły.
+- Gold, ruby, HUGE i dalsze wydania podnoszą rzadkość zwierzaka tak jak dotąd, najwyżej o jeden–dwa szczeble nad najrzadszy gatunek krainy; szczytem jest SECRET.
+
+## Jak wyglądają
+![[rzadkosci.png]]
+Od PRIMAL w górę każda rzadkość ma własny kafelek, ramę tabliczki i obręcz przycisku strzału (`propozycja` agenta):
+- **PRIMAL** pazury i liście, **ASTRAL** gwiazdy i mgławica, **ASCENDED** pióra i schody światła;
+- **ETERNAL** wstęga bez końca i kryształy, **GODLY** promienie i wawrzyn, **OMEGA** pękające klocki z ogniem;
+- **SECRET** czarne klocki w złotej oprawie z koroną. Przerysowany, żeby przy OMEGA dalej wyglądał na najlepszy.
+
+## Zwierzaki
+| Kraina | najzwyklejszy | drugi | trzeci | czwarty | najrzadszy gatunek |
+|---|---|---|---|---|---|
+| MEADOW PITCH | COMMON | UNCOMMON | EPIC | LEGENDARY | – |
+| DESERT ARENA | COMMON | UNCOMMON | EPIC | LEGENDARY | – |
+| CANDY STADIUM | UNCOMMON | RARE | LEGENDARY | MYTHIC | – |
+| CORAL COVE | UNCOMMON | RARE | LEGENDARY | MYTHIC | DIVINE |
+| VOLCANO FORGE | RARE | EPIC | MYTHIC | DIVINE | PRIMAL |
+| COSMIC ARENA | RARE | EPIC | MYTHIC | DIVINE | PRIMAL |
+| AURORA GLACIER | EPIC | LEGENDARY | DIVINE | PRIMAL | ASTRAL |
+| NEON CITY | EPIC | LEGENDARY | DIVINE | PRIMAL | ASTRAL |
+| SKY OLYMPUS | LEGENDARY | MYTHIC | PRIMAL | ASTRAL | ASCENDED |
+| HAUNTED HOLLOW | MYTHIC | DIVINE | ASTRAL | ASCENDED | ETERNAL |
+| DRAGON SHRINE | DIVINE | PRIMAL | ASCENDED | ETERNAL | GODLY |
+
+## Skille
+| Notatnik | Losowanie zaczyna od | Najlepszy zwykły skill |
+|---|---|---|
+| School | COMMON | Inkborn Dragon (LEGENDARY) |
+| Leather | COMMON | Inkborn Dragon (LEGENDARY) |
+| Ancient | COMMON | Frost Comet (LEGENDARY) |
+| Pearl | UNCOMMON | Phoenix Flare (DIVINE) |
+| Molten | RARE | Supernova Lion (PRIMAL) |
+| Cosmic | EPIC | Supernova Lion (PRIMAL) |
+| Frozen | EPIC | Shadow Swarm (ASTRAL) |
+| Neon | LEGENDARY | Bullet Express (ASCENDED) |
+| Divine | MYTHIC | Solar Chariot (ETERNAL) |
+| Haunted | DIVINE | Royal Checkmate (GODLY) |
+| Dragon | DIVINE | Twin Dragons (OMEGA) |
+
+- Skill ma jedną rzadkość wszędzie, niezależnie od notatnika, z którego wypadł. Lista: [[Notatniki i skille]].
+
+## Dla programisty
+- **Rzadkość** (nazwa, barwa, miejsce na drabinie) i **klasa** (rozmach sceny, 1–8) to dwie różne rzeczy: `K.DRABINA`, `K.RZADKOSCI`, pole `start` w `K.STREFY` i `K.NOTATNIKI`; liczą je `Wzory.klasa`, `Wzory.rzadkosc`, `Wzory.klasaSkilla`.
+- Przesunięcie całej krainy to jedna liczba: `start`.

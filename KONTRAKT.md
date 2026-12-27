@@ -41,6 +41,7 @@ Każdy strzał ma działać z każdą obroną i z obydwoma wynikami. `Skladanka.
   - kierunek do kamery bierz tylko z `r.kcf`, `r.prawo`, `r.naKamere`, `r.przod`,
   - siatki z wierzchołkami w świecie potrzebują narożników co najmniej 100 (`L.naroza(em, 100)`).
 - W starciu (5,3–10,35 s) boisko widać między planszami, więc `ustaw(t)` musi się siłować bez skoków.
+- **TAP TAP TAP!!!: w 7,34 s sceny (`Tempo.TAP.zamiana`) obrona może przejść w gola tej samej pary.** Oba wyniki mają wtedy w kadrze te same części w tych samych miejscach, a kierunek naporu bierz z `tor(0.99)`, nie z miejsca zależnego od wyniku. Pliki `Dane*`, `Napisy*`, `Styl*`, `Siatki`, `Klocki`, `Mix` i `Bramka` są wspólne dla obu wyników, więc nie zależą od `Czas.GOL`. `Kot.SCENA` zeruje się przy każdym strzale. Sprawdzian: `test_tap.py --strzal X --wszystkie`.
 - Kamerę prowadzi `Atak:ujecie(t)` we `Wspolne/init.luau`: za kotkiem, nad nim, potem z boku toru piłki.
 - Żaden plik poza własnym folderem nie jest twój. Zmianę we `Wspolne/` zgłoś głównej sesji.
 - Budowa: kawałki, nie jedna wielka siatka na raz; pamięć na siatki jest wspólna z grą.

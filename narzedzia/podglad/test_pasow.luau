@@ -44,12 +44,22 @@ local function pewnie(co, f)
 	if not ok then error(co .. ": " .. tostring(w)) end
 	return w
 end
+local najPrzesun, przesuniete = 0, 0 -- ile części rusza jedno przesunięcie świata
+do
+	local stare = Obiekt.BulkMoveTo
+	Obiekt.BulkMoveTo = function(w, cz, ...)
+		przesuniete += #cz
+		return stare(w, cz, ...)
+	end
+end
 do -- ile trwa przesunięcie całego świata
 	local stare = Swiat.kotwicz
 	function Swiat.kotwicz(nr)
 		local t0 = prawdziwyZegar()
+		przesuniete = 0
 		local v = stare(nr)
 		if v.Magnitude > 0 then
+			najPrzesun = max(najPrzesun, przesuniete)
 			KOTWICE += 1
 			KOTWICA += prawdziwyZegar() - t0
 		end
@@ -155,7 +165,7 @@ local function idz(cel, zeStopem) -- → czy doszedł; zeStopem: może go zatrzy
 	sprawdz(false, "kotek nie doszedł", cel, g.p + przesuniecie(), g.nr)
 	return false, czekal
 end
-local function miejsca(gdzie) -- czy wszystko, co jest w świecie, stoi na swoim miejscu i ma zwykły wygląd
+local function miejsca(gdzie) -- czy wszystko, co jest w świecie, stoi na swoim miejscu i ma zwykły wygląd (płatki gasną z odległości, więc bywają w połowie przezroczyste)
 	local zle, blade = 0, 0
 	for nr, b in Swiat.bloki do
 		local u, rusza = b.lista.uklad(), {}
@@ -166,7 +176,7 @@ local function miejsca(gdzie) -- czy wszystko, co jest w świecie, stoi na swoim
 			for _, i in q.i do
 				local p = b.lista.cz[i]
 				if not rusza[p] and (p.CFrame.Position - (u * b.lista.cf[i]).Position).Magnitude > 0.01 then zle += 1 end
-				if p.TextureID and p.TextureID ~= "" and p.Transparency > 0.05 and p.Transparency < 0.8 and abs(u:PointToObjectSpace(p.CFrame.Position).Z + (if nr == 0 then 0 else Swiat.Z[nr]) - g.p.Z - przesuniecie().Z) < 150 then blade += 1 end
+				if p.Name ~= "platki" and p.TextureID and p.TextureID ~= "" and p.Transparency > 0.05 and p.Transparency < 0.8 and abs(u:PointToObjectSpace(p.CFrame.Position).Z + (if nr == 0 then 0 else Swiat.Z[nr]) - g.p.Z - przesuniecie().Z) < 150 then blade += 1 end
 			end
 		end
 	end
@@ -287,6 +297,44 @@ Swiat.kotwicz(#Swiat.Z)
 uspokoj()
 miejsca("ostatni pas, drugi raz")
 
+do -- tam, gdzie może dojść kotek, nic nie stoi na jego wysokości: liczą się prawdziwe wierzchołki części. Nowa rzecz przy ścieżce potrzebuje kolizji w LobbyDane
+	local MOZE, MUSNIECIE = { rog = true, zapora = true }, 8 -- chorągiewka w narożniku; zapora znika, gdy jest następny pas; tyle wierzchołków to jeszcze listek albo czubek deski
+	local wolne, rogi, ile, gdzie_ = {}, {}, {}, {}
+	local function dojdzie(x, z) -- co pół studa; 1.3: promień kotka
+		local i, j = math.floor(x * 2 + 0.5), math.floor(z * 2 + 0.5)
+		local kl = i * 100000 + j
+		if wolne[kl] == nil then
+			local p = V3(i / 2, 0, j / 2)
+			wolne[kl] = (LobbyDane.wypchnij(p, 1.3) - p).Magnitude < 0.05
+		end
+		return wolne[kl]
+	end
+	for nr, b in Swiat.bloki do
+		if nr == 0 then continue end
+		for i, p in b.lista.cz do
+			if p == pola[nr].boisko.cien or MOZE[p.Name] then continue end
+			local e, w = rawget(p, "_em"), {}
+			if e then
+				if not rogi[e.em] then
+					rogi[e.em] = {}
+					for _, t in e.em.t do for k = 1, 3 do local q = e.em.w[t[k]] if q then rogi[e.em][q] = true end end end
+				end
+				for q in rogi[e.em] do table.insert(w, (q - e.sr) * (p.Size.X / e.roz.X)) end
+			else
+				for x = -1, 1 do for y = -1, 1, 2 do for z = -1, 1 do table.insert(w, V3(x, y, z) * p.Size / 2) end end end
+			end
+			for _, q in w do
+				local s = b.lista.cf[i] * q
+				if s.Y > 0.6 and s.Y < 4.5 and s.Z < LobbyDane.OD and s.Z > LobbyDane.DO and dojdzie(s.X, s.Z + Swiat.Z[nr]) then
+					local n = Katalog.STREFY[nr].id .. " " .. p.Name
+					ile[n], gdzie_[n] = (ile[n] or 0) + 1, ("%.1f, %.1f, %.1f"):format(s.X, s.Y, s.Z)
+				end
+			end
+		end
+	end
+	for n, l in ile do sprawdz(l <= MUSNIECIE, "kotek wchodzi w ozdobę, brakuje kolizji", n, l, gdzie_[n]) end
+end
+
 ---------------------------------------------------------------- 3. skill: w czasie sceny nic nie wchodzi i nie schodzi, a noc nie rusza tego, czego nie ma
 spokojnie = false
 przejdz(5, V3(0, 0, Swiat.Z[5] + Dane.PILKA.Z - 1))
@@ -335,6 +383,7 @@ uspokoj()
 local NIEBO = {
 	[6] = { planeta = { 5, 6 }, pierscien = { 5, 6 }, ksiezyc = { 5, 6 }, kometa = { 5, 6 }, gwiazdy = { 6 }, mglawica = { 6 }, spodek = { 5, 6 }, satelita = { 5, 6 }, wyspa = { 5, 6 } },
 	[7] = { gwiazdy = { 7 }, zorza = { 7 } }, [9] = { obloki = { 9 }, chmura = { 9 } },
+	[10] = { luna = { 10 }, chmurki = { 10 } }, [11] = { horyzont = { 11 } },
 }
 local niebo = 0
 local function sprawdzNiebo(tu)
@@ -353,9 +402,15 @@ local function sprawdzNiebo(tu)
 		end
 	end
 end
-for _, nr in { 2, 9, 4, 6, 8, 5, 7 } do
+local skoki = {} -- po ilu klatkach stoi wszystko, co ma stać, gdy gracz trafia na pas od razu
+for _, nr in { 2, 9, 4, 10, 6, 8, 11, 5, 7 } do
 	wroc()
 	przejdz(nr, V3(0, 0, Swiat.Z[nr] + Dane.PILKA.Z - 1))
+	skoki[nr] = 0
+	repeat
+		klatka(KL)
+		skoki[nr] += 1
+	until not Swiat.szybko or skoki[nr] > 60
 	uspokoj()
 	Swiat.kotwicz(nr)
 	uspokoj(20)
@@ -363,15 +418,67 @@ for _, nr in { 2, 9, 4, 6, 8, 5, 7 } do
 	sprawdzNiebo(nr)
 	kopula(nr, "po przeniesieniu")
 end
-sprawdz(niebo == 13, "nie wszystkie części nieba sprawdzone, zmieniły się nazwy?", niebo)
+sprawdz(niebo == 16, "nie wszystkie części nieba sprawdzone, zmieniły się nazwy?", niebo)
 wroc()
 sprawdz(STWORZONE - ZNISZCZONE == i0, "chodzenie po świecie zostawia instancje", i0, STWORZONE - ZNISZCZONE)
 
----------------------------------------------------------------- 5. granice i wynik
+---------------------------------------------------------------- 5. obrońcy: podwójne wślizgi (para) tylko tam, gdzie mają być, i zawsze uczciwe. Gracz biegnie po kole i cały czas jest w ruletce, więc piłki nie traci
+local pary = {}
+for _, st_ in Katalog.STREFY do
+	local P = Obroncy.PARAMETRY[st_.id]
+	sprawdz(P ~= nil, "kraina bez parametrów obrońców", st_.id)
+	sprawdz(P.ilu == st_.obroncy, "liczba obrońców inna niż w Katalogu", st_.id)
+	local u = Obroncy.logika(st_.id, st_.obroncy, function() return 0.5 end)
+	local dt, par, wslizgi, bylo, znakOd, przerwa = 1 / 60, 0, 0, {}, {}, nil
+	for i = 1, 60 * 180 do
+		local t = i * dt
+		local a = t * 34 / 13
+		local x, z, vx, vz = 13 * cos(a), 34 + 13 * sin(a), -34 * sin(a), 34 * cos(a)
+		u:krok(dt, x, z, vx, vz, x + vx / 17, 0.9, z + vz / 17, true, true)
+		local grozi, znak = 0, nil
+		for _, k in u.koty do
+			if k.stan == "znak" or k.stan == "wslizg" then grozi += 1 end
+			if k.stan == "znak" then znak = k end
+			if k.stan ~= bylo[k] then
+				if k.stan == "znak" then
+					znakOd[k] = t
+					if k.para then
+						par += 1
+						sprawdz((k.x - x) * vx + (k.z - z) * vz > -40 * dt * 34, "drugi wślizg zza pleców gracza", st_.id)
+					end
+					if przerwa then sprawdz(t - przerwa >= P.parOdd - 0.05, "po parze nie ma odpoczynku", st_.id, t - przerwa) end
+					przerwa = nil
+				elseif k.stan == "wslizg" then
+					wslizgi += 1
+					sprawdz(t - znakOd[k] >= Obroncy.ZAPOWIEDZ - 0.001, "wślizg bez pełnej zapowiedzi", st_.id, t - znakOd[k])
+				elseif k.stan == "lezy" and k.drugi then
+					przerwa = t
+				end
+				bylo[k] = k.stan
+			end
+		end
+		sprawdz(grozi <= (if P.para then 2 else 1), "za wielu naraz atakuje", st_.id, grozi)
+		local g_ = u:grozi()
+		sprawdz(not znak or g_ ~= nil, "zapowiedź, o której gra nie wie", st_.id)
+	end
+	sprawdz(wslizgi > 3, "obrońcy nie atakują", st_.id, wslizgi)
+	sprawdz((par > 0) == (P.para ~= nil), "podwójny wślizg", st_.id, par)
+	if P.para then
+		sprawdz(par <= wslizgi / P.para, "podwójnych wślizgów jest za dużo", st_.id, par, wslizgi)
+		table.insert(pary, ("%s: %d podwójnych na %d wślizgów"):format(st_.id, par, wslizgi))
+	end
+end
+print("obrońcy: " .. table.concat(pary, ", "))
+
+---------------------------------------------------------------- 6. granice i wynik
+local najSkok = 0
+for nr, n in skoki do najSkok = max(najSkok, n) end
+sprawdz(skoki[11] <= skoki[4] + 3 and najSkok <= 14, "skok do dalekiego pasa trwa dłużej niż do bliskiego (klatek)", skoki[11], skoki[4], najSkok)
+sprawdz(najPrzesun <= 2200, "przesunięcie świata rusza za dużo części: rośnie z liczbą krain?", najPrzesun)
 sprawdz(porcje <= 1, "na jedną klatkę wchodzi więcej niż jedna porcja", porcje)
 sprawdz(najRuch <= 48, "za dużo części w jednej klatce", najRuch)
 sprawdz(najCzesci <= 1300 and najTroj <= 500000, "za dużo naraz w świecie", najCzesci, najTroj)
 for _, l in liczby do print(l) end
 table.sort(czasy) -- bez najgorszego procenta: tam czas zabiera zajęty komputer, nie gra
-print(("najwięcej w drodze: %d części, %.0f tys. trójkątów; cały świat naraz: %d części, %.0f tys. (siatek bez powtórek %d, %.0f tys.); na klatkę najwyżej %d części; Swiat.ustaw: połowa klatek do %.2f ms, 99%% do %.1f ms; przesunięcie świata średnio %.1f ms"):format(najCzesci, najTroj / 1000, pelne, pelneT / 1000, wzoryIle, wzoryT / 1000, najRuch, czasy[#czasy // 2] * 1000, czasy[#czasy * 99 // 100] * 1000, KOTWICA / max(1, KOTWICE) * 1000))
+print(("najwięcej w drodze: %d części, %.0f tys. trójkątów; cały świat naraz: %d części, %.0f tys. (siatek bez powtórek %d, %.0f tys.); na klatkę najwyżej %d części; Swiat.ustaw: połowa klatek do %.2f ms, 99%% do %.1f ms; przesunięcie świata średnio %.1f ms, najwyżej %d części; skok na pas 4: %d klatek, na pas 11: %d, najdłuższy: %d"):format(najCzesci, najTroj / 1000, pelne, pelneT / 1000, wzoryIle, wzoryT / 1000, najRuch, czasy[#czasy // 2] * 1000, czasy[#czasy * 99 // 100] * 1000, KOTWICA / max(1, KOTWICE) * 1000, najPrzesun, skoki[4], skoki[11], najSkok))
 print(if BLEDY == 0 then "pasy: WSZYSTKO DOBRZE" else "pasy: BŁĘDY " .. BLEDY)

@@ -1,0 +1,107 @@
+-- Kotek prowadzi piłkę ku bramce, obrońca zapowiada wślizg, ruletka, obrońca przejeżdża i leży. Prawdziwe: Postac, Ruletka, wygląd obrońcy, boisko; ustawione dla filmu: droga i chwile.
+local BD, Katalog, Swiat, Postac = RSW("BoiskoDane"), RSW("Katalog"), RSW("Swiat"), RSW("Postac")
+local Rul, Obr = require(wezel("RS/Ruletka")), require(wezel("RS/Obroncy"))
+local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
+local sin, cos, exp, pi, min, max, abs = math.sin, math.cos, math.exp, math.pi, math.min, math.max, math.abs
+local tlo, kt = nowy("Folder"), nowy("Folder")
+tlo.Name, kt.Name = "tlo", "koty"
+Swiat.kotwicz(Katalog.wg.STREFY["%STREFA%"].nr)
+workspace.CurrentCamera.CFrame = CF(0, 10, 30)
+local b = RSW("Boisko").nowe(tlo, "%STREFA%")
+local C = BD.CF
+f_uklad(C)
+local kot = Postac.nowa(require(wezel("RS/DaneKota")), kt, true)
+local rul, kurz = Rul.nowa(Katalog.RULETKA), Rul.kurz(kt)
+local wrog = Postac.nowa(Obr.dane(require(wezel("RS/KotObroncy")), "%STREFA%"), kt, nil)
+local gwiazdki, znak = {}, {}
+local function kostka(k, neon)
+	local p = nowy("Part")
+	p.Name, p.Color, p.Material, p.Transparency, p.Parent = "Znak", Color3.fromHex(k), if neon then "Material.Neon" else "Material.SmoothPlastic", 1, kt
+	return p
+end
+for j = 1, 3 do gwiazdki[j] = kostka(if j == 2 then "9FE8FF" else "FFD35A", true) end
+for j = 1, 2 do znak[j] = kostka("FF5A48", true) end
+math.randomseed(7)
+local RP, SZ, POD = BD.RP, 23, 1 / 120
+local WSL, RUL0 = 1.02, 1.36 -- sekundy: zapowiedź wślizgu, początek ruletki
+local MIJA = RUL0 + 0.30 -- wtedy wślizg jest na wysokości kotka
+local p, v, w, pp, obr, faza, t = V3(-1.5, 0, 62 + 0.25 * SZ), V3(0, 0, -1) * SZ, 0, V3(-1.5, RP, 60 + 0.25 * SZ), CF(), 0, -0.25
+local wfaza, wprz, wkop, wbr = 0, 0, 0, 0
+local function krok(dt)
+	t += dt
+	if t >= RUL0 and not zaczal then
+		zaczal = true
+		local od = pp - p
+		rul:start(0, -1, 1, (math.atan2(-od.X, -od.Z) + pi) % (2 * pi) - pi, V3(od.X, 0, od.Z).Magnitude, pp.Y)
+		kurz:rusza(t, p)
+	end
+	rul:krok(dt)
+	local cel = V3(0.10 * cos(t * 2.2), 0, -1) * SZ * (if rul.trwa then 1.05 else 1)
+	v += (cel - v) * (1 - exp(-dt * 14))
+	p += v * dt
+	faza += SZ / 5.6 * 2 * pi * dt
+	local stara = pp
+	if rul.trwa then
+		local a, d, y = rul:pilka()
+		a += rul.obrot
+		pp = p + V3(-sin(a) * d, y, -cos(a) * d)
+		kurz:smuga(t, pp)
+	else
+		pp += (p + V3(0.42 * cos(faza) * 0.65, RP, -2.0 - 0.95 * sin(pi * ((faza / pi) % 1) ^ 0.8)) - pp) * (1 - exp(-dt * 24))
+	end
+	local dp = (pp - stara) * V3(1, 0, 1)
+	if dp.Magnitude > 1e-5 then obr = CFrame.fromAxisAngle(Vector3.yAxis:Cross(dp).Unit, dp.Magnitude / RP) * obr end
+	b:ustawPilke(pp, obr)
+	if t > MIJA + 0.05 and not unik then unik = true kurz:unik(t, p) end
+	w += ((if rul.trwa and rul.t < rul.L.trwa - 0.08 then 1 else 0) - w) * (1 - exp(-dt * 22))
+	kot:ustaw(C * CF(p) * KAT(0, rul.obrot, 0), { t = t, dt = dt, bieg = 1 - w, faza = faza, skret = 0, ped = C:VectorToWorldSpace(v), wzrok = -0.9 * sin(rul.obrot),
+		ruletka = if w > 0.01 then { w = w, p = C * pp, r = RP, lapa = "Right", strona = 1 } else nil })
+	kurz:ustaw(t, C)
+	-- obrońca: goni z boku, przysiad ze znakiem, wślizg w poprzek, leży z kostkami nad głową
+	local zM = 62 - SZ * MIJA + 0.6 -- gdzie kotek będzie, gdy wślizg go mija
+	local wslT = WSL + 0.42
+	local x0, x, z, kat = 11.5, 0, 0, 0
+	local V = (x0 - 0.3) / (MIJA - wslT)
+	if t < WSL then
+		x, z = x0 + (WSL - t) * 6, zM + 1 + (WSL - t) * 13
+		wfaza += 15 / 4.6 * 2 * pi * dt
+	else
+		x, z = x0, zM + 1
+	end
+	local jedzie = t >= wslT
+	if jedzie then
+		local e = t - wslT
+		local dr = if e < 0.42 then V * e else V * 0.42 + 0.25 * V * (1 - exp(-4 * (e - 0.42)))
+		x = x0 - min(dr, 22)
+	end
+	local lezy = t > wslT + 0.5
+	wprz += ((if lezy then 1.42 elseif jedzie then 1.10 else 0) - wprz) * (1 - exp(-dt * 20))
+	wkop += ((if jedzie and not lezy then 1 else 0) - wkop) * (1 - exp(-dt * 22))
+	wbr += ((if t >= WSL and not jedzie then 1 else 0) - wbr) * (1 - exp(-dt * 16))
+	local kier = if t < WSL then math.atan2(6, 13) * 1 else pi / 2
+	local baza = C * CF(x, 0, z) * KAT(0, kier, 0)
+	local pz = wprz / 1.42
+	wrog:ustaw(baza * CF(0, 0.55 * pz, 0.4 * pz) * KAT(wprz, 0, 0), { t = t, dt = dt, bieg = if t < WSL then 0.9 else 0, faza = wfaza, broni = wbr, zamach = 0.55 * wbr, kop = wkop, smutek = if lezy then 1 else 0 })
+	local e = t - WSL
+	local zn = if e > 0 and not jedzie then min(1, e / 0.12) else 0
+	for j, q in znak do
+		q.Transparency = if zn > 0.03 then 0 else 1
+		q.Size = V3(0.7, if j == 1 then 1.4 else 0.7, 0.7) * zn
+		q.CFrame = baza * CF(0, 6.5 + (if j == 1 then zn else -0.35 * zn), 0)
+	end
+	local og = if lezy then min(1, (t - wslT - 0.5) / 0.2) else 0
+	for j, q in gwiazdki do
+		local f = t * 5.5 + j / 3 * 2 * pi
+		q.Transparency = if og > 0.05 then 0 else 1
+		q.Size = V3(0.38, 0.38, 0.38) * og
+		q.CFrame = CF(baza * V3(0, 0, 4.3) + V3(cos(f) * 1.5, 2.6 + 0.2 * sin(f * 2), sin(f) * 1.5)) * KAT(0, -f, 0)
+	end
+end
+for i, T in CZASY do
+	while t < T - 1e-6 do krok(min(POD, T - t)) end
+	b:ustaw(t, 1)
+	f_klatka(i - 1, { tlo, kt })
+	local L = C:Inverse()
+	f_kotwica("kot", p)
+	f_kotwica("pilka", pp)
+end

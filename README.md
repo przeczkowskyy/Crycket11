@@ -14,7 +14,10 @@ Otwórz `Crycket11.rbxl` w Studio i naciśnij Play.
 | weź notatnik do łapki | 2–9 | z plecaka: HOLD | slot z notatnikiem |
 | otwórz sklep albo trzymany notatnik | E | X | zielony przycisk |
 | plecak: skille, notatniki, buty, bramki, zwierzaki | Tab | Select | plecak |
-| wejście na boisko | biegnij prosto przed siebie: łąka, za nią pustynia, za nią candy | to samo | to samo |
+| PET INDEX: wszystkie zwierzaki do zdobycia | I | strzałka w dół | przycisk obok plecaka |
+| ruletka z piłką (unik przed wślizgiem) | Q | B | SPIN |
+| TAP TAP TAP!!! w pojedynku | spacja, E albo mysz | A, X | stukanie w ekran |
+| wejście na boisko | biegnij prosto przed siebie: łąka, za nią pustynia i dziewięć następnych krain | to samo | to samo |
 | strzał | E | X | SHOOT |
 | pominięcie animacji albo losowania | Q | B | SKIP |
 | powrót do lobby | H | B | domek |
@@ -25,15 +28,17 @@ Gol pada, gdy siła dorównuje liczbie nad bramkarzem. Szczęście decyduje, jak
 - `zrodla/wspolne/Katalog.luau` — wszystkie przedmioty, strefy, zwierzaki i liczby; `Wzory.luau` — obliczenia wspólne dla serwera i klienta.
 - `zrodla/serwer/` — stan gracza, zakupy, losowania, zapis, inni gracze. Klient niczego nie rozstrzyga.
 - `zrodla/klient/init.client.luau` — pętla gry; `Interfejs/` — HUD, okna, wielkie chwile; `Trening`, `Obroncy`, `Otwieranie`, `Inni`, `Dzwiek`.
-- `zrodla/wspolne/` — lobby, boisko w sześciu wystrojach (`Strefy/`), trybuny (`Kibice.luau`), modele butów, bramek i notatników (`Modele/`), zwierzaki.
+- `zrodla/wspolne/` — lobby, boisko w jedenastu wystrojach (`Strefy/`), trybuny (`Kibice.luau`), modele butów, bramek i notatników (`Modele/`), zwierzaki.
 - `zrodla/pojedynek/` — strzały (`Ataki/`), obrony (`Obrony/`) i wspólny silnik. Zasady dla nowego skilla: [KONTRAKT.md](KONTRAKT.md).
 - `modele/` — skrypty Pythona (bez Blendera), z których powstają modele z małych kostek: `woksele.py` to narzędzie, `kostki_*.py` to modele.
 - `narzedzia/okno.py` — wgranie źródeł do otwartego okna, Play, zrzuty; `zamek.py` — kto teraz używa Studio albo Blendera.
 - `narzedzia/balans/uruchom.py` — testy serwera (`testy`) i symulacja tempa gry (`symulacja`), bez Studio.
-- `narzedzia/podglad/podglad_gry.py` — podgląd skilla bez Studio. `narzedzia/mix/ui.py` — atlasy interfejsu, `Atlas.luau` i `Grafiki.luau`.
+- `narzedzia/podglad/podglad_gry.py` — podgląd skilla bez Studio. `narzedzia/mix/ui.py` — atlasy interfejsu, `Atlas.luau` i `Grafiki.luau`. Pełny przebieg trwa kilkanaście minut; `narzedzia/mix/ui_szybko.py` odświeża same najnowsze strony w kilka sekund.
 - `odlozone/` — dawne osobne światy skilli i trzy odrzucone wyglądy placu (klocki, piksele, cukierkowy), już nieużywane.
 
 - `narzedzia/bieg.py` — próba w działającej grze krok po kroku (klawisze, kliknięcia, kamera, pomiary); `telefon.py` — udawany telefon w Studio; `czujka.py` — czeka, aż Paweł skończy grać.
+- `narzedzia/mix/logo.py` — nazwa gry z klocków na ekran ładowania; wypisuje tabelę `LOGO` do `zrodla/pierwsze/Wczytywanie.client.luau`.
+- `narzedzia/podglad/podglad_sekretow.py film.mp4 motyl --sek 6.8` — sekretny zwierzak w zagrodzie; próby: `--test <folder> 1|2|3`.
 - `narzedzia/podglad/podglad_ekranu.py`, `podglad_placu.py`, `podglad_notatnik.py`, `podglad_kapsuly.py`, `podglad_zagrod.py` — ekran, plac, notatnik, kapsuła i zagrody narysowane bez Studio.
 - `swiat/` — szkice, z których powstały strzały, obrony i dźwięki (`strzaly_dzwiek/README.md`); `swiat/ogladarka` pokazuje je razem w jednym pliku Studio (`tools/szkic_vfx.py`).
 - `tools/` — Studio z terminala, rejestr grafik (`assets/manifest.json`), wgrywanie grafik i dźwięków do Roblox.

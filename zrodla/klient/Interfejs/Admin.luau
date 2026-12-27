@@ -17,6 +17,7 @@ local A = {}
 A.__index = A
 local SZER, WYS = 240, 108 -- okno w pikselach rysunku, tak jak plecak
 local X0 = 104 -- lewy brzeg przycisków; na lewo od niego stoi ikona rzędu
+local XN = 352 -- tuż za zakładkami: uwaga, a pod nią nazwa strzału; w tym samym wierszu z prawej stoi szansa, więc miejsca jest akurat na najdłuższe (pilnuje tego ekran_test)
 local PETY = table.clone(Katalog.PETY) -- na końcu sekretne
 for _, p in Katalog.SEKRETNE do table.insert(PETY, p) end
 local BRAMKARZE = {} -- w kolejności krain, więc nowa kraina sama tu dochodzi
@@ -36,7 +37,7 @@ function A.nowy(gui, f)
 	s.dom, s.okno = dom, B.okno(dom, { Tytul = "ADMIN PANEL", Szer = SZER, Wys = WYS })
 	local o = s.okno.rama
 	B.klik(s.okno.zamknij, function() s:zamknij() end)
-	s.uwaga = B.napis(o, { Name = "Uwaga", Text = "", Px = 3, Szer = 540, Do = "Left", Position = UO(372, 58), ZIndex = 3 })
+	s.uwaga = B.napis(o, { Name = "Uwaga", Text = "", Px = 3, Szer = 540, Do = "Left", Position = UO(XN, 58), ZIndex = 3 })
 	local function guzik(rodzic, x, y, w, klik) -- x: lewy brzeg
 		w.AnchorPoint, w.Position, w.Px, w.ZIndex = V2(0, 0.5), UO(x, y), w.Px or 3, 3
 		local g = B.przycisk(rodzic, w)
@@ -48,7 +49,7 @@ function A.nowy(gui, f)
 	s.strony, s.zakladki = {}, {}
 	for i, z in { { "pokaz", "PLAY" }, { "daj", "GIVE" } } do
 		s.strony[z[1]] = B.ramka(o, { Name = "Strona_" .. z[1], Size = US(1, 1), ZIndex = 2 })
-		local b = B.guzik(o, "zakl2", { Name = "Zakl_" .. z[1], Position = UO(130 + (i - 1) * 156, 70), ZIndex = 3 })
+		local b = B.guzik(o, "zakl2", { Name = "Zakl_" .. z[1], Position = UO(118 + (i - 1) * 152, 70), ZIndex = 3 })
 		B.napis(b, { Text = z[2], Px = 4, Position = US(0.5, 0.52) })
 		B.palec(b)
 		B.klik(b, function() s:_zakladka(z[1]) end)
@@ -84,7 +85,7 @@ function A.nowy(gui, f)
 
 	-- PLAY: skill, bramkarz i wynik, zwierzak
 	local pokaz = s.strony.pokaz
-	s.skillT = B.rowny(pokaz, { Name = "Skill", Text = "", Px = 3, Szer = 270, Do = "Left", Position = UO(372, 84), ZIndex = 3 })
+	s.skillT = B.rowny(pokaz, { Name = "Skill", Text = "", Px = 3, Szer = 270, Do = "Left", Position = UO(XN, 84), ZIndex = 3 })
 	s.skille = {}
 	local wRzedzie = math.ceil(#Katalog.SKILLE / 2) -- dwa rzędy przez całe okno
 	local krok = 860 // wRzedzie
@@ -109,8 +110,8 @@ function A.nowy(gui, f)
 	s.obronaI = B.obraz(pokaz, "rekawica", { Name = "ObronaIkona", Position = UO(72, 244), ZIndex = 3 }) -- obrona, która ma własny kafel, pokazuje go zamiast rękawicy
 	s.obronaT = przewijak(244, "obrona", #BRAMKARZE)
 	s.wyniki = {}
-	for i, w in { { true, "GOAL", 44, "kapsula_m" }, { false, "SAVED", 50, "rekawica_m" } } do
-		s.wyniki[w[1]] = guzik(pokaz, X0 + 424 + 184 * (i - 1), 244, { Name = w[2], Barwa = "S", Szer = w[3], Tekst = w[2], Ikona = w[4] }, function() s:_wybierz("gol", w[1]) end)
+	for i, w in { { true, "GOAL" }, { "tap", "TAP" }, { false, "SAVED" } } do -- TAP: brakło trochę siły, gola trzeba wystukać
+		s.wyniki[w[1]] = guzik(pokaz, X0 + 424 + 130 * (i - 1), 244, { Name = w[2], Barwa = "S", Szer = 30, Tekst = w[2] }, function() s:_wybierz("gol", w[1]) end)
 	end
 	B.obraz(pokaz, "lapka", { Position = UO(72, 302), ZIndex = 3 })
 	s.petT = { pet = przewijak(302, "pet", #PETY) }
@@ -125,7 +126,7 @@ function A.nowy(gui, f)
 		local g = guzik(pokaz, X0 + 424 + 184 * (i - 1), 302, { Name = w[1], Barwa = "Z", Szer = w[3], Tekst = "NO VARIANT" }, function() s:_wybierz(w[1], s[w[1]] % #Katalog[w[2]] + 1) end)
 		s.petT[w[1]] = g.Napis
 	end
-	s.szansaT = B.rowny(pokaz, { Name = "Szansa", Text = "", Px = 3, Szer = 320, Do = "Right", Position = UO(918, 84), ZIndex = 3 })
+	s.szansaT = B.rowny(pokaz, { Name = "Szansa", Text = "", Px = 3, Szer = 320, Do = "Right", Position = UO(912, 84), ZIndex = 3 })
 	x = 50
 	for _, w in {
 		{ "PLAY SHOT", 44, "O", function() s:_graj({ "strzal", { atak = s.atak, obrona = BRAMKARZE[s.obrona][1], gol = s.gol, pet = if s.gol then s:_pet() else nil } }) end },
@@ -170,10 +171,9 @@ function A:_odswiez()
 	self.petT.pet.Text = p.nazwa:upper()
 	self.petT.rozmiar.Text = if r.nazwa == "" then "NORMAL" else r.nazwa
 	self.petT.wariant.Text = if w.nazwa == "" then "NO VARIANT" else w.nazwa
-	local klasa = Wzory.klasa(p.id, w.id, r.id)
-	for _, x in Katalog.RZADKOSCI do
-		if x.nr == klasa then self.szansaT.Text, self.szansaT.TextColor3 = Wzory.napisPeta(p.id, w.id, r.id):upper() .. " · " .. x.nazwa, x.kolor:Lerp(B.BIEL, 0.3) end
-	end
+	local x = Katalog.RZADKOSCI[Wzory.rzadkoscPeta(p.id, w.id, r.id)]
+	self.szansaT.Text = Wzory.napisPeta(p.id, w.id, r.id):upper() .. " · " .. x.nazwa
+	B.barwaRz(self.szansaT, x, 0.3)
 end
 function A:_proba(x)
 	if self.zajete then return end

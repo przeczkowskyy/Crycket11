@@ -8,9 +8,10 @@
 --               COMMON garść konfetti nad banerem · UNCOMMON i RARE konfetti z obu boków, RARE też gruba obwódka · EPIC armatki z rogów ekranu, promienie i żarówki dookoła ekranu
 --               · LEGENDARY deszcz złota · MYTHIC tabliczka z koroną na banerze, żarówki w dwóch barwach od samego wybuchu i deszcz klocków z ikonami skilla
 --               · DIVINE jak MYTHIC, w barwach zorzy i z własną tabliczką
---   SECRET     pokazuje najpierw zwykły baner; gdy miałyby wskoczyć przyciski, wszystko zastyga, przez baner idą trzy złote rysy i rozpada się na klocki. W mroku literki wracają do książki,
---               z niej wypada „???” (Notatnik.luau), potem znaki stają po kolei na środku ekranu i każdy zapala na złoto ćwierć żarówek. Po wybuchu odsuwają się na boki, robiąc miejsce godłu,
---               i siadają na prawdziwym banerze; na końcu nazwa, tabliczka SECRET i liczba.
+--   SECRET     pokazuje najpierw zwykły baner; gdy miałyby wskoczyć przyciski, wszystko zastyga, przez baner idą trzy złote rysy i rozpada się na klocki. Dalej każdy sekret ma swoje (tablica TAJNE niżej):
+--               co dzieje się z kawałkami banera, jak przychodzą cztery znaki nazwy (każdy zapala ćwierć żarówek), co przelatuje przez ekran przy wybuchu i co lata dookoła gotowego banera.
+--               Znaki robią miejsce godłu i siadają na prawdziwym banerze; na końcu nazwa, tabliczka SECRET i liczba.
+--   REKORD (w.rekord): nowy skill ma większe szczęście niż każdy dotąd zdobyty: zamiast NEW! stoi złote BEST YET!, a nad EQUIP szczęście przeskakuje ze starego na nowe.
 --   Powtórka: ten sam finał, a zamiast NEW! stoi niebieskie OWNED z ptaszkiem (gra liczy kolejną sztukę, skill jest ten sam). EQUIP działa jak zawsze.
 -- Książkę, kotka, godło i kamerę prowadzi klient/Notatnik.luau; stamtąd jest też czas (sc.e) i wszystkie chwile (sc.os), więc nic się nie rozjeżdża.
 -- Nic nie rozbłyska na cały ekran, a rzecz znika, bo maleje.
@@ -18,6 +19,7 @@
 --   ksiega.dzwiek(co, klasa, i) woła przy każdym uderzeniu (Dzwiek.notatnik); nowe chwile bierze po kolei z sc.os.dzwieki
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
+local Kafle = require(script.Parent:WaitForChild("Kafle"))
 local OBR = require(Crycket:WaitForChild("Grafiki"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
@@ -36,6 +38,7 @@ local MRUG = 0.36 -- okres mrugania: najwyżej trzy razy na sekundę (dzieci, pa
 local RW, RH = 836, 220 -- rama (część `ramaB`), gruba na 16
 local BW, BH = RW - 32, RH - 32
 local IW = BH * 1024 / 289 -- obraz skilla: cała wysokość, dosunięty do prawej; resztę wypełnia jego gładkie tło
+local REK_T = 9 -- REKORD: tyle razy przeskakuje szczęście nad EQUIP
 local BY, BY_M = 142, 176 -- tyle od góry ekranu do środka banera; przy MYTHIC niżej, bo stoi na nim jeszcze tabliczka
 -- finał według klasy: blok: klocki lecące na gracza, liter: wieniec literek przy wybuchu, konf: ile konfetti, obw: grubość obwódki w pikselach rysunku, prom: grubość promieni za banerem, mrug: ile razy mrugną żarówki
 local K = {
@@ -43,23 +46,31 @@ local K = {
 	{ blok = 12, liter = 6, konf = 14, obw = 0, prom = 0, mrug = 2 },
 	{ blok = 16, liter = 8, konf = 20, obw = 2, prom = 0, mrug = 2 },
 	{ blok = 18, liter = 10, konf = 22, obw = 3, prom = 0.40, mrug = 3 },
-	{ blok = 22, liter = 12, konf = 26, obw = 4, prom = 0.75, mrug = 3 },
+	{ blok = 22, liter = 12, konf = 24, obw = 4, prom = 0.75, mrug = 3 },
 	{ blok = 24, liter = 12, konf = 28, obw = 5, prom = 1.00, mrug = 3 },
 	{ blok = 24, liter = 12, konf = 28, obw = 5, prom = 1.00, mrug = 3 },
 	{ blok = 24, liter = 0, konf = 28, obw = 6, prom = 0.55, mrug = 3 },
 }
-local KORONY = { [6] = "tablM_100x18", [7] = "tablD_100x18", [8] = "tablS_100x18" }
--- SECRET: barwy czterech znaków i klocków, które lecą po wybuchu i padają w finale
+-- SECRET: barwy czterech znaków i klocków, które lecą po wybuchu i padają w finale; zar: barwy żarówek (przy własnym finiszu także iskier spod znaków);
+-- uklad: jak przychodzą znaki (bez niego wbijają się w ekran z wysoka): "boki" od razu stają po bokach, bo środek należy do księżyca · "bable" wypływają z dołu i kołyszą się na wodzie · "kolumna" pędzel pisze je z góry na dół ·
+--   "orbita" wylatują po spirali ze środka i krążą; pisze: dopisuje je ołówek; kawalki: co robi pęknięty baner (bez niego spada): "puch" · "tona" · "platki" · "zapada";
+-- wybuch: "woda" przez ekran przetacza się fala z klocków, "cisza" nic nie leci na gracza, "gwiazdy" klocki i promienie lecą na wszystkie strony z punktu światła, a nie z książki; literki: false, gdy nic nie wraca do książki;
+-- finisz (bez niego deszcz klocków i promienie dookoła banera): "bable" z dna lecą w górę bąble, a spod banera pada światło jak w głębinie · "platki" kilka płatków, powoli, żadnych promieni · "orbity" klocki krążą dookoła banera, przed nim i za nim
 local TAJNE = {
-	otchlan = { znaki = { RGB(150, 200, 255), RGB(150, 200, 255), RGB(255, 226, 140), RGB(150, 200, 255) }, klocki = { RGB(58, 98, 236), RGB(255, 214, 120), RGB(140, 214, 255), RGB(24, 40, 120) } },
-	lotos = { znaki = { RGB(255, 252, 246), RGB(255, 252, 246), RGB(255, 252, 246), RGB(255, 74, 86) }, klocki = { RGB(255, 252, 246), RGB(222, 216, 212), RGB(255, 252, 246), RGB(196, 190, 190) } },
-	geneza = { znaki = { RGB(255, 220, 120), RGB(255, 220, 120), RGB(255, 220, 120), RGB(255, 220, 120) }, klocki = { RGB(255, 206, 90), RGB(150, 84, 240), RGB(255, 240, 190), RGB(86, 120, 240) } },
+	otchlan = { znaki = { RGB(150, 200, 255), RGB(150, 200, 255), RGB(255, 226, 140), RGB(150, 200, 255) }, klocki = { RGB(58, 98, 236), RGB(255, 214, 120), RGB(140, 214, 255), RGB(24, 40, 120) }, zar = { RGB(120, 206, 255), RGB(60, 128, 246), RGB(255, 220, 130) }, uklad = "bable", kawalki = "tona", wybuch = "woda", finisz = "bable" },
+	lotos = { znaki = { RGB(255, 252, 246), RGB(255, 252, 246), RGB(255, 252, 246), RGB(255, 74, 86) }, klocki = { RGB(255, 252, 246), RGB(222, 216, 212), RGB(255, 252, 246), RGB(196, 190, 190) }, zar = { RGB(255, 252, 246), RGB(206, 200, 214), RGB(255, 252, 246) }, uklad = "kolumna", kawalki = "platki", wybuch = "cisza", finisz = "platki", literki = false },
+	geneza = { znaki = { RGB(255, 220, 120), RGB(255, 220, 120), RGB(255, 220, 120), RGB(255, 220, 120) }, klocki = { RGB(255, 206, 90), RGB(150, 84, 240), RGB(255, 240, 190), RGB(86, 120, 240) }, zar = { RGB(255, 206, 90), RGB(170, 104, 255), RGB(255, 240, 190) }, uklad = "orbita", kawalki = "zapada", wybuch = "gwiazdy", finisz = "orbity" },
+	sen = { znaki = { RGB(226, 208, 255), RGB(226, 208, 255), RGB(255, 232, 150), RGB(255, 232, 150) }, klocki = { RGB(150, 130, 246), RGB(255, 220, 130), RGB(226, 208, 255), RGB(74, 84, 216) }, zar = { RGB(196, 172, 255), RGB(255, 220, 120), RGB(236, 228, 255) }, uklad = "boki", kawalki = "puch" },
+	final = { znaki = { RGB(255, 252, 244), RGB(255, 252, 244), RGB(255, 252, 244), RGB(255, 66, 72) }, klocki = { RGB(255, 252, 244), RGB(255, 150, 36), RGB(224, 36, 48), RGB(60, 206, 255) }, zar = { RGB(255, 252, 244), RGB(236, 40, 52), RGB(255, 252, 244) }, pisze = true },
 }
 local CZERWONY = RGB(214, 26, 44) -- jedyny czerwony płatek Silent Lotus
+local FALA_S = 1.15 -- tyle sekund fala przetacza się przez ekran
+local FALA_K, FALA = 10, { RGB(240, 250, 255), RGB(96, 176, 255), RGB(44, 98, 236) } -- ABYSS BREAKER: tyle kolumn klocków ma fala; barwy rzędów od góry
 local KAW_X, KAW_Y = 6, 2 -- na tyle klocków rozpada się baner
 -- barwa lewego brzegu gotowych banerów (assets/processed/Crycket11/C11BanerMix*.png), więc tła i obrazka nie widać jako dwóch części
 local TLO = { dzwiek = RGB(41, 13, 78), klebek = RGB(43, 15, 82), czas = RGB(5, 58, 78), zycia = RGB(76, 1, 27), smok = RGB(249, 235, 217), lod = RGB(15, 27, 84), grom = RGB(37, 17, 83), pryzmat = RGB(31, 24, 92), feniks = RGB(71, 2, 37), lew = RGB(29, 12, 60),
-	kraken = RGB(9, 18, 78), wir = RGB(2, 50, 71), cien = RGB(34, 15, 82), pixel = RGB(66, 2, 53), pociag = RGB(75, 1, 38), mech = RGB(88, 24, 9), ksiezyc = RGB(6, 18, 66), rydwan = RGB(60, 1, 27), otchlan = RGB(6, 17, 64), lotos = RGB(0, 0, 0), geneza = RGB(7, 6, 4) }
+	kraken = RGB(9, 18, 78), wir = RGB(2, 50, 71), cien = RGB(34, 15, 82), pixel = RGB(66, 2, 53), pociag = RGB(75, 1, 38), mech = RGB(88, 24, 9), ksiezyc = RGB(6, 18, 66), rydwan = RGB(60, 1, 27), otchlan = RGB(6, 17, 64), lotos = RGB(0, 0, 0), geneza = RGB(7, 6, 4),
+	karty = RGB(17, 27, 90), lustro = RGB(32, 20, 86), szachy = RGB(47, 12, 71), poludnie = RGB(84, 26, 16), duchy = RGB(30, 23, 65), smoki = RGB(70, 6, 44), sen = RGB(28, 21, 77), final = RGB(28, 21, 67) } -- sen i final: gładkie pole wewnątrz złotej ramki
 local ODGLOSY = { "budzi", "skok", "lapie", "otwiera" } -- chwile z Notatnik.POCZATEK
 local ZNAK = 104 -- znak nazwy z atlasu, razem z obrysem
 local ZNAKI_X, ZNAKI_CO, ZNAKI_Y = -342, 92, -42
@@ -73,15 +84,17 @@ local function gladko(a, b, x)
 	return u * u * (3 - 2 * u)
 end
 local CUKIERKI = { RGB(255, 96, 170), RGB(72, 190, 255), RGB(255, 204, 52), RGB(110, 226, 120), RGB(176, 120, 255) }
-local BARWY, NAZWY = {}, {} -- rzadkości według numeru
-for _, r in Katalog.RZADKOSCI do BARWY[r.nr], NAZWY[r.nr] = r.kolor, r.nazwa end
 local SWIATLA = { -- żarówki i literki na oślep w notatnikach z własnym charakterem
 	notes7 = { RGB(120, 246, 214), RGB(110, 214, 255), RGB(236, 250, 255), RGB(170, 150, 255), RGB(110, 214, 255) },
 	notes8 = { RGB(255, 70, 190), RGB(50, 232, 255), RGB(168, 104, 248), RGB(50, 232, 255), RGB(255, 70, 190) },
+	notes10 = { RGB(168, 236, 40), RGB(150, 78, 232), RGB(212, 255, 120), RGB(150, 78, 232), RGB(168, 236, 40) },
+	notes11 = { RGB(232, 44, 66), RGB(255, 200, 72), RGB(38, 200, 146), RGB(255, 178, 208), RGB(255, 200, 72) },
 	notes9 = { RGB(255, 206, 96), RGB(255, 250, 238), RGB(120, 190, 255), RGB(255, 250, 238), RGB(236, 170, 50) },
 }
+local TUSZ = RGB(18, 16, 22)
 local ZLOTA = { RGB(255, 214, 74), RGB(255, 178, 32), RGB(255, 240, 170) }
 local STRONY_ = V3(0, 4.35, -3.55) -- środek stron w układzie kotka
+local PUNKT_G = V3(0, 8.4, -6.5) -- GENESIS PAW: punkt, z którego wszystko powstaje (NotatnikEfekty)
 local function clamp01(x) return math.clamp(x, 0, 1) end
 local function sprezyna(e) return if e <= 0 then 0 else 1 - exp(-7 * e) * cos(13 * e) end
 local function los(i, k)
@@ -133,7 +146,7 @@ function P.nowy(gui)
 	-- dotknięcie gdziekolwiek przyspiesza do banera
 	s.tap = B.nowy("TextButton", { Name = "Dalej", Size = US(1, 1), Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Selectable = false, ZIndex = 1 }, d)
 	B.akcja(s.kD, "Dalej", { KEY.E, KEY.Space, KEY.Q, KEY.ButtonA, KEY.ButtonB, KEY.ButtonX }, s.tap):Connect(function()
-		if not s.sc or s.sc.e < 0.25 then return end -- ten sam E, który otworzył notatnik
+		if not s.sc or s.sc:odPoczatku() < 0.25 then return end -- ten sam E, który otworzył notatnik
 		s.tapOd = s.tl or 0
 		s.sc:przyspiesz()
 	end)
@@ -213,6 +226,7 @@ function P.nowy(gui)
 		return f
 	end
 	s.enO, s.szO = tabliczka(28, 40), tabliczka(71, 46)
+	s.znO = tabliczka(ZNAKI_Y, 96) -- tylko FINAL CHAPTER: pod białymi znakami, bo jego obrazek też jest biały
 	s.enT = B.napis(b, { Name = "Nazwa", Px = 5, Szer = 460, Do = "Left", Position = U2(0.5, LEWA, 0.5, 29), Obrys = 0, ZIndex = 9 })
 	s.rzO = B.obraz(b, "plytaB", { Name = "Rzadkosc", Position = U2(0.5, LEWA + 88, 0.5, 70), Size = UO(176, 36), ZIndex = 9 })
 	s.rzT = B.napis(s.rzO, { Text = "", Px = 3, Szer = 168, Position = US(0.5, 0.5), Obrys = 0, TextColor3 = B.ATRAMENT, ZIndex = 2 })
@@ -223,6 +237,13 @@ function P.nowy(gui)
 	s.mamT = B.obraz(b, "guzB", { Name = "Powtorka", Position = U2(0.5, RW / 2 - 90, 0.5, -RH / 2), Size = UO(168, 56), ZIndex = 12 })
 	B.obraz(s.mamT, "ptaszek_m", { Position = U2(0, 26, 0.5, 0), ZIndex = 2 })
 	B.napis(s.mamT, { Text = "OWNED", Px = 4, Position = U2(0.5, 16, 0.53, 0), ZIndex = 2 })
+	s.rekN = B.obraz(b, "guzZ", { Name = "Rekord", Position = U2(0.5, RW / 2 - 140, 0.5, -RH / 2), Size = UO(264, 56), ZIndex = 12 })
+	B.napis(s.rekN, { Text = "BEST YET!", Px = 4, Position = US(0.5, 0.53) })
+	s.rek = B.ramka(d, { Name = "Szczescie", AnchorPoint = V2(0.5, 0.5), Position = U2(0.5, 292, 1, -138), Size = UO(200, 64), ZIndex = 10, Visible = false })
+	B.ramka(s.rek, { Position = UO(8, 0), Size = U2(1, -16, 1, 0), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT })
+	B.ramka(s.rek, { Position = UO(0, 8), Size = U2(1, 0, 1, -16), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT })
+	B.obraz(s.rek, "koniczyna_m", { Position = U2(0, 34, 0.5, 0), ZIndex = 3 })
+	s.rekT = B.napis(s.rek, { Text = "", Px = 6, Szer = 190, Position = U2(0.5, 24, 0.52, 0), ZIndex = 3, TextColor3 = B.ZLOTO })
 	-- od MYTHIC: osobna tabliczka siada na górnym brzegu banera
 	s.kor = B.ramka(b, { Name = "Korona", AnchorPoint = V2(0.5, 0.5), Size = UO(400, 72), ZIndex = 11, Visible = false })
 	B.ramka(s.kor, { Position = UO(12, 16), Size = UO(376, 44), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT })
@@ -243,8 +264,25 @@ function P.nowy(gui)
 	s.kaw = {}
 	for i = 1, KAW_X * KAW_Y do
 		local f = B.ramka(d, { Name = "Kawalek" .. i, AnchorPoint = V2(0.5, 0.5), Size = UO(BW / KAW_X, BH / KAW_Y), ZIndex = 4, BackgroundTransparency = 0, Visible = false })
-		B.nowy("UIStroke", { Color = ZLOTA[2], Thickness = 4, LineJoinMode = Enum.LineJoinMode.Miter }, f)
-		s.kaw[i] = { f = f, o = B.nowy("ImageLabel", { Name = "Obraz", BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Stretch, Visible = false }, f) }
+		s.kaw[i] = { f = f, s = B.nowy("UIStroke", { Color = ZLOTA[2], Thickness = 4, LineJoinMode = Enum.LineJoinMode.Miter }, f), o = B.nowy("ImageLabel", { Name = "Obraz", BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Stretch, Visible = false }, f) }
+	end
+
+	-- FINAL CHAPTER: ołówek ze schodków. Kwadrat obraca się dookoła środka, a w środku jest sam czubek.
+	s.olow = B.ramka(d, { Name = "Olowek", AnchorPoint = V2(0.5, 0.5), Size = UO(16, 16), Rotation = 34, ZIndex = 8, Visible = false })
+	for _, w in { { 0, -12, 24, 40, TUSZ }, { 0, -40, 40, 36, TUSZ }, { 0, -72, 56, 36, TUSZ }, { 0, -330, 72, 516, TUSZ }, -- obrys
+		{ 0, -6, 8, 12, RGB(70, 66, 80) }, { 0, -22, 16, 20, RGB(238, 206, 160) }, { 0, -42, 32, 20, RGB(238, 206, 160) }, { 0, -62, 48, 20, RGB(238, 206, 160) }, { 16, -62, 16, 20, RGB(206, 164, 116) }, { 10, -42, 12, 20, RGB(206, 164, 116) },
+		{ -20, -326, 24, 508, RGB(250, 204, 84) }, { 4, -326, 24, 508, RGB(240, 172, 44) }, { 24, -326, 16, 508, RGB(202, 122, 26) } } do
+		B.ramka(s.olow, { AnchorPoint = V2(0.5, 0.5), Position = U2(0.5, w[1], 0.5, w[2]), Size = UO(w[3], w[4]), BackgroundTransparency = 0, BackgroundColor3 = w[5] })
+	end
+
+	-- SILENT LOTUS: pędzel; środek kwadratu to czubek włosia
+	s.pedz = B.ramka(d, { Name = "Pedzel", AnchorPoint = V2(0.5, 0.5), Size = UO(16, 16), Rotation = 28, ZIndex = 8, Visible = false })
+	s.pedzT = {} -- włosie bierze barwę znaku
+	for i, w in { { 0, -34, 40, 84, TUSZ }, { 0, -96, 52, 60, TUSZ }, { 0, -330, 36, 440, TUSZ }, -- obrys
+		{ 0, -4, 10, 16 }, { 0, -22, 20, 24 }, { 0, -48, 30, 32, RGB(226, 218, 210) }, { 9, -48, 12, 32, RGB(180, 170, 168) }, { 0, -78, 40, 16, RGB(206, 160, 66) }, { 0, -102, 40, 36, RGB(132, 24, 36) }, { 12, -102, 14, 36, RGB(94, 14, 28) },
+		{ -6, -334, 14, 424, RGB(188, 136, 84) }, { 7, -334, 12, 424, RGB(142, 94, 56) }, { 0, -220, 24, 8, RGB(104, 64, 40) }, { 0, -380, 24, 8, RGB(104, 64, 40) } } do
+		local f = B.ramka(s.pedz, { AnchorPoint = V2(0.5, 0.5), Position = U2(0.5, w[1], 0.5, w[2]), Size = UO(w[3], w[4]), BackgroundTransparency = 0, BackgroundColor3 = w[5] or B.BIEL })
+		if not w[5] then table.insert(s.pedzT, f) end
 	end
 
 	-- tabliczka szczebla na dole ekranu: nazwa rzadkości, na której bęben stoi teraz
@@ -280,7 +318,7 @@ function P:_schowaj() -- wszystko, co się rusza
 	for _, lista in { self.skrawki, self.iskry, self.prom } do for _, f in lista do f.Visible = false end end
 	for _, f in self.fale do f.f.Visible = false end
 	for _, z in self.zarE do z.n.Visible = false end
-	for _, x in { self.szyna, self.zal, self.ok, self.obw[1], self.obw[2], self.szcz, self.kor } do x.Visible = false end
+	for _, x in { self.szyna, self.zal, self.ok, self.rek, self.obw[1], self.obw[2], self.szcz, self.kor, self.olow, self.pedz } do x.Visible = false end
 	for _, r in self.rysy do r.f.Visible = false end
 	for _, k in self.kaw do k.f.Visible = false end
 end
@@ -290,7 +328,7 @@ function P:otworz(sc) -- sc: scena z Notatnik.graj
 	self:_schowaj()
 	for _, u in self.ulot do u.k = nil end -- w poprzedniej scenie ta sama literka mogła mieć inną barwę
 	self.byla, self.swieci, self.odgl, self.gotowe, self.ban.Visible, self.polysk.Visible = 0, 0, {}, false, false, false
-	self.szczNr, self.zeg, self.zegT = 0, 0, nil
+	self.szczNr, self.nrOtw, self.zeg, self.zegT = 0, 1, 0, nil
 	self.luna.BackgroundTransparency = 1
 	self.dom.Visible, self.kD.Enabled = true, true
 end
@@ -304,7 +342,7 @@ function P:_moznaWyjsc() -- kto stuka w E, żeby przyspieszyć, nie założy prz
 	self.tapOd = t
 	return false
 end
--- w: { skill, rzadkosc, szansa, nowy }; koniec(zalozyc)
+-- w: { skill, rzadkosc, szansa, nowy, rekord: największe szczęście ze zdobytych dotąd skilli, gdy ten ma większe }; koniec(zalozyc)
 function P:wynik(w, koniec)
 	if self.sc.tajny then -- SECRET: na razie przygotowuje zwykły wynik, prawdziwy czeka do rozpadu
 		self.tajny = { w, koniec }
@@ -316,9 +354,11 @@ function P:_przygotuj(w, koniec)
 	local k = Katalog.wg.SKILLE[w.skill]
 	local rz = Katalog.RZADKOSCI[w.rzadkosc]
 	local st = Skille.A[w.skill]
-	local n = { w = w, koniec = koniec, kolor = rz.kolor, nr = rz.nr, k = K[rz.nr], lit = {}, byly = 0, siadlo = 0, mrug = 0, dzw = 1, bok = {}, mial = {}, by = if rz.nr >= 6 then BY_M else BY }
+	local nr = if w.rzadkosc == "secret" then 8 else self.sc.klasa -- klasa wyniku 1–8: rozmach finału; nazwę i barwy daje rzadkość
+	local n = { w = w, koniec = koniec, kolor = rz.kolor, nr = nr, k = K[nr], lit = {}, byly = 0, siadlo = 0, mrug = 0, dzw = 1, bok = {}, mial = {}, by = if nr >= 6 then BY_M else BY }
 	self.nt = n
 	local taj = if n.nr == 8 then TAJNE[w.skill] or TAJNE.geneza else nil
+	n.zar = if taj then taj.zar else ZLOTA
 	n.taj = taj
 	for _, c in utf8.codes(st.jp) do table.insert(n.lit, nazwaZnaku(c)) end
 	for i, l in self.lit do
@@ -333,34 +373,47 @@ function P:_przygotuj(w, koniec)
 	self.obr.Size = UO(if taj then BW else IW, BH) -- banery sekretów są na całe pole i mają własną złotą ramkę
 	if jest then B.dajObraz(self.obr, obraz) else B.dajObraz(self.iko, st.ikona, true) end
 	for i, f in self.smugi do f.BackgroundColor3 = if i % 2 == 0 then st.a else B.BIEL end
-	local klocki = if taj then taj.klocki elseif n.nr == 5 then ZLOTA elseif n.nr >= 6 then { rz.kolor, ZLOTA[1], st.b, B.BIEL } else { rz.kolor, st.a, B.BIEL, st.b }
-	n.klocki = klocki
-	for i, f in self.skrawki do
-		local ikona = n.nr >= 6 and i % 4 == 0 -- w deszczu od MYTHIC lecą też małe ikony skilla
-		B.dajObraz(f, if ikona then st.ikona .. "_m" elseif n.nr >= 4 and i % 2 == 0 then "kostka" else "kostkaM", true) -- od epickich w większych kawałkach
-		f.ImageColor3 = if ikona then Color3.new(1, 1, 1) elseif w.skill == "lotos" and i == 13 then CZERWONY else klocki[i % #klocki + 1]
-		f.ImageTransparency = 0
-		n.bok[i], n.mial[i] = f.Size.X.Offset, f.Size.X.Offset -- zwykły bok i ten, który ma teraz
-	end
-	for i, f in self.iskry do f.BackgroundColor3 = if i % 2 == 0 then B.BIEL else rz.kolor:Lerp(B.BIEL, 0.25) end
-	for i, f in self.prom do f.ImageColor3 = if taj then (if i % 2 == 0 then ZLOTA[1] else klocki[1]:Lerp(B.BIEL, 0.1)) elseif n.nr >= 6 and i % 2 == 0 then ZLOTA[1] else rz.kolor:Lerp(B.BIEL, if i % 2 == 0 then 0.55 else 0.15) end
+	n.klocki = if taj then taj.klocki elseif w.rzadkosc == "legendary" then ZLOTA elseif n.nr >= 5 then { rz.kolor, ZLOTA[1], rz.kolor2 or st.b, B.BIEL } else { rz.kolor, st.a, rz.kolor2 or B.BIEL, st.b }
+	self:_ubierz(n, taj ~= nil and taj.wybuch == "woda")
+	for i, f in self.iskry do f.BackgroundColor3 = if taj and taj.finisz then taj.zar[i % 3 + 1] elseif i % 2 == 0 then B.BIEL else rz.kolor:Lerp(B.BIEL, 0.25) end -- piana, tusz albo gwiezdny pył
+	for i, f in self.prom do f.ImageColor3 = if taj then (if i % 2 == 0 then (if taj.finisz == "bable" then RGB(96, 172, 255) else ZLOTA[1]) else n.klocki[1]:Lerp(B.BIEL, 0.1)) elseif n.nr >= 6 and i % 2 == 0 then ZLOTA[1] else rz.kolor:Lerp(B.BIEL, if i % 2 == 0 then 0.55 else 0.15) end
 	for i, x in self.fale do
-		local kol = if taj then ZLOTA[i] elseif i == 1 then rz.kolor else B.BIEL:Lerp(rz.kolor, 0.4)
+		local kol = if taj then (if taj.wybuch then taj.zar else ZLOTA)[i] elseif i == 1 then rz.kolor else B.BIEL:Lerp(rz.kolor, 0.4)
 		x.o.Color = kol
 		for _, f in x.n do f.ImageColor3 = kol end
 	end
 	for _, z in self.zarB do swiec(z, false, rz.kolor) end
 	self.obw[1].BackgroundColor3, self.obw[2].BackgroundColor3 = if n.nr >= 6 then ZLOTA[2] else rz.kolor:Lerp(B.ATRAMENT, 0.45), if taj then RGB(14, 11, 20) else rz.kolor
-	if KORONY[n.nr] then
-		B.dajObraz(self.korO, KORONY[n.nr], true)
+	if n.nr >= 6 then
+		B.dajObraz(self.korO, Kafle.rama(rz.id, "100x18"), true)
 		self.korT.Text = rz.nazwa
 	end
-	self.rzO.ImageColor3, self.rzT.Text = rz.kolor, rz.nazwa
+	B.barwaRz(self.rzO, rz)
+	self.rzT.Text = rz.nazwa
 	self.enT.Text = k.nazwa:upper()
 	n.napis = Wzory.napisSzansy(w.szansa):upper()
 	self.szT.Text = n.napis
 	self.enO.Size, self.szO.Size = UO(B.szer(self.enT.Text, 5) + 40, 40), if n.nr >= 6 then UO(1.25 * B.szer(n.napis, 6) + 56, 56) else UO(192 + B.szer(n.napis, 6) + 64, 46)
-	for _, x in { self.zal, self.ok, self.nowT, self.mamT, self.kor, self.enT, self.enO, self.rzO, self.szO, self.szT } do x.Visible = false end
+	n.rek, n.rekDo = if w.nowy then w.rekord else nil, k.szczescie
+	if n.rek then self.rek.Size = UO(108 + 4 * floor(1.2 * B.szer("x" .. tostring(n.rekDo), 6) / 4), 64) end -- z miejscem na podskok liczby obok koniczynki
+	n.rekX = RW / 2 - (if n.nr >= 6 then 84 else 140) -- obok tabliczki MYTHIC, która siada na środku tego samego brzegu
+	for _, x in { self.zal, self.ok, self.nowT, self.mamT, self.rekN, self.rek, self.kor, self.enT, self.enO, self.znO, self.rzO, self.szO, self.szT } do x.Visible = false end
+end
+-- obrazki i barwy klocków; fala: ABYSS BREAKER, rząd piany i dwa rzędy wody, dopóki nie przetoczy się przez ekran; fin: finisz sekretu, od pełnej liczby
+local BABLE = { RGB(206, 242, 255), RGB(140, 214, 255), RGB(100, 164, 255) }
+local PLANETY = { RGB(255, 206, 90), RGB(186, 120, 255), RGB(96, 156, 255) } -- te same trzy, które krążyły zamiast „???”
+function P:_ubierz(n, fala, fin)
+	n.fala = fala
+	for i, f in self.skrawki do
+		local ikona = n.nr >= 6 and i % 4 == 0 and not fala and fin ~= "orbity" -- w deszczu od MYTHIC lecą też małe ikony skilla
+		local kula = fin == "bable" or fin == "orbity" and i <= 3
+		B.dajObraz(f, if ikona then Skille.A[n.w.skill].ikona .. "_m" elseif fala then "klocek" elseif kula then "zarowka0" elseif n.nr >= 4 and i % 2 == 0 and not fin then "kostka" else "kostkaM", true) -- od epickich w większych kawałkach
+		f.ImageColor3 = if ikona then Color3.new(1, 1, 1) elseif fala then FALA[(i - 1) // FALA_K + 1] or FALA[3] elseif fin == "bable" then BABLE[i % 3 + 1] elseif fin == "orbity" then PLANETY[(i - 1) % 3 + 1] else n.klocki[i % #n.klocki + 1]
+		f.ImageTransparency, f.BackgroundTransparency = if fin == "platki" then 1 else 0, if fin == "platki" then 0 else 1
+		if fin == "platki" then f.BackgroundColor3 = if i == 2 then CZERWONY else n.klocki[i % #n.klocki + 1] end -- SILENT LOTUS: płaskie płatki, jeden czerwony
+		f.ZIndex = if fala or i % 3 == 0 and (fin == nil or fin == "platki") then 8 else 2 -- bąble i planety chowają się za banerem
+		n.bok[i], n.mial[i] = f.Size.X.Offset, f.Size.X.Offset -- zwykły bok i ten, który ma teraz
+	end
 end
 function P:koniecNotatnika(zaloz)
 	local n = self.nt
@@ -397,13 +450,15 @@ function P:_rozpad(W) -- baner pęka na klocki z kawałkami swojego obrazka; od 
 	for i, k in self.kaw do
 		local x0, y0, w, h = -BW / 2 + ((i - 1) % KAW_X) * BW / KAW_X, -BH / 2 + ((i - 1) // KAW_X) * BH / KAW_Y, BW / KAW_X, BH / KAW_Y
 		k.x, k.y = bx + x0 + w / 2, n.by + y0 + h / 2
-		k.f.BackgroundColor3 = tlo
+		k.tlo, k.f.BackgroundColor3, k.s.Color, k.s.Thickness = tlo, tlo, ZLOTA[2], 4
+		k.f.Size = UO(w, h) -- poprzedni sekret mógł je zmniejszyć
 		local od = max(x0, BW / 2 - IW) -- obrazek zajmuje tylko prawą część banera
 		local ma = OBR[obraz] ~= nil and od < x0 + w - 1
 		k.o.Visible = ma
 		if ma then
 			local s = 289 / BH
 			k.o.Image = OBR[obraz]
+			k.o.ImageTransparency, k.o.ImageColor3 = 0, B.BIEL
 			k.o.Position, k.o.Size = UO(od - x0, 0), UO(x0 + w - od, h)
 			k.o.ImageRectOffset, k.o.ImageRectSize = V2(floor((od - BW / 2 + IW) * s), floor((y0 + BH / 2) * s)), V2(floor((x0 + w - od) * s), floor(h * s))
 		end
@@ -424,15 +479,51 @@ function P:_znakTajny(o, e, i, W, H, bx, by)
 	local bok = min(200, 0.2 * W) -- na środku: cztery znaki na całą szerokość
 	local py = H * 0.40
 	local px, r = W / 2 + (i - 2.5) * 1.12 * bok, bok
-	if x < 1 then r = bok * (2.6 - 1.6 * x * x) * min(1, 5 * x) -- wbija się w ekran z wysoka
+	local taj = self.nt.taj
+	if taj.uklad == "boki" then px, py, r, bok = (if i <= 2 then 0.12 else 0.88) * W, (if i % 2 == 1 then H * 0.29 else H * 0.63), 0.86 * bok, 0.86 * bok end
+	if taj.uklad == "bable" then -- na przemian wyżej i niżej, jak fala, więc między znakami zostaje miejsce na wieloryba
+		bok *= 0.80
+		px, py = W * ({ 0.108, 0.232, 0.776, 0.892 })[i], H * (if i % 2 == 1 then 0.25 else 0.58)
+		local t = (x - 1) * o.LOT
+		if x < 1 then
+			local u = 1 - (1 - x) ^ 2.2
+			return px + 26 * sin(7 * x + i) * (1 - x), py + 0.62 * H * (1 - u), bok * (0.35 + 0.65 * u)
+		end
+		px, py, r = px + 5 * sin(1.3 * e + 2 * i), py + 9 * sin(1.9 * e + 1.7 * i) - 26 * exp(-6 * t) * sin(11 * t), bok * (1 + 0.16 * exp(-7 * t) * cos(15 * t))
+		if e < o.WYBUCH then return px, py + 0.10 * H * gladko(o.STAJE, o.WYBUCH, e) ^ 2, r end
+		bok /= 0.80
+	elseif taj.uklad == "kolumna" then -- jak zwój: jeden pod drugim, z prawej
+		bok = min(0.2 * W, 0.215 * H)
+		px, py, r = 0.855 * W, H * (0.055 + 0.2225 * (i - 0.5)), bok
+		if e < o.WYBUCH then return px, py, r end
+		bok = min(200, 0.2 * W)
+	elseif taj.uklad == "orbita" then
+		bok *= 0.82
+		local t = max(0, (x - 1) * o.LOT)
+		local u = min(1, x)
+		local kat = rad(({ 213, 147, 327, 33 })[i]) + 0.09 * (e - o.ZNAK_OD - i * o.ZNAK_CO) - 2.6 * (1 - u) ^ 2
+		local dal = (1 - (1 - u) ^ 2) * (1 + 0.10 * exp(-8 * t) * sin(14 * t)) * (1 - 0.30 * gladko(o.STAJE + 0.1, o.WYBUCH, e) ^ 2)
+		if e >= o.WYBUCH then dal = 0.7 end
+		px, py, r = W / 2 + 0.375 * W * dal * cos(kat), 0.43 * H + 0.30 * H * dal * sin(kat), bok * (0.12 + 0.88 * u) * (1 + (if x > 1 then 0.18 * exp(-9 * t) * cos(17 * t) else 0))
+		if e < o.WYBUCH then return px, py, r end
+		bok /= 0.82
+	elseif taj.pisze then -- ołówek pisze go w miejscu; potem lekko odskakuje
+		if x < 1 then return px, py, r end
+		local po = (x - 1) * o.LOT
+		r = bok * (1 + 0.14 * exp(-10 * po) * cos(19 * po))
+	elseif x < 1 then r = bok * (if taj.uklad == "boki" then 1.7 - 0.7 * x * x else 2.6 - 1.6 * x * x) * min(1, 5 * x) -- wbija się w ekran z wysoka
 	else
 		local po = (x - 1) * o.LOT
 		r = bok * (1 - 0.16 * exp(-10 * po) * cos(19 * po))
 		py += 4 * sin(2.2 * e + i) * min(1, 2 * po)
 	end
 	local cis = gladko(o.STAJE, o.WYBUCH, e)
+	if taj.uklad == "boki" then -- już stoją po bokach
+		if e < o.WYBUCH then return px, py, r end
+		bok /= 0.86
+	end
 	if e < o.WYBUCH then return px + (W / 2 - px) * 0.10 * cis, py, r * (1 - 0.10 * cis) end
-	local u = 1 - (1 - min(1, (e - o.WYBUCH) / 0.45)) ^ 3
+	local u = if taj.uklad == "kolumna" then 0 else 1 - (1 - min(1, (e - o.WYBUCH) / 0.45)) ^ 3 -- SILENT LOTUS: zwój zostaje na swoim miejscu, nic nie przelatuje przed kwiatem
 	local lewy = i <= 2
 	local wys = if i % 2 == 1 then H * 0.29 else H * 0.63
 	px, py, r = px + ((if lewy then 0.12 * W else 0.88 * W) - px) * u, py + (wys + 6 * sin(1.7 * e + 2 * i) - py) * u, r + (0.86 * bok - r) * u
@@ -445,13 +536,54 @@ function P:_mrok(sc, e, sk, poz, W, H) -- od rozpadu do wybuchu
 	local q = e - o.ROZPAD
 	local n = self.nt
 	-- kawałki banera: najpierw rozchylają się, potem spadają, każdy trochę inaczej
+	local kawS = if n.taj.kawalki == "platki" or n.taj.kawalki == "tona" then 2.3 else 1.15
+	local kam = workspace.CurrentCamera:WorldToScreenPoint(sc.cf * (if n.taj.kawalki == "zapada" then PUNKT_G else STRONY_)) -- dokąd wracają literki: do książki albo do punktu światła
+	local sx, sy = (kam.X - poz.X) / sk, (kam.Y - poz.Y + (self.przes or 0)) / sk
 	for i, k in self.kaw do
-		local jest = q < 1.15
+		local jest = q < kawS
 		if k.f.Visible ~= jest then k.f.Visible = jest end
 		if jest then
 			local kx, ky = (i - 1) % KAW_X - (KAW_X - 1) / 2, (i - 1) // KAW_X
 			local v = 0.8 + 0.5 * los(i, 51)
 			local u = max(0, q - 0.05 * los(i, 52))
+			local co = n.taj.kawalki
+			if co == "tona" then -- ABYSS BREAKER: kawałki toną, kołyszą się i sinieją
+				local b = gladko(0.15, 1.1, q)
+				k.o.ImageColor3 = B.BIEL:Lerp(RGB(44, 78, 176), b)
+				k.f.BackgroundColor3, k.s.Color = k.tlo:Lerp(RGB(10, 24, 84), b), ZLOTA[2]:Lerp(RGB(60, 120, 226), b)
+				k.f.Position = UO(k.x + kx * 34 * u ^ 0.7 + 30 * sin(2.3 * u + 1.7 * i) * min(1, u), k.y + 46 * u + (110 + 90 * v) * u * u)
+				k.f.Rotation = 20 * sin(1.9 * u + 2.1 * i) * min(1, 1.4 * u)
+				continue
+			elseif co == "platki" then -- SILENT LOTUS: kawałki bledną do bieli, robią się płatkami i kołysząc się opadają na wodę
+				local b = gladko(0.05, 0.55, q)
+				local kon = 1 - gladko(1.75 + 0.35 * los(i, 54), 2.0 + 0.30 * los(i, 54), q)
+				local wah = sin(3.1 * u + 6 * los(i, 55))
+				k.o.ImageTransparency = b
+				k.f.BackgroundColor3, k.s.Color, k.s.Thickness = k.tlo:Lerp(B.BIEL, b), ZLOTA[2]:Lerp(RGB(196, 184, 204), b), 4 - 1 * b
+				k.f.Size = UO((BW / KAW_X * (1 - b) + 50 * b) * kon, (BH / KAW_Y * (1 - b) + 26 * b) * kon)
+				k.f.Position = UO(k.x + kx * 40 * u + 46 * wah * b, k.y + (150 + 70 * v) * u - 16 * math.abs(wah) * b)
+				k.f.Rotation = 38 * wah * b
+				continue
+			elseif co == "zapada" then -- GENESIS PAW: wszystko wpada w jeden punkt
+				local w = math.clamp((q - 0.10 - 0.18 * los(i, 56)) / 0.52, 0, 1) ^ 2.4
+				local a = 2.2 * w
+				local dx, dy = (k.x + kx * 30 * min(1, 3 * u) - sx) * (1 - w), (k.y - sy) * (1 - w)
+				k.f.Position = UO(sx + dx * cos(a) - dy * sin(a), sy + dx * sin(a) + dy * cos(a))
+				k.f.Rotation = 160 * w * (if i % 2 == 0 then 1 else -1)
+				k.f.Size = UO(BW / KAW_X * (1 - w), BH / KAW_Y * (1 - w))
+				k.s.Thickness = 4 * (1 - w)
+				if w >= 1 then k.f.Visible = false end
+				continue
+			elseif co == "puch" then -- INFINITE DREAM: kawałki odpływają w górę jak puch
+				k.f.Position = UO(k.x + kx * 46 * u ^ 0.7 + 26 * sin(3.2 * u + i), k.y - 60 * u - 560 * v * u * u)
+				k.f.Rotation = 16 * sin(2.6 * u + i) * min(1, 2 * u)
+				continue
+			end
+			if n.taj.pisze then -- FINAL CHAPTER: z kawałków schodzi kolor, zostają puste kadry mangi: biel w czarnej ramce
+				local b = gladko(0.10, 0.45, q)
+				k.o.ImageTransparency = b
+				k.f.BackgroundColor3, k.s.Color = k.tlo:Lerp(B.BIEL, b), ZLOTA[2]:Lerp(B.ATRAMENT, b)
+			end
 			k.f.Position = UO(k.x + kx * (26 + 60 * v) * u ^ 0.7, k.y + (ky - 0.5) * 60 * min(u, 0.3) - 90 * v * u + 1150 * v * u * u)
 			k.f.Rotation = (if i % 2 == 0 then 1 else -1) * (8 + 70 * los(i, 53)) * u * u
 		end
@@ -468,20 +600,18 @@ function P:_mrok(sc, e, sk, poz, W, H) -- od rozpadu do wybuchu
 	local gaz = e >= o.STAJE + 0.16
 	for i, z in self.zarE do
 		if not z.n.Visible then z.n.Visible = true end
-		swiec(z, not gaz and z.wys < pelno, if i % 3 == 0 then ZLOTA[3] else ZLOTA[2])
+		swiec(z, not gaz and z.wys < pelno, if i % 3 == 0 then n.zar[3] else n.zar[i % 2 + 1])
 	end
 	self.szyna.Visible = true
 	self.luna.BackgroundTransparency = 1 - 0.62 * (1 - gladko(0, 0.7, q))
 	-- literki wracają z brzegów ekranu do książki, gdy strony lecą wstecz
-	local kam = workspace.CurrentCamera:WorldToScreenPoint(sc.cf * STRONY_)
-	local sx, sy = (kam.X - poz.X) / sk, (kam.Y - poz.Y + (self.przes or 0)) / sk
 	local gest = gladko(o.WSTECZ - 0.1, o.WSTECZ_K - 0.4, e)
 	for m, u in self.ulot do
 		local ZYCIE = 1.0 - 0.3 * gest
 		local c = (e + 3 * los(m, 61)) / ZYCIE
 		local x, k = c % 1, 2000 + floor(c) * ULOTNE + m
 		local od = e - x * ZYCIE -- kiedy wyruszyła: tylko w czasie cofania
-		local widac = od > o.WSTECZ - 0.2 and e < o.WSTECZ_K + 0.12 and m <= 4 + 10 * gest
+		local widac = od > o.WSTECZ - 0.2 and e < o.WSTECZ_K + 0.12 and m <= 4 + 10 * gest and n.taj.literki ~= false
 		if u.n.Visible ~= widac then u.n.Visible = widac end
 		if widac then
 			local v = x ^ 1.8
@@ -489,11 +619,16 @@ function P:_mrok(sc, e, sk, poz, W, H) -- od rozpadu do wybuchu
 			local r = (0.30 + 0.24 * los(k, 63)) * W * (1 - v)
 			local b = (30 + 34 * los(k, 64)) * min(1, 6 * x) * (1 - 0.75 * v)
 			u.n.Position, u.n.Size = UO(sx + r * cos(a), sy + 0.7 * r * sin(a)), UO(b, b)
+			if n.taj.kawalki == "tona" then -- w głębinie literki lecą w górę jak bąble
+				local s1 = los(k, 63) - 0.5
+				u.n.Position = UO(sx + s1 * W * (0.10 + 0.75 * x) + 22 * sin(6 * x + m), sy - 0.95 * H * x ^ 1.3)
+				u.n.Size = UO(b * (0.5 + x), b * (0.5 + x))
+			end
 			if u.k ~= k then
 				u.k = k
 				u.n.ZIndex = 5
 				B.dajObraz(u.n, znaki[floor(los(k, 9) * #znaki) + 1])
-				u.n.ImageColor3 = if k % 3 == 0 then B.BIEL else ZLOTA[k % 2 + 1]
+				u.n.ImageColor3 = if k % 3 == 0 or n.taj.pisze then B.BIEL else n.zar[k % 2 + 1]
 			end
 		end
 	end
@@ -507,18 +642,150 @@ function P:_mrok(sc, e, sk, poz, W, H) -- od rozpadu do wybuchu
 			n.srodek[i] = { x, y, r }
 		end
 	end
+	if n.taj.pisze then self:_pisze(sc, o, e, sk, poz, W, H) elseif n.taj.uklad == "kolumna" then self:_maluj(sc, o, e, W, H) end
 	local y = if n.trafC then (e - n.trafC) / 0.45 else 2
 	local zn = n.srodek and n.srodek[ile]
 	for i, f in self.iskry do
 		local widac = y < 1 and zn ~= nil
 		if f.Visible ~= widac then f.Visible = widac end
 		if widac then
-			local a = 2 * pi * (i + 0.6 * los(i, 3)) / ISKRY
+			local krazy = n.taj.uklad == "orbita" -- w pustce nic nie spada: pył rozchodzi się spiralą
+			local a = 2 * pi * (i + 0.6 * los(i, 3)) / ISKRY + (if krazy then 2.2 * y else 0)
 			local r = zn[3] * (0.50 + (0.35 + 0.35 * los(i, 4)) * (1 - (1 - y) ^ 2.4))
-			f.Position = UO(zn[1] + 1.1 * r * cos(a), zn[2] + r * sin(a) + 50 * y * y)
+			f.Position = UO(zn[1] + 1.1 * r * cos(a), zn[2] + r * sin(a) + (if krazy then 0 elseif n.taj.uklad == "bable" then -90 else 50) * y * y)
 			local w = 18 * (1 - y) ^ 0.7
+			if n.taj.uklad == "kolumna" then -- z pędzla spada kilka kropel tuszu w barwie znaku
+				w = if i <= 4 then 12 * (1 - y) ^ 0.5 else 0
+				f.BackgroundColor3 = n.taj.znaki[ile]
+				f.Position = UO(zn[1] + zn[3] * (0.5 * los(i + 9 * ile, 5) - 0.25), zn[2] + 0.46 * zn[3] + 64 * y * y)
+			end
 			f.Size = UO(w, w)
 		end
+	end
+end
+
+-- FINAL CHAPTER: ołówek dopisuje znaki kreska po kresce, każdy w osobnym czarnym kadrze (to cztery kawałki zwykłego banera). Znak odsłania się pasami, raz w prawo, raz w lewo, a czubek jest zawsze tam, gdzie kończy się kreska.
+local PASY = 5
+function P:_pisze(sc, o, e, sk, poz, W, H)
+	local n = self.nt
+	local ol = self.olow
+	local od1 = o.PYTAJ - 0.45
+	local widac = e > od1 and e < o.STAJE + 0.45
+	if ol.Visible ~= widac then ol.Visible = widac end
+	local PISZE = sc.PISZE
+	local cx, cy, szybko = nil, nil, 26 -- dokąd idzie czubek
+	local kawalek = self.ulot[1].n
+	for i, l in self.lit do
+		local koniec = o.ZNAK_OD + (i - 1) * o.ZNAK_CO + o.LOT
+		local x = (e - koniec + PISZE) / PISZE
+		local k = self.kaw[i].f
+		if x > -0.2 then -- kadr
+			local px, py, r = self:_znakTajny(o, max(e, koniec), i, W, H, 0, 0)
+			if x < 1 then r /= 1.14 end
+			local u = min(1, (x + 0.2) / 0.35)
+			local bok = 1.06 * r * (1 - exp(-6 * u) * cos(7 * u))
+			k.Visible, k.BackgroundColor3, k.Rotation = true, TUSZ, ({ -2, 1.5, -1.5, 2 })[i]
+			self.kaw[i].o.Visible, self.kaw[i].s.Color = false, B.BIEL
+			k.Position, k.Size = UO(floor(px + 0.5), floor(py + 0.5)), UO(bok, bok)
+			n.wzorZ = n.wzorZ or {}
+			if x > 0 and x < 1 then
+				local w = n.wzorZ[i]
+				if not w then
+					B.dajObraz(l, n.lit[i])
+					w = { l.ImageRectOffset, l.ImageRectSize }
+					n.wzorZ[i] = w
+					self.ulot[1].k = nil
+					kawalek.Image, kawalek.ResampleMode, kawalek.ImageColor3, kawalek.ZIndex = l.Image, l.ResampleMode, l.ImageColor3, 6
+				end
+				local pas, f = floor(x * PASY), x * PASY % 1
+				local wPrawo = pas % 2 == 0
+				local hp, hr = r / PASY, w[2].Y / PASY
+				l.Visible = pas > 0
+				l.ImageRectOffset, l.ImageRectSize = w[1], V2(w[2].X, hr * pas)
+				l.Position, l.Size = UO(px, py - r / 2 + hp * pas / 2), UO(r, hp * pas)
+				kawalek.Visible = f > 0.05
+				local x0 = if wPrawo then 0 else 1 - f
+				kawalek.ImageRectOffset, kawalek.ImageRectSize = w[1] + V2(w[2].X * x0, hr * pas), V2(w[2].X * f, hr)
+				kawalek.Position, kawalek.Size = UO(px - r / 2 + r * (x0 + f / 2), py - r / 2 + hp * (pas + 0.5)), UO(r * f, hp)
+				cx, cy, szybko = px - r / 2 + r * (if wPrawo then f else 1 - f), py - r / 2 + hp * (pas + 0.35 + 0.5 * f), 90
+			elseif x >= 1 then
+				if n.wzorZ[i] ~= true then -- cały
+					n.wzorZ[i] = true
+					B.dajObraz(l, n.lit[i])
+				end
+			else
+				l.Visible = false
+				cx, cy = px - r / 2, py - r / 2 + 0.07 * r
+			end
+		else
+			l.Visible = false
+			if k.Visible and e > o.ZNIKA then k.Visible = false end
+		end
+	end
+	if not widac then return end
+	if not cx then
+		if e < o.ZNIKA then -- stuka po kolei w trzy „?”
+			local i = math.clamp(floor((e - o.PYTAJ + 0.16) / o.PYT_CO) + 1, 1, 3)
+			local q = workspace.CurrentCamera:WorldToScreenPoint(sc.cf * V3((i - 2) * 3.3 + 0.5, 6.6, -4.6))
+			local x = e - o.PYTAJ - (i - 1) * o.PYT_CO
+			cx, cy = (q.X - poz.X) / sk + 10, (q.Y - poz.Y + (self.przes or 0)) / sk - (if x < 0 then 60 * min(1, -9 * x) else 0)
+			if e > o.PYTAJ + 3 * o.PYT_CO + 0.1 then cx, cy = 0.80 * W + 10 * sin(3 * e), 0.62 * H + 14 * sin(4.3 * e) end -- zastanawia się
+		elseif e < o.ZNAK_OD + 1 then cx, cy = 0.55 * W, 0.62 * H
+		else cx, cy, szybko = 1.25 * W, -0.35 * H, 7 end -- skończone: odlatuje
+	end
+	if not n.olX or e < od1 + 0.02 then n.olX, n.olY = 1.1 * W, -0.2 * H end
+	local w = 1 - exp(-szybko * math.clamp(e - (n.olE or e), 0, 0.1))
+	n.olE = e
+	n.olX, n.olY = n.olX + (cx - n.olX) * w, n.olY + (cy - n.olY) * w
+	ol.Position = UO(n.olX, n.olY)
+	ol.Rotation = 34 + math.clamp((n.olX / W - 0.5) * 16, -9, 9)
+end
+
+-- SILENT LOTUS: pędzel schodzi w dół kolumny jednym ruchem; znak odsłania się za nim z góry na dół
+function P:_maluj(sc, o, e, W, H)
+	local n = self.nt
+	local PISZE = sc.PISZE
+	local pe = self.pedz
+	local od1 = o.ZNAK_OD - 0.55
+	local widac = e > od1 and e < o.STAJE + 0.40
+	if pe.Visible ~= widac then pe.Visible = widac end
+	local cx, cy, szybko, ktory = nil, nil, 13, 1
+	n.wzorZ = n.wzorZ or {}
+	for i, l in self.lit do
+		local x = (e - o.ZNAK_OD - (i - 1) * o.ZNAK_CO - o.LOT + PISZE) / PISZE
+		local px, py, r = self:_znakTajny(o, o.STAJE, i, W, H, 0, 0)
+		if x <= 0 then
+			l.Visible = false
+			if not cx then cx, cy, ktory = px - 0.2 * r, py - 0.55 * r, i end
+		elseif x < 1 then
+			local w = n.wzorZ[i]
+			if not w then
+				B.dajObraz(l, n.lit[i])
+				w = { l.ImageRectOffset, l.ImageRectSize }
+				n.wzorZ[i] = w
+			end
+			local u = floor(x * 13) / 13 -- skok o piksel znaku
+			l.Visible = u > 0
+			l.ImageRectOffset, l.ImageRectSize = w[1], V2(w[2].X, w[2].Y * u)
+			l.Position, l.Size = UO(px, py - r / 2 + r * u / 2), UO(r, r * u)
+			cx, cy, szybko, ktory = px + 0.36 * r * sin(2 * pi * 2 * x), py - r / 2 + r * x, 60, i
+		elseif n.wzorZ[i] ~= true then
+			n.wzorZ[i] = true
+			B.dajObraz(l, n.lit[i])
+		end
+	end
+	if not widac then return end
+	if not cx then cx, cy, szybko = 1.3 * W, 0.9 * H, 5 end -- skończone: odjeżdża powoli za brzeg
+	if not n.olX then n.olX, n.olY = 1.2 * W, 0.1 * H end
+	local w = 1 - exp(-szybko * math.clamp(e - (n.olE or e), 0, 0.1))
+	n.olE = e
+	n.olX, n.olY = n.olX + (cx - n.olX) * w, n.olY + (cy - n.olY) * w
+	pe.Position = UO(n.olX, n.olY)
+	pe.Rotation = 24 + math.clamp((n.olX - 0.855 * W) * 0.09, -10, 10)
+	local kol = if e > o.STAJE - 0.1 then n.taj.znaki[4] else n.taj.znaki[ktory]
+	if n.pedK ~= kol then
+		n.pedK = kol
+		for _, f in self.pedzT do f.BackgroundColor3 = kol end
 	end
 end
 
@@ -551,7 +818,7 @@ function P:_brzegi(sc, e, W, H)
 	elseif stop > 0 then -- każdy szczebel zapala następną piątą część; gdy kartka się waha, światło już sięga dalej
 		pelno = (stop - 1 + min(1, (e - o.SZCZEBLE[stop]) / 0.16) + 0.4 * wah) / 5
 	end
-	local kr = if peka then BARWY[max(6, stop + 1)] elseif stop > 0 then BARWY[stop] else nil
+	local kr = if peka then sc:szczebel(max(6, stop + 1)).kolor elseif stop > 0 then sc:szczebel(stop).kolor else nil
 	for i, z in self.zarE do
 		local jest = e > start + 0.36 * z.wys
 		if z.n.Visible ~= jest then z.n.Visible = jest end
@@ -560,7 +827,7 @@ function P:_brzegi(sc, e, W, H)
 		elseif stop == 0 then swiec(z, (i + krok) % 10 < 4, self.swiatla[i % #self.swiatla + 1])
 		elseif stop >= 6 and not peka then swiec(z, true, if (i + bieg9) % 3 == 0 then ZLOTA[1] else kr) -- ponad skalą: dwie barwy gonią się dookoła
 		elseif stop == 5 and not peka then swiec(z, z.wys < pelno and (i - bieg9) % 4 ~= 0, kr) -- pełna skala: światło biegnie
-		elseif stop >= 6 then swiec(z, true, if z.wys < pelno then kr else BARWY[stop])
+		elseif stop >= 6 then swiec(z, true, if z.wys < pelno then kr else sc:szczebel(stop).kolor)
 		else swiec(z, z.wys < pelno, kr)
 		end
 	end
@@ -571,9 +838,11 @@ function P:_brzegi(sc, e, W, H)
 	if stop == 0 then return end
 	if self.szczNr ~= stop then
 		self.szczNr = stop
-		self.szczT.Text, self.szczT.TextColor3 = NAZWY[stop], if stop >= 6 then ZLOTA[1] else BARWY[stop]:Lerp(B.BIEL, 0.25)
-		B.dajObraz(self.szczR, if stop == 7 then "tablD_124x24" elseif stop == 6 then "tablM_124x24" elseif stop == 5 then "tablR_100x18" elseif stop > 2 then "tablK_100x18" else "tablK_76x18", true)
-		self.szczB.Size = self.szczR.Size + UO(-24, -28) -- ramki dla LEGENDARY i MYTHIC są puste w środku
+		local rz = sc:szczebel(stop)
+		self.szczT.Text = rz.nazwa
+		B.barwaRz(self.szczT, rz, 0.25)
+		B.dajObraz(self.szczR, if stop >= 6 then Kafle.rama(rz.id, "124x24") elseif stop == 5 then Kafle.rama(rz.id, "100x18") elseif stop > 2 then "tablK_100x18" else "tablK_76x18", true)
+		self.szczB.Size = self.szczR.Size + UO(-24, -28) -- ramki od piątego szczebla są puste w środku
 	end
 	local q = e - o.SZCZEBLE[stop]
 	local drga = max(wah, if peka then min(1, 3 * (e - o.PEKA)) else 0)
@@ -683,7 +952,7 @@ function P:_rama(n, o, e)
 		local bieg8 = floor(self.zeg * (if moc >= 6 then 8 else 6))
 		for i, z in self.zarE do
 			if not z.n.Visible then z.n.Visible = true end
-			if moc >= 6 then swiec(z, not zap, if (i + bieg8) % 3 == 0 then ZLOTA[1] else kol)
+			if moc >= 6 then swiec(z, not zap, if n.taj and n.taj.zar then n.zar[(i + bieg8) % 3 + 1] elseif (i + bieg8) % 3 == 0 then ZLOTA[1] else kol)
 			else swiec(z, if mrugaja then not zap elseif moc == 5 then (i - bieg8) % 4 ~= 0 else (i - bieg8) % 3 == 0, if moc == 5 then ZLOTA[i % 2 + 1] else kol)
 			end
 		end
@@ -698,17 +967,64 @@ function P:_klocki(n, sc, wyb, q5, sx, sy, W, H)
 	local bx, by = floor(W / 2), n.by
 	if n.szybko == nil then n.szybko = (sc.tempo or 1) > 2 end -- kto przyspieszył, dostaje o połowę mniej klocków przed oczami
 	local blok = if n.szybko then k.blok // 2 else k.blok
+	local jak, fin = n.taj and n.taj.wybuch, n.taj and n.taj.finisz
+	if jak == "cisza" then blok = 0 end
+	if n.fala and tw > FALA_S then self:_ubierz(n, false) end
+	if fin and q5 > 0 and not n.finU then
+		n.finU = true
+		self:_ubierz(n, false, fin)
+	end
 	for i, f in self.skrawki do
 		local x, y, r = nil, nil, n.bok[i] -- miejsce i bok; bez miejsca klocek się nie pokazuje
 		local obr = 0
 		local z = tw / (0.42 + 0.03 * moc + 0.22 * los(i, 1))
-		if z < 1 then
+		if n.fala then -- fala przetacza się z lewej na prawą, tak jak skacze wieloryb
+			local kol, rzad = (i - 1) % FALA_K, (i - 1) // FALA_K
+			local bok = W / FALA_K
+			local px = (kol + 0.5) * bok
+			local d = (px - W * (1.75 * tw / FALA_S - 0.35)) / (0.30 * W)
+			local wys = 0.53 * H * exp(-d * d)
+			if rzad < (if n.szybko then 2 else 3) and wys > 10 then x, y, r = px, H + bok * (rzad + 0.45) - floor(wys / 8 + 0.5) * 8, 1.02 * bok end
+		elseif jak == "gwiazdy" and z < 1 then -- wielki wybuch: im dalej, tym szybciej i większe
+			if i <= blok and z > 0 then
+				local a = 2 * pi * (i * 0.618 % 1)
+				local d = 16 + (0.50 + 0.25 * los(i, 2)) * W * z ^ 1.7
+				x, y = sx + d * cos(a), sy + 0.80 * d * sin(a)
+				r = (8 + (44 + 40 * los(i, 3)) * z ^ 1.2) * (1 - gladko(0.85, 1, z))
+			end
+		elseif z < 1 then
 			if i <= blok and z > 0 then -- rośnie, bo leci na gracza, i ucieka za brzeg ekranu
 				local a = 2 * pi * (i * 0.618 % 1)
 				local d = 30 + (0.42 + 0.30 * los(i, 2)) * W * z ^ 1.35
 				x, y = sx + d * cos(a), sy + 0.72 * d * sin(a)
 				r = (12 + (26 + 7 * moc + 26 * los(i, 3)) * z) * (1 - gladko(0.82, 1, z))
 				obr = 90 * floor(4 * los(i, 4))
+			end
+		elseif fin == "bable" then -- ABYSS BREAKER: nic nie pada, bąble lecą z dna w górę
+			local dl = 2.8 + 1.8 * los(i, 3)
+			local tt = q5 - 1.4 * los(i, 4)
+			if i <= k.konf and tt > 0 then
+				local u, j = tt % dl / dl, i + tt // dl * 40
+				x, y = W * los(j, 5) + 20 * sin(7 * u + i), H + 30 - (H + 60) * u ^ 1.2
+				if i % 4 ~= 0 then r = 20 + 26 * los(j, 6) end
+			end
+		elseif fin == "platki" then -- SILENT LOTUS: kilka płatków, powoli
+			local dl = 4.6 + 2.2 * los(i, 3)
+			local tt = q5 - 2.4 * los(i, 4)
+			if i <= 12 and tt > 0 then
+				local u, j = tt % dl / dl, i + tt // dl * 40
+				x, y, r = W * los(j, 5) + 54 * sin(8 * u + i), -30 + (H + 60) * u, 18 + 10 * los(i, 6)
+				obr = 34 * sin(8 * u + i + 0.7)
+			end
+		elseif fin == "orbity" then -- GENESIS PAW: trzy planety z ogonami krążą po orbitach dookoła banera, chowają się za nim i wylatują dołem
+			local nr, ogon = (i - 1) % 3, (i - 1) // 3
+			if i <= 18 and q5 > 0.14 * ogon then -- ogon wysuwa się zza planety po jednym klocku
+				local u = 1 - (1 - min(1, q5 / 1.1)) ^ 3
+				local a = 0.5 + 2.1 * nr + (0.95 - 0.17 * nr) * q5 - (0.055 + 0.075 * ogon) * u * min(1, ogon)
+				local prz = rad(({ 8, -9, 3 })[nr + 1])
+				local ox, oy = (RW / 2 + 4 + 26 * nr) * u * cos(a), (RH / 2 + 40 + 26 * nr) * u * sin(a)
+				x, y = bx + ox * cos(prz) - oy * sin(prz), by + ox * sin(prz) + oy * cos(prz)
+				r = if ogon == 0 then 68 - 6 * nr else 34 - 4.5 * ogon
 			end
 		elseif i <= k.konf then
 			local s = i % 2 == 0
@@ -746,7 +1062,7 @@ function P:_klocki(n, sc, wyb, q5, sx, sy, W, H)
 			f.Position = UO(x, y)
 			if n.mial[i] ~= r then
 				n.mial[i] = r
-				f.Size = UO(r, r)
+				f.Size = if fin == "platki" then UO(1.35 * r, 0.7 * r) else UO(r, r)
 			end
 			if f.Rotation ~= obr then f.Rotation = obr end
 		end
@@ -764,6 +1080,17 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 	local wyb = e - o.WYBUCH
 	local sila = min(moc, 7) -- od DIVINE baner nie szarpie się już mocniej
 	self.luna.BackgroundTransparency = 1 - 0.62 * gladko(0, 0.4, e - o.BANER + 0.25) * (1 - odj)
+
+	if n.taj and n.taj.pisze and wyb < 0.4 then -- kadry kurczą się, gdy kartka się rozdziera
+		for i = 1, 4 do
+			local k = self.kaw[i].f
+			local bok = 1.06 * min(200, 0.2 * W) * (1 - gladko(0, 0.22, wyb))
+			k.Visible = bok > 4
+			if k.Visible then k.Size, k.Position = UO(bok, bok), self.lit[i] and self.lit[i].Position or k.Position end
+		end
+		self.olow.Visible = false
+	end
+	if self.pedz.Visible then self.pedz.Visible = false end
 
 	-- baner: spada z góry jak klocek, uderza i odbija; potem ugina się przy każdym znaku, najmocniej przy ostatnim, przy pełnej liczbie i pod tabliczką MYTHIC
 	local SPADA = 0.20
@@ -816,7 +1143,7 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 	local function naBanerze(x, y) return bx + x, by + y end
 
 	-- znaki nazwy: z godła tuż przed kamerę, chwila zawisu i z rozpędem w baner
-	local q = workspace.CurrentCamera:WorldToScreenPoint(sc:skad())
+	local q = workspace.CurrentCamera:WorldToScreenPoint(if n.taj and n.taj.wybuch == "gwiazdy" and wyb < 1.5 then sc.cf * PUNKT_G else sc:skad()) -- GENESIS PAW wybucha z punktu światła, nie z książki
 	local sx, sy = (q.X - poz.X) / sk, (q.Y - poz.Y + (self.przes or 0)) / sk
 	local ile = #n.lit
 	local duzy = 1.35 + 0.13 * moc -- jak blisko kamery przelatuje
@@ -906,6 +1233,13 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 	-- angielska nazwa, potem rzadkość i szansa: liczba kręci się coraz wolniej, rośnie i staje. Od MYTHIC rzadkość jest na tabliczce, więc liczba ma więcej miejsca i jest większa.
 	local na = e - o.NAZWA
 	self.enT.Visible, self.enO.Visible = na > 0, na > 0
+	if n.taj and n.taj.pisze then -- tabliczka wydłuża się z każdym znakiem, który siada
+		local ile = 0
+		for i = 1, #n.lit do ile += clamp01((e - siadl(o, i) + 0.06) / 0.10) end
+		self.znO.Visible = ile > 0
+		if ile > 0 and ile ~= self.znIle then self.znO.Size = UO(BW / 2 + ZNAKI_XT - ZNAKI_COT / 2 + ZNAKI_COT * ile + 4, 96) end
+		self.znIle = ile
+	end
 	if na > 0 then
 		local w = 1 - (1 - min(1, na / 0.24)) ^ 3
 		self.enT.Position = U2(0.5, LEWA - 46 * (1 - w), 0.5, 29)
@@ -936,11 +1270,32 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 			self:_graj("final")
 		end
 	end
-	wskocz(self.nowT, if n.w.nowy then e - o.NOWY else -1)
+	wskocz(self.nowT, if n.w.nowy and not n.rek then e - o.NOWY else -1)
+	wskocz(self.rekN, if n.rek then e - o.NOWY else -1, 1.5)
 	wskocz(self.mamT, if n.w.nowy then -1 else e - o.NOWY)
-	if n.w.nowy then self.nowT.Position = U2(0.5, RW / 2 - 60, 0.5, -RH / 2 - 4 * floor(1.5 + 1.5 * sin(t * 3.2))) end -- po pikselu w górę i w dół
+	if n.w.nowy then
+		local gora = -RH / 2 - 4 * floor(1.5 + 1.5 * sin(t * 3.2)) -- po pikselu w górę i w dół
+		if n.rek then self.rekN.Position = U2(0.5, n.rekX, 0.5, gora) else self.nowT.Position = U2(0.5, RW / 2 - 60, 0.5, gora) end
+	end
 	wskocz(self.zal, e - o.GUZIKI)
 	wskocz(self.ok, e - o.GUZIKI - 0.06)
+	if n.rek then -- szczęście tyka ze starego na nowe: od razu widać, o ile ten skill jest lepszy
+		local q = e - o.GUZIKI - 0.12
+		wskocz(self.rek, q)
+		if q > 0 then
+			local u = min(1, max(0, q - 0.30) / 0.60)
+			local tk = if u >= 1 then REK_T else floor(REK_T * (1 - (1 - u) ^ 1.7))
+			if tk ~= n.rtk then
+				n.rtk = tk
+				self.rekT.Text = "x" .. tostring(if tk >= REK_T then n.rekDo else max(1, floor(n.rek * (n.rekDo / n.rek) ^ (tk / REK_T) + 0.5)))
+				if tk >= REK_T then self:_graj("rekord") elseif tk > 0 then self:_graj("liczba", tk / REK_T) end
+			end
+			local w = q - 0.90 -- pełna liczba: podskok, a potem co półtorej sekundy przypomina o sobie
+			local z = self.rekT:FindFirstChildOfClass("UIScale") or B.nowy("UIScale", {}, self.rekT)
+			z.Scale = if w > 0 then 1 + (if w < 1.5 then 0.20 else 0.08) * exp(-7 * (w % 1.5)) * cos(12 * (w % 1.5)) else 1
+			self.rekT.TextColor3 = if w > 0 then B.ZLOTO:Lerp(B.BIEL, exp(-5 * w)) else B.BIEL
+		end
+	end
 	if e > o.GUZIKI + 0.05 and not self.gotowe then self.gotowe, self.k.Enabled, self.kD.Enabled = true, true, false end
 
 	-- obwódka od rzadkich: wyskakuje z ostatnim znakiem, oddycha o jeden piksel rysunku, a przy pełnej liczbie na chwilę puchnie
@@ -955,9 +1310,10 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 	local fx, fy, fe, fr = sx, sy, sc:zamarcie(wyb), 0.8
 	if s4 > 0 and moc >= 2 then fx, fy, fe, fr = bx, by, s4, 1 end
 	if q5 > 0 and moc >= 5 then fx, fy, fe, fr = bx, by, q5, 1.15 end
+	local fin = n.taj and n.taj.finisz
 	for i, f in self.fale do
 		local x = (fe - 0.12 * (i - 1)) / 0.62
-		f.f.Visible = moc >= 2 * i and x > 0 and x < 1 and not (i == 2 and (n.szybko and s4 < 0 or q5 > 0)) -- przy pełnej liczbie, obok konfetti, wystarczy jedna
+		f.f.Visible = moc >= 2 * i and x > 0 and x < 1 and not (i == 2 and (n.szybko and s4 < 0 or q5 > 0)) and not (s4 < 0 and n.taj and n.taj.wybuch) and fin ~= "platki" -- przy pełnej liczbie, obok konfetti, wystarczy jedna
 		if f.f.Visible then
 			local r = 1 - (1 - x) ^ 4
 			f.f.Position, f.f.Size = UO(fx, fy), UO((240 + 900 * r) * fr, (130 + 560 * r) * fr)
@@ -974,11 +1330,15 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 		local kat = 0
 		if e < o.BANER then
 			local ile2 = min(PROMIENI, 3 + 2 * moc)
-			w = if i <= ile2 then (0.55 + 0.10 * moc) * exp(-6 * sc:zamarcie(wyb)) else 0
+			w = if i <= ile2 and not (n.taj and n.taj.wybuch and n.taj.wybuch ~= "gwiazdy") then (0.55 + 0.10 * moc) * exp(-6 * sc:zamarcie(wyb)) else 0
 			px, py, kat = sx, sy, 360 / ile2 * i + 25 * wyb
 		else
 			w = k.prom * gladko(0, 0.5, s4) * (1 - 0.35 * gladko(4, 8, s4)) + (if q5 > 0 and k.prom > 0 then 0.35 * exp(-3 * q5) else 0)
 			px, py, kat = bx, by, 360 / PROMIENI * i + 9 * s4
+			if fin == "platki" then w = 0 elseif fin == "bable" then -- cztery smugi światła spod banera w głąb, po dwie z każdej strony godła
+				w = if i <= 4 then 1.3 * w else 0
+				kat = (({ 34, 58, 122, 146 })[i] or 0) + 3 * sin(0.6 * s4 + 1.7 * i)
+			end
 		end
 		f.Visible = w > 0.04
 		if f.Visible then f.Position, f.Rotation, f.Size = UO(px + PROMIEN / 2 * cos(rad(kat)), py + PROMIEN / 2 * sin(rad(kat))), kat, UO(PROMIEN, PROMIEN_W * min(1.2, w)) end
@@ -999,13 +1359,20 @@ function P:klatka(t)
 	if self.tajny and o and o.ROZPAD and not self.wyj then self:_rozpad(ab.X / sk) end
 	local wyb = if o then e - o.WYBUCH else -1
 	local cien = if self.wyj then 0 else gladko(0.35, 1.1, e) * (if wyb > 0 then (if o.nr >= 6 then 0.55 + 0.45 * exp(-3.2 * wyb) else exp(-3.2 * wyb)) else 1)
+	if o and o.ROZPAD and self.nt and self.nt.taj and self.nt.taj.pisze then cien *= if wyb < 0 then 1 - gladko(o.ROZPAD, o.ROZPAD + 0.4, e) else gladko(0.1, 0.7, wyb) end -- biała kartka mangi nie ma ciemnych brzegów
 	for _, f in self.brzegi do f.BackgroundTransparency = 1 - 0.70 * cien end
 	if self.byla < sc.kartka then -- kartka ruszyła
 		self.byla = sc.kartka
 		if not self.wyj and wyb < 0 and self.dzwiek then self.dzwiek("kartka", sc:nrKartki(self.byla), self.byla) end
 	end
 	if self.dzwiek and not self.wyj and wyb < 0 then
-		for _, co in ODGLOSY do
+		local CH = sc.wl and sc.wl.chwile or nil -- własne otwieranie ma własne dźwięki: { sekunda od pierwszej klatki, co, i }
+		while CH and CH[self.nrOtw] and sc:odPoczatku() >= CH[self.nrOtw][1] do
+			local c = CH[self.nrOtw]
+			self.nrOtw += 1
+			self.dzwiek(c[2], 1, c[3])
+		end
+		for _, co in if CH then {} else ODGLOSY do
 			if not self.odgl[co] and e >= sc.POCZATEK[co] then
 				self.odgl[co] = true
 				self.dzwiek(co, 1)

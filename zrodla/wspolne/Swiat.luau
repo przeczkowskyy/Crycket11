@@ -2,7 +2,7 @@
 -- ŚWIAT U GRACZA: gdzie teraz stoi korytarz, wspólne niebo i to, co znika z drogi kamery. Liczby (układ, kolizje) są w LobbyDane.
 -- Skille grają zawsze w BoiskoDane.CF, więc przed strzałem na innym pasie przesuwa się cały świat: Swiat.kotwicz(nr).
 --   Swiat.nr, Swiat.Z[nr], Swiat.pas(nr) → CFrame, Swiat.lobby() → CFrame    -- układy zmieniają się po kotwiczeniu, więc nie zapamiętuj ich
---   Swiat.gdzie(p) → 0–9                                                     -- p w układzie lobby
+--   Swiat.gdzie(p) → 0–11                                                    -- p w układzie lobby
 --   Swiat.wypchnij(p, r) → p, czekaj                                         -- kolizje i granice; czekaj: kotek pcha się na pas, którego jeszcze nie ma
 --   Swiat.dodaj(folder | funkcja(v) | { cz, cf, uklad }) → odłącz()           -- co jedzie ze światem
 --   Swiat.kotwicz(nr) → o ile się przesunął (Vector3 w świecie)
@@ -61,12 +61,14 @@ function W.kotwicz(nr)
 		end
 	end
 	for _, l in listy do -- części świata mają zapisane miejsce w swoim układzie, więc nic się nie rozjeżdża po wielu przesunięciach
-		local u, gdzie = l.uklad(), l.gdzie
-		for i, p in l.cz do
-			local q = gdzie and gdzie[p] -- porcja, która jest poza światem, dostanie miejsce dopiero, gdy do niego wejdzie
-			if not q or q.jest then daj(p, u * l.cf[i]) end
+		local u = l.uklad()
+		for _, q in l.porcje or {} do -- porcja, która jest poza światem, dostanie miejsce dopiero, gdy do niego wejdzie; koszt nie rośnie więc z liczbą krain
+			if not q.jest then continue end
+			q.nr = nr
+			for _, i in q.i do daj(l.cz[i], u * l.cf[i]) end
 		end
-		for _, q in l.porcje or {} do if q.jest then q.nr = nr end end
+		for _, i in l.luzem or {} do daj(l.cz[i], u * l.cf[i]) end
+		for i = (l.ile or 0) + 1, #l.cz do daj(l.cz[i], u * l.cf[i]) end -- pas w budowie albo coś dołożone po niej
 	end
 	for _, f in foldery do for _, p in f:GetDescendants() do if p:IsA("BasePart") then daj(p, p.CFrame + v) end end end
 	workspace:BulkMoveTo(cz, cf, Enum.BulkMoveMode.FireCFrameChanged)
@@ -133,6 +135,8 @@ function W.blok(nr, o)
 			table.insert(b.porcje, q)
 		end
 	end
+	l.luzem, l.ile = {}, #l.cz -- części poza porcjami (bramka, cień piłki)
+	for i, p in l.cz do if not l.gdzie[p] then table.insert(l.luzem, i) end end
 	for _, f in o.dodatki or {} do table.insert(b.porcje, { i = {}, od = 2, z = b.z0, jest = false, nr = W.nr, f = f }) end
 	for _, q in b.porcje do
 		q.f.Parent = if o.okno then nil else o.dom

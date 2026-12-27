@@ -51,7 +51,7 @@ for _, e in { { "pc", 1280, 720, false }, { "tel", 640, 360, true } } do
 		klatki(20)
 		if z == "pety" then
 			zdjecie(e[1] .. "_pety0")
-			PG.Crycket11.okno.Rama.Lista.Kafel9.Activated:Fire()
+			PG.Crycket11.okno.Rama.Pety.Lista.Pole.Kafel2.Activated:Fire()
 		end
 		zdjecie(e[1] .. "_" .. z)
 		zamknij()

@@ -1,6 +1,6 @@
 --!optimize 2
--- PAS 9, SKY OLYMPUS Z KLOCKÓW: ostatni pas i koniec świata, stadion na chmurach. Z daleka poznaje się go po złotym kocie w wieńcu, który siedzi z piłką przed wielką świątynią.
--- Wejście to dwie marmurowe bramy ze złotymi ślimacznicami i misami ognia. Po bokach biegną akwedukty i kolumny ze zniczami, w rogach stoją okrągła świątynia i złoty puchar, nad chmurami latają wyspy z wodospadami.
+-- PAS 9, SKY OLYMPUS Z KLOCKÓW: stadion na chmurach. Z daleka poznaje się go po złotym kocie w wieńcu, który siedzi z piłką przed świątynią w lewym dalekim rogu.
+-- Wejście to dwie marmurowe bramy ze złotymi ślimacznicami i misami ognia. Po bokach biegną akwedukty i kolumny ze zniczami, w prawym rogu stoją okrągła świątynia i złoty puchar, nad chmurami latają wyspy z wodospadami.
 -- Marmur jest szary i ciepły, chmury chłodne i niebieskawe, a za kolumnami jest ciemny fiolet: dzięki temu biel ma kształt, a najjaśniejsze na ekranie zostają linie boiska.
 local C = require(script.Parent.Czesci)
 local Swiat = require(script.Parent.Parent.Swiat)
@@ -416,30 +416,20 @@ function st.buduj(c)
 		for _, s in { -7.7, 7.7 } do Swiat.zaslona(ogien(x0 + s, 17.7, z0, 0.85, x + s).cz, { { V3(x0 - 9, -1, z0 - 2.6 + zl), V3(x0 + 9, 22, z0 + 2.6 + zl) } }) end
 	end
 
-	-- koniec świata: świątynia zamyka pas zamiast ściany, przed nią złoty kot; po bokach arkady
-	local ZS, ZK = -73, -61
-	Swiat.zaslona(k.daj("swiatynia", CF(0, 0, ZS) * KAT(0, PRZOD, 0)).cz, { { V3(-38, 0, ZS - 9 + zl), V3(38, 25, ZS + 7 + zl) }, { V3(-20, 25, ZS - 7 + zl), V3(20, 34, ZS + 4 + zl) } })
-	local posag = { { V3(-10, 3.6, ZK - 5 + zl), V3(10, 29, ZK + 8 + zl) } }
-	Swiat.zaslona(k.daj("kot", CF(0, 3.6, ZK) * KAT(0, PRZOD, 0), KOT).cz, posag)
-	Swiat.zaslona(k.daj("cokol", CF(0, 0, ZK) * KAT(0, PRZOD, 0)).cz, { { V3(-13, 0, ZK - 6.5 + zl), V3(13, 3.6, ZK + 6.5 + zl) } })
-	c.cien(0, ZK, 12, 6, 6, 0.42)
-	c.cien(0, ZS, 36, 6, 6, 0.42)
-	local X, KON = c.LD.HX, c.LD.KONIEC
-	c.C.sciana(c, V3(-X, 0, KON), V3(-38, 0, KON), pi)
-	c.C.sciana(c, V3(38, 0, KON), V3(X, 0, KON), pi)
-	c.C.boki(c, KON, c.LD.DO)
-	daj("tolos", -62, -60, { kat = 0.2, cien = 8, wys = { 7, 11, 5, 18 } })
-	daj("puchar", 61, -60, { kat = PRZOD - 0.35, sk = 1.05, cien = 5, wys = { 4.5, 6, 4, 18 } })
-	for _, x in { -1, 1 } do
-		k.daj("wieza", CF(x * (X + 1), 0, KON - 1))
-		daj("znicz", x * 27, -57, { kat = PRZOD - x * 0.2, cien = 3, sk = 1.15, wys = { 2.4, 6, 3, 14 } })
-		Swiat.zaslona(ogien(x * 27, 9, -57, 1, 2 * x).cz, { { V3(x * 27 - 3, 8, -60 + zl), V3(x * 27 + 3, 16, -54 + zl) } })
-		for i, q in { { 45.5, -43, 0.95 }, { 44, -52, 1.1 }, { 66, -45, 1.05 }, { 68, -53, 1.2 }, { 46, -66, 1.25 } } do cypr(x * q[1], q[2], q[3], i) end
-		daj("oliwka", x * 56, -45, { kat = x, cien = 3, wys = { 1, 3.5, 4, 8 } })
-		daj("klab", x * 69, -70, { kat = x, sk = 1.3 })
-		daj("klab", x * 47, -74, { kat = 2 * x, sk = 1.5 })
-		daj("klab", x * 61, -51, { kat = 3 * x, sk = 0.9 })
-	end
+	-- lewy daleki róg: złoty kot z piłką na cokole, za nim świątynia (za pasem stoją już łuki HAUNTED HOLLOW, więc wszystko mieści się przed z = −54)
+	local XK, ZK, ZS = -50, -39.5, -49.4
+	Swiat.zaslona(k.daj("swiatynia", CF(XK - 0.5, 0, ZS) * KAT(0, PRZOD, 0), 0.5).cz, { { V3(XK - 19.5, 0, ZS - 4.5 + zl), V3(XK + 18.5, 17, ZS + 3.5 + zl) } })
+	Swiat.zaslona(k.daj("kot", CF(XK, 3.1, ZK) * KAT(0, PRZOD + 0.22, 0), KOT * 0.86).cz, { { V3(XK - 9, 3.1, ZK - 5 + zl), V3(XK + 9, 25, ZK + 7 + zl) } })
+	Swiat.zaslona(k.daj("cokol", CF(XK, 0, ZK) * KAT(0, PRZOD + 0.22, 0), 0.86).cz, { { V3(XK - 11.5, 0, ZK - 6.5 + zl), V3(XK + 11.5, 3.1, ZK + 6.5 + zl) } })
+	c.cien(XK, ZK, 11, 6, 6, 0.42)
+	c.cien(XK, ZS, 19, 4, 5, 0.42)
+	-- prawy daleki róg: okrągła świątynia, puchar, znicz
+	daj("tolos", 60, -44, { kat = -0.2, cien = 8, wys = { 7, 11, 5, 18 } })
+	daj("puchar", 43.6, -42, { kat = PRZOD - 0.3, sk = 0.9, cien = 4.4, wys = { 4, 5.2, 3.6, 15.4 } })
+	daj("znicz", 35, -49.6, { kat = PRZOD - 0.2, cien = 3, wys = { 2.2, 5.4, 2.8, 12.4 } })
+	Swiat.zaslona(ogien(35, 7.9, -49.6, 0.9, 2).cz, { { V3(32, 7, -52.6 + zl), V3(38, 14, -46.6 + zl) } })
+	for i, q in { { -70.5, -43, 0.95 }, { -34.5, -37, 0.8 }, { 47.6, -51, 1.1 }, { 70.5, -34, 1 }, { 70.5, -51.5, 1.15 } } do cypr(q[1], q[2], q[3], i) end
+	daj("klab", 53, -34.6, { kat = 3, sk = 0.8 })
 
 	-- chmury za trybunami, a na nich akwedukty, cyprysy i oliwki (miejsce w polach kawałka)
 	local function na(q, x, z) return q[1] * (55 + 2 * x), C.taras(q[3]) + q[1] * 2 * C.TZ * z, 2.25 * wysoko(q[2], x + 0.01, z + 0.01) end
@@ -463,21 +453,21 @@ function st.buduj(c)
 		daj("klab", x * (42 + DX), 53 + DZ, { kat = x, sk = 0.9 })
 		daj("klab", x * 66, 62 + DZ, { kat = 1 + x, sk = 1.4 })
 		daj("rzadek", x * (28.95 + DX), T(12), { male = true })
-		for _, q in { -7, 17 } do daj("wieza", x * (39.6 + DX), T(q), { sk = 0.82, cien = 2.6, wys = WKO }) end -- kolumny ze zniczami za trybunami: aleja do świątyni
+		for _, q in { -7, 17 } do daj("wieza", x * (39.6 + DX), T(q), { sk = 0.82, cien = 2.6, wys = WKO }) end -- kolumny ze zniczami za trybunami: aleja do kota
 	end
 
 	-- dookoła: wyspy z wodospadami, morze chmur, gołębie
-	for i, q in { { -72, 27, -128, 1.25, 0.30 }, { 76, 29, -134, 1.35, -0.30 }, { -152, 36, -215, 1, 0.5 }, { 158, 38, -225, 1, -0.5 }, { -128, 30, -10, 1.3, 1.3 }, { 130, 32, 10, 1.3, -1.3 } } do
+	for i, q in { { -108, 27, -40, 1.25, 0.6 }, { 112, 29, -36, 1.3, -0.6 }, { -128, 30, 22, 1.3, 1.3 }, { 130, 32, 34, 1.3, -1.3 } } do
 		rusza("wyspa", function(t) return CF(q[1], q[2] + 1.1 * sin(t * 0.4 + i * 2), q[3]) * KAT(0, PRZOD + q[5] + 0.05 * sin(t * 0.13 + i), 0.012 * sin(t * 0.3 + i)) end, q[4])
 	end
-	c.C.pagorki(c, { { -118, 46, 52, 15, G1 }, { 118, -40, 52, 16, G1 }, { -122, -58, 58, 20, G2 }, { 124, 48, 58, 20, G2 }, { -70, -134, 56, 8, G1 }, { 70, -134, 56, 8, G1 }, { 0, -140, 60, 9, G2 } })
-	Swiat.drobne(k.zbierz(function() c.C.chmury(c, { { -140, 58, -90, 2.2 }, { 146, 64, -70, 2.6 }, { -110, 60, 60, 2.2 } }, S.chm) end), zl - 95) -- z NEON CITY, w nocy, białych chmur nie widać
+	c.C.pagorki(c, { { -118, 46, 52, 15, G1 }, { 118, -40, 52, 16, G1 }, { -122, -24, 58, 20, G2 }, { 124, 48, 58, 20, G2 } })
+	Swiat.drobne(k.zbierz(function() c.C.chmury(c, { { -140, 58, -20, 2.2 }, { 146, 64, -10, 2.6 }, { -110, 60, 60, 2.2 } }, S.chm) end), zl + 41, 56) -- gasną pod łukami, razem ze zmianą nieba: z NEON CITY i HAUNTED HOLLOW, w nocy, białych chmur nie widać
 	for i = 1, 3 do
 		rusza("golab", function(t)
 			local a = 0.2 * t + 0.5 * i
-			return CF(54 * cos(a), 27 + 2.4 * i + 1.2 * sin(t * 0.9 + i), -106 + 24 * sin(a)) * KAT(0, pi - a, 0) * KAT(0, 0, 0.25 + 0.1 * sin(t * 3 + i))
+			return CF(54 * cos(a), 27 + 2.4 * i + 1.2 * sin(t * 0.9 + i), -18 + 24 * sin(a)) * KAT(0, pi - a, 0) * KAT(0, 0, 0.25 + 0.1 * sin(t * 3 + i))
 		end, 1.1)
 	end
-	Swiat.drobne(k.daj("obloki", CF()).cz, zl - 95) -- tak samo jak chmury
+	Swiat.drobne(k.daj("obloki", CF()).cz, zl + 41, 56) -- tak samo jak chmury
 end
 return st
