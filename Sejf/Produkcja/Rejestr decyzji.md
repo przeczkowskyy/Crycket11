@@ -8,6 +8,7 @@ Najnowsze na górze. `zdecydował` wpisuje się tylko wtedy, gdy człowiek napra
 
 | Nr | Decyzja | Status |
 |---|---|---|
+| C-27 | Repo na GitHubie jest publiczne, żeby Karol mógł czerpać z niego workflow: https://github.com/przeczkowskyy/Crycket11 ([[Polecenie Pawła – publiczne repo 28.12.2026]]) | zdecydował: Paweł 2026-12-28 |
 | C-26 | Odcinek 5 filmu anime „I can't see you” powstaje według scenariusza z 27.12.2026, spokojnym tempem ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]) | zdecydował: Paweł 2026-12-28 |
 | C-25 | Bohaterowie filmu w grze zostają pewną nagrodą za gole, nie losowaniem (wariant A); dochodzą następni: goryl i Nine, lis o dziewięciu ogonach ([[Polecenie Pawła – nowi bohaterowie 28.12.2026]]). Przy ilu golach przychodzą i ile zarabiają, to `propozycja` agenta | zdecydował: Paweł 2026-12-28 |
 | C-24 | Serial anime na TikToka: po odcinku 1 od razu odcinek 2, równie mocny ([[Polecenie Pawła – film anime na TikToka 27.12.2026]], [[Polecenie Pawła – film anime, odcinek 2 27.12.2026]]). Fabuła i postacie to `propozycja` agenta; wrzucenie dopiero za zgodą Pawła | zdecydował: Paweł 2026-12-27 |

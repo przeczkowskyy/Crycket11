@@ -4,6 +4,9 @@ tags: [produkcja]
 ---
 # Zadania
 
+## Repo na GitHubie ([[Polecenie Pawła – publiczne repo 28.12.2026]])
+- [x] `main` wysłane do publicznego repo ✅ 2026-12-28
+
 ## Teraz: nowi bohaterowie w grze ([[Polecenie Pawła – nowi bohaterowie 28.12.2026]])
 Goryl i Nine, lis o dziewięciu ogonach. Pewna nagroda za gole, tak jak Two i Lady Eight.
 - [ ] Modele, ikony, liczby

@@ -6,6 +6,11 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (repo na GitHubie)
+Z polecenia [[Polecenie Pawła – publiczne repo 28.12.2026]].
+- **Gałąź `main` z całą historią jest na GitHubie:** https://github.com/przeczkowskyy/Crycket11, repo publiczne. Boczne gałęzie zostały na komputerze.
+- **Przed wysłaniem:** historia przeszukana wzorcami pod kątem kluczy, haseł, maili i telefonów, nic nie znaleziono.
+
 ## 2026-12-28 · Claude Code u Pawła (film anime, odcinek 4 gotowy)
 Z polecenia [[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]].
 - **„One step short” (あと一歩) w pełnej jakości:** 114 s, 46 kwestii, jedna historia ([[Film anime na TikToka]]). Cały film, dwie części na TikToka (51 s z planszą „PART 2” i 63 s), okładka. Pliki: `robocze/film_anime4/`.
