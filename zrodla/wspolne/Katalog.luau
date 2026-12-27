@@ -88,11 +88,13 @@ K.RZADKOSCI = {
 	godly = { nazwa = "GODLY", kolor = RGB(255, 214, 70), kolor2 = RGB(255, 255, 235) },
 	omega = { nazwa = "OMEGA", kolor = RGB(255, 52, 52), kolor2 = RGB(255, 170, 40) },
 	secret = { nazwa = "SECRET", kolor = RGB(255, 244, 214) }, -- w grze czerń ze złotem i bielą; `kolor` to jasna barwa do napisów
+	hero = { nazwa = "HERO", kolor = RGB(232, 40, 56), kolor2 = RGB(255, 208, 72) }, -- bohaterowie filmu (K.BOHATEROWIE): czerwień szalika i złoto. Nie stoi na drabinie, bo to nie traf szczęścia, tylko nagroda za gole
 }
 for nr, id in K.DRABINA do
 	local r = K.RZADKOSCI[id]
 	r.id, r.nr, r.moc = id, nr, if id == "secret" then 8 else math.min(nr, 7)
 end
+K.RZADKOSCI.hero.id, K.RZADKOSCI.hero.nr, K.RZADKOSCI.hero.moc = "hero", #K.DRABINA + 1, 8 -- numer za drabiną, a widowisko jak przy SECRET
 -- KLASA zwierzaka (pole `klasa`, Wzory.klasa) to szczebel 1–8 w jego własnej krainie: 1 najzwyklejszy, 2, 4, 5, 6 kolejne gatunki, 3, 7 i 8 tylko lepszy wariant albo wielkość. Od klasy zależy długość i rozmach otwierania kapsuły,
 -- a nazwa i barwa rzadkości to klasa przesunięta o `start` krainy (Wzory.rzadkosc). Szanse i zarobki od nazwy nie zależą.
 -- Klasy 3 żaden zwierzak nie ma z rodzaju: dostaje ją ten, kto jest co najmniej K.RARE razy rzadszy od zwykłego zwierzaka klasy 2 swojej krainy
@@ -248,6 +250,14 @@ K.SEKRETNE = {
 	{ id = "zacmienie", nazwa = "Eclipse Dragon", rzadkosc = "secret", procent = 0.001, razy = 40, rozmiar = "huge", tajny = true },
 	{ id = "motyl", nazwa = "Prism Butterfly", rzadkosc = "secret", procent = 0.0005, razy = 60, rozmiar = "huge", tajny = true },
 }
+-- BOHATEROWIE filmów z TikToka (w spisie THE TEAM): pewna nagroda za łączną liczbę goli (`gole`), nie losowanie. Bohater wychodzi z kapsuły tego gola zamiast zwykłego zwierzaka, w każdej krainie.
+-- Po jednym na gracza: bez wariantu, w jednej wielkości (rozmiar), nigdy nie jest na sprzedaż (Wzory.naSprzedaz). Kto ma już więcej goli, dostaje zaległych po jednym przy następnych golach (Wzory.bohater).
+-- razy: zarobek = razy × zarobek najlepszego zwykłego zwierzaka gracza, jak u sekretnych; podloga: od ilu najmniej się liczy. 0, a nie Oferta.PODLOGA: Two przychodzi przy 2. golu, kiedy zwykły zwierzak daje 1–8 na sekundę,
+-- i ma go naprawdę tylko podwajać, a nie dawać od razu 20. Nie mają krainy, `szansa`, `procent` ani `dochod`; poznaje się ich po polu `bohater`. Kolejność według goli; następne odcinki dopisują tu następnych
+K.BOHATEROWIE = {
+	{ id = "dwojka", nazwa = "Two the Penguin", rzadkosc = "hero", gole = 2, razy = 1, podloga = 0, rozmiar = "small", bohater = true },
+	{ id = "dama", nazwa = "Lady Eight", rzadkosc = "hero", gole = 88, razy = 3, podloga = 0, rozmiar = "huge", bohater = true },
+}
 -- kolejność od najzwyklejszego; szansa „1 in N”, mnoznik dochodu
 K.WARIANTY = {
 	{ id = "zwykly", nazwa = "", szansa = 1, mnoznik = 1 },
@@ -308,5 +318,5 @@ for _, n in { "BUTY", "BRAMKI", "SKILLE", "NOTATNIKI", "STREFY", "PETY", "WARIAN
 	K.wg[n] = w
 end
 for _, p in K.PETY do p.rzadkosc = K.DRABINA[p.klasa + K.wg.STREFY[p.strefa].start - 1] end -- rzadkość zwykłego zwierzaka tego gatunku; z wariantem i wielkością: Wzory.rzadkoscPeta
-for _, p in K.SEKRETNE do K.wg.PETY[p.id] = p end -- po id znajduje się je jak każdego innego; na liście K.PETY ich nie ma, bo tam każdy ma krainę
+for _, l in { K.SEKRETNE, K.BOHATEROWIE } do for _, p in l do K.wg.PETY[p.id] = p end end -- po id znajduje się ich jak każdego innego; na liście K.PETY ich nie ma, bo tam każdy ma krainę
 return K

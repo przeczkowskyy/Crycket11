@@ -18,8 +18,8 @@ A.__index = A
 local SZER, WYS = 240, 108 -- okno w pikselach rysunku, tak jak plecak
 local X0 = 104 -- lewy brzeg przycisków; na lewo od niego stoi ikona rzędu
 local XN = 352 -- tuż za zakładkami: uwaga, a pod nią nazwa strzału; w tym samym wierszu z prawej stoi szansa, więc miejsca jest akurat na najdłuższe (pilnuje tego ekran_test)
-local PETY = table.clone(Katalog.PETY) -- na końcu sekretne
-for _, p in Katalog.SEKRETNE do table.insert(PETY, p) end
+local PETY = table.clone(Katalog.PETY) -- na końcu sekretne i bohaterowie, więc z pierwszego zwierzaka do bohaterów jest jedno albo dwa „<”
+for _, l in { Katalog.SEKRETNE, Katalog.BOHATEROWIE } do for _, p in l do table.insert(PETY, p) end end
 local BRAMKARZE = {} -- w kolejności krain, więc nowa kraina sama tu dochodzi
 for i, s in Katalog.STREFY do BRAMKARZE[i] = { s.obrona, s.bramkarz:upper() } end
 local HINT = "P: CLOSE  ·  R: PLAY LAST AGAIN"
@@ -132,12 +132,17 @@ function A.nowy(gui, f)
 	-- kilkadziesiąt zwierzaków po jednym to dużo stukania: klik w nazwę przeskakuje na początek następnej krainy
 	local dalej = B.nowy("TextButton", { Name = "petKraina", Text = "", BackgroundTransparency = 1, Position = UO(X0 + 76, 272), Size = UO(264, 60), ZIndex = 4 }, pokaz)
 	dalej.Activated:Connect(function()
-		local i, tu = s.pet, PETY[s.pet].strefa
-		repeat i = i % #PETY + 1 until PETY[i].strefa ~= tu
+		local function grupa(p) return p.strefa or p.rzadkosc end -- po krainach sekretne, potem bohaterowie
+		local i, tu = s.pet, grupa(PETY[s.pet])
+		repeat i = i % #PETY + 1 until grupa(PETY[i]) ~= tu
 		s:_wybierz("pet", i)
 	end)
 	for i, w in { { "rozmiar", "ROZMIARY", 44 }, { "wariant", "WARIANTY", 50 } } do -- każde kliknięcie daje następny
-		local g = guzik(pokaz, X0 + 424 + 184 * (i - 1), 302, { Name = w[1], Barwa = "Z", Szer = w[3], Tekst = "NO VARIANT" }, function() s:_wybierz(w[1], s[w[1]] % #Katalog[w[2]] + 1) end)
+		local g = guzik(pokaz, X0 + 424 + 184 * (i - 1), 302, { Name = w[1], Barwa = "Z", Szer = w[3], Tekst = "NO VARIANT" }, function()
+			local p = PETY[s.pet]
+			if p.bohater and i == 1 then return s:_proba({ gole = p.gole - 1 }, p.gole - 1 .. " GOALS SET. SCORE ONE MORE!") end -- bohater nie ma wielkości: przycisk ustawia licznik tuż przed jego golem, więc następny prawdziwy strzał go przyprowadzi
+			s:_wybierz(w[1], s[w[1]] % #Katalog[w[2]] + 1)
+		end)
 		s.petT[w[1]] = g.Napis
 	end
 	s.szansaT = B.rowny(pokaz, { Name = "Szansa", Text = "", Px = 3, Szer = 320, Do = "Right", Position = UO(912, 84), ZIndex = 3 })
@@ -147,7 +152,11 @@ function A.nowy(gui, f)
 		{ "CAPSULE", 38, "O", function() s:_graj({ "kapsula", s:_pet() }) end },
 		{ "NOTEBOOK", 44, "O", function() s:_graj({ "notatnik", s.atak }) end },
 		{ "GIVE SKILL", 44, "B", function() if s.atak == "zwykly" then s:_powiedz("PLAIN KICK IS ALWAYS YOURS") else s:_proba({ skill = s.atak }) end end },
-		{ "GIVE PET", 38, "B", function() s:_proba({ pet = s:_pet() }) end },
+		{ "GIVE PET", 38, "B", function()
+			local p = s:_pet()
+			if Katalog.wg.PETY[p.id].bohater and Wzory.maBohatera(f.stan(), p.id) then return s:_powiedz("YOU ALREADY HAVE THIS HERO") end -- jest jeden na gracza
+			s:_proba({ pet = p })
+		end },
 	} do
 		guzik(pokaz, x, 360, { Name = w[1], Barwa = w[3], Szer = w[2], Tekst = w[1] }, w[4])
 		x += w[2] * B.U + 7
@@ -164,8 +173,14 @@ function A:_zakladka(z)
 		self.strony[id].Visible = id == z
 	end
 end
+function A:_postac() -- zwierzak, jego wielkość i wariant (wpisy z Katalogu); sekretny i bohater mają jedną postać
+	local p = PETY[self.pet]
+	if p.rozmiar then return p, Katalog.wg.ROZMIARY[p.rozmiar], Katalog.WARIANTY[1] end
+	return p, Katalog.ROZMIARY[self.rozmiar], Katalog.WARIANTY[self.wariant]
+end
 function A:_pet()
-	return { id = PETY[self.pet].id, wariant = Katalog.WARIANTY[self.wariant].id, rozmiar = Katalog.ROZMIARY[self.rozmiar].id }
+	local p, r, w = self:_postac()
+	return { id = p.id, wariant = w.id, rozmiar = r.id }
 end
 function A:_powiedz(tekst, kolor)
 	self.uwaga.Text, self.uwaga.TextColor3 = tekst, kolor or B.CZERWIEN
@@ -177,13 +192,12 @@ end
 function A:_odswiez()
 	for id, g in self.skille do B.dajObraz(g, if id == self.atak then "slotG_14x14" else "slot_14x14") end
 	for w, g in self.wyniki do B.dajObraz(g, if w == self.gol then "guzZ" else "guzS") end
-	local p, r, w = PETY[self.pet], Katalog.ROZMIARY[self.rozmiar], Katalog.WARIANTY[self.wariant]
-	if p.tajny then r, w = Katalog.wg.ROZMIARY[p.rozmiar], Katalog.WARIANTY[1] end -- sekretny ma jedną postać
+	local p, r, w = self:_postac()
 	self.skillT.Text, self.obronaT.Text = Katalog.wg.SKILLE[self.atak].nazwa:upper(), BRAMKARZE[self.obrona][2]
 	local kafel = BRAMKARZE[self.obrona][1]:gsub("^%l", string.upper)
 	B.dajObraz(self.obronaI, if B.rozmiar("Obrona" .. kafel) then "Obrona" .. kafel else "rekawica", true)
 	self.petT.pet.Text = p.nazwa:upper()
-	self.petT.rozmiar.Text = if r.nazwa == "" then "NORMAL" else r.nazwa
+	self.petT.rozmiar.Text = if p.bohater then "GOALS: " .. p.gole - 1 elseif r.nazwa == "" then "NORMAL" else r.nazwa
 	self.petT.wariant.Text = if w.nazwa == "" then "NO VARIANT" else w.nazwa
 	local x = Katalog.RZADKOSCI[Wzory.rzadkoscPeta(p.id, w.id, r.id)]
 	self.szansaT.Text = Wzory.napisPeta(p.id, w.id, r.id):upper() .. " · " .. x.nazwa

@@ -735,10 +735,10 @@ local function naPokaz(nr) -- kotek z piłką przed bramką tego pasa; pasy zas�
 	kotwicz()
 	Kamera.postaw(Swiat.pas(nr) * g.p, 0)
 end
-local function petPokazu(p, strefa) -- strefa: gdzie pokazać sekretnego, bo nie ma swojej krainy
+local function petPokazu(p, strefa) -- strefa: gdzie pokazać sekretnego albo bohatera, bo nie mają swojej krainy
 	if not p then return nil end
 	local x = Katalog.wg.PETY[p.id]
-	local wariant, rozmiar = if x.tajny then "zwykly" else p.wariant, if x.tajny then x.rozmiar else p.rozmiar
+	local wariant, rozmiar = if x.rozmiar then "zwykly" else p.wariant, x.rozmiar or p.rozmiar -- kto ma wielkość w Katalogu (sekretny, bohater), ma jedną postać
 	return { id = p.id, wariant = wariant, rozmiar = rozmiar, szansa = Wzory.szansa(p.id, wariant, rozmiar), dochod = Wzory.dochod(p.id, wariant, rozmiar, st.najlepszy), nowy = false, strefa = x.strefa or strefa }
 end
 local Pokazy = {}
@@ -1352,11 +1352,11 @@ local function otwieraj(dt)
 	local jest, ch = otw.t or 0, otw.CH
 	for _, d in ch and ch.dzwieki or {} do
 		if bylo >= d[1] or jest < d[1] or jest - d[1] >= 0.25 then continue end
-		local cisza = if otw.szybko then not PUENTA[d[2]] else otw.szybkoP and d[1] < ch.ladowanie -- po przyspieszeniu wszystkie naraz zlałyby się w jeden trzask
+		local cisza = if otw.szybko then not (PUENTA[d[2]] or otw.boh and d[1] >= otw.PUE) else otw.szybkoP and d[1] < ch.ladowanie -- po przyspieszeniu wszystkie naraz zlałyby się w jeden trzask; bohater po SKIP dogrywa koniec swojego motywu
 		if cisza then continue end
 		Dzwiek.kapsula(d[2], d[3] or g.klasa)
 		if d[2] == "awans" or d[2] == "mrok" then pokaz:awans(d[3], otw.strefa)
-		elseif d[2] == "otwarcie" and Katalog.wg.STREFY[otw.strefa].start > 1 then pokaz:awans(1, otw.strefa) end -- na łące orb zaczyna od szarego COMMON i nie ma czym się chwalić; w dalszych krainach już pierwsza nazwa jest nagrodą
+		elseif d[2] == "otwarcie" and not otw.boh and Katalog.wg.STREFY[otw.strefa].start > 1 then pokaz:awans(1, otw.strefa) end -- na łące orb zaczyna od szarego COMMON i nie ma czym się chwalić; w dalszych krainach już pierwsza nazwa jest nagrodą. Bohater nie wspina się po rzadkościach: dostaje własne HERO!
 	end
 	if ch then pokaz:dodatek(jest >= ch.dodatek) end -- wielkości i wariantu napis nie zdradza przed sceną
 	pokaz:kino(otw:kino())
@@ -1499,7 +1499,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 			if nr ~= g.nr then przejdz(nr, cel) else g.p = cel - przesuniecie() end
 		end
 	end
-	local scena = workspace:GetAttribute("Pokaz") -- do prób, tak samo jak panel admina: "klebek|fala|gol" (gol, tap albo obrona), "kapsula|lis|gold|big" albo "notatnik|smok"
+	local scena = workspace:GetAttribute("Pokaz") -- do prób, tak samo jak panel admina: "klebek|fala|gol" (gol, tap albo obrona), "kapsula|lis|gold|big" (sekretny i bohater: samo "kapsula|dwojka") albo "notatnik|smok"
 	if scena then
 		local q = scena:split("|")
 		local ok

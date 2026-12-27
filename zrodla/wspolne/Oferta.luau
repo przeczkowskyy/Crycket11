@@ -44,10 +44,11 @@ local suma = 0
 for _, p in O.PETY do suma += p.procent end
 assert(math.abs(suma - 100) < 1e-9, "Oferta: szanse z kuli nie dają razem 100%")
 
--- monety na sekundę zwierzaka z kuli albo sekretnego (Katalog.SEKRETNE). najlepszy: zarobek najlepszego zwykłego zwierzaka, jakiego gracz ma albo miał (st.najlepszy). Ta sama liczba w sklepie, w plecaku i na serwerze
+-- monety na sekundę zwierzaka z kuli, sekretnego (Katalog.SEKRETNE) albo bohatera (Katalog.BOHATEROWIE). najlepszy: zarobek najlepszego zwykłego zwierzaka, jakiego gracz ma albo miał (st.najlepszy). Ta sama liczba w sklepie, w plecaku i na serwerze
 function O.dochod(id, najlepszy)
 	local n = if type(najlepszy) == "number" and najlepszy == najlepszy then najlepszy else 0
-	return math.max(1, math.floor(math.max(O.PODLOGA, n) * (O.wg.PETY[id] or Katalog.wg.PETY[id]).razy + 0.5))
+	local p = O.wg.PETY[id] or Katalog.wg.PETY[id]
+	return math.max(1, math.floor(math.max(p.podloga or O.PODLOGA, n) * p.razy + 0.5))
 end
 -- co wypadło z kuli; los: Random albo cokolwiek z :NextNumber(). Liczy się tylko `procent`: bez szczęścia, wariantu i wielkości
 function O.losuj(los)

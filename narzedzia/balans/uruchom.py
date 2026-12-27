@@ -8,6 +8,7 @@ python -B narzedzia/balans/uruchom.py symulacja [tempo] [ile_gier] [godziny] [ru
 python -B narzedzia/balans/uruchom.py symulacja style    # porównanie stylów gry (trening, bez butów, bez zagrody…)
 python -B narzedzia/balans/uruchom.py symulacja proby    # ile daje trafianie w próby przy bramce
 python -B narzedzia/balans/uruchom.py symulacja sekretne # dokąd niesie strzał SECRET z pierwszego notatnika 7–11
+python -B narzedzia/balans/uruchom.py symulacja bohaterowie [ile_gier] [godziny] [dama=3]   # o ile szybciej idzie gra z bohaterami filmu niż bez nich, przy różnym `razy` Lady Eight; „bez” w każdym innym trybie: gra bez nich
 Każdy tryb sam bierze tyle gier i godzin, żeby skończyć w około minutę; całość ma limit 110 s.
 """
 import os, re, subprocess, sys, tempfile

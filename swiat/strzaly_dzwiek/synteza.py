@@ -1195,6 +1195,199 @@ def syn_lyk():
     return x
 
 
+# ------------------------------------------------------------------ dziewiąta runda: bohaterowie filmu. Two the Penguin: wszystko małe, miękkie i śnieżne; Lady Eight: teatr, klawesyn i osiem rękawic
+def ziarna(gestosc, ziarno):
+    """śnieg to setki drobnych pęknięć: losowe impulsy, tym gęściej, im większa gestosc (tablica 0–1)"""
+    r, n = np.random.default_rng(ziarno), len(gestosc)
+    return (r.random(n) < 0.05 * gestosc) * r.standard_normal(n) * r.random(n) ** 2 * np.sqrt(np.clip(gestosc, 0, 1))
+
+
+def syn_wiatr():
+    """samotny wiatr nad pustym śniegiem: szum, który faluje, i cichy gwizd w szparze"""
+    dl = 3.6
+    t = czas(dl)
+    fala = 0.5 + 0.32 * np.sin(TAU * 0.36 * t - 1.1) + 0.18 * np.sin(TAU * 0.83 * t + 0.6)
+    f = 430 * 2 ** (1.5 * fala)
+    x = przesuwny(szum(dl, 400), f, 1.6)
+    powoli = dol(szum(dl, 401), 14)
+    gwizd = ton(1.52 * f * (1 + 0.005 * powoli / powoli.std()), t) * abs(dol(szum(dl, 402), 9)) ** 0.7  # gwizd drży i zanika, bo szpara jest krzywa
+    return (x / x.std() + 0.90 * gwizd / gwizd.std() * fala) * (0.25 + 0.75 * fala) ** 1.4
+
+
+def syn_lapka():
+    """jeden krok maleńkiej łapki po śniegu: miękkie „tup” i krótkie „skrz”"""
+    dl = 0.17
+    t = czas(dl)
+    g = np.exp(-((t - 0.016) / 0.010) ** 2) + 0.75 * np.exp(-((t - 0.064) / 0.018) ** 2)
+    z = ziarna(g, 403)
+    x = pasmo(z, 1500, 7500) + 0.6 * pasmo(z, 500, 1500)
+    f = 300 + 260 * np.exp(-t / 0.007)
+    return 1.5 * x / abs(x).max() + 0.7 * ton(f, t) * np.exp(-t / 0.016) * np.clip(t / 0.0015, 0, 1) + 0.25 * pasmo(szum(dl, 404), 200, 700) * np.exp(-t / 0.014)
+
+
+def syn_pof():
+    """najmniejsze kopnięcie świata: puchata łapka w lekką piłkę, „pof”"""
+    dl = 0.24
+    t = czas(dl)
+    puch = dol(szum(dl, 405), 1100) * np.clip(t / 0.005, 0, 1) * np.exp(-t / 0.026)
+    f = 190 + 210 * np.exp(-t / 0.014)
+    x = puch / abs(puch).max() + 0.7 * ton(f, t) * np.exp(-t / 0.030) + 0.35 * ton(2.02 * f, t) * np.exp(-t / 0.018)
+    return x + 0.30 * dzwonek(640, dl, ((1, 1, 0.020), (1.6, 0.4, 0.010)), a=0.003) + 0.18 * pasmo(szum(dl, 406), 2500, 8000) * np.exp(-t / 0.004)
+
+
+def syn_turla():
+    """mała piłka toczy się po śniegu coraz wolniej, staje w 0,75 s i jeszcze raz się kołysze"""
+    dl = 1.05
+    t = czas(dl)
+    v = np.clip(1 - t / 0.75, 0, 1) ** 0.75
+    obrot = np.cumsum(9.5 * v) / SR
+    x = przesuwny(szum(dl, 407), 330 + 900 * v, 1.0) * v ** 0.9 * (0.30 + 0.70 * np.abs(np.sin(np.pi * obrot)) ** 2)
+    x = x / abs(x).max() + 1.6 * pasmo(ziarna(0.6 * v * (0.3 + 0.7 * np.abs(np.sin(np.pi * obrot))), 408), 1300, 6500)
+    for k in range(1, int(2 * obrot[-1]) + 1):  # szew piłki stuka co pół obrotu
+        s = np.searchsorted(obrot, 0.5 * k) / SR
+        if s < 0.74:
+            poloz(x, dzwonek(470 + 60 * (k % 2), 0.05, ((1, 1, 0.009), (2.1, 0.4, 0.005))), s, 0.30 + 0.45 * v[int(s * SR)])
+    for s, f, g in ((0.750, 430, 0.50), (0.865, 390, 0.26), (0.950, 410, 0.12)):  # staje i kołysze się w dołku
+        poloz(x, dzwonek(f, 0.06, ((1, 1, 0.014), (2.1, 0.4, 0.007))) + 0.25 * pasmo(szum(0.06, 409 + int(f)), 800, 4000) * np.exp(-czas(0.06) / 0.006), s, g)
+    return x * np.clip(t / 0.01, 0, 1)
+
+
+def syn_czapa():
+    """w śnieżnej czapie biegnie pęknięcie: „trk… trk-trk-krrrk”, coraz gęściej"""
+    dl = 0.55
+    t, r = czas(dl), np.random.default_rng(410)
+    x = 0.9 * pasmo(ziarna(np.clip((t - 0.05) / 0.30, 0, 1) ** 1.5 * np.clip((0.42 - t) / 0.05, 0, 1), 411), 700, 5200)
+    x = x / abs(x).max() * 0.55
+    s, k, odstep = 0.0, 0, 0.115
+    while s < 0.36:
+        f = r.uniform(300, 520)
+        poloz(x, dzwonek(f, 0.09, ((1, 1, 0.016), (2.37, 0.6, 0.010), (4.1, 0.4, 0.005))) + 1.1 * trzask(0.09, r.uniform(1300, 3400), 0.0045, 412 + k, 0.7), s, 0.62 + 0.38 * s / 0.36 if k else 1.0)
+        s, k, odstep = s + odstep * r.uniform(0.85, 1.1), k + 1, max(0.016, odstep * 0.74)
+    return x
+
+
+def syn_zsuwa():
+    """śnieg zjeżdża: „szszsz” coraz głośniej, w 0,45 s miękkie „flump”, a potem jeszcze sypie się puch"""
+    dl = 1.5
+    t = czas(dl)
+    u, po = np.clip(t / 0.45, 0, 1), np.clip(t - 0.45, 0, 9)
+    x = przesuwny(szum(dl, 440), 3000 * 2 ** (-1.6 * u), 1.0) * u ** 1.3 * np.exp(-po / 0.05)
+    z = pasmo(ziarna(np.clip(0.9 * u ** 1.5 * np.exp(-po / 0.07) + 0.75 * (t > 0.45) * np.exp(-po / 0.26), 0, 1), 441), 1600, 9000)
+    x = 1.0 * x / abs(x).max() + 1.3 * z / abs(z).max()
+    p = czas(0.6)
+    f = 92 + 130 * np.exp(-p / 0.035)
+    flump = 1.5 * dol(szum(0.6, 442), 750) / 0.17 * 0.5 * np.exp(-p / 0.075) * np.clip(p / 0.010, 0, 1) + 1.0 * ton(f, p) * np.exp(-p / 0.10) + 0.8 * ton(2.03 * f, p) * np.exp(-p / 0.07) + 0.45 * ton(4.1 * f, p) * np.exp(-p / 0.04)
+    poloz(x, flump * np.clip(p / 0.004, 0, 1) * np.clip((0.6 - p) / 0.2, 0, 1), 0.445, 0.50)
+    return x
+
+
+def syn_ping():
+    """wyskakuje złoty znak: jedno czyste „ping” (A), jasne na początku i długo świecące"""
+    f, dl = 1760.0, 1.8
+    t = czas(dl)
+    x = dzwonek(f, dl, ((0.5, 0.55, 0.50), (1, 1, 0.42), (1.0025, 0.18, 0.55), (2.0, 0.40, 0.20), (3.01, 0.20, 0.10), (4.2, 0.16, 0.05), (6.8, 0.08, 0.02)))
+    pyk = ton(f * 2 ** (-0.9 * np.exp(-t / 0.006)), t) * np.exp(-t / 0.020)  # „p”, zanim zacznie się „ing”
+    return x * (1 + 0.10 * np.sin(TAU * 6.1 * t) * np.clip(t / 0.3, 0, 1)) + 0.45 * pyk + 0.10 * trzask(dl, 7000, 0.003, 443)
+
+
+def syn_gasna():
+    """gasną światła: wielki przełącznik i prąd, który schodzi w dół, aż ucichnie"""
+    dl = 1.0
+    t = czas(dl)
+    u = np.clip(t / 0.80, 0, 1)
+    f = 330 * 2 ** (-2.7 * u ** 0.8)
+    prad = pila(f, t) + 0.6 * pila(1.503 * f, t, 0.3)
+    x = przesuwny(prad, 2600 * 2 ** (-3.2 * u), 0.7) * (1 - u) ** 1.3 * np.clip((t - 0.02) / 0.03, 0, 1)
+    x = 0.75 * x / abs(x).max()
+    for s, m, g in ((0.0, 1.0, 1.0), (0.045, 0.8, 0.75)):
+        y = sum(a * ton(q * m, czas(0.2)) * np.exp(-czas(0.2) / z) for q, a, z in ((240, 1.0, 0.030), (515, 0.9, 0.022), (980, 0.7, 0.014), (1730, 0.4, 0.008)))
+        poloz(x, y + 1.3 * trzask(0.2, 2100, 0.005, 444 + int(100 * s), 0.7), s, 0.55 * g)
+    return x
+
+
+def syn_reflektor():
+    """zapalają się wielkie reflektory: „ka-CZUNK”, brzęk łuku i jasność, która otwiera się nad sceną (kwinty z D)"""
+    dl = 1.7
+    t = czas(dl)
+    x = np.zeros(len(t))
+    for s, m, g in ((0.0, 1.45, 0.30), (0.060, 1.0, 1.0)):
+        p = czas(0.6)
+        y = sum(a * ton(q * m * (1 + 0.10 * np.exp(-p / 0.008)), p) * np.exp(-p / z) for q, a, z in ((148, 0.9, 0.130), (311, 1.0, 0.110), (587, 1.0, 0.090), (1013, 0.8, 0.065), (1730, 0.5, 0.040), (2890, 0.3, 0.020)))
+        blacha_ = 2.6 * pasmo(szum(0.6, 452), 450, 3200) * np.exp(-p / 0.045)  # wieczko lampy i echo pustej sali
+        y = np.tanh(1.6 * (y + blacha_)) + 0.5 * trzask(0.6, 2600, 0.006, 450 + int(100 * s), 0.75) + 1.2 * dol(szum(0.6, 453), 500) * np.exp(-p / 0.05)
+        poloz(x, y * np.clip((0.6 - p) / 0.3, 0, 1), s, g)
+    p = np.clip(t - 0.06, 0, 9)
+    luk = pasmo(pila(100, t) + 0.5 * pila(200.7, t), 1200, 6000)
+    x += 0.35 * luk / abs(luk).max() * np.exp(-p / 0.09) * (t > 0.06)
+    jasno = sum(g * ton(q * (1 + 0.0012 * np.sin(TAU * 5 * t + q)), t) for q, g in ((293.66, 0.7), (440, 0.7), (587.33, 1.0), (880, 0.8), (1174.7, 0.7), (1760, 0.45), (2349.3, 0.3), (3520, 0.15)))
+    x += 0.16 * jasno * np.clip(p / 0.12, 0, 1) ** 1.5 * np.exp(-np.clip(p - 0.12, 0, 9) / 0.42)
+    return x * np.clip((dl - t) / 0.4, 0, 1)
+
+
+def klawesyn(f, dl, ziarno=0, trzyma=None):
+    """struna klawesynu: szarpnięta tuż przy końcu, dwa chóry o włos od siebie i trzeci oktawę wyżej, do tego „tk” skoczka; trzyma: po tylu sekundach tłumik"""
+    t, r = czas(dl), np.random.default_rng(460 + ziarno)
+    x = np.zeros(len(t))
+    for m, g, b in ((1.0, 1.0, 0.118), (1.0011, 0.75, 0.087), (2.0015, 0.55, 0.14)):
+        for k in range(1, 44):
+            fk = f * m * k * np.sqrt(1 + 6e-5 * k * k)
+            if fk > 15000:
+                break
+            x += g * np.sin(np.pi * k * b) / k ** 0.62 * np.sin(TAU * fk * t + r.uniform(0, 0.6)) * np.exp(-t * (1.3 + 0.0014 * f + 0.0009 * fk))
+    x = x / abs(x).max() * np.clip(t / 0.0007, 0, 1) + 0.16 * trzask(dl, 5200, 0.0016, 461 + ziarno, 0.6) + 0.10 * trzask(dl, 900, 0.006, 462 + ziarno)
+    if trzyma:
+        x = x * np.exp(-np.clip(t - trzyma, 0, 9) / 0.028)
+        poloz(x, trzask(0.05, 1500, 0.005, 463 + ziarno, 0.7), min(trzyma, dl - 0.05), 0.05)
+    return x
+
+
+def syn_struna_oka():
+    """jedna krótka struna klawesynu, D5: każde następne oko tercję wyżej"""
+    return klawesyn(587.33, 0.75, 1)
+
+
+def syn_klawesyn():
+    """klawesyn przedrzeźnia śmiech damy (A F E D), potem „ta-DAM”: dominanta i jasne D-dur w 0,48 s, akord biegnie od dołu"""
+    x = np.zeros(int(2.6 * SR))
+    for i, (f, s) in enumerate(((880.0, 0.0), (698.46, 0.09), (659.26, 0.18), (587.33, 0.27))):
+        poloz(x, klawesyn(f, 0.35, i, 0.10), s, 0.62)
+        poloz(x, klawesyn(0.5 * f, 0.35, 10 + i, 0.10), s, 0.30)
+    for i, f in enumerate((220.0, 277.18, 329.63, 440.0, 554.37, 659.26)):  # „ta”
+        poloz(x, klawesyn(f, 0.30, 20 + i, 0.075), 0.372 + 0.003 * i, 0.30)
+    for i, f in enumerate((146.83, 220.0, 293.66, 369.99, 440.0, 587.33, 739.99, 880.0, 1174.66)):  # „DAM”
+        poloz(x, klawesyn(f, 2.0, 30 + i), 0.48 + 0.011 * i, 0.42 + 0.03 * i)
+    return x
+
+
+def syn_rekawice():
+    """osiem szybkich klaśnięć w grubych rękawicach bramkarskich, co 0,085 s, coraz wyżej; ostatnie najmocniejsze"""
+    x, t = np.zeros(int(1.1 * SR)), czas(0.28)
+    for k in range(8):
+        f = 780 * 2 ** (k / 14)
+        y = np.tanh(3.5 * pasmo(szum(0.28, 480 + k), 0.45 * f, 2.8 * f) * np.exp(-t / 0.013)) + 0.35 * pasmo(szum(0.28, 490 + k), 2500, 8000) * np.exp(-t / 0.004)
+        g = 0.45 * f + 0.5 * f * np.exp(-t / 0.006)
+        y += 0.8 * ton(g, t) * np.exp(-t / 0.020)
+        lepi = pasmo(szum(0.03, 510 + k), 1800, 5200) * np.sin(np.pi * czas(0.03) / 0.03) ** 2  # lateks odkleja się od lateksu
+        poloz(y, lepi, 0.040, 0.10)
+        poloz(x, y * np.clip(t / 0.0006, 0, 1), 0.004 + 0.085 * k, (0.62 + 0.03 * k) if k < 7 else 1.0)
+    return x
+
+
+def syn_druty():
+    """druty do robótek: „tik-tak” co 0,1 s, na zmianę niżej i wyżej, i cichy szelest włóczki"""
+    dl = 0.92
+    x, t = np.zeros(int(dl * SR)), czas(0.07)
+    for k in range(9):
+        f = (2500, 3050)[k % 2] * (1 + 0.012 * (k % 3))
+        y = sum(g * np.sin(TAU * f * m * t) * np.exp(-t * z) for m, g, z in ((1, 1, 190), (1.83, 0.6, 230), (3.1, 0.35, 300))) + 0.5 * np.sin(TAU * 930 * t) * np.exp(-t * 260)
+        z = y.copy()
+        poloz(z, y, 0.0055, 0.45)
+        z += 0.8 * pasmo(szum(0.07, 520 + k), 3000, 10000) * np.exp(-t * 1100)
+        poloz(x, z * np.clip(t / 0.0004, 0, 1), 0.004 + 0.1 * k, (1.0, 0.8)[k % 2])
+    t = czas(dl)
+    return x + 0.06 * pasmo(szum(dl, 530), 1500, 6000) * np.abs(np.sin(np.pi * t / 0.2)) ** 3
+
+
 WSZYSTKIE = {n: f for n, f in list(globals().items()) if n.startswith("syn_")}
 
 

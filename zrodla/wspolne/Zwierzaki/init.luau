@@ -20,7 +20,7 @@ local Z = {}
 Z.__index = Z
 
 -- jak kto chodzi: skok (cztery łapy w podskokach), dwa (kołysze się na dwóch łapach), owad (drobi), babeczka (skacze cała), lot (wisi nad ziemią i macha skrzydłami)
-local STYL = { kaczka = "dwa", mis = "dwa", smoczek = "dwa", skarabeusz = "owad", chomik = "babeczka", krab = "owad", rekin = "dwa", feniksik = "dwa", nietoperz = "lot", ufoludek = "dwa", meduza = "lot", panda = "dwa", pingwin = "dwa", sowa = "dwa", yeti = "dwa", szop = "dwa", trex = "dwa", golab = "lot", aksolotl = "lot", kapibara = "dwa", kruk = "dwa", pajak = "owad", mumia = "dwa", goryl = "dwa", manta = "lot", zuraw = "lot", malpa = "dwa", zolw = "owad", ryu = "lot", leniwiec = "dwa", motyl = "lot" }
+local STYL = { kaczka = "dwa", mis = "dwa", smoczek = "dwa", skarabeusz = "owad", chomik = "babeczka", krab = "owad", rekin = "dwa", feniksik = "dwa", nietoperz = "lot", ufoludek = "dwa", meduza = "lot", panda = "dwa", pingwin = "dwa", sowa = "dwa", yeti = "dwa", szop = "dwa", trex = "dwa", golab = "lot", aksolotl = "lot", kapibara = "dwa", kruk = "dwa", pajak = "owad", mumia = "dwa", goryl = "dwa", manta = "lot", zuraw = "lot", malpa = "dwa", zolw = "owad", ryu = "lot", leniwiec = "dwa", motyl = "lot", dwojka = "dwa", dama = "owad" }
 local ORBITA = KAT(0, 0, math.rad(-8)) * KAT(math.rad(-12), 0, 0) -- pochylenie pierścienia tygrysa z kosmosu
 local ORBITA_1 = ORBITA:Inverse()
 local dane = {}
@@ -237,6 +237,7 @@ function Z:ustaw(cf, s)
 		local q = (t * 0.29 + 0.13 * sin(t * 0.21)) % 1
 		local b = if q < 0.012 or (q > 0.024 and q < 0.036) then 0.45 elseif q <= 0.024 then 0.10 else 1
 		if (s.zgniot or 0) > 0.7 then b = 0.10 end
+		if s.gest and s.gest.mina == 1 then b = 1 end -- zdziwiony nie mruga
 		if b ~= self.mrug then
 			self.mrug = b
 			for _, i in self.oczy do self.m[i].Size = self.cz[i].b * V3(k, k * b, k) end

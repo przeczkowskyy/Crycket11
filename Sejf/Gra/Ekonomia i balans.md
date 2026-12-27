@@ -52,6 +52,26 @@ Pierwsze sześć krain bez zmian. Do końca dochodzą wszyscy: najszybsi po ok. 
 
 **Bonus za komplet krainy (27.12.2026, 40 gier po 160 h, z bonusem i bez):** pierwsze pięć krain bez zmian, od Cosmic Arena gra idzie o 3–6% szybciej: Neon City 47,6 h zamiast 49 h, Haunted Hollow 79 h zamiast 84 h, Dragon Shrine 98,5 h zamiast 102 h. Czyli mały, tak jak chciał Paweł.
 
+**Bohaterowie filmu (27.12.2026, 120 gier po 160 h, z nimi i bez nich; `propozycja` agenta):** Two the Penguin przychodzi przy 2. golu i zarabia ×1 najlepszego zwierzaka, Lady Eight przy 88. golu i zarabia ×3 ([[Zwierzaki]]). O ile krócej idzie się przez to do pierwszego gola w krainie (typowy czas, dokładność ok. ±3 punkty):
+
+| Kraina | Bez bohaterów | Z obojgiem | Krócej | Sam Two |
+|---|---|---|---|---|
+| Pustynia | 21,9 min | 20,9 min | **5%** | 5% |
+| Candy | 2,4 h | 2,2 h | **11%** | 9% |
+| Coral Cove | 3,7 h | 3,2 h | **13%** | 8% |
+| Volcano Forge | 9,3 h | 7,3 h | **22%** | 10% |
+| Cosmic Arena | 20,2 h | 15,9 h | **21%** | 8% |
+| Aurora Glacier | 32,7 h | 25,3 h | **22%** | 9% |
+| Neon City | 46,1 h | 36,6 h | **21%** | 9% |
+| Sky Olympus | 63,6 h | 51,3 h | **19%** | 8% |
+| Haunted Hollow | 83,3 h | 68,6 h | **18%** | 8% |
+| Dragon Shrine | 100,4 h | 83,7 h | **17%** | 7% |
+
+- Pierwsze krainy mieszczą się w celu (najwyżej 10–15% szybciej). Dalsze miały być poniżej 10%, a idą o ok. jedną piątą szybciej.
+- Mniejszy mnożnik Lady Eight prawie tego nie zmienia: przy ×2 jest 16–19%, przy ×4 20–26%. Dlatego zostaje ×3.
+- Bramkarzy nie wzmacniamy. Gdyby od Volcano Forge mieli ×1,6 siły, zostałoby 4–15%, ale zmieniłaby się gra tym, którzy już tam są.
+- W pierwszych 10 minutach Two daje ok. 1,3–1,4 raza więcej monet, a pustynię przybliża o minutę, więc drugi gol nie wymaga łagodzenia.
+
 **Stukanie (27.12.2026):** kto stuka w pojedynku, dla tego każdy bramkarz jest do 25% słabszy ([[Szczęście i strzał]]). Symulacja gra bez stukania, więc prawdziwi gracze przejdą każdą krainę trochę wcześniej niż w tabelach.
 
 **Zakupy za Robux (24 gry po 30 h, wszystko kupione na starcie):**
@@ -92,4 +112,4 @@ Od 5 do 20, po jednym za monety. Miejsca 17–20 kosztują 25B, 180B, 8T i 30T. 
 - **Trening leci sam,** więc zostawiona gra nabija siłę.
 - Między trawą a pustynią ceny skaczą ok. 25 razy, bo tak skacze dochód.
 
-Powtórzenie: `python -B narzedzia/balans/uruchom.py symulacja` (wymaga zmiennej `LUAU` ze ścieżką do `luau.exe`).
+Powtórzenie: `python -B narzedzia/balans/uruchom.py symulacja` (wymaga zmiennej `LUAU` ze ścieżką do `luau.exe`). Z bohaterami filmu i bez nich: `… symulacja bohaterowie 60 160 dama=3` (ok. 1,5 min; przy mniejszej liczbie gier wynik skacze o kilka punktów).

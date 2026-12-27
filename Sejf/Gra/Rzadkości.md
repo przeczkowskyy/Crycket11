@@ -13,6 +13,9 @@ COMMON → UNCOMMON → RARE → EPIC → LEGENDARY → MYTHIC → DIVINE → **
 - Im dalsza kraina albo droższy notatnik, tym wyżej na drabinie zaczyna to, co z nich wypada. Szanse i zarobki się od tego nie zmieniły.
 - Gold, ruby, HUGE i dalsze wydania podnoszą rzadkość zwierzaka tak jak dotąd, najwyżej o jeden–dwa szczeble nad najrzadszy gatunek krainy; szczytem jest SECRET.
 
+## Poza drabiną: HERO
+Bohaterowie filmu (Two the Penguin, Lady Eight) mają własną rzadkość **HERO**: czerwień szalika i złoto, czerwony kafelek z gwiazdkami i czerwono-złota tabliczka. Nie da się ich wylosować, przychodzą za liczbę goli, więc zamiast „1 IN N” gracz widzi „2 GOALS!” (`propozycja` agenta, szczegóły: [[Zwierzaki]]).
+
 ## Jak wyglądają
 ![[rzadkosci.png]]
 Od PRIMAL w górę każda rzadkość ma własny kafelek, ramę tabliczki i obręcz przycisku strzału (`propozycja` agenta):

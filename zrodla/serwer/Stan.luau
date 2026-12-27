@@ -33,7 +33,7 @@ local function policzDochod(g)
 	d *= W.razyMonety(g.stan) -- 2X PAWS i premia za komplety krain
 	if d ~= g.stan.dochod then Stan.ustaw(g, "dochod", d) end
 end
--- od nowa: zarobek zwierzaków z kuli i sekretnych (idzie za st.najlepszy) i cała zagroda; po zmianie przepustek i rekordu
+-- od nowa: zarobek zwierzaków z kuli, sekretnych i bohaterów (idzie za st.najlepszy) i cała zagroda; po zmianie przepustek i rekordu
 function Stan.przelicz(g)
 	for _, pole in { "zagroda", "plecak" } do
 		for _, p in g.stan[pole] do
@@ -74,15 +74,15 @@ end
 
 ---------------------------------------------------------------- zwierzaki
 local function pet(g, id, wariant, rozmiar)
-	if K.wg.PETY[id].tajny then wariant, rozmiar = "zwykly", K.wg.PETY[id].rozmiar end -- sekretny ma jedną postać
+	if K.wg.PETY[id].rozmiar then wariant, rozmiar = "zwykly", K.wg.PETY[id].rozmiar end -- sekretny i bohater mają jedną postać
 	g.uid += 1
 	return { uid = g.uid, id = id, wariant = wariant, rozmiar = rozmiar, dochod = W.dochod(id, wariant, rozmiar, g.stan.najlepszy) }
 end
 local function mocniejszy(a, b) -- przy tym samym dochodzie starszy
 	return if a.dochod ~= b.dochod then a.dochod > b.dochod else a.uid < b.uid
 end
-local function chroniony(p) -- sprzedaje go tylko sam gracz: z kuli za Robux i klasa 7–8 (dwa najwyższe szczeble krainy)
-	return K.wg.PETY[p.id].kula or W.klasa(p.id, p.wariant, p.rozmiar) >= 7
+local function chroniony(p) -- nie sprzedaje się sam z siebie: z kuli za Robux i klasa 7–8 (dwa najwyższe szczeble krainy), a bohater w ogóle
+	return not W.naSprzedaz(p.id) or K.wg.PETY[p.id].kula or W.klasa(p.id, p.wariant, p.rozmiar) >= 7
 end
 function Stan.gdzie(g, uid) -- "zagroda" | "plecak" | nil, miejsce na liście
 	for _, pole in { "zagroda", "plecak" } do
@@ -107,11 +107,11 @@ function Stan.sprzedaj(g, z, i)
 	Stan.monety(g, ile)
 	return ile
 end
--- kilka naraz, tylko z plecaka (z zagrody trzeba najpierw wyjąć); chce: { [uid] = true } → ile sztuk, ile monet
+-- kilka naraz, tylko z plecaka (z zagrody trzeba najpierw wyjąć), bohaterowie zostają; chce: { [uid] = true } → ile sztuk, ile monet
 function Stan.sprzedajWiele(g, chce)
 	local zostaje, ile, monety = {}, 0, 0
 	for _, p in g.stan.plecak do
-		if chce[p.uid] then
+		if chce[p.uid] and W.naSprzedaz(p.id) then
 			ile += 1
 			monety += W.cenaSprzedazy(p)
 		else
@@ -134,10 +134,15 @@ function Stan.zamien(g, i)
 	policzDochod(g)
 	return s.plecak[i]
 end
--- nowy zwierzak: zagroda, a gdy pełna, plecak; gdy i on pełny, sam sprzedaje się najsłabszy z plecaka, ale nigdy `chroniony`
+-- nowy zwierzak: zagroda, a gdy pełna, plecak; gdy i on pełny, sam sprzedaje się najsłabszy z plecaka, ale nigdy `chroniony`. Bohater jest jeden: kto go ma, dostaje z powrotem tego samego
 -- → zwierzak, "zagroda" | "plecak" | "sprzedany", { pet, monety } | nil (co się sprzedało)
 function Stan.dodajZwierzaka(g, id, wariant, rozmiar)
 	local s = g.stan
+	if K.wg.PETY[id].bohater then
+		for _, pole in { "zagroda", "plecak" } do
+			for _, x in s[pole] do if x.id == id then return x, pole, nil end end
+		end
+	end
 	local p = pet(g, id, wariant, rozmiar)
 	if not s.odkryte[id] then
 		s.odkryte[id] = true
@@ -260,7 +265,7 @@ function Stan.wczytaj(dane, los)
 	s.miejsca = min(liczba(dane.miejsca, K.MIEJSCA), K.MIEJSCA_MAKS) -- stary zapis bez tego pola: tyle co na start
 	for _, pole in { "zagroda", "plecak" } do
 		for _, p in lista(dane[pole]) do
-			if type(p) == "table" and K.wg.PETY[p[1]] and K.wg.WARIANTY[p[2]] and K.wg.ROZMIARY[p[3]] then
+			if type(p) == "table" and K.wg.PETY[p[1]] and K.wg.WARIANTY[p[2]] and K.wg.ROZMIARY[p[3]] and not (K.wg.PETY[p[1]].bohater and W.maBohatera(s, p[1])) then
 				table.insert(s[pole], pet(g, p[1], p[2], p[3]))
 			end
 		end

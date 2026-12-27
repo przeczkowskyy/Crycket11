@@ -19,13 +19,13 @@ local sin, cos, pi, max, min, clamp, sqrt, abs, exp = math.sin, math.cos, math.p
 local G = {}
 G.__index = G
 local PLOT = 0.9 -- wolne miejsce przy płotku
-local SIEGA = { tygrys = 1.56, wieloryb = 1.5, meduza = 1.85, baran = 1.47, kirin = 1.49, flaming = 1.66 } -- jak daleko od środka (w z.r) sięga w ruchu ucho, ogon albo skrzydło; zmierzone na modelach, pozostałe najwyżej SIEGA_R
+local SIEGA = { tygrys = 1.56, wieloryb = 1.5, meduza = 1.85, baran = 1.47, kirin = 1.49, flaming = 1.66, dwojka = 1.85 } -- jak daleko od środka (w z.r) sięga w ruchu ucho, ogon albo skrzydło; zmierzone na modelach, pozostałe najwyżej SIEGA_R
 local SIEGA_R, LUZ_PLOTU = 1.45, 0.85 -- LUZ_PLOTU: o tyle studów ten koniuszek może wejść w pas PLOT
 local TYL = 4.6 -- pas z ozdobami przy tylnym płotku (Lobby, LobbyDane.OZDOBY)
 local OBRYS = 1.14 -- koło zwierzaka w zagrodzie: z.r to 0,8 najdalszego rogu, więc zostaje poza nim tylko koniuszek ucha albo ogona
 -- Jak daleko od środka zwierzak wielkości 1 sięga nisko, czyli do wzrostu kotka stojącego obok olbrzyma (zmierzone w ruchu, z zapasem na łapy i płotek; nowego pilnuje próba „zagrody”)
 local NISKO = {
-	aksolotl = 1.78, baran = 1.48, byk = 2.08, cerber = 1.76, chomik = 1.23, fenek = 1.49, feniksik = 1.72, flaming = 1.40, foka = 1.79, golab = 1.62, goryl = 2.34, hydra = 1.77, jednorozec = 2.23, jelen = 1.24, jez = 1.46,
+	aksolotl = 1.78, baran = 1.48, byk = 2.08, cerber = 1.76, chomik = 1.23, dama = 2.05, dwojka = 1.45, fenek = 1.49, feniksik = 1.72, flaming = 1.40, foka = 1.79, golab = 1.62, goryl = 2.34, hydra = 1.77, jednorozec = 2.23, jelen = 1.24, jez = 1.46,
 	kaczka = 1.24, kameleon = 2.22, kapibara = 2.22, karp = 2.16, kirin = 1.54, krab = 1.48, krolik = 1.12, kruk = 1.86, leniwiec = 1.94, lewek = 1.64, lis = 1.49, malpa = 1.87, mamut = 2.03, manta = 1.43, meduza = 1.41, mis = 1.34,
 	mors = 2.05, motyl = 1.90, mumia = 1.69, mysz = 1.50, narwal = 2.37, nietoperz = 1.64, osmiornica = 1.77, owca = 1.46, pajak = 2.20, pantera = 1.98, rekin = 1.96, robopies = 1.71, ryu = 2.05, salamandra = 1.58, sfinks = 1.52,
 	skarabeusz = 1.69, smoczek = 1.71, sowa = 1.55, szop = 1.90, trex = 1.51, tygrys = 1.79, ufoludek = 1.21, wieloryb = 1.87, yeti = 1.64, zacmienie = 1.57, zolw = 2.16, zuraw = 1.45,

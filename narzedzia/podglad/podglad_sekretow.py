@@ -58,7 +58,7 @@ local kot = Postac.nowa({ kosci = dk.kosci, siatki = dk.siatki, barwy = dk.barwy
 kot:ustaw(C * CFrame.lookAt(KOT, Vector3.new(do_.X, 0, do_.Z)), { t = 1, dt = 1 / 60 })
 math.randomseed(5)
 local w = {}
-for i, id in { %(ids)s } do w[#w + 1] = { uid = "s" .. i, id = id, wariant = "zwykly", rozmiar = "huge", dochod = 1.2e6 } end
+for i, id in { %(ids)s } do w[#w + 1] = { uid = "s" .. i, id = id, wariant = "zwykly", rozmiar = (RSW("Katalog").wg.PETY[id] or {}).rozmiar or "huge", dochod = 1.2e6 } end -- bohater ma jedną wielkość, wpisaną w Katalogu
 local ILU = #w
 for i, q in { %(obok)s } do w[#w + 1] = { uid = "o" .. i, id = q[1], wariant = "zwykly", rozmiar = q[2], dochod = 350 } end
 local g = Zag.nowa(swiat, Z3)

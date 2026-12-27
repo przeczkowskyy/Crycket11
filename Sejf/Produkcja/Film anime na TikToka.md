@@ -74,3 +74,18 @@ Z polecenia [[Polecenie Pawła – film anime, odcinek 2 27.12.2026]]. 40 s, ten
 - Te same dwa przełączniki co w odcinku 1 i bez dokładania piosenki.
 
 **Nowe postacie tylko do filmu:** Lady Eight, tata z koroną (Royal Penguin z gry w większej wersji), złoty motylek i olbrzym ze strzału. Jeśli komentarze polubią pingwina albo Lady Eight, warto dodać je do gry jako zwierzaki.
+
+## Odcinek 3: „Just a two” (ただの2)
+Z polecenia [[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]]: mniej migawek, więcej rozmów i jedna fabuła. Około 113 s, do puszczenia w całości albo w dwóch częściach poniżej minuty.
+- **Fabuła:** na turniej Animal Cup wpuszczają od siły 100, a mały pingwin ma 2. Odchodzi po cichu, żeby reszta mogła zagrać. Kotek znajduje go na pagórku i opowiada, że był numerem 11, który wygrał wszystko, tylko sam. Mały zauważa, że 11 to dwie jedynki obok siebie. Na wadze z wyświetlacza spada śnieg i widać, że to nigdy nie była dwójka, tylko „razy dwa”.
+- **Zdanie do zapamiętania:** „One is a player. Two is a team.”
+- **Nowi:** urzędnik kapibara (pod kamizelką nasza Cosmic Capybara) i Dziewiątka, kapitan mistrzów (nasz Midnight Kitsune).
+- **Koniec pyta widza:** brakuje trzech do jedenastki, kto następny?
+- Scenariusz: `swiat/film_anime/odc3/SCENARIUSZ.md`.
+
+## Odcinek 4: „One step short” (あと一歩)
+Z polecenia [[Polecenie Pawła – film anime, odcinek 4 27.12.2026]]: ciąg dalszy, pierwszy mecz turnieju. Około 110 s, w dwóch częściach.
+- **Fabuła:** mistrzem okazuje się jeden lis, który robi z siebie dziewięciu i podaje tylko sobie. Nasi też grają każdy dla siebie i do przerwy jest 0:1, a kopnięcie małego jak zawsze staje po jednym kroku. W szatni urzędnik przykłada miarkę i widzi, że to najdokładniejszy strzał świata: zawsze równo jeden krok. Druga połowa to niesienie małego o krok od bramki, a kotek pierwszy raz w życiu podaje zamiast strzelać.
+- **Rachunki dla dzieci:** 9 lisów − 8 rękawic Lady Eight = 1, a wynik 2:1 to „dwójka wygrywa z jedynką”.
+- **Koniec:** samotny mistrz dostaje od małego czerwoną koszulkę 9 i jego własne zdanie z odcinka 3: „Your spot is still open”. Widz pyta sam siebie, kto dostanie 3 i 7. Następny przeciwnik gasi słońce: to nasz Eclipse Dragon.
+- Scenariusz: `swiat/film_anime/odc4/SCENARIUSZ.md`.

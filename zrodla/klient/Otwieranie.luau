@@ -21,12 +21,14 @@
 -- SEKRETNE (Katalog.SEKRETNE): kapsuła jest z krainy, w której padł gol (pole strefa wyniku), a scena aż do awansu na SECRET niczym się nie różni. Potem za orbem otwiera się
 -- kocie oko w barwie zwierzaka, taśma pokazuje same „1 IN ?”, a po HUGE zamiast popisu idzie AKT (POPIS: caly = true, ok. 4,7 s): konfetti i brawa czekają na jego szczyt.
 -- SKIP w czasie aktu przeskakuje go w całości, bo przewinięty byłby samym miganiem.
+-- BOHATEROWIE FILMU (Katalog.BOHATEROWIE): pewna nagroda za gole, więc niczego nie udają: jedno szarpnięcie, wieko odskakuje i od razu idzie akt (POPIS.dwojka, POPIS.dama), cała scena trwa niecałe 10 s.
+-- Napisy: "bohater" (wynik) w szczycie, chwilę potem "wynik"; nie ma "tasma" ani "licznik"; wieko trzaska jak zawsze ("otwarcie"), a ciszę po nim robi pierwszy gest aktu. SKIP staje na ostatniej pozie, a gdy przerwał akt, dogrywa koniec motywu (pop.final).
 --   Otwieranie.przygotuj(strefa)          -- wcześniej, np. przy wejściu na boisko: buduje siatki, potem graj startuje od razu
 --   local o = Otwieranie.graj({ wynik, pilka = nil | CFrame w świecie, bramkarz = nil | { kot = Postac, od = Klocki.pozy, t = czas }, kamera, napis = function(co, dane) end,
 --       powrot = nil | CFrame | function() → CFrame, FOV })
 --       -- nie oddaje klatek; bramkarz: kto podaje piłkę (od: poza, z której płynnie rusza); bez niego scena rusza od lądowania piłki
 --       -- pilka: gdzie leży po golu (nil: w siatce); powrot: dokąd kamera wraca pod koniec (np. za kotka), bez tego zostaje przy zwierzaku
---       -- napis: "tasma" { szansa, nr, ile, klasa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się między nimi, "wynik" (wynik), "koniec",
+--       -- napis: "bohater" (wynik) tylko przy bohaterze filmu, chwilę przed "wynik"; "tasma" { szansa, nr, ile, klasa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się między nimi, "wynik" (wynik), "koniec",
 --       -- "rozmiar" { id, nr } gdy zwierzak ląduje w kolejnej wielkości (nr: szczebel od 1; small: 0), "wariant" (wynik) gdy przejdzie fala koloru, "szansa" (wynik) gdy po nazwach wraca liczba
 --       -- szansa w "tasma" i "licznik" jest zawsze całkowita; 1 znaczy „jeszcze nie wiadomo” (napis „1 IN ?”)
 --   o:ustaw(dt) → koniec?    o:kamera() → CFrame, FOV    o:kino() → jak bardzo wsunięte są czarne pasy (0–1), nil po początku
@@ -45,6 +47,7 @@ local Wzory = require(Crycket:WaitForChild("Wzory"))
 local Boisko = require(Crycket:WaitForChild("BoiskoDane"))
 local Zwierzaki = require(Crycket:WaitForChild("Zwierzaki"))
 local Siatka = require(Crycket.Zwierzaki:WaitForChild("Siatka"))
+local Sekrety = require(Crycket.Zwierzaki:WaitForChild("Sekrety"))
 local E = require(script.Parent:WaitForChild("OtwieranieEfekty"))
 local V3, CF, KAT, RGB = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB
 local sin, cos, pi, max, min, clamp, abs, exp, floor = math.sin, math.cos, math.pi, math.max, math.min, math.clamp, math.abs, math.exp, math.floor
@@ -664,6 +667,115 @@ local POPIS = {
 		end },
 }
 
+---------------------------------------------------------------- bohaterowie filmu (Katalog.BOHATEROWIE)
+-- Pewna nagroda za gole, więc przed aktem jest tylko jedno szarpnięcie kapsuły: bez orbu, losowania i wspinaczki. Sekunda 0 aktu to chwila, w której odskakuje wieko. Do pól aktu sekretnych dochodzą:
+-- znika: kiedy znika kapsuła, skok: dokąd przeskakuje SKIP (stamtąd scena idzie zwykłym tempem), final: gest z końcem motywu, który wtedy gra, napisy: kiedy „HERO!” i kiedy „2 GOALS!” z nazwą, kam(u, s) → skąd, na co, kąt: sam prowadzi kamerę,
+-- dojazd: w ile sekund kamera do niej dojeżdża, drga: { sekunda, siła } szarpnięcia kamery, cc(u, światło): własne barwy świata, miejsce: { w prawo, do widza } od kapsuły w wielkościach zwierzaka
+-- (bez tego stoi tam, gdzie każdy tej wielkości), uskok: { od, do } kiedy bramkarz ucieka w bok, żeby było go widać. W p dochodzą: ukryty (jeszcze go nie ma), bieg i faza (chód; dwa kroki na jedną fazę).
+local function tor(T) -- kamera po kluczach { u, skąd: w prawo, w górę, do widza, na co: tak samo, kąt }, w wielkościach zwierzaka od miejsca, w którym stoi
+	return function(u, s)
+		local function P(i) return s.Q2 + (s.R * klucze(T, u, i) + Y * klucze(T, u, i + 1) + s.F * klucze(T, u, i + 2)) * s.kk end
+		return P(2), P(5), klucze(T, u, 8)
+	end
+end
+do -- TWO THE PENGUIN: w kapsule nic nie ma. Cisza i śnieg, a z daleka idzie maleńki pingwin: tup tup, siada, macha końcem szalika. Kopie piłkę: „pof”, toczy się na pół studa i wyskakuje skromne POWER 2.
+	-- Trzask, z liczby spada czapa śniegu, a spod niej wyskakuje złote ×: ×2. Najbardziej zdziwiony jest on sam. (Kapsuła, piłka, napis i śnieg: OtwieranieEfekty, POPISY.dwojka.)
+	local IDZIE, DROGA, KROKI = 0.62, 1.15, 10
+	local ch = { { 0, "dw_pusto" } }
+	for i = 1, KROKI do ch[i + 1] = { IDZIE + DROGA * i / KROKI, "dw_tup" } end
+	for _, x in { { 2.45, "dw_pof" }, { 2.47, "dw_toczy" }, { 3.10, "dw_trzask" }, { 3.30, "dw_sypie" }, { 3.56, "dw_ping" }, { 3.60, "dw_razem" }, { 4.22, "dw_pisk" } } do table.insert(ch, x) end
+	POPIS.dwojka = { dl = 5.35, caly = true, szczyt = 3.90, znika = 1.62, skok = 4.18, final = "dw_razem", napisy = { 3.90, 4.32 }, miejsce = { 2.05, 0 }, dojazd = 0.40, ch = ch, drga = { { 3.10, 0.03 }, { 3.90, 0.09 } },
+		mrok = function() return 0 end, tlo = function() return 0 end,
+		cc = function(u, cc) -- cisza: chłodno i blado; w szczycie ciepłe złoto
+			local zimno, cieplo = okno(u, 0, 0.35, 3.62, 3.92), okno(u, 3.88, 4.00, 4.80, 5.40)
+			cc.Saturation, cc.Brightness, cc.Contrast = 0.12 * cieplo - 0.42 * zimno, 0.04 * cieplo - 0.03 * zimno, 0.05 * cieplo
+			cc.TintColor = BIEL:Lerp(RGB(204, 224, 255), zimno):Lerp(RGB(255, 240, 206), cieplo)
+		end,
+		kam = tor({ -- zagląda z góry do pustej miski, schodzi nisko na ziemię, podjeżdża do pingwina, a na napis trochę się cofa
+			{ 0, -1.6, 5.4, 4.2, -1.9, 1.0, -0.3, 46 }, { 0.45, -1.55, 5.5, 4.0, -1.9, 1.0, -0.4, 46 }, { 0.95, -0.9, 4.4, 5.2, -1.4, 1.2, -2.0, 46 }, { 1.45, 0.5, 1.8, 6.5, -0.8, 1.2, -1.2, 46 },
+			{ 1.95, 0.2, 1.4, 5.6, -0.8, 1.1, 0, 46 }, { 2.50, -0.5, 1.4, 5.6, -1.1, 1.15, 0, 46 }, { 2.95, -1.0, 1.75, 7.0, -1.45, 1.95, -0.2, 46 }, { 3.85, -1.0, 1.75, 6.7, -1.45, 2.05, -0.2, 46 },
+			{ 4.08, -1.0, 1.75, 7.6, -1.35, 2.36, 0, 46 }, { 5.45, -1.0, 1.75, 7.2, -1.35, 2.30, 0, 46 },
+		}),
+		bram = function(u, q) -- „pusta?!”, potem patrzy z góry na malucha, a w szczycie skacze najwyżej z całej trójki
+			local nic, meh, hura = okno(u, 0.20, 0.42, 1.02, 1.20), okno(u, 2.92, 3.02, 3.12, 3.30), okno(u, 3.92, 4.02, 5.15, 5.35)
+			q.wzrusza = if nic + meh > 0.01 then nic + meh else nil
+			q.sklon += 9 * okno(u, 1.20, 1.50, 3.40, 3.60)
+			q.wzrok = 0.30 * okno(u, 1.10, 1.40, 3.60, 3.80)
+			q.radosc = max(q.radosc, hura)
+			q.skok = max(q.skok, 1.5 * abs(sin(7.4 * (u - 3.92))) * hura) + 0.30 * luk(u, 3.10, 3.28)
+			return 0, 0
+		end,
+		f = function(u, p, K)
+			local x = clamp((u - IDZIE) / DROGA, 0, 1)
+			p.ukryty = u < IDZIE - 0.12
+			p.z, p.x = -8.2 * (1 - x), 0.9 * (1 - x) + 0.34 * okno(u, 3.90, 4.02, 4.20, 4.60)
+			p.bieg = gladko(0, 0.05, x) * (1 - gladko(0.94, 1, x))
+			p.faza = 0.5 * KROKI * x
+			p.prz = 0.17 * sin(TAU * p.faza) * p.bieg
+			local siad1, siad2 = okno(u, 1.82, 1.95, 2.18, 2.30), okno(u, 2.52, 2.66, 3.56, 3.66)
+			local siad, macha = max(siad1, siad2), okno(u, 1.92, 1.98, 2.14, 2.22)
+			-- podskoki: siada, wstaje, odrzut po kopnięciu, „ping!”, radość z obrotem i dwa małe
+			p.y = 0.24 * luk(u, 1.78, 1.94) + 0.18 * luk(u, 2.18, 2.34) + 0.16 * luk(u, 2.48, 2.66) + 0.30 * luk(u, 3.56, 3.78) + 0.95 * luk(u, 4.20, 4.66) + 0.30 * luk(u, 4.70, 4.94) + 0.30 * luk(u, 4.97, 5.21) - 0.155 * siad
+			p.g = trzask(u, 1.77, 0.14) + trzask(u, 1.94, 0.18) + trzask(u, 2.66, 0.16) + trzask(u, 3.78, 0.16) + 0.22 * garb(u, 4.06, 4.24) + trzask(u, 4.66, 0.30) + trzask(u, 4.94, 0.14) + trzask(u, 5.21, 0.12)
+			p.obr = (0.45 * gladko(2.62, 2.84, u) - 1.15 * gladko(2.20, 2.34, u)) * (1 - gladko(3.90, 4.06, u)) + TAU * gladko(4.22, 4.62, u)
+			p.poch = 0.24 * garb(u, 2.42, 2.76) + 0.22 * okno(u, 3.90, 3.97, 4.04, 4.18)
+			p.rad = 0
+			local szok, cieszy = okno(u, 3.56, 3.60, 4.12, 4.20), gladko(4.16, 4.22, u)
+			p.gest = {
+				mina = if u >= 4.18 then 2 elseif u >= 3.56 or u >= 3.10 and u < 3.32 then 1 else 0,
+				dziob = max(0.7 * macha, 0.9 * szok, cieszy * (0.45 + 0.45 * abs(sin(9 * u)))),
+				skrz = max(0.45 * okno(u, 2.26, 2.36, 2.50, 2.66), 0.75 * okno(u, 3.56, 3.62, 3.80, 3.90), 0.9 * okno(u, 3.90, 3.95, 4.06, 4.16), cieszy * (0.82 + 0.18 * sin(34 * u))),
+				siad = siad, kop = 1.15 * okno(u, 2.41, 2.46, 2.54, 2.64) - 0.80 * okno(u, 2.26, 2.36, 2.40, 2.45),
+				wiatr = 0.35 + 1.3 * macha + 2.2 * okno(u, 3.88, 3.94, 4.20, 4.55) + 0.8 * cieszy,
+			}
+			K.OgonSzalik = KAT(0, 0, 0.55 * macha * sin(TAU * (u - 1.92) / 0.15))
+			K.SkrzP = KAT(0, 0, macha * (1.30 + 0.40 * sin(TAU * (u - 1.92) / 0.15)))
+			K.Glowa = KAT(0.34 * okno(u, 2.78, 2.92, 3.32, 3.44) - 0.16 * okno(u, 3.36, 3.46, 3.50, 3.56) + 0.30 * okno(u, 3.56, 3.62, 3.92, 4.02) - 0.16 * okno(u, 2.26, 2.36, 2.62, 2.74), 0, 0.14 * macha * sin(TAU * (u - 1.92) / 0.30) + 0.16 * okno(u, 4.02, 4.08, 4.12, 4.18))
+		end }
+end
+do -- LADY EIGHT: gaśnie światło, na tle różowego księżyca wschodzi czarna sylwetka z kokardą jak diabelskie rogi, oczy zapalają się po jednym. BACH, różowe reflektory: osiem rękawic rozkłada się jak pawi ogon, „ohohoho!”, a konfetti łapie ośmioma rękami naraz.
+	local OCZY, CO, DUZE, BACH, HOHO, LAP = 0.98, 0.14, 1.84, 2.20, 2.95, 3.90
+	local ch = { { 0, "da_gasnie" } }
+	for i = 0, 5 do table.insert(ch, { OCZY + CO * i, "da_oko" }) end
+	for _, x in { { BACH, "da_bach" }, { HOHO, "da_smiech" }, { 3.74, "da_klawesyn" }, { LAP, "da_klask" } } do table.insert(ch, x) end
+	local ciemno = tor({ { 0, -1.0, 1.0, 4.4, -1.0, 1.4, 0, 54 }, { 0.50, -0.42, 0.50, 4.15, -0.05, 2.35, 0, 58 }, { 2.20, -0.28, 0.46, 3.75, 0, 2.55, 0, 58 }, { 2.40, -0.28, 0.46, 3.75, 0, 2.55, 0, 58 } }) -- z żabiej perspektywy
+	POPIS.dama = { dl = 5.25, caly = true, szczyt = BACH, znika = 0.22, skok = 4.35, final = "da_klawesyn", napisy = { BACH + 0.06, HOHO + 0.10 }, dojazd = 0.45, uskok = { 0.40, 0.86 }, ch = ch, drga = { { BACH, 0.30 }, { HOHO, 0.05 }, { HOHO + 0.33, 0.05 }, { HOHO + 0.53, 0.05 }, { HOHO + 0.73, 0.05 } },
+		mrok = function(u) return 1.05 * okno(u, 0, 0.28, BACH - 0.02, BACH + 0.10) + 0.26 * okno(u, BACH - 0.02, BACH + 0.10, 4.75, 5.30) end, tlo = function() return 0 end,
+		kam = function(u, s)
+			local p, c, f = ciemno(u, s)
+			local x, z = gladko(BACH - 0.02, BACH + 0.16, u), s.kZ2 -- BACH: odskakuje na cały zwierzak pod napisami, potem powoli podjeżdża
+			return p:Lerp(z.p:Lerp(z.c, 0.08 + 0.05 * gladko(BACH + 0.2, 5.2, u)), x), c:Lerp(z.c, x), mix(f, z.fov, x)
+		end,
+		bram = function(u, q) -- w ciemności trzyma się za głowę i trzęsie, w szczycie podskakuje ze strachu, a potem klaszcze razem z nią
+			local boi, hura = okno(u, 0.45, 0.70, 3.70, 3.95), okno(u, LAP, LAP + 0.15, 5.05, 5.25)
+			q.zaGlowe = if boi > 0.01 then boi else nil
+			q.radosc = max(q.radosc * (1 - boi), hura)
+			q.skok = max(q.skok, 1.3 * luk(u, BACH + 0.03, BACH + 0.45), 1.0 * abs(sin(7.4 * (u - LAP))) * hura)
+			return 0.05 * boi * sin(44 * u) * (1 - gladko(BACH, BACH + 0.5, u)), 0
+		end,
+		f = function(u, p, K)
+			local w = clamp((u - 0.32) / 0.66, 0, 1)
+			p.ukryty = u < 0.31
+			local laduj, smieje = sprezyscie(clamp((u - BACH) / 0.36, 0, 1)), okno(u, 2.80, 2.96, 3.74, 3.90)
+			local ha = Sekrety.hoho(u - HOHO)
+			p.y = -4.5 * (1 - wyjscie(w, 2.4)) + 0.22 * luk(u, BACH, BACH + 0.30) + 0.07 * ha + 0.16 * luk(u, LAP - 0.12, LAP + 0.12)
+			p.x = 0.018 * sin(52 * u) * (1 - w)
+			p.g = (if u > BACH then -0.16 * exp(-9 * (u - BACH)) * cos(17 * (u - BACH)) else 0) + trzask(u, BACH + 0.30, 0.10) + trzask(u, LAP + 0.12, 0.08) - 0.05 * ha
+			p.poch = 0.10 * smieje + 0.05 * ha - 0.05 * okno(u, 1.0, 1.9, BACH - 0.06, BACH)
+			p.prz = 0.045 * sin(7 * (u - LAP)) * okno(u, LAP, LAP + 0.2, 4.50, 4.75)
+			p.obr = 0.12 * smieje
+			p.rad = 0
+			local dumna = okno(u, 4.60, 4.74, 5.30, 5.50)
+			p.gest = {
+				pozy = { garda = max(0, 1 - laduj), wachlarz = laduj * (1 - smieje), smiech = min(1, laduj) * smieje },
+				oczka = if u < OCZY then 0 else min(6, floor((u - OCZY) / CO + 1e-3) + 1),
+				zamkn = u < DUZE, smiech = if smieje > 0.5 then 1 else 0, usta = ha,
+				lap = if u > LAP and u < LAP + 1 then u - LAP else nil,
+			}
+			K.Glowa = KAT(0.15 * smieje + 0.10 * ha + 0.16 * dumna - 0.10 * okno(u, 0.9, 1.6, BACH - 0.05, BACH), 0, 0.10 * smieje - 0.08 * dumna)
+		end }
+end
+
 ---------------------------------------------------------------- oś czasu
 local SRED = 2.9 -- średnica kapsuły; piłka ma 2 × Boisko.RP
 local RP = Boisko.RP
@@ -676,6 +788,7 @@ local WST = { { LAD + 0.24, 0.34, 0.24 }, { LAD + 0.64, 0.38, 0.43 }, { LAD + 1.
 local HOP = { 0, 0.16, 0.42 } -- jak wysoko kapsuła podskakuje przy szarpnięciu
 local CISZA = LAD + 1.54 -- po trzecim szarpnięciu wszystko nieruchomieje, a światło i kostki wracają do środka
 local ZAM, OTW, ORBT = LAD + 1.80, LAD + 1.88, LAD + 1.94 -- skobel, wieko, wylot orbu
+local WST_BOH, CISZA_BOH, ZAM_BOH, OTW_BOH = { { LAD + 0.18, 0.34, 0.40 } }, LAD + 0.50, LAD + 0.76, LAD + 0.82 -- bohater wychodzi od razu, po jednym szarpnięciu
 local KIWNIECIE = { { 0, 0 }, { 0.12, -0.13 }, { 0.36, 1 }, { 0.63, -0.40 }, { 0.83, 0.12 }, { 1, 0 } } -- zamach, przechył, odbicie z powrotem, spokój
 local SZPARA = { 0.07, 0.13, 0.23 } -- o ile radianów uchyla się wieko
 -- Czasy zależne od klasy (sekundy). odst: ile po poprzednim awansie (pierwszy po wylocie), stoi: ile orb stoi po ostatnim, zanim ruszy do bańki; ile: sylwetek, dl: rozpęd
@@ -716,13 +829,27 @@ local function liczby(n, ile)
 	end
 	return w
 end
+local function osBohatera(s, w) -- bez orbu, losowania i wspinaczki: od razu akt, a jego sekunda 0 to chwila, w której odskakuje wieko
+	local pop = POPIS[w.id]
+	s.WST, s.CISZA, s.ZAM, s.OTW, s.ORBT = WST_BOH, CISZA_BOH, ZAM_BOH, OTW_BOH, OTW_BOH
+	s.maly, s.moc, s.AW, s.MR, s.kroki, s.BEB, s.wzrost = false, 0, { OTW_BOH }, {}, {}, {}, {}
+	s.WYL, s.SPAD, s.LK, s.ODS, s.L1, s.BUM = OTW_BOH, OTW_BOH, OTW_BOH, OTW_BOH, OTW_BOH, OTW_BOH
+	s.pop, s.popV, s.popOd = pop, 1, 0
+	s.RAD, s.ZNIK, s.KONF = OTW_BOH - 0.06, OTW_BOH + pop.znika, OTW_BOH + pop.szczyt
+	s.KY = OTW_BOH + pop.dl + 0.08
+	s.KON = s.KY + 0.66
+	s.DOD, s.PUE = OTW_BOH + pop.napisy[2], OTW_BOH + pop.skok
+	s.uskoki = if pop.uskok then { { nr = 2, k = s.kk, z = OTW_BOH + pop.uskok[1], g = OTW_BOH + pop.uskok[1], u = OTW_BOH + pop.uskok[2], bok = Vector3.zero } } else {}
+end
 local function osCzasu(s, w)
 	local n = max(1, floor((w.szansa or 1) + 0.5))
 	local kl = s.klasa
 	local T = KLASY[kl]
 	local kon = Katalog.wg.ROZMIARY[w.rozmiar] or Katalog.wg.ROZMIARY.normal
 	s.kk, s.maly = kon.skala, kon.skala < K0
-	s.CHWYT, s.RZUT, s.ODB, s.LAD, s.ZAT, s.WST, s.OTW, s.ORBT, s.SRED, s.RP, s.STRONA = CHWYT, RZUT, ODB, LAD, ZAT, WST, OTW, ORBT, SRED, RP, { 1, -1, 1 } -- STRONA: najmocniejsze szarpnięcie idzie od kotka
+	s.CHWYT, s.RZUT, s.ODB, s.LAD, s.ZAT, s.SRED, s.RP, s.STRONA = CHWYT, RZUT, ODB, LAD, ZAT, SRED, RP, { 1, -1, 1 } -- STRONA: najmocniejsze szarpnięcie idzie od kotka
+	if s.boh then return osBohatera(s, w) end
+	s.WST, s.CISZA, s.ZAM, s.OTW, s.ORBT = WST, CISZA, ZAM, OTW, ORBT
 	-- wspinaczka po rzadkościach
 	s.AW = { OTW }
 	local t = ORBT
@@ -789,6 +916,7 @@ local function osCzasu(s, w)
 		po = s.PYK + PYKA
 	end
 	s.BUM = s.UD or s.L1 -- najcięższe uderzenie
+	s.uskoki = s.wzrost -- przy każdym szczeblu bramkarz odskakuje w bok
 	s.moc = Katalog.wg.WARIANTY[w.wariant].nr - 1 -- siła wariantu: 1 gold … 5 ruby
 	if w.wariant ~= "zwykly" and E.AKCENT[w.wariant] then
 		s.W0, s.W1 = po, po + 0.30 + 0.02 * kl + 0.05 * max(0, s.moc - 3)
@@ -820,15 +948,15 @@ local function chwile(s) -- to, co ma swój dźwięk
 	local function daj(t, co, ile) if t then table.insert(d, { t, co, ile }) end end
 	if s.bram then d = { { CHWYT, "podnosi" }, { GORA, "unosi" }, { ZAMACH + 0.08, "zamach" }, { RZUT, "rzut" }, { ODB, "odbicie" } } end
 	daj(LAD, "ladowanie")
-	for i, w in WST do daj(w[1], "drga", i) end
-	daj(CISZA, "cisza")
-	daj(OTW, "otwarcie")
+	for i, w in s.WST do daj(w[1], "drga", i) end
+	daj(s.CISZA, "cisza")
+	daj(s.OTW, "otwarcie")
 	for k = 2, s.klasa do daj(s.AW[k], "awans", k) end
 	daj(s.MR[6], "mrok")
 	daj(s.MR[7], "swit")
 	daj(s.MR[8], "mrok")
 	daj(s.OKO, "zapowiedz")
-	daj(s.L1, "laduje", s.klasa)
+	if not s.boh then daj(s.L1, "laduje", s.klasa) end
 	daj(s.NAD, "nadyma")
 	daj(s.PYK, "pyk")
 	for i, w in s.wzrost do daj(w.z, "nabiera", i) end
@@ -845,16 +973,18 @@ local function chwile(s) -- to, co ma swój dźwięk
 		end
 	end
 	table.sort(d, function(a, b) return a[1] < b[1] end)
+	local wst = {}
+	for i, w in s.WST do wst[i] = w[1] end
 	s.CH = { popis = pop,
 		poczatek = s.t, podniesienie = CHWYT, gora = GORA, zamach = ZAMACH, rzut = RZUT, odbicie = ODB, zatrzask = ZAT, ladowanie = LAD,
-		wstrzasy = { WST[1][1], WST[2][1], WST[3][1] }, cisza = CISZA, zamek = ZAM, otwarcie = OTW, awanse = s.AW, mroki = s.MR, oko = s.OKO, spadek = s.SPAD,
+		wstrzasy = wst, cisza = s.CISZA, zamek = s.ZAM, otwarcie = s.OTW, awanse = s.AW, mroki = s.MR, oko = s.OKO, spadek = s.SPAD,
 		kroki = s.kroki, odsloniecie = s.ODS, uderzenie = s.L1, wzrost = s.wzrost, lomot = s.UD, pyk = s.PYK, dodatek = s.DOD, liczba = s.LICZ, wariant = s.W0, wariantKoniec = s.W1, powrot = s.KY, koniec = s.KON, dzwieki = d,
 	}
 end
 -- przechył kapsuły (radiany, + od kotka), uchylenie wieka, światło w szparze, numer szarpnięcia i wysokość podskoku
 local function kiwa(s, t)
 	local kat, szp, moc, nr, hop = 0, 0, 0, 0, 0
-	for i, w in WST do
+	for i, w in s.WST do
 		local u = (t - w[1]) / w[2]
 		if u > 0 then nr = i end
 		if u > 0 and u < 1 then
@@ -956,9 +1086,9 @@ local function ulozenie(s, a, kam)
 	s.K2 = BR * RZUCA
 	s.Q = s.K2 - s.R * BOK + s.F * GLAB
 	s.C = s.Q - s.R * 4.2 - s.F * 0.8
-	s.Q2 = miejsce(s, s.kk)
+	s.Q2 = if s.boh and s.pop.miejsce then s.C + (s.R * s.pop.miejsce[1] + s.F * s.pop.miejsce[2]) * s.kk else miejsce(s, s.kk)
 	s.kZ1, s.kZ2 = kadrZwierzaka(s, K0), kadrZwierzaka(s, s.kk) -- zwykła wielkość i gotowy zwierzak
-	for _, w in s.wzrost do w.kadr, w.Q = kadrZwierzaka(s, w.k), miejsce(s, w.k) end
+	for _, w in s.uskoki do w.kadr, w.Q = kadrZwierzaka(s, w.k), miejsce(s, w.k) end
 	s.przod = CFrame.lookAlong(Vector3.zero, s.F).Rotation -- przodem do widza
 	-- piłka po golu
 	local p = if a.pilka then BI * a.pilka.Position else W_SIATCE
@@ -987,7 +1117,7 @@ local function ulozenie(s, a, kam)
 		local ost = RZUCA
 		local function wGlab(kd, q) return (q - kd.p):Dot((kd.c - kd.p).Unit) * math.tan(math.rad(kd.fov / 2)) end -- im więcej, tym mniejszy na ekranie
 		local maly = wGlab(s.kZ1, BR * RZUCA)
-		for _, w in s.wzrost do
+		for _, w in s.uskoki do
 			local kz = CFrame.lookAt(w.kadr.p, w.kadr.c)
 			local function x(q) local v = kz:PointToObjectSpace(q) return v.X / -v.Z end
 			local rk = s.dane.r * w.k
@@ -1020,7 +1150,7 @@ function O:_stoi(t) -- → gdzie stoi bramkarz (świat, przodem w −Z), siła k
 	local p = b.k0:Lerp(b.k1, x1):Lerp(RZUCA, x2)
 	local h = mix(mix(b.h0, b.h1, gladko(0, 0.30, t)), b.h2, gladko(CHWYT + 0.04, 0.94, t))
 	local idzie = 4 * max(x1 * (1 - x1), x2 * (1 - x2))
-	for _, w in self.wzrost do
+	for _, w in self.uskoki do
 		if t > w.g and w.bok ~= Vector3.zero then
 			local q = gladko(w.g, w.u - 0.06, t)
 			p += w.bok * q + Y * (min(3, 0.25 + 0.12 * w.bok.Magnitude) * 4 * q * (1 - q))
@@ -1046,7 +1176,7 @@ function O:_bramkarz(t)
 	local skok, rad_, gl, wz, sm, kol, obr = 0, 0, 0, 0, gladko(0.05, 0.35, t) * (1 - gladko(GORA - 0.02, GORA + 0.14, t)), 0, 0 -- smutny tylko, gdy podnosi piłkę
 	local wzrok = 0.10 * sin(s.zegar * 0.9)
 	if t > ZAMACH then skok = 0.55 * parabola(ZAMACH + 0.22, 0.34, t) end
-	for i, w in WST do -- podskakuje razem z kapsułą, coraz bardziej ciekawy
+	for i, w in s.WST do -- podskakuje razem z kapsułą, coraz bardziej ciekawy
 		skok += (0.12 + 0.12 * i) * parabola(w[1] + 0.12, 0.26, t)
 	end
 	-- każdy awans orbu cieszy go bardziej, a gdy zbiera się na MYTHIC i wyżej, łapie się za głowę
@@ -1061,7 +1191,7 @@ function O:_bramkarz(t)
 		if w.nr > 1 then lapie = max(lapie, gladko(w.z, w.z + 0.16, t) * (1 - gladko(w.u + 0.04, w.u + 0.22, t))) end
 	end
 	local e = t - s.ODS - 0.12
-	if e > 0 then
+	if e > 0 and not s.boh then -- przy bohaterze gra to, co każe akt (bram)
 		local kon = 1 - gladko(s.KON - 0.20, s.KON - 0.02, t)
 		local w = gladko(0, 0.20, e) * kon
 		if s.klasa >= 5 then
@@ -1082,7 +1212,7 @@ function O:_bramkarz(t)
 			wzrok += 0.35 * wz
 		end
 	end
-	if s.KONF and t > s.RAD then -- cały akt sekretnego ogląda z łapami na głowie, cieszy się dopiero od szczytu
+	if s.KONF and t > s.RAD and not s.boh then -- cały akt sekretnego ogląda z łapami na głowie, cieszy się dopiero od szczytu
 		local w = gladko(s.RAD + 0.20, s.RAD + 0.50, t) * (1 - gladko(s.KONF, s.KONF + 0.25, t))
 		lapie, skok = max(lapie, w), skok * (1 - w)
 	end
@@ -1161,7 +1291,7 @@ local function zbuduj(s)
 		s.znak.obrys[i] = o
 	end
 	if s.po then return end -- usunięte w trakcie budowy: nic nie może zostać w Lighting ani w Workspace
-	if MOC[s.klasa].noc > 0 or #s.wzrost > 1 then
+	if MOC[s.klasa].noc > 0 or #s.wzrost > 1 or s.boh then
 		s.cc = Instance.new("ColorCorrectionEffect")
 		s.cc.Name, s.cc.Enabled, s.cc.Parent = "SwiatloOtwierania", false, Lighting
 	end
@@ -1175,17 +1305,18 @@ function O.graj(a)
 	s.dom.Name = "Otwieranie"
 	s.strefa = Wzory.kraina(w)
 	s.dane = Zwierzaki.dane(w.id)
-	s.klasa = clamp(Wzory.klasa(w.id, w.wariant, w.rozmiar), 1, NAJ)
+	s.boh = Katalog.wg.PETY[w.id].bohater == true
+	s.klasa = if s.boh then 1 else clamp(Wzory.klasa(w.id, w.wariant, w.rozmiar), 1, NAJ) -- bohater nie wspina się po rzadkościach, a wszystko, co świeci, jest w jego akcie
 	s.rO, s.nrW = ORB, 0
 	s.nic = S.E(E.NIC)
 	s.KOL = {} -- barwy klas, przez które orb przejdzie; każda klasa ma w tej krainie swoją rzadkość
-	for k = 1, s.klasa do s.KOL[k] = E.barwy(k, Wzory.rzadkosc(s.strefa, k)) end
+	for k = 1, s.klasa do s.KOL[k] = E.barwy(k, if s.boh then "hero" else Wzory.rzadkosc(s.strefa, k)) end
 	s.pylN = S.E(E.PYL[s.strefa] or E.PYL.trawa)
 	s.losowe = {} -- legenda i mythic migają wśród sylwetek tylko wtedy, gdy orb na to pozwala: przy słabszym na pewno ich nie ma
 	for _, p in Katalog.PETY do
-		if p.strefa == s.strefa and (p.id == w.id or p.klasa <= max(4, s.klasa)) then table.insert(s.losowe, p.id) end
+		if p.strefa == s.strefa and (p.id == w.id or p.klasa <= max(4, s.klasa)) and not s.boh then table.insert(s.losowe, p.id) end
 	end
-	if not Katalog.wg.PETY[w.id].strefa then table.insert(s.losowe, w.id) end -- sekretny jest z każdej krainy; miga tylko wtedy, gdy naprawdę wypadł
+	if not Katalog.wg.PETY[w.id].strefa and not s.boh then table.insert(s.losowe, w.id) end -- sekretny jest z każdej krainy; miga tylko wtedy, gdy naprawdę wypadł
 	osCzasu(s, w)
 	local kam = a.kamera
 	kam = if typeof(kam) == "Instance" then kam.CFrame elseif typeof(kam) == "CFrame" then kam else workspace.CurrentCamera.CFrame
@@ -1222,7 +1353,12 @@ function O:usun() -- można wołać wiele razy i w dowolnej chwili, także w tra
 	self.dom:Destroy()
 end
 function O:przyspiesz(poczatek) -- reszta w ok. 1,6 s: krótko do wyniku, a lądowanie, wielkość i wariant widać po kolei; true: tylko początek, piłka zaraz ląduje
-	if poczatek then self.szybkoP = true else self.szybko = true end
+	if poczatek then
+		self.szybkoP = true
+		return
+	end
+	if self.boh and not self.szybko and self.t >= self.OTW and self.t < self.PUE then table.insert(self.CH.dzwieki, { self.PUE + 0.001, "popis", self.pop.final }) end -- akt przerwany w środku: jego motyw i tak dogrywa do końca
+	self.szybko = true
 end
 
 ---------------------------------------------------------------- kapsuła
@@ -1257,11 +1393,11 @@ function O:_kapsula(t, c)
 	-- szarpnięcia: środek kuli jedzie o kąt × promień, więc punkt styku nie ślizga się po ziemi; od drugiego kapsuła jeszcze podskakuje
 	local kat, szp, moc, nr, hop = kiwa(s, t)
 	wys += hop
-	for i, w in WST do zgn += drgania(t - w[1] - 0.62 * w[2], 0.05 + 0.05 * i, 13, 26) end
+	for i, w in s.WST do zgn += drgania(t - w[1] - 0.62 * w[2], 0.05 + 0.05 * i, 13, 26) end
 	local M = CFrame.fromAxisAngle(s.F, -kat) * KAT(0, 0.18 * kat, 0)
 	-- cisza: przysiada coraz niżej; skobel puszcza, wieko odskakuje z przestrzeleniem, a potem miska drga przy każdym awansie orbu
-	local od = t - OTW
-	zgn += 0.23 * gladko(CISZA, OTW - 0.03, t) * (1 - gladko(OTW - 0.01, OTW + 0.05, t))
+	local od = t - s.OTW
+	zgn += 0.23 * gladko(s.CISZA, s.OTW - 0.03, t) * (1 - gladko(s.OTW - 0.01, s.OTW + 0.05, t))
 	zgn -= drgania(od, 0.24, 7, 18)
 	for i = 2, s.klasa do zgn += drgania(t - s.AW[i], 0.03 + 0.025 * i, 9, 24) end
 	-- koniec: nadyma się i znika w obłoczku, żeby zwierzak miał miejsce
@@ -1305,23 +1441,23 @@ function O:_kapsula(t, c)
 	daj("Uszy", ZK * KAT(0.10 * exp(-8 * ee) * sin(ee * 26), 0, -0.10 * kat), if uu <= 0 then 0 else mix(0.62, 1, sprezyscie(uu)))
 	-- skobel opada na dolną krawędź, przy szarpnięciach podzwania, na końcu odskakuje do góry
 	local v = clamp((t - ZAT) / 0.16, 0, 1)
-	local za, ez = t - ZAM, max(0, t - ZAT - 0.16)
+	local za, ez = t - s.ZAM, max(0, t - ZAT - 0.16)
 	local skb = max(0, 1.9 * (1 - wyjscie(v, 2)) - 0.10 * exp(-9 * ez) * sin(ez * 34)) + 0.35 * abs(kat) + (if za > 0 then 2.5 * (1 - exp(-13 * za) * cos(za * 16)) else 0)
 	daj("Skobel", Z * staw("Gora", "Skobel") * KAT(skb, 0, 0), if v <= 0 then 0 else sprezyscie(min(1, v * 1.6)))
-	-- światło w środku: w szparze pod wiekiem, po otwarciu na dnie miski, w barwie klasy, na której stoi orb
-	local sw = if od > 0 then (0.35 + 0.13 * c.k) * (1 - 0.6 * gladko(0.4, 1.3, t - s.AW[c.k])) * skz else moc
+	-- światło w środku: w szparze pod wiekiem, po otwarciu na dnie miski, w barwie klasy, na której stoi orb (przy bohaterze ciemno: miska jest pusta)
+	local sw = if od > 0 and s.boh then 0 elseif od > 0 then (0.35 + 0.13 * c.k) * (1 - 0.6 * gladko(0.4, 1.3, t - s.AW[c.k])) * skz else moc
 	krycie(s.zar.m, if sw > 0.02 and jest then 1 - min(0.95, sw) else 1)
 	barwa(s.zar.m, if od > 0 then c.B.neon else s.nic)
 	local gr = if od > 0 then 0.03 * k else (0.05 + 0.5 * sin(szp)) * k
 	s.zar.m.Size = s.zar.b * V3(k, gr / 0.05, k)
 	s.zar.m.CFrame = if od > 0 then G * CF(0, -0.055 * k * sy.Y, 0) else G * CF(0, 0.5 * gr - 0.02 * k, 0) * KAT(0.5 * szp, 0, 0)
 	c.G, c.kk, c.sy, c.mocS, c.nrS, c.skz = G, k, sy, moc, nr, skz
-	c.cisza = gladko(CISZA, CISZA + 0.16, t)
-	c.wsys = (t - CISZA + 0.04) / (ZAM - CISZA - 0.02)
+	c.cisza = gladko(s.CISZA, s.CISZA + 0.16, t)
+	c.wsys = (t - s.CISZA + 0.04) / (s.ZAM - s.CISZA - 0.02)
 	E.pekniecia(s, c, G, ZK)
 	-- pasek światła w szczelinie, przechyla się razem z kapsułą; po trzecim szarpnięciu zostaje cienka linia
 	local a = if od < 0 then moc else 0
-	if nr == 3 and od < 0 then a = max(a, 0.34 * gladko(WST[3][1], WST[3][1] + 0.2, t) * (1 - 0.8 * c.cisza)) end
+	if nr == 3 and od < 0 then a = max(a, 0.34 * gladko(s.WST[3][1], s.WST[3][1] + 0.2, t) * (1 - 0.8 * c.cisza)) end
 	krycie(s.szpara.m, if a > 0.02 then 1 - 0.9 * a else 1)
 	if a > 0.02 then
 		local d = CFrame.fromAxisAngle(s.F, -kat) * s.R
@@ -1342,7 +1478,7 @@ function O:_chowa(t) -- na czas kociego oka orb kuli się i wskakuje do miski (0
 end
 function O:_promien(t, k) -- wielkość orbu: z każdym awansem trochę większy, przed uderzeniem kurczy się, po nim wyskakuje; na czas zatrzymania klatki stoi w największym
 	local s = self
-	local w = 1 + 0.035 * sin((t - ORBT) * 9)
+	local w = 1 + 0.035 * sin((t - s.ORBT) * 9)
 	for i = 2, s.klasa do
 		local a = s.AW[i]
 		if t < a then
@@ -1353,15 +1489,15 @@ function O:_promien(t, k) -- wielkość orbu: z każdym awansem trochę większy
 	end
 	if s.MR[k + 1] then w *= 1 + (if k == 5 then 0.22 else 0.12) * gladko(s.MR[k + 1], s.AW[k + 1] - 0.14, t) end
 	if s.OKO then w *= 1 - 0.62 * s:_chowa(t) end
-	return s.rO * (0.86 + 0.04 * k + (if k >= 6 then 0.42 + 0.05 * (k - 6) else 0)) * w * mix(0.30, 1, sprezyscie(clamp((t - ORBT) / 0.34, 0, 1)))
+	return s.rO * (0.86 + 0.04 * k + (if k >= 6 then 0.42 + 0.05 * (k - 6) else 0)) * w * mix(0.30, 1, sprezyscie(clamp((t - s.ORBT) / 0.34, 0, 1)))
 end
 function O:_orb(t) -- wypływa z miski, wisi nad kapsułą i podskakuje przy awansach, potem łukiem siada na ziemi
 	local s, r = self, self.rO
 	local a = s.C + Y * (0.42 * SRED)
 	local h = s.C + s.F * 0.55 + Y * (0.62 * SRED + 1.35 + r)
 	local b = s.Q + Y * BANKA
-	local w = wyjscie(clamp((t - ORBT) / 0.36, 0, 1), 3)
-	local p = a:Lerp(h, w) + Y * (0.09 * sin((t - ORBT) * 6) * w)
+	local w = wyjscie(clamp((t - s.ORBT) / 0.36, 0, 1), 3)
+	local p = a:Lerp(h, w) + Y * (0.09 * sin((t - s.ORBT) * 6) * w)
 	for i = 2, s.klasa do
 		local q = t - s.AW[i]
 		p += Y * ((0.10 + 0.05 * min(i, 6)) * sin(pi * clamp((q - stop(i)) / 0.34, 0, 1)) - 0.16 * gladko(-0.14, 0, q) * (1 - gladko(0, 0.10, q)))
@@ -1383,14 +1519,14 @@ function O:_kula(t, c) -- orb, bańka, na końcu mały orb do zagrody
 	local s, eo = self, c.eo
 	local op, ore, okr, wid, leci = nil, 0, 0, 1, nil -- miejsce, promień, przezroczystość, widoczność dodatków, tor ogona
 	local RB = BANKA
-	if t >= ORBT and t < s.SPAD then
+	if t >= s.ORBT and t < s.SPAD then
 		op, leci = s:_orb(t), function(q) return s:_orb(q) end
 		ore = s:_promien(t, c.k)
 		local a = c.zb and s.AW[c.zb]
 		if a then -- drży coraz mocniej, tuż przed uderzeniem zastyga
 			op += c.bok * (0.07 * gladko(s.MR[c.zb] + 0.1, a - 0.2, t) * (1 - gladko(a - 0.14, a - 0.08, t)) * sin(s.zegar * 61))
 		end
-	elseif t >= s.SPAD and eo < 0.08 then
+	elseif t >= s.SPAD and eo < 0.08 and not s.boh then
 		local q = clamp((t - s.SPAD) / 0.22, 0, 1)
 		ore = mix(s.rO, RB, sprezyscie(q)) * (1 + 0.05 * exp(-10 * c.ek) - 0.07 * c.napiecie + (if eo > 0 then 0.09 + 1.6 * eo else 0))
 		op = s.Q + Y * max(ore, RB) + s.R * (0.05 * c.napiecie * sin(c.zg * 68))
@@ -1408,7 +1544,7 @@ function O:_kula(t, c) -- orb, bańka, na końcu mały orb do zagrody
 	local nowa = if c.zb then min(1, c.peka * 1.4) else 0
 	if s.kulaK ~= c.k then
 		s.kulaK = c.k
-		local mat = if c.k == 1 then GLADKI else NEON
+		local mat = if c.k == 1 and not s.boh then GLADKI else NEON
 		s.kula.Kula.m.Material, s.kula.Lapka.m.Material, s.kula.Blik.m.Material = mat, mat, mat
 		s.kula.Lapka.m.Color, s.kula.Blik.m.Color = c.B.lapka, c.B.blik
 	end
@@ -1437,7 +1573,7 @@ function O:_sylwetki(t, c)
 	local widac = c.widac
 	table.clear(widac)
 	local wejZ = 0
-	if t >= s.SPAD and c.eo < 0 then
+	if t >= s.SPAD and c.eo < 0 and not s.boh then
 		local p = s:_beben(t)
 		wejZ = sprezyscie(clamp((t - s.SPAD - 0.04) / 0.22, 0, 1))
 		local pod = if c.krok then exp(-11 * c.ek) else 0
@@ -1504,6 +1640,7 @@ local RUCH = {
 	ufoludek = "hopki", robopies = "fikolek", meduza = "lata", jednorozec = "deba", tygrys = "deba",
 }
 local function skala(s, t) -- wielkość zwierzaka po odsłonięciu
+	if s.boh then return s.kk end
 	if s.maly then
 		if t < s.PYK then return K0 * (1 + 0.20 * gladko(s.NAD, s.PYK - 0.04, t)) end
 		return mix(1.20 * K0, s.kk, sprezyscie(min(1, (t - s.PYK) / 0.18)))
@@ -1537,7 +1674,7 @@ function O:_popis(t) -- → stan popisu albo nil (czysta funkcja czasu, więc cz
 	end
 	p.x, p.z, p.y, p.obr, p.poch, p.prz, p.g, p.os, p.srodek, p.rad, p.lot = 0, 0, 0, 0, 0, 0, 0, 0.45, false, 0.5, 0
 	p.twarz, p.oczy, p.odj, p.kc, p.kg, p.fov, p.razy = 0, 0, 0, 0, 0, 0, 1
-	p.sk, p.gest = JEDEN, nil
+	p.sk, p.gest, p.ukryty, p.bieg, p.faza = JEDEN, nil, false, 0, nil
 	table.clear(p.K)
 	table.clear(p.M)
 	table.clear(p.R)
@@ -1559,13 +1696,15 @@ function O:_ruch(t)
 	local e = t - s.ODS
 	w.y, w.dx, w.obr, w.poch, w.prz, w.g, w.rad, w.srodek, w.dz, w.os, w.lot, w.K = 0, 0, 0, 0, 0, 0, 0, false, 0, 0.45, 0, nil
 	local kl = s.klasa
-	local x1 = e / (s.L1 - s.ODS)
-	if x1 < 1 then
+	local x1 = if s.boh then 1 else e / (s.L1 - s.ODS)
+	if s.boh then -- nie spada z nieba: wejście jest w akcie
+		w.g = 0
+	elseif x1 < 1 then
 		w.y, w.g = 2.5 * (1 - x1 * x1), -0.22 * x1
 	else
 		w.g = drgania(max(1e-4, t - s.L1 - stop(kl)), 0.40, 13, 21) -- zatrzymanie klatki: chwilę stoi zgnieciony
 	end
-	w.rad = 0.8 * (1 - gladko(0.2, 0.5, e))
+	w.rad = if s.boh then 0 else 0.8 * (1 - gladko(0.2, 0.5, e))
 	if s.maly and t > s.NAD then
 		local q = t - s.PYK
 		if q < 0 then -- wstrzymuje oddech i pęcznieje na boki, coraz mocniej się kiwa
@@ -1685,13 +1824,13 @@ end
 function O:_zwierzak(t, c)
 	local s, eo = self, c.eo
 	if not s.pet then return end
-	local wid = eo >= 0 and t < s.KY + 0.24
+	local wid = eo >= 0 and t < s.KY + 0.24 and not (s.boh and (not s.ruch.K or s.stanP.ukryty)) -- bohater wchodzi, kiedy każe akt
 	local fala = s.petZ ~= nil and t < s.W1 + 0.30 -- przed falą i w jej trakcie widać zwykłe barwy
 	if wid then
 		local w = s.ruch
 		local kon = (t - s.KY) / 0.24
 		local wy = if kon > 0 then (1 + 0.12 * sin(pi * min(1, kon * 2))) * (1 - gladko(0.25, 1, kon)) else 1
-		local roz = max(0.02, c.kP * (0.55 + 0.45 * sprezyscie(clamp(eo / 0.18, 0, 1))) * wy)
+		local roz = max(0.02, c.kP * (if s.boh then 1 else 0.55 + 0.45 * sprezyscie(clamp(eo / 0.18, 0, 1))) * wy)
 		local prosto = CF(c.Qt + s.R * w.dx + s.F * w.dz + Y * w.y) * s.przod
 		local baza = prosto * KAT(0, -0.14 + w.obr, 0)
 		if w.srodek and w.prz ~= 0 then -- beczka: przechył też wokół środka
@@ -1708,6 +1847,7 @@ function O:_zwierzak(t, c)
 		s.poza = poza
 		if w.lot > 0 then baza *= CF(0, -0.5 * w.lot * roz, 0) end -- „skok” wyciąga łapy, a wysokość jest już policzona
 		poza.t, poza.skok, poza.zgniot, poza.radosc, poza.patrz = c.zg, 0.5 * w.lot * roz, clamp(2 * w.g, 0, 1), w.rad, 0.14 * (1 - gladko(s.RAD - 0.1, s.RAD + 0.1, t))
+		if s.boh then poza.bieg, poza.faza, poza.patrz = s.stanP.bieg, s.stanP.faza, 0 end
 		poza.gest = if w.K then s.stanP.gest else nil -- gesty, które sekretny zna też w zagrodzie (Zwierzaki/Sekrety)
 		for _, z in { s.pet, if fala then s.petZ else nil } do
 			z:rozmiar(roz)
@@ -1784,7 +1924,7 @@ function O:_rysuj(t)
 	c.kamP, c.bok, c.gora, c.patrz, c.os = kam.Position, kam.RightVector, kam.UpVector, kam.LookVector, kam.Rotation
 	c.k = s:_stopien(t)
 	c.B = s.KOL[c.k]
-	c.od, c.eo = t - OTW, t - s.ODS
+	c.od, c.eo = t - s.OTW, t - s.ODS
 	c.widac = c.widac or {}
 	s.widS = s.widS or {}
 	s.rzad = s.rzad or rzadFali(s.dane)
@@ -1795,7 +1935,7 @@ function O:_rysuj(t)
 	c.nr, c.krok = nr, s.kroki[nr]
 	c.ek = if c.krok then t - c.krok.t else 9
 	c.kP = if c.eo > 0 then skala(s, t) else K0
-	c.Qt = s.Q -- przesuwa się w locie, razem z wielkością
+	c.Qt = if s.boh then s.Q2 else s.Q -- przesuwa się w locie, razem z wielkością
 	if s.maly then c.Qt = s.Q:Lerp(s.Q2, gladko(s.PYK, s.PYK + 0.28, t)) end
 	c.szcz, c.ziemia = nil, s.dane.r * K0 -- szczebel, który trwa albo właśnie minął; promień zwierzaka, który ostatnio wylądował
 	for _, w in s.wzrost do
@@ -1804,7 +1944,7 @@ function O:_rysuj(t)
 		c.Qt = c.Qt:Lerp(w.Q, gladko(w.g + 0.05, w.u - 0.08, t))
 		if t > w.u then c.ziemia = s.dane.r * mix(w.k0, w.k, gladko(w.u, w.u + 0.16, t)) end
 	end
-	c.napiecie = gladko(s.LK + 0.10, s.ODS - 0.06, t)
+	c.napiecie = if s.boh then 0 else gladko(s.LK + 0.10, s.ODS - 0.06, t)
 	c.widK = gladko(s.SPAD, s.SPAD + 0.15, t) * (1 - gladko(s.KY - 0.05, s.KY + 0.22, t))
 	c.zb, c.peka, c.mrok = nil, 0, 0
 	for k = 6, s.klasa do
@@ -1845,6 +1985,10 @@ function O:_rysuj(t)
 		s.cc.Enabled = n > 0.01 or m > 0.01
 		s.cc.Brightness, s.cc.Contrast, s.cc.Saturation = -0.07 * n - 0.36 * m, 0.05 * n + 0.90 * m, 0.08 * n - 0.25 * m + (if s.KONF and t > s.RAD and s.pop.nas then s.pop.nas(t - s.RAD - 0.06) else 0) -- mocny kontrast: kraina gaśnie do sylwetek, a świecące klocki zostają jasne
 		s.cc.TintColor = BIEL:Lerp(RGB(222, 216, 250), min(1, n)):Lerp(RGB(232, 222, 255), m)
+		if s.boh and s.pop.cc and c.od > 0 then -- akt sam barwi świat
+			s.cc.Enabled = t < s.KON
+			s.pop.cc(c.od, s.cc)
+		end
 	end
 
 	s:_kapsula(t, c)
@@ -1869,11 +2013,11 @@ end
 function O:kamera()
 	local s, t = self, self.t
 	local p, c, fov
-	local w1 = gladko(ORBT - 0.06, ORBT + 0.40, t)
+	local w1 = gladko(s.ORBT - 0.06, s.ORBT + 0.40, t)
 	local w2 = gladko(s.WYL - 0.10, s.SPAD + 0.22, t)
 	local w3 = gladko(s.ODS - 0.02, s.ODS + 0.34, t)
-	local p1, c1, f1 = kadr(s, 1, gladko(LAD, OTW, t))
-	if w1 > 0 and w2 < 1 then
+	local p1, c1, f1 = kadr(s, 1, gladko(LAD, s.OTW, t))
+	if w1 > 0 and w2 < 1 and not s.boh then
 		local n = 0
 		for i = 2, min(5, s.klasa) do n += gladko(s.AW[i] - 0.02, s.AW[i] + 0.14, t) end
 		if s.MR[6] then n += 0.6 * gladko(s.MR[6], s.AW[6] - 0.1, t) end
@@ -1891,13 +2035,20 @@ function O:kamera()
 	end
 	if s.maly then dojedz(s.kZ2, gladko(s.PYK + 0.10, s.PYK + 0.60, t)) end
 	p, c, fov = p1:Lerp(p2, w2):Lerp(p3, w3), c1:Lerp(c2, w2):Lerp(c3, w3), mix(mix(f1, 50, w2), f3, w3)
-	c += Y * (0.9 * sin(pi * clamp((t - s.WYL) / (s.SPAD - s.WYL), 0, 1)) ^ 2) -- za orbem w powietrzu
+	if s.boh then -- w akcie bohatera kamerę prowadzi akt
+		local u = clamp(t - s.OTW, 0, s.pop.dl)
+		local pa, ca, fa = s.pop.kam(u, s)
+		local x = gladko(0, s.pop.dojazd, u)
+		p, c, fov = p1:Lerp(pa, x), c1:Lerp(ca, x), mix(f1, fa, x)
+	else
+		c += Y * (0.9 * sin(pi * clamp((t - s.WYL) / (s.SPAD - s.WYL), 0, 1)) ^ 2) -- za orbem w powietrzu
+	end
 	if s.PZ then -- za skokiem z obrotem, żeby głowa nie wjechała pod napisy
 		local x = clamp((t - s.PZ) / s.PD, 0, 1)
 		c += Y * (0.8 * s.HP * 4 * x * (1 - x))
 	end
 	local pp = s:_popis(t)
-	if pp then
+	if pp and not s.boh then
 		c += Y * (if s.KONF then 0.78 * max(0, pp.H) + pp.kc * s.wysK else 0.55 * pp.H)
 		if s.KONF then p += Y * (pp.kg * s.wysK) end
 		p += if s.KONF then (p - c) * pp.odj else (p - c) * ((s.pop.odj or 0.05) * (1 - 0.6 * clamp((s.kk - 3) / 3, 0, 1)) * gladko(0, 0.30, pp.u - s.popOd) * (1 - gladko(s.KY - 0.42, s.KY - 0.08, t)))
@@ -1926,14 +2077,18 @@ function O:kamera()
 	local function najazd(t0, stopni) if t > t0 and not cicho then naj += stopni * exp(-7 * (t - t0)) end end -- krótkie szarpnięcie obiektywu do przodu
 	if s.bram then uderz(ODB, 0.05) end
 	uderz(LAD, 0.06)
-	for i, w in WST do uderz(w[1] + 0.05, 0.025 + 0.03 * i) end
-	uderz(OTW, 0.06)
+	for i, w in s.WST do uderz(w[1] + 0.05, 0.025 + 0.03 * i) end
+	uderz(s.OTW, 0.06)
 	for i = 2, s.klasa do
 		uderz(s.AW[i], if i >= 6 then 0.16 + 0.02 * (i - 6) else 0.02 + 0.014 * i)
 		najazd(s.AW[i], 0.6 + 0.5 * min(i, 6))
 	end
 	najazd(s.ODS, 0.6 + 0.35 * min(s.klasa, 6))
-	uderz(s.L1, 0.03 + 0.012 * min(s.klasa, 6))
+	if s.boh then
+		for _, x in s.pop.drga do uderz(s.OTW + x[1], x[2]) end
+	else
+		uderz(s.L1, 0.03 + 0.012 * min(s.klasa, 6))
+	end
 	if s.W1 and s.moc >= 4 then uderz(s.W1, 0.04 * (s.moc - 3) * s.kk ^ 0.5) end -- EMERALD i RUBY: kryształy wychodzą z ziemi
 	if s.PZ and s.klasa >= 3 then uderz(s.PZ + s.PD, 0.03) end
 	for _, w in s.wzrost do
@@ -1998,11 +2153,15 @@ function O:ustaw(dt)
 		local duzo = clamp(#s.wzrost - 1, 0, 3) -- im wyższa wspinaczka, tym więcej czasu na szczeble i mniej na resztę
 		local od, do_, czas = s.ODS, s.PUE, 0.55 + 0.13 * duzo
 		if s.t < s.ODS then od, do_, czas = s.tS, s.ODS, 0.42 - 0.035 * duzo elseif s.t >= s.PUE then od, do_, czas = s.PUE, s.KON, 0.55 - 0.07 * duzo end
-		if s.KONF and s.t >= s.PUE and s.t < s.KY - 0.12 then -- akt sekretnego przewinięty dziesięć razy szybciej byłby samym miganiem: przeskakuje go w całości
+		if s.KONF and not s.boh and s.t >= s.PUE and s.t < s.KY - 0.12 then -- akt sekretnego przewinięty dziesięć razy szybciej byłby samym miganiem: przeskakuje go w całości
 			s.t = s.KY - 0.12
 			s.tS = s.t
 		end
-		t = min(do_, s.t + dt * max(1, (do_ - max(od, s.tS)) / czas))
+		if s.boh and s.t >= s.ODS then -- taka nagroda jest raz w życiu: staje od razu na ostatniej pozie i dalej idzie zwykłym tempem
+			t = max(s.t, s.PUE) + dt
+		else
+			t = min(do_, s.t + dt * max(1, (do_ - max(od, s.tS)) / czas))
+		end
 	elseif s.szybkoP and s.t < LAD then
 		s.tP = s.tP or s.t
 		t = min(LAD, s.t + dt * max(1, (LAD - s.tP) / 0.45)) -- ląduje co do klatki, choćby krok był długi
@@ -2027,7 +2186,7 @@ function O:ustaw(dt)
 			s.napis("licznik", s.licznik)
 		end
 	end
-	if t >= s.ODS and not s.bylWynik then
+	if t >= s.ODS and not s.bylWynik and not s.boh then
 		s.bylWynik = true
 		s.napis("wynik", s.wynik)
 	end
@@ -2040,6 +2199,10 @@ function O:ustaw(dt)
 			s.napisane[co] = true
 			s.napis(co, dane)
 		end
+	end
+	if s.boh then
+		raz(s.OTW + s.pop.napisy[1], "bohater", s.wynik)
+		raz(s.OTW + s.pop.napisy[2], "wynik", s.wynik)
 	end
 	if s.PYK then raz(s.PYK, "rozmiar", { id = s.wynik.rozmiar, nr = 0 }) end
 	raz(s.W1, "wariant", s.wynik)

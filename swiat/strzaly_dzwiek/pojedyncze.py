@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Krótkie dźwięki kapsuły, notatnika i trybun. Składa je gra.py: `gra.py drugie awans5 mythic`, `gra.py divine trabi`.
 ZDARZENIA i pętle leżą w drugim nagraniu (crycket11_pojedynki2.ogg), TRZECIE w trzecim: klasy DIVINE i SECRET, rozpad zwykłego wyniku w notatniku i popisy zwierzaków.
-CZWARTE w czwartym (crycket11_pojedynki4.ogg): sceny SECRET w notatniku (nb_), TAP TAP TAP (tap_) i gesty zwierzaków dwóch ostatnich krain (g_). `gra.py g` składa wszystkie gesty.
+CZWARTE w czwartym (crycket11_pojedynki4.ogg): sceny SECRET w notatniku (nb_), TAP TAP TAP (tap_), gesty zwierzaków dwóch ostatnich krain (g_) i bohaterowie filmu (dw_ Two the Penguin, da_ Lady Eight). `gra.py g` składa wszystkie gesty.
 
 Każdy wpis: (sekundy, najgłośniejsze 100 ms w dB, zdarzenia). Głośność w grze ustawia dopiero Dzwiek.luau (tabela CHWILE), tu wszystko jest nagrane zdrowo, bez przesteru.
 Rzadkości mają jedną figurę „da-da-DAA” coraz wyżej: II, IV i V stopień, MYTHIC ma chór, wielki dzwon i wybuch gwiazdy naraz.
@@ -346,7 +346,30 @@ CZWARTE.update({
     "a_slizg": (1.5, -14, [w(0.0, "syn_petla", 0, od=0.0, wejscie=0.001, wyjscie=0.003)]),  # disco pod krok tyłem i piruet, urwane na „stoi”
     "a_disco": (1.6, -9, [w(0.0, "syn_powrot", 0, od=0.0, wejscie=0.001)]),
 })
-UDERZENIA = ("naj_smoki_", "naj_szachy_", "naj_rydwan_", "naj_pociag_", "naj_skrzydla_olbrzym", "naj_skrzydla_klask")
+# bohaterowie filmu w kapsule: nazwa = nazwa gestu z POPIS w Otwieranie.luau („dw_” Two the Penguin, „da_” Lady Eight). film_* to głosy i instrumenty z naszego filmu (z_filmu.py), syn_* własna synteza
+CZWARTE.update({
+    # pusta kapsuła, wiatr, łapki, „pof”, piłka staje, czapa śniegu pęka i zjeżdża, „ping!” (A) i reszta tematu z filmu w dur (D E F … A)
+    "dw_pusto": (3.0, -22, [w(0.0, "syn_wiatr", 0, od=0.60, do=3.60, wejscie=0.25, wyjscie=2.4, pan=-0.6), w(0.0, "syn_wiatr", -2, od=0.10, do=3.10, wspak=True, tempo=0.95, wejscie=0.35, wyjscie=2.4, pan=0.6)]),  # najgłośniej w pierwszej sekundzie, potem robi miejsce łapkom
+    "dw_tup": (0.20, -19, [w(0.002, "syn_lapka", 0, od=0.0, gora=0.6, wejscie=0.0005, wyjscie=0.03)]),
+    "dw_pof": (0.28, -15, [w(0.002, "syn_pof", 0, od=0.0, gora=0.3, wejscie=0.0005, wyjscie=0.06), w(0.002, "br_lapa", -10, do=0.12, tempo=1.9, cieplo=0.4, wyjscie=0.05)]),
+    "dw_toczy": (1.05, -20, [w(0.0, "syn_turla", 0, od=0.0, gora=0.4, wejscie=0.005, wyjscie=0.03)]),
+    "dw_trzask": (0.55, -14, [w(0.002, "syn_czapa", 0, od=0.0, gora=0.8, wejscie=0.0005, wyjscie=0.05), w(0.002, "br_pekniecia", -3, od=0.34, do=0.55, dol=300, tempo=1.15, wyjscie=0.06, pan=-0.2), w(0.20, "br_pekniecia", -5, od=0.05, do=0.30, dol=300, tempo=1.3, wyjscie=0.08, pan=0.2)]),
+    "dw_sypie": (1.4, -14, [w(0.065, "syn_zsuwa", 0, od=0.0, gora=0.5, wejscie=0.02, wyjscie=0.1), w(0.45, "lawina_sniezna", -8, do=0.7, tempo=1.5, dol=120, stlum=5000, wejscie=0.01, wyjscie=0.4)]),
+    "dw_ping": (1.8, -13, [w(0.002, "syn_ping", 0, od=0.0, sala=0.12, wejscie=0.0005, wyjscie=0.5), w(0.03, "syn_iskry", -17, od=0.0, do=1.0, tempo=1.35, wyjscie=0.5, pan=0.3)]),
+    "dw_razem": (3.2, -12, [w(0.0, "film_akord_l", 0, od=0.018, wejscie=0.001, wyjscie=0.1, pan=-1), w(0.0, "film_akord_p", 0, od=0.018, wejscie=0.001, wyjscie=0.1, pan=1), w(0.62, "syn_iskry", -19, od=0.0, tempo=1.5, wyjscie=0.6)]),
+    "dw_pisk": (0.50, -12, [w(0.0, "film_pisk", 0, od=0.0, dol=300, sala=0.10, wejscie=0.002, wyjscie=0.05)]),
+    # gasną światła, sześć oczu, reflektory, śmiech (temat małego od końca), klawesyn za nią i osiem rękawic
+    "da_gasnie": (1.0, -12, [w(0.002, "syn_gasna", 0, od=0.0, gora=0.3, wejscie=0.0005, wyjscie=0.1), w(0.002, "skala_klap", -9, do=0.2, tempo=0.9, cieplo=0.7, wyjscie=0.1)]),
+    "da_oko": (0.75, -17, [w(0.002, "syn_struna_oka", 0, od=0.0, wejscie=0.0005, wyjscie=0.3), w(0.002, "syn_dzyn", -8, od=0.0, do=0.3, tempo=0.749, wejscie=0.0005, wyjscie=0.1)]),
+    "da_bach": (1.6, -8, [w(0.0, "syn_reflektor", 3, od=0.0, dol=90, cieplo=0.5, gora=0.3, wejscie=0.0005, wyjscie=0.4), w(0.062, "br_uderzenie", -4, do=0.8, tempo=0.95, dol=70, cieplo=1.0, gora=0.6, wyjscie=0.4),
+                          w(0.062, "wstawka_znak", -5, tempo=0.9, dol=90, cieplo=0.8, gora=0.6), w(0.10, "syn_rekawice", -7, od=0.0, do=0.75, tempo=2.3, gora=0.4, wyjscie=0.1)]),  # rękawice otwierają się jak wachlarz
+    "da_smiech": (1.15, -10, [w(0.0, "film_smiech", 0, od=0.012, dol=200, sala=0.14, wejscie=0.002, wyjscie=0.1)]),
+    "da_klawesyn": (2.4, -12, [w(0.0, "syn_klawesyn", 0, od=0.0, sala=0.08, wejscie=0.0005, wyjscie=0.6), w(0.48, "syn_kociol", -9, od=0.0, tempo=1.122, wyjscie=0.5)]),
+    "da_klask": (0.85, -11, [w(0.0, "syn_rekawice", 0, od=0.0, gora=0.3, sala=0.08, wejscie=0.0005, wyjscie=0.1)]),
+    # popis w zagrodzie; pozostałe chwile to te same dw_tup, dw_pof, dw_ping, dw_pisk i da_smiech, tylko dużo ciszej
+    "da_druty": (0.92, -20, [w(0.0, "syn_druty", 0, od=0.0, wejscie=0.0005, wyjscie=0.03)]),
+})
+UDERZENIA = ("naj_smoki_", "naj_szachy_", "naj_rydwan_", "naj_pociag_", "naj_skrzydla_olbrzym", "naj_skrzydla_klask", "da_bach", "da_klask")
 DO_KONCA = ("mrok", "peka", "wdech", "swit", "wstecz", "zbiera", "a_cofa", "a_slizg", "naj_skrzydla_zamach")  # narastają albo mają się urwać, więc bez wyciszania na końcu
 NAZWY = [*ZDARZENIA, *PETLE, *TRZECIE, *CZWARTE]
 

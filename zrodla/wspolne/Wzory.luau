@@ -14,6 +14,7 @@ local Liczby = require(script.Parent.Liczby)
 local Oferta = require(script.Parent.Oferta)
 -- Zwierzaki z kuli za Robux da się znaleźć po id jak każdego innego, ale nie ma ich na liście K.PETY: nie wypadają po golu i nie mają krainy, `szansa` ani `dochod`. Poznaje się je po polu `kula`.
 -- Sekretne (K.SEKRETNE, pole `tajny`) wypadają po golu w każdej krainie. Jedne i drugie mają stały `procent` i zarobek `razy` rekord gracza, więc to po polu `razy` poznaje się zarobek liczony od rekordu
+-- Bohaterowie (K.BOHATEROWIE, pole `bohater`) też zarabiają `razy` rekord, ale nie mają żadnej szansy: przychodzą na pewno, po `gole` golach. Kto nie ma krainy (`strefa`), ten ma klasę i rzadkość wpisaną, a nie policzoną
 -- Dopisuje je ten moduł, a nie Katalog, bo Katalog nie zależy od niczego i podglądy wczytują go samego
 for _, p in Oferta.PETY do K.wg.PETY[p.id] = p end
 local W = {}
@@ -168,6 +169,7 @@ end
 -- prawdopodobieństwo (0–1) zwierzaka o tym wariancie i wielkości; bez szczęścia: przy ×1
 function W.prawdopodobienstwo(id, wariant, rozmiar, szczescie)
 	if K.wg.PETY[id].procent then return K.wg.PETY[id].procent / 100 end -- z kuli za Robux i sekretne: szczęście nic nie zmienia
+	if K.wg.PETY[id].bohater then return 1 end -- pewny, więc przed odsłonięciem stoi „1 in ?”, a potem jego gole (W.napisPeta)
 	local s = max(1, szczescie or 1)
 	return szansaZ(petyStrefy[K.wg.PETY[id].strefa], id, s) * szansaZ(K.WARIANTY, wariant, szWariantu(s)) * szansaZ(K.ROZMIARY, rozmiar, szRozmiaru(s))
 end
@@ -228,7 +230,7 @@ function W.klasaSzansy(strefa, n) -- klasa samego N w tej strefie, np. dla liczb
 end
 function W.klasa(id, wariant, rozmiar)
 	local p = K.wg.PETY[id]
-	if p.procent then return K.RZADKOSCI[p.rzadkosc].moc end -- sekretne i te z kuli nie mają krainy ani N
+	if not p.strefa then return K.RZADKOSCI[p.rzadkosc].moc end -- sekretne, bohaterowie i te z kuli nie mają krainy ani N
 	return W.klasaSzansy(p.strefa, W.szansa(id, wariant, rozmiar))
 end
 -- RZADKOŚĆ (id z K.RZADKOSCI), czyli nazwa i barwa: klasa przesunięta o początek krainy. Ta sama klasa 4 to na łące EPIC, a w DRAGON SHRINE ASCENDED; klasa 8 wszędzie nazywa się SECRET
@@ -237,18 +239,24 @@ function W.rzadkosc(strefa, klasa)
 end
 function W.rzadkoscPeta(id, wariant, rozmiar)
 	local p = K.wg.PETY[id]
-	return if p.procent then p.rzadkosc else W.rzadkosc(p.strefa, W.klasa(id, wariant, rozmiar))
+	return if p.strefa then W.rzadkosc(p.strefa, W.klasa(id, wariant, rozmiar)) else p.rzadkosc
 end
--- z której krainy jest kapsuła: sekretny nie ma swojej, więc niesie ją wynik losowania (pet.strefa)
+-- z której krainy jest kapsuła: sekretny i bohater nie mają swojej, więc niesie ją wynik gola (pet.strefa)
 function W.kraina(pet)
 	return K.wg.PETY[pet.id].strefa or pet.strefa or K.STREFY[1].id
 end
--- napis szansy całego zwierzaka: sekretny ma procent, bo to prawdziwa szansa na każdy gol, a „1 in N” innych jest bez szczęścia; w dalekiej krainie „1 in 10K” ma już uncommon
+-- napis szansy całego zwierzaka: sekretny ma procent, bo to prawdziwa szansa na każdy gol, a „1 in N” innych jest bez szczęścia; w dalekiej krainie „1 in 10K” ma już uncommon. Bohater zamiast szansy ma gole, za które przychodzi
 function W.napisPeta(id, wariant, rozmiar)
 	local p = K.wg.PETY[id]
+	if p.bohater then return p.gole .. (if p.gole == 1 then " goal!" else " goals!") end
 	return if p.tajny then tostring(p.procent) .. "%" else W.napisSzansy(W.szansa(id, wariant, rozmiar))
 end
--- monety na sekundę (bez 2X PAWS i bez premii za komplety). najlepszy: st.najlepszy, potrzebny tylko zwierzakom z kuli i sekretnym
+-- moc zwierzaka, który zarabia od rekordu: „Doubles your best pet” (razy 1, czyli drugie tyle co najlepszy) albo „x3 best pet”; zwykły nie ma żadnej (nil)
+function W.napisMocy(id)
+	local r = K.wg.PETY[id].razy
+	return if not r then nil elseif r == 1 then "Doubles your best pet" else "x" .. tostring(r) .. " best pet"
+end
+-- monety na sekundę (bez 2X PAWS i bez premii za komplety). najlepszy: st.najlepszy, potrzebny tylko tym z polem `razy`: z kuli, sekretnym i bohaterom
 function W.dochod(id, wariant, rozmiar, najlepszy)
 	if K.wg.PETY[id].razy then return Oferta.dochod(id, najlepszy) end
 	local w, r = K.wg.WARIANTY[wariant or "zwykly"], K.wg.ROZMIARY[rozmiar or "normal"]
@@ -268,8 +276,29 @@ end
 function W.razyMonety(stan)
 	return W.razy(stan, "monety2") * (100 + W.premia(stan)) / 100
 end
+-- BOHATEROWIE. Czy gracz ma tego bohatera, liczy się z zagrody i plecaka, a nie z odkrytych: sprzedać się go nie da, więc gdyby kiedyś zginął, następny gol odda go sam
+function W.maBohatera(stan, id)
+	for _, pole in { "zagroda", "plecak" } do
+		for _, p in stan[pole] or {} do if p.id == id then return true end end
+	end
+	return false
+end
+-- pierwszy, którego gracz jeszcze nie ma (wpis z K.BOHATEROWIE; nil: ma wszystkich), i ile goli do niego brakuje (0: przyjdzie przy najbliższym golu)
+function W.nastepnyBohater(stan)
+	for _, x in K.BOHATEROWIE do
+		if not W.maBohatera(stan, x.id) then return x, max(0, x.gole - (stan.gole or 0)) end
+	end
+	return nil
+end
+-- kto wychodzi z kapsuły gola, który właśnie padł (stan.gole już go liczy); nil: zwykłe losowanie
+function W.bohater(stan)
+	local x, brakuje = W.nastepnyBohater(stan)
+	return if x and brakuje == 0 then x else nil
+end
+function W.naSprzedaz(id) return not K.wg.PETY[id].bohater end -- bohater jest jeden i zostaje na zawsze
 -- ile monet daje sprzedaż
 function W.cenaSprzedazy(pet)
+	if not W.naSprzedaz(pet.id) then return 0 end
 	return floor((if K.wg.PETY[pet.id].razy then pet.dochod else W.dochod(pet.id, pet.wariant, pet.rozmiar)) * K.SPRZEDAZ)
 end
 

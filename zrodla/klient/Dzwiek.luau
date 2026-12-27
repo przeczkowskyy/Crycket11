@@ -310,6 +310,12 @@ local TORY4 = { -- tor → początek i długość w nagraniu (swiat/strzaly_dzwi
 	naj_pociag_nurek = { 340.92, 0.46 },
 	naj_pociag_wybuch = { 341.78, 0.9 },
 	skrzydla_Obrona = { 343.08, 9.55 },
+	dw_pusto = { 353.03, 3 },
+	dw_tup = { 356.43, 0.2 },
+	dw_pof = { 357.03, 0.28 },
+	dw_toczy = { 357.71, 1.05 },
+	dw_trzask = { 359.16, 0.55 },
+	dw_pisk = { 360.11, 0.5 },
 	naj_skrzydla_wylot = { 361.72, 0.8 },
 	naj_skrzydla_siada = { 362.92, 0.36 },
 	naj_skrzydla_mach = { 363.68, 0.9 },
@@ -322,6 +328,16 @@ local TORY4 = { -- tor → początek i długość w nagraniu (swiat/strzaly_dzwi
 	naj_skrzydla_godlo = { 371.52, 1.1 },
 	naj_skrzydla_oko = { 373.02, 0.6 },
 	skrzydla_Gol = { 374.02, 9.9 },
+	dw_sypie = { 384.32, 1.4 },
+	dw_ping = { 386.12, 1.8 },
+	dw_razem = { 388.32, 3.2 },
+	da_gasnie = { 391.92, 1 },
+	da_oko = { 393.32, 0.75 },
+	da_bach = { 394.47, 1.6 },
+	da_smiech = { 396.47, 1.15 },
+	da_klawesyn = { 398.02, 2.4 },
+	da_klask = { 400.82, 0.85 },
+	da_druty = { 402.07, 0.92 },
 }
 D.TORY, D.TORY2, D.TORY3, D.TORY4 = TORY, TORY2, TORY3, TORY4
 
@@ -936,7 +952,8 @@ local POCZATEK = { -- bramkarz i piłka, zanim zacznie się kapsuła: { co, sił
 }
 -- popisy zwierzaków: nazwa gestu z tabeli POPIS w Otwieranie.luau → { nagranie, siła, szybkość }, a potem dźwięki wbudowane { co, siła, szybkość, od, długość, za ile }.
 -- `sam`: wbudowane grają tylko wtedy, gdy pierwszego nagrania nie ma. W dalszych wpisach też może stać nazwa krótkiego nagrania; gdy się nie wczytało, ten wpis milczy.
--- `zapas` przy dalszym wpisie: to nagranie gra tylko zamiast pierwszego. `naraz`: nagranie ma w sobie wszystkie powtórki gestu (KOLEJNE). `ucina`: w tej chwili milknie wszystko inne.
+-- `zapas` przy dalszym wpisie: to nagranie gra tylko zamiast pierwszego. `naraz`: nagranie ma w sobie wszystkie powtórki gestu (KOLEJNE). `ucina`: w tej chwili milknie wszystko inne (liczba: w tyle sekund).
+-- `cicho`: przez tyle sekund milczą trybuny, każdy następny gest może to przedłużyć; 0: właśnie wracają. `bohater`: od tego gestu gra scena bohatera filmu i fanfarą jest jego temat, a nie fanfara klasy („wynik”).
 local POPISY = {
 	tupie = { "tupie", 0.75, 1, sam = true, { "kop", 4.5, 0.62 }, { "huk", 0.20, 1.1, 0.04, 0.3 } }, -- mamut i trex: ziemia drży
 	ryk = { "ryk", 0.85, 1, sam = true, { "huk", 0.45, 0.75, 0.04, 0.8 }, { "swist", 4, 0.5, 0.5, 0.7 } },
@@ -1027,11 +1044,30 @@ local POPISY = {
 	disco = { "a_disco", 1.10, 1, sam = true, { "awans5", 0.80, 1, zapas = true }, { "lomot2", 0.45, 1.05 }, { "kop", 4.0, 0.8 }, { "ton", 0.30, 2.0, 0, 0.30, 0.02 }, { "ton", 0.30, 3.0, 0, 0.30, 0.02 }, { "ton", 0.26, 4.0, 0, nil, 0.25 }, { "ton", 0.26, 5.04, 0, nil, 0.37 } }, -- szczyt: muzyka wraca z hukiem
 	poza = { { "kop", 2.6, 0.9 }, { "ton", 0.26, 2.25 }, { "ton", 0.26, 3.0 }, { "ton", 0.26, 4.5 } }, naglowe = { { "kop", 1.6, 1.2 }, { "ton", 0.22, 4.0, 0, nil, 0.03 } },
 	parkiet = { { "krok", 0.9, 1.6, 0, 0.05 }, { "krok", 0.9, 1.45, 0.6, 0.05, 0.07 }, { "krok", 0.9, 1.3, 1.2, 0.05, 0.14 }, { "krok", 1.1, 1.15, 1.8, 0.06, 0.21 } },
+	-- bohaterowie filmu (Katalog.BOHATEROWIE). Two the Penguin: pusta kapsuła i wiatr, tup tup, „pof”, piłka staje, czapa śniegu pęka i zjeżdża, „ping!” i temat małego z filmu, który tu wreszcie kończy się w dur (A | D E F … A)
+	dw_pusto = { "dw_pusto", 0.80, 1, sam = true, ucina = 0.35, cicho = 2.5, bohater = true, { "swist", 0.6, 0.45, 0.5, 2.0 } },
+	dw_tup = { "dw_tup", 0.90, 1, sam = true, cicho = 1.5, { "krok", 1.0, 2.2, 0, 0.05 } },
+	dw_pof = { "dw_pof", 0.80, 1, sam = true, cicho = 1.5, { "kop", 1.8, 1.9, 0, 0.10 } },
+	dw_toczy = { "dw_toczy", 0.85, 1, sam = true, cicho = 1.5, { "krok", 0.6, 1.7, 0, 0.05 }, { "krok", 0.5, 1.6, 0.6, 0.05, 0.20 }, { "krok", 0.8, 1.2, 1.2, 0.06, 0.75 } }, -- staje w 0,75 s
+	dw_trzask = { "dw_trzask", 0.95, 1, sam = true, cicho = 1.5, { "krok", 1.3, 2.4, 0, 0.04 }, { "krok", 1.3, 2.7, 0.6, 0.04, 0.12 }, { "krok", 1.4, 3.0, 1.2, 0.04, 0.21 } },
+	dw_sypie = { "dw_sypie", 0.75, 1, sam = true, cicho = 1.5, { "swist", 1.4, 1.1, 0.5, 0.42 }, { "kop", 2.4, 0.7, 0, nil, 0.45 }, { "krok", 1.0, 1.6, 0, 0.08, 0.47 } }, -- spada w 0,45 s
+	dw_ping = { "dw_ping", 0.90, 1, sam = true, cicho = 0, { "ton", 0.60, 4.49 }, { "ton", 0.45, 2.245 } },
+	dw_razem = { "dw_razem", 1.00, 1, sam = true, { "ton", 0.50, 2.997, 0, 0.14 }, { "ton", 0.50, 3.364, 0, 0.14, 0.15 }, { "ton", 0.55, 3.564, 0, nil, 0.30 }, { "ton", 0.45, 1.782, 0, nil, 0.30 }, { "ton", 0.60, 4.49, 0, nil, 0.62 } }, -- akord w 0,30 s
+	dw_pisk = { "dw_pisk", 0.62, 1, sam = true, { "ton", 0.22, 4.0, 0, 0.05 }, { "ton", 0.24, 5.04, 0, 0.14, 0.11 }, { "skok", 0.5, 1.7, 0, 0.16 } },
+	-- Lady Eight: gasną światła, sześć oczu po kolei (coraz wyżej), reflektory, „ohohoho!” (temat małego od końca), klawesyn po niej powtarza, osiem rękawic klaszcze
+	da_gasnie = { "da_gasnie", 0.80, 1, sam = true, ucina = 0.10, cicho = 2.0, bohater = true, { "krok", 2.0, 0.8, 0, 0.10 }, { "swist", 1.4, 0.5, 0.5, 0.50, 0.04 } },
+	da_oko = { "da_oko", 0.80, 1, sam = true, cicho = 1.5, { "ton", 0.26, 1.498, 0, 0.16 } },
+	da_bach = { "da_bach", 0.80, 1, sam = true, cicho = 0, { "kop", 6.0, 0.80 }, { "huk", 0.42, 1.0, 0.04, 0.8 }, { "ton", 0.26, 1.498, 0, nil, 0.04 }, { "ton", 0.26, 2.245, 0, nil, 0.06 } },
+	da_smiech = { "da_smiech", 0.85, 1, sam = true, { "ton", 0.50, 2.245, 0, 0.24 }, { "ton", 0.45, 1.782, 0, 0.12, 0.33 }, { "ton", 0.45, 1.682, 0, 0.12, 0.53 }, { "ton", 0.45, 1.498, 0, 0.20, 0.73 } },
+	da_klawesyn = { "da_klawesyn", 0.75, 1, sam = true, { "ton", 0.20, 2.245, 0, 0.07 }, { "ton", 0.20, 1.782, 0, 0.07, 0.09 }, { "ton", 0.20, 1.498, 0, 0.07, 0.27 }, { "ton", 0.30, 1.498, 0, nil, 0.48 }, { "ton", 0.28, 1.888, 0, nil, 0.49 }, { "ton", 0.28, 2.245, 0, nil, 0.50 } }, -- „ta-DAM” w 0,48 s
+	da_klask = { "da_klask", 0.80, 1, sam = true, { "krok", 1.4, 1.2, 0, 0.06 }, { "kop", 1.4, 2.0, 0, 0.06, 0.085 }, { "krok", 1.5, 1.3, 0.6, 0.06, 0.17 }, { "kop", 1.6, 2.2, 0, 0.06, 0.255 }, { "krok", 1.6, 1.4, 1.2, 0.06, 0.34 }, { "kop", 2.2, 2.4, 0, 0.07, 0.425 } }, -- osiem klaśnięć co 0,085 s w jednym nagraniu
 }
 local KOLEJNE = { -- gesty, które w jednym popisie wracają: { wysokości, ile razy głośniej }, każdy następny bierze następną liczbę
 	planeta = { GAMA }, -- planety kapibary wchodzą po kolei, każda o stopień wyżej
 	lampion = { GAMA }, beben = { { 1, 1.08, 0.90 }, { 0.85, 0.85, 1.20 } },
 	szybka = { { 1, 1.125, 1.26, 1.5, 1.68, 2, 2.25, 2.52, 3, 3.36, 4 } }, kafel = { { 1, 1.125, 1.26, 1.5 } }, slizg = { { 1, 0.84, 0.75, 0.89 } },
+	dw_tup = { { 1, 1.09, 0.95, 1.06, 0.98, 1.11, 0.96, 1.05, 1.0, 1.08, 0.94, 1.07 }, { 0.50, 0.56, 0.62, 0.69, 0.76, 0.83, 0.90, 0.95, 1, 1, 1, 1 } }, -- łapki nadchodzą z daleka
+	da_oko = { { 1, 1.189, 1.414, 1.682, 2, 2.378 }, { 0.70, 0.76, 0.82, 0.90, 1.0, 1.12 } }, -- oczy co małą tercję, jak w filmie
 }
 local kolejOd, kolejNr = {}, {}
 local function wpis(d, moc, szyb, wys, za) -- gra jeden wpis z POPISY, OTWARCIA albo NAJ: nagranie (szyb: ile razy wyżej), a do niego albo zamiast niego dźwięki wbudowane (wys)
@@ -1042,7 +1078,7 @@ local function wpis(d, moc, szyb, wys, za) -- gra jeden wpis z POPISY, OTWARCIA 
 	end
 end
 -- Popisy sekretnych zwierzaków w zagrodzie: chwile z tabel `chwile` w Zwierzaki/Sekrety.luau. Popis wraca co kilkanaście sekund, a gracz stoi obok długo, więc nawet z bliska gra cicho.
--- Zapis jak w POPISY; `razy`, `co`: ile powtórek i co ile sekund (gra podaje tylko pierwszą), `wyzej`: wysokość kolejnych.
+-- Zapis jak w POPISY; `razy`, `co`: ile powtórek i co ile sekund (gra podaje tylko pierwszą), `wyzej`: wysokość kolejnych, `rozne`: o ile za każdym razem trochę wyżej albo niżej.
 local SEKRETNE = {
 	aksolotl = {
 		pekniecie = { "o_peka_banka", 0.26, 1, sam = true, { "skok", 0.35, 1.9, 0, 0.06 }, { "woda", 0.14, 1.6, 0, 0.30, 0.02 } },
@@ -1079,6 +1115,17 @@ local SEKRETNE = {
 		witraz = { "g_platki", 0.20, 1, sam = true, { "ton", 0.10, 1.5 }, { "ton", 0.10, 1.89, 0, nil, 0.07 }, { "ton", 0.10, 2.24, 0, nil, 0.14 }, { "ton", 0.10, 3.0, 0, nil, 0.21 } },
 		gasnie = { { "ton", 0.09, 2.24, 0, 0.12 }, { "ton", 0.09, 1.5, 0, 0.16, 0.12 } },
 	},
+	-- bohaterowie filmu
+	dwojka = { -- tupta, kopie maleńką piłkę i cieszy się, jakby strzelił gola
+		tup = { "dw_tup", 0.29, 1, sam = true, rozne = 0.09, { "krok", 0.30, 2.2, 0, 0.05 } },
+		pof = { "dw_pof", 0.25, 1, sam = true, rozne = 0.04, { "kop", 0.80, 1.9, 0, 0.08 } },
+		ping = { "dw_ping", 0.13, 1, sam = true, { "ton", 0.12, 4.49 }, { "ton", 0.08, 2.245 } },
+		pisk = { "dw_pisk", 0.14, 1, sam = true, rozne = 0.05, { "ton", 0.08, 4.0, 0, 0.05 }, { "ton", 0.09, 5.04, 0, 0.12, 0.11 } },
+	},
+	dama = { -- robi na drutach i podśmiewa się pod nosem
+		druty = { "da_druty", 0.27, 1, sam = true, rozne = 0.03, { "krok", 0.60, 2.8, 0, 0.03 }, { "krok", 0.50, 3.1, 0.6, 0.03, 0.10 }, { "krok", 0.60, 2.8, 1.2, 0.03, 0.20 } },
+		hoho = { "da_smiech", 0.12, 1, sam = true, rozne = 0.03, { "ton", 0.12, 2.245, 0, 0.24 }, { "ton", 0.10, 1.782, 0, 0.12, 0.33 }, { "ton", 0.10, 1.682, 0, 0.12, 0.53 }, { "ton", 0.10, 1.498, 0, 0.20, 0.73 } },
+	},
 }
 local ZBLISKA, ZDALEKA = 16, 62 -- studów od kamery do zwierzaka: do tylu pełna głośność, dalej coraz mniejsza aż do ciszy; zagrody stoją co 38, więc cudzą ledwo słychać
 local scenaOd = -9 -- ostatnia chwila kapsuły albo notatnika: przy nich zagroda milczy
@@ -1090,12 +1137,13 @@ function D.sekretny(id, chwila, cf) -- init.client.luau: Sekrety.dzwiek = Dzwiek
 			local kam = workspace.CurrentCamera
 			local moc = if kam then math.clamp((ZDALEKA - (kam.CFrame.Position - cf.Position).Magnitude) / (ZDALEKA - ZBLISKA), 0, 1) ^ 2 else 0
 			if moc < 0.02 or kawalki or os.clock() - scenaOd < 4 then return end
-			wpis(d, moc, 1, if d.wyzej then d.wyzej[i] else 1, 0)
+			wpis(d, moc, if d.rozne then 1 + d.rozne * (2 * math.random() - 1) else 1, if d.wyzej then d.wyzej[i] else 1, 0)
 		end
 		if i == 1 then gra() else task.delay(d.co * (i - 1), gra) end
 	end
 end
 local wdechOd = -9 -- lewek bierze przed rykiem wdech, a trex nie: ten sam „ryk” gra wtedy wyżej
+local bohaterOd = -99 -- kiedy zaczęła się ostatnia scena bohatera filmu
 function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielkości; za: za ile sekund ma zabrzmieć
 	za, scenaOd = za or 0, os.clock()
 	if POCZATEK[co] then
@@ -1114,7 +1162,9 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 			if d.naraz and nr > 1 and maCzwarte() then return end -- wszystkie powtórki są w nagraniu puszczonym przy pierwszej
 			wys, moc = kol[1][nr], if kol[2] then kol[2][nr] else 1
 		end
-		if d.ucina then przycisz(0.03, nil, za) end
+		if d.bohater then bohaterOd = os.clock() end
+		if d.ucina then przycisz(if d.ucina == true then 0.03 else d.ucina, nil, za) end
+		if d.cicho then cichoDo = if d.cicho > 0 then math.max(cichoDo, os.clock() + za + d.cicho) else os.clock() + za end
 		wpis(d, moc, if maly then 1.45 else wys, wys, za)
 		return
 	end
@@ -1158,6 +1208,7 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 		zagraj("ton", 0.22 + 0.10 * (u or 0), 1.5 * 2 ^ (u or 0.7), 0, 0.05, za)
 	elseif co == "wynik" then -- bańka pęka; fanfara rusza dopiero z lądowaniem zwierzaka, więc go nie zagłusza
 		zagraj("skok", 0.9, 1.6, 0, 0.12, za)
+		if os.clock() - bohaterOd < 9 then return end -- bohater filmu ma własną muzykę
 		if n >= 7 and krotki("wynik" .. math.min(n, 8), 0.70, 1, za + 0.27) then return end
 		if not krotki("wynik" .. klasa, 0.40 + 0.06 * klasa, 1, za + 0.27) then nuty(0.34 + 0.04 * klasa, 0.085, za + 0.27, { 1.335, 2, 2.67, 3.36, 4, 5.34 }, math.min(6, klasa + 1)) end
 		if n >= 7 then nuty(0.20, 0.07, za + 0.45, if n == 7 then { 4, 5.04, 6 } else { 1, 1.5, 2, 3 }) end

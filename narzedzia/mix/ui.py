@@ -932,6 +932,9 @@ KROL = ["panda", "pingwin", "wilk", "gryf", "pegaz", "kitsune"]  # zwierzaki z k
 TAJNE = ["aksolotl", "kapibara", "zacmienie", "flaming", "leniwiec", "motyl"]  # zwierzaki sekretne: tak samo, obrazy robi modele/kostki_sekret.py --render; trzy ostatnie są w RYSOWANE
 
 
+BOHATEROWIE = ["dwojka", "dama"]  # bohaterowie filmu (Katalog.BOHATEROWIE): też w RYSOWANE; bez szarej wersji, bo nie mają wariantów, a nieodkrytego przyciemnia okno INDEX
+
+
 def z_modelu(n, bok=32):
     im = Image.open(os.path.join(C11, "narzedzia", "mix", "sekret" if n in TAJNE else "krol", n + ".png")).convert("RGBa")
     im = im.crop(im.getbbox())
@@ -987,6 +990,27 @@ RYSOWANE = {
         ("k", 11, 2, ["n.........n", "n.........n", ".n.......n.", ".n.......n.", "..n.....n.."]), ("K", 9, 0, [".Q.", "Qrr", "rrR", ".R."]), ("K", 21, 0, [".Q.", "Qrr", "rrR", ".R."]),  # czułki z kryształami
         ("K", 10, 6, ["....QrrrR....", "..QrrrrrrrR..", ".QrrrrrrrrrR.", "QrrrrrrrrrrrR", "roooorrroooor", "uowwouuuowwoU", "uowfouuuowfoU", "uoffouuuoffoU", "uoFFouuuoFFoU", "urruuMuMuurrU", "uuuuuuMuuuuUU", ".UUUUUUUUUUU."]),
         ("K", 11, 18, ["rrQrrrrrQRR", ".uuuuuuuUU.", "uuu.....uUU", ".uu.....UU."]), ("K", 14, 18, ["..w..", ".w66.", "w6667", "66677", ".677.", "..7.."])]),  # łapki z pryzmatem
+    # bohaterowie filmu (dziewiąta runda): modele/kostki_bohaterowie.py
+    "dwojka": ({"a": (150, 166, 224), "b": (112, 126, 186), "c": (80, 92, 148), "e": (212, 220, 240), "k": (26, 20, 62), "i": (44, 92, 226), "I": (112, 188, 255), "o": (255, 164, 44), "O": (226, 112, 18),
+                "r": (246, 48, 64), "R": (182, 20, 50), "l": (255, 112, 112), "y": (255, 208, 72), "Y": (214, 140, 24), "p": (255, 168, 178)}, [
+        ("K", 22, 15, [".....lrrr....", "..llrrrrrry..", "llrrrrrRryyr.", "rrrrRRR..yyrr", "rRRR......rR.", "R............"]),  # koniec szalika na wietrze
+        ("K", 6, 28, [".oooo.", "oooooo", "OoOoOo"]), ("K", 14, 28, [".oooo.", "oooooo", "OoOoOo"]),
+        ("K", 3, 20, ["...bbwwwwwwwwwwwcc...", "..bbbwwwwwwwwwwwccc..", ".bbbwwwwwwwwwwwwwccc.", "bbbbwwwwwwwwwwwwwcccc", "bbc.wwwwwwwwwwwww.bcc", ".c..ewwwwwwwwwwwe..c.", "....eewwwwwwwwwee....", ".....eeewwwwweee....."]),  # brzuszek i skrzydełka
+        ("K", 7, 0, ["..aab.....", "...aab....", ".b..abb.b.", ".bb.abbbb.", "..bbabbb.."]),  # czubek
+        ("K", 1, 4, ["......aaaaaaaaaaaa......", "....aaaaaaabbbbbbbbb....", "..aaaabbbbbbbbbbbbbbcc..", ".aabbwwwwbbbbbbwwwwbbcc.", ".abwwwwwwwbbbbwwwwwwwbc.", "abwwwwwwwwwbbwwwwwwwwwbc", *["abwwwwwwwwwwwwwwwwwwwwbc"] * 5,
+                     "abppwwwwwwwwwwwwwwwwppbc", ".bpppwwwwwwwwwwwwwwpppc.", "..bpwwwwwwwwwwwwwwwwpc.."]),
+        *[("k", x, 8, ["..kkkk..", ".kwwkik.", "kwwwkkik", "kwwwkkik", "kiwkkkIk", "kiikkwIk", ".kiIIIk.", "..kkkk.."]) for x in (3, 15)],
+        ("k", 10, 13, ["..oo..", ".oooo.", "oooooo", ".OOOO."]),
+        ("K", 3, 18, ["llrrrrrrrrrrrrrrrrrr", "rrRrrrRrrrRrrrRrrrRR", ".RRRRRRRRRRRRRRRRRR."]),
+        ("K", 5, 17, ["yyyy", "yYYy", "yyyy", "YYYY"])]),  # złoty węzeł
+    "dama": ({"p": (255, 92, 176), "P": (226, 44, 140), "q": (255, 156, 212), "d": (160, 20, 104), "v": (156, 88, 240), "V": (112, 52, 200), "u": (190, 132, 255), "f": (226, 200, 255), "F": (196, 160, 244),
+              "k": (36, 14, 64), "y": (255, 214, 84), "Y": (216, 142, 24), "m": (255, 40, 120), "e": (232, 208, 224), "L": (206, 20, 96)}, [
+        *[("K", x if lewa else 28 - x, y, [w if lewa else w[::-1] for w in [".w.w.w.", "wewewe.", "wewewew", "pqpqpww", "pqqqpw.", "ppqpp..", ".yYy..."]]) for x, y in ((3, 26), (0, 18), (0, 10), (2, 3)) for lewa in (True, False)],  # osiem rękawic bramkarskich
+        ("K", 11, 27, ["..pvvkkkvvp..", ".ppvvykyvvpp.", "pppvvkykvvppp", "VVVVVVVVVVVVV", "VvvvvvvvvvvvV"]),
+        ("K", 7, 0, pol(["qq.........", "pqq........", "ppqq.......", "Pppqq......", "Ppppqq.....", ".Ppppqqq...", ".PPpppppqqq", "..PPppppppp", "...PPPppppp", ".....PPPPPd"])),  # kokarda jak rogi
+        ("K", 9, 12, ["....vvvvvvvvv....", "..uvvvvvvvvvvvV..", ".uvyyyyyyyyyyyvV.", ".uywmywmywmywmyV.", "uvywwywwywwywwyvV", "uvfyyyyyyyyyyyfvV", "ufkkkkkffkkkkkfvV", "ufvvvvvffvvvvvfFV", "ufkwmkwffwkmwkfFV", "uffwmmwffwmmwffFV",
+                     "ufffffffffffffpFV", ".uqqfffmfmfmfqFV.", ".uFffffmLLLmfFFV.", "..uFFfffmmfFFFV..", "....uuFFFFFVV...."]),  # małe oczy w diademie i półprzymknięte duże
+        ("K", 15, 7, [".qpp.", "qpppP", "ppppP", ".PPP."])]),
 }
 
 
@@ -1565,6 +1589,59 @@ def slot7(w, n):  # obręcz jak MYTHIC (`slot4`): ta sama miara, korona i otwór
     return t
 
 
+# ---------------------------------------------------------------- HERO: bohaterowie filmu (dziewiąta runda, 27.12.2026): szalik małego pingwina, dzianina w oczka „V”, złote paski i frędzle
+HERO = dict(a=pal((255, 150, 140), (255, 92, 92), (232, 40, 56), (166, 14, 44), (92, 6, 34)), b=ZLOTA,
+            kaf=pal((255, 244, 180), (255, 214, 70), (232, 40, 56), (224, 146, 24), (170, 96, 10)),
+            l={"w": BI, "l": (255, 128, 124), "r": (232, 40, 56), "d": (166, 14, 44), "y": (255, 214, 70), "j": (255, 240, 150), "g": (226, 146, 18)})
+
+
+def oczko(x, y):  # która z trzech barw: 0 jasna nitka, 1 zwykła, 2 cień między oczkami
+    a, b = x % 4, (y + (x // 4 % 2)) % 3
+    return (0, 2, 2, 0)[a] if b == 0 else (1, 0, 0, 1)[a] if b == 1 else (2, 1, 1, 2)[a]
+
+
+def tlo_hero(x, y):
+    r = max(abs(x) - 1, abs(y))
+    b = prog(r, (4, 7), ((255, 140, 126), (244, 78, 82), (214, 30, 52)))
+    return np.clip(np.array(b) * (1.10, 0.97, 0.80)[oczko(x + 12, y + 12)], 0, 255)
+
+
+GWIAZDKA = ["..j..", "jjyyy", ".jyy.", ".y.g."]
+KONIEC_SZALIKA = ["...lllllll.", ".llrrrrrrrl", "lrrdrrdrrdr", "lrdrrddddd.", "lrrrdd.....", "jjyyy......", "yyygg......", "lrrrd......", "rrdrr......", "r.r.d......"]
+
+
+def kafel_hero():
+    w = kafel(HERO["kaf"], 25, 23)
+    w[3:20, 23, :3], w[21, 3:22, :3] = (232, 156, 26), (178, 100, 10)
+    for y, x in zip(*np.where(korpus(w))):
+        if 1 < x < 23 and 1 < y < 21:
+            w[y, x, :3] = tlo_hero(x - 12, y - 11)
+            if y in (15, 18):  # dwa złote paski jak na końcach szalika
+                w[y, x, :3] = ((255, 236, 140), (255, 214, 70), (226, 146, 18))[oczko(x, 0)]
+    r = rys(GWIAZDKA, HERO["l"])
+    for x in (3, 17):
+        for a, b, k in ((1, 1, True), (0, 0, False)):
+            d = w[3 + a:3 + a + 4, x + b:x + b + 5]
+            m = r[..., 3] > 0
+            d[m, :3] = (120, 8, 34) if k else r[m, :3]
+    return w
+
+
+def rama_hero(szer, wys):
+    d, sr, li = HERO, szer // 2, HERO["l"]
+    w = tablica_m(szer, wys, dict(d["a"], J=d["a"]["M"]), dict(d["b"], J=d["b"]["M"]))
+    bok, srodek = 15, 5
+    ile = (szer - 16) // 11 + 1  # te same wypustki co w `wypustki`; pod szalikiem i gwiazdką znikają całe
+    for i in range(ile):
+        x = 6 + (szer - 12 - (ile - 1) * 11 - 4) // 2 + i * 11
+        if x < bok or x + 4 > szer - bok or x < sr + srodek and x + 4 > sr - srodek:
+            w[:2, x - 1:x + 5], w[2, x - 1:x + 5] = 0, (*N, 255)
+    r = rys(KONIEC_SZALIKA, li)
+    poloz(poloz(w, r, 1, 1), r[:, ::-1], szer - 1 - r.shape[1], 1)
+    poloz(w, rys(GWIAZDKA, li), sr - 3, 1)  # z obrysem kończy się na 6. wierszu: niżej jest już napis
+    return w
+
+
 PILKA = ["....wkkkw....", "..wwwkkkwww..", ".wwwwwkwwwww.", ".wwwwwwwwwww.", "kkwwwkkkwwwkk", "kkwwkkkkkwwkk", "kwwwkkkkkwwwk", "wwwwwkkkwwwww", "wwwwwwwwwwwww", ".swkkwwwkkws.", ".sskkkwkkkss.", "..sskkwkkss..", "....sssss...."]
 
 
@@ -1668,7 +1745,7 @@ def ikony(obrecze):
     for n in ZWIERZ:
         o[n] = zwierzak(n)
         o[n + "_g"] = szary(o[n])
-    for n in KROL + TAJNE:
+    for n in KROL + TAJNE + BOHATEROWIE:
         o[n] = rysowany(n) if n in RYSOWANE else z_modelu(n)
     for i, nr in enumerate(BUTY):
         n = "but%02d" % (i + 1)
@@ -1764,6 +1841,7 @@ def czesci():
             o["tabl%s_%dx%d" % (q, s, h)] = tablica_m(s, h, p)
         for n in SIODMA:
             o["tabl%s_%dx%d" % (n, s, h)] = rama7(n, s, h)
+        o["tablHero_%dx%d" % (s, h)] = rama_hero(s, h)
     o["licznik_44x12"] = pasek(ra, 44, 12)
     szary = dict(W=(150, 144, 178), J=(116, 108, 146), M=(86, 78, 116), C=(62, 54, 90), D=(48, 40, 74))
     for s, h in ((80, 73), (134, 23), (68, 14), (80, 80), (80, 115), (134, 15)):
@@ -1772,6 +1850,7 @@ def czesci():
     jasny = dict(W=(255, 255, 255), J=(240, 240, 240), M=(216, 216, 216), C=(156, 156, 156), D=(138, 138, 138))
     o["kafel"], o["kafelM"], o["kafelD"], o["kafelS"] = kafel(jasny, 25, 23), kafel_m(), kafel_d(), kafel_s()
     o.update({"kafel" + n: kafel7(n) for n in SIODMA})
+    o["kafelHero"] = kafel_hero()
     ring = np.zeros((27, 29, 4), np.uint8)  # zaznaczenie: jasna ramka wystająca spod kafelka 25 × 23
     ring[1:-1], ring[:, 1:-1] = N + (255,), N + (255,)
     ring[2:-2, 1:-1], ring[1:-1, 2:-2] = (255, 214, 52, 255), (255, 214, 52, 255)  # złota; kremowa jest ramka pada
@@ -1832,8 +1911,8 @@ def drobny(n):  # znaki nazw i szare zwierzaki piątej i szóstej rundy: piksel 
 
 
 def runda(n):
-    """6: Butterfly Effect (ikona z Blendera i dwa znaki); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
-    if n.split("_")[0] in Z_BLENDERA or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_7:
+    """6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    if n.split("_")[0] in Z_BLENDERA or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_7 or n in BOHATEROWIE or re.match(r"(kafel|tabl)Hero(_|$)", n):
         return 6
     if n in ZAGRODA or n in RYSOWANE or re.match(r"(kafel|tabl|Slot)(%s)(_|$)" % "|".join(SIODMA), n):
         return 5
@@ -2052,7 +2131,7 @@ def plansza(rzeczy, folder):
     strona([n for n in nazwy[:od] if not n.startswith("guz")], "czesci.jpg", 4)
     strona([n for n in nazwy[:od] if n.startswith("guz")], "guziki.jpg", 3)
     strona([n for n in nazwy[od:] if n in IKONY or n.split("_")[0] in IKONY or n[:3] in ("kop", "str", "big", "hug", "col", "ind") or n in KORONY], "ikony.jpg", 5)
-    strona([n for n in nazwy[od:] if n in ZWIERZ or n[:-2] in ZWIERZ or n in KROL + TAJNE or n[:3] == "but" or n[:6] == "bramka" and n[6:7].isdigit()], "rzeczy.jpg", 5)
+    strona([n for n in nazwy[od:] if n in ZWIERZ or n[:-2] in ZWIERZ or n in KROL + TAJNE + BOHATEROWIE or n[:3] == "but" or n[:6] == "bramka" and n[6:7].isdigit()], "rzeczy.jpg", 5)
     strona([n for n in nazwy[od:] if n[:5] == "Skill"], "skille.jpg", 5)
 
 

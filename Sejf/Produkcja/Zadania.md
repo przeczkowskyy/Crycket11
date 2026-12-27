@@ -4,6 +4,35 @@ tags: [produkcja]
 ---
 # Zadania
 
+## Teraz: film anime, odcinek 4 ([[Polecenie Pawła – film anime, odcinek 4 27.12.2026]])
+Pierwszy mecz turnieju: nasza ósemka gra z mistrzem, który podaje tylko sobie.
+- [x] Fabuła, dialogi i scenariusz co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
+- [ ] Głosy, boisko, szatnia, nowe postacie (kaczor-komentator, kot-sędzia)
+- [ ] Sceny, napisy, muzyka, film pionowy i okładka
+- [ ] Obejrzenie przez Pawła
+
+## Teraz: ikona i miniatura gry ([[Polecenie Pawła – ikona i miniatura gry 27.12.2026]])
+Tylko Blender i kod, bez Higgsfielda. Pliki: `robocze/promocja/`, jak to powstaje: `swiat/promocja/README.md`.
+- [x] Ikona w dwóch kolorach tła (A niebieska, B fioletowa) ✅ 2026-12-27
+- [x] Miniatura z całą grą i druga ze strzałem Supernova Lion ✅ 2026-12-27
+- [ ] Wybór ikony przez Pawła
+- [ ] Wgranie w Creator Dashboard (Paweł; publikacja gry osobno)
+
+## Teraz: film anime, odcinek 3 ([[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]])
+Mniej scen, dłuższe ujęcia, prawdziwe rozmowy i jedna fabuła od początku do końca.
+- [x] Fabuła, dialogi i scenariusz co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
+- [x] Głosy: najpierw nagrane rozmowy, obraz układany pod mowę ✅ 2026-12-27
+- [x] Nowe postacie: urzędnik kapibara i Dziewiątka (lis o dziewięciu ogonach); brama turnieju z wagą ✅ 2026-12-27
+- [ ] Sceny, napisy, muzyka, film pionowy i okładka
+- [ ] Obejrzenie przez Pawła
+
+## Teraz: bohaterowie filmu w grze ([[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]])
+Tylko Blender i kod, bez Higgsfielda.
+- [x] Pingwin w szaliku i Lady Eight: modele, ikony, index ✅ 2026-12-27
+- [x] Jak się ich zdobywa i ile zarabiają, sprawdzone w symulacji ✅ 2026-12-27
+- [x] Własne sceny zdobywania i popisy w zagrodzie, dźwięk ✅ 2026-12-27
+- [ ] Wgranie arkusza ikon i dźwięku na konto (czeka na zalogowanie Pawła w Roblox Studio), wgranie do gry i próba w Studio
+
 ## Teraz: film anime, odcinek 2 ([[Polecenie Pawła – film anime, odcinek 2 27.12.2026]])
 - [x] Fabuła i scenariusz co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
 - [x] Nowe postacie: Lady Eight, tata z koroną, złoty motylek, motyl olbrzym ✅ 2026-12-27

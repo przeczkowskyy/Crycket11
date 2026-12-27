@@ -1,4 +1,4 @@
--- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Poziom (pasek poziomu), Proba (koło w treningu), Okna (sklepy i plecak), Pety (zwierzaki w plecaku), Index (spis zwierzaków), Kafle (kafelki we wszystkich trzech), Pokaz (szczęście w locie, kapsuła), Ksiega (notatnik), Admin (panel właściciela), Robux (sklep za Robux), Baza (klocki).
+-- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Poziom (pasek poziomu), Proba (koło w treningu), Okna (sklepy i plecak), Pety (zwierzaki w plecaku), Index (spis zwierzaków), Kafle (kafelki we wszystkich trzech), Pokaz (szczęście w locie, kapsuła), Bohater (ile goli do następnego bohatera), Ksiega (notatnik), Admin (panel właściciela), Robux (sklep za Robux), Baza (klocki).
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
@@ -14,6 +14,7 @@ local Proba = require(script:WaitForChild("Proba"))
 local Robux = require(script:WaitForChild("Robux"))
 local Tapy = require(script:WaitForChild("Tapy"))
 local Komplet = require(script:WaitForChild("Komplet"))
+local Bohater = require(script:WaitForChild("Bohater"))
 local US, U2, V2 = UDim2.fromScale, UDim2.new, Vector2.new
 local min = math.min
 local K = Enum.KeyCode
@@ -30,7 +31,7 @@ local przejscie = warstwa("Przejscie", Enum.ScreenInsets.None, 50)
 przejscie.Parent = Players.LocalPlayer:WaitForChild("PlayerGui") -- od razu, bo zasłania też wczytywanie
 
 local hud, pokaz, ksiega = Hud.nowy(gui, swiat), Pokaz.nowy(gui, swiat), Ksiega.nowy(gui)
-local okna, index, admin, robux, komplet -- admin: tylko gdy serwer pozwala; robux: sklep za Robux
+local okna, index, admin, robux, komplet, bohater -- admin: tylko gdy serwer pozwala; robux: sklep za Robux
 I.hud, I.pokaz, I.ksiega = hud, pokaz, ksiega
 hud.cel.Parent = nad
 I.proba = Proba.nowa(gui, swiat, hud) -- koło w treningu
@@ -170,6 +171,8 @@ function I.start(f)
 	okna = Okna.nowe(gui, { akcja = f.akcja, trzymaj = f.trzymaj, dzwiek = f.dzwiek or function() end, otwarto = ustaw, zamknieto = ustaw })
 	komplet = Komplet.nowy(gui, hud, function(i, ile) if f.dzwiek then f.dzwiek("komplet", i, ile) end end)
 	I.komplet = komplet
+	bohater = Bohater.nowy(gui, hud)
+	I.bohater = bohater
 	index = Index.nowy(gui, { zmiana = ustaw, nowosci = function(ile) hud:nowosci(ile) end, komplet = function(kraina, razem) komplet:dodaj(kraina, razem) end })
 	hud.naSlot = f.slot
 	if f.admin then
@@ -197,11 +200,13 @@ function I.stan(st, klucze)
 	if klucze.zagroda or klucze.plecak or klucze.miejsca then hud:lepsze(Pety.lepsze(st)) end
 	okna:stan(st, klucze)
 	index:stan(st, klucze)
+	bohater:stan(st)
 	if admin then admin:stan(st) end
 	robux:stan(st, klucze)
 end
 function I.klatka(t, dt, strzela) -- strzela: kotek już odskakuje do strzału, za chwilę zacznie się scena
 	hud:klatka(t, dt)
+	bohater:klatka(dt, ekran == "boisko" and not strzela and not I.wOknie())
 	komplet:klatka(dt, (ekran == "lobby" or ekran == "boisko") and not I.wOknie(), not strzela and not hud.krzykT.Visible and not hud.zajete()) -- po scenie kapsuły i po napisie o nowym zwierzaku
 	pokaz:klatka(t)
 	ksiega:klatka(t)

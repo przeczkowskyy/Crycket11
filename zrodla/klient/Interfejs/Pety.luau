@@ -23,6 +23,7 @@ local BRZEG, NAGLOWEK = 8, 54 -- trawa dookoła miejsc; wysokość napisu nad pl
 local KX, KY, SR = Kafle.X, Kafle.Y, Kafle.PANEL / 2
 local LOT = 0.22 -- tyle sekund leci kafelek
 local POMARANCZ, TRAWA, TRAWA2 = RGB(255, 168, 84), RGB(86, 158, 62), RGB(124, 196, 84)
+local BOHATER = "Heroes stay with you forever" -- te same słowa mówi serwer (Akcje.luau), gdyby ktoś poprosił o sprzedaż mimo wszystko
 
 ---------------------------------------------------------------- budowa
 local function przycisk2(rodzic, nazwa, barwa, x, a, b, f) -- dwa krótkie słowa, jedno pod drugim
@@ -317,6 +318,7 @@ end
 ---------------------------------------------------------------- stuknięcia i przyciski
 function P:_klik(w)
 	if self.sprzedaje then
+		if not Wzory.naSprzedaz(w.p.id) then return self.o:powiedz(BOHATER, B.ZLOTO) end
 		if w.z then return self.o:powiedz("Take it out of the pen first", B.ZLOTO) end
 		self.doSp[w.id] = if self.doSp[w.id] then nil else true
 		self:_znaki()
@@ -412,7 +414,7 @@ function P:_slabe() -- zaznacza wszystkich słabszych od najsłabszego w zagrodz
 	local prog = if #self.wZagr >= self.o.st.miejsca then self.wZagr[#self.wZagr].p.dochod else math.huge
 	local n = 0
 	for _, w in self.wPlec do
-		if w.p.dochod <= prog and not cenny(w) then
+		if w.p.dochod <= prog and not cenny(w) and Wzory.naSprzedaz(w.p.id) then
 			self.doSp[w.id] = true
 			n += 1
 		end
@@ -470,7 +472,7 @@ function P:_opis(podskok)
 	local d, x = Kafle.dodatek(p), Katalog.wg.PETY[p.id]
 	Kafle.glowa(info, x.nazwa:upper(), nil, if d ~= "" and not x.kula and not x.tajny then d else nil, if p.wariant == "zwykly" then B.ZLOTO else Kafle.WAR[p.wariant]:Lerp(B.BIEL, 0.25)) -- kupione i sekretne mają jedną postać, więc nie ma czego dopisywać
 	Kafle.kafel(info, w, 62, 112)
-	Kafle.wiersze(info, 214, 80, 32, 194, { { nil, Katalog.RZADKOSCI[w.rz] }, { nil, naSekunde(p.dochod), B.ZIELEN }, { nil, if x.kula then "ROYAL ORB" else Wzory.napisPeta(p.id, p.wariant, p.rozmiar):upper() .. (if x.tajny then " CHANCE" else ""), B.ZLOTO } }) -- kupiony zamiast „1 in N” ma, skąd jest
+	Kafle.wiersze(info, 214, 80, 32, 194, { { nil, Katalog.RZADKOSCI[w.rz] }, { nil, naSekunde(p.dochod), B.ZIELEN }, { nil, if x.kula then "ROYAL ORB" else Wzory.napisPeta(p.id, p.wariant, p.rozmiar):upper() .. (if x.tajny then " CHANCE" else ""), B.ZLOTO } }) -- kupiony zamiast „1 in N” ma, skąd jest, a bohater swoje gole
 	-- przycisk mówi, co się stanie, i o ile zmieni się dochód zagrody
 	local ustapi = if not w.z and #self.wZagr >= st.miejsca then self.wZagr[#self.wZagr] else nil
 	local zmiana = Wzory.razyMonety(st) * (if w.z then -p.dochod else p.dochod - (if ustapi then ustapi.p.dochod else 0))
@@ -483,6 +485,15 @@ function P:_opis(podskok)
 	if zmiana >= 0 then B.pisz(rT, r) end
 	B.palec(g, 0, 70)
 	B.klik(g, function() if os.clock() - self.ruchT > 0.4 then self:_ruch(w) end end) -- drugie szybkie stuknięcie w przycisk nie cofa pierwszego
+	if not Wzory.naSprzedaz(p.id) then -- bohater: zamiast SELL jego moc i słowo, że zostaje
+		local moc = Wzory.napisMocy(p.id):upper()
+		local a, m = moc:match("^(.+) (BEST PET)$")
+		local wiersze = if B.szer(moc, 3) <= Kafle.PANEL - 28 then { moc } else { a, m }
+		local y = if #wiersze == 1 then 244 else 238
+		for i, t in wiersze do B.rowny(info, { Name = "Moc" .. i, Text = t, Px = 3, Position = UO(SR, y + 19 * (i - 1)), ZIndex = 2, TextColor3 = B.ZIELEN }) end
+		B.rowny(info, { Name = "Zostaje", Text = "STAYS FOREVER", Px = 3, Position = UO(SR, y + 4 + 19 * #wiersze), ZIndex = 2, TextColor3 = B.LILA })
+		return
+	end
 	local b = self.o:_guzik({ Name = "Sprzedaj", Tekst = "SELL", Barwa = "O" }, SR, 256, nil, Wzory.cenaSprzedazy(p))
 	B.palec(b, 0, 70).Position = U2(0.5, 0, 0.5, 7) -- niżej, żeby nie wchodziło na pole TO PEN
 	B.klik(b, function() self:_sprzedaj(w) end)

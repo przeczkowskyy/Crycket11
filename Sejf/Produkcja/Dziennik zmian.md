@@ -6,6 +6,23 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-27 · Claude Code u Pawła (bohaterowie filmu w grze)
+Z polecenia [[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]].
+- **Two the Penguin i Lady Eight są zwierzakami w grze:** pewna nagroda za gole, nie losowanie. Two przychodzi przy 2. golu (zarobek ×1 najlepszego zwierzaka), Lady Eight przy 88. (×3). Rzadkość HERO, po jednym na gracza, nie na sprzedaż ([[Zwierzaki]]). Liczby to `propozycja` agenta; Paweł dostał pytanie, czy zostaje pewna nagroda, czy losowanie.
+- **Zrobione:** modele, ikony, rząd THE TEAM w PET INDEX, licznik „NEXT HERO” po golu, własne sceny zdobywania i popisy w zagrodzie, dźwięki, podgląd w panelu admina ([[Ekrany]]).
+- **Wpływ na grę:** pierwsze krainy szybciej o 5–13%, od Volcano Forge o ok. 20% ([[Ekonomia i balans]]).
+- **Bez Higgsfielda:** Blender, kod i głosy z naszego filmu. Koszt: 0 kredytów.
+- **Sprawdzone:** pełne testy, 57 części bez błędu. **Nie sprawdzone w Studio.**
+- **Uwaga, zanim ktoś wgra źródła do Studio:** nowy arkusz ikon `C11UIMix16.png` i dźwięk `crycket11_pojedynki4.ogg` nie są jeszcze na koncie, bo Studio odpowiada „401 User is not authenticated”. W `Grafiki.luau` stoi na razie nazwa zamiast numeru, więc bez wgrania arkusza w oknach gry zabraknie ikon. Czeka na ponowne zalogowanie Pawła w Roblox Studio.
+
+## 2026-12-27 · Claude Code u Pawła (ikona i miniatura gry)
+Z polecenia [[Polecenie Pawła – ikona i miniatura gry 27.12.2026]].
+- **Ikona** w dwóch kolorach tła: A niebieska (polecana), B fioletowa. Pliki `robocze/promocja/ikona_*_1024.png` i `_512.png`.
+- **Miniatura „cała gra”** (`robocze/promocja/miniatura_gra.png`, 1920 × 1080, 1,9 MB): kotek w złotych butach ze sklepu z pingwinem na głowie, Supernova Lion z piłką, bramkarz, w tle wszystkie 11 krain, karty strzałów z notatnikiem, otwarta kapsuła, sekretne zwierzaki, monety i „1 IN 30M”.
+- **Druga miniatura** (`miniatura_lew.png`): sam strzał. Warto wgrać obie, bo od dwóch miniatur Roblox sam pokazuje każdemu graczowi tę, która lepiej działa.
+- **Bez Higgsfielda:** modele z gry, Blender i kod ([swiat/promocja/README.md](../../swiat/promocja/README.md)). Koszt: 0 kredytów.
+- **Nie zrobione:** wybór ikony i wgranie w Creator Dashboard należą do Pawła.
+
 ## 2026-12-27 · Claude Code u Pawła (film anime, odcinek 2: One tiny flap)
 Z polecenia [[Polecenie Pawła – film anime, odcinek 2 27.12.2026]].
 - **Film:** 40 s, pion 1080 × 1920, japońskie głosy, angielskie napisy, w `robocze/film_anime2/` (poza gitem). `film_anime2_tiktok.mp4` jest do wrzucenia, `film_anime2_telefon.mp4` do oglądania w VS Code, `film_anime2_wyslij.mp4` do wysłania na telefon, `okladka.jpg` to okładka. Scenariusz co do klatki: `swiat/film_anime/odc2/SCENARIUSZ.md`, skrót w [[Film anime na TikToka]].

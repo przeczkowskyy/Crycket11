@@ -308,6 +308,179 @@ do
 	end end end
 end
 
+---------------------------------------------------------------- BOHATEROWIE filmu: pewni po tylu golach, jeden egzemplarz, nigdy na sprzedaż
+do
+	local DWOJKA, DAMA = K.wg.PETY.dwojka, K.wg.PETY.dama
+	local SPRZEDAZ = "Heroes stay with you forever"
+	local h = K.RZADKOSCI.hero
+	spr(h.id == "hero" and h.nazwa == "HERO" and h.nr == #K.DRABINA + 1 and h.moc == 8 and h.kolor and h.kolor2 and table.find(K.DRABINA, "hero") == nil, "rzadkość HERO stoi obok drabiny")
+	spr(K.BOHATEROWIE[1] == DWOJKA and K.BOHATEROWIE[2] == DAMA and DWOJKA.gole == 2 and DAMA.gole == 88, "Two przy drugim golu, Lady Eight przy 88.")
+	local ids, poprz = {}, 1 -- pierwszy gol to zawsze zwykły zwierzak: bohater liczy się od rekordu
+	for _, l in { K.PETY, K.SEKRETNE, require(RS.Crycket.Oferta).PETY } do for _, p in l do ids[p.id] = true end end
+	for _, p in K.BOHATEROWIE do
+		spr(p.bohater and p.rzadkosc == "hero" and p.gole > poprz and p.gole % 1 == 0 and p.razy >= 1 and K.wg.ROZMIARY[p.rozmiar] and K.wg.PETY[p.id] == p and not ids[p.id], "wpis bohatera", p.id)
+		spr(p.strefa == nil and p.procent == nil and p.szansa == nil and p.dochod == nil and p.tajny == nil and p.kula == nil and p.klasa == nil, "bohater nie ma krainy ani szansy", p.id)
+		poprz, ids[p.id] = p.gole, true
+		rowne(W.klasa(p.id), 8, "klasa bohatera") rowne(W.klasa(p.id, "zwykly", p.rozmiar), 8, "klasa bohatera z wielkością") rowne(W.rzadkoscPeta(p.id, "zwykly", p.rozmiar), "hero", "rzadkość bohatera")
+		rowne(W.napisPeta(p.id, "zwykly", p.rozmiar), p.gole .. " goals!", "zamiast szansy gole") rowne(W.napisSzansy(W.szansa(p.id, "zwykly", p.rozmiar)), "1 in ?", "przed odsłonięciem pytajnik")
+		rowne(W.kraina({ id = p.id, strefa = "ocean" }), "ocean", "kapsuła z krainy gola")
+		for _, n in { 1, 2, 8, 350, 1e6, 9e19 } do rowne(W.dochod(p.id, "zwykly", p.rozmiar, n), n * p.razy, "zarobek bohatera " .. p.id .. " od rekordu " .. n) end
+		rowne(W.dochod(p.id), 1, "zarobek bez rekordu")
+		rowne(W.napisMocy(p.id), if p.razy == 1 then "Doubles your best pet" else "x" .. p.razy .. " best pet", "moc bohatera słowami")
+		spr(not W.naSprzedaz(p.id) and W.cenaSprzedazy({ id = p.id, wariant = "zwykly", rozmiar = p.rozmiar, dochod = 1e6 }) == 0, "bohater nie ma ceny", p.id)
+	end
+	for _, l in { K.PETY, K.SEKRETNE, require(RS.Crycket.Oferta).PETY } do for _, p in l do spr(W.naSprzedaz(p.id) and (W.napisMocy(p.id) ~= nil) == (p.razy ~= nil), "reszta jest na sprzedaż, a moc od rekordu ma tylko ten, kto ma `razy`", p.id) end end
+	-- z losowania nie wypadnie nigdy
+	local los = losowe(88)
+	for i = 1, 60000 do if K.wg.PETY[W.losujZwierzaka(K.STREFY[i % #K.STREFY + 1].id, 1 + i % 5000, los, 5).id].bohater then spr(false, "bohater wypadł z losowania") end end
+	for _, s in K.STREFY do for _, x in W.szanseStrefy(s.id, 777) do spr(not K.wg.PETY[x.id].bohater, "bohatera nie ma w oknie szans") end end
+
+	local czas = 0
+	local function gracz(gole) -- silny gracz na łące, który strzelił już tyle goli
+		local g = Stan.nowy(losowe(11))
+		g.proby = true
+		Stan.ustaw(g, "sila", 1e9)
+		Stan.ustaw(g, "gole", gole or 0)
+		czas += 100
+		Akcje.wykonaj(g, czas, "strefa", "trawa")
+		return g
+	end
+	local function gol(g)
+		czas += 100
+		local ok, w = Akcje.wykonaj(g, czas, "strzal", 1)
+		spr(ok and w.gol and w.pet ~= nil, "gol do kapsuły", w)
+		return w.pet, w
+	end
+	local function akcja(g, ...) czas += 100 return Akcje.wykonaj(g, czas, ...) end
+	local function ilu(g, id)
+		local n = 0
+		for _, l in { g.stan.zagroda, g.stan.plecak } do for _, p in l do if p.id == id then n += 1 end end end
+		return n
+	end
+	local function jeden(g, id) -- wpis bohatera i gdzie stoi
+		for _, l in { "zagroda", "plecak" } do for i, p in g.stan[l] do if p.id == id then return p, l, i end end end
+		return nil
+	end
+
+	-- dwieście prawdziwych goli: drugi daje Two, 88. Lady Eight, żaden inny bohatera
+	do
+		local g = gracz()
+		local x, brak = W.nastepnyBohater(g.stan)
+		spr(x == DWOJKA and brak == 2, "na początku czeka Two", brak)
+		for i = 1, 200 do
+			local naj = g.stan.najlepszy
+			local p = gol(g)
+			local b = if i == DWOJKA.gole then DWOJKA elseif i == DAMA.gole then DAMA else nil
+			if b then
+				spr(p.id == b.id and p.wariant == "zwykly" and p.rozmiar == b.rozmiar and p.nowy and p.strefa == "trawa" and p.szansa == 1 and p.dochod == b.razy * naj and g.stan.najlepszy == naj, "gol " .. i .. " daje bohatera", p.id, p.dochod, naj)
+			else
+				spr(K.wg.PETY[p.id].strefa == "trawa", "gol " .. i .. " daje zwierzaka z krainy", p.id)
+			end
+			x, brak = W.nastepnyBohater(g.stan)
+			if i < 2 then spr(x == DWOJKA and brak == 2 - i, "postęp do Two") elseif i < 88 then spr(x == DAMA and brak == 88 - i, "postęp do Lady Eight", brak) else spr(x == nil, "wszyscy są") end
+			if i == 2 then spr(p.gdzie == "zagroda" and jeden(g, "dwojka").dochod == naj and g.stan.dochod >= 2 * naj, "Two od razu staje w zagrodzie i podwaja najlepszego", g.stan.dochod, naj) end
+		end
+		rowne(ilu(g, "dwojka"), 1, "jeden Two") rowne(ilu(g, "dama"), 1, "jedna Lady Eight") rowne(g.stan.gole, 200, "gole policzone")
+		spr(g.stan.odkryte.dwojka and g.stan.odkryte.dama, "bohaterowie odkryci w spisie") rowne(W.premia({ odkryte = { dwojka = true, dama = true } }), 0, "bohaterowie nie dają premii za komplet")
+		-- idą za rekordem, także z plecaka, i po wczytaniu zapisu
+		Stan.dodajZwierzaka(g, "lis", "ruby", "huge")
+		for _, p in K.BOHATEROWIE do rowne(jeden(g, p.id).dochod, p.razy * g.stan.najlepszy, "zarobek rośnie z rekordem: " .. p.id) end
+		local dane = Stan.doZapisu(g)
+		local q = Stan.wczytaj(dane, losowe(3))
+		for _, p in K.BOHATEROWIE do spr(ilu(q, p.id) == 1 and jeden(q, p.id).dochod == p.razy * g.stan.najlepszy and jeden(q, p.id).rozmiar == p.rozmiar, "bohater po wczytaniu", p.id) end
+		spr(W.nastepnyBohater(q.stan) == nil and q.stan.dochod == g.stan.dochod, "po wczytaniu nikt nie czeka")
+	end
+	-- gol wystukany w siłowaniu liczy się tak samo
+	do
+		local g = gracz(1)
+		Stan.dodajZwierzaka(g, "lis", "zwykly", "normal")
+		Stan.ustaw(g, "sila", K.wg.STREFY.trawa.sila * 0.9)
+		local ok, w = akcja(g, "strzal", 1)
+		spr(ok and not w.gol and w.tap and W.nastepnyBohater(g.stan) == DWOJKA, "strzał do wystukania", w)
+		czas += 2
+		local ok2, w2 = Akcje.wykonaj(g, czas, "tap", w.tap.potrzeba)
+		spr(ok2 and w2.gol and w2.pet.id == "dwojka" and w2.pet.dochod == W.dochod("lis"), "Two także z wystukanego gola", w2)
+	end
+	-- stary gracz: zaległych dostaje po jednym na gol, a potem znów losuje
+	do
+		local g = Stan.wczytaj({ monety = 5, sila = 1e9, gole = 402, miejsca = 5, zagroda = { { "smoczek", "gold", "big" }, { "lis", "zwykly", "normal" }, { "lis", "zwykly", "normal" }, { "lis", "zwykly", "normal" }, { "kaczka", "zwykly", "normal" } }, odkryte = { "smoczek", "lis", "kaczka" } }, losowe(4))
+		g.proby = true
+		local x, brak = W.nastepnyBohater(g.stan)
+		spr(x == DWOJKA and brak == 0, "stary gracz: Two przy najbliższym golu") rowne(ilu(g, "dwojka"), 0, "samo wczytanie nic nie daje")
+		akcja(g, "strefa", "trawa")
+		local a, b, c = gol(g), gol(g), gol(g)
+		spr(a.id == "dwojka" and b.id == "dama" and K.wg.PETY[c.id].strefa == "trawa", "zaległości po jednym na gol", a.id, b.id, c.id)
+		spr(a.gdzie == "plecak" and b.gdzie == "plecak" and a.dochod == W.dochod("smoczek", "gold", "big") and b.dochod == DAMA.razy * a.dochod, "pełna zagroda: bohater czeka w plecaku", a.gdzie, b.gdzie)
+		akcja(g, "zagroda", "najlepsze")
+		spr(g.stan.zagroda[1].id == "dama" and g.stan.zagroda[2].id == "smoczek" and g.stan.zagroda[3].id == "dwojka", "BEST stawia bohaterów w zagrodzie")
+	end
+	-- nie do sprzedania: pojedynczo, hurtem ani sam z siebie przy pełnym plecaku
+	do
+		local g = gracz(500)
+		Stan.dodajZwierzaka(g, "krolik", "zwykly", "normal")
+		Stan.ustaw(g, "najlepszy", 0) -- najsłabsi, jacy mogą być
+		for _, p in K.BOHATEROWIE do Stan.dodajZwierzaka(g, p.id) end
+		Stan.ustaw(g, "monety", 1000)
+		local s = g.stan
+		local function odmowa(...)
+			local ok, x = akcja(g, ...)
+			spr(ok == false and x == SPRZEDAZ and s.monety == 1000 and ilu(g, "dwojka") == 1 and ilu(g, "dama") == 1, "bohatera nie da się sprzedać", x, ...)
+		end
+		odmowa("zagroda", "sprzedaj", jeden(g, "dwojka").uid)
+		spr(akcja(g, "zagroda", "zdejmij", jeden(g, "dwojka").uid) and akcja(g, "zagroda", "zdejmij", jeden(g, "dama").uid) and #s.plecak == 2, "bohaterowie w plecaku")
+		odmowa("zagroda", "sprzedaj", jeden(g, "dama").uid)
+		odmowa("zagroda", "wiele", { jeden(g, "dwojka").uid })
+		odmowa("zagroda", "wiele", { jeden(g, "dwojka").uid, jeden(g, "dama").uid, 99999 })
+		local ok, x = akcja(g, "zagroda", "wiele", { 99999 })
+		spr(ok == false and x == "Not owned", "cudzy numer ma własną odmowę", x)
+		while #s.zagroda < s.miejsca do Stan.dodajZwierzaka(g, "lis", "zwykly", "normal") end
+		for _ = 1, 3 do Stan.dodajZwierzaka(g, "kaczka", "zwykly", "normal") end
+		local wszystkie = {}
+		for _, p in s.plecak do table.insert(wszystkie, p.uid) end
+		local cena = 3 * W.dochod("kaczka") * K.SPRZEDAZ
+		ok, x = akcja(g, "zagroda", "wiele", wszystkie)
+		spr(ok and x.ile == 3 and x.monety == cena and s.monety == 1000 + cena and #s.plecak == 2 and ilu(g, "dwojka") == 1 and ilu(g, "dama") == 1, "hurt omija bohaterów", x)
+		Stan.ustaw(g, "najlepszy", 0)
+		Stan.przelicz(g)
+		for _ = 1, K.PLECAK + 40 do Stan.dodajZwierzaka(g, "sfinks", "gold", "big") end
+		spr(#s.plecak == K.PLECAK and ilu(g, "dwojka") == 1 and ilu(g, "dama") == 1, "pełny plecak nie sprzedaje bohatera", #s.plecak)
+	end
+	-- bohater przychodzi do pełnej zagrody i pełnego plecaka: zostaje, sprzedaje się najsłabszy; same chronione zwierzaki też go nie wypchną
+	for _, czym in { { "sfinks", "zwykly", "normal" }, { "sfinks", "ruby", "infinite" } } do
+		local g = gracz(1)
+		for _ = 1, K.MIEJSCA + K.PLECAK do Stan.dodajZwierzaka(g, czym[1], czym[2], czym[3]) end
+		local p, w = gol(g)
+		spr(p.id == "dwojka" and p.gdzie == "plecak" and ilu(g, "dwojka") == 1, "bohater wchodzi do pełnego plecaka", p.id, p.gdzie)
+		if czym[2] == "zwykly" then spr(w.sprzedany and w.sprzedany.pet.id == "sfinks" and #g.stan.plecak == K.PLECAK, "robi mu miejsce najsłabszy", #g.stan.plecak) else spr(w.sprzedany == nil and #g.stan.plecak == K.PLECAK + 1, "obok samych chronionych stoi ponad limit", #g.stan.plecak) end
+	end
+	-- panel admina: drugi egzemplarz nie powstanie, a scena z kapsułą da się obejrzeć jeszcze raz; wymuszony zwierzak ma pierwszeństwo, bohater czeka na następny gol
+	do
+		local g = gracz()
+		akcja(g, "proba", { pet = { "dwojka", "ruby", "infinite" }, ile = 7 }) akcja(g, "proba", { pet = { id = "dama" } })
+		spr(ilu(g, "dwojka") == 1 and ilu(g, "dama") == 1 and jeden(g, "dwojka").wariant == "zwykly" and jeden(g, "dwojka").rozmiar == DWOJKA.rozmiar, "panel dodaje bohatera raz, w jego postaci")
+		local uid = jeden(g, "dwojka").uid
+		akcja(g, "proba", { wymusPet = { "dwojka" } })
+		local p = gol(g)
+		spr(p.id == "dwojka" and p.uid == uid and not p.nowy and ilu(g, "dwojka") == 1 and #g.stan.zagroda == 2, "wymuszony bohater drugi raz to ten sam", p.uid, uid)
+		local q = gracz()
+		akcja(q, "proba", { gole = 87 }) rowne(q.stan.gole, 87, "panel ustawia gole")
+		akcja(q, "proba", { wymusPet = { "lis", "gold", "normal" } })
+		local a, b, c, d = gol(q), gol(q), gol(q), gol(q)
+		spr(a.id == "lis" and b.id == "dwojka" and c.id == "dama" and K.wg.PETY[d.id].strefa == "trawa", "wymuszony ma pierwszeństwo, bohater przychodzi golem później", a.id, b.id, c.id, d.id)
+		akcja(q, "proba", { reset = true, sila = 1e9 })
+		rowne(ilu(q, "dwojka") + q.stan.gole, 0, "po wyzerowaniu gry od nowa") gol(q) rowne(gol(q).id, "dwojka", "i znów przy drugim golu")
+	end
+	-- zepsuty zapis: powtórzony bohater zostaje jeden i we własnej postaci; bohater, który zginął, wraca przy następnym golu
+	do
+		local g = Stan.wczytaj({ gole = 90, sila = 1e9, zagroda = { { "dwojka", "ruby", "infinite" }, { "krolik", "zwykly", "normal" } }, plecak = { { "dwojka", "zwykly", "small" }, { "kaczka", "zwykly", "normal" } }, odkryte = { "dwojka", "dama" } }, losowe(8))
+		local p, gdzie = jeden(g, "dwojka")
+		spr(ilu(g, "dwojka") == 1 and gdzie == "zagroda" and p.wariant == "zwykly" and p.rozmiar == DWOJKA.rozmiar and p.dochod == W.dochod("kaczka") and #g.stan.plecak == 1, "powtórzony bohater w zapisie")
+		akcja(g, "strefa", "trawa")
+		local d = gol(g)
+		spr(d.id == "dama" and not d.nowy and ilu(g, "dama") == 1, "zgubiony bohater wraca", d.id)
+	end
+end
+
 ---------------------------------------------------------------- skróty dużych liczb
 for _, p in { { 0, "0" }, { 9999, "9999" }, { 10000, "10K" }, { 10959, "10.95K" }, { 999999, "999.9K" }, { 1e6, "1M" }, { 999999999, "999.9M" }, { 2.5e10, "25B" }, { 9e14, "900T" }, { 999.99e12, "999.9T" }, { 1e15, "1Qa" }, { 1.2345e16, "12.34Qa" },
 	{ 9.9999e17, "999.9Qa" }, { 1e18, "1Qi" }, { 9.9999e20, "999.9Qi" }, { 1e21, "1Sx" }, { 5.4e21, "5.4Sx" }, { 1.8e23, "180Sx" }, { -2.5e15, "-2.5Qa" }, { 0 / 0, "0" } } do rowne(L.skrot(p[1]), p[2], "skrót") end
@@ -409,6 +582,7 @@ do
 	rowne(#K.DRABINA, 14, "czternaście rzadkości") rowne(K.DRABINA[1], "common", "COMMON na dole") rowne(K.DRABINA[14], "secret", "SECRET na szczycie")
 	local ile, nazwy = 0, {}
 	for id, r in K.RZADKOSCI do
+		if id == "hero" then continue end -- nie stoi na drabinie; ma własny test przy bohaterach
 		ile += 1
 		spr(K.DRABINA[r.nr] == id and r.id == id and r.moc == (if id == "secret" then 8 else math.min(7, r.nr)) and not nazwy[r.nazwa] and (r.kolor2 ~= nil) == (r.nr >= 8 and r.nr <= 13), "wpis rzadkości " .. id)
 		nazwy[r.nazwa] = true
@@ -1265,6 +1439,11 @@ for i = 1, 60000 do
 		local suma, uidy, dobre = 0, {}, true
 		for _, p in s.zagroda do suma += p.dochod end
 		for _, l in { s.zagroda, s.plecak } do for _, p in l do dobre = dobre and not uidy[p.uid] uidy[p.uid] = true end end
+		for _, x in K.BOHATEROWIE do
+			local ile = 0
+			for _, l in { s.zagroda, s.plecak } do for _, p in l do if p.id == x.id then ile += 1 end end end
+			spr(ile == (if s.gole > x.gole + #K.BOHATEROWIE then 1 else ile) and ile <= 1, "bohater w przypadkowych akcjach: " .. x.id, ile, s.gole)
+		end
 		spr(dobre and suma * W.razyMonety(s) == s.dochod and s.monety >= 0 and s.monety == math.floor(s.monety) and #s.zagroda <= s.miejsca and s.miejsca >= 5 and s.miejsca <= 20 and #s.plecak <= K.PLECAK and #s.notesy <= K.NOTESY and (not s.but or s.buty[s.but]) and s.bramki[s.bramka], "stan po " .. i)
 	end
 end
@@ -1375,6 +1554,7 @@ do
 		local ok, w = a("strzal", x.maks)
 		spr(ok and not w.gol and w.wymagana == x.sila and w.nabite == x.maks, "o jeden za mało: " .. x.id, w)
 		s.sila = x.sila
+		for _, p in K.BOHATEROWIE do Stan.dodajZwierzaka(g, p.id) end -- już są, więc z kapsuł lecą same zwierzaki krain
 		for _ = 1, 60 do
 			ok, w = a("strzal", x.maks)
 			spr(ok and w.gol and K.wg.PETY[w.pet.id].strefa == x.id, "gol: " .. x.id, w)

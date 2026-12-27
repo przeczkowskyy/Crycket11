@@ -142,6 +142,7 @@ local MIENI = { -- od MYTHIC wzwyż tło mieni się skokami, a rama ma co drugi 
 	godly = { RGB(204, 134, 8), RGB(204, 134, 8), RGB(224, 160, 26), RGB(240, 186, 62), RGB(224, 160, 26) },
 	omega = { RGB(178, 14, 22), RGB(178, 14, 22), RGB(204, 48, 16), RGB(226, 96, 12), RGB(204, 48, 16) },
 	secret = { RGB(24, 16, 36), RGB(24, 16, 36), RGB(62, 42, 30), RGB(116, 80, 26), RGB(62, 42, 30) }, -- po czerni przebiega złoto
+	hero = { RGB(168, 18, 38), RGB(168, 18, 38), RGB(188, 26, 44), RGB(212, 42, 56), RGB(188, 26, 44) }, -- czerwień szalika; bez złota, bo złoty jest na niej wiersz z mocą
 }
 -- wielkość jako wielki napis na szczeblu wspinaczki: barwa po numerze szczebla (0: SMALL), ostatnia mieni się tęczą; napis z każdym szczeblem trochę większy
 local WIELKOSCI = { [0] = RGB(170, 226, 255), RGB(255, 244, 214), RGB(255, 222, 110), RGB(255, 160, 62), RGB(255, 104, 72), RGB(186, 148, 255), RGB(255, 255, 255) }
@@ -173,7 +174,7 @@ function P:kino(x)
 	for i, p in self.kinoP do p.Visible, p.Position = x > 0.001, US(0, if i == 1 then PAS * 1.12 * x - 0.12 * PAS else 1 - PAS * 1.12 * x + 0.12 * PAS) end
 end
 -- wywołuje Otwieranie: "tasma" { szansa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się do następnej, "wynik" pet, "koniec",
--- "rozmiar" { id, nr } na szczeblu wielkości, "wariant" pet po fali koloru, "szansa" pet, gdy wraca liczba;
+-- "rozmiar" { id, nr } na szczeblu wielkości, "wariant" pet po fali koloru, "szansa" pet, gdy wraca liczba, "bohater" pet: samo wielkie „HERO!”, zanim wyjdzie (potem "wynik" z „88 GOALS!”, jego mocą i nazwą);
 -- strefa zwierzaka jest potrzebna przy taśmie, wynik ma ją w swoim id
 function P:awans(klasa, strefa) -- orb wskoczył na wyższą klasę: nazwa jej rzadkości w tej krainie wielkimi literami; nil (świat gaśnie przed klasą 6) chowa napis
 	self.kapO.Visible = klasa ~= nil
@@ -205,7 +206,7 @@ local function zarobekW(p, rozmiar) -- ile dawałby w tej wielkości, bez warian
 end
 function P:_szczebel(dane)
 	local p, r = self.kapPet, Katalog.wg.ROZMIARY[dane.id]
-	if not p or not r then return end
+	if not p or not r or Katalog.wg.PETY[p.id].bohater then return end -- bohater ma jedną wielkość
 	local nr = dane.nr
 	self.tecza, self.kapOds = nr == 6, false -- cały podpis dopisze dopiero `dodatek`
 	self:_naglowek(r.nazwa .. "!", WIELKOSCI[math.min(nr, 6)], 0.94 + 0.05 * math.min(nr, 6), if nr == 0 then 0.35 else 1.5 + 0.13 * math.min(nr, 6))
@@ -245,6 +246,10 @@ function P:kapsula(co, dane, strefa)
 	end
 	self.kapO.Visible = true
 	self.kapO.Position = U2(0.5, 0, 0, 12 - 44 / self.skala()) -- w pasku Robloxa na środku nic nie ma, a na telefonie napisy nie wchodzą na zwierzaka
+	if co == "bohater" then
+		self.kapTab.Visible, self.kapD.Visible = false, false
+		return self:_naglowek("HERO!", nil, 1.15, 2, rzPeta(dane))
+	end
 	local n = dane.szansa or 1 -- napis jest ten sam co w plecaku i notatniku
 	self.kapT.Text = if co == "wynik" then szansaPeta(dane) else Wzory.napisSzansy(n):upper()
 	if co == "wynik" then B.barwaRz(self.kapT, rzPeta(dane)) elseif strefa then B.barwaRz(self.kapT, rzSzansy(strefa, n)) else B.jednaBarwa(self.kapT, B.BIEL) end
@@ -254,13 +259,15 @@ function P:kapsula(co, dane, strefa)
 		self.kapSk.Scale = 1.10
 		self.kapPuls = os.clock()
 	else
-		local nazwa, d = Katalog.wg.PETY[dane.id].nazwa:upper(), Okna.dodatek(dane)
+		local wpis = Katalog.wg.PETY[dane.id]
+		local nazwa, d, dB = wpis.nazwa:upper(), Okna.dodatek(dane), barwaWar(dane.wariant):Lerp(B.BIEL, 0.2)
+		if wpis.bohater then d, dB = Wzory.napisMocy(dane.id):upper(), B.ZLOTO end -- nad nazwą zamiast wielkości i wariantu stoi od razu to, po co przyszedł
 		local s = B.szer(nazwa, 1) + 2
 		local px = if s * 5 <= (if d ~= "" then 440 else 370) then 5 else 4
 		self.kapN.Text, self.kapN.Size, self.kapN.Position = nazwa, UO(s * px, B.WIERSZ * px), if d ~= "" then UO(248, 62) else US(0.5, 0.54)
 		self.kapPet = dane
-		self.kapDod, self.kapOds = if d ~= "" then { d, barwaWar(dane.wariant):Lerp(B.BIEL, 0.2) } else nil, true
-		self.kapWar.Text, self.kapWar.TextColor3 = d, barwaWar(dane.wariant):Lerp(B.BIEL, 0.2)
+		self.kapDod, self.kapOds = if d ~= "" and not wpis.bohater then { d, dB } else nil, true
+		self.kapWar.Text, self.kapWar.TextColor3 = d, dB
 		self.kapTab.Visible, self.kapTab.Size, self.kapTab.Position = true, if d ~= "" then UO(496, 96) else UO(400, 72), U2(0.5, 0, 0, if d ~= "" then 110 else 98)
 		local rz = rzPeta(dane).id
 		self.kapRama.Size = self.kapTab.Size

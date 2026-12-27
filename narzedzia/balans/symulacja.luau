@@ -2,10 +2,20 @@
 -- sprawdza, czy serwer nie przycina uczciwemu graczowi szczęścia.
 local K, W = require(RS.Crycket.Katalog), require(RS.Crycket.Wzory)
 local Stan, Akcje = require(SERWER.Stan), require(SERWER.Akcje)
--- "tempo": kiedy co wypada w jednej grze; "style": porównanie stylów gry; "proby": ile daje trafianie w próby przy bramce; "sekretne": dokąd niesie strzał SECRET z pierwszego notatnika
+-- "tempo": kiedy co wypada w jednej grze; "style": porównanie stylów gry; "proby": ile daje trafianie w próby przy bramce; "sekretne": dokąd niesie strzał SECRET z pierwszego notatnika;
+-- "bohaterowie": o ile szybciej idzie gra z bohaterami filmu (K.BOHATEROWIE) niż bez nich, przy różnym `razy` Lady Eight
 local TYLKO, LICZBY = "tempo", {}
-for _, a in ARG do if tonumber(a) then table.insert(LICZBY, tonumber(a)) elseif a ~= "ruletka" then TYLKO = a end end -- „ruletka” gdziekolwiek: w trzech ostatnich krainach gracz jej używa
-local ILE = assert(({ tempo = { 40, 160 }, style = { 15, 12 }, proby = { 12, 30 }, sekretne = { 12, 160 } })[TYLKO], "tryb: tempo, style, proby albo sekretne") -- ile gier i godzin mieści się w minucie
+local RULETKA, BEZ_BOHATEROW, DAMA = false, false, nil
+for _, a in ARG do
+	if tonumber(a) then table.insert(LICZBY, tonumber(a))
+	elseif a == "ruletka" then RULETKA = true -- gdziekolwiek: w ostatnich krainach gracz jej używa
+	elseif a == "bez" then BEZ_BOHATEROW = true -- gdziekolwiek: gra bez bohaterów
+	elseif a:match("^dama=") then DAMA = tonumber(a:match("^dama=(.+)$")) -- w trybie „bohaterowie” tylko ten jeden wariant zamiast wszystkich
+	else TYLKO = a end
+end
+local ILE = assert(({ tempo = { 40, 160 }, style = { 15, 12 }, proby = { 12, 30 }, sekretne = { 12, 160 }, bohaterowie = { 240, 10 } })[TYLKO], "tryb: tempo, style, proby, sekretne albo bohaterowie") -- ile gier i godzin mieści się w minucie
+local BOHATEROWIE = table.clone(K.BOHATEROWIE)
+if BEZ_BOHATEROW then table.clear(K.BOHATEROWIE) end
 local ZIARNA, GODZIN = LICZBY[1] or ILE[1], LICZBY[2] or ILE[2]
 
 ---------------------------------------------------------------- założenia o graczu
@@ -35,7 +45,6 @@ local RYZYKO = {
 }
 local SZYBKOSC_KONIEC = { lodowiec = 2.16, miasto = 2.16, olimp = 2.16, widmo = 2.16, smocza = 2.16 } -- szybkość ostatniego pomiaru tam, gdzie jest inna niż w SZYBKOSCI
 local Z_RULETKA = { lodowiec = 0.33, miasto = 0.42, olimp = 0.46, widmo = 0.41, smocza = 0.46 } -- ile strat zostaje temu, kto używa ruletki: z biegów bez straty 61→85%, 57→79%, 52→74%, 46→73%, 42→67%
-local RULETKA = table.find(ARG, "ruletka") ~= nil
 local function ryzyko(strefa, r)
 	local l = RYZYKO[strefa]
 	local razy = if RULETKA then Z_RULETKA[strefa] or 1 else 1
@@ -162,7 +171,7 @@ local function gra(ziarno, styl, koniec)
 			mija(KAPSULA)
 			raz("gol " .. x.id)
 			raz(w.pet.id)
-			local klasa = W.klasa(w.pet.id, w.pet.wariant, w.pet.rozmiar)
+			local klasa = if K.wg.PETY[w.pet.id].bohater then 0 else W.klasa(w.pet.id, w.pet.wariant, w.pet.rozmiar) -- bohater jest pewny, więc to nie traf
 			if klasa >= 6 then raz("MYTHIC " .. x.id) end
 			if klasa >= 7 then kiedy.DIVINE = kiedy.DIVINE or t end
 			if klasa == 8 then kiedy.SECRET = kiedy.SECRET or t end
@@ -175,7 +184,11 @@ local function gra(ziarno, styl, koniec)
 			if K.wg.PETY[w.pet.id].klasa == 1 then ile.common += 1 end
 			if #s.plecak > 0 then
 				akcja("zagroda", "najlepsze") -- plecak jest potem od najlepszego
-				while #s.plecak > ZAPAS do akcja("zagroda", "sprzedaj", s.plecak[#s.plecak].uid) end
+				local n = #s.plecak
+				while #s.plecak > ZAPAS and n > 0 do -- bohatera serwer nie sprzeda, więc zostaje
+					if W.naSprzedaz(s.plecak[n].id) then assert(akcja("zagroda", "sprzedaj", s.plecak[n].uid)) end
+					n -= 1
+				end
 			end
 		end
 		biegu += t - od
@@ -324,6 +337,52 @@ if TYLKO == "sekretne" then
 			local d = kiedy(r, "dar")
 			print(string.format("%-8s %-9s %s pominiętych krain na gracza: %.1f", dar[2] or "żaden", if d then godzina(d) else "", table.concat(w, " "), pominiete / ZIARNA))
 		end
+	end
+	return
+end
+
+---------------------------------------------------------------- bohaterowie filmu: te same ziarna bez nich i z nimi
+if TYLKO == "bohaterowie" then
+	local skrot = require(RS.Crycket.Liczby).skrot
+	local MINUTY = { 3, 5, 10, 20, 30, 60, 120, 240 }
+	print(string.format("BOHATEROWIE: %d gier po %d h; typowy czas (średnia geometryczna) i o ile procent krócej niż bez bohaterów; „–”: nie wszystkie gry tam doszły", ZIARNA, GODZIN))
+	local baza
+	local function wariant(nazwa, ilu, dama)
+		table.clear(K.BOHATEROWIE)
+		for i = 1, ilu do K.BOHATEROWIE[i] = BOHATEROWIE[i] end
+		if dama then K.wg.PETY.dama.razy = dama end
+		local r = wiele({ trening = 0.4 }, GODZIN * 3600)
+		local ten, w = {}, {}
+		local function typowo(co)
+			local suma, ile = 0, 0
+			for _, q in r do if q.kiedy[co] then suma += math.log(q.kiedy[co]) ile += 1 end end
+			return if ile == #r then math.exp(suma / ile) else nil
+		end
+		for i, x in K.STREFY do ten[i] = typowo("gol " .. x.id) end
+		for i, x in K.STREFY do
+			local a, b = ten[i], baza and baza[i]
+			if a then table.insert(w, x.id .. " " .. godzina(a) .. (if b then string.format(" (%.0f%%)", (1 - a / b) * 100) else "")) else table.insert(w, x.id .. " –") end
+		end
+		baza = baza or ten
+		print("\n" .. nazwa)
+		for _, x in BOHATEROWIE do local t = typowo(x.id) if t then print("  " .. x.nazwa .. ": " .. godzina(t)) end end
+		print("  pierwszy gol: " .. table.concat(w, ", "))
+		local d = {}
+		for _, m in MINUTY do
+			if m <= GODZIN * 60 then
+				local l = {}
+				for i, q in r do l[i] = q.wykres[m].zarobione end
+				table.insert(d, m .. " min " .. skrot(math.floor(mediana(l))))
+			end
+		end
+		print("  zarobione do minuty: " .. table.concat(d, ", "))
+	end
+	wariant("bez bohaterów", 0)
+	if DAMA then
+		wariant("Two i Lady Eight x" .. DAMA, 2, DAMA)
+	else
+		wariant("sam Two", 1)
+		for _, razy in { 2, 3, 4 } do wariant("Two i Lady Eight x" .. razy, 2, razy) end
 	end
 	return
 end

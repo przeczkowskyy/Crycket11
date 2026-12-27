@@ -45,6 +45,7 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 - Tablica z nazwą zwierzaka MYTHIC ma mieniące się tło.
 - Kogo nie stać, widzi szary przycisk z czerwoną ceną.
 - Kafelek w plecaku: tło to rzadkość (buty, bramki, notatniki: kolor karty ze sklepu), ramka to wariant zwierzaka, korona to wielkość od BIG w górę, ptaszek znaczy „założone” albo „w zagrodzie”.
+- **Bohaterowie filmu** ([[Zwierzaki]]; układ to `propozycja` agenta): w PET INDEX nad krainami rząd THE TEAM z sylwetkami i licznikiem goli; na placu i boisku po golu przez ok. 3 sekundy pod monetami „NEXT HERO 12/88”; na końcu sceny zdobywania „2 GOALS!” i czerwono-złota tabliczka; w plecaku zamiast SELL stoi „STAYS FOREVER”.
 - **Zakładka PETS** ([[Polecenie Pawła – zakładka zwierzaków 27.12.2026]]; układ to `propozycja` agenta):
   - **Pasek na stałe u góry:** „IN PEN 7/9” (złote, gdy zagroda pełna), łączny dochód na sekundę, EQUIP BEST i MULTI SELL. Gdy dochód się zmienia, liczba rośnie na oczach, a obok ulatuje różnica.
   - **Zagroda:** trawa z miejscami, po sześć w rzędzie. Kupione i wolne miejsca mają odcisk łapki, a ostatni kafelek to „+” z ceną następnego. Po kupnie rząd rośnie, aż do dwudziestu.
@@ -87,4 +88,5 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 - **Zakładka GIVE:** PAW COINS i KICK POWER (dodaj albo ZERO; pomarańczowy TAP ustawia siłę tuż pod bramkarzem krainy, w której stoi gracz, żeby od razu obejrzeć TAP TAP TAP!!!), SKILLS, BOOTS, GOALS, 20 SLOTS, RESET ALL.
 - **R** powtarza ostatnią animację.
 - W zwierzakach dotknięcie nazwy przełącza krainę.
+- **Podgląd bohaterów:** przy łapce strzałka w lewo raz (Lady Eight) albo dwa razy (Two the Penguin), potem CAPSULE. „GOALS: 87” ustawia licznik tuż przed golem, za który bohater przychodzi.
 - **Kod:** `klient/Interfejs/Admin.luau` (okno), `Pokazy` w `klient/init.client.luau` (animacje), akcja `proba` w `serwer/Akcje.luau`.

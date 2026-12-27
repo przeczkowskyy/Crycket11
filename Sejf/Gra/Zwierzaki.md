@@ -91,14 +91,31 @@ Zamówił Paweł: najpierw trzy, z kapsuły każdej krainy, z małym procentem (
 | Eclipse Dragon | zasłania słońce, zapala się korona, smok spada jak głaz i ryczy |
 | Prism Butterfly | z szarej poczwarki wstają olbrzymie skrzydła-witraże, które zapalają się szybka po szybce, i tęcza przez całe boisko |
 
+## Bohaterowie filmu
+Dwie postacie z filmów na TikToka są w grze zwierzakami ([[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]]). To nie traf szczęścia, tylko pewna nagroda za łączną liczbę goli. Kiedy przychodzą, ile zarabiają i cała reszta poniżej to `propozycja` agenta. Liczby: `K.BOHATEROWIE` w Katalogu.
+
+| Bohater | Przychodzi z kapsuły | Kiedy to jest | Zarobek (razy najlepszy zwykły zwierzak gracza) |
+|---|---|---|---|
+| **Two the Penguin** | 2. gola | ok. 2,3 min gry | ×1, czyli drugie tyle: „DOUBLES YOUR BEST PET” |
+| **Lady Eight** | 88. gola | ok. 1,8 h gry | ×3: „X3 BEST PET” |
+
+- **Po jednym na gracza i na zawsze:** bez wariantów, w jednej wielkości (Two jest mały, Lady Eight wielka). Zamiast SELL w plecaku stoi „STAYS FOREVER”, w MULTI SELL nie da się ich zaznaczyć, a pełny plecak ich nie sprzeda.
+- **Kto ma już więcej goli,** dostaje zaległych po jednym przy następnych golach.
+- **Własna rzadkość HERO** (czerwień szalika i złoto). Stoi poza drabiną z [[Rzadkości]], bo bohatera nie da się wylosować. Zamiast „1 in N” gracz widzi „2 GOALS!”.
+- **Zarobek idzie za rekordem gracza,** tak jak u sekretnych.
+- **Licznik po golu:** dopóki jest na kogo czekać, pod monetami na ok. 3 sekundy staje „NEXT HERO”, sylwetka i „12/88”. Gdy bohater przyjdzie już przy następnym golu: „NEXT GOAL!”.
+- O ile przyspiesza to grę: [[Ekonomia i balans]].
+- Następny odcinek filmu może dopisać do tej samej listy następnego bohatera.
+
 ## Index
 Okno PET INDEX pokazuje wszystkie zwierzaki do zdobycia ([[Polecenie Pawła – index zwierzaków 26.12.2026]]). Od 26.12.2026 ma własny przycisk przy plecaku, klawisz X ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Wygląd i zasady to `propozycja` agenta.
+- Na samej górze THE TEAM, czyli bohaterowie filmu: nieodkryty to sylwetka, ale z nazwą, „SCORE 88 GOALS” i paskiem 12/88, żeby było widać, kto przyjdzie i kiedy.
 - Każda kraina to rząd z licznikiem, na przykład „MEADOW PITCH 2/4”; komplet robi się złoty. Potem sekretne („ANY CAPSULE”) i kula ROYAL ORB.
 - Nieodkryty zwierzak to ciemna sylwetka, a nieodkryty SECRET to złoty „?”. Szansę widać zawsze.
 - Po kliknięciu: nazwa, rzadkość, zarobek, szansa i gdzie go szukać. Nieodkryty sekretny nazywa się „???”.
 - Szansa i zarobek są dla zwykłego zwierzaka bez wariantu, bez szczęścia.
-- Odkryte zostaje na zawsze, także po sprzedaży. Kula nie liczy się do kompletu (52 z krain i sześć sekretnych), żeby nie wymagał Robuxów; gdzie losowania za Robux są zakazane, w ogóle jej tam nie ma.
-- **Bonus za komplet** (C-21 w [[Rejestr decyzji]]): każda kraina z odkrytymi wszystkimi zwierzakami daje na stałe +5% monet z zagrody (`Katalog.KOMPLET`). Bonusy się dodają, jedenaście krain to +55%. Zostaje po sprzedaży. Sekretne i te z kuli się nie liczą.
+- Odkryte zostaje na zawsze, także po sprzedaży. Kula nie liczy się do kompletu (52 z krain, sześć sekretnych i dwoje bohaterów filmu), żeby nie wymagał Robuxów; gdzie losowania za Robux są zakazane, w ogóle jej tam nie ma.
+- **Bonus za komplet** (C-21 w [[Rejestr decyzji]]): każda kraina z odkrytymi wszystkimi zwierzakami daje na stałe +5% monet z zagrody (`Katalog.KOMPLET`). Bonusy się dodają, jedenaście krain to +55%. Zostaje po sprzedaży. Sekretne, bohaterowie filmu i te z kuli się nie liczą.
 - **Skąd gracz o nim wie:** opis krainy („FIND ALL 5 TO GET +5% PAWS FOREVER!”), zielone +5% przy skompletowanej krainie, suma w rogu okna i co czwarty bieg podpowiedź „FIND 2 MORE PETS HERE FOR +5% PAWS!”.
 - **Chwila kompletu:** po scenie kapsuły zwierzaki z krainy wskakują jeden po drugim i dostają ptaszki, potem ALL PETS FOUND!, wielkie +5% PAWS i monety, które lecą do zarobku. Trwa ok. 4 sekundy i niczego nie blokuje.
 
@@ -107,7 +124,7 @@ Na start mieści się 5 zwierzaków, kolejne miejsca kupuje się po jednym za mo
 
 Liczba na start to `propozycja`: Paweł powiedział „na początek masz max 10”, a zaraz potem „możesz mieć 6, 7, 8, 9, 10, max tak do 20”. Zmiana to jedna liczba (`K.MIEJSCA` w Katalogu).
 
-Gdy zagroda i plecak są pełne, najsłabszy zwierzak sprzedaje się sam, a gracz widzi za ile. Klasy 7 i 8, sekretne i zwierzaki z kuli nigdy nie sprzedają się same (`propozycja` agenta). Gdy pełna jest tylko zagroda, nowy idzie do plecaka, a jeśli zarabiałby więcej od któregoś w zagrodzie, podpowiedź mówi „BETTER PET IN YOUR BAG!” ([[Pytania otwarte]] 5).
+Gdy zagroda i plecak są pełne, najsłabszy zwierzak sprzedaje się sam, a gracz widzi za ile. Klasy 7 i 8, sekretne i zwierzaki z kuli nigdy nie sprzedają się same, a bohaterów filmu nie da się sprzedać w ogóle (`propozycja` agenta). Gdy pełna jest tylko zagroda, nowy idzie do plecaka, a jeśli zarabiałby więcej od któregoś w zagrodzie, podpowiedź mówi „BETTER PET IN YOUR BAG!” ([[Pytania otwarte]] 5).
 
 **Zagroda i plecak są w jednej zakładce** ([[Polecenie Pawła – zakładka zwierzaków 27.12.2026]]): u góry miejsca w zagrodzie, pod nimi reszta, łączny dochód na sekundę, EQUIP BEST i MULTI SELL. Przy pełnej zagrodzie wstawiany zwierzak zamienia się miejscem z najsłabszym. Kilka naraz sprzedaje się tylko z plecaka. Jak to wygląda: [[Ekrany]].
 

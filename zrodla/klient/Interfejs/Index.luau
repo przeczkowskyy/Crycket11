@@ -1,5 +1,5 @@
--- PET INDEX: spis wszystkich zwierzaków do zdobycia pod własnym przyciskiem (przycisk rysuje Hud). Każda grupa to rząd: krainy po kolei, sekretne, a na końcu kula ROYAL ORB, która nie liczy się do kompletu.
--- U góry łączny postęp, pod nim pasek krain (wypełnia się od dołu razem z kompletem, stuknięcie przewija do krainy), po prawej opis krainy albo wskazanego zwierzaka. Nieodkryty to ciemna sylwetka, nieodkryty SECRET złoty „?”.
+-- PET INDEX: spis wszystkich zwierzaków do zdobycia pod własnym przyciskiem (przycisk rysuje Hud). Każda grupa to rząd: THE TEAM (bohaterowie filmu, pewna nagroda za gole), krainy po kolei, sekretne, a na końcu kula ROYAL ORB, która nie liczy się do kompletu.
+-- U góry łączny postęp, pod nim pasek krain (wypełnia się od dołu razem z kompletem, stuknięcie przewija do krainy), po prawej opis krainy albo wskazanego zwierzaka. Nieodkryty to ciemna sylwetka, nieodkryty SECRET złoty „?”, a nieodkryty bohater sylwetka z nazwą i licznikiem goli: ma być widać, kto przyjdzie i kiedy.
 -- Wszystko liczy się z Katalogu i Oferty: nowa kraina sama dostaje rząd i pole na pasku.
 --   n = Index.nowy(gui, f);  n:stan(st, klucze);  n:dopasuj(wysokosc, szerokosc);  n:otworz();  n:zamknij();  n:zaznacz() (pad);  n.otwarte, n.zmiana;  n.ileNowych: odkryte od ostatniego otwarcia (tylko w tej sesji)
 --   f: { zmiana() po otwarciu i zamknięciu;  nowosci(ile);  komplet(kraina, ile procent razem) po odkryciu jej ostatniego zwierzaka }
@@ -27,32 +27,35 @@ local RZAD = Kafle.Y + NAD
 local GORA, DOL = 112, 388 -- lista i opis: pod paskiem krain, do dolnej ramy
 local SR = Kafle.PANEL / 2
 local CIEN = RGB(34, 24, 66) -- sylwetka nieodkrytego
-local BARWY = { sekret = RGB(214, 158, 30), kula = RGB(150, 84, 236) }
+local BARWY = { druzyna = Katalog.RZADKOSCI.hero.kolor, sekret = RGB(214, 158, 30), kula = RGB(150, 84, 236) }
 
 ---------------------------------------------------------------- co jest w spisie
 local function grupy(zakaz)
 	local g = {}
 	for i, k in Katalog.STREFY do g[i] = { nr = i, nazwa = k.nazwa, gdzie = k.nazwa, barwa = Skille.STREFY[k.id].a, pety = {} } end
 	for _, p in Katalog.PETY do table.insert(g[Katalog.wg.STREFY[p.strefa].nr].pety, p) end
+	table.insert(g, 1, { nazwa = "THE TEAM", barwa = BARWY.druzyna, pety = Katalog.BOHATEROWIE, druzyna = true }) -- na początku: pierwszy bohater przychodzi już przy drugim golu
 	table.insert(g, { nazwa = "SECRET PETS", gdzie = "ANY CAPSULE", barwa = BARWY.sekret, pety = Katalog.SEKRETNE, sekret = true })
 	if not zakaz then table.insert(g, { nazwa = "ROYAL ORB", gdzie = "ROYAL ORB", barwa = BARWY.kula, pety = Oferta.PETY, kula = true }) end -- gdzie losowania za Robux są zakazane, kuli nie ma też w spisie
 	return g
 end
+local function goli(n) return n .. (if n == 1 then " GOAL" else " GOALS") end
 function X:_licz() -- rzeczy dla siatki (każda grupa zaczyna nowy rząd), a w grupach: rzad, mam, nowe
 	local w, mam, ile = {}, 0, 0
-	local odkryte = self.st.odkryte or {}
+	local odkryte, gole = self.st.odkryte or {}, self.st.gole or 0
 	for _, g in self.grupy do
 		g.rzad, g.mam, g.nowe = #w // Kafle.W_RZEDZIE, 0, 0
 		for _, x in g.pety do
 			local ma, nowy = odkryte[x.id] == true, self.swieze[x.id] == true
 			if ma then g.mam += 1 end
 			if nowy then g.nowe += 1 end
-			local szansa = if x.procent then tostring(x.procent) .. "%" else Wzory.napisPeta(x.id, "zwykly", "normal")
+			local szansa = if x.procent then tostring(x.procent) .. "%" else Wzory.napisPeta(x.id, "zwykly", "normal") -- bohater ma tu swoje gole
 			table.insert(w, {
 				id = x.id, x = x, g = g, ma = ma, nowy = nowy, szansa = szansa,
-				ikona = if not ma and not x.procent then x.id .. "_g" else x.id, -- barwić najłatwiej szary obrazek, ale sekretne i te z kuli go nie mają
+				ikona = if not ma and x.strefa then x.id .. "_g" else x.id, -- barwić najłatwiej szary obrazek, ale sekretne, bohaterowie i te z kuli go nie mają
 				rz = x.rzadkosc, odcien = if ma then nil else CIEN, tajny = not ma and x.rzadkosc == "secret",
-				stat = if x.procent and x.procent < 0.001 then "1/" .. Kafle.krotko(math.round(100 / x.procent)) elseif szansa:find("%d%d%d%d%a") then "1/" .. Kafle.krotko(Wzory.szansa(x.id)) else (szansa:gsub("1 in ", "1/")), -- „0.0005%” nie mieści się na kafelku
+				stat = if x.bohater then Kafle.postep(x, gole) elseif x.procent and x.procent < 0.001 then "1/" .. Kafle.krotko(math.round(100 / x.procent)) elseif szansa:find("%d%d%d%d%a") then "1/" .. Kafle.krotko(Wzory.szansa(x.id)) else (szansa:gsub("1 in ", "1/")), -- „0.0005%” nie mieści się na kafelku
+				statB = if x.bohater and ma then B.ZLOTO else nil,
 			})
 		end
 		if not g.kula then mam, ile = mam + g.mam, ile + #g.pety end
@@ -136,14 +139,15 @@ function X:_buduj()
 	s.info = B.ramka(rama, { Name = "Info", Position = UO(592, GORA), Size = UO(Kafle.PANEL, DOL - GORA), ZIndex = 4 })
 	s:_miary()
 end
-function X:_pole(i) -- pole krainy na pasku
+function X:_pole(i, g) -- pole krainy na pasku; w nazwach części stoi numer krainy, bo THE TEAM przed nimi ma 0
 	local p = {}
-	local b = B.guzik(self.pasek, "slot", { Name = "Kraina" .. i, Size = UO(56, 56) })
+	local b = B.guzik(self.pasek, "slot", { Name = "Kraina" .. i - 1, Size = UO(56, 56) })
 	p.b = b
 	p.tlo = B.ramka(b, { Name = "Tlo", Position = UO(8, 8), Size = UO(40, 40), BackgroundTransparency = 0 })
 	p.pelne = B.ramka(b, { Name = "Pelne", AnchorPoint = V2(0, 1), Position = UO(8, 48), Size = UO(40, 0), BackgroundTransparency = 0, ZIndex = 2 })
-	p.t = B.rowny(b, { Name = "Nr", Text = "", Px = if i < 10 then 5 else 4, Szer = 56, Position = UO(28, 29), ZIndex = 4 })
+	p.t = B.rowny(b, { Name = "Nr", Text = "", Px = if g.nr and g.nr > 9 then 4 else 5, Szer = 56, Position = UO(28, 29), ZIndex = 4 })
 	p.kula = Sklep.obraz(b, "kula_m", { Name = "Kula", Position = UO(28, 26), ZIndex = 3, Visible = false })
+	p.pilka = B.obraz(b, "IconBall_m", { Name = "Pilka", Position = UO(28, 27), ZIndex = 3, Visible = false }) -- THE TEAM przychodzi za gole
 	p.pt = B.obraz(b, "ptaszek_m", { Position = UO(48, 8), ZIndex = 5, Visible = false })
 	p.n = B.napis(b, { Name = "Nowe", Text = "NEW", Px = 3, Position = UO(28, 5), TextColor3 = B.ZLOTO, ZIndex = 6, Visible = false })
 	B.palec(b, 0, 68)
@@ -161,11 +165,11 @@ function X:_odswiez()
 	local krok = self.pasek.Size.X.Offset / #self.grupy
 	for i = 1, max(#self.grupy, #self.pola) do
 		local g = self.grupy[i]
-		self.pola[i] = self.pola[i] or self:_pole(i)
+		self.pola[i] = self.pola[i] or self:_pole(i, g)
 		self.naglowki[i] = self.naglowki[i] or {
-			B.rowny(self.lista, { Name = "Naglowek" .. i, Text = "", Px = 4, Szer = 420, Do = "Left", ZIndex = 2 }),
-			B.rowny(self.lista, { Name = "NaglowekIle" .. i, Text = "", Px = 4, Szer = 90, Do = "Right", ZIndex = 2 }),
-			B.rowny(self.lista, { Name = "NaglowekPremia" .. i, Text = "+" .. Katalog.KOMPLET .. "%", Px = 4, Do = "Right", ZIndex = 2, TextColor3 = B.ZIELEN }),
+			B.rowny(self.lista, { Name = "Naglowek" .. i - 1, Text = "", Px = 4, Szer = 420, Do = "Left", ZIndex = 2 }),
+			B.rowny(self.lista, { Name = "NaglowekIle" .. i - 1, Text = "", Px = 4, Szer = 90, Do = "Right", ZIndex = 2 }),
+			B.rowny(self.lista, { Name = "NaglowekPremia" .. i - 1, Text = "+" .. Katalog.KOMPLET .. "%", Px = 4, Do = "Right", ZIndex = 2, TextColor3 = B.ZIELEN }),
 		}
 		local p, n = self.pola[i], self.naglowki[i]
 		p.b.Visible, n[1].Visible, n[2].Visible, n[3].Visible = g ~= nil, g ~= nil, g ~= nil, false
@@ -176,7 +180,8 @@ function X:_odswiez()
 		p.tlo.BackgroundColor3, p.pelne.BackgroundColor3 = g.barwa:Lerp(B.ATRAMENT, 0.55), g.barwa:Lerp(B.ATRAMENT, 0.08)
 		p.pelne.Visible, p.pelne.Size = g.mam > 0, UO(40, B.U * max(1, floor(10 * g.mam / #g.pety))) -- co piksel rysunku
 		p.t.Text, p.t.TextColor3 = if g.nr then tostring(g.nr) else "?", if g.nr then B.BIEL else B.ZLOTO
-		p.t.Visible, p.kula.Visible = not g.kula, g.kula == true
+		p.t.Visible, p.kula.Visible, p.pilka.Visible = not g.kula and not g.druzyna, g.kula == true, g.druzyna == true
+		p.pilka.Position = UO(28, if g.nowe > 0 then 31 else 27)
 		p.pt.Visible, p.n.Visible = caly and g.nowe == 0, g.nowe > 0
 		p.t.Position = UO(28, if g.nowe > 0 then 33 else 29) -- numer robi miejsce na NEW
 		local barwa, y = if caly then B.ZLOTO else B.BIEL, g.rzad * RZAD + 17
@@ -239,6 +244,7 @@ function X:_opis()
 	if wyb then
 		local x, g = wyb.x, wyb.g
 		local rz = Katalog.RZADKOSCI[x.rzadkosc]
+		if x.bohater then return self:_opisBohatera(info, wyb, wiersz) end
 		Kafle.glowa(info, if wyb.tajny and g.sekret then "???" else x.nazwa:upper(), nil, rz) -- tych z kuli nie ma co ukrywać: sklep pokazuje ich nazwy
 		Kafle.kafel(info, wyb, 62, 112)
 		Kafle.wiersze(info, 214, 94, 36, 194, { if x.razy then { nil, "x" .. tostring(x.razy) .. " BEST PET", B.ZIELEN } else { nil, "+" .. skrot(Wzory.dochod(x.id)) .. "/s", B.ZIELEN }, { nil, wyb.szansa:upper(), B.ZLOTO } })
@@ -249,6 +255,8 @@ function X:_opis()
 	end
 	local g = self.grupy[self.gdzie]
 	local caly = g.mam == #g.pety
+	local bohater, brakuje = nil, nil
+	if g.druzyna then bohater, brakuje = Wzory.nastepnyBohater(self.st) end
 	wiersz("Nazwa", g.nazwa, Kafle.pxDo(g.nazwa, Kafle.PANEL - 20), 32, B.BIEL)
 	wiersz("Ile", g.mam .. "/" .. #g.pety, 6, 80, if caly then B.ZLOTO else B.BIEL)
 	B.pasek(info, { Name = "Postep", Szer = 264, Barwa = if caly then "Z" else "G", Position = UO(SR, 128), ZIndex = 2 }).ustaw(g.mam / #g.pety)
@@ -256,12 +264,37 @@ function X:_opis()
 		wiersz("Rada1", if caly then "YOU FOUND THEM ALL!" else "FIND ALL " .. #g.pety .. " TO GET", 3, 162, B.BIEL)
 		wiersz("Premia", "+" .. Katalog.KOMPLET .. "% PAWS", 5, 191, B.ZIELEN)
 		wiersz("Rada2", "FOREVER!", 3, 220, B.BIEL)
+	elseif bohater then -- kto następny i ile jeszcze
+		wiersz("Rada1", "NEXT: " .. bohater.nazwa:upper(), 3, 162, B.BIEL)
+		wiersz("Nastepny", if brakuje == 0 then "NEXT GOAL!" else goli(brakuje) .. " TO GO", Kafle.pxDo(goli(brakuje) .. " TO GO", Kafle.PANEL - 20), 191, B.ZLOTO)
+		wiersz("Rada2", "HEROES STAY FOREVER!", 3, 220, B.BIEL)
 	else
 		local rada = if caly then { "YOU FOUND", "THEM ALL!" } elseif g.kula then { "ONLY FROM THE", "ORB IN THE SHOP" } else { "ANY CAPSULE CAN", "HIDE ONE OF THEM!" }
 		wiersz("Rada1", rada[1], 3, 172, if caly then B.ZIELEN else B.BIEL)
 		wiersz("Rada2", rada[2], 3, 194, if caly then B.ZIELEN else B.BIEL)
 	end
 	if self.premia > 0 and not self.sumaL.Visible then wiersz("Wskaz", "TOTAL BONUS +" .. self.premia .. "%", 3, 252, B.ZLOTO) else wiersz("Wskaz", "PICK A PET", 3, 252, B.LILA) end
+end
+
+-- bohater: moc, a pod nią, za ile goli przyjdzie (z paskiem) albo za ile przyszedł. Nazwy się nie ukrywa: to na niego się czeka
+function X:_opisBohatera(info, wyb, wiersz)
+	local x, gole, rekord = wyb.x, self.st.gole or 0, self.st.najlepszy or 0
+	Kafle.glowa(info, x.nazwa:upper(), nil, Katalog.RZADKOSCI[x.rzadkosc])
+	Kafle.kafel(info, wyb, 62, 112)
+	local moc, w = Wzory.napisMocy(x.id):upper(), {}
+	if x.razy == 1 then moc = moc:gsub(" BEST PET$", "") table.insert(w, { nil, moc, B.ZIELEN }) moc = "BEST PET" end -- „DOUBLES YOUR BEST PET” nie mieści się obok kafelka w jednym wierszu
+	table.insert(w, { nil, moc, B.ZIELEN })
+	if rekord > 0 then table.insert(w, { nil, "+" .. skrot(Wzory.dochod(x.id, nil, nil, rekord)) .. "/s", B.ZLOTO }) end -- tyle zarabiałby dziś u tego gracza
+	Kafle.wiersze(info, 214, 112 - 16 * (#w - 1), 32, 194, w)
+	if wyb.ma then
+		wiersz("Skad", "JOINED YOU AFTER", 3, 178, B.LILA)
+		wiersz("Gdzie", goli(x.gole), 4, 203, B.BIEL)
+		return wiersz("Stan", "FOUND!", 4, 243, B.ZIELEN)
+	end
+	wiersz("Gdzie", "SCORE " .. goli(x.gole), Kafle.pxDo("SCORE " .. goli(x.gole), Kafle.PANEL - 20), 178, B.BIEL)
+	B.pasek(info, { Name = "Postep", Szer = 264, Barwa = "Z", Position = UO(SR, 214), ZIndex = 2 }).ustaw(min(1, gole / x.gole))
+	wiersz("Licznik", min(gole, x.gole) .. "/" .. x.gole, 4, 215, B.BIEL).ZIndex = 4
+	return wiersz("Stan", if gole >= x.gole then "WITH YOUR NEXT GOAL!" else goli(x.gole - gole) .. " TO GO", 3, 252, B.LILA)
 end
 
 ---------------------------------------------------------------- otwieranie

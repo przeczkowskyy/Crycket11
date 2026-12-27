@@ -169,7 +169,7 @@ for u = 0, 1, 0.25 do slad(D.tap, "stuk", u) end
 -- krótkie dźwięki czwartego nagrania: grają z niego, a gdy go nie ma, zapas
 for n in D.TORY4 do
 	local co, gest = n:match("^(%l+)_([%w_]+)$")
-	local s = if co == "nb" or co == "o" then slad(D.notatnik, if gest == "niuch" then "wacha" else gest, 8, 1) elseif co == "tap" then slad(D.tap, gest, 0.5) elseif co == "g" or co == "a" then slad(D.kapsula, "popis", gest) elseif co == "naj" then slad(D.notatnik, n, 8, 1) else nil
+	local s = if co == "nb" or co == "o" then slad(D.notatnik, if gest == "niuch" then "wacha" else gest, 8, 1) elseif co == "tap" then slad(D.tap, gest, 0.5) elseif co == "g" or co == "a" then slad(D.kapsula, "popis", gest) elseif n == "da_druty" then slad(D.sekretny, "dama", "druty", { Position = punkt(10) }) elseif co == "dw" or co == "da" then slad(D.kapsula, "popis", n) elseif co == "naj" then slad(D.notatnik, n, 8, 1) else nil
 	if s then sprawdz((s:find(NAGR4, 1, true) ~= nil) == MA4 and #s > 0, n .. ": " .. (if MA4 then "nie gra z czwartego nagrania" else "zapas milczy albo woła czwarte nagranie")) end
 end
 -- nagrania, które mają w sobie wszystkie powtórki gestu (szybki witrażu, disco pod krokiem): druga powtórka nic nie dokłada, a „stoi” ucina muzykę
@@ -202,6 +202,22 @@ D.sekretny(SEKRETY[1][1], SEKRETY[1][2], { Position = punkt(10) })
 sprawdz(#log == 0, "zagroda gra w scenie strzału")
 D.cisza()
 for _ = 1, 270 do klatka(1 / 60) end
+-- bohaterowie filmu: od pierwszego gestu trybuny milczą, a „wynik” nie zagłusza ich tematu fanfarą klasy; następna scena ma już fanfarę
+for _, n in { "dw_pusto", "da_gasnie" } do
+	local fanfara = slad(D.kapsula, "wynik", 8)
+	D.kapsula("popis", n)
+	local tlum = 0
+	for i = 1, 100 do
+		D.doping(1, 1 / 60)
+		krok(n)
+		if i > 60 then for _, x in GRACZE do if x.Asset == NAGR2 and x.IsPlaying and x.TimePosition >= D.TORY2.trybuny_tlo[1] and x.TimePosition < D.TORY2.trybuny_doping[1] + 9 then tlum = math.max(tlum, x.Volume) end end end
+	end
+	sprawdz(tlum < 0.03, string.format("%s: trybuny nie milkną (%.2f)", n, tlum))
+	local s = slad(D.kapsula, "wynik", 8)
+	sprawdz(#s > 0 and #s < #fanfara, n .. ": na temat bohatera wchodzi fanfara klasy")
+	for _ = 1, 540 do krok(n) end
+	sprawdz(slad(D.kapsula, "wynik", 8) == fanfara, n .. ": po scenie bohatera zwykły zwierzak nie ma fanfary")
+end
 -- „cisza” w notatniku: { klasa, ile po barwie przychodzi, kiedy potem jest wybuch }; tuż przed nim nic nie może grać, a 0,2 s wcześniej jeszcze coś słychać
 for _, c in { { 1, 0.08, 0.18 }, { 3, 0.08, 0.28 }, { 5, 0.08, 0.42 }, { 6, 0.08, 0.66 }, { 7, 0.08, 0.72 }, { 5, 1.60, 0.40 }, { 6, 2.80, 0.40 }, { 7, 1.90, 0.40 } } do
 	local function glosno() local w = 0 for _, x in GRACZE do if x.IsPlaying and (x.Asset == NAGR2 or x.Asset == NAGR3 or x.Asset == NAGR4) then w = math.max(w, x.Volume) end end return w end
@@ -301,8 +317,8 @@ def przyszle():
 def sekretne():
     """Chwile popisów sekretnych zwierzaków w zagrodzie, wzięte z ich kodu: {id: [(sekunda, nazwa)]}."""
     t = czyt("wspolne", "Zwierzaki", "Sekrety.luau")
-    stale = {n: w.strip() for a, b in re.findall(r"(?m)^local ([A-Z_, ]+) = ([\d., ]+)", t) for n, w in zip(a.split(", "), b.split(", "))}
-    out = {i: [(float(stale.get(x, x)), n) for x, n in re.findall(r'\{ ([\w.]+), "(\w+)" \}', c)] for i, c in re.findall(r"(?m)^ZYCIE\.(\w+) = \{[^\n]*chwile = \{(.*)\} \}", t)}
+    stale = {n: w.strip() for a, b in re.findall(r"(?m)^local ([A-Z\d_, ]+) = ([\d., ]+)", t) for n, w in zip(a.split(", "), b.split(", "))}
+    out = {i: [(round(sum(float(stale.get(q, q)) for q in x.split(" + ")), 3), n) for x, n in re.findall(r'\{ ([\w.+ ]+), "(\w+)" \}', c)] for i, c in re.findall(r"(?m)^ZYCIE\.(\w+) = \{[^\n]*chwile = \{(.*)\} \}", t)}
     if len(out) < 6:
         sys.exit(f"Sekrety.luau: znalazłem chwile tylko {len(out)} popisów")
     return out

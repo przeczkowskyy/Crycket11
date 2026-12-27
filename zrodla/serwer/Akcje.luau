@@ -8,6 +8,7 @@ local Zakupy = require(script.Parent:WaitForChild("Zakupy"))
 local Akcje = {}
 local min, max = math.min, math.max
 local ZLE = "Bad request"
+local BOHATER = "Heroes stay with you forever" -- bohatera filmu nie da się sprzedać
 
 local function liczba(x) -- NaN i nieskończoność przechodzą przez zwykłe porównania, więc osobno
 	return type(x) == "number" and x == x and math.abs(x) ~= math.huge
@@ -150,17 +151,18 @@ function A.strefa(g, t, id)
 	return true, { strefa = g.stan.strefa, wymagana = if x then x.sila else nil, sila = W.silaRazem(g.stan) }
 end
 
--- gol: licznik i zwierzak z kapsuły dopisane do wyniku strzału `w`; jedna droga dla zwykłego gola i dla wystukanego
+-- gol: licznik i zwierzak z kapsuły dopisane do wyniku strzału `w`; jedna droga dla zwykłego gola i dla wystukanego.
+-- Kto dobił do goli bohatera (K.BOHATEROWIE), a jeszcze go nie ma, dostaje jego zamiast losowania, zaległych po jednym na gol
 local function gol(g, w)
 	local s = g.stan
 	w.gol = true
 	Stan.ustaw(g, "gole", s.gole + 1)
-	local z = g.wymusPet or W.losujZwierzaka(s.strefa, w.szczescie, g.los, s.najlepszy)
+	local z = g.wymusPet or W.bohater(s) or W.losujZwierzaka(s.strefa, w.szczescie, g.los, s.najlepszy)
 	g.wymusPet = nil
 	local nowy = not s.odkryte[z.id]
 	local p, gdzie, sprzedany = Stan.dodajZwierzaka(g, z.id, z.wariant, z.rozmiar)
 	w.pet = table.clone(p)
-	w.pet.szansa, w.pet.nowy, w.pet.gdzie, w.pet.strefa = W.szansa(p.id, p.wariant, p.rozmiar), nowy, gdzie, s.strefa -- strefa: skin kapsuły, z której wyskakuje sekretny
+	w.pet.szansa, w.pet.nowy, w.pet.gdzie, w.pet.strefa = W.szansa(p.id, p.wariant, p.rozmiar), nowy, gdzie, s.strefa -- strefa: skin kapsuły, z której wyskakuje sekretny albo bohater
 	w.sprzedany = sprzedany
 end
 -- nabite: szczęście z biegu (bez skilla) → { gol, sila, wymagana, szczescie = nabite × skill, nabite, pet = { uid, id, wariant, rozmiar, dochod, szansa, nowy, gdzie } | nil, sprzedany | nil,
@@ -218,6 +220,7 @@ function Z.zdejmij(g, gdzie, i)
 	return true, {}
 end
 function Z.sprzedaj(g, gdzie, i)
+	if not W.naSprzedaz(g.stan[gdzie][i].id) then return false, BOHATER end
 	return true, { monety = Stan.sprzedaj(g, gdzie, i) }
 end
 -- uid: numer zwierzaka, a dla "wiele" lista numerów z plecaka
@@ -234,7 +237,10 @@ function A.zagroda(g, _, co, uid)
 			chce[uid[i]] = true
 		end
 		w.ile, w.monety = Stan.sprzedajWiele(g, chce)
-		if w.ile == 0 then return false, "Not owned" end
+		if w.ile == 0 then
+			for _, p in g.stan.plecak do if chce[p.uid] then return false, BOHATER end end -- zaznaczeni byli sami bohaterowie
+			return false, "Not owned"
+		end
 	elseif co == "powieksz" then
 		local cena = W.cenaMiejsca(g.stan.miejsca)
 		if not cena then return false, "Your pen is already max size" end
@@ -266,7 +272,7 @@ function A.stan(g)
 end
 
 ---------------------------------------------------------------- panel admina i próby: tylko w Studio i dla właściciela gry (g.proby, ustawia Siec.luau)
--- { reset = true, monety, sila, poziom, miejsca, wszystko = "skille" | "buty" | "bramki", skill = id, notatnik = id, pet = { id, wariant, rozmiar }, ile, wymusPet = { … }, wymusSkill = id, czas = s, tempo = true }
+-- { reset = true, monety, sila, poziom, gole, miejsca, wszystko = "skille" | "buty" | "bramki", skill = id, notatnik = id, pet = { id, wariant, rozmiar }, ile, wymusPet = { … }, wymusSkill = id, czas = s, tempo = true }
 -- pet: dodaje zwierzaka (ile razy); wymusPet / wymusSkill: następny gol / notatnik da właśnie to; czas: przewija monety i bieg; tempo: zdejmuje przerwy
 function A.proba(g, t, x)
 	if type(x) ~= "table" then return false, ZLE end
@@ -277,7 +283,7 @@ function A.proba(g, t, x)
 		for _, pole in { "kule", "przepustki", "losoweWolno", "losoweZakaz" } do czysty.stan[pole] = g.stan[pole] end -- kupionego za Robux reset nie zabiera
 		for pole, w in czysty.stan do Stan.ustaw(g, pole, w) end
 	end
-	for _, pole in { "monety", "sila", "poziom" } do
+	for _, pole in { "monety", "sila", "poziom", "gole" } do
 		if liczba(x[pole]) and x[pole] >= 0 then Stan.ustaw(g, pole, math.floor(min(x[pole], if pole == "poziom" then 10000 elseif pole == "sila" then Stan.NAJWIECEJ_SILY else Stan.NAJWIECEJ))) end
 	end
 	if x.poziom then

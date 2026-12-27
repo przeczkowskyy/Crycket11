@@ -21,7 +21,7 @@ local SKORA = { gold = RGB(255, 204, 64), diamond = RGB(150, 226, 255), emerald 
 local SPRZEDAZ = RGB(255, 132, 44)
 local SR = PANEL / 2
 -- od MYTHIC w górę każda rzadkość ma własny rysunek kafelka: MYTHIC paski, DIVINE promienie, SECRET czarny ze złotą ramką…; reszta to biały kafelek w jej barwie
-local KAFLE = { mythic = "kafelM", divine = "kafelD", primal = "kafelPrimal", astral = "kafelAstral", ascended = "kafelAscended", eternal = "kafelEternal", godly = "kafelGodly", omega = "kafelOmega", secret = "kafelSecret" }
+local KAFLE = { mythic = "kafelM", divine = "kafelD", primal = "kafelPrimal", astral = "kafelAstral", ascended = "kafelAscended", eternal = "kafelEternal", godly = "kafelGodly", omega = "kafelOmega", secret = "kafelSecret", hero = "kafelHero" }
 for id, n in KAFLE do if not B.rozmiar(n) then KAFLE[id] = nil end end -- którego nie ma jeszcze w atlasie, ten zastępuje biały kafelek w dwóch barwach
 local function daTlo(x, w) -- x: obrazek kafelka
 	local n = KAFLE[w.rz]
@@ -48,7 +48,7 @@ local function skarb(k) -- SECRET ma być najcenniejszy w plecaku: jasna smuga p
 	return s, iskry
 end
 -- ozdobna rama napisu: MYTHIC i lepsze mają własną, reszta złotą; miara: "100x18" albo "124x24"
-local RAMY = { mythic = "tablM", divine = "tablD", primal = "tablPrimal", astral = "tablAstral", ascended = "tablAscended", eternal = "tablEternal", godly = "tablGodly", omega = "tablOmega", secret = "tablSecret" }
+local RAMY = { mythic = "tablM", divine = "tablD", primal = "tablPrimal", astral = "tablAstral", ascended = "tablAscended", eternal = "tablEternal", godly = "tablGodly", omega = "tablOmega", secret = "tablSecret", hero = "tablHero" }
 function Kf.rama(rz, miara)
 	local n = (RAMY[rz] or "tablR") .. "_" .. miara
 	return if B.rozmiar(n) then n else "tablR_" .. miara
@@ -58,7 +58,12 @@ function Kf.krotko(n) -- na kafelku mieszczą się trzy duże cyfry, bez plusa: 
 	return c .. (if #c == 1 and d ~= "" and d:sub(1, 1) ~= "0" then "." .. d:sub(1, 1) else "") .. l
 end
 
+function Kf.postep(x, gole) -- ile goli z tylu, za ile przychodzi bohater x: „12/88”, a gdy to za szerokie na kafelek, sam procent
+	local t = min(gole, x.gole) .. "/" .. x.gole
+	return if B.szer(t, 3) <= 88 then t else floor(100 * min(gole, x.gole) / x.gole) .. "%"
+end
 function Kf.dodatek(p) -- wielkość i wariant, np. „HUGE GOLD”
+	if Katalog.wg.PETY[p.id].bohater then return "" end -- bohater ma jedną wielkość na zawsze: „SMALL” przy maleńkim Two brzmiałoby jak gorszy los
 	local w, r = Katalog.wg.WARIANTY[p.wariant].nazwa, Katalog.wg.ROZMIARY[p.rozmiar].nazwa
 	return r .. (if r ~= "" and w ~= "" then " " else "") .. w
 end
@@ -67,7 +72,7 @@ function Kf.pet(p, z) -- zwierzak gracza jako rzecz na kafelek; z: stoi w zagrod
 	return { id = p.uid, p = p, z = z, ikona = if SKORA[p.wariant] then p.id .. "_g" else p.id, rz = Wzory.rzadkoscPeta(p.id, p.wariant, p.rozmiar), stat = Kf.krotko(p.dochod), statB = B.ZIELEN,
 		odcien = SKORA[p.wariant] or Kf.WAR[p.wariant]:Lerp(B.BIEL, 0.35), -- tęczowy tylko lekko zabarwiony
 		war = if p.wariant ~= "zwykly" then "war_" .. p.wariant else nil,
-		korona = if r.nr > Katalog.wg.ROZMIARY.normal.nr then r.id .. "_m" else nil } -- brązowa, srebrna, złota, lodowa, fioletowa i tęczowa; słowo jest w opisie
+		korona = if r.nr > Katalog.wg.ROZMIARY.normal.nr and not Katalog.wg.PETY[p.id].bohater then r.id .. "_m" else nil } -- brązowa, srebrna, złota, lodowa, fioletowa i tęczowa; słowo jest w opisie
 end
 
 ---------------------------------------------------------------- siatka

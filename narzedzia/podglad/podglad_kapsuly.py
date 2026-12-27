@@ -2,7 +2,7 @@
 a kamera rusza tam, gdzie kończy ją skill. Na kadrach są czarne pasy, napis losowania (przybliżenie tego, co rysuje Interfejs/Pokaz) i przygaszenie krainy (ColorCorrection).
 Pod planszą wypisuje oś czasu sceny i najgorętszą chwilę: ile części i trójkątów ma wtedy sama scena, bez boiska i bramkarza.
 python -B narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 30] [--bram 1] [--panel 0] [--roz 480x270] [--kol n] [--podpis 1] [--popis 1] [--koniec 0] [--chwile 1.2,3.5] [--film plik.mp4]
-    jeden wiersz planszy na zwierzaka; sekretne (aksolotl, kapibara, zacmienie, flaming, leniwiec, motyl) nie mają krainy: kapsuła jest ze <strefa>, wariant i wielkość podstawiają się same; bram 0: scena bez bramkarza; panel 1: kamera rusza zza kotka na środku boiska, jak z panelu admina; popis 1: tylko własny ruch zwierzaka na końcu sceny (bez --od i --do); koniec 0.4: po jednym kadrze na zwierzaka, tyle sekund przed jego zniknięciem (porównanie wielkości, razem z --kol 4); chwile: tylko te sekundy popisu (czas `u` z tabeli POPIS); film: 30 klatek na sekundę zamiast planszy, najlepiej z --popis 1 i --roz 667x375 (akt trwa wtedy ok. minuty)
+    jeden wiersz planszy na zwierzaka; sekretne (aksolotl, kapibara, zacmienie, flaming, leniwiec, motyl) i bohaterowie filmu (dwojka, dama) nie mają krainy: kapsuła jest ze <strefa>, wariant i wielkość podstawiają się same; bram 0: scena bez bramkarza; panel 1: kamera rusza zza kotka na środku boiska, jak z panelu admina; popis 1: tylko własny ruch zwierzaka na końcu sceny (bez --od i --do); koniec 0.4: po jednym kadrze na zwierzaka, tyle sekund przed jego zniknięciem (porównanie wielkości, razem z --kol 4); chwile: tylko te sekundy popisu (czas `u` z tabeli POPIS); film: 30 klatek na sekundę zamiast planszy, najlepiej z --popis 1 i --roz 667x375 (akt trwa wtedy ok. minuty)
 python -B narzedzia/podglad/podglad_kapsuly.py --test <folder poza repo> [sceny|pozne|klasy|popisy|poczatek|kadry|zagrody] [kadry i popisy: strefy po przecinku; sceny, klasy i początek: numer części, na przykład 1/8]
 python -B narzedzia/podglad/podglad_kapsuly.py --po-golu <folder poza repo> <obrona> [strzał] [x,z gracza]   gdzie po golu są piłka, bramkarz i kamera: gotowy wiersz do K (niżej) i PO_GOLU (test_kapsuly.luau)
 Potrzebny node i program luau (narzedzia/bin)."""
@@ -119,20 +119,20 @@ br:ustaw(BR * CFrame.new(if %(panel)s == 1 then Vector3.new(0, 0, 1.4) else K[2]
 local nr = 0
 for _, w in { %(kto)s } do
 	local dp = Katalog.wg.PETY[w[1]]
-	if dp.tajny then w[2], w[3] = "zwykly", dp.rozmiar end -- sekretny: zawsze bez wariantu i w swojej wielkości, kapsuła z krainy podanej w poleceniu
+	if dp.tajny or dp.bohater then w[2], w[3] = "zwykly", dp.rozmiar end -- sekretny i bohater filmu: zawsze bez wariantu i w swojej wielkości, kapsuła z krainy podanej w poleceniu
 	local wyn = { id = w[1], wariant = w[2], rozmiar = w[3], szansa = Wzory.szansa(w[1], w[2], w[3]), strefa = "%(strefa)s" }
 	local nap, kl_ = "", 0
 	local function barwa(k) -- napis ma barwę rzadkości, którą ten szczebel ma w tej krainie
-		local b = if k > 0 then Katalog.RZADKOSCI[Wzory.rzadkosc(Wzory.kraina(wyn), k)].kolor else Color3.new(1, 1, 1)
+		local b = if k > 0 then Katalog.RZADKOSCI[if dp.bohater then dp.rzadkosc else Wzory.rzadkosc(Wzory.kraina(wyn), k)].kolor else Color3.new(1, 1, 1)
 		return ("#%%02x%%02x%%02x"):format(math.round(255 * b.R), math.round(255 * b.G), math.round(255 * b.B))
 	end
 	local rzad = if w[2] ~= "zwykly" or w[3] ~= "normal" then "? ? ? " .. string.upper(w[1]) else string.upper(w[1])
 	local wielkosc, liczba = "", ""
 	local o = Otw.graj({ wynik = wyn, pilka = pilka, bramkarz = if %(bram)s == 1 then { kot = br, od = L.pozy(br), t = 3 } else nil, kamera = kam0, powrot = function() return za, 50 end, napis = function(co, d)
 		local szansa = if d and d.szansa then Wzory.napisSzansy(d.szansa):upper() else ""
-		if co == "tasma" then nap, kl_ = szansa, d.klasa elseif co == "licznik" then nap = szansa elseif co == "wynik" then
+		if co == "tasma" then nap, kl_ = szansa, d.klasa elseif co == "licznik" then nap = szansa elseif co == "bohater" then nap, kl_ = "HERO!", Wzory.klasa(w[1], w[2], w[3]) elseif co == "wynik" then
 			liczba, kl_ = Wzory.napisPeta(w[1], w[2], w[3]):upper() .. (if dp.tajny then " CHANCE" else ""), Wzory.klasa(w[1], w[2], w[3])
-			nap = liczba .. "~" .. rzad .. "~+ PAWS / SEC"
+			nap = if dp.bohater then liczba .. "~" .. Wzory.napisMocy(w[1]):upper() .. "~" .. dp.nazwa:upper() else liczba .. "~" .. rzad .. "~+ PAWS / SEC"
 		elseif co == "rozmiar" then
 			wielkosc = string.upper(d.id)
 			nap = wielkosc .. "!~" .. wielkosc .. " " .. string.upper(w[1]) .. "~+ PAWS / SEC"
