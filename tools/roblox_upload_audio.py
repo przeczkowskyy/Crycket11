@@ -4,7 +4,7 @@
 
     python -B tools/roblox_upload_audio.py plan                                                  # zgody, rejestr, ile zostało z limitu
     python -B tools/roblox_upload_audio.py zgoda --kto "Paweł" --plik <plik> [--plik <plik> …] [--podstawa "…"]   # wpis zgody na dokładnie ten plik (sha256)
-    python -B tools/roblox_upload_audio.py wgraj <plik> --nazwa "<nazwa w Roblox>" [--studio <id okna>]
+    python -B tools/roblox_upload_audio.py wgraj <plik> --nazwa "<nazwa w Roblox>" [--studio <id okna>] [--grupa]
 
 Paweł zgodził się 25.12.2026 na wgrywanie dźwięków tej gry bez pytania; wpis `zgoda` zostaje jako ślad, co i kiedy poszło.
 Wgranie jest nieodwracalne (plik trafia na konto i do moderacji). Limit: 100 na 30 dni bez weryfikacji tożsamości, i liczy się
@@ -14,6 +14,9 @@ Formaty: mp3, ogg, wav, flac; do 7 minut i 20 MB. Studio przyjmuje pliki tylko z
 
 Stan z 25.12.2026: okno Crycket11 nie dostaje zgód Open Cloud, bo gra nie jest opublikowana. Dźwięk wysłano wtedy przez okno
 drugiej gry (`--studio`): plik idzie na konto i nic w tamtej grze się nie zmienia. Okno musi być w Edit i nikt nie może w nim grać.
+
+Od 27.12.2026 gra jest zapisana na grupie. Gra grupy nie ma dostępu do dźwięków z konta człowieka (w Play: „Requester does not have
+permission”), a jej okno nie wyśle niczego na konto (403). Dlatego `--grupa`: ten sam plik wgrany drugi raz, jako własność grupy tej gry.
 """
 from __future__ import annotations
 
@@ -30,9 +33,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "narzedzia")]
 import open_cloud as OC  # noqa: E402
-from studio_mcp import StudioError, StudioMCP  # noqa: E402
+from studio_mcp import PLIK_GRY, StudioError, StudioMCP, okna_gry  # noqa: E402
 
-PLIK_GRY = "Crycket11.rbxl"
 AUDIO = ROOT / "assets" / "audio"
 ZGODA = AUDIO / "zgoda_wgrania.json"
 WGRANE = AUDIO / "wgrane.json"
@@ -100,14 +102,14 @@ def wgrane_w_tym_miesiacu() -> int:
 
 def cmd_plan(_: argparse.Namespace) -> int:
     zg = wczytaj(ZGODA, {"zgody": []})["zgody"]
-    wg = {(w["plik"], w.get("sha256")): w for w in wczytaj(WGRANE, {"wgrane": []})["wgrane"]}
+    wg = {(w["plik"], w.get("sha256"), w.get("wlasciciel")): w for w in wczytaj(WGRANE, {"wgrane": []})["wgrane"]}
     print("Wgrane w tym miesiącu (według rejestru): %d; limit na 30 dni bez weryfikacji tożsamości: %d, z weryfikacją: 2000"
           % (wgrane_w_tym_miesiacu(), LIMIT_MIESIAC_BEZ_WERYFIKACJI))
     if not zg:
         print("Brak zapisanych zgód — nic nie zostanie wgrane.")
     for z in zg:
-        w = wg.get((z["plik"], z.get("sha256")))  # nowa wersja pliku to osobne wgranie, stare wpisy zostają w rejestrze i w limicie
-        stan = "wgrany: %s (%s)" % (w.get("assetId"), w.get("moderacja")) if w else "czeka na wgranie"
+        w, g = (wg.get((z["plik"], z.get("sha256"), czyj)) for czyj in (None, "grupa"))  # nowa wersja pliku to osobne wgranie, stare wpisy zostają w rejestrze i w limicie
+        stan = " · ".join("%s: %s (%s)" % (n, x.get("assetId"), x.get("moderacja")) for n, x in (("na koncie", w), ("na grupie", g)) if x) or "czeka na wgranie"
         print("  %-55s zgoda: %s %s · %s" % (z["plik"], z.get("kto"), z.get("kiedy"), stan))
     return 0
 
@@ -139,6 +141,7 @@ return game:GetService("HttpService"):JSONEncode({
 	userId = SS:GetUserId(),
 	tenSamTworca = game.CreatorType == Enum.CreatorType.User and game.CreatorId == SS:GetUserId(),
 	tworcaGry = tostring(game.CreatorType),
+	grupa = if game.CreatorType == Enum.CreatorType.Group then tostring(game.CreatorId) else nil,
 })
 '''
 
@@ -148,30 +151,36 @@ def bez_liczb(tekst: str) -> str:
     return re.sub(r"\d{6,}", "<liczba>", str(tekst or ""))[:400]
 
 
-def wgraj(plik: Path, nazwa: str, studio: str | None = None) -> dict:
-    """Wysyła jeden plik i zwraca wpis z rejestru (assetId, gdy zasób powstał). Kończy program, gdy nic nie wysłano."""
+def wgraj(plik: Path, nazwa: str, studio: str | None = None, grupa: bool = False) -> dict:
+    """Wysyła jeden plik i zwraca wpis z rejestru (assetId, gdy zasób powstał). Kończy program, gdy nic nie wysłano. grupa: właścicielem zostaje grupa, na której stoi gra."""
     blad = problem_pliku(plik) or problem_zgody(plik)
     if blad:
         sys.exit("NIE WGRANO: " + blad)
     rel, suma = wzgledna(plik), sha256(plik)
     rejestr = wczytaj(WGRANE, {"opis": "Pliki audio wgrane do Roblox (tools/roblox_upload_audio.py).", "wgrane": []})
-    stary = [w for w in rejestr["wgrane"] if w.get("plik") == rel and w.get("sha256") == suma]
+    czyj = "grupa" if grupa else None  # ten sam plik może być wgrany dwa razy: na konto i na grupę
+
+    def ten_sam(x):
+        return (x.get("plik"), x.get("sha256"), x.get("wlasciciel")) == (rel, suma, czyj)
+
+    stary = [w for w in rejestr["wgrane"] if ten_sam(w)
+             and not (w.get("etap") == "odrzucone_zadanie" and w.get("kod_http") in (401, 403))]  # odmowa z braku zgody: zasób nie powstał
     if stary:  # ten sam plik drugi raz: nie wysyłamy, nawet gdy poprzednia próba skończyła się w nieznanym stanie
         return stary[0]
     if wgrane_w_tym_miesiacu() >= LIMIT_MIESIAC_BEZ_WERYFIKACJI:
         sys.exit("NIE WGRANO: miesięczny limit wgrań dźwięku wyczerpany")
 
     def bez_tego():
-        return [x for x in rejestr["wgrane"] if (x.get("plik"), x.get("sha256")) != (rel, suma)]
+        return [x for x in rejestr["wgrane"] if not ten_sam(x)]
 
     def wpis(**pola):
-        w = {"plik": rel, "sha256": suma, "nazwa": nazwa[:50], "droga": "studio", "kiedy": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), **pola}
+        w = {"plik": rel, "sha256": suma, "nazwa": nazwa[:50], "droga": "studio", **({"wlasciciel": czyj} if czyj else {}), "kiedy": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), **pola}
         rejestr["wgrane"] = bez_tego() + [w]
         zapisz(WGRANE, rejestr)
         return w
 
     with StudioMCP(timeout=300) as s:
-        okna = [o for o in s.studios() if (o.get("id") == studio if studio else o.get("file") == PLIK_GRY and not o.get("persistedToCloud"))]
+        okna = [o for o in s.studios() if o.get("id") == studio] if studio else okna_gry(s.studios())
         if len(okna) != 1:
             sys.exit("NIE WGRANO: nie ma jednego okna Studio %s (znalezione: %d)." % (studio or PLIK_GRY, len(okna)))
         if okna[0].get("mode") != "Edit":
@@ -181,6 +190,9 @@ def wgraj(plik: Path, nazwa: str, studio: str | None = None) -> dict:
         if r["is_error"]:
             sys.exit("NIE WGRANO: Studio nie odpowiedziało na pytanie o konto: " + bez_liczb(r["text"]))
         kto = json.loads(r["text"])
+        if grupa and not kto.get("grupa"):
+            sys.exit("NIE WGRANO: gra w tym oknie nie jest zapisana na grupie.")
+        tworca = {"groupId": kto["grupa"]} if grupa else {"userId": str(kto["userId"])}
 
         def chmura(metoda, adres, body=None, files=None, scopes=("asset:read",)):
             arg = {"method": metoda, "endpoint": adres, "scopes": list(scopes), "studio_id": numer}
@@ -197,7 +209,7 @@ def wgraj(plik: Path, nazwa: str, studio: str | None = None) -> dict:
         try:
             kod, dane, tekst, zle = chmura("POST", "/assets/v1/assets", {"request": {
                 "assetType": "Audio", "displayName": nazwa[:50], "description": "Sound effects for the game.",
-                "creationContext": {"creator": {"userId": str(kto["userId"])}}}},
+                "creationContext": {"creator": tworca}}},
                 files=[{"name": "fileContent", "path": str(plik.resolve())}], scopes=("asset:read", "asset:write"))
         except StudioError as e:
             wyjatek = e
@@ -222,7 +234,7 @@ def wgraj(plik: Path, nazwa: str, studio: str | None = None) -> dict:
 
 
 def cmd_wgraj(a: argparse.Namespace) -> int:
-    w = wgraj(Path(a.plik), a.nazwa, a.studio)
+    w = wgraj(Path(a.plik), a.nazwa, a.studio, a.grupa)
     print(json.dumps(w, ensure_ascii=False, indent=2))
     return 0 if w.get("assetId") else 1
 
@@ -240,6 +252,7 @@ def main() -> int:
     w.add_argument("plik")
     w.add_argument("--nazwa", required=True)
     w.add_argument("--studio", help="numer innego okna tego samego konta (domyślnie okno Crycket11.rbxl)")
+    w.add_argument("--grupa", action="store_true", help="właścicielem zostaje grupa, na której jest zapisana gra (gra grupy nie ma dostępu do dźwięków z konta)")
     w.set_defaults(fn=cmd_wgraj)
     a = ap.parse_args()
     return a.fn(a)

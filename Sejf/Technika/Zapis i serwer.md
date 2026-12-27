@@ -14,4 +14,4 @@ tags: [technika]
 - **Kolejka zapisu** trzyma ściśle kolejność próśb. Wcześniej szybkie wyjście i powrót mogły nadpisać świeży zakup.
 
 ## Kiedy zapis zacznie działać
-Dopiero po umieszczeniu gry na Roblox jako osobnego miejsca. To wymaga osobnej zgody Pawła.
+Gra jest na Roblox jako osobne miejsce od 27.12.2026 (prywatnie, [[Gra na Roblox]]), więc w prawdziwej grze zapis ma już gdzie działać. Niesprawdzone, dopóki Paweł nie włączy przełączników opisanych w tamtej notatce.

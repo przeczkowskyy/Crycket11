@@ -227,13 +227,22 @@ class StudioMCP:
             time.sleep(0.5)
 
 
+PLIK_GRY, MIEJSCE_GRY = "Crycket11.rbxl", 113012981630118  # od 27.12.2026 gra jest też na koncie Pawła (niepubliczna), wtedy okno nie ma nazwy pliku
+
+
+def okna_gry(okna):
+    """Okna z tą grą: najpierw to połączone z kontem (placeId), a gdy go nie ma, to z plikiem Crycket11.rbxl."""
+    okna = [o for o in okna if isinstance(o, dict)]
+    return [o for o in okna if o.get("placeId") == MIEJSCE_GRY] or [o for o in okna if o.get("file") == PLIK_GRY and not o.get("persistedToCloud")]
+
+
 def first_studio_id(session):
     """studio_id pierwszego okna z OTWARTYM miejscem (albo None). Okna bez miejsca („Place is not open”, mode
     Unavailable) są pomijane — przy dwóch oknach Studio wybierało puste i kończyło się błędem."""
     lista = [s for s in session.studios() if isinstance(s, dict)]
     otwarte = [s for s in lista if s.get("placeId") or (s.get("mode") not in (None, "Unavailable")
                                                          and "not open" not in str(s.get("state", "")))]
-    for s in sorted(otwarte or lista, key=lambda s: s.get("file") != "Crycket11.rbxl"):  # najpierw okno tej gry
+    for s in sorted(otwarte or lista, key=lambda s: s not in okna_gry(lista)):  # najpierw okno tej gry
         for k in ("studio_id", "studioId", "id"):
             if s.get(k):
                 return s[k]

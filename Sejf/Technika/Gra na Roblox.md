@@ -1,0 +1,29 @@
+---
+status: propozycja
+tags: [technika, publikacja]
+---
+# Gra na Roblox
+
+Od 27.12.2026 gra „Score Anime Goals For Animals” stoi w Creator Hub, na razie **prywatnie** (widzi ją tylko Paweł i osoby z prawem edycji). Wypuszczenie do wszystkich to osobna decyzja Pawła.
+
+- Miejsce 113012981630118, gra 10795851868. Właścicielem jest **grupa** Pawła, ta sama, na której stoi druga gra.
+- Studio otwiera grę z chmury. Ctrl+S zapisuje wersję w chmurze, ale jej nie publikuje. `Crycket11.rbxl` zostaje jako kopia na tym komputerze.
+- Narzędzia (`narzedzia/okno.py` i inne) poznają okno po numerze miejsca, a gdy go nie ma, po nazwie pliku.
+
+## Przełączniki, których gra potrzebuje
+| Przełącznik | Gdzie | Po co |
+|---|---|---|
+| **Enable Mesh / Image APIs** | Creator Dashboard → gra → Configure → Settings (w Studio: Experience Settings → Security → Allow Mesh / Image APIs) | cała gra jest składana z siatek w kodzie; bez tego po wejściu jest pusty ekran i błąd „EditableMesh is not accessible” |
+| **Enable Studio Access to API Services** | to samo miejsce (Security) | zapis postępu w próbach w Studio; w prawdziwej grze zapis działa bez tego |
+
+**Stan 27.12.2026, 23:17:** pierwszy przełącznik Paweł włączył i gra w Play wczytuje się cała (726 siatek, bez błędu). Drugi jest wyłączony, więc w próbach w Studio postęp znika po wyjściu.
+
+Dopóki gra była plikiem na dysku, Roblox niczego takiego nie wymagał, dlatego wcześniej działało.
+
+## Zasoby a gra grupy
+- **Obrazki** z konta Pawła działają w grze grupy (domyślnie są „Open Use”).
+- **Dźwięki** z konta Pawła nie działają („Requester does not have permission”). Te same cztery nagrania są wgrane drugi raz jako własność grupy (`tools/roblox_upload_audio.py wgraj … --grupa`), a `Dzwiek.luau` sam wybiera numery według tego, kto jest właścicielem gry.
+- Każde następne nagranie wgrywać z `--grupa`, przez okno tej gry. Okno drugiej gry nie jest już do tego potrzebne.
+
+## Jak odświeżyć wersję na telefonie bez wypuszczania gry
+Studio: File → Publish As → kafelek tej gry → obecne miejsce startowe → Overwrite. Zwykłe Publish otwiera wypuszczenie do wszystkich (ankieta o treści, potem gracze od 16 lat). Znajomych do próby dodaje się w File → Invite early testers (do 10 osób).

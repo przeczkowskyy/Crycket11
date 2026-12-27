@@ -27,6 +27,7 @@ Osobna gra na Roblox, nie część BLOCKY & CRYCKET. Ten sejf jest jej mózgiem:
 - [[Ekrany]] — HUD, sklepy, ekwipunek, miary okien
 
 ## Technika
+- [[Gra na Roblox]] — gdzie stoi gra, co musi włączyć Paweł, dlaczego dźwięki są wgrane na grupę
 - [[Umowa agentów]] — kto które pliki robi, jak moduły się łączą, czym robi się próby
 - [[Zapis i serwer]]
 - Zasady skilli: plik `KONTRAKT.md`

@@ -21,8 +21,16 @@ local D = {}
 local NAGRANIE = "rbxassetid://118194305715774" -- crycket11_pojedynki.ogg, wgrane 25.12.2026
 local NAGRANIE2 = "rbxassetid://77221466172315" -- crycket11_pojedynki2.ogg, wgrane 26.12.2026
 local NAGRANIE3 = "rbxassetid://98603409541445" -- crycket11_pojedynki3.ogg, wgrane 26.12.2026
-local NAGRANIE4 = "rbxassetid://72203865550822" -- crycket11_pojedynki4.ogg, wgrane 27.12.2026; gdyby numer był pusty, gra zapas
+local NAGRANIE4 = "rbxassetid://93136416699937" -- crycket11_pojedynki4.ogg, wgrane 27.12.2026; gdyby numer był pusty, gra zapas
 local KOTKI = "rbxassetid://98242704767304" -- poprzednie nagranie: bez okrzyków włóczki i kartonu
+-- Gra zapisana na grupie nie ma dostępu do dźwięków z konta człowieka, więc te same cztery pliki są wgrane drugi raz jako własność grupy (wgraj_gre.py … --grupa).
+local GRUPA = "rbxassetid://110473530624701"
+local GRUPA2 = "rbxassetid://109624807382570"
+local GRUPA3 = "rbxassetid://119008302442146"
+local GRUPA4 = "rbxassetid://98998341616372"
+if game.CreatorType and game.CreatorType == Enum.CreatorType.Group then
+	NAGRANIE, NAGRANIE2, NAGRANIE3, NAGRANIE4 = GRUPA, GRUPA2, GRUPA3, GRUPA4
+end
 local SILA = 1.15
 
 ---------------------------------------------------------------- nagranie: tor → początek i długość (drukuje gra.py, spis w swiat/strzaly_dzwiek/gra.json)

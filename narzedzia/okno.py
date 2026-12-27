@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Otwarte okno Studio z plikiem Crycket11.rbxl: wgranie zmienionych źródeł, Play, kod i zrzuty.
+"""Otwarte okno Studio z tą grą (z konta Pawła albo z pliku Crycket11.rbxl): wgranie zmienionych źródeł, Play, kod i zrzuty.
 
 python -B narzedzia/okno.py wgraj                    # stop Play → tylko zmienione skrypty (skrót w atrybucie)
 python -B narzedzia/okno.py graj | stop
@@ -19,7 +19,6 @@ C11 = os.path.dirname(TU)
 sys.path.insert(0, os.path.join(C11, "tools"))
 import studio_mcp as SM
 
-PLIK = "Crycket11.rbxl"
 DRZEWA = [("game.ReplicatedStorage", "Pojedynek", "zrodla/pojedynek"), ("game.ReplicatedStorage", "Crycket", "zrodla/wspolne"),
           ("game.ServerScriptService", "Serwer", "zrodla/serwer"), ("game.StarterPlayer.StarterPlayerScripts", "Gra", "zrodla/klient"),
           ("game.ReplicatedFirst", "Pierwsze", "zrodla/pierwsze")]
@@ -58,9 +57,9 @@ def drzewo(p):
 
 class Okno:
     def __init__(self, s):
-        moje = [x for x in s.studios() if not x.get("persistedToCloud") and x.get("file") == PLIK]
+        moje = SM.okna_gry(s.studios())
         if len(moje) != 1:
-            sys.exit("Otwórz w Studio plik %s z folderu gry (znalezione okna: %d)." % (PLIK, len(moje)))
+            sys.exit("Otwórz w Studio grę Score Anime Goals For Animals albo plik %s (znalezione okna: %d)." % (SM.PLIK_GRY, len(moje)))
         self.s, self.id, self.tryb = s, moje[0]["id"], moje[0].get("mode")
         if self.tryb == "Play" and self.luau("return tostring(workspace:GetAttribute('PlayAgenta'))").strip() != "true":
             print("W tym oknie gra teraz człowiek. Nie przerywaj mu: pracuj poza Studio i wróć później.")

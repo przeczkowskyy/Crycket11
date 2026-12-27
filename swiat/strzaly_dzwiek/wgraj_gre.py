@@ -5,6 +5,7 @@
     python -B swiat/strzaly_dzwiek/wgraj_gre.py trzecie [--studio <id okna>]   # trzecie: crycket11_pojedynki3.ogg → stała NAGRANIE3 (starsze tylko po zmianie Tempo.luau albo Czas.luau)
     python -B swiat/strzaly_dzwiek/wgraj_gre.py drugie [--studio <id okna>]    # drugie: crycket11_pojedynki2.ogg → stała NAGRANIE2
     python -B swiat/strzaly_dzwiek/wgraj_gre.py stare [--studio <id okna>]     # pierwsze: crycket11_pojedynki.ogg → stała NAGRANIE
+    python -B swiat/strzaly_dzwiek/wgraj_gre.py … --grupa                      # to samo nagranie jako własność grupy, na której stoi gra → stała GRUPA, GRUPA2, GRUPA3, GRUPA4
 
 Przedtem: python -B tools/roblox_upload_audio.py zgoda --kto "Paweł" --plik assets/audio/arkusz/crycket11_pojedynki4.ogg
 
@@ -37,12 +38,13 @@ def wpisz_numer(stala, numer):
 if __name__ == "__main__":
     a = sys.argv[1:]
     KTORE = {"stare": "NAGRANIE", "drugie": "NAGRANIE2", "trzecie": "NAGRANIE3"}
-    slowa = [x for i, x in enumerate(a) if x != "--studio" and (i == 0 or a[i - 1] != "--studio")]
+    grupa = "--grupa" in a
+    slowa = [x for i, x in enumerate(a) if x not in ("--studio", "--grupa") and (i == 0 or a[i - 1] != "--studio")]
     if len(slowa) > 1 or any(x not in KTORE for x in slowa):  # literówka albo --help nie może niczego wysłać
         sys.exit(__doc__)
     stala = KTORE[slowa[0]] if slowa else "NAGRANIE4"
-    w = RA.wgraj(*NAGRANIA[stala], a[a.index("--studio") + 1] if "--studio" in a else None)
+    w = RA.wgraj(*NAGRANIA[stala], a[a.index("--studio") + 1] if "--studio" in a else None, grupa)
     print(json.dumps(w, ensure_ascii=False, indent=1))
     if not w.get("assetId"):
         sys.exit("Brak numeru zasobu: sprawdź stan w Creator Dashboard, zanim wyślesz plik jeszcze raz.")
-    wpisz_numer(stala, w["assetId"])
+    wpisz_numer(stala.replace("NAGRANIE", "GRUPA") if grupa else stala, w["assetId"])

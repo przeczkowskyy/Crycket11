@@ -23,7 +23,8 @@ MAN = ROOT / "assets/manifest.json"
 BAZA = ROOT / "assets/processed"
 PY = sys.executable
 PACZKA = 9
-PLIK = "Crycket11.rbxl"
+sys.path.insert(0, str(ROOT / "tools"))
+from studio_mcp import okna_gry  # noqa: E402
 
 
 def run(*args):
@@ -60,7 +61,7 @@ def main():
     studio = None
     try:
         okna = json.loads(out[out.index("["):out.rindex("]") + 1])
-        gra = [o for o in okna if o.get("mode") == "Edit" and o.get("file") == PLIK and not o.get("persistedToCloud")]
+        gra = [o for o in okna_gry(okna) if o.get("mode") == "Edit"]
         if len(gra) == 1:
             studio = gra[0].get("id")
     except (ValueError, KeyError):
@@ -71,7 +72,7 @@ def main():
             print("Nie ma otwartego okna Studio o numerze", wskazane)
             return
     if not studio:
-        print("Otwórz w Studio plik %s (tryb Edit)." % PLIK)
+        print("Otwórz w Studio tę grę (tryb Edit).")
         return
     ok = 0
     for i in range(0, len(kolejka), PACZKA):

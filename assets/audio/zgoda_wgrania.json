@@ -54,10 +54,11 @@
     },
     {
       "plik": "assets/audio/arkusz/crycket11_pojedynki4.ogg",
-      "sha256": "a3756addea7914096300b23c1d8de2039c9bed964f10b316d12d530a3ecd8d61",
+      "sha256": "e91240a278e971b57f49178a87e491d6fac21a7a45c4c9ca8690166b89fad4aa",
       "kto": "Paweł",
-      "kiedy": "2026-12-27 17:20",
-      "dlugosc_s": 384.32
+      "kiedy": "2026-12-27 22:33",
+      "dlugosc_s": 403.39,
+      "podstawa": "stała zgoda z CLAUDE.md, 25.12.2026"
     }
   ]
 }
