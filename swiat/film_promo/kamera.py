@@ -33,13 +33,21 @@ def pole(scena, nazwa, f, inaczej):  # liczba albo klucze [(klatka, wartość)] 
 
 
 NOC, NOC_ZIEMI, ZIEMIA = (0.05, 0.05, 0.13), (0.34, 0.36, 0.50), ("ziemia", "linie", "kierunek", "rabaty", "Part")
+NOC_ZIEMI_L = (0.14, 0.17, 0.30)  # Blender mnoży światło, a nie zapisaną barwę, i oświetla plac słońcem
 
 
-def noc(scena, f, nazwa=""):  # przez co mnożyć barwy nieba i placu w tej klatce (gra zasłania je ciemną ścianą „Noc”, ale szerszy kadr widzi jej brzegi)
+def gasnie(scena, nazwa, grupa):  # czy barwę tej części mnoży noc()
+    return nazwa == "Noc" or "noc" in scena and grupa.startswith(("tlo/Niebo", "tlo/Lobby")) or nazwa.startswith(scena.get("ciemniej", ((),))[0])
+
+
+def noc(scena, f, nazwa="", liniowo=True):  # przez co mnożyć barwy nieba i placu w tej klatce (gra zasłania je ciemną ścianą „Noc”, ale szerszy kadr widzi jej brzegi)
     if nazwa == "Noc":
         return 0.05, 0.14, 0.22
+    c = scena.get("ciemniej")  # (początki nazw części, ile zostaje z czerwieni, zieleni i błękitu): jasne rzeczy, które przelatują przed kamerą, żeby kadr nie migał
+    if c and nazwa.startswith(c[0]):
+        return [v if liniowo else v ** (1 / 2.2) for v in c[1]]
     w = pole(scena, "noc", f, 0)
-    return [1 - w * (1 - c) for c in (NOC_ZIEMI if nazwa in ZIEMIA else NOC)]
+    return [1 - w * (1 - c) for c in ((NOC_ZIEMI_L if liniowo else NOC_ZIEMI) if nazwa in ZIEMIA else NOC)]
 
 
 def ujecie(scena, f):
@@ -52,7 +60,7 @@ def ujecie(scena, f):
 def kadr(scena, f, wersja, kotwice=None):
     """→ skąd (3), dokąd (3), kąt pionowy, przechył; razem z drganiami od uderzeń: "drga": [(klatka, siła w studach)]"""
     u = ujecie(scena, f)
-    k = u.get(wersja) or u["pion"]
+    k = u["pion"] if u.get(wersja) is None else u[wersja]
     if isinstance(k, dict):  # kamera z gry (kotwice gk, gc, gf): ile razy szerszy kąt, o ile dalej, o ile wyżej celuje, o ile w bok
         gk, gc, gf = ([float(v) for v in (kotwice or {})[n][f]] for n in ("gk", "gc", "gf")) if kotwice and f in kotwice.get("gk", {}) else ([0, 5, 10], [0, 5, 0], [50, 0, 0])
         d = [b - a for a, b in zip(gk, gc)]; dl = math.sqrt(sum(v * v for v in d)); d = [v / dl for v in d]
@@ -61,7 +69,7 @@ def kadr(scena, f, wersja, kotwice=None):
         w[4] += l("wyzej", 0); w[1] += l("unies", 0)
         b = [-d[2], 0, d[0]]; bl = math.hypot(b[0], b[2]) or 1  # w prawo
         for i in (0, 2):
-            w[i] += b[i] / bl * l("bok", 0); w[3 + i] += b[i] / bl * l("bok", 0)
+            w[i] += b[i] / bl * l("bok", 0); w[3 + i] += b[i] / bl * (l("bok", 0) + l("skret", 0))
     else:
         x = [q[0] for q in k]
         w = [klucze(x, [([*q[1], *q[2], q[3], q[4] if len(q) > 4 else 0.0])[i] for q in k], f, u.get("liniowo", False)) for i in range(8)]

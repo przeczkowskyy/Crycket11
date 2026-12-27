@@ -54,7 +54,8 @@ Podział pracy: [[Umowa agentów]], „Szósta runda”.
 - [x] Próba w Studio, też wydajność przy jedenastu krainach ✅ 2026-12-27
 - [x] Film promocyjny w Blenderze, pion i poziom ([[Polecenie Pawła – film promocyjny i nazwa gry 26.12.2026]]) ✅ 2026-12-26
 - [x] Decyzja Pawła: nazwa gry, wariant A: Score Anime Goals For Animals ✅ 2026-12-27
-- [ ] Film od nowa: notatniki i wypadanie skilli, najnowsze zmiany, „11 WORLDS”, mocniejsze dźwięki ([[Polecenie Pawła – nazwa A, nowy film i ekran ładowania 27.12.2026]])
+- [x] Film od nowa: notatniki i wypadanie skilli, najnowsze zmiany, „11 WORLDS”, mocniejsze dźwięki, pełna jakość w pionie i poziomie ([[Polecenie Pawła – nazwa A, nowy film i ekran ładowania 27.12.2026]]) ✅ 2026-12-27
+- [ ] Obejrzenie filmu z dźwiękiem przez Pawła i decyzja, gdzie go wrzucić
 - [x] Ekran ładowania: nowa nazwa i odświeżony obraz ([[Ekrany]]) ✅ 2026-12-27
 - [ ] Nazwa gry w ustawieniach na Roblox (przy publikacji, za zgodą Pawła)
 - [ ] Obejrzenie przez Pawła

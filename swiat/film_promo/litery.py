@@ -122,8 +122,10 @@ def tytul(wiersze, obok):
             pil = nr == 0 and len(zn) == len(lit) and zn[j] == "O"
             im = Image.fromarray(L.pilka(5 * ile) if pil else L.litera(a, ile, L.WIERSZE[nr % len(L.WIERSZE)][2]))
             X = x * ile * L.K + dosun
-            if r and X < r[-1][1] + r[-1][0].width + (6 if nr == 0 else -8):  # szersza piłka odsuwa następne litery
-                brak = r[-1][1] + r[-1][0].width + (6 if nr == 0 else -8) - X; dosun += brak; X += brak
+            if nr == 0:  # wielkie słowo: równe przerwy, tak jak na ekranie ładowania
+                X = r[-1][1] + r[-1][0].width + L.PRZERWA if r else 0
+            elif r and X < r[-1][1] + r[-1][0].width - 8:
+                brak = r[-1][1] + r[-1][0].width - 8 - X; dosun += brak; X += brak
             r.append((im, X))
         rzedy.append(r)
     szer = [r[-1][1] + r[-1][0].width for r in rzedy]; wys = [max(im.height for im, _ in r) for r in rzedy]
@@ -137,8 +139,10 @@ def tytul(wiersze, obok):
     else:
         W, y = max(szer), 0
         for nr, r in enumerate(rzedy):
-            roz = (W - szer[nr]) / max(1, len(r) - 1) if nr == 0 else 0  # wielkie słowo rozsuwa się na całą szerokość
-            w += [(im, round(x + roz * j + (0 if roz else (W - szer[nr]) / 2)), y, nr, j) for j, (im, x) in enumerate(r)]; y += wys[nr] + 2
+            p = min(1.45, W / szer[nr]) if nr == 0 else 1  # wielkie słowo rośnie do całej szerokości
+            if p > 1.02:
+                r = [(im.resize((round(im.width * p), round(im.height * p)), Image.LANCZOS), x * p) for im, x in r]; szer[nr] *= p; wys[nr] = round(wys[nr] * p)
+            w += [(im, round(x + (W - szer[nr]) / 2), y, nr, j) for j, (im, x) in enumerate(r)]; y += wys[nr] + 2
         H = y - 2
     return w, W, H
 

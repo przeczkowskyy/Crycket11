@@ -6,6 +6,14 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-27 · Claude Code u Pawła (film promocyjny od nowa, pełna jakość)
+Z poleceń [[Polecenie Pawła – nazwa A, nowy film i ekran ładowania 27.12.2026]] i [[Polecenie Pawła – bonus, karty, INDEX i TAP 27.12.2026]].
+- **Dwa filmy po 35 s z dźwiękiem:** pion 1080 × 1920 i poziom 1920 × 1080, w `robocze/film_promo/` (poza gitem). `zapowiedz2_pion.mp4` i `zapowiedz2_poziom.mp4` są do wrzucenia, `…_podglad.mp4` do oglądania w VS Code, `…_telefon.mp4` to lżejsze kopie do wysłania. Okładki: `okladka2.jpg`, `okladka2_poziom.jpg`.
+- **Co widać:** bieg i szczęście do X3, notatniki i wypadanie skilla (Twin Dragons, Final Chapter 0,01%), wielkie strzały (też Supernova Lion, Phantom Parade, Infinite Dream), TAP TAP TAP!!!, Prism Butterfly, rośnięcie zwierzaka do INFINITE, 11 światów, zagroda i tytuł Score Anime Goals For Animals.
+- **Sprawdzone:** liczby z napisów zgadzają się z katalogiem, bez czarnych i zaciętych klatek, najwyżej 3 błyski na sekundę (nasz pomiar, nie oficjalny test), głośność −11,3 LUFS.
+- **Nie sprawdzone:** dźwięk uchem człowieka. Wrzucenie filmu gdziekolwiek wymaga zgody Pawła.
+- Klatki do filmu (`robocze/film_promo/klatki2/`, 3,8 GB) można usunąć, gdy Paweł go przyjmie.
+
 ## 2026-12-27 · Claude Code u Pawła (bonus za komplet, karty, INDEX, TAP)
 Z polecenia [[Polecenie Pawła – bonus, karty, INDEX i TAP 27.12.2026]].
 - **TAP TAP TAP!!!** pokazuje się, gdy brakuje najwyżej 25% siły (było 15% i Paweł na to nie trafiał). Przed strzałem mówi o tym złota liczba nad bramkarzem i podpowiedź „ALMOST! SHOOT AND TAP…”. Panel ADMIN ma w zakładce GIVE pomarańczowy TAP, który ustawia siłę tuż pod bramkarzem ([[Szczęście i strzał]]).
@@ -13,7 +21,7 @@ Z polecenia [[Polecenie Pawła – bonus, karty, INDEX i TAP 27.12.2026]].
 - **Karty strzałów** bez teł pod szczęściem, „1 IN N” i japońskim napisem. Liczba należy do strzału: od „1 IN 2” do „1 IN 20T”, w większych literach u rzadszych. Notatniki w sklepie mają za to „SKILL LUCK x…”. Prawdziwe procenty bez zmian ([[Notatniki i skille]]).
 - **INDEX** na komputerze pod plecakiem, HOME pod nim; na telefonie bez zmian ([[Ekrany]]).
 - **Bonus za komplet:** +5% monet z zagrody na stałe za każdą krainę, z krótkim pokazem po odkryciu ostatniego zwierzaka ([[Zwierzaki]]). W symulacji pierwsze pięć krain bez zmian, dalej gra idzie o 3–6% szybciej ([[Ekonomia i balans]]).
-- **Próba w Studio:** dwa strzały z siłą 80% bramkarza (TAP w obu), gol wystukany z siłą 76%, guzik TAP, komplet łąki, INDEX, karty Galaxy Yarn i Final Chapter. Na udawanym iPhonie 7: podpowiedź przed strzałem, komplet łąki i INDEX. Konsola bez błędów.
+- **Próba w Studio:** dwa strzały z siłą 80% bramkarza (TAP w obu), gol wystukany z siłą 76%, przegrane stukanie z napisem „SO CLOSE! TAP FASTER!”, guzik TAP, komplet łąki z panelu i po prawdziwym golu, INDEX, karty Galaxy Yarn i Final Chapter. Na udawanym iPhonie 7: podpowiedź przed strzałem, komplet łąki i INDEX. Konsola bez błędów.
 - **Nie sprawdzone:** prawdziwy telefon, dźwięk pokazu kompletu uchem.
 
 ## 2026-12-27 · Claude Code u Pawła (nazwa gry i ekran ładowania)

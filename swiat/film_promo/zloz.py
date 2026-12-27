@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """Nakłada na klatki przygaszenie świata z gry, uderzenia kadru, napisy i tabliczki, a potem składa film z dźwiękiem.
 PYTHONUTF8=1 python -B swiat/film_promo/zloz.py <szkic|pelny> <pion|poziom|oba> [--klatki od-do]     --klatki: tylko obrazki (robocze/film_promo/gotowe2), bez mp4
-szkic → robocze/film_promo/zapowiedz2_animatik_<wersja>.mp4 (dźwięk MP3);  pelny → zapowiedz2_<wersja>.mp4 (AAC, do wrzucenia), zapowiedz2_<wersja>_telefon.mp4 (MP3, gra też w podglądzie VS Code) i okladka2.jpg"""
+szkic → robocze/film_promo/zapowiedz2_animatik_<wersja>.mp4 (dźwięk MP3);  pelny → zapowiedz2_<wersja>.mp4 (AAC, do wrzucenia), zapowiedz2_<wersja>_podglad.mp4 (ten sam obraz, MP3: gra w podglądzie VS Code) i okładki okladka2.jpg (pion), okladka2_poziom.jpg"""
 import math, os, pickle, random, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw
 TU = os.path.dirname(os.path.abspath(__file__)); KOR = os.path.dirname(os.path.dirname(TU)); sys.path.insert(0, TU)
-import kamera, litery, plan, szybki  # noqa: E402
+import blyski, kamera, litery, plan, szybki  # noqa: E402
 DOM = os.path.join(KOR, "robocze", "film_promo")
 slowo, tabliczka, RZ = litery.slowo, litery.tabliczka, litery.RZ
 
@@ -26,48 +26,48 @@ def t(sc, od, do, rz, tekst, y, szer, wejscie="wali", x=(0.5, 0.5), iskry=16, bi
 
 GORA, NAZWA = (0.125, 0.13), dict(y=(0.135, 0.115), szer=(0.90, 0.44))
 # hak
-n("hak", 2, 28, "NORMAL", "bialy", (0.120, 0.13), (0.046, 0.085), "spada", x=(0.5, 0.24)); n("hak", 5, 28, "SOCCER?", "bialy", (0.182, 0.25), (0.046, 0.085), "spada", x=(0.5, 0.24))
+n("hak", 2, 28, "NORMAL", "bialy", (0.095, 0.13), (0.042, 0.085), "spada", x=(0.5, 0.24)); n("hak", 6, 28, "SOCCER?", "bialy", (0.151, 0.25), (0.042, 0.085), "skok", x=(0.5, 0.24))
 n("hak", 30, 48, "NOPE!", "luck", (0.150, 0.20), (0.080, 0.150), x=(0.5, 0.24), szer=(0.86, 0.42), kat=-4, iskry=18)
 # bieg
-n("bieg", 0, 23, "CHARGE", "bialy", (0.115, 0.17), (0.044, 0.080), "spada", x=(0.5, 0.23), szer=(0.9, 0.40)); n("bieg", 2, 23, "YOUR LUCK!", "bialy", (0.172, 0.28), (0.044, 0.080), "spada", x=(0.5, 0.23), szer=(0.9, 0.40))
+n("bieg", 0, 23, "CHARGE", "bialy", (0.115, 0.17), (0.044, 0.080), "spada", x=(0.5, 0.23), szer=(0.9, 0.40)); n("bieg", 3, 23, "YOUR LUCK!", "bialy", (0.172, 0.28), (0.044, 0.080), "skok", x=(0.5, 0.23), szer=(0.9, 0.40))
 for _i, _w in enumerate((0.038, 0.050, 0.066)):
     n("bieg", 12 * _i, 12 * _i + 12, "LUCK X%d" % (_i + 1), "luck", ((0.245, 0.245, 0.150)[_i], (0.45, 0.47, 0.20)[_i]), (_w, _w * 1.8), x=(0.5, 0.23 if _i < 2 else 0.27), szer=(0.9, 0.44), iskry=6 + 6 * _i)
-n("bieg", 36, 48, "MAX LUCK!", "zloty", (0.150, 0.20), (0.074, 0.14), x=(0.5, 0.30), kat=-3, iskry=24)
+n("bieg", 36, 48, "MAX LUCK!", "zloty", (0.150, 0.885), (0.074, 0.13), x=(0.5, 0.725), szer=(0.82, 0.46), kat=-3, iskry=24)  # w poziomie na pustej trawie: u góry wchodził kotkowi na twarz
 # notatniki
-n("nb_neon", 0, 84, "OPEN", "zloty", (0.110, 0.12), (0.044, 0.085), x=(0.5, 0.80), szer=(0.9, 0.36), iskry=8, bije=12); n("nb_neon", 3, 84, "NOTEBOOKS!", "zloty", (0.170, 0.235), (0.050, 0.085), x=(0.5, 0.80), szer=(0.92, 0.36), iskry=8, bije=12)
+n("nb_neon", 0, 84, "OPEN", "zloty", (0.110, 0.79), (0.044, 0.072), x=(0.5, 0.835), szer=(0.9, 0.30), iskry=8, bije=12); n("nb_neon", 3, 84, "NOTEBOOKS!", "zloty", (0.170, 0.895), (0.050, 0.085), x=(0.5, 0.835), szer=(0.92, 0.30), iskry=8, bije=12)  # w poziomie w rogu: hologram, księgi i smok zajmują środek i górę
 for _i, (_f, _r) in enumerate(((48, "divine"), (54, "primal"), (60, "astral"), (66, "ascended"), (72, "eternal"), (84, "godly"), (96, "omega"))):
     _kon = (54, 60, 66, 72, 84, 96, 122)[_i]
-    t("nb_smoki", _f, _kon, _r, _r.upper(), (0.150 + 0.004 * _i, 0.125 + 0.008 * _i), (0.60 + 0.055 * _i, 0.29 + 0.032 * _i), iskry=10 + 5 * _i, wypada=_i < 6, promienie=0.5 if _i > 4 else 0)
-t("nb_smoki", 156, 192, "omega", "TWIN DRAGONS", (0.690, 0.80), (0.86, 0.50), iskry=30); n("nb_smoki", 168, 192, "UNLOCKED!", "zielen", (0.775, 0.925), (0.040, 0.075), iskry=14)
+    t("nb_smoki", _f, _kon, _r, _r.upper(), (0.150 + 0.004 * _i, 0.905 - 0.004 * _i), (0.60 + 0.055 * _i, 0.29 + 0.032 * _i), iskry=10 + 5 * _i, wypada=_i < 6, promienie=0.5 if _i > 4 else 0)
+t("nb_smoki", 156, 192, "omega", "TWIN DRAGONS", (0.690, 0.815), (0.86, 0.46), iskry=30, sunie=(None, [(0, 0.815), (14, 0.815), (16, 0.115), (36, 0.115)])); n("nb_smoki", 168, 192, "UNLOCKED!", "zielen", (0.775, 0.935), (0.040, 0.075), iskry=14, sunie=(None, [(0, 0.935), (2, 0.935), (4, 0.245), (24, 0.245)]))  # w poziomie: pod godłem, a gdy kamera odjeżdża i godło schodzi na dół, przeskakują na puste niebo
 # strzały
-n("smoki", 1, 35, "UNLOCK", "blekit", (0.115, 0.115), (0.048, 0.085), iskry=8, x=(0.5, 0.5)); n("smoki", 4, 35, "ANIME SHOTS!", "ogien", (0.178, 0.225), (0.056, 0.095), iskry=12, x=(0.5, 0.5))
-n("smoki", 48, 72, "GOAL!", "zielen", (0.170, 0.17), (0.090, 0.17), kat=-4, iskry=34, bije=12)
-t("lew", 0, 24, "primal", "SUPERNOVA LION", **NAZWA)
+n("smoki", 1, 35, "UNLOCK", "blekit", (0.115, 0.80), (0.048, 0.085), iskry=8, x=(0.5, 0.5)); n("smoki", 4, 35, "ANIME SHOTS!", "ogien", (0.178, 0.91), (0.056, 0.095), szer=(0.86, 0.60), iskry=12, x=(0.5, 0.5))
+n("smoki", 48, 72, "GOAL!", "zielen", (0.170, 0.17), (0.090, 0.16), x=(0.5, 0.235), kat=-4, iskry=34, bije=12)
+t("lew", 0, 24, "primal", "SUPERNOVA LION", y=(0.135, 0.89), szer=(0.90, 0.40), x=(0.5, 0.23))
 t("duchy", 0, 36, "godly", "PHANTOM PARADE", **NAZWA)
 t("sen", 0, 36, "secret", "INFINITE DREAM", **NAZWA)
-t("nb_final", 0, 24, "secret", "SECRET", (0.245, 0.24), (0.80, 0.46), "cicho", iskry=0); n("nb_final", 11, 24, "0.01%", "tajny", (0.355, 0.42), (0.052, 0.095), "cicho"); n("nb_final", 11, 24, "CHANCE", "tajny", (0.425, 0.545), (0.040, 0.072), "cicho")
-t("kartka", 3, 42, "secret", "FINAL CHAPTER", **NAZWA)
+t("nb_final", 0, 24, "secret", "SECRET", (0.245, 0.165), (0.80, 0.46), "cicho", iskry=0); n("nb_final", 11, 24, "0.01%", "tajny", (0.355, 0.375), (0.052, 0.095), "cicho"); n("nb_final", 11, 24, "CHANCE", "tajny", (0.425, 0.49), (0.040, 0.072), "cicho")
+t("kartka", 3, 42, "secret", "FINAL CHAPTER", y=(0.135, 0.10), szer=(0.90, 0.40), x=(0.5, 0.77))
 n("kartka", 48, 72, "GOAL!", "ogien", (0.170, 0.17), (0.090, 0.17), kat=4, iskry=40, bije=12)
 # TAP
-n("tap", 0, 38, "TAP", "zloty", (0.125, 0.135), (0.060, 0.115), x=(0.30, 0.37), kat=5, iskry=10, bije=6); n("tap", 12, 38, "TAP", "zloty", (0.118, 0.120), (0.060, 0.115), x=(0.70, 0.63), kat=-5, iskry=12, bije=6)
-n("tap", 24, 38, "TAP!!!", "zloty", (0.212, 0.300), (0.076, 0.140), kat=3, iskry=22, bije=6)
-n("tap", 38, 48, "POWER", "ogien", (0.125, 0.135), (0.066, 0.125), kat=-3, iskry=16); n("tap", 40, 48, "UP!", "ogien", (0.212, 0.300), (0.076, 0.140), kat=3, iskry=16)
-n("tap", 48, 60, "GOAL!", "zielen", (0.170, 0.17), (0.090, 0.17), kat=-4, iskry=34)
+n("tap", 0, 38, "TAP", "zloty", (0.125, 0.115), (0.060, 0.110), x=(0.30, 0.232), kat=5, iskry=10, bije=6); n("tap", 12, 38, "TAP", "zloty", (0.118, 0.105), (0.060, 0.110), x=(0.70, 0.448), kat=-5, iskry=12, bije=6)
+n("tap", 24, 38, "TAP!!!", "zloty", (0.212, 0.115), (0.076, 0.125), x=(0.5, 0.717), szer=(0.92, 0.32), kat=3, iskry=22, bije=6)
+n("tap", 38, 48, "POWER", "ogien", (0.125, 0.115), (0.066, 0.125), x=(0.5, 0.38), kat=-3, iskry=16); n("tap", 40, 48, "UP!", "ogien", (0.212, 0.115), (0.076, 0.125), x=(0.5, 0.66), kat=3, iskry=16)
+n("tap", 48, 60, "GOAL!", "zielen", (0.170, 0.17), (0.090, 0.16), x=(0.5, 0.765), kat=-4, iskry=34)
 NAPISY.append(dict(typ="pasek", sc="tap", od=0, do=48))
 # zwierzaki
-t("motyl", 36, 72, "secret", "PRISM BUTTERFLY", (0.125, 0.115), (0.92, 0.50), iskry=34, promienie=0.6); n("motyl", 48, 72, "0.0005%", "teczowy", (0.205, 0.245), (0.050, 0.095), iskry=16); n("motyl", 50, 72, "CHANCE", "teczowy", (0.265, 0.355), (0.034, 0.064), iskry=6)
+t("motyl", 36, 72, "secret", "PRISM BUTTERFLY", (0.125, 0.13), (0.92, 0.44), x=(0.5, 0.75), iskry=34, promienie=0.6); n("motyl", 48, 72, "0.0005%", "teczowy", (0.205, 0.275), (0.050, 0.105), x=(0.5, 0.79), szer=(0.92, 0.38), iskry=16); n("motyl", 50, 72, "CHANCE", "teczowy", (0.265, 0.395), (0.034, 0.070), x=(0.5, 0.79), szer=(0.92, 0.38), iskry=6)
 for _f, _kon, _s, _b, _w, _h in ((0, 12, "BIG!", "bialy", 0.046, 0.085), (12, 24, "HUGE!", "zielen", 0.056, 0.10), (24, 30, "COLOSSAL!", "blekit", 0.062, 0.115), (30, 36, "TITANIC!", "fiolet", 0.068, 0.125), (36, 47, "GALACTIC!", "luck", 0.074, 0.13), (48, 72, "INFINITE!", "zloty", 0.090, 0.16)):
-    n("rosnie", _f, _kon, _s, _b, (0.125 if _f < 48 else 0.135, 0.34), (_w, _h), x=(0.5, 0.735), szer=(0.94, 0.48), iskry=8 + _f // 2 + (20 if _f == 48 else 0), kat=0 if _f < 24 else (-3, 3, -3, 0)[(_f - 24) // 6 if _f < 48 else 3], znika=1 if _f < 48 else 3)
+    n("rosnie", _f, _kon, _s, _b, (0.125 if _f < 48 else 0.135, 0.34), (_w, _h), x=(0.5, 0.735), szer=(0.88, 0.48), iskry=8 + _f // 2 + (20 if _f == 48 else 0), kat=0 if _f < 24 else (-3, 3, -3, 0)[(_f - 24) // 6 if _f < 48 else 3], znika=1 if _f < 48 else 3)
 # krainy: licznik rośnie z każdym cięciem
 for _i, ((_k, _s, _n), _od) in enumerate(zip(plan.KRAINY, plan._od)):
     n("kraina_trawa", _od, _od + _n, str(_i + 1), "zloty", (0.135, 0.17), (0.092, 0.17), "skok", x=(0.5, 0.20), iskry=4 if _n > 6 else 0, znika=0)
 n("kraina_trawa", 0, 12, "WORLD", "bialy", (0.235, 0.36), (0.046, 0.085), x=(0.5, 0.20)); n("kraina_trawa", 12, 84, "WORLDS!", "bialy", (0.235, 0.36), (0.046, 0.085), "stoi", x=(0.5, 0.20))
 # zagroda
-n("zagroda", 0, 48, "PETS EARN", "zloty", (0.110, 0.10), (0.048, 0.085), x=(0.5, 0.30), szer=(0.92, 0.48), iskry=10); n("zagroda", 3, 48, "COINS!", "zloty", (0.178, 0.10), (0.060, 0.085), x=(0.5, 0.735), szer=(0.92, 0.4), iskry=22, bije=12)
+n("zagroda", 0, 48, "PETS EARN", "zloty", (0.110, 0.105), (0.048, 0.090), x=(0.5, 0.36), szer=(0.92, 0.48), iskry=10); n("zagroda", 3, 48, "COINS!", "zloty", (0.178, 0.105), (0.060, 0.090), x=(0.5, 0.71), szer=(0.92, 0.4), iskry=22, bije=12)
 
 # finał: tytuł rysuje tytul(), tu tylko podpis
 for _i, _t in enumerate(plan.PODPIS):
-    n("final", plan.PODPIS_WPADA + 3 * _i, 120, _t, ("bialy", "luck")[_i % 2], (plan.POLE_PODPISU["pion"][_i], plan.POLE_PODPISU["poziom"][0]), (0.042, 0.066), x=(0.5, plan.POLE_PODPISU["poziom"][1 + _i]), szer=(0.86, 0.44), iskry=14, bije=12, znika=0)
+    n("final", plan.PODPIS_WPADA + 3 * _i, 120, _t, ("bialy", "luck")[_i % 2], (plan.POLE_PODPISU["pion"][_i], plan.POLE_PODPISU["poziom"][0]), (0.036, 0.062), x=(0.5, plan.POLE_PODPISU["poziom"][1 + _i]), szer=(0.86, 0.44), iskry=14, bije=12, znika=0)
 
 # ------------------------------------------------------------------ kadr „uderza”: chwilowe przybliżenie obrazu na cięciach i mocnych chwilach (scena, klatka, siła)
 UDERZA = [(k, 0, 0.045) for k in plan.KOLEJ if k not in ("hak", "nb_final", "final") and not k.startswith("kraina_")] + [(k, 0, 0.03) for k in plan.KOLEJ if k.startswith("kraina_")] + [
@@ -206,13 +206,14 @@ def zarobki(kl, f, wer, i):  # „(moneta) +1.2K/s” nad zwierzakami; kwoty pol
     lista = []
     for k, v in ZAG.items():
         if k.startswith("zarobek") and f in v:
-            r = rzut(sc, f, wer, v[f], W, H)
+            olbrzym = v[f][1] > 12.4  # w grze olbrzym nie mieści się w kadrze i kwota wisi mu przed pyskiem; tu widać go całego, więc kwota schodzi na brzuch
+            r = rzut(sc, f, wer, np.array(v[f]) - np.array([0, 4.2 if olbrzym else 0, 0]), W, H)
             if r:
-                lista.append((r[2], r[0], r[1], k.split("=")[1]))
+                lista.append((r[2], r[0], r[1], k.split("=")[1], olbrzym))
     r = rzut(sc, f, wer, ZAG["kot"][f] + np.array([0, 5.0, 0]), W, H)  # głowy kotka nic nie zasłania
     zajete = [(r[0] - 0.12 * H, r[1] - 0.10 * H, r[0] + 0.12 * H, r[1] + 0.12 * H)] if i else [(r[0] - 0.055 * H, r[1] - 0.05 * H, r[0] + 0.055 * H, r[1] + 0.06 * H)]
-    px = (0.0185, 0.030)[i] * H / 16
-    for nr, (g, x, y, tk) in enumerate(sorted(lista)):  # zachodzące chowa dalszy, tak jak w grze
+    px = (0.0205, 0.030)[i] * H / 16
+    for nr, (g, x, y, tk, olbrzym) in enumerate(sorted(lista)):  # zachodzące chowa dalszy, tak jak w grze
         if not -0.04 * W < x < 1.04 * W:
             continue
         p = max(1, math.ceil(px)); im = slowo(tk.upper(), "zielen", p, False); s0 = px / p; bok = round(im.height * s0 * 1.05); mo = litery.moneta(bok)
@@ -222,7 +223,7 @@ def zarobki(kl, f, wer, i):  # „(moneta) +1.2K/s” nad zwierzakami; kwoty pol
         q = (x - sz / 2, y - wy, x + sz / 2, y)
         if q[0] < 0 or q[2] > W or q[1] < H * (0.225, 0.17)[i] or any(q[0] < b[2] and b[0] < q[2] and q[1] < b[3] and b[1] < q[3] for b in zajete):
             continue
-        zajete.append(q)
+        zajete.append((q[0], q[1] - 0.12 * H, q[2], q[3] + 0.06 * H) if olbrzym else q)  # na jednym olbrzymie jeden napis: kwota kogoś, kto stoi za nim, nie wchodzi mu na pysk
         e = f - 3 - 2 * nr
         if e >= 0:
             z = 1 + 0.6 * math.exp(-0.5 * e) * math.cos(0.9 * e) + 0.12 * math.exp(-0.5 * ((f + 3 * nr) % 12))
@@ -285,6 +286,8 @@ def napisy(kl, fg, wer):
             continue
         im, s0 = gotowy(q, i, W, H)
         x, y = q["x"][i] * W, q["y"][i] * H
+        if q.get("sunie") and q["sunie"][i]:  # napis przesuwa się w górę albo w dół: klucze (klatka napisu, środek)
+            y = kamera.klucze([a for a, _ in q["sunie"][i]], [b for _, b in q["sunie"][i]], f) * H
         barwy = [(255, 255, 255), *RZ[q["rz"]]] if q["typ"] == "tabliczka" else [litery.P[q["barwy"]][k] for k in (0, 1, 2)]
         if q.get("promienie"):
             promienie(kl, x, y, (0.75 if not i else 0.62) * W * min(1, (f + 1) / 5), barwy[1:], fg * 0.022, q["promienie"] * (1 if f < dl - 4 else max(0, (dl - f) / 5)))
@@ -299,8 +302,9 @@ def napisy(kl, fg, wer):
             k = dl - f; sx *= 1 + 0.10 * (q["znika"] - k + 1); sy *= k / (q["znika"] + 0.5)
         if f < 16:
             iskry(kl, x, y, im.width * s0, im.height * s0, q["iskry"], barwy, f, 1000 * nr + 7)
-        if im.width * s0 * sx > 1.02 * W and f > 1:
-            sx = 1.02 * W / im.width / s0
+        lim = (1.98 if f or abs(x - W / 2) > 0.1 * W else 2.3) * min(x, W - x) / im.width / s0  # szeroki napis przy uderzeniu nie wychodzi poza kadr
+        if sx > lim:
+            sx, sy = lim, sy * lim / sx
         wklej(kl, im, x, y + dy, s0 * sx, s0 * sy, kat, kr)
     return kl
 
@@ -317,6 +321,13 @@ def barwa(kl, sc, f):  # ColorCorrectionEffect z tej klatki gry; pole „barwa�
     if s is None:
         return kl
     return szybki.przygas(kl, s, kamera.pole(plan.SCENY[sc], "barwa", f, 1.0))
+
+
+def lagodna_czerwien(kl, ile):  # nasycona czerwień, która miga po całym kadrze, męczy oczy najbardziej: jej udział w barwie schodzi do „ile” (pole „czerwien” w planie)
+    a = np.asarray(kl, np.float32) / 255; l = np.where(a <= 0.03928, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    d = np.clip(l[..., 0] / ile - l.sum(-1), 0, None)[..., None] * np.array([0, 0.62, 0.38], np.float32)
+    l = np.clip(l + d, 0, 1)
+    return Image.fromarray((np.where(l <= 0.0031308, l * 12.92, 1.055 * l ** (1 / 2.4) - 0.055) * 255 + 0.5).astype(np.uint8))
 
 
 def uderz(kl, fg):
@@ -345,7 +356,7 @@ def main():
     pel = a[0] == "pelny"
     dzw = os.path.join(DOM, "dzwiek", "miks2.wav")
     for wer in (["pion", "poziom"] if a[1] == "oba" else [a[1]]):
-        zr = os.path.join(DOM, "klatki2" if pel else "szkic2", wer)
+        zr = [os.path.join(DOM, k, wer) for k in (("klatki2",) if pel else ("szybkie2", "szkic2"))]  # animatik: najpierw klatki bez Blendera (szybki.py --wszystko), a gdzie ich nie ma, szkic z Blendera
         W, H = plan.ROZMIAR[wer] if pel else [x // 2 for x in plan.ROZMIAR[wer]]
         wy = os.path.join(DOM, ("zapowiedz2_%s.mp4" if pel else "zapowiedz2_animatik_%s.mp4") % wer)
         kat = os.path.join(DOM, "gotowe2", wer); os.makedirs(kat, exist_ok=True)
@@ -355,29 +366,47 @@ def main():
                                   "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-threads", "4", "-preset", "slow" if pel else "veryfast", "-crf", "17" if pel else "22", "-pix_fmt", "yuv420p",
                                   "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", *(["-c:a", "aac", "-b:a", "256k"] if pel else ["-c:a", "libmp3lame", "-b:a", "224k"]), "-ar", "48000",
                                   "-movflags", "+faststart", "-t", str(plan.RAZEM / 30), wy], stdin=subprocess.PIPE)
-        brak, ost = 0, Image.new("RGB", (W, H))
-        for f in range(*(tylko or (0, plan.RAZEM))):
-            sc, g = gdzie(f)
-            q = next((x for x in (os.path.join(zr, sc, "%04d.png" % y) for y in range(g, g - 1 if pel else max(-1, g - 13), -1)) if os.path.exists(x)), None)  # szkic wolno rysować co kilka klatek
-            if q:
-                im = Image.open(q).convert("RGB")
-                ost = im if im.size == (W, H) else im.resize((W, H), Image.BILINEAR)
-            else:
-                brak += 1
-            kl = napisy(uderz(barwa(ost.copy(), sc, g), f), f, wer)
+        zakres = range(*(tylko or (0, plan.RAZEM)))
+
+        def zrodlo(sc, g):
+            return next((x for x in (os.path.join(z, sc, "%04d.png" % y) for z in zr for y in range(g, g - 1 if pel else max(-1, g - 13), -1)) if os.path.exists(x)), None)  # szkic wolno rysować co kilka klatek
+
+        def obraz(f, W, H):  # klatka z napisami, przed łagodzeniem błysków
+            sc, g = gdzie(f); q = zrodlo(sc, g)
+            im = Image.open(q).convert("RGB") if q else Image.new("RGB", (W, H))
+            im = im if im.size == (W, H) else im.resize((W, H), Image.BOX if im.width > 1.5 * W else Image.BILINEAR)
+            kl = barwa(im, sc, g)
+            if plan.SCENY[sc].get("czerwien"):
+                kl = lagodna_czerwien(kl, plan.SCENY[sc]["czerwien"])
+            return napisy(uderz(kl, f), f, wer), not q
+        # najpierw cały film w miniaturze: gdzie kadr migałby częściej niż 3 razy na sekundę i o ile to przygasić
+        od, do = max(0, zakres.start - 60), min(plan.RAZEM, zakres.stop + 60)
+        L, _ = blyski.miary(np.asarray(obraz(f, W * 270 // 1080, H * 270 // 1080)[0].resize((blyski.N, blyski.N), Image.BOX), np.float32) / 255 for f in range(od, do))
+        mnoz = blyski.lagodz(L)
+        ciem = [od + int(k) for k in np.flatnonzero(mnoz.min((1, 2)) < 0.995)]
+        for sc in plan.KOLEJ:
+            k = [f for f in ciem if gdzie(f)[0] == sc]
+            if k:
+                print(wer, "przygaszone przez błyski:", sc, "klatki %d–%d (%d), najmocniej do %.2f światła" % (k[0] - plan.START[sc], k[-1] - plan.START[sc], len(k), mnoz[k[0] - od:k[-1] - od + 1].min()), flush=True)
+        brak = 0
+        for f in zakres:
+            kl, pusta = obraz(f, W, H); brak += pusta
+            m = mnoz[f - od]
+            if m.min() < 0.995:
+                m = np.asarray(Image.fromarray(m.astype(np.float32)).resize((W, H), Image.BICUBIC)) ** (1 / 2.2)
+                kl = Image.fromarray(np.clip(np.asarray(kl, np.float32) * m[..., None] + 0.5, 0, 255).astype(np.uint8))
             if p:
                 p.stdin.write(kl.tobytes())
             kl.save(os.path.join(kat, "%04d.jpg" % f), quality=88)
         if p:
             p.stdin.close(); p.wait()
             print(wy, "kod", p.returncode, "brakujących klatek", brak)
-            if pel:  # ta sama wersja do oglądania w telefonie i w VS Code: mniejsza i z dźwiękiem MP3
-                tel = wy.replace(".mp4", "_telefon.mp4")
-                r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wy, "-i", dzw, "-map", "0:v", "-map", "1:a", "-vf", "scale=%s" % ("720:-2" if wer == "pion" else "-2:720"), "-c:v", "libx264", "-threads", "4", "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p",
-                                    "-c:a", "libmp3lame", "-b:a", "224k", "-movflags", "+faststart", "-t", str(plan.RAZEM / 30), tel])
-                print(tel, "kod", r.returncode)
-        if pel and wer == "pion" and not tylko:
-            Image.open(os.path.join(kat, "%04d.jpg" % (plan.START[plan.OKLADKA[0]] + plan.OKLADKA[1]))).save(os.path.join(DOM, "okladka2.jpg"), quality=94)
+            if pel:  # ten sam obraz z dźwiękiem MP3: podgląd VS Code nie odtwarza AAC
+                pod = wy.replace(".mp4", "_podglad.mp4")
+                r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wy, "-i", dzw, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "libmp3lame", "-b:a", "224k", "-movflags", "+faststart", "-t", str(plan.RAZEM / 30), pod], stdin=subprocess.DEVNULL)
+                print(pod, "kod", r.returncode)
+        if pel and not tylko:  # okładka prosto z obrazu, bez drugiego ściskania jpg
+            obraz(plan.START[plan.OKLADKA[0]] + plan.OKLADKA[1], W, H)[0].save(os.path.join(DOM, {"pion": "okladka2.jpg", "poziom": "okladka2_poziom.jpg"}[wer]), quality=95, subsampling=0)
 
 
 if __name__ == "__main__":

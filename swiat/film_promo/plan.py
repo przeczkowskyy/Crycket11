@@ -8,19 +8,19 @@ TYTUL = ["SCORE", "ANIME GOALS", "FOR ANIMALS"]
 PODPIS = ["COMING SOON", "ON ROBLOX"]
 
 # część kadru (od góry, do dołu, szerokość), w której mieści się tytuł; z góry i z prawej zostaje miejsce na przyciski telefonu
-POLE_TYTULU = {"pion": (0.065, 0.30, 0.90), "poziom": (0.040, 0.235, 0.86)}
-POLE_PODPISU = {"pion": (0.324, 0.379), "poziom": (0.292, 0.345, 0.705)}  # środki napisów: w pionie wysokość obu, w poziomie wspólna wysokość i miejsca w bok
+POLE_TYTULU = {"pion": (0.078, 0.304, 0.88), "poziom": (0.040, 0.235, 0.86)}
+POLE_PODPISU = {"pion": (0.337, 0.385), "poziom": (0.292, 0.345, 0.705)}  # środki napisów: w pionie wysokość obu, w poziomie wspólna wysokość i miejsca w bok
 TYTUL_WPADA, PODPIS_WPADA, SKOK = [24, 36, 48], 60, 72  # klatki ostatniego ujęcia: kolejne wiersze, podpis, ostatnie mocne uderzenie muzyki
 
 KL = 30
 CIEMNO, DZIEN = "noc", "dzien"
 
 
-def u(od, do, pion, poziom=None, **k):
-    return dict(od=od, do=do, pion=pion, poziom=poziom or pion, **k)
+def u(od, do, pion, poziom=None, **k):  # puste gra() to też kamera: czysta kamera z gry
+    return dict(od=od, do=do, pion=pion, poziom=pion if poziom is None else poziom, **k)
 
 
-def gra(**k):  # kamera z gry: szerzej (ile razy szerszy kąt), dalej (studów), wyzej (o ile wyżej celuje), unies, bok; liczba albo klucze [(klatka, wartość)]
+def gra(**k):  # kamera z gry: szerzej (ile razy szerszy kąt), dalej (studów), wyzej (o ile wyżej celuje), unies, bok, skret (o ile w prawo patrzy na 10 studach); liczba albo klucze [(klatka, wartość)]
     return k
 
 
@@ -40,7 +40,7 @@ SCENY = {
                 czas=[(0, 1.74), (10, 2.10), (14, 2.50), (22, 2.72), (28, 3.06), (30, 3.10), (48, 3.28)],
                 w_kamere=(30, 47),
                 drga=[(12, 0.25), (30, 0.4)],
-                ujecia=[u(0, 48, [(0, (0, 21, -10), (0, 0, 8.2), 60), (28, (0, 17, -9), (0, 0.8, 9.0), 58), (47, (0, 14, -7), (0, 2.6, 11.5), 58)],
+                ujecia=[u(0, 48, [(0, (0, 21, -10), (0, 0, 10.6), 60), (28, (0, 17, -9), (0, 0.8, 11.2), 58), (47, (0, 14, -7), (0, 2.6, 12.0), 58)],
                           [(0, (0, 19, -12), (0, 0, 5.4), 56), (28, (0, 17, -12), (0, 0.3, 6.4), 56), (47, (0, 14, -11), (0, 1.6, 8.6), 54)])]),
     # BIEG: kotek prowadzi piłkę na kamerę, obrońca jedzie wślizgiem, ruletka
     "bieg": dict(n=48, typ="bieg", strefa="trawa", swiatlo=DZIEN, ukryj=("szyld",), drga=[(38, 0.2)],
@@ -66,24 +66,27 @@ SCENY = {
                           u(48, 72, gra(szerzej=1.7, bok=2.2, dalej=[(48, 1), (71, -1)]), gra(szerzej=0.8, bok=2.0))]),
     "lew": dict(n=24, typ="skill", atak="lew", obrona="paszcza", strefa="wulkan", G=(-4, 6), swiatlo=CIEMNO,
                 czas=[(0, 2.10), (9, 2.96), (10, 3.46), (24, 4.10)], drga=[(0, 0.25), (10, 0.3)],
-                ujecia=[u(0, 10, gra(szerzej=1.6, bok=0.4), gra(bok=2.5)), u(10, 24, gra(szerzej=1.5, bok=-3.2, dalej=[(10, 1), (23, -7)]), gra(bok=[(10, 0), (23, -1.5)], dalej=[(10, 0), (23, -8)]))]),
+                ujecia=[u(0, 10, gra(szerzej=1.6, bok=0.4), gra(bok=2.5)), # lew leci prosto na widza: kamera wychodzi mu naprzeciw i obraca się do niego
+                         u(10, 24, gra(szerzej=[(10, 1.5), (18, 1.45), (23, 1.08)], bok=[(10, -3.2), (23, 5)], skret=[(10, 0), (16, -3.0), (23, -8.2)], wyzej=[(10, 0), (23, 1.0)], dalej=[(10, 1), (23, -8)]),
+                           gra(szerzej=[(10, 1.05), (17, 1.0), (23, 0.78)], bok=[(10, 0), (23, 5)], skret=[(10, 0), (16, -3), (23, -8)], wyzej=[(10, 0.4), (23, 1.3)], dalej=[(10, 0), (23, -9)]))]),
     "duchy": dict(n=36, typ="skill", atak="duchy", obrona="dynia", strefa="widmo", G=(-4, 6), swiatlo=CIEMNO,
                   czas=[(0, 3.70), (11, 4.40), (12, 11.10), (24, 11.54), (28, 11.70), (36, 12.10)], drga=[(12, 0.35), (24, 0.4)],
-                  ujecia=[u(0, 12, gra(szerzej=1.6, bok=0.5), gra()), u(12, 36, gra(szerzej=1.75, bok=[(12, 0), (24, 2.6), (35, 3.0)], dalej=2), gra(bok=2))]),
-    "sen": dict(n=36, typ="skill", atak="sen", obrona="lawina", strefa="lodowiec", G=(-4, 6), swiatlo=CIEMNO, osobno=True,
+                  ujecia=[u(0, 12, gra(szerzej=1.6, bok=0.5)), u(12, 36, gra(szerzej=1.75, bok=[(12, 0), (24, 2.6), (35, 3.0)], dalej=2), gra(bok=2))]),
+    "sen": dict(n=36, typ="skill", atak="sen", obrona="lawina", strefa="lodowiec", G=(-4, 6), swiatlo=CIEMNO, osobno=True, ciemniej=(("Chmura", "Schody"), (0.44, 0.33, 0.78)),  # jasne chmury i łuki lecą tuż przed kamerą: w pełnym świetle kadr by migał
                 czas=[(0, 2.86), (6, 3.10), (13, 3.60), (14, 4.10), (24, 4.80), (36, 5.24)], drga=[(6, 0.2), (24, 0.3)],
                 ujecia=[u(0, 14, gra(szerzej=1.6, bok=1.4), gra(szerzej=0.85)), u(14, 36, gra(szerzej=1.6, bok=[(14, 0.5), (24, 1.0)]), gra(szerzej=[(14, 1), (18, 0.95), (28, 0.68), (35, 0.64)]))]),
     "nb_final": dict(n=24, typ="notatnik", strefa="lobby", kto=("notes11", "final", 0, 8, 180), swiatlo=DZIEN,
                      noc=1, czas=[(0, 12.60), (24, 14.60)], ujecia=[u(0, 24, gra(szerzej=1.5), gra())]),
     "kartka": dict(n=72, typ="skill", atak="final", obrona="ronin", strefa="miasto", G=(-4, 6), swiatlo=CIEMNO,
                    czas=[(0, 3.02), (4, 3.14), (28, 4.30), (40, 5.00), (41, 10.90), (47, 11.38), (48, 11.48), (54, 12.00), (72, 13.00)],
-                   drga=[(4, 0.2), (41, 0.35), (48, 0.6)], ujecia=[u(0, 41, gra(szerzej=1.6), gra()), u(41, 72, gra(szerzej=1.6, bok=[(41, 0), (48, 0.8)]), gra())]),
+                   drga=[(4, 0.2), (41, 0.35), (48, 0.6)], ujecia=[u(0, 41, gra(szerzej=1.6, bok=[(0, 2.6), (5, 2.2), (12, 0.4), (40, 0.4)]), gra()), u(41, 72, gra(szerzej=1.6, bok=[(41, 0), (48, 0.8)]), gra())]),
     "tap": dict(n=60, typ="skill", atak="mech", obrona="ronin", strefa="miasto", G=(-4, 6), swiatlo=CIEMNO, drga=[(0, 0.10), (12, 0.14), (24, 0.2), (40, 0.4), (48, 0.6)],
                 czas=[(0, 9.90), (36, 10.60), (40, 10.92), (46, 11.20), (48, 11.32), (60, 11.95)], ujecia=[u(0, 60, gra(szerzej=1.6, dalej=[(0, 2), (38, -3), (48, 1), (59, 2)]), gra(dalej=[(0, 1), (38, -5), (48, 0), (59, 1)]))]),
     # ZWIERZAKI: sekretny z własną sceną, potem sześć wielkości
     "motyl": dict(n=72, typ="kapsula", strefa="candy", kto=("motyl", "zwykly", "huge"), swiatlo=DZIEN, osobno=True, drga=[(12, 0.25), (36, 0.5)], barwa=[(0, 0.35), (12, 0.35), (20, 0.0), (72, 0.0)],
-                  czas=[(0, 19.05), (6, 19.22), (12, 19.55), (24, 20.02), (36, 20.96), (37, 21.07), (48, 21.80), (60, 22.36), (72, 22.62)], ujecia=[u(0, 72, gra(szerzej=1.45, dalej=[(0, -3), (10, -3), (20, 0), (48, 0), (58, -7), (71, -10)]), gra(szerzej=1.1, dalej=[(0, -3), (10, -3), (20, 0), (48, 0), (58, -7), (71, -10)], bok=1.5))]),
-    "rosnie": dict(n=72, typ="kapsula", strefa="trawa", kto=("kaczka", "zwykly", "infinite"), swiatlo=DZIEN, osobno=True, drga=[(0, 0.2), (12, 0.3), (24, 0.45), (30, 0.55), (36, 0.7), (48, 1.4)], barwa=[(0, 0), (38, 0), (42, 0.5), (47, 0.5), (48, 0), (72, 0)],  # noc zapada tylko w ciszy przed INFINITE
+                  czas=[(0, 19.05), (6, 19.22), (12, 19.55), (24, 20.02), (36, 20.96), (37, 21.07), (48, 21.80), (60, 22.36), (72, 22.62)], ujecia=[u(0, 72, gra(szerzej=1.45, bok=[(0, -2.4), (10, -2.4), (20, 0)], wyzej=[(0, -1.6), (10, -1.6), (20, 0)], dalej=[(0, -3), (10, -3), (20, 0), (48, 0), (58, -7), (71, -10)]),
+                                    gra(szerzej=1.1, bok=[(0, -1.0), (10, -1.0), (20, 1.5), (48, 1.5), (56, 3.2)], wyzej=[(0, -1.4), (10, -1.4), (20, 0)], dalej=[(0, -3), (10, -3), (20, 0), (48, 0), (58, -7), (71, -10)]))]),
+    "rosnie": dict(n=72, typ="kapsula", strefa="trawa", kto=("kaczka", "zwykly", "infinite"), swiatlo=DZIEN, osobno=True, czerwien=0.77, drga=[(0, 0.2), (12, 0.3), (24, 0.45), (30, 0.55), (36, 0.7), (48, 1.4)], barwa=[(0, 0), (38, 0), (42, 0.5), (47, 0.5), (48, 0), (72, 0)],  # noc zapada tylko w ciszy przed INFINITE
                    czas=[(0, 12.50), (1, 12.54), (9, 12.80), (12, 13.25), (21, 13.60), (24, 14.21), (27, 14.50), (30, 15.31), (33, 15.62), (36, 16.50), (40, 16.85), (47, 18.40), (48, 18.70), (72, 20.0)],
                    ujecia=[u(0, 72, [zwierz(0, 14, 3.7, 58), zwierz(11, 14.5, 4.2, 58), zwierz(15, 17, 5.4, 58), zwierz(23, 17.5, 6.0, 58), zwierz(27, 21, 7.6, 58), zwierz(29, 21, 8.2, 58), zwierz(32, 24.5, 9.6, 58), zwierz(35, 24.5, 10.2, 58),
                                      zwierz(39, 27.5, 11.4, 58), zwierz(47, 25, 10.8, 58), zwierz(48, 25, 11.4, 58), zwierz(52, 31, 13.7, 58), zwierz(71, 29.5, 13.4, 58)],
@@ -91,19 +94,19 @@ SCENY = {
                               zwierz(39, 23.5, 9.2, 50, 5.5), zwierz(47, 21.5, 8.6, 50, 5.0), zwierz(48, 21.5, 9.2, 50, 5.0), zwierz(52, 26.5, 11.2, 50, 6.2), zwierz(71, 25.5, 11.0, 50, 6.0)])]),
     # KRAINY: kotek biegnie bez przerwy w tym samym miejscu kadru, a świat zmienia się pod nim jedenaście razy
     **{"kraina_" + k: dict(n=n, typ="kraina", strefa=k, kto=(str(od),), swiatlo=s, fstop=1.0, ujecia=[u(0, n, *_bieg, za="kot")]) for (k, s, n), od in zip(KRAINY, _od)},
-    "zagroda": dict(n=48, typ="zagroda", strefa="lobby", swiatlo=DZIEN, czas=[(0, 0.0), (48, 1.9)],
-                    ujecia=[u(0, 48, [(0, (2.0, 10.5, -17), (0, 5.4, 6), 70), (47, (-1, 9, -16), (0, 5.8, 6), 70)], [(0, (3, 9.5, -17), (0, 5.4, 6), 58), (47, (-2, 8.5, -16), (0, 5.8, 6), 58)], za="kot")]),
+    "zagroda": dict(n=48, typ="zagroda", strefa="lobby", swiatlo=DZIEN, ukryj=("brama3",), czas=[(0, 0.0), (48, 1.9)],  # brama tej zagrody stoi tuż za kamerą
+                    ujecia=[u(0, 48, [(0, (2.0, 14, -29), (0, 7.8, 6), 58), (47, (-1, 12, -26), (0, 8.2, 6), 58)], [(0, (3.0, 9, -27), (0, 9.6, 6), 48), (47, (-1, 8, -25), (0, 9.8, 6), 48)], za="kot")]),
     # FINAŁ: tłum zwierzaków i tytuł z klocków
     "final": dict(n=120, typ="final", strefa="trawa", swiatlo=DZIEN, ukryj=("chmura",), fstop=1.4, drga=[(12, 0.4), (24, 0.12), (36, 0.12), (48, 0.12), (72, 0.35)],
                   ujecia=[u(0, 120, [(0, (0, 5, 56), (0, 11.0, 25.5), 53), (12, (0, 5, 54), (0, 11.0, 25.5), 53), (119, (0, 5, 52), (0, 11.0, 25.5), 53)],
-                            [(0, (0, 5, 65), (0, 11.6, 25.5), 37), (12, (0, 5, 63), (0, 11.6, 25.5), 37), (119, (0, 5, 61), (0, 11.6, 25.5), 37)])]),
+                            [(0, (0, 5, 65), (0, 11.1, 25.5), 39), (12, (0, 5, 63.5), (0, 11.1, 25.5), 39), (119, (0, 5, 62), (0, 11.0, 25.5), 39)])]),  # stopy kotka i piłka mieszczą się do końca
 }
 KOLEJ = list(SCENY)
 START, _f = {}, 0
 for _k in KOLEJ:
     START[_k] = _f
     _f += SCENY[_k]["n"]
-OKLADKA = ("final", 100)  # klatka na okladka.jpg
+OKLADKA = ("final", 106)  # klatka na okladka2.jpg i okladka2_poziom.jpg: nazwa stoi, błysk już przeszedł
 RAZEM = _f
 
 ROZMIAR = {"pion": (1080, 1920), "poziom": (1920, 1080)}

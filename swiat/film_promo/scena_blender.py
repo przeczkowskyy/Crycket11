@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Buduje w Blenderze scenę wyeksportowaną z gry (eksport.py), ożywia ją i rysuje klatki. Uruchamia to render.py:
-blender -b --factory-startup -P scena_blender.py -- <scena> <pion|poziom> <szkic|pelny> <od> <do> [co ile klatek] [--zapisz plik.blend]"""
-import bpy, json, math, os, pickle, sys, time
+blender -b --factory-startup -P scena_blender.py -- <scena> <pion|poziom> <szkic|pelny> <klatki po przecinku> [--zapisz plik.blend]"""
+import bpy, gc, json, math, os, pickle, sys, time
 import numpy as np
 from mathutils import Matrix, Vector
 TU = os.path.dirname(os.path.abspath(__file__))
@@ -10,8 +10,7 @@ import kamera, plan  # noqa: E402
 KOR = os.path.dirname(os.path.dirname(TU))
 DOM = os.path.join(KOR, "robocze", "film_promo")
 A = sys.argv[sys.argv.index("--") + 1:]
-SC, WER, JAK, OD, DO = A[0], A[1], A[2], int(A[3]), int(A[4])
-CO = int(A[5]) if len(A) > 5 and A[5].isdigit() else 1
+SC, WER, JAK, KLATKI = A[0], A[1], A[2], [int(x) for x in A[3].split(",")]
 PELNY = JAK == "pelny"
 sc = plan.SCENY[SC]
 _p = os.path.join(DOM, "sceny2", SC + "@" + WER + ".pkl")
@@ -215,7 +214,7 @@ for nr, (nazwa, grupa) in d["czesci"].items():
         s0 = d["siatki"].get(sn)
         if s0 is None or (not isinstance(s0, tuple) and not len(s0["t"])):
             continue
-        niebo = nazwa.startswith(("Niebo", "Tarcza", "Noc")) or "/Niebo" in grupa or (not isinstance(s0, tuple) and l[0][2][2][0] > 400)
+        niebo = nazwa.startswith(("Niebo", "Tarcza", "Noc", "Papier")) or "/Niebo" in grupa or (not isinstance(s0, tuple) and l[0][2][2][0] > 400)
         me, roz = siatka(sn, material(tex if not isinstance(s0, tuple) and s0["uv"] is not None else "", neon, szklo, niebo, dwie or isinstance(s0, tuple)))
         o = bpy.data.objects.new(nazwa, me)
         KOL.objects.link(o)
@@ -231,7 +230,7 @@ for nr, (nazwa, grupa) in d["czesci"].items():
             sk[a:b] = (x[0], x[2], x[1])
             ko[a:b] = (*((1, 1, 1) if tx and s0 and not isinstance(s0, tuple) and s0["uv"] is not None else lin(kol[:3])), 1 - kol[3])
             wid[a:b] = True
-        if nazwa == "Noc" or grupa.startswith(("tlo/Niebo", "tlo/Lobby")):  # niebo i plac gasną na czas własnej sceny skilla
+        if kamera.gasnie(sc, nazwa, grupa):  # niebo i plac gasną na czas własnej sceny skilla, a jasne chmury snu są ciemniejsze
             ko[:, :3] *= np.array([kamera.noc(sc, f, nazwa) for f in range(NN)])
         if not wid.all():  # znika przez skalę 0 w miejscu, w którym była albo zaraz będzie
             j = np.flatnonzero(wid)
@@ -358,12 +357,18 @@ if "--zapisz" in A:
     bpy.ops.wm.save_as_mainfile(filepath=A[A.index("--zapisz") + 1], compress=True)
 wy = os.path.join(DOM, "klatki2" if PELNY else "szkic2", WER, SC)
 os.makedirs(wy, exist_ok=True)
+d.clear(); ME.clear(); gc.collect()  # dane eksportu są już w scenie: Blender bierze mniej pamięci
+bpy.context.preferences.edit.use_global_undo = False
 print("ZBUDOWANE", SC, "obiektów", ile, "materiałów", len(MAT), "%.1f s" % time.process_time(), flush=True)
 t0 = time.time()
 n = 0
-for f in range(OD, DO, CO):
+for f in KLATKI:
+    if os.path.exists(os.path.join(DOM, "STOJ")):  # render.py prosi o przerwę
+        print("STOP", SC, WER, "przed klatką", f, flush=True)
+        break
     S.frame_set(int(czas_b(f)))
-    R.filepath = os.path.join(wy, "%04d.png" % f)
+    R.filepath = os.path.join(wy, "_%04d.png" % f)
     bpy.ops.render.render(write_still=True)
+    os.replace(R.filepath, os.path.join(wy, "%04d.png" % f))  # niedokończona klatka nie udaje gotowej
     n += 1
 print("KLATKI", SC, WER, n, "%.2f s na klatkę" % ((time.time() - t0) / max(1, n)), flush=True)

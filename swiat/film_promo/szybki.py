@@ -30,7 +30,7 @@ def kadry(sc, wer, klatki, szer, nakladaj=True):  # nakladaj: od razu z przygasz
     W, H = plan.ROZMIAR[wer]; W, H = szer, round(szer * H / W)
     fol = tempfile.mkdtemp(prefix="film_")
     p = os.path.join(fol, "d.txt")
-    uzyte, wiersze = set(), []
+    uzyte, wiersze, tarcza = set(), [], {}
     l = lambda a, z="%.4f": " ".join(z % v for v in a)
     for nr, f in enumerate(klatki):
         a, b, fov, prz = kamera.kadr(s, f, wer, d["kotwice"])
@@ -48,25 +48,32 @@ def kadry(sc, wer, klatki, szer, nakladaj=True):  # nakladaj: od razu z przygasz
             if st is None or st[1] is None:
                 continue
             _, sn, rz, cf, kol, neon, tex, dw = st
-            if nazwa == "Noc" or grupa.startswith(("tlo/Niebo", "tlo/Lobby")) and "noc" in s:
-                kol = np.array([*(kol[:3] * kamera.noc(s, f, nazwa)), *kol[3:]])
+            if kamera.gasnie(s, nazwa, grupa):
+                m = kamera.noc(s, f, nazwa, False); kol = np.array([*(kol[:3] * m), *kol[3:]])
+                if nazwa == "Tarcza" and cf[1] > UP[1] + 300 and kamera.pole(s, "noc", f, 0) > 0.9: tarcza[nr] = np.clip(kol[:3] * 255, 0, 255).astype("uint8")
+                if tex:  # barwa części nie działa tam, gdzie jest obrazek: w nocy rysuje się kopia siatki z ciemniejszymi wierzchołkami
+                    sn = (sn, *(round(v * 10) / 10 for v in m))
+            neon = neon or nazwa == "Papier"  # biała kartka za kotkiem ma zostać biała, chociaż stoi tyłem do słońca
             uzyte.add(sn)
-            wiersze.append("P|%s|%s|%s|%s|%d|%d|%s" % (sn, l(rz), l(cf), l(kol), neon, dw, tex))
+            wiersze.append("P|%s|%s|%s|%s|%d|%d|%s" % ("~".join(map(str, sn)) if isinstance(sn, tuple) else sn, l(rz), l(cf), l(kol), neon, dw, tex))
         wiersze.append("E|")
     with open(p, "w", encoding="utf-8", newline="\n") as o:
         for n, b in d["obrazy"].items():
             o.write("I|%s|%d %d|%s\n" % (n, b.shape[1], b.shape[0], b.tobytes().hex()))
         for sn in uzyte:
-            m = d["siatki"].get(sn)
+            m = d["siatki"].get(sn[0] if isinstance(sn, tuple) else sn)
             if m is None or not len(m["t"]):
                 continue
-            o.write("M|%s|%s|%s|%s|%s|%s\n" % (sn, l(m["roz"]), l(m["w"].ravel()), " ".join(map(str, m["t"].ravel())), l(m["k"].ravel(), "%.3f"), l(m["uv"].ravel(), "%.5f") if m["uv"] is not None else ""))
+            k = m["k"] * (*sn[1:], 1) if isinstance(sn, tuple) else m["k"]
+            o.write("M|%s|%s|%s|%s|%s|%s\n" % ("~".join(map(str, sn)) if isinstance(sn, tuple) else sn, l(m["roz"]), l(m["w"].ravel()), " ".join(map(str, m["t"].ravel())), l(k.ravel(), "%.3f"), l(m["uv"].ravel(), "%.5f") if m["uv"] is not None else ""))
         o.write("\n".join(wiersze) + "\n")
     subprocess.run(["node", os.path.join(KOR, "narzedzia", "podglad", "maluj.js"), p, fol, str(W), str(H)], capture_output=True, creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
     im = []
     for nr, f in enumerate(klatki):
         q = os.path.join(fol, "k%04d.ppm" % (nr * 100))
         x = Image.open(q).convert("RGB") if os.path.exists(q) else Image.new("RGB", (W, H))
+        if nr in tarcza:  # szczelina u szczytu kopuły nieba: w nocy barwa nieba zamiast czerni (tak samo robi scena_blender.py)
+            q = np.array(x); q[(q == 0).all(2)] = tarcza[nr]; x = Image.fromarray(q)
         if f in d["barwa"] and nakladaj:
             x = przygas(x, d["barwa"][f], kamera.pole(s, "barwa", f, 1.0))
         im.append(x)
