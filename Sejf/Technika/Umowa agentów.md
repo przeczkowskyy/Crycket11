@@ -277,7 +277,7 @@ python -B narzedzia/zamek.py oddaj studio <KTO>
 Tak samo `blender`. Zamek sam wygasa po 6 minutach; nie trzymaj go podczas pisania kodu.
 - Okno Studio: tylko `Crycket11.rbxl`, przez `narzedzia/okno.py` (`wgraj`, `luau`, `zrzut`…). Okna CatCraftia nie dotykać.
 - Swój moduł pokazuj w trybie Edit w folderze `workspace.Podglad_<KTO>` i kasuj go po sobie. Kamera i zrzut: `zrzut_edit` w `okno.py`.
-- Sprawdzenie całości: `python -B narzedzia/sprawdz.py` (składnia i długość skryptów) i `--testy` (kilka minut, puszczaj w tle; co w nich jest: „Próby i pomiary”).
+- Sprawdzenie całości: `python -B narzedzia/sprawdz.py` (składnia i długość skryptów; niezmienione pliki pomija, więc trwa sekundę, wszystko od zera: `--od-nowa`) i `--testy` (kilka minut, puszczaj w tle; co w nich jest: „Próby i pomiary”).
 - Polecenia do ok. minuty. Obrazy oglądaj na jednej planszy zbiorczej, nie po jednym.
 
 ## Próby i pomiary

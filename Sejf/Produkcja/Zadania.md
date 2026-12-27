@@ -21,7 +21,7 @@ Podział pracy: [[Umowa agentów]], „Siódma runda”.
 - [x] „BEST YET!” i licznik szczęścia, gdy trafi się najlepszy skill w kolekcji ✅ 2026-12-26
 - [x] Własna scena losowania każdego z pięciu sekretnych strzałów ([[Notatniki i skille]]) ✅ 2026-12-27
 - [x] Własne otwieranie każdego z jedenastu notatników ([[Notatniki i skille]]) ✅ 2026-12-27
-- [ ] Własna scena najrzadszego zwykłego skilla z notatnika (dziewięć scen)
+- [x] Własna scena najlepszego zwykłego skilla z notatnika, dziewięć scen ([[Notatniki i skille]]) ✅ 2026-12-27
 - [x] Trzy nowe sekretne zwierzaki: modele, losowanie i zarobek (Disco Flamingo, Chrono Sloth, Prism Butterfly) ✅ 2026-12-27
 - [x] Ich własne sceny w kapsule i ikony ✅ 2026-12-27
 - [x] Sekretne zwierzaki robią coś swojego także w zagrodzie ✅ 2026-12-27

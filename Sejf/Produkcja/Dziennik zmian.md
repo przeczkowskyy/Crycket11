@@ -15,7 +15,8 @@ Z polecenia [[Polecenie Pawła – nazwa A, nowy film i ekran ładowania 27.12.2
 - **Każdy z jedenastu notatników** otwiera się inaczej, a najlepsze zwykłe skille mają własną scenę ([[Notatniki i skille]]).
 - **INDEX pod klawiszem X** zamiast I: klawisze I, O i strzałki zabiera kamera Robloxa, przy każdej wadze.
 - **Poprawiony błąd:** w Prism Overdrive kontra Temple Bellkeeper piłka doskakiwała do kryształu i stawała.
-- **Próba w Studio:** ekran ładowania, zakładka PETS (kupno miejsca, EQUIP BEST, MULTI SELL), INDEX, dwie nowe krainy, osiem nowych strzałów, dwie nowe obrony, trzy losowania sekretu i trzy akty. Zwykle 54–60 klatek na sekundę przy bardzo zajętym komputerze, najmniej ok. 40 w Twin Dragons. Konsola bez błędów.
+- **Poprawiony błąd:** w scenach najlepszych skilli na szerokim ekranie (telefon, komputer) z lewej wychodził dzienny plac zza nocnej ściany, do 14% ekranu. Ściana jest szersza i wyższa, a test notatnika sam tego pilnuje.
+- **Próba w Studio:** ekran ładowania, zakładka PETS (kupno miejsca, EQUIP BEST, MULTI SELL), INDEX, dwie nowe krainy, osiem nowych strzałów, dwie nowe obrony, trzy losowania sekretu, trzy akty i dziewięć scen najlepszych skilli. Zwykle 54–60 klatek na sekundę przy bardzo zajętym komputerze, najmniej ok. 40 w Twin Dragons. Konsola bez błędów.
 - **Błyski:** w scenach najlepszych skilli wybuch to jeden duży błysk; norma pozwala na trzy na sekundę (`podglad_notatnik.py --migot`).
 - **TAP TAP TAP!!!** sprawdzone w Studio myszą i spacją: dość szybkie stukanie zamienia obronę w gola.
 - **Telefon udawany w Studio** (iPhone 7 i 13): ekran ładowania, plac, plecak, PETS i INDEX mieszczą się i są czytelne.

@@ -49,6 +49,7 @@ local PUNKT = OD_RAMKI2 + W_RAMCE + 1
 E.KOSTEK = PUNKT
 -- NOC (tylko MYTHIC): ściana z wielkich ciemnych klocków, która układa się za godłem. Zasłania niebo i lobby, więc godło świeci tak samo o każdej porze i w każdym miejscu. Ułożona już się nie rusza.
 local NOC_X, NOC_Y, NOC_SZER, NOC_WYS, NOC_Z = 5, 3, 15, 12, -24
+local NOC_BOK, NOC_GORA = 34, 16 -- o tyle dłuższe są skrajne kolumny (na zewnątrz) i wyższy górny rząd: kamera skręca i na szerokim ekranie widać było plac za końcem ściany
 local NOC_K = { RGB(24, 13, 56), RGB(33, 18, 72) }
 local ZIEM_X, ZIEM_Z = 5, 3 -- SECRET: tyle klocków przykrywa plac, żeby jasny bruk nie świecił w mroku
 local PAPIERU, PAPIER_WYS, PAPIER_Z = 8, 4.4, -15.4 -- FINAL CHAPTER: tyle pasów ma kartka za kotkiem (każdy z dwóch połówek), wysokość pasa i jak daleko stoi (bliżej niż NOC)
@@ -920,8 +921,9 @@ function E:_noc(s, wyb, zam)
 			u = 1
 			pod = -36 * (1 - gladko(0, 1.05, wyb))
 		end
-		self.nocCf[i] = s.cf * CF(x * (NOC_SZER - 0.6), (y + 0.42) * NOC_WYS + pod, NOC_Z + 1.6 * x * x) * KAT(0, kat, 0)
-		k.Size = V3(NOC_SZER * u, NOC_WYS * u, 1.5)
+		local bok, gora = if abs(x) > 1.5 then NOC_BOK else 0, if y == NOC_Y - 1 then NOC_GORA else 0
+		self.nocCf[i] = s.cf * CF(x * (NOC_SZER - 0.6), (y + 0.42) * NOC_WYS + pod, NOC_Z + 1.6 * x * x) * KAT(0, kat, 0) * CF(math.sign(x) * bok / 2 * u, gora / 2 * u, 0)
+		k.Size = V3((NOC_SZER + bok) * u, (NOC_WYS + gora) * u, 1.5)
 	end
 	for i, k in self.ziemia or {} do -- SECRET: ciemne klocki rozchodzą się spod kotka po całym placu
 		local x, y = (i - 1) % ZIEM_X - (ZIEM_X - 1) / 2, (i - 1) // ZIEM_X

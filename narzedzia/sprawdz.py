@@ -3,8 +3,9 @@
 python -B narzedzia/sprawdz.py [--testy] [--tylko "ekran,skille"] [--bez-kompilacji] [folder gry]
   --tylko: same testy, których nazwa zaczyna się od któregoś z tych słów (gdy w nazwie jest przecinek, rozdziel je średnikiem: "kapsuła, późne;ekran"); najdłuższe części (kapsuła, zagrody) można puścić osobno, obok reszty
   --bez-kompilacji: gdy kompilacja idzie osobno, w tym samym czasie (same testy, bez 40 sekund czekania)
+  --od-nowa: kompiluj wszystko; zwykle pliki o tej samej treści co przy ostatnim dobrym wyniku są pomijane (sumy w narzedzia/bin/kompilacja.json)
   --procesy 5: ile części naraz; na wolnym komputerze 7, obok grającego człowieka albo innych agentów 3"""
-import concurrent.futures as cf, glob, os, shutil, subprocess, sys, tempfile, time
+import concurrent.futures as cf, glob, hashlib, json, os, shutil, subprocess, sys, tempfile, time
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU)
 from gdzie_luau import luau  # noqa: E402
@@ -40,11 +41,26 @@ def main():
             ds[:] = [x for x in ds if x not in ("bin", "__pycache__", "podglad_wyniki")]
             pl += [os.path.join(k, f) for f in fs if f.endswith(".luau")]
     t0 = time.time()
+    PAM = os.path.join(TU, "bin", "kompilacja.json")
+    prog = os.path.join(os.path.dirname(luau()), "luau-compile.exe")
+    suma = lambda p, d: hashlib.sha1((d + "|%d|" % os.path.getsize(prog)).encode() + open(p, "rb").read()).hexdigest()  # d: czy to skrypt gry (tylko on ma granicę długości)
+    sumy = {p: suma(p, str(os.sep + "zrodla" + os.sep in p)) for p in pl}
+    try:
+        dobre = set() if "--od-nowa" in arg else set(json.load(open(PAM, encoding="utf-8")))
+    except (OSError, ValueError):
+        dobre = set()
     with cf.ThreadPoolExecutor(8) as ex:
-        zle = [(p, t) for p, ok, t in ex.map(kompiluj, pl) if not ok]
+        nowe = [p for p in pl if sumy[p] not in dobre]
+        zle = [(p, t) for p, ok, t in ex.map(kompiluj, nowe) if not ok]
+    if pl:
+        try:
+            nowe_dobre = set(sumy.values()) - {sumy[p] for p, _ in zle}
+            json.dump(sorted(nowe_dobre | (dobre if len(dobre) < 20000 else set())), open(PAM, "w", encoding="utf-8"))
+        except OSError:
+            pass
     for p, t in zle:
         print("BŁĄD", os.path.relpath(p, gra), t[:400])
-    print("kompilacja: %d plików, błędów %d (%.1f s)" % (len(pl), len(zle), time.time() - t0) if pl else "kompilacja: pominięta (--bez-kompilacji)")
+    print("kompilacja: %d plików (nowych albo zmienionych %d), błędów %d (%.1f s)" % (len(pl), len(nowe), len(zle), time.time() - t0) if pl else "kompilacja: pominięta (--bez-kompilacji)")
     kod = 1 if zle else 0
     if "--testy" in arg or tylko:
         P = os.path.join(gra, "narzedzia")
@@ -70,7 +86,7 @@ def main():
                  "dźwięk, zgranie ze sceną": ["../swiat/strzaly_dzwiek/test_gry.py"],
                  "świat": ["podglad/podglad_strefy.py", tmp + "/swiat.jpg", "trawa", "0,12,30:0,4.2,6", "--plac", "--obok", "pustynia,candy,ocean,wulkan,kosmos,lodowiec,miasto,olimp,widmo,smocza", "--roz", "320x148"],
                  "pasy": ["podglad/pasy_test.py", tmp + "/pasy"],
-                 "notatnik": ["podglad/podglad_notatnik.py", "--test"]}
+                 **{"notatnik %d" % i: ["podglad/podglad_notatnik.py", "--test", "--czesc", "%d/3" % i] for i in range(1, 4)}}
         if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):
             prace["próba"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "proba_test.luau"), tmp + "/p"]
         prace["sklep"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "sklep_test.luau"), tmp + "/sk"]
@@ -89,7 +105,7 @@ def main():
         with cf.ThreadPoolExecutor(procesy) as ex:
             for n, k, o, t in ex.map(test, prace.items()):
                 w = [x for x in o.splitlines() if x.strip()]
-                print("== %s (kod %d, %.0f s): %s" % (n, k, t, " | ".join(w[-3:])[:600]))
+                print("== %s (kod %d, %.0f s): %s" % (n, k, t, " | ".join(w[-3:])[:600]), flush=True)
                 if k:
                     kod = 1
                     for x in [x for x in w if x.startswith(("BLAD", "BŁĄD", "ŹLE", "Traceback"))][:8]:

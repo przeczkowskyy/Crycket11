@@ -3,7 +3,7 @@ python -B narzedzia/podglad/podglad_notatnik.py <folder poza repo> <notes1…not
 czasy mogą być zakresem od:do:co, np. 0:5.1:0.3. --odp: po ilu sekundach odpowiada serwer. --dotyk: kiedy gracz dotyka ekranu, żeby przyspieszyć. --stary: skill już był, bez NEW!. --kamera: własny kadr w układzie kotka (skąd, na co).
 --migot: zamiast planszy liczy, jaka część ekranu błyska częściej niż 3 razy na sekundę (czasy co 0.03 i --roz 240x140). Druga liczba (NARAZ) jest według normy: ile razy na sekundę błyska naraz co najmniej ćwierć ekranu; dozwolone 3.
 python -B narzedzia/podglad/podglad_notatnik.py --klasy <folder> [1,2,…,27] [chwile...]: plansza zbiorcza, wiersze z listy KLASY (1–6 klasy, 7 Phoenix Flare, 8–10 trzy SECRET, 11–13 notes7–notes9, 14–17 notes10 z Infinite Dream na końcu, 18–21 notes11 z Final Chapter na końcu, 22–27 najrzadszy zwykły skill z notes2, 3, 6, 7, 8 i 9), chwile w kolumnach (np. WYBUCH+0.1, S5+0.2, 1.5; z T: na przedzie ekran telefonu 667 × 375).
-python -B narzedzia/podglad/podglad_notatnik.py --test: bez rysowania wszystkie wiersze KLASY, zwykle, z dotykiem i powtórka z późną odpowiedzią serwera: błędy, czas do przycisków, dźwięki, ile rusza się naraz (ok. 2 min).\nSECRET ma dwa komplety chwil: zwykły wynik przed rozpadem ma w nazwach Z_ (Z_PELNA), prawdziwy bez niczego (ROZPAD, PYTAJ, ZNAK_OD, WYBUCH…).
+python -B narzedzia/podglad/podglad_notatnik.py --test [--czesc 1/3]: bez rysowania wszystkie wiersze KLASY, zwykle, z dotykiem i powtórka z późną odpowiedzią serwera: błędy, czas do przycisków, dźwięki, ile rusza się naraz (ok. 2 min).\nSECRET ma dwa komplety chwil: zwykły wynik przed rozpadem ma w nazwach Z_ (Z_PELNA), prawdziwy bez niczego (ROZPAD, PYTAJ, ZNAK_OD, WYBUCH…).
 Wypisuje chwile sceny (os), chwile dźwięków (DZWIEK) i ile elementów ekranu ruszało się naraz.
 Czas ujemny: chwila przed otwarciem, notatnik pod pachą (z --ruch kotek biegnie). Potrzebny node i program luau (narzedzia/bin)."""
 import json, math, os, re, subprocess, sys, time
@@ -455,7 +455,29 @@ def klasy(folder, kolumny=CHWILE, ktore=range(1, 7), kol=360):  # plansza zbiorc
 # PRÓBA bez rysowania: co klatkę liczy części, które się ruszyły; na końcu mówi, czy wszystko się zamknęło
 TEST = """
 local BYLY, NAJS, NAJST, KONIEC = {}, 0, 0, false
+local KL, DZIEN = 0, false
+local function widacPlac(n) -- promienie z brzegów szerokiego ekranu (2.16): czy któryś mija nocną ścianę i nie trafia w pobliską ziemię
+	local C, th = CurrentCamera.CFrame, math.tan(math.rad(CurrentCamera.FieldOfView / 2))
+	for q = 0, 23 do
+		local sx, sy = if q < 8 then -1 elseif q < 16 then 1 else (q - 19.5) / 4, if q < 16 then 1 - (q % 8) / 8 else 1
+		local d = (C.RightVector * (sx * th * 2.16) + C.UpVector * (sy * th) + C.LookVector).Unit
+		local traf = d.Y < -1e-4 and (C.Position.Y - n.cf.Position.Y) / -d.Y < 55
+		for i, k in n.ef.noc do
+			if traf then break end
+			local a, b, r = n.ef.nocCf[i]:PointToObjectSpace(C.Position), n.ef.nocCf[i]:VectorToObjectSpace(d), k.Size / 2
+			local z = if math.abs(b.Z) > 1e-6 then -a.Z / b.Z else -1 -- klocek jest cienki, wystarczy jego środkowa płaszczyzna
+			traf = z > 0 and math.abs(a.X + b.X * z) <= r.X + 0.4 and math.abs(a.Y + b.Y * z) <= r.Y + 0.4
+		end
+		if not traf then return true end
+	end
+	return false
+end
 SPRAWDZ = function(t, kot, m, n)
+	KL += 1
+	if KL % 6 == 0 and not DZIEN and (n.ef.nocU or 0) > 1.2 and not n.zo and widacPlac(n) then
+		DZIEN = true
+		print(("DZIEN|%.2f"):format(t))
+	end
 	local ile = 0
 	for _, d in n.ef.dom:GetChildren() do
 		if not d.Position then continue end
@@ -505,6 +527,8 @@ def proba(folder, nr, **op):  # → (wiersz, lista błędów)
         zle.append("scena się nie zamknęła")
     if not pr:
         zle.append("nie ma przycisków")
+    if "\nDZIEN|" in x:
+        zle.append("na szerokim ekranie widać plac zza nocnej ściany (po %s s)" % re.search(r"^DZIEN\|(.*)$", x, re.M)[1])
     if [float(q[0]) for q in dzw] != sorted(float(q[0]) for q in dzw):
         zle.append("dźwięki nie po kolei")
     if os_["nr"] != kl:
@@ -531,10 +555,13 @@ def proba(folder, nr, **op):  # → (wiersz, lista błędów)
     return "przyciski %5s s · ekran %s · świat %s" % (pr and pr[1], ui[1], sw and sw[1]), zle
 
 
-def test(folder):
-    ile = 0
+def test(folder, czesc=(1, 1)):  # czesc (2, 3): co trzecia scena od drugiej, żeby części mogły iść równolegle
+    ile, lp = 0, 0
     for opis, op in (("nowy", {}), ("dotyk od początku", {"dotyk": "0.4"}), ("powtórka, serwer po 2,5 s, dotyk", {"nowy": "false", "odp": "2.5", "dotyk": "2.8"})):
         for nr in range(1, len(KLASY) + 1) if not op else (1, 2, 3, 4, 5, 6, 8, 9, 10, 17, 21) if op["dotyk"] == "0.4" else (3, 6, 8, 9, 10, 17, 21):  # późna odpowiedź serwera: rzadka, MYTHIC i SECRET
+            lp += 1
+            if lp % czesc[1] != czesc[0] % czesc[1]:
+                continue
             w, zle = proba(folder, nr, **op)
             ile += len(zle)
             print("%-34s klasa %d %-8s %s%s" % (opis, KLASY[nr - 1][2], KLASY[nr - 1][1], w, "".join("\n    BŁĄD " + q for q in zle)), flush=True)
@@ -618,7 +645,7 @@ def main():
     if "--test" in a:
         import tempfile
         with tempfile.TemporaryDirectory() as f:
-            sys.exit(1 if test(f) else 0)
+            sys.exit(1 if test(f, tuple(map(int, a[a.index("--czesc") + 1].split("/"))) if "--czesc" in a else (1, 1)) else 0)
     if "--klasy" in a:
         a.remove("--klasy")
         ktore = [int(x) for x in a[1].split(",")] if len(a) > 1 else range(1, 7)
