@@ -11,7 +11,7 @@ tags: [produkcja]
 - [x] Szybkie ruchy: dwa stuknięcia przenoszą, zwierzak leci na miejsce, liczby rosną ✅ 2026-12-27
 - [x] Znaczek na plecaku, gdy czeka lepszy zwierzak ✅ 2026-12-27
 - [x] Próba w Studio: loty kafelków, monety ✅ 2026-12-27
-- [ ] Dźwięki zakładki w grze
+- [x] Dźwięki zakładki w grze ✅ 2026-12-27
 - [ ] Obejrzenie przez Pawła
 
 ## Teraz: rzadkości i animacje zdobywania ([[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.12.2026]])
@@ -41,7 +41,8 @@ Podział pracy: [[Umowa agentów]], „Szósta runda”.
 - [x] Sześć strzałów i dwa sekretne: Infinite Dream, Final Chapter ✅ 2026-12-26
 - [x] Liczby: siły, ceny, szanse, większe skróty ✅ 2026-12-26
 - [x] Ekrany, notatnik i kapsuła z nowymi rzeczami ✅ 2026-12-26
-- [ ] Dźwięki nowych pojedynków
+- [x] Dźwięki nowych pojedynków, notatników i aktów: czwarte nagranie, zasób 76003661939323 ✅ 2026-12-27
+- [ ] Odsłuch nowych dźwięków przez człowieka (film `runda7_sceny.mp4` wysłany Pawłowi)
 - [x] Próba w Studio, też wydajność przy jedenastu krainach ✅ 2026-12-27
 - [x] Film promocyjny w Blenderze, pion i poziom ([[Polecenie Pawła – film promocyjny i nazwa gry 26.12.2026]]) ✅ 2026-12-26
 - [x] Decyzja Pawła: nazwa gry, wariant A: Score Anime Goals For Animals ✅ 2026-12-27

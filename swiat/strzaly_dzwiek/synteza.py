@@ -1078,7 +1078,7 @@ def syn_moneta():
     bije = np.cumsum(9 * 2 ** (1.9 * t / 0.45)) / SR
     fala = np.abs(np.cos(np.pi * bije)) ** 5
     x = sum(g * ton(f * (1 + 0.05 * t / dl), t) for f, g in ((1370, 0.6), (2240, 1.0), (3380, 0.7), (4910, 0.4), (6730, 0.25)))
-    x = x * (0.04 + 0.96 * fala) + 1.1 * pasmo(szum(dl, 280), 700, 9000) * fala + 1.2 * ton(520, t) * fala ** 2
+    x = x * (0.07 + 0.93 * fala) + 0.8 * pasmo(szum(dl, 280), 1500, 9000) * fala + 0.5 * ton(520, t) * fala ** 2
     return x * (0.75 + 0.25 * t / dl) * np.clip(t / 0.002, 0, 1) * np.clip((0.46 - t) / 0.015, 0, 1)
 
 

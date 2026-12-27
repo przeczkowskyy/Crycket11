@@ -36,7 +36,11 @@ def wpisz_numer(stala, numer):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    stala = {"stare": "NAGRANIE", "drugie": "NAGRANIE2", "trzecie": "NAGRANIE3"}.get(a[0] if a else "", "NAGRANIE4")
+    KTORE = {"stare": "NAGRANIE", "drugie": "NAGRANIE2", "trzecie": "NAGRANIE3"}
+    slowa = [x for i, x in enumerate(a) if x != "--studio" and (i == 0 or a[i - 1] != "--studio")]
+    if len(slowa) > 1 or any(x not in KTORE for x in slowa):  # literówka albo --help nie może niczego wysłać
+        sys.exit(__doc__)
+    stala = KTORE[slowa[0]] if slowa else "NAGRANIE4"
     w = RA.wgraj(*NAGRANIA[stala], a[a.index("--studio") + 1] if "--studio" in a else None)
     print(json.dumps(w, ensure_ascii=False, indent=1))
     if not w.get("assetId"):

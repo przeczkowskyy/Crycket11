@@ -59,6 +59,7 @@ local Otwieranie = require(script:WaitForChild("Otwieranie"))
 local hud, pokaz, ksiega, B = Interfejs.hud, Interfejs.pokaz, Interfejs.ksiega, Interfejs.B
 ksiega.dzwiek = Dzwiek.notatnik
 pokaz.naTraf = Dzwiek.koniczynka
+require(Crycket:WaitForChild("Zwierzaki"):WaitForChild("Sekrety")).dzwiek = Dzwiek.sekretny -- popisy sekretnych zwierzaków w zagrodzie
 local gladko, mix = L.gladko, L.mix
 local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
 local sin, cos, pi, min, max, abs, exp, rad = math.sin, math.cos, math.pi, math.min, math.max, math.abs, math.exp, math.rad

@@ -10,6 +10,7 @@ Najnowsze na górze: data, kto, co się zmieniło.
 Z polecenia [[Polecenie Pawła – nazwa A, nowy film i ekran ładowania 27.12.2026]].
 - **Ekran ładowania od nowa:** nazwa SCORE ANIME GOALS FOR ANIMALS z klocków, nowy obraz (dwa smoki przy strzale, Disco Flamingo, Prism Butterfly, jedenaście krain), pasek w barwach krain ([[Ekrany]]).
 - **Koszt:** jeden obraz w Higgsfield, 2 kredyty.
+- **Dźwięki:** czwarte nagranie jest na koncie (zasób 76003661939323) i gra: osiem nowych strzałów, dwie obrony, nowy ryk Supernova Lion, losowania sekretów, jedenaście otwierań, dziewięć scen najlepszych skilli, akty i popisy sekretnych zwierzaków, TAP, dwie nowe krainy. Fanfary MYTHIC, DIVINE i SECRET są trochę cichsze, bo szczyty przekraczały granicę. Nikt ich jeszcze nie słuchał uchem.
 - **Każdy z pięciu sekretnych strzałów** ma własne losowanie: doszły sceny Abyss Breaker, Silent Lotus i Genesis Paw ([[Notatniki i skille]]).
 - **Trzy nowe sekretne zwierzaki** mają własne akty w kapsule, a wszystkie sześć także krótkie popisy w zagrodzie ([[Zwierzaki]]).
 - **Każdy z jedenastu notatników** otwiera się inaczej, a najlepsze zwykłe skille mają własną scenę ([[Notatniki i skille]]).

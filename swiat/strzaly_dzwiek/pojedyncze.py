@@ -234,6 +234,10 @@ def _duszki(t, db, od, do, tempo, pan):
     return w(t, "stwory_piec", db, od=od, do=do, tempo=tempo, dol=200, gora=0.8, wejscie=0.02, wyjscie=0.12, pan=pan)
 
 
+def _figura(t, db, ton=1.0, **o):  # kamienna figura staje na polu, jak w strzale Royal Checkmate
+    return [w(t, "syn_figura", db, od=0.0, tempo=ton, cieplo=0.5, gora=0.3, wejscie=0.001, wyjscie=0.1, **o), w(t, "skala_klap", db - 2, do=0.3, tempo=1.25 * ton, cieplo=0.9, gora=0.6, wyjscie=0.12, **o)]
+
+
 # własne sceny najlepszych skilli w notatniku (klient/NotatnikNajlepsze); to, czego tu nie ma, gra z dźwięków otwierań (SCENY w Dzwiek.luau). Wybuchy mają pod sobą fanfarę klasy, więc są krótkie i niskie
 CZWARTE.update({
     # Inkborn Dragon
@@ -278,6 +282,40 @@ CZWARTE.update({
                                    _duszki(0.22, -1, 3.75, 4.7, 1.35, -0.3), _duszki(0.30, -5, 4.0, 5.0, 1.7, 0.4)]),
     "naj_cien_chor": (0.80, -13, [w(0.07 + 0.03 * (i % 5) + 0.004 * i, "koty_osiem", -3 + i % 3, od=a, do=b, tempo=m, dol=180, gora=0.3, wejscie=0.01, wyjscie=0.1, pan=0.6 * np.sin(2.1 * i))  # dziewięć miauknięć w jednym akordzie, tuż po uderzeniu godła, żeby ich nie zagłuszyło
                                   for i, (a, b, m) in enumerate(((1.38, 1.8, 0.75), (3.53, 3.95, 0.9), (5.4, 5.96, 1.0), (1.38, 1.8, 1.12), (3.53, 3.95, 1.35), (5.4, 5.96, 0.75), (1.38, 1.8, 1.5), (3.53, 3.95, 1.12), (5.4, 5.96, 1.35)))]),
+    # Twin Dragons
+    "naj_smoki_luski": (0.45, -18, [w(0.0, "syn_kafle", 0, od=0.12, do=1.0, tempo=2.1, gora=0.4, wejscie=0.03, wyjscie=0.1), w(0.0, "tusz_papier", 0, dol=300, do=0.6, tempo=1.4, wejscie=0.05, wyjscie=0.1)]),
+    "naj_smoki_strzal": (1.0, -14, [w(x + 0.16, "tusz_lot", -3 + 0.7 * i, od=0.2, do=0.75, tempo=1.35 + 0.10 * i, cieplo=0.5, gora=0.5, koniec=True, wejscie=0.05, wyjscie=0.06, pan=0.6 * (-1) ** i) for i, x in enumerate((0.0, 0.17, 0.33, 0.48, 0.62, 0.75))]  # podwójna spirala, strony się zamieniają
+                         + [w(0.0, "tusz_ryk_c", -5, od=0.28, do=0.7, tempo=1.3, dol=90, gora=0.5, wejscie=0.01, wyjscie=0.15, pan=-0.5), w(0.05, "stwory_piec", -5, od=13.70, do=14.1, tempo=1.4, dol=150, gora=0.5, wejscie=0.01, wyjscie=0.12, pan=0.5)]),
+    "naj_smoki_ryk": (0.70, -8, [w(0.0, "tusz_ryk_c", 0, od=0.28, do=1.1, tempo=0.95, dol=60, cieplo=0.8, gora=0.6, wejscie=0.02, wyjscie=0.25, pan=-0.35), w(0.03, "stwory_piec", 0, od=13.70, do=14.6, tempo=1.12, dol=110, cieplo=0.4, gora=0.7, wejscie=0.015, wyjscie=0.2, pan=0.35)]),
+    "naj_smoki_cios": (0.50, -10, [w(0.003, "br_uderzenie", 2, do=0.45, tempo=0.95, cieplo=1.0, gora=0.8, wyjscie=0.2), w(0.003, "syn_gong", 0, od=0.0, do=0.7, tempo=1.3, wyjscie=0.3), w(0.003, "lapa_uderzenie", -2, od=0.09, do=0.5, cieplo=0.9, gora=0.6, wyjscie=0.2)]),
+    "naj_smoki_wir": (0.66, -14, [w(0.65, "tusz_lot", 0, od=0.1, do=1.3, slizg=(0.9, 2.6), koniec=True, cieplo=0.5, gora=0.4, wejscie=0.1, wyjscie=0.01, pan=-0.3), w(0.65, "syn_orbita", -2, od=0.1, do=1.1, slizg=(0.9, 2.8), koniec=True, wejscie=0.1, wyjscie=0.01, pan=0.3)]),
+    "naj_smoki_wybuch": (0.9, -9, [w(0.004, "br_uderzenie", 2, do=0.8, tempo=0.85, cieplo=1.0, gora=0.8, wyjscie=0.4), w(0.004, "lapa_wybuch", 0, do=0.8, tempo=0.95, cieplo=1.0, gora=1.0, wyjscie=0.45), w(0.01, "skala_rozpad", -4, do=0.8, cieplo=0.8, gora=0.6, wyjscie=0.4)]),
+    "naj_smoki_straz": (0.55, -15, [w(0.003, "br_lapa", 0, do=0.3, tempo=0.9, cieplo=0.9, wyjscie=0.1, pan=-0.5), w(0.10, "br_lapa", 0, do=0.3, tempo=1.0, cieplo=0.9, wyjscie=0.1, pan=0.5), w(0.12, "tusz_ryk_c", -8, od=0.9, do=1.5, tempo=1.1, dol=120, gora=1.0, wejscie=0.05, wyjscie=0.2, pan=-0.2)]),
+    # Royal Checkmate
+    "naj_szachy_plansza": (0.36, -16, [w(0.0, "syn_kafle", 0, od=0.15, do=0.9, tempo=2.1, gora=0.3, wejscie=0.02, wyjscie=0.08), w(0.0, "skala_tarcie", -7, od=0.2, do=0.7, slizg=(1.2, 1.9), cieplo=0.6, wejscie=0.04, wyjscie=0.08)]),
+    "naj_szachy_figura": (0.32, -13, _figura(0.002, 0, 0.85) + [w(0.002, "br_uderzenie", -5, do=0.3, tempo=1.1, cieplo=1.0, wyjscie=0.12)]),  # sześć razy, coraz wyżej
+    "naj_szachy_cien": (0.42, -17, [w(0.40, "syn_orbita", 0, od=0.05, do=0.6, slizg=(1.9, 0.7), koniec=True, cieplo=0.3, wejscie=0.1, wyjscie=0.01), w(0.40, "syn_dziura", -5, od=0.2, do=0.9, slizg=(0.7, 1.5), koniec=True, cieplo=0.6, wejscie=0.2, wyjscie=0.01)]),
+    "naj_szachy_mat": (1.0, -8, _figura(0.003, 4, 0.5) + [w(0.003, "br_uderzenie", 2, do=0.8, tempo=0.8, cieplo=1.0, gora=0.8, wyjscie=0.4), w(0.003, "syn_gong", 1, od=0.0, do=1.0, tempo=1.0, wyjscie=0.5)]
+                       + [w(0.02 + 0.02 * i, "syn_misa", -3, od=0.0, do=0.9, tempo=m, wejscie=0.002, wyjscie=0.5, pan=-0.2 + 0.2 * i) for i, m in enumerate((0.667, 1.0, 1.335))]),  # złota królowa
+    "naj_szachy_domino": (0.44, -16, [z for i, x in enumerate((0.0, 0.08, 0.15, 0.21, 0.27, 0.32)) for z in _figura(x + 0.002, -4 + 0.5 * i, 1.35 + 0.09 * i, pan=-0.5 + 0.2 * i)]),
+    "naj_szachy_wybuch": (0.9, -9, [w(0.004, "br_uderzenie", 2, do=0.7, tempo=0.95, cieplo=1.0, gora=0.8, wyjscie=0.35), w(0.004, "skala_rozpad", 0, do=0.8, tempo=1.1, cieplo=0.9, gora=0.6, wyjscie=0.4), w(0.02, "syn_kafle", -3, od=0.3, do=1.2, tempo=1.1, wyjscie=0.3)]),
+    # Solar Chariot
+    "naj_rydwan_wschod": (0.74, -17, [w(0.0, "lapa_ogniki", 0, od=0.3, do=1.1, gora=3.0, cieplo=0.6, wejscie=0.03, wyjscie=0.25), w(0.70, "syn_misa", 0, od=0.25, do=1.0, slizg=(0.55, 1.335), koniec=True, wejscie=0.25, wyjscie=0.12), w(0.0, "skala_tarcie", -9, od=0.3, do=1.0, tempo=1.6, cieplo=0.6, wejscie=0.03, wyjscie=0.2)]),
+    "naj_rydwan_wyskok": (0.36, -13, [w(0.0, "lapa_kometa", 0, do=0.6, tempo=1.4, cieplo=0.7, gora=0.8, wejscie=0.02, wyjscie=0.15), w(0.02, "galop", 0, od=1.26, do=1.5, tempo=1.1, cieplo=0.9, gora=0.5, wejscie=0.005, wyjscie=0.08)]),
+    "naj_rydwan_rzenie": (0.66, -11, [w(0.0, "rzenie_yeti", 0, od=0.085, do=0.80, tempo=1.1, dol=220, gora=0.3, wejscie=0.01, wyjscie=0.15, pan=-0.2), w(0.09, "rzenie_yeti", -5, od=0.2, do=0.95, tempo=1.32, dol=260, gora=0.3, wejscie=0.02, wyjscie=0.15, pan=0.35)]),  # dwa konie
+    "naj_rydwan_cwal": (0.46, -12, [w(0.0, "galop", 2, od=1.26, do=1.95, slizg=(1.2, 1.6), cieplo=1.0, gora=0.8, wejscie=0.005, wyjscie=0.03), w(0.44, "lapa_kometa", 0, slizg=(0.8, 2.0), koniec=True, cieplo=0.6, gora=0.6, wejscie=0.2, wyjscie=0.02)]),
+    "naj_rydwan_nad": (0.55, -12, [w(0.0, "lapa_kometa", 0, od=0.05, do=0.8, slizg=(1.6, 0.8), cieplo=0.7, gora=0.6, wejscie=0.03, wyjscie=0.25, pan=-0.2), w(0.0, "tusz_lot", 0, od=0.25, do=0.95, slizg=(1.6, 0.9), cieplo=0.5, gora=0.4, wejscie=0.03, wyjscie=0.2, pan=0.2)]),
+    "naj_rydwan_moneta": (0.50, -17, [w(0.0, "syn_moneta", 0, od=0.0, wejscie=0.002), w(0.445, "skala_klap", -8, do=0.05, tempo=1.8, cieplo=0.6, wyjscie=0.02)]),  # kręci się coraz szybciej i kładzie
+    "naj_rydwan_wybuch": (0.9, -9, [w(0.004, "lapa_wybuch", 2, do=0.85, tempo=0.85, cieplo=1.0, gora=1.0, wyjscie=0.5), w(0.004, "br_uderzenie", 0, do=0.7, tempo=0.9, cieplo=1.0, gora=0.8, wyjscie=0.35), w(0.03, "lapa_kometa", -5, do=0.8, tempo=1.0, cieplo=0.6, gora=0.6, wyjscie=0.4)]),
+    # Bullet Express
+    "naj_pociag_tory": (0.38, -17, [w(0.002 + 0.038 * i, "skala_klap", -5 + 0.5 * i, do=0.12, tempo=1.5 + 0.10 * i, cieplo=0.6, gora=0.5, wyjscie=0.04, pan=0.3 * (-1) ** i) for i in range(9)]),
+    "naj_pociag_dzwonek": (0.55, -17, [w(0.002 + 0.125 * i, "br_dzwonek", 0, do=0.3, tempo=(1.12, 0.94)[i % 2], wyjscie=0.12, pan=0.2 * (-1) ** i) for i in range(4)]),
+    "naj_pociag_swiatla": (0.42, -16, [w(0.40, "pociag_przelot", 0, od=1.5, do=2.3, slizg=(0.8, 1.6), koniec=True, cieplo=0.9, gora=0.4, wejscie=0.25, wyjscie=0.01), w(0.40, "syn_kola", -3, od=0.0, do=0.8, slizg=(1.4, 2.2), koniec=True, cieplo=0.8, wejscie=0.2, wyjscie=0.01)]),
+    "naj_pociag_wypada": (0.75, -8, [w(0.0, "pociag_przelot", 4, od=0.60, do=1.45, tempo=1.15, dol=200, cieplo=0.3, gora=0.5, wejscie=0.003, wyjscie=0.2), w(0.003, "br_uderzenie", -4, do=0.4, cieplo=0.8, gora=0.6, wyjscie=0.2), w(0.05, "pociag_przelot", -5, od=1.9, do=2.7, tempo=1.2, cieplo=0.6, wejscie=0.05, wyjscie=0.25)]),
+    "naj_pociag_zwrotnica": (0.24, -14, [w(0.002, "wrota_trzask", 0, od=0.0, do=0.2, tempo=1.5, cieplo=0.6, gora=0.6, wejscie=0.001, wyjscie=0.08), w(0.002, "skala_klap", 0, do=0.15, tempo=1.4, cieplo=0.7, gora=0.6, wyjscie=0.05), w(0.075, "skala_klap", -3, do=0.12, tempo=1.8, cieplo=0.6, gora=0.6, wyjscie=0.04)]),
+    "naj_pociag_mija": (0.66, -11, [w(0.0, "pociag_przelot", 0, od=1.5, do=2.35, slizg=(1.5, 1.1), cieplo=0.6, gora=0.5, wejscie=0.08, wyjscie=0.25, pan=-0.6), w(0.18, "pociag_przelot", 0, od=1.8, do=2.45, slizg=(1.2, 0.8), cieplo=0.6, gora=0.5, wejscie=0.15, wyjscie=0.25, pan=0.6), w(0.0, "syn_kola", -9, od=0.0, do=0.95, tempo=1.7, cieplo=0.5, gora=0.6, wyjscie=0.15)]),  # z lewej na prawą i ton opada
+    "naj_pociag_nurek": (0.46, -15, [w(0.002 + 0.085 * i, "syn_fwump", -2, od=0.0, do=0.25, tempo=2.2 - 0.24 * i, cieplo=0.4, wyjscie=0.03) for i in range(5)] + [w(0.45, "syn_ssie", -4, tempo=1.2, koniec=True, wyjscie=0.01)]),  # lokomotywa i cztery wagony
+    "naj_pociag_wybuch": (0.9, -9, [w(0.004, "br_uderzenie", 2, do=0.7, tempo=0.95, cieplo=1.0, gora=0.8, wyjscie=0.35), w(0.004, "wrota_trzask", 0, od=0.0, do=0.7, cieplo=0.7, gora=0.5, wejscie=0.002, wyjscie=0.35), w(0.004, "lapa_wybuch", 0, do=0.8, tempo=1.05, cieplo=0.9, gora=0.8, wyjscie=0.45)]),
 })
 # akty trzech sekretnych zwierzaków w kapsule: tylko chwile główne (reszta z dźwięków, które już są); „a_” i nazwa gestu z Otwieranie.luau
 WITRAZ = (1, 1.125, 1.26, 1.5, 1.68, 2, 2.25, 2.52, 3, 3.36, 4)
@@ -295,6 +333,7 @@ CZWARTE.update({
     "a_slizg": (1.5, -14, [w(0.0, "syn_petla", 0, od=0.0, wejscie=0.001, wyjscie=0.003)]),  # disco pod krok tyłem i piruet, urwane na „stoi”
     "a_disco": (1.6, -9, [w(0.0, "syn_powrot", 0, od=0.0, wejscie=0.001)]),
 })
+UDERZENIA = ("naj_smoki_", "naj_szachy_", "naj_rydwan_", "naj_pociag_")
 DO_KONCA = ("mrok", "peka", "wdech", "swit", "wstecz", "zbiera", "a_cofa", "a_slizg")  # narastają albo mają się urwać, więc bez wyciszania na końcu
 NAZWY = [*ZDARZENIA, *PETLE, *TRZECIE, *CZWARTE]
 
@@ -310,6 +349,9 @@ def zloz(n):
     b = int(min(0.25, 0.25 * dl) * SR) if n not in DO_KONCA else int(0.004 * SR if n[:2] == "a_" else 0.012 * SR)
     x[-b:] *= (np.cos(np.linspace(0, np.pi, b)) / 2 + 0.5)[:, None]
     x *= 10 ** ((cel - miks.glosnosc(x.mean(1))) / 20)
+    if n.startswith(UDERZENIA):  # kopyta, figury i zderzenia: szczyty zaokrąglone (najwyżej o 5 dB), żeby ich nie ściszać w całości
+        x *= min(1, 1.9 * SUFIT / abs(x).max())
+        x = SUFIT * np.tanh(x / SUFIT)
     return miks.wyrownaj(np.concatenate([x, np.zeros((SR, 2))]), 0, SUFIT)[: len(x)]
 
 

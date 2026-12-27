@@ -3,8 +3,8 @@
 -- to 0,07–0,12 s ciszy (zmierzone 25.12.2026) i właśnie ono rwało słowa. Gdy scena rozjedzie się z dźwiękiem (długa klatka,
 -- czekanie na serwer), drugi odtwarzacz rusza po cichu we właściwym miejscu i dopiero wtedy przejmuje tor.
 -- CZTERY NAGRANIA: w pierwszym jest pięć pierwszych strzałów i cztery pierwsze obrony, w drugim następne skille oraz krótkie dźwięki kapsuły, notatnika i trybun,
--- w trzecim skille piątej rundy, klasy DIVINE i SECRET oraz popisy zwierzaków, w czwartym skille siódmej rundy, Supernova Lion z nowym rykiem, sceny SECRET w notatniku, TAP
--- oraz popisy krain widmo i smocza. Para może wziąć strzelca z jednego, a bramkarza z drugiego. Gdy ten sam tor jest w dwóch, gra nowszy.
+-- w trzecim skille piątej rundy, klasy DIVINE i SECRET oraz popisy zwierzaków, w czwartym skille siódmej rundy, Supernova Lion z nowym rykiem, TAP, popisy krain widmo i smocza,
+-- akty trzech sekretnych zwierzaków, a w notatniku sceny SECRET, własne otwierania i sceny najlepszych skilli. Para może wziąć strzelca z jednego, a bramkarza z drugiego. Gdy ten sam tor jest w dwóch, gra nowszy.
 -- Dopóki któreś z nowszych nie jest wgrane (numer pusty) albo się nie wczyta, to, co w nim leży, gra z podobnego toru (ZAMIAST) albo z dźwięków wbudowanych w Roblox,
 -- DIVINE i SECRET z przerobionego MYTHIC, a trybuny (drugie) milczą. Gdy brak pierwszego, gra poprzednie nagranie KOTKI pocięte na kawałki, a gdy i jego brak, dźwięki wbudowane.
 -- Wgranie i wpisanie numeru: python swiat/strzaly_dzwiek/wgraj_gre.py. Zwykły strzał gra zawsze z wbudowanych.
@@ -21,7 +21,7 @@ local D = {}
 local NAGRANIE = "rbxassetid://118194305715774" -- crycket11_pojedynki.ogg, wgrane 25.12.2026
 local NAGRANIE2 = "rbxassetid://77221466172315" -- crycket11_pojedynki2.ogg, wgrane 26.12.2026
 local NAGRANIE3 = "rbxassetid://98603409541445" -- crycket11_pojedynki3.ogg, wgrane 26.12.2026
-local NAGRANIE4 = "" -- crycket11_pojedynki4.ogg: numer wpisuje wgraj_gre.py; dopóki pusty, gra zapas
+local NAGRANIE4 = "rbxassetid://76003661939323" -- crycket11_pojedynki4.ogg, wgrane 27.12.2026; gdyby numer był pusty, gra zapas
 local KOTKI = "rbxassetid://98242704767304" -- poprzednie nagranie: bez okrzyków włóczki i kartonu
 local SILA = 1.15
 
@@ -281,6 +281,34 @@ local TORY4 = { -- tor → początek i długość w nagraniu (swiat/strzaly_dzwi
 	a_dwunasta = { 308.65, 2.2 },
 	a_slizg = { 311.25, 1.5 },
 	a_disco = { 313.15, 1.6 },
+	naj_smoki_luski = { 315.15, 0.45 },
+	naj_smoki_strzal = { 316, 1 },
+	naj_smoki_ryk = { 317.4, 0.7 },
+	naj_smoki_cios = { 318.5, 0.5 },
+	naj_smoki_wir = { 319.4, 0.66 },
+	naj_smoki_wybuch = { 320.46, 0.9 },
+	naj_smoki_straz = { 321.76, 0.55 },
+	naj_szachy_plansza = { 322.71, 0.36 },
+	naj_szachy_figura = { 323.47, 0.32 },
+	naj_szachy_cien = { 324.19, 0.42 },
+	naj_szachy_mat = { 325.01, 1 },
+	naj_szachy_domino = { 326.41, 0.44 },
+	naj_szachy_wybuch = { 327.25, 0.9 },
+	naj_rydwan_wschod = { 328.55, 0.74 },
+	naj_rydwan_wyskok = { 329.69, 0.36 },
+	naj_rydwan_rzenie = { 330.45, 0.66 },
+	naj_rydwan_cwal = { 331.51, 0.46 },
+	naj_rydwan_nad = { 332.37, 0.55 },
+	naj_rydwan_moneta = { 333.32, 0.5 },
+	naj_rydwan_wybuch = { 334.22, 0.9 },
+	naj_pociag_tory = { 335.52, 0.38 },
+	naj_pociag_dzwonek = { 336.3, 0.55 },
+	naj_pociag_swiatla = { 337.25, 0.42 },
+	naj_pociag_wypada = { 338.07, 0.75 },
+	naj_pociag_zwrotnica = { 339.22, 0.24 },
+	naj_pociag_mija = { 339.86, 0.66 },
+	naj_pociag_nurek = { 340.92, 0.46 },
+	naj_pociag_wybuch = { 341.78, 0.9 },
 }
 D.TORY, D.TORY2, D.TORY3, D.TORY4 = TORY, TORY2, TORY3, TORY4
 
@@ -828,7 +856,7 @@ end
 local iskry = 0 -- numer ostatniej zastępczej fanfary: jej iskry nie grają, gdy zaczęło się już coś następnego
 local function legenda(za, m) -- szósta klasa; m: wysokość zastępczych dźwięków, gdy udają siódmą albo ósmą
 	m = m or 1
-	if m == 1 and krotki("mythic", 1.12, 1, za) then return end
+	if m == 1 and krotki("mythic", 1.02, 1, za) then return end
 	zagraj("kop", 5, 0.75 * m, 0, nil, za)
 	zagraj("huk", 0.65, 0.55 * m, 0.04, 2.2, za)
 	nuty(0.40, 0.012, za, { 0.667 * m, 1.335 * m, 2 * m, 2.67 * m })
@@ -840,12 +868,12 @@ end
 -- DIVINE (7): figura oktawę wyżej, anielski chór i fanfara słońca. SECRET (8): figura wspak i w dół, serce, niski chór, i dopiero po 1,5 s jasny powrót.
 -- Bez trzeciego nagrania: DIVINE to fanfara MYTHIC wyżej, z dzwoneczkami w górę, a SECRET niżej, z ciężkim uderzeniem i nutami w dół
 local function boska(za)
-	if krotki("divine", 1.15, 1, za) then return end
+	if krotki("divine", 1.05, 1, za) then return end
 	if not krotki("mythic", 0.95, 1.26, za) then return legenda(za, 1.26) end
 	nuty(0.26, 0.07, za + 0.10, { 2, 2.52, 3, 4, 5.04 })
 end
-local function tajna(za)
-	if krotki("secret", 1.2, 1, za) then return end
+local function tajna(za, moc)
+	if krotki("secret", moc or 1.05, 1, za) then return end
 	if not krotki("mythic", 0.80, 0.80, za) then return legenda(za, 0.80) end
 	zagraj("huk", 0.35, 0.50, 0.04, 2.4, za)
 	krotki("lomot3", 0.45, 0.84, za)
@@ -902,12 +930,12 @@ local POPISY = {
 	planeta = { { "ton", 0.26, 1.0, 0, 0.16 }, { "ton", 0.18, 2.0, 0, 0.12, 0.05 }, { "krok", 0.8, 1.5, 0, 0.07 } }, -- kapibara: każda następna planeta wyżej
 	rozped = { "wstecz", 0.50, 0.95, { "swist", 1.0, 0.8, 0.5, 1.2, 0.3 } }, -- układ rozkręca się aż do ciszy przed wybuchem
 	wciaga = { "zbiera", 0.80, 0.80, sam = true, { "swist", 2.0, 2.4, 0.5, 0.4 } },
-	supernowa = { "lomot3", 0.90, 0.88, { "wynik8", 0.70, 1, 0, nil, 0.06 }, { "huk", 0.55, 0.60, 0.04, 2.0 }, { "ton", 0.26, 2.0, 0, nil, 0.03 }, { "ton", 0.26, 3.0, 0, nil, 0.05 }, { "ton", 0.26, 5.04, 0, nil, 0.07 } },
+	supernowa = { "lomot3", 0.80, 0.88, { "wynik8", 0.62, 1, 0, nil, 0.06 }, { "huk", 0.48, 0.60, 0.04, 2.0 }, { "ton", 0.26, 2.0, 0, nil, 0.03 }, { "ton", 0.26, 3.0, 0, nil, 0.05 }, { "ton", 0.26, 5.04, 0, nil, 0.07 } },
 	mruga = { { "krok", 0.8, 2.4, 0, 0.04 }, { "krok", 0.7, 2.2, 0.6, 0.04, 0.12 } }, -- cała reakcja kapibary: dwa ciche klapnięcia powiek
 	wzbija = { "macha", 0.80, 0.70, { "skok", 0.7, 0.7, 0, 0.3 }, { "swist", 1.6, 0.9, 0.5, 0.35 } }, -- smok: ciężkie skrzydła
 	gasnie = { "mrok", 0.80, 1.20, sam = true, { "swist", 3.0, 0.6, 0.5, 0.62 } }, -- milknie dokładnie wtedy, gdy zapala się korona
 	korona = { "korona", 0.85, 0.75, { "awans7", 0.55, 1 }, { "huk", 0.30, 0.8, 0.04, 1.0 }, { "ton", 0.22, 1.335, 0, nil, 0.02 }, { "ton", 0.22, 2.0, 0, nil, 0.04 }, { "ton", 0.22, 4.0, 0, nil, 0.06 } },
-	smoczy = { "ryk", 1.0, 0.72, { "lomot3", 0.55, 0.80 }, { "huk", 0.50, 0.55, 0.04, 1.6 } },
+	smoczy = { "ryk", 0.92, 0.72, { "lomot3", 0.50, 0.80 }, { "huk", 0.44, 0.55, 0.04, 1.6 } },
 	-- krainy widmo i smocza (czwarte nagranie)
 	kapelusz = { "g_kapelusz", 0.60, 1, sam = true, { "swist", 1.0, 2.2, 0.5, 0.10 }, { "krok", 1.2, 0.9, 0, 0.08, 0.06 } }, -- spada krukowi na oczy
 	otrzepuje = { "g_otrzepuje", 0.60, 1, sam = true, { "krok", 0.9, 1.9, 0, 0.05 }, { "krok", 0.9, 2.1, 0.6, 0.05, 0.08 }, { "krok", 0.9, 2.0, 1.2, 0.05, 0.16 }, { "krok", 0.8, 2.2, 1.8, 0.05, 0.24 } },
@@ -1153,7 +1181,7 @@ end
 local NUTA_KLASY = { 1, 1.125, 1.26, 1.5, 1.68, 2, 2.25, 2.52 } -- każda rzadkość ma swoją nutę: światło i dźwięk wspinają się razem
 local ZNAKI = { 1, 1.26, 1.5, 2 }
 local DO_WYBUCHU = { 0.26, 0.30, 0.36, 0.42, 0.50, 0.74, 0.80, 0.62 } -- od prawdziwej barwy do wybuchu (FINAL.cisza w Notatnik.luau); „cisza” przychodzi 0,08 s po barwie, a w scenie najlepszego skilla (N.naj) dopiero 0,40 s przed wybuchem
-local tykOd, nutaOd, barwaOd = 0, 0, 0
+local tykOd, nutaOd, barwaOd, cienOd = 0, 0, 0, -99
 local STALE = { -- { co, siła, szybkość, od, długość, za ile }
 	budzi = { { "krok", 0.8, 1.9, 0, 0.05 }, { "krok", 0.9, 2.1, 0.6, 0.05, 0.06 }, { "krok", 1.0, 2.3, 1.2, 0.05, 0.12 } }, -- drży pod pachą
 	skok = { { "skok", 0.45, 1.35, 0, 0.22 } },
@@ -1265,6 +1293,39 @@ local NAJ = {
 	naj_cien_mrug = { "o_pyk", 0.30, 1.6, sam = true, { "skok", 0.22, 2.6, 0, 0.05 } },
 	naj_cien_wybuch = { "naj_cien_wybuch", 0.48, 1, sam = true, { "skok", 0.6, 1.5, 0, 0.20, 0.25 } },
 	naj_cien_chor = { "naj_cien_chor", 0.80, 1, sam = true, { "skok", 0.7, 1.26, 0, 0.20 }, { "ton", 0.14, 1.5, 0, 0.30 }, { "ton", 0.14, 2.0, 0, 0.30, 0.03 }, { "ton", 0.14, 2.52, 0, 0.36, 0.06 } },
+	naj_smoki_luski = { "naj_smoki_luski", 0.80, 1, sam = true, gasi = true, { "krok", 0.8, 1.9, 0, 0.05 }, { "krok", 0.9, 2.1, 0.6, 0.05, 0.09 }, { "krok", 1.0, 2.3, 1.2, 0.05, 0.18 }, { "krok", 1.0, 2.5, 0, 0.05, 0.27 } }, -- Twin Dragons
+	naj_smoki_oczy = { "o_oczy", 0.60, 1.15, sam = true, { "huk", 0.30, 0.5, 0.04, 0.40 }, { "ton", 0.22, 0.95, 0, 0.25 } },
+	naj_smoki_strzal = { "naj_smoki_strzal", 0.90, 1, sam = true, { "swist", 2.4, 0.7, 0.3, 0.90 }, { "kop", 3.0, 0.9 } },
+	naj_smoki_ryk = { "naj_smoki_ryk", 1.10, 1, sam = true, { "huk", 0.50, 0.5, 0.04, 0.60 }, { "kop", 4.0, 0.6 }, { "ton", 0.24, 0.50, 0, 0.40 } },
+	naj_smoki_cios = { "naj_smoki_cios", 0.72, 1, sam = true, { "kop", 5.0, 0.75 }, { "huk", 0.40, 0.8, 0.04, 0.35 } },
+	naj_smoki_wir = { "naj_smoki_wir", 0.85, 1, sam = true, { "swist", 2.2, 1.2, 0.3, 0.60 } },
+	naj_smoki_wybuch = { "naj_smoki_wybuch", 0.42, 1, sam = true, { "swist", 3.0, 0.5, 0.5, 0.70, 0.25 } },
+	naj_smoki_straz = { "naj_smoki_straz", 0.70, 1, sam = true, { "kop", 3.0, 0.8 }, { "kop", 3.0, 0.9, 0, nil, 0.10 } },
+	naj_smoki_ryk2 = { "naj_smoki_ryk", 0.70, 1.1, sam = true, { "huk", 0.35, 0.6, 0.04, 0.50 }, { "kop", 3.0, 0.7 } },
+	naj_szachy_plansza = { "naj_szachy_plansza", 0.85, 1, sam = true, gasi = true, { "krok", 1.0, 1.4, 0, 0.05 }, { "krok", 1.0, 1.6, 0.6, 0.05, 0.08 }, { "krok", 1.1, 1.8, 1.2, 0.05, 0.16 }, { "krok", 1.1, 2.0, 0, 0.05, 0.24 } }, -- Royal Checkmate
+	naj_szachy_hop = { "naj_cien_hop", 0.80, 0.9, sam = true, { "skok", 0.5, 1.3, 0, 0.12 } },
+	naj_szachy_figura = { "naj_szachy_figura", 0.85, 1, sam = true, wyzej = { 1, 1.06, 1.12, 1.19, 1.26, 1.335 }, { "kop", 3.4, 0.9, 0, 0.12 }, { "krok", 1.4, 0.8, 0, 0.09 } },
+	naj_szachy_cien = { "naj_szachy_cien", 0.85, 1, sam = true, { "swist", 1.6, 1.0, 0.5, 0.36 } },
+	naj_szachy_mat = { "naj_szachy_mat", 1.10, 1, sam = true, { "kop", 6.0, 0.6 }, { "huk", 0.55, 0.6, 0.04, 0.80 }, { "ton", 0.30, 0.667 }, { "ton", 0.30, 1.335, 0, nil, 0.03 } },
+	naj_szachy_domino = { "naj_szachy_domino", 0.80, 1, sam = true, { "krok", 1.2, 1.2, 0, 0.07 }, { "krok", 1.2, 1.35, 0.6, 0.07, 0.08 }, { "krok", 1.2, 1.5, 1.2, 0.07, 0.15 }, { "krok", 1.2, 1.65, 0, 0.07, 0.21 }, { "krok", 1.2, 1.8, 0.6, 0.07, 0.27 } },
+	naj_szachy_zwija = { "g_zwija", 0.75, 1.1, sam = true, { "swist", 1.6, 1.8, 0.5, 0.35 } },
+	naj_szachy_wybuch = { "naj_szachy_wybuch", 0.38, 1, sam = true, { "krok", 1.5, 0.8, 0, 0.12, 0.25 } },
+	naj_rydwan_wschod = { "naj_rydwan_wschod", 0.85, 1, sam = true, gasi = true, { "swist", 0.9, 0.6, 0.3, 0.60 }, { "ton", 0.12, 1.0, 0, 0.30, 0.10 }, { "ton", 0.12, 1.335, 0, 0.30, 0.35 } }, -- Solar Chariot
+	naj_rydwan_wyskok = { "naj_rydwan_wyskok", 0.90, 1, sam = true, { "swist", 2.4, 1.2, 0.5, 0.26 }, { "kop", 3.0, 0.9 } },
+	naj_rydwan_rzenie = { "naj_rydwan_rzenie", 0.95, 1, sam = true, { "ton", 0.24, 3.0, 0, 0.16 }, { "ton", 0.24, 2.52, 0, 0.20, 0.14 } },
+	naj_rydwan_cwal = { "naj_rydwan_cwal", 1.00, 1, sam = true, { "kop", 2.4, 1.0 }, { "kop", 2.6, 1.1, 0, nil, 0.10 }, { "kop", 2.8, 1.0, 0, nil, 0.20 }, { "kop", 3.0, 1.1, 0, nil, 0.29 }, { "swist", 1.8, 0.9, 0.5, 0.40 } },
+	naj_rydwan_nad = { "naj_rydwan_nad", 1.00, 1, sam = true, { "swist", 3.0, 0.8, 0.5, 0.45 } },
+	naj_rydwan_moneta = { "naj_rydwan_moneta", 1.05, 1, sam = true, { "ton", 0.12, 3.0, 0, 0.06 }, { "ton", 0.12, 3.2, 0, 0.06, 0.12 }, { "ton", 0.12, 3.4, 0, 0.05, 0.22 }, { "ton", 0.12, 3.6, 0, 0.04, 0.30 }, { "ton", 0.12, 3.8, 0, 0.04, 0.36 } },
+	naj_rydwan_wybuch = { "naj_rydwan_wybuch", 0.30, 1, sam = true, { "swist", 3.0, 0.5, 0.5, 0.70, 0.25 } },
+	naj_pociag_tory = { "naj_pociag_tory", 0.80, 1, sam = true, gasi = true, { "krok", 0.9, 1.9, 0, 0.05 }, { "krok", 0.9, 2.0, 0.6, 0.05, 0.08 }, { "krok", 1.0, 2.1, 1.2, 0.05, 0.16 }, { "krok", 1.0, 2.2, 0, 0.05, 0.24 } }, -- Bullet Express
+	naj_pociag_dzwonek = { "naj_pociag_dzwonek", 0.75, 1, sam = true, { "ton", 0.22, 3.0, 0, 0.10 }, { "ton", 0.22, 2.52, 0, 0.10, 0.125 }, { "ton", 0.22, 3.0, 0, 0.10, 0.25 }, { "ton", 0.22, 2.52, 0, 0.10, 0.375 } },
+	naj_pociag_swiatla = { "naj_pociag_swiatla", 0.85, 1, sam = true, { "huk", 0.24, 0.5, 0.04, 0.40 } },
+	naj_pociag_wypada = { "naj_pociag_wypada", 0.80, 1, sam = true, { "ton", 0.50, 1.0, 0, 0.40 }, { "ton", 0.50, 1.26, 0, 0.40 }, { "huk", 0.45, 0.9, 0.04, 0.50 }, { "kop", 4.0, 0.8 } },
+	naj_pociag_zwrotnica = { "naj_pociag_zwrotnica", 1.00, 1, sam = true, { "kop", 2.6, 2.2, 0, 0.06 }, { "krok", 1.6, 2.4, 0, 0.05, 0.05 } },
+	naj_pociag_mija = { "naj_pociag_mija", 1.00, 1, sam = true, { "swist", 3.0, 0.9, 0.4, 0.55 }, { "huk", 0.24, 0.8, 0.04, 0.45 } },
+	naj_pociag_nurek = { "naj_pociag_nurek", 0.85, 1, sam = true, { "skok", 0.6, 1.5, 0, 0.07 }, { "skok", 0.6, 1.3, 0, 0.07, 0.085 }, { "skok", 0.6, 1.15, 0, 0.07, 0.17 }, { "skok", 0.6, 1.0, 0, 0.07, 0.255 }, { "skok", 0.6, 0.9, 0, 0.08, 0.34 } },
+	naj_pociag_para = { "o_chuch", 0.55, 1.2, sam = true, { "swist", 0.8, 0.9, 0.5, 0.26 } },
+	naj_pociag_wybuch = { "naj_pociag_wybuch", 0.42, 1, sam = true, { "swist", 3.0, 0.5, 0.5, 0.70, 0.25 } },
 }
 local function staje6() -- bęben stanął na MYTHIC
 	zagraj("kop", 5, 1.35)
@@ -1363,7 +1424,7 @@ function D.notatnik(co, klasa, i)
 			zagraj("swist", 5, 0.6, 0.5, 0.78, 0.05)
 		end
 	elseif co == "godlo" then
-		if not krotki("godlo", if klasa > 6 then 0.50 else 0.34 + 0.07 * do6, 1.12 - 0.04 * klasa) then
+		if not krotki("godlo", if klasa > 6 then (if os.clock() - cienOd < 9 then 0.42 else 0.50) else 0.34 + 0.07 * do6, 1.12 - 0.04 * klasa) then
 			for i, s in { 0, 0.035, 0.075 } do zagraj("krok", 1.1 + 0.4 * i, 1.6 - 0.2 * i, 0.6 * (i % 4), 0.08, s) end
 			zagraj("kop", 3 + 0.4 * do6, 1.2, 0, nil, 0.075)
 		end
@@ -1373,18 +1434,19 @@ function D.notatnik(co, klasa, i)
 			nuty(0.35, 0.05, 0, { 2, 3, 4 })
 		end
 	elseif co == "cien" then -- ABYSS BREAKER: nad kotkiem przepływa olbrzym i śpiewa; ucisza go „cisza” po kartkach
+		cienOd = os.clock()
 		if not krotki("nb_cien", 0.75) then
 			zagraj("huk", 0.26, 0.42, 0.04, 2.2)
 			zagraj("ton", 0.30, 0.50, 0, 0.5, 0.30)
 			zagraj("ton", 0.30, 0.42, 0, 0.6, 1.00)
 		end
 	elseif co == "wieloryb" then -- przebija taflę: woda i długi głos (zapas: trąba mamuta prawie oktawę niżej)
-		if not krotki("nb_wieloryb", 0.85) then
+		if not krotki("nb_wieloryb", 0.78) then
 			if not krotki("plusk", 0.55, 0.85) then zagraj("woda", 0.5, 0.9, 0, 0.7) end
 			krotki("trabi", 0.40, 0.55, 0.08)
 		end
 	elseif co == "plusk" then -- cały wieloryb wraca do wody
-		if not krotki("nb_plusk", 0.95) then
+		if not krotki("nb_plusk", 0.82) then
 			if not krotki("plusk", 0.80, 0.62) then zagraj("woda", 0.7, 0.7, 0, 0.9) end
 			zagraj("kop", 3.2, 0.60)
 		end
@@ -1411,7 +1473,8 @@ function D.notatnik(co, klasa, i)
 	elseif co == "wstazka" then
 		if not krotki("nb_wstazka", 0.70) then zagraj("swist", 5, 1.3, 0.3, 0.9) end
 	elseif co == "zakladka" then
-		if not krotki("nb_zakladka", 0.75) then
+		przycisz(1.1, "secret") -- książka się domyka: fanfara gaśnie i robi miejsce stukom ostatnich znaków
+		if not krotki("nb_zakladka", 0.55) then
 			zagraj("krok", 2.6, 1.1, 0, 0.1)
 			zagraj("ton", 0.50, 1.5)
 		end
@@ -1424,7 +1487,7 @@ function D.notatnik(co, klasa, i)
 		zagraj("krok", 1.3 + 0.15 * do6, 1.0 - 0.05 * math.min(i, 6), 0.6 * (i % 4), 0.12)
 		zagraj("kop", 1.4 + 0.35 * do6, 1.35 - 0.06 * math.min(i, 6))
 	elseif co == "wybuch" then
-		if klasa == 8 then tajna(0)
+		if klasa == 8 then tajna(0, if os.clock() - cienOd < 9 then 0.72 else nil) -- ABYSS BREAKER: zaraz po wybuchu z wody wyskakuje wieloryb i jego głos ma być na wierzchu
 		elseif klasa == 7 then boska(0)
 		elseif klasa == 6 then legenda(0)
 		else
@@ -1433,7 +1496,7 @@ function D.notatnik(co, klasa, i)
 			zagraj("swist", 5, 2.3, 0.5, 0.24) -- baner spada, a litery przelatują obok kamery; przy MYTHIC spada dopiero po 1,95 s
 		end
 	elseif co == "baner" then -- klocek uderza
-		zagraj("kop", 4.5 + 0.3 * do6, 0.95 - 0.04 * do6)
+		zagraj("kop", if klasa == 8 then 5.3 else 4.5 + 0.3 * do6, 0.95 - 0.04 * do6) -- przy SECRET pod spodem gra jeszcze fanfara
 		zagraj("krok", 1.8, 0.7, 0, 0.12)
 	elseif co == "litera" then -- i-ty znak wbija się w baner: nuta wyżej i stuk, ostatni najmocniej
 		zagraj("ton", 0.36 + 0.02 * do6, 1.12 * ZNAKI[math.clamp(i, 1, 4)], 0, 0.22)

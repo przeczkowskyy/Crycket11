@@ -3,7 +3,7 @@
 """Wgranie dźwięku tej gry do Roblox przez Studio, na konto zalogowane w Studio.
 
     python -B tools/roblox_upload_audio.py plan                                                  # zgody, rejestr, ile zostało z limitu
-    python -B tools/roblox_upload_audio.py zgoda --kto "Paweł" --plik <plik> [--plik <plik> …]   # wpis zgody na dokładnie ten plik (sha256)
+    python -B tools/roblox_upload_audio.py zgoda --kto "Paweł" --plik <plik> [--plik <plik> …] [--podstawa "…"]   # wpis zgody na dokładnie ten plik (sha256)
     python -B tools/roblox_upload_audio.py wgraj <plik> --nazwa "<nazwa w Roblox>" [--studio <id okna>]
 
 Paweł zgodził się 25.12.2026 na wgrywanie dźwięków tej gry bez pytania; wpis `zgoda` zostaje jako ślad, co i kiedy poszło.
@@ -126,7 +126,7 @@ def cmd_zgoda(a: argparse.Namespace) -> int:
         rel = wzgledna(p)
         dane["zgody"] = [z for z in dane["zgody"] if z.get("plik") != rel]
         dane["zgody"].append({"plik": rel, "sha256": sha256(p), "kto": a.kto, "kiedy": kiedy,
-                              "dlugosc_s": round(dlugosc_s(p), 2)})
+                              "dlugosc_s": round(dlugosc_s(p), 2), **({"podstawa": a.podstawa} if a.podstawa else {})})
         print("Zgoda zapisana: %s (%s, %s)" % (rel, a.kto, kiedy))
     zapisz(ZGODA, dane)
     return 0
@@ -234,6 +234,7 @@ def main() -> int:
     z = sub.add_parser("zgoda")
     z.add_argument("--kto", required=True, help="imię osoby, która się zgodziła")
     z.add_argument("--plik", action="append", required=True)
+    z.add_argument("--podstawa", help="na jakiej zgodzie opiera się wpis, gdy robi go agent (na przykład stała zgoda z CLAUDE.md)")
     z.set_defaults(fn=cmd_zgoda)
     w = sub.add_parser("wgraj")
     w.add_argument("plik")

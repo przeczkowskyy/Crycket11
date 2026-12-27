@@ -171,7 +171,10 @@ def zagraj(zdarzenia, nagran, pliki):
         elif nr in granie and co == "K":
             granie[nr]["do"] = min(granie[nr]["do"], t)
         elif nr in granie and co == "V" and t < granie[nr]["do"]:
-            granie[nr]["v"].append((t, float(reszta[0])))
+            v = granie[nr]["v"]
+            if t - v[-1][0] > 0.02:  # do poprzedniej klatki grało bez zmian; bez tego dźwięk ściszałby się tu powoli przez cały czas trwania
+                v.append((t - 1 / 60, v[-1][1]))
+            v.append((t, float(reszta[0])))
     n = int((kon + 1) * SR)
     out, slychac, nazwy = np.zeros((n, 2)), np.zeros(n // 480 + 2), {}
     for x in wszystkie:

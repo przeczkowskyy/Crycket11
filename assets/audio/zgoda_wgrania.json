@@ -51,6 +51,14 @@
       "kto": "Paweł",
       "kiedy": "2026-12-26 15:00",
       "dlugosc_s": 288.99
+    },
+    {
+      "plik": "assets/audio/arkusz/crycket11_pojedynki4.ogg",
+      "sha256": "12297e01c02094df463d0c79d6fcfdf60d6d704d12d2dfbb23c2eb6181549127",
+      "kto": "Paweł",
+      "kiedy": "2026-12-27 04:47",
+      "dlugosc_s": 343.08,
+      "podstawa": "stała zgoda Pawła na dźwięki tej gry z 25.12.2026 (CLAUDE.md, Zgody); wpis zrobił agent"
     }
   ]
 }

@@ -561,6 +561,118 @@
   "a_disco": [
    313.15,
    1.6
+  ],
+  "naj_smoki_luski": [
+   315.15,
+   0.45
+  ],
+  "naj_smoki_strzal": [
+   316.0,
+   1.0
+  ],
+  "naj_smoki_ryk": [
+   317.4,
+   0.7
+  ],
+  "naj_smoki_cios": [
+   318.5,
+   0.5
+  ],
+  "naj_smoki_wir": [
+   319.4,
+   0.66
+  ],
+  "naj_smoki_wybuch": [
+   320.46,
+   0.9
+  ],
+  "naj_smoki_straz": [
+   321.76,
+   0.55
+  ],
+  "naj_szachy_plansza": [
+   322.71,
+   0.36
+  ],
+  "naj_szachy_figura": [
+   323.47,
+   0.32
+  ],
+  "naj_szachy_cien": [
+   324.19,
+   0.42
+  ],
+  "naj_szachy_mat": [
+   325.01,
+   1.0
+  ],
+  "naj_szachy_domino": [
+   326.41,
+   0.44
+  ],
+  "naj_szachy_wybuch": [
+   327.25,
+   0.9
+  ],
+  "naj_rydwan_wschod": [
+   328.55,
+   0.74
+  ],
+  "naj_rydwan_wyskok": [
+   329.69,
+   0.36
+  ],
+  "naj_rydwan_rzenie": [
+   330.45,
+   0.66
+  ],
+  "naj_rydwan_cwal": [
+   331.51,
+   0.46
+  ],
+  "naj_rydwan_nad": [
+   332.37,
+   0.55
+  ],
+  "naj_rydwan_moneta": [
+   333.32,
+   0.5
+  ],
+  "naj_rydwan_wybuch": [
+   334.22,
+   0.9
+  ],
+  "naj_pociag_tory": [
+   335.52,
+   0.38
+  ],
+  "naj_pociag_dzwonek": [
+   336.3,
+   0.55
+  ],
+  "naj_pociag_swiatla": [
+   337.25,
+   0.42
+  ],
+  "naj_pociag_wypada": [
+   338.07,
+   0.75
+  ],
+  "naj_pociag_zwrotnica": [
+   339.22,
+   0.24
+  ],
+  "naj_pociag_mija": [
+   339.86,
+   0.66
+  ],
+  "naj_pociag_nurek": [
+   340.92,
+   0.46
+  ],
+  "naj_pociag_wybuch": [
+   341.78,
+   0.9
   ]
  }
 }
