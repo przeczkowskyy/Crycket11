@@ -15,6 +15,9 @@ tags: [gra, skille]
   - Żarówki mrugają najwyżej trzy razy na sekundę (grają dzieci). Błysku na cały ekran już nie ma.
   - Skill, który gracz już ma, dostaje plakietkę OWNED. Nowy ma NEW!, a gdy daje więcej szczęścia niż wszystkie dotąd zdobyte, złote **BEST YET!**: nad EQUIP szczęście przeskakuje wtedy ze starego na nowe, na przykład x12 → x15.
 - **Baner skilla:** znaki siadają w jego górnej części, pod nimi pojawia się angielska nazwa, na końcu „1 in N”.
+- **„1 IN N” na karcie** ([[Polecenie Pawła – bonus, karty, INDEX i TAP 27.12.2026]]): im rzadszy skill, tym większa liczba i tym większe litery, od „1 IN 2” (Sonic Fracture) do „1 IN 20T” (Final Chapter). Bez teł pod szczęściem, liczbą i japońskim napisem.
+  - Liczba należy do skilla i jest taka sama w każdym notatniku. Lepsze notatniki mają na karcie w sklepie „SKILL LUCK x2B”, które tę szansę podnosi. Tak samo działają „1 in N” i szczęście przy zwierzakach.
+  - Prawdziwe szanse się nie zmieniły i dalej stoją w sklepie w procentach. Test pilnuje, że skill nigdy nie wypada rzadziej, niż wychodzi z „1 IN N” i SKILL LUCK. Liczby to `propozycja` agenta.
 - **Plecak pokazuje tylko zdobyte skille** i Plain Kick. Czego jeszcze można szukać, widać w sklepie z notatnikami, z dokładnymi szansami.
 - Zakłada się jeden skill naraz.
 

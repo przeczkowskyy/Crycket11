@@ -177,6 +177,8 @@ function O:_sklepNotesow()
 				return ok, w
 			end,
 		})
+		x.Nazwa.Position = UO(114, 26) -- wyżej, bo pod nią stoi jeszcze szczęście: przez nie ten sam skill „1 IN N” wypada z lepszego notatnika częściej
+		B.rowny(x, { Name = "Szczescie", Text = "SKILL LUCK x" .. skrot(n.szczescie), Px = 3, Do = "Left", Position = UO(114, 52), ZIndex = 2 })
 		local lewy = 114
 		for _, w in szanseZ(n, st) do
 			if w[3] then

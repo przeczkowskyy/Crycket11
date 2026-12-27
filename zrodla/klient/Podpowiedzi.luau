@@ -29,6 +29,7 @@ local function lepszyWPlecaku(st) -- zagroda pełna, a w plecaku leży zwierzak,
 	for _, p in st.plecak do if p.dochod > slaby then return true end end
 	return false
 end
+local function prawie(strefa) return "ALMOST! SHOOT AND TAP TO BEAT " .. strefa.bramkarz:upper() .. "!" end -- siły brakuje mało, gola da się wystukać: gracz ma o tym wiedzieć przed strzałem
 local function zakup(st) -- na co gracza już stać: pierwszy notatnik, bramka, buty, miejsce w pełnej zagrodzie → zdanie, cel strzałki
 	if not maSkill(st) and #st.notesy == 0 and st.monety >= Katalog.NOTATNIKI[1].cena then return "BUY A NOTEBOOK AND LEARN A SKILL!", Lobby.SKLEPY.notatniki.p end
 	local bramka, but = nastepny(Katalog.BRAMKI, st.bramki), nastepny(Katalog.BUTY, st.buty)
@@ -41,13 +42,14 @@ end
 -- → zdanie, cel strzałki w układzie lobby (albo nil)
 function P.lobby(st, tryb, notatnik, dotyk, pad)
 	local sila = Wzory.silaRazem(st)
-	local cel -- najmocniejsza strefa, którą już da się pokonać, a gdy żadna nowa: następna do zdobycia
+	local cel -- najmocniejsza strefa, którą już da się pokonać (także stukaniem), a gdy żadna nowa: następna do zdobycia
 	for i = #Katalog.STREFY, 1, -1 do
 		local s = Katalog.STREFY[i]
 		if pokonana(st, s.id) then break end
 		cel = s
-		if sila >= s.sila then break end
+		if Wzory.szanseZ(st, s) ~= "slaby" then break end
 	end
+	local tap = cel ~= nil and Wzory.szanseZ(st, cel) == "tap" and prawie(cel) or nil
 	if notatnik then return nil, nil end -- mówi o tym zielony przycisk
 	if #st.notesy > 0 and tryb ~= "trening" then return if dotyk then "TAP YOUR NOTEBOOK BELOW" elseif pad then "OPEN YOUR BAG AND HOLD YOUR NOTEBOOK" else "PRESS 2 TO HOLD YOUR NOTEBOOK", nil end
 	local tam = cel and Boisko.PILKA + Vector3.new(0, 0, Swiat.Z[cel.nr]) -- piłka czekająca na tym pasie
@@ -56,11 +58,13 @@ function P.lobby(st, tryb, notatnik, dotyk, pad)
 			local tekst, gdzie = zakup(st)
 			if tekst then return tekst, gdzie end
 		end
+		if tap then return tap, tam end
 		if cel and sila < cel.sila then return "TRAIN TO " .. skrot(cel.sila) .. " POWER TO BEAT " .. cel.bramkarz:upper(), nil end
 		if cel then return "STRONG ENOUGH! RUN TO " .. cel.nazwa, tam end
 		return "", nil
 	end
 	if cel and sila >= cel.sila then return "YOU CAN BEAT " .. cel.bramkarz:upper() .. "! GO TO " .. cel.nazwa, tam end
+	if tap then return tap, tam end
 	if cel and cel.nr == 1 then return if dotyk then "TAP THE GOAL BELOW TO TRAIN" elseif pad then "PRESS Y TO TRAIN YOUR KICK" else "PRESS 1 TO TRAIN YOUR KICK", nil end
 	if lepszyWPlecaku(st) then return "BETTER PET IN YOUR BAG! OPEN IT > EQUIP BEST", nil end
 	local zagr = Lobby.ZAGRODY[st.nrZagrody]
@@ -75,15 +79,19 @@ function P.lobby(st, tryb, notatnik, dotyk, pad)
 	return "", nil
 end
 function P.boisko(st, strefa, u, ma, dotyk, pad) -- u 0–1: ile szczęścia już nabite
-	local mocny = Wzory.czyGol(st, strefa)
+	local jak = Wzory.szanseZ(st, strefa)
 	local dalej = Katalog.STREFY[strefa.nr + 1]
 	if dalej and Wzory.czyGol(st, dalej) and u < 0.05 then return "YOU CAN BEAT " .. dalej.bramkarz:upper() .. "! RUN PAST THIS GOAL" end
-	if not mocny then return "TOO WEAK FOR " .. strefa.bramkarz:upper() .. (if dotyk then "! TAP THE HOUSE TO TRAIN" elseif pad then "! PRESS B TO TRAIN" else "! PRESS H TO TRAIN") end -- także bez piłki: po co biec po przegrany strzał
+	if jak == "slaby" then return "TOO WEAK FOR " .. strefa.bramkarz:upper() .. (if dotyk then "! TAP THE HOUSE TO TRAIN" elseif pad then "! PRESS B TO TRAIN" else "! PRESS H TO TRAIN") end -- także bez piłki: po co biec po przegrany strzał
 	if not ma and u < 0.05 and pokonana(st, strefa.id) and zakup(st) then return "NEW STUFF IN THE SHOP! " .. (if dotyk then "TAP THE HOUSE" elseif pad then "PRESS B" else "PRESS H") end
+	if jak == "tap" and (not ma or u < 0.05) then return prawie(strefa) end
 	if not ma then return "GET THE BALL!" end
 	if u < 0.05 then return "RUN WITH THE BALL TO GROW YOUR LUCK" end
 	if u < 0.999 and st.gole % 4 == 3 then return "ANY CAPSULE CAN HIDE A SECRET PET!" end -- co czwarty bieg
+	local brak = Wzory.brakuje(st, strefa)
+	if u < 0.999 and brak > 0 and st.gole % 4 == 1 then return "FIND " .. brak .. " MORE PET" .. (if brak == 1 then "" else "S") .. " HERE FOR +" .. Katalog.KOMPLET .. "% PAWS!" end -- też co czwarty: komplet krainy daje premię na stałe
 	if u < 0.999 then return "MORE LUCK = RARER PETS. KEEP RUNNING!" end
+	if jak == "tap" then return if dotyk then "TAP SHOOT, THEN TAP TAP TAP!" elseif pad then "PRESS X, THEN TAP TAP TAP!" else "PRESS E, THEN TAP TAP TAP!" end
 	return if dotyk then "MAX LUCK! TAP SHOOT!" elseif pad then "MAX LUCK! PRESS X TO SHOOT!" else "MAX LUCK! PRESS E TO SHOOT!"
 end
 return P

@@ -92,13 +92,15 @@ Zamówił Paweł: najpierw trzy, z kapsuły każdej krainy, z małym procentem (
 | Prism Butterfly | z szarej poczwarki wstają olbrzymie skrzydła-witraże, które zapalają się szybka po szybce, i tęcza przez całe boisko |
 
 ## Index
-Okno PET INDEX pokazuje wszystkie zwierzaki do zdobycia ([[Polecenie Pawła – index zwierzaków 26.12.2026]]). Od 26.12.2026 ma własny przycisk obok plecaka, klawisz X ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Wygląd i zasady to `propozycja` agenta.
+Okno PET INDEX pokazuje wszystkie zwierzaki do zdobycia ([[Polecenie Pawła – index zwierzaków 26.12.2026]]). Od 26.12.2026 ma własny przycisk przy plecaku, klawisz X ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Wygląd i zasady to `propozycja` agenta.
 - Każda kraina to rząd z licznikiem, na przykład „MEADOW PITCH 2/4”; komplet robi się złoty. Potem sekretne („ANY CAPSULE”) i kula ROYAL ORB.
 - Nieodkryty zwierzak to ciemna sylwetka, a nieodkryty SECRET to złoty „?”. Szansę widać zawsze.
 - Po kliknięciu: nazwa, rzadkość, zarobek, szansa i gdzie go szukać. Nieodkryty sekretny nazywa się „???”.
 - Szansa i zarobek są dla zwykłego zwierzaka bez wariantu, bez szczęścia.
 - Odkryte zostaje na zawsze, także po sprzedaży. Kula nie liczy się do kompletu (52 z krain i sześć sekretnych), żeby nie wymagał Robuxów; gdzie losowania za Robux są zakazane, w ogóle jej tam nie ma.
-- Nagrody za komplet nie ma.
+- **Bonus za komplet** (C-21 w [[Rejestr decyzji]]): każda kraina z odkrytymi wszystkimi zwierzakami daje na stałe +5% monet z zagrody (`Katalog.KOMPLET`). Bonusy się dodają, jedenaście krain to +55%. Zostaje po sprzedaży. Sekretne i te z kuli się nie liczą.
+- **Skąd gracz o nim wie:** opis krainy („FIND ALL 5 TO GET +5% PAWS FOREVER!”), zielone +5% przy skompletowanej krainie, suma w rogu okna i co czwarty bieg podpowiedź „FIND 2 MORE PETS HERE FOR +5% PAWS!”.
+- **Chwila kompletu:** po scenie kapsuły zwierzaki z krainy wskakują jeden po drugim i dostają ptaszki, potem ALL PETS FOUND!, wielkie +5% PAWS i monety, które lecą do zarobku. Trwa ok. 4 sekundy i niczego nie blokuje.
 
 ## Zagroda
 Na start mieści się 5 zwierzaków, kolejne miejsca kupuje się po jednym za monety, do 20. Reszta czeka w ekwipunku.

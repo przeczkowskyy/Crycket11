@@ -1,7 +1,7 @@
 -- Panel admina: monety, siła, rzeczy i każda animacja na życzenie. Buduje się tylko temu, komu serwer przysłał `st.admin` (Siec.luau);
 -- o tym, co wolno, i tak decyduje serwer (akcja "proba"). Animacje są tylko pokazem: nie dają zwierzaków ani nie zmieniają postępu.
 --   Admin.nowy(gui, f) → a;  a:pokazGuzik(tak);  a:przelacz();  a:zamknij();  a.otwarte
---   f: { proba(tabela) → ok, powód; strzal({ atak, obrona, gol, pet }); kapsula(pet); notatnik(skill); stan() → stan gracza; zmiana() po otwarciu i zamknięciu }
+--   f: { proba(tabela) → ok, powód; strefa() → kraina, w której stoi gracz, albo nil; strzal({ atak, obrona, gol, pet }); kapsula(pet); notatnik(skill); stan() → stan gracza; zmiana() po otwarciu i zamknięciu }
 --   strzal, kapsula i notatnik zwracają false, "powód po angielsku", gdy teraz się nie da
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
@@ -66,13 +66,26 @@ function A.nowy(gui, f)
 		rzad(y, tekst, ikona)
 		s[pole .. "T"] = B.rowny(daj, { Name = pole, Text = "0", Px = 4, Szer = 220, Do = "Left", Position = UO(X0 + B.szer(tekst, 3) + 24, y - 24), ZIndex = 3, TextColor3 = B.ZLOTO })
 		for i, ile in kwoty do -- sześć w rzędzie, do cen i siły ostatniej krainy
+			if not ile then continue end -- wolne miejsce na inny przycisk
 			guzik(daj, X0 + 128 * (i - 1), y + 20, { Name = tekst .. ile, Szer = 30, Px = 4, Barwa = if ile == 0 then "C" else "G", Tekst = if ile == 0 then "ZERO" else "+" .. Liczby.skrot(ile):gsub("^(%d)000$", "%1K") }, function()
 				s:_proba({ [pole] = if ile == 0 then 0 else f.stan()[pole] + ile })
 			end)
 		end
 	end
 	liczba(138, "PAW COINS", "monety", "monety", { 1000, 1e6, 1e9, 1e12, 1e15, 0 })
-	liczba(236, "KICK POWER", "kop", "sila", { 100, 10000, 1e6, 1e9, 1e11, 0 })
+	liczba(236, "KICK POWER", "kop", "sila", { false, 10000, 1e6, 1e9, 1e11, 0 })
+	-- TAP: tyle siły, żeby bramkarz tej krainy (na placu: pierwszego, którego gracz jeszcze nie pokona) był silniejszy o kilkanaście procent. Prawdziwy strzał kończy się wtedy na TAP TAP TAP
+	guzik(daj, X0, 256, { Name = "SilaTap", Szer = 30, Px = 4, Barwa = "O", Tekst = "TAP" }, function()
+		local st = table.clone(f.stan())
+		local z = f.strefa and f.strefa()
+		for _, x in Katalog.STREFY do if not z and not Wzory.czyGol(st, x) then z = x end end
+		z = z or Katalog.STREFY[#Katalog.STREFY]
+		local stala = Katalog.wg.SKILLE[st.skill or "zwykly"].sila
+		st.sila = 1e6
+		st.sila = math.ceil((0.88 * z.sila - stala) / ((Wzory.silaRazem(st) - stala) / 1e6))
+		if st.sila < 0 or Wzory.szanseZ(st, z) ~= "tap" then return s:_powiedz("SKILL TOO STRONG: EQUIP PLAIN KICK") end
+		s:_proba({ sila = st.sila }, "NOW SHOOT: " .. z.bramkarz:upper())
+	end)
 	rzad(334, "GET ALL", "puchar")
 	local x = X0
 	for _, w in {
@@ -175,13 +188,13 @@ function A:_odswiez()
 	self.szansaT.Text = Wzory.napisPeta(p.id, w.id, r.id):upper() .. " · " .. x.nazwa
 	B.barwaRz(self.szansaT, x, 0.3)
 end
-function A:_proba(x)
+function A:_proba(x, tekst) -- tekst: co napisać, gdy się uda
 	if self.zajete then return end
 	self.zajete = true
 	task.spawn(function()
 		local ok, powod = self.f.proba(x)
 		self.zajete = false
-		if ok then self:_powiedz("DONE", B.ZIELEN) else self:_powiedz(tostring(powod):upper()) end
+		if ok then self:_powiedz(tekst or "DONE", B.ZIELEN) else self:_powiedz(tostring(powod):upper()) end
 	end)
 end
 function A:_graj(co) -- { "strzal" | "kapsula" | "notatnik", dane }; R powtarza ostatnie

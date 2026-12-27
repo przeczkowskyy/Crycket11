@@ -2,7 +2,8 @@
 -- U góry łączny postęp, pod nim pasek krain (wypełnia się od dołu razem z kompletem, stuknięcie przewija do krainy), po prawej opis krainy albo wskazanego zwierzaka. Nieodkryty to ciemna sylwetka, nieodkryty SECRET złoty „?”.
 -- Wszystko liczy się z Katalogu i Oferty: nowa kraina sama dostaje rząd i pole na pasku.
 --   n = Index.nowy(gui, f);  n:stan(st, klucze);  n:dopasuj(wysokosc, szerokosc);  n:otworz();  n:zamknij();  n:zaznacz() (pad);  n.otwarte, n.zmiana;  n.ileNowych: odkryte od ostatniego otwarcia (tylko w tej sesji)
---   f: { zmiana() po otwarciu i zamknięciu;  nowosci(ile) }
+--   f: { zmiana() po otwarciu i zamknięciu;  nowosci(ile);  komplet(kraina, ile procent razem) po odkryciu jej ostatniego zwierzaka }
+-- Każda kraina z kompletem daje na stałe Katalog.KOMPLET% więcej monet: mówi o tym opis krainy, jej nagłówek i licznik w prawym górnym rogu.
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
@@ -72,12 +73,17 @@ function X:stan(st, klucze)
 	if not (pierwszy or klucze.odkryte or (st.losoweZakaz == true) ~= self.zakaz) then return end
 	self.zakaz = st.losoweZakaz == true
 	self.grupy = grupy(self.zakaz)
-	local jest, ile = {}, 0
+	local jest, ile, byla = {}, 0, self.premia or 0
+	self.premia = Wzory.premia(st)
 	for _, g in self.grupy do
 		for _, x in g.pety do
 			if not (st.odkryte and st.odkryte[x.id]) then continue end
 			jest[x.id] = true
-			if not pierwszy and not self.byly[x.id] then self.nowe[x.id] = true end
+			if not pierwszy and not self.byly[x.id] then self.nowe[x.id], g.swieza = true, true end
+		end
+		if g.nr and g.swieza and Wzory.brakuje(st, Katalog.STREFY[g.nr]) == 0 then
+			byla += Katalog.KOMPLET
+			self.f.komplet(g, byla) -- dwie krainy naraz: suma rośnie po kolei
 		end
 	end
 	for id in self.nowe do if jest[id] then ile += 1 else self.nowe[id] = nil end end -- po wyzerowaniu gry nic nie jest nowe
@@ -110,6 +116,7 @@ function X:_buduj()
 	s.razem = B.pasek(rama, { Name = "Razem", Szer = 208, Barwa = "Z", AnchorPoint = V2(0, 0.5), Position = UO(66, 16), ZIndex = 5 })
 	B.obraz(s.razem.dom, "puchar", { Position = UO(-22, 18), ZIndex = 4 })
 	s.razemT = B.napis(s.razem.dom, { Name = "Napis", Text = "", Px = 4, Szer = 180, Position = UO(104, 21), ZIndex = 4 })
+	s.sumaL = B.licznik(rama, { Name = "Premia", Ikona = "moneta_m", TextColor3 = B.ZIELEN, Position = UO(800, 14), ZIndex = 5 }) -- ile dają wszystkie komplety razem
 	s.pady = {}
 	for i, t in { "LB", "RB" } do s.pady[i] = B.klawisz(rama, t, { Name = "Pad" .. t, Position = UO(716 + 64 * i, 18), ZIndex = 5 }) end -- na padzie krainy zmieniają się bumperami
 	s.pasek = B.ramka(rama, { Name = "Krainy", Position = UO(44, 46), Size = UO(SZER - 88, 64), ZIndex = 4 })
@@ -149,6 +156,7 @@ function X:_odswiez()
 	self:_licz()
 	self.razem.ustaw(self.mam / max(1, self.ile))
 	self.razemT.Text = self.mam .. "/" .. self.ile
+	self.sumaL.Napis.Text = "+" .. self.premia .. "%"
 	self.gdzie = min(self.gdzie, #self.grupy)
 	local krok = self.pasek.Size.X.Offset / #self.grupy
 	for i = 1, max(#self.grupy, #self.pola) do
@@ -157,9 +165,10 @@ function X:_odswiez()
 		self.naglowki[i] = self.naglowki[i] or {
 			B.rowny(self.lista, { Name = "Naglowek" .. i, Text = "", Px = 4, Szer = 420, Do = "Left", ZIndex = 2 }),
 			B.rowny(self.lista, { Name = "NaglowekIle" .. i, Text = "", Px = 4, Szer = 90, Do = "Right", ZIndex = 2 }),
+			B.rowny(self.lista, { Name = "NaglowekPremia" .. i, Text = "+" .. Katalog.KOMPLET .. "%", Px = 4, Do = "Right", ZIndex = 2, TextColor3 = B.ZIELEN }),
 		}
 		local p, n = self.pola[i], self.naglowki[i]
-		p.b.Visible, n[1].Visible, n[2].Visible = g ~= nil, g ~= nil, g ~= nil
+		p.b.Visible, n[1].Visible, n[2].Visible, n[3].Visible = g ~= nil, g ~= nil, g ~= nil, false
 		if not g then continue end
 		local caly = g.mam == #g.pety
 		p.x = floor(krok * (i - 0.5) + 0.5)
@@ -173,15 +182,18 @@ function X:_odswiez()
 		local barwa, y = if caly then B.ZLOTO else B.BIEL, g.rzad * RZAD + 17
 		n[1].Text, n[2].Text = (if g.nr then g.nr .. ". " else "") .. g.nazwa, g.mam .. "/" .. #g.pety
 		n[1].Position, n[2].Position, n[1].TextColor3, n[2].TextColor3 = UO(6, y), UO(Kafle.W_RZEDZIE * Kafle.X - 2, y), barwa, barwa
+		n[3].Visible, n[3].Position = caly and g.nr ~= nil, UO(Kafle.W_RZEDZIE * Kafle.X - 22 - B.szer(n[2].Text, 4), y)
 	end
 	self.lista.CanvasSize = UO(0, self.grupy[#self.grupy].rzad * RZAD + DOL - GORA) -- także ostatnia grupa może stanąć u samej góry
 	self.siatka:daj(self.rzeczy)
 	self:_pokazPole()
-	self:_opis()
 	self:_padem()
+	self:_opis()
 end
 function X:_padem()
-	for _, k in self.pady do k.Visible = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad end
+	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	for _, k in self.pady do k.Visible = pad end
+	self.sumaL.Visible = not pad and self.premia > 0 -- na padzie stoją tam LB i RB, a sumę mówi opis krainy
 end
 function X:_pokazPole() -- kraina, która stoi u góry listy, ma jasną ramę z białą obwódką
 	for i, p in self.pola do
@@ -240,10 +252,16 @@ function X:_opis()
 	wiersz("Nazwa", g.nazwa, Kafle.pxDo(g.nazwa, Kafle.PANEL - 20), 32, B.BIEL)
 	wiersz("Ile", g.mam .. "/" .. #g.pety, 6, 80, if caly then B.ZLOTO else B.BIEL)
 	B.pasek(info, { Name = "Postep", Szer = 264, Barwa = if caly then "Z" else "G", Position = UO(SR, 128), ZIndex = 2 }).ustaw(g.mam / #g.pety)
-	local rada = if caly then { "YOU FOUND", "THEM ALL!" } elseif g.kula then { "ONLY FROM THE", "ORB IN THE SHOP" } elseif g.sekret then { "ANY CAPSULE CAN", "HIDE ONE OF THEM!" } else { "SCORE GOALS HERE", "TO FIND THEM ALL!" }
-	wiersz("Rada1", rada[1], 3, 172, if caly then B.ZIELEN else B.BIEL)
-	wiersz("Rada2", rada[2], 3, 194, if caly then B.ZIELEN else B.BIEL)
-	wiersz("Wskaz", "PICK A PET", 3, 243, B.LILA)
+	if g.nr then -- za komplet krainy premia na stałe
+		wiersz("Rada1", if caly then "YOU FOUND THEM ALL!" else "FIND ALL " .. #g.pety .. " TO GET", 3, 162, B.BIEL)
+		wiersz("Premia", "+" .. Katalog.KOMPLET .. "% PAWS", 5, 191, B.ZIELEN)
+		wiersz("Rada2", "FOREVER!", 3, 220, B.BIEL)
+	else
+		local rada = if caly then { "YOU FOUND", "THEM ALL!" } elseif g.kula then { "ONLY FROM THE", "ORB IN THE SHOP" } else { "ANY CAPSULE CAN", "HIDE ONE OF THEM!" }
+		wiersz("Rada1", rada[1], 3, 172, if caly then B.ZIELEN else B.BIEL)
+		wiersz("Rada2", rada[2], 3, 194, if caly then B.ZIELEN else B.BIEL)
+	end
+	if self.premia > 0 and not self.sumaL.Visible then wiersz("Wskaz", "TOTAL BONUS +" .. self.premia .. "%", 3, 252, B.ZLOTO) else wiersz("Wskaz", "PICK A PET", 3, 252, B.LILA) end
 end
 
 ---------------------------------------------------------------- otwieranie
@@ -259,7 +277,7 @@ end
 function X:zaznacz() -- pad: coś w oknie musi być zaznaczone
 	if not self.otwarte then return end
 	self:_padem()
-	if UserInputService.PreferredInput ~= Enum.PreferredInput.Gamepad then return end
+	if UserInputService.PreferredInput ~= Enum.PreferredInput.Gamepad then return self:_opis() end
 	self:_skocz(self.gdzie, true)
 end
 function X:otworz()

@@ -50,6 +50,10 @@ Pierwsza godzina gry nie zmieniła liczb.
 
 Pierwsze sześć krain bez zmian. Do końca dochodzą wszyscy: najszybsi po ok. 83 h, najwolniejsi po ok. 130 h.
 
+**Bonus za komplet krainy (27.12.2026, 40 gier po 160 h, z bonusem i bez):** pierwsze pięć krain bez zmian, od Cosmic Arena gra idzie o 3–6% szybciej: Neon City 47,6 h zamiast 49 h, Haunted Hollow 79 h zamiast 84 h, Dragon Shrine 98,5 h zamiast 102 h. Czyli mały, tak jak chciał Paweł.
+
+**Stukanie (27.12.2026):** kto stuka w pojedynku, dla tego każdy bramkarz jest do 25% słabszy ([[Szczęście i strzał]]). Symulacja gra bez stukania, więc prawdziwi gracze przejdą każdą krainę trochę wcześniej niż w tabelach.
+
 **Zakupy za Robux (24 gry po 30 h, wszystko kupione na starcie):**
 
 | Zakup | Pustynia | Candy | Coral Cove | Volcano Forge | Cosmic Arena |

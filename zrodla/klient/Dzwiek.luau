@@ -792,6 +792,14 @@ function D.kup() -- zakup: brzdęk i dwie nuty w górę
 	zagraj("krok", 1.6, 1.8, 0, 0.1)
 	nuty(0.55, 0.08, 0, { 1.5, 2, 2.52 })
 end
+function D.komplet(i, ile) -- odkryta cała kraina (Interfejs/Komplet.luau): każdy kafelek o nutę wyżej, a za ostatnim (i > ile) fanfara
+	if i <= ile then
+		zagraj("ton", 0.40, GAMA[(i - 1) % #GAMA + 1])
+		zagraj("kop", 2.4, 1.5, 0, 0.12)
+	elseif not krotki("wynik5", 0.70) then
+		nuty(0.5, 0.085, 0, { 1.335, 2, 2.67, 3.36, 4 })
+	end
+end
 -- zwierzaki w plecaku (Interfejs/Pety.luau): "wybor" (nr 2: zaznaczony do sprzedaży), "wstaw", "zdejmij", "najlepsze", "sprzedaz" (nr: ile sztuk); głuchy koniec lotu kafelka jest po 0,2 s
 function D.pety(co, nr)
 	if co == "wybor" then

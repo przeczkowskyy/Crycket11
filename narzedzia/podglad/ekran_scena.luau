@@ -19,7 +19,7 @@ local function notesy(n)
 end
 local function bramkarze(z)
 	kamera.CFrame = CFrame.lookAt(Vector3.new(0, 16, z), Vector3.new(0, 4, z - 40))
-	hud:bramkarze({ { p = Vector3.new(2, 8, 0), nazwa = "Rookie Keeper", sila = 25, ma = true }, { p = Vector3.new(-7, 9, -96), nazwa = "Lucky Fortress", sila = 6000, ma = false }, { p = Vector3.new(24, 12, -150), nazwa = "Cardboard Titan", sila = 900000, ma = false } })
+	hud:bramkarze({ { p = Vector3.new(2, 8, 0), nazwa = "Rookie Keeper", sila = 25, jak = "gol" }, { p = Vector3.new(-7, 9, -96), nazwa = "Lucky Fortress", sila = 6000, jak = "tap" }, { p = Vector3.new(24, 12, -150), nazwa = "Cardboard Titan", sila = 900000, jak = "slaby" } })
 end
 for _, e in { { "pc", 1280, 720, false }, { "tel", 640, 360, true } } do
 	ekran(e[2], e[3], e[4])

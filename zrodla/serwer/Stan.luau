@@ -30,7 +30,7 @@ end
 local function policzDochod(g)
 	local d = 0
 	for _, p in g.stan.zagroda do d += p.dochod end
-	d *= W.razy(g.stan, "monety2")
+	d *= W.razyMonety(g.stan) -- 2X PAWS i premia za komplety krain
 	if d ~= g.stan.dochod then Stan.ustaw(g, "dochod", d) end
 end
 -- od nowa: zarobek zwierzaków z kuli i sekretnych (idzie za st.najlepszy) i cała zagroda; po zmianie przepustek i rekordu

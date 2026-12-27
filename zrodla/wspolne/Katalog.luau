@@ -104,6 +104,8 @@ K.DIVINE, K.SECRET = 800, 6000
 -- Z Solar Chariot ma je tam raz na 1,5–2,5 (klasa 7) i 10–17 (SECRET) tysięcy goli; nowy gracz strzela w tych krainach za mało, żeby to zauważyć
 K.WYZEJ = { trawa = 2, pustynia = 2, candy = 2, ocean = 2.5, wulkan = 2 }
 -- szczescie: mnożnik szczęścia; sila: dodaje się do siły kopnięcia. id = folder w Pojedynek/Ataki
+-- szansa: N z napisu „1 IN N” po otwarciu notatnika, tym większe, im rzadszy skill (Paweł 27.12.2026), zawsze to samo dla tego samego skilla. Tak jak u zwierzaków jest to szansa BAZOWA, przy szczęściu ×1;
+-- notatnik dodaje swoje szczęście S (K.NOTATNIKI.szczescie, „SKILL LUCK” w sklepie), więc skill wypada z niego co najmniej z szansą S / N. Prawdziwe procenty są w `szanse` i pokazuje je sklep; zgodności pilnują testy
 -- Kolejność od najsłabszego: każdy następny jest lepszy i w szczęściu, i w sile, a jego rzadkość nigdy nie jest niższa od poprzednich: lepsza nazwa to zawsze lepszy strzał. Jak długo wspina się losowanie, zależy od notatnika (Wzory.klasaSkilla).
 -- Każdy skill z notatników 4–6 jest lepszy od wszystkich z 1–3: nowy strzał zawsze cieszy, także po Inkborn Dragon.
 -- Pięć sekretnych stoi na końcu, chociaż pierwszy wypada już z siódmego notatnika: każdy ma większe szczęście niż najlepszy zwykły (Twin Dragons), więc kto trafi raz na 10 000, nie zamieni go na zwykły strzał z następnego notatnika.
@@ -111,50 +113,51 @@ K.WYZEJ = { trawa = 2, pustynia = 2, candy = 2, ocean = 2.5, wulkan = 2 }
 -- Każda siła tu i w STREFY jest poniżej 2^53 (9Qa): do tej granicy porównanie przy golu jest co do jedności
 K.SKILLE = {
 	{ id = "zwykly", nazwa = "Plain Kick", rzadkosc = "common", szczescie = 1, sila = 0, zawsze = true },
-	{ id = "dzwiek", nazwa = "Sonic Fracture", rzadkosc = "common", szczescie = 1.5, sila = 30 },
-	{ id = "klebek", nazwa = "Galaxy Yarn", rzadkosc = "uncommon", szczescie = 2, sila = 150 },
-	{ id = "czas", nazwa = "Zero Hour", rzadkosc = "rare", szczescie = 3, sila = 800 },
-	{ id = "zycia", nazwa = "Nine Lives", rzadkosc = "epic", szczescie = 5, sila = 3000 },
-	{ id = "smok", nazwa = "Inkborn Dragon", rzadkosc = "legendary", szczescie = 10, sila = 20000 },
-	{ id = "lod", nazwa = "Frost Comet", rzadkosc = "legendary", szczescie = 12, sila = 200000 },
-	{ id = "grom", nazwa = "Thunder Pounce", rzadkosc = "mythic", szczescie = 15, sila = 1e6 },
-	{ id = "pryzmat", nazwa = "Prism Overdrive", rzadkosc = "mythic", szczescie = 20, sila = 5e6 },
-	{ id = "feniks", nazwa = "Phoenix Flare", rzadkosc = "divine", szczescie = 30, sila = 1e8 },
-	{ id = "lew", nazwa = "Supernova Lion", rzadkosc = "primal", szczescie = 60, sila = 2e9 },
-	{ id = "kraken", nazwa = "Kraken Crush", rzadkosc = "primal", szczescie = 66, sila = 6e9 },
-	{ id = "wir", nazwa = "Typhoon Drill", rzadkosc = "primal", szczescie = 73, sila = 1.5e10 },
-	{ id = "cien", nazwa = "Shadow Swarm", rzadkosc = "astral", szczescie = 81, sila = 5e10 },
-	{ id = "pixel", nazwa = "Glitch Break", rzadkosc = "astral", szczescie = 90, sila = 1.5e11 },
-	{ id = "pociag", nazwa = "Bullet Express", rzadkosc = "ascended", szczescie = 102, sila = 5e11 },
-	{ id = "mech", nazwa = "Mecha Meow", rzadkosc = "ascended", szczescie = 115, sila = 1.5e12 },
-	{ id = "ksiezyc", nazwa = "Moonfall Howl", rzadkosc = "ascended", szczescie = 135, sila = 5e12 },
-	{ id = "rydwan", nazwa = "Solar Chariot", rzadkosc = "eternal", szczescie = 160, sila = 2e13 },
-	{ id = "karty", nazwa = "Joker's Trick", rzadkosc = "eternal", szczescie = 175, sila = 3.5e13 },
-	{ id = "lustro", nazwa = "Mirror Maze", rzadkosc = "eternal", szczescie = 190, sila = 6e13 },
-	{ id = "szachy", nazwa = "Royal Checkmate", rzadkosc = "godly", szczescie = 205, sila = 1e14 },
-	{ id = "poludnie", nazwa = "High Noon", rzadkosc = "godly", szczescie = 225, sila = 2e14 },
-	{ id = "duchy", nazwa = "Phantom Parade", rzadkosc = "godly", szczescie = 245, sila = 4e14 },
-	{ id = "smoki", nazwa = "Twin Dragons", rzadkosc = "omega", szczescie = 270, sila = 8e14 },
-	{ id = "otchlan", nazwa = "Abyss Breaker", rzadkosc = "secret", szczescie = 300, sila = 5e13 },
-	{ id = "lotos", nazwa = "Silent Lotus", rzadkosc = "secret", szczescie = 340, sila = 1e14 },
-	{ id = "geneza", nazwa = "Genesis Paw", rzadkosc = "secret", szczescie = 400, sila = 2.5e14 },
-	{ id = "sen", nazwa = "Infinite Dream", rzadkosc = "secret", szczescie = 470, sila = 2e15 },
-	{ id = "final", nazwa = "Final Chapter", rzadkosc = "secret", szczescie = 560, sila = 9e15 },
+	{ id = "dzwiek", nazwa = "Sonic Fracture", rzadkosc = "common", szansa = 2, szczescie = 1.5, sila = 30 },
+	{ id = "klebek", nazwa = "Galaxy Yarn", rzadkosc = "uncommon", szansa = 4, szczescie = 2, sila = 150 },
+	{ id = "czas", nazwa = "Zero Hour", rzadkosc = "rare", szansa = 37, szczescie = 3, sila = 800 },
+	{ id = "zycia", nazwa = "Nine Lives", rzadkosc = "epic", szansa = 357, szczescie = 5, sila = 3000 },
+	{ id = "smok", nazwa = "Inkborn Dragon", rzadkosc = "legendary", szansa = 5000, szczescie = 10, sila = 20000 },
+	{ id = "lod", nazwa = "Frost Comet", rzadkosc = "legendary", szansa = 8000, szczescie = 12, sila = 200000 },
+	{ id = "grom", nazwa = "Thunder Pounce", rzadkosc = "mythic", szansa = 12000, szczescie = 15, sila = 1e6 },
+	{ id = "pryzmat", nazwa = "Prism Overdrive", rzadkosc = "mythic", szansa = 50000, szczescie = 20, sila = 5e6 },
+	{ id = "feniks", nazwa = "Phoenix Flare", rzadkosc = "divine", szansa = 2e6, szczescie = 30, sila = 1e8 },
+	{ id = "lew", nazwa = "Supernova Lion", rzadkosc = "primal", szansa = 3e7, szczescie = 60, sila = 2e9 },
+	{ id = "kraken", nazwa = "Kraken Crush", rzadkosc = "primal", szansa = 5e7, szczescie = 66, sila = 6e9 },
+	{ id = "wir", nazwa = "Typhoon Drill", rzadkosc = "primal", szansa = 1e8, szczescie = 73, sila = 1.5e10 },
+	{ id = "cien", nazwa = "Shadow Swarm", rzadkosc = "astral", szansa = 2e8, szczescie = 81, sila = 5e10 },
+	{ id = "pixel", nazwa = "Glitch Break", rzadkosc = "astral", szansa = 3e8, szczescie = 90, sila = 1.5e11 },
+	{ id = "pociag", nazwa = "Bullet Express", rzadkosc = "ascended", szansa = 5e8, szczescie = 102, sila = 5e11 },
+	{ id = "mech", nazwa = "Mecha Meow", rzadkosc = "ascended", szansa = 8e8, szczescie = 115, sila = 1.5e12 },
+	{ id = "ksiezyc", nazwa = "Moonfall Howl", rzadkosc = "ascended", szansa = 1e9, szczescie = 135, sila = 5e12 },
+	{ id = "rydwan", nazwa = "Solar Chariot", rzadkosc = "eternal", szansa = 2e9, szczescie = 160, sila = 2e13 },
+	{ id = "karty", nazwa = "Joker's Trick", rzadkosc = "eternal", szansa = 4e9, szczescie = 175, sila = 3.5e13 },
+	{ id = "lustro", nazwa = "Mirror Maze", rzadkosc = "eternal", szansa = 6e9, szczescie = 190, sila = 6e13 },
+	{ id = "szachy", nazwa = "Royal Checkmate", rzadkosc = "godly", szansa = 1e10, szczescie = 205, sila = 1e14 },
+	{ id = "poludnie", nazwa = "High Noon", rzadkosc = "godly", szansa = 1.5e10, szczescie = 225, sila = 2e14 },
+	{ id = "duchy", nazwa = "Phantom Parade", rzadkosc = "godly", szansa = 2.5e10, szczescie = 245, sila = 4e14 },
+	{ id = "smoki", nazwa = "Twin Dragons", rzadkosc = "omega", szansa = 5e10, szczescie = 270, sila = 8e14 },
+	{ id = "otchlan", nazwa = "Abyss Breaker", rzadkosc = "secret", szansa = 1e11, szczescie = 300, sila = 5e13 },
+	{ id = "lotos", nazwa = "Silent Lotus", rzadkosc = "secret", szansa = 2.5e11, szczescie = 340, sila = 1e14 },
+	{ id = "geneza", nazwa = "Genesis Paw", rzadkosc = "secret", szansa = 6e11, szczescie = 400, sila = 2.5e14 },
+	{ id = "sen", nazwa = "Infinite Dream", rzadkosc = "secret", szansa = 7e12, szczescie = 470, sila = 2e15 },
+	{ id = "final", nazwa = "Final Chapter", rzadkosc = "secret", szansa = 2e13, szczescie = 560, sila = 9e15 },
 }
 -- start: od którego miejsca na drabinie rzadkości zaczyna się wspinaczka przy losowaniu (Wzory.szczebleSkilla); im dalszy notatnik, tym wyżej
+-- szczescie: ile razy ten notatnik zwiększa bazową szansę „1 IN N” (K.SKILLE.szansa); dla SECRET i najlepszego zwykłego skilla szansa z tabeli to dokładnie szczescie / N
 -- szanse: waga każdego skilla w danym notatniku, razem 100, najwyżej dwa miejsca po przecinku i pięć skilli (tyle mieści karta w sklepie). Każdy notatnik ma jedną nagrodę dużo lepszą od reszty; notatniki od siódmego mają po jednym strzale SECRET, zawsze najmniejsza szansa (0.01 = 1 in 10K)
 K.NOTATNIKI = {
-	{ id = "notes1", nazwa = "School Notebook", tier = 1, start = 1, cena = 1000, szanse = { dzwiek = 72, klebek = 25, czas = 2.7, zycia = 0.28, smok = 0.02 } },
-	{ id = "notes2", nazwa = "Leather Notebook", tier = 2, start = 1, cena = 500000, szanse = { dzwiek = 20, klebek = 45, czas = 31.4, zycia = 3.5, smok = 0.1 } },
-	{ id = "notes3", nazwa = "Ancient Notebook", tier = 3, start = 1, cena = 2.5e8, szanse = { klebek = 24, czas = 45, zycia = 26, smok = 4, lod = 1 } },
-	{ id = "notes4", nazwa = "Pearl Notebook", tier = 4, start = 2, cena = 2.5e10, szanse = { lod = 54, grom = 36, pryzmat = 9.8, feniks = 0.2 } },
-	{ id = "notes5", nazwa = "Molten Notebook", tier = 5, start = 3, cena = 8e11, szanse = { grom = 46, pryzmat = 42, feniks = 11.8, lew = 0.2 } },
-	{ id = "notes6", nazwa = "Cosmic Notebook", tier = 6, start = 4, cena = 2e13, szanse = { pryzmat = 35, feniks = 57, lew = 8 } },
-	{ id = "notes7", nazwa = "Frozen Notebook", tier = 7, start = 4, cena = 4.5e14, szanse = { lew = 34.99, kraken = 40, wir = 20, cien = 5, otchlan = 0.01 } },
-	{ id = "notes8", nazwa = "Neon Notebook", tier = 8, start = 5, cena = 7e15, szanse = { wir = 40, cien = 38, pixel = 17, pociag = 4.99, lotos = 0.01 } },
-	{ id = "notes9", nazwa = "Divine Notebook", tier = 9, start = 6, cena = 8e16, szanse = { pociag = 60, mech = 28, ksiezyc = 9, rydwan = 2.99, geneza = 0.01 } },
-	{ id = "notes10", nazwa = "Haunted Notebook", tier = 10, start = 7, cena = 1.2e18, szanse = { rydwan = 34.99, karty = 38, lustro = 20, szachy = 7, sen = 0.01 } },
-	{ id = "notes11", nazwa = "Dragon Notebook", tier = 11, start = 7, cena = 1.6e19, szanse = { szachy = 50, poludnie = 32, duchy = 14, smoki = 3.99, final = 0.01 } },
+	{ id = "notes1", nazwa = "School Notebook", tier = 1, start = 1, cena = 1000, szczescie = 1, szanse = { dzwiek = 72, klebek = 25, czas = 2.7, zycia = 0.28, smok = 0.02 } },
+	{ id = "notes2", nazwa = "Leather Notebook", tier = 2, start = 1, cena = 500000, szczescie = 5, szanse = { dzwiek = 20, klebek = 45, czas = 31.4, zycia = 3.5, smok = 0.1 } },
+	{ id = "notes3", nazwa = "Ancient Notebook", tier = 3, start = 1, cena = 2.5e8, szczescie = 80, szanse = { klebek = 24, czas = 45, zycia = 26, smok = 4, lod = 1 } },
+	{ id = "notes4", nazwa = "Pearl Notebook", tier = 4, start = 2, cena = 2.5e10, szczescie = 4000, szanse = { lod = 54, grom = 36, pryzmat = 9.8, feniks = 0.2 } },
+	{ id = "notes5", nazwa = "Molten Notebook", tier = 5, start = 3, cena = 8e11, szczescie = 60000, szanse = { grom = 46, pryzmat = 42, feniks = 11.8, lew = 0.2 } },
+	{ id = "notes6", nazwa = "Cosmic Notebook", tier = 6, start = 4, cena = 2e13, szczescie = 2.4e6, szanse = { pryzmat = 35, feniks = 57, lew = 8 } },
+	{ id = "notes7", nazwa = "Frozen Notebook", tier = 7, start = 4, cena = 4.5e14, szczescie = 1e7, szanse = { lew = 34.99, kraken = 40, wir = 20, cien = 5, otchlan = 0.01 } },
+	{ id = "notes8", nazwa = "Neon Notebook", tier = 8, start = 5, cena = 7e15, szczescie = 2.5e7, szanse = { wir = 40, cien = 38, pixel = 17, pociag = 4.99, lotos = 0.01 } },
+	{ id = "notes9", nazwa = "Divine Notebook", tier = 9, start = 6, cena = 8e16, szczescie = 6e7, szanse = { pociag = 60, mech = 28, ksiezyc = 9, rydwan = 2.99, geneza = 0.01 } },
+	{ id = "notes10", nazwa = "Haunted Notebook", tier = 10, start = 7, cena = 1.2e18, szczescie = 7e8, szanse = { rydwan = 34.99, karty = 38, lustro = 20, szachy = 7, sen = 0.01 } },
+	{ id = "notes11", nazwa = "Dragon Notebook", tier = 11, start = 7, cena = 1.6e19, szczescie = 2e9, szanse = { szachy = 50, poludnie = 32, duchy = 14, smoki = 3.99, final = 0.01 } },
 }
 
 -- start: miejsce na drabinie rzadkości (K.DRABINA), które ma tu najzwyklejszy zwierzak: na łące COMMON, w ostatniej krainie DIVINE; najwyżej 7, żeby klasa 7 zmieściła się pod SECRET
@@ -278,12 +281,13 @@ K.TRENING.proba = { co = { 4, 6 }, podwojne = 6, razy = 2, czas = 1.1, pole = 0.
 -- sila: dodatek do siły rośnie z pierwiastkiem z tego samego nawiasu, bo poziomów są setki: 50. daje +17%, 200. +45%, 1000. +120%. maks: tego poziomu nie da się wytrenować
 K.POZIOM = { xp = 10, rozped = 21, stromo = 3.5, sila = 0.2, maks = 100000 }
 -- odstep: najmniej sekund między strzałami (od tylu sekund po strzale liczy się też nowy bieg); zapas: o ile serwer wybacza różnice w pomiarze drogi
--- tap: „TAP TAP TAP!!!” w siłowaniu, gdy bramkarz jest silniejszy najwyżej o `ile` (0.15 = graczowi brakuje do 15% jego siły). Kto w `okno` sekund stuknie dość razy, strzela gola.
+-- tap: „TAP TAP TAP!!!” w siłowaniu, gdy graczowi brakuje najwyżej `ile` siły bramkarza (0.25 = wystarczy trzy czwarte). Kto w `okno` sekund stuknie dość razy, strzela gola.
 -- potrzeba stuknięć: od `od` (brakuje prawie nic) do `do_` (brakuje całe `ile`); naSekunde: więcej stuknięć na sekundę serwer nie uzna; czeka: tyle sekund od strzału dogrywka jest ważna
-K.STRZAL = { odstep = 3, zapas = 1.1, sekundy = 0.75, tap = { ile = 0.15, okno = 2.8, od = 6, do_ = 14, naSekunde = 20, czeka = 45 } }
+K.STRZAL = { odstep = 3, zapas = 1.1, sekundy = 0.75, tap = { ile = 0.25, okno = 2.8, od = 6, do_ = 14, naSekunde = 20, czeka = 45 } }
 -- wykładnik: jak mocno szczęście działa na wariant i wielkość (1 = tak jak na zwierzaka); powyżej ×od działa już tylko z wykładnikiem `dalej`, żeby w dalekich krainach nie każdy był złoty i ogromny
 K.LOSOWANIE = { wariant = 0.5, rozmiar = 0.5, od = 60, dalej = 0.1 }
 K.SPRZEDAZ = 60 -- zwierzaka sprzedaje się za tyle sekund jego dochodu
+K.KOMPLET = 5 -- o tyle procent więcej monet z zagrody, na stałe, za każdą krainę, z której gracz odkrył wszystkie zwierzaki (Paweł 27.12.2026: mały bonus). Dodają się: 11 krain to +55%. Sekretne i te z kuli się nie liczą
 K.MIEJSCA, K.MIEJSCA_MAKS = 5, 20 -- zwierzaki w zagrodzie: na początku i po wszystkich ulepszeniach
 K.CENY_MIEJSC = { 250, 750, 2500, 8000, 25000, 100000, 500000, 2.5e6, 1e7, 4e7, 2.5e8, 2.5e10, 1.8e11, 8e12, 3e13 } -- za 6., 7., … 20. miejsce
 K.PED = 2.5 -- jak mocno szybkość ładuje szczęście: 1 = tylko od drogi; 2.5 = buty +10% ładują ×1.27, +33% ×2.04, +80% ×4.35, +110% ×6.39 szybciej niż bez butów

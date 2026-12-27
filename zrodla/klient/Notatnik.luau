@@ -487,7 +487,7 @@ local function zwyklyWynik(id) -- co najczęściej wypada z tego notatnika: to w
 		local x = n and n.szanse[k.id] or 0
 		if x > waga and Wzory.klasaSkilla(id, k.id) <= 5 then naj, waga = k.id, x end
 	end
-	return { skill = naj, rzadkosc = Katalog.wg.SKILLE[naj].rzadkosc, szansa = if waga > 0 then Wzory.szansaSkilla(id, naj) else 1, nowy = false }
+	return { skill = naj, rzadkosc = Katalog.wg.SKILLE[naj].rzadkosc, szansa = Wzory.szansaSkilla(naj), nowy = false }
 end
 local function chwileTajne(o, skill) -- o: chwile zwykłego wyniku → chwile prawdziwego
 	local R = o.PELNA + ZWYKLY_STOI

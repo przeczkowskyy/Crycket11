@@ -4,6 +4,14 @@ tags: [produkcja]
 ---
 # Zadania
 
+## Teraz: bonus za komplet, karty, INDEX i TAP ([[Polecenie Pawła – bonus, karty, INDEX i TAP 27.12.2026]])
+- [x] TAP TAP TAP!!! widać częściej: od 75% siły bramkarza, z podpowiedzią i złotą liczbą przed strzałem ([[Szczęście i strzał]]) ✅ 2026-12-27
+- [x] Karty strzałów bez teł pod szczęściem, „1 IN N” i japońskim napisem ✅ 2026-12-27
+- [x] „1 IN N” tym większe, im rzadszy strzał ([[Notatniki i skille]]) ✅ 2026-12-27
+- [x] INDEX na komputerze pod plecakiem, na telefonie bez zmian ([[Ekrany]]) ✅ 2026-12-27
+- [x] +5% monet na stałe za komplet zwierzaków z krainy ([[Zwierzaki]]) ✅ 2026-12-27
+- [ ] Obejrzenie przez Pawła
+
 ## Teraz: zakładka zwierzaków ([[Polecenie Pawła – zakładka zwierzaków 27.12.2026]])
 - [x] U góry miejsca w zagrodzie, pod nimi plecak, łączny dochód na sekundę ✅ 2026-12-27
 - [x] Kupowanie następnego miejsca wprost w rzędzie miejsc ✅ 2026-12-27

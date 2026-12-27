@@ -110,6 +110,11 @@ function W.tap(sila, wymagana)
 	if sila >= wymagana or brak > x.ile + 1e-9 then return nil end
 	return math.ceil(x.od + (x.do_ - x.od) * brak / x.ile - 1e-6)
 end
+-- jak gracz stoi z tym bramkarzem: "gol" (wystarczy strzelić), "tap" (gola trzeba wystukać), "slaby"
+function W.szanseZ(stan, strefa)
+	local sila, s = W.silaRazem(stan), wpis("STREFY", strefa).sila
+	return if sila >= s then "gol" elseif W.tap(sila, s) then "tap" else "slaby"
+end
 
 ---------------------------------------------------------------- losowanie; los: Random albo cokolwiek z metodą :NextNumber()
 -- szanse kolejnych wpisów listy uporządkowanej od najzwyklejszego (szansa = 1); razem zawsze 1
@@ -189,12 +194,13 @@ function W.szansa(id, wariant, rozmiar, szczescie)
 	return jedenNa(W.prawdopodobienstwo(id, wariant or "zwykly", rozmiar or "normal", szczescie))
 end
 -- Zawsze liczba całkowita, także ze skrótem (Paweł 25.12): 12 345 → 12K, 1 234 567 → 1235K, 84 990 000 → 85M.
+-- Okrągła liczba bierze większą literę: 2 000 000 to 2M, nie 2000K.
 -- Mniej niż 2 to „1 in ?”: tylko w czasie losowania, zanim liczba ruszy. Zwierzak ani skill nigdy tak nie wygląda, bo nic w grze nie jest pewne (pilnują tego testy).
 function W.napisSzansy(n)
 	n = floor(n + 0.5)
 	if n < 2 then return "1 in ?" end
 	local v, i = n, 0
-	while v >= Liczby.PROG and i < #Liczby.LITERY do -- ten sam próg i litery co w Liczby.skrot, tylko bez ułamków
+	while i < #Liczby.LITERY and (v >= Liczby.PROG or i > 0 and v >= 1000 and n % 1000 ^ (i + 1) == 0) do -- ten sam próg i litery co w Liczby.skrot, tylko bez ułamków
 		i += 1
 		v = floor(n / 1000 ^ i + 0.5)
 	end
@@ -242,11 +248,25 @@ function W.napisPeta(id, wariant, rozmiar)
 	local p = K.wg.PETY[id]
 	return if p.tajny then tostring(p.procent) .. "%" else W.napisSzansy(W.szansa(id, wariant, rozmiar))
 end
--- monety na sekundę (bez 2X PAWS). najlepszy: st.najlepszy, potrzebny tylko zwierzakom z kuli i sekretnym
+-- monety na sekundę (bez 2X PAWS i bez premii za komplety). najlepszy: st.najlepszy, potrzebny tylko zwierzakom z kuli i sekretnym
 function W.dochod(id, wariant, rozmiar, najlepszy)
 	if K.wg.PETY[id].razy then return Oferta.dochod(id, najlepszy) end
 	local w, r = K.wg.WARIANTY[wariant or "zwykly"], K.wg.ROZMIARY[rozmiar or "normal"]
 	return max(1, floor(K.wg.PETY[id].dochod * w.mnoznik * r.mnoznik + 0.5))
+end
+-- PREMIA ZA KOMPLET: ilu zwierzaków z tej krainy gracz jeszcze nie odkrył (0 to komplet), ile procent dają razem wszystkie komplety i przez ile mnoży się zarobek zagrody (razem z 2X PAWS)
+function W.brakuje(stan, strefa)
+	local n = 0
+	for _, p in petyStrefy[wpis("STREFY", strefa).id] do if not (stan.odkryte and stan.odkryte[p.id]) then n += 1 end end
+	return n
+end
+function W.premia(stan)
+	local n = 0
+	for _, s in K.STREFY do if W.brakuje(stan, s) == 0 then n += 1 end end
+	return n * K.KOMPLET
+end
+function W.razyMonety(stan)
+	return W.razy(stan, "monety2") * (100 + W.premia(stan)) / 100
 end
 -- ile monet daje sprzedaż
 function W.cenaSprzedazy(pet)
@@ -277,10 +297,9 @@ local function sumaSzans(n)
 	for _, x in n.szanse do s += x end
 	return s
 end
--- N z napisu „1 in N” dla skilla z tego notatnika (dokładna szansa; szczęście tu nie działa)
-function W.szansaSkilla(notatnik, skill)
-	local n = wpis("NOTATNIKI", notatnik)
-	return jedenNa((n.szanse[wpis("SKILLE", skill).id] or 0) / sumaSzans(n))
+-- N z napisu „1 in N” dla skilla: szansa bazowa, w każdym notatniku ta sama (K.SKILLE.szansa). Zwykły strzał nie wypada, więc go nie ma
+function W.szansaSkilla(skill)
+	return wpis("SKILLE", skill).szansa or 1
 end
 -- KLASA skilla 1–8 w tym notatniku: ile szczebli ma wspinaczka przy losowaniu i jak wielki jest finał. W notatnikach od czwartego najsłabszy skill ma 3, każdy lepszy o jeden więcej, najlepszy zwykły 6 (z trzech skilli: 5), a jedyny OMEGA 7;
 -- w pierwszych trzech klasa to po prostu numer rzadkości (COMMON 1 … LEGENDARY 5). SECRET ma zawsze 8.

@@ -363,7 +363,7 @@ def rob(folder, notes, stroj, skill, czasy, **op):
     o.update(op)
     o.update(notes=notes, stroj=stroj, skill=skill, czasy=", ".join("%.3f" % c for c in czasy))
     if o["szansa"] == "0":  # taka sama liczba jak z serwera
-        o["szansa"] = 'require({ _mod = "Wzory" }).szansaSkilla("%s", "%s")' % (notes, skill)
+        o["szansa"] = 'require({ _mod = "Wzory" }).szansaSkilla("%s")' % skill
     os.makedirs(folder, exist_ok=True)
     p, d = os.path.join(folder, "_n.luau"), os.path.join(folder, "_n.txt")
     open(p, "w", encoding="utf-8", newline="\n").write(sklej(o))
@@ -418,7 +418,7 @@ def chwile(notes, skill, folder, **op):  # wszystkie chwile sceny (n.os): { nazw
     o = dict(USTAW, notes=notes, stroj="zwykly", skill=skill, czasy="0.6")
     o.update(op)
     if o["szansa"] == "0":
-        o["szansa"] = 'require({ _mod = "Wzory" }).szansaSkilla("%s", "%s")' % (notes, skill)
+        o["szansa"] = 'require({ _mod = "Wzory" }).szansaSkilla("%s")' % skill
     os.makedirs(folder, exist_ok=True)
     open(p, "w", encoding="utf-8", newline="\n").write(sklej(o))
     b = P.luau(p, d)
@@ -507,7 +507,7 @@ def proba(folder, nr, **op):  # → (wiersz, lista błędów)
     notes, skill, kl = KLASY[nr - 1]
     o = dict(USTAW, notes=notes, stroj="zwykly", skill=skill, czasy="33" if kl == 8 else "26" if kl > 4 else "22", dodatek=TEST, zamknij="25" if kl == 8 else "18" if kl > 4 else "14.5")  # od klasy 5 wzwyż bywa własna scena najlepszego skilla
     o.update(op)
-    o["szansa"] = 'require({ _mod = "Wzory" }).szansaSkilla("%s", "%s")' % (notes, skill)
+    o["szansa"] = 'require({ _mod = "Wzory" }).szansaSkilla("%s")' % skill
     os.makedirs(folder, exist_ok=True)
     p, d = os.path.join(folder, "_t%d.luau" % nr), os.path.join(folder, "_t%d.txt" % nr)
     open(p, "w", encoding="utf-8", newline="\n").write(sklej(o))

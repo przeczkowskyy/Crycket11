@@ -235,6 +235,8 @@ do
 				local k, suma, sekret = L[n.id], 0, nil
 				for id, x in n.szanse do suma += x if Katalog.wg.SKILLE[id].rzadkosc == "secret" then sekret = { id, x } end end
 				rowne(math.abs(suma - 100) < 1e-6, true, "szanse razem 100%: " .. n.id)
+				rowne(k.Szczescie.Text, "SKILL LUCK x" .. require(CR.Liczby).skrot(n.szczescie), "szczęście notatnika na karcie: " .. n.id)
+				rowne(k.Szczescie.Position.X.Offset + B.szer(k.Szczescie.Text, 3) <= k.Guzik.Position.X.Offset - k.Guzik.Size.X.Offset, true, "szczęście nie wchodzi na cenę: " .. n.id)
 				local napis, zdradza, pytajnik
 				for _, t in k:GetChildren() do
 					if t._klasa == "TextLabel" and t.Text:sub(-1) == "%" then
@@ -305,6 +307,17 @@ do
 	rowne(krainy.sekretne, Katalog.SEKRETNE[1].id, "za ostatnią krainą sekretne")
 	for _, x in D:GetChildren() do if x._klasa == "ImageButton" then rowne(x.Position.X.Offset + x.Size.X.Offset <= 920, true, "w oknie: " .. x.Name) end end
 	local tak = st.monety D["PAW COINS1000000000000000"].Activated:Fire() rowne(proba_.monety, tak + 1e15, "miliony bilionów monet")
+	do -- TAP: siła, przy której pierwszy niepokonany bramkarz jest silniejszy tylko trochę; skill mocniejszy od wszystkich bramkarzy nie pozwala jej ustawić
+		local bylaS, bylK = st.sila, st.skill
+		for i, z in Katalog.STREFY do
+			st.sila, st.skill, proba_ = if i == 1 then 0 else Katalog.STREFY[i - 1].sila, "zwykly", nil
+			D.SilaTap.Activated:Fire()
+			local x = table.clone(st) x.sila = proba_.sila
+			rowne(Wzory.szanseZ(x, z), "tap", "panel: siła na TAP, " .. z.id) rowne(A.Rama.Uwaga.Text, "NOW SHOOT: " .. z.bramkarz:upper(), "panel: kogo pokonać") rowne(B.szer(A.Rama.Uwaga.Text, 3) <= 540, true, "uwaga mieści się")
+		end
+		st.sila, st.skill, proba_ = 0, "final", nil D.SilaTap.Activated:Fire() rowne(proba_, nil, "za mocny skill: bez zmiany siły") rowne(A.Rama.Uwaga.Text, "SKILL TOO STRONG: EQUIP PLAIN KICK", "za mocny skill: co zrobić")
+		st.sila, st.skill = bylaS, bylK
+	end
 	do -- każda wielkość i każdy wariant dają się wybrać i mieszczą się na przycisku
 		local r, w = {}, {}
 		for _ = 1, #Katalog.ROZMIARY do P.rozmiar.Activated:Fire() P["GIVE PET"].Activated:Fire() r[proba_.pet.rozmiar] = true rowne(B.szer(P.rozmiar.Napis.Text, 3) <= P.rozmiar.Size.X.Offset - 12, true, "napis " .. P.rozmiar.Napis.Text) end
@@ -359,6 +372,25 @@ do
 		rowne(B.szer(nazwa, 4) <= 300, true, "nazwa krainy w opisie: " .. nazwa) rowne(B.szer(L["Naglowek" .. i].Text, 4) <= 420, true, "nazwa krainy w liście: " .. nazwa)
 	end
 	naKadr(L, 3) rowne(INF.Nazwa.Text, Katalog.STREFY[4].nazwa, "przewinięcie palcem zmienia krainę")
+	-- premia za komplet: zielone +5% tylko przy krainie z kompletem, suma w rogu okna między tytułem a krzyżykiem, a w opisie obietnica albo pochwała
+	do
+		local proc = "+" .. Katalog.KOMPLET .. "%"
+		for i = 1, grup do rowne(L["NaglowekPremia" .. i].Visible, i == 1, "premia przy nagłówku " .. i) end
+		rowne(L.NaglowekPremia1.Text, proc, "ile daje komplet") rowne(R.Premia.Visible, true, "suma premii") rowne(R.Premia.Napis.Text, proc, "suma premii za jedną krainę")
+		local a, k, t = R.Premia, R.Zamknij, nil
+		rowne(a.AbsolutePosition.X + a.AbsoluteSize.X <= k.AbsolutePosition.X, true, "suma przed krzyżykiem")
+		for _, x in R:GetChildren() do if x:FindFirstChild("Tytul") then t = x end end
+		rowne(t.AbsolutePosition.X + t.AbsoluteSize.X <= a.AbsolutePosition.X, true, "suma za tytułem")
+		for i, s in Katalog.STREFY do
+			R.Krainy["Kraina" .. i].Activated:Fire()
+			local ile = 0 for _, p in Katalog.PETY do if p.strefa == s.id then ile += 1 end end
+			rowne(INF.Rada1.Text, if i == 1 then "YOU FOUND THEM ALL!" else "FIND ALL " .. ile .. " TO GET", "opis premii " .. i) rowne(INF.Premia.Text, proc .. " PAWS", "premia w opisie " .. i) rowne(INF.Rada2.Text, "FOREVER!", "na zawsze " .. i)
+			rowne(B.szer(INF.Rada1.Text, 3) <= 312, true, "opis premii mieści się")
+			rowne(6 + B.szer(L["Naglowek" .. i].Text, 4) + 12 <= L["NaglowekPremia" .. i].Position.X.Offset - B.szer(proc, 4), true, "nazwa krainy nie wchodzi na premię: " .. s.nazwa)
+		end
+		for i = grup - 1, grup do R.Krainy["Kraina" .. i].Activated:Fire() rowne(INF:FindFirstChild("Premia"), nil, "sekretne i kula nic nie obiecują") end
+		R.Krainy.Kraina4.Activated:Fire()
+	end
 	-- wszystkie zwierzaki
 	for r = 0, grup + 2 do
 		naKadr(L, r)
@@ -394,7 +426,7 @@ do
 	Interfejs.otworz("plecak", "buty") Interfejs.otworz("index") rowne(G.Index.Visible, false, "nie na plecaku") zamknij()
 	-- pad: zaznaczony pierwszy zwierzak krainy, bumpery zmieniają krainę, opis idzie za zaznaczeniem, po zamknięciu nic nie jest zaznaczone
 	ekran(1280, 720, false, true) klatki(5) rowne(hud.indexK.Visible and hud.indexS.Visible and not hud.indexKT.Visible, true, "na padzie strzałka zamiast I")
-	sygnal("Lobby") rowne(R.PadLB.Visible, true, "podpowiedź bumperów") KON.Index.Dalej.Pressed:Fire() KON.Index.Dalej.Pressed:Fire() rowne(INF.Nazwa.Text, Katalog.STREFY[10].nazwa, "dwie krainy dalej")
+	sygnal("Lobby") rowne(R.PadLB.Visible, true, "podpowiedź bumperów") rowne(R.Premia.Visible, false, "na padzie suma nie wchodzi na bumpery") rowne(INF.Wskaz.Text, "TOTAL BONUS +" .. Katalog.KOMPLET .. "%", "na padzie sumę mówi opis") KON.Index.Dalej.Pressed:Fire() KON.Index.Dalej.Pressed:Fire() rowne(INF.Nazwa.Text, Katalog.STREFY[10].nazwa, "dwie krainy dalej")
 	local z = GS.SelectedObject rowne(z:IsDescendantOf(L) and z.Visible, true, "zaznaczony kafelek") z.SelectionGained:Fire() rowne(INF.Nazwa.Text, Katalog.STREFY[10].nazwa, "po skoku zostaje opis krainy") z.SelectionGained:Fire() rowne(INF:FindFirstChild("Stan") ~= nil, true, "opis idzie za padem")
 	for _ = 1, grup do KON.Index.Wstecz.Pressed:Fire() end rowne(INF.Nazwa.Text, Katalog.STREFY[10].nazwa, "bumper chodzi w kółko") zamknijI() rowne(GS.SelectedObject, nil, "pad: po zamknięciu")
 	-- otwieranie w kółko i zakazy na przemian nie zostawiają śmieci; kafelków jest najwyżej 25, ile by nie było zwierzaków
@@ -452,5 +484,85 @@ do
 		zamknijI()
 	end
 	st.monety, st.dochod, st.odkryte = mialM, mialD, nil Interfejs.stan(st, st) ekran(1280, 720, false) Interfejs.ekran("lobby")
+end
+-- KOMPLET KRAINY: pokaz po odkryciu ostatniego zwierzaka. Rusza dopiero po scenie i po napisie o nowym zwierzaku, sam po sobie sprząta, przerwany na początku zagra jeszcze raz, a na żadnym ekranie nie wchodzi na przyciski
+do
+	local B, komplet = Interfejs.B, Interfejs.komplet
+	local wg = {} for _, p in Katalog.PETY do wg[p.strefa] = wg[p.strefa] or {} table.insert(wg[p.strefa], p.id) end
+	local function pokazO() return G:FindFirstChild("Komplet") end
+	local graly = {} komplet.dzwiek = function(i, ile) table.insert(graly, i .. "/" .. ile) end
+	local function czysto() Interfejs.ekran("boisko") hud:krzycz("", nil, 0) while komplet.teraz or komplet.czeka[1] do klatki(30) end klatki(30) graly = {} end
+	ekran(1280, 720, false) klatki(10)
+	st.odkryte = {} Interfejs.stan(st, st) table.clear(komplet.czeka) czysto()
+	local L1 = wg[Katalog.STREFY[1].id]
+	for i = 1, #L1 - 1 do st.odkryte[L1[i]] = true end Interfejs.stan(st, { odkryte = true }) klatki(60) rowne(pokazO(), nil, "przed kompletem nic")
+	local przed = wszystko()
+	-- strzał, scena kapsuły, napis o zwierzaku: pokaz czeka
+	st.odkryte[L1[#L1]] = true Interfejs.stan(st, { odkryte = true })
+	for _ = 1, 90 do czas(1 / 60) Interfejs.klatka(T, 1 / 60, true) end rowne(pokazO(), nil, "nie przed sceną")
+	Interfejs.ekran("scena") klatki(120) rowne(pokazO(), nil, "nie w scenie")
+	Interfejs.ekran("boisko") hud:krzycz("+120 PAWS / SEC", nil, 1.8) klatki(100) rowne(pokazO(), nil, "nie na napisie") klatki(40)
+	local O = pokazO() rowne(O ~= nil, true, "pokaz rusza sam") rowne(O.Gorny.Text, Katalog.STREFY[1].nazwa, "najpierw nazwa krainy") rowne(O.Premia.UIScale.Scale, 0, "kwota jeszcze ukryta")
+	klatki(70) rowne(table.concat(graly, " "), "1/4 2/4 3/4 4/4", "kafelki grają po kolei") for i = 1, 4 do rowne(math.abs(O.Rzad["Zwierzak" .. i].UIScale.Scale - 1) < 0.12, true, "kafelek " .. i .. " stoi") end
+	klatki(45) rowne(O.Gorny.Text, "ALL PETS FOUND!", "komplet") rowne(O.Premia.Text, "+" .. Katalog.KOMPLET .. "% PAWS", "ile daje") rowne(O.Premia.UIScale.Scale > 0.5, true, "kwota widoczna") rowne(graly[#graly], "5/4", "fanfara")
+	hud:strzalka(Vector3.new(0, 3, 0), T, Vector3.new(0, 0, 9)) rowne(hud.cel.Visible, false, "strzałka nie wchodzi na pokaz")
+	hud:krzycz("MAX LUCK!", nil, 0.5) rowne(hud.krzykT.AbsolutePosition.Y >= O.Dolny.AbsolutePosition.Y + 0.6 * O.Dolny.AbsoluteSize.Y, true, "napis z gry staje pod pokazem")
+	klatki(110) rowne(O.Dolny.Text, "FOREVER!", "przy pierwszej krainie bez sumy")
+	klatki(120) rowne(pokazO(), nil, "pokaz znika") rowne(G:FindFirstChild("KompletMonety"), nil, "monety znikają") rowne(hud.nizej, nil, "napisy wracają na miejsce") rowne(#graly, 5, "nic nie zagrało drugi raz")
+	hud:krzycz("MAX LUCK!", nil, 0.1) rowne(hud.krzykT.Position.Y.Scale, 0.30, "napis na swoim miejscu") klatki(20)
+	rowne(wszystko() - przed <= 1, true, "śmieci po pokazie: " .. wszystko() - przed) -- jedna skala na napisie zarobku zostaje na stałe
+	Interfejs.stan(st, { odkryte = true }) Interfejs.stan(st, st) klatki(90) rowne(pokazO(), nil, "ten sam komplet nie gra drugi raz")
+	-- dwie krainy naraz: dwa pokazy, w drugim suma; otwarte okno na początku: jeszcze raz, pod koniec: już nie
+	for i = 2, 3 do for _, id in wg[Katalog.STREFY[i].id] do st.odkryte[id] = true end end graly = {} Interfejs.stan(st, { odkryte = true })
+	klatki(50) rowne(pokazO().Gorny.Text, Katalog.STREFY[2].nazwa, "druga kraina") Interfejs.otworz("index") klatki(2) rowne(pokazO(), nil, "okno chowa pokaz") klatki(20) KON.Index.Zamknij.Pressed:Fire()
+	klatki(40) rowne(pokazO().Gorny.Text, Katalog.STREFY[2].nazwa, "przerwany gra od nowa") klatki(130) rowne(graly[#graly], "5/4", "doszedł do kwoty") klatki(60) rowne(pokazO().Dolny.Text, "TOTAL +" .. 2 * Katalog.KOMPLET .. "%", "suma dwóch krain")
+	Interfejs.otworz("index") klatki(25) KON.Index.Zamknij.Pressed:Fire() klatki(40) rowne(pokazO().Gorny.Text, Katalog.STREFY[3].nazwa, "obejrzany nie wraca, gra następny") klatki(200) rowne(pokazO().Dolny.Text, "TOTAL +" .. 3 * Katalog.KOMPLET .. "%", "suma trzech") czysto()
+	-- wczytana gra i wyzerowanie: bez pokazów
+	st.odkryte = {} Interfejs.stan(st, st) klatki(90) rowne(pokazO(), nil, "wyzerowana gra: bez pokazu") rowne(#komplet.czeka, 0, "nic nie czeka")
+	-- układ: każda kraina na każdym ekranie, na placu i na boisku
+	local pary = 0
+	for _, e in { { 667, 375, true }, { 568, 320, true }, { 844, 390, true }, { 1024, 768, true }, { 1366, 1024, true }, { 1366, 768, false }, { 1280, 720, false, true }, { 1024, 600, false }, { 1920, 1080, false } } do
+		ekran(e[1], e[2], e[3], e[4])
+		for _, g in { "lobby", "boisko" } do
+			Interfejs.ekran(g) hud:szczescie(50, 50, 60, 6.39) hud:rada("YOUR PEN IS FULL. SELL A PET OR BUY A SLOT!") klatki(60)
+			for i, s in Katalog.STREFY do
+				if i > 1 and i < #Katalog.STREFY - 1 then continue end -- czwórka i dwie ostatnie piątki z najdłuższymi nazwami
+				local W = e[1] .. "×" .. e[2] .. " " .. g .. " " .. s.nazwa .. ": "
+				local pety = {} for _, p in Katalog.PETY do if p.strefa == s.id then table.insert(pety, p) end end
+				komplet:dodaj({ nazwa = s.nazwa, pety = pety, nr = i }, 55) klatki(25)
+				local O = pokazO()
+				if g == "lobby" and e[3] and e[2] < 500 then -- telefon na placu: za nisko, pokaz czeka na boisko
+					rowne(O, nil, W .. "telefon czeka na boisko") table.clear(komplet.czeka)
+					continue
+				end
+				rowne(O ~= nil, true, W .. "pokaz")
+				local function sprawdz(kiedy)
+					local moje = {}
+					local function pole(o, szer) local p, r = o.AbsolutePosition, o.AbsoluteSize local x = if szer then p.X + (r.X - szer) / 2 else p.X return { x, p.Y + (if szer then 0.2 * r.Y else 0), x + (szer or r.X), p.Y + (if szer then 0.75 else 1) * r.Y } end
+					for _, n in { "Gorny", "Premia", "Dolny" } do
+						local o = O[n]
+						if o.UIScale.Scale > 0.5 then
+							local szer = B.szer(o.Text, 1) * o.AbsoluteSize.Y / B.WIERSZ
+							table.insert(moje, pole(o, szer)) rowne(o.Size.Y.Offset >= 3 * B.WIERSZ - 0.01, true, W .. "napis za mały: " .. o.Text)
+						end
+					end
+					for q = 1, #pety do table.insert(moje, pole(O.Rzad["Zwierzak" .. q]:FindFirstChildOfClass("ImageLabel"))) end
+					for a, m in moje do
+						rowne(m[1] >= 0 and m[3] <= e[1] and m[2] >= -58 and m[4] <= e[2] - 58, true, W .. kiedy .. "na ekranie")
+						for b = a + 1, #moje do local n = moje[b] rowne(m[1] < n[3] - 4 and n[1] < m[3] - 4 and m[2] < n[4] - 4 and n[2] < m[4] - 4, false, W .. kiedy .. "części pokazu na sobie " .. a .. "," .. b) end
+						for _, o in { G.Hud.Monety, G.Hud.Plecak, G.Hud.Index, G.Hud.Sila, G.Hud.Dom, G.Hud.Ruletka, G.Hud.Strzal, G.Hud.Pasek, G.Hud.Szczescie, G.SklepGuzik, G.AdminGuzik } do
+							if not o.Visible then continue end
+							local n = pole(o) pary += 1
+							rowne(m[1] < n[3] - 1 and n[1] < m[3] - 1 and m[2] < n[4] - 1 and n[2] < m[4] - 1, false, W .. kiedy .. "pokaz na " .. o.Name .. (" (%.0f %.0f %.0f %.0f; %.0f %.0f %.0f %.0f)"):format(m[1], m[2], m[3], m[4], n[1], n[2], n[3], n[4]))
+						end
+					end
+				end
+				klatki(60) sprawdz("na początku ") klatki(100) sprawdz("z kwotą ") klatki(70) sprawdz("z sumą ") rowne(O.Dolny.Text, "TOTAL +55%", W .. "suma")
+				while komplet.teraz do klatki(10) end
+			end
+		end
+	end
+	rowne(pary > 500, true, "sprawdzone pary") print("pokaz kompletu: sprawdzone pary", pary)
+	st.odkryte = nil Interfejs.stan(st, st) ekran(1280, 720, false) Interfejs.ekran("lobby")
 end
 print("TEST OK")

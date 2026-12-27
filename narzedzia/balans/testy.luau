@@ -108,7 +108,9 @@ for _, n in K.NOTATNIKI do
 	spr(math.abs(suma - 100) < 1e-9, n.id .. ": szanse w procentach dają 100", suma)
 	for id, w in n.szanse do
 		zgodne(ile[id] or 0, w / suma, N, n.id .. " " .. id)
-		uczciwe(W.szansaSkilla(n.id, id), w / suma, "szansaSkilla " .. n.id .. " " .. id)
+		-- „1 IN N” to szansa bazowa skilla, a notatnik dodaje szczęście: prawdziwa szansa nigdy nie jest gorsza od obiecanej szczescie / N
+		local obiecana = n.szczescie / W.szansaSkilla(id)
+		spr(obiecana >= 1 or w / suma >= obiecana * 0.99, "szansa nie gorsza od obiecanej: " .. n.id .. " " .. id, w / suma, obiecana)
 		blisko(math.floor(w * 100 + 0.5) / 100, w, "procent w sklepie pokazany dokładnie: " .. n.id .. " " .. id) -- lista szans ma dwa miejsca po przecinku
 	end
 	-- nagroda warta emocji: najlepszy skill notatnika jest rzadki i ma co najmniej półtora raza tyle szczęścia co następny (notes3: od Frost Comet niewiele słabszy jest Inkborn Dragon, też rzadki)
@@ -117,15 +119,17 @@ for _, n in K.NOTATNIKI do
 	table.sort(l, function(a, b) return a.nr > b.nr end)
 	spr(#l >= 3 and #l <= 5, n.id .. ": tyle skilli, ile mieści karta", #l)
 	spr(n.szanse[l[1].id] <= 10 and (l[1].szczescie >= 1.5 * l[2].szczescie or n.szanse[l[1].id] + n.szanse[l[2].id] <= 5), n.id .. ": rzadka nagroda dużo lepsza od reszty", l[1].id, l[2].id)
+	spr(n.szczescie >= 1 and (n.nr == 1 or n.szczescie > K.NOTATNIKI[n.nr - 1].szczescie), n.id .. ": szczęście rośnie z notatnika na notatnik", n.szczescie)
 	-- strzał SECRET: po jednym w notatnikach od siódmego (wcześniej żadnego), zawsze z najmniejszą szansą, ale nie mniejszą, niż umie pokazać sklep; najlepszy ze zwykłych też jest rzadki
 	local tajne, zwykle = {}, {}
 	for _, s in l do table.insert(if s.rzadkosc == "secret" then tajne else zwykle, s) end
 	rowne(#tajne, if n.tier >= 7 then 1 else 0, n.id .. ": ile strzałów SECRET")
 	for _, s in tajne do
-		spr(n.szanse[s.id] >= 0.01 and n.szanse[s.id] <= 0.05 and W.szansaSkilla(n.id, s.id) == 10000, "uczciwa szansa na " .. s.id, n.szanse[s.id])
+		spr(n.szanse[s.id] >= 0.01 and n.szanse[s.id] <= 0.05 and math.abs(n.szczescie / W.szansaSkilla(s.id) - n.szanse[s.id] / 100) < 1e-12, "uczciwa szansa na " .. s.id, n.szanse[s.id])
 		for _, x in zwykle do spr(n.szanse[x.id] > 50 * n.szanse[s.id] and x.nr < s.nr, s.id .. " jest najrzadszy i najlepszy w " .. n.id, x.id) end
 	end
 	spr(n.szanse[zwykle[1].id] <= 10, n.id .. ": najlepszy zwykły strzał też jest rzadki", zwykle[1].id)
+	spr(math.abs(n.szczescie / W.szansaSkilla(zwykle[1].id) * 100 / n.szanse[zwykle[1].id] - 1) < 0.005, n.id .. ": szansa najlepszego zwykłego strzału to szczęście / N", n.szczescie, n.szanse[zwykle[1].id])
 	if n.tier > 3 then -- nowy strzał cieszy także po Inkborn Dragon, a z notatnika na notatnik jest coraz lepiej
 		for _, s in l do spr(s.nr > K.wg.SKILLE.smok.nr, n.id .. " daje tylko lepsze od smoka", s.id) end
 	end
@@ -178,6 +182,18 @@ do
 		spr(s >= K.wg.STREFY[x[2]].sila and (not dalej or s < dalej.sila), x[1] .. " niesie do " .. x[2], s)
 	end
 end
+do -- „1 IN N” skilla: im rzadszy skill, tym większa liczba (Paweł 27.12.2026), a napis jest krótki i dokładny
+	local bylo = 1
+	for _, s in K.SKILLE do
+		if s.zawsze then spr(s.szansa == nil, "zwykły strzał nie wypada") continue end
+		local n = W.szansaSkilla(s.id)
+		spr(n == s.szansa and n % 1 == 0 and n >= 2 and n > bylo, "większe N przy rzadszym skillu: " .. s.id, n, bylo)
+		bylo = n
+		local cyfry, litera = W.napisSzansy(n):match("^1 in (%d+)(%a*)$")
+		spr(tonumber(cyfry) * 1000 ^ (table.find(L.LITERY, litera) or 0) == n and #cyfry <= 4, "napis dokładny: " .. s.id, W.napisSzansy(n))
+	end
+	spr(bylo >= 1e13, "najrzadszy skill ma ogromną liczbę", bylo)
+end
 for _, s in K.SKILLE do -- każdy skill da się skądś zdobyć
 	local gdzie = s.zawsze
 	for _, n in K.NOTATNIKI do gdzie = gdzie or (n.szanse[s.id] or 0) > 0 end
@@ -192,7 +208,7 @@ for _, p in K.PETY do for _, w in K.WARIANTY do for _, r in K.ROZMIARY do for _,
 	local q = W.prawdopodobienstwo(p.id, w.id, r.id, S)
 	if S == 1 or q > 0 then uczciwe(W.szansa(p.id, w.id, r.id, S), q, p.id .. "/" .. w.id .. "/" .. r.id .. " ×" .. S) end -- duże szczęście wyklucza najzwyklejsze
 end end end end
-for n, napis in { [0] = "1 in ?", [1] = "1 in ?", [1.4] = "1 in ?", [1.6] = "1 in 2", [2.2] = "1 in 2", [2.5] = "1 in 3", [9.4] = "1 in 9", [37] = "1 in 37", [9999] = "1 in 9999", [10000] = "1 in 10K", [12345] = "1 in 12K", [1234567] = "1 in 1235K", [9999600] = "1 in 10M", [84990000] = "1 in 85M", [1e15] = "1 in 1000T", [1.2e16] = "1 in 12Qa", [1e19] = "1 in 10Qi" } do rowne(W.napisSzansy(n), napis, "napis") end
+for n, napis in { [0] = "1 in ?", [1] = "1 in ?", [1.4] = "1 in ?", [1.6] = "1 in 2", [2.2] = "1 in 2", [2.5] = "1 in 3", [9.4] = "1 in 9", [37] = "1 in 37", [9999] = "1 in 9999", [10000] = "1 in 10K", [12345] = "1 in 12K", [1234567] = "1 in 1235K", [9999600] = "1 in 10M", [84990000] = "1 in 85M", [1e15] = "1 in 1Qa", [5000] = "1 in 5000", [50000] = "1 in 50K", [2e6] = "1 in 2M", [1234000] = "1 in 1234K", [1e9] = "1 in 1B", [9.999e9] = "1 in 9999M", [7e12] = "1 in 7T", [2.5e11] = "1 in 250B", [1.2e16] = "1 in 12Qa", [1e19] = "1 in 10Qi" } do rowne(W.napisSzansy(n), napis, "napis") end
 
 -- SEKRETNE: stała szansa w każdej krainie, zarobek od rekordu gracza, jedna postać, nic nie ginie
 do
@@ -579,7 +595,7 @@ s.monety = 1e12
 for _ = 1, K.NOTESY do spr(a("kup", "notatniki", "notes3"), "notatnik") end
 odmowa("Too many notebooks", "kup", "notatniki", "notes3")
 ok, w = a("otworzNotatnik", K.NOTESY)
-spr(ok and w.nowy and s.skille[w.skill] == 1 and #s.notesy == K.NOTESY - 1 and w.rzadkosc == K.wg.SKILLE[w.skill].rzadkosc and w.szansa == W.szansaSkilla("notes3", w.skill), "otwarcie")
+spr(ok and w.nowy and s.skille[w.skill] == 1 and #s.notesy == K.NOTESY - 1 and w.rzadkosc == K.wg.SKILLE[w.skill].rzadkosc and w.szansa == W.szansaSkilla(w.skill), "otwarcie")
 spr(w.rekord == 1, "pierwszy skill w życiu jest rekordem ponad zwykły strzał", w.rekord)
 spr(a("zaloz", "skille", w.skill) and s.skill == w.skill, "skill założony")
 spr(a("zaloz", "skille", "zwykly") and s.skill == "zwykly", "zwykły skill zawsze można założyć")
@@ -921,7 +937,7 @@ do
 	-- wzór na liczbę stuknięć: od T.od do T.do_, im większy brak, tym więcej; za progiem i przy golu nie ma dogrywki
 	for _, x in K.STREFY do
 		local poprzednia = 0
-		for i = 1, 150 do
+		for i = 1, math.floor(1000 * T.ile + 1e-6) do
 			local n = W.tap(x.sila * (1 - i / 1000), x.sila)
 			spr(n ~= nil and n % 1 == 0 and n >= T.od and n <= T.do_ and n >= poprzednia, "stuknięcia rosną z brakiem siły", x.id, i, n)
 			poprzednia = n or 0
@@ -932,6 +948,12 @@ do
 		rowne(W.tap(x.sila * (1 - T.ile - 0.001), x.sila), nil, x.id .. ": za słaby") rowne(W.tap(0, x.sila), nil, x.id .. ": zero siły")
 	end
 	spr(T.do_ / T.okno <= 5 + 1e-9 and T.do_ / T.okno < T.naSekunde / 2, "najtrudniejsza dogrywka to najwyżej 5 stuknięć na sekundę")
+	-- W.szanseZ mówi to samo co strzał: podpowiedź i kolor siły nad bramkarzem nie mogą obiecywać czego innego
+	for _, x in K.STREFY do for i = 0, 1300 do
+		local st = { sila = x.sila * i / 1000, but = false, skill = "zwykly", poziom = 1 }
+		local sila = W.silaRazem(st)
+		rowne(W.szanseZ(st, x), if W.czyGol(st, x) then "gol" elseif W.tap(sila, x.sila) then "tap" else "slaby", x.id .. ": szanse z bramkarzem") rowne(W.szanseZ(st, x.id), W.szanseZ(st, x), "strefa z id")
+	end end
 	local candy = K.wg.STREFY.candy
 	local function strzal(brak, nabite) -- świeży gracz w candy, któremu brakuje `brak` siły bramkarza; oddał strzał w chwili 1000
 		local h = nowy(true)
@@ -957,7 +979,7 @@ do
 	rowne(h.stan.gole, 1, "wystukany gol liczy się raz")
 	tap(h, 1006.5, n, "No shot to save", "drugi raz") rowne(h.stan.gole, 1, "nagroda raz") rowne(#h.stan.zagroda, 1, "zwierzak raz")
 	-- bez dogrywki
-	h, w = strzal(0.16) spr(not w.gol and w.tap == nil, "brakuje 16%: bez dogrywki") tap(h, 1006, 50, "No shot to save", "za słaby") nic(h, "za słaby")
+	h, w = strzal(T.ile + 0.01) spr(not w.gol and w.tap == nil, "brakuje o 1% za dużo: bez dogrywki") tap(h, 1006, 50, "No shot to save", "za słaby") nic(h, "za słaby")
 	h, w = strzal(0) spr(w.gol and w.tap == nil, "zwykły gol bez dogrywki") tap(h, 1006, 10, "No shot to save", "po golu") rowne(h.stan.gole, 1, "po golu nie ma drugiego")
 	h = nowy(true) tap(h, 5, 10, "No shot to save", "bez strzału")
 	-- za mało, za szybko, po czasie: odmowa i dogrywka przepada
@@ -986,6 +1008,41 @@ do
 	Akcje.wykonaj(h, 1, "proba", { wymusPet = { "sfinks", "gold", "big" } }) Akcje.wykonaj(h, 2, "strefa", "candy") Akcje.wykonaj(h, 60, "strzal", 1)
 	po = tap(h, 66, 14, nil, "wymuszony zwierzak") spr(po.pet.id == "sfinks" and po.pet.wariant == "gold" and h.wymusPet == nil, "wymuszony zwierzak z dogrywki")
 	spr(Stan.doZapisu(h).dogrywka == nil, "dogrywka nie trafia do zapisu")
+end
+
+---------------------------------------------------------------- komplet krainy w PET INDEX: +K.KOMPLET% monet z zagrody na stałe
+do
+	local h = nowy(true)
+	h.stan.miejsca = 5
+	local wszystkie, komplety = 0, 0
+	for nr, z in K.STREFY do
+		local pety = {}
+		for _, p in K.PETY do if p.strefa == z.id then table.insert(pety, p) end end
+		rowne(W.brakuje(h.stan, z), #pety, z.id .. ": na początku brakuje wszystkich") rowne(W.brakuje(h.stan, z.id), #pety, "strefa z id")
+		for i, p in pety do
+			Stan.dodajZwierzaka(h, p.id, "zwykly", "normal")
+			wszystkie += 1
+			if i == #pety then komplety += 1 end
+			local suma = 0
+			for _, x in h.stan.zagroda do suma += x.dochod end
+			rowne(W.brakuje(h.stan, z), #pety - i, z.id .. ": ilu jeszcze brakuje")
+			rowne(W.premia(h.stan), K.KOMPLET * komplety, z.id .. ": premia dopiero przy komplecie")
+			blisko(h.stan.dochod, suma * (100 + K.KOMPLET * komplety) / 100, z.id .. ": zarobek z premią od razu, także gdy zwierzak trafił do plecaka")
+		end
+	end
+	rowne(wszystkie, #K.PETY, "wszystkie zwierzaki z krain") rowne(W.premia(h.stan), K.KOMPLET * #K.STREFY, "pełny INDEX")
+	local z = Stan.doZapisu(h)
+	local q = Stan.wczytaj(z, losowe(5))
+	rowne(W.premia(q.stan), W.premia(h.stan), "premia po wczytaniu") blisko(q.stan.dochod, h.stan.dochod, "zarobek po wczytaniu")
+	-- sprzedaż i oddanie zwierzaków niczego nie zabiera, a sekretne i te z kuli niczego nie dają
+	while #h.stan.zagroda > 0 do Stan.sprzedaj(h, "zagroda", 1) end
+	rowne(W.premia(h.stan), K.KOMPLET * #K.STREFY, "po sprzedaży premia zostaje")
+	local s2 = nowy(true)
+	for _, p in K.SEKRETNE do s2.stan.odkryte[p.id] = true end
+	rowne(W.premia(s2.stan), 0, "sekretne nie dają premii")
+	rowne(W.premia({}), 0, "bez spisu odkrytych") rowne(W.razyMonety({}), 1, "bez spisu odkrytych")
+	blisko(W.razyMonety({ odkryte = h.stan.odkryte, przepustki = { monety2 = true } }), 2 * (100 + K.KOMPLET * #K.STREFY) / 100, "premia razem z 2X PAWS")
+	spr(K.KOMPLET * #K.STREFY <= 60, "premia zostaje mała", K.KOMPLET * #K.STREFY)
 end
 
 ---------------------------------------------------------------- zagroda, plecak, dochód
@@ -1208,7 +1265,7 @@ for i = 1, 60000 do
 		local suma, uidy, dobre = 0, {}, true
 		for _, p in s.zagroda do suma += p.dochod end
 		for _, l in { s.zagroda, s.plecak } do for _, p in l do dobre = dobre and not uidy[p.uid] uidy[p.uid] = true end end
-		spr(dobre and suma == s.dochod and s.monety >= 0 and s.monety == math.floor(s.monety) and #s.zagroda <= s.miejsca and s.miejsca >= 5 and s.miejsca <= 20 and #s.plecak <= K.PLECAK and #s.notesy <= K.NOTESY and (not s.but or s.buty[s.but]) and s.bramki[s.bramka], "stan po " .. i)
+		spr(dobre and suma * W.razyMonety(s) == s.dochod and s.monety >= 0 and s.monety == math.floor(s.monety) and #s.zagroda <= s.miejsca and s.miejsca >= 5 and s.miejsca <= 20 and #s.plecak <= K.PLECAK and #s.notesy <= K.NOTESY and (not s.but or s.buty[s.but]) and s.bramki[s.bramka], "stan po " .. i)
 	end
 end
 spr(gole > 500, "w przypadkowych akcjach padały gole", gole)
@@ -1289,7 +1346,7 @@ do
 			for id in s.skille do naj = math.max(naj, K.wg.SKILLE[id].szczescie) end
 			local ok, w = a("otworzNotatnik", 1)
 			spr(not ok or w.rekord == (if K.wg.SKILLE[w.skill].szczescie > naj then naj else nil) and (w.rekord == nil or w.nowy), "rekord szczęścia " .. n.id, w)
-			spr(ok and n.szanse[w.skill] ~= nil and w.szansa == W.szansaSkilla(n.id, w.skill) and w.rzadkosc == K.wg.SKILLE[w.skill].rzadkosc and w.notatnik == n.id, "skill z notatnika " .. n.id, w)
+			spr(ok and n.szanse[w.skill] ~= nil and w.szansa == W.szansaSkilla(w.skill) and w.rzadkosc == K.wg.SKILLE[w.skill].rzadkosc and w.notatnik == n.id, "skill z notatnika " .. n.id, w)
 			if ok then wszystkie[w.skill] = true end
 		end
 	end
@@ -1300,7 +1357,7 @@ do
 		s.skille[id] = nil
 		a("kup", "notatniki", n)
 		local ok, w = a("otworzNotatnik", 1)
-		spr(ok and w.skill == id and w.nowy and w.rzadkosc == "secret" and w.szansa == 10000 and a("zaloz", "skille", id) and s.skill == id, "strzał SECRET: " .. id, w)
+		spr(ok and w.skill == id and w.nowy and w.rzadkosc == "secret" and w.szansa == W.szansaSkilla(id) and a("zaloz", "skille", id) and s.skill == id, "strzał SECRET: " .. id, w)
 		rowne(W.losujSkill(n, { NextNumber = function() return 0.99995 end }), id, "losowanie daje " .. id)
 		spr(W.losujSkill(n, { NextNumber = function() return 0.99985 end }) ~= id, "ale tylko w ostatniej dziesięciotysięcznej: " .. id)
 	end

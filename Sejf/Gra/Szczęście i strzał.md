@@ -19,13 +19,15 @@ Kamerę na boisku gracz obraca sam, tak samo jak na placu.
 
 ## TAP TAP TAP!!!
 Pomysł i wybór wariantu A: [[Polecenie Pawła – tapowanie w pojedynku 26.12.2026]]. Liczby to `propozycja`, siedzą w `Katalog.STRZAL.tap`.
-- **Kiedy:** tylko gdy graczowi brakuje **najwyżej 15%** siły bramkarza, czyli gdy stukanie może zmienić wynik.
+- **Kiedy:** tylko gdy graczowi brakuje **najwyżej 25%** siły bramkarza, czyli gdy stukanie może zmienić wynik. Do 27.12.2026 było 15% i Paweł nie mógł na to trafić ([[Polecenie Pawła – bonus, karty, INDEX i TAP 27.12.2026]]).
+- **Skąd gracz o tym wie, zanim strzeli:** liczba nad takim bramkarzem jest złota (zielona: wpadnie, czerwona: za słabo), a podpowiedź mówi „ALMOST! SHOOT AND TAP TO BEAT …!”. Przy pełnym szczęściu: „PRESS E, THEN TAP TAP TAP!”.
 - **Co widać:** w środku siłowania scena zwalnia, między planszami wyskakuje TAP TAP TAP!!!, na dole jest pasek z łapką i zegar z 12 klocków. Każde stuknięcie podnosi liczbę ATTACK.
 - **Jak stukać:** gdziekolwiek na ekranie, każdy palec liczy się osobno. Na komputerze mysz, spacja albo E, na padzie A albo X.
 - **Ile:** 2,8 sekundy na 7–14 stuknięć, im więcej siły brakuje, tym więcej.
 - **Zdąży:** POWER UP!, liczba gracza przebija bramkarza i obrona zamienia się w gola, z kapsułą i zwierzakiem jak zawsze.
-- **Nie zdąży:** SO CLOSE! i zwykła obrona z podpowiedzią, ile siły brakuje.
+- **Nie zdąży:** SO CLOSE! TAP FASTER! i zwykła obrona.
 - **SKIP** jest wtedy schowany, żeby nikt nie pominął własnego gola.
-- **Uczciwość:** szansę daje serwer, jedną na strzał. Skrypt udający stukanie zyska najwyżej te same 15%.
-- **Skutek dla liczb:** kto stuka, dla tego każdy bramkarz jest do 15% słabszy ([[Ekonomia i balans]]).
-- **Kiedy się nie pokaże mimo małego braku:** gdy gracz strzeli zaraz po zmianie strzału albo krainy, zanim scena gola zdąży się przygotować.
+- **Uczciwość:** szansę daje serwer, jedną na strzał. Skrypt udający stukanie zyska najwyżej te same 25%.
+- **Skutek dla liczb:** kto stuka, dla tego każdy bramkarz jest do 25% słabszy ([[Ekonomia i balans]]).
+- **Strzał zaraz po zmianie strzału albo krainy:** kotek czeka z kopnięciem do 6 sekund (GET READY...), aż przygotuje się także scena gola. Wcześniej TAP wtedy przepadał.
+- **Do obejrzenia od ręki:** panel ADMIN, zakładka GIVE, pomarańczowy TAP w rzędzie KICK POWER ustawia siłę tuż pod bramkarzem.

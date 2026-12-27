@@ -208,10 +208,10 @@ local function brakuje(blisko) -- → numer pasa do zbudowania, od najpilniejsze
 	for nr = 1, cel do if nie(nr) then return nr end end
 	return nil
 end
-local function wrog() -- z kim będzie następny pojedynek; na placu: najdalszy bramkarz, którego gracz już pokona (nil: jeszcze żadnego)
+local function wrog() -- z kim będzie następny pojedynek; na placu: najdalszy bramkarz, którego gracz już pokona, choćby stukaniem (nil: jeszcze żadnego)
 	if g.strefa or brakuje(true) then return g.strefa end -- najpierw najbliższe pasy, potem skill
 	for nr = #Katalog.STREFY, 1, -1 do
-		if Wzory.czyGol(st, Katalog.STREFY[nr]) then return Katalog.STREFY[nr] end
+		if Wzory.szanseZ(st, Katalog.STREFY[nr]) ~= "slaby" then return Katalog.STREFY[nr] end
 	end
 	return nil
 end
@@ -540,10 +540,17 @@ local function strzel()
 	if g.tryb ~= "boisko" or Interfejs.wOknie() or pas > 0 then return end
 	if not g.ma then return hud:krzycz("GET THE BALL FIRST!", B.ZLOTO, 0.9) end
 	if not gotowa or gotowa.klucz ~= klucz() or Swiat.nr ~= g.nr or g.t - g.strzalOd < Katalog.STRZAL.odstep + 0.3 then
-		czeka = true
+		czeka, g.naTap = true, nil
 		return
 	end
-	czeka = false
+	if tapTeraz() and not gotowa.drugiGotowy and (gotowa.bezDrugiego or 0) < 3 then -- scena obrony już jest, scena gola do wystukania jeszcze się buduje: bez niej nie byłoby TAP TAP TAP
+		g.naTap = g.naTap or g.t
+		if g.t - g.naTap < 6 then
+			czeka = true
+			return
+		end
+	end
+	czeka, g.naTap = false, nil
 	para = gotowa
 	local moja = Wzory.silaRazem(st)
 	if proba then moja = if para.gol then max(moja, math.ceil(1.25 * g.strefa.sila)) elseif proba.gol == "tap" then math.floor(0.9 * g.strefa.sila) else min(moja, math.floor(0.8 * g.strefa.sila)) end -- liczby na planszach mają pasować do wyniku
@@ -661,7 +668,7 @@ local function wyjdz() -- koniec sceny: kotek i piłka zostają dokładnie tam, 
 			g.smutek = 1.6
 			if znane then doping:zacheta() end -- jęk minął w scenie; tu już tylko „jeszcze raz!”
 			local brak = w.wymagana - w.sila
-			hud:krzycz(if brak > 0 then "NEED " .. skrot(brak) .. " MORE POWER!" else "SAVED!", B.CZERWIEN, 2.2)
+			hud:krzycz(if w.tap then "SO CLOSE! TAP FASTER!" elseif brak > 0 then "NEED " .. skrot(brak) .. " MORE POWER!" else "SAVED!", if w.tap then B.ZLOTO else B.CZERWIEN, 2.2)
 		end
 	end
 end
@@ -1388,15 +1395,16 @@ Interfejs.start({
 	end,
 	trzymaj = wezNotes,
 	slot = slot,
-	dzwiek = function(co, nr) -- sklep za Robux, otwieranie kul i zwierzaki w plecaku
+	dzwiek = function(co, nr, ile) -- sklep za Robux, otwieranie kul, zwierzaki w plecaku i komplet krainy
 		if co == "kupione" or co == "przepustka" then Dzwiek.kup()
 		elseif co:sub(1, 4) == "pet_" then Dzwiek.pety(co:sub(5), nr)
+		elseif co == "komplet" then Dzwiek.komplet(nr, ile)
 		elseif co == "drga" then Dzwiek.kapsula("drga", 1)
 		elseif co == "laduje" then Dzwiek.kapsula("drga", 2)
 		elseif co == "szczebel" then Dzwiek.kapsula("tasma", 1, nr / 8)
 		elseif co == "peka" then Dzwiek.kapsula(if nr >= 5 then "awans" else "wynik", nr) end
 	end,
-	admin = if st.admin then { strzal = Pokazy.strzal, kapsula = Pokazy.kapsula, notatnik = Pokazy.notatnik, stan = function() return st end, proba = function(x)
+	admin = if st.admin then { strzal = Pokazy.strzal, kapsula = Pokazy.kapsula, notatnik = Pokazy.notatnik, stan = function() return st end, strefa = function() return g.strefa end, proba = function(x)
 		local ok, w = Stan.akcja("proba", x)
 		if ok and x.reset then Interfejs.proba:odmowa() end -- serwer wyzerował też podwójne kopnięcia
 		return ok, w
@@ -1552,7 +1560,7 @@ local function sily()
 		local d = z - (Swiat.Z[nr] - Dane.DL) -- jak daleko przed kotkiem stoi ten bramkarz
 		if d > -20 and d < 150 then
 			local p = Swiat.pas(nr) * V3(s.bx, 7.2, -Dane.DL + 2.4)
-			if not zaSklepem(p) then table.insert(listaSil, { p = p, nazwa = s.strefa.bramkarz, sila = s.strefa.sila, ma = Wzory.czyGol(st, s.strefa) }) end
+			if not zaSklepem(p) then table.insert(listaSil, { p = p, nazwa = s.strefa.bramkarz, sila = s.strefa.sila, jak = Wzory.szanseZ(st, s.strefa) }) end
 		end
 	end
 	return listaSil
@@ -1574,5 +1582,5 @@ RunService:BindToRenderStep("Crycket11Napisy", Enum.RenderPriority.Camera.Value 
 	else
 		hud:strzalka(nil)
 	end
-	Interfejs.klatka(t, dt)
+	Interfejs.klatka(t, dt, g.tryb == "zamach")
 end))

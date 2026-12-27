@@ -50,9 +50,7 @@ tags: [produkcja]
 - A: mały stały bonus za każdy komplet, na przykład +5% monet (poleca agent: powód, żeby wracać do starszych krain).
 - B: jednorazowa nagroda w monetach.
 - C: nic, sama satysfakcja.
-- (Na razie C.)
-
-**Odpowiedź:**
+**Odpowiedź:** A, „mały bonus” (Paweł, 27.12.2026, C-21 w [[Rejestr decyzji]]).
 
 ### 8. Czy szanse sekretnych zwierzaków są dobre?
 - Dziś razem raz na ok. 4300 goli, a gracz strzela ok. 4600 goli w 100 godzin.

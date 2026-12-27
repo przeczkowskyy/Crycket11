@@ -6,6 +6,16 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-27 · Claude Code u Pawła (bonus za komplet, karty, INDEX, TAP)
+Z polecenia [[Polecenie Pawła – bonus, karty, INDEX i TAP 27.12.2026]].
+- **TAP TAP TAP!!!** pokazuje się, gdy brakuje najwyżej 25% siły (było 15% i Paweł na to nie trafiał). Przed strzałem mówi o tym złota liczba nad bramkarzem i podpowiedź „ALMOST! SHOOT AND TAP…”. Panel ADMIN ma w zakładce GIVE pomarańczowy TAP, który ustawia siłę tuż pod bramkarzem ([[Szczęście i strzał]]).
+- **Poprawiony błąd:** strzał zaraz po zmianie strzału albo krainy pomijał TAP. Teraz kotek czeka, aż scena gola się przygotuje.
+- **Karty strzałów** bez teł pod szczęściem, „1 IN N” i japońskim napisem. Liczba należy do strzału: od „1 IN 2” do „1 IN 20T”, w większych literach u rzadszych. Notatniki w sklepie mają za to „SKILL LUCK x…”. Prawdziwe procenty bez zmian ([[Notatniki i skille]]).
+- **INDEX** na komputerze pod plecakiem, HOME pod nim; na telefonie bez zmian ([[Ekrany]]).
+- **Bonus za komplet:** +5% monet z zagrody na stałe za każdą krainę, z krótkim pokazem po odkryciu ostatniego zwierzaka ([[Zwierzaki]]). W symulacji pierwsze pięć krain bez zmian, dalej gra idzie o 3–6% szybciej ([[Ekonomia i balans]]).
+- **Próba w Studio:** dwa strzały z siłą 80% bramkarza (TAP w obu), gol wystukany z siłą 76%, guzik TAP, komplet łąki, INDEX, karty Galaxy Yarn i Final Chapter. Na udawanym iPhonie 7: podpowiedź przed strzałem, komplet łąki i INDEX. Konsola bez błędów.
+- **Nie sprawdzone:** prawdziwy telefon, dźwięk pokazu kompletu uchem.
+
 ## 2026-12-27 · Claude Code u Pawła (nazwa gry i ekran ładowania)
 Z polecenia [[Polecenie Pawła – nazwa A, nowy film i ekran ładowania 27.12.2026]].
 - **Ekran ładowania od nowa:** nazwa SCORE ANIME GOALS FOR ANIMALS z klocków, nowy obraz (dwa smoki przy strzale, Disco Flamingo, Prism Butterfly, jedenaście krain), pasek w barwach krain ([[Ekrany]]).

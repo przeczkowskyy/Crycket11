@@ -13,6 +13,7 @@ local Admin = require(script:WaitForChild("Admin"))
 local Proba = require(script:WaitForChild("Proba"))
 local Robux = require(script:WaitForChild("Robux"))
 local Tapy = require(script:WaitForChild("Tapy"))
+local Komplet = require(script:WaitForChild("Komplet"))
 local US, U2, V2 = UDim2.fromScale, UDim2.new, Vector2.new
 local min = math.min
 local K = Enum.KeyCode
@@ -29,7 +30,7 @@ local przejscie = warstwa("Przejscie", Enum.ScreenInsets.None, 50)
 przejscie.Parent = Players.LocalPlayer:WaitForChild("PlayerGui") -- od razu, bo zasłania też wczytywanie
 
 local hud, pokaz, ksiega = Hud.nowy(gui, swiat), Pokaz.nowy(gui, swiat), Ksiega.nowy(gui)
-local okna, index, admin, robux -- admin: tylko gdy serwer pozwala; robux: sklep za Robux
+local okna, index, admin, robux, komplet -- admin: tylko gdy serwer pozwala; robux: sklep za Robux
 I.hud, I.pokaz, I.ksiega = hud, pokaz, ksiega
 hud.cel.Parent = nad
 I.proba = Proba.nowa(gui, swiat, hud) -- koło w treningu
@@ -167,7 +168,9 @@ end
 -- f: { akcja(nazwa, …), trzymaj(id notatnika), slot(nr), dzwiek(co, nr) sklepu za Robux, admin = funkcje panelu admina (Admin.luau) albo nil }
 function I.start(f)
 	okna = Okna.nowe(gui, { akcja = f.akcja, trzymaj = f.trzymaj, dzwiek = f.dzwiek or function() end, otwarto = ustaw, zamknieto = ustaw })
-	index = Index.nowy(gui, { zmiana = ustaw, nowosci = function(ile) hud:nowosci(ile) end })
+	komplet = Komplet.nowy(gui, hud, function(i, ile) if f.dzwiek then f.dzwiek("komplet", i, ile) end end)
+	I.komplet = komplet
+	index = Index.nowy(gui, { zmiana = ustaw, nowosci = function(ile) hud:nowosci(ile) end, komplet = function(kraina, razem) komplet:dodaj(kraina, razem) end })
 	hud.naSlot = f.slot
 	if f.admin then
 		f.admin.zmiana = ustaw
@@ -197,8 +200,9 @@ function I.stan(st, klucze)
 	if admin then admin:stan(st) end
 	robux:stan(st, klucze)
 end
-function I.klatka(t, dt)
+function I.klatka(t, dt, strzela) -- strzela: kotek już odskakuje do strzału, za chwilę zacznie się scena
 	hud:klatka(t, dt)
+	komplet:klatka(dt, (ekran == "lobby" or ekran == "boisko") and not I.wOknie(), not strzela and not hud.krzykT.Visible and not hud.zajete()) -- po scenie kapsuły i po napisie o nowym zwierzaku
 	pokaz:klatka(t)
 	ksiega:klatka(t)
 	robux:klatka(t)

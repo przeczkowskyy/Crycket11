@@ -76,6 +76,9 @@ local ZNAK = 104 -- znak nazwy z atlasu, razem z obrysem
 local ZNAKI_X, ZNAKI_CO, ZNAKI_Y = -342, 92, -42
 local ZNAK_T, ZNAKI_XT, ZNAKI_COT = 92, -346, 79 -- SECRET: obrazek banera jest szerszy, więc znaki stoją ciaśniej
 local LEWA = -388 -- lewy brzeg napisów
+local LICZBA = { 1, 1, 1.06, 1.12, 1.2, 1.3, 1.36, 1.42 } -- klasa wyniku → wielkość „1 IN N”: im rzadszy skill, tym większe cyfry (Paweł)
+-- bez tła pod napisami białe litery ginęłyby na białych kadrach mangi: obrazek FINAL CHAPTER ma lewy brzeg przyciemniony, dalej bez zmian
+local CIEMNY_BRZEG = ColorSequence.new({ ColorSequenceKeypoint.new(0, RGB(84, 74, 124)), ColorSequenceKeypoint.new(0.36, RGB(84, 74, 124)), ColorSequenceKeypoint.new(0.56, RGB(255, 255, 255)), ColorSequenceKeypoint.new(1, RGB(255, 255, 255)) })
 local PROMIEN, PROMIEN_W = B.rozmiar("promien")
 local POLYSK = B.rozmiar("polysk")
 
@@ -197,6 +200,7 @@ function P.nowy(gui)
 	B.ramka(b, { Name = "CienBanera", Position = U2(0, 8, 1, -4), Size = UO(RW - 16, 16), BackgroundTransparency = 0.45, BackgroundColor3 = RGB(24, 8, 48) })
 	s.tlo = B.ramka(b, { Name = "Tlo", AnchorPoint = V2(0.5, 0.5), Position = US(0.5, 0.5), Size = UO(BW + 4, BH + 4), ZIndex = 2, BackgroundTransparency = 0 })
 	s.obr = B.obraz(b, "baner_smok", { Name = "Obraz", AnchorPoint = V2(1, 0.5), Position = U2(0.5, BW / 2, 0.5, 0), Size = UO(IW, BH), ScaleType = Enum.ScaleType.Stretch, ZIndex = 3 })
+	s.obrG = B.nowy("UIGradient", { Color = CIEMNY_BRZEG, Enabled = false }, s.obr)
 	s.iko = B.obraz(b, "SkillSmok", { Name = "Ikona", Position = U2(0.5, 270, 0.5, 0), ZIndex = 4, Visible = false }) -- zastępczy kafel, dopóki skill nie ma banera
 	s.smugi = {}
 	for i = 1, 6 do s.smugi[i] = B.ramka(b, { Name = "Smuga" .. i, AnchorPoint = V2(0.5, 0.5), Size = UO(4 * floor(12 + 20 * los(i, 5)), 4), ZIndex = 4, Visible = false }) end
@@ -218,19 +222,11 @@ function P.nowy(gui)
 	end
 	assert(razem == RAMY)
 
-	-- napisy na banerze
-	-- (nazwa i szansa stoją na granatowych tabliczkach ze schodkiem na końcu; ich długość zależy od tekstu)
-	local function tabliczka(y, h)
-		local f = B.ramka(b, { Name = "Tabliczka", AnchorPoint = V2(0, 0.5), Position = U2(0.5, -BW / 2, 0.5, y), Size = UO(0, h), ZIndex = 5, BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT })
-		for i = 1, 2 do B.ramka(f, { AnchorPoint = V2(0, 1), Position = U2(1, 8 * i - 8, 1, 0), Size = UO(8, h - 12 * i), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT }) end
-		return f
-	end
-	s.enO, s.szO = tabliczka(28, 40), tabliczka(71, 46)
-	s.znO = tabliczka(ZNAKI_Y, 96) -- tylko FINAL CHAPTER: pod białymi znakami, bo jego obrazek też jest biały
-	s.enT = B.napis(b, { Name = "Nazwa", Px = 5, Szer = 460, Do = "Left", Position = U2(0.5, LEWA, 0.5, 29), Obrys = 0, ZIndex = 9 })
+	-- napisy na banerze: bez żadnego tła (Paweł), więc każdy ma ciemny obrys
+	s.enT = B.napis(b, { Name = "Nazwa", Px = 5, Szer = 460, Do = "Left", Position = U2(0.5, LEWA, 0.5, 29), ZIndex = 9 })
 	s.rzO = B.obraz(b, "plytaB", { Name = "Rzadkosc", Position = U2(0.5, LEWA + 88, 0.5, 70), Size = UO(176, 36), ZIndex = 9 })
 	s.rzT = B.napis(s.rzO, { Text = "", Px = 3, Szer = 168, Position = US(0.5, 0.5), Obrys = 0, TextColor3 = B.ATRAMENT, ZIndex = 2 })
-	s.szT = B.napis(b, { Name = "Szansa", Px = 6, Szer = 400, Do = "Left", Position = U2(0.5, LEWA + 192, 0.5, 70), Obrys = 0, ZIndex = 10, TextColor3 = B.ZLOTO })
+	s.szT = B.napis(b, { Name = "Szansa", Px = 6, Szer = 400, Do = "Left", Position = U2(0.5, LEWA + 192, 0.5, 70), ZIndex = 10, TextColor3 = B.ZLOTO })
 	s.nowT = B.obraz(b, "guzG", { Name = "Nowy", Position = U2(0.5, RW / 2 - 60, 0.5, -RH / 2), Size = UO(120, 56), ZIndex = 12 })
 	B.napis(s.nowT, { Text = "NEW!", Px = 4, Position = US(0.5, 0.53) })
 
@@ -239,11 +235,9 @@ function P.nowy(gui)
 	B.napis(s.mamT, { Text = "OWNED", Px = 4, Position = U2(0.5, 16, 0.53, 0), ZIndex = 2 })
 	s.rekN = B.obraz(b, "guzZ", { Name = "Rekord", Position = U2(0.5, RW / 2 - 140, 0.5, -RH / 2), Size = UO(264, 56), ZIndex = 12 })
 	B.napis(s.rekN, { Text = "BEST YET!", Px = 4, Position = US(0.5, 0.53) })
-	s.rek = B.ramka(d, { Name = "Szczescie", AnchorPoint = V2(0.5, 0.5), Position = U2(0.5, 292, 1, -138), Size = UO(200, 64), ZIndex = 10, Visible = false })
-	B.ramka(s.rek, { Position = UO(8, 0), Size = U2(1, -16, 1, 0), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT })
-	B.ramka(s.rek, { Position = UO(0, 8), Size = U2(1, 0, 1, -16), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT })
-	B.obraz(s.rek, "koniczyna_m", { Position = U2(0, 34, 0.5, 0), ZIndex = 3 })
-	s.rekT = B.napis(s.rek, { Text = "", Px = 6, Szer = 190, Position = U2(0.5, 24, 0.52, 0), ZIndex = 3, TextColor3 = B.ZLOTO })
+	s.rek = B.ramka(d, { Name = "Szczescie", AnchorPoint = V2(0.5, 0.5), Position = U2(0.5, 292, 1, -138), Size = UO(200, 64), ZIndex = 10, Visible = false }) -- bez tła (Paweł): duża koniczynka i tuż obok liczba
+	B.obraz(s.rek, "koniczyna", { Position = U2(0, 34, 0.5, 0), ZIndex = 3 })
+	s.rekT = B.napis(s.rek, { Text = "", Px = 6, Szer = 190, Position = U2(0.5, 30, 0.52, 0), ZIndex = 3, TextColor3 = B.ZLOTO })
 	-- od MYTHIC: osobna tabliczka siada na górnym brzegu banera
 	s.kor = B.ramka(b, { Name = "Korona", AnchorPoint = V2(0.5, 0.5), Size = UO(400, 72), ZIndex = 11, Visible = false })
 	B.ramka(s.kor, { Position = UO(12, 16), Size = UO(376, 44), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT })
@@ -391,13 +385,16 @@ function P:_przygotuj(w, koniec)
 	B.barwaRz(self.rzO, rz)
 	self.rzT.Text = rz.nazwa
 	self.enT.Text = k.nazwa:upper()
+	local tlo = self.tlo.BackgroundColor3
+	local jasna = tlo.R + tlo.G + tlo.B > 2 -- kremowa karta (Inkborn Dragon): nazwa tuszem, bo biała by na niej zginęła
+	self.enT.TextColor3, self.enT.UIStroke.Color = if jasna then B.ATRAMENT else B.BIEL, if jasna then tlo else B.ATRAMENT
+	self.obrG.Enabled = w.skill == "final"
 	n.napis = Wzory.napisSzansy(w.szansa):upper()
 	self.szT.Text = n.napis
-	self.enO.Size, self.szO.Size = UO(B.szer(self.enT.Text, 5) + 40, 40), if n.nr >= 6 then UO(1.25 * B.szer(n.napis, 6) + 56, 56) else UO(192 + B.szer(n.napis, 6) + 64, 46)
 	n.rek, n.rekDo = if w.nowy then w.rekord else nil, k.szczescie
-	if n.rek then self.rek.Size = UO(108 + 4 * floor(1.2 * B.szer("x" .. tostring(n.rekDo), 6) / 4), 64) end -- z miejscem na podskok liczby obok koniczynki
+	if n.rek then self.rek.Size = UO(82 + B.szer("x" .. tostring(n.rekDo), 6), 64) end -- koniczynka i liczba razem na środku nad EQUIP
 	n.rekX = RW / 2 - (if n.nr >= 6 then 84 else 140) -- obok tabliczki MYTHIC, która siada na środku tego samego brzegu
-	for _, x in { self.zal, self.ok, self.nowT, self.mamT, self.rekN, self.rek, self.kor, self.enT, self.enO, self.znO, self.rzO, self.szO, self.szT } do x.Visible = false end
+	for _, x in { self.zal, self.ok, self.nowT, self.mamT, self.rekN, self.rek, self.kor, self.enT, self.rzO, self.szT } do x.Visible = false end
 end
 -- obrazki i barwy klocków; fala: ABYSS BREAKER, rząd piany i dwa rzędy wody, dopóki nie przetoczy się przez ekran; fin: finisz sekretu, od pełnej liczby
 local BABLE = { RGB(206, 242, 255), RGB(140, 214, 255), RGB(100, 164, 255) }
@@ -1194,7 +1191,7 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 
 	-- iskry: kurz spod banera, gdy uderza, potem spod każdego znaku, a na końcu spod pełnej liczby
 	local naZnak, ileI = ISKRY // 3, min(12, 5 + 2 * moc)
-	local liczbaX = if moc >= 6 then LEWA + 8 else LEWA + 192
+	local liczbaX, liczbaY = if moc >= 6 then LEWA + 4 else LEWA + 192, if moc >= 6 then 66 else 70
 	for i, f in self.iskry do
 		local nr = (i - 1) // naZnak + 1
 		if nr == 1 and (if o.SIADAJA then n.siadlo else n.byly) >= 4 then nr = 4 end
@@ -1204,7 +1201,7 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 			y = q5 / 0.55
 			if i <= ileI and y < 1 then
 				a, r = 2 * pi * (i + los(i, 3)) / ileI, 60 + (50 + 60 * los(i, 4) + 14 * moc) * (1 - (1 - y) ^ 2.6)
-				ix, iy, spad = liczbaX + 0.4 * B.szer(n.napis, 6), 70, 80
+				ix, iy, spad = liczbaX + 0.4 * LICZBA[moc] * B.szer(n.napis, 6), liczbaY, 80
 				ix, iy = naBanerze(ix, iy)
 			else
 				y = -1
@@ -1232,21 +1229,14 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 
 	-- angielska nazwa, potem rzadkość i szansa: liczba kręci się coraz wolniej, rośnie i staje. Od MYTHIC rzadkość jest na tabliczce, więc liczba ma więcej miejsca i jest większa.
 	local na = e - o.NAZWA
-	self.enT.Visible, self.enO.Visible = na > 0, na > 0
-	if n.taj and n.taj.pisze then -- tabliczka wydłuża się z każdym znakiem, który siada
-		local ile = 0
-		for i = 1, #n.lit do ile += clamp01((e - siadl(o, i) + 0.06) / 0.10) end
-		self.znO.Visible = ile > 0
-		if ile > 0 and ile ~= self.znIle then self.znO.Size = UO(BW / 2 + ZNAKI_XT - ZNAKI_COT / 2 + ZNAKI_COT * ile + 4, 96) end
-		self.znIle = ile
-	end
+	self.enT.Visible = na > 0
 	if na > 0 then
 		local w = 1 - (1 - min(1, na / 0.24)) ^ 3
-		self.enT.Position = U2(0.5, LEWA - 46 * (1 - w), 0.5, 29)
+		self.enT.Position = U2(0.5, LEWA - 46 * (1 - w), 0.5, if moc >= 6 then 24 else 29)
 	end
 	wskocz(self.rzO, if moc >= 6 then -1 else e - o.SZANSA + 0.10)
 	local li = e - o.SZANSA
-	self.szT.Visible, self.szO.Visible = li > 0, li > -0.10
+	self.szT.Visible = li > 0
 	if li > 0 then
 		local N = n.w.szansa
 		local u = min(1, li / (o.PELNA - o.SZANSA))
@@ -1262,8 +1252,8 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 			end
 		end
 		local zs = self.szT:FindFirstChildOfClass("UIScale") or B.nowy("UIScale", {}, self.szT)
-		zs.Scale = (if moc >= 6 then 1.25 else 1) * (if q5 > 0.9 then 1 elseif q5 > 0 then 1 + (0.14 + 0.055 * min(moc, 5)) * exp(-8 * q5) * cos(12 * q5) else 0.74 + 0.20 * u)
-		self.szT.Position = U2(0.5, liczbaX, 0.5, 70 - (if q5 > 0 or not n.tkOd then 0 else 7 * exp(-22 * (e - n.tkOd)))) -- każda nowa liczba podskakuje jak na bębnie
+		zs.Scale = LICZBA[moc] * (if q5 > 0.9 then 1 elseif q5 > 0 then 1 + (0.14 + 0.055 * min(moc, 5)) * exp(-8 * q5) * cos(12 * q5) else 0.74 + 0.20 * u)
+		self.szT.Position = U2(0.5, liczbaX, 0.5, liczbaY - (if q5 > 0 or not n.tkOd then 0 else 7 * exp(-22 * (e - n.tkOd)))) -- każda nowa liczba podskakuje jak na bębnie
 		self.szT.TextColor3 = if q5 > 0 then B.ZLOTO:Lerp(B.BIEL, exp(-6 * q5)) else B.BIEL
 		if q5 > 0 and not n.pelna then
 			n.pelna = true

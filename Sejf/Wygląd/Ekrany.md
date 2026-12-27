@@ -19,15 +19,15 @@ Układ rysuje agent, elementy wymienił Paweł. Wszystkie ekrany są w stylu MIX
 |---|---|---|
 | **Ekran ładowania** | nazwa SCORE ANIME GOALS FOR ANIMALS z klocków, obraz ze strzałem dwóch smoków i jedenastoma krainami, pasek z 22 klocków w barwach krain, tocząca się piłka, 16 porad; na koniec ściana klocków się rozsuwa. Postęp jest prawdziwy | działa w Studio |
 | **Przejścia** | cztery pasy z klocków ze schodkowym brzegiem zakrywają ekran, LOADING z ruszającymi się kropkami | działa w Studio |
-| **Plac** | w lewym górnym rogu monety, w lewym dolnym siła, oba bez tła; między nimi przycisk plecaka, sloty na dole (tylko zajęte), nad nimi pasek poziomu; przy sklepie zielony przycisk | działa w Studio |
+| **Plac** | w lewym górnym rogu monety, w lewym dolnym siła, oba bez tła; między nimi przycisk plecaka, a pod nim INDEX (na telefonie INDEX stoi obok plecaka), sloty na dole (tylko zajęte), nad nimi pasek poziomu; przy sklepie zielony przycisk | działa w Studio |
 | **Próba w treningu** | koło z klocków wokół kotka ze złotym polem, „PERFECT! x2”, znaczek x2 przy sile | działa w Studio |
 | **Sklep** (3) | cztery karty na stronę, przewijanie; na karcie przycisk z ceną, po zakupie EQUIP albo EQUIPPED | działa w Studio |
 | **Ekwipunek** | zakładki: skille (tylko zdobyte), notatniki, buty, bramki, zwierzaki; po lewej kafelki, po prawej opis i przyciski; na komputerze i tablecie okno jest wyższe niż na telefonie. Zwierzaki mają własny układ, opisany niżej | działa w Studio |
-| **PET INDEX** | własny przycisk obok plecaka (klawisz X, na padzie strzałka w dół; I zabiera kamera Robloxa) i własne okno: u góry łączny postęp, pod nim pasek krain, który wypełnia się razem z kompletem; po stuknięciu lista przewija się do krainy. Nieodkryty zwierzak to ciemna sylwetka, nieodkryty SECRET to złoty „?”. Po prawej opis krainy albo wskazanego zwierzaka | działa w Studio |
+| **PET INDEX** | własny przycisk pod plecakiem, na telefonie obok niego (klawisz X, na padzie strzałka w dół; I zabiera kamera Robloxa) i własne okno: u góry łączny postęp, pod nim pasek krain, który wypełnia się razem z kompletem; po stuknięciu lista przewija się do krainy. Nieodkryty zwierzak to ciemna sylwetka, nieodkryty SECRET to złoty „?”. Po prawej opis krainy z bonusem za komplet albo opis wskazanego zwierzaka, w rogu suma bonusów | działa w Studio |
 | **Sklep za Robux** | baner z żywą kulą i zwierzakami, sześć kart z szansą i zarobkiem, paczki 1, 5 i 10, zakładka 2X PASSES, YOUR ORBS, otwieranie do dziesięciu kul ze SKIP | w grze; sprawdzony w Studio i na udawanym iPhonie 7, zakup udawany |
-| **Boisko** | wskaźnik szczęścia u samej góry (w pasku Robloxa, żeby nie zasłaniał siły bramkarza), HOME pod plecakiem, przycisk strzału z obrazkiem skilla, obok SPIN z odliczaniem (ruletka), wymagana siła nad bramkarzem | działa w Studio |
+| **Boisko** | wskaźnik szczęścia u samej góry (w pasku Robloxa, żeby nie zasłaniał siły bramkarza), HOME pod INDEX-em, na telefonie pod plecakiem, przycisk strzału z obrazkiem skilla, obok SPIN z odliczaniem (ruletka), wymagana siła nad bramkarzem | działa w Studio |
 | **Strzał** | plansze starcia z liczbami ATTACK i DEFENSE, koniczynka i rosnące szczęście bez tła, GOAL! albo SAVED!, przycisk SKIP | działa w Studio |
-| **Notatnik** | biegnące żarówki, tabliczka z nazwą rzadkości przy każdym awansie, znaki wyskakujące z kartek, znak skilla z klocków, baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N”; przy najlepszym dotąd skillu złote BEST YET! i licznik szczęścia nad EQUIP | działa w Studio |
+| **Notatnik** | biegnące żarówki, tabliczka z nazwą rzadkości przy każdym awansie, znaki wyskakujące z kartek, znak skilla z klocków, baner skilla: znaki u góry, pod nimi angielska nazwa, na końcu „1 in N”, wszystko bez teł, a liczba tym większa, im rzadszy skill; przy najlepszym dotąd skillu złote BEST YET! i licznik szczęścia nad EQUIP | działa w Studio |
 | **Kapsuła** | czarne pasy i zbliżenie na bramkarza, nazwa rzadkości przy każdym awansie orbu ([[Rzadkości]]), zmieniające się sylwetki, rosnące „1 in N”, nazwa na tablicy w złotej ramie i w barwie rzadkości, wariant, wielkość, monety na sekundę bez tła | działa w Studio |
 
 Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie stylu (25.12.2026) w Studio: klawiatura oraz udawane Galaxy A06, iPhone 7, iPhone 13 i iPad 9. Ekran ładowania, zakładka PETS i PET INDEX sprawdzone 27.12.2026 na udawanym iPhonie 7 albo 13. Pad tylko w podglądzie. Niesprawdzone: prawdziwy telefon i pad. „Reset Character” w menu Robloxa jest wyłączone, bo psuło sterowanie.
@@ -84,7 +84,7 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 - **Otwieranie:** klawisz P albo przycisk ADMIN po prawej, na placu i na boisku.
 - **Kto go widzi:** w Studio każdy, w opublikowanej grze tylko jej właściciel. Pilnuje tego serwer (`g.proby` w `serwer/Siec.luau`).
 - **Zakładka PLAY:** skill, bramkarz, wynik (GOAL albo SAVED), zwierzak z wielkością i wariantem. PLAY SHOT i CAPSULE tylko pokazują animację, bez nagród. NOTEBOOK, GIVE SKILL i GIVE PET dają rzecz naprawdę.
-- **Zakładka GIVE:** PAW COINS i KICK POWER (dodaj albo ZERO), SKILLS, BOOTS, GOALS, 20 SLOTS, RESET ALL.
+- **Zakładka GIVE:** PAW COINS i KICK POWER (dodaj albo ZERO; pomarańczowy TAP ustawia siłę tuż pod bramkarzem krainy, w której stoi gracz, żeby od razu obejrzeć TAP TAP TAP!!!), SKILLS, BOOTS, GOALS, 20 SLOTS, RESET ALL.
 - **R** powtarza ostatnią animację.
 - W zwierzakach dotknięcie nazwy przełącza krainę.
 - **Kod:** `klient/Interfejs/Admin.luau` (okno), `Pokazy` w `klient/init.client.luau` (animacje), akcja `proba` w `serwer/Akcje.luau`.

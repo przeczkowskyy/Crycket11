@@ -132,7 +132,7 @@ function A.otworzNotatnik(g, _, nr)
 	for id2 in s.skille do bylo = math.max(bylo, K.wg.SKILLE[id2] and K.wg.SKILLE[id2].szczescie or 1) end
 	s.skille[skill] = (s.skille[skill] or 0) + 1
 	g.zmiany.skille = true
-	return true, { skill = skill, rzadkosc = K.wg.SKILLE[skill].rzadkosc, szansa = W.szansaSkilla(id, skill), nowy = nowy, rekord = if K.wg.SKILLE[skill].szczescie > bylo then bylo else nil, notatnik = id }
+	return true, { skill = skill, rzadkosc = K.wg.SKILLE[skill].rzadkosc, szansa = W.szansaSkilla(skill), nowy = nowy, rekord = if K.wg.SKILLE[skill].szczescie > bylo then bylo else nil, notatnik = id }
 end
 
 -- wejście na pas (id) albo zejście na plac (nil) → { strefa, wymagana, sila }. Pasy leżą jeden za drugim, więc przy granicy przychodzi to nieraz

@@ -184,15 +184,15 @@ function H:uloz()
 	self.pasek.dom.Position = U2(0.5, 0, 1, -y)
 	self.dol = y + Poziom.WYS -- odległość góry paska od dołu ekranu
 	self:_ulozRade()
-	-- monety w lewym górnym rogu, siła w lewym dolnym (Paweł); plecak i HOME na komputerze w połowie lewego brzegu, a na dotyku obok monet, z dala od gałki
+	-- monety w lewym górnym rogu, siła w lewym dolnym (Paweł); plecak, INDEX i HOME na komputerze jeden pod drugim w połowie lewego brzegu, a na dotyku obok monet, z dala od gałki
 	local gora = if dotyk and lobby then 40 else 4 -- na telefonie na placu niżej, pod szyldem GOALS
 	self.monetyO.Position = UO(4, gora)
 	local ek = self.gui.AbsoluteSize
 	local galka = (if min(ek.X, ek.Y) <= 500 then 100 else 195) * self.miejsce / max(1, ek.X) -- róg zajmuje gałka Robloxa (na tablecie dwa razy większa), więc na dotyku siła stoi tuż nad nią
 	self.silaO.AnchorPoint, self.silaO.Position = V2(0, 1), U2(0, 4, 1, if dotyk then -galka else -10)
 	self.plecakO.Position = if dotyk then UO(296, gora + 34) else U2(0, 44, 0.5, -10)
-	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 44, 0.5, 84) -- zawsze pod plecakiem, na komputerze także pod jego klawiszem TAB
-	self.indexO.Position = if dotyk then UO(206, gora + 106) else U2(0, 134, 0.5, -10) -- na komputerze na prawo od plecaka; na telefonie pod monetami, na lewo od HOME: dalej w prawo stoi koło próby
+	self.indexO.Position = if dotyk then UO(206, gora + 106) else U2(0, 44, 0.5, 90) -- na komputerze tuż pod plecakiem i jego klawiszem TAB (Paweł); na telefonie pod monetami, na lewo od HOME: dalej w prawo stoi koło próby
+	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 44, 0.5, 186) -- na telefonie pod plecakiem, na komputerze pod INDEX-em, nad siłą
 end
 local function ustawZnaczek(z, ile)
 	if ile > 0 and ile ~= z.ile then B.podskok(z.o, 0.4) end
@@ -284,7 +284,7 @@ function H:krzycz(tekst, kolor, ile) -- duży napis; za długi na jeden wiersz �
 	local wolne = self.miejsce - (if not self.dotyk then 180 elseif self.gdzie == "boisko" then 680 else 510)
 	local px = floor(wolne / (B.szer(tekst, 1) + 4))
 	local raz = px >= 4 or not tekst:find(" ", 1, true)
-	n.Position = U2(0.5, 0, 0.30, if raz then 0 else 14) -- dwa wiersze stoją niżej, pod plecakiem
+	n.Position = U2(0.5, 0, if self.nizej then 0 else 0.30, (if self.nizej then self.nizej + 30 else 0) + (if raz then 0 else 14)) -- dwa wiersze stoją niżej, pod plecakiem; nizej: dokąd sięga pokaz kompletu (Komplet.luau)
 	if raz then
 		B.pismo(n, math.clamp(px, 3, 6))
 	else
@@ -328,7 +328,7 @@ local function naEkran(p)
 	local q, widac = kam:WorldToViewportPoint(p)
 	return q, widac and q.Z > 0, kam
 end
--- lista: { { p = punkt w świecie, nazwa, sila, ma = gracz da radę }, … }, najwyżej trzy; nil chowa.
+-- lista: { { p = punkt w świecie, nazwa, sila, jak = Wzory.szanseZ: "gol" (zielona liczba), "tap" (złota: gola da się wystukać), "slaby" (czerwona) }, … }, najwyżej trzy; nil chowa.
 -- Napis stoi dokładnie nad punktem: nic go nie dosuwa do brzegu ani nie odsuwa, poza kadrem znika. Zasłonięty przez bliższy napis gaśnie.
 function H:bramkarze(lista)
 	local teraz = os.clock()
@@ -343,12 +343,12 @@ function H:bramkarze(lista)
 				b.x, b.y, b.z = q.X, q.Y, q.Z
 				b.s = max(0.56, kam.ViewportSize.Y / 580 * math.clamp(42 / q.Z, 0.6, 1.5)) -- na telefonie daleka nazwa ma być jeszcze czytelna
 				b.sk.Scale, b.o.Position = b.s, UO(q.X, q.Y)
-				if b.sila ~= w.sila or b.ma ~= w.ma or b.nazwa ~= w.nazwa then
-					b.sila, b.ma, b.nazwa = w.sila, w.ma, w.nazwa
+				if b.sila ~= w.sila or b.jak ~= w.jak or b.nazwa ~= w.nazwa then
+					b.sila, b.jak, b.nazwa = w.sila, w.jak, w.nazwa
 					local t = skrot(w.sila)
 					local lewy = 100 - (36 + B.szer(t, 4)) / 2
 					B.pisz(b.t, t)
-					b.n.Text, b.t.TextColor3 = w.nazwa:upper(), if w.ma then B.ZIELEN else B.CZERWIEN
+					b.n.Text, b.t.TextColor3 = w.nazwa:upper(), if w.jak == "gol" then B.ZIELEN elseif w.jak == "tap" then B.ZLOTO else B.CZERWIEN
 					b.ik.Position, b.t.Position = UO(lewy + 15, 43), UO(lewy + 36, 43)
 				end
 			end
@@ -378,7 +378,7 @@ function H:bramkarze(lista)
 end
 function H:strzalka(p, t, skad) -- p: cel, skad: gdzie stoi kotek (świat); nil chowa
 	local o = self.cel
-	if not p then
+	if not p or self.nizej then -- w czasie pokazu kompletu wchodziłaby na kafelki
 		o.Visible = false
 		return
 	end

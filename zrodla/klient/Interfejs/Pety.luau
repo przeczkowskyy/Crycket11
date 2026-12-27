@@ -473,7 +473,7 @@ function P:_opis(podskok)
 	Kafle.wiersze(info, 214, 80, 32, 194, { { nil, Katalog.RZADKOSCI[w.rz] }, { nil, naSekunde(p.dochod), B.ZIELEN }, { nil, if x.kula then "ROYAL ORB" else Wzory.napisPeta(p.id, p.wariant, p.rozmiar):upper() .. (if x.tajny then " CHANCE" else ""), B.ZLOTO } }) -- kupiony zamiast „1 in N” ma, skąd jest
 	-- przycisk mówi, co się stanie, i o ile zmieni się dochód zagrody
 	local ustapi = if not w.z and #self.wZagr >= st.miejsca then self.wZagr[#self.wZagr] else nil
-	local zmiana = Wzory.razy(st, "monety2") * (if w.z then -p.dochod else p.dochod - (if ustapi then ustapi.p.dochod else 0))
+	local zmiana = Wzory.razyMonety(st) * (if w.z then -p.dochod else p.dochod - (if ustapi then ustapi.p.dochod else 0))
 	local a, r = if w.z then "TAKE OUT" elseif ustapi then "SWAP" else "TO PEN", (if zmiana < 0 then "-" else "+") .. skrot(abs(zmiana))
 	local g = self.o:_guzik({ Name = "Guzik", Barwa = if w.z then "Z" else "G" }, SR, 192, nil)
 	local px = if B.szer(a, 4) + 14 + B.szer(r, 3) <= 236 then 4 else 3
