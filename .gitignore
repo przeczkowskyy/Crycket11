@@ -8,6 +8,7 @@ sourcemap.json
 
 # Obsidian: stan okien i kosz
 Sejf/.obsidian/workspace*.json
+/.obsidian/
 Sejf/.trash/
 
 # Claude Code: ustawienia tego komputera
