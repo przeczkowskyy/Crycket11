@@ -11,6 +11,7 @@ import numpy as np
 
 import miks
 import synteza
+from gra_runda8 import MOTYW, ODSTEP, dzwon, dzyn, motyw, mrr, pf, podmuch, roj, wdech, zagiel
 from kiedy import w
 from miks import SR
 
@@ -316,6 +317,18 @@ CZWARTE.update({
     "naj_pociag_mija": (0.66, -11, [w(0.0, "pociag_przelot", 0, od=1.5, do=2.35, slizg=(1.5, 1.1), cieplo=0.6, gora=0.5, wejscie=0.08, wyjscie=0.25, pan=-0.6), w(0.18, "pociag_przelot", 0, od=1.8, do=2.45, slizg=(1.2, 0.8), cieplo=0.6, gora=0.5, wejscie=0.15, wyjscie=0.25, pan=0.6), w(0.0, "syn_kola", -9, od=0.0, do=0.95, tempo=1.7, cieplo=0.5, gora=0.6, wyjscie=0.15)]),  # z lewej na prawą i ton opada
     "naj_pociag_nurek": (0.46, -15, [w(0.002 + 0.085 * i, "syn_fwump", -2, od=0.0, do=0.25, tempo=2.2 - 0.24 * i, cieplo=0.4, wyjscie=0.03) for i in range(5)] + [w(0.45, "syn_ssie", -4, tempo=1.2, koniec=True, wyjscie=0.01)]),  # lokomotywa i cztery wagony
     "naj_pociag_wybuch": (0.9, -9, [w(0.004, "br_uderzenie", 2, do=0.7, tempo=0.95, cieplo=1.0, gora=0.8, wyjscie=0.35), w(0.004, "wrota_trzask", 0, od=0.0, do=0.7, cieplo=0.7, gora=0.5, wejscie=0.002, wyjscie=0.35), w(0.004, "lapa_wybuch", 0, do=0.8, tempo=1.05, cieplo=0.9, gora=0.8, wyjscie=0.45)]),
+    # Butterfly Effect: te same głosy co w strzale, więc malutki motyw z notatnika wraca potem w pojedynku
+    "naj_skrzydla_wylot": (0.80, -21, [w(0.0, "tusz_papier", -8, dol=300, do=0.35, tempo=1.5, wejscie=0.02, wyjscie=0.15, pan=-0.3)] + [pf(t, -7 + 0.8 * i, 1.05 + 0.10 * (-1) ** i, pan=-0.45 + 0.05 * i) for i, t in enumerate((0.03, 0.10, 0.17, 0.245, 0.32, 0.40, 0.48, 0.565, 0.65, 0.73))]),  # coraz bliżej
+    "naj_skrzydla_siada": (0.36, -23, [pf(0.002, -6, 0.8), dzyn(0.006, 0, 2.0, do=0.34, wyjscie=0.2)]),
+    "naj_skrzydla_mach": (0.90, -17, motyw(0.004 + 2 * ODSTEP, 0)),  # rusza 0,14 s przed machnięciem: trzecia nuta pada razem z nim
+    "naj_skrzydla_podmuch": (1.0, -9, [podmuch(0.0, 3, 0.95, pan=-0.3, dol=110, gora=0.5), podmuch(0.02, 1, 0.72, pan=0.3, dol=110, gora=0.5), w(0.03, "syn_furkot", -4, od=0.0, do=1.0, slizg=(1.9, 1.0), gora=0.5, wejscie=0.03, wyjscie=0.3), w(0.03, "br_uderzenie", -6, do=0.7, tempo=0.7, dol=90, stlum=1500, cieplo=1.0, wyjscie=0.4)]),  # i trzepot kartek
+    "naj_skrzydla_olbrzym": (0.80, -9, zagiel(0.003, 4, 0.72, dol=90, gora=0.5) + [w(0.003, "br_uderzenie", 0, do=0.6, tempo=0.8, dol=90, cieplo=1.0, gora=0.8, wyjscie=0.35), roj(0.0, -9, 0.7, (1.0, 0.5), cieplo=0.4, wyjscie=0.4)]),
+    "naj_skrzydla_mruk": (0.62, -12, mrr(0.0, 3, 0.58)),
+    "naj_skrzydla_lyk": (0.28, -17, [w(0.0, "syn_lyk", 0, od=0.0, gora=0.3)]),
+    "naj_skrzydla_zamach": (0.34, -14, [wdech(0.335, 2, 0.34), roj(0.335, -5, 0.33, (0.6, 1.4), koniec=True, wejscie=0.15, wyjscie=0.012)]),
+    "naj_skrzydla_klask": (1.1, -8, zagiel(0.003, 2, 0.80, 0.55, dol=90, gora=0.5) + [w(0.003, "syn_klask", 7, od=0.0, tempo=0.9, dol=80, gora=0.4, wejscie=0.0005, wyjscie=0.3), w(0.003, "br_uderzenie", 0, do=1.0, tempo=0.75, dol=90, cieplo=1.0, gora=0.8, wyjscie=0.5), podmuch(0.02, 0, 0.85, dol=90, gora=0.5)]),
+    "naj_skrzydla_godlo": (1.1, -13, [z for i, m in enumerate(MOTYW) for z in dzwon(0.003 + 0.10 * i, (0, 0, 2)[i], m, pan=(-0.2, 0.2, 0.0)[i])] + [roj(0.0, -7, 0.6, (0.9, 1.3), wyjscie=0.4)] + [pf(0.05 + 0.045 * i, -9 - 0.6 * i, 1.0 + 0.05 * (i % 4), pan=0.6 * np.sin(2.3 * i)) for i in range(12)]),  # motyw wielki jak dom
+    "naj_skrzydla_oko": (0.60, -18, [dzyn(0.004, 0, 1.3348, sala=0.2, do=0.55), dzyn(0.004, -9, 2.6696, do=0.4)]),  # olbrzym puszcza oko, tak samo jak po golu
 })
 # akty trzech sekretnych zwierzaków w kapsule: tylko chwile główne (reszta z dźwięków, które już są); „a_” i nazwa gestu z Otwieranie.luau
 WITRAZ = (1, 1.125, 1.26, 1.5, 1.68, 2, 2.25, 2.52, 3, 3.36, 4)
@@ -333,8 +346,8 @@ CZWARTE.update({
     "a_slizg": (1.5, -14, [w(0.0, "syn_petla", 0, od=0.0, wejscie=0.001, wyjscie=0.003)]),  # disco pod krok tyłem i piruet, urwane na „stoi”
     "a_disco": (1.6, -9, [w(0.0, "syn_powrot", 0, od=0.0, wejscie=0.001)]),
 })
-UDERZENIA = ("naj_smoki_", "naj_szachy_", "naj_rydwan_", "naj_pociag_")
-DO_KONCA = ("mrok", "peka", "wdech", "swit", "wstecz", "zbiera", "a_cofa", "a_slizg")  # narastają albo mają się urwać, więc bez wyciszania na końcu
+UDERZENIA = ("naj_smoki_", "naj_szachy_", "naj_rydwan_", "naj_pociag_", "naj_skrzydla_olbrzym", "naj_skrzydla_klask")
+DO_KONCA = ("mrok", "peka", "wdech", "swit", "wstecz", "zbiera", "a_cofa", "a_slizg", "naj_skrzydla_zamach")  # narastają albo mają się urwać, więc bez wyciszania na końcu
 NAZWY = [*ZDARZENIA, *PETLE, *TRZECIE, *CZWARTE]
 
 

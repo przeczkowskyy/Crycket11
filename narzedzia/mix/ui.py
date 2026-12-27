@@ -572,6 +572,12 @@ ZNAKI_JP = {
 }
 
 
+# ósma runda (27.12.2026): 胡 i 蝶 do BUTTERFLY EFFECT, też Reggae One
+ZNAKI_JP |= {
+    "胡": "000000078006078f3e078ffe078f3e778f1e7fff1c7f8ffc7787fc07079c07071c07371c7bf71c7ff7fc7bf7fc78f71c78f71c78e71c38ee1c3fee3c3eecfc38e83c20080c000000",
+    "蝶": "0000000e01dc0e1ddc0e3ddc0ffffe7ffffc7ffddc7fddfc7fdcfc7fdc9c7fdf807fdffc7f9f807f81e07fffe03ffffc0e3fe00e89f00edffc7fdfde7cf9cc70b1c84001c0000000",
+}
+ZNAKI_7 = "胡蝶"
 ZNAKI_5 = "深海魔手旋風螺影猫乱舞画素崩壊超列車鋼鉄巨月落咆哮太陽戦鯨静寂白蓮天地創造"
 ZNAKI_6 = "道化札鏡界迷宮王正午決闘百鬼夜行双昇夢幻無限最終之章"
 
@@ -660,6 +666,10 @@ SKILLE = {"SkillDzwiek": 1, "SkillKlebek": 5, "SkillCzas": 2, "SkillZycia": 3, "
 SKILLE |= {"Skill" + n: (A20, nr) for n, nr in {"Wir": 1, "Kraken": 2, "Cien": 3, "Pixel": 4, "Pociag": 5, "Mech": 6, "Ksiezyc": 7, "Rydwan": 8, "Otchlan": 9, "Lotos": 10, "Geneza": 11,
                                                 "Sekret": 18}.items()}  # Sekret: złoty „?”, dopóki gracz nie ma sekretnego strzału
 SKILLE |= {"Skill" + n: (A28, nr) for n, nr in {"Karty": 1, "Lustro": 2, "Szachy": 3, "Poludnie": 4, "Duchy": 8, "Smoki": 5, "Sen": 6, "Final": 7}.items()}
+# Ikona zbudowana z klocków w Blenderze (swiat/ikona_skrzydla/ikona.py), bez generatora obrazów: na arkuszu są osobno obraz na okrągły przycisk (54 × 42), mini ikona (13 × 13) i kafel, każda w swojej siatce
+A33 = "mix33_skille"
+Z_BLENDERA = {"SkillSkrzydla": ((A33, 1), (A33, 2))}
+SKILLE |= {"SkillSkrzydla": (A33, 3)}
 SEKRETNE = ("SkillOtchlan", "SkillLotos", "SkillGeneza", "SkillSen", "SkillFinal", "SkillSekret")
 KAFLE_OBRON = {"ObronaLawina": (A20, 12), "ObronaRonin": (A20, 13), "ObronaWrota": (A20, 14), "KrainaLodowiec": (A20, 15), "KrainaMiasto": (A20, 16), "KrainaOlimp": (A20, 17),
                "ObronaDynia": (A28, 9), "ObronaDzwon": (A28, 10), "KrainaWidmo": (A28, 11), "KrainaSmocza": (A28, 12)}
@@ -1107,7 +1117,7 @@ def maly_skill(n):  # znak 13 × 13 w ramce barwy kafla
     a = czesc("mix3_skille", SKILLE[n])
     h, w = a.shape[:2]
     rama = np.median(a[int(h * .083):int(h * .095), int(w * .3):int(w * .7), :3].reshape(-1, 3), 0)
-    tlo, k, ks = MALE[n]
+    tlo, k, ks = MALE.get(n, (N, {}, [""]))
     p = dict(W=np.minimum(255, rama * 1.25), J=np.minimum(255, rama * 1.12), M=rama, C=rama * 0.8, D=rama * 0.6)
     c = Plotno(17, 17)
     c.pole(1, 0, 15, 17, p["M"])
@@ -1116,7 +1126,7 @@ def maly_skill(n):  # znak 13 × 13 w ramce barwy kafla
     c.pole(0, 1, 1, 15, p["J"])
     c.pole(-1, 1, 1, 15, p["C"])
     c.pole(1, -1, 15, 1, p["D"])
-    c.a[2:-2, 2:-2] = rys(ks, k, tlo)
+    c.a[2:-2, 2:-2] = pixele(czesc("", Z_BLENDERA[n][1]), 30, 24) if n in Z_BLENDERA else rys(ks, k, tlo)
     if n in SEKRETNE:  # czarna ramka ze złotymi rogami, jak na arkuszu
         for x, y, b in ((1, 0, "W"), (0, 1, "W"), (13, 0, "J"), (16, 1, "J"), (1, 16, "M"), (0, 13, "M"), (13, 16, "C"), (16, 13, "C")):
             c.pole(x, y, 3 if y in (0, 16) else 1, 1 if y in (0, 16) else 3, ZLOTA[b])
@@ -1131,7 +1141,7 @@ OKRAGLE = {"SkillZwykly": (1, .64, .46, .74), "SkillDzwiek": (1, .50, .50, .90),
            "SkillKraken": (2, .50, .50, .94), "SkillWir": (3, .50, .50, .94), "SkillCien": (3, .50, .49, .94), "SkillPixel": (3, .49, .50, .94), "SkillPociag": (3, .52, .50, .92), "SkillMech": (3, .50, .50, .92),
            "SkillKsiezyc": (3, .50, .50, .94), "SkillRydwan": (3, .53, .50, .94), "SkillOtchlan": (3, .50, .49, .94), "SkillLotos": (3, .50, .52, .92), "SkillGeneza": (3, .50, .50, .94),
            "SkillKarty": (2, .50, .50, .94), "SkillLustro": (3, .54, .50, .94), "SkillSzachy": (3, .50, .50, .94), "SkillPoludnie": (3, .50, .60, .94), "SkillDuchy": (3, .50, .50, .92),
-           "SkillSmoki": (3, .50, .50, .94), "SkillSen": (3, .47, .49, .92), "SkillFinal": (3, .52, .50, .92)}  # lew: Slot4 ma ten sam otwór co Slot3
+           "SkillSmoki": (3, .50, .50, .94), "SkillSen": (3, .47, .49, .92), "SkillFinal": (3, .52, .50, .92), "SkillSkrzydla": (3, .50, .50, 1)}  # lew: Slot4 ma ten sam otwór co Slot3
 
 
 def otwor(w):  # wnętrze obręczy (bez gwiazdek) w połówkach jej pikseli: pole 54 × 42, środek w poziomie ten sam, w pionie 4 jednostki niżej
@@ -1149,6 +1159,11 @@ def okragly(n, obrecz):
     _, x, y, s = OKRAGLE[n]
     dziura = otwor(obrecz)
     dy, dx = dziura.shape
+    if n in Z_BLENDERA:  # narysowana od razu w siatce otworu
+        q = pixele(czesc("", Z_BLENDERA[n][0]), 20, 28)
+        q[~dziura] = 0
+        q[dziura & ~nd.binary_erosion(dziura)] = (*N, 255)
+        return q
     b = a[int(h * .125):int(h * .875), int(w * .125):int(w * .875), :3]
     tlo = np.median(np.concatenate([b[:, 4], b[:, -4]]), 0) if n != "SkillZwykly" else (38, 146, 255)
     tlo = {"SkillMech": (30, 8, 30), "SkillKsiezyc": (36, 8, 52), "SkillPociag": (40, 4, 24), "SkillSmoki": (24, 5, 36), "SkillFinal": (12, 8, 20)}.get(n, tlo)  # obraz dochodzi tam do ramki, więc jego brzeg nie jest tłem
@@ -1663,10 +1678,10 @@ def ikony(obrecze):
         o["bramka%02d_m" % (i + 1)] = popraw("bramka%02d_m" % (i + 1), bramka(nr, 20))  # do małego slotu
     for n, nr in SKILLE.items():
         if n != "SkillZwykly":  # zwykły strzał ma piłkę, z arkusza jest tylko obraz na przycisk (_o)
-            o[n] = nalep(n, popraw(n, do(czesc("mix3_skille", nr), 32, 20)))
+            o[n] = nalep(n, popraw(n, do(czesc("mix3_skille", nr), 32, 30 if n in Z_BLENDERA else 20)))
     for n, nr in KAFLE_OBRON.items():
         o[n] = popraw(n, do(czesc("", nr), 32, 20))
-    for n in MALE:
+    for n in [*MALE, *Z_BLENDERA]:
         o[n + "_m"] = maly_skill(n)
     for n in OKRAGLE:
         o[n + "_o"] = okragly(n, obrecze[OKRAGLE[n][0] - 1])
@@ -1813,11 +1828,13 @@ ZAGRODA = {"okno_240x115", "okno_240x150", "plyta_80x80", "plyta_80x115", "plyta
 
 
 def drobny(n):  # znaki nazw i szare zwierzaki piątej i szóstej rundy: piksel rysunku to tylko 2 × 2 w pliku. Mają same szarości, więc kompresja ich nie psuje, a zajmują ćwierć miejsca
-    return runda(n) in (3, 4) and (n[:2] == "zn" or n[-2:] == "_g")
+    return runda(n) in (3, 4, 6) and (n[:2] == "zn" or n[-2:] == "_g")
 
 
 def runda(n):
-    """5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    """6: Butterfly Effect (ikona z Blendera i dwa znaki); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    if n.split("_")[0] in Z_BLENDERA or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_7:
+        return 6
     if n in ZAGRODA or n in RYSOWANE or re.match(r"(kafel|tabl|Slot)(%s)(_|$)" % "|".join(SIODMA), n):
         return 5
     rzecz = re.sub(r"_[mog]$", "", n)
@@ -1944,13 +1961,15 @@ def banery():
         im = np.delete(a[y0:y1, x0:x1], np.s_[90:90 + ile], 1)
         Image.fromarray(im).resize((1024, 240), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMix%s.png" % nazwa))
 
+    Image.fromarray(arkusz("mix34_baner")[..., :3]).resize((1024, 289), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMixSkrzydla.png"))  # cały z kodu i Blendera: swiat/baner_motyl/baner.py
+
 
 def zapisz():
     cz = czesci()
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
     miejsca, ile = {}, 0
-    for r in (0, 1, 2, 3, 4, 5):
+    for r in (0, 1, 2, 3, 4, 5, 6):
         q = {n: w for n, w in razem_.items() if runda(n) == r}
         m, i = uloz_ciasno(q, ile + 1) if r == 5 else uloz(q, ile + 1, 99 if r == 4 else 6)  # w szóstej rundzie zapełniają się też końce wysokich półek, bo inaczej ostatnia strona byłaby dwa razy większa
         miejsca, ile = {**miejsca, **m}, ile + i
@@ -1993,7 +2012,7 @@ def zapisz():
     lin = ["-- Obrazy interfejsu (rejestr: assets/manifest.json). Co gdzie leży w UIMix: Atlas.luau; oba pliki pisze narzedzia/mix/ui.py.", "return {"]
     for n in ["UIMix%d" % (i + 1) for i in range(ile)]:
         lin.append('\t%s = "%s",' % (n, adres("C11" + n)))
-    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew"), *((n.lower(), n) for n in ("Kraken", "Wir", "Cien", "Pixel", "Pociag", "Mech", "Ksiezyc", "Rydwan", "Otchlan", "Lotos", "Geneza", "Karty", "Lustro", "Szachy", "Poludnie", "Duchy", "Smoki", "Sen", "Final"))):
+    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew"), *((n.lower(), n) for n in ("Kraken", "Wir", "Cien", "Pixel", "Pociag", "Mech", "Ksiezyc", "Rydwan", "Otchlan", "Lotos", "Geneza", "Karty", "Lustro", "Szachy", "Poludnie", "Duchy", "Smoki", "Sen", "Final", "Skrzydla"))):
         lin.append('\tbaner_%s = "%s", -- baner skilla w notatniku' % (b, adres("C11BanerMix" + n)))
     lin.append("}\n")
     open(p, "w", encoding="utf-8", newline="\n").write("\n".join(lin))

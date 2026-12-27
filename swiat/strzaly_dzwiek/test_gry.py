@@ -6,6 +6,7 @@
 1. Prawdziwe Czas.luau, Tempo.luau i plan z Dzwiek.luau liczy luau.exe, dla każdej pary strzał + obrona i obu wyników.
 2. Dla każdego źródła (cztery nagrania; bez czwartego; dwa pierwsze; samo pierwsze; poprzednie nagranie KOTKI; dźwięki wbudowane) wycinam z pliku OGG to, co zagra klient, i sprawdzam, czy każda chwila sceny
    ma swój dźwięk, czy okrzyki są całe, czy nie ma dziur i ile torów gra naraz. Kończy się kodem 1, gdy coś nie pasuje (np. po zmianie Tempo.luau bez nowego nagrania).
+3. Oba tory muszą być w każdej chwili tam, gdzie scena, także gdy strzał ma dłuższy finał (FINAL) albo zwalnia siłowanie (WOLNO), a tor bramkarza przeskakuje. Taki przeskok ma wypaść w ciszy strzału.
 Pary, które w danym źródle mają ten sam plan (np. dwa strzały bez własnego toru), liczę raz. Chwile, w których najrzadsze strzały celowo milkną, podaje sam plan (CISZE w Dzwiek.luau).
 Skill, którego nagrania w danym źródle nie ma, gra kawałek podobnego toru (ZAMIAST w Dzwiek.luau). Skill, który ma scenę, ale nie ma jeszcze toru, jest tylko wypisany.
 """
@@ -73,8 +74,8 @@ for _, a in ATAKI do for _, o in OBRONY do for _, gol in { false, true } do for 
 	local ile = ({ tory = 4, trzy = 3, dwa = 2, pierwsze = 1 })[zr]
 	local k, s, ci = D.plan(a[1], o[1], gol, T, if ile then "tory" else zr, (ile or 0) >= 2, (ile or 0) >= 3, ile == 4)
 	local g = T.gra
-	print(string.format('{"atak":"%s","obrona":"%s","gol":%s,"zrodlo":"%s","szybko":%s,"KL":%.4f,"U1":%.4f,"KON":%.4f,"ZD":%.4f,"PEK":%.4f,"WYNIK":%.4f,"NAPIS":%.4f,"KONIEC":%.4f,"DOGRYWKA":%.4f,"cisza":%s,"k":%s,"s":%s}', a[1], o[1], tostring(gol), zr,
-		tostring(T.SZYBKO), g(C.KL), T.LOT[1], T.LOT[2], g(C.ZD), g(C.PEK), T.BRAMKA, T.NAPIS, T.KONIEC, g(12.85), liczba(ci or {}), spis(k, { "od", "do_", "z", "nazwa", "sila", "wej", "wyj", "plik", "sily" }), spis(s, { "g", "co", "sila" })))
+	print(string.format('{"atak":"%s","obrona":"%s","gol":%s,"zrodlo":"%s","szybko":%s,"KL":%.4f,"U1":%.4f,"KON":%.4f,"ZD":%.4f,"PEK":%.4f,"WYNIK":%.4f,"NAPIS":%.4f,"KONIEC":%.4f,"DOGRYWKA":%.4f,"PRZESKOK":%.4f,"cisza":%s,"k":%s,"s":%s}', a[1], o[1], tostring(gol), zr,
+		tostring(T.SZYBKO), g(C.KL), T.LOT[1], T.LOT[2], g(C.ZD), g(C.PEK), T.BRAMKA, T.NAPIS, T.KONIEC, g(12.85), g(10.92), liczba(ci or {}), spis(k, { "od", "do_", "z", "nazwa", "sila", "wej", "wyj", "plik", "sily" }), spis(s, { "g", "co", "sila" })))
 end end end end
 """
 
@@ -89,8 +90,8 @@ def plany(dzwiek):
     kl = kl[:kl.index("\nend\n") + 5]
 
     def styl(rodzaj, lista, plik):
-        return "{ %s }" % ", ".join('{ "%s", %s }' % (i, str("PROSTY = true" in czyt("pojedynek", rodzaj, i, plik)).lower()) for i in lista)
-    kod = (SZTUCZNE + kl + "\nlocal KLOCKI = { klucze = klucze }\nlocal function CZAS(gol, pa, po)\nlocal script = { Parent = { Name = if gol then 'Gol' else 'Obrona', StylAtaku = { PROSTY = pa }, StylObrony = { PROSTY = po } } }\n"
+        return "{ %s }" % ", ".join('{ "%s", %s }' % (i, gra.styl_luau(ZR / "pojedynek" / rodzaj / i / plik)) for i in lista)
+    kod = (SZTUCZNE + kl + "\nlocal KLOCKI = { klucze = klucze }\nlocal function CZAS(gol, pa, po)\nlocal script = { Parent = { Name = if gol then 'Gol' else 'Obrona', StylAtaku = pa, StylObrony = po } }\n"
            "local function require(x) return x end\n" + czyt("pojedynek", "Wspolne", "Czas.luau") + "\nend\nlocal function TEMPO(C)\nlocal script = { Parent = { Klocki = KLOCKI, Czas = C } }\nlocal function require(x) return x end\n"
            + czyt("pojedynek", "Wspolne", "Tempo.luau") + "\nend\nlocal D = (function()\n" + pathlib.Path(dzwiek).read_text(encoding="utf-8") + "\nend)()\n"
            + f"local ATAKI = {styl('Ataki', ATAKI, 'StylAtaku.luau')}\nlocal OBRONY = {styl('Obrony', OBRONY, 'StylObrony.luau')}\n" + GLOWNA)
@@ -131,9 +132,20 @@ def main():
         for a, (od, dl) in spisy[n]["tory"].items():
             if (od + dl) * SR > len(pliki[n]):
                 bledy.append(f"tor {a} wychodzi poza plik {gra.PLIKI[n][0].name}")
-    m = re.search(r"local DOGRYWKA, DOGRYWKA_NAGR = ([\d.]+), ([\d.]+)", dzwiek.read_text(encoding="utf-8"))
-    if abs(gra.g(float(m.group(1))) - float(m.group(2))) > 0.01:
-        bledy.append(f"DOGRYWKA_NAGR w {dzwiek.name} ma być {gra.g(float(m.group(1))):.3f}")
+    for n, s in spisy.items():
+        for k, w in gra.CHWILE.items():
+            if abs(s["chwile_gry"][k] - w) > 0.02:
+                bledy.append(f"{gra.PLIKI[n][0].name} ma {k} w {s['chwile_gry'][k]:.2f} s, a Tempo.luau w {w:.2f} s: puść gra.py i wgraj nowy plik")
+    stale = {}
+    for n in ("DOGRYWKA", "PRZESKOK"):
+        m = re.search(rf"local {n}, {n}_NAGR = ([\d.]+), ([\d.]+)", dzwiek.read_text(encoding="utf-8"))
+        stale[n] = gra.g(float(m.group(1)))
+        if abs(stale[n] - float(m.group(2))) > 0.01:
+            bledy.append(f"{n}_NAGR w {dzwiek.name} ma być {stale[n]:.3f}")
+
+    def kawalki(p, n):  # kawałki toru skilla n: (od, do, sekunda toru na początku kawałka, nagranie, głośność w chwili gry)
+        nazwa = f"{n}_{'Gol' if p['gol'] else 'Obrona'}"
+        return [(k["od"], k["do_"], k["z"] - spisy[k["plik"]]["tory"][nazwa][0], k["plik"], lambda g, s=k["sily"] or []: ([1] + [ile for od, ile in s if g >= od])[-1]) for k in p["k"] if k["nazwa"] == nazwa]
     znane = {n.rsplit("_", 1)[0] for s in spisy.values() for n in s["tory"]} | {"zwykly"}
     bez_toru = [n for n in ATAKI + OBRONY if n not in znane]
     wszystkie = [p for p in plany(dzwiek) if (not TYLKO or {p["atak"], p["obrona"]} & set(TYLKO)) and (p["zrodlo"] not in ("trzy", "dwa", "pierwsze") or {p["atak"], p["obrona"]} & PRZECIW and max([gra.plik(n + "_Gol") for n in (p["atak"], p["obrona"]) if n in znane and n != "zwykly"], default=0) > ZRODLA[p["zrodlo"]])]
@@ -155,10 +167,23 @@ def main():
             naraz_max[plik] = max(naraz_max[plik], naraz)
             if naraz * (2 if plik else 1) > ODTWARZACZE[plik or 1]:
                 zle(f"{naraz} naraz, a odtwarzaczy {ODTWARZACZE[plik or 1]}")
-        for spis in [spisy[n]["chwile_gry"] for n in spisy] if not p["szybko"] and tory else []:
-            for k, w in {"KL": p["KL"], "U1": p["U1"], "KON": p["KON"], "ZD": p["ZD"], "PEK": p["PEK"], "U2" if p["gol"] else "LAP": p["WYNIK"], "NAPIS_GOL" if p["gol"] else "NAPIS_OBRONA": p["NAPIS"]}.items():
-                if abs(spis[k] - w) > 0.02:
-                    zle(f"nagranie ma {k} w {spis[k]:.2f} s, a scena w {w:.2f} s: puść gra.py i wgraj nowy plik")
+        for n in [n for n in (p["atak"], p["obrona"]) if n != "zwykly"] if not p["szybko"] and tory else []:
+            czesci = kawalki(p, n)
+            chwile = {"KL": p["KL"], "U1": p["U1"], "KON": p["KON"], "ZD": p["ZD"], "PEK": p["PEK"], "U2" if p["gol"] else "LAP": p["WYNIK"], "NAPIS_GOL" if p["gol"] else "NAPIS_OBRONA": p["NAPIS"]}
+            if n == p["obrona"] and p["gol"]:
+                chwile["DOGRYWKA"] = p["DOGRYWKA"]  # jego końcówka czeka na dłuższy finał strzału
+            for k, w in chwile.items():
+                tu = [(z + w - od, plik) for od, do, z, plik, _ in czesci if od <= w < do]
+                if not tu:
+                    if n == p["obrona"] or w < czesci[-1][1]:  # najstarsze strzały po obronie kończą się wcześniej
+                        zle(f"tor {n} milczy w chwili {k}, {w:.2f} s")
+                    continue
+                sek, plik = tu[-1]
+                ma_byc = stale[k] if k in stale else spisy[plik].get("chwile_wolno", {}).get(n, spisy[plik]["chwile_gry"])[k]  # strzał z WOLNO jest nagrany swoim zegarem
+                if abs(sek - ma_byc) > 0.02:
+                    zle(f"scena ma {k} w {w:.2f} s, a tor {n} jest wtedy w {sek:.2f} s zamiast {ma_byc:.2f} s: puść gra.py i wgraj nowy plik")
+            if n == p["obrona"] and p["PRZESKOK"] > stale["PRZESKOK"] + 0.03 and p["atak"] != "zwykly" and max([czesci[0][4](czesci[0][1])] + [x[4](x[0]) for x in czesci[1:2]]) > 0.1:
+                zle(f"tor {n} przeskakuje poza ciszą strzału: {p['atak']} zwalnia (WOLNO), więc potrzebuje w tym miejscu wpisu w CISZE")
         # to, co usłyszy gracz: tory z pliku + chwile stuków
         x = np.zeros((int((p["KONIEC"] + 1) * SR), 2))
         for k in p["k"]:
@@ -190,10 +215,10 @@ def main():
             chce = (p["atak"] != "zwykly") + (p["obrona"] != "zwykla")
             if len(slowa) != chce:
                 zle(f"okrzyków {len(slowa)}, powinno być {chce}")
-        if ma[p["obrona"]] and p["gol"] and p["DOGRYWKA"] > gra.g(12.85) + 0.03 and not p["szybko"] and not any(abs(k["od"] + 0.10 - p["DOGRYWKA"]) < 0.01 and k["nazwa"] == p["obrona"] + "_Gol" for k in p["k"]):
-            zle("końcówka toru bramkarza nie czeka na dłuższy finał strzału")
         y = miks.filtr(x.mean(1), "highpass", 200)
         wynik = {**gra_nowe.WYNIK, **gra_runda5.WYNIK, **gra_runda7.WYNIK}.get(p["obrona"]) if ma[p["obrona"]] and not p["gol"] and not p["szybko"] else None  # ta obrona rozstrzyga wcześniej niż złapaniem piłki
+        if wynik:  # to sekunda jego toru, a tor może przeskoczyć
+            wynik = [od + wynik - z for od, do, z, _, _ in kawalki(p, p["obrona"]) if z <= wynik < z + do - od][-1]
         if p["gol"] and ma[p["atak"]] and p["atak"] in WYNIK_GOLA:
             wynik = p["NAPIS"] = WYNIK_GOLA[p["atak"]]  # jedno wielkie uderzenie razem z napisem
         chwile = {"kopnięcie": p["U1"], "uderzenie": p["KON"], "wynik": wynik or p["WYNIK"], "napis": p["NAPIS"]}

@@ -18,7 +18,7 @@
 --   chwile       { { "AKT" | "WYBUCH" | "GODLO" | "BANER" | "PELNA", sekundy po niej, nazwa, i }, … }: dźwięki (Dzwiek.notatnik)
 -- Wszystko ma być funkcją czasu (bez pamięci między klatkami), bo po dotknięciu ekranu czas biegnie szybciej, a podgląd rysuje dowolną chwilę. Po zamknięciu (zam > 0) rzeczy maleją w ok. 0,3 s.
 local T: { [string]: any } = {}
-for id, nazwa in { smok = "NajSmok", lod = "NajLod", feniks = "NajFeniks", lew = "NajLew", cien = "NajCien", pociag = "NajPociag", rydwan = "NajRydwan", szachy = "NajSzachy", smoki = "NajSmoki" } do
+for id, nazwa in { smok = "NajSmok", lod = "NajLod", feniks = "NajFeniks", lew = "NajLew", cien = "NajCien", pociag = "NajPociag", rydwan = "NajRydwan", szachy = "NajSzachy", smoki = "NajSmoki", skrzydla = "NajSkrzydla" } do
 	T[id] = (require :: any)(script:WaitForChild(nazwa)) or nil
 end
 return T

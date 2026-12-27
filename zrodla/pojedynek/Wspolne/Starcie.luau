@@ -34,6 +34,8 @@ local STYL = { [-1] = require(script.Parent.StylAtaku), [1] = require(script.Par
 -- Przegrany schodzi do zera, a zwycięzcy zostaje to, o ile był silniejszy. Kolumny: czas od BOJ, ile zostało przegranemu (1 → 0), ile drogi zrobił zwycięzca (0 → 1).
 local PRZEGRYWA = { { 0, 1 }, { 0.35, 0.988 }, { 0.85, 0.949 }, { 1.30, 0.92 }, { 1.72, 0.638 }, { 2.08, 0.447 }, { 2.26, 0.418 }, { 2.46, 0.199 }, { 2.62, 0 } }
 local WYGRYWA = { { 0, 0 }, { 0.35, 0.138 }, { 0.85, 0.590 }, { 1.30, 0.705 }, { 1.72, 0.752 }, { 2.08, 0.784 }, { 2.38, 0.915 }, { 2.71, 0.973 }, { 3.0, 1 } }
+local MOJE = STYL[-1].SILY and not Czas.SZYBKO and STYL[-1].SILY[if GOL then "Gol" else "Obrona"] or nil -- (opcjonalnie) strzał, w którym szala przechyla się inaczej: własne kolumny, chwile zrywów i wychylenie plansz (StylAtaku.SILY)
+if MOJE then PRZEGRYWA, WYGRYWA = MOJE.przegrywa, MOJE.wygrywa end
 local TS = 3.0 / (PEK - BOJ) -- zwykły strzał kontra zwykły bramkarz: te same krzywe w ułamku sekundy
 local KON = PEK - 0.30 / TS -- od tej chwili przegrany ma zero
 local START, KONIEC, SZERTXT = { [-1] = 0, [1] = 0 }, { [-1] = 0, [1] = 0 }, nil
@@ -44,7 +46,7 @@ function W.sily(a, o) -- bez liczb: moc ze stylu (podgląd)
 	SZERTXT = nil
 end
 W.sily()
-W.ZRYWY = { BOJ + 0.55 / TS, BOJ + 1.52 / TS, BOJ + 2.45 / TS } -- chwile, w których ktoś pcha najmocniej
+W.ZRYWY = if MOJE then MOJE.zrywy else { BOJ + 0.55 / TS, BOJ + 1.52 / TS, BOJ + 2.45 / TS } -- chwile, w których ktoś pcha najmocniej
 local function sila(s, t)
 	local e = (t - BOJ) * TS
 	if s == PRZ then return max(0, START[s] * klucze(PRZEGRYWA, e, 2)) end
@@ -62,7 +64,7 @@ end
 local WEJ = { [-1] = { 0.62, 2.70 }, [1] = { 3.20, 4.80 } } -- zapowiedź: wjazd i zjazd
 local WALKA_OD = { [-1] = 5.20, [1] = 5.34 } -- wjazd na starcie
 if Czas.SZYBKO then WEJ, WALKA_OD = { [-1] = { 99, 99 }, [1] = { 99, 99 } }, { [-1] = 0.08, [1] = 0.55 } end -- bez zapowiedzi: od razu plansze z liczbami
-local SZW, PRZERWA, ZASIEG = 0.70, 0.40, 0.17 -- szerokość zapowiedzi, pół przerwy w starciu i jej największe przesunięcie (w połowach szerokości kadru)
+local SZW, PRZERWA, ZASIEG = 0.70, 0.40, 0.17 * (MOJE and MOJE.zasieg or 1) -- szerokość zapowiedzi, pół przerwy w starciu i jej największe przesunięcie (w połowach szerokości kadru)
 -- krawędź na środku wysokości, czas od wjazdu i faza (1 zapowiedź, 2 starcie); nil, gdy planszy nie ma
 local function krawedz(s, t, asp)
 	local z = WEJ[s]

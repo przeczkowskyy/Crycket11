@@ -16,7 +16,7 @@ Z = os.path.dirname(P.P)
 REPO = os.path.dirname(Z)
 GRAF = os.path.join(REPO, "assets", "processed", "Crycket11")
 BANERY = {"baner_dzwiek": "BanerMixDzwiek", "baner_klebek": "BanerMixKlebek", "baner_czas": "BanerMixCzas", "baner_zycia": "BanerMixZycia", "baner_smok": "BanerMixSmok",
-          "baner_lod": "BanerMixLod", "baner_grom": "BanerMixGrom", "baner_pryzmat": "BanerMixPryzmat", "baner_feniks": "BanerMixFeniks", "baner_lew": "BanerMixLew",
+          "baner_lod": "BanerMixLod", "baner_grom": "BanerMixGrom", "baner_pryzmat": "BanerMixPryzmat", "baner_feniks": "BanerMixFeniks", "baner_lew": "BanerMixLew", "baner_skrzydla": "BanerMixSkrzydla",
           "baner_kraken": "BanerMixKraken", "baner_wir": "BanerMixWir", "baner_cien": "BanerMixCien", "baner_pixel": "BanerMixPixel", "baner_pociag": "BanerMixPociag", "baner_mech": "BanerMixMech",
           "baner_ksiezyc": "BanerMixKsiezyc", "baner_rydwan": "BanerMixRydwan", "baner_otchlan": "BanerMixOtchlan", "baner_lotos": "BanerMixLotos", "baner_geneza": "BanerMixGeneza",
           "baner_karty": "BanerMixKarty", "baner_lustro": "BanerMixLustro", "baner_szachy": "BanerMixSzachy", "baner_poludnie": "BanerMixPoludnie", "baner_duchy": "BanerMixDuchy", "baner_smoki": "BanerMixSmoki", "baner_sen": "BanerMixSen", "baner_final": "BanerMixFinal"}
@@ -406,7 +406,7 @@ def rob(folder, notes, stroj, skill, czasy, **op):
 
 
 # wiersze plansz i testu: (notatnik, skill, klasa). Pierwsze sześć: po jednym na klasę. Klasę liczy Wzory.klasaSkilla; test sprawdza, czy scena ma taką samą. Klasę 7 ma tylko smoki (OMEGA)
-KLASY = [("notes1", "dzwiek", 1), ("notes1", "klebek", 2), ("notes2", "czas", 3), ("notes4", "grom", 4), ("notes1", "smok", 5), ("notes5", "lew", 6), ("notes4", "feniks", 6),
+KLASY = [("notes1", "dzwiek", 1), ("notes1", "klebek", 2), ("notes2", "czas", 3), ("notes4", "grom", 4), ("notes1", "smok", 5), ("notes5", "skrzydla", 6), ("notes4", "feniks", 6),
          ("notes7", "otchlan", 8), ("notes8", "lotos", 8), ("notes9", "geneza", 8), ("notes7", "kraken", 4), ("notes8", "pixel", 5), ("notes9", "ksiezyc", 5),
          ("notes10", "karty", 4), ("notes10", "lustro", 5), ("notes10", "szachy", 6), ("notes10", "sen", 8), ("notes11", "poludnie", 4), ("notes11", "duchy", 5), ("notes11", "smoki", 7), ("notes11", "final", 8),
          ("notes2", "smok", 5), ("notes3", "lod", 5), ("notes6", "lew", 5), ("notes7", "cien", 6), ("notes8", "pociag", 6), ("notes9", "rydwan", 6)]  # nowe wiersze tylko na końcu: numery są w poleceniach

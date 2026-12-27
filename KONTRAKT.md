@@ -22,6 +22,7 @@ Każdy strzał ma działać z każdą obroną i z obydwoma wynikami. `Skladanka.
 - Skill nie ma własnego świata: gra na boisku. Nastrój boiska na czas skilla (`noc` albo `papier`) wybiera pole `nastroj` w `Skille.luau`.
 - Opcjonalnie `Strzal.NITKI = true`: Cardboard Titan zostawia wtedy resztki włóczki.
 - Opcjonalnie (na razie tylko `otchlan`): `Strzal.miejsce(G, kier)` woła się raz, gdy strzał dostaje miejsce na boisku; `Strzal.ujecie(t, kamera, piłka, pół)` może poprawić kamerę na swoją chwilę; `StylAtaku.FINAL` to liczba sekund sceny, o które po golu dłużej trwa naturalne tempo, zanim gra przejdzie do kapsuły (dzień wraca wtedy na `Tempo.DZIEN`).
+- Opcjonalnie (na razie tylko `skrzydla`): `StylAtaku.WOLNO` to własne tempo kawałka siłowania (klucze jak w `Tempo.luau`, najwcześniej od 7,50 s sceny), a `StylAtaku.SILY` to własny przebieg liczb na planszach, osobno dla gola i obrony. Strzał z `WOLNO` potrzebuje też wpisu w `CISZE` w `Dzwiek.luau`, bo w tym miejscu przeskakuje tor bramkarza; pilnuje tego `swiat/strzaly_dzwiek/test_gry.py`.
 
 ## Folder obrony
 - `Obrona.luau` — te same metody co strzał; funkcje modułu `pilka(t, bramkarz)` (od `SM` do `WRACA`, tylko obrona), `lapy(t)`, `nadgarstki(t)`, `tulow(t)`, tabela `BRYLA` (wymiary bryły, wokół której strzał może coś owinąć), `WSTRZASY`.

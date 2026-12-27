@@ -22,6 +22,7 @@ ZR = TU.parents[1] / "zrodla"
 DRUGIE, TRZECIE, CZWARTE = "rbxassetid://drugie", "rbxassetid://trzecie", "rbxassetid://czwarte"  # udawane numery nowszych nagrań
 ATAKI, OBRONY = (sorted(p.parent.name for p in (ZR / "pojedynek" / r).glob("*/" + s)) for r, s in (("Ataki", "StylAtaku.luau"), ("Obrony", "StylObrony.luau")))
 sys.path[:0] = [str(TU), str(TU.parents[1] / "narzedzia")]
+import gra  # noqa: E402
 from gdzie_luau import luau  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -315,10 +316,10 @@ def main():
     kl = kl[:kl.index("\nend\n") + 5]
 
     def styl(rodzaj, lista, plik):
-        return "{ %s }" % ", ".join('{ "%s", %s }' % (i, str("PROSTY = true" in czyt("pojedynek", rodzaj, i, plik)).lower()) for i in lista)
+        return "{ %s }" % ", ".join('{ "%s", %s }' % (i, gra.styl_luau(ZR / "pojedynek" / rodzaj / i / plik)) for i in lista)
     zle = 0
     for ile in [int(x) for x in sys.argv[1:] if x.isdigit()] or (4, 3, 2, 1):
-        kod = (SWIAT + kl + "\nlocal KLOCKI = { klucze = klucze }\nlocal function CZAS(gol, pa, po)\nlocal script = { Parent = { Name = if gol then 'Gol' else 'Obrona', StylAtaku = { PROSTY = pa }, StylObrony = { PROSTY = po } } }\n"
+        kod = (SWIAT + kl + "\nlocal KLOCKI = { klucze = klucze }\nlocal function CZAS(gol, pa, po)\nlocal script = { Parent = { Name = if gol then 'Gol' else 'Obrona', StylAtaku = pa, StylObrony = po } }\n"
                "local function require(x) return x end\n" + czyt("pojedynek", "Wspolne", "Czas.luau") + "\nend\nlocal function TEMPO(C)\nlocal script = { Parent = { Klocki = KLOCKI, Czas = C } }\nlocal function require(x) return x end\n"
                + czyt("pojedynek", "Wspolne", "Tempo.luau") + "\nend\nlocal D = (function()\n" + modul(dzwiek, ile) + "\nend)()\nlocal NAGR, NAGR2, NAGR3, NAGR4, MA2, MA3, MA4 = GRACZE[1].Asset, '%s', '%s', '%s', %s, %s, %s\n" % (DRUGIE, TRZECIE, CZWARTE, str(ile >= 2).lower(), str(ile >= 3).lower(), str(ile >= 4).lower())
                + "local ATAKI = %s\nlocal OBRONY = %s\n" % (styl("Ataki", ATAKI, "StylAtaku.luau"), styl("Obrony", OBRONY, "StylObrony.luau"))

@@ -50,12 +50,17 @@ def main():
     if len(kl_) != len(t):
         sys.exit("brak klatek: jest %d, ma być %d" % (len(kl_), len(t)))
     sz, wy = op["--film"].split("x")
-    lista = os.path.join(fol, "lista.txt")
-    open(lista, "w", encoding="utf-8").write("".join("file '%s'\nduration %.6f\n" % (x.replace("\\", "/"), 1 / kl) for x in kl_))
     f = ",fade=t=out:st=%.2f:d=0.2" % (len(kl_) / kl - 0.2) if kon == "Gol" else ""
-    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista, "-vf", "scale=%s:%s:flags=lanczos,fps=%d%s,format=yuv420p" % (sz, wy, kl, f),
-                        "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-movflags", "+faststart", film], capture_output=True, text=True, creationflags=NISKI)
-    print(r.stderr, "klatek", len(kl_), "film", film, os.path.exists(film) and os.path.getsize(film))
+    # klatki idą strumieniem ze stałym tempem; przez listę „concat” ffmpeg czytał obrazki jako 25 kl./s i co szósta się powtarzała
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "ppm", "-framerate", str(kl), "-i", "-", "-vf", "scale=%s:%s:flags=lanczos%s,format=yuv420p" % (sz, wy, f),
+                          "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-movflags", "+faststart", film], stdin=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NISKI)
+    for x in kl_:
+        with open(x, "rb") as o:
+            shutil.copyfileobj(o, p.stdin)
+    p.stdin.close()
+    blad = p.stderr.read().decode("utf-8", "replace")
+    p.wait()
+    print(blad, "klatek", len(kl_), "film", film, os.path.exists(film) and os.path.getsize(film))
 
 
 if __name__ == "__main__":

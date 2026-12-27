@@ -15,6 +15,13 @@ local PREDKOSC = {
 	{ 5.14, 1.0 }, { 5.70, 2.8 }, { 6.60, 2.8 }, { 7.50, 3.3 }, { 9.65, 3.3 }, { 10.62, 1.0 }, -- lot i uderzenie normalnie, siłowanie szybko, wynik normalnie
 	{ 12.05 + FINAL, 1.0 }, { 12.75 + FINAL, 2.8 }, { 15.00, 2.8 }, { KONIEC, 1.6 }, -- po napisie powrót na boisko szybciej
 }
+local WOLNO = Czas.WOLNO -- strzał z ważną chwilą w środku siłowania zwalnia ją po swojemu: jego klucze wchodzą zamiast tych, które leżą między pierwszym a ostatnim z nich
+if WOLNO then
+	local od, do_ = WOLNO[1][1], WOLNO[#WOLNO][1]
+	for i = #PREDKOSC, 1, -1 do if PREDKOSC[i][1] >= od and PREDKOSC[i][1] <= do_ then table.remove(PREDKOSC, i) end end
+	for _, k in WOLNO do table.insert(PREDKOSC, k) end
+	table.sort(PREDKOSC, function(a, b) return a[1] < b[1] end)
+end
 local KROK, N = 1 / 240, math.ceil(KONIEC * 240)
 local G = { [0] = 0 } -- G[i]: czas gry, w którym scena jest w chwili i * KROK
 do

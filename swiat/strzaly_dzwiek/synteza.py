@@ -1082,6 +1082,119 @@ def syn_moneta():
     return x * (0.75 + 0.25 * t / dl) * np.clip(t / 0.002, 0, 1) * np.clip((0.46 - t) / 0.015, 0, 1)
 
 
+# ------------------------------------------------------------------ ósma runda: Butterfly Effect (skrzydla). Maleńkie: papierowe skrzydełka, świerszcz, dzwoneczek; olbrzymie: żagiel, podmuch, dzwon
+def syn_trzepot():
+    """jedno machnięcie papierowych skrzydełek: suche „pf” w dół i cichsze, jaśniejsze w górę"""
+    dl = 0.12
+    t = czas(dl)
+    x = pasmo(szum(dl, 290), 700, 3600) * np.exp(-((t - 0.013) / 0.009) ** 2) + 0.50 * pasmo(szum(dl, 291), 3600, 10000) * np.exp(-((t - 0.007) / 0.004) ** 2)
+    x += 0.10 * ton(520 - 1500 * np.minimum(t, 0.05), t) * np.exp(-((t - 0.014) / 0.009) ** 2)  # powietrze pod skrzydełkiem
+    return x + 0.42 * pasmo(szum(dl, 292), 1700, 7000) * np.exp(-((t - 0.058) / 0.011) ** 2)
+
+
+def syn_swierszcz():
+    """jeden „cyk” świerszcza: pięć krótkich pociągnięć, każde trochę głośniejsze"""
+    x, t = np.zeros(int(0.24 * SR)), czas(0.024)
+    for k in range(5):
+        f = 4350 + 25 * k
+        poloz(x, (ton(f, t) + 0.22 * ton(2.01 * f, t) + 0.10 * pasmo(szum(0.024, 293 + k), 5000, 12000)) * np.sin(np.pi * t / 0.024) ** 1.3, 0.004 + 0.036 * k, 0.45 + 0.14 * k)
+    return x
+
+
+def syn_dzwoneczek():
+    """najmniejszy dzwoneczek świata: czysty ton G6 z lekkim drżeniem; motyw motyla (G, E, C) robi się przez tempo"""
+    f, dl = 1568.0, 0.95
+    x = dzwonek(f, dl, ((1, 1, 0.24), (1.003, 0.14, 0.34), (2.0, 0.22, 0.13), (3.01, 0.10, 0.06), (4.17, 0.13, 0.035), (6.9, 0.06, 0.015)))
+    return x + 0.05 * trzask(dl, 6500, 0.002, 299)
+
+
+def syn_dzwon_motyla():
+    """ten sam dzwoneczek wielki jak dom: G4 z długim ogonem, z tym samym drżeniem i z dołem"""
+    f, dl = 392.0, 3.2
+    x = dzwonek(f, dl, ((0.5, 0.50, 1.1), (1, 1, 0.95), (1.003, 0.30, 1.1), (1.5, 0.16, 0.5), (2.0, 0.80, 0.70), (2.004, 0.25, 0.8), (3.01, 0.42, 0.45), (4.0, 0.55, 0.40), (4.17, 0.22, 0.20), (6.02, 0.22, 0.16), (8.0, 0.26, 0.16), (12.1, 0.08, 0.06)), a=0.002)
+    return x + 0.35 * trzask(dl, 2600, 0.006, 300) + 0.5 * pasmo(szum(dl, 301), 200, 900) * np.exp(-czas(dl) / 0.018)
+
+
+def syn_zagiel():
+    """olbrzymie skrzydło otwiera się jak żagiel: trzask płótna, głębokie „whump” i łopot, który zwalnia"""
+    dl = 1.2
+    t = czas(dl)
+    f = 62 + 150 * np.exp(-t / 0.05)
+    dolny = np.tanh(3.5 * ton(f, t) * np.exp(-t / 0.15)) + 0.9 * np.tanh(3.5 * ton(2.02 * f, t) * np.exp(-t / 0.13)) + 0.7 * np.tanh(3 * ton(4.1 * f, t) * np.exp(-t / 0.09))
+    powietrze = przesuwny(szum(dl, 302), 330 + 1700 * np.exp(-t / 0.07), 0.8) * np.exp(-t / 0.17) * 4.5
+    trzaski = np.zeros(len(t))
+    for s, fr, z, g in ((0.0, 2300, 0.010, 1.0), (0.021, 1500, 0.016, 1.25), (0.047, 3100, 0.007, 0.6)):  # płótno strzela trzy razy, prawie naraz
+        poloz(trzaski, trzask(0.12, fr, z, 303 + int(fr), 0.75), s, g)
+    faza = np.cumsum(21 * 2 ** (-1.2 * t / dl)) / SR
+    lopot = (pasmo(szum(dl, 306), 300, 1800) + 0.55 * pasmo(szum(dl, 307), 1800, 6000)) * (0.10 + 0.90 * np.abs(np.sin(np.pi * faza)) ** 3) * np.clip((t - 0.08) / 0.08, 0, 1) * np.exp(-t / 0.38) * 4.2
+    return (dolny + powietrze + 2.2 * trzaski + lopot) * np.clip(t / 0.0015, 0, 1) * np.clip((dl - t) / 0.3, 0, 1)
+
+
+def syn_klask():
+    """skrzydła wielkie jak bramka klaszczą: dwa twarde plaśnięcia prawie naraz, kieszeń powietrza między nimi i echo boiska"""
+    dl = 1.0
+    t = czas(dl)
+    x = np.zeros(len(t))
+    for s, f, z, g in ((0.0, 1100, 0.026, 1.0), (0.013, 700, 0.040, 0.9)):  # przednia para, zaraz po niej tylna
+        poloz(x, np.tanh(6 * pasmo(szum(0.4, 340 + int(f)), 0.45 * f, 3.2 * f) * np.exp(-czas(0.4) / z)), s, g)
+    x += 0.35 * pasmo(szum(dl, 341), 3500, 11000) * np.exp(-t / 0.006)
+    for s, g in ((0.105, 0.32), (0.187, 0.18), (0.300, 0.10)):  # echo wraca zza trybun
+        poloz(x, dol(x.copy(), 1900)[: len(x) - int(s * SR)], s, g)
+    f = 95 + 260 * np.exp(-t / 0.018)
+    x += 0.55 * np.tanh(3 * ton(f, t) * np.exp(-t / 0.060)) + 0.25 * np.tanh(3 * ton(2.7 * f, t) * np.exp(-t / 0.040))  # powietrze wypchnięte spomiędzy skrzydeł
+    return x * np.clip(t / 0.0006, 0, 1) * np.clip((dl - t) / 0.3, 0, 1)
+
+
+def syn_podmuch():
+    """wielki podmuch: ściana powietrza uderza i odchodzi, w niej fruwają liście"""
+    dl = 1.5
+    t = czas(dl)
+    u = np.clip(t / 0.11, 0, 1)
+    g = u ** 1.6 * np.exp(-np.clip(t - 0.11, 0, 9) / 0.38)
+    f = 240 * 2 ** (2.3 * u - 1.5 * np.clip((t - 0.11) / 1.0, 0, 1))
+    x = przesuwny(szum(dl, 310), f, 1.0) * 2.2 + przesuwny(szum(dl, 311), 3.1 * f, 1.4) * 0.8 + 0.35 * pasmo(szum(dl, 312), 3500, 9000) * g
+    x = x * (1 + 0.28 * np.sin(TAU * 7.3 * t + 1) * np.clip(t / 0.3, 0, 1))
+    x = x + 0.6 * np.tanh(3 * pasmo(szum(dl, 313), 70, 190))
+    r, lis = np.random.default_rng(314), np.zeros(len(t))
+    for _ in range(46):
+        s = 0.05 + r.exponential(0.32)
+        if s < dl - 0.1:
+            tt = czas(0.03)
+            poloz(lis, pasmo(r.standard_normal(len(tt)), 1500 * r.uniform(0.8, 1.8), 6500) * np.exp(-tt / 0.006), s, r.uniform(0.4, 1.4))
+    return x * g + 0.55 * lis * np.clip(g + 0.1, 0, 1)
+
+
+def syn_roj():
+    """tysiąc skrzydełek naraz: „frrrr”, które faluje jak mruczenie, a nie szumi jak radio"""
+    dl = 3.0
+    r, x = np.random.default_rng(320), np.zeros(int((dl + 0.2) * SR))
+    ziarna = []
+    for k in range(24):  # dwadzieścia cztery różne skrzydełka
+        d = r.uniform(0.012, 0.022)
+        tt, f = czas(d), 1300 * 2 ** r.uniform(-0.6, 1.7)
+        ziarna.append(pasmo(r.standard_normal(len(tt)), 0.7 * f, min(15000, 1.7 * f)) * np.sin(np.pi * tt / d) ** 1.5)
+    for m in range(26):  # każdy motyl macha równo, tylko trochę inaczej niż sąsiad
+        s, co, g, z = r.uniform(0, 0.1), 1 / r.uniform(19, 27), r.uniform(0.35, 1), ziarna[r.integers(24)]
+        while s < dl:
+            poloz(x, z, s, g * r.uniform(0.7, 1.1))
+            s += co * r.uniform(0.94, 1.06)
+    x = x[: int(dl * SR)]
+    t = czas(dl)
+    razem = np.abs(ton(9.5 * (1 + 0.10 * np.sin(TAU * 0.7 * t)), t)) ** 1.6  # cały rój macha mniej więcej razem, 19 razy na sekundę
+    return x * (0.22 + 0.78 * razem) * np.clip(t / 0.02, 0, 1) * np.clip((dl - t) / 0.1, 0, 1)
+
+
+def syn_lyk():
+    """kotek przełyka ślinę: „g-luk”"""
+    x, t = np.zeros(int(0.30 * SR)), czas(0.085)
+    f = 210 + 330 * np.exp(-t / 0.022)
+    poloz(x, (ton(f, t) + 0.5 * ton(2.03 * f, t) + 0.2 * ton(3.1 * f, t)) * np.clip(t / 0.003, 0, 1) * np.exp(-t / 0.030) + 0.25 * pasmo(szum(0.085, 330), 500, 2200) * np.exp(-t / 0.006), 0.0)
+    t = czas(0.12)
+    f = 240 * 2 ** (1.25 * np.clip(t / 0.07, 0, 1) ** 0.8)
+    poloz(x, (ton(f, t) + 0.35 * ton(2 * f, t) + 0.12 * ton(3 * f, t)) * np.clip(t / 0.010, 0, 1) * np.exp(-np.clip(t - 0.03, 0, 1) / 0.022), 0.115, 0.8)
+    return x
+
+
 WSZYSTKIE = {n: f for n, f in list(globals().items()) if n.startswith("syn_")}
 
 

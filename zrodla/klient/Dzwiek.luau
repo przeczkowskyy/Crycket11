@@ -21,7 +21,7 @@ local D = {}
 local NAGRANIE = "rbxassetid://118194305715774" -- crycket11_pojedynki.ogg, wgrane 25.12.2026
 local NAGRANIE2 = "rbxassetid://77221466172315" -- crycket11_pojedynki2.ogg, wgrane 26.12.2026
 local NAGRANIE3 = "rbxassetid://98603409541445" -- crycket11_pojedynki3.ogg, wgrane 26.12.2026
-local NAGRANIE4 = "rbxassetid://76003661939323" -- crycket11_pojedynki4.ogg, wgrane 27.12.2026; gdyby numer był pusty, gra zapas
+local NAGRANIE4 = "rbxassetid://72203865550822" -- crycket11_pojedynki4.ogg, wgrane 27.12.2026; gdyby numer był pusty, gra zapas
 local KOTKI = "rbxassetid://98242704767304" -- poprzednie nagranie: bez okrzyków włóczki i kartonu
 local SILA = 1.15
 
@@ -309,6 +309,19 @@ local TORY4 = { -- tor → początek i długość w nagraniu (swiat/strzaly_dzwi
 	naj_pociag_mija = { 339.86, 0.66 },
 	naj_pociag_nurek = { 340.92, 0.46 },
 	naj_pociag_wybuch = { 341.78, 0.9 },
+	skrzydla_Obrona = { 343.08, 9.55 },
+	naj_skrzydla_wylot = { 361.72, 0.8 },
+	naj_skrzydla_siada = { 362.92, 0.36 },
+	naj_skrzydla_mach = { 363.68, 0.9 },
+	naj_skrzydla_podmuch = { 364.98, 1 },
+	naj_skrzydla_olbrzym = { 366.38, 0.8 },
+	naj_skrzydla_mruk = { 367.58, 0.62 },
+	naj_skrzydla_lyk = { 368.6, 0.28 },
+	naj_skrzydla_zamach = { 369.28, 0.34 },
+	naj_skrzydla_klask = { 370.02, 1.1 },
+	naj_skrzydla_godlo = { 371.52, 1.1 },
+	naj_skrzydla_oko = { 373.02, 0.6 },
+	skrzydla_Gol = { 374.02, 9.9 },
 }
 D.TORY, D.TORY2, D.TORY3, D.TORY4 = TORY, TORY2, TORY3, TORY4
 
@@ -340,10 +353,15 @@ local CISZE = {
 	lew = { Gol = { { 11.02, 11.32, 0.12 } } }, -- przed wybuchem gwiazdy
 	ksiezyc = { Gol = { { 11.38, 11.68, 0.12 } } }, -- przed upadkiem księżyca
 	otchlan = { Gol = { { 10.58, 10.90, 0.12 } } }, -- przed klapnięciem ogona
+	skrzydla = { Obrona = { { 0, 2.40, 0.06 }, { 8.10, 9.46, 0.05 } }, Gol = { { 0, 2.40, 0.06 }, { 8.10, 9.46, 0.05 }, { 10.70, 10.90, 0.10 } } }, -- jedno machnięcie motylka, potem drugie i klaśnięcie
 	lotos = { Obrona = { { 0, 3.20, 0.08 }, { 3.20, 4.90, 0.60 }, { 10.96, 12.75, 0.60 } }, Gol = { { 0, 3.20, 0.08 }, { 3.20, 4.90, 0.60 }, { 10.62, 11.66, 0.04 } } }, -- cisza jest częścią dźwięku
 }
 -- Po golu najrzadsze strzały trwają dłużej (FINAL w StylAtaku.luau), a tor bramkarza jest nagrany bez tego. Dlatego jego końcówka (wiadro, głowa tytana) rusza osobno, o tyle później.
 local DOGRYWKA, DOGRYWKA_NAGR = 12.85, 7.752 -- chwila sceny i gdzie leży w nagranym torze; pilnuje tego test_gry.py
+-- Strzał, który zwalnia kawałek siłowania (WOLNO w StylAtaku.luau), ma tor w swoim tempie, ale tor bramkarza jest nagrany w zwykłym. Dlatego milknie on w ciszy strzału (CISZE), a dalszy ciąg rusza później:
+-- o tyle, o ile spóźnia się PRZESKOK, czyli chwila, w której scena idzie już znowu zwykłym tempem.
+local PRZESKOK, PRZESKOK_NAGR = 10.92, 6.169 -- chwila sceny i gdzie leży w nagranym torze; pilnuje tego test_gry.py
+local BEZ_CISZY = { 8.30, 9.35 } -- (scena) tu przeskakuje, gdy taki strzał nie ma swojej ciszy
 -- Skill, którego nagrania jeszcze nie ma: gra podobny, dopiero od kopnięcia (bramkarz od uderzenia), więc bez cudzego okrzyku
 local ZAMIAST = {
 	karty = "dzwiek", lustro = "pryzmat", szachy = "rydwan", poludnie = "zycia", duchy = "cien", smoki = "smok", sen = "geneza", final = "smok",
@@ -428,17 +446,28 @@ function D.plan(atak, obrona, gol, tempo, zrodlo, drugie, trzecie, czwarte)
 		return kawalki, stuki
 	end
 	local kop, reka = tempo.LOT[1], tempo.LOT[2]
-	local dlugi = gol and gra(DOGRYWKA) > DOGRYWKA_NAGR + 0.03
+	local ciche = CISZE[atak] and CISZE[atak][if gol then "Gol" else "Obrona"]
+	local poslizg = gra(PRZESKOK) - PRZESKOK_NAGR -- o tyle później niż w nagraniu dzieje się wszystko po zwolnionym kawałku
+	if poslizg < 0.03 then poslizg = 0 end
+	local function przeskocz() -- ostatni kawałek jest nagrany w zwykłym tempie
+		if poslizg == 0 then return end
+		local k, c = kawalki[#kawalki], BEZ_CISZY
+		for _, x in ciche or {} do if x[1] >= 7.5 and x[2] < PEK then c = x end end
+		local od = math.max(gra(c[2]) - 0.15, gra(7.5) + poslizg) -- przed końcem ciszy, ale nie od miejsca, w którym dopiero zderzają się plansze
+		table.insert(kawalki, { od = od, do_ = math.min(k.do_ + poslizg, tempo.KONIEC), z = k.z - k.od + od - poslizg, nazwa = k.nazwa, plik = k.plik, wej = 0.05, wyj = k.wyj })
+		k.do_, k.wyj = math.min(gra(c[1]) + 0.10, gra(PEK) - poslizg - 0.20), 0.10 -- dalej w nagraniu pęka już plansza
+	end
 	local zaB = not tor(obrona .. wynik, 0) and podobny(obrona, reka - 0.06, tempo.KONIEC)
+	if maB or zaB then przeskocz() end
+	local dlugi = gol and gra(DOGRYWKA) > DOGRYWKA_NAGR + poslizg + 0.03
 	if (maB or zaB) and dlugi then
-		local k, w = kawalki[1], gra(DOGRYWKA) - 0.10
-		local ile = k.do_ - DOGRYWKA_NAGR + 0.10
-		table.insert(kawalki, { od = w, do_ = math.min(w + ile, tempo.KONIEC), z = k.z - k.od + DOGRYWKA_NAGR - 0.10, nazwa = k.nazwa, plik = k.plik, wej = 0.05 })
-		k.do_, k.wyj = DOGRYWKA_NAGR - 0.20, 0.08
+		local k, w = kawalki[#kawalki], gra(DOGRYWKA) - 0.10
+		local ile = k.do_ - poslizg - DOGRYWKA_NAGR + 0.10
+		table.insert(kawalki, { od = w, do_ = math.min(w + ile, tempo.KONIEC), z = k.z - k.od + poslizg + DOGRYWKA_NAGR - 0.10, nazwa = k.nazwa, plik = k.plik, wej = 0.05 })
+		k.do_, k.wyj = DOGRYWKA_NAGR + poslizg - 0.20, 0.08
 	end
 	local bram = #kawalki
 	tor(atak .. wynik, 0)
-	local ciche = CISZE[atak] and CISZE[atak][if gol then "Gol" else "Obrona"]
 	if ciche and maS then
 		cisza = {}
 		local koniec, silaB = 0, {}
@@ -452,7 +481,8 @@ function D.plan(atak, obrona, gol, tempo, zrodlo, drugie, trzecie, czwarte)
 		for i = 1, bram do kawalki[i].sily = silaB end
 	end
 	if not maS then -- strzelec bez własnego toru
-		local zaS = podobny(atak, kop - 0.05, if dlugi then tempo.BRAMKA + 0.30 else tempo.KONIEC) -- finał dłuższy niż w tamtym torze: dalej grają wbudowane
+		local zaS = podobny(atak, kop - 0.05, if dlugi then tempo.BRAMKA - poslizg + 0.30 else tempo.KONIEC) -- finał dłuższy niż w tamtym torze: dalej grają wbudowane
+		if zaS then przeskocz() end
 		kroki(kop)
 		if not zaS then
 			kopniecie(kop)
@@ -1256,7 +1286,7 @@ local OTWARCIA = {
 	uznaje = { "o_uznaje", 0.65, 1, sam = true, { "ton", 0.16, 1.9, 0, 0.12 }, { "ton", 0.16, 2.39, 0, 0.18, 0.08 } },
 }
 -- Własne sceny najlepszych skilli (klient/NotatnikNajlepsze): od zatrzymania bębna do godła, chwile podają ich moduły. Zapis jak w OTWARCIA; `gasi`: figura awansu milknie, bo zaczyna się scena;
--- `ucina`: w tej chwili milknie wszystko inne. Chwile „W+0” (wybuch, peka, supernowa) grają razem z fanfarą klasy, więc są o połowę ciszej.
+-- `ucina`: w tej chwili milknie wszystko inne. `miejsce`: fanfara MYTHIC cichnie do tylu razy, żeby było słychać ten dźwięk. Chwile „W+0” (wybuch, peka, supernowa) grają razem z fanfarą klasy, więc są o połowę ciszej.
 local NAJ = {
 	naj_smok_tusz = { "naj_smok_tusz", 0.70, 1, sam = true, gasi = true, { "woda", 0.30, 0.6, 0, 0.40 }, { "skok", 0.3, 0.7, 0, 0.12, 0.08 } }, -- Inkborn Dragon
 	naj_smok_pedzel = { "naj_smok_pedzel", 0.85, 1, sam = true, { "swist", 1.6, 1.6, 0.5, 0.26 } },
@@ -1334,6 +1364,18 @@ local NAJ = {
 	naj_pociag_nurek = { "naj_pociag_nurek", 0.85, 1, sam = true, { "skok", 0.6, 1.5, 0, 0.07 }, { "skok", 0.6, 1.3, 0, 0.07, 0.085 }, { "skok", 0.6, 1.15, 0, 0.07, 0.17 }, { "skok", 0.6, 1.0, 0, 0.07, 0.255 }, { "skok", 0.6, 0.9, 0, 0.08, 0.34 } },
 	naj_pociag_para = { "o_chuch", 0.55, 1.2, sam = true, { "swist", 0.8, 0.9, 0.5, 0.26 } },
 	naj_pociag_wybuch = { "naj_pociag_wybuch", 0.42, 1, sam = true, { "swist", 3.0, 0.5, 0.5, 0.70, 0.25 } },
+	naj_skrzydla_wylot = { "naj_skrzydla_wylot", 0.75, 1, sam = true, gasi = true, { "krok", 0.30, 3.0, 0, 0.03 }, { "krok", 0.30, 3.3, 0.6, 0.03, 0.10 }, { "krok", 0.32, 3.0, 1.2, 0.03, 0.20 }, { "krok", 0.34, 3.3, 0, 0.03, 0.30 }, { "krok", 0.36, 3.0, 0.6, 0.03, 0.41 }, { "krok", 0.38, 3.3, 1.2, 0.03, 0.52 }, { "krok", 0.36, 3.0, 0, 0.03, 0.64 } }, -- Butterfly Effect
+	naj_skrzydla_siada = { "naj_skrzydla_siada", 0.60, 1, sam = true, { "ton", 0.05, 4.0, 0, 0.12 } },
+	naj_skrzydla_mach = { "naj_skrzydla_mach", 0.85, 1, sam = true, ucina = true, { "ton", 0.12, 4.0, 0, 0.06 }, { "ton", 0.12, 3.36, 0, 0.06, 0.07 }, { "ton", 0.16, 5.34, 0, 0.35, 0.14 } }, -- trzy malutkie nuty, ostatnia razem z machnięciem
+	naj_skrzydla_podmuch = { "naj_skrzydla_podmuch", 1.15, 1, sam = true, { "swist", 3.0, 0.5, 0.5, 0.75 }, { "huk", 0.35, 0.55, 0.04, 0.60 } },
+	naj_skrzydla_olbrzym = { "naj_skrzydla_olbrzym", 1.10, 1, sam = true, { "kop", 5.0, 0.6 }, { "huk", 0.50, 0.5, 0.04, 0.55 }, { "swist", 2.2, 0.7, 0.5, 0.30 } },
+	naj_skrzydla_mruk = { "naj_skrzydla_mruk", 1.10, 1, sam = true, { "huk", 0.40, 0.42, 0.04, 0.50 } },
+	naj_skrzydla_lyk = { "naj_skrzydla_lyk", 0.85, 1, sam = true, { "skok", 0.5, 0.9, 0, 0.07 }, { "skok", 0.5, 1.4, 0, 0.09, 0.11 } },
+	naj_skrzydla_zamach = { "naj_skrzydla_zamach", 0.85, 1, sam = true, { "swist", 2.2, 1.5, 0.5, 0.30 } },
+	naj_skrzydla_klask = { "naj_skrzydla_klask", 0.50, 1, sam = true, { "swist", 3.0, 0.5, 0.5, 0.70, 0.25 } },
+	naj_skrzydla_godlo = { "naj_skrzydla_godlo", 0.45, 1, sam = true, miejsce = 0.6, { "ton", 0.14, 2.0, 0, 0.12 }, { "ton", 0.14, 1.68, 0, 0.12, 0.10 }, { "ton", 0.18, 2.67, 0, 0.45, 0.20 } }, -- ten sam motyw, wielki
+	naj_skrzydla_oko = { "naj_skrzydla_oko", 0.75, 1, sam = true, { "ton", 0.14, 5.34, 0, 0.35 } },
+	naj_skrzydla_podmuch2 = { "naj_skrzydla_podmuch", 0.40, 1.1, sam = true, { "swist", 1.4, 0.6, 0.5, 0.60 } }, -- olbrzym macha przy pełnej liczbie
 }
 local function staje6() -- bęben stanął na MYTHIC
 	zagraj("kop", 5, 1.35)
@@ -1351,6 +1393,9 @@ function D.notatnik(co, klasa, i)
 	elseif OTWARCIA[co] or NAJ[co] then
 		local d = OTWARCIA[co] or NAJ[co]
 		if d.gasi then przycisz(0.6, "awans") elseif d.ucina then przycisz(0.04) end
+		for _, o in if d.miejsce then drugie else {} do
+			if o.krotki == "mythic" then glosnosc(o, o.a.Volume * d.miejsce, 0.03) end
+		end
 		local w, m = if d.wyzej then d.wyzej[math.clamp(i, 1, #d.wyzej)] else 1, if d.mocniej then d.mocniej[math.clamp(i, 1, #d.mocniej)] else 1
 		wpis(d, m, w, w, 0)
 	elseif co == "kartka" then -- i: która kartka; sam szelest

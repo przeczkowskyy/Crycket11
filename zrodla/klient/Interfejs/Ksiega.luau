@@ -68,7 +68,7 @@ local FALA_S = 1.15 -- tyle sekund fala przetacza się przez ekran
 local FALA_K, FALA = 10, { RGB(240, 250, 255), RGB(96, 176, 255), RGB(44, 98, 236) } -- ABYSS BREAKER: tyle kolumn klocków ma fala; barwy rzędów od góry
 local KAW_X, KAW_Y = 6, 2 -- na tyle klocków rozpada się baner
 -- barwa lewego brzegu gotowych banerów (assets/processed/Crycket11/C11BanerMix*.png), więc tła i obrazka nie widać jako dwóch części
-local TLO = { dzwiek = RGB(41, 13, 78), klebek = RGB(43, 15, 82), czas = RGB(5, 58, 78), zycia = RGB(76, 1, 27), smok = RGB(249, 235, 217), lod = RGB(15, 27, 84), grom = RGB(37, 17, 83), pryzmat = RGB(31, 24, 92), feniks = RGB(71, 2, 37), lew = RGB(29, 12, 60),
+local TLO = { dzwiek = RGB(41, 13, 78), klebek = RGB(43, 15, 82), czas = RGB(5, 58, 78), zycia = RGB(76, 1, 27), smok = RGB(249, 235, 217), lod = RGB(15, 27, 84), grom = RGB(37, 17, 83), pryzmat = RGB(31, 24, 92), feniks = RGB(71, 2, 37), skrzydla = RGB(7, 42, 43), lew = RGB(29, 12, 60),
 	kraken = RGB(9, 18, 78), wir = RGB(2, 50, 71), cien = RGB(34, 15, 82), pixel = RGB(66, 2, 53), pociag = RGB(75, 1, 38), mech = RGB(88, 24, 9), ksiezyc = RGB(6, 18, 66), rydwan = RGB(60, 1, 27), otchlan = RGB(6, 17, 64), lotos = RGB(0, 0, 0), geneza = RGB(7, 6, 4),
 	karty = RGB(17, 27, 90), lustro = RGB(32, 20, 86), szachy = RGB(47, 12, 71), poludnie = RGB(84, 26, 16), duchy = RGB(30, 23, 65), smoki = RGB(70, 6, 44), sen = RGB(28, 21, 77), final = RGB(28, 21, 67) } -- sen i final: gładkie pole wewnątrz złotej ramki
 local ODGLOSY = { "budzi", "skok", "lapie", "otwiera" } -- chwile z Notatnik.POCZATEK
@@ -222,7 +222,7 @@ function P.nowy(gui)
 	end
 	assert(razem == RAMY)
 
-	-- napisy na banerze: bez żadnego tła (Paweł), więc każdy ma ciemny obrys
+	-- napisy na banerze: bez żadnego tła (Paweł), więc każdy ma obrys w ciemniejszym odcieniu tego banera (_zaloz niżej, `obrys`)
 	s.enT = B.napis(b, { Name = "Nazwa", Px = 5, Szer = 460, Do = "Left", Position = U2(0.5, LEWA, 0.5, 29), ZIndex = 9 })
 	s.rzO = B.obraz(b, "plytaB", { Name = "Rzadkosc", Position = U2(0.5, LEWA + 88, 0.5, 70), Size = UO(176, 36), ZIndex = 9 })
 	s.rzT = B.napis(s.rzO, { Text = "", Px = 3, Szer = 168, Position = US(0.5, 0.5), Obrys = 0, TextColor3 = B.ATRAMENT, ZIndex = 2 })
@@ -387,7 +387,9 @@ function P:_przygotuj(w, koniec)
 	self.enT.Text = k.nazwa:upper()
 	local tlo = self.tlo.BackgroundColor3
 	local jasna = tlo.R + tlo.G + tlo.B > 2 -- kremowa karta (Inkborn Dragon): nazwa tuszem, bo biała by na niej zginęła
-	self.enT.TextColor3, self.enT.UIStroke.Color = if jasna then B.ATRAMENT else B.BIEL, if jasna then tlo else B.ATRAMENT
+	local obrys = if jasna then B.ATRAMENT else tlo:Lerp(Color3.new(), 0.35) -- ciemniejszy odcień samego banera: litery stoją wprost na nim; fioletowa obwódka zlewała się w podkład (Paweł 27.12.2026: „bez tła żadnego pod napisami”)
+	self.enT.TextColor3, self.enT.UIStroke.Color = if jasna then B.ATRAMENT else B.BIEL, if jasna then tlo else obrys
+	self.szT.UIStroke.Color = obrys
 	self.obrG.Enabled = w.skill == "final"
 	n.napis = Wzory.napisSzansy(w.szansa):upper()
 	self.szT.Text = n.napis

@@ -102,8 +102,9 @@ function A.nowy(gui, f)
 	s.skille = {}
 	local wRzedzie = math.ceil(#Katalog.SKILLE / 2) -- dwa rzędy przez całe okno
 	local krok = 860 // wRzedzie
+	local kaf = math.min(56, krok - 1) -- od 31. skilla kafelek jest trochę mniejszy, żeby sąsiedzi się nie stykali; stąd pełna nazwa obrazka (sama rodzina „slot” wróciłaby do 56)
 	for i, k in Katalog.SKILLE do
-		local g = B.guzik(pokaz, "slot", { Name = k.id, Size = UO(56, 56), Position = UO(SZER * B.U / 2 + krok * ((i - 1) % wRzedzie - (wRzedzie - 1) / 2), 126 + 58 * ((i - 1) // wRzedzie)), ZIndex = 3 })
+		local g = B.guzik(pokaz, "slot_14x14", { Name = k.id, Size = UO(kaf, kaf), Position = UO(SZER * B.U / 2 + krok * ((i - 1) % wRzedzie - (wRzedzie - 1) / 2), 126 + 58 * ((i - 1) // wRzedzie)), ZIndex = 3 })
 		B.palec(g, krok, 58)
 		B.obraz(g, Skille.A[k.id].ikona .. "_m", { Position = US(0.5, 0.49), ZIndex = 2 })
 		B.klik(g, function() s:_wybierz("atak", k.id) end)
@@ -174,7 +175,7 @@ function A:_wybierz(pole, x)
 	self:_odswiez()
 end
 function A:_odswiez()
-	for id, g in self.skille do B.dajObraz(g, if id == self.atak then "slotG" else "slot") end
+	for id, g in self.skille do B.dajObraz(g, if id == self.atak then "slotG_14x14" else "slot_14x14") end
 	for w, g in self.wyniki do B.dajObraz(g, if w == self.gol then "guzZ" else "guzS") end
 	local p, r, w = PETY[self.pet], Katalog.ROZMIARY[self.rozmiar], Katalog.WARIANTY[self.wariant]
 	if p.tajny then r, w = Katalog.wg.ROZMIARY[p.rozmiar], Katalog.WARIANTY[1] end -- sekretny ma jedną postać

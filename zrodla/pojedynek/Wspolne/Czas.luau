@@ -37,6 +37,7 @@ else
 end
 Z.KAMERA = { 1.6, 2.95, 3.55, 4.45, 5.7, 13.2 } -- ruch kamery (init.luau): za kotkiem, kopnięcie, szczyt przelotu, bramka, siłowanie, spokojny koniec
 Z.FINAL = if gol then require(script.Parent.StylAtaku).FINAL or 0 else 0 -- (opcjonalnie) o ile sekund sceny dłużej po golu trwa naturalne tempo, zanim gra przejdzie do kapsuły
+Z.WOLNO = require(script.Parent.StylAtaku).WOLNO -- (opcjonalnie) własne tempo kawałka siłowania, dla gola i obrony tak samo; klucze jak w Tempo.luau, najwcześniej od 7,50 (po oknie stukania)
 -- ZWYKŁY STRZAŁ KONTRA ZWYKŁY BRAMKARZ (oba style mają PROSTY = true): cały pojedynek w ok. 4,5 s i bez siłowania.
 -- Plansze pokazują siłę obu stron od kopnięcia do uderzenia, potem plansza przegranego od razu pęka.
 if require(script.Parent.StylAtaku).PROSTY and require(script.Parent.StylObrony).PROSTY then

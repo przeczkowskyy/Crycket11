@@ -13,6 +13,7 @@ local S = {
 		{ id = "grom", jp = "雷虎跳撃", ikona = "SkillGrom", a = RGB(255, 232, 84), b = RGB(98, 66, 228), ciemny = RGB(34, 20, 92), swiatlo = RGB(255, 240, 150) },
 		{ id = "pryzmat", jp = "虹晶突破", ikona = "SkillPryzmat", a = RGB(255, 126, 206), b = RGB(66, 196, 255), ciemny = RGB(54, 20, 110), swiatlo = RGB(255, 222, 250) },
 		{ id = "feniks", jp = "不死鳳凰", ikona = "SkillFeniks", a = RGB(255, 208, 78), b = RGB(255, 74, 40), ciemny = RGB(110, 16, 30), swiatlo = RGB(255, 200, 110) },
+		{ id = "skrzydla", jp = "胡蝶乱舞", ikona = "SkillSkrzydla", a = RGB(140, 246, 150), b = RGB(18, 158, 136), ciemny = RGB(6, 48, 52), swiatlo = RGB(224, 255, 196) },
 		{ id = "lew", jp = "獅子新星", ikona = "SkillLew", a = RGB(255, 216, 110), b = RGB(232, 50, 120), ciemny = RGB(50, 10, 70), swiatlo = RGB(255, 214, 150) },
 		{ id = "kraken", jp = "深海魔手", ikona = "SkillKraken", a = RGB(196, 120, 255), b = RGB(40, 110, 240), ciemny = RGB(16, 18, 70), swiatlo = RGB(190, 200, 255) },
 		{ id = "wir", jp = "旋風螺旋", ikona = "SkillWir", a = RGB(150, 255, 232), b = RGB(24, 160, 150), ciemny = RGB(8, 56, 64), swiatlo = RGB(200, 255, 244) },

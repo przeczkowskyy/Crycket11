@@ -33,6 +33,7 @@ tags: [gra, skille]
 | Thunder Pounce | MYTHIC | ×15 | 1M | tygrys z burzy skacze na bramkę i tnie pazurami |
 | Prism Overdrive | MYTHIC | ×20 | 5M | kryształ rozszczepia światło, lustra, po golu tęcza nad bramką |
 | Phoenix Flare | DIVINE | ×30 | 100M | feniks wstaje z popiołu i niesie piłkę w szponach |
+| Butterfly Effect | PRIMAL | ×45 | 500M | maleńki motylek macha raz, a z tego rodzi się olbrzym, którego skrzydła są pyskiem kota ([[Polecenie Pawła – strzał Butterfly Effect 27.12.2026]]) |
 | Supernova Lion | PRIMAL | ×60 | 2B | lew z gwiazdy łapie piłkę w paszczę i szarżuje z nią prosto na widza, po golu supernowa |
 | Kraken Crush | PRIMAL | ×66 | 6B | macki podają sobie piłkę, nad bramką wynurza się kraken |
 | Typhoon Drill | PRIMAL | ×73 | 15B | wiertło z wiatru, w bramce tajfun |
@@ -62,7 +63,7 @@ Pogrubione są najnowsze ([[Polecenie Pawła – dwie krainy i osiem strzałów 
 | Leather | 500K | Sonic Fracture 20, Galaxy Yarn 45, Zero Hour 31.4, Nine Lives 3.5, Inkborn Dragon 0.1 |
 | Ancient | 250M | Galaxy Yarn 24, Zero Hour 45, Nine Lives 26, Inkborn Dragon 4, Frost Comet 1 |
 | Pearl | 25B | Frost Comet 54, Thunder Pounce 36, Prism Overdrive 9.8, Phoenix Flare 0.2 |
-| Molten | 800B | Thunder Pounce 46, Prism Overdrive 42, Phoenix Flare 11.8, Supernova Lion 0.2 |
+| Molten | 800B | Thunder Pounce 46, Prism Overdrive 42, Phoenix Flare 11.25, Butterfly Effect 0.75 |
 | Cosmic | 20T | Prism Overdrive 35, Phoenix Flare 57, Supernova Lion 8 |
 | Frozen | 450T | Supernova Lion 34.99, Kraken Crush 40, Typhoon Drill 20, Shadow Swarm 5, SECRET 0.01 |
 | Neon | 7Qa | Typhoon Drill 40, Shadow Swarm 38, Glitch Break 17, Bullet Express 4.99, SECRET 0.01 |
@@ -106,7 +107,8 @@ Od 27.12.2026 ([[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.1
 | Inkborn Dragon (School, Leather) | jedno pociągnięcie pędzla ożywa jako smok, ryczy na tle słońca i nurkuje w strony |
 | Frost Comet (Ancient) | lodowa kometa rysuje spiralę na niebie, a wybuch zamarza w połowie i dopiero potem pęka |
 | Phoenix Flare (Pearl) | strony spalają się na popiół, popiół łaskocze kotka w nos, a po kichnięciu wylatuje feniks |
-| Supernova Lion (Molten, Cosmic) | gwiazdy układają się w głowę lwa, lew ryczy, po czym wszystko zapada się w jeden punkt |
+| Butterfly Effect (Molten) | złoty motylek siada kotkowi na nosie i macha raz; po chwili ciszy przychodzi wichura, a za kotkiem na całe niebo rozwijają się skrzydła-pysk kota |
+| Supernova Lion (Cosmic) | gwiazdy układają się w głowę lwa, lew ryczy, po czym wszystko zapada się w jeden punkt |
 | Shadow Swarm (Frozen) | z książki wyskakuje dziewięć cieni kotka, na końcu w ciemności mruga jedna para oczu |
 | Bullet Express (Neon) | z tunelu wypada pociąg, mija kotka o włos i wjeżdża w książkę jak w tunel |
 | Solar Chariot (Divine) | wschodzi słońce, a dwa ogniste konie przeskakują z rydwanem nad głową kotka |

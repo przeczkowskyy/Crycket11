@@ -42,7 +42,7 @@ Od PRIMAL w górę każda rzadkość ma własny kafelek, ramę tabliczki i obrę
 | Leather | COMMON | Inkborn Dragon (LEGENDARY) |
 | Ancient | COMMON | Frost Comet (LEGENDARY) |
 | Pearl | UNCOMMON | Phoenix Flare (DIVINE) |
-| Molten | RARE | Supernova Lion (PRIMAL) |
+| Molten | RARE | Butterfly Effect (PRIMAL) |
 | Cosmic | EPIC | Supernova Lion (PRIMAL) |
 | Frozen | EPIC | Shadow Swarm (ASTRAL) |
 | Neon | LEGENDARY | Bullet Express (ASCENDED) |

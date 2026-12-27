@@ -44,6 +44,7 @@ SKILLE = {  # id: (folder, znaki, czytanie angielskiej nazwy, słowo 1, słowo 2
     "smoki": ("Ataki", "双龍昇天", "ツイン・ドラゴンズ", "TWIN", "DRAGONS"),
     "sen": ("Ataki", "夢幻無限", "インフィニット・ドリーム", "INFINITE", "DREAM"),
     "final": ("Ataki", "最終之章", "ファイナル・チャプター", "FINAL", "CHAPTER"),
+    "skrzydla": ("Ataki", "胡蝶乱舞", "バタフライ・エフェクト", "BUTTERFLY", "EFFECT"),  # motyle w dzikim tańcu
     "dynia": ("Obrony", "南瓜死神", "パンプキン・リーパー", "PUMPKIN", "REAPER"),
     "dzwon": ("Obrony", "梵鐘守護", "テンプル・ベルキーパー", "TEMPLE", "BELLKEEPER"),
 }

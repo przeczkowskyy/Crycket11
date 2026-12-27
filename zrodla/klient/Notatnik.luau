@@ -614,7 +614,8 @@ function N:przyspiesz() self.chce = true end
 function N:zamknij() if not self.zo then self.zo = self.e end end
 function N:skad() return self.ef.godW or (if self.zawias then self.cf * (KSIAZKA + NORM * 0.15) else self.m.srodek) end
 
-function N:rysuj()
+function N:rysuj(R) -- R: kości kotka z tej klatki; scena strzału może się trzymać głowy (motylek na nosie, zez)
+	self.R = R or self.R
 	local m = self.m
 	m:skaluj(self.sk)
 	m:poloz(self.zawias, self.otw, self.strony, self.wyzej)

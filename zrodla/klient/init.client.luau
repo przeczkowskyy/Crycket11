@@ -1092,7 +1092,7 @@ local function krok(dt)
 	end
 	if notes and kotek and kotek.R then
 		if notes.n then
-			notes.n:rysuj()
+			notes.n:rysuj(kotek.R)
 			kamera.CFrame, kamera.FieldOfView = notes.n:kamera()
 			if notes.n.koniec then poNotatniku() end
 		else

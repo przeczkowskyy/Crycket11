@@ -13,6 +13,21 @@
   "NAPIS_OBRONA": 7.2691,
   "KONIEC": 8.8592
  },
+ "chwile_wolno": {
+  "skrzydla": {
+   "KL": 1.065,
+   "U1": 1.6953,
+   "KON": 3.5953,
+   "ZD": 4.2188,
+   "PEK": 6.4217,
+   "KR": 6.9727,
+   "U2": 7.3727,
+   "LAP": 7.7527,
+   "NAPIS_GOL": 7.7727,
+   "NAPIS_OBRONA": 8.0727,
+   "KONIEC": 9.6628
+  }
+ },
  "tory": {
   "karty_Obrona": [
    0.4,
@@ -673,6 +688,58 @@
   "naj_pociag_wybuch": [
    341.78,
    0.9
+  ],
+  "skrzydla_Obrona": [
+   343.08,
+   9.55
+  ],
+  "naj_skrzydla_wylot": [
+   361.72,
+   0.8
+  ],
+  "naj_skrzydla_siada": [
+   362.92,
+   0.36
+  ],
+  "naj_skrzydla_mach": [
+   363.68,
+   0.9
+  ],
+  "naj_skrzydla_podmuch": [
+   364.98,
+   1.0
+  ],
+  "naj_skrzydla_olbrzym": [
+   366.38,
+   0.8
+  ],
+  "naj_skrzydla_mruk": [
+   367.58,
+   0.62
+  ],
+  "naj_skrzydla_lyk": [
+   368.6,
+   0.28
+  ],
+  "naj_skrzydla_zamach": [
+   369.28,
+   0.34
+  ],
+  "naj_skrzydla_klask": [
+   370.02,
+   1.1
+  ],
+  "naj_skrzydla_godlo": [
+   371.52,
+   1.1
+  ],
+  "naj_skrzydla_oko": [
+   373.02,
+   0.6
+  ],
+  "skrzydla_Gol": [
+   374.02,
+   9.9
   ]
  }
 }
