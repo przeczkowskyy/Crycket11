@@ -4,9 +4,12 @@
 -- Wślizg zawsze zapowiada przysiad, znak nad głową i pas na murawie (ZAPOWIEDZ sekund). Kierunek jest wtedy już ustalony, więc skręt w bok go omija,
 -- a po pudle obrońca leży chwilę bez ruchu.
 --   local s = Obroncy.nowe(rodzic, strefa)                  strefa: id z Katalog.STREFY; koty budują się w tle
---   s:ustaw(t, dt, { p, v, pilka, ma, unik }) → nil | { co = "wybita", v = Vector3 } | { co = "wykopana" } | { co = "unik" }     wszystko w układzie boiska
+--   s:ustaw(t, dt, { p, v, pilka, ma, unik, spokoj }) → nil | { co = "wybita", v = Vector3 } | { co = "wykopana" } | { co = "unik" }     wszystko w układzie boiska
 --   unik: gracz robi właśnie ruletkę (Ruletka.luau) i nikt nie odbierze mu piłki; kto by w nią trafił wślizgiem, przejeżdża i leży dłużej
---   s:reset()  s:pokaz(tak)  s:usun()
+--   spokoj: gracz ma piłkę, ale nie wolno jej jeszcze zabrać (strzelił i czeka na skill albo dopiero wrócił ze sceny): dobiegają i stają przed nim murem, nikt nie atakuje
+--   s:stoj(t, dt): otwarte okno; nikt się nie rusza z miejsca, ale oddycha i mruga
+--   s:reset()  s:wracaj() bez przeskoku, gdy ich widać  s:pokaz(tak)  s:usun()
+-- Gdy gracz ma piłkę, zawsze ktoś do niego biegnie, wszędzie na boisku, także obok bramki (pilnuje tego narzedzia/obroncy_test/stoi.py).
 -- Część z logiką liczy na zwykłych liczbach i nie dotyka gry, więc test narzedzia/obroncy_test/uruchom.py uruchamia dokładnie ten kod.
 local O = {}
 local sin, cos, max, min, exp, abs, sqrt, pi = math.sin, math.cos, math.max, math.min, math.exp, math.abs, math.sqrt, math.pi
@@ -37,7 +40,23 @@ O.TUZ_OBOK = 1.5 -- w ruletkę daje się nabrać też ten, kto minąłby gracza 
 O.NABRANY = 0.8 -- o tyle dłużej leży ten, kto wjechał w ruletkę
 local DOTYK, SPOKOJ_DOTYK = 1.75, 0.9 -- lekki kontakt: odległość od obrońcy w biegu; po nim obrońca stoi tyle sekund
 local LUZNA = 3.0 -- tyle sekund po wybiciu obrońcy walczą o luźną piłkę
-local SZER, PRZOD, TYL = 32, -22, 74 -- boisko gracza (w grze O.nowe bierze SZER i TYL z BoiskoDane; test obrońców liczy na tych)
+local SPOKOJ_PO = 0.6 -- tyle sekund po końcu `spokoj` nikt jeszcze nie zaczyna wślizgu
+-- dokąd dobiegają: tam, gdzie gracz, aż do płotu za linią bramki (PRZOD), tylko nie na pole bramkarza (|x| < BX i z < BZ). W grze O.nowe liczy to z BoiskoDane, test obrońców ma te same liczby
+local SZER, TYL, PRZOD, BX, BZ = 32, 74, -33.4, 11.7, -26.5
+local function naBoisko(x, z) -- najbliższe miejsce, na którym obrońca może stać
+	x, z = math.clamp(x, -SZER + 1.6, SZER - 1.6), math.clamp(z, PRZOD, TYL - 2)
+	if z < BZ and abs(x) < BX then
+		if BZ - z < BX - abs(x) then z = BZ else x = if x < 0 then -BX else BX end
+	end
+	return x, z
+end
+local function przezBramke(x, z, cx, cz) -- prosta droga prowadzi przez pole bramkarza
+	for i = 1, 7 do
+		local u = i / 8
+		if z + (cz - z) * u < BZ - 0.5 and abs(x + (cx - x) * u) < BX - 0.5 then return true end
+	end
+	return false
+end
 
 ---------------------------------------------------------------- LOGIKA: same liczby
 -- stany: "patrol", "goni", "zachodzi", "znak" (zapowiedź), "wslizg", "lezy", "wstaje", "stoi" (po kontakcie), "bije" (wykop luźnej piłki), "cieszy"
@@ -61,6 +80,13 @@ function Lg:reset()
 	end
 	self.t, self.wolne, self.kto, self.zmiana, self.luzna, self.wslizgi = 0, 1.2, nil, 0, 0, 0
 end
+function Lg:wracaj() -- jak reset, ale każdy zostaje tam, gdzie jest, i na swoje miejsce idzie sam
+	for _, k in self.koty do
+		if k.stan ~= "patrol" then k.stan, k.od = "patrol", self.t end
+		k.para, k.drugi = nil, false
+	end
+	self.wolne, self.kto, self.zmiana, self.luzna, self.wslizgi = 1.2, nil, 0, 0, 0
+end
 local function stan(k, t, s) k.stan, k.od = s, t end
 local function dal(x, z) return sqrt(x * x + z * z) end
 function Lg:lezy(k) return self.P.lezy + (if k.nabrany then O.NABRANY else 0) end -- ile sekund leży po pudle
@@ -81,12 +107,13 @@ function Lg:drugi(k, bx, bz, vx, vz) -- kto dokłada drugi wślizg: najbliższy 
 	end
 	return naj
 end
--- px, pz gracz; vx, vz jego prędkość; bx, by, bz piłka; ma: gracz prowadzi piłkę; unik: w ruletce → nil | "wybita", vx, vy, vz | "wykopana" | "unik"
-function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik)
+-- px, pz gracz; vx, vz jego prędkość; bx, by, bz piłka; ma: gracz prowadzi piłkę; unik: w ruletce; spokoj: ma piłkę, ale nikt nie atakuje → nil | "wybita", vx, vy, vz | "wykopana" | "unik"
+function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik, spokoj)
 	local P, koty = self.P, self.koty
 	self.t += dt
 	local t = self.t
-	self.wolne -= dt
+	spokoj = ma and spokoj
+	self.wolne = if spokoj then max(self.wolne, SPOKOJ_PO) else self.wolne - dt
 	self.luzna = if ma then 0 else self.luzna - dt
 	local pred = dal(vx, vz)
 	local w, wx, wy, wz
@@ -120,15 +147,28 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik)
 		if s == "patrol" or s == "goni" or s == "zachodzi" then
 			if not walka then
 				if s ~= "patrol" then stan(k, t, "patrol") end
-				cx, cz = k.dx + 5 * sin(t * 0.55 + k.nr * 2.1), k.dz + 3.5 * cos(t * 0.43 + k.nr * 1.3)
-				pr = if dal(cx - k.x, cz - k.z) > 6 then 9 else 4
+				cx, cz = k.dx + 7 * sin(t * 0.8 + k.nr * 2.1), k.dz + 5 * cos(t * 0.63 + k.nr * 1.3) -- lekki trucht: wolniej wyglądali, jakby zamarzli
+				pr = if dal(cx - k.x, cz - k.z) > 6 then 11 else 7
+			elseif spokoj then -- mur przed graczem, jak przy rzucie wolnym: na drodze, którą biegnie, a gdy stoi, od strony bramki
+				if s ~= "zachodzi" then stan(k, t, "zachodzi") end
+				local r = P.odstep + 5
+				local fx, fz = -px, PRZOD - pz
+				if pred > 4 then fx, fz = vx, vz end
+				local m = max(0.1, dal(fx, fz))
+				local x, z = px + fx / m * r, pz + fz / m * r
+				if abs(x) > SZER - 3 or z > TYL - 4 or z < BZ + 2 then fx, fz = -px, 20 - pz end -- przy płocie i pod bramką: od środka boiska
+				m = max(0.1, dal(fx, fz))
+				fx, fz = fx / m, fz / m
+				local bok, q = (k.nr - (#koty + 1) / 2) * 5, 2.2 * t + 1.9 * k.nr -- q: małe kółko, żeby nie stał jak słup
+				cx, cz = naBoisko(px + fx * r - fz * bok + 1.6 * cos(q), pz + fz * r + fx * bok + 1.6 * sin(q))
+				pr = min(P.zachodzi, 6 + 3 * dal(cx - k.x, cz - k.z))
 			elseif k == kto then
 				if s ~= "goni" then stan(k, t, "goni") end
 				if ma then
 					local d = dal(bx - k.x, bz - k.z)
 					local tt = min(0.8, d / (P.goni + 4)) * P.wyprzedza
 					cx, cz, pr = bx + vx * tt, bz + vz * tt, P.goni
-					if d < P.zasieg and self.wolne <= 0 then
+					if d < P.zasieg and self.wolne <= 0 and not przezBramke(k.x, k.z, bx, bz) then
 						stan(k, t, "znak")
 						k.sx, k.sz = (bx - k.x) / max(d, 0.1), (bz - k.z) / max(d, 0.1)
 						kto = k
@@ -148,11 +188,12 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik)
 				if d < P.odstep then -- cofa się, żeby zawsze zostawała droga ucieczki
 					cx, cz = k.x + (k.x - px) / max(d, 0.1) * 6, k.z + (k.z - pz) / max(d, 0.1) * 6
 				end
-				cx, cz = math.clamp(cx, -SZER + 4, SZER - 4), math.clamp(cz, PRZOD + 2, TYL - 5)
-				if dal(cx - k.x, cz - k.z) < 1.2 then pr = 0 end
+				local q = 2 * sin(t * 2.2 + k.nr * 1.9) * max(0, 1 - pred / 8) -- przed stojącym graczem drobi w bok: kto staje jak słup, wygląda na zepsutego
+				cx, cz = naBoisko(math.clamp(cx - fz * q, -SZER + 4, SZER - 4), math.clamp(cz + fx * q, PRZOD + 1.4, TYL - 5))
+				if dal(cx - k.x, cz - k.z) < 1.2 then pr = min(pr, 7) end
 			end
 			-- lekki kontakt w biegu: piłka odskakuje o kilka kroków w bok, a obrońca na chwilę staje
-			if ma and not unik and not w and min(dal(px - k.x, pz - k.z), dal(bx - k.x, bz - k.z) + 0.35) < DOTYK then
+			if ma and not unik and not spokoj and not w and min(dal(px - k.x, pz - k.z), dal(bx - k.x, bz - k.z) + 0.35) < DOTYK then
 				local fx, fz = vx, vz
 				if pred < 2 then fx, fz = px - k.x, pz - k.z end
 				local m = max(0.1, dal(fx, fz))
@@ -175,7 +216,7 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik)
 				k.sx, k.sz = k.sx / m, k.sz / m
 			end
 			cx, cz, pr = k.x + k.sx, k.z + k.sz, P.goni * 0.25 * (1 - e / O.ZAPOWIEDZ)
-			if not ma then
+			if not ma or spokoj then
 				stan(k, t, "patrol")
 				k.para = nil
 			elseif e >= O.ZAPOWIEDZ then
@@ -196,7 +237,7 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik)
 			local v = P.wslizg * (1 - 0.45 * min(1, e / P.slizg))
 			k.vx, k.vz = k.sx * v, k.sz * v
 			local gx, gz = k.x + k.sx * 1.3, k.z + k.sz * 1.3 -- stopy, którymi trafia
-			local trafia = ma and not w and not k.nabrany and min(dal(bx - gx, bz - gz), dal(px - gx, pz - gz) + 0.15) < P.trafia + (if unik then O.TUZ_OBOK else 0)
+			local trafia = ma and not spokoj and not w and not k.nabrany and min(dal(bx - gx, bz - gz), dal(px - gx, pz - gz) + 0.15) < P.trafia + (if unik then O.TUZ_OBOK else 0)
 			if trafia and not unik then
 				w = "wykopana"
 				stan(k, t, "cieszy")
@@ -229,6 +270,9 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik)
 		if k.stan ~= "wslizg" then
 			local gx, gz = 0, 0
 			if cx and pr > 0 then
+				if k.z < BZ + 0.4 and abs(k.x) > BX - 0.1 and (abs(cx) < BX or cx * k.x < 0) then -- stoi obok bramki, a biegnie na jej drugą stronę: dookoła, przed bramkarzem
+					cx, cz, pr = (if k.x < 0 then 1 - BX else BX - 1), BZ + 1.2, max(pr, 7)
+				end
 				local m = max(0.05, dal(cx - k.x, cz - k.z))
 				local v = pr * min(1, m / 2.5 + 0.15)
 				gx, gz = (cx - k.x) / m * v, (cz - k.z) / m * v
@@ -246,8 +290,8 @@ function Lg:krok(dt, px, pz, vx, vz, bx, by, bz, ma, unik)
 				end
 			end
 		end
-		k.x = math.clamp(k.x + k.vx * dt, -SZER + 1.6, SZER - 1.6)
-		k.z = math.clamp(k.z + k.vz * dt, PRZOD, TYL - 2)
+		k.x, k.z = naBoisko(k.x + k.vx * dt, k.z + k.vz * dt)
+		if k.x ~= k.x or k.z ~= k.z then k.x, k.z, k.vx, k.vz = k.dx, k.dz, 0, 0 end -- jedna zła liczba z zewnątrz nie zatrzyma go na zawsze
 		-- obrót
 		local ax, az = k.vx, k.vz
 		if k.stan == "znak" or k.stan == "wslizg" or k.stan == "lezy" or k.stan == "wstaje" then
@@ -328,7 +372,7 @@ function O.nowe(rodzic, strefa)
 	local Dane, Postac, Skladanka = require(Crycket:WaitForChild("BoiskoDane")), require(Crycket:WaitForChild("Postac")), require(Crycket:WaitForChild("Skladanka"))
 	local wpis = require(Crycket:WaitForChild("Katalog")).wg.STREFY[strefa]
 	local ilu = wpis and wpis.obroncy or 1
-	SZER, TYL = Dane.SZER, Dane.TYL
+	SZER, TYL, PRZOD, BX, BZ = Dane.SZER, Dane.TYL, 0.6 - Dane.DL, Dane.SZER_BRAMKI + 3.7, 7.5 - Dane.DL -- gracz dochodzi do 1,3 od płotu i od bramki (kolizje w LobbyDane)
 	local s = setmetatable({ u = O.logika(strefa, ilu), C = Dane.CF, rodzic = rodzic, wid = {}, widac = true, gotowe = false }, S)
 	s.dom = Instance.new("Folder")
 	s.dom.Name = "Obroncy"
@@ -383,17 +427,22 @@ end
 function S:ustaw(t, dt, g)
 	if not self.gotowe or not self.widac then return nil end
 	dt = min(dt, 0.1)
-	local co, x, y, z = self.u:krok(dt, g.p.X, g.p.Z, g.v.X, g.v.Z, g.pilka.X, g.pilka.Y, g.pilka.Z, g.ma, g.unik)
+	local co, x, y, z = self.u:krok(dt, g.p.X, g.p.Z, g.v.X, g.v.Z, g.pilka.X, g.pilka.Y, g.pilka.Z, g.ma, g.unik, g.spokoj)
 	for i, k in self.u.koty do self:_rysuj(self.wid[i], k, t, dt, g) end
 	if co == "wybita" then return { co = co, v = Vector3.new(x, y, z) } elseif co then return { co = co } end
 	return nil
 end
 
+function S:stoj(t, dt)
+	if not self.gotowe or not self.widac then return end
+	for i, k in self.u.koty do self:_rysuj(self.wid[i], k, t, min(dt, 0.1), nil, true) end
+end
+
 local function ku(a, b, dt, szybko) return a + (b - a) * (1 - exp(-dt * szybko)) end
-function S:_rysuj(w, k, t, dt, g)
+function S:_rysuj(w, k, t, dt, g, stoi)
 	local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
 	local e, s = self.u.t - k.od, k.stan
-	local pred = dal(k.vx, k.vz)
+	local pred = if stoi then 0 else dal(k.vx, k.vz)
 	local jedzie, lezy = s == "wslizg", s == "lezy"
 	local C = self.C
 	w.bieg = ku(w.bieg, if jedzie or lezy then 0 else min(1, pred / 15), dt, 12)
@@ -485,6 +534,7 @@ function S:_rysuj(w, k, t, dt, g)
 	end
 end
 function S:reset() self.u:reset() end
+function S:wracaj() self.u:wracaj() end
 function S:pokaz(tak)
 	self.widac = tak
 	self.dom.Parent = if tak then self.rodzic else nil

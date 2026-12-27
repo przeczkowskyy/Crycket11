@@ -463,7 +463,7 @@ local function przejdz(nr, p) -- p: kotek w układzie lobby
 		pilkaOdNowa()
 		stary.boisko:ustawPilke(g.pp, g.obr)
 		stary.boisko:czynne(false)
-		stary.obroncy:reset()
+		stary.obroncy:wracaj() -- widać ich jeszcze zza płotu, więc bez przeskoku
 	end
 	g.nr, g.strefa = nr, if nr > 0 then Katalog.STREFY[nr] else nil
 	g.p, proba = p - przesuniecie(), nil
@@ -478,7 +478,7 @@ local function przejdz(nr, p) -- p: kotek w układzie lobby
 		local s = pola[nr]
 		boisko, obroncy, bramkarz = s.boisko, s.obroncy, s.kot
 		boisko:czynne(true)
-		obroncy:reset()
+		obroncy:wracaj()
 		if Otwieranie.przygotuj then task.spawn(Otwieranie.przygotuj, s.strefa.id) end
 		g.tryb, g.wejscie = "boisko", g.t
 		Interfejs.ekran("boisko")
@@ -858,6 +858,7 @@ local function krokRuletki(dt, ch) -- → dokąd biegnie; strzał, strata piłki
 	local x, z = rul:kierunek(dt, ch.X, ch.Z)
 	return V3(x, 0, z) * rul.L.szybkosc
 end
+local function naMurawie() return g.p.Z > -Dane.DL - 2 end -- w przejściu obok bramki piłka jest już poza boiskiem: obrońcy tam nie wchodzą, więc i szczęście nie rośnie
 local function pilka(dt, pred)
 	local t = g.t
 	local przod = przodKata(g.kat)
@@ -889,7 +890,7 @@ local function pilka(dt, pred)
 	if g.tryb == "boisko" and g.t - g.strzalOd > Katalog.STRZAL.odstep then -- serwer też liczy bieg dopiero od tej chwili
 		local PR = Wzory.szybkosc(st, true)
 		g.moze += Wzory.ladowanie(PR) * dt
-		if g.ma then
+		if g.ma and naMurawie() then
 			g.droga += Wzory.ladowanie(min(pred, PR)) * dt -- szybszy kotek ładuje szczęście szybciej; rozpęd z ruletki się nie liczy, bo serwer go nie zna
 			g.szcz = Wzory.nabite(g.strefa, g.droga)
 		end
@@ -948,9 +949,13 @@ local function pozostalePasy(dt)
 	end
 end
 local function krokObroncow(dt)
-	if Interfejs.wOknie() then return end -- otwarte okno to pauza: kotek stoi, więc obrońcy też
 	obroncy.C = Swiat.pas(g.nr)
-	local w = obroncy:ustaw(g.t, dt, { p = g.p, v = g.v, pilka = g.pp, unik = rul:chroni(), ma = g.ma and not czeka and g.tryb == "boisko" and g.t - max(g.wejscie, g.poScenie + 1) > 1.5 }) -- kto już strzelił i czeka na skill, temu nikt nie zabierze piłki
+	if Interfejs.wOknie() then return obroncy:stoj(g.t, dt) end -- otwarte okno to pauza: kotek stoi, więc obrońcy też
+	local w = obroncy:ustaw(g.t, dt, {
+		p = g.p, v = g.v, pilka = g.pp, unik = rul:chroni(),
+		ma = g.ma and g.tryb == "boisko" and naMurawie() and g.t - g.wejscie > 1.5,
+		spokoj = czeka or g.t - g.poScenie < 2.5, -- kto już strzelił i czeka na skill albo cieszy się nagrodą, temu nikt nie zabierze piłki: stają przed nim murem
+	})
 	if g.tryb ~= "boisko" then return end
 	if not g.umieObrot and g.ma and rul:gotowa() and not hud.krzykT.Visible and obroncy.u:grozi() then -- pierwszy wślizg, jaki gracz widzi
 		g.umieObrot = true

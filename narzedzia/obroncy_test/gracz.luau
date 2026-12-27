@@ -1,7 +1,7 @@
 -- Udawany gracz: biega po boisku z piłką, aż uzbiera pełne szczęście (droga ze strefy), i ucieka obrońcom. Ruch i piłka liczą się jak w pętli gry.
 -- Ruletka (`obrot`): nil, „wyczucie” (wciska ją, gdy zobaczy zapowiedź wślizgu: opóźnienie jak przy skręcaniu i 0–0,15 s zwłoki, co szóstą przegapia) albo „spam” (wciska, gdy tylko się odnowi).
 -- Trzy rodzaje: „omija” (widzi z opóźnieniem 0,22 s i skręca), „wolny” (opóźnienie 0,38 s, co trzeci znak przegapia), „prosto” (kręci kółka i na nic nie patrzy).
-local SZER, PRZOD, TYL, RP = 32, -22, 74, 0.9 -- jak BoiskoDane
+local SZER, PRZOD, TYL, RP = 32, -22, 74, 0.9 -- jak BoiskoDane; PRZOD: ten gracz nie zapuszcza się pod samą bramkę, choć obrońcy dobiegają dalej, aż do płotu (pilnuje tego stoi.py)
 local sin, cos, max, min, exp, abs, sqrt, pi = math.sin, math.cos, math.max, math.min, math.exp, math.abs, math.sqrt, math.pi
 local function dal(x, z) return sqrt(x * x + z * z) end
 

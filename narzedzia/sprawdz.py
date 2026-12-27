@@ -69,7 +69,7 @@ def main():
                 shutil.rmtree(d, ignore_errors=True)
         tmp = tempfile.mkdtemp(prefix="c11_testy_")
         K_ = lambda f, *c: ["podglad/podglad_kapsuly.py", "--test", tmp + "/" + f] + list(c)
-        prace = {"serwer i liczby": ["balans/uruchom.py", "testy"], "zakupy": ["balans/uruchom.py", "testy_zakupow"], "ekran": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_test.luau"), tmp + "/e"],
+        prace = {"serwer i liczby": ["balans/uruchom.py", "testy"], "zakupy": ["balans/uruchom.py", "testy_zakupow"], "obrońcy": ["obroncy_test/stoi.py"], "ekran": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_test.luau"), tmp + "/e"],
                  "ładowanie": ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "ekran_wczytywanie.luau"), tmp + "/w"],
                  **{"kapsuła, sceny %d" % i: K_("ks%d" % i, "sceny", "%d/9" % i) for i in range(1, 10)},
                  **{"kapsuła, klasy %d" % i: K_("kk%d" % i, "klasy", "%d/3" % i) for i in range(1, 4)},
