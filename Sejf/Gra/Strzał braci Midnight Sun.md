@@ -17,7 +17,13 @@ Z polecenia [[Polecenie Pawła – kartka z notatnika i inny strzał braci 28.12
 - **B. ONE HEARTBEAT** (一心同体, „jedno serce, jedno ciało”). Wszystko gaśnie i cichnie, słychać tylko dwa serca, pomarańczowe i niebieskie. Wołanie: „BA—” „—DUM!!”. Z każdym uderzeniem po murawie idą kręgi. Gdy biją równo, bracia zlewają się w jednego olbrzymiego dwukolorowego kota i kopią.
 - **C. CARDBOARD ROCKET.** Spada karton z napisem HOME, w środku siedzi już czarny brat. Wołanie: „THREE! TWO!” „ONE!!”. Karton składa się w wielką rakietę, brat steruje, a kotek wyskakuje z dziobu i kopie. Najśmieszniejszy.
 
-**Zdobywanie a kartka (propozycja):** nagrodą za 777 goli jest stara wyrwana kartka, którą kotek czyta jak notatnik.
+Kolejne trzy ([[Polecenie Pawła – 77 goli i więcej pomysłów na strzał braci 28.12.2026]]):
+
+- **D. UNLUCKY SEVEN (teraz polecany).** Czarny kot przynosi pecha, tylko że bramkarzowi. Wołanie: „LUCKY—” „—SEVEN!!”. Brat spokojnie przechodzi bramkarzowi przed nosem i wszystko idzie źle: skórka od banana, doniczka, fortepian. Potem podaje i kopią razem, a na bramkę spada wielka siódemka. Pasuje do szczęścia w grze, numeru 7 i 77 goli. Obrona: pech wraca do kotka. W filmie: wszyscy bali się czarnego kota, a rudy mówił „You're MY luck”.
+- **E. MUDBALL.** Stadion zmienia się w ich zabłocone boisko, a bracia znowu są kociakami. Wołanie: „AGAIN!” „AGAIN!!”. Pchają piłkę przez błoto, a ona rośnie jak kula śniegowa, aż jest większa od bramki.
+- **F. PINBALL BROTHERS.** Boisko przechyla się i jest wielkim fliperem, a bracia są jego łapkami. Wołanie: „LEFT!” „RIGHT!!”. Odbijają do siebie piłkę coraz szybciej, licznik szaleje, na końcu kopią razem. Gol: HIGH SCORE.
+
+**Zdobywanie:** pewna nagroda za **77 goli** (Paweł, 28.12.2026). Nagrodą jest stara wyrwana kartka, którą kotek czyta jak notatnik (`propozycja`). Przed wpisaniem do gry sprawdzić, ile to trwa.
 
 ## Co widać w grze
 1. **Wołanie.** Kotek zamyka oczy i woła „MIDNIGHT!”. Noc spada na boisko od bramki aż pod jego łapy, a jego własny cień się wydłuża i **otwiera dwoje oczu jak lód**.
@@ -32,7 +38,8 @@ Z polecenia [[Polecenie Pawła – kartka z notatnika i inny strzał braci 28.12
 
 **Smaczek:** kto ma założony ten strzał, tego cień na placu czasem otwiera na chwilę niebieskie oczy.
 
-## Jak go zdobyć (wybiera Paweł)
+## Jak go zdobyć (rozstrzygnięte: 77 goli)
+Dawne warianty, z których Paweł wybrał pewną nagrodę, ale za 77 goli:
 - **A, polecane: pewna nagroda za 777 goli**, z czerwono-złotą rzadkością HERO, tak jak bohaterowie filmu (decyzja C-25). Kto przyjdzie z TikToka po ten strzał, wie, co ma zrobić, i ma po co wracać. Siła i szczęście idą za najlepszym strzałem gracza, bez premii, którą ma płatny Midas Paw.
 - **B: z notatnika, losowo**, jako najrzadszy zwykły strzał jednego z nich. Pasuje do reszty gry, ale większość widzów filmu nigdy go nie zobaczy.
 - **C: SECRET, raz na 10 000.** Największe polowanie, za to prawie nikt go nie pokaże na filmikach.

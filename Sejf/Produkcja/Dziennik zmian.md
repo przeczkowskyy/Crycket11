@@ -6,6 +6,10 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (strzał braci: 77 goli)
+Z polecenia [[Polecenie Pawła – 77 goli i więcej pomysłów na strzał braci 28.12.2026]].
+- Strzał będzie pewną nagrodą za 77 goli. Doszły trzy pomysły, razem do wyboru jest sześć ([[Strzał braci Midnight Sun]]).
+
 ## 2026-12-28 · Claude Code u Pawła (wyrwana kartka i trzy pomysły na strzał braci)
 Z polecenia [[Polecenie Pawła – kartka z notatnika i inny strzał braci 28.12.2026]].
 - W odcinku 6 bracia znajdują strzał na starej kartce wyrwanej z notatnika. Midnight Sun odpada, bo strzałów ze słońcem jest już dużo; trzy nowe pomysły czekają na wybór Pawła ([[Strzał braci Midnight Sun]]).

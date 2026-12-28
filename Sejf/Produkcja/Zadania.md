@@ -81,7 +81,9 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 Przywołuje czarnego kota i obaj strzelają razem.
 - [x] Pomysł i przebieg opisane ✅ 2026-12-28
 - [x] Trzy nowe pomysły bez słońca i wyrwana kartka w scenariuszu ([[Polecenie Pawła – kartka z notatnika i inny strzał braci 28.12.2026]]) ✅ 2026-12-28
-- [ ] Paweł wybiera strzał i sposób zdobycia
+- [x] Sposób zdobycia: 77 goli (C-31) ✅ 2026-12-28
+- [ ] Paweł wybiera strzał z sześciu pomysłów
+- [ ] Sprawdzić, ile trwa zdobycie 77 goli
 - [ ] Animacja, czarny kot, ikona, baner, scena zdobywania, dźwięk, testy
 - [ ] Wgranie do Studio i obejrzenie przez Pawła
 
