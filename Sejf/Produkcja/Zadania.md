@@ -19,7 +19,7 @@ Wszystko z Blendera i kodu. Ceny i ilości to propozycja, zatwierdza Paweł.
 
 ## Teraz: nowi bohaterowie w grze ([[Polecenie Pawła – nowi bohaterowie 28.12.2026]])
 Goryl i Nine, lis o dziewięciu ogonach. Pewna nagroda za gole, tak jak Two i Lady Eight.
-- [ ] Modele, ikony, liczby
+- [x] Modele, ikony, liczby: Big One 250 goli ×4, Nine the Fox 999 goli ×6; plansze wysłane Pawłowi ✅ 2026-12-28
 - [ ] Sceny zdobywania i popisy w zagrodzie
 - [ ] THE TEAM z czworgiem, licznik NEXT HERO, dźwięki, testy
 - [ ] Wgranie do Studio i obejrzenie przez Pawła
@@ -48,7 +48,7 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 ## Teraz: film anime, odcinek 5 ([[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]])
 - [x] Scenariusz: fabuła, dialogi, dziesięć pojedynków, czas co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
 - [x] Zgoda Pawła na scenariusz: „zacznij skladac 5 film pomalu” ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]) ✅ 2026-12-28
-- [ ] Głosy, z nich prawdziwy czas scen
+- [x] Głosy: 54 kwestie, prawdziwy czas scen 135,5 s ✅ 2026-12-28
 - [ ] Postacie: mały i wielki smok, kosmiczna drużyna, czarny kot
 - [ ] Światła i ciemność: same oczy, kontury rysowane dźwiękiem
 - [ ] Sceny, napisy i panele pojedynków, muzyka i efekty, film, okładka

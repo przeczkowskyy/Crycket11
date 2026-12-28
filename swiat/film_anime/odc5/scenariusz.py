@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Plan odcinka 5 filmu anime „I can't see you” (TikTok, pion 1080 × 1920, 30 kl./s): sceny, ujęcia, chwile zdarzeń i rozmowy. Fabuła i reżyseria: SCENARIUSZ.md obok.
-Długości kwestii są na razie szacowane (NAGRANE puste); po nagraniu głosów wszystko przesunie się samo.
+Długości kwestii (NAGRANE) są z prawdziwych nagrań (glosy.py); po zmianie czasu od razu `glosy.py czasy`.
 ODC=5 PYTHONUTF8=1 python -B swiat/film_anime/odc5/scenariusz.py [scena]"""
 import os, sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # na końcu: pliki odcinka mają pierwszeństwo przed wspólnymi
@@ -69,7 +69,7 @@ KTO = dict(smok_wielki="ten sam smok przez megafon: bardzo niski, pogłos, trzas
            tygrys="NOWY: Nebula Tiger, niski kobiecy alt, spokojny", ufoludek="NOWY: Blobby Alien, malutki, bulgoczący, wzorowo grzeczny", druzyna="chór ze wszystkich głosów", narrator="jak w odcinkach 1–4, tu szeptem",
            pingwin="jak dotąd", kotek="jak dotąd", goryl="jak dotąd", golab="jak dotąd", pajeczyca="jak dotąd", urzednik="jak dotąd", dziewiatka="jak dotąd", mama="jak dotąd", komentator="jak w odcinku 4")
 
-NAGRANE = {}
+NAGRANE = dict(g01=66, g02=39, g03=50, g04=42, g05=28, g06=14, g07=22, g08=59, g09=30, g10=38, g11=29, g12=52, g13=55, g14=60, g15=34, g16=38, g17=22, g53=73, g18=41, g19=74, g20=34, g21=36, g54=24, g22=50, g23=28, g24=59, g25=47, g26=33, g27=70, g28=19, g29=50, g30=24, g31=71, g32=44, g33=79, g34=54, g35=58, g36=47, g37=39, g38=89, g39=46, g40=47, g41=40, g42=31, g43=30, g44=36, g45=54, g46=52, g47=30, g48=80, g49=24, g50=42, g51=72, g52=25)
 DL = {g["id"]: NAGRANE.get(g["id"]) or PL.szacuj(g["rom"]) for g in GLOSY}
 
 PLAN = """
