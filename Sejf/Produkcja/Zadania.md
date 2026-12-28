@@ -7,6 +7,16 @@ tags: [produkcja]
 ## Repo na GitHubie ([[Polecenie Pawła – publiczne repo 28.12.2026]])
 - [x] `main` wysłane do publicznego repo ✅ 2026-12-28
 
+## Teraz: większy sklep za Robux ([[Polecenie Pawła – sklep, grupa i strzał premium 28.12.2026]], [[Sklep za Robux]])
+Wszystko z Blendera i kodu. Ceny i ilości to propozycja, zatwierdza Paweł.
+- [ ] Paczki siły kopnięcia i monet z liczbą na karcie
+- [ ] Nagroda za dołączenie do grupy: zwierzak klubowy i 2X LUCK na 30 minut
+- [ ] Ruch w oknie: połysk na przyciskach, unoszące się i kręcące ikony, animowany baner
+- [ ] Nowa animacja otwierania kul za Robux
+- [ ] Strzał premium Midas Paw: baner, ikona, animacja, dźwięk
+- [ ] Wgranie do Studio i obejrzenie przez Pawła
+- [ ] Założenie produktów w Creator Hub, gdy Paweł zatwierdzi ceny
+
 ## Teraz: nowi bohaterowie w grze ([[Polecenie Pawła – nowi bohaterowie 28.12.2026]])
 Goryl i Nine, lis o dziewięciu ogonach. Pewna nagroda za gole, tak jak Two i Lady Eight.
 - [ ] Modele, ikony, liczby
