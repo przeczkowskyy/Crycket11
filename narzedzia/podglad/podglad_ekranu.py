@@ -6,7 +6,7 @@ Scena to kod Luau: ma `Interfejs`, `Katalog`, `Wzory`, `ekran(szer, wys, dotyk)`
 Przykłady: ekran_rozmiary.luau (HUD i plecak na trzech ekranach), ekran_pasek.luau (pasek poziomu z bliska: --lupa 3). --lupa: obrazy n razy większe niż ekran.
 Rysuje jak Roblox: Pixelated bez wygładzania, czcionka z pliku, obrazek jeszcze niewgrany („rbxassetid://C11Nazwa”) z assets/processed po nazwie.
 Pokazuje układ, nachodzenie i czytelność. Nie pokazuje ruchu przycisków, świata 3D ani prawdziwych czcionek zastępczych Robloxa."""
-import json, os, re, subprocess, sys
+import glob, json, os, re, subprocess, sys
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 from functools import lru_cache
@@ -19,6 +19,7 @@ OBR = os.path.join(C11, "assets", "processed", "Crycket11")
 S = 2  # rysowanie w podwójnej wielkości (telefon ma kilka pikseli na punkt); komputer 1:1
 FONT = {False: os.path.join(TU, "czcionki", "Silkscreen-Regular.ttf"), True: os.path.join(TU, "czcionki", "Silkscreen-Bold.ttf")}
 ZAST = r"C:\Windows\Fonts\seguisym.ttf"
+EMOJI = (sorted(glob.glob(os.path.expandvars(r"%LOCALAPPDATA%\Roblox\Versions\*\content\fonts\RobloxEmoji.ttf"))) or [None])[-1]  # znak Robuxów (U+E002) silnik bierze z tej czcionki; bez Robloxa na dysku zostaje kwadracik
 
 
 def tekst(p):
@@ -40,7 +41,7 @@ def sklej(scena):
     out = [rbx[:rbx.index("---------------------------------------------------------------- siatki")], tekst(os.path.join(TU, "gui.luau")),
            'local CR = Instance.new("Folder", RS) CR.Name = "Crycket" local INT = nil']
     w = os.path.join(ZR, "wspolne")
-    for n in ("Katalog", "Oferta", "Wzory", "Liczby", "Skille", "Atlas", "Grafiki", "AtlasSklep"):
+    for n in ("Katalog", "Oferta", "Wzory", "Liczby", "Skille", "Atlas", "Grafiki", "AtlasSklep", "AtlasSklep2"):
         out.append('modul(CR, "%s", function(script)\n%s\nend)' % (n, tekst(os.path.join(w, n + ".luau"))))
     k = os.path.join(ZR, "klient", "Interfejs")
     out.append('INT = modul(nil, "Interfejs", function(script)\n%s\nend)' % tekst(os.path.join(k, "init.luau")))
@@ -75,8 +76,8 @@ def obraz(ident):  # numer z rejestru albo sama nazwa pliku
 
 
 @lru_cache(None)
-def font(px, zast=False, gr=False):
-    return ImageFont.truetype(ZAST if zast else FONT[gr], px)
+def font(px, zast="", gr=False):  # zast: znak, którego Silkscreen nie ma
+    return ImageFont.truetype((EMOJI if zast == "\ue002" and EMOJI else ZAST) if zast else FONT[gr], px)
 
 
 @lru_cache(None)
@@ -89,8 +90,7 @@ EM = sum(font(1000).getmetrics()) / 1000  # wielkość tekstu w Robloxie to wyso
 
 
 def szer(t, px, gr=False):
-    f, z = font(px, False, gr), font(px, True)
-    return sum((f if ma_znak(c) else z).getlength(c) for c in t) if not all(map(ma_znak, t)) else f.getlength(t)
+    return sum(font(px, "" if ma_znak(c) else c, gr).getlength(c) for c in t) if not all(map(ma_znak, t)) else font(px, "", gr).getlength(t)
 
 
 def lam(t, px, w, gr=False):
@@ -110,7 +110,8 @@ def przejscie(gr, W, H, ox, oy, w, h):
     si, co = np.sin(np.radians(gr["rot"])), np.cos(np.radians(gr["rot"]))
     dl = min(w / max(1e-6, abs(co)), h / max(1e-6, abs(si)))
     yy, xx = np.mgrid[0:H, 0:W]
-    tt = ((xx + 0.5 - ox - w / 2) * co + (yy + 0.5 - oy - h / 2) * si) / max(1, dl) + 0.5
+    pw, ph = gr.get("off") or (0, 0)  # przesunięcie jako część szerokości i wysokości elementu; poza przejściem trwają wartości z końców (Clamp)
+    tt = ((xx + 0.5 - ox - w * (0.5 + pw)) * co + (yy + 0.5 - oy - h * (0.5 + ph)) * si) / max(1, dl) + 0.5
     kol = np.dstack([np.interp(tt, [q[0] for q in gr["c"]], [q[1][i] for q in gr["c"]]) for i in range(3)]) if gr["c"] else np.ones((H, W, 3))
     return kol, np.interp(tt, [q[0] for q in gr["a"]], [1 - q[1] for q in gr["a"]])
 
@@ -144,13 +145,13 @@ def napis(plotno, n, x, y, w, h, sk):
     lay = Image.new("RGBA", (int(w + 4 * g + 8), int(len(wi) * rozm + 4 * g + 8)), (0, 0, 0, 0))
     maska, mob = Image.new("L", lay.size), Image.new("L", lay.size)
     d, do = ImageDraw.Draw(maska), ImageDraw.Draw(mob)
-    asc = font(px, False, gr).getmetrics()[0]
+    asc = font(px, "", gr).getmetrics()[0]
     for i, a in enumerate(wi):
         dl = szer(a, px, gr)
         xx = 2 * g + 4 + {"Left": 0, "Right": w - dl}.get(t["x"], (w - dl) / 2)
         yy = 2 * g + 4 + i * rozm
         for c in ([a] if all(map(ma_znak, a)) else a):
-            f = font(px, not ma_znak(c[0]) if len(c) == 1 else False, gr)
+            f = font(px, c if len(c) == 1 and not ma_znak(c) else "", gr)
             pol = (xx, yy + asc)
             d.text(pol, c, font=f, fill=255, anchor="ls")
             if g and not ob.get("miter"):

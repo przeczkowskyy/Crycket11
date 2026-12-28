@@ -1,14 +1,16 @@
--- SKLEP ZA ROBUX po stronie serwera: paragony paczek kul, przepustki, zasady krajów i otwieranie kul. Oferta (nazwy, ceny, szanse): wspolne/Oferta.luau.
+-- SKLEP ZA ROBUX po stronie serwera: paragony paczek (kule, siła, łapki), przepustki, zasady krajów, otwieranie kul i darmowa nagroda za grupę. Oferta (nazwy, ceny, szanse): wspolne/Oferta.luau.
 -- PARAGON (MarketplaceService.ProcessReceipt, jedyny właściciel w całej grze):
---   Kule i numer zakupu wchodzą do stanu gracza razem i razem idą jednym zapisem. „Przyznane” słyszy Roblox dopiero wtedy, gdy ten zapis się udał (g.potwierdzone).
+--   To, co kupione, i numer zakupu wchodzą do stanu gracza razem (`przyznaj`, potem `zapamietaj`) i razem idą jednym zapisem. „Przyznane” słyszy Roblox dopiero wtedy, gdy ten zapis się udał (g.potwierdzone).
 --   Ten sam numer drugi raz niczego nie dodaje. Wszystko inne (gracza nie ma, zapis nie działa, nieznany produkt) zostawia paragon otwarty: Roblox przyniesie go jeszcze raz,
 --   ale dopiero przy następnym zakupie albo wejściu gracza. Dlatego tu się czeka: na wczytanie stanu (przy wejściu paragon przychodzi przed nim) i na zapis, który chwilowo nie działa.
 --   Zapłacone zawsze się należy: paragon przyjmujemy także z kraju z zakazem, tylko kule czekają tam nieotwarte.
+--   Siła i łapki: liczba na karcie rośnie z graczem (Wzory.paczka), a między naciśnięciem ceny a paragonem może się zmienić. Serwer zapamiętuje ją przy `A.kup` (g.obiecane, także w zapisie) i daje większą z dwóch.
 -- PRZEPUSTKI: jedna droga (`sprawdz`) przy wejściu, po zakupie i co kilka minut. Błąd to „nie wiadomo”: zostaje to, co było w zapisie, i pytamy dalej.
 -- KRAJE (PolicyService): st.losoweWolno = na pewno wolno; st.losoweZakaz = na pewno nie wolno; oba false = jeszcze nie wiadomo, więc nie sprzedajemy.
 -- Stan.luau, Akcje.luau i testy wołają ten moduł bez usług Roblox; dopiero Zakupy.start podłącza prawdziwe.
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local K = require(Crycket:WaitForChild("Katalog"))
+local W = require(Crycket:WaitForChild("Wzory"))
 local Oferta = require(Crycket:WaitForChild("Oferta"))
 local Stan = require(script.Parent:WaitForChild("Stan"))
 local Zakupy = {}
@@ -18,9 +20,11 @@ Zakupy.wToku = 0 -- paragony w trakcie; zamykany serwer na nie czeka
 local NA_STAN, NA_ZAPIS, PRZERWA = 120, 20, 15 -- sekundy czekania na wczytanie gracza; ile razy zapisać, gdy sklep zapisu nie odpowiada, i co ile sekund
 local PONOW = { 2, 5, 15, 30, 60 } -- przerwy po błędzie albo po zakupie, którego jeszcze nie widać; dalej co ostatnia
 local ODSWIEZ = 300 -- co tyle sekund pytamy o przepustki, których gracz nie ma: mógł kupić na stronie gry
+local GRUPA_CO = { 2, 3, 5, 10, 20, 30 } -- przerwy między pytaniami o grupę zaraz po dołączeniu
 local ZLE = "Bad request"
 Zakupy.ZAKAZ = "Not available in your region"
 Zakupy.NIEWIADOMO = "Checking your region. Try again in a moment"
+Zakupy.PELNO = "Your bag is full. Make room first"
 
 -- o: { gracze = { [Player] = g }, dziala = function() czy jest DataStore, zapisz = function(gracz, g) → "ok" | "stracona" | "blad" }; nil, dopóki serwer nie wystartował
 local o, uslugi
@@ -28,6 +32,10 @@ local studio, zDysku = false, false
 Zakupy.dolicz = function() end -- (g, t) z Akcje.luau: zamyka odcinek biegu ze starą szybkością
 
 local function jest(gracz, g) return o ~= nil and o.gracze[gracz] == g end
+local function miejsca(g) -- ile zwierzaków jeszcze się zmieści
+	local s = g.stan
+	return math.max(0, s.miejsca - #s.zagroda) + math.max(0, K.PLECAK - #s.plecak)
+end
 
 ---------------------------------------------------------------- paragony
 local function nrParagonu(g, id) return table.find(g.paragony, id) end
@@ -56,7 +64,18 @@ function Zakupy.zapisz(zapis, userId, g, koniec)
 	return w
 end
 
-local function rozlicz(r) -- → true, gdy kule i numer zakupu są już w zapisie
+-- Jedyne miejsce, które daje to, za co zapłacono (x: wpis z Oferty). Nic tu nie czeka
+local function przyznaj(g, x)
+	local s = g.stan
+	if x.ile then
+		Stan.ustaw(g, "kule", s.kule + x.ile)
+		return
+	end
+	local ile, przed = math.max(g.obiecane[x.id] or 0, W.paczka(s, x)), W.silaRazem(s)
+	if x.co == "sila" then Stan.dodajSile(g, ile, ile) else Stan.monety(g, ile) end -- pasek poziomu rośnie o tyle, co siła, jak po treningu
+	Stan.ustaw(g, "kupione", { nr = (if s.kupione then s.kupione.nr else 0) + 1, id = x.id, ile = if x.co == "sila" then W.silaRazem(s) - przed else ile })
+end
+local function rozlicz(r) -- → true, gdy zakup i jego numer są już w zapisie
 	local id = if type(r.PurchaseId) == "string" or type(r.PurchaseId) == "number" then tostring(r.PurchaseId) else ""
 	local paczka = Oferta.paczka(r.ProductId)
 	if id == "" or not paczka then
@@ -73,7 +92,7 @@ local function rozlicz(r) -- → true, gdy kule i numer zakupu są już w zapisi
 	local g = o.gracze[gracz]
 	if not o.dziala() then return false end -- postęp żyje tylko w pamięci: prawdziwych pieniędzy nie bierzemy
 	-- od sprawdzenia do dopisania numeru nic nie czeka, więc dwa takie same paragony naraz też dadzą jedną paczkę
-	if not nrParagonu(g, id) then Stan.ustaw(g, "kule", g.stan.kule + paczka.ile) end
+	if not nrParagonu(g, id) then przyznaj(g, paczka) end
 	zapamietaj(g, id)
 	for proba = 1, NA_ZAPIS do
 		if g.potwierdzone[id] then return true end
@@ -101,6 +120,7 @@ function Zakupy.ustaw(g, id, ma)
 	Zakupy.dolicz(g, os.clock()) -- bieg do tej chwili liczy się po staremu
 	p[id] = if ma then true else nil
 	g.zmiany.przepustki = true
+	Stan.pilnujSkilla(g) -- cofnięty strzał premium schodzi z kotka
 	Stan.przelicz(g)
 	g.pilne = true
 end
@@ -163,12 +183,49 @@ local function sprawdzKraj(gracz, g)
 	end
 end
 
+---------------------------------------------------------------- nagroda za grupę (Oferta.GRUPA)
+-- Grupa to właściciel gry. Okno dołączania pokazuje klient (GroupService:PromptJoinAsync), ale czy gracz naprawdę w niej jest, serwer pyta sam. Zaraz po dołączeniu miewa jeszcze starą odpowiedź, bo pamięć
+-- czyści się tylko u klienta, dlatego pyta kilka razy. Kto poprosił, a serwer go nie zobaczył, ma g.grupaCzeka w zapisie: przy następnym wejściu sprawdzimy jeszcze raz i nagroda przyjdzie sama
+local function grupaGry() return if game.CreatorType == Enum.CreatorType.Group and game.CreatorId > 0 then game.CreatorId else nil end
+local function wGrupie(gracz, nr) -- false: nie ma go tam albo nie wiadomo
+	local ok, w = pcall(gracz.IsInGroupAsync, gracz, nr)
+	if ok and w == true then return true end
+	local jestLista, lista = pcall(uslugi.GroupService.GetGroupsAsync, uslugi.GroupService, gracz.UserId) -- ta pamięć bywa świeższa
+	if jestLista and type(lista) == "table" then
+		for _, x in lista do if type(x) == "table" and x.Id == nr then return true end end
+	end
+	return false
+end
+local function nagroda(g) -- raz na konto; nic tu nie czeka → false: nie ma miejsca dla zwierzaka, więc całość czeka
+	if g.stan.grupa then return true end
+	if miejsca(g) < 1 then return false end
+	Stan.dodajZwierzaka(g, Oferta.GRUPA.zwierzak, "zwykly", "normal")
+	Stan.szczescie(g, Oferta.GRUPA.sekundy)
+	Stan.ustaw(g, "grupa", true)
+	g.grupaCzeka, g.pilne = false, true
+	return true
+end
+local function pytajOGrupe(gracz, g, nr, razy) -- najwyżej `razy` pytań; gdy zobaczy gracza w grupie, od razu daje nagrodę
+	g.grupaPyta = true
+	for i = 1, razy do
+		if i > 1 then task.wait(GRUPA_CO[i - 1]) end
+		if not jest(gracz, g) or g.stan.grupa then break end
+		if wGrupie(gracz, nr) then
+			g.wGrupie = true
+			if jest(gracz, g) then nagroda(g) end
+			break
+		end
+	end
+	g.grupaPyta = nil
+end
+
 ---------------------------------------------------------------- gracz wchodzi
 -- tuż po Stan.wczytaj, zanim stan pójdzie do klienta. Przepustki z zapisu to podpowiedź na czas, gdy Roblox nie odpowiada; próbne (numer 0) istnieją tylko w Studio
 function Zakupy.wczytany(g)
 	for id in table.clone(g.stan.przepustki) do
 		if Oferta.wg.PRZEPUSTKI[id].przepustka == 0 and not studio then g.stan.przepustki[id] = nil end
 	end
+	Stan.pilnujSkilla(g)
 	Stan.przelicz(g)
 	table.clear(g.zmiany)
 end
@@ -176,23 +233,27 @@ end
 function Zakupy.wszedl(gracz, g)
 	task.spawn(sprawdzKraj, gracz, g)
 	task.spawn(pilnujPrzepustek, gracz, g)
+	local nr = grupaGry()
+	if nr and g.grupaCzeka and not g.stan.grupa then task.spawn(pytajOGrupe, gracz, g, nr, 2) end -- świeży serwer nie ma jeszcze starej odpowiedzi
 end
 
 ---------------------------------------------------------------- akcje klienta: "kule", co, x
-local function oferta(id) -- → wpis, numer w Creator Dashboard
+local function oferta(id) -- → wpis, numer w Creator Dashboard, "paczka" (produkt, można kupować wiele razy) | "przepustka"
 	if type(id) ~= "string" then return nil end
-	local p = Oferta.wg.PACZKI[id]
+	local p = Oferta.wg.PACZKI[id] or Oferta.wg.LICZBY[id]
 	if p then return p, p.produkt, "paczka" end
 	p = Oferta.wg.PRZEPUSTKI[id]
 	if p then return p, p.przepustka, "przepustka" end
 	return nil
 end
 local function wolno(g, x, rodzaj) -- → true | false, powód
-	if rodzaj == "paczka" or x.losowe then
-		if g.stan.losoweZakaz then return false, Zakupy.ZAKAZ end
-		if not g.stan.losoweWolno then return false, Zakupy.NIEWIADOMO end
+	local s = g.stan
+	if x.losowe then
+		if s.losoweZakaz then return false, Zakupy.ZAKAZ end
+		if not s.losoweWolno then return false, Zakupy.NIEWIADOMO end
 	end
-	if rodzaj == "przepustka" and g.stan.przepustki[x.id] then return false, "Already owned" end
+	if rodzaj == "przepustka" and s.przepustki[x.id] then return false, "Already owned" end
+	if x.co and (if x.co == "sila" then s.sila + W.paczka(s, x) > Stan.NAJWIECEJ_SILY else s.monety + W.paczka(s, x) > Stan.NAJWIECEJ) then return false, "You can't hold any more" end -- ponad sufit nic by nie doszło
 	return true
 end
 
@@ -204,7 +265,7 @@ function A.otworz(g, _, ile)
 	if s.kule < ile then return false, "Not enough orbs" end
 	if s.losoweZakaz then return false, "Orbs can't be opened in your region. They stay safe here" end
 	if not s.losoweWolno then return false, Zakupy.NIEWIADOMO end
-	if math.max(0, s.miejsca - #s.zagroda) + math.max(0, K.PLECAK - #s.plecak) < ile then return false, "Your bag is full. Make room first" end
+	if miejsca(g) < ile then return false, Zakupy.PELNO end
 	Stan.ustaw(g, "kule", s.kule - ile)
 	local w = {}
 	for i = 1, ile do
@@ -221,6 +282,10 @@ function A.kup(g, _, id)
 	if nr <= 0 or not o or not o.dziala() then return false, "Coming soon" end
 	local ok, powod = wolno(g, x, rodzaj)
 	if not ok then return false, powod end
+	if x.co then -- liczba z chwili naciśnięcia ceny; idzie do zapisu, bo paragon może przyjść dopiero po powrocie do gry
+		local ile = W.paczka(g.stan, x)
+		if ile > (g.obiecane[x.id] or 0) then g.obiecane[x.id], g.pilne = ile, true end
+	end
 	return true, { numer = nr, rodzaj = rodzaj }
 end
 -- udawany zakup, póki nie ma numeru. Tylko w Studio: w opublikowanej grze nie dostanie go nikt, także właściciel
@@ -230,8 +295,38 @@ function A.proba(g, _, id)
 	if not x or nr ~= 0 then return false, ZLE end
 	local ok, powod = wolno(g, x, rodzaj)
 	if not ok then return false, powod end
-	if rodzaj == "paczka" then Stan.ustaw(g, "kule", g.stan.kule + x.ile) else Zakupy.ustaw(g, x.id, true) end
+	if rodzaj == "paczka" then przyznaj(g, x) else Zakupy.ustaw(g, x.id, true) end
 	return true, { kule = g.stan.kule }
+end
+-- nagroda za grupę, gdy klient zamknął okno dołączania → { wynik, zwierzak = { uid, id, dochod } | nil, premiaDo }
+-- wynik: "ok" już jest (także odebrana kiedyś) | "czekam" serwer pyta Roblox, a nagroda przyjdzie sama ze stanem | "brak" nie widać gracza w grupie
+function A.grupa(g, t)
+	local s, nr = g.stan, grupaGry()
+	local wynik = "czekam"
+	if g.wGrupie or not nr and studio and g.proby then nagroda(g) end -- plik w Studio nie ma grupy: nagroda od razu, żeby dało się ją obejrzeć
+	if s.grupa then
+		wynik = "ok"
+	elseif miejsca(g) < 1 then
+		return false, Zakupy.PELNO
+	elseif not g.grupaPyta then
+		local gracz
+		for x, y in if nr and o then o.gracze else {} do if y == g then gracz = x end end
+		if not gracz or t - (g.grupaNie or -1e9) < 8 then -- pytanie sprzed chwili skończyło się bez skutku; późniejsza prośba zaczyna od nowa
+			wynik, g.grupaNie = "brak", nil
+		else
+			g.grupaCzeka, g.pilne = true, true
+			task.spawn(function()
+				pytajOGrupe(gracz, g, nr, #GRUPA_CO + 1)
+				g.grupaNie = if s.grupa or g.wGrupie then nil else os.clock()
+			end)
+			if s.grupa then wynik = "ok" end
+		end
+	end
+	local z
+	if s.grupa then
+		for _, pole in { "zagroda", "plecak" } do for _, p in s[pole] do if p.id == Oferta.GRUPA.zwierzak then z = { uid = p.uid, id = p.id, dochod = p.dochod } end end end
+	end
+	return true, { wynik = wynik, zwierzak = z, premiaDo = s.premiaDo }
 end
 function Zakupy.akcja(g, t, co, x)
 	local f = if type(co) == "string" then A[co] else nil
@@ -244,7 +339,7 @@ end
 function Zakupy.start(opcje)
 	assert(not o, "Zakupy.start drugi raz")
 	o = opcje
-	uslugi = { Players = game:GetService("Players"), MarketplaceService = game:GetService("MarketplaceService"), PolicyService = game:GetService("PolicyService") }
+	uslugi = { Players = game:GetService("Players"), MarketplaceService = game:GetService("MarketplaceService"), PolicyService = game:GetService("PolicyService"), GroupService = game:GetService("GroupService") }
 	studio = game:GetService("RunService"):IsStudio()
 	zDysku = studio and game.GameId == 0
 	uslugi.MarketplaceService.ProcessReceipt = Zakupy.paragon

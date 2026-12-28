@@ -1,4 +1,4 @@
--- Stałe elementy ekranu: monety, plecak, INDEX i siła po lewej, sloty z paskiem poziomu (Poziom.luau) na dole, wskaźnik szczęścia, przycisk strzału, zachęta „E”, napisy przyklejone do świata, dymek przewodnika (Dymek.luau).
+-- Stałe elementy ekranu: monety, licznik darmowego 2X LUCK, plecak, INDEX i siła po lewej, sloty z paskiem poziomu (Poziom.luau) na dole, wskaźnik szczęścia, przycisk strzału, zachęta „E”, napisy przyklejone do świata, dymek przewodnika (Dymek.luau).
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
 local Poziom = require(script.Parent:WaitForChild("Poziom"))
@@ -8,6 +8,7 @@ local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
 local Skille = require(Crycket:WaitForChild("Skille"))
 local Liczby = require(Crycket:WaitForChild("Liczby"))
+local Oferta = require(Crycket:WaitForChild("Oferta"))
 local UO, US, U2, V2, RGB = UDim2.fromOffset, UDim2.fromScale, UDim2.new, Vector2.new, Color3.fromRGB
 local sin, min, max, exp, floor = math.sin, math.min, math.max, math.exp, math.floor
 local K = Enum.KeyCode
@@ -16,7 +17,7 @@ local PASEK_MIN = 300 -- pasek poziomu nie robi się węższy
 local ZACHETY = { 50, 66, 84, 108 } -- szerokości zielonego przycisku w pikselach rysunku
 local NISKI = 520 -- na niższym ekranie (telefon) dymek przewodnika nad slotami zasłaniałby łapki kotka i nie mieści się z zielonym przyciskiem
 -- obręcz przycisku strzału według rzadkości skilla; od MYTHIC ma na górze koronę
-local OBRECZE = { common = "Slot1", uncommon = "Slot2", rare = "Slot2", epic = "Slot3", legendary = "Slot3", mythic = "Slot4", divine = "Slot5", primal = "SlotPrimal", astral = "SlotAstral", ascended = "SlotAscended", eternal = "SlotEternal", godly = "SlotGodly", omega = "SlotOmega", secret = "SlotSecret" }
+local OBRECZE = { common = "Slot1", uncommon = "Slot2", rare = "Slot2", epic = "Slot3", legendary = "Slot3", mythic = "Slot4", divine = "Slot5", primal = "SlotPrimal", astral = "SlotAstral", ascended = "SlotAscended", eternal = "SlotEternal", godly = "SlotGodly", omega = "SlotOmega", secret = "SlotSecret", premium = "SlotPremium" }
 for id, n in OBRECZE do if not B.rozmiar(n) then OBRECZE[id] = "Slot5" end end -- której jeszcze nie ma w atlasie, tę zastępuje DIVINE
 local H = {}
 
@@ -45,6 +46,12 @@ function H.nowy(gui, swiat)
 	B.napis(w, { Text = "KICK POWER", Px = 3, Do = "Left", Position = UO(68, 11), TextColor3 = RGB(255, 214, 160) })
 	s.silaT = B.napis(w, { Text = "0", Px = 4, Szer = 180, Do = "Left", Position = UO(68, 39) })
 	s.silaO = w
+	-- darmowe 2X LUCK za grupę (Oferta.GRUPA): pod monetami, dopóki działa
+	local q = B.ramka(dom, { Name = "Premia", Size = UO(160, 44), Visible = false })
+	B.obraz(q, "koniczyna_m", { Position = UO(24, 22) })
+	B.napis(q, { Text = Oferta.GRUPA.szczescie .. "X LUCK", Px = 3, Do = "Left", Position = UO(46, 12), TextColor3 = B.ZIELEN })
+	s.premiaT = B.napis(q, { Name = "Czas", Text = "", Px = 3, Szer = 90, Do = "Left", Position = UO(46, 32) })
+	s.premiaO, s.premia = q, 0
 	local e = B.guzik(dom, "plecak", { Name = "Plecak" })
 	s.plecakK = B.klawisz(e, "TAB", { Position = U2(0.5, 0, 1, 8), ZIndex = 4 })
 	s.plecakO = e
@@ -201,6 +208,7 @@ function H:uloz()
 	-- monety w lewym górnym rogu, siła w lewym dolnym (Paweł); plecak, INDEX i HOME na komputerze jeden pod drugim w połowie lewego brzegu, a na dotyku obok monet, z dala od gałki
 	local gora = if dotyk and lobby then 40 else 4 -- na telefonie na placu niżej, pod szyldem GOALS
 	self.monetyO.Position = UO(4, gora)
+	self.premiaO.Position = UO(4, gora + (if lobby then 62 else 132)) -- na boisku niżej: tuż pod monetami staje po golu napis o następnym bohaterze (Bohater.luau)
 	self.silaO.AnchorPoint, self.silaO.Position = V2(0, 1), U2(0, 4, 1, if dotyk then -galka else -10) -- róg zajmuje gałka Robloxa (na tablecie dwa razy większa), więc na dotyku siła stoi tuż nad nią
 	self.plecakO.Position = if dotyk then UO(296, gora + 34) else U2(0, 44, 0.5, -10)
 	self.indexO.Position = if dotyk then UO(206, gora + 106) else U2(0, 44, 0.5, 90) -- na komputerze tuż pod plecakiem i jego klawiszem TAB (Paweł); na telefonie pod monetami, na lewo od HOME: dalej w prawo stoi koło próby
@@ -213,6 +221,17 @@ local function ustawZnaczek(z, ile)
 end
 function H:nowosci(ile) ustawZnaczek(self.indexN, ile) end -- znaczek przy INDEX
 function H:lepsze(ile) ustawZnaczek(self.plecakN, ile) end -- znaczek przy plecaku
+function H:_licznikPremii(st) -- „2X LUCK 29:41”: ile jeszcze działa; wyłącza je serwer, tu tylko schodzi zegar
+	local ile = if (st.premiaDo or 0) > 0 then max(0, math.ceil(st.premiaDo - workspace:GetServerTimeNow())) else 0
+	local widac = ile > 0 and self.dymek.nazwa ~= "index" -- kiedy przewodnik pokazuje INDEX, w tym miejscu stoi jego strzałka
+	if widac ~= self.premiaO.Visible then
+		self.premiaO.Visible = widac
+		if widac then B.podskok(self.premiaO, 0.4) end
+	end
+	if ile == self.premia then return end
+	self.premia = ile
+	self.premiaT.Text = ("%d:%02d"):format(ile // 60, ile % 60)
+end
 function H:zaznacz(i) -- świecący slot: trening albo notatnik w łapce
 	if i == self.zazn then return end
 	self.zazn = i
@@ -471,6 +490,7 @@ function H:klatka(t, dt)
 			self.silaB = b
 			B.pisz(self.silaT, b)
 		end
+		self:_licznikPremii(st)
 		self.dymek:klatka(t)
 		if self.wskaz and self.slotyO.Visible and t - (self.wskazOd or 0) > 1.4 then -- slot, o którym mówi rada, podskakuje
 			self.wskazOd = t

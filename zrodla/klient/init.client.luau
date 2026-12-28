@@ -604,6 +604,7 @@ local function wejdz()
 	g.katStrzalu, g.kamOd, g.fovOd = math.atan2(-kier.X, -kier.Z), kamera.CFrame, kamera.FieldOfView
 	Interfejs.ekran("scena")
 end
+local doSklepu -- niżej: po pokazie strzału premium (WATCH) z powrotem do sklepu
 local function poStrzale() -- znów zwykłe bieganie, szczęście od zera
 	g.poScenie = g.t
 	g.tryb, g.droga, g.szcz, g.poziom, g.ma, g.v, g.pv = "boisko", 0, 1, 0, false, ZERO, ZERO
@@ -612,8 +613,10 @@ local function poStrzale() -- znów zwykłe bieganie, szczęście od zera
 	obroncy:pokaz(true)
 	Interfejs.ekran("boisko")
 	if proba then
+		local zeSklepu = proba.sklep
 		proba = nil
 		przebierz() -- z powrotem w strój własnego skilla
+		if zeSklepu then doSklepu() end
 	end
 end
 local function otworzKapsule(pet, pilka) -- pet: wynik z serwera albo z panelu admina; pilka: gdzie skończyła na skillu (świat); kotek i piłka już stoją
@@ -753,7 +756,7 @@ function Pokazy.strzal(x)
 	for i, s in Katalog.STREFY do if s.obrona == x.obrona then nr = i end end
 	return podZaslona(Skille.A[x.atak], Katalog.wg.SKILLE[x.atak].nazwa:upper(), function()
 		naPokaz(nr)
-		proba = { atak = x.atak, obrona = x.obrona, gol = x.gol, pet = petPokazu(x.pet, Katalog.STREFY[nr].id) }
+		proba = { atak = x.atak, obrona = x.obrona, gol = x.gol, pet = petPokazu(x.pet, Katalog.STREFY[nr].id), sklep = x.sklep }
 		czeka = true -- strzał padnie sam, gdy pasy odjadą; do tej chwili obrońcy nie zabiorą piłki
 		ubierz(kot("Ataki", x.atak))
 		if x.pet then Otwieranie.przygotuj(Wzory.kraina(proba.pet)) end
@@ -764,6 +767,20 @@ function Pokazy.strzal(x)
 		proba, czeka = nil, false
 		hud:krzycz("COULD NOT BUILD THIS ONE", B.CZERWIEN, 2)
 	end)
+end
+function doSklepu() -- gdy odjadą pasy po pominiętej scenie, pod nową zasłoną wraca na plac i otwiera zakładkę STRIKE
+	task.spawn(function()
+		repeat task.wait() until pas <= 0
+		podZaslona(Skille.STREFY.lobby, "SHOP", function()
+			doLobby()
+			Interfejs.robux:otworz("strike")
+		end)
+	end)
+end
+function Pokazy.sklep(id) -- WATCH w sklepie za Robux: ten strzał z golem w najdalszej krainie, w której gracz strzela gole. Sam pokaz, bez serwera i bez nagród; false: sklep pokazuje wtedy animowany baner
+	local cel = Katalog.STREFY[1]
+	for _, s in Katalog.STREFY do if Wzory.czyGol(st, s) then cel = s end end
+	return Pokazy.strzal({ atak = id, obrona = cel.obrona, gol = true, sklep = true }) == true
 end
 function Pokazy.kapsula(p)
 	if not wolnyDoPokazu() then return false, "WAIT A SECOND, THE WORLD IS STILL LOADING" end
@@ -1408,7 +1425,7 @@ local function skill(dt)
 	local od, do_ = T.LOT[1], T.LOT[2]
 	if n >= od and n < max(do_ + 0.3, T.BOJ) and (T.SZYBKO or not d or d.faza == "czeka") then -- znika, gdy plansze ruszają: silniejszy strzelec przesuwa swoją pod licznik i ikona skilla była zasłonięta
 		local u = math.clamp((n - od) / (do_ - od), 0, 1)
-		local mn = Katalog.wg.SKILLE[para.atak].szczescie * Wzory.razy(st, "szczescie2")
+		local mn = Wzory.mnoznikSzczescia(st, para.atak)
 		local baza = g.szcz
 		pokaz:lot(baza * mn, u, B.ZLOTO, para.stan.poz, baza)
 	else
@@ -1473,6 +1490,7 @@ Interfejs.start({
 	end,
 	trzymaj = wezNotes,
 	slot = slot,
+	strzal = Pokazy.sklep,
 	dzwiek = function(co, nr, ile) -- sklep za Robux, otwieranie kul, zwierzaki w plecaku i komplet krainy
 		if co == "kupione" or co == "przepustka" then Dzwiek.kup()
 		elseif co:sub(1, 4) == "pet_" then Dzwiek.pety(co:sub(5), nr)
@@ -1656,7 +1674,7 @@ RunService:BindToRenderStep("Crycket11Napisy", Enum.RenderPriority.Camera.Value 
 	local tam = if w.strzalka then Swiat.lobby() * w.strzalka else nil
 	hud:bramkarze(if swobodnie then sily() else nil)
 	if g.strefa and (g.tryb == "boisko" or g.tryb == "zamach") then
-		hud:szczescie(g.szcz, g.strefa.maks, Katalog.wg.SKILLE[skillId()].szczescie * Wzory.razy(st, "szczescie2"), Wzory.ladowanie(Wzory.szybkosc(st, true)) / Katalog.GRACZ.szybkosc)
+		hud:szczescie(g.szcz, g.strefa.maks, Wzory.mnoznikSzczescia(st, skillId()), Wzory.ladowanie(Wzory.szybkosc(st, true)) / Katalog.GRACZ.szybkosc)
 		local ile, sekundy = rul:odnowa()
 		hud:ruletka(ile, sekundy, g.ma and g.serii == 0 and obroncy.u:grozi() ~= nil)
 		hud:strzalka(if mowi then tam elseif swobodnie and not g.ma and t > g.wolnaOd then C * (g.pp + Y * 2.4) else nil, t, C * g.p, if w.mocno then 1.5 else nil)

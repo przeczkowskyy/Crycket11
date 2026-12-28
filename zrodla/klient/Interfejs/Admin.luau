@@ -80,7 +80,7 @@ function A.nowy(gui, f)
 		local z = f.strefa and f.strefa()
 		for _, x in Katalog.STREFY do if not z and not Wzory.czyGol(st, x) then z = x end end
 		z = z or Katalog.STREFY[#Katalog.STREFY]
-		local stala = Katalog.wg.SKILLE[st.skill or "zwykly"].sila
+		local _, stala = Wzory.strzal(st, st.skill or "zwykly")
 		st.sila = 1e6
 		st.sila = math.ceil((0.88 * z.sila - stala) / ((Wzory.silaRazem(st) - stala) / 1e6))
 		if st.sila < 0 or Wzory.szanseZ(st, z) ~= "tap" then return s:_powiedz("SKILL TOO STRONG: EQUIP PLAIN KICK") end

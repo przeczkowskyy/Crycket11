@@ -578,6 +578,14 @@ ZNAKI_JP |= {
     "蝶": "0000000e01dc0e1ddc0e3ddc0ffffe7ffffc7ffddc7fddfc7fdcfc7fdc9c7fdf807fdffc7f9f807f81e07fffe03ffffc0e3fe00e89f00edffc7fdfde7cf9cc70b1c84001c0000000",
 }
 ZNAKI_7 = "胡蝶"
+# strzał premium (28.12.2026): 黄金肉球 do MIDAS PAW, też Reggae One
+ZNAKI_JP |= {
+    "黄": "00000003c3c01ffbc01ffff81ffbc001c3807ffb807ffffe7ffc001e3cf81ffff81f7ff81f3c781ffc780ffff00e3c700ffff00ffe700fc37003c1fc07f0fc0fc0383c0018000000",
+    "金": "00000000300000fe0001fc0003f78007c1f00f00fe1ffc7e33ffbc43fc18003c00003c000fff000ffff00ffc00043cc0073cf003bde003bd803f3e003ffff83fffc03f0000000000",
+    "肉": "000000003c00003c003c3c1c3c3ffc3dfffc3ffffc3c7c3c3c773c3ce3fc3dbbfc3d3dbc3e3c3c3c383c3c783c387f3c38e7fc3983bc3b033c3c003c3803fc3800fc38001c000000",
+    "球": "0000000007e07e07b87f479c7cff981efff81efffe1e07801e03987f63bc7e7bb87e7bb01e63c01e03e01c0bb01c33b81ff3bc7fe39e7de39c70c798607f88000f80000380000000",
+}
+ZNAKI_8 = "黄金肉球"
 ZNAKI_5 = "深海魔手旋風螺影猫乱舞画素崩壊超列車鋼鉄巨月落咆哮太陽戦鯨静寂白蓮天地創造"
 ZNAKI_6 = "道化札鏡界迷宮王正午決闘百鬼夜行双昇夢幻無限最終之章"
 
@@ -668,8 +676,9 @@ SKILLE |= {"Skill" + n: (A20, nr) for n, nr in {"Wir": 1, "Kraken": 2, "Cien": 3
 SKILLE |= {"Skill" + n: (A28, nr) for n, nr in {"Karty": 1, "Lustro": 2, "Szachy": 3, "Poludnie": 4, "Duchy": 8, "Smoki": 5, "Sen": 6, "Final": 7}.items()}
 # Ikona zbudowana z klocków w Blenderze (swiat/ikona_skrzydla/ikona.py), bez generatora obrazów: na arkuszu są osobno obraz na okrągły przycisk (54 × 42), mini ikona (13 × 13) i kafel, każda w swojej siatce
 A33 = "mix33_skille"
-Z_BLENDERA = {"SkillSkrzydla": ((A33, 1), (A33, 2))}
-SKILLE |= {"SkillSkrzydla": (A33, 3)}
+A35 = "mix35_midas"  # Midas Paw (swiat/midas/ikona.py); korona kafla sięga górnego brzegu arkusza, więc kafel ma tu numer 1
+Z_BLENDERA = {"SkillSkrzydla": ((A33, 1), (A33, 2)), "SkillMidas": ((A35, 2), (A35, 3))}
+SKILLE |= {"SkillSkrzydla": (A33, 3), "SkillMidas": (A35, 1)}
 SEKRETNE = ("SkillOtchlan", "SkillLotos", "SkillGeneza", "SkillSen", "SkillFinal", "SkillSekret")
 KAFLE_OBRON = {"ObronaLawina": (A20, 12), "ObronaRonin": (A20, 13), "ObronaWrota": (A20, 14), "KrainaLodowiec": (A20, 15), "KrainaMiasto": (A20, 16), "KrainaOlimp": (A20, 17),
                "ObronaDynia": (A28, 9), "ObronaDzwon": (A28, 10), "KrainaWidmo": (A28, 11), "KrainaSmocza": (A28, 12)}
@@ -933,6 +942,7 @@ TAJNE = ["aksolotl", "kapibara", "zacmienie", "flaming", "leniwiec", "motyl"]  #
 
 
 BOHATEROWIE = ["dwojka", "dama", "jedynka", "dziewiatka"]  # bohaterowie filmu (Katalog.BOHATEROWIE): też w RYSOWANE; bez szarej wersji, bo nie mają wariantów, a nieodkrytego przyciemnia okno INDEX
+KLUB = ["kapitan"]  # zwierzak klubowy (Katalog.KLUB): tak samo
 
 
 def z_modelu(n, bok=32):
@@ -1024,6 +1034,20 @@ RYSOWANE = {
         *[("k", x, 11, ["kkkkkkk", "kuuuuuk", "kkkkkkk", "kwgkgwk", "kwGkGwk", ".wwkww."]) for x in (10, 18)], ("k", 10, 9, ["yyyyy.....yyyyy"]),  # półprzymknięte oczy i brwi
         ("K", 13, 16, ["..kkkkk..", ".eekkkee.", "eeeekeeeE", "eeeeeeemE", ".eemmmmE."]), ("K", 13, 1, ["y..y.y..y", "yy.yyy.yy", "yyyyyyyyY", "yyyqqyyYY", "YYYYYYYYY"])]),  # pyszczek i korona
 }
+
+# zwierzak klubowy: corgi z opaską kapitana i szalikiem w barwach klubu (model: modele/kostki_klub.py)
+UCHO = ["..lll....", ".llooo...", ".lppoo...", "llpppoo..", "lopppooo.", "loqpppoo.", "loqqpppoo", "looqqpppo", ".loqqqppo", ".looqqqpo", "..looqqqo", "..loooooo"]
+RYSOWANE["kapitan"] = ({"l": (255, 200, 112), "o": (250, 158, 58), "O": (212, 118, 34), "e": (226, 214, 208), "p": (255, 160, 170), "q": (232, 118, 138), "r": (255, 170, 172), "v": (144, 70, 255), "V": (98, 36, 200), "u": (188, 132, 255), "g": (255, 208, 64),
+                        "G": (218, 152, 24), "k": (40, 24, 48), "b": (150, 84, 60), "n": (78, 34, 44), "N": (140, 80, 84), "t": (255, 104, 140), "T": (216, 60, 104)}, [
+    ("K", 23, 14, ["......uuuvg...", "...uuuvvvgg.w.", ".gguvvvvVgGvv.", "uggvvvVVV.Vvvw", "vgGvVV.....VV.", "vGGV.......w.w", "VV............"]),  # koniec szalika na wietrze
+    ("K", 7, 24, ["oowwwwwwwwwwwwwOO", "oowwwwwwwwwwwwwOO", "oowwwwwwwwwwwwwOO", "oowwwwwweewwwwwOO", "OowwwwweeewwwwwOO", ".Owwwwwe.ewwwwwO.", ".wwwwwww.wwwwwww.", ".wewewew.wewewew."]),  # pierś i łapy
+    ("S", 17, 26, ["gVVVgG", "gVgggG", "gVgggG", "gVVVGG"]),  # opaska z literą C
+    ("K", 2, 0, UCHO), ("K", 20, 0, [k[::-1].replace("l", "o") for k in UCHO]),
+    ("K", 8, 20, ["uuuggvvvvvvggVV", "uuuggvvvvvvggVV", "uuuggvvvvvvggVV", "vvvggvvvvvvggVV", ".vvGGvvvvvVGGV."]),  # szalik
+    ("K", 4, 6, [".......lllwwwlll.......", "....llllllwwwoooooo....", "..lllooooowwwooooooOO..", ".llowwooowwwwwooowwoOO.", ".looooooowwwwwoooooooO.", *["looooooowwwwwwwooooooOO"] * 3, "loooooowwwwwwwwwoooooOO", "looooowwwwwwwwwwwooooOO",
+                 "orrrowwwwwwwwwwwwwOrrrO", "rrrrwwwwwwwwwwwwwwwrrrr", ".OOwwwwwwwwwwwwwwwwwOO.", "..ewwwwwwwwwwwwwwwwwe..", "...eewwwwwwwwwwwwwee..."]),
+    *[("k", x, 10, [".kkk.", "kwwkk", "kwwkk", "kkkkk", "kkkbk", ".kbb."]) for x in (7, 19)], ("k", 13, 14, ["nNNnn", "nnnnn", ".nnn."]), ("k", 12, 17, ["n..n..n", ".nn.nn."]),
+    ("K", 14, 20, ["ttt", "ttT", "ttT", ".T."])])  # język
 
 
 def rysowany(n):
@@ -1177,7 +1201,7 @@ OKRAGLE = {"SkillZwykly": (1, .64, .46, .74), "SkillDzwiek": (1, .50, .50, .90),
            "SkillKraken": (2, .50, .50, .94), "SkillWir": (3, .50, .50, .94), "SkillCien": (3, .50, .49, .94), "SkillPixel": (3, .49, .50, .94), "SkillPociag": (3, .52, .50, .92), "SkillMech": (3, .50, .50, .92),
            "SkillKsiezyc": (3, .50, .50, .94), "SkillRydwan": (3, .53, .50, .94), "SkillOtchlan": (3, .50, .49, .94), "SkillLotos": (3, .50, .52, .92), "SkillGeneza": (3, .50, .50, .94),
            "SkillKarty": (2, .50, .50, .94), "SkillLustro": (3, .54, .50, .94), "SkillSzachy": (3, .50, .50, .94), "SkillPoludnie": (3, .50, .60, .94), "SkillDuchy": (3, .50, .50, .92),
-           "SkillSmoki": (3, .50, .50, .94), "SkillSen": (3, .47, .49, .92), "SkillFinal": (3, .52, .50, .92), "SkillSkrzydla": (3, .50, .50, 1)}  # lew: Slot4 ma ten sam otwór co Slot3
+           "SkillSmoki": (3, .50, .50, .94), "SkillSen": (3, .47, .49, .92), "SkillFinal": (3, .52, .50, .92), "SkillSkrzydla": (3, .50, .50, 1), "SkillMidas": (3, .50, .50, 1)}  # lew: Slot4 ma ten sam otwór co Slot3
 
 
 def otwor(w):  # wnętrze obręczy (bez gwiazdek) w połówkach jej pikseli: pole 54 × 42, środek w poziomie ten sam, w pionie 4 jednostki niżej
@@ -1654,6 +1678,47 @@ def rama_hero(szer, wys):
     return w
 
 
+# ---------------------------------------------------------------- PREMIUM: strzał Midas Paw (28.12.2026): złoto, maliny i złota łapa z różowymi opuszkami; barwy jak na banerze i ikonie (swiat/midas/ksztalt.py)
+PREM = dict(a=pal((255, 206, 220), (255, 134, 164), (242, 62, 112), (178, 26, 82), (96, 12, 60)), b=ZLOTA,
+            l={"j": (255, 246, 184), "g": (255, 204, 56), "c": (226, 144, 22), "d": (150, 80, 10), "b": (255, 124, 160), "r": (222, 36, 92), "w": BI})
+LAPA_P = [  # 13 × 12: na boki obręczy
+    "....j...g....", "...jjg.ggc...", "...jbg.gbc...", ".jjgbr.gbrgg.", "jbbgrg.grcbbc", "gbrg.jjgg.grc", ".gg.jgbbgc.c.", "...jgbbbrgc..", "..jgbbbbbrgc.", "..ggbrrrrrcc.", "..gggggggccd.", "...cccccddd.."]
+LAPA_R = ["...j..g...", "..jbggbc..", ".jgbrgbcg.", "jbg.jg.gbc", "gbrjjggbrc", ".gggbbgcc.", "..gbbbrgc.", "..grrrrcc.", "...ccccd.."]  # 10 × 9: na końce ramy
+MONETA_P = [".jjg.", "jdgdg", "gdddc", "ggdgc", ".gcc."]
+
+
+def kafel_premium():  # złoty korpus, malinowe promienie jak za łapą na banerze, w górnych rogach monety
+    w = kafel(ZLOTA, 25, 23)
+    for y, x in zip(*np.where(korpus(w))):
+        if 1 < x < 23 and 1 < y < 20:
+            dx, dy = x - 12, y - 10.5
+            pr = int(np.floor((np.arctan2(dy, dx) / (2 * np.pi) + 1) * 20 + .5)) % 2
+            w[y, x, :3] = prog(max(abs(dx), abs(dy)), (4, 7, 9), ((255, 190, 204), (255, 134, 162), (250, 92, 134), (232, 60, 112)) if pr else ((255, 150, 176), (240, 84, 130), (214, 44, 100), (178, 26, 84)))
+    r = rys(MONETA_P, PREM["l"])
+    return na_korpus(na_korpus(w, r, 3, 3), r, 17, 3)
+
+
+def rama_premium(szer, wys):
+    li, sr = PREM["l"], szer // 2
+    w = tablica_m(szer, wys, dict(PREM["a"], J=PREM["a"]["M"]), dict(ZLOTA, J=ZLOTA["M"]))
+    bok, srodek = 14, 8
+    ile = (szer - 16) // 11 + 1  # te same wypustki co w `wypustki`; pod łapą i koroną znikają całe
+    for i in range(ile):
+        x = 6 + (szer - 12 - (ile - 1) * 11 - 4) // 2 + i * 11
+        if x < bok or x + 4 > szer - bok or x < sr + srodek and x + 4 > sr - srodek:
+            w[:2, x - 1:x + 5], w[2, x - 1:x + 5] = 0, (*N, 255)
+    r = rys(LAPA_R, li)
+    poloz(poloz(w, r, 1, 1), r, szer - 11, 1)
+    return poloz(w, rys(["j...j...g", "jg.jjg.gc", "ggjggggcc", "ggrgbgrcc", "ccccccccd"], li), sr - 5, 1)  # korona z rubinami
+
+
+def slot_premium(w):  # obręcz: ta sama miara i otwór co MYTHIC, cała ze złota, korona z rubinem, a zamiast skrzydeł złote łapy
+    o = slot4(w, ZLOTA, korona_=dict(M=(255, 214, 74), W=(255, 250, 214), C=(206, 124, 14)), kam=PREM["a"]["M"])
+    o[:, :11], o[:, 48:] = 0, 0
+    t = np.zeros_like(o); r = rys(LAPA_P, PREM["l"])
+    return naloz(poloz(poloz(t, r, 0, 14), r, t.shape[1] - r.shape[1], 14), o, 0, 0)
+
+
 PILKA = ["....wkkkw....", "..wwwkkkwww..", ".wwwwwkwwwww.", ".wwwwwwwwwww.", "kkwwwkkkwwwkk", "kkwwkkkkkwwkk", "kwwwkkkkkwwwk", "wwwwwkkkwwwww", "wwwwwwwwwwwww", ".swkkwwwkkws.", ".sskkkwkkkss.", "..sskkwkkss..", "....sssss...."]
 
 
@@ -1757,7 +1822,7 @@ def ikony(obrecze):
     for n in ZWIERZ:
         o[n] = zwierzak(n)
         o[n + "_g"] = szary(o[n])
-    for n in KROL + TAJNE + BOHATEROWIE:
+    for n in KROL + TAJNE + BOHATEROWIE + KLUB:
         o[n] = rysowany(n) if n in RYSOWANE else z_modelu(n)
     for i, nr in enumerate(BUTY):
         n = "but%02d" % (i + 1)
@@ -1854,6 +1919,7 @@ def czesci():
         for n in SIODMA:
             o["tabl%s_%dx%d" % (n, s, h)] = rama7(n, s, h)
         o["tablHero_%dx%d" % (s, h)] = rama_hero(s, h)
+        o["tablPremium_%dx%d" % (s, h)] = rama_premium(s, h)
     o["licznik_44x12"] = pasek(ra, 44, 12)
     szary = dict(W=(150, 144, 178), J=(116, 108, 146), M=(86, 78, 116), C=(62, 54, 90), D=(48, 40, 74))
     for s, h in ((80, 73), (134, 23), (68, 14), (80, 80), (80, 115), (134, 15)):
@@ -1862,7 +1928,7 @@ def czesci():
     jasny = dict(W=(255, 255, 255), J=(240, 240, 240), M=(216, 216, 216), C=(156, 156, 156), D=(138, 138, 138))
     o["kafel"], o["kafelM"], o["kafelD"], o["kafelS"] = kafel(jasny, 25, 23), kafel_m(), kafel_d(), kafel_s()
     o.update({"kafel" + n: kafel7(n) for n in SIODMA})
-    o["kafelHero"] = kafel_hero()
+    o["kafelHero"], o["kafelPremium"] = kafel_hero(), kafel_premium()
     ring = np.zeros((27, 29, 4), np.uint8)  # zaznaczenie: jasna ramka wystająca spod kafelka 25 × 23
     ring[1:-1], ring[:, 1:-1] = N + (255,), N + (255,)
     ring[2:-2, 1:-1], ring[1:-1, 2:-2] = (255, 214, 52, 255), (255, 214, 52, 255)  # złota; kremowa jest ramka pada
@@ -1910,6 +1976,7 @@ def czesci():
     o["Slot5"] = slot4(o["Slot3"], MORSKA, dict(W=(255, 255, 255), J=(240, 255, 252), M=(206, 250, 242), C=(140, 220, 214), D=(48, 150, 156)), kam=(48, 214, 206))
     o["Slot6"] = slot4(o["Slot3"], CZARNA, korona_=dict(M=(255, 206, 60), W=(255, 252, 232), C=(196, 116, 12)), kam=(255, 255, 255))
     o.update({"Slot" + n: slot7(o["Slot3"], n) for n in SIODMA})
+    o["SlotPremium"] = slot_premium(o["Slot3"])
     return o
 
 
@@ -1919,13 +1986,17 @@ ZAGRODA = {"okno_240x115", "okno_240x150", "plyta_80x80", "plyta_80x115", "plyta
 
 
 def drobny(n):  # znaki nazw i szare zwierzaki piątej i szóstej rundy: piksel rysunku to tylko 2 × 2 w pliku. Mają same szarości, więc kompresja ich nie psuje, a zajmują ćwierć miejsca
-    return runda(n) in (3, 4, 6) and (n[:2] == "zn" or n[-2:] == "_g")
+    return runda(n) in (3, 4, 6, 8) and (n[:2] == "zn" or n[-2:] == "_g")
 
 
 def runda(n):
-    """7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    """9: zwierzak klubowy (ikona); 8: Midas Paw (ikona, cztery znaki, kafelek, ramy i obręcz PREMIUM); 7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    if n in KLUB:  # osobna strona, więc wcześniejsze zostają bez zmian
+        return 9
     if n in BOHATEROWIE[2:]:
         return 7
+    if n.split("_")[0] == "SkillMidas" or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_8 or re.match(r"(kafel|tabl|Slot)Premium(_|$)", n):  # strzał premium: osobna strona, więc wcześniejsze zostają wgrane
+        return 8
     if n.split("_")[0] in Z_BLENDERA or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_7 or n in BOHATEROWIE or re.match(r"(kafel|tabl)Hero(_|$)", n):
         return 6
     if n in ZAGRODA or n in RYSOWANE or re.match(r"(kafel|tabl|Slot)(%s)(_|$)" % "|".join(SIODMA), n):
@@ -2055,6 +2126,7 @@ def banery():
         Image.fromarray(im).resize((1024, 240), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMix%s.png" % nazwa))
 
     Image.fromarray(arkusz("mix34_baner")[..., :3]).resize((1024, 289), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMixSkrzydla.png"))  # cały z kodu i Blendera: swiat/baner_motyl/baner.py
+    Image.fromarray(arkusz("mix36_baner_midas")[..., :3]).resize((1024, 289), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMixMidas.png"))  # też: swiat/midas/baner.py
 
 
 def zapisz():
@@ -2062,7 +2134,7 @@ def zapisz():
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
     miejsca, ile = {}, 0
-    for r in range(8):
+    for r in range(10):
         q = {n: w for n, w in razem_.items() if runda(n) == r}
         m, i = uloz_ciasno(q, ile + 1) if r == 5 else uloz(q, ile + 1, 99 if r == 4 else 6)  # w szóstej rundzie zapełniają się też końce wysokich półek, bo inaczej ostatnia strona byłaby dwa razy większa
         miejsca, ile = {**miejsca, **m}, ile + i
@@ -2105,7 +2177,7 @@ def zapisz():
     lin = ["-- Obrazy interfejsu (rejestr: assets/manifest.json). Co gdzie leży w UIMix: Atlas.luau; oba pliki pisze narzedzia/mix/ui.py.", "return {"]
     for n in ["UIMix%d" % (i + 1) for i in range(ile)]:
         lin.append('\t%s = "%s",' % (n, adres("C11" + n)))
-    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew"), *((n.lower(), n) for n in ("Kraken", "Wir", "Cien", "Pixel", "Pociag", "Mech", "Ksiezyc", "Rydwan", "Otchlan", "Lotos", "Geneza", "Karty", "Lustro", "Szachy", "Poludnie", "Duchy", "Smoki", "Sen", "Final", "Skrzydla"))):
+    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew"), *((n.lower(), n) for n in ("Kraken", "Wir", "Cien", "Pixel", "Pociag", "Mech", "Ksiezyc", "Rydwan", "Otchlan", "Lotos", "Geneza", "Karty", "Lustro", "Szachy", "Poludnie", "Duchy", "Smoki", "Sen", "Final", "Skrzydla", "Midas"))):
         lin.append('\tbaner_%s = "%s", -- baner skilla w notatniku' % (b, adres("C11BanerMix" + n)))
     lin.append("}\n")
     open(p, "w", encoding="utf-8", newline="\n").write("\n".join(lin))
@@ -2145,7 +2217,7 @@ def plansza(rzeczy, folder):
     strona([n for n in nazwy[:od] if not n.startswith("guz")], "czesci.jpg", 4)
     strona([n for n in nazwy[:od] if n.startswith("guz")], "guziki.jpg", 3)
     strona([n for n in nazwy[od:] if n in IKONY or n.split("_")[0] in IKONY or n[:3] in ("kop", "str", "big", "hug", "col", "ind") or n in KORONY], "ikony.jpg", 5)
-    strona([n for n in nazwy[od:] if n in ZWIERZ or n[:-2] in ZWIERZ or n in KROL + TAJNE + BOHATEROWIE or n[:3] == "but" or n[:6] == "bramka" and n[6:7].isdigit()], "rzeczy.jpg", 5)
+    strona([n for n in nazwy[od:] if n in ZWIERZ or n[:-2] in ZWIERZ or n in KROL + TAJNE + BOHATEROWIE + KLUB or n[:3] == "but" or n[:6] == "bramka" and n[6:7].isdigit()], "rzeczy.jpg", 5)
     strona([n for n in nazwy[od:] if n[:5] == "Skill"], "skille.jpg", 5)
 
 

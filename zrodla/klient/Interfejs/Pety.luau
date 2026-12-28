@@ -23,7 +23,7 @@ local BRZEG, NAGLOWEK = 8, 54 -- trawa dookoła miejsc; wysokość napisu nad pl
 local KX, KY, SR = Kafle.X, Kafle.Y, Kafle.PANEL / 2
 local LOT = 0.22 -- tyle sekund leci kafelek
 local POMARANCZ, TRAWA, TRAWA2 = RGB(255, 168, 84), RGB(86, 158, 62), RGB(124, 196, 84)
-local BOHATER = "Heroes stay with you forever" -- te same słowa mówi serwer (Akcje.luau), gdyby ktoś poprosił o sprzedaż mimo wszystko
+local BOHATER, KLUB = "Heroes stay with you forever", "Club pets stay with you forever" -- te same słowa mówi serwer (Akcje.luau), gdyby ktoś poprosił o sprzedaż mimo wszystko
 
 ---------------------------------------------------------------- budowa
 local function przycisk2(rodzic, nazwa, barwa, x, a, b, f) -- dwa krótkie słowa, jedno pod drugim
@@ -318,7 +318,7 @@ end
 ---------------------------------------------------------------- stuknięcia i przyciski
 function P:_klik(w)
 	if self.sprzedaje then
-		if not Wzory.naSprzedaz(w.p.id) then return self.o:powiedz(BOHATER, B.ZLOTO) end
+		if not Wzory.naSprzedaz(w.p.id) then return self.o:powiedz(if Katalog.wg.PETY[w.p.id].klub then KLUB else BOHATER, B.ZLOTO) end
 		if w.z then return self.o:powiedz("Take it out of the pen first", B.ZLOTO) end
 		self.doSp[w.id] = if self.doSp[w.id] then nil else true
 		self:_znaki()

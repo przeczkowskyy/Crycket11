@@ -32,6 +32,30 @@ function W.razy(stan, id)
 	local p = Oferta.wg.PRZEPUSTKI[id]
 	return if p.losowe and stan.losoweZakaz then 1 else p.razy
 end
+-- darmowe 2X LUCK za grupę (Oferta.GRUPA): trwa, dopóki st.premiaDo nie jest zerem; zeruje je serwer (Stan.minelo). Nie jest kupione, więc działa w każdym kraju
+function W.razyPremii(stan)
+	return if (stan.premiaDo or 0) > 0 then Oferta.GRUPA.szczescie else 1
+end
+-- PACZKI SIŁY I ŁAPEK (Oferta.LICZBY; x: id albo wpis): ile ta paczka daje temu graczowi teraz. Ta sama liczba na karcie i na serwerze.
+-- Siła liczy się tak jak z treningu, w kopnięciach w jego bramkę (to samo „+N”, które wyskakuje przy kopaniu), a łapki z zarobku jego zagrody.
+-- GRANICA: jedna paczka siły otwiera od razu najwyżej jedną bramę. Gdy bramy stoją blisko siebie (pustynia, candy, morze) albo gracz jest już tuż pod następną, duża daje tylko tyle, żeby nie sięgnął drugiej, nawet stukając,
+-- a mniejsze najwyżej tyle, żeby za Robuxa nie dawały więcej niż duża (pole `czesc`). Karta pokazuje wtedy tę mniejszą liczbę i prawdziwy czas treningu (W.minutyPaczki)
+function W.paczka(stan, x)
+	if type(x) ~= "table" then x = Oferta.wg.LICZBY[x] end
+	if x.co ~= "sila" then return max(x.podloga, floor(stan.dochod * 60 * x.minuty + 1e-6)) end
+	local ile = W.zaKopniecie(stan) * floor(60 * x.minuty / K.TRENING.odstep + 1e-6)
+	return min(ile, floor(W.doDrugiejBramy(stan) * x.czesc))
+end
+-- ile minut treningu jest teraz warta ta paczka siły: tyle, ile stoi w ofercie, a gdy ogranicza ją druga brama, mniej, czasem ułamek minuty. Łapki zawsze tyle, ile w ofercie
+function W.minutyPaczki(stan, x)
+	if x.co ~= "sila" then return x.minuty end
+	return min(x.minuty, W.paczka(stan, x) / W.zaKopniecie(stan) * K.TRENING.odstep / 60)
+end
+-- o ile co najmniej urośnie od tego siła, którą gracz widzi na ekranie (W.silaRazem): buty i poziom mnożą też to, co kupione. To stoi na karcie; naprawdę wychodzi trochę więcej, bo razem z siłą rośnie poziom
+function W.mocPaczki(stan, ile)
+	local but = wpis("BUTY", stan.but)
+	return floor(ile * (if but then but.sila else 1) * W.silaPoziomu(stan.poziom) + 1e-6)
+end
 
 ---------------------------------------------------------------- gracz
 local function stopien(poziom) return 1 + (poziom - 1) / K.POZIOM.rozped end -- 1 na poziomie 1, dalej równo w górę
@@ -39,10 +63,31 @@ local function stopien(poziom) return 1 + (poziom - 1) / K.POZIOM.rozped end -- 
 function W.silaPoziomu(poziom)
 	return 1 + K.POZIOM.sila * (math.sqrt(stopien(poziom)) - 1)
 end
+-- czy gracz ma ten strzał (id albo wpis): zwykłe kopnięcie ma każdy, premium ten, kto ma jego przepustkę, resztę ten, komu wypadła
+function W.maSkill(stan, skill)
+	local k = wpis("SKILLE", skill)
+	if not k then return false end
+	return k.zawsze == true or (if k.premium then stan.przepustki ~= nil and stan.przepustki[k.id] == true else (stan.skille[k.id] or 0) > 0)
+end
+-- ile szczęścia i siły daje temu graczowi strzał (id albo wpis; bez drugiego argumentu: założony) → szczescie, sila
+-- PREMIUM (pole `premium`, kupiony wprost za Robux) nie ma własnych liczb: ma tyle szczęścia, co najlepszy strzał gracza, i K.PREMIUM razy siłę najmocniejszego, najmniej tyle, ile stoi w katalogu.
+-- Szukanie strzałów w notatnikach nie traci więc sensu (każdy lepszy podnosi też ten kupiony), a kupiony nigdy nie jest gorszy od tego, co gracz już ma. Szczęście i siła liczą się osobno, bo najszczęśliwszy strzał nie zawsze jest najmocniejszy
+function W.strzal(stan, skill)
+	local k = wpis("SKILLE", skill or stan.skill)
+	if not k then return 1, 0 end
+	if not k.premium then return k.szczescie, k.sila end
+	local szczescie, sila = k.szczescie, 0
+	for id, ile in stan.skille or {} do
+		local x = K.wg.SKILLE[id]
+		if x and not x.premium and ile > 0 then szczescie, sila = max(szczescie, x.szczescie), max(sila, x.sila) end
+	end
+	return szczescie, max(k.sila, floor(K.PREMIUM * sila))
+end
 -- siła strzału = siła z treningu × buty × poziom + siła skilla
 function W.silaRazem(stan)
-	local but, skill = wpis("BUTY", stan.but), wpis("SKILLE", stan.skill)
-	return floor(stan.sila * (if but then but.sila else 1) * W.silaPoziomu(stan.poziom) + 1e-6) + (if skill then skill.sila else 0)
+	local but = wpis("BUTY", stan.but)
+	local _, sila = W.strzal(stan)
+	return floor(stan.sila * (if but then but.sila else 1) * W.silaPoziomu(stan.poziom) + 1e-6) + sila
 end
 -- studów na sekundę. zPilka: na boisku 2X SPEED daje tylko `naBoisku`; bez tego argumentu rozstrzyga, czy gracz stoi na pasie
 function W.szybkosc(stan, zPilka)
@@ -75,6 +120,26 @@ function W.awansuj(poziom, xp, ile)
 	end
 	return poziom, min(xp, pelny - 1)
 end
+-- ile najwyżej siły z treningu można dołożyć, żeby gracz nie sięgnął drugiej z bram, których jeszcze nie otworzył (łąka jest otwarta od początku); math.huge, gdy została mu najwyżej jedna.
+-- Otwarta jest ta, za którą wystarczy strzelić, a sięga się także tej, gdzie gola trzeba wystukać: kto stoi tuż przed bramą, nie dostanie dwóch naraz.
+-- Z siłą rośnie poziom, a poziom mnoży całość. Setek poziomów nie liczy po kolei (karta odświeża się po każdym kopnięciu), tylko z całki długości pasków, która daje poziom odrobinę za wysoki, nigdy za niski
+function W.doDrugiejBramy(stan)
+	local n = 1
+	for i, x in K.STREFY do if W.czyGol(stan, x) then n = max(n, i) end end
+	local brama = K.STREFY[n + 2]
+	if not brama then return math.huge end
+	local but, P = wpis("BUTY", stan.but), K.POZIOM
+	local _, strzal = W.strzal(stan)
+	local wolno = (0.999 * (1 - K.STRZAL.tap.ile) * brama.sila - strzal) / (if but then but.sila else 1) -- tyle najwyżej może wyjść z treningu i poziomu; tysięczna zapasu na zaokrąglenia
+	local w, krok = P.stromo + 1, 1 / P.rozped
+	local od = (stopien(stan.poziom) - krok) ^ w
+	local ile = 0
+	for _ = 1, 6 do -- wynik skacze na przemian ponad granicę i pod nią, coraz bliżej; po parzystej liczbie kroków jest pod nią
+		local stopienPo = (od + 1.05 * (stan.xp + ile) * w * krok / P.xp) ^ (1 / w) + krok -- 1.05: paski są zaokrąglone do całości
+		ile = max(0, wolno / (1 + P.sila * (math.sqrt(stopienPo) - 1)) - stan.sila)
+	end
+	return floor(ile)
+end
 
 -- cena następnego miejsca w zagrodzie; nil, gdy jest już ich najwięcej
 function W.cenaMiejsca(miejsca)
@@ -97,9 +162,9 @@ function W.szczescie(strefa, skill)
 	local s, k = wpis("STREFY", strefa), wpis("SKILLE", skill)
 	return s.maks * (if k then k.szczescie else 1)
 end
--- przez ile mnoży się szczęście nabite na boisku: skill i 2X LUCK
-function W.mnoznikSzczescia(stan)
-	return wpis("SKILLE", stan.skill).szczescie * W.razy(stan, "szczescie2")
+-- przez ile mnoży się szczęście nabite na boisku: skill (założony albo podany), przepustka 2X LUCK i darmowe 2X LUCK za grupę
+function W.mnoznikSzczescia(stan, skill)
+	return (W.strzal(stan, skill)) * W.razy(stan, "szczescie2") * W.razyPremii(stan)
 end
 function W.czyGol(stan, strefa)
 	return W.silaRazem(stan) >= wpis("STREFY", strefa).sila
@@ -169,14 +234,14 @@ end
 -- prawdopodobieństwo (0–1) zwierzaka o tym wariancie i wielkości; bez szczęścia: przy ×1
 function W.prawdopodobienstwo(id, wariant, rozmiar, szczescie)
 	if K.wg.PETY[id].procent then return K.wg.PETY[id].procent / 100 end -- z kuli za Robux i sekretne: szczęście nic nie zmienia
-	if K.wg.PETY[id].bohater then return 1 end -- pewny, więc przed odsłonięciem stoi „1 in ?”, a potem jego gole (W.napisPeta)
+	if K.wg.PETY[id].bohater or K.wg.PETY[id].klub then return 1 end -- pewny, więc przed odsłonięciem stoi „1 in ?”, a potem jego gole (W.napisPeta)
 	local s = max(1, szczescie or 1)
 	return szansaZ(petyStrefy[K.wg.PETY[id].strefa], id, s) * szansaZ(K.WARIANTY, wariant, szWariantu(s)) * szansaZ(K.ROZMIARY, rozmiar, szRozmiaru(s))
 end
 -- co 2X LUCK zmienia w tej strefie, w prawdziwych szansach (0–1), do karty w sklepie: { pety, warianty, rozmiary }, każde { { id, przed, po } }.
 -- Liczone przy pełnym wskaźniku i skillu gracza; `przed` zawsze bez przepustki, więc karta wygląda tak samo przed zakupem i po nim
 function W.skutekSzczescia(stan, strefa)
-	local a = W.szczescie(strefa, stan.skill)
+	local a = wpis("STREFY", strefa).maks * (W.strzal(stan))
 	local b = a * Oferta.wg.PRZEPUSTKI.szczescie2.razy
 	local function para(lista, x, y)
 		local p, q, w = rozklad(lista, x), rozklad(lista, y), {}
@@ -249,6 +314,7 @@ end
 function W.napisPeta(id, wariant, rozmiar)
 	local p = K.wg.PETY[id]
 	if p.bohater then return p.gole .. (if p.gole == 1 then " goal!" else " goals!") end
+	if p.klub then return "Club gift" end
 	return if p.tajny then tostring(p.procent) .. "%" else W.napisSzansy(W.szansa(id, wariant, rozmiar))
 end
 -- moc zwierzaka, który zarabia od rekordu: „Doubles your best pet” (razy 1, czyli drugie tyle co najlepszy) albo „x3 best pet”; zwykły nie ma żadnej (nil)
@@ -295,7 +361,7 @@ function W.bohater(stan)
 	local x, brakuje = W.nastepnyBohater(stan)
 	return if x and brakuje == 0 then x else nil
 end
-function W.naSprzedaz(id) return not K.wg.PETY[id].bohater end -- bohater jest jeden i zostaje na zawsze
+function W.naSprzedaz(id) return not (K.wg.PETY[id].bohater or K.wg.PETY[id].klub) end -- bohater i zwierzak klubowy są po jednym i zostają na zawsze
 -- ile monet daje sprzedaż
 function W.cenaSprzedazy(pet)
 	if not W.naSprzedaz(pet.id) then return 0 end

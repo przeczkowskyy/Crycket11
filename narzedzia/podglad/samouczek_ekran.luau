@@ -31,7 +31,13 @@ local SYTUACJE = {
 	{ "spis na boisku", 0, function() st.odkryte = { a = true, b = true, c = true } boisko(0, false) end },
 	{ "następny bohater", 0, function() st.gole = S.gole druzyna(NAST - 1) end },
 	{ "cztery sloty", 0, function() st.odkryte, st.notesy = { a = true, b = true, c = true }, { "notes1", "notes1", "notes1" } end }, -- na małym telefonie nie zmieszczą się obok dymka, więc stoi nad nimi
+	-- licznik darmowego 2X LUCK za grupę stoi pod monetami (Hud: Premia), na placu i na boisku; ustępuje strzałce, która pokazuje INDEX
+	{ "2X LUCK, notatnik", 0, function() st.monety, st.premiaDo = 1200, 1790 end },
+	{ "2X LUCK, tap", 0, function() boisko(0.6) st.sila, st.premiaDo = 5200, 1790 x.nr = 2 end },
+	{ "2X LUCK, spis", 0, function() st.odkryte, st.premiaDo = { a = true, b = true, c = true }, 1790 end },
+	{ "2X LUCK, spis na boisku", 0, function() st.odkryte, st.premiaDo = { a = true, b = true, c = true }, 1790 boisko(0, false) end },
 }
+workspace.GetServerTimeNow = function() return 0 end
 local function pole(o) local p, r = o.AbsolutePosition, o.AbsoluteSize return { p.X, p.Y, p.X + r.X, p.Y + r.Y } end
 local function widac(o) while o and o._klasa ~= "ScreenGui" do if o.Visible == false then return false end o = o.Parent end return o ~= nil end
 local function dodaj(l, o, nazwa, omijaj) -- widoczny element razem z dziećmi; pusty napis i ramka bez obrazka się nie liczą, a napis to tylko jego litery
@@ -109,6 +115,7 @@ for _, e in EKRANY do
 			rowne(d.o.Visible, true, W .. "dymek widać")
 			rowne(d.w[1].n.Text, w.t1, W .. "pierwszy wiersz") rowne(d.w[2].n.Text, w.t2 or "", W .. "drugi wiersz: nic nie zostaje po poprzednim zdaniu") rowne(d.w[1].n.MaxVisibleGraphemes, -1, W .. "wypisało się całe")
 			rowne(hud.radaT.Visible, false, W .. "zwykła rada ustąpiła")
+			rowne(hud.premiaO.Visible, (st.premiaDo or 0) > 0 and w.swieci ~= "index", W .. "licznik 2X LUCK")
 			local ja, ring, inne = {}, {}, {}
 			dodaj(ja, d.o, "dymek")
 			if w.swieci then

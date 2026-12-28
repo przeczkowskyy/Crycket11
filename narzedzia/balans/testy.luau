@@ -16,6 +16,8 @@ local function koniec()
 	if zle > 0 then error("testy nie przechodzą") end
 end
 local function blisko(a, b, co) spr(math.abs(a - b) <= 1e-9 * math.max(1, math.abs(b)), co, a, b) end
+local LOSOWE = {} -- strzały, które się zdobywa, i zwykłe kopnięcie: od najsłabszego. Strzał premium (kupiony wprost za Robux) stoi poza tą kolejnością i ma własny test
+for _, s in K.SKILLE do if not s.premium then table.insert(LOSOWE, s) end end
 
 ---------------------------------------------------------------- losowanie: ile wypadło kontra teoria (do 4,5 odchylenia)
 local function zgodne(ile, p, n, co) -- + 4: przy kilku oczekiwanych sztukach rozkład jest skośny, a sprawdzanych jest ponad dwa tysiące takich rzadkich zestawów
@@ -71,7 +73,7 @@ local function strefaDaje(strefa, S)
 	return suma / #l, l
 end
 print("\nśredni dochód zwierzaka przy pełnym szczęściu (krainy po kolei)")
-for nr, s in K.SKILLE do
+for nr, s in LOSOWE do
 	if not tu(if nr % 2 == 1 then "krainy1" else "krainy2") then continue end
 	local sr, poprz = {}, nil
 	for i, x in K.STREFY do
@@ -161,7 +163,7 @@ end
 -- Siła pilnuje tempa: SECRET z notatnika danej krainy wystarcza najwyżej na jej bramkarza i na następną, więc szczęście rośnie, a krain przeskoczyć się nie da
 do
 	local zwykly
-	for _, s in K.SKILLE do if s.rzadkosc ~= "secret" then zwykly = s end end
+	for _, s in LOSOWE do if s.rzadkosc ~= "secret" then zwykly = s end end
 	for i, n in K.NOTATNIKI do
 		for id in n.szanse do
 			local s = K.wg.SKILLE[id]
@@ -184,7 +186,7 @@ do
 end
 do -- „1 IN N” skilla: im rzadszy skill, tym większa liczba (Paweł 27.12.2026), a napis jest krótki i dokładny
 	local bylo = 1
-	for _, s in K.SKILLE do
+	for _, s in LOSOWE do
 		if s.zawsze then spr(s.szansa == nil, "zwykły strzał nie wypada") continue end
 		local n = W.szansaSkilla(s.id)
 		spr(n == s.szansa and n % 1 == 0 and n >= 2 and n > bylo, "większe N przy rzadszym skillu: " .. s.id, n, bylo)
@@ -194,10 +196,57 @@ do -- „1 IN N” skilla: im rzadszy skill, tym większa liczba (Paweł 27.12.2
 	end
 	spr(bylo >= 1e13, "najrzadszy skill ma ogromną liczbę", bylo)
 end
-for _, s in K.SKILLE do -- każdy skill da się skądś zdobyć
+for _, s in LOSOWE do -- każdy skill da się skądś zdobyć
 	local gdzie = s.zawsze
 	for _, n in K.NOTATNIKI do gdzie = gdzie or (n.szanse[s.id] or 0) > 0 end
 	spr(gdzie, s.id .. " jest w jakimś notatniku")
+end
+-- STRZAŁ PREMIUM (K.SKILLE, pole `premium`): kupiony wprost za Robux, więc nie wypada z żadnego notatnika. Szczęście ma jak najlepszy strzał gracza, nigdy większe, siłę K.PREMIUM razy większą od najmocniejszego, najmniej tyle, ile w katalogu
+do
+	local premium = {}
+	for _, s in K.SKILLE do
+		spr((s.rzadkosc == "premium") == (s.premium == true), "rzadkość PREMIUM mają tylko kupowane: " .. s.id)
+		if s.premium then table.insert(premium, s) end
+	end
+	rowne(#premium, 1, "jeden strzał premium") rowne(K.SKILLE[#K.SKILLE], premium[1], "strzał premium na końcu listy")
+	spr(K.RZADKOSCI.premium.nr > #K.DRABINA and not table.find(K.DRABINA, "premium") and K.RZADKOSCI.premium.moc == 8, "PREMIUM stoi poza drabiną")
+	for _, p in premium do
+		spr(p.szansa == nil and not p.zawsze and p.szczescie == 1 and p.sila == 30, "wpis strzału premium", p.id)
+		for _, n in K.NOTATNIKI do
+			local padl = n.szanse[p.id] ~= nil or W.najlepszySkill(n) == p.id
+			for i = 0, 999 do padl = padl or W.losujSkill(n, { NextNumber = function() return i / 1000 end }) == p.id end
+			spr(not padl, p.id .. " nie wypada z " .. n.id)
+		end
+		local function gracz(mam, skill, wiecej) -- ma podane strzały i kupiony
+			local st = { sila = 1000, poziom = 1, but = false, skill = skill, skille = { [p.id] = 1 } }
+			for _, id in mam do st.skille[id] = 1 end
+			for k, x in wiecej or {} do st[k] = x end
+			return st
+		end
+		local function liczby(mam) local sz, si = W.strzal(gracz(mam, p.id)) return sz, si end
+		local sz, si = liczby({})
+		spr(sz == 1 and si == 30, "sam kupiony: jak zwykłe kopnięcie, tylko mocniejszy", sz, si)
+		local wszystkie, najSz, najSi = {}, 1, 0
+		for _, s in LOSOWE do
+			if s.zawsze then continue end
+			sz, si = liczby({ s.id })
+			spr(sz == s.szczescie and si == math.max(p.sila, math.floor(K.PREMIUM * s.sila)) and si > s.sila, "premium obok " .. s.id, sz, si)
+			local dokad, naj = 0, 0 -- 1,5 raza siły nie przeskakuje krain: sam strzał niesie tak daleko, jak ten, od którego ma siłę
+			for _, x in K.STREFY do if s.sila >= x.sila then dokad = x.nr end if si >= x.sila then naj = x.nr end end
+			rowne(naj, dokad, "premium nie przeskakuje krain: " .. s.id)
+			table.insert(wszystkie, s.id) najSz, najSi = math.max(najSz, s.szczescie), math.max(najSi, s.sila)
+			sz, si = liczby(wszystkie)
+			spr(sz == najSz and si == math.max(p.sila, math.floor(K.PREMIUM * najSi)), "premium przy wszystkich do " .. s.id, sz, si)
+			local a, b = W.strzal(gracz(wszystkie, s.id))
+			spr(a == s.szczescie and b == s.sila, "zwykłemu strzałowi kupiony nic nie dodaje: " .. s.id, a, b)
+			spr(#L.skrot(si) <= 6, "siła premium jest krótka: " .. s.id, L.skrot(si))
+		end
+		local st = gracz({ "smok" }, p.id)
+		rowne(W.silaRazem(st), 1000 + 30000, "siła kopnięcia z kupionym") rowne(W.mnoznikSzczescia(st), 10, "szczęście z kupionym") rowne(W.mnoznikSzczescia(st, "zwykly"), 1, "szczęście podanego strzału")
+		rowne(W.mnoznikSzczescia(gracz({ "smok" }, p.id, { przepustki = { szczescie2 = true } })), 20, "2X LUCK mnoży też kupiony")
+		st.skille.smok = 0 rowne((W.strzal(st)), 1, "strzał, którego gracz już nie ma, nie liczy się")
+		st.skille.usuniety = 1 rowne((W.strzal(st)), 1, "strzał, którego nie ma w katalogu, nie psuje liczenia")
+	end
 end
 -- napis to zawsze szansa bazowa
 for _, p in K.PETY do
@@ -684,11 +733,11 @@ end
 ---------------------------------------------------------------- katalog: porządek liczb
 local function rosnie(lista, pole, luzno) for i = 2, #lista do spr(lista[i][pole] > lista[i - 1][pole] or luzno and lista[i][pole] == lista[i - 1][pole], lista[i].id .. "." .. pole .. " rośnie") end end
 rosnie(K.BUTY, "cena") rosnie(K.BUTY, "szybkosc", true) rosnie(K.BRAMKI, "cena") rosnie(K.BRAMKI, "kop") rosnie(K.NOTATNIKI, "cena")
-rosnie(K.STREFY, "sila") rosnie(K.STREFY, "droga") rosnie(K.BUTY, "sila", true) rosnie(K.STREFY, "maks") rosnie(K.SKILLE, "szczescie") rosnie(K.WARIANTY, "mnoznik") rosnie(K.ROZMIARY, "mnoznik")
+rosnie(K.STREFY, "sila") rosnie(K.STREFY, "droga") rosnie(K.BUTY, "sila", true) rosnie(K.STREFY, "maks") rosnie(LOSOWE, "szczescie") rosnie(K.WARIANTY, "mnoznik") rosnie(K.ROZMIARY, "mnoznik")
 for _, b in K.BUTY do spr(b.szczescie == nil, "buty nie dają szczęścia") end
 do -- siła rośnie osobno wśród zwykłych i osobno wśród sekretnych: te stoją za zwykłymi, bo mają większe szczęście, ale siłę mają ze swojego notatnika
 	local zwykle, tajne = {}, {}
-	for _, s in K.SKILLE do
+	for _, s in LOSOWE do
 		spr(s.rzadkosc == "secret" or #tajne == 0, "sekretne na końcu listy", s.id)
 		table.insert(if s.rzadkosc == "secret" then tajne else zwykle, s)
 	end
@@ -737,7 +786,7 @@ do
 	rowne(#K.DRABINA, 14, "czternaście rzadkości") rowne(K.DRABINA[1], "common", "COMMON na dole") rowne(K.DRABINA[14], "secret", "SECRET na szczycie")
 	local ile, nazwy = 0, {}
 	for id, r in K.RZADKOSCI do
-		if id == "hero" then continue end -- nie stoi na drabinie; ma własny test przy bohaterach
+		if id == "hero" or id == "club" or id == "premium" then continue end -- nie stoją na drabinie; mają własne testy
 		ile += 1
 		spr(K.DRABINA[r.nr] == id and r.id == id and r.moc == (if id == "secret" then 8 else math.min(7, r.nr)) and not nazwy[r.nazwa] and (r.kolor2 ~= nil) == (r.nr >= 8 and r.nr <= 13), "wpis rzadkości " .. id)
 		nazwy[r.nazwa] = true
@@ -756,7 +805,7 @@ do
 	rowne(W.rzadkoscPeta("krolik", "ruby", "infinite"), "secret", "najrzadszy królik")
 	-- strzały: mocniejszy nigdy nie ma niższej rzadkości, a OMEGA jest jedna i należy do najlepszego zwykłego
 	local poprzedni, omegi = 1, 0
-	for _, s in K.SKILLE do
+	for _, s in LOSOWE do
 		local r = K.RZADKOSCI[s.rzadkosc].nr
 		spr(r >= poprzedni and r <= poprzedni + 1 or s.rzadkosc == "secret", "rzadkość strzałów rośnie po jednym: " .. s.id, r, poprzedni)
 		if s.rzadkosc ~= "secret" then poprzedni = r end
@@ -1386,7 +1435,7 @@ do
 	spr(ok, "panel admina: akcje")
 	local ile = 0
 	for _ in h.stan.skille do ile += 1 end
-	spr(h.stan.but == K.BUTY[#K.BUTY].id and h.stan.bramka == K.BRAMKI[#K.BRAMKI].id and ile == #K.SKILLE - 1 and h.stan.skille.zwykly == nil, "panel admina: komplet", h.stan.but, h.stan.bramka, ile)
+	spr(h.stan.but == K.BUTY[#K.BUTY].id and h.stan.bramka == K.BRAMKI[#K.BRAMKI].id and ile == #LOSOWE - 1 and h.stan.skille.zwykly == nil, "panel admina: komplet", h.stan.but, h.stan.bramka, ile)
 	spr(h.stan.monety == Stan.NAJWIECEJ and h.stan.sila == 0, "panel admina: limit liczb", h.stan.monety, h.stan.sila)
 	spr(Stan.doZapisu(h).admin == nil, "uprawnienie nie trafia do zapisu")
 	local n = nowy(false)
@@ -1702,8 +1751,13 @@ do
 		spr(W.losujSkill(n, { NextNumber = function() return 0.99985 end }) ~= id, "ale tylko w ostatniej dziesięciotysięcznej: " .. id)
 	end
 	for _, k in K.SKILLE do
-		s.skille[k.id] = if k.zawsze then nil else 1
-		spr(a("zaloz", "skille", k.id) and s.skill == k.id, "założony " .. k.id)
+		if k.premium then -- jest przepustką, a nie wpisem w `skille`: bez niej nie da się go założyć
+			spr(not W.maSkill(s, k) and not a("zaloz", "skille", k.id) and s.skill ~= k.id, "niekupiony nie da się założyć: " .. k.id)
+			s.przepustki[k.id] = true
+		elseif not k.zawsze then
+			s.skille[k.id] = 1
+		end
+		spr(W.maSkill(s, k) and a("zaloz", "skille", k.id) and s.skill == k.id, "założony " .. k.id)
 	end
 	-- wszystkie krainy: dokładnie tyle siły, ile trzeba, daje gola, o jeden mniej nie; wypada zwierzak z tej krainy
 	a("zaloz", "skille", "zwykly")

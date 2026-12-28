@@ -34,6 +34,7 @@ local S = {
 		{ id = "geneza", jp = "天地創造", ikona = "SkillGeneza", a = RGB(255, 212, 96), b = RGB(150, 80, 240), ciemny = RGB(10, 6, 22), swiatlo = RGB(255, 232, 170) },
 		{ id = "sen", jp = "夢幻無限", ikona = "SkillSen", a = RGB(214, 190, 255), b = RGB(74, 84, 216), ciemny = RGB(14, 12, 48), swiatlo = RGB(236, 226, 255) },
 		{ id = "final", jp = "最終之章", ikona = "SkillFinal", nastroj = "dzien", a = RGB(255, 252, 244), b = RGB(224, 36, 48), ciemny = RGB(12, 10, 14), swiatlo = RGB(255, 248, 236) },
+		{ id = "midas", jp = "黄金肉球", ikona = "SkillMidas", a = RGB(255, 206, 64), b = RGB(214, 44, 84), ciemny = RGB(70, 10, 40), swiatlo = RGB(255, 230, 150) },
 	},
 	OBRONY = { { id = "zwykla" }, { id = "twierdza" }, { id = "fala" }, { id = "tytan" }, { id = "paszcza" }, { id = "dziura" }, { id = "lawina" }, { id = "ronin" }, { id = "wrota" }, { id = "dynia" }, { id = "dzwon" } },
 	STREFY = { -- barwy pasów przy wejściu

@@ -23,9 +23,10 @@ local function kopia(x) -- tak jak DataStore: same dane, nowe tabele
 end
 
 ---------------------------------------------------------------- udawany Roblox
-local PRODUKTY, NUMERY = { kula1 = 101, kula5 = 105, kula10 = 110 }, { sila2 = 201, monety2 = 202, szczescie2 = 203, szybkosc2 = 204 }
+local PRODUKTY = { kula1 = 101, kula5 = 105, kula10 = 110, moc1 = 121, moc2 = 122, moc3 = 123, lapki1 = 131, lapki2 = 132, lapki3 = 133 }
+local NUMERY = { sila2 = 201, monety2 = 202, szczescie2 = 203, szybkosc2 = 204, midas = 205 }
 local function numery(tak) -- tak: gra ma założone produkty; nie: same zera, jak dziś w Ofercie
-	for id, nr in PRODUKTY do Oferta.wg.PACZKI[id].produkt = if tak then nr else 0 end
+	for id, nr in PRODUKTY do (Oferta.wg.PACZKI[id] or Oferta.wg.LICZBY[id]).produkt = if tak then nr else 0 end
 	for id, nr in NUMERY do Oferta.wg.PRZEPUSTKI[id].przepustka = if tak then nr else 0 end
 end
 local zegar = 0
@@ -98,6 +99,12 @@ local kraj, wlasne, bladKraju, bladPrzepustek, spozniony = {}, {}, false, false,
 local pytanOPrzepustki = 0
 local pomiar, bladPomiaru = {}, false -- [UserId] = { "1 Player Joined", … }: co poszło do AnalyticsService
 local grupa, pytanOGrupe = { wolno = 0.5 }, 0 -- odpowiedź GroupService: { wolno = sekundy, blad, info }
+local czlonek, staryGracz, staraLista, bladGrupy, pytanOCzlonka = {}, {}, {}, false, 0 -- [UserId] = true: jest w grupie; stary…[UserId]: ile jeszcze razy pytanie dostanie odpowiedź sprzed dołączenia (pamięć podręczna serwera)
+local function stare(t, id) -- → true, dopóki pamięć jest stara
+	if (t[id] or 0) <= 0 then return false end
+	t[id] -= 1
+	return true
+end
 local function zmierz(gracz, tekst)
 	if bladPomiaru then error("AnalyticsService nie działa") end
 	spr(gracz.Parent ~= nil and gracz.Presence == "Connected", "mierzymy tylko tych, którzy są w grze", tekst)
@@ -115,7 +122,7 @@ local function instancja(klasa)
 	return x
 end
 Instance = { new = instancja }
-workspace = { SetAttribute = function() end }
+workspace = { SetAttribute = function() end, GetServerTimeNow = function() return 1e9 + zegar end }
 local obecne -- usługi serwera, który właśnie startuje
 game.GetService = function(_, n) return if n == "ReplicatedStorage" then RS else assert(obecne[n], "brak usługi " .. n) end
 game.CreatorType, game.CreatorId = "User", 1
@@ -155,6 +162,13 @@ local function nowySerwer(opcje) -- opcje: { studio, gameId, bezZapisu }
 			task.wait(grupa.wolno)
 			if grupa.blad then error("HTTP 500") end
 			return grupa.info
+		end, GetGroupsAsync = function(_, id)
+			pytanOCzlonka += 1
+			task.wait(0.3)
+			if bladGrupy then error("HTTP 429") end
+			local w = { { Id = 9, Name = "Inna" } }
+			if czlonek[id] and not stare(staraLista, id) then table.insert(w, { Id = game.CreatorId, Name = "Nasza" }) end
+			return w
 		end },
 		AnalyticsService = {
 			LogOnboardingFunnelStepEvent = function(_, gracz, nr, nazwa) zmierz(gracz, nr .. " " .. nazwa) end,
@@ -200,6 +214,13 @@ local function wejdz(s, id, obecnosc) -- obecnosc: Player.Presence; bez niej od 
 	local gracz = { UserId = id, Name = "G" .. id, DisplayName = "G" .. id, Parent = s.P, s = s, dostal = {}, Presence = obecnosc or "Connected", zmianaObecnosci = zdarzenie() }
 	function gracz:GetPropertyChangedSignal(pole) return assert(pole == "Presence" and self.zmianaObecnosci, pole) end
 	function gracz:Kick(powod) self.wyrzucony = powod wyjdz(self) end
+	function gracz:IsInGroupAsync(nr)
+		rowne(nr, game.CreatorId, "pytanie o członkostwo we właściwej grupie")
+		pytanOCzlonka += 1
+		task.wait(0.3)
+		if bladGrupy then error("HTTP 429") end
+		return czlonek[id] == true and not stare(staryGracz, id)
+	end
 	table.insert(s.P.lista, gracz)
 	kto = s
 	s.P.PlayerAdded:Fire(gracz)
@@ -258,7 +279,7 @@ do
 	for _, s in K.STREFY do for _, x in W.szanseStrefy(s.id, 500) do spr(not K.wg.PETY[x.id].kula, "z gola nie wypada zwierzak z kuli") end end
 	numery(true)
 	local widziane = {}
-	for _, l in { Oferta.KULA.paczki, Oferta.PRZEPUSTKI } do for _, x in l do
+	for _, l in { Oferta.KULA.paczki, Oferta.LICZBY, Oferta.PRZEPUSTKI } do for _, x in l do
 		local n = x.produkt or x.przepustka
 		spr(not widziane[n], "numery się nie powtarzają", n)
 		widziane[n] = true
@@ -420,7 +441,7 @@ do
 	local kupione, strat, zakupow, powtorek = 0, 0, 0, 0
 	for gra = 1, GRACZY do
 		sklep.dane, sklep.szansa, sklep.wolno = {}, 0.25, 0.2 + math.random()
-		local s, otwarte, ma, a, id = nowySerwer(), {}, 0, nil, 100 + gra -- otwarte: [numer] = produkt, jeszcze nierozliczony po stronie Roblox
+		local s, otwarte, ma, maSily, a, id = nowySerwer(), {}, 0, 0, nil, 100 + gra -- otwarte: [numer] = produkt, jeszcze nierozliczony po stronie Roblox
 		local function przynies() for numer, p in otwarte do
 			powtorek += 1
 			local tu = s
@@ -440,9 +461,10 @@ do
 				przynies()
 			elseif x < 0.35 then
 				zakupow += 1
-				local paczka = Oferta.KULA.paczki[math.random(1, 3)]
+				local paczka = if math.random() < 0.6 then Oferta.KULA.paczki[math.random(1, 3)] else Oferta.LICZBY[math.random(1, 3)] -- nikt tu nie trenuje, więc siła to dokładnie suma kupionych paczek
 				otwarte["z" .. krok] = paczka.produkt
-				ma += paczka.ile
+				if paczka.ile then ma += paczka.ile else maSily += math.round(60 * paczka.minuty / K.TRENING.odstep) end -- pierwszą bramką, po punkcie za kopnięcie
+				if paczka.co and math.random() < 0.5 then wolaj(a, "kule", "kup", paczka.id) end
 				przynies()
 			elseif x < 0.55 then wolaj(a, "kule", "otworz", math.random(1, 3))
 			elseif x < 0.75 then wyjdz(a)
@@ -465,6 +487,7 @@ do
 		end
 		spr(next(otwarte) == nil, "wszystko rozliczone")
 		rowne(ileKul(zapisane(id)), ma, "gracz " .. id .. " ma tyle kul, ile kupił")
+		rowne(zapisane(id).sila or 0, maSily, "gracz " .. id .. " ma tyle siły, ile kupił")
 		kupione += ma
 		if ileKul(zapisane(id)) ~= ma then strat += 1 end
 		table.clear(serwery)
@@ -540,7 +563,7 @@ do
 	-- zapis mówi „ma”, a Roblox na pewno „nie” (zwrot pieniędzy)
 	wyjdz(a) biegnij(2) wlasne[10][202] = nil a = wejdz(s, 10) biegnij(3)
 	spr(a.dostal.przepustki.monety2 == nil and a.dostal.przepustki.sila2, "cofnięta przepustka znika")
-	for i = 1, 4 do wlasne[12] = wlasne[12] or {} wlasne[12][200 + i] = true end
+	for i = 1, 5 do wlasne[12] = wlasne[12] or {} wlasne[12][200 + i] = true end
 	local c = wejdz(s, 12) biegnij(3)
 	local bylo = pytanOPrzepustki
 	wyjdz(a) wyjdz(b) biegnij(700)
@@ -631,6 +654,352 @@ do
 		spr(s.pety[4].po > s.pety[4].przed, "karta 2X LUCK w krainie " .. x.id)
 	end
 	spr(sk.pety[4].po == 2 * sk.pety[4].przed and sk.pety[4].id == "jelen" and sk.pety[2].po == W.szanseStrefy("trawa", 6)[2].p, "legenda dwa razy częściej", sk.pety[4].po)
+end
+
+---------------------------------------------------------------- PACZKI SIŁY I ŁAPEK: paragony, liczba z karty, kraje, granice
+do
+	numery(true)
+	sklep.dane, ostrzezenia = {}, {}
+	local s = nowySerwer()
+	local function g(gracz) return gracz.dostal end
+	local a = wejdz(s, 60) biegnij(3)
+	-- nowy gracz bez zagrody: łapek dostaje podłogę, siły tyle, co z treningu pierwszą bramką; każda paczka i jej paragon liczą się raz
+	for i, x in Oferta.LICZBY do
+		local pole, przed, ma = x.co, g(a)[x.co], x.podloga or math.round(60 * x.minuty / K.TRENING.odstep)
+		local moc = W.silaRazem(g(a))
+		local ok, w = wolaj(a, "kule", "kup", x.id)
+		spr(ok and w.numer == PRODUKTY[x.id] and w.rodzaj == "paczka", "okno zakupu " .. x.id, w)
+		local widac = if x.co == "sila" then W.mocPaczki(g(a), W.paczka(g(a), x)) else W.paczka(g(a), x)
+		local r = paragon(s, 60, x.produkt, "l" .. i) biegnij(2)
+		spr(r.w == G and g(a)[pole] - przed == ma and zapisane(60)[pole] == g(a)[pole], x.id .. ": tyle dostaje nowy", g(a)[pole] - przed)
+		spr(g(a).kupione.nr == i and g(a).kupione.id == x.id and g(a).kupione.ile >= widac, x.id .. ": ekran dowiaduje się, co doszło", g(a).kupione and g(a).kupione.ile, widac)
+		if x.co == "sila" then rowne(W.silaRazem(g(a)) - moc, g(a).kupione.ile, "tyle, o ile urosła siła na ekranie") end
+		r = paragon(s, 60, x.produkt, "l" .. i) biegnij(2)
+		spr(r.w == G and g(a)[pole] - przed == ma and g(a).kupione.nr == i, x.id .. ": ten sam paragon nic nie dodaje")
+	end
+	rowne(g(a).sila, 132000, "suma trzech paczek siły") rowne(g(a).monety, 570000, "suma trzech paczek łapek")
+	local r1, r2, r3 = paragon(s, 60, 121, "l7"), paragon(s, 60, 121, "l7"), paragon(s, 60, 121, "l8") biegnij(3)
+	spr(r1.w == G and r2.w == G and r3.w == G and g(a).sila == 140000 and zapisane(60).sila == 140000, "dwa paragony naraz, w tym jeden podwójny", g(a).sila)
+	-- pasek poziomu rośnie tak, jak gdyby gracz to wytrenował
+	local poziom, xp = W.awansuj(1, 0, 140000)
+	spr(g(a).poziom == poziom and g(a).xp == xp and g(a).xpMax == W.xpMax(poziom), "poziom jak po treningu", g(a).poziom, poziom)
+	wyjdz(a) biegnij(2) a = wejdz(s, 60) local r = paragon(s, 60, 121, "l8") biegnij(3)
+	spr(r.w == G and g(a).sila == 140000 and g(a).poziom == poziom and g(a).kupione == false, "po powrocie bez podwójnych")
+
+	-- liczba rośnie z graczem i nigdy nie jest mniejsza niż na karcie w chwili naciśnięcia
+	local function daj(gracz, x) wolaj(gracz, "proba", x) biegnij(1) end
+	s.padl = true
+	s = nowySerwer({ studio = true }) -- panel admina ustawia zagrodę
+	local b = wejdz(s, 61) biegnij(3)
+	daj(b, { pet = { "lis", "gold", "normal" }, ile = 4 }) -- 4 × 135 na sekundę
+	rowne(g(b).dochod, 540, "zagroda")
+	spr(wolaj(b, "kule", "kup", "lapki2"), "cena naciśnięta") local obiecane = W.paczka(g(b), "lapki2")
+	rowne(obiecane, 540 * 28800, "osiem godzin zagrody") biegnij(1)
+	for _ = 1, 3 do wolaj(b, "zagroda", "zdejmij", g(b).zagroda[1].uid) biegnij(1) end
+	rowne(g(b).dochod, 135, "zagroda zmalała po naciśnięciu ceny")
+	local m = g(b).monety
+	r = paragon(s, 61, 132, "m1") rowne(g(b).monety, m, "stan idzie co pół sekundy") biegnij(1)
+	spr(g(b).kupione.ile == obiecane and g(b).monety >= m + obiecane, "daje tyle, ile było na karcie", g(b).kupione.ile, obiecane)
+	daj(b, { pet = { "jelen", "zwykly", "normal" }, ile = 4 })
+	local teraz = W.paczka(g(b), "lapki2")
+	spr(teraz > obiecane, "zagroda urosła") r = paragon(s, 61, 132, "m2") biegnij(1)
+	rowne(g(b).kupione.ile, teraz, "albo więcej, gdy tymczasem urosło")
+	-- naciśnięta cena, wyjście w trakcie zakupu i paragon dopiero na drugim serwerze
+	spr(wolaj(b, "kule", "kup", "lapki3"), "druga cena") obiecane = W.paczka(g(b), "lapki3")
+	for _ = 1, 3 do wolaj(b, "zagroda", "zdejmij", g(b).zagroda[1].uid) biegnij(1) end
+	wyjdz(b) biegnij(3) s.padl = true
+	rowne(zapisane(61).obiecane.lapki3, obiecane, "obietnica jest w zapisie")
+	s = nowySerwer({ studio = true })
+	b = wejdz(s, 61) r = paragon(s, 61, 133, "m3") biegnij(3)
+	spr(r.w == G and g(b).kupione.ile == obiecane and W.paczka(g(b), "lapki3") < obiecane, "po powrocie dalej tyle, ile było na karcie", g(b).kupione and g(b).kupione.ile, obiecane)
+	-- siła: ta sama zasada, także po zmianie bramki i z 2X KICK POWER
+	daj(b, { wszystko = "bramki", sila = 1e15, poziom = 5000 }) -- wszystkie bramy otwarte, więc nic nie ogranicza paczki
+	wolaj(b, "kule", "kup", "moc3") obiecane = W.paczka(g(b), "moc3") rowne(obiecane, 3e9 * 96000, "doba z ostatnią bramką")
+	wolaj(b, "zaloz", "bramki", "bramka01") biegnij(1) r = paragon(s, 61, 123, "m4") m = g(b).sila biegnij(1)
+	rowne(g(b).sila - m, obiecane, "słabsza bramka po naciśnięciu ceny nic nie zabiera")
+	wolaj(b, "zaloz", "bramki", "bramka10") biegnij(1)
+	do
+		local dwa = table.clone(g(b))
+		dwa.przepustki = { sila2 = true }
+		rowne(W.paczka(dwa, "moc1"), 2 * W.paczka(g(b), "moc1"), "2X KICK POWER podwaja paczkę") rowne(W.paczka(g(b), "moc1"), 3500 * 4000, "godzina treningu")
+	end
+	-- GRANICA: siła z jednej paczki otwiera od razu najwyżej jedną bramę. Tu gracz z pustyni ma już ostatnią bramkę, więc bez ograniczenia otworzyłby wszystko
+	do
+		local c = wejdz(s, 64) biegnij(3)
+		daj(c, { wszystko = "bramki", sila = 20000, poziom = 60 })
+		local ile, minuty = {}, {}
+		for i = 1, 3 do ile[i], minuty[i] = W.paczka(g(c), Oferta.LICZBY[i]), W.minutyPaczki(g(c), Oferta.LICZBY[i]) end
+		spr(W.czyGol(g(c), "pustynia") and W.szanseZ(g(c), "candy") == "slaby" and ile[3] < 3e9, "duża paczka jest ograniczona", ile[3])
+		for i = 1, 2 do local a1, a2 = ile[i] / Oferta.LICZBY[i].robux, ile[3] / Oferta.LICZBY[3].robux spr(a1 <= a2 and a1 > 0.999 * a2, "mniejsza za Robuxa daje tyle samo, nie więcej", a1, a2) end
+		spr(minuty[3] < 1 and minuty[3] * 60 / K.TRENING.odstep * W.zaKopniecie(g(c)) <= ile[3] * (1 + 1e-9), "uczciwy czas: kilka sekund treningu, a nie „1 DAY”", minuty[3])
+		spr(wolaj(c, "kule", "kup", "moc3"), "ograniczoną też można kupić") local widac = W.mocPaczki(g(c), ile[3])
+		r = paragon(s, 64, 123, "g1") biegnij(2)
+		spr(r.w == G and g(c).kupione.ile >= widac and g(c).sila == 20000 + ile[3], "serwer daje ograniczoną liczbę", g(c).sila, ile[3])
+		spr(W.czyGol(g(c), "candy") and W.szanseZ(g(c), "ocean") == "slaby" and W.silaRazem(g(c)) > 0.74 * K.wg.STREFY.ocean.sila, "następna brama otwarta, druga jeszcze nie, choć już blisko", W.silaRazem(g(c)))
+		-- tuż pod następną bramą, gdzie gola da się już wystukać: dalej tylko ta jedna
+		local h = table.clone(g(c)) h.sila, h.poziom, h.xp, h.but = 4e5, 120, 0, false
+		spr(W.szanseZ(h, "candy") ~= "gol" and W.doDrugiejBramy(h) > 0, "przed bramą", W.silaRazem(h))
+		local d = W.paczka(h, "moc3")
+		h.sila += d h.poziom, h.xp = W.awansuj(h.poziom, h.xp, d)
+		spr(W.czyGol(h, "candy") and W.szanseZ(h, "ocean") == "slaby", "sprzed bramy też tylko jedna", W.silaRazem(h))
+		wyjdz(c) biegnij(2)
+	end
+	-- co widać na karcie, to na pewno przybędzie na ekranie, nigdy nie otworzy dwóch bram naraz, a większa paczka nie jest gorszą okazją niż mniejsza: przypadkowi gracze z całej gry
+	do
+		local Stan2 = s.Stan
+		local gorzej, najwiecej, dwie, drozsza, luzna, ograniczonych, czasZly = 0, 0, 0, 0, 0, 0, 0
+		local function dokad(st, jak) local n = 1 for i, z in K.STREFY do if jak(st, z) then n = i end end return n end
+		local function sieg(st, z) return W.szanseZ(st, z) ~= "slaby" end
+		for i = 1, 4000 do
+			local q = Stan2.nowy(losowe(i))
+			local k = math.random(1, #K.BRAMKI)
+			q.stan.bramka = K.BRAMKI[k].id
+			q.stan.but = if math.random() < 0.2 then false else K.BUTY[math.random(1, #K.BUTY)].id
+			q.stan.skill = K.SKILLE[math.random(1, #K.SKILLE - 1)].id
+			q.stan.sila = math.floor(K.BRAMKI[k].kop * 10 ^ (math.random() * 5))
+			q.stan.poziom, q.stan.xp = W.awansuj(1, 0, q.stan.sila)
+			local otwarta, poprzednia = dokad(q.stan, W.czyGol), 0
+			for nr = 1, 3 do
+				local x = Oferta.LICZBY[nr]
+				local ile, pelna = W.paczka(q.stan, x), W.zaKopniecie(q.stan) * math.round(60 * x.minuty / K.TRENING.odstep)
+				local po = table.clone(q.stan)
+				po.sila += ile po.poziom, po.xp = W.awansuj(po.poziom, po.xp, ile)
+				if dokad(po, sieg) > otwarta + 1 then dwie += 1 end
+				if ile < 1 or (ile + 1) / x.robux < poprzednia * (1 - 1e-9) then drozsza += 1 end
+				poprzednia = ile / x.robux
+				local m = W.minutyPaczki(q.stan, x)
+				if ile == pelna and m ~= x.minuty or m > x.minuty or m * 60 / K.TRENING.odstep * W.zaKopniecie(q.stan) > ile * (1 + 1e-6) then czasZly += 1 end
+				if nr == 3 and ile < pelna then -- ograniczona, ale nie mocniej, niż trzeba: dwa procent więcej i druga brama byłaby w zasięgu
+					ograniczonych += 1
+					local wiecej = math.ceil(1.02 * (q.stan.sila + ile)) - q.stan.sila
+					po.sila = q.stan.sila + wiecej po.poziom, po.xp = W.awansuj(q.stan.poziom, q.stan.xp, wiecej)
+					if dokad(po, sieg) < otwarta + 2 and select(2, W.strzal(q.stan)) < 0.01 * K.STREFY[otwarta + 2].sila then luzna += 1 end
+				end
+			end
+			local x = Oferta.LICZBY[math.random(1, 3)]
+			local widac, przed = W.mocPaczki(q.stan, W.paczka(q.stan, x)), W.silaRazem(q.stan)
+			spr(widac >= W.paczka(q.stan, x), "buty i poziom nigdy nie zmniejszają", widac)
+			Stan2.dodajSile(q, W.paczka(q.stan, x), W.paczka(q.stan, x))
+			local przybylo = W.silaRazem(q.stan) - przed
+			if przybylo < widac then gorzej += 1 end
+			najwiecej = math.max(najwiecej, przybylo / widac)
+		end
+		rowne(gorzej, 0, "na ekranie przybywa co najmniej tyle, ile było na karcie") spr(najwiecej < 2.6, "i nie dużo więcej", najwiecej)
+		rowne(dwie, 0, "jedna paczka nie otwiera dwóch bram") rowne(drozsza, 0, "większa paczka nigdy nie jest gorszą okazją") rowne(czasZly, 0, "zdanie pod liczbą mówi prawdziwy czas") rowne(luzna, 0, "ograniczenie nie jest mocniejsze, niż trzeba") spr(ograniczonych > 300, "ograniczenie w ogóle sprawdzone", ograniczonych)
+	end
+	-- sufit: gdy paczka nic by już nie dała, nie sprzedajemy jej
+	daj(b, { monety = 1e22, sila = 1e18 })
+	for _, id in { "lapki1", "moc1" } do local ok, w = wolaj(b, "kule", "kup", id) biegnij(1) spr(ok == false and w == "You can't hold any more", "pełno: " .. id, w) end
+	s.padl = true
+
+	-- kraje: łapek (a przez nie notatników) nie sprzedajemy tam, gdzie nie wolno płatnych losowań, i dopóki nie wiadomo; siłę wszędzie
+	s = nowySerwer()
+	kraj[62] = true
+	a = wejdz(s, 62) biegnij(3)
+	for _, x in Oferta.LICZBY do
+		local ok, w = wolaj(a, "kule", "kup", x.id) biegnij(1)
+		if x.co == "sila" then spr(ok and w.numer == x.produkt, "siłę wolno w każdym kraju", w) else spr(ok == false and w == s.Zakupy.ZAKAZ, "łapek nie: " .. x.id, w) end
+	end
+	r = paragon(s, 62, 131, "k2") biegnij(2)
+	spr(r.w == G and g(a).monety == 10000, "zapłacone poza grą i tak się należy", g(a).monety)
+	bladKraju = true
+	b = wejdz(s, 63) biegnij(5)
+	local ok1, w1 = wolaj(b, "kule", "kup", "lapki1")
+	local ok2 = wolaj(b, "kule", "kup", "moc1")
+	spr(ok1 == false and w1 == s.Zakupy.NIEWIADOMO and ok2, "nie wiadomo: siła tak, łapki jeszcze nie", w1)
+	bladKraju = false
+	-- złe dane od klienta
+	for _, x in { "moc4", "MOC1", "lapki", "LICZBY", "kapitan", "klub", "nr", 121, 131, -1, 0 / 0, {}, { id = "moc1" }, true } do
+		local ok, w = wolaj(b, "kule", "kup", x) biegnij(0.5)
+		spr(ok == false and w == "Bad request", "śmieci zamiast paczki", x, w)
+	end
+	rowne(g(b).sila, 0, "nic nie przybyło") rowne(g(b).monety, 0, "ani łapek")
+	-- próba tylko w Studio
+	for _, id in { "moc1", "lapki3", "midas" } do local ok, w = wolaj(b, "kule", "proba", id) biegnij(0.5) spr(ok == false and w == "Unknown action", "próba poza Studio: " .. id, w) end
+	s.padl = true
+	-- stary i zepsuty zapis
+	local h = s.Stan.wczytaj({ monety = 5, kule = 2 }, losowe(1))
+	spr(next(h.obiecane) == nil and h.stan.kupione == false and h.stan.grupa == false and h.stan.premiaDo == 0 and h.grupaCzeka == false, "stary zapis bez nowych pól")
+	for _, x in { 0 / 0, -5, "7", {}, true } do
+		h = s.Stan.wczytaj({ obiecane = x, grupa = x, premia = x, grupaCzeka = x }, losowe(1))
+		spr(next(h.obiecane) == nil and h.stan.premiaDo == 0 and h.stan.grupa == (x == true), "zepsute nowe pola", x)
+		h = s.Stan.wczytaj({ obiecane = { moc1 = x, nic = 5, lapki1 = 7.5 } }, losowe(1))
+		spr(h.obiecane.moc1 == nil and h.obiecane.nic == nil and h.obiecane.lapki1 == 7, "zepsuta obietnica", x)
+	end
+	spr(#ostrzezenia == 0, "bez ostrzeżeń w konsoli", ostrzezenia[1])
+end
+
+---------------------------------------------------------------- STRZAŁ PREMIUM: ma go ten, kto ma przepustkę
+do
+	sklep.dane, ostrzezenia = {}, {}
+	local s = nowySerwer()
+	local a = wejdz(s, 70) biegnij(3)
+	local ok, w = wolaj(a, "zaloz", "skille", "midas")
+	spr(ok == false and w == "Not owned" and a.dostal.skill == "zwykly", "bez przepustki się nie założy", w)
+	ok, w = wolaj(a, "kule", "kup", "midas")
+	spr(ok and w.numer == 205 and w.rodzaj == "przepustka", "kupuje się jak przepustkę, także gdy kraj nie pozwala na losowania", w)
+	wlasne[70] = { [205] = true }
+	kto = s s.M.PromptGamePassPurchaseFinished:Fire(a, 205, true) kto = nil biegnij(3)
+	spr(a.dostal.przepustki.midas and a.dostal.skill == "zwykly", "kupiony, ale zakłada go gracz")
+	ok = wolaj(a, "zaloz", "skille", "midas")
+	spr(ok and a.dostal.skill == "midas" and next(a.dostal.skille) == nil, "założony; nie ma go na liście wylosowanych")
+	ok, w = wolaj(a, "kule", "kup", "midas") spr(ok == false and w == "Already owned", "drugi raz nie", w)
+	biegnij(8) wyjdz(a) biegnij(2) a = wejdz(s, 70) biegnij(3)
+	spr(a.dostal.skill == "midas" and a.dostal.przepustki.midas, "wraca z zapisu założony")
+	-- zwrot pieniędzy: strzał schodzi, wraca najlepszy z własnych
+	sklep.dane.User_70.dane.skille = { dzwiek = 2, zycia = 1, klebek = 3 }
+	wyjdz(a) biegnij(2) sklep.dane.User_70.dane.skille = { dzwiek = 2, zycia = 1, klebek = 3 } wlasne[70] = nil
+	a = wejdz(s, 70) biegnij(3)
+	spr(a.dostal.przepustki.midas == nil and a.dostal.skill == "zycia", "cofnięta przepustka: zostaje najlepszy własny strzał", a.dostal.skill)
+	ok, w = wolaj(a, "zaloz", "skille", "midas") spr(ok == false, "i nie da się go założyć", w)
+	-- podrobiony zapis i losowanie go nie dają
+	local h = s.Stan.wczytaj({ skille = { midas = 5, dzwiek = 1 }, skill = "midas" }, losowe(1))
+	spr(h.stan.skille.midas == nil and h.stan.skill == "zwykly", "strzału premium nie ma w wylosowanych", h.stan.skill)
+	h = s.Stan.wczytaj({ przepustki = { "midas" }, skill = "midas" }, losowe(1)) rowne(h.stan.skill, "midas", "z przepustką z zapisu")
+	for _, x in { 5, {}, true, "nic" } do rowne(s.Stan.wczytaj({ skill = x }, losowe(1)).stan.skill, "zwykly", "zepsuty strzał w zapisie") end
+	for _, n in K.NOTATNIKI do spr(n.szanse.midas == nil, "nie wypada z " .. n.id) end
+	s.padl = true
+	-- panel admina w Studio
+	numery(false)
+	s = nowySerwer({ studio = true })
+	a = wejdz(s, 71) biegnij(3)
+	wolaj(a, "proba", { wszystko = "skille" }) biegnij(1)
+	spr(a.dostal.skille.midas == nil and a.dostal.skille.final == 1, "WSZYSTKIE SKILLE bez premium")
+	wolaj(a, "proba", { skill = "midas" }) biegnij(1)
+	spr(a.dostal.przepustki.midas and a.dostal.skill == "midas" and a.dostal.skille.midas == nil, "panel daje go jak przepustkę", a.dostal.skill)
+	wolaj(a, "proba", { wymusSkill = "midas", notatnik = "notes1" }) biegnij(1) ok, w = wolaj(a, "otworzNotatnik", 1)
+	spr(ok and w.skill ~= "midas", "z notatnika nie da się go wymusić", w.skill)
+	wolaj(a, "proba", { reset = true }) biegnij(1) spr(a.dostal.przepustki.midas and a.dostal.skill == "zwykly", "reset nie zabiera kupionego")
+	wolaj(a, "zaloz", "skille", "midas") biegnij(8) wyjdz(a) biegnij(2) s.padl = true
+	s = nowySerwer() a = wejdz(s, 71) biegnij(3) -- próbna przepustka ze Studia w opublikowanej grze
+	spr(a.dostal.przepustki.midas == nil and a.dostal.skill == "zwykly", "próbny strzał nie działa w opublikowanej grze", a.dostal.skill)
+	s.padl = true
+	numery(true)
+end
+
+---------------------------------------------------------------- NAGRODA ZA GRUPĘ: raz na konto, członkostwo sprawdza serwer, szczęście liczy czas gry
+do
+	sklep.dane, ostrzezenia = {}, {}
+	local KAP, GR = K.KLUB, Oferta.GRUPA
+	local function kapitanow(g) local n = 0 for _, l in { g.zagroda, g.plecak } do for _, p in l do if p.id == "kapitan" then n += 1 end end end return n end
+	local function popros(gracz) return wolaj(gracz, "kule", "grupa") end
+	local function czekaj(gracz, ile) -- jak klient: pyta co 3 sekundy, dopóki słyszy „czekam” → ostatni wynik, sekundy
+		local od = zegar
+		while true do
+			local ok, w = popros(gracz)
+			if not ok or w.wynik ~= "czekam" or zegar - od > (ile or 200) then return if ok then w else { wynik = w }, zegar - od end
+			biegnij(3)
+		end
+	end
+	spr(KAP.id == GR.zwierzak and K.wg.PETY.kapitan == KAP and KAP.klub and W.rzadkoscPeta("kapitan") == "club" and K.RZADKOSCI.club.id == "club", "wpis zwierzaka klubowego")
+	spr(not W.naSprzedaz("kapitan") and W.cenaSprzedazy({ id = "kapitan", dochod = 100 }) == 0 and W.napisPeta("kapitan") == "Club gift", "nie na sprzedaż")
+	rowne(W.dochod("kapitan", "zwykly", "normal", 0), 3, "zarobek na początku") rowne(W.dochod("kapitan", "zwykly", "normal", 1000), 600, "i za rekordem")
+	for _, s in K.STREFY do for _, x in W.szanseStrefy(s.id, 1) do spr(x.id ~= "kapitan", "nie wypada z gola") end end
+
+	-- gra na koncie, a nie na grupie: nie ma czego dawać
+	local s = nowySerwer()
+	local a = wejdz(s, 80) biegnij(3)
+	czlonek[80] = true
+	local ok, w = popros(a) biegnij(5)
+	spr(ok and w.wynik == "brak" and a.dostal.grupa == false and kapitanow(a.dostal) == 0, "gra bez grupy", w)
+	wyjdz(a) biegnij(2) s.padl = true
+
+	game.CreatorType, game.CreatorId, grupa.info = "Group", 555, { Id = 555, Owner = { Id = 51 } }
+	s = nowySerwer()
+	-- nie jest w grupie: serwer sprawdza kilka razy i nic nie daje, choćby klient mówił co innego
+	a = wejdz(s, 81) biegnij(3)
+	rowne(pytanOCzlonka, 0, "o grupę nie pytamy, dopóki gracz o nią nie poprosi")
+	for _, x in { "ok", true, 555, {}, { wynik = "ok" } } do wolaj(a, "kule", "grupa", x) biegnij(0.5) end
+	local kon, trwalo = czekaj(a)
+	spr(kon.wynik == "brak" and trwalo > 30 and a.dostal.grupa == false and a.dostal.premiaDo == 0 and kapitanow(a.dostal) == 0, "bez członkostwa nie ma nagrody", kon.wynik, trwalo)
+	spr(pytanOCzlonka <= 14, "i nie zasypujemy Roblox pytaniami", pytanOCzlonka)
+	-- dołącza: pierwsze pytanie już go widzi
+	czlonek[81] = true biegnij(10)
+	ok, w = popros(a) rowne(w.wynik, "czekam", "odpowiedź przychodzi od razu, bez czekania na Roblox") biegnij(1)
+	spr(a.dostal.grupa == true and kapitanow(a.dostal) == 1 and a.dostal.odkryte.kapitan, "nagroda przyszła sama ze stanem")
+	ok, w = popros(a)
+	spr(ok and w.wynik == "ok" and w.zwierzak.id == "kapitan" and w.zwierzak.uid and w.zwierzak.dochod == 3 and w.premiaDo == a.dostal.premiaDo, "wynik dla ekranu", w.wynik)
+	local zostalo = a.dostal.premiaDo - workspace:GetServerTimeNow()
+	spr(zostalo > 1795 and zostalo <= 1800 and W.mnoznikSzczescia(a.dostal) == 2, "2X LUCK na 30 minut", zostalo)
+	-- drugi raz nic
+	for _ = 1, 5 do popros(a) biegnij(1) end
+	spr(kapitanow(a.dostal) == 1 and a.dostal.premiaDo - workspace:GetServerTimeNow() < zostalo, "drugi raz ani zwierzaka, ani czasu")
+	biegnij(8) spr(zapisane(81).grupa == true and not zapisane(81).grupaCzeka, "raz na konto: jest w zapisie")
+	-- licznik stoi, gdy gracza nie ma, i mija dopiero w grze
+	biegnij(300) local przed = a.dostal.premiaDo - workspace:GetServerTimeNow()
+	wyjdz(a) biegnij(3) spr(math.abs(zapisane(81).premia - przed) <= 1, "w zapisie zostają sekundy", zapisane(81).premia, przed)
+	biegnij(7200) a = wejdz(s, 81) biegnij(2)
+	spr(math.abs(a.dostal.premiaDo - workspace:GetServerTimeNow() - przed) < 4 and W.razyPremii(a.dostal) == 2, "dwie godziny przerwy nic nie zabrały", a.dostal.premiaDo - workspace:GetServerTimeNow(), przed)
+	popros(a) biegnij(2) spr(kapitanow(a.dostal) == 1 and a.dostal.grupa == true, "po powrocie dalej jedna nagroda")
+	biegnij(przed + 2) spr(a.dostal.premiaDo == 0 and W.mnoznikSzczescia(a.dostal) == 1, "po 30 minutach gry koniec", a.dostal.premiaDo)
+	wyjdz(a) biegnij(2) rowne(zapisane(81).premia, nil, "i nic w zapisie")
+
+	-- stara pamięć serwera: gracz już dołączył, a serwer jeszcze go nie widzi
+	czlonek[82], staryGracz[82], staraLista[82] = true, 1e9, 3
+	a = wejdz(s, 82) biegnij(3) kon, trwalo = czekaj(a)
+	spr(kon.wynik == "ok" and trwalo > 5 and trwalo < 40 and kapitanow(a.dostal) == 1, "zobaczył go za którymś razem", kon.wynik, trwalo)
+	-- nie zobaczył wcale: nagroda przychodzi sama przy następnym wejściu
+	czlonek[83], staryGracz[83], staraLista[83] = true, 1e9, 1e9
+	a = wejdz(s, 83) biegnij(3) kon = czekaj(a) spr(kon.wynik == "brak" and kapitanow(a.dostal) == 0, "cała sesja ze starą odpowiedzią", kon.wynik)
+	biegnij(8) spr(zapisane(83).grupaCzeka == true and not zapisane(83).grupa, "prośba czeka w zapisie")
+	wyjdz(a) biegnij(2) staryGracz[83], staraLista[83] = nil, nil
+	a = wejdz(s, 83) biegnij(4)
+	spr(a.dostal.grupa and kapitanow(a.dostal) == 1 and a.dostal.premiaDo > 0, "przy następnym wejściu nagroda czeka na placu")
+	-- wyszedł w środku sprawdzania
+	czlonek[84], staryGracz[84], staraLista[84] = true, 1e9, 1e9
+	a = wejdz(s, 84) biegnij(3) popros(a) biegnij(1) wyjdz(a) biegnij(60)
+	spr(zapisane(84).grupaCzeka == true and not zapisane(84).grupa, "wyjście w trakcie niczego nie gubi")
+	staryGracz[84], staraLista[84] = nil, nil
+	a = wejdz(s, 84) biegnij(4) spr(kapitanow(a.dostal) == 1, "i nagroda przychodzi po powrocie") wyjdz(a) biegnij(2)
+	-- kto jest w grupie, ale nigdy o nagrodę nie poprosił, dowiaduje się o niej ze sklepu, a nie w pierwszej sekundzie gry
+	czlonek[85] = true
+	przed = pytanOCzlonka a = wejdz(s, 85) biegnij(20) spr(a.dostal.grupa == false and pytanOCzlonka == przed, "nic samo nie wyskakuje")
+	-- Roblox nie odpowiada
+	bladGrupy = true kon = czekaj(a) spr(kon.wynik == "brak" and a.dostal.grupa == false, "błąd to nie członkostwo", kon.wynik)
+	bladGrupy = false biegnij(10) kon = czekaj(a) spr(kon.wynik == "ok" and kapitanow(a.dostal) == 1, "po awarii działa", kon.wynik)
+	-- pełny plecak: całość czeka
+	wyjdz(a) s.padl = true
+	s = nowySerwer({ studio = true }) czlonek[86] = true
+	a = wejdz(s, 86) biegnij(3) wolaj(a, "proba", { pet = { "krolik", "zwykly", "normal" }, ile = 110 }) biegnij(1)
+	rowne(#a.dostal.plecak, K.PLECAK, "plecak pełny")
+	ok, w = popros(a) spr(ok == false and w == "Your bag is full. Make room first" and a.dostal.grupa == false, "pełno: słowo, co zrobić", w)
+	wolaj(a, "zagroda", "sprzedaj", a.dostal.plecak[1].uid) biegnij(1) kon = czekaj(a)
+	spr(kon.wynik == "ok" and #a.dostal.plecak == K.PLECAK and kapitanow(a.dostal) == 1, "miejsce się zrobiło: jest", kon.wynik)
+	-- pełny dopiero wtedy, gdy Roblox odpowiada
+	czlonek[87] = true
+	local b = wejdz(s, 87) biegnij(3) wolaj(b, "proba", { pet = { "krolik", "zwykly", "normal" }, ile = 104 }) biegnij(1)
+	popros(b) wolaj(b, "proba", { pet = { "krolik", "zwykly", "normal" }, ile = 1 }) biegnij(3)
+	spr(b.dostal.grupa == false and kapitanow(b.dostal) == 0, "zapełnił się w trakcie: nagroda nie ginie i nikogo nie wypycha")
+	ok, w = popros(b) rowne(w, "Your bag is full. Make room first", "i wiadomo dlaczego")
+	wolaj(b, "zagroda", "sprzedaj", b.dostal.plecak[1].uid) biegnij(0.5) ok, w = popros(b) spr(ok and w.wynik == "ok" and kapitanow(b.dostal) == 1, "teraz od razu, bez pytania Roblox", w)
+	-- panel admina: reset pozwala zobaczyć nagrodę jeszcze raz
+	wolaj(b, "proba", { reset = true }) biegnij(1) spr(b.dostal.grupa == false and b.dostal.premiaDo == 0 and kapitanow(b.dostal) == 0, "reset") popros(b) biegnij(1) spr(b.dostal.grupa and kapitanow(b.dostal) == 1, "nagroda po resecie")
+	s.padl = true
+	-- plik w Studio nie ma grupy: nagrodę da się tam obejrzeć
+	game.CreatorType, game.CreatorId = "User", 0
+	s = nowySerwer({ studio = true, gameId = 0 }) a = wejdz(s, 88) biegnij(3) ok, w = popros(a)
+	spr(ok and w.wynik == "ok" and a.dostal.grupa and kapitanow(a.dostal) == 1, "próba w Studio", w.wynik)
+	s.padl = true
+	game.CreatorType, game.CreatorId = "User", 1
+
+	-- skutki: mnoży się z przepustką, działa w każdym kraju, liczy się w strzale; kapitan nie ginie i jest jeden
+	local Stan, Akcje, Zakupy = s.Stan, require(SERWER.Akcje), s.Zakupy
+	local g = Stan.nowy(losowe(5))
+	g.stan.sila = 1e9 Stan.szczescie(g, 1800) Zakupy.ustaw(g, "szczescie2", true)
+	Akcje.wykonaj(g, 10, "strefa", "trawa") local _, x = Akcje.wykonaj(g, 60, "strzal", 3)
+	rowne(x.szczescie, 12, "3 × przepustka × nagroda") g.stan.losoweZakaz = true
+	_, x = Akcje.wykonaj(g, 160, "strzal", 3) rowne(x.szczescie, 6, "w kraju z zakazem darmowe działa, kupione nie")
+	Stan.szczescie(g, 60) spr(math.abs(g.stan.premiaDo - workspace:GetServerTimeNow() - 1860) < 1e-6, "sekundy się dokładają")
+	local k1, gdzie1 = Stan.dodajZwierzaka(g, "kapitan", "ruby", "infinite") local k2, gdzie2 = Stan.dodajZwierzaka(g, "kapitan", "zwykly", "normal")
+	spr(k1 == k2 and gdzie1 == gdzie2 and k1.wariant == "zwykly" and k1.rozmiar == "normal", "jeden na gracza, w jednej postaci")
+	ok, w = Akcje.wykonaj(g, 200, "zagroda", "sprzedaj", k1.uid) spr(ok == false and w == "Club pets stay with you forever", "nie da się go sprzedać", w)
+	if gdzie1 == "zagroda" then Akcje.wykonaj(g, 201, "zagroda", "zdejmij", k1.uid) end
+	ok, w = Akcje.wykonaj(g, 202, "zagroda", "wiele", { k1.uid }) spr(ok == false and w == "Club pets stay with you forever" and kapitanow(g.stan) == 1, "ani w kilku naraz", w)
+	for _ = 1, 150 do Stan.dodajZwierzaka(g, "mis", "zwykly", "normal") end rowne(kapitanow(g.stan), 1, "pełny plecak go nie wypycha")
+	local h = Stan.wczytaj(kopia(Stan.doZapisu(g)), losowe(1)) spr(kapitanow(h.stan) == 1 and h.stan.dochod == g.stan.dochod, "wraca z zapisu")
+	h = Stan.wczytaj({ plecak = { { "kapitan", "zwykly", "normal" }, { "kapitan", "gold", "huge" }, { "krolik", "zwykly", "normal" } } }, losowe(1)) spr(kapitanow(h.stan) == 1 and #h.stan.plecak == 2, "podwojony w zapisie zostaje jeden")
+	h = Stan.wczytaj({ premia = 1e9 }, losowe(1)) spr(h.stan.premiaDo - workspace:GetServerTimeNow() <= 86400, "zepsuty licznik nie działa wiecznie")
+	spr(#ostrzezenia == 0, "bez ostrzeżeń w konsoli", ostrzezenia[1])
 end
 
 ---------------------------------------------------------------- otwieranie, zarobek, pełny plecak, zapis

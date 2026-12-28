@@ -21,7 +21,7 @@ local SKORA = { gold = RGB(255, 204, 64), diamond = RGB(150, 226, 255), emerald 
 local SPRZEDAZ = RGB(255, 132, 44)
 local SR = PANEL / 2
 -- od MYTHIC w górę każda rzadkość ma własny rysunek kafelka: MYTHIC paski, DIVINE promienie, SECRET czarny ze złotą ramką…; reszta to biały kafelek w jej barwie
-local KAFLE = { mythic = "kafelM", divine = "kafelD", primal = "kafelPrimal", astral = "kafelAstral", ascended = "kafelAscended", eternal = "kafelEternal", godly = "kafelGodly", omega = "kafelOmega", secret = "kafelSecret", hero = "kafelHero" }
+local KAFLE = { mythic = "kafelM", divine = "kafelD", primal = "kafelPrimal", astral = "kafelAstral", ascended = "kafelAscended", eternal = "kafelEternal", godly = "kafelGodly", omega = "kafelOmega", secret = "kafelSecret", hero = "kafelHero", premium = "kafelPremium" }
 for id, n in KAFLE do if not B.rozmiar(n) then KAFLE[id] = nil end end -- którego nie ma jeszcze w atlasie, ten zastępuje biały kafelek w dwóch barwach
 local function daTlo(x, w) -- x: obrazek kafelka
 	local n = KAFLE[w.rz]
@@ -48,7 +48,7 @@ local function skarb(k) -- SECRET ma być najcenniejszy w plecaku: jasna smuga p
 	return s, iskry
 end
 -- ozdobna rama napisu: MYTHIC i lepsze mają własną, reszta złotą; miara: "100x18" albo "124x24"
-local RAMY = { mythic = "tablM", divine = "tablD", primal = "tablPrimal", astral = "tablAstral", ascended = "tablAscended", eternal = "tablEternal", godly = "tablGodly", omega = "tablOmega", secret = "tablSecret", hero = "tablHero" }
+local RAMY = { mythic = "tablM", divine = "tablD", primal = "tablPrimal", astral = "tablAstral", ascended = "tablAscended", eternal = "tablEternal", godly = "tablGodly", omega = "tablOmega", secret = "tablSecret", hero = "tablHero", premium = "tablPremium" }
 function Kf.rama(rz, miara)
 	local n = (RAMY[rz] or "tablR") .. "_" .. miara
 	return if B.rozmiar(n) then n else "tablR_" .. miara

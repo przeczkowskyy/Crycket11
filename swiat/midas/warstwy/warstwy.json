@@ -1,0 +1,90 @@
+{
+ "kadr": [
+  2048,
+  578
+ ],
+ "warstwy": [
+  {
+   "nazwa": "tlo",
+   "plik": "tlo.png",
+   "x": 0,
+   "y": 0,
+   "szer": 2048,
+   "wys": 578
+  },
+  {
+   "nazwa": "trawa",
+   "plik": "trawa.png",
+   "x": 0,
+   "y": 349,
+   "szer": 2048,
+   "wys": 229
+  },
+  {
+   "nazwa": "lapa",
+   "plik": "lapa.png",
+   "x": 892,
+   "y": 0,
+   "szer": 612,
+   "wys": 532
+  },
+  {
+   "nazwa": "pilka",
+   "plik": "pilka.png",
+   "x": 857,
+   "y": 256,
+   "szer": 315,
+   "wys": 322
+  },
+  {
+   "nazwa": "monety",
+   "plik": "monety.png",
+   "x": 902,
+   "y": 0,
+   "szer": 608,
+   "wys": 578
+  },
+  {
+   "nazwa": "iskry",
+   "plik": "iskry.png",
+   "x": 853,
+   "y": 0,
+   "szer": 644,
+   "wys": 543
+  },
+  {
+   "nazwa": "napis",
+   "plik": "napis.png",
+   "x": 0,
+   "y": 38,
+   "szer": 894,
+   "wys": 411
+  },
+  {
+   "nazwa": "kot",
+   "plik": "kot.png",
+   "x": 1370,
+   "y": 0,
+   "szer": 659,
+   "wys": 578
+  },
+  {
+   "nazwa": "moneta1",
+   "plik": "moneta1.png",
+   "szer": 201,
+   "wys": 188
+  },
+  {
+   "nazwa": "moneta2",
+   "plik": "moneta2.png",
+   "szer": 165,
+   "wys": 188
+  },
+  {
+   "nazwa": "moneta3",
+   "plik": "moneta3.png",
+   "szer": 129,
+   "wys": 188
+  }
+ ]
+}

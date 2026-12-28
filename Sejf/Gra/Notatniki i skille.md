@@ -57,6 +57,8 @@ tags: [gra, skille]
 
 Pogrubione są najnowsze ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Pomysły, nazwy i liczby to `propozycja` agenta. Rzadkości idą teraz jedną drabiną przez wszystkie notatniki → [[Rzadkości]]: lepsza nazwa to zawsze lepszy strzał.
 
+**Strzał premium Midas Paw** 「黄金の肉球」 ([[Polecenie Pawła – sklep, grupa i strzał premium 28.12.2026]], nazwa, przebieg i liczby to `propozycja` agenta) stoi poza tą drabiną: kupuje się go wprost w [[Sklep za Robux|sklepie]], nie wypada z notatników i nie liczy się do żadnego kompletu. Ma szczęście najlepszego strzału, który gracz zdobył sam, i 1,5 raza siłę jego najmocniejszego (najmniej 30), więc rośnie razem z nim, a szukanie strzałów dalej ma sens. Co widać: czego dotknie złota łapa, zamienia się w złoto. Kotek król zakłada złotą rękawicę i przybija nią piłkę, po murawie biegnie krąg złotych źdźbeł, a piłka odciska na niebie ogromną łapę, która spada na bramkę jak pieczęć. Gol: siatka i bramkarz zastygają w złocie, kotek zaciska łapę i wszystko pęka w deszcz monet. Obrona: złoto opada jak stłuczona skorupa, a korona zjeżdża kotkowi na oczy.
+
 | Notatnik | Cena | Szanse w procentach |
 |---|---|---|
 | School | 1K | Sonic Fracture 72, Galaxy Yarn 25, Zero Hour 2.7, Nine Lives 0.28, Inkborn Dragon 0.02 |
@@ -88,7 +90,7 @@ Od 27.12.2026 ([[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.1
 | Haunted | dwa duszki wyciągają książkę z kałuży szlamu i wyrywają ją sobie |
 | Dragon | długi smok owija książkę jak skarb i oddaje ją kotkowi |
 
-**Sekretne strzały** są po jednym w pięciu ostatnich notatnikach: Abyss Breaker, Silent Lotus, Genesis Paw, Infinite Dream, Final Chapter. Zanim gracz je zdobędzie, sklep pokazuje „???” z prawdziwą szansą, raz na 10 000 (`propozycja` agenta). Każdy ma większe szczęście niż najlepszy zwykły skill.
+**Sekretne strzały** są po jednym w pięciu ostatnich notatnikach: Abyss Breaker, Silent Lotus, Genesis Paw, Infinite Dream, Final Chapter. Zanim gracz je zdobędzie, sklep pokazuje złoty „?”, nazwę strzału i prawdziwą szansę, raz na 10 000 (`propozycja` agenta). Nazwa jest jawna, bo łapki można kupić za Robux, a wtedy Roblox każe podać każdy możliwy wynik przed zakupem. Każdy ma większe szczęście niż najlepszy zwykły skill.
 
 **Losowanie sekretu** ([[Polecenie Pawła – własna animacja każdego sekretu 26.12.2026]]): zwykły wynik pęka, robi się cicho, wychodzą trzy znaki „???”, po nich cztery znaki nazwy i wielki finał. Trwa ok. 13 s od pęknięcia do przycisków, a stukanie ją przyspiesza. Każdy sekret ma w niej własny świat:
 

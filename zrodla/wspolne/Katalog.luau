@@ -89,12 +89,16 @@ K.RZADKOSCI = {
 	omega = { nazwa = "OMEGA", kolor = RGB(255, 52, 52), kolor2 = RGB(255, 170, 40) },
 	secret = { nazwa = "SECRET", kolor = RGB(255, 244, 214) }, -- w grze czerń ze złotem i bielą; `kolor` to jasna barwa do napisów
 	hero = { nazwa = "HERO", kolor = RGB(232, 40, 56), kolor2 = RGB(255, 208, 72) }, -- bohaterowie filmu (K.BOHATEROWIE): czerwień szalika i złoto. Nie stoi na drabinie, bo to nie traf szczęścia, tylko nagroda za gole
+	club = { nazwa = "CLUB", kolor = RGB(150, 84, 255), kolor2 = RGB(255, 208, 64) }, -- zwierzak klubowy (K.KLUB): fiolet i złoto jak jego koszulka, baner i karta w sklepie. Poza drabiną, bo to prezent za dołączenie do grupy
+	premium = { nazwa = "PREMIUM", kolor = RGB(255, 206, 64), kolor2 = RGB(255, 92, 122) }, -- strzał kupowany wprost w sklepie za Robux (K.SKILLE, pole `premium`): złoto i róż opuszek łapy. Też poza drabiną: nigdy nie wypada z losowania
 }
 for nr, id in K.DRABINA do
 	local r = K.RZADKOSCI[id]
 	r.id, r.nr, r.moc = id, nr, if id == "secret" then 8 else math.min(nr, 7)
 end
 K.RZADKOSCI.hero.id, K.RZADKOSCI.hero.nr, K.RZADKOSCI.hero.moc = "hero", #K.DRABINA + 1, 8 -- numer za drabiną, a widowisko jak przy SECRET
+K.RZADKOSCI.club.id, K.RZADKOSCI.club.nr, K.RZADKOSCI.club.moc = "club", #K.DRABINA + 2, 5
+K.RZADKOSCI.premium.id, K.RZADKOSCI.premium.nr, K.RZADKOSCI.premium.moc = "premium", #K.DRABINA + 3, 8
 -- KLASA zwierzaka (pole `klasa`, Wzory.klasa) to szczebel 1–8 w jego własnej krainie: 1 najzwyklejszy, 2, 4, 5, 6 kolejne gatunki, 3, 7 i 8 tylko lepszy wariant albo wielkość. Od klasy zależy długość i rozmach otwierania kapsuły,
 -- a nazwa i barwa rzadkości to klasa przesunięta o `start` krainy (Wzory.rzadkosc). Szanse i zarobki od nazwy nie zależą.
 -- Klasy 3 żaden zwierzak nie ma z rodzaju: dostaje ją ten, kto jest co najmniej K.RARE razy rzadszy od zwykłego zwierzaka klasy 2 swojej krainy
@@ -113,6 +117,9 @@ K.WYZEJ = { trawa = 2, pustynia = 2, candy = 2, ocean = 2.5, wulkan = 2 }
 -- Pięć sekretnych stoi na końcu, chociaż pierwszy wypada już z siódmego notatnika: każdy ma większe szczęście niż najlepszy zwykły (Twin Dragons), więc kto trafi raz na 10 000, nie zamieni go na zwykły strzał z następnego notatnika.
 -- Siłę mają za to ze swojego notatnika (nie słabszą niż zwykłe z niego i z następnego): Abyss Breaker i Silent Lotus wystarczają na NEON CITY, Genesis Paw na SKY OLYMPUS, Infinite Dream na HAUNTED HOLLOW, Final Chapter na DRAGON SHRINE. Większa siła pozwalałaby przeskakiwać krainy.
 -- Każda siła tu i w STREFY jest poniżej 2^53 (9Qa): do tej granicy porównanie przy golu jest co do jedności
+-- premium: strzał kupowany wprost za Robux (Oferta.PRZEPUSTKI, pole `skill`), bez losowania i bez `szansa`. Stoi za wszystkimi, ale nie należy do tej kolejności ani do żadnego kompletu. Jego szczescie i sila to najmniej, ile może mieć;
+-- prawdziwe liczby idą za graczem (Wzory.strzal): szczęście jak najlepszy zdobyty strzał, nigdy większe, a siła K.PREMIUM razy większa
+K.PREMIUM = 1.5
 K.SKILLE = {
 	{ id = "zwykly", nazwa = "Plain Kick", rzadkosc = "common", szczescie = 1, sila = 0, zawsze = true },
 	{ id = "dzwiek", nazwa = "Sonic Fracture", rzadkosc = "common", szansa = 2, szczescie = 1.5, sila = 30 },
@@ -145,6 +152,7 @@ K.SKILLE = {
 	{ id = "geneza", nazwa = "Genesis Paw", rzadkosc = "secret", szansa = 6e11, szczescie = 400, sila = 2.5e14 },
 	{ id = "sen", nazwa = "Infinite Dream", rzadkosc = "secret", szansa = 7e12, szczescie = 470, sila = 2e15 },
 	{ id = "final", nazwa = "Final Chapter", rzadkosc = "secret", szansa = 2e13, szczescie = 560, sila = 9e15 },
+	{ id = "midas", nazwa = "Midas Paw", rzadkosc = "premium", szczescie = 1, sila = 30, premium = true },
 }
 -- start: od którego miejsca na drabinie rzadkości zaczyna się wspinaczka przy losowaniu (Wzory.szczebleSkilla); im dalszy notatnik, tym wyżej
 -- szczescie: ile razy ten notatnik zwiększa bazową szansę „1 IN N” (K.SKILLE.szansa); dla SECRET i najlepszego zwykłego skilla szansa z tabeli to dokładnie szczescie / N
@@ -260,6 +268,8 @@ K.BOHATEROWIE = {
 	{ id = "jedynka", nazwa = "Big One", rzadkosc = "hero", gole = 250, razy = 4, podloga = 0, rozmiar = "huge", bohater = true },
 	{ id = "dziewiatka", nazwa = "Nine the Fox", rzadkosc = "hero", gole = 999, razy = 6, podloga = 0, rozmiar = "huge", bohater = true },
 }
+-- KLUB: zwierzak za dołączenie do grupy na Roblox (Oferta.GRUPA, wydaje go serwer/Zakupy). Jak bohater: jeden na gracza, bez wariantu, nigdy nie jest na sprzedaż i zarabia `razy` rekord, licząc najmniej od `podloga`; poznaje się go po polu `klub`
+K.KLUB = { id = "kapitan", nazwa = "Captain Corgi", rzadkosc = "club", razy = 0.6, podloga = 5, rozmiar = "normal", klub = true }
 -- kolejność od najzwyklejszego; szansa „1 in N”, mnoznik dochodu
 K.WARIANTY = {
 	{ id = "zwykly", nazwa = "", szansa = 1, mnoznik = 1 },
@@ -333,5 +343,5 @@ for _, n in { "BUTY", "BRAMKI", "SKILLE", "NOTATNIKI", "STREFY", "PETY", "WARIAN
 	K.wg[n] = w
 end
 for _, p in K.PETY do p.rzadkosc = K.DRABINA[p.klasa + K.wg.STREFY[p.strefa].start - 1] end -- rzadkość zwykłego zwierzaka tego gatunku; z wariantem i wielkością: Wzory.rzadkoscPeta
-for _, l in { K.SEKRETNE, K.BOHATEROWIE } do for _, p in l do K.wg.PETY[p.id] = p end end -- po id znajduje się ich jak każdego innego; na liście K.PETY ich nie ma, bo tam każdy ma krainę
+for _, l in { K.SEKRETNE, K.BOHATEROWIE, { K.KLUB } } do for _, p in l do K.wg.PETY[p.id] = p end end -- po id znajduje się ich jak każdego innego; na liście K.PETY ich nie ma, bo tam każdy ma krainę
 return K

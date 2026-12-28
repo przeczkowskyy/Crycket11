@@ -10,6 +10,7 @@ local floor, min, max = math.floor, math.min, math.max
 local NAJWIECEJ = 1e22 -- tyle monet można mieć („10Sx”): najdroższy zwierzak (RUBY INFINITE Blossom Dragon) sprzedaje się za 5.4Sx, a najdroższa rzecz w sklepie kosztuje 60Qi. Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
 local NAJWIECEJ_SILY = 1e18 -- tyle siły z treningu. Ostatni bramkarz ma 8Qa, więc wszystko, co porównuje się przy golu, jest poniżej 2^53 (9Qa) i liczy się co do jedności
 Stan.NAJWIECEJ, Stan.NAJWIECEJ_SILY = NAJWIECEJ, NAJWIECEJ_SILY
+function Stan.teraz() return workspace:GetServerTimeNow() end -- wspólny zegar serwera i klientów; potrzebny tylko darmowemu szczęściu (premiaDo)
 
 -- zmienione pole idzie do klienta w całości przy najbliższym wysłaniu
 function Stan.ustaw(g, pole, wartosc)
@@ -56,6 +57,17 @@ function Stan.plyn(g, dt)
 	end
 end
 
+-- siła i pasek poziomu zawsze razem: z treningu i z paczki za Robux (Zakupy.luau)
+function Stan.dodajSile(g, ile, xpIle)
+	local s = g.stan
+	Stan.ustaw(g, "sila", min(NAJWIECEJ_SILY, s.sila + ile))
+	local poziom, xp = W.awansuj(s.poziom, s.xp, xpIle)
+	Stan.ustaw(g, "xp", xp)
+	if poziom ~= s.poziom then
+		Stan.ustaw(g, "poziom", poziom)
+		Stan.ustaw(g, "xpMax", W.xpMax(poziom))
+	end
+end
 function Stan.trening(g)
 	local s = g.stan
 	local razy = 1
@@ -63,18 +75,34 @@ function Stan.trening(g)
 		razy = K.TRENING.proba.razy
 		Stan.ustaw(g, "podwojne", s.podwojne - 1)
 	end
-	Stan.ustaw(g, "sila", min(NAJWIECEJ_SILY, s.sila + razy * W.zaKopniecie(s)))
-	local poziom, xp = W.awansuj(s.poziom, s.xp, W.xpZaKopniecie(s, razy))
-	Stan.ustaw(g, "xp", xp)
-	if poziom ~= s.poziom then
-		Stan.ustaw(g, "poziom", poziom)
-		Stan.ustaw(g, "xpMax", W.xpMax(poziom))
-	end
+	Stan.dodajSile(g, razy * W.zaKopniecie(s), W.xpZaKopniecie(s, razy))
+end
+
+---------------------------------------------------------------- strzał i szczęście
+-- strzał premium ma ten, kto ma jego przepustkę; w `skille` nigdy go nie ma, bo nie wypada z notatnika
+function Stan.maSkill(g, id)
+	local x = K.wg.SKILLE[id]
+	if not x then return false end
+	return x.zawsze == true or (if x.premium then g.stan.przepustki[id] == true else g.stan.skille[id] ~= nil)
+end
+-- założony strzał, którego gracz już nie ma (cofnięta przepustka): wraca najlepszy z tych, które zostały
+function Stan.pilnujSkilla(g)
+	if Stan.maSkill(g, g.stan.skill) then return end
+	local naj = K.SKILLE[1]
+	for _, x in K.SKILLE do if Stan.maSkill(g, x.id) and x.szczescie > naj.szczescie then naj = x end end
+	Stan.ustaw(g, "skill", naj.id)
+end
+-- darmowe 2X LUCK (Oferta.GRUPA): sekundy gry, a nie zegara. `premiaDo` to chwila, w której się skończy; następne sekundy dokładają się do reszty
+function Stan.szczescie(g, sekundy)
+	Stan.ustaw(g, "premiaDo", max(Stan.teraz(), g.stan.premiaDo) + sekundy)
+end
+function Stan.minelo(g) -- woła Siec.luau co pół sekundy; klient sam niczego nie wyłącza
+	if g.stan.premiaDo > 0 and Stan.teraz() >= g.stan.premiaDo then Stan.ustaw(g, "premiaDo", 0) end
 end
 
 ---------------------------------------------------------------- zwierzaki
 local function pet(g, id, wariant, rozmiar)
-	if K.wg.PETY[id].rozmiar then wariant, rozmiar = "zwykly", K.wg.PETY[id].rozmiar end -- sekretny i bohater mają jedną postać
+	if K.wg.PETY[id].rozmiar then wariant, rozmiar = "zwykly", K.wg.PETY[id].rozmiar end -- sekretny, bohater i klubowy mają jedną postać
 	g.uid += 1
 	return { uid = g.uid, id = id, wariant = wariant, rozmiar = rozmiar, dochod = W.dochod(id, wariant, rozmiar, g.stan.najlepszy) }
 end
@@ -134,11 +162,11 @@ function Stan.zamien(g, i)
 	policzDochod(g)
 	return s.plecak[i]
 end
--- nowy zwierzak: zagroda, a gdy pełna, plecak; gdy i on pełny, sam sprzedaje się najsłabszy z plecaka, ale nigdy `chroniony`. Bohater jest jeden: kto go ma, dostaje z powrotem tego samego
+-- nowy zwierzak: zagroda, a gdy pełna, plecak; gdy i on pełny, sam sprzedaje się najsłabszy z plecaka, ale nigdy `chroniony`. Bohater i zwierzak klubowy są po jednym: kto go ma, dostaje z powrotem tego samego
 -- → zwierzak, "zagroda" | "plecak" | "sprzedany", { pet, monety } | nil (co się sprzedało)
 function Stan.dodajZwierzaka(g, id, wariant, rozmiar)
 	local s = g.stan
-	if K.wg.PETY[id].bohater then
+	if K.wg.PETY[id].bohater or K.wg.PETY[id].klub then
 		for _, pole in { "zagroda", "plecak" } do
 			for _, x in s[pole] do if x.id == id then return x, pole, nil end end
 		end
@@ -221,11 +249,15 @@ function Stan.nowy(los)
 			odkryte = {}, gole = 0,
 			kule = 0, przepustki = {}, najlepszy = 0, -- sklep za Robux (Zakupy.luau); najlepszy: zarobek najlepszego zwykłego zwierzaka, jakiego gracz kiedykolwiek miał
 			losoweWolno = false, losoweZakaz = false, -- PolicyService: na pewno wolno, na pewno nie wolno; nie trafiają do zapisu
+			kupione = false, -- ostatnia paczka siły albo łapek, która właśnie doszła: { nr, id, ile }, żeby ekran mógł to powiedzieć; nie trafia do zapisu
+			grupa = false, premiaDo = 0, -- nagroda za grupę: czy już odebrana; do której chwili (Stan.teraz) działa darmowe 2X LUCK, 0: nie działa. Do zapisu idą pozostałe sekundy, więc wyjście z gry zatrzymuje licznik
 			podwojne = 0, -- ile następnych kopnięć liczy się podwójnie; nie trafia do zapisu
 			samouczek = 1, poznane = {}, -- krok samouczka (0: skończony albo pominięty) i to, co gracz już widział: { [id] = true } z K.SAMOUCZEK.poznane
 		},
 		paragony = {}, potwierdzone = {}, -- numery zakupów od najstarszego; [numer] = true, gdy jest już w DataStore
 		pewne = {}, -- przepustki potwierdzone przez Roblox w tej sesji
+		obiecane = {}, -- [id paczki siły albo łapek] = największa liczba, przy której gracz nacisnął jej cenę: nigdy nie dostanie mniej (Zakupy.luau)
+		grupaCzeka = false, -- poprosił o nagrodę za grupę, a serwer jeszcze nie widział go w grupie: sprawdzi sam przy następnym wejściu
 		zmiany = {}, uid = 0, reszta = 0, los = los,
 		tempo = {}, bieg = { od = 0, droga = 0 }, strzalOd = 0,
 		odTrafu = 0, -- kopnięcia od ostatniej trafionej próby
@@ -260,9 +292,13 @@ function Stan.doZapisu(g)
 		zagroda = petyDoZapisu(s.zagroda), plecak = petyDoZapisu(s.plecak), miejsca = s.miejsca, odkryte = klucze(s.odkryte),
 		kule = s.kule, przepustki = klucze(s.przepustki), najlepszy = s.najlepszy, paragony = table.clone(g.paragony), -- kule i numery zakupów zawsze w jednym zapisie
 		samouczek = s.samouczek, poznane = klucze(s.poznane), lejek = g.lejek,
+		grupa = s.grupa or nil, grupaCzeka = g.grupaCzeka or nil, -- tych czterech nie ma w zapisie, dopóki gracz ich nie potrzebuje
+		premia = if s.premiaDo > 0 then max(0, math.ceil(s.premiaDo - Stan.teraz())) else nil,
+		obiecane = if next(g.obiecane) then table.clone(g.obiecane) else nil,
 	}
 end
 
+local DOBA = 86400
 local function liczba(x, najmniej) -- zepsuty zapis nie może zepsuć gry
 	if type(x) ~= "number" or x ~= x or x < najmniej then return najmniej end
 	return floor(min(x, NAJWIECEJ))
@@ -283,20 +319,24 @@ function Stan.wczytaj(dane, los)
 	for _, id in lista(dane.bramki) do if K.wg.BRAMKI[id] then s.bramki[id] = true end end
 	for _, id in lista(dane.odkryte) do if K.wg.PETY[id] then s.odkryte[id] = true end end
 	for _, id in lista(dane.notesy) do if K.wg.NOTATNIKI[id] then table.insert(s.notesy, id) end end
-	for id, ile in lista(dane.skille) do if K.wg.SKILLE[id] and liczba(ile, 0) > 0 then s.skille[id] = liczba(ile, 0) end end
+	for id, ile in lista(dane.skille) do if K.wg.SKILLE[id] and not K.wg.SKILLE[id].premium and liczba(ile, 0) > 0 then s.skille[id] = liczba(ile, 0) end end
 	if s.buty[dane.but] then s.but = dane.but end
 	if s.bramki[dane.bramka] then s.bramka = dane.bramka end
-	if s.skille[dane.skill] then s.skill = dane.skill end
 	s.miejsca = min(liczba(dane.miejsca, K.MIEJSCA), K.MIEJSCA_MAKS) -- stary zapis bez tego pola: tyle co na start
 	for _, pole in { "zagroda", "plecak" } do
 		for _, p in lista(dane[pole]) do
-			if type(p) == "table" and K.wg.PETY[p[1]] and K.wg.WARIANTY[p[2]] and K.wg.ROZMIARY[p[3]] and not (K.wg.PETY[p[1]].bohater and W.maBohatera(s, p[1])) then
+			if type(p) == "table" and K.wg.PETY[p[1]] and K.wg.WARIANTY[p[2]] and K.wg.ROZMIARY[p[3]] and not ((K.wg.PETY[p[1]].bohater or K.wg.PETY[p[1]].klub) and W.maBohatera(s, p[1])) then
 				table.insert(s[pole], pet(g, p[1], p[2], p[3]))
 			end
 		end
 	end
 	s.kule, s.najlepszy = liczba(dane.kule, 0), liczba(dane.najlepszy, 0)
 	for _, id in lista(dane.przepustki) do if Oferta.wg.PRZEPUSTKI[id] then s.przepustki[id] = true end end
+	if type(dane.skill) == "string" and Stan.maSkill(g, dane.skill) then s.skill = dane.skill end -- po przepustkach, bo z nich wynika strzał premium
+	s.grupa, g.grupaCzeka = dane.grupa == true, dane.grupaCzeka == true
+	local premia = min(liczba(dane.premia, 0), DOBA)
+	if premia > 0 then s.premiaDo = Stan.teraz() + premia end
+	for id, ile in lista(dane.obiecane) do if Oferta.wg.LICZBY[id] and liczba(ile, 0) > 0 then g.obiecane[id] = liczba(ile, 0) end end
 	for _, id in lista(dane.paragony) do
 		if type(id) == "string" and not g.potwierdzone[id] then
 			table.insert(g.paragony, id)

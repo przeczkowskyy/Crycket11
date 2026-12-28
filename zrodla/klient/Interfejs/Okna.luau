@@ -20,7 +20,7 @@ local SZER, SZER_P, WYS = 880, 960, 432 -- okno sklepu 220 × 108 pikseli rysunk
 local WYSOKI = { 600, 460 } -- wysokości plecaka, do których są obrazki (okno_240x150, okno_240x115); bierze najwyższą, która mieści się bez zmniejszania
 local OPIS_WYS = 292 -- tyle zajmuje opis po prawej; w wyższym oknie stoi na środku swojego pola
 local KARTA, ODST = 80, 4 -- karta sklepu 190 × 20 pikseli rysunku; w oknie widać dokładnie cztery
-local KARTA_N = 108 -- karta notatnika jest wyższa: szanse stoją pod przyciskiem
+local KARTA_N, OGON = 108, 40 -- karta notatnika jest wyższa: szanse stoją pod przyciskiem; sekretny strzał ma pod kartą własny pasek z nazwą
 local LISTA = 536 -- szerokość kafelków w plecaku
 local W_RZEDZIE, KAF_Y, PANEL = Kafle.W_RZEDZIE, Kafle.Y, Kafle.PANEL -- ile kafelków obok siebie, odstęp rzędów, szerokość opisu po prawej
 local krotko = Kafle.krotko
@@ -93,9 +93,9 @@ function O:_wymiar() -- sklep jest zawsze taki sam, plecak tak wysoki, jak pozwa
 end
 
 ---------------------------------------------------------------- karty
--- k: { id, kolor, wys, ikona, nazwa, opis = { { ikona, tekst, barwa } }, guzik = { Tekst, Barwa, Ikona }, drogo (cena na czerwono), klik }
+-- k: { id, kolor, wys, y (gdzie na liście; bez niego karty stoją co wys), ikona, nazwa, opis = { { ikona, tekst, barwa } }, guzik = { Tekst, Barwa, Ikona }, drogo (cena na czerwono), klik }
 function O:karta(nr, k)
-	local x, g = B.karta(self.lista, { Name = k.id, Kolor = k.kolor, Ikona = k.ikona, Nazwa = k.nazwa, Opis = k.opis, Guzik = k.guzik, Wys = (k.wys or KARTA) / B.U, Position = UO(8, (nr - 1) * ((k.wys or KARTA) + ODST)) })
+	local x, g = B.karta(self.lista, { Name = k.id, Kolor = k.kolor, Ikona = k.ikona, Nazwa = k.nazwa, Opis = k.opis, Guzik = k.guzik, Wys = (k.wys or KARTA) / B.U, Position = UO(8, k.y or (nr - 1) * ((k.wys or KARTA) + ODST)) })
 	x:SetAttribute("Karta", true)
 	if k.drogo then g.Napis.Text, g.Napis.TextColor3 = k.guzik.Tekst, B.CZERWIEN end
 	if k.klik then B.klik(g, function() if self:_zrob(k.klik) == false then B.drgnij(x) end end) end
@@ -154,20 +154,31 @@ function O:_sklep(typ) -- buty albo bramki
 	end
 	return #Katalog[typ:upper()]
 end
-local function szanseZ(n, st) -- jawne szanse na skille z tego notatnika: { { ikona, "25%", tajny } }; sekretny strzał, którego gracz nie ma, to „???” i złoty „?”, ale szansa zawsze prawdziwa
+-- jawne szanse na skille z tego notatnika, te same liczby, którymi losuje serwer (Wzory.losujSkill): { { ikona, "25%", nazwa sekretnego strzału | nil } }.
+-- Łapki można kupić za Robux, więc zasady Robloxa o płatnym losowaniu obejmują też notatniki: przed kupnem widać każdy możliwy wynik i jego procent. Dlatego sekretny strzał ma nazwę, a zagadką („?”) zostaje tylko jego obrazek
+local function szanseZ(n, st)
 	local w = {}
 	for _, k in Katalog.SKILLE do
 		local x = n.szanse[k.id]
-		local tajny = k.rzadkosc == "secret" and (st.skille[k.id] or 0) == 0
-		if x and x > 0 then table.insert(w, { if tajny then "SkillSekret" else Skille.A[k.id].ikona, tostring(floor(x * 100 + 0.5) / 100) .. "%", tajny }) end
+		if not x or x <= 0 then continue end
+		local sekret = k.rzadkosc == "secret"
+		table.insert(w, { if sekret and (st.skille[k.id] or 0) == 0 then "SkillSekret" else Skille.A[k.id].ikona, tostring(floor(x * 100 + 0.5) / 100) .. "%", if sekret then k.nazwa:upper() else nil })
 	end
 	return w
+end
+local function gdzieNotes(nr) -- gdzie na liście zaczyna się karta tego notatnika: karta z sekretnym strzałem jest wyższa o jego pasek
+	local y = 0
+	for i = 1, nr - 1 do
+		y += KARTA_N + ODST
+		for id, x in Katalog.NOTATNIKI[i].szanse do if x > 0 and Katalog.wg.SKILLE[id].rzadkosc == "secret" then y += OGON end end
+	end
+	return y
 end
 function O:_sklepNotesow()
 	local st = self.st
 	for i, n in Katalog.NOTATNIKI do
 		local x = self:karta(i, {
-			id = n.id, kolor = Katalog.KOLORY[(i - 1) % 4 + 1], ikona = n.id, nazwa = n.nazwa, wys = KARTA_N,
+			id = n.id, kolor = Katalog.KOLORY[(i - 1) % 4 + 1], ikona = n.id, nazwa = n.nazwa, wys = KARTA_N, y = gdzieNotes(i),
 			guzik = przyciskCeny(n.cena, st.monety, 11), drogo = st.monety < n.cena,
 			klik = function()
 				if self.st.monety < n.cena then return false, self:brakuje(n.cena) end
@@ -181,13 +192,17 @@ function O:_sklepNotesow()
 		B.rowny(x, { Name = "Szczescie", Text = "SKILL LUCK x" .. skrot(n.szczescie), Px = 3, Do = "Left", Position = UO(114, 52), ZIndex = 2 })
 		local lewy = 114
 		for _, w in szanseZ(n, st) do
-			if w[3] then
-				w[2] = "??? " .. w[2]
-				B.ramka(x, { Name = "Tajny", AnchorPoint = V2(0, 0.5), Position = UO(lewy + 34, 82), Size = UO(B.szer(w[2], 3) + 14, 28), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT, ZIndex = 2 }) -- złote litery giną na żółtej karcie, więc stoją na ciemnym pasku
+			if w[3] then -- sekretny strzał: ciemna tabliczka w złotej ramce, zawieszona pod kartą
+				local p = B.ramka(x, { Name = "Sekret", Position = UO(8, KARTA_N - 4), Size = UO(744, OGON + 4), BackgroundTransparency = 0, BackgroundColor3 = B.ZLOTO, ZIndex = 2 })
+				B.ramka(p, { Name = "Pole", Position = UO(4, 4), Size = UO(736, OGON - 4), BackgroundTransparency = 0, BackgroundColor3 = B.ATRAMENT })
+				B.obraz(p, w[1] .. "_m", { Name = "Ikona", AnchorPoint = V2(0, 0.5), Position = UO(106, OGON / 2 + 2), ZIndex = 2 })
+				B.rowny(p, { Name = "Nazwa", Text = w[3], Px = 4, Do = "Left", Position = UO(154, OGON / 2 + 2), ZIndex = 2, TextColor3 = B.ZLOTO })
+				B.rowny(p, { Name = "Szansa", Text = w[2], Px = 4, Do = "Left", Position = UO(174 + B.szer(w[3], 4), OGON / 2 + 2), ZIndex = 2 })
+			else
+				B.obraz(x, w[1] .. "_m", { AnchorPoint = V2(0, 0.5), Position = UO(lewy, 82), ZIndex = 2 })
+				B.rowny(x, { Name = "Szansa", Text = w[2], Px = 3, Do = "Left", Position = UO(lewy + 41, 82), ZIndex = 2 })
+				lewy += 55 + B.szer(w[2], 3)
 			end
-			B.obraz(x, w[1] .. "_m", { AnchorPoint = V2(0, 0.5), Position = UO(lewy, 82), ZIndex = 2 })
-			B.rowny(x, { Text = w[2], Px = 3, Do = "Left", Position = UO(lewy + 41, 82), ZIndex = 2, TextColor3 = if w[3] then B.ZLOTO else B.BIEL })
-			lewy += 55 + B.szer(w[2], 3)
 		end
 	end
 	return #Katalog.NOTATNIKI
@@ -207,8 +222,8 @@ function RZ.skille(st) -- tylko zdobyte, najmocniejsze pierwsze; zwykłe kopnię
 	local w = {}
 	for nr = #Katalog.SKILLE, 1, -1 do
 		local k = Katalog.SKILLE[nr]
-		if not k.zawsze and (st.skille[k.id] or 0) == 0 then continue end
-		table.insert(w, { id = k.id, k = k, ikona = Skille.A[k.id].ikona, rz = k.rzadkosc, zal = (st.skill or "zwykly") == k.id, stat = "x" .. tostring(k.szczescie) })
+		if not Wzory.maSkill(st, k) then continue end
+		table.insert(w, { id = k.id, k = k, ikona = Skille.A[k.id].ikona, rz = k.rzadkosc, zal = (st.skill or "zwykly") == k.id, stat = "x" .. tostring((Wzory.strzal(st, k))) })
 	end
 	return w
 end
@@ -275,9 +290,10 @@ end
 local OPIS = {} -- → typ dla przycisku EQUIP albo nic
 function OPIS.skille(s, w)
 	local k, rz = w.k, Katalog.RZADKOSCI[w.k.rzadkosc]
+	local szczescie, moc = Wzory.strzal(s.st, k) -- strzał premium ma liczby od najlepszych strzałów gracza
 	Kafle.glowa(s.info, k.nazwa:upper(), nil, rz)
 	Kafle.kafel(s.info, w, SR, 112)
-	Kafle.wiersze(s.info, SR, 180, 32, PANEL - 16, if k.zawsze then { { nil, "NO SKILL, JUST A" }, { nil, "GOOD OLD KICK" } } else { { "koniczyna", "x" .. tostring(k.szczescie) .. " LUCK" }, { "kop", "+" .. skrot(k.sila) .. " POWER" } })
+	Kafle.wiersze(s.info, SR, 180, 32, PANEL - 16, if k.zawsze then { { nil, "NO SKILL, JUST A" }, { nil, "GOOD OLD KICK" } } else { { "koniczyna", "x" .. tostring(szczescie) .. " LUCK" }, { "kop", "+" .. skrot(moc) .. " POWER" } })
 	return "skille"
 end
 function OPIS.notesy(s, w)
@@ -291,9 +307,13 @@ function OPIS.notesy(s, w)
 		local rzad = (i - 1) // wRzedzie
 		local ile = min(wRzedzie, #sz - rzad * wRzedzie)
 		local px, py = SR + 100 * ((i - 1) % wRzedzie - (ile - 1) / 2), 102 + 78 * rzad
+		if sz[#sz][3] and rzad == 1 then px -= 52 end -- obok sekretnego strzału, ostatniego w rzędzie, stoi jego nazwa
 		B.obraz(s.info, x[1], { Position = UO(px, py), ZIndex = 2 })
-		B.rowny(s.info, { Text = x[2], Px = 3, Position = UO(px, py + 28), ZIndex = 3, TextColor3 = if x[3] then B.ZLOTO else B.BIEL })
-		if x[3] then B.rowny(s.info, { Name = "Tajny", Text = "???", Px = 3, Do = "Left", Position = UO(px + 42, py), ZIndex = 3, TextColor3 = B.ZLOTO }) end
+		B.rowny(s.info, { Name = "Szansa", Text = x[2], Px = 3, Position = UO(px, py + 28), ZIndex = 3, TextColor3 = if x[3] then B.ZLOTO else B.BIEL })
+		if x[3] then
+			local a, b = x[3]:match("^(%S+)%s+(.+)$")
+			for q, t in { a or x[3], b or "" } do B.rowny(s.info, { Name = "Sekret" .. q, Text = t, Px = 3, Do = "Left", Position = UO(px + 42, py - 31 + 20 * q), ZIndex = 3, TextColor3 = B.ZLOTO }) end
+		end
 	end
 	s:_guzik({ Name = "Guzik", Tekst = "HOLD", Barwa = "G" }, SR, 256, function()
 		local ok, powod = s.f.trzymaj(w.id)
@@ -348,7 +368,8 @@ function O:_cel()
 	return cel
 end
 function O:_doCelu() -- karta z celu staje druga od góry: nad nią widać poprzednią, więc od razu wiadomo, że listę da się przewinąć w obie strony
-	self.siatka:naKadr(max(0, self:_cel() - 2) * ((if self.otwarte == "notatniki" then KARTA_N else KARTA) + ODST))
+	local nad = max(0, self:_cel() - 2)
+	self.siatka:naKadr(if self.otwarte == "notatniki" then gdzieNotes(nad + 1) else nad * (KARTA + ODST))
 end
 function O:odswiez()
 	if not self.otwarte or not self.st then return end
@@ -378,7 +399,7 @@ function O:odswiez()
 		self:_opis()
 	else
 		local ile = if self.otwarte == "notatniki" then self:_sklepNotesow() else self:_sklep(self.otwarte)
-		self.lista.CanvasSize = UO(0, ile * ((if self.otwarte == "notatniki" then KARTA_N else KARTA) + ODST) - ODST)
+		self.lista.CanvasSize = UO(0, (if self.otwarte == "notatniki" then gdzieNotes(ile + 1) else ile * (KARTA + ODST)) - ODST)
 	end
 	self.lista.CanvasPosition = poz
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then self:_skup(bylo, wKarcie) end

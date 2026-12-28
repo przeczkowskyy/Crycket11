@@ -32,6 +32,7 @@ local zapis
 
 ---------------------------------------------------------------- wysyłanie
 local function wyslij(gracz, g)
+	Stan.minelo(g)
 	Stan.samouczek(g)
 	Pomiar.sprawdz(gracz, g)
 	local zmiany = Stan.zmienione(g)
@@ -170,7 +171,7 @@ function Siec.start()
 			doStanu = 0
 			for gracz, g in gracze do
 				wyslij(gracz, g)
-				-- pilne: otwarta kula albo nowa przepustka
+				-- pilne: otwarta kula, nowa przepustka, naciśnięta cena paczki albo nagroda za grupę
 				if os.clock() - g.zapisano > (if g.pilne then 5 else Zapis.OKRES) then task.spawn(zapiszTeraz, gracz, g) end
 			end
 			publiczne:wyslij()

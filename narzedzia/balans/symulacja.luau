@@ -4,16 +4,19 @@ local K, W = require(RS.Crycket.Katalog), require(RS.Crycket.Wzory)
 local Stan, Akcje = require(SERWER.Stan), require(SERWER.Akcje)
 -- "tempo": kiedy co wypada w jednej grze; "style": porównanie stylów gry; "proby": ile daje trafianie w próby przy bramce; "sekretne": dokąd niesie strzał SECRET z pierwszego notatnika;
 -- "bohaterowie": o ile szybciej idzie gra z bohaterami filmu (K.BOHATEROWIE) niż bez nich, przy różnym `razy` Lady Eight
+-- "paczki": co w każdej krainie daje paczka siły albo łapek za Robux (Oferta.LICZBY), kupiona zaraz po pierwszym golu w tej krainie
 local TYLKO, LICZBY = "tempo", {}
-local RULETKA, BEZ_BOHATEROW, DAMA = false, false, nil
+local RULETKA, BEZ_BOHATEROW, DAMA, MINUTY_PACZEK, PO_ZIARNIE = false, false, nil, nil, 0
 for _, a in ARG do
 	if tonumber(a) then table.insert(LICZBY, tonumber(a))
 	elseif a == "ruletka" then RULETKA = true -- gdziekolwiek: w ostatnich krainach gracz jej używa
 	elseif a == "bez" then BEZ_BOHATEROW = true -- gdziekolwiek: gra bez bohaterów
 	elseif a:match("^dama=") then DAMA = tonumber(a:match("^dama=(.+)$")) -- w trybie „bohaterowie” tylko ten jeden wariant zamiast wszystkich
+	elseif a:match("^minuty=") then MINUTY_PACZEK = a:match("^minuty=(.+)$"):split(",") -- w trybie „paczki” inne minuty niż w ofercie, od najmniejszej paczki: minuty=60,360,1440
+	elseif a:match("^po=") then PO_ZIARNIE = tonumber(a:match("^po=(.+)$")) -- w trybie „paczki” inne gry niż zwykle: numery od tego w górę
 	else TYLKO = a end
 end
-local ILE = assert(({ tempo = { 40, 160 }, style = { 15, 12 }, proby = { 12, 30 }, sekretne = { 12, 160 }, bohaterowie = { 240, 10 } })[TYLKO], "tryb: tempo, style, proby, sekretne albo bohaterowie") -- ile gier i godzin mieści się w minucie
+local ILE = assert(({ tempo = { 40, 160 }, style = { 15, 12 }, proby = { 12, 30 }, sekretne = { 12, 160 }, bohaterowie = { 240, 10 }, paczki = { 5, 200 } })[TYLKO], "tryb: tempo, style, proby, sekretne, bohaterowie albo paczki") -- ile gier i godzin mieści się w minucie
 local BOHATEROWIE = table.clone(K.BOHATEROWIE)
 if BEZ_BOHATEROW then table.clear(K.BOHATEROWIE) end
 local ZIARNA, GODZIN = LICZBY[1] or ILE[1], LICZBY[2] or ILE[2]
@@ -64,15 +67,26 @@ local function mediana(l, q)
 end
 
 -- styl: { trening = jaka część czasu to trening (gdy siła jest potrzebna), ulamek = przy jakiej części szczęścia strzela, buty, zagroda = czy kupuje, strefa = najdalsza,
---         proby = jaką część prób przy bramce trafia (nil: nie klika), dar = { notatnik, skill }: tyle szczęścia ma w pierwszym takim notatniku }
-local function gra(ziarno, styl, koniec)
+--         proby = jaką część prób przy bramce trafia (nil: nie klika), dar = { notatnik, skill }: tyle szczęścia ma w pierwszym takim notatniku,
+--         wejscie = funkcja wołana po pierwszym golu w każdej krainie (kraina, zdjęcie stanu), stop = funkcja (kiedy, t) → czy już skończyć,
+--         chwila = { funkcja (stan, kraina) → czy to już, funkcja (kraina, zdjęcie stanu) }: raz w każdej krainie, po pierwszym golu }
+-- od: zdjęcie stanu, od którego gra się toczy dalej (tryb „paczki”)
+local function kopia(x)
+	if type(x) ~= "table" then return x end
+	local w = {}
+	for k, v in x do w[k] = kopia(v) end
+	return w
+end
+local function gra(ziarno, styl, koniec, od)
 	local los = losowe(ziarno)
-	local g = Stan.nowy(los)
+	local g = if od then kopia(od.g) else Stan.nowy(los)
+	g.los = los
 	local s = g.stan
-	local t = 0
+	local t = if od then od.t else 0
+	local bylaTu, bylaChwila = {}, {} -- [kraina] = true po pierwszym golu; potrzebne tylko `wejscie` i `chwila`
 	local kiedy, zakupy, wykres, nowosci = {}, {}, {}, {} -- nowosci: chwile, w których stało się coś pierwszy raz: nowe buty, bramka, miejsce, pokonany bramkarz, lepszy skill, nowy gatunek, pierwszy MYTHIC w krainie
-	local treningu, biegu, przyciete, zarobione, wStrefie = 0, 0, 0, 0, nil
-	local nastWykres = 60
+	local treningu, biegu, przyciete, zarobione, wStrefie = if od then od.treningu else 0, if od then od.biegu else 0, 0, 0, if od then od.wStrefie else nil
+	local nastWykres = 60 * (math.floor(t / 60) + 1)
 	local przyBramce = {} -- [bramka] = { siła z treningu, poziom } w chwili zakupu
 	local gole, zwykle = {}, {} -- zwykle[kraina][skill]: ile goli z tym skillem i w ilu wypadł common tej krainy
 	-- za ile minut dochodu jest najtańsza rzecz, która coś daje (notatnik: gdy ma choć 3% na lepszy skill)
@@ -257,8 +271,21 @@ local function gra(ziarno, styl, koniec)
 		end
 	end
 
-	mija(POCZATEK)
-	while t < koniec do
+	if not od then mija(POCZATEK) end
+	while t < koniec and not (styl.stop and styl.stop(kiedy, t)) do
+		if styl.wejscie then
+			local function zdjecie() return { g = kopia(g), t = t, treningu = treningu, biegu = biegu, wStrefie = wStrefie } end
+			for nr, x in K.STREFY do
+				if kiedy["gol " .. x.id] and not bylaTu[x.id] then
+					bylaTu[x.id] = true
+					styl.wejscie(x, zdjecie())
+				end
+				if bylaTu[x.id] and not bylaChwila[x.id] and K.STREFY[nr + 1] and not kiedy["gol " .. K.STREFY[nr + 1].id] and styl.chwila[1](s, K.STREFY[nr + 1]) then
+					bylaChwila[x.id] = true
+					styl.chwila[2](x, zdjecie())
+				end
+			end
+		end
 		kupuj()
 		local x = najdalsza()
 		local ostatnia = x and x.nr == #K.STREFY or (x and styl.strefa == x.id)
@@ -386,6 +413,111 @@ if TYLKO == "bohaterowie" then
 		for _, razy in { 2, 3, 4 } do wariant("Two i Lady Eight x" .. razy, 2, razy) end
 	end
 	wariant("cała drużyna z Katalogu: " .. #BOHATEROWIE, #BOHATEROWIE, DAMA_K)
+	return
+end
+
+---------------------------------------------------------------- paczki siły i łapek za Robux: te same gry rozgałęzione po pierwszym golu w każdej krainie, raz bez paczki i raz z każdą
+if TYLKO == "paczki" then
+	local Oferta = require(RS.Crycket.Oferta)
+	local skrot = require(RS.Crycket.Liczby).skrot
+	local ZARAZ = 15 * 60 -- „otwiera od razu”: bramkarze pokonani w tyle sekund od kupna
+	if MINUTY_PACZEK then
+		local ktora = {}
+		for _, p in Oferta.LICZBY do
+			ktora[p.co] = (ktora[p.co] or 0) + 1
+			p.minuty = tonumber(MINUTY_PACZEK[ktora[p.co]])
+		end
+	end
+	local MALA = Oferta.LICZBY[1]
+	assert(MALA.co == "sila", "pierwsza w ofercie jest mała paczka siły")
+	local wejscia, tuz = {}, {} -- [kraina] = zdjęcia stanu z kolejnych gier: zaraz po pierwszym golu i w chwili, od której mała paczka siły wystarczy na następnego bramkarza
+	for _, x in K.STREFY do wejscia[x.id], tuz[x.id] = {}, {} end
+	for z = 1, ZIARNA do
+		gra((PO_ZIARNIE + z) * 7919, {
+			trening = 0.4,
+			wejscie = function(x, od) table.insert(wejscia[x.id], od) end,
+			chwila = { function(s, nast) return W.silaRazem(s) + W.mocPaczki(s, W.paczka(s, MALA)) >= nast.sila end, function(x, od) table.insert(tuz[x.id], od) end },
+			stop = function(kiedy) return kiedy["gol " .. K.STREFY[#K.STREFY].id] ~= nil end,
+		}, GODZIN * 3600)
+	end
+	local function zaIle(kiedy, od, nr) -- o ile krain dalej gracz strzelił gola niedługo po kupnie
+		local w = 0
+		for i = nr + 1, #K.STREFY do
+			local k = kiedy["gol " .. K.STREFY[i].id]
+			if k and k - od.t <= ZARAZ then w = i - nr end
+		end
+		return w
+	end
+	local function sr(l, f) local w = {} for i, od in l do w[i] = f(od.g.stan, od) end return mediana(w) end
+	local function galaz(l, nr, p) -- z tych chwil bez paczki albo z paczką p → średni czas do pierwszego gola w następnej krainie, najwięcej krain od razu, w ilu grach więcej niż jedna
+		local nast, suma, od_razu, ile, dwie = K.STREFY[nr + 1], 0, 0, 0, 0
+		for i, od in l do
+			local start = { g = kopia(od.g), t = od.t, treningu = od.treningu, biegu = od.biegu, wStrefie = od.wStrefie }
+			if p then
+				local daje = W.paczka(start.g.stan, p)
+				if p.co == "sila" then Stan.dodajSile(start.g, daje, daje) else Stan.monety(start.g, daje) end
+			end
+			local r = gra(i * 104729, { trening = 0.4, stop = function(kiedy, t) return t - od.t > ZARAZ and (not nast or kiedy["gol " .. nast.id] ~= nil) end }, od.t + 150 * 3600, start)
+			local z = zaIle(r.kiedy, od, nr)
+			od_razu = math.max(od_razu, z)
+			if z > 1 then dwie += 1 end
+			local k = nast and r.kiedy["gol " .. nast.id]
+			if k then suma += math.log(k - od.t) ile += 1 end
+		end
+		return if ile == #l then math.exp(suma / ile) else nil, od_razu, dwie
+	end
+	print(string.format("PACZKI ZA ROBUX: %d gier (mediany; czas do następnej krainy: średnia geometryczna)", ZIARNA))
+	print("„od razu”: najwięcej krain otwartych w 15 minut od kupna, w nawiasie bez paczki; granica z umowy: jedna. „z N min”: tyle treningu albo zarobku daje paczka, gdy ogranicza ją druga brama")
+	local najdalej, tabela = 0, {}
+	for nr, x in K.STREFY do
+		local l = wejscia[x.id]
+		local nast = K.STREFY[nr + 1]
+		if #l == 0 then continue end
+		print(string.format("\n%s: wejście po %s, POWER %s, zagroda %s/s, kopnięcie +%s%s", x.nazwa, godzina(sr(l, function(_, od) return od.t end)), skrot(sr(l, W.silaRazem)), skrot(sr(l, function(s) return s.dochod end)), skrot(sr(l, W.zaKopniecie)),
+			if nast then ", następny bramkarz " .. skrot(nast.sila) else ""))
+		local w = { x.nazwa }
+		tabela[nr] = w
+		local bez, bezOdRazu = galaz(l, nr)
+		if bez then print("  zaraz po pierwszym golu; bez paczki do następnej krainy: " .. godzina(bez)) end
+		w[2] = if bez then godzina(bez) else "–"
+		for _, p in Oferta.LICZBY do
+			local z, od_razu, dwie = galaz(l, nr, p)
+			najdalej = math.max(najdalej, od_razu)
+			if dwie > 0 then print(string.format("  UWAGA: %s otwiera od razu więcej niż jedną w %d grach z %d", p.id, dwie, #l)) end
+			local karta = sr(l, function(s) return if p.co == "sila" then W.mocPaczki(s, W.paczka(s, p)) else W.paczka(s, p) end)
+			local minut = sr(l, function(s) return W.paczka(s, p) / (if p.co == "sila" then W.zaKopniecie(s) / K.TRENING.odstep else math.max(s.dochod, 0.01)) / 60 end)
+			local naprawde = sr(l, function(_, od)
+				if p.co ~= "sila" then return 0 end
+				local g2 = kopia(od.g)
+				local daje, przed = W.paczka(g2.stan, p), W.silaRazem(g2.stan)
+				Stan.dodajSile(g2, daje, daje)
+				return W.silaRazem(g2.stan) - przed
+			end)
+			local czesc = if p.co == "sila" and nast then string.format("%5.1f%% drogi", 100 * naprawde / (nast.sila - sr(l, W.silaRazem))) else ""
+			print(string.format("  %-7s %4d min%-13s karta %-9s %-32s od razu %d (%d)   %s", p.id, p.minuty, if minut < p.minuty - 0.5 then string.format(", z %.0f min", minut) else "", skrot(karta), if p.co == "sila" then string.format("POWER +%-9s %s", skrot(naprawde), czesc) else "", od_razu, bezOdRazu,
+				if z and bez then string.format("%s, krócej o %.0f%%", godzina(z), (1 - z / bez) * 100) else "–"))
+			table.insert(w, if z and bez then string.format("%.0f%%", (1 - z / bez) * 100) else "–")
+		end
+		local b = tuz[x.id]
+		if nast and #b > 0 then -- chwila, od której mała paczka siły domyka brakujący kawałek
+			local bezT, bezR = galaz(b, nr)
+			local z, od_razu = galaz(b, nr, MALA)
+			najdalej = math.max(najdalej, od_razu)
+			local brakuje = sr(b, function(s) return 100 * (1 - W.silaRazem(s) / nast.sila) end)
+			print(string.format("  odkąd mała paczka siły domyka resztę (brakuje %.0f%% siły bramkarza, %d gier z %d): bez niej jeszcze %s, z nią %s, od razu %d (%d)", brakuje, #b, #l, if bezT then godzina(bezT) else "–", if z then godzina(z) else "–", od_razu, bezR))
+			table.insert(w, if bezT and bez then string.format("ostatnie %.0f%% (%s)", 100 * bezT / bez, godzina(bezT)) else "–")
+			for i, p in Oferta.LICZBY do
+				if i > 1 then
+					local _, r, dwie = galaz(b, nr, p)
+					najdalej = math.max(najdalej, r)
+					if dwie > 0 then print(string.format("  UWAGA: %s kupiona w tej chwili otwiera od razu %d, w %d grach z %d", p.id, r, dwie, #b)) end
+				end
+			end
+		end
+	end
+	print("\no ile krótsza droga do następnej krainy z paczką kupioną zaraz po wejściu\nkraina            bez paczki  siła: mała  średnia  duża    łapki: małe  średnie  duże    mała siła wystarcza na")
+	for _, w in tabela do print(string.format("%-17s %-11s %-11s %-8s %-7s %-12s %-8s %-7s %s", w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8], w[9] or "")) end
+	print("\nnajwięcej krain otwartych od razu jedną paczką: " .. najdalej)
 	return
 end
 

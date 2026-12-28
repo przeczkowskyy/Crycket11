@@ -220,7 +220,7 @@ local function wezel(o)
 		elseif d._klasa == "UIGradient" and q.Enabled ~= false and (q.Transparency or q.Color) then
 			local kol = {}
 			for i, e in q.Color or {} do kol[i] = { e[1], barwa(e[2]) } end
-			n.gr = { rot = q.Rotation or 0, a = q.Transparency or { { 0, 0 }, { 1, 0 } }, c = kol }
+			n.gr = { rot = q.Rotation or 0, a = q.Transparency or { { 0, 0 }, { 1, 0 } }, c = kol, off = if q.Offset then { q.Offset.X, q.Offset.Y } else nil }
 		else
 			local w2 = wezel(d)
 			if w2 then table.insert(n.d, w2) end

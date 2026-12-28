@@ -9,11 +9,12 @@ tags: [produkcja]
 
 ## Teraz: większy sklep za Robux ([[Polecenie Pawła – sklep, grupa i strzał premium 28.12.2026]], [[Sklep za Robux]])
 Wszystko z Blendera i kodu. Ceny i ilości to propozycja, zatwierdza Paweł.
-- [ ] Paczki siły kopnięcia i monet z liczbą na karcie
-- [ ] Nagroda za dołączenie do grupy: zwierzak klubowy i 2X LUCK na 30 minut
-- [ ] Ruch w oknie: połysk na przyciskach, unoszące się i kręcące ikony, animowany baner
-- [ ] Nowa animacja otwierania kul za Robux
-- [ ] Strzał premium Midas Paw: baner, ikona, animacja, dźwięk
+- [x] Paczki siły kopnięcia i monet z liczbą na karcie ✅ 2026-12-28
+- [x] Nagroda za dołączenie do grupy: zwierzak klubowy i 2X LUCK na 30 minut ✅ 2026-12-28
+- [x] Ruch w oknie: połysk na przyciskach, unoszące się i kręcące ikony, animowany baner ✅ 2026-12-28
+- [x] Nowa animacja otwierania kul za Robux ✅ 2026-12-28
+- [x] Strzał premium Midas Paw: baner, ikona, animacja ✅ 2026-12-28
+- [ ] Dźwięki otwierania kul i Midas Paw
 - [ ] Wgranie do Studio i obejrzenie przez Pawła
 - [ ] Założenie produktów w Creator Hub, gdy Paweł zatwierdzi ceny
 

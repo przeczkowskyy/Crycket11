@@ -6,7 +6,7 @@ Błąd to wyjątek w kodzie, za mało kostek w puli albo barwa ustawiona na czę
 import concurrent.futures as cf, itertools, os, subprocess, sys
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.stdout.reconfigure(encoding="utf-8")
-ATAKI, OBRONY = ("klebek", "smok", "zycia", "dzwiek", "czas", "zwykly", "lod", "grom", "pryzmat", "feniks", "skrzydla", "lew", "otchlan", "kraken", "wir", "cien", "pixel", "pociag", "mech", "ksiezyc", "rydwan", "lotos", "geneza", "karty", "lustro", "szachy", "poludnie", "duchy", "smoki", "sen", "final"), ("zwykla", "tytan", "twierdza", "fala", "paszcza", "dziura", "lawina", "ronin", "wrota", "dynia", "dzwon")
+ATAKI, OBRONY = ("klebek", "smok", "zycia", "dzwiek", "czas", "zwykly", "lod", "grom", "pryzmat", "feniks", "skrzydla", "midas", "lew", "otchlan", "kraken", "wir", "cien", "pixel", "pociag", "mech", "ksiezyc", "rydwan", "lotos", "geneza", "karty", "lustro", "szachy", "poludnie", "duchy", "smoki", "sen", "final"), ("zwykla", "tytan", "twierdza", "fala", "paszcza", "dziura", "lawina", "ronin", "wrota", "dynia", "dzwon")
 MIEJSCA, STREFY = ("0,28", "16,4", "-7,13", "20,-6"), ("trawa", "pustynia", "candy", "ocean", "wulkan", "kosmos", "lodowiec", "miasto", "olimp", "widmo", "smocza")
 CZASY = "1.6 2.6 3.4 4.6 5.4 7 9 10.3 10.9 11.4 12.2 13.6 15".split()
 
@@ -45,6 +45,11 @@ def main():
             k, n = map(int, sys.argv[sys.argv.index("--czesc") + 1].split("/"))
             pary = pary[k - 1::n]
     zle = 0
+    moduly = {f: {x: {n for n in os.listdir(os.path.join(TU, "..", "..", "zrodla", "pojedynek", f, x)) if n.endswith(".luau")} for x in os.listdir(os.path.join(TU, "..", "..", "zrodla", "pojedynek", f))} for f in ("Ataki", "Obrony")}
+    for (at, x), (ob, y) in itertools.product(moduly["Ataki"].items(), moduly["Obrony"].items()):
+        if x & y:  # Skladanka kładzie strzał i obronę w jednym folderze: przy tej samej nazwie jeden z nich dostaje cudzy moduł
+            zle += 1
+            print("ŹLE %s + %s: moduł o tej samej nazwie: %s" % (at, ob, ", ".join(sorted(x & y))))
     with cf.ThreadPoolExecutor(4) as ex:
         for at, ob, k, w in ex.map(scena, [(i, p, os.path.abspath(a[0])) for i, p in enumerate(pary)]):
             zle += bool(w)

@@ -121,11 +121,11 @@ Cztery postacie z filmów na TikToka są w grze zwierzakami ([[Polecenie Pawła 
 ## Index
 Okno PET INDEX pokazuje wszystkie zwierzaki do zdobycia ([[Polecenie Pawła – index zwierzaków 26.12.2026]]). Od 26.12.2026 ma własny przycisk przy plecaku, klawisz X ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Wygląd i zasady to `propozycja` agenta.
 - Na samej górze THE TEAM, czyli bohaterowie filmu: nieodkryty to sylwetka, ale z nazwą, „SCORE 88 GOALS” i paskiem 12/88, żeby było widać, kto przyjdzie i kiedy.
-- Każda kraina to rząd z licznikiem, na przykład „MEADOW PITCH 2/4”; komplet robi się złoty. Potem sekretne („ANY CAPSULE”) i kula ROYAL ORB.
+- Każda kraina to rząd z licznikiem, na przykład „MEADOW PITCH 2/4”; komplet robi się złoty. Potem sekretne („ANY CAPSULE”), kula ROYAL ORB, a na samym końcu CLUB PET: Captain Corgi, prezent za dołączenie do grupy („JOIN OUR GROUP”, „FREE IN THE SHOP”).
 - Nieodkryty zwierzak to ciemna sylwetka, a nieodkryty SECRET to złoty „?”. Szansę widać zawsze.
 - Po kliknięciu: nazwa, rzadkość, zarobek, szansa i gdzie go szukać. Nieodkryty sekretny nazywa się „???”.
 - Szansa i zarobek są dla zwykłego zwierzaka bez wariantu, bez szczęścia.
-- Odkryte zostaje na zawsze, także po sprzedaży. Kula nie liczy się do kompletu (52 z krain, sześć sekretnych i czworo bohaterów filmu), żeby nie wymagał Robuxów; gdzie losowania za Robux są zakazane, w ogóle jej tam nie ma.
+- Odkryte zostaje na zawsze, także po sprzedaży. Kula nie liczy się do kompletu (52 z krain, sześć sekretnych i czworo bohaterów filmu), żeby nie wymagał Robuxów; gdzie losowania za Robux są zakazane, w ogóle jej tam nie ma. Prezent za grupę też się nie liczy.
 - **Bonus za komplet** (C-21 w [[Rejestr decyzji]]): każda kraina z odkrytymi wszystkimi zwierzakami daje na stałe +5% monet z zagrody (`Katalog.KOMPLET`). Bonusy się dodają, jedenaście krain to +55%. Zostaje po sprzedaży. Sekretne, bohaterowie filmu i te z kuli się nie liczą.
 - **Skąd gracz o nim wie:** opis krainy („FIND ALL 5 TO GET +5% PAWS FOREVER!”), zielone +5% przy skompletowanej krainie, suma w rogu okna i co czwarty bieg podpowiedź „FIND 2 MORE PETS HERE FOR +5% PAWS!”.
 - **Chwila kompletu:** po scenie kapsuły zwierzaki z krainy wskakują jeden po drugim i dostają ptaszki, potem ALL PETS FOUND!, wielkie +5% PAWS i monety, które lecą do zarobku. Trwa ok. 4 sekundy i niczego nie blokuje.

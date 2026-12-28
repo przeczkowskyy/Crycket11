@@ -6,6 +6,16 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (większy sklep za Robux)
+Z polecenia [[Polecenie Pawła – sklep, grupa i strzał premium 28.12.2026]]. Wszystko z Blendera i kodu. Ceny i ilości to `propozycja` ([[Sklep za Robux]]).
+- **PACKS:** po trzy paczki siły i łapek (49, 149, 399 Robuxów). Na karcie stoi gotowa liczba dla tego gracza. Duża skraca drogę do następnej krainy o co najmniej 30%, a siła z jednej paczki otwiera najwyżej jedną krainę.
+- **FREE:** za dołączenie do grupy zwierzak Captain Corgi i 2X LUCK na 30 minut gry. Członkostwo sprawdza serwer, w INDEX doszło CLUB PET.
+- **STRIKE:** strzał premium Midas Paw 「黄金の肉球」 (499 Robuxów) z ruchomym banerem i przyciskiem WATCH. Czego dotknie złota łapa, zamienia się w złoto.
+- **Otwieranie kul:** scena „Tron o północy” z własnym gestem każdego z sześciu zwierzaków, osobnym aktem dla DIVINE i SECRET, do dziesięciu kul naraz.
+- **Ruch w oknie:** światło na przyciskach kupna, unoszące się i kręcące ikony, żywe banery.
+- **Sekretne strzały mają w sklepie z notatnikami jawną nazwę** zamiast „???”: łapki można teraz kupić, a Roblox każe wtedy pokazać przed zakupem każdy możliwy wynik ([[Notatniki i skille]]).
+- **Sprawdzone poza Studio:** pełne testy na czystej kopii. Czekają: wgranie kodu i obrazków, dźwięki kul i strzału, próba na telefonie, produkty w Creator Hub po zatwierdzeniu cen przez Pawła.
+
 ## 2026-12-28 · Claude Code u Pawła (goryl i lis w grze)
 Z polecenia [[Polecenie Pawła – nowi bohaterowie 28.12.2026]].
 - **Big One** (goryl z filmu, 250. gol, ×4) i **Nine the Fox** (lis o dziewięciu ogonach, 999. gol, ×6): pewna nagroda za gole, tak jak Two i Lady Eight ([[Zwierzaki]]). W INDEX rząd THE TEAM ma teraz cztery miejsca.

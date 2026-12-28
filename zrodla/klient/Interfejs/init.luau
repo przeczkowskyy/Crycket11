@@ -167,7 +167,7 @@ local function sterowanie()
 	index:zaznacz()
 	if p == Enum.PreferredInput.Gamepad then okna:odswiez() robux:_zaznacz() end -- kto bierze pada przy otwartym oknie, musi mieć w nim coś zaznaczonego
 end
--- f: { akcja(nazwa, …), trzymaj(id notatnika), slot(nr), dzwiek(co, nr) sklepu za Robux, admin = funkcje panelu admina (Admin.luau) albo nil }
+-- f: { akcja(nazwa, …), trzymaj(id notatnika), slot(nr), dzwiek(co, nr) sklepu za Robux, strzal(id) → true, gdy gra pokazuje ten strzał (WATCH w sklepie) albo nil, admin = funkcje panelu admina (Admin.luau) albo nil }
 function I.start(f)
 	okna = Okna.nowe(gui, { akcja = f.akcja, trzymaj = f.trzymaj, dzwiek = f.dzwiek or function() end, otwarto = ustaw, zamknieto = ustaw })
 	komplet = Komplet.nowy(gui, hud, function(i, ile) if f.dzwiek then f.dzwiek("komplet", i, ile) end end)
@@ -180,7 +180,7 @@ function I.start(f)
 		f.admin.zmiana = ustaw
 		admin = Admin.nowy(gui, f.admin)
 	end
-	robux = Robux.nowy(gui, { akcja = f.akcja, zmiana = ustaw, plecak = function() I.otworz("plecak", "pety") end, dzwiek = f.dzwiek })
+	robux = Robux.nowy(gui, { akcja = f.akcja, zmiana = ustaw, plecak = function() I.otworz("plecak", "pety") end, dzwiek = f.dzwiek, strzal = f.strzal, krzycz = function(tekst, barwa) hud:krzycz(tekst, barwa, 2.4) end })
 	I.robux = robux
 	local function jest(g) return function() if not hud.prostoB then g() end end end -- schowany przycisk nie działa też z klawisza
 	hud.plecak:Connect(jest(function() I.otworz("plecak", if hud.plecakN.ile > 0 then "pety" else nil) end)) -- ze znaczkiem od razu tam, gdzie czeka lepszy zwierzak

@@ -75,6 +75,10 @@ daj({ 50, 40, 30, 25, 20 }, { 60, 15, 20, pet("c1", 1, "krolik", "ruby", "infini
 PASEK.Wiele.Activated:Fire() INF.Slabe.Activated:Fire() rowne(INF.Slabe.Napis.Text, "CLEAR", "można wyczyścić") INF.Slabe.Activated:Fire() rowne(INF.Ile.Text, "NO PETS PICKED", "wyczyszczone") PASEK.Wiele.Activated:Fire() klatki(30)
 daj({ 50 }, { 60, 15 }) PASEK.Wiele.Activated:Fire() INF.Slabe.Activated:Fire() rowne(INF.Ile.Text, "2 PETS", "bez pełnej zagrody wszyscy zwykli") PASEK.Najlepsze.Activated:Fire() rowne(ost(), "zagroda najlepsze", "EQUIP BEST wychodzi ze sprzedaży") rowne(PASEK.Wiele.Slowo1.Text, "MULTI", "zwykły widok") klatki(60)
 daj({ 50 }, {}) rowne(obraz(PASEK.Wiele, "guzS_30x14"), true, "pusty plecak: szary") PASEK.Wiele.Activated:Fire() rowne(PASEK.Wiele.Slowo1.Text, "MULTI", "nie ma czego sprzedawać") rowne(UW.Text, "YOUR BAG IS EMPTY", "napis pustego plecaka") rowne(POLE.Rada.Text, "ALL PETS ARE IN THE PEN", "podpowiedź")
+-- zwierzak klubowy (Katalog.KLUB): na kafelku jest obrazek, w opisie nie ma SELL, a w sprzedaży kilku naraz odmowa jego słowami
+daj({ 50 }, { pet("k1", 30, "kapitan"), 20 }) klatki(60) stuk("Kafel1") rowne(INF.Nazwa.Text .. " " .. INF.Zostaje.Text, "CAPTAIN CORGI STAYS FOREVER", "zwierzak klubowy") rowne(INF:FindFirstChild("Sprzedaj"), nil, "klubowy: bez SELL")
+local rysunek = 0 for _, x in POLE.Kafel1:GetChildren() do if x._klasa == "ImageLabel" and x.Visible and (x.Image or "") ~= "" and x.Image == require(CR.Grafiki)[ATLAS.kapitan[1]] and obraz(x, "kapitan") then rysunek += 1 end end rowne(rysunek, 1, "klubowy: obrazek na kafelku")
+PASEK.Wiele.Activated:Fire() stuk("Kafel1") rowne(UW.Text, "CLUB PETS STAY WITH YOU FOREVER", "klubowego się nie sprzedaje") rowne(INF.Ile.Text, "NO PETS PICKED", "i nie zaznacza") PASEK.Wiele.Activated:Fire() klatki(30)
 -- żadnego zwierzaka
 daj({}, {}) klatki(60) rowne(POLE.PustoIkona.Visible, true, "zachęta do gola") rowne(INF.Rada1.Text, "NO PETS YET", "opis bez zwierzaków") PASEK.Najlepsze.Activated:Fire() rowne(UW.Text, "SCORE A GOAL TO WIN A PET!", "EQUIP BEST bez zwierzaków") rowne(ile("Zagr") + ile("Kafel"), 0, "bez kafelków")
 -- największe liczby mieszczą się na pasku

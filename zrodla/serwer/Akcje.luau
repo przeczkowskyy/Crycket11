@@ -8,7 +8,7 @@ local Zakupy = require(script.Parent:WaitForChild("Zakupy"))
 local Akcje = {}
 local min, max = math.min, math.max
 local ZLE = "Bad request"
-local BOHATER = "Heroes stay with you forever" -- bohatera filmu nie da się sprzedać
+local BOHATER, KLUB = "Heroes stay with you forever", "Club pets stay with you forever" -- bohatera filmu ani zwierzaka klubowego nie da się sprzedać
 
 local function liczba(x) -- NaN i nieskończoność przechodzą przez zwykłe porównania, więc osobno
 	return type(x) == "number" and x == x and math.abs(x) ~= math.huge
@@ -102,7 +102,7 @@ function A.zaloz(g, t, co, id)
 	local z = if type(co) == "string" then ZAKLADANE[co] else nil
 	local x = z and wpis(z[1], id)
 	if not x then return false, ZLE end
-	if not (x.zawsze or g.stan[z[2]][id]) then return false, "Not owned" end
+	if not (if co == "skille" then Stan.maSkill(g, id) else g.stan[z[2]][id]) then return false, "Not owned" end
 	dolicz(g, t)
 	Stan.ustaw(g, z[3], id)
 	return true, { id = id }
@@ -221,7 +221,8 @@ function Z.zdejmij(g, gdzie, i)
 	return true, {}
 end
 function Z.sprzedaj(g, gdzie, i)
-	if not W.naSprzedaz(g.stan[gdzie][i].id) then return false, BOHATER end
+	local id = g.stan[gdzie][i].id
+	if not W.naSprzedaz(id) then return false, if K.wg.PETY[id].klub then KLUB else BOHATER end
 	return true, { monety = Stan.sprzedaj(g, gdzie, i) }
 end
 -- uid: numer zwierzaka, a dla "wiele" lista numerów z plecaka
@@ -239,7 +240,7 @@ function A.zagroda(g, _, co, uid)
 		end
 		w.ile, w.monety = Stan.sprzedajWiele(g, chce)
 		if w.ile == 0 then
-			for _, p in g.stan.plecak do if chce[p.uid] then return false, BOHATER end end -- zaznaczeni byli sami bohaterowie
+			for _, p in g.stan.plecak do if chce[p.uid] then return false, if K.wg.PETY[p.id].klub then KLUB else BOHATER end end -- zaznaczeni byli sami tacy, których się nie sprzedaje
 			return false, "Not owned"
 		end
 	elseif co == "powieksz" then
@@ -262,7 +263,7 @@ function A.zagroda(g, _, co, uid)
 	return true, w
 end
 
--- kule za Robux: "otworz", ile · "kup", id · "proba", id (tylko w Studio)
+-- sklep za Robux: "otworz", ile · "kup", id · "grupa" (darmowa nagroda) · "proba", id (tylko w Studio)
 function A.kule(g, t, co, x)
 	return Zakupy.akcja(g, t, co, x)
 end
@@ -315,6 +316,8 @@ function A.proba(g, t, x)
 		g.lejek = nil -- próby nie psują pomiaru nowych graczy
 	end
 	if x.reset then
+		table.clear(g.obiecane)
+		g.grupaCzeka = false -- nagrodę za grupę można po resecie odebrać jeszcze raz
 		local czysty = Stan.nowy(g.los)
 		czysty.stan.nrZagrody, czysty.stan.strefa = g.stan.nrZagrody, g.stan.strefa
 		for _, pole in { "kule", "przepustki", "losoweWolno", "losoweZakaz" } do czysty.stan[pole] = g.stan[pole] end -- kupionego za Robux reset nie zabiera
@@ -333,7 +336,7 @@ function A.proba(g, t, x)
 		if #g.stan.zagroda > g.stan.miejsca then Stan.najlepsze(g) end -- nadmiar do plecaka
 	end
 	if x.wszystko == "skille" then
-		for _, s in K.SKILLE do if not s.zawsze then g.stan.skille[s.id] = g.stan.skille[s.id] or 1 end end
+		for _, s in K.SKILLE do if not s.zawsze and not s.premium then g.stan.skille[s.id] = g.stan.skille[s.id] or 1 end end
 		g.zmiany.skille = true
 	elseif x.wszystko == "buty" or x.wszystko == "bramki" then -- wszystkie, a najlepsze od razu założone
 		local z = ZAKLADANE[x.wszystko]
@@ -343,10 +346,15 @@ function A.proba(g, t, x)
 		dolicz(g, t)
 		Stan.ustaw(g, z[3], lista[#lista].id)
 	end
-	if wpis("SKILLE", x.skill) then
-		g.stan.skille[x.skill] = (g.stan.skille[x.skill] or 0) + 1
-		g.zmiany.skille = true
-		Stan.ustaw(g, "skill", x.skill)
+	local skill = wpis("SKILLE", x.skill)
+	if skill then
+		if skill.premium then
+			Zakupy.ustaw(g, skill.id, true) -- strzał premium to przepustka, a nie wpis w `skille`
+		else
+			g.stan.skille[skill.id] = (g.stan.skille[skill.id] or 0) + 1
+			g.zmiany.skille = true
+		end
+		Stan.ustaw(g, "skill", skill.id)
 	end
 	if wpis("NOTATNIKI", x.notatnik) then
 		table.insert(g.stan.notesy, x.notatnik)
@@ -360,7 +368,7 @@ function A.proba(g, t, x)
 	local p = zwierzak(x.pet)
 	for _ = 1, if p then min(200, if liczba(x.ile) then x.ile else 1) else 0 do Stan.dodajZwierzaka(g, p.id, p.wariant, p.rozmiar) end
 	g.wymusPet = zwierzak(x.wymusPet) or g.wymusPet
-	if wpis("SKILLE", x.wymusSkill) then g.wymusSkill = x.wymusSkill end
+	if wpis("SKILLE", x.wymusSkill) and not K.wg.SKILLE[x.wymusSkill].premium then g.wymusSkill = x.wymusSkill end
 	if liczba(x.czas) and x.czas > 0 then
 		Stan.plyn(g, x.czas)
 		g.bieg.droga += x.czas * W.ladowanie(W.szybkosc(g.stan))
