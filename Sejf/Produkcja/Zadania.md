@@ -83,7 +83,7 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Światła i ciemność: same oczy, kontury rysowane dźwiękiem, cienie na mgle ✅ 2026-12-28
 - [x] Szkic całego odcinka: sceny, panele, napisy i dźwięk, 135 s, wysłany Pawłowi ✅ 2026-12-28
 - [ ] Uwagi Pawła i drobne poprawki po szkicu
-- [ ] Pełna jakość, okładka, dwie części
+- [x] Pełna jakość, okładka, dwie części ✅ 2026-12-28
 - [ ] Obejrzenie przez Pawła
 
 ## Teraz: film anime, odcinek 4 ([[Polecenie Pawła – film anime, odcinek 4 27.12.2026]])

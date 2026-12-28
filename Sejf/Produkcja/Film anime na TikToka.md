@@ -108,6 +108,14 @@ W produkcji od 28.12.2026 za zgodą Pawła ([[Polecenie Pawła – samouczek dal
 - **Koniec:** smok dostaje czerwoną 3. Zostaje numer 7: czarny kot, do którego kotek mówi „…Brother.” To haczyk na finał.
 - Scenariusz: `swiat/film_anime/odc5/SCENARIUSZ.md`.
 
+**Wrzucenie (dopiero za zgodą Pawła):** po odcinku 4, w dwóch częściach, druga dzień po pierwszej. Tekst to `propozycja` agenta.
+- **Pliki:** `robocze/film_anime5/film_anime5_cz1_tiktok.mp4` (60 s, kończy się w ciemności planszą „PART 2”) i `film_anime5_cz2_tiktok.mp4` (76 s), okładka `okladka.jpg` obok. Cały film w jednym kawałku: `film_anime5_tiktok.mp4`.
+- **Podpis części 1:** `he said "i can't see you" 😳 (part 1)`
+- **Podpis części 2:** `so we let him 🌑 (part 2)`
+- **Hasztagi:** `#roblox #anime #dragon #animation #scoreanimegoalsforanimals`
+- **Przypięty komentarz (część 2):** `who is number 7? 👇`
+- Te same dwa przełączniki co w odcinku 1 i bez dokładania piosenki.
+
 ## Odcinek 6: „The last pass” (最後のパス)
 Sam scenariusz, `propozycja` agenta; Paweł jeszcze go nie zatwierdził. Z polecenia [[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]]: osobny odcinek o braciach, a mecz dopiero w siódmym. Około 2:40, w dwóch częściach po ok. 1:20.
 - **Fabuła:** w dzieciństwie czarny brat zawsze podawał, a kotek zawsze strzelał. Kotek chciał mu podarować pierwszego gola w życiu, podał z całego serca i zrobił mu krzywdę. Brat całą noc milczał, więc kotek odszedł i już nigdy nikomu nie podał.

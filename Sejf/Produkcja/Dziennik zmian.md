@@ -6,6 +6,9 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (film anime, odcinek 5 w pełnej jakości)
+- Cały odcinek „I can't see you” (135,5 s), dwie części i okładka w `robocze/film_anime5/`. Kontrola pliku, głośności i błysków bez uwag. Podpisy i kolejność wrzucania w [[Film anime na TikToka]] to propozycja; na TikToka nic nie poszło.
+
 ## 2026-12-28 · Claude Code u Pawła (odcinek 6 od nowa: bracia)
 Z polecenia [[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]].
 - Nowy scenariusz „The last pass”: osobna opowieść o braciach, z inną historią niż poprzednia. Mecz przechodzi do odcinka 7, na razie jako zarys ([[Film anime na TikToka]]).
