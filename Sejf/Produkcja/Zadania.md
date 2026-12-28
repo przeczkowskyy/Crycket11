@@ -18,7 +18,7 @@ Własna, z kodu, na motywie z filmów. Najpierw próbka do posłuchania.
 - [x] Dwa utwory: plac i boisko; próbka 65 s wysłana Pawłowi ✅ 2026-12-28
 - [ ] Ucho Pawła: czy styl pasuje
 - [x] Odtwarzacz w kodzie: pętla bez dziury, przejścia, cisza przy strzałach, przycisk wyciszenia z zapisem, klaskanie trybun w takt ✅ 2026-12-28
-- [ ] Wgranie jako własność grupy i próba w Studio (czeka na dostęp do folderu `assets` w Studio, daje go Paweł)
+- [x] Wgranie jako własność grupy i próba w Studio: gra na placu i boisku, pętla bez dziury ✅ 2026-12-28
 - [ ] Wersje motywu dla pozostałych krain, jeśli styl spodoba się Pawłowi
 
 ## Teraz: większy sklep za Robux ([[Polecenie Pawła – sklep, grupa i strzał premium 28.12.2026]], [[Sklep za Robux]])

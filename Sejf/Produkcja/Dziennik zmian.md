@@ -14,7 +14,7 @@ Z polecenia [[Polecenie Pawła – braterski strzał i nowa historia braci 28.12
 ## 2026-12-28 · Claude Code u Pawła (muzyka w kodzie gry)
 - Plac i boisko mają własne utwory: pętla bez dziury, przejście przez sekundę, a w strzale, przy otwieraniu i w notatniku muzyka schodzi prawie do zera i wraca w rytmie. Nuta w prawym górnym rogu (klawisz M) wycisza, wybór się zapisuje. Trybuny klaszczą w takt.
 - Brzmienia: nagrania CC0 i własna synteza, więc wolno ich użyć w grze bez opłat i bez podpisu ([[Polecenie Pawła – muzyka w tle gry 28.12.2026]]).
-- Pełne testy na czystej kopii bez błędów, kod wgrany do gry, nuta stoi na swoim miejscu, a sceny Two i Lady Eight sprawdzone w Studio. **W grze jeszcze cisza:** utwory nie są wgrane, bo Studio nie ma dostępu do folderu `assets/audio/muzyka`; próba w Studio po wgraniu.
+- Pełne testy na czystej kopii bez błędów, kod wgrany do gry, nuta stoi na swoim miejscu, a sceny Two i Lady Eight sprawdzone w Studio. Utwory wgrane jako własność grupy; pomiar w Studio: gra na placu i boisku, przejście ok. sekundy, zero ciszy na szwie pętli, w strzale prawie cicho, klawisz M wycisza. Zapisu wyboru w Studio nie dało się sprawdzić (brak dostępu do zapisów).
 
 ## 2026-12-28 · Claude Code u Pawła (odcinek 6: GO i GOAL)
 Z polecenia [[Polecenie Pawła – film anime, inne rozstanie braci 28.12.2026]].
