@@ -8,6 +8,7 @@ Najnowsze na górze. `zdecydował` wpisuje się tylko wtedy, gdy człowiek napra
 
 | Nr | Decyzja | Status |
 |---|---|---|
+| C-29 | Odcinek 6 filmu anime to osobna opowieść o braciach kotach, a mecz jest dopiero w odcinku 7 ([[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]]). Sama historia braci to `propozycja` agenta | zdecydował: Paweł 2026-12-28 |
 | C-28 | Ceny w sklepie na razie: paczki siły i łapek po 49, 149 i 399 Robuxów; Midas Paw w promocji „% OFF” za 399 zamiast 499 ([[Polecenie Pawła – ceny sklepu i promocja 28.12.2026]]). Podpis „LAUNCH PRICE, 499 LATER” to `propozycja` agenta; założenie produktów w Creator Hub wymaga osobnej zgody | zdecydował: Paweł 2026-12-28 |
 | C-27 | Repo na GitHubie jest publiczne, żeby Karol mógł czerpać z niego workflow: https://github.com/przeczkowskyy/Crycket11 ([[Polecenie Pawła – publiczne repo 28.12.2026]]) | zdecydował: Paweł 2026-12-28 |
 | C-26 | Odcinek 5 filmu anime „I can't see you” powstaje według scenariusza z 27.12.2026, spokojnym tempem ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]) | zdecydował: Paweł 2026-12-28 |

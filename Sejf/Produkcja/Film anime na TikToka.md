@@ -108,12 +108,14 @@ W produkcji od 28.12.2026 za zgodą Pawła ([[Polecenie Pawła – samouczek dal
 - **Koniec:** smok dostaje czerwoną 3. Zostaje numer 7: czarny kot, do którego kotek mówi „…Brother.” To haczyk na finał.
 - Scenariusz: `swiat/film_anime/odc5/SCENARIUSZ.md`.
 
-## Odcinek 6: „You're late” (遅いよ)
-Sam scenariusz, `propozycja` agenta; Paweł jeszcze go nie zatwierdził. Z polecenia [[Polecenie Pawła – film anime, scenariusz odcinka 6 28.12.2026]]: brat kotka, jego przeszłość, rozstanie i spotkanie. Około 2:25, w dwóch częściach po ok. 1:10.
-- **Fabuła:** 11 i 7 to nie numery koszulek, tylko wynik meczu, którego bracia nie dokończyli w dzieciństwie. Do finału brakuje jednego zawodnika, a Siódemka stawia warunek: „Finish our game”. Kotek pudłuje specjalnie, bo gdy trafi, mecz się skończy i brat znowu zniknie.
-- **Zwrot akcji:** to nie brat odszedł. W pociągu mistrzów było jedno miejsce, kotek nie chciał jechać sam, więc brat zbił lampę i w ciemności zamknął oczy, żeby kotek go nie znalazł. Potem co noc zapalał naprawioną lampę.
-- **Zdanie do zapamiętania:** „I never left.”, a na końcu „We'll take it from here”.
-- **Siedem strzałów i dwie obrony, których w filmach jeszcze nie było:** Thunder Pounce, Phantom Parade, Abyss Breaker, Inkborn Dragon, Mirror Maze, Final Chapter i Infinite Dream; bronią Neon Ronin i Lucky Fortress.
-- **Koniec:** stara piłka pęka na dwie połówki, po jednej do każdej bramki, 12:12. Siódemka dostaje czerwoną 7, drużyna ma komplet, a na zdjęciu zostaje jedno wolne miejsce z koszulką bez numeru: dla widza.
-- **Kiedy wypuścić:** najlepiej razem z grą, bo ostatnia klatka zaprasza do drużyny (propozycja).
-- Scenariusz: `swiat/film_anime/odc6/SCENARIUSZ.md`.
+## Odcinek 6: „The last pass” (最後のパス)
+Sam scenariusz, `propozycja` agenta; Paweł jeszcze go nie zatwierdził. Z polecenia [[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]]: osobny odcinek o braciach, a mecz dopiero w siódmym. Około 2:40, w dwóch częściach po ok. 1:20.
+- **Fabuła:** w dzieciństwie czarny brat zawsze podawał, a kotek zawsze strzelał. Kotek chciał mu podarować pierwszego gola w życiu, podał z całego serca i zrobił mu krzywdę. Brat całą noc milczał, więc kotek odszedł i już nigdy nikomu nie podał.
+- **Zwroty akcji:** brat milczał, bo płakał i nie chciał, żeby kotek to słyszał; tamto podanie wpadło do bramki i było jedynym golem w jego życiu; trenował nie po to, żeby kotka pokonać, tylko żeby złapać jego następne podanie.
+- **Zdanie do zapamiętania:** „I'm not mad he hit me. I'm mad he STOPPED.”
+- **Koniec:** obie połowy historii zna tylko mały, a obiecał milczeć. Gwizdek zagłusza jego „IT WENT I—”. Pytanie do widzów: SHOULD TWO TELL HIM?
+- **Strzały z gry:** Thunder Pounce w wersji kociaków oraz trening Siódemki: Frost Comet, Phoenix Flare i Kraken Crush.
+- Scenariusz: `swiat/film_anime/odc6/SCENARIUSZ.md`. Odrzucona pierwsza wersja: `SCENARIUSZ_wersja1.md` obok.
+
+## Odcinek 7: mecz braci
+Na razie zarys na końcu scenariusza szóstki, `propozycja` agenta. Wielkie pojedynki braci z pierwszej wersji szóstki przechodzą tutaj. Najlepiej wypuścić razem z grą, bo ostatni kadr zaprasza widza do drużyny.

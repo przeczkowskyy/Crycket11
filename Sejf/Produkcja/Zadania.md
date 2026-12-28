@@ -68,8 +68,9 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [ ] Próba na prawdziwym telefonie
 - [ ] Wypuszczenie do graczy: osobna decyzja Pawła
 
-## Teraz: film anime, odcinek 6 ([[Polecenie Pawła – film anime, scenariusz odcinka 6 28.12.2026]])
-- [x] Scenariusz: brat kotka, rozstanie, spotkanie, dialogi, sześć pojedynków ([[Film anime na TikToka]]) ✅ 2026-12-28
+## Teraz: film anime, odcinek 6 o braciach ([[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]])
+- [x] Pierwsza wersja scenariusza, odrzucona: Paweł chce innej historii braci ([[Polecenie Pawła – film anime, scenariusz odcinka 6 28.12.2026]]) ✅ 2026-12-28
+- [x] Nowy scenariusz „The last pass”, mecz przeniesiony do odcinka 7 ([[Film anime na TikToka]]) ✅ 2026-12-28
 - [ ] Zgoda Pawła na scenariusz albo uwagi
 - [ ] Produkcja, dopiero po zgodzie i po skończonym odcinku 5
 

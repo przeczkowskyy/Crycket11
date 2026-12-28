@@ -6,6 +6,11 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (odcinek 6 od nowa: bracia)
+Z polecenia [[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]].
+- Nowy scenariusz „The last pass”: osobna opowieść o braciach, z inną historią niż poprzednia. Mecz przechodzi do odcinka 7, na razie jako zarys ([[Film anime na TikToka]]).
+- To propozycja, czeka na Pawła; produkcja nie ruszyła. Pierwsza wersja leży obok jako `SCENARIUSZ_wersja1.md`.
+
 ## 2026-12-28 · Claude Code u Pawła (przycisk SHOP i nazwy nad zwierzakami)
 - **SHOP** stoi nad plecakiem na placu i na boisku (dotąd tylko na placu). Na komputerze cała kolumna SHOP, plecak, INDEX, HOME jest wyżej, 2X LUCK stoi obok monet, a napis NEXT HERO obok SHOP.
 - **Nazwa zwierzaka** nad jego zarobkiem, w barwie rzadkości. W tłoku pierwszeństwo ma zarobek.
