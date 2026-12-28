@@ -1,0 +1,265 @@
+-- ŚWIATŁO I CIEMNOŚĆ (odcinek 5): kreska rysowana dźwiękiem, gasnące lampy, ekran z mgły. Prowadzi ŚWIATŁO; gra_scen.py dokleja ten plik sam (tylko w odcinku 5).
+-- Najpierw obejrzyj: robocze/film_anime5/swiatlo/plansza_swiatla.jpg i proba_sonar.mp4. Sprawdzone miejsca i kamery są na końcu pliku: A.USTAW5.
+--
+-- 1. JAKIE ŚWIATŁO W KTÓREJ SCENIE: lista przy zestawach odcinka 5 w obrobka.py. W scenie: A.swiatlo(f, "czern") albo mieszanka A.swiatlo(f, "lampa>biel5:0.40").
+--    Słońce: A.mecz ustawia własne, więc w scenach z cieniem, lampą i dniem na początku każdego ujęcia daj A.slonceZa(f, kam, -1 albo 1, 20–27); bez tego twarze bywają w cieniu.
+-- 2. CZERŃ. Świeci tylko to, co świeci samo: pary oczu (A.oczy5), cyfry tablicy, części „Dioda”, iskry i „Blask”. Panele na masztach, pierścień, mgła i cień z kadru 0 przygasają same razem z zestawem.
+--    Resztę chowa scena: olbrzymom o.ciemno = true, żadnych A.lampa; cyfry przygasza S.T:ustaw(f, "2:2", { jasnosc = 0–1 }). Żeby oczy nie znikały przy obrocie głowy, daj w graj o.profil = 28–34.
+-- 3. KRESKA Z DŹWIĘKU. Raz, przed A.film: A.sonar5({}) i gotowe. Klatki, siły i czas gaśnięcia są w sonar.json; rysownik czyta go przy każdym rysowaniu.
+--    Skąd idzie krąg: „pof”, „tok”, „stawia”, „puf” od piłki, jeśli leży najwyżej 6 studów od tego, kto wydaje dźwięk, inaczej spod jego stóp. Postać musi być w scenie pod zwykłą nazwą (pisklak, kos_tygrys…).
+--    A.sonar5({ maly = V3(…), bramka = V3(0, 0, 36), [106] = V3(…) }): własne miejsce dla imienia (pole „kto” w sonar.json) albo dla klatki sceny. tylko = { "pof", "tok" }, bez = { "roj" }: które dźwięki („co” albo „kto”). scena = "sonar", od = 40: próba w innej scenie, od tej klatki.
+--    W zgaslo najlepiej nie wołaj A.sonar5: tam ma być widać same oczy i cyfry, a pierwszy krąg ma zaskoczyć dopiero w sonar. Gdyby jednak miał być: bramka = V3(0, 0, 36) (obie bramki to dla rysownika jedna grupa), smok = V3(0, 0, -36), bez = { "roj" }.
+--    A.krag5(f, V3, sila, { gasnie = 6, v = 1.8, linia = 1, barwa }): własny krąg; wywołaj raz, w klatce dźwięku. sila 1 = „pof” (biegnie ok. 60 studów), 0,4 = kroczek małego (ok. 13); v: studa na klatkę; linia = 0: same kontury, bez kręgu na śniegu.
+--    A.kontur5(f, "tygrys", x, barwa): sam kontur postaci, co klatkę, x 0–1 (0 gasi); działa w każdym świetle. x = A.blysk5(f, klatka, gasnie, zostaje): błysk w tej klatce, który stygnie do „zostaje”. Ciemno: DZWIEKI5.ciemno.kontury_kosmitow, gasnie 9, zostaje 0,3.
+--    „mija” w sonar.json to klatka, w której krąg dochodzi do postaci. Krąg sam zwalnia albo przyspiesza, ale odległości od małego muszą rosnąć w tej kolejności: kotek, golab, dziewiatka, mama, tata, pajeczyca, urzednik, goryl (tak stoi A.USTAW5.sonar).
+--    Barwa: w chwili dźwięku biała, potem stygnie do bursztynu (nasi) albo błękitu (kosmiczni); piłka, bramka, tablica i linie boiska są szare.
+--    Po zmianie sonar.json: rysuj.py … --od-nowa (sam tego nie zauważy), a gdy ruszyły się lampy albo chwile z DZWIEKI5, najpierw gra_scen.py.
+-- 4. LAMPY. L = A.lampy5("zgaslo") albo A.lampy5("cien5"): siedem reflektorów, klatki strzałów z sonar.json. Co klatkę L:ustaw(f, { z = "zacmienie" }) (w cien5: z = "zmierzch5"). Światło sceny schodzi razem z lampami do czerni, więc w tym ujęciu nie wołaj A.swiatlo.
+--    Tuż przed strzałem lampa miga, potem błysk, iskry i stygnący żar. L:schowaj(f) po cięciu. W L:ustaw jeszcze: moc i snop (mnożniki), na = zestaw po ostatniej lampie (bez tego „czern”).
+--    Własne: A.lampy5({ lampy = { { głowica V3, plama V3, "wisi" albo nic }, … }, gasna = { klatki }, r = promień plamy, barwa, slup = false }). Zajmują siedem z ośmiu świateł sceny, więc zostaje jedno A.lampa.
+--    NIE = A.niebo5(); NIE:ustaw(f, d, { pierscien = 1–0, dokad = 90, krycie = 1–0, rosnie = 0–1 }), NIE:schowaj(): pierścień i mgła z kadru 0 bez cienia, gdy cień ma ruszać łapą (cień daje wtedy A.cien5). Pierścień gaśnie od obu końców do miejsca, w którym ściska go łapa (dokad: kąt w stopniach, 90 = góra).
+-- 5. EKRAN Z MGŁY. Mgła stoi w płaszczyźnie z = −44, tuż za ich bramką; światło i pudełko są za nią (z < −44). Trybuna zaczyna się przy z = −48, więc za kulisami S:schowaj("ich", true).
+--    A.mgla5(f, { … }), gdy coś się zmienia (resztę pamięta): krycie 1–0 (rozwiewa się strzępami), zrodlo = V3 światła za mgłą, moc, zasieg = szerokość plamy światła, przebija = 0–1 ile światła widać od strony boiska, otwor = { x, y, promień } dziura do zajrzenia, barwa, wys, z, miekko (miękkość cienia w studach, 0: sama), przyziemna (mgła na śniegu), zaslania.
+--    Cień: cs = A.cien5(smok), co klatkę po smok:graj: cs:ustaw(K.mgla, { zero = K.smok, skala }), gdzie K = A.USTAW5.kulisy. Skala 10,92 od boiska (jak w kadrze 0), 8,2 w odsłonie, 3,2 przy dwóch cieniach. Mały też może rzucać cień: A.cien5(maly).
+--    Z tyłu cień jest miękki, a mgła ciepła; od boiska cień jest ostry i czarny. W dzień mgła sama robi się biała, a cień na niej znika.
+--    Lampka: A.lampa(f, "kulisy", K.lampa, "FFDCA8", 1.3, 9), przy rozmowie zasięg 7. Barwa ma być blada: mocniejszy pomarańcz robi z czerwonych koszulek brąz.
+--    Kamery K.kadry: odslona i szeroko (od tyłu: mały, pudełko, olbrzym), dwoje (dwa profile i dwa cienie; miejsca w K.rozmowa), blisko, twarz (małego), twarz_smoka, slonce (błysk), przodem (mgła znika, od boiska), bramka (mały przed mgłą). Każda ma kam, fov i skala.
+--    Światło za siatką w nogi: czern i A.mgla5(f, { przebija = 1, zrodlo = V3(-1, 2, -50), moc = 0.75, zasieg = 4.5 }), cienie schowane.
+--    Powrót słońca: smok zdejmuje pokrywę → w kadrze slonce „lampa>biel5” → w kadrze przodem „biel5>swit5”, a krycie mgły i cienia 1 → 0 w ok. 30 klatek (cień może zniknąć szybciej, nigdy wolniej).
+-- 6. PĘTLA (koniec cien5). Po ostatniej lampie jest zupełnie czarno. Wtedy: L:schowaj(f), tablica i ich bramka na y = −300, kamera i ustawienie z A.KADR0, A.slonce(f, V3(-0.08, -0.15, 0.985)), CI = A.sbCien4().
+--    Od DZWIEKI5.cien5.zlote_oczy[1]: CI:ustaw z oczy 0 → 1 w 5 klatek i A.swiatlo(f, "czern>zacmienie:x") z x 0 → 1 w ok. 11 klatek; ostatnia klatka ma być taka jak pierwsza klatka sceny ciemno (te same pozy, rosnie i druzyna).
+--    DZWIEKI5[scena][nazwa] = { klatki sceny }: wszystkie chwile z sonar.json (lampy_gasna, kontury_kosmitow, leniwiec_otwiera_oczy, klekaja, W1_kop, zlote_oczy…).
+do
+	local function v3(p) return ("%.3f %.3f %.3f"):format(p.X, p.Y, p.Z) end
+	local function rgb(b)
+		if not b then return "" end
+		local c = if type(b) == "string" then HEX(b) else b
+		return ("%.3f %.3f %.3f"):format(c.R, c.G, c.B)
+	end
+	---------------------------------------------------------------- KRESKA RYSOWANA DŹWIĘKIEM
+	local USTAW = { scena = true, od = true, tylko = true, bez = true }
+	function A.sonar5(o)
+		o = o or {}
+		print(("E|sonar|0|%s|%d|%s|%s"):format(o.scena or "", o.od or 0, if o.tylko then table.concat(o.tylko, " ") else "", if o.bez then table.concat(o.bez, " ") else ""))
+		for kto, p in o do
+			if type(kto) == "number" then print(("E|tu|%d|%s"):format(kto, v3(p))) elseif not USTAW[kto] then print(("E|miejsce|0|%s|%s"):format(kto, v3(p))) end
+		end
+	end
+	function A.krag5(f, p, sila, o)
+		o = o or {}
+		print(("E|krag|%d|%s|%.3f %.2f %.3f %.2f|%s"):format(f, v3(p), sila or 1, o.gasnie or 6, o.v or 1.8, o.linia or 1, rgb(o.barwa)))
+	end
+	local kontury = {}
+	function A.kontur5(f, kto, x, barwa)
+		local s = ("%.3f|%s"):format(x, rgb(barwa))
+		if kontury[kto] ~= s then kontury[kto] = s print(("E|kontur|%d|%s|%s"):format(f, kto, s)) end
+	end
+	function A.blysk5(f, klatka, gasnie, zostaje) -- 0 przed dźwiękiem, 1 w jego klatce, potem stygnie do „zostaje”
+		if f < klatka then return 0 end
+		return mix(zostaje or 0, 1, math.exp(-0.93 * (f - klatka) / (gasnie or 8)))
+	end
+	---------------------------------------------------------------- LAMPY GASNĄCE JEDNA PO DRUGIEJ
+	local function ileNocy(z) -- ile czerni jest w zestawie: 0–1
+		local W = { czern = 1, noc5 = 0.85 }
+		local a, b, x = string.match(z, "^(%w+)>(%w+):([%d%.]+)$")
+		return mix(W[a or z] or 0, W[b or z] or 0, tonumber(x or 0))
+	end
+	local noc, maszty = ileNocy(SWIATLO5 or ""), {} -- na początek światło sceny z planu, potem z A.swiatlo; w czerni panele na masztach stadionu gasną same
+	local function zgasMaszty(q) local c = HEX("C9D6FA"):Lerp(HEX("FFFBEA"), clamp(q.moc, 0, 1)):Lerp(Color3.new(0, 0, 0), max(noc, clamp(-q.moc, 0, 1))) for _, m in q.cz do m.Color = c end end
+	local function ciemniej() local j = 1 - noc ^ 1.4 return Color3.new(j, j, j) end -- mgła, pierścień i cień z kadru 0 świecą własną barwą, więc w czerni trzeba je przygasić razem ze sceną; same oczy zostają
+	local swiatlo0, mecz0, cienA, cienB = A.swiatlo, A.mecz, A.sbCien4, A.cien5
+	function A.sbCien4()
+		local s = cienA()
+		local ustaw0 = s.ustaw
+		function s:ustaw(...)
+			ustaw0(self, ...)
+			local c = ciemniej()
+			for _, q in self.cz do
+				local m = q[1]
+				if m.Name == "BC_Pierscien" then m.Transparency = 1 - (1 - m.Transparency) * c.R -- pierścień zawsze świeci pełną barwą, więc przygasa przezroczystością
+				elseif string.sub(m.Name, 1, 13) ~= "BC_DiodaOczy_" then m.Color = c end
+			end
+		end
+		return s
+	end
+	function A.cien5(kto, o)
+		local s = cienB(kto, o)
+		local ustaw0 = s.ustaw
+		function s:ustaw(...) ustaw0(self, ...) for i in self.g.z.cz do self.g.z.m[i].Color = ciemniej() end end
+		return s
+	end
+	function A.swiatlo(f, z)
+		swiatlo0(f, z)
+		local n = ileNocy(z)
+		if n ~= noc then noc = n for _, q in maszty do zgasMaszty(q) end end
+	end
+	function A.mecz(o)
+		local kl, q = A.klocek, { cz = {}, moc = if o and o.snieg then 1 else 0 }
+		A.klocek = function(r, b, p) local m = kl(r, b, p) if p and p.nazwa == "BC_Dioda" and r.X == 2.5 and r.Z == 0.4 then table.insert(q.cz, m) end return m end
+		local S = mecz0(o)
+		A.klocek = kl
+		table.insert(maszty, q)
+		local ustaw0 = S.ustaw
+		function S:ustaw(f, p) ustaw0(self, f, p) if p and p.lampy then q.moc = p.lampy end zgasMaszty(q) end
+		return S
+	end
+	-- jeden reflektor: maszt, głowica z sześciu paneli, snop i plama światła na śniegu
+	local function reflektor(i, g, p, r, o, wisi)
+		local q, h = { g = g, p = p, r = r, nr = i }, (g - p).Magnitude
+		local cf = CFrame.lookAt(g, p)
+		q.gl, q.pa = {}, {}
+		if wisi then table.insert(q.gl, A.klocek(V3(0.16, 24, 0.16), "4A4480", { gdzie = tlo, nazwa = "BC_Slup5", cf = CF(g.X, g.Y + 13, g.Z) })) -- przewód w górę, poza kadr
+		elseif o.slup ~= false then
+			local x = g + (V3(g.X - p.X, 0, g.Z - p.Z).Magnitude > 0.5 and V3(g.X - p.X, 0, g.Z - p.Z).Unit or V3(0, 0, -1)) * 0.9
+			table.insert(q.gl, A.klocek(V3(0.55, g.Y + 1.2, 0.55), "5A5490", { gdzie = tlo, nazwa = "BC_Slup5", cf = CF(x.X, (g.Y + 1.2) / 2, x.Z) }))
+			table.insert(q.gl, A.klocek(V3(1.5, 0.7, 1.5), "7A74B4", { gdzie = tlo, nazwa = "BC_Slup5", cf = CF(x.X, 0.35, x.Z) }))
+		end
+		table.insert(q.gl, A.klocek(V3(4.1, 2.9, 0.8), "4A4480", { gdzie = tlo, nazwa = "BC_Slup5", cf = cf * CF(0, 0, 0.35) }))
+		for k = 0, 5 do q.pa[k + 1] = A.klocek(V3(1.12, 1.15, 0.3), "FFFFFF", { gdzie = fx, nazwa = "BC_Dioda", neon = true, cf = cf * CF(-1.27 + 1.27 * (k % 3), -0.66 + 1.32 * (k // 3), -0.12) }) end
+		q.sn = {}
+		for n, w in { { 1, 0.13 }, { 0.62, 0.12 } } do -- dwa stożki, jeden w drugim: środek jaśniejszy
+			local b, L_ = A.bryla(), h - 0.5
+			for j = 0, 15 do
+				local a, c = 2 * pi * j / 16, 2 * pi * (j + 1) / 16
+				local r1, r2 = 1.5 * w[1], r * w[1]
+				b:czw(V3(r2 * cos(c), -L_ / 2, r2 * sin(c)), V3(r2 * cos(a), -L_ / 2, r2 * sin(a)), V3(r1 * cos(a), L_ / 2, r1 * sin(a)), V3(r1 * cos(c), L_ / 2, r1 * sin(c)), o.barwa)
+			end
+			q.sn[n] = { m = b:gotowe("SnopZ", tlo, { neon = true, przezr = 1, cf = CFrame.fromMatrix((g + p) / 2, cf.RightVector, (g - p).Unit) })[1], k = w[2] }
+		end
+		q.isk = A.bryzg({ f0 = o.gasna[i] or 1e6, ile = 16, p = g - Y * 0.6, v = V3(0, 3, 0) + (p - g).Unit * 4, roz = 9, r = 0.9, g = 46, bok = { 0.10, 0.30 }, barwy = { "FFF6D8", "FFD05A", "FF8A2E" }, zycie = { 9, 22 }, neon = true, nazwa = "Iskra", ziarno = 900 + i })
+		return q
+	end
+	-- gotowe ustawienia: { głowica, środek plamy, "wisi" = bez słupa }, w kolejności gaśnięcia (strony i głębia jak w dźwięku)
+	A.LAMPY5 = {
+		zgaslo = { r = 5.2, { V3(13.5, 19, -33), V3(5.0, 0, -31) }, { V3(-13, 19, -27), V3(-5.0, 0, -25) }, { V3(12.5, 19, -21), V3(4.6, 0, -19) }, { V3(-12, 19, -15), V3(-4.2, 0, -13) }, { V3(11.5, 19, -8), V3(3.8, 0, -6) }, { V3(-11, 19, 0), V3(-3.2, 0, 2) }, { V3(9, 19, 8), V3(1.2, 0, 10) } }, -- od ich bramki do nas
+		cien5 = { r = 4.6, { V3(-9, 17, 13), V3(-2.6, 0, 12) }, { V3(9.5, 17, 7), V3(2.8, 0, 6) }, { V3(-10, 17, 1), V3(-3.0, 0, 0) }, { V3(10.5, 17, -5), V3(3.2, 0, -6) }, { V3(-11, 17, -11), V3(-3.4, 0, -12) }, { V3(11.5, 17, -17), V3(3.4, 0, -18) }, { V3(0, 17, -27), V3(0, 0, -26), "wisi" } }, -- od nas w głąb, pod ostatnią czarny kot (0, 0, −26); ta lampa wisi na przewodzie, bo słup stałby dokładnie za nim
+	}
+	function A.lampy5(o)
+		o = if type(o) == "string" then { uklad = o } else table.clone(o or {})
+		local U = A.LAMPY5[o.uklad or ""] or {}
+		local M = o.lampy or U
+		local dz = DZWIEKI5 and DZWIEKI5[o.uklad or ID] or {}
+		o.barwa, o.gasna = o.barwa or "FFE0A0", table.clone(o.gasna or dz.lampy_gasna or dz.lampy_na_koncu or {})
+		for i, k in o.gasna do o.gasna[i] = k - (o.od or 0) end
+		local s = { l = {}, gasna = o.gasna, n = #M }
+		for i, q in ipairs(M) do s.l[i] = reflektor(i, q[1], q[2], o.r or U.r or 5, o, q[3]) end
+		local zimna = HEX("FFFDF2")
+		function s:moc(i, f) -- ile świeci lampa i; tuż przed końcem miga, w chwili strzału błyska
+			local k = self.gasna[i]
+			if not k then return 1 end
+			local d = f - floor(k)
+			if d < -4 then return 1 elseif d < 0 then return ({ 0.62, 1.05, 0.5, 1.1 })[d + 5] elseif d == 0 then return 1.7 end
+			return 0
+		end
+		function s:ustaw(f, p)
+			p = p or {}
+			local zg, zg0 = 0, 0
+			for i in self.l do if f > (self.gasna[i] or 1e6) then zg0 += 1 end end
+			for i, q in self.l do
+				local k = self.gasna[i] or 1e6
+				local x, d = self:moc(i, f) * (p.moc or 1), f - floor(k)
+				local zar = if d > 0 then math.exp(-d / 3.2) else 0 -- żarnik stygnie: pomarańcz, wino, czerń
+				local c = if d == 0 then Color3.new(1, 1, 1) elseif d > 0 then HEX("14102A"):Lerp(HEX("FF6A1E"), zar) else HEX("3A3358"):Lerp(zimna, clamp(x, 0, 1))
+				if d > 0 then c = c:Lerp(Color3.new(0, 0, 0), noc * (1 - zar)) end -- w czerni martwa lampa też jest czarna
+				for j, m in q.pa do m.Color, m.Transparency = if d > 0 and (j * 7 + i) % 3 == 0 then c:Lerp(Color3.new(0, 0, 0), 0.6) else c, 0 end
+				for _, m in q.gl do m.Transparency = 0 end
+				for _, w in q.sn do w.m.Transparency = if x > 0.02 then 1 - clamp(w.k * x * (p.snop or 1) * (1 + 0.5 * zg0 / self.n), 0, 0.9) else 1 end -- im ciemniej dookoła, tym mocniej świecą te, które zostały
+				local wz = 7 / max(q.g.Y - q.p.Y, 7)
+				A.lampa(f, "reflektor" .. i, q.p + (q.g - q.p) * wz, o.barwa, if x > 0.02 then floor(150 * min(x, 1.4)) / 100 else 0, floor(10 * sqrt(49 + 2.6 * q.r * q.r)) / 10)
+				q.isk:ustaw(f)
+				if f >= floor(k) then zg += min(1, (d + 1) / 2) end
+			end
+			if p.z then -- zestaw świateł schodzi razem z lampami: ze sceny do nocy, a po ostatniej lampie zupełna czerń
+				local w = if zg >= self.n - 0.01 then (p.na or "czern") else ("%s>noc5:%.2f"):format(p.z, min(0.94, (zg / self.n) ^ 0.8))
+				if w ~= self.w then self.w = w A.swiatlo(f, w) end
+			end
+			return zg
+		end
+		function s:schowaj(f)
+			for i, q in self.l do
+				for _, m in q.pa do m.Transparency = 1 end
+				for _, m in q.gl do m.Transparency = 1 end
+				for _, w in q.sn do w.m.Transparency = 1 end
+				q.isk:ustaw(-1e6)
+				if f then A.lampa(f, "reflektor" .. i, q.p, o.barwa, 0, 10) end
+			end
+			self.w = nil
+		end
+		return s
+	end
+	---------------------------------------------------------------- PIERŚCIEŃ I ŁAWICE MGŁY z kadru 0, bez samego cienia (cień: A.cien5 ze smoka)
+	function A.niebo5()
+		local s = { pi = {}, ml = {} }
+		for i = 5, 26 do
+			local a, c = 2 * pi * i / 64, 2 * pi * (i + 1) / 64
+			local q = { kat = 360 * (i + 0.5) / 64 }
+			for w, barwa in { "FF8A2E", "FFF3DC" } do -- pomarańczowy jak w kadrze 0, a przed nim biały: widać go, gdy łapa ściska pierścień
+				local b = A.bryla()
+				b:czw(V3(10.3 * cos(a), 10.3 * sin(a), 0), V3(10.95 * cos(a), 10.95 * sin(a), 0), V3(10.95 * cos(c), 10.95 * sin(c), 0), V3(10.3 * cos(c), 10.3 * sin(c), 0), barwa)
+				q[w] = b:gotowe(if w == 1 then "BC_Pierscien" else "BC_DiodaPierscien", fx, { neon = true, przezr = w - 1 })[1]
+			end
+			q.r = q[1].Size
+			s.pi[#s.pi + 1] = q
+		end
+		for n, q in { { -43, 26, 4, "2A1866", 0.25, 0.03 }, { -41, 15, 3.5, "3C2486", 0.45, -0.04 }, { -36.5, 6.0, 2.2, "4A2F96", 0.45, 0.05 }, { -22, 1.8, 1.2, "5A3DAA", 0.60, -0.06 } } do
+			local b = A.bryla()
+			for i = -38, 38 do
+				local h = floor((q[2] + q[3] * (0.32 * sin(i * 0.33 + 2 * n) + 0.18 * sin(i * 0.81 + n))) / 0.5) * 0.5
+				b:czw(V3(1.5 * i, -1, 0), V3(1.5 * i + 1.5, -1, 0), V3(1.5 * i + 1.5, h, 0), V3(1.5 * i, h, 0), q[4])
+			end
+			s.ml[n] = { q = q, w = b:gotowe("BC_DiodaMgla", fx, { neon = true, przezr = q[5] }) }
+		end
+		function s:ustaw(f, d, o)
+			o = o or {}
+			local x, kr, ro = o.pierscien or 1, o.krycie or 1, 1 + 0.045 * (o.rosnie or 0)
+			local fala = 1 + 0.008 * sin(d * 0.9)
+			for _, q in self.pi do
+				local od = abs(q.kat - (o.dokad or 90)) / 90 -- gaśnie od obu końców do miejsca, w którym zaciska go łapa
+				local k = if x >= 1 then 1 else clamp((x * 1.15 - od) / 0.12, 0, 1)
+				local bi = if x >= 1 then 0 else clamp((1 - x) * 1.5, 0, 0.9) * k
+				for w, m in ipairs(q) do
+					m.Size, m.CFrame = V3(q.r.X * fala, q.r.Y * fala, q.r.Z), CF(0, 17.6 * ro - 0.5, -39.5 + 0.03 * (w - 1))
+					local c = ciemniej()
+					m.Transparency = if kr <= 0.01 or k <= 0.01 then 1 elseif w == 1 then 1 - k * kr * c.R else 1 - bi * kr
+					if w == 2 then m.Color = c end
+				end
+			end
+			for n, q in self.ml do for _, m in q.w do m.CFrame, m.Transparency, m.Color = CF(q.q[6] * d, 0, q.q[1]), if kr <= 0.01 then 1 else 1 - (1 - q.q[5]) * kr, ciemniej() end end
+		end
+		function s:schowaj() self:ustaw(0, 0, { krycie = 0, pierscien = 0 }) end
+		return s
+	end
+	---------------------------------------------------------------- EKRAN Z MGŁY
+	local M5 = { z = -44, wys = 32, krycie = 1, zrodlo = V3(0, 2, -50), moc = 1, barwa = "FFFFFF", przebija = 0, otwor = { 0, 0, 0 }, miekko = 0, zasieg = 9, przyziemna = 3.5, zaslania = 1 }
+	local mgla0 = ""
+	function A.mgla5(f, o)
+		for n, x in o or {} do M5[n] = x end
+		local q = M5.otwor or { 0, 0, 0 }
+		local s = ("%.3f %.2f %.3f %s %.3f %s %.3f %.2f %.2f %.3f %.3f %.2f %.2f %.3f"):format(M5.z, M5.wys, M5.krycie, v3(M5.zrodlo), M5.moc, rgb(M5.barwa), M5.przebija, q[1], q[2], q[3], M5.miekko, M5.zasieg, M5.przyziemna, M5.zaslania)
+		if s ~= mgla0 then mgla0 = s print(("E|mgla|%d|%s"):format(f, s)) end
+	end
+	---------------------------------------------------------------- SPRAWDZONE USTAWIENIA z prób światła: miejsca, kamery, skale cienia
+	local TYL, MG = KAT(0, pi, 0), CF(0, 0, -44) * KAT(0, pi, 0)
+	local function st(x, z, sk) return CF(x, 0, z) * KAT(0, rad(sk or 0), 0) * TYL end -- twarzą do kamery, sk: skręt w stopniach
+	local function kadr(a, b, fov, skala) return { kam = CFrame.lookAt(a, b), fov = fov, skala = skala } end
+	A.USTAW5 = {
+		sonar = { -- cała drużyna na śniegu widziana z góry; krąg od małego mija wszystkich w kolejności i chwilach z sonar.json
+			kam = CFrame.lookAt(V3(0, 13.5, 28), V3(0, 1.6, -3)), fov = 56, tablica = CF(0, 17.5, -47) * TYL,
+			miejsca = { pisklak = st(1.9, 11.5, 4), kotek = st(-3.2, 9.0, -14), golab = st(5.6, 6.2, 24), dziewiatka = st(5.0, -0.8, 14), mama = st(0.9, -2.6), tata = st(-7.4, -2.2, -22), pajeczyca = st(7.6, -7.6, 24), urzednik = st(2.6, -11.0, 10), goryl = st(-6.0, -13.8, -14) },
+			pilka = { pisklak = V3(-1.35, 0, -0.35), kotek = V3(1.3, 0, -1.8), goryl = V3(0.8, 0, -3.0), pajeczyca = V3(-0.6, 0, -2.6) }, -- gdzie leży piłka przy kopiącym: miejsca[id] * pilka[id]
+		},
+		nogi = { -- las nóg; mały idzie od z = −11 w głąb, kamera nisko za nim (razem z nim, 0,6 jego drogi)
+			kam = CFrame.lookAt(V3(0.4, 1.7, -3.0), V3(0.4, 3.6, -22)), fov = 62, maly = CF(-1.2, 0, -11),
+			miejsca = { tygrys = st(-2.6, -20, 20), jednorozec = st(4.2, -24, -14), meduza = st(-1.6, -29) * CF(0, 0.8, 0), ufoludek = st(2.0, -33) * CF(0, 1.8, 0), leniwiec = st(7.5, -30, -20), robopies = st(-7.0, -27, 20) },
+		},
+		kulisy = {
+			mgla = MG, pudelko = CF(0, 0, -51) * TYL, smok = CF(0, 0.9, -51) * TYL, maly = CF(-1.7, 0, -57.5) * KAT(0, pi - 0.1, 0), swiatlo = V3(0, 3.2, -52), lampa = V3(0, 2.4, -54),
+			rozmowa = { smok = CF(1.15, 0, -52) * KAT(0, pi / 2, 0), maly = CF(-1.15, 0, -52) * KAT(0, -pi / 2, 0), zero = CF(0, 0, -52) * TYL, cien_smoka = MG * CF(1.1, 0, 0), cien_malego = MG * CF(-1.0, 0, 0), pudelko = CF(3.6, 0, -50) * TYL * KAT(0, 0.3, 0), lampa = V3(0, 1.5, -54) },
+			kadry = {
+				odslona = kadr(V3(-0.6, 3.0, -66), V3(0, 7.6, -44), 62, 8.2), szeroko = kadr(V3(-0.6, 5.0, -78), V3(0, 10.5, -44), 52, 8.2), -- od tyłu: plecy małego, pudełko, olbrzym na mgle
+				dwoje = kadr(V3(0, 2.6, -63.5), V3(0, 4.2, -50), 50, 3.2), blisko = kadr(V3(0, 1.9, -58.5), V3(0, 1.75, -52), 42, 3.2), twarz = kadr(V3(1.5, 1.8, -55.5), V3(-0.95, 1.3, -52), 36, 3.2), twarz_smoka = kadr(V3(-1.5, 1.8, -55.5), V3(0.95, 1.3, -52), 36, 3.2), -- rozmowa: dwa profile i dwa cienie, z bliska, twarz małego, twarz smoka
+				slonce = kadr(V3(-0.6, 3.0, -63), V3(0, 5.0, -44), 58, 8.2), przodem = kadr(V3(0.6, 4.5, -12), V3(0, 6.2, -44), 54, 10.92), bramka = kadr(V3(1.2, 2.6, -26), V3(-0.2, 3.2, -44), 52, 10.92), -- błysk zza pleców; mgła znika, od boiska; mały przed bramką, za mgłą światło
+			},
+		},
+	}
+end

@@ -30,7 +30,16 @@ def naglowek(n):
         except (ValueError, OSError, KeyError, AttributeError) as e:
             print("glosy.json:", e)
     g = ", ".join("%s = { od = %d, do_ = %d%s }" % (i, v["od"] - s["od"], v["do"] - s["od"], ", x = { %s }" % ", ".join("%.2f" % q for q in v["x"]) if "x" in v else "") for i, v in gl.items())
-    return 'local ID, N, OD = "%s", %d, %d\nlocal UJECIA = { %s }\nlocal ZD = { %s }\nlocal GLOS = { %s }\n' % (n, s["n"], s["od"], ", ".join(map(str, s["ujecia"])), zd, g)
+    p, dz = os.path.join(OD.TU, "sonar.json"), ""
+    if os.path.exists(p):  # odcinek 5: chwile, w które trafiają dźwięki (gasnące lampy, kontury, złote oczy…): DZWIEKI5[scena][nazwa] = { klatki sceny }
+        with open(p, encoding="utf-8") as o:
+            q = json.load(o)["chwile"]
+        w = {}
+        for k, v in q.items():
+            for i, z in [(k, z) for z in v] if isinstance(v, list) else [("%s_%s" % (a, b), z) for a, c in v.items() for b, z in c.items()]:
+                w.setdefault(z.get("scena") or SC.gdzie(z["klatka"])[0], {}).setdefault(i, []).append(z["w_scenie"])
+        dz = 'local SWIATLO5 = "%s"\n' % (s["swiatlo"] or "") + "local DZWIEKI5 = { %s }\n" % ", ".join("%s = { %s }" % (a, ", ".join("%s = { %s }" % (b, ", ".join("%g" % x for x in c)) for b, c in v.items())) for a, v in w.items())
+    return 'local ID, N, OD = "%s", %d, %d\nlocal UJECIA = { %s }\nlocal ZD = { %s }\nlocal GLOS = { %s }\n%s' % (n, s["n"], s["od"], ", ".join(map(str, s["ujecia"])), zd, g, dz)
 
 
 def modele():
@@ -84,6 +93,8 @@ def parsuj(plik):
             d["slonce"][int(s[1])] = liczby(s[2], np.float64)
         elif z == "W" and len(s) == 4:
             d["lampy"].setdefault(s[1], {})[int(s[2])] = liczby(s[3], np.float64)
+        elif z == "E" and len(s) > 2:  # odcinek 5: dźwięki, kontury i mgła (obraz_ciemnosc.py)
+            d.setdefault("ciemnosc", []).append(s[1:])
         elif l.strip():
             reszta.append(l.rstrip()[:300])
     d["kamera"] = np.array([kam[i] for i in sorted(kam)]) if kam else None

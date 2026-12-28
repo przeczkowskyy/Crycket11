@@ -119,10 +119,44 @@ ZESTAWY = dict(
                    tlo_klucz=(.42, .36, .72), tlo_cien=(.20, .16, .46), zaspy=.4, dal=(.24, .18, .56, .6), mgla=(.26, .14, .48), mgla_d=300, mgla_max=.60, mgla_h=70, mgla_niebo=.4, mgla_dol=.6,
                    zenit=(.02, .02, .12), srodek=(.13, .06, .32), horyzont=(.62, .24, .52), el_srodek=.16, el_zenit=.60, tarcza=0, halo=.42, tarcza_b=(.64, .24, .66),
                    gwiazdy=1.0, chmury=1, chm_wys=.10, chm_skala=.72, chm_ziarno=.4, chm_jasne=(.66, .28, .50), chm_cien=(.12, .07, .28), cirrus=.2, gora=(.03, .02, .16, .16), dol=(.10, .04, .28, .16), poswiata=1.0, winieta=.30, kreska=(.05, .03, .16)),
+    # ODCINEK 5: które światło w której scenie. Kręgi z dźwięku, gasnące lampy, mgła i gotowe kamery: nagłówek odc5/aktorzy_swiatlo5.luau.txt; jak to wygląda: robocze/film_anime5/swiatlo/plansza_swiatla.jpg
+    #   ciemno, pojedynki  zacmienie (co do piksela takie jak na końcu odcinka 4); ujęcie, w którym zapalają się kontury kosmicznych: „zacmienie>noc5:0.80”
+    #   zgaslo             zacmienie → noc5 → czern, razem z lampami (robi to A.lampy5)
+    #   sonar, nogi        czern; ostatnie ujęcie nogi, już za kulisami: lampa
+    #   lampa              lampa
+    #   swiatlo            lampa, od SLONCE „lampa>biel5:x” w 4–5 klatek, następne ujęcie „biel5>swit5:x” w ok. 25 klatek
+    #   final5             pierwsze ujęcie „swit5>dzien5:x”, dalej dzien5
+    #   trzy               dzien5, pod koniec „dzien5>zmierzch5:x”
+    #   cien5              zmierzch5 → noc5 → czern (A.lampy5), a po złotych oczach „czern>zacmienie:x”: ostatnia klatka to klatka 0 filmu
+    # czern: widać tylko to, co świeci samo (oczy, cyfry tablicy, części „Dioda”, iskry), i kreskę z dźwięku. noc5: to samo miejsce prawie bez światła, ale lampy świecą. biel5: błysk na parę klatek.
+    # Czerni nie mieszaj wprost z jasnym zestawem, bo w połowie drogi wychodzi szarość; do światła idzie się przez lampę i biel.
+    czern=dict(slonce=(-6, 24), klucz=(0, 0, 0), ton=(0, 0, 0, 0), cien1=(0, 0, 0), cien2=(0, 0, 0), od_dolu=(0, 0, 0, 0), rim=(0, 0, 0), rim_sila=0, postac=(0, 0, 0), blask=0, kreska=(0, 0, 0),
+               tlo_klucz=(0, 0, 0), tlo_cien=(0, 0, 0), tlo_mnoz=(0, 0, 0), zaspy=0, dal=(0, 0, 0, 0), mgla=(0, 0, 0), mgla_max=1, mgla_dol=0, zenit=(0, 0, 0), srodek=(0, 0, 0), horyzont=(0, 0, 0), tarcza=0, tarcza_b=(0, 0, 0), halo=0,
+               cirrus=0, lampy_sila=0, gora=(0, 0, 0, 0), dol=(0, 0, 0, 0), poswiata=1.0, winieta=0),
+    noc5=dict(slonce=(-6, 24), klucz=(.16, .15, .34), ton=(.80, .76, 1.24, .40), prog=.14, cien1=(.13, .12, .28), cien2=(.80, .78, .96), od_dolu=(.10, .08, .26, .20), rim=(.26, .26, .60), rim_px=12, rim_sila=.8, rim_skad=(.35, .9), kreska=(.02, .01, .06),
+              tlo_klucz=(.09, .08, .20), tlo_cien=(.045, .04, .12), zaspy=.2, dal=(.10, .08, .24, .8), mgla=(.02, .015, .06), mgla_d=90, mgla_max=.80, mgla_h=0, mgla_niebo=0, mgla_dol=0, zenit=(.004, .004, .02), srodek=(.012, .010, .045), horyzont=(.03, .022, .085), el_srodek=.16, el_zenit=.6,
+              tarcza=0, halo=0, cirrus=0, lampy_sila=1, gora=(.01, .01, .05, .12), dol=(.02, .01, .07, .12), poswiata=1.0, winieta=.30),
+    lampa=dict(slonce=(-60, 28), klucz=(1.12, .95, .72), ton=(1.06, .92, .80, .10), prog=.0, cien1=(.82, .58, .72), cien2=(.86, .80, .94), nasyc=1.04, od_dolu=(1, .62, .30, .55), rim=(1, .80, .42), rim_px=13, rim_sila=1.0, rim_skad=(.6, .6),
+               tlo_klucz=(.34, .22, .34), tlo_cien=(.17, .12, .28), zaspy=.2, dal=(.4, .3, .6, .5), mgla=(.10, .05, .16), mgla_d=60, mgla_max=.90, mgla_h=0, mgla_niebo=0, mgla_dol=0, zenit=(.03, .02, .08), srodek=(.06, .03, .12), horyzont=(.12, .06, .18), tarcza=0, halo=0,
+               cirrus=0, poswiata=1.15, winieta=.50, kreska=(.12, .05, .10), gora=(.03, .01, .08, .35), dol=(.10, .03, .08, .18)),
+    biel5=dict(slonce=(-24, 25), klucz=(1.12, 1.10, 1.04), cien1=(1.30, 1.26, 1.22), cien2=(1, .98, .98), nasyc=.55, od_dolu=(1, 1, 1, .3), rim=(1, 1, 1), rim_px=20, rim_sila=1.0, rim_skad=(.5, .8), postac=(1.35, 1.32, 1.26), kreska=(.62, .46, .40), kreska_px=4.5, kreska_w=1.4,
+               tlo_klucz=(1.6, 1.58, 1.5), tlo_cien=(1.5, 1.48, 1.42), tlo_mnoz=(1.5, 1.5, 1.5), zaspy=0, mgla=(1, 1, .98), mgla_d=20, mgla_max=1, mgla_dol=.9, zenit=(1, 1, .98), srodek=(1, 1, .98), horyzont=(1, 1, 1), tarcza=0, tarcza_b=(1, 1, .96), halo=1, cirrus=0, poswiata=1.2, winieta=0),
+    swit5=dict(slonce=(-28, 20), klucz=(1.14, 1.05, .93), prog=.04, cien1=(1.10, .97, 1.04), nasyc=1.08, od_dolu=(1, .86, .80, .44), rim=(1, .94, .72), rim_px=17, rim_sila=1.0, rim_skad=(.8, .55),
+               tlo_klucz=(1.06, .985, .93), tlo_cien=(.72, .75, 1.0), zaspy=.6, dal=(.78, .74, 1, .5), mgla=(1, .90, .84), mgla_d=95, mgla_max=.80, mgla_h=70, mgla_niebo=.35, mgla_dol=.9,
+               zenit=(.34, .64, 1), srodek=(.78, .86, 1), horyzont=(1, .84, .76), el_srodek=.24, el_zenit=.78, tarcza=.036, tarcza_b=(1, .96, .84), halo=1.0,
+               chmury=1, chm_wys=.24, chm_skala=.66, chm_ziarno=.4, chm_jasne=(1, .95, .90), chm_cien=(.88, .74, .92), cirrus=.6, promienie=.9, poswiata=1.0, winieta=.05, kreska=(.14, .09, .24)),
+    dzien5=dict(slonce=(-30, 24), klucz=(1.17, 1.01, .79), prog=.05, cien1=(1.06, .87, .95), nasyc=1.26, od_dolu=(1, .76, .50, .44), rim=(1, .86, .40), rim_px=17, rim_sila=1.0, rim_skad=(.85, .5),
+                tlo_klucz=(1.13, 1.0, .85), tlo_cien=(.58, .60, 1.0), zaspy=.7, dal=(.58, .60, 1, .5), mgla=(1, .82, .54), mgla_d=500, mgla_max=.46, mgla_h=80, mgla_niebo=.5, mgla_dol=.5,
+                zenit=(.02, .26, .82), srodek=(.30, .64, .96), horyzont=(1, .80, .42), el_srodek=.24, el_zenit=.80, tarcza=.034, tarcza_b=(1, .92, .64), halo=.9,
+                chmury=1, chm_wys=.24, chm_skala=.66, chm_ziarno=.4, chm_jasne=(1, .92, .70), chm_cien=(.84, .64, .84), cirrus=.4, promienie=.6, poswiata=.85, winieta=.12, kreska=(.13, .05, .20)),
+    zmierzch5=dict(slonce=(-30, 14), klucz=(.94, .80, 1.00), ton=(1.0, .86, 1.10, .08), prog=.12, cien1=(.82, .68, .98), nasyc=1.10, od_dolu=(.62, .42, .90, .32), rim=(1, .64, .34), rim_px=15, rim_sila=1.0, rim_skad=(.8, .5),
+                   tlo_klucz=(.78, .60, .88), tlo_cien=(.36, .32, .72), zaspy=.7, dal=(.36, .30, .74, .6), mgla=(.62, .34, .60), mgla_d=420, mgla_max=.58, mgla_h=90, mgla_niebo=.55, mgla_dol=.6,
+                   zenit=(.08, .07, .36), srodek=(.62, .27, .56), horyzont=(1, .55, .33), el_srodek=.33, el_zenit=.86, tarcza=0, halo=.7, tarcza_b=(1, .60, .36),
+                   gwiazdy=.6, chmury=1, chm_wys=.22, chm_skala=.66, chm_ziarno=.4, chm_jasne=(1, .58, .44), chm_cien=(.40, .20, .50), cirrus=.6, gora=(.04, .03, .20, .10), dol=(.10, .05, .28, .12), poswiata=1.0, winieta=.22, kreska=(.07, .04, .18)),
 )
 
 
-if os.environ.get("ODC") in ("3", "4"):  # odcinki 3 i 4: miejsca mają środek w (0, 0, 0), a kamery patrzą we wszystkie strony
+if os.environ.get("ODC") in ("3", "4", "5"):  # odcinki 3–5: miejsca mają środek w (0, 0, 0), a kamery patrzą we wszystkie strony
     DOM.update(szew=-1.4, gladko=40, cien2=(.93, .89, .97))  # cien2: twarze pod słońce mają być czytelne
 
 # poprawki pojedynczych ujęć: (scena, pierwsza klatka ujęcia) → zmiany w zestawie

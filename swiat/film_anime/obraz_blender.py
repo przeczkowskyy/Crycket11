@@ -137,7 +137,7 @@ def ktory(nazwa, grupa, proba):  # → (klasa, aktor)
 TWARZ = ("Oko", "Mina", "Brew", "Zren", "Blik", "Powiek", "Buzia")  # bez cienia; do tego „Oczy”, „OczyL”, „OczyP”
 SKRZYDLA, NICI = ("Motyl", "Skrzydlo"), ("Nic", "Siec")  # odcinek 2: świecą własną barwą; białe nici, które nigdy nie są cieńsze niż ok. 2 px
 DIODY = ("Dioda", "BlaskZ", "SnopZ")  # odcinek 3: klocki wyświetlacza i lampki, świecą dokładnie podaną barwą, także przygaszoną; światła na „Z” nie robią się fioletowe, gdy są blade
-OLBRZYM = "-" if os.environ.get("ODC") in ("3", "4") else "olbrzym"  # motyl-olbrzym z odcinka 2 świeci jak skrzydła; olbrzymy z kolejki w odcinku 3 to zwykłe postacie
+OLBRZYM = "-" if os.environ.get("ODC") in ("3", "4", "5") else "olbrzym"  # motyl-olbrzym z odcinka 2 świeci jak skrzydła; olbrzymy z kolejki w odcinku 3 to zwykłe postacie
 CIEMNE = ("wyswietlacz", "czapa")  # odcinek 3: lampy prawie ich nie barwią
 BUDOWLE = ("budka", "brama", "wyswietlacz", "tabliczka", "waga", "dzwignia", "latarnie", "lada", "bramka")  # aktorzy z płaskimi ścianami: cień bez zaokrąglania
 SWIATLA = ("Snop", "Smuga", "Promien", "Odblask", "Blask")  # przezroczyste części, które są samym światłem: dodają jasność; trzy pierwsze gasną wzdłuż
@@ -214,7 +214,7 @@ class Scena:
         self.d, self.z, self.n, proba = d, z, d["n"], z.get("proba")
         nowe = {gr for naz, gr in d["czesci"].values() if naz == "Srodek"}  # kule z prawdziwych nitek mają już gotowe, nasycone barwy
         energia, bez_cienia = set(), set(); egz, wier, ME = {}, [], {}  # egzemplarz = (część, siatka, obrazek, dwustronna)
-        self.czesci, akt, self.czesci_od = [], {}, {}
+        self.czesci, akt, self.czesci_od, self.naz = [], {}, {}, {}
         tex = {}
         for nr, (naz, gr) in d["czesci"].items():
             if naz.startswith("BC_"):  # część nie rzuca cienia (mur, za którym wisi słońce)
@@ -272,7 +272,7 @@ class Scena:
             if (s, naz) not in OK:
                 OK[(s, naz)] = uklad_oka(naz, w, k)
             self.srod[i], self.pol[i] = (w.min(0) + w.max(0)) / 2, np.maximum((w.max(0) - w.min(0)) / 2, 1e-4); self.kratka[i] = OK[(s, naz)][1]
-            self.klasa[i], self.aktor[i] = kl, ak
+            self.klasa[i], self.aktor[i], self.naz[i] = kl, ak, naz
             self.miesz[i] = 0 if kl in (0, 3) or kl == 1 and gr.split("/")[1:2] and gr.split("/")[1] in BUDOWLE else .5
             if kl == 0 and naz.rstrip("0123456789") in ("Gora", "szczyt"):  # góra: jeden jasny i jeden ciemny stok
                 self.miesz[i] = .62; self.srod[i, 1] = w[:, 1].min(); self.pol[i, 1] = np.ptp(w[:, 1])
@@ -308,7 +308,9 @@ class Scena:
             od = 0
             for q in p:
                 self.zakres[int(q[4][0])] = (g, od, len(q[0])); od += len(q[0])
-        self.kam, self.ust_uj = {}, {}
+        self.kam, self.ust_uj, self.ciemnosc = {}, {}, None
+        if d.get("ciemnosc"):  # odcinek 5: kreska rysowana dźwiękiem i ekran z mgły
+            import obraz_ciemnosc; self.ciemnosc = obraz_ciemnosc.Ciemnosc(self, program)
         print("ZBUD %s: %.1f s, części %d, trójkątów %d, obrazków %d (%d px)" % (z["id"], time.time() - t0, self.ile, self.trojk, len(lista), bok), flush=True)
 
     def dane(self, f):  # → D (część × 9 × 4), środki i promienie w świecie, widoczność
@@ -524,7 +526,9 @@ def klatka(K, S, f):
         n = S.nici[i[q]] > 0
         if n.any():  # kreska nitki zależy od jej własnej grubości, nie od wielkości aktora
             j = i[q][n]; D[j, 8, 3] = np.where(S.nici[j] == 1, 2 * np.sort(D[j, 7, :3], 1)[:, 1] * px / z[q][n], 0)
-    K.ubo.update(Buffer("FLOAT", 320, U.ravel()))
+    K.ubo.update(Buffer("FLOAT", 320, U.ravel())); cm, tl, tc = S.ciemnosc, "tlo2", "tC"
+    if cm:
+        cm.przed(D, f)
     dane = GPUTexture((9, S.ile), format="RGBA32F", data=Buffer("FLOAT", D.size, D.ravel())); dane.filter_mode(False)
     st = gpu.state; st.blend_set("NONE"); st.depth_mask_set(True); st.face_culling_set("NONE")
     for k in range(3):
@@ -539,11 +543,16 @@ def klatka(K, S, f):
             st.depth_test_set("LESS_EQUAL"); K.rys("bufor", c, dict(dane=dane, obrazy=S.obrazy, tloC="tC" if g else "pC"), S.partie[g], tryb=2 if g else 0)
     st.depth_test_set("NONE"); st.depth_mask_set(False)
     cie = dict(cien0="c0", cien1="c1", cien2="c2")
-    K.rys("tlo", "tlo2", dict(gA="tA", gB="tB", gC="tC", gD="tD", **cie)); K.rys("mniej", "tlo1", dict(we="tlo2")); K.rys("kuw", "tlo0", dict(we="tlo1", gleb="tC"), promien_px=max(2, round(5 * K.w / 1080 * s["pedzel"])))
+    K.rys("tlo", "tlo2", dict(gA="tA", gB="tB", gC="tC", gD="tD", **cie))
+    if cm:
+        tl, tc = cm.ekran(K, f, P, R, t, s)
+    K.rys("mniej", "tlo1", dict(we=tl)); K.rys("kuw", "tlo0", dict(we="tlo1", gleb=tc), promien_px=max(2, round(5 * K.w / 1080 * s["pedzel"])))
     K.rys("oczy", "oczy", dict(gA="pA", gC="pC", gE="pE", dane=dane))
     K.rys("postac", "cel", dict(gA="pA2", gB="pB", gC="pC", gD="pD", gE="pE2", dane=dane, **cie))
     K.rys("brzeg", "brz", dict(gA="pA2", gB="pB", gC="pC", gE="pE2", dane=dane, swiat="swi")); K.rys("czysc", "brz2", dict(brzeg="brz")); K.rys("kreska", "kre", dict(brzeg="brz2", kolor="kol"))
-    K.rys("sklad", "zl", dict(tlo="tlo0", kolor="kol", kreska="kre", maska="mas", swiat="swi", tloC="tC"))
+    K.rys("sklad", "zl", dict(tlo="tlo0", kolor="kol", kreska="kre", maska="mas", swiat="swi", tloC=tc))
+    if cm:
+        cm.ekran2(K); cm.kreska(K, f, dane, tc)
     prz = [(np.dot(Sr[j] - P, -R[:, 2]), int(i[j])) for j in np.nonzero(D[i, 4, 3] < .995)[0]]
     if prz:
         st.blend_set("ALPHA_PREMULT")
@@ -551,7 +560,7 @@ def klatka(K, S, f):
             g, od, ile = S.zakres[j]; p = K.p["szklo"]
             with K.f["zl"].bind():
                 p.bind(); p.uniform_block("u", K.ubo); p.uniform_int("tryb", 1)
-                for n, x in dict(dane=dane, obrazy=S.obrazy, tloC=K.t["tC"], gC=K.t["pC"]).items():
+                for n, x in dict(dane=dane, obrazy=S.obrazy, tloC=K.t[tc], gC=K.t["pC"]).items():
                     p.uniform_sampler(n, x)
                 S.partie[g].draw_range(p, elem_start=od, elem_count=ile)
         st.blend_set("NONE")

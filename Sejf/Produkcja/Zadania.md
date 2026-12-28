@@ -53,7 +53,7 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Głosy: 54 kwestie, prawdziwy czas scen 135,5 s ✅ 2026-12-28
 - [x] Postacie: mały i wielki smok, kosmiczna drużyna, czarny kot, robot z pudeł, oczy w ciemności ✅ 2026-12-28
 - [x] Muzyka i efekty: cały odcinek do posłuchania, zanim powstanie obraz ✅ 2026-12-28
-- [ ] Światła i ciemność: same oczy, kontury rysowane dźwiękiem
+- [x] Światła i ciemność: same oczy, kontury rysowane dźwiękiem, cienie na mgle ✅ 2026-12-28
 - [ ] Napisy, panele pojedynków, tytuł
 - [ ] Sceny, film, okładka
 - [ ] Obejrzenie przez Pawła

@@ -111,6 +111,7 @@ Taki sam słownik jak w `film_promo/eksport.py` (`siatki`, `czesci`, `ruch`, `ob
 - `kamera`: tablica n × 13: położenie, obrót 3 × 3 wierszami (kolumny: prawo, góra, tył), pionowy kąt widzenia w stopniach.
 - `swiatlo[f]`: nazwa zestawu świateł, gdy inny niż w `scenariusz.py`; `slonce[f]`: kierunek, w którym lecą promienie (wektor).
 - `lampy[nazwa][f]`: x, y, z, r, g, b (0–1), moc (1 = zwykła lampa), zasięg w studach: kula włóczki, oczy goryla, latarnia. Moc 0 gasi.
+- `ciemnosc`: tylko odcinek 5 i tylko w scenach, które tego używają: dźwięki rysujące kontury, własne kręgi i ekran z mgły (wiersze „E|…” z `odc5/aktorzy_swiatlo5.luau.txt`, czyta je `obraz_ciemnosc.py`). Bez tego pola scena rysuje się tak jak w odcinkach 1–4.
 - Grupa części zaczyna się od korzenia `tlo`, `postacie`, `pilka` albo `fx`; druga część ścieżki to nazwa aktora (`postacie/pisklak`, `postacie/goryl` …): kreska oddziela aktorów od siebie.
 - Części przezroczyste (szyba kapsuły, duchy, smugi) mają krycie w barwie, neon = świeci.
 
