@@ -60,7 +60,7 @@ def glosnosc(x):
     return 20 * np.log10(obwiednia(y, 0.1).max() + 1e-9)
 
 
-def dzwiek(nazwa, od=None, do=None, tempo=1.0, wspak=False, cieplo=0.0, gora=0.0, dol=35, wejscie=0.002, wyjscie=0.06, slizg=None, zwarcie=1.0, sala=0.0, wytnij=None, stlum=0, **_):
+def dzwiek(nazwa, od=None, do=None, tempo=1.0, wspak=False, cieplo=0.0, gora=0.0, dol=35, wejscie=0.002, wyjscie=0.06, slizg=None, zwarcie=1.0, sala=0.0, wytnij=None, stlum=0, mocno=0, **_):
     """Jeden dźwięk po obróbce: próbki o wyrównanej głośności i miejsce ataku (s)."""
     x = wczytaj(nazwa)
     if wytnij:  # skraca przerwę między sylabami: 20 ms przenikania w miejscu cięcia
@@ -88,6 +88,8 @@ def dzwiek(nazwa, od=None, do=None, tempo=1.0, wspak=False, cieplo=0.0, gora=0.0
         x = x * (1 - 0.35 * cieplo) + cieplo * filtr(filtr(n, "highpass", 110), "lowpass", 1400)
     if gora:
         x = x + gora * filtr(x, "highpass", 900)
+    if mocno:  # nasycenie: szczyt uderzenia zaokrąglony, a jego środek głośniejszy, więc nie ginie na telefonie (2: lekko, 5: mocno)
+        x = np.tanh(mocno * x / abs(x).max())
     if sala:  # krótki pogłos dużej areny
         t = np.arange(int(0.9 * SR)) / SR
         echo = filtr(np.random.default_rng(7).standard_normal(len(t)) * np.exp(-t / 0.16) * (t > 0.018), "bandpass", (250, 5000))
@@ -129,8 +131,8 @@ def suma(D, lista, uderzenia, pod=None, pod_glosem=kiedy.POD_GLOSEM, przed=0.09,
             pamiec[klucz] = dzwiek(nazwa, **opcje)
         x, atak = pamiec[klucz]
         pan = opcje.get("pan", 0.0)  # −1 lewo … 1 prawo
-        # koniec=True: podany czas to koniec dźwięku (narastanie kończy się równo z uderzeniem)
-        start = t - len(x) / SR if opcje.get("koniec") else t - atak
+        # koniec=True: podany czas to koniec dźwięku (narastanie kończy się równo z uderzeniem); rowno=True: to pierwsza próbka (lewa i prawa strona tej samej muzyki, dźwięk z cichym wstępem)
+        start = t - len(x) / SR if opcje.get("koniec") else t if opcje.get("rowno") else t - atak
         i = (int(round(start * SR)) + np.arange(len(x))) % n  # ogon z końca pętli wchodzi w początek
         g = np.full(len(x), 10 ** (db / 20))
         for h in uderzenia:  # tuż przed wielkim uderzeniem wszystko, co grało, cichnie i robi mu miejsce

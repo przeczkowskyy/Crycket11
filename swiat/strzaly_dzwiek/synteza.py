@@ -1388,6 +1388,890 @@ def syn_druty():
     return x + 0.06 * pasmo(szum(dl, 530), 1500, 6000) * np.abs(np.sin(np.pi * t / 0.2)) ** 3
 
 
+# ------------------------------------------------------------------ dziesiąta runda (piąte nagranie): bohaterowie filmu, ciąg dalszy. Big One: wszystko wielkie, okrągłe i na końcu mokre od łez; Nine the Fox: aksamit, wibrafon i dziewięć ogonów
+def midi(n):
+    """numer nuty → Hz"""
+    return 440.0 * 2 ** ((n - 69) / 12)
+
+
+def zanik(dl, s):
+    """ostatnie s sekund schodzi do zera"""
+    return np.clip((dl - czas(dl)) / s, 0, 1)
+
+
+def wibrafon(f, dl, ziarno=0):
+    """sztabka wibrafonu: ton, dwie oktawy wyżej i ślad jeszcze wyżej; silniczek powoli kołysze głośnością"""
+    t = czas(dl)
+    x = np.sin(TAU * f * t) * np.exp(-t / 1.0) + 0.30 * np.sin(TAU * 4 * f * t) * np.exp(-t / 0.20)
+    if 10 * f < 18000:
+        x += 0.10 * np.sin(TAU * 10 * f * t) * np.exp(-t / 0.05)
+    x *= 1 - 0.20 * np.clip(t / 0.15, 0, 1) * (0.5 + 0.5 * np.sin(TAU * 5.6 * t - 1.6))
+    return (x + 0.22 * trzask(dl, 1100, 0.004, 600 + ziarno)) * np.clip(t / 0.0012, 0, 1) * zanik(dl, 0.35 * dl)
+
+
+def pianino(f, dl, jasno=0.9):
+    """miękkie pianino elektryczne: jasny początek, okrągły środek"""
+    t = czas(dl)
+    x = np.sin(TAU * f * t + jasno * np.exp(-t / 0.25) * np.sin(TAU * f * t)) * np.exp(-t / 0.8) + 0.10 * np.sin(TAU * 7 * f * t) * np.exp(-t / 0.06)
+    return x * np.clip(t / 0.004, 0, 1) * zanik(dl, 0.4 * dl)
+
+
+def babelki(dl, ile, ziarno, od=480, do=2300):
+    """woda: setki malutkich bąbelków, każdy krótko „plumka” w górę; ile: na sekundę"""
+    r, x = np.random.default_rng(ziarno), np.zeros(int((dl + 0.3) * SR))
+    for _ in range(int(ile * dl)):
+        f, d = od * (do / od) ** r.random(), r.uniform(0.008, 0.030)
+        t = czas(4 * d)
+        poloz(x, np.sin(TAU * f * (t + 0.35 * t ** 2 / d)) * np.exp(-t / d) * np.clip(t / 0.0012, 0, 1), r.uniform(0, dl), r.uniform(0.2, 1) * (od / f) ** 0.4)
+    return x[: int(dl * SR)]
+
+
+def kosteczki(dl, ile, ziarno, od=0.0, gasnie=0.22, f0=520, f1=1500):
+    """sypią się klocki: coraz rzadsze, krótkie stuknięcia plastiku; od: kiedy pierwsze"""
+    r, x = np.random.default_rng(ziarno), np.zeros(int((dl + 0.2) * SR))
+    for k in range(ile):
+        s, f = od + r.exponential(gasnie), f0 * (f1 / f0) ** r.random()
+        if s < dl - 0.05:
+            y = dzwonek(f, 0.07, ((1, 1, 0.011), (2.31, 0.55, 0.006), (4.2, 0.3, 0.003)), a=0.0005) + 0.7 * trzask(0.07, 2600, 0.0025, ziarno + 100 + k, 0.7)
+            poloz(x, y, s, r.uniform(0.35, 1) * np.exp(-(s - od) / (2.2 * gasnie)))
+    return x[: int(dl * SR)]
+
+
+# Big One: lot kapsuły, wstrząs, oczy w ciemności, rękawice, guma, „pyk”, pierś jak bęben, fontanny
+def syn_lot():
+    """kapsuła leci na bramkę jak strzał: ściska się, w 0,10 s wystrzela, w połowie drogi zwalnia i znów pędzi, prosto w łapy (1,02 s)"""
+    dl = 1.02
+    t = czas(dl)
+    p, pedzi = np.clip(t - 0.10, 0, 9), np.clip((t - 0.56) / 0.46, 0, 1)
+    g = (t > 0.10) * np.clip(p / 0.004, 0, 1) * (np.exp(-p / 0.15) + 0.17) + 1.1 * pedzi ** 2.3
+    f = 600 + 1700 * np.exp(-p / 0.16) + 1900 * pedzi ** 1.8
+    obrot = np.interp(t, (0, 0.10, 0.30, 0.82, 1.02), (0, 0, 4.4, 7.6, 12.57))  # obroty te same co w scenie, dwa furknięcia na obrót
+    x = przesuwny(szum(dl, 601), f, 1.5) * g * (0.62 + 0.38 * np.cos(2 * obrot))
+    u = np.clip(t / 0.10, 0, 1)
+    return x / abs(x).max() + 0.20 * ton(0.5 * f, t) * g + 0.45 * ton(170 * 2 ** (1.6 * u ** 2), t) * np.sin(np.pi * u) ** 0.7 * (t < 0.10)
+
+
+def syn_slupek():
+    """po wstrząsie brzęczy poprzeczka bramki, coraz słabiej"""
+    x = np.zeros(int(1.0 * SR))
+    for k, (s, g) in enumerate(((0.0, 1.0), (0.085, 0.55), (0.155, 0.32), (0.212, 0.18))):
+        t = czas(0.75)
+        poloz(x, sum(a * np.sin(TAU * f * t + k) * np.exp(-t / z) for f, a, z in ((238, 0.7, 0.24), (655, 1.0, 0.18), (1283, 0.7, 0.11), (2120, 0.4, 0.06), (3160, 0.2, 0.03))) * np.clip(t / 0.001, 0, 1) * zanik(0.75, 0.3) + 0.35 * trzask(0.75, 2400, 0.004, 605 + k, 0.7), s, g)
+    return x
+
+
+def syn_oczy():
+    """w ciemności zapalają się dwa wielkie oczy: „wmm-WMM” (D3, E3), nad każdym cichy błysk; potem ledwo słyszalne buczenie, bo zaraz mówi"""
+    dl = 0.60
+    x = np.zeros(int(dl * SR))
+    for s, m, g in ((0.0, 1.0, 0.85), (0.055, 1.122, 1.0)):
+        t = czas(dl - s)
+        f = 146.8 * m * (1 + 0.6 * np.exp(-t / 0.018))
+        y = np.tanh(2.2 * (ton(f, t) + 0.6 * ton(2 * f, t) + 0.4 * ton(3 * f, t)))
+        poloz(x, pasmo(y, 130, 2400) * np.clip(t / 0.010, 0, 1) * (0.08 + 0.92 * np.exp(-t / 0.045)) * (0.82 + 0.18 * np.sin(TAU * 31 * t)), s, g)
+        poloz(x, dzwonek(1174.7 * m, 0.40, ((1, 1, 0.07), (2.76, 0.45, 0.035), (5.4, 0.2, 0.015))), s, 0.42)
+    return x * zanik(dl, 0.16)
+
+
+def syn_lap():
+    """ŁAP: dwie wielkie rękawice zamykają się na kapsule, dużo skóry i powietrza"""
+    dl = 0.6
+    t = czas(dl)
+    x = np.tanh(4.5 * pasmo(szum(dl, 611), 170, 950) * np.exp(-t / 0.028)) + 0.9 * pasmo(szum(dl, 612), 950, 4500) * np.exp(-t / 0.013)
+    x += 0.9 * ton(105 + 150 * np.exp(-t / 0.018), t) * np.exp(-t / 0.09) + 0.75 * ton(215 + 220 * np.exp(-t / 0.012), t) * np.exp(-t / 0.055) + 0.4 * ton(430 + 260 * np.exp(-t / 0.010), t) * np.exp(-t / 0.03)
+    wiatr = przesuwny(szum(dl, 613), 450 + 1100 * np.exp(-t / 0.09), 1.2) * np.clip(t / 0.02, 0, 1) * np.exp(-t / 0.12)
+    return (x + 0.45 * wiatr / wiatr.std() * 0.3) * np.clip(t / 0.0007, 0, 1) * zanik(dl, 0.2)
+
+
+def syn_guma():
+    """kapsuła w dwóch palcach: guma piszczy coraz wyżej i coraz mocniej drży, aż do „pyk” w 0,56 s"""
+    dl = 0.56
+    t = czas(dl)
+    u, mocno = t / dl, np.clip((t - 0.26) / 0.28, 0, 1) ** 1.4
+    f = 440 * 2 ** (0.30 * u + 1.10 * u ** 2.4) * (1 + 0.040 * mocno * np.sin(TAU * 15.1 * t) + 0.012 * np.sin(TAU * 6.3 * t))
+    z = pila(f, t) + 0.6 * pila(1.007 * f, t, 0.4)
+    x = 0.9 * pasmo(z, 520, 1500) + 0.9 * pasmo(z, 1900, 3800) + 0.5 * ton(f, t)
+    lapie = np.clip(dol(szum(dl, 615), 38) * 14 + 0.62, 0.12, 1)  # guma łapie i puszcza
+    trzeszczy = pasmo(ziarna(0.7 * mocno, 616), 1500, 7000)
+    return x / abs(x).max() * lapie * (0.14 + 0.86 * u ** 1.7) * np.clip(t / 0.012, 0, 1) + 0.5 * trzeszczy / (abs(trzeszczy).max() + 1e-9) * mocno
+
+
+def syn_pyk():
+    """„PYK!”: pęka jak winogrono; górna połówka odlatuje i furczy coraz niżej, dolna w 0,42 s stuka o murawę i raz podskakuje"""
+    x = np.zeros(int(0.85 * SR))
+    t = czas(0.25)
+    f = 330 + 1350 * np.exp(-t / 0.009)
+    poloz(x, (ton(f, t) + 0.4 * ton(2 * f, t)) * np.exp(-t / 0.026) + 1.1 * trzask(0.25, 2600, 0.0035, 621, 0.7) + 0.8 * pasmo(szum(0.25, 622), 450, 1800) * np.exp(-t / 0.011), 0.0)
+    poloz(x, babelki(0.16, 160, 623, 700, 2600) * zanik(0.16, 0.08), 0.012, 0.35)
+    t = czas(0.50)
+    f = 1500 * 2 ** (-1.4 * t / 0.5)
+    fr = (ton(f, t) + 0.8 * przesuwny(szum(0.50, 624), f, 4.0)) * (0.5 + 0.5 * np.cos(TAU * 13 * t)) * np.sin(np.pi * np.clip(t / 0.5, 0, 1)) ** 0.6
+    poloz(x, fr, 0.03, 0.20)
+    for s, g in ((0.42, 0.20), (0.64, 0.09)):
+        poloz(x, dzwonek(520, 0.12, ((1, 1, 0.020), (2.3, 0.5, 0.010), (4.1, 0.3, 0.005))) + 0.6 * trzask(0.12, 1500, 0.006, 625), s, g)
+    return x
+
+
+def syn_piers():
+    """pięść w wielką pierś: bęben z komorą powietrza i klapnięcie rękawicy; słychać go też z telefonu"""
+    dl = 0.50
+    t = czas(dl)
+    x = sum(g * ton(f * (1 + 0.8 * np.exp(-t / 0.016)), t) * np.exp(-t / z) for f, g, z in ((78, 0.8, 0.15), (156, 1.0, 0.11), (262, 0.8, 0.075), (430, 0.5, 0.040)))
+    return (np.tanh(1.5 * x) + 1.2 * pasmo(szum(dl, 631), 350, 1700) * np.exp(-t / 0.015) + 0.35 * pasmo(szum(dl, 632), 1700, 5000) * np.exp(-t / 0.006)) * np.clip(t / 0.0009, 0, 1) * zanik(dl, 0.15)
+
+
+def syn_maskotka():
+    """przytulona za mocno: krótki pisk gumowej zabawki „pii-ju”"""
+    dl = 0.26
+    t = czas(dl)
+    f = np.interp(t, (0, 0.05, 0.13, dl), (900, 1500, 1420, 960)) * (1 + 0.02 * np.sin(TAU * 34 * t))
+    z = kwadrat(f, t, 0.35)
+    x = pasmo(z, 800, 5200) + 0.5 * ton(f, t) + 0.35 * przesuwny(szum(dl, 641), 2.2 * f, 2.0)
+    return x * np.sin(np.pi * np.clip(t / dl, 0, 1)) ** 0.6
+
+
+def syn_fontanny():
+    """dwie fontanny łez: „psszsz”, które tryska, pluszcze przez sekundę i kończy się kapaniem"""
+    dl = 2.0
+    t = czas(dl)
+    g = np.clip(t / 0.07, 0, 1) * np.clip((1.45 - t) / 0.55, 0, 1) ** 1.3
+    faluje = 0.65 + 0.35 * np.sin(TAU * 5.4 * t) * np.sin(TAU * 2.1 * t + 1)
+    struga = przesuwny(szum(dl, 651), 1500 + 900 * np.exp(-t / 0.10) + 350 * np.sin(TAU * 3.3 * t), 0.8)
+    x = struga / struga.std() * 0.16 * g * faluje
+    b = babelki(dl, 230, 652) * g
+    x += 0.75 * b / abs(b).max()
+    for s, f, a in ((1.30, 820, 0.30), (1.47, 1040, 0.26), (1.66, 760, 0.18), (1.82, 960, 0.10)):  # ostatnie krople
+        p = czas(0.12)
+        poloz(x, np.sin(TAU * f * (p + 2.2 * p ** 2)) * np.exp(-p / 0.022) * np.clip(p / 0.0015, 0, 1), s, a)
+    return x
+
+
+def syn_plusk():
+    """mały wpada do wody w połówce kapsuły: „plusk”, krople, a potem dwa razy „glup”, gdy łódka się kołysze"""
+    dl = 1.05
+    x, t = np.zeros(int(dl * SR)), czas(0.5)
+    n = pasmo(szum(0.5, 661), 450, 5500) * np.clip(t / 0.004, 0, 1) * np.exp(-t / 0.055)
+    f = 210 * 2 ** (1.1 * np.clip(t / 0.10, 0, 1))
+    poloz(x, n / abs(n).max() + 0.8 * (ton(f, t) + 0.3 * ton(2 * f, t)) * np.sin(np.pi * np.clip(t / 0.13, 0, 1)), 0.0)
+    b = babelki(0.55, 120, 662, 600, 2600) * np.exp(-czas(0.55) / 0.20) * zanik(0.55, 0.15)
+    poloz(x, b / abs(b).max(), 0.03, 0.55)
+    for s, g in ((0.46, 0.42), (0.78, 0.30)):
+        p = czas(0.16)
+        f = 260 * 2 ** (1.15 * np.clip(p / 0.10, 0, 1) ** 0.8)
+        poloz(x, (ton(f, p) + 0.35 * ton(2 * f, p)) * np.clip(p / 0.012, 0, 1) * np.exp(-np.clip(p - 0.05, 0, 1) / 0.028), s, g)
+    return x
+
+
+# Big One w zagrodzie
+def syn_wiruje():
+    """piłka kręci się na palcu: szybkie „frrrr” (0,95 s), które na końcu zwalnia"""
+    dl = 0.95
+    t = czas(dl)
+    v = 1 - 0.35 * np.clip((t - 0.65) / 0.30, 0, 1)
+    kr = np.cumsum(21.6 * v) / SR
+    x = przesuwny(szum(dl, 671), 1050 * v + 260 * np.sin(TAU * kr), 1.6) * (0.35 + 0.65 * np.abs(np.sin(np.pi * kr)) ** 1.5) + 0.10 * ton(660 * v, t)
+    return x * np.sin(np.pi * np.clip(t / dl, 0, 1)) ** 0.55
+
+
+def syn_pilka_peka():
+    """za mocno: „BACH” i powietrze ucieka z piłki, „prrrr” coraz niżej"""
+    x, t = np.zeros(int(0.75 * SR)), czas(0.3)
+    poloz(x, np.tanh(3 * pasmo(szum(0.3, 676), 250, 3800) * np.exp(-t / 0.014)) + 0.8 * ton(170 + 420 * np.exp(-t / 0.012), t) * np.exp(-t / 0.045), 0.0)
+    t = czas(0.52)
+    u = t / 0.52
+    warga = np.clip(np.sin(TAU * np.cumsum(62 * 2 ** (-0.9 * u)) / SR) + 0.25, 0, 1) ** 1.5
+    y = (pasmo(szum(0.52, 677), 350, 2600) + 0.8 * pasmo(pila(155 * 2 ** (-0.8 * u), t), 250, 1300)) * warga * (1 - u) ** 0.8 * np.clip(t / 0.02, 0, 1)
+    poloz(x, y / abs(y).max(), 0.10, 0.42)
+    return x
+
+
+# Nine the Fox
+OGONY = (61, 63, 65, 68, 70, 73, 75, 77, 80)  # dziewięć ogonów to te same nuty, które w odcinku 4 zamykały jego bramę
+WACHLARZ = (56, 61, 65, 68, 72, 75, 77, 80, 84)  # a tak rozkładały się w odcinku 3
+
+
+def syn_szust():
+    """lis wyskakuje z obrotem: dwa eleganckie machnięcia ogona (0,20–0,50) i ciche lądowanie na palcach"""
+    dl = 0.72
+    t = czas(dl)
+    x = 0
+    for k, (s, f0, g) in enumerate(((0.265, 620, 0.75), (0.395, 900, 1.0))):
+        y = przesuwny(szum(dl, 700 + k), f0 * 2 ** (1.5 * np.clip((t - s + 0.08) / 0.16, 0, 1)), 2.4)
+        x = x + g * y / y.std() * 0.25 * np.exp(-((t - s) / 0.042) ** 2)
+    p = czas(0.18)
+    poloz(x, dol(szum(0.18, 703), 900) * np.clip(p / 0.003, 0, 1) * np.exp(-p / 0.016) * 3.0 + 0.55 * ton(260 + 180 * np.exp(-p / 0.01), p) * np.exp(-p / 0.022), 0.500, 0.55)
+    return x
+
+
+def syn_aksamit():
+    """jego muzyka: Des-dur z noną na pianinie elektrycznym, kontrabas, szczotka i dwie nuty wibrafonu (F, As); wszystko trochę za ładne"""
+    dl = 1.5
+    x = np.zeros(int(dl * SR))
+    for i, n in enumerate((56, 60, 63, 65)):
+        poloz(x, pianino(midi(n), dl - 0.02), 0.004 * i, 0.34)
+    t = czas(0.9)
+    poloz(x, (ton(midi(37), t) + 0.55 * ton(midi(49), t) + 0.35 * ton(midi(56), t)) * np.clip(t / 0.006, 0, 1) * np.exp(-t / 0.30) * zanik(0.9, 0.3), 0.0, 0.55)  # szarpnięty bas; na telefonie słychać go po oktawie
+    poloz(x, pasmo(szum(0.35, 706), 2600, 9000) * np.clip(czas(0.35) / 0.03, 0, 1) * np.exp(-czas(0.35) / 0.07), 0.0, 0.16)
+    poloz(x, wibrafon(midi(77), 1.3), 0.0, 0.40)
+    poloz(x, wibrafon(midi(80), 1.2, 1), 0.10, 0.44)
+    return x * zanik(dl, 0.6)
+
+
+def syn_wachlarz():
+    """jedno strzepnięcie i ogonów jest dziewięć: „frrrp” w 0,17 s, każdy ogon ciut wyżej, a nad nimi dziewięć nut (As3 … C6)"""
+    x = np.zeros(int(1.0 * SR))
+    for i, n in enumerate(WACHLARZ):
+        p = czas(0.07)
+        puch = pasmo(szum(0.07, 710 + i), 420 * 1.13 ** i, 2600 * 1.07 ** i) * np.clip(p / 0.0025, 0, 1) * np.exp(-p / 0.011)
+        poloz(x, puch / abs(puch).max(), 0.004 + 0.0185 * i, 0.55 + 0.05 * i)
+        poloz(x, wibrafon(midi(n), 0.75, i), 0.006 + 0.0185 * i, 0.20 + 0.022 * i)
+    return x
+
+
+def _puf(k):
+    """kłębek dymu: miękkie „puf”, k: który (wyżej)"""
+    p = czas(0.12)
+    f = 300 * 1.09 ** k * (1 + 0.9 * np.exp(-p / 0.012))
+    n = przesuwny(szum(0.12, 720 + k), 700 * 1.08 ** k + 900 * np.exp(-p / 0.02), 1.0)
+    return (n / abs(n).max() * np.exp(-p / 0.022) + 0.6 * ton(f, p) * np.exp(-p / 0.020)) * np.clip(p / 0.003, 0, 1)
+
+
+def syn_osiem():
+    """zza lisa wybiega ośmiu takich samych: osiem „puf” co 0,018 s i miękkie łapy; każdy robi dwa podskoki i staje w kole"""
+    x, r = np.zeros(int(0.62 * SR)), np.random.default_rng(729)
+    for i in range(8):
+        poloz(x, _puf(i), 0.002 + 0.018 * i, 0.55 + 0.05 * i)
+        for s, g in ((0.105, 0.40), (0.275, 0.62)):
+            p = czas(0.07)
+            f = 420 * 1.06 ** i
+            poloz(x, dzwonek(f, 0.07, ((1, 1, 0.010), (2.2, 0.4, 0.005)), a=0.001) + 0.8 * pasmo(szum(0.07, 740 + i), 600, 3200) * np.exp(-p / 0.006), s + 0.018 * i + r.uniform(-0.003, 0.003), g * r.uniform(0.75, 1))
+    return x
+
+
+PODANIA = ((0.0, 61), (0.12, 68), (0.233, 63), (0.34, 70), (0.439, 65), (0.532, 73), (0.618, 68), (0.697, 75), (0.769, 77))  # chwile tych samych podań co w akcie `dziewiatka` (Otwieranie.luau), licząc od pierwszego, i nuty
+
+
+def _podanie(f, dl, ziarno=731):
+    """podanie bez patrzenia: „tok” lekkiej kapsuły i jedna krótka nuta wibrafonu"""
+    t = czas(dl)
+    x = 0.75 * wibrafon(f, dl, ziarno) + 0.45 * klawisz(f, dl, 1.0)
+    return x + 0.9 * ton(230 + 330 * np.exp(-t / 0.009), t) * np.exp(-t / 0.020) + 0.8 * trzask(dl, 1700, 0.0045, ziarno, 0.7) + 0.5 * pasmo(szum(dl, ziarno + 1), 300, 1300) * np.exp(-t / 0.010)
+
+
+def syn_tok():
+    """jedno podanie, na nucie Ges4: w zagrodzie klient gra je coraz wyżej"""
+    return _podanie(midi(66), 0.30)
+
+
+def syn_podania():
+    """dziewięć podań coraz szybciej, w jednym nagraniu: klatki gry nie porwą rytmu"""
+    x = np.zeros(int(1.25 * SR))
+    for k, (s, n) in enumerate(PODANIA):
+        poloz(x, _podanie(midi(n), 0.42, 731 + 2 * k), s, 0.62 + 0.047 * k)
+    return x
+
+
+def syn_gwiazda():
+    """dziewięć podań rysuje gwiazdę: szklany akord Des-dur z sekstą rozbłyska od dołu i mieni się"""
+    dl = 1.3
+    t, x = czas(dl), 0
+    for i, n in enumerate((61, 68, 73, 77, 80, 82, 85, 89, 92)):
+        p = np.clip(t - 0.011 * i, 0, 9)
+        x = x + (0.85 - 0.05 * i) * (np.sin(TAU * midi(n) * p) + 0.35 * np.sin(TAU * 2.756 * midi(n) * p) * np.exp(-p / 0.07)) * np.exp(-p / 0.42) * (0.72 + 0.28 * np.sin(TAU * (6.5 + 0.7 * i) * t + 1.3 * i)) * np.clip(p / 0.0015, 0, 1)
+    b = przesuwny(szum(dl, 741), 1500 * 2 ** (2.0 * np.clip(t / 0.12, 0, 1)), 1.4) * np.clip(t / 0.02, 0, 1) * np.exp(-t / 0.09)
+    return (x / abs(x).max() + 0.45 * b / abs(b).max()) * zanik(dl, 0.6)
+
+
+def syn_wzlot():
+    """kapsuła w górę i z powrotem: kopnięcie, gwizd pnie się do 0,49 s, zawisa i spada coraz szybciej; urwany w 0,98 s, bo tam jest głowa"""
+    dl = 0.98
+    t = czas(dl)
+    u = t / dl
+    h = 4 * u * (1 - u)
+    f = 540 * 2 ** (1.5 * h) * (1 + 0.014 * np.sin(TAU * 9 * t) * h ** 3)
+    g = np.where(u < 0.5, 0.80 - 1.10 * u, 0.25 + 0.95 * np.clip(2 * u - 1, 0, 1) ** 1.7) * np.clip(t / 0.02, 0, 1)
+    x = (ton(f, t) + 0.22 * ton(2 * f, t) + 0.10 * ton(3 * f, t) + 0.8 * przesuwny(szum(dl, 751), f, 5.0)) * g * 0.6
+    p = czas(0.2)
+    poloz(x, dol(szum(0.2, 752), 1600) / 0.25 * np.exp(-p / 0.018) * np.clip(p / 0.002, 0, 1) * 0.5 + ton(200 + 320 * np.exp(-p / 0.012), p) * np.exp(-p / 0.035), 0.0, 0.9)
+    return x
+
+
+def syn_licznik():
+    """licznik ogonów, dziewięć liczb co 0,083 s: wibrafon i szarpnięta struna, suche „tk”, puszyste „fwp” ogona; coraz wyżej i coraz głośniej"""
+    x, dl = np.zeros(int(1.10 * SR)), 0.36
+    t = czas(dl)
+    for k, n in enumerate(OGONY):
+        s = struna(midi(n), dl, 0.6, 760 + k)
+        fwp = pasmo(szum(dl, 770 + k), 700, 3800) * np.exp(-((t - 0.022) / 0.012) ** 2)
+        y = 0.85 * wibrafon(midi(n), dl, k) + 0.55 * s / abs(s).max() * np.exp(-t / 0.12) + 0.35 * klawisz(midi(n + 12), dl, 0.7) + 0.45 * trzask(dl, 3400, 0.003, 762 + k, 0.6) + 0.35 * fwp / abs(fwp).max()
+        poloz(x, y, 0.083 * k, 0.60 + 0.05 * k)
+    return x
+
+
+def syn_korona():
+    """mała korona spada na głowę: „dzyń” (As6), podskakuje i siada krzywo"""
+    x = np.zeros(int(0.8 * SR))
+    for s, m, g in ((0.0, 1.0, 1.0), (0.10, 1.06, 0.45), (0.165, 1.03, 0.22)):
+        poloz(x, dzwonek(1661.2 * m, 0.6, ((1, 1, 0.13), (1.51, 0.7, 0.10), (2.66, 0.5, 0.06), (4.1, 0.3, 0.03)), a=0.0006) + 0.25 * trzask(0.6, 5000, 0.003, 771), s, g)
+    return x
+
+
+def syn_stroj():
+    """stary strój pęka na kostki: trzask szwów i czterdzieści klocków sypie się na murawę"""
+    t = czas(0.9)
+    return kosteczki(0.9, 42, 775, 0.015, 0.17) + 0.9 * np.tanh(3 * pasmo(szum(0.9, 776), 500, 5200) * np.exp(-t / 0.022))
+
+
+def syn_merda():
+    """ogony merdają same: miękkie „fup-fup-fup”, coraz szybciej, a on udaje, że nic nie wie (1,3 s)"""
+    dl, s, k = 1.3, 0.05, 0
+    x = np.zeros(int((dl + 0.2) * SR))
+    while s < dl - 0.12:
+        p = czas(0.13)
+        n = przesuwny(szum(0.13, 780 + k), (760, 980)[k % 2] * (1 + 0.5 * np.sin(np.pi * p / 0.13)), 1.1) * np.sin(np.pi * p / 0.13) ** 1.6
+        poloz(x, n / abs(n).max(), s, 0.75 + 0.25 * (k % 2))
+        s, k = s + max(0.095, 0.150 - 0.007 * k), k + 1
+    return x[: int(dl * SR)]
+
+
+# Nine w zagrodzie
+def syn_puf9():
+    """jeden lis robi się dwoma: miękkie, okrągłe „puf” i dwie nuty wibrafonu tuż obok siebie"""
+    dl = 0.60
+    t = czas(dl)
+    n = przesuwny(szum(dl, 785), 380 + 1300 * np.exp(-t / 0.05), 0.9) * np.clip(t / 0.006, 0, 1) * np.exp(-t / 0.075)
+    x = 1.2 * n / abs(n).max() + 0.7 * ton(180 + 260 * np.exp(-t / 0.03), t) * np.exp(-t / 0.06)
+    poloz(x, wibrafon(midi(73), 0.5), 0.03, 0.40)
+    poloz(x, wibrafon(midi(77), 0.45, 1), 0.10, 0.40)
+    return x
+
+
+def syn_miedzy():
+    """piłka między nogami: podanie, szybkie „fiuu” pod spodem i tamten trzy razy podskakuje z radości"""
+    x, t = np.zeros(int(1.15 * SR)), czas(0.30)
+    u = t / 0.30
+    f = 1500 * 2 ** (-1.3 * np.sin(np.pi * u) ** 1.2)
+    poloz(x, _podanie(midi(70), 0.30), 0.0, 0.55)
+    poloz(x, (ton(f, t) + 0.7 * przesuwny(szum(0.30, 791), f, 4.0)) * np.sin(np.pi * np.clip(u, 0, 1)) ** 0.7, 0.03, 0.42)
+    for i, (s, n) in enumerate(((0.26, 73), (0.56, 77), (0.86, 80))):
+        p = czas(0.20)
+        f = midi(n) * 2 ** (0.45 * np.sin(np.pi * np.clip(p / 0.16, 0, 1)))
+        poloz(x, (ton(f, p) + 0.3 * ton(2 * f, p)) * np.clip(p / 0.006, 0, 1) * np.exp(-p / 0.055), s, 0.50 - 0.06 * i)
+    return x
+
+
+def syn_klik():
+    """dwóch lisów wskakuje w jednego: krótkie zassanie, czyste „klik” i korona, która w 0,33 s siada krzywo"""
+    x, t = np.zeros(int(0.95 * SR)), czas(0.2)
+    poloz(x, 1.2 * trzask(0.2, 2100, 0.0045, 795, 0.6) + dzwonek(740, 0.2, ((1, 1, 0.022), (2.4, 0.6, 0.012), (4.6, 0.3, 0.006)), a=0.0006) + 0.7 * ton(520 * 2 ** (-1.2 * np.clip(t / 0.05, 0, 1)), t) * np.exp(-t / 0.028), 0.0)
+    poloz(x, syn_korona(), 0.33, 0.34)
+    return x
+
+
+def syn_ogony():
+    """ogony biją brawo: puszyste „paf-paf-paf”, każdy ogon trochę inaczej"""
+    x, r = np.zeros(int(1.25 * SR)), np.random.default_rng(799)
+    for k in range(9):
+        for j in range(3):  # trzy pary ogonów prawie naraz
+            p, f = czas(0.09), r.uniform(420, 900)
+            n = pasmo(szum(0.09, 800 + 3 * k + j), 0.6 * f, 3.4 * f) * np.clip(p / 0.003, 0, 1) * np.exp(-p / 0.012)
+            poloz(x, n / abs(n).max() + 0.4 * ton(0.55 * f * (1 + np.exp(-p / 0.008)), p) * np.exp(-p / 0.014), 0.02 + 0.122 * k + r.uniform(0, 0.022), r.uniform(0.5, 1) * (0.7 + 0.3 * np.sin(np.pi * k / 8)))
+    return x
+
+
+# ------------------------------------------------------------------ jedenasta runda (piąte nagranie): ROYAL ORB, sala tronowa w chmurach. Wszystko w C; uderzenia serca idą całymi tonami w górę (C D E Fis Gis B), więc na pytanie odpowiada dopiero fanfara
+O_NISKO = ((430, 70, 1.0), (820, 90, 0.75), (2400, 200, 0.22), (3200, 260, 0.12))  # niskie „ooo”
+A_JASNO = ((880, 110, 1.0), (1300, 130, 0.8), (2900, 220, 0.45), (3700, 280, 0.25))  # jasne „aaa”
+
+
+def rowny(x):
+    return x / (abs(x).max() + 1e-9)
+
+
+def syn_chmury():
+    """sala zjeżdża przez chmury: wiatr coraz bliżej i niski chór na pustej kwincie C–G; urywa się, gdy kamień siada (1,05 s)"""
+    dl = 1.05
+    t = czas(dl)
+    u = t / dl
+    wiatr = rowny(przesuwny(szum(dl, 820), 300 * 2 ** (2.1 * u ** 1.2 + 0.30 * np.sin(TAU * 1.6 * t)), 1.2)) + 0.45 * rowny(przesuwny(szum(dl, 821), 1700 * 2 ** (1.3 * u), 2.2))
+    glos = rowny(chor([(65.4, 0.5), (98.0, 0.7), (130.8, 1), (196.0, 1), (261.6, 0.8), (392.0, 0.45)], dl, 822, wejscie=0.45, formanty=O_NISKO, gasnie=0.03))
+    return (0.75 * wiatr * (0.06 + 0.94 * u ** 1.7) + 0.80 * glos * (0.25 + 0.75 * u)) * np.clip(t / 0.05, 0, 1) * np.clip((dl - t) / 0.035, 0, 1)
+
+
+def syn_kamien():
+    """ogromna płyta miękko siada na chmurach: okrągłe „bum”, krótkie szurnięcie kamienia i kilka okruchów; bez huku"""
+    dl = 1.15
+    t = czas(dl)
+    f = 60 + 40 * np.exp(-t / 0.045)
+    x = np.tanh(2.4 * ton(f, t) * np.exp(-t / 0.21)) + 0.80 * np.tanh(2.2 * ton(2.01 * f, t) * np.exp(-t / 0.16)) + 0.60 * ton(3.03 * f, t) * np.exp(-t / 0.11) + 0.50 * ton(4.98 * f, t) * np.exp(-t / 0.075) + 0.38 * ton(7.1 * f, t) * np.exp(-t / 0.05)
+    szur = pasmo(szum(dl, 824), 260, 1300) * (0.9 * np.exp(-t / 0.055) + 0.45 * np.exp(-((t - 0.16) / 0.07) ** 2))
+    x += 0.95 * ton(352 * (1 + 0.2 * np.exp(-t / 0.01)), t) * np.exp(-t / 0.055) + 0.60 * ton(541, t) * np.exp(-t / 0.035)  # środek uderzenia, słyszalny z telefonu
+    x = (x + 2.6 * szur) * np.clip(t / 0.007, 0, 1)
+    r = np.random.default_rng(825)
+    for k in range(9):
+        s = 0.14 + r.exponential(0.16)
+        if s < 0.9:
+            poloz(x, trzask(0.12, r.uniform(700, 1900), r.uniform(0.006, 0.014), 826 + k, 0.45), s, r.uniform(0.10, 0.26) * np.exp(-s / 0.5))
+    return x * zanik(dl, 0.3)
+
+
+def syn_fuch():
+    """zapala się para pochodni: „fuch!”, płomień łapie powietrze, chwilę trzaska i cichnie"""
+    dl = 0.60
+    t = czas(dl)
+    x = rowny(przesuwny(szum(dl, 836), 230 + 1650 * np.exp(-((t - 0.05) / 0.05) ** 2) + 260 * np.exp(-t / 0.25), 0.9)) * np.clip(t / 0.016, 0, 1) ** 1.5 * (np.exp(-np.clip(t - 0.045, 0, 9) / 0.075) + 0.10 * np.exp(-t / 0.30))
+    x += 0.34 * ton(110 + 120 * np.exp(-t / 0.05), t) * np.clip(t / 0.012, 0, 1) * np.exp(-t / 0.085)
+    isk = pasmo(ziarna(np.clip((t - 0.05) / 0.05, 0, 1) * np.exp(-t / 0.22), 837), 1500, 7000)
+    return (x + 0.35 * rowny(isk)) * zanik(dl, 0.2)
+
+
+def syn_slup():
+    """słup światła zjeżdża z nieba: szmer i iskry coraz niżej, ostatnia gaśnie tuż nad postumentem (0,65 s)"""
+    dl = 1.05
+    x, t, r = np.zeros(int(dl * SR)), czas(dl), np.random.default_rng(840)
+    u = np.clip(t / 0.65, 0, 1)
+    skala = (0, 2, 4, 6, 8, 10)  # te same całe tony co serce
+    for k in range(40):
+        v = k / 39
+        st = int(round(30 - 23 * v + r.uniform(-1.2, 1.2)))
+        f = 523.25 * 2 ** ((skala[st % 6] + 12 * (st // 6)) / 12 - 0.5)
+        poloz(x, dzwonek(f, 0.34, ((1, 1, 0.075), (2.76, 0.30, 0.03), (5.4, 0.14, 0.012)), a=0.002), 0.61 * v ** 0.9, (0.35 + 0.65 * r.random()) * (0.45 + 0.55 * np.sin(np.pi * min(1, 0.15 + v))))
+    szmer = rowny(przesuwny(szum(dl, 841), 9000 * 2 ** (-3.0 * u), 1.6)) * np.sin(np.pi * np.clip(t / 0.70, 0, 1)) ** 0.7
+    swiatlo = sum(g * ton(f * 2 ** (-1.0 * u), t) for f, g in ((2093, 1), (3136, 0.6), (4186, 0.35))) * np.sin(np.pi * np.clip(t / 0.72, 0, 1)) ** 1.2
+    return 0.60 * rowny(x) + 0.42 * szmer + 0.10 * swiatlo
+
+
+def syn_orszak():
+    """kilka kul spada w słupie światła: deszcz małych dzwoneczków, najgęstszy w połowie (0,65 s), potem ostatnie krople"""
+    x, r = np.zeros(int(1.35 * SR)), np.random.default_rng(845)
+    for k in range(34):
+        s = 0.02 * k if k < 3 else 0.62 * r.beta(1.5, 1.6) if k < 30 else 0.62 + 0.07 * (k - 29)
+        n = r.choice((84, 86, 88, 90, 91, 93, 96, 98, 100, 103))
+        poloz(x, dzwonek(midi(n), 0.42, ((1, 1, 0.09), (2.0, 0.25, 0.05), (3.93, 0.22, 0.02), (6.3, 0.12, 0.01)), a=0.0008) + 0.10 * trzask(0.42, 6500, 0.002, 846 + k), s, r.uniform(0.35, 1.0) * (0.6 if k >= 30 else 1))
+    t = czas(1.35)
+    szmer = rowny(przesuwny(szum(1.35, 890), 8500 * 2 ** (-2.4 * np.clip(t / 0.65, 0, 1)), 1.4)) * np.sin(np.pi * np.clip(t / 0.75, 0, 1)) ** 0.8
+    return rowny(x) + 0.22 * szmer
+
+
+def syn_dong():
+    """królewska kula zawisa: metaliczne „dong” (C) i cienka szklana nuta, która cicho trwa, aż wszystko ucichnie"""
+    dl = 3.7
+    t = czas(dl)
+    x = dzwonek(261.63, dl, ((0.5, 0.60, 0.70), (1, 1, 0.62), (1.498, 0.35, 0.40), (2.003, 0.85, 0.42), (2.76, 0.55, 0.22), (4.07, 0.42, 0.13), (5.43, 0.34, 0.08), (6.80, 0.24, 0.05), (8.93, 0.18, 0.025), (11.3, 0.10, 0.012)), a=0.0012) + 0.30 * trzask(dl, 2400, 0.004, 850, 0.6)
+    nuta = sum(g * np.sin(TAU * f * t + p) * (1 + d * np.sin(TAU * b * t + p)) for f, g, d, b, p in ((523.25, 1.0, 0.25, 0.8, 0.3), (524.15, 0.55, 0, 0, 1.0), (1046.5, 0.65, 0.35, 1.3, 2.0), (1048.3, 0.40, 0, 0, 0.1), (2093.0, 0.16, 0.5, 2.1, 1.2), (3139.5, 0.06, 0.6, 2.9, 0.7)))
+    return rowny(x) + 0.075 * nuta * np.clip((t - 0.10) / 0.7, 0, 1) * zanik(dl, 0.7)
+
+
+def serce_kuli(k):
+    """„dum-dum” królewskiej kuli, k-te uderzenie: każde o cały ton wyżej (C D E Fis Gis B) i trochę pełniejsze, a pod nim coraz mocniej drżą niskie struny"""
+    dl, m = 0.85, 2 ** ((k - 1) / 6)
+    x = np.zeros(int(dl * SR))
+    for s, g, z in ((0.0, 1.0, 0.105), (0.150, 0.80, 0.085)):
+        p = czas(0.55)
+        f = 65.41 * m * (1 + 1.3 * np.exp(-p / 0.013))
+        y = np.tanh(3.4 * ton(f, p) * np.exp(-p / z)) + 0.90 * np.tanh(2.8 * ton(2 * f, p) * np.exp(-p / (0.9 * z))) + 0.55 * ton(3 * f, p) * np.exp(-p / (0.75 * z)) + 0.62 * ton(4 * f, p) * np.exp(-p / (0.65 * z)) + 0.55 * ton(6 * f, p) * np.exp(-p / (0.60 * z)) + 0.38 * ton(8 * f, p) * np.exp(-p / (0.45 * z))
+        y += 1.25 * ton(392.0 * m ** 0.7 * (1 + 0.35 * np.exp(-p / 0.007)), p) * np.exp(-p / 0.034) + 0.55 * ton(587.3 * m ** 0.7, p) * np.exp(-p / 0.022)  # „skóra” bębna: to słychać z telefonu
+        poloz(x, (y + 1.30 * pasmo(szum(0.55, 855), 260, 1200) * np.exp(-p / 0.022)) * np.clip(p / 0.0025, 0, 1) * zanik(0.55, 0.1), s, g)
+    t, r = czas(dl), np.random.default_rng(856 + k)
+    glosy = ((1, 0.8), (2, 1.0), (3, 0.75), (4, 0.6)) + (((6, 0.45),) if k >= 4 else ()) + (((8, 0.40),) if k >= 5 else ())
+    s = sum(g * pila(65.41 * m * q * 2 ** (r.normal(0, 5) / 1200), t, r.random()) for q, g in glosy for _ in range(3))
+    s = rowny(pasmo(s, 150, 1300 + 260 * k)) * (0.55 + 0.45 * np.sin(TAU * 12.5 * t) ** 2) * np.clip((t - 0.02) / 0.20, 0, 1) * np.exp(-np.clip(t - 0.30, 0, 9) / 0.22)
+    return rowny(x) + (0.20 + 0.04 * k) * s * zanik(dl, 0.25)
+
+
+def syn_serce_kuli1():
+    return serce_kuli(1)
+
+
+def syn_serce_kuli2():
+    return serce_kuli(2)
+
+
+def syn_serce_kuli3():
+    return serce_kuli(3)
+
+
+def syn_serce_kuli4():
+    return serce_kuli(4)
+
+
+def syn_serce_kuli5():
+    return serce_kuli(5)
+
+
+def syn_serce_kuli6():
+    return serce_kuli(6)
+
+
+def syn_obrecz():
+    """złota obręcz pęka: suchy trzask i brzęk metalu, a po pół sekundy kawałki dzwonią o posadzkę"""
+    dl = 1.30
+    x, r = np.zeros(int(dl * SR)), np.random.default_rng(865)
+    poloz(x, dzwonek(1174.7, 0.5, ((1, 0.8, 0.07), (1.47, 1, 0.09), (2.09, 0.8, 0.06), (2.56, 0.6, 0.05), (3.39, 0.5, 0.03), (4.9, 0.35, 0.015)), a=0.0004) + 1.6 * trzask(0.5, 3000, 0.006, 866, 0.7) + 0.9 * trzask(0.5, 900, 0.010, 867, 0.6), 0.0, 1.0)
+    poloz(x, trzask(0.2, 4200, 0.004, 868, 0.6), 0.022, 0.8)
+    for k in range(8):  # osiem kawałków: każdy uderza, odbija się raz albo dwa razy i leży
+        s, f, g = 0.46 + 0.035 * k + r.uniform(0, 0.05), r.uniform(1500, 3300), r.uniform(0.25, 0.60)
+        for d in (0.0, r.uniform(0.09, 0.14), r.uniform(0.18, 0.24)):
+            if s + d < dl - 0.1:
+                poloz(x, dzwonek(f, 0.16, ((1, 1, 0.030), (1.52, 0.7, 0.022), (2.7, 0.45, 0.012), (4.3, 0.2, 0.006)), a=0.0004) + 0.35 * trzask(0.16, 5200, 0.002, 870 + 3 * k), s + d, g)
+            g *= 0.45
+    return x
+
+
+def perla(nuty, odstep, dl=0.62):
+    """dzwoneczek, który wyskakuje z pękniętej kuli: dwie albo trzy szybkie nuty w górę"""
+    x = np.zeros(int(dl * SR))
+    for i, n in enumerate(nuty):
+        poloz(x, dzwonek(midi(n), dl - odstep * i, ((1, 1, 0.13), (2.0, 0.35, 0.07), (3.0, 0.20, 0.04), (5.2, 0.16, 0.015)), a=0.0008) + 0.5 * klawisz(midi(n - 12), dl - odstep * i, 0.6), odstep * i, 0.7 + 0.3 * (i == len(nuty) - 1))
+    return x
+
+
+def syn_perla3():
+    """RARE: dwie nuty"""
+    return perla((84, 91), 0.055)
+
+
+def syn_perla4():
+    """EPIC: trzy nuty, wyżej"""
+    return perla((88, 91, 96), 0.050)
+
+
+def syn_podmuch_gasnie():
+    """trzy pary pochodni gasną jedna po drugiej (co 0,1 s), każda z niższym „fuuu”, a podmuch opada, aż nic nie zostaje"""
+    dl = 1.05
+    t = czas(dl)
+    x = rowny(przesuwny(szum(dl, 900), 2600 * 2 ** (-3.6 * np.clip(t / 0.8, 0, 1) ** 0.7), 1.4)) * np.clip(t / 0.02, 0, 1) * np.exp(-t / 0.28)
+    for k in range(3):
+        p = czas(0.4)
+        y = rowny(przesuwny(szum(0.4, 901 + k), (1500, 1150, 850)[k] * 2 ** (-1.8 * np.clip(p / 0.2, 0, 1)), 1.6)) * np.clip(p / 0.004, 0, 1) * np.exp(-p / 0.07) + 0.5 * ton((240, 190, 150)[k] * 2 ** (-1.2 * np.clip(p / 0.2, 0, 1)), p) * np.exp(-p / 0.08)
+        poloz(x, y, 0.1 * k, 0.9)
+    f = 233.1 * 2 ** (-1.6 * np.clip(t / 0.9, 0, 1) ** 0.8)  # B z ostatniego uderzenia serca zjeżdża w pustkę
+    return x + 0.35 * (ton(f, t) + 0.6 * ton(1.5 * f, t) + 0.4 * ton(2 * f, t)) * np.clip(t / 0.05, 0, 1) * np.exp(-t / 0.33) * zanik(dl, 0.2)
+
+
+def syn_glaz():
+    """księżyc zasłania słońce: bardzo niski, wolny pomruk, jakby ktoś przesuwał głaz wielki jak góra (1 s)"""
+    dl = 1.20
+    t = czas(dl)
+    u = np.clip(t / 1.0, 0, 1)
+    obw = np.sin(np.pi * np.clip(t / 1.12, 0, 1)) ** 0.6
+    ziarnisty = 0.45 + 0.55 * np.clip(dol(np.random.default_rng(910).standard_normal(len(t)), 22) * 60, -1, 1) ** 2  # kamień rusza się skokami
+    zgrzyt = 0.8 * rowny(pasmo(szum(dl, 911), 90, 330)) + 1.25 * rowny(pasmo(szum(dl, 912), 330, 1300)) * ziarnisty
+    f = 43.6 * 2 ** (-0.35 * u)
+    bas = np.tanh(2.6 * ton(f, t)) + 0.8 * np.tanh(2 * ton(2 * f, t)) + 0.60 * ton(3 * f, t) + 0.60 * ton(5 * f, t) + 0.45 * ton(8 * f, t) + 0.30 * ton(13 * f, t)
+    return (1.1 * zgrzyt * (0.5 + 0.5 * ziarnisty) + 0.55 * bas) * obw
+
+
+def syn_szing():
+    """otwiera się dwoje zimnych oczu: „szing… szing!”, cienkie, z odrobiną lodu"""
+    x = np.zeros(int(1.0 * SR))
+    for s, m, g in ((0.0, 1.0, 0.8), (0.085, 1.189, 1.0)):
+        d = 0.85
+        t = czas(d)
+        slizg_ = 1 + 0.05 * np.clip(t / 0.10, 0, 1)
+        y = sum(a * ton(f * m * slizg_, t) * np.exp(-t / z) for f, a, z in ((1864.7, 1.0, 0.20), (2793.8, 0.8, 0.16), (4699, 0.55, 0.10), (6645, 0.35, 0.06), (8870, 0.2, 0.03)))
+        ostrze = rowny(przesuwny(szum(d, 915 + int(100 * s)), 3200 * 2 ** (1.2 * np.clip(t / 0.10, 0, 1)), 3.0)) * np.sin(np.pi * np.clip(t / 0.16, 0, 1)) ** 0.8
+        poloz(x, (rowny(y) + 0.8 * ostrze) * np.clip(t / 0.004, 0, 1) * zanik(d, 0.3), s, g)
+    return x
+
+
+def syn_lisi_pomruk():
+    """gdzieś z ciemności: cichy, niski pomruk lisa, który drży i unosi się na końcu"""
+    dl = 0.75
+    t = czas(dl)
+    u = t / dl
+    f = 92 * 2 ** (0.35 * u ** 2)
+    x = pila(f, t) * (0.55 + 0.45 * np.sin(TAU * 27 * t) ** 2) + 0.35 * pasmo(szum(dl, 920), 200, 1800) * (0.4 + 0.6 * np.sin(TAU * 27 * t) ** 2)
+    return (pasmo(x, 160, 420) + 0.8 * pasmo(x, 600, 1050) + 0.35 * pasmo(x, 1900, 2700)) * np.sin(np.pi * np.clip(u, 0, 1)) ** 0.8
+
+
+LISIE = (72, 73, 77, 79, 82, 84, 85)  # skala in-sen: ciemna i japońska; w geście lisicy te same siedem dzwonków gra już jasno
+
+
+def syn_ogniki():
+    """siedem lisich ogni co 0,095 s, od lewej: szklane „ting” coraz wyżej, każde z cichym „fuch”"""
+    x = np.zeros(int(1.15 * SR))
+    for k, n in enumerate(LISIE):
+        t = czas(0.5)
+        y = dzwonek(midi(n), 0.5, ((1, 1, 0.13), (2.32, 0.45, 0.07), (4.25, 0.35, 0.035), (6.63, 0.2, 0.015)), a=0.001) + 0.30 * dzwonek(2 * midi(n), 0.5, ((1, 1, 0.06),), a=0.001)
+        fu = rowny(przesuwny(szum(0.5, 925 + k), 500 + 1500 * np.exp(-((t - 0.035) / 0.03) ** 2), 1.0)) * np.clip(t / 0.01, 0, 1) * np.exp(-t / 0.05)
+        poloz(x, y + 0.34 * fu, 0.095 * k, 0.62 + 0.38 * k / 6)
+    return x
+
+
+def syn_wsysa():
+    """cisza przed otwarciem: powietrze i całe światło wpadają do kuli, dźwięk od tyłu, urywa się w pół oddechu (0,30 s)"""
+    dl = 0.30
+    t = czas(dl)
+    u = t / dl
+    x = rowny(przesuwny(szum(dl, 935), 420 * 2 ** (3.2 * u ** 1.6), 1.3)) * u ** 2.2
+    nuta = sum(g * ton(f * 2 ** (0.5 * u ** 2), t) for f, g in ((392.0, 1), (587.3, 0.7), (1174.7, 0.5), (1760, 0.3)))
+    return (x + 0.16 * nuta * u ** 3) * np.clip((dl - t) / 0.006, 0, 1)
+
+
+def syn_puf_kuli():
+    """kula otwiera się jak kwiat: miękkie, wielkie „puf” powietrza"""
+    dl = 0.55
+    t = czas(dl)
+    x = rowny(przesuwny(szum(dl, 940), 320 + 2300 * np.exp(-t / 0.045), 0.8)) * np.clip(t / 0.003, 0, 1) * (np.exp(-t / 0.060) + 0.16 * np.exp(-t / 0.20))
+    f = 105 + 210 * np.exp(-t / 0.028)
+    return x + 0.85 * np.tanh(2 * ton(f, t) * np.exp(-t / 0.085)) + 0.45 * ton(2.02 * f, t) * np.exp(-t / 0.05)
+
+
+def syn_platki():
+    """sześć płatków z klocków otwiera się jeden po drugim: szybkie, drewniane „tk-tk-tk”, coraz wyżej (0,2 s)"""
+    x = np.zeros(int(0.42 * SR))
+    for k, n in enumerate((67, 69, 71, 74, 76, 79)):
+        t = czas(0.13)
+        y = dzwonek(midi(n), 0.13, ((1, 1, 0.022), (2.71, 0.6, 0.010), (5.1, 0.35, 0.005)), a=0.0005) + 0.9 * trzask(0.13, 2300 + 180 * k, 0.0035, 945 + k, 0.6) + 0.5 * ton(0.5 * midi(n), t) * np.exp(-t / 0.018)
+        poloz(x, y, 0.034 * k, 0.72 + 0.056 * k)
+    return x
+
+
+def lot_na_tron(dl, dol_, szczyt, spada, ziarno, zawis=None):
+    """zwierzak leci z kuli na tron: świst w górę i z powrotem w dół; zawis: (od, do) chwila, w której prawie nic nie słychać"""
+    t = czas(dl)
+    u = t / dl
+    f = dol_ * 2 ** (szczyt * np.sin(np.pi * np.clip(u, 0, 1)) + spada * u ** 3)
+    g = np.clip(t / 0.03, 0, 1) * (0.45 + 0.55 * np.abs(np.cos(np.pi * u))) * np.clip((dl - t) / 0.02, 0, 1)
+    if zawis:
+        g *= 1 - 0.85 * np.clip((t - zawis[0]) / 0.06, 0, 1) * np.clip((zawis[1] - t) / 0.06 + 1, 0, 1)
+    return rowny(przesuwny(szum(dl, ziarno), f, 1.6)) * g
+
+
+def syn_wlot():
+    """RARE, EPIC, LEGENDARY: skok z obrotem prosto na tron (0,58 s)"""
+    dl = 0.58
+    t = czas(dl)
+    return lot_na_tron(dl, 520, 1.3, 0, 950) + 0.16 * ton(420 * 2 ** (1.0 * np.sin(np.pi * np.clip(t / dl, 0, 1))), t) * np.sin(np.pi * np.clip(t / dl, 0, 1)) ** 1.3
+
+
+def syn_wlot_gryfa():
+    """MYTHIC: wzbija się nad tron, przez chwilę wisi w powietrzu i spada jak kamień (0,86 s)"""
+    dl = 0.86
+    t = czas(dl)
+    x = lot_na_tron(dl, 420, 0.9, 1.9, 951, (0.33, 0.58))
+    pika = np.clip((t - 0.60) / 0.26, 0, 1)
+    return x * (1 + 1.2 * pika ** 2) + 0.22 * ton(900 * 2 ** (-1.7 * pika), t) * pika ** 1.5 * np.clip((dl - t) / 0.01, 0, 1)
+
+
+def syn_wlot_pegaza():
+    """DIVINE: unosi się po spirali, dwa miękkie machnięcia skrzydeł i smuga dzwonków, coraz wyżej (1,2 s)"""
+    dl = 1.45
+    x, t = np.zeros(int(dl * SR)), czas(1.2)
+    poloz(x, lot_na_tron(1.2, 480, 1.1, 0, 952) * np.sin(np.pi * np.clip(t / 1.2, 0, 1)) ** 0.5, 0.0, 0.55)
+    for k, s in enumerate((0.05, 0.57)):
+        p = czas(0.42)
+        poloz(x, rowny(przesuwny(szum(0.42, 953 + k), 260 + 520 * np.sin(np.pi * np.clip(p / 0.36, 0, 1)), 0.9)) * np.sin(np.pi * np.clip(p / 0.36, 0, 1)) ** 1.6, s, 0.75)
+    for k in range(26):
+        v = k / 25
+        n = (72, 76, 79, 83, 84, 88, 91, 95, 96, 100, 103)[int(v * 10.99)]
+        poloz(x, dzwonek(midi(n), 0.38, ((1, 1, 0.10), (3.0, 0.2, 0.03))), 0.08 + 1.05 * v, 0.16 + 0.16 * (k % 3 == 0))
+    return x
+
+
+def syn_wlot_lisicy():
+    """SECRET: z ciemności wyskakuje wysoko i cicho, za nią siedem ogników; na końcu dźwięk opada w tron (0,7 s)"""
+    dl = 0.70
+    t = czas(dl)
+    x = lot_na_tron(dl, 360, 1.7, 0, 956) * 0.9
+    f = 233.1 * 2 ** (1.0 * np.sin(np.pi * np.clip(t / dl, 0, 1)) - 0.83 * np.clip((t - 0.35) / 0.35, 0, 1))
+    y = x + 0.25 * (ton(f, t) + 0.5 * ton(1.5 * f, t)) * np.sin(np.pi * np.clip(t / dl, 0, 1))
+    for k, n in enumerate(LISIE):
+        poloz(y, dzwonek(midi(n + 12), 0.25, ((1, 1, 0.05), (2.32, 0.3, 0.02))), 0.05 + 0.08 * k, 0.12)
+    return y * np.clip((dl - t) / 0.02, 0, 1)
+
+
+def syn_poduszka():
+    """łapki siadają na aksamitnej poduszce tronu: miękkie „pum” i odrobina kurzu"""
+    dl = 0.40
+    t = czas(dl)
+    f = 118 + 120 * np.exp(-t / 0.018)
+    return np.tanh(1.8 * ton(f, t) * np.exp(-t / 0.060)) + 0.5 * ton(2.03 * f, t) * np.exp(-t / 0.04) + 0.9 * rowny(dol(szum(dl, 960), 1400)) * np.clip(t / 0.004, 0, 1) * np.exp(-t / 0.035) + 0.12 * pasmo(szum(dl, 961), 2500, 8000) * np.exp(-t / 0.06)
+
+
+def syn_dzyn_korony():
+    """królewska korona siada na głowie: czyste, bogate „dzyń” (C) i jedno małe odbicie"""
+    x = np.zeros(int(1.5 * SR))
+    for s, m, g in ((0.0, 1.0, 1.0), (0.120, 1.004, 0.30)):
+        poloz(x, dzwonek(1046.5 * m, 1.35, ((1, 0.85, 0.42), (1.498, 0.45, 0.30), (2.0, 1.0, 0.34), (2.997, 0.50, 0.20), (4.02, 0.55, 0.13), (5.43, 0.30, 0.07), (8.1, 0.22, 0.03)), a=0.0006) + 0.5 * trzask(1.35, 5200, 0.0025, 965), s, g)
+    t = czas(1.5)
+    return x * (1 + 0.12 * np.sin(TAU * 7.3 * t) * np.clip(t / 0.2, 0, 1))
+
+
+# gesty na tronie
+def syn_ciosy():
+    """panda karateka: trzy ciosy (0,24 / 0,46 / 0,76 s), przed każdym świst łapy, klocek pęka z trzaskiem na osiem kostek; na końcu ręce w górę i trzy wesołe nuty"""
+    x = np.zeros(int(1.62 * SR))
+    for k, s in enumerate((0.24, 0.46, 0.76)):
+        p = czas(0.12)
+        poloz(x, rowny(przesuwny(szum(0.12, 970 + k), 700 * 2 ** (1.6 * p / 0.12), 1.4)) * (p / 0.12) ** 2 * np.clip((0.12 - p) / 0.006, 0, 1), s - 0.115, 0.45 + 0.1 * k)
+        p, f = czas(0.35), (300, 262, 220)[k]
+        cios = 1.0 * np.tanh(2.5 * ton(f * (1 + 0.8 * np.exp(-p / 0.006)), p) * np.exp(-p / 0.030)) + 1.5 * trzask(0.35, 1700, 0.007, 973 + k, 0.7) + 0.8 * trzask(0.35, 4300, 0.003, 976 + k, 0.6) + 0.6 * ton(0.5 * f, p) * np.exp(-p / 0.05)
+        poloz(x, cios, s, (0.80, 0.86, 1.0)[k])
+        poloz(x, kosteczki(0.55, 9, 980 + 20 * k, 0.03, 0.12), s, 0.42)
+    for i, n in enumerate((79, 84, 88)):
+        poloz(x, klawisz(midi(n), 0.45, 0.8), 1.00 + 0.065 * i, 0.30 + 0.05 * i)
+    return x
+
+
+def syn_peleryna():
+    """pingwin zawija peleryną: ciężki aksamit furczy w obrocie (0–0,62 s), a przy ukłonie miękko opada (0,84 s)"""
+    dl = 1.5
+    t = czas(dl)
+    x = np.zeros(len(t))
+    for s, d, f, g in ((0.03, 0.26, 620, 0.8), (0.24, 0.28, 760, 1.0), (0.44, 0.24, 560, 0.7), (0.74, 0.22, 480, 0.55), (1.12, 0.22, 640, 0.35)):
+        p = czas(d)
+        poloz(x, rowny(przesuwny(szum(d, 1040 + int(100 * s)), f * (0.7 + 0.9 * np.sin(np.pi * p / d)), 1.0)) * np.sin(np.pi * p / d) ** 1.4 * (0.75 + 0.25 * np.sin(TAU * 23 * p)), s, g)
+    return x
+
+
+def syn_kopyta():
+    """pegaz opada na przednie nogi: dwa złote kopyta o kamień, „klop-klop”"""
+    x = np.zeros(int(0.6 * SR))
+    for s, m, g in ((0.0, 1.0, 1.0), (0.062, 1.13, 0.75)):
+        t = czas(0.35)
+        poloz(x, dzwonek(620 * m, 0.35, ((1, 1, 0.032), (1.71, 0.7, 0.020), (2.9, 0.4, 0.010), (4.6, 0.25, 0.005)), a=0.0005) + 0.8 * np.tanh(2 * ton(170 * m * (1 + 0.6 * np.exp(-t / 0.01)), t) * np.exp(-t / 0.05)) + 0.8 * trzask(0.35, 2100, 0.005, 1050 + int(100 * s), 0.6), s, g)
+    return x
+
+
+def syn_siedem_dzwonkow():
+    """siedem ogonów kitsune: te same dzwonki co lisie ognie, ale już jasno, po pentatonice C-dur, co 0,1 s; ostatni świeci najdłużej"""
+    x = np.zeros(int(1.55 * SR))
+    for k, n in enumerate((79, 81, 84, 86, 88, 91, 96)):
+        d = 0.85 if k == 6 else 0.5
+        poloz(x, dzwonek(midi(n), d, ((1, 1, 0.30 if k == 6 else 0.14), (2.0, 0.35, 0.09), (3.93, 0.25, 0.035), (6.3, 0.14, 0.015)), a=0.0008) + 0.25 * klawisz(midi(n - 12), d, 0.5), 0.1 * k, 0.60 + 0.066 * k)
+    return x
+
+
+# ------------------------------------------------------------------ dwunasta runda (piąte nagranie): strzał MIDAS PAW, złoto i monety. Wszystko w G; dong, moneta i opuszka zmieniają wysokość przez tempo
+KRAZEK = ((1.0, 1.0, 1.0), (1.006, 0.45, 1.1), (1.498, 0.42, 0.60), (2.33, 0.80, 0.42), (2.345, 0.35, 0.45), (3.91, 0.55, 0.24), (4.11, 0.40, 0.20), (6.3, 0.30, 0.12), (6.71, 0.25, 0.10))  # tak drga metalowy krążek: (krotność, głośność, ile razy dłużej niż podstawa)
+
+
+def _krazek(f, dl, z, twardo=1.0):
+    """metalowy krążek uderzony raz: podstawa f gaśnie w z sekund; twardo: ile góry"""
+    return dzwonek(f, dl, [(k, g * (twardo if k > 2 else 1), z * m) for k, g, m in KRAZEK], a=0.0004) + 0.35 * twardo * trzask(dl, 5200, 0.0018, int(f))
+
+
+def syn_brzdek():
+    """ciężka złota moneta uderza o ziemię: „brzdęk” i dwa małe odbicia; G6, inne nuty przez tempo"""
+    x = np.zeros(int(0.60 * SR))
+    for s, m, g, z in ((0.0, 1.0, 1.0, 0.125), (0.052, 1.012, 0.36, 0.07), (0.083, 1.02, 0.15, 0.05)):
+        poloz(x, _krazek(1568 * m, 0.48, z), s, g)
+    return x
+
+
+def syn_garsc():
+    """garść monet: jedenaście brzdęków prawie naraz, każdy na innej nucie (G A H D E)"""
+    x, r = np.zeros(int(0.62 * SR)), np.random.default_rng(1044)
+    for i in range(11):
+        s = 0.0 if i == 0 else 0.012 + r.exponential(0.050)
+        f = 1568 * 2 ** (((0, 2, 4, 7, 9)[r.integers(5)] + 12 * r.integers(0, 2)) / 12)
+        if s < 0.40:
+            poloz(x, _krazek(f, 0.30, r.uniform(0.03, 0.09)), s, (1.0 if i == 0 else r.uniform(0.35, 0.8)) * np.exp(-s / 0.20))
+    return x
+
+
+def syn_ching():
+    """rękawica gotowa: krótkie szurnięcie metalu w górę (0,045 s) i jasne „ching” świeżo wybitej monety, która jeszcze się kręci (G6, D7)"""
+    dl, s = 1.20, 0.045
+    x, u, t = np.zeros(int(dl * SR)), czas(s) / s, czas(dl - s)
+    poloz(x, rowny(przesuwny(szum(s, 1010), 2600 * 2 ** (1.6 * u), 2.0)) * u ** 1.4, 0.0, 0.7)
+    y = _krazek(1568, dl - s, 0.42) + 0.8 * _krazek(2349.3, dl - s, 0.36) + 0.45 * _krazek(3136, dl - s, 0.25) + 0.5 * dzwonek(784, dl - s, ((1, 1, 0.20),))
+    kreci = 1 - 0.60 * (0.5 - 0.5 * np.cos(TAU * np.cumsum(13 + 30 * t) / SR)) * np.clip(t / 0.05, 0, 1)
+    poloz(x, y * kreci, s)
+    return x
+
+
+def syn_ting():
+    """złoto zastyga: czyste, twarde „ting” bez odbicia (C6); posąg, korona i dzwonki przez tempo"""
+    dl = 0.90
+    return dzwonek(1046.5, dl, ((1, 0.85, 0.30), (1.003, 0.30, 0.34), (1.498, 0.35, 0.20), (2.0, 1.0, 0.24), (2.997, 0.50, 0.15), (4.02, 0.55, 0.10), (5.43, 0.30, 0.06), (8.1, 0.22, 0.025)), a=0.0005) + 0.5 * trzask(dl, 5200, 0.0022, 1050)
+
+
+def syn_dong_zloty():
+    """złota łapa dotyka piłki: wielka złota misa mówi „dong” (G3); pchnięcia w siłowaniu grają ją coraz wyżej, o ton za każdym razem"""
+    dl = 1.9
+    t = czas(dl)
+    f, x = 196.0 * (1 + 0.012 * np.exp(-t / 0.03)), 0
+    for k, g, z in ((0.5, 0.45, 0.85), (1, 1.0, 0.80), (1.004, 0.45, 0.9), (2.0, 1.0, 0.62), (2.006, 0.4, 0.7), (2.99, 0.75, 0.42), (4.02, 0.65, 0.32), (5.03, 0.50, 0.22), (6.04, 0.42, 0.17), (7.32, 0.30, 0.10), (8.9, 0.32, 0.09), (11.3, 0.22, 0.06), (14.2, 0.15, 0.04)):
+        x = x + g * ton(k * f, t) * np.exp(-t / z)
+    x = x * np.clip(t / 0.0015, 0, 1) + 0.9 * ton(95 + 80 * np.exp(-t / 0.02), t) * np.exp(-t / 0.07)  # ciężar łapy
+    return (x + 1.3 * pasmo(szum(dl, 1012), 700, 4200) * np.exp(-t / 0.006)) * np.clip((dl - t) / 0.7, 0, 1)
+
+
+def syn_opuszka():
+    """rubinowa opuszka odciska się na niebie: okrągły stempel, miękkie „pok” i czysta nuta (C5); każda następna o ton wyżej"""
+    dl = 0.55
+    t = czas(dl)
+    f = 523.25 * (1 + 0.35 * np.exp(-t / 0.010))
+    x = ton(f, t) * np.exp(-t / 0.13) + 0.6 * ton(2 * f, t) * np.exp(-t / 0.085) + 0.35 * ton(3.01 * f, t) * np.exp(-t / 0.05) + 0.2 * ton(5.4 * f, t) * np.exp(-t / 0.025)
+    x += 0.8 * ton(150 + 140 * np.exp(-t / 0.012), t) * np.exp(-t / 0.045) + 0.7 * pasmo(szum(dl, 1013), 500, 2600) * np.exp(-t / 0.007)
+    return (x + 0.42 * dzwonek(2093, dl, ((1, 1, 0.16), (2.01, 0.4, 0.08), (3.9, 0.3, 0.04)))) * np.clip(t / 0.001, 0, 1) * np.clip((dl - t) / 0.2, 0, 1)
+
+
+def syn_spada():
+    """wielka łapa bierze zamach i spada jak pieczęć: krótki wdech (0,16 s), potem świst coraz niżej i coraz głośniej; urywa się w chwili uderzenia (0,68 s)"""
+    dl, w0 = 0.68, 0.16
+    t = czas(dl)
+    a, b = np.clip(t / w0, 0, 1), np.clip((t - w0) / (dl - w0), 0, 1)
+    wdech = rowny(przesuwny(szum(dl, 1014), 420 * 2 ** (2.2 * a), 1.3)) * a ** 1.3 * np.clip((w0 + 0.05 - t) / 0.05, 0, 1)
+    f = 1500 * 2 ** (-2.7 * b)
+    swist = rowny(przesuwny(szum(dl, 1015), f, 1.5)) + 0.5 * rowny(przesuwny(szum(dl, 1016), 2.7 * f, 2.0))
+    drzy = 1 + 0.30 * np.sin(TAU * np.cumsum(11 + 16 * b) / SR)
+    nuta = 392 * 2 ** (-2.0 * b)
+    glos = rowny(dol(pila(nuta, t) + pila(1.006 * nuta, t, 0.3), 1600))
+    return (0.40 * wdech + (swist * drzy + 0.55 * glos) * b ** 1.7) * np.clip(t / 0.01, 0, 1) * np.clip((dl - t) / 0.004, 0, 1)
+
+
+def syn_szron_zloty():
+    """siatka zamarza w złoto: drobne metaliczne szronienie biegnie po oczkach coraz gęściej i wyżej i zatrzaskuje się jednym „kling” (0,40 s)"""
+    dl, ile, n = 1.05, 0.40, 76
+    x, r, t = np.zeros(int(dl * SR)), np.random.default_rng(1043), czas(dl)
+    for i in range(n):
+        u = i / (n - 1)
+        f = 1568 * 2 ** (1.6 * u + (0, 2, 4, 7, 9)[r.integers(5)] / 12 - 0.3)
+        poloz(x, _krazek(f, 0.16, 0.018 + 0.02 * (1 - u), 0.7), ile * (1 - (1 - u) ** 1.5) + r.uniform(0, 0.004), (0.55 + 0.45 * u) * r.uniform(0.5, 1))
+    u = np.clip(t / ile, 0, 1)
+    x += 0.70 * rowny(przesuwny(szum(dl, 1045), 2200 * 2 ** (1.9 * u), 1.4)) * u ** 1.1 * (0.6 + 0.4 * np.sin(TAU * 41 * t)) * np.clip((ile + 0.02 - t) / 0.02, 0, 1)
+    poloz(x, _krazek(3136, 0.62, 0.17) + 0.7 * _krazek(2349.3, 0.62, 0.20) + 0.6 * dzwonek(1174.7, 0.62, ((1, 1, 0.12), (2, 0.4, 0.06))), ile, 0.55)
+    return x
+
+
+def syn_trzask_zlota():
+    """złota skorupa pęka: ostry trzask, pęknięcie biegnie dalej drobnymi strzałami, a cały metal jęczy coraz niżej"""
+    dl, r = 0.75, np.random.default_rng(1017)
+    t, x = czas(dl), np.zeros(int(dl * SR))
+    for i in range(15):
+        s, f = 0.0 if i == 0 else 0.02 + 0.30 * (i / 15) ** 1.5 + r.uniform(0, 0.008), r.uniform(900, 2600)
+        poloz(x, 1.6 * trzask(0.12, 1.9 * f, 0.0035 + 0.003 * (i == 0), 1018 + i, 0.6) + _krazek(f, 0.12, 0.018 + 0.02 * (i == 0), 0.6), s, 1.0 if i == 0 else 0.55 * (1 - i / 18) * r.uniform(0.6, 1))
+    f = 294 * 2 ** (-0.75 * np.clip(t / 0.45, 0, 1))
+    jek = sum(g * ton(k * f, t) for k, g in ((1, 1), (2.02, 0.8), (3.1, 0.6), (4.7, 0.4), (6.9, 0.25))) * np.exp(-t / 0.16)
+    x += 0.35 * jek * np.clip(t / 0.003, 0, 1) + 0.9 * np.tanh(3 * ton(80 + 110 * np.exp(-t / 0.015), t) * np.exp(-t / 0.05))
+    return x * np.clip((dl - t) / 0.2, 0, 1)
+
+
+def syn_skorupa():
+    """ciężki kawał złotej skorupy uderza o ziemię: głuche metalowe „klonk”, nie szkło; większe i mniejsze przez tempo"""
+    dl = 0.55
+    t, x = czas(dl), np.zeros(int(0.55 * SR))
+    for s, g in ((0.0, 1.0), (0.034, 0.35)):
+        poloz(x, dzwonek(318, dl - s, ((1, 1.0, 0.10), (1.63, 0.9, 0.085), (2.47, 0.8, 0.07), (3.92, 0.6, 0.05), (5.74, 0.5, 0.035), (8.3, 0.3, 0.02), (12.1, 0.2, 0.012)), a=0.0006), s, g)
+    x += 0.9 * ton(88 + 70 * np.exp(-t / 0.012), t) * np.exp(-t / 0.045) + 1.1 * pasmo(szum(dl, 1040), 500, 3600) * np.exp(-t / 0.006)
+    return x * np.clip((dl - t) / 0.2, 0, 1)
+
+
+def syn_sypie():
+    """złota rękawica rozsypuje się na łapie: garść drobnych kostek sypie się i dzwoni, coraz rzadziej i coraz niżej"""
+    dl = 0.95
+    x, r, t = np.zeros(int(dl * SR)), np.random.default_rng(1041), czas(dl)
+    for i in range(34):
+        s = 0.55 * (i / 33) ** 1.35 + r.uniform(0, 0.008)
+        f = 1568 * 2 ** (((0, 2, 4, 7, 9)[r.integers(5)] + 12 * r.integers(0, 2)) / 12 - 1.2 * s)
+        poloz(x, _krazek(f, 0.22, r.uniform(0.02, 0.05), 0.8), s, r.uniform(0.35, 1) * (1 - 0.75 * i / 34))
+    return x + 0.25 * pasmo(szum(dl, 1042), 3500, 9000) * np.exp(-t / 0.14) * (0.5 + 0.5 * np.abs(np.sin(TAU * 19 * t)))
+
+
 WSZYSTKIE = {n: f for n, f in list(globals().items()) if n.startswith("syn_")}
 
 

@@ -24,7 +24,7 @@ Wszystko z Blendera i kodu. Ceny i ilości to propozycja, zatwierdza Paweł.
 - [x] Strzał premium Midas Paw: baner, ikona, animacja ✅ 2026-12-28
 - [x] Ceny zatwierdzone przez Pawła, Midas Paw w promocji za 399 (C-28) ✅ 2026-12-28
 - [x] Pod logo ROYAL ORB widać, że zwierzaki z kul rosną z graczem („THEY GROW WITH YOU”) ✅ 2026-12-28
-- [ ] Dźwięki otwierania kul i Midas Paw
+- [x] Dźwięki otwierania kul i Midas Paw: piąte nagranie ✅ 2026-12-28
 - [ ] Koniec promocji Midas Paw: 499 w `Oferta.luau` i w Creator Hub, dzień wybiera Paweł
 - [x] Wgrane do Studio i sprawdzone w Play: zakładki, WATCH, jedna kula i dziewięć naraz ✅ 2026-12-28
 - [ ] Obejrzenie przez Pawła
@@ -36,7 +36,7 @@ Goryl i Nine, lis o dziewięciu ogonach. Pewna nagroda za gole, tak jak Two i La
 - [x] Modele, ikony, liczby: Big One 250 goli ×4, Nine the Fox 999 goli ×6; plansze wysłane Pawłowi ✅ 2026-12-28
 - [x] Sceny zdobywania i popisy w zagrodzie ✅ 2026-12-28
 - [x] THE TEAM z czworgiem, licznik NEXT HERO, testy ✅ 2026-12-28
-- [ ] Dźwięki scen i popisów
+- [x] Dźwięki scen i popisów (Big One, Nine): piąte nagranie ✅ 2026-12-28
 - [x] Wgrane do Studio, sceny Big One i Nine sprawdzone w Play: 60 klatek na sekundę ✅ 2026-12-28
 - [ ] Obejrzenie przez Pawła
 

@@ -1491,7 +1491,8 @@ Interfejs.start({
 	trzymaj = wezNotes,
 	slot = slot,
 	strzal = Pokazy.sklep,
-	dzwiek = function(co, nr, ile) -- sklep za Robux, otwieranie kul, zwierzaki w plecaku i komplet krainy
+	dzwiek = function(co, nr, ile): boolean? -- sklep za Robux, otwieranie kul, zwierzaki w plecaku i komplet krainy; true: scena kul ma własny dźwięk i nic zastępczego grać nie trzeba
+		if co:sub(1, 3) == "kk_" then return Dzwiek.kula(co, nr) end
 		if co == "kupione" or co == "przepustka" then Dzwiek.kup()
 		elseif co:sub(1, 4) == "pet_" then Dzwiek.pety(co:sub(5), nr)
 		elseif co == "komplet" then Dzwiek.komplet(nr, ile)
@@ -1499,6 +1500,7 @@ Interfejs.start({
 		elseif co == "laduje" then Dzwiek.kapsula("drga", 2)
 		elseif co == "szczebel" then Dzwiek.kapsula("tasma", 1, nr / 8)
 		elseif co == "peka" then Dzwiek.kapsula(if nr >= 5 then "awans" else "wynik", nr) end
+		return false
 	end,
 	admin = if st.admin then { strzal = Pokazy.strzal, kapsula = Pokazy.kapsula, notatnik = Pokazy.notatnik, stan = function() return st end, strefa = function() return g.strefa end, proba = function(x)
 		if x.samouczek and not wolnyDoPokazu() then return false, "WAIT A SECOND, THE WORLD IS STILL LOADING" end

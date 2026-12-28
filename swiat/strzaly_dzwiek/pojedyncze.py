@@ -2,6 +2,7 @@
 """Krótkie dźwięki kapsuły, notatnika i trybun. Składa je gra.py: `gra.py drugie awans5 mythic`, `gra.py divine trabi`.
 ZDARZENIA i pętle leżą w drugim nagraniu (crycket11_pojedynki2.ogg), TRZECIE w trzecim: klasy DIVINE i SECRET, rozpad zwykłego wyniku w notatniku i popisy zwierzaków.
 CZWARTE w czwartym (crycket11_pojedynki4.ogg): sceny SECRET w notatniku (nb_), TAP TAP TAP (tap_), gesty zwierzaków dwóch ostatnich krain (g_) i bohaterowie filmu (dw_ Two the Penguin, da_ Lady Eight). `gra.py g` składa wszystkie gesty.
+PIATE w piątym (crycket11_pojedynki5.ogg): dalsi bohaterowie filmu (bo_ Big One, ni_ Nine the Fox) i otwieranie kul za Robux (kk_, Royal Orb).
 
 Każdy wpis: (sekundy, najgłośniejsze 100 ms w dB, zdarzenia). Głośność w grze ustawia dopiero Dzwiek.luau (tabela CHWILE), tu wszystko jest nagrane zdrowo, bez przesteru.
 Rzadkości mają jedną figurę „da-da-DAA” coraz wyżej: II, IV i V stopień, MYTHIC ma chór, wielki dzwon i wybuch gwiazdy naraz.
@@ -369,9 +370,139 @@ CZWARTE.update({
     # popis w zagrodzie; pozostałe chwile to te same dw_tup, dw_pof, dw_ping, dw_pisk i da_smiech, tylko dużo ciszej
     "da_druty": (0.92, -20, [w(0.0, "syn_druty", 0, od=0.0, wejscie=0.0005, wyjscie=0.03)]),
 })
-UDERZENIA = ("naj_smoki_", "naj_szachy_", "naj_rydwan_", "naj_pociag_", "naj_skrzydla_olbrzym", "naj_skrzydla_klask", "da_bach", "da_klask")
-DO_KONCA = ("mrok", "peka", "wdech", "swit", "wstecz", "zbiera", "a_cofa", "a_slizg", "naj_skrzydla_zamach")  # narastają albo mają się urwać, więc bez wyciszania na końcu
-NAZWY = [*ZDARZENIA, *PETLE, *TRZECIE, *CZWARTE]
+
+
+# ---------------------------------------------------------------- PIĄTE nagranie (crycket11_pojedynki5.ogg): dalsi bohaterowie filmu, „bo_” Big One i „ni_” Nine the Fox. Muzyka obu to ich tematy z filmu: marsz tuby D F G A i figura F Es C As
+def _razem(t, nazwa, db, **o):
+    """lewa i prawa strona tej samej muzyki z filmu (film_<nazwa>_l, _p), zaczyna się dokładnie w t"""
+    o = {"od": 0.018, "wejscie": 0.001, "wyjscie": 0.1, "rowno": True, **o}
+    return [w(t, f"film_{nazwa}_l", db, pan=-1, **o), w(t, f"film_{nazwa}_p", db, pan=1, **o)]
+
+
+PIATE = {
+    # kapsuła leci jak strzał i gaśnie światło; ktoś ciężki ląduje na linii, zapalają się oczy i słychać „ugokanee!” (nie ruszę się!) przez zęby; ŁAP; dwa palce; „pyk”;
+    # trzy razy w pierś (D F G, klient zmienia wysokość); broda drży; tuli (B-dur); płacze ze szczęścia: marsz dochodzi do A i F-dur; bramkarz pływa
+    "bo_leci": (1.02, -12, [w(0.0, "syn_lot", 0, od=0.0, rowno=True, wejscie=0.002, wyjscie=0.01), w(0.10, "kopniecie", -2, od=0.115, do=0.45, cieplo=1.0, gora=1.0, wejscie=0.004, wyjscie=0.15), w(0.10, "syn_gasna", -9, od=0.0, gora=0.3, wejscie=0.0005, wyjscie=0.1)]),
+    "bo_laduje": (1.25, -10, [w(0.004, "br_upadek", 0, cieplo=1.0, gora=1.0, mocno=4), w(0.004, "syn_upadek", -3, od=0.0, do=1.0, dol=60, cieplo=0.6, gora=0.6, mocno=3, wyjscie=0.5), w(0.004, "lapa_uderzenie", -2, od=0.09, do=0.9, tempo=0.95, dol=70, cieplo=1.0, gora=1.0, mocno=4, wyjscie=0.4),
+                              w(0.03, "syn_slupek", -9, od=0.0, wyjscie=0.2, pan=0.35), w(0.07, "siatka", -9, do=0.8, tempo=0.9, wyjscie=0.3, pan=-0.35)]),
+    "bo_oczy": (0.60, -13, [w(0.002, "syn_oczy", -5, od=0.0, wejscie=0.0005, wyjscie=0.08), w(0.08, "film_bo_nie", 4, od=0.0, rowno=True, dol=80, gora=0.2, wejscie=0.002, wyjscie=0.03)]),
+    "bo_lap": (0.95, -9, [w(0.002, "syn_lap", 0, od=0.0, gora=0.4, mocno=4, wejscie=0.0005, wyjscie=0.1), w(0.004, "br_zlapana", -1, cieplo=1.0, gora=0.8, mocno=4), w(0.010, "br_klasniecie", -6, do=0.25, tempo=0.8, cieplo=1.0, mocno=3, wyjscie=0.1),
+                          w(0.12, "film_bo_lap", 3, od=0.0, rowno=True, dol=80, sala=0.06, wejscie=0.002, wyjscie=0.05)]),
+    "bo_szczypie": (0.56, -20, [w(0.0, "syn_guma", 0, od=0.0, rowno=True, wejscie=0.002, wyjscie=0.004)]),
+    "bo_pop": (0.90, -11, [w(0.002, "syn_pyk", 0, od=0.0, gora=0.3, mocno=3, wejscie=0.0005, wyjscie=0.05), w(0.002, "pop", 0, tempo=0.9, cieplo=0.6, gora=0.4, mocno=3)]),
+    "bo_bum": (0.70, -9, [w(0.002, "syn_piers", -1, od=0.0, dol=60, gora=1.0, mocno=3, wejscie=0.0005, wyjscie=0.1), *_razem(0.0, "bo_bum", -1, dol=60, cieplo=0.8, gora=0.8, mocno=2), w(0.0, "film_bo_huh", -1, od=0.0, rowno=True, dol=80, gora=0.8, mocno=2, wejscie=0.002, wyjscie=0.03)]),
+    "bo_cisza": (0.42, -21, [w(0.0, "film_bo_broda", 0, od=0.0, rowno=True, dol=80, cieplo=0.6, gora=1.2, wejscie=0.01, wyjscie=0.03)]),
+    "bo_tuli": (1.05, -13, [*_razem(0.0, "bo_dom", 0, wyjscie=0.4), w(0.0, "film_bo_tuli", -1, od=0.0, rowno=True, dol=80, cieplo=0.4, gora=1.0, wejscie=0.002, wyjscie=0.05), w(0.10, "syn_maskotka", -9, od=0.0, wejscie=0.002, wyjscie=0.03, pan=0.15)]),
+    "bo_placz": (3.55, -12, [*_razem(0.0, "bo_final", 0, mocno=1.2), w(0.24, "film_bo_szloch", -8, od=0.0, rowno=True, dol=80, gora=0.5, sala=0.12, wejscie=0.002, wyjscie=0.05),
+                             w(0.02, "syn_fontanny", -14, od=0.0, wejscie=0.01, wyjscie=0.1, pan=-0.45), w(0.10, "syn_fontanny", -15, od=0.0, tempo=1.12, wejscie=0.01, wyjscie=0.1, pan=0.45)]),
+    "bo_plusk": (1.05, -15, [w(0.002, "syn_plusk", 0, od=0.0, gora=0.3, wejscie=0.0005, wyjscie=0.05), w(0.34, "miau", -5, tempo=1.35, dol=300, sala=0.08, wyjscie=0.05, pan=0.2)]),
+    # Big One w zagrodzie: łapie piłkę, kręci nią na palcu, ściska za mocno, płacze po niej i ociera łzy („bum” to bo_bum, tylko cicho)
+    "bo_lapie": (0.30, -16, [w(0.002, "syn_lap", 0, od=0.0, do=0.35, tempo=1.25, wejscie=0.0005, wyjscie=0.08)]),
+    "bo_kreci": (0.95, -21, [w(0.0, "syn_wiruje", 0, od=0.0, rowno=True, wejscie=0.005, wyjscie=0.05)]),
+    "bo_peka": (0.85, -14, [w(0.002, "syn_pilka_peka", 0, od=0.0, gora=0.3, wejscie=0.0005, wyjscie=0.05)] + [w(0.05 + 0.055 * i, "syn_karta", -13 - i, tempo=(1.3, 1.6, 1.45, 1.8, 1.5, 1.7)[i], wyjscie=0.03, pan=0.25 * (-1) ** i) for i in range(6)]),  # sypią się klocki piłki
+    "bo_lzy": (1.90, -17, [w(0.0, "film_bo_szloch", 0, od=0.0, rowno=True, dol=80, gora=0.6, wejscie=0.002, wyjscie=0.05), w(0.05, "syn_fontanny", -6, od=0.0, tempo=1.2, wejscie=0.02, wyjscie=0.1)]),
+    "bo_ociera": (0.80, -19, [w(0.0, "syn_niuch", -2, od=0.0, wyjscie=0.01), w(0.20, "film_bo_nos", 0, od=0.0, rowno=True, dol=80, cieplo=0.5, gora=1.0, wejscie=0.002, wyjscie=0.05)]),
+    # wyskakuje z obrotem i od razu gra jego muzyka; jedno strzepnięcie i ogonów jest dziewięć; ośmiu takich samych; podania i licznik w jednym nagraniu (rytm sceny); gwiazda; kapsuła w górę i na głowę;
+    # patrzy na swój numer (F, As w Des-dur); „shippo ga, katte ni” (to ogon) i ten sam temat w tonacji drużyny
+    "ni_wychodzi": (1.75, -13, [w(0.0, "syn_szust", -2, od=0.0, rowno=True, gora=0.4, wejscie=0.002, wyjscie=0.02), w(0.50, "syn_aksamit", 0, od=0.0, rowno=True, sala=0.08, cieplo=0.3, wejscie=0.001, wyjscie=0.3), w(0.70, "film_ni_hm", -5, od=0.0, rowno=True, dol=80, gora=0.8, wejscie=0.002, wyjscie=0.03)]),
+    "ni_ogon": (1.05, -13, [w(0.0, "syn_wachlarz", 0, od=0.0, rowno=True, gora=0.4, wejscie=0.0005, wyjscie=0.1), w(0.160, "karton_pudlo", -4, do=0.3, tempo=1.5, cieplo=0.8, gora=0.6, wyjscie=0.1), w(0.162, "czas_zatrzask", -8, od=0.27, tempo=0.9, wyjscie=0.04)]),
+    "ni_kopie": (0.62, -17, [w(0.0, "syn_osiem", 0, od=0.0, rowno=True, gora=0.3, wejscie=0.001, wyjscie=0.03)]),
+    "ni_podanie": (1.25, -14, [w(0.0, "syn_podania", 0, od=0.0, rowno=True, gora=0.2, sala=0.06, wejscie=0.0005, wyjscie=0.1)]),
+    "ni_gwiazda": (1.40, -12, [w(0.0, "syn_gwiazda", 0, od=0.0, rowno=True, sala=0.12, wejscie=0.0005, wyjscie=0.4), w(0.05, "syn_iskry", -12, od=0.0, do=1.2, tempo=1.2, wyjscie=0.5, pan=0.3)]),
+    "ni_gora": (0.98, -15, [w(0.0, "syn_wzlot", 0, od=0.0, rowno=True, gora=0.2, wejscie=0.001, wyjscie=0.004)]),
+    "ni_liczy": (1.10, -13, [w(0.0, "syn_licznik", 0, od=0.0, rowno=True, sala=0.06, wejscie=0.0005, wyjscie=0.1)]),
+    "ni_bach": (1.55, -9, [w(0.002, "syn_bonk", -1, od=0.0, gora=0.4, mocno=2, wejscie=0.0005, wyjscie=0.1), w(0.004, "br_uderzenie", -3, do=0.7, tempo=1.05, dol=60, cieplo=1.0, gora=0.8, mocno=3, wyjscie=0.4), w(0.004, "karton_uderzenie", -4, do=0.4, tempo=1.1, cieplo=1.0, gora=0.6, mocno=3, wyjscie=0.2),
+                           *_razem(0.012, "ni_akcent", 0, gora=0.3, mocno=1.5), w(0.02, "syn_stroj", -6, od=0.0, wejscie=0.0005, wyjscie=0.1, pan=0.2), w(0.34, "syn_korona", -9, od=0.0, wejscie=0.0005, wyjscie=0.2, pan=-0.1)]),
+    "ni_numer": (0.85, -15, [*_razem(0.0, "ni_dziewiec", 0, wyjscie=0.4)]),
+    "ni_wstyd": (3.25, -12, [*_razem(0.0, "ni_final", -1), w(0.22, "film_ni_ogon", 1, od=0.0, rowno=True, dol=80, gora=0.6, mocno=1.5, sala=0.06, wejscie=0.002, wyjscie=0.04, glos=True), w(0.30, "syn_merda", -15, od=0.0, wejscie=0.01, wyjscie=0.05)]),
+    # Nine w zagrodzie: „puf”, podanie (klient gra je coraz wyżej), piłka między nogami, „klik” i ogony, które biją brawo
+    "ni_puf": (0.60, -16, [w(0.0, "syn_puf9", 0, od=0.0, rowno=True, gora=0.3, wejscie=0.001, wyjscie=0.05)]),
+    "ni_tok": (0.30, -16, [w(0.0, "syn_tok", 0, od=0.0, rowno=True, gora=0.2, wejscie=0.0005, wyjscie=0.05)]),
+    "ni_siatka": (1.15, -16, [w(0.0, "syn_miedzy", 0, od=0.0, rowno=True, wejscie=0.0005, wyjscie=0.05)]),
+    "ni_klik": (0.95, -16, [w(0.0, "syn_klik", 0, od=0.0, rowno=True, gora=0.3, wejscie=0.0005, wyjscie=0.1)]),
+    "ni_ogony": (1.25, -19, [w(0.0, "syn_ogony", 0, od=0.018, rowno=True, gora=0.3, wejscie=0.001, wyjscie=0.05)]),
+}
+
+# ---------------------------------------------------------------- ROYAL ORB (kk_…): otwieranie kul za Robux w sali tronowej. Nazwy i chwile z zrodla/klient/KulaKrolaCzas.luau, gra je Dzwiek.kula. Do ostatniego uderzenia serca wszystko brzmi tak samo przy każdej klasie
+def _krol(t, nazwa, db, **o):
+    """lewa i prawa strona muzyki z krolewskie.py, zaczyna się dokładnie w t"""
+    o = {"od": 0.018, "wejscie": 0.001, "wyjscie": 0.1, "rowno": True, **o}
+    return [w(t, f"krol_{nazwa}_l", db, pan=-1, **o), w(t, f"krol_{nazwa}_p", db, pan=1, **o)]
+
+
+def _syn(t, nazwa, db, **o):
+    """dźwięk z synteza.py od pierwszej próbki"""
+    return w(t, "syn_" + nazwa, db, **{"od": 0.0, "rowno": True, "wejscie": 0.0005, "wyjscie": 0.05, **o})
+
+
+def _pyk_kuli(perla, m):
+    """szybka kula pęka: „pop”, dzwoneczek i kilka klocków"""
+    return [w(0.002, "pop", 0, tempo=m, cieplo=0.6, gora=0.4, mocno=3), _syn(0.0, "pyk", -4, tempo=m, gora=0.3, mocno=2), _syn(0.018, perla, 0, sala=0.14, gora=0.2, wyjscie=0.2)] + [
+        w(0.04 + 0.045 * i, "syn_karta", -15 - i, tempo=1.5 + 0.1 * (i % 3), wyjscie=0.03, pan=0.35 * (-1) ** i) for i in range(4)]
+
+
+def _glebokie(db, tempo=1.0):
+    """głębokie uderzenie pod otwarciem kwiatu, od MYTHIC"""
+    return [w(0.003, "br_uderzenie", db, do=0.8, tempo=0.85 * tempo, dol=50, cieplo=1.0, gora=0.6, mocno=3, wyjscie=0.4), w(0.003, "lapa_uderzenie", db - 3, od=0.09, do=0.9, tempo=0.9 * tempo, dol=60, cieplo=1.0, gora=0.7, mocno=3, wyjscie=0.4)]
+
+
+PIATE.update({
+    # sala zjeżdża przez chmury i siada; trzy pary pochodni; słup światła albo deszcz dzwoneczków; kula zawisa: „dong” i nuta, która trwa do ciszy
+    "kk_sala": (1.06, -16, [_syn(0.0, "chmury", 0, wejscie=0.01, wyjscie=0.015), w(1.05, "lod_wiatr", -8, od=0.0, do=1.30, tempo=1.25, koniec=True, wejscie=0.3, wyjscie=0.02, pan=0.25)]),
+    "kk_staje": (1.10, -12, [_syn(0.0, "kamien", 0, dol=60, cieplo=0.6, gora=0.8, mocno=2.5, sala=0.10, wyjscie=0.3), w(0.03, "skala_tarcie", -13, od=1.42, do=1.85, tempo=0.8, stlum=2500, wyjscie=0.3)]),
+    "kk_pochodnia": (0.58, -17, [_syn(0.0, "fuch", 0, gora=0.2, sala=0.08, wyjscie=0.15)]),
+    "kk_slup": (0.98, -18, [_syn(0.0, "slup", 0, sala=0.16, wejscie=0.002, wyjscie=0.2)]),
+    "kk_orszak": (1.25, -17, [_syn(0.0, "orszak", 0, sala=0.16, wejscie=0.001, wyjscie=0.3)]),
+    "kk_kula": (3.65, -14, [_syn(0.0, "dong", 0, sala=0.22, gora=0.2, wyjscie=0.4), w(0.0, "syn_iskry", -16, tempo=1.3, do=1.2, wyjscie=0.4, pan=0.3)]),
+    # serce: sześć osobnych nagrań, C D E Fis Gis B; obręcz pęka przy trzech pierwszych
+    **{f"kk_serce{i}": (0.85, -14.0 + 0.5 * i, [_syn(0.0, f"serce_kuli{i}", 0, dol=60, cieplo=0.5, gora=0.8, mocno=2, sala=0.06, wyjscie=0.15)]) for i in range(1, 7)},
+    "kk_obrecz": (1.22, -17, [_syn(0.0, "obrecz", 0, sala=0.12, gora=0.2, wyjscie=0.2)]),
+    # szybkie kule: zwykłe „pop” z dzwoneczkiem (EPIC wyżej), od LEGENDARY własna krótka fanfara: F, G, As, B
+    "kk_peka3": (0.62, -14, _pyk_kuli("perla3", 1.0)),
+    "kk_peka4": (0.62, -13.5, _pyk_kuli("perla4", 1.12)),
+    "kk_duza5": (1.25, -11.5, [w(0.002, "pop", -3, tempo=0.9, cieplo=0.6, gora=0.4, mocno=3), _syn(0.0, "puf_kuli", -5, mocno=2), *_krol(0.0, "duza5", 0, dol=55, mocno=1.6, gora=0.4, wyjscie=0.3), _syn(0.23, "wynik3", -9, tempo=1.335, wyjscie=0.4)]),
+    "kk_duza6": (1.30, -11, [w(0.002, "pop", -3, tempo=0.85, cieplo=0.6, gora=0.4, mocno=3), _syn(0.0, "puf_kuli", -4, tempo=0.95, mocno=2), *_krol(0.0, "duza6", 0, dol=55, mocno=1.8, gora=0.4, wyjscie=0.3), _syn(0.23, "wynik4", -9, tempo=1.498, wyjscie=0.4)]),
+    "kk_duza7": (1.35, -10.5, [w(0.002, "pop", -3, tempo=0.8, cieplo=0.6, gora=0.4, mocno=3), _syn(0.0, "puf_kuli", -4, tempo=0.9, mocno=2), *_krol(0.0, "duza7", 0, dol=55, mocno=1.8, gora=0.4, wyjscie=0.3), _syn(0.23, "wynik5", -10, tempo=0.794 * 2, wyjscie=0.4), w(0.30, "syn_iskry", -12, tempo=1.2, do=1.0, wyjscie=0.4, pan=0.3)]),
+    "kk_duza8": (1.40, -10, [*_glebokie(-5, 0.9), _syn(0.0, "puf_kuli", -5, tempo=0.8, mocno=2), *_krol(0.0, "duza8", 0, dol=55, mocno=2, gora=0.4, wyjscie=0.3), _syn(0.27, "wynik5", -10, tempo=0.891 * 2, wyjscie=0.4), w(0.34, "syn_iskry", -11, tempo=1.0, do=1.0, wyjscie=0.4, pan=-0.3)]),
+    # DIVINE: brama; SECRET: gasną pochodnie, zaćmienie, oczy, siedem ogników (w jednym nagraniu, rytm sceny)
+    "kk_brama": (0.95, -12, [*_krol(0.0, "brama", 0, dol=55, mocno=1.6, gora=0.4, wyjscie=0.2), w(0.02, "syn_iskry", -10, tempo=1.3, do=0.9, wyjscie=0.3, pan=0.25)]),
+    "kk_gasnie": (1.02, -13, [_syn(0.0, "podmuch_gasnie", 0, gora=0.2, sala=0.15, wyjscie=0.2)]),
+    "kk_zacmienie": (1.18, -12, [_syn(0.0, "glaz", 0, dol=50, cieplo=0.8, gora=1.0, mocno=1.5, wejscie=0.01, wyjscie=0.15), w(0.05, "skala_tarcie", -7, od=0.0, do=1.1, tempo=0.6, stlum=1600, cieplo=0.6, wejscie=0.15, wyjscie=0.3, rowno=True)]),
+    "kk_oczy": (0.95, -15, [_syn(0.0, "szing", 0, sala=0.28, wyjscie=0.2), _syn(0.06, "lisi_pomruk", -6, gora=0.4, sala=0.15, wejscie=0.03, wyjscie=0.1)]),
+    "kk_ognik": (1.08, -14, [_syn(0.0, "ogniki", 0, sala=0.20, gora=0.2, wyjscie=0.2)]),
+    # wdech od tyłu, ucięty tuż przed otwarciem; kwiat i lot na tron (3–5 razem, od MYTHIC każda klasa ma swój lot)
+    "kk_cisza": (0.315, -15, [_syn(0.306, "wsysa", 0, koniec=True, wyjscie=0.004), w(0.306, "syn_dong", -7, od=0.0, do=0.32, tempo=1.0, wspak=True, koniec=True, wejscie=0.12, wyjscie=0.004)]),
+    "kk_kwiat": (0.72, -12, [_syn(0.0, "puf_kuli", 0, gora=0.3, mocno=2, wyjscie=0.15), _syn(0.012, "platki", -3, gora=0.2, sala=0.08), _syn(0.02, "wlot", -8, wejscie=0.02, wyjscie=0.02), w(0.03, "syn_iskry", -12, tempo=1.4, do=0.8, wyjscie=0.3, pan=0.3)]),
+    "kk_kwiat6": (0.90, -10, [*_glebokie(-1), _syn(0.0, "puf_kuli", -2, tempo=0.9, gora=0.3, mocno=2), _syn(0.012, "platki", -5, gora=0.2), _syn(0.0, "wlot_gryfa", -5, gora=0.2, wejscie=0.03, wyjscie=0.006), w(0.30, "skrzydla", -8, od=0.40, do=1.0, tempo=1.1, cieplo=0.6, gora=0.4, wejscie=0.03, wyjscie=0.15, rowno=True)]),
+    "kk_kwiat7": (1.40, -10, [*_glebokie(-3), _syn(0.0, "puf_kuli", -2, gora=0.3, mocno=2), _syn(0.012, "platki", -5, gora=0.2), _syn(0.0, "wlot_pegaza", -2, sala=0.15, wejscie=0.02, wyjscie=0.2), _syn(0.10, "harfa", -8, tempo=0.86, wyjscie=0.4, pan=0.2)]),
+    "kk_kwiat8": (0.80, -9.5, [*_glebokie(0, 0.8), _syn(0.0, "puf_kuli", -4, tempo=0.75, gora=0.3, mocno=2), _syn(0.012, "platki", -6, tempo=0.84, gora=0.2), _syn(0.0, "wlot_lisicy", -4, sala=0.12, wejscie=0.03, wyjscie=0.02)]),
+    # lądowanie na poduszce i fanfara klasy; od LEGENDARY jej szczyt pada razem z koroną (0,50 s), SECRET rozjaśnia się dopiero z gestem (0,92 s)
+    "kk_tron3": (2.20, -12.5, [_syn(0.0, "poduszka", -5, mocno=2), *_krol(0.0, "tron3", 0, dol=55, mocno=1.3, gora=0.4), _syn(0.30, "wynik2", -10, wyjscie=0.4), w(0.34, "syn_iskry", -16, tempo=1.4, do=1.0, wyjscie=0.4, pan=0.3)]),
+    "kk_tron4": (2.60, -11.5, [_syn(0.0, "poduszka", -5, mocno=2), *_krol(0.0, "tron4", 0, dol=55, mocno=1.5, gora=0.4), _syn(0.36, "wynik3", -9, wyjscie=0.4), w(0.42, "syn_iskry", -14, tempo=1.3, do=1.2, wyjscie=0.5, pan=0.3)]),
+    "kk_tron5": (3.60, -10, [_syn(0.0, "poduszka", -4, mocno=2), *_krol(0.0, "tron5", 0, dol=55, mocno=1.8, gora=0.5), _syn(0.50, "wynik5", -8, wyjscie=0.4), w(0.55, "syn_iskry", -11, tempo=1.1, do=1.6, wyjscie=0.6, pan=0.3), w(0.50, "supernowa", -11, do=1.4, tempo=1.1, cieplo=1.0, gora=0.4, wyjscie=0.7)]),
+    "kk_tron6": (4.30, -9, [w(0.003, "br_upadek", -2, cieplo=1.0, gora=1.0, mocno=4), w(0.003, "br_uderzenie", -2, do=1.0, tempo=0.8, dol=50, cieplo=1.0, gora=0.6, mocno=3, wyjscie=0.5), *_krol(0.0, "tron6", 0, dol=55, mocno=2.2, gora=0.5), _syn(0.50, "wynik6", -8, wyjscie=0.4),
+                            w(0.50, "supernowa", -8, do=2.0, tempo=0.9, cieplo=1.0, gora=0.4, wyjscie=1.0), w(0.60, "syn_iskry", -10, tempo=0.9, wyjscie=0.6, pan=0.3), w(2.04, "syn_iskry", -11, tempo=1.2, wyjscie=0.6, pan=-0.35)]),
+    "kk_tron7": (4.90, -8.5, [_syn(0.0, "poduszka", -7, mocno=2), *_krol(0.0, "tron7", 0, dol=55, mocno=2.2, gora=0.5), _syn(0.50, "wynik6", -8, wyjscie=0.4), w(0.50, "supernowa", -10, do=2.0, tempo=1.0, cieplo=0.9, gora=0.4, wyjscie=1.0), _syn(2.02, "harfa", -7, sala=0.2, wyjscie=0.5, pan=0.25),
+                              w(0.58, "syn_iskry", -9, tempo=1.1, wyjscie=0.6, pan=0.35), w(2.10, "syn_iskry", -10, tempo=1.35, wyjscie=0.6, pan=-0.4)]),
+    "kk_tron8": (5.40, -8, [_syn(0.0, "poduszka", -8, mocno=2), _syn(0.0, "upadek", -5, dol=45, do=1.4, gora=0.3, mocno=2, wyjscie=0.8), *_krol(0.0, "tron8", 0, dol=55, mocno=2.4, gora=0.5), _syn(0.92, "wynik6", -8, sala=0.15, wyjscie=0.4), w(0.92, "supernowa", -6, do=2.4, tempo=0.8, cieplo=1.0, gora=0.4, wyjscie=1.2),
+                            w(1.00, "syn_iskry", -9, tempo=0.9, wyjscie=0.6, pan=0.35), w(2.22, "syn_iskry", -8, tempo=1.1, wyjscie=0.6, pan=-0.4), _syn(2.17, "harfa", -7, sala=0.2, wyjscie=0.5, pan=-0.2)]),
+    "kk_korona": (1.35, -14, [_syn(0.0, "dzyn_korony", 0, sala=0.18, gora=0.2, wyjscie=0.4), _syn(0.0, "poduszka", -14), w(0.03, "syn_iskry", -13, tempo=1.5, do=0.9, wyjscie=0.4, pan=0.2)]),
+    # gesty na tronie, sekundy z KulaKrolaGesty.luau
+    "kk_gest_panda": (1.60, -12, [_syn(0.0, "ciosy", 0, gora=0.3, mocno=1.6, sala=0.06, wyjscie=0.2)] + [w(t, "karton_pudlo", -7 + i, do=0.3, tempo=1.6 - 0.15 * i, cieplo=0.9, gora=0.6, wyjscie=0.1, pan=(0.2, -0.2, 0)[i]) for i, t in enumerate((0.24, 0.46, 0.76))]),
+    "kk_gest_pingwin": (1.50, -14, [_syn(0.0, "peleryna", -5, gora=0.3), *_krol(0.0, "uklon", 0, gora=0.3)]),
+    "kk_gest_wilk": (2.05, -12.5, [w(0.29, "zwierzeta_cztery", 0, od=0.085, do=2.70, tempo=1.26, zwarcie=1.32, dol=200, gora=0.3, sala=0.30, wejscie=0.02, wyjscie=0.35, rowno=True), w(0.43, "lod_zamarza", -8, od=0.45, do=1.15, tempo=1.35, gora=0.4, wejscie=0.01, wyjscie=0.2, rowno=True)] + [
+        w(0.43 + 0.07 * i, "lustro", -10 - i, tempo=1.0 + 0.18 * i, do=0.6, wyjscie=0.3, pan=0.4 * (-1) ** i) for i in range(4)]),
+    "kk_gest_gryf": (1.75, -11, [w(0.14, "feniks_krzyk", 0, od=0.16, do=2.05, tempo=1.42, dol=250, gora=0.2, sala=0.18, wejscie=0.01, wyjscie=0.3, rowno=True)] + [
+        w(t - 0.30, "skrzydla", -2, od=0.38, do=1.02, tempo=m, cieplo=0.9, gora=0.6, mocno=2, wejscie=0.03, wyjscie=0.15, rowno=True, pan=p) for t, m, p in ((0.60, 1.0, -0.2), (1.18, 1.06, 0.2))]),
+    "kk_gest_pegaz": (1.75, -12, [w(0.05, "rzenie_yeti", 0, od=0.13, do=1.28, tempo=1.10, dol=200, gora=0.4, sala=0.18, wejscie=0.01, wyjscie=0.2, rowno=True), _syn(1.09, "kopyta", 0, gora=0.3, mocno=2, sala=0.15), w(1.12, "syn_iskry", -13, tempo=1.3, do=0.8, wyjscie=0.3, pan=0.3)]),
+    "kk_gest_kitsune": (1.90, -13, [_syn(0.10, "siedem_dzwonkow", 0, sala=0.18, wyjscie=0.3), w(0.80, "krol_chichot", 0, od=0.0, rowno=True, dol=150, gora=0.3, sala=0.10, wejscie=0.002, wyjscie=0.03, glos=True)]),
+    "kk_grupa": (2.05, -10, [*_krol(0.0, "okrzyk", 1, dol=200, gora=0.2), *_krol(0.10, "grupa", 0, dol=55, mocno=1.8, gora=0.4), _syn(0.42, "wynik4", -9, wyjscie=0.4), w(0.50, "syn_iskry", -11, tempo=1.3, do=1.2, wyjscie=0.5, pan=0.3)]),
+})
+
+
+UDERZENIA = ("naj_smoki_", "naj_szachy_", "naj_rydwan_", "naj_pociag_", "naj_skrzydla_olbrzym", "naj_skrzydla_klask", "da_bach", "da_klask", "bo_laduje", "bo_lap", "bo_bum", "ni_bach", "kk_staje", "kk_kwiat", "kk_tron", "kk_duza", "kk_gest_panda", "kk_gest_gryf")
+DO_KONCA = ("mrok", "peka", "wdech", "swit", "wstecz", "zbiera", "a_cofa", "a_slizg", "naj_skrzydla_zamach", "bo_leci", "bo_szczypie", "ni_gora", "kk_sala", "kk_cisza")  # narastają albo mają się urwać, więc bez wyciszania na końcu
+NAZWY = [*ZDARZENIA, *PETLE, *TRZECIE, *CZWARTE, *PIATE]
 
 
 def zloz(n):
@@ -380,7 +511,7 @@ def zloz(n):
         x = PETLE[n]()
         x = x * 10 ** ((-21 - miks.glosnosc_calosci(x)) / 20)
         return miks.wyrownaj(x, 0, SUFIT)
-    dl, cel, lista = {**ZDARZENIA, **TRZECIE, **CZWARTE}[n]
+    dl, cel, lista = {**ZDARZENIA, **TRZECIE, **CZWARTE, **PIATE}[n]
     x = miks.suma(dl + 6, lista, [])[: int(dl * SR)]
     b = int(min(0.25, 0.25 * dl) * SR) if n not in DO_KONCA else int(0.004 * SR if n[:2] == "a_" else 0.012 * SR)
     x[-b:] *= (np.cos(np.linspace(0, np.pi, b)) / 2 + 0.5)[:, None]
