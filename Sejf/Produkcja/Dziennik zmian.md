@@ -6,6 +6,15 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (samouczek)
+Z poleceń [[Polecenie Pawła – tutorial 27.12.2026]] i [[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]].
+- **Two the Penguin prowadzi nowego gracza** przez pierwszą rundę: sześć krótkich kroków od pierwszego kopnięcia do drugiego gola, po którym sam dołącza do drużyny ([[Samouczek]]).
+- **Dymek na dole ekranu** mówi jedno zdanie naraz, strzałka i ramka pokazują przycisk, a Two idzie przodem. SKIP działa zawsze. Pięć późniejszych podpowiedzi pada dopiero wtedy, gdy są potrzebne.
+- **Kto już strzelił gola,** samouczka nie zobaczy. Postęp liczy i zapisuje serwer.
+- **Pomiar:** w Creator Hub będzie widać, na którym kroku nowi gracze odchodzą (działa dopiero w opublikowanej grze).
+- **Panel admina** w grze należącej do grupy dostaje właściciel grupy; przedtem nie miałby go nikt.
+- **Sprawdzone poza Studio:** wszystkie kroki na telefonie, komputerze i padzie, SKIP i powrót na każdym kroku, pełne testy. Próba w Studio i na telefonie jeszcze przed nami.
+
 ## 2026-12-28 · Claude Code u Pawła (repo na GitHubie)
 Z polecenia [[Polecenie Pawła – publiczne repo 28.12.2026]].
 - **Gałąź `main` z całą historią jest na GitHubie:** https://github.com/przeczkowskyy/Crycket11, repo publiczne. Boczne gałęzie zostały na komputerze.

@@ -4,6 +4,7 @@
 -- Na boisku: szczęście, obrońcy, strzał skillem → zwierzak. Układ kotka (g.p) to układ pasa, na którym stoi, albo układ lobby na placu (Swiat.luau).
 -- Ten plik prowadzi kotka i przełącza tryby; wyniki, monety i losowania liczy serwer (Stan.luau rozmawia z nim).
 -- Tryby (g.tryb): lobby → trening | notatnik → lobby; boisko → zamach → scena → otwieranie → boisko; pasy (ekran zasłonięty).
+-- Nowego gracza prowadzi Two the Penguin (two: Samouczek.luau, Przewodnik.luau, Interfejs/Dymek.luau).
 local START = os.clock()
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
@@ -140,6 +141,7 @@ local kotek, para -- para: skill, który właśnie gra
 local buty = Rzeczy.buty()
 local notes -- notatnik kotka: { m = model, id, n = scena czytania (Notatnik.luau) albo nil, gdy niesie go pod pachą }
 local otw -- otwieranie kapsuły
+local two = { s = require(script:WaitForChild("Samouczek")).nowy(), w = { krok = 0 } } -- samouczek: s = logika, w = co teraz mówi Two the Penguin, p = on sam na placu; pokazuje to two.klatka (niżej)
 local doping, dopingu = Kibice.nowy(), nil -- co robią trybuny na pasie gracza (Kibice.luau); dopingu: boisko, na którym teraz trwa
 doping.naChwile = Dzwiek.trybuny
 
@@ -396,6 +398,7 @@ Interfejs.proba.naPudlo = function() Dzwiek.proba("pudlo") end
 Interfejs.proba.naTraf = function(seria)
 	Dzwiek.proba("traf", seria)
 	trening:blysk()
+	two.s:zdarzenie("traf")
 	task.spawn(function() if not Stan.akcja("traf") then Interfejs.proba:odmowa() end end)
 end
 local function sklepObok() -- "buty" | "bramki" | "notatniki" | nil
@@ -515,7 +518,9 @@ end
 local function doLobby() -- z przycisku HOME, pod pasami
 	if para then return end
 	przejdz(0, LobbyDane.START)
-	g.v, g.kat = ZERO, LobbyDane.KAT or 0
+	local z = if two.w.krok == 5 then LobbyDane.ZAGRODY[st.nrZagrody] else nil -- samouczek prowadzi do zagrody, a zagrody stoją za plecami: kotek i kamera patrzą od razu na nią
+	local d = if z then z.wejscie - LobbyDane.START else nil
+	g.v, g.kat = ZERO, if d then math.atan2(-d.X, -d.Z) else LobbyDane.KAT or 0
 	Swiat.dokoncz(g.p) -- plac i łąka wchodzą do świata, dalekie pasy schodzą
 	Kamera.postaw(Swiat.lobby() * g.p, g.kat)
 end
@@ -826,6 +831,7 @@ local function obroc()
 	if wrog then strona = if k:Cross(Y):Dot(V3(wrog.x, 0, wrog.z) - g.p) > 0 then 1 else -1 end -- odwraca się od obrońcy plecami, więc piłkę zasłania sobą
 	rul:start(k.X, k.Z, strona, (math.atan2(-od.X, -od.Z) - g.kat + pi) % (2 * pi) - pi, od.Magnitude, g.pp.Y)
 	g.lapa, g.umieObrot, g.nabral = if strona > 0 then "Right" else "Left", true, false
+	two.s:zdarzenie("obrot")
 	kurz:rusza(g.t, g.p)
 	Dzwiek.dotyk(1)
 end
@@ -965,10 +971,12 @@ local function krokObroncow(dt)
 	if w.co == "unik" then
 		nabral()
 	elseif w.co == "wybita" then
+		two.s:zdarzenie("strata")
 		g.ma, g.pv, g.wolnaOd, g.serii = false, w.v, g.t + 0.45, 0
 		Dzwiek.dotyk(1)
 		hud:krzycz("BALL LOOSE!", B.ZLOTO, 0.8)
 	elseif w.co == "wykopana" then -- piłka leci na początek strefy, całe szczęście przepada
+		two.s:zdarzenie("strata")
 		local cel = V3(Dane.PILKA.X + (math.random() - 0.5) * 8, RP, Dane.PILKA.Z - 1)
 		local T = 0.75 + (cel - g.pp).Magnitude / 60
 		g.ma, g.wolnaOd = false, g.t + 0.6
@@ -1050,6 +1058,7 @@ local function krok(dt)
 			local razy, pierwsze = Interfejs.proba:kop(trening:nastepny())
 			if pierwsze then g.radosc = 0.45 end -- po trafionej próbie kotek podskakuje zaraz za złotym kopnięciem
 			Stan.kop()
+			two.s:zdarzenie("kop")
 			Dzwiek.kop(0.7)
 			if razy > 1 then Dzwiek.proba("zlote") end
 			hud:plus("+" .. skrot(razy * Wzory.zaKopniecie(st)), C * (g.p + trening.d * 2.6 + V3(0, 2.4, 0)), if razy > 1 then B.ZLOTO else B.BIEL, t, razy)
@@ -1174,6 +1183,7 @@ local function krokLobby()
 	else
 		hud:zachec(nil)
 	end
+	if g.umie and two.w.krok > 0 then g.umie = nil end -- w samouczku mówi to Two
 	if g.umie and not Interfejs.wOknie() and not hud.zajete() and not hud.awans and not hud.krzykT.Visible and hud.pasek.cel == hud.pasek.poziom then -- próg siły; czeka, aż znikną okno, koło próby i napis o awansie
 		hud:krzycz("YOU CAN BEAT " .. g.umie.bramkarz:upper() .. "!", B.ZIELEN, 2.5)
 		Dzwiek.poziom(3)
@@ -1187,7 +1197,7 @@ local function krokLobby()
 		if z and #st.zagroda > 0 and ((g.p - z.wejscie) * PLASKO).Magnitude < 14 then Podpowiedzi.bylWZagrodzie = true end -- widział swoje zwierzaki
 		rada, celStrzalki = Podpowiedzi.lobby(st, g.tryb, notes and notes.id, hud.dotyk, hud.pad)
 		hud:rada(rada)
-		hud.wskaz = if g.tryb ~= "lobby" or notes or celStrzalki then nil elseif #st.notesy > 0 then (if hud.pad then nil else 2) elseif not next(st.odkryte) then 1 else nil -- slot, o którym mówi rada
+		hud.wskaz = if g.tryb ~= "lobby" or notes or celStrzalki or two.w.t1 then nil elseif #st.notesy > 0 then (if hud.pad then nil else 2) elseif not next(st.odkryte) then 1 else nil -- slot, o którym mówi rada
 	end
 end
 local function powieksz() -- jeszcze jedno miejsce w zagrodzie
@@ -1207,6 +1217,69 @@ hud.uzyj:Connect(function()
 	if Interfejs.wOknie() or Interfejs.dopieroZamkniete() then return end
 	if notes then otworzNotes() elseif g.sklep then Interfejs.otworz(g.sklep) elseif g.cenaMiejsca then powieksz() end
 end)
+
+---------------------------------------------------------------- samouczek: co, kiedy i gdzie, liczy Samouczek.luau; tu dostaje stan gry, a jego wynik idzie do dymka (Interfejs/Dymek.luau), do pingwina na trawie (Przewodnik.luau) i na serwer
+do
+	local Przewodnik = require(script:WaitForChild("Przewodnik"))
+	local LAKA = Dane.PILKA + V3(0, 0, Swiat.Z[1]) -- tu czeka piłka na łące
+	local WIDAC = { lobby = true, trening = true, boisko = true, zamach = true }
+	local x, dla = { laka = LAKA, sklep = LobbyDane.SKLEPY.notatniki.p }, {}
+	local mur, zegna, gest, gestDo = true, nil, nil, 0 -- mur: stoi jeszcze ekran ładowania; zegna: pingwin, który właśnie odchodzi; gest: czeka, aż model się zbuduje
+	local GLOS = { tup = "tup", slizg = "pof", puf = "pof", macha = "pisk", brawo = "pisk" } -- nagrane dźwięki Two z zagrody (Dzwiek.sekretny): ciche, a z daleka jeszcze cichsze; „skok” milczy, bo wtedy słychać kopnięcie
+	Przewodnik.dzwiek = function(co, gdzie) if GLOS[co] then Dzwiek.sekretny("dwojka", GLOS[co], CF(gdzie)) end end
+	local function wyslij(co) -- SKIP albo „już widział”; gdy serwer nie odpowie, jeszcze dwa razy
+		task.spawn(function()
+			for _ = 1, 3 do
+				if Stan.akcja("samouczek", co) then return end
+				task.wait(2)
+			end
+		end)
+	end
+	hud.pomin:Connect(function()
+		two.s:pomin()
+		wyslij("pomin")
+	end)
+	function two.klatka(dt) -- co klatkę, po ruchu kotka i kamery
+		local V, p, z = przesuniecie(), two.p, LobbyDane.ZAGRODY[st.nrZagrody]
+		mur = mur and gracz.PlayerGui:FindFirstChild("Wczytywanie") ~= nil
+		local k = CI:VectorToWorldSpace(kamera.CFrame.LookVector) * PLASKO
+		local zaslona = mur or pas > 0
+		x.st, x.tryb, x.nr, x.p = st, if zaslona then "pasy" else g.tryb, g.nr, g.p + V
+		x.przod = if k.Magnitude > 0.1 then k.Unit else x.przod or przodKata(g.kat)
+		x.ma, x.u, x.czeka = g.ma, if g.nr > 0 then g.u or 0 else 0, czeka
+		x.dotyk, x.pad, x.okno, x.kolo = hud.dotyk, hud.pad == true, Interfejs.wOknie(), Interfejs.proba.o.Visible
+		x.zajete = hud.krzykT.Visible or hud.zajete() or hud.awans ~= nil or hud.nizej ~= nil or hud.zachB ~= nil or g.umie ~= nil
+		x.pilka, x.zagroda = if g.nr > 0 then g.pp + V else LAKA, z and z.wejscie
+		local w = two.s:klatka(dt, x)
+		two.w = w
+		hud:przewodnik(w)
+		if w.wyslij then wyslij(w.wyslij) end
+		local widac = WIDAC[g.tryb] == true and not zaslona
+		if w.nowy and widac then Dzwiek.proba("traf", w.krok) end
+		if w.koniec and p then -- drugi gol: wypada zaraz z kapsuły, więc z trawy znika od razu; po SKIP najpierw się żegna
+			p:znikaj(w.koniec == "druzyna")
+			zegna, p = p, nil
+		end
+		if zegna and not widac then
+			zegna:znikaj(true)
+			zegna = nil
+		end
+		if w.krok > 0 and not p then p = Przewodnik.nowy(workspace, Swiat.lobby) end
+		two.p = p
+		if not p then return end
+		p:pokaz(widac)
+		if w.jak then p:idz(w.cel, w.jak) end
+		if w.gest then gest, gestDo = w.gest, g.t + 3 end
+		if gest and p.widac ~= false then
+			p:gest(gest)
+			gest = nil
+		elseif g.t > gestDo then
+			gest = nil
+		end
+		dla.p, dla.kier, dla.pilka = x.p, przodKata(g.kat), x.pilka
+		p:klatka(g.t, dt, dla)
+	end
+end
 
 ---------------------------------------------------------------- jedna chwila skilla i otwierania
 local NOC = Color3.fromRGB(140, 120, 158)
@@ -1410,8 +1483,10 @@ Interfejs.start({
 		elseif co == "peka" then Dzwiek.kapsula(if nr >= 5 then "awans" else "wynik", nr) end
 	end,
 	admin = if st.admin then { strzal = Pokazy.strzal, kapsula = Pokazy.kapsula, notatnik = Pokazy.notatnik, stan = function() return st end, strefa = function() return g.strefa end, proba = function(x)
+		if x.samouczek and not wolnyDoPokazu() then return false, "WAIT A SECOND, THE WORLD IS STILL LOADING" end
 		local ok, w = Stan.akcja("proba", x)
-		if ok and x.reset then Interfejs.proba:odmowa() end -- serwer wyzerował też podwójne kopnięcia
+		if ok and (x.reset or x.samouczek) then Interfejs.proba:odmowa() end -- serwer wyzerował też podwójne kopnięcia
+		if ok and x.samouczek then podZaslona(Skille.STREFY.lobby, "TUTORIAL", doLobby) end -- od początku, tam gdzie zaczyna nowy gracz
 		return ok, w
 	end } else nil,
 })
@@ -1542,6 +1617,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 	local p = g.p + przesuniecie()
 	if g.nr <= 1 then lobby:ustaw(g.t, dt, { gracz = p }) end
 	Swiat.ustaw(p, dt, g.tryb == "zamach" or g.tryb == "scena" or g.tryb == "otwieranie")
+	two.klatka(dt)
 	if g.tryb ~= "scena" then swiatlo(p.Z) end
 	inni:ustaw(g.t, dt, if wGrze() then p else nil)
 	wyslijPozycje()
@@ -1575,15 +1651,18 @@ RunService:BindToRenderStep("Crycket11Napisy", Enum.RenderPriority.Camera.Value 
 	local t = g.t
 	local C = uklad()
 	local swobodnie = not Interfejs.wOknie() and (g.tryb == "boisko" or g.tryb == "zamach" or g.tryb == "lobby" or g.tryb == "trening")
+	local w = two.w
+	local mowi = w.t1 ~= nil and (w.krok > 0 or w.strzalka ~= nil) -- strzałka należy teraz do Two: stoi tam, gdzie prowadzi, albo nie ma jej wcale
+	local tam = if w.strzalka then Swiat.lobby() * w.strzalka else nil
 	hud:bramkarze(if swobodnie then sily() else nil)
 	if g.strefa and (g.tryb == "boisko" or g.tryb == "zamach") then
 		hud:szczescie(g.szcz, g.strefa.maks, Katalog.wg.SKILLE[skillId()].szczescie * Wzory.razy(st, "szczescie2"), Wzory.ladowanie(Wzory.szybkosc(st, true)) / Katalog.GRACZ.szybkosc)
 		local ile, sekundy = rul:odnowa()
 		hud:ruletka(ile, sekundy, g.ma and g.serii == 0 and obroncy.u:grozi() ~= nil)
-		hud:strzalka(if swobodnie and not g.ma and t > g.wolnaOd then C * (g.pp + Y * 2.4) else nil, t, C * g.p)
+		hud:strzalka(if mowi then tam elseif swobodnie and not g.ma and t > g.wolnaOd then C * (g.pp + Y * 2.4) else nil, t, C * g.p, if w.mocno then 1.5 else nil)
 		if g.tryb == "boisko" then hud:rada(if czeka then "GET READY..." else Podpowiedzi.boisko(st, g.strefa, g.u or 0, g.ma, hud.dotyk, hud.pad)) end
 	elseif not g.strefa and (g.tryb == "lobby" or g.tryb == "trening") and not Interfejs.wOknie() then
-		hud:strzalka(if celStrzalki then C * (celStrzalki + Y * 7) else nil, t, C * g.p)
+		hud:strzalka(if mowi then tam elseif celStrzalki then C * (celStrzalki + Y * 7) else nil, t, C * g.p, if w.mocno then 1.5 else nil)
 	else
 		hud:strzalka(nil)
 	end

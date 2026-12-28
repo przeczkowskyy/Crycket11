@@ -28,7 +28,7 @@ Goryl i Nine, lis o dziewięciu ogonach. Pewna nagroda za gole, tak jak Two i La
 Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Projekt: sześć kroków, zdania „na później”, pomiar ✅ 2026-12-27
 - [x] Two chodzi po świecie i prowadzi do piłki i zagrody ✅ 2026-12-27
-- [ ] Dymek, pierścienie, logika, zapis na serwerze: w pracy ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]])
+- [x] Dymek, strzałki i ramki, logika, zapis na serwerze, pomiar, testy ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]) ✅ 2026-12-28
 - [ ] Wgranie do Studio i próba od zera na telefonie i komputerze
 - [ ] Obejrzenie przez Pawła
 

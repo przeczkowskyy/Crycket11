@@ -306,6 +306,19 @@ K.PLECAK = 100 -- zwierzaki w plecaku; gdy brakuje miejsca, najsłabszy sprzedaj
 K.NOTESY = 40 -- nieotwarte notatniki
 K.GRACZE = 6 -- tyle jest zagród
 K.PASEK = 9 -- miejsca na dole ekranu: 1 bramka, dalej notatniki
+-- SAMOUCZEK (Sejf/Gra/Samouczek.md): Two the Penguin prowadzi nowego gracza przez pierwszą rundę. Numer kroku liczy serwer ze stanu gry (serwer/Stan: Stan.samouczek), a to, co wtedy widać, klient (klient/Samouczek).
+-- przewodnik: bohater, który prowadzi i na końcu sam dołącza; musi przychodzić przy drugim golu, bo po pierwszym mówi „ONE MORE GOAL AND I'M IN!”
+-- kroki: numer stoi w zapisie gracza, więc nowe dopisuje się tylko na końcu. poznane: co gracz już widział, każde raz w życiu: swoją zagrodę (krok 5) i zdania Two „na później”
+-- lejek: kroki pomiaru (serwer/Pomiar). Roblox skleja po nich wykresy, więc numerów i nazw się nie zmienia, a nowe idą na koniec
+-- stoi: po tylu sekundach bezczynności podpowiedź rośnie, a po tylu Two podbiega do gracza; blisko: z tylu studów gracz widzi swoją zagrodę; szczescie: przy jakiej części wskaźnika Two woła już o strzał;
+-- zdanie: tyle sekund stoi zdanie „na później”; okazy, gole: przy tylu odkrytych zwierzakach i golach pada zdanie o spisie i o następnym bohaterze
+K.SAMOUCZEK = {
+	przewodnik = "dwojka",
+	kroki = { "trening", "sila", "pilka", "strzal", "zagroda", "druzyna" },
+	poznane = { "zagroda", "obrona", "tap", "notatnik", "index", "bohater" },
+	lejek = { "Player Joined", "First Kick", "25 Power", "Got Ball", "First Goal", "Saw Pen", "Two Joined" },
+	stoi = { 8, 20 }, blisko = 14, szczescie = 1 / 3, zdanie = 5, okazy = 3, gole = 10,
+}
 
 -- wyszukiwanie po id
 K.wg = {}

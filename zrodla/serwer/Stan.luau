@@ -189,6 +189,27 @@ function Stan.powieksz(g)
 	if naj and #s.zagroda < s.miejsca then Stan.przenies(g, "plecak", naj, "zagroda") end
 end
 
+---------------------------------------------------------------- samouczek (K.SAMOUCZEK)
+-- ile kroków gracz ma już za sobą, policzone z samego stanu gry: działa też, gdy ktoś zrobił coś wcześniej, dał SKIP albo wrócił po przerwie. 6: Two jest w drużynie
+function Stan.postep(g)
+	local s = g.stan
+	if W.maBohatera(s, K.SAMOUCZEK.przewodnik) then return 6 end
+	if s.gole > 0 then return if s.poznane.zagroda then 5 else 4 end
+	if W.czyGol(s, K.STREFY[1]) then return if g.pilka then 3 else 2 end
+	return if s.sila > 0 then 1 else 0
+end
+-- przesuwa krok do przodu, nigdy do tyłu; skończony i pominięty (0) już nie wraca
+function Stan.samouczek(g)
+	local jest = g.stan.samouczek
+	if jest == 0 then return end
+	local krok = Stan.postep(g) + 1
+	if krok > #K.SAMOUCZEK.kroki then
+		Stan.ustaw(g, "samouczek", 0)
+	elseif krok > jest then
+		Stan.ustaw(g, "samouczek", krok)
+	end
+end
+
 ---------------------------------------------------------------- nowy gracz, zapis i odczyt
 function Stan.nowy(los)
 	local g = {
@@ -201,12 +222,15 @@ function Stan.nowy(los)
 			kule = 0, przepustki = {}, najlepszy = 0, -- sklep za Robux (Zakupy.luau); najlepszy: zarobek najlepszego zwykłego zwierzaka, jakiego gracz kiedykolwiek miał
 			losoweWolno = false, losoweZakaz = false, -- PolicyService: na pewno wolno, na pewno nie wolno; nie trafiają do zapisu
 			podwojne = 0, -- ile następnych kopnięć liczy się podwójnie; nie trafia do zapisu
+			samouczek = 1, poznane = {}, -- krok samouczka (0: skończony albo pominięty) i to, co gracz już widział: { [id] = true } z K.SAMOUCZEK.poznane
 		},
 		paragony = {}, potwierdzone = {}, -- numery zakupów od najstarszego; [numer] = true, gdy jest już w DataStore
 		pewne = {}, -- przepustki potwierdzone przez Roblox w tej sesji
 		zmiany = {}, uid = 0, reszta = 0, los = los,
 		tempo = {}, bieg = { od = 0, droga = 0 }, strzalOd = 0,
 		odTrafu = 0, -- kopnięcia od ostatniej trafionej próby
+		pilka = false, -- czy w tej sesji miał już piłkę (samouczek)
+		lejek = 0, -- ile kroków pomiaru już poszło (Pomiar.luau); nil: tego gracza nie mierzymy
 		dogrywka = nil, -- strzał, który można jeszcze uratować stukaniem (Akcje.strzal → Akcje.tap): { t, w = wynik strzału, potrzeba }
 	}
 	for _, b in K.BRAMKI do
@@ -235,6 +259,7 @@ function Stan.doZapisu(g)
 		notesy = table.clone(s.notesy), skille = table.clone(s.skille), skill = s.skill,
 		zagroda = petyDoZapisu(s.zagroda), plecak = petyDoZapisu(s.plecak), miejsca = s.miejsca, odkryte = klucze(s.odkryte),
 		kule = s.kule, przepustki = klucze(s.przepustki), najlepszy = s.najlepszy, paragony = table.clone(g.paragony), -- kule i numery zakupów zawsze w jednym zapisie
+		samouczek = s.samouczek, poznane = klucze(s.poznane), lejek = g.lejek,
 	}
 end
 
@@ -281,6 +306,15 @@ function Stan.wczytaj(dane, los)
 	for _, pole in { "zagroda", "plecak" } do -- zapis sprzed sklepu nie ma rekordu
 		for _, p in s[pole] do if not K.wg.PETY[p.id].razy then s.najlepszy = max(s.najlepszy, p.dochod) end end
 	end
+	-- zapis sprzed samouczka: kto strzelił już gola, ten umie grać i nie zobaczy ani samouczka, ani zdań „na później”. Pomiar jest tylko dla tych, którzy zaczęli od niego
+	local znane = lista(dane.poznane)
+	if type(dane.samouczek) == "number" then
+		s.samouczek = min(liczba(dane.samouczek, 0), #K.SAMOUCZEK.kroki)
+	elseif s.gole > 0 then
+		s.samouczek, znane = 0, K.SAMOUCZEK.poznane
+	end
+	for _, id in znane do if table.find(K.SAMOUCZEK.poznane, id) then s.poznane[id] = true end end
+	g.lejek = if type(dane.lejek) == "number" then liczba(dane.lejek, 0) else nil
 	Stan.przelicz(g)
 	if #s.zagroda > s.miejsca then Stan.najlepsze(g) end -- stary zapis miał większą zagrodę: zostają najlepsze, reszta do plecaka
 	policzDochod(g)

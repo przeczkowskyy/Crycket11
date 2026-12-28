@@ -172,6 +172,7 @@ function A.strzal(g, t, nabite)
 	if not liczba(nabite) then return false, ZLE end
 	if not s.strefa then return false, "Enter a zone first" end
 	if t < g.strzalOd then return false, "Too fast" end
+	g.pilka = true
 	nabite = max(1, min(nabite, najwiecej(g, t)))
 	g.strzalOd = t + K.STRZAL.odstep
 	nowyBieg(g, g.strzalOd)
@@ -266,20 +267,56 @@ function A.kule(g, t, co, x)
 	return Zakupy.akcja(g, t, co, x)
 end
 
+-- samouczek: "pomin" (SKIP w dymku) albo id tego, co gracz właśnie zobaczył (K.SAMOUCZEK.poznane) → { krok }. Kroki przesuwa sam serwer (Stan.samouczek), a nagród za nie nie ma, więc nie ma tu czego oszukiwać
+function A.samouczek(g, _, co)
+	local s = g.stan
+	if co == "pomin" then
+		if s.samouczek > 0 then
+			g.pominiety = s.samouczek -- dla Pomiar.luau
+			Stan.ustaw(g, "samouczek", 0)
+		end
+	elseif type(co) == "string" and table.find(K.SAMOUCZEK.poznane, co) then
+		if not s.poznane[co] then
+			s.poznane[co] = true
+			g.zmiany.poznane = true
+		end
+	else
+		return false, ZLE
+	end
+	return true, { krok = s.samouczek }
+end
+
 -- cały stan jeszcze raz, gdyby klient go zgubił
 function A.stan(g)
 	return true, g.stan
 end
 
 ---------------------------------------------------------------- panel admina i próby: tylko w Studio i dla właściciela gry (g.proby, ustawia Siec.luau)
--- { reset = true, monety, sila, poziom, gole, miejsca, wszystko = "skille" | "buty" | "bramki", skill = id, notatnik = id, pet = { id, wariant, rozmiar }, ile, wymusPet = { … }, wymusSkill = id, czas = s, tempo = true }
+-- { reset = true, samouczek = true, monety, sila, poziom, gole, miejsca, wszystko = "skille" | "buty" | "bramki", skill = id, notatnik = id, pet = { id, wariant, rozmiar }, ile, wymusPet = { … }, wymusSkill = id, czas = s, tempo = true }
 -- pet: dodaje zwierzaka (ile razy); wymusPet / wymusSkill: następny gol / notatnik da właśnie to; czas: przewija monety i bieg; tempo: zdejmuje przerwy
+-- samouczek: od nowa, jak u nowego gracza; monety, zwierzaki, rzeczy w szafie, notatniki i skille zostają, zdjęte jest tylko to, co mnoży siłę
 function A.proba(g, t, x)
 	if type(x) ~= "table" then return false, ZLE end
+	if x.samouczek then
+		local two = K.SAMOUCZEK.przewodnik
+		for _, pole in { "zagroda", "plecak" } do
+			for i = #g.stan[pole], 1, -1 do if g.stan[pole][i].id == two then Stan.przenies(g, pole, i) end end
+		end
+		g.stan.odkryte[two] = nil -- przyjdzie jak pierwszy raz
+		g.zmiany.odkryte = true
+		dolicz(g, t)
+		for pole, w in { but = false, skill = "zwykly", bramka = K.BRAMKI[1].id, podwojne = 0, samouczek = 1, poznane = {} } do Stan.ustaw(g, pole, w) end
+		g.wymusPet = nil
+		x = table.clone(x)
+		x.sila, x.poziom, x.gole = x.sila or 0, x.poziom or 1, x.gole or 0
+	end
+	if x.reset or x.samouczek then
+		g.dogrywka, g.pilka = nil, false
+		g.lejek = nil -- próby nie psują pomiaru nowych graczy
+	end
 	if x.reset then
 		local czysty = Stan.nowy(g.los)
 		czysty.stan.nrZagrody, czysty.stan.strefa = g.stan.nrZagrody, g.stan.strefa
-		g.dogrywka = nil
 		for _, pole in { "kule", "przepustki", "losoweWolno", "losoweZakaz" } do czysty.stan[pole] = g.stan[pole] end -- kupionego za Robux reset nie zabiera
 		for pole, w in czysty.stan do Stan.ustaw(g, pole, w) end
 	end

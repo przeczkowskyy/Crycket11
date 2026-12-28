@@ -176,12 +176,11 @@ end
 
 ---------------------------------------------------------------- rysunek
 function P:gdzie(srodek, pilka, r) self.sr, self.pp, self.rp = srodek, pilka, r end
--- wolne miejsce na ekranie w pikselach warstwy świata: pod paskiem Robloxa i napisem nad kołem, nad radą i paskiem poziomu
+-- wolne miejsce na ekranie w pikselach warstwy świata: pod paskiem Robloxa i napisem nad kołem, nad radą (albo dymkiem przewodnika) i paskiem poziomu
 function P:_miejsce(kam, sk)
 	local v, rog = kam.ViewportSize, self.swiat.AbsolutePosition
 	local gora = self.gui.AbsolutePosition.Y - rog.Y + 48 * sk
-	local rada = self.hud.radaT
-	local dol = if self.hud.dom.Visible then rada.AbsolutePosition.Y - rog.Y - 3 * sk else v.Y - 8
+	local dol = if self.hud.dom.Visible then self.hud:goraRady() - rog.Y - 3 * sk else v.Y - 8
 	return v, gora, max(gora + NAJMNIEJ, dol)
 end
 function P:_ustawTarcze(k, sk) -- środek i średnica koła z miejsca kotka i piłki

@@ -1,4 +1,4 @@
--- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Poziom (pasek poziomu), Proba (koło w treningu), Okna (sklepy i plecak), Pety (zwierzaki w plecaku), Index (spis zwierzaków), Kafle (kafelki we wszystkich trzech), Pokaz (szczęście w locie, kapsuła), Bohater (ile goli do następnego bohatera), Ksiega (notatnik), Admin (panel właściciela), Robux (sklep za Robux), Baza (klocki).
+-- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Poziom (pasek poziomu), Proba (koło w treningu), Okna (sklepy i plecak), Pety (zwierzaki w plecaku), Index (spis zwierzaków), Kafle (kafelki we wszystkich trzech), Pokaz (szczęście w locie, kapsuła), Bohater (ile goli do następnego bohatera), Dymek (co mówi przewodnik samouczka), Ksiega (notatnik), Admin (panel właściciela), Robux (sklep za Robux), Baza (klocki).
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
@@ -69,8 +69,9 @@ local function ustaw()
 	local galka = not wOknie and (ekran == "lobby" or ekran == "boisko")
 	if GuiService.TouchControlsEnabled ~= galka then GuiService.TouchControlsEnabled = galka end
 	if admin then admin:pokazGuzik((ekran == "lobby" or ekran == "boisko") and okna.otwarte == nil and not index.otwarte and not robux.otwarte) end
-	if robux then robux:pokazGuzik(ekran == "lobby" and not wOknie) end
+	if robux then robux:pokazGuzik(ekran == "lobby" and not wOknie and not (hud.prostoB and (hud.st == nil or (hud.st.kule or 0) == 0))) end -- w pierwszych krokach samouczka schowany, chyba że czekają w nim kupione kule
 end
+hud.naProsto = ustaw
 function I.ekran(n) -- "lobby" | "boisko" | "scena" | "notatnik" | ""
 	if ekran == n then return end
 	ekran = n
@@ -181,9 +182,10 @@ function I.start(f)
 	end
 	robux = Robux.nowy(gui, { akcja = f.akcja, zmiana = ustaw, plecak = function() I.otworz("plecak", "pety") end, dzwiek = f.dzwiek })
 	I.robux = robux
-	hud.plecak:Connect(function() I.otworz("plecak", if hud.plecakN.ile > 0 then "pety" else nil) end) -- ze znaczkiem od razu tam, gdzie czeka lepszy zwierzak
-	hud.plecak2:Connect(function() I.otworz("plecak", "skille") end)
-	for _, x in { hud.index, hud.index2 } do x:Connect(function() I.otworz("index") end) end
+	local function jest(g) return function() if not hud.prostoB then g() end end end -- schowany przycisk nie działa też z klawisza
+	hud.plecak:Connect(jest(function() I.otworz("plecak", if hud.plecakN.ile > 0 then "pety" else nil) end)) -- ze znaczkiem od razu tam, gdzie czeka lepszy zwierzak
+	hud.plecak2:Connect(jest(function() I.otworz("plecak", "skille") end))
+	for _, x in { hud.index, hud.index2 } do x:Connect(jest(function() I.otworz("index") end)) end
 	skala.Parent = gui
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(dopasuj)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(dopasuj)
@@ -206,7 +208,7 @@ function I.stan(st, klucze)
 end
 function I.klatka(t, dt, strzela) -- strzela: kotek już odskakuje do strzału, za chwilę zacznie się scena
 	hud:klatka(t, dt)
-	bohater:klatka(dt, ekran == "boisko" and not strzela and not I.wOknie())
+	bohater:klatka(dt, ekran == "boisko" and not strzela and not I.wOknie() and not hud.dymek.jest) -- w samouczku o następnym golu mówi sam Two
 	komplet:klatka(dt, (ekran == "lobby" or ekran == "boisko") and not I.wOknie(), not strzela and not hud.krzykT.Visible and not hud.zajete()) -- po scenie kapsuły i po napisie o nowym zwierzaku
 	pokaz:klatka(t)
 	ksiega:klatka(t)

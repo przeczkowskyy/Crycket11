@@ -481,6 +481,140 @@ do
 	end
 end
 
+---------------------------------------------------------------- SAMOUCZEK: krok wynika ze stanu gry, idzie tylko do przodu, a stary gracz go nie widzi
+do
+	local S = K.SAMOUCZEK
+	local ILE = #S.kroki
+	rowne(#S.lejek, ILE + 1, "pomiar: wejście do gry i każdy krok")
+	spr(S.stoi[1] < S.stoi[2] and S.szczescie > 0 and S.szczescie < 1 and S.gole < K.BOHATEROWIE[#K.BOHATEROWIE].gole and S.poznane[1] == "zagroda", "liczby samouczka")
+	spr(K.wg.PETY[S.przewodnik].bohater and K.wg.PETY[S.przewodnik].gole == 2, "przewodnik dołącza przy drugim golu, tak jak obiecuje w ostatnim kroku")
+	local widziane = {}
+	for _, l in { S.kroki, S.poznane, S.lejek } do for _, x in l do spr(type(x) == "string" and (l == S.poznane or not widziane[x]), "nazwy się nie powtarzają", x) widziane[x] = true end end
+	local czas = 0
+	local function a(g, ...) czas += 100 local ok, w = Akcje.wykonaj(g, czas, ...) Stan.samouczek(g) return ok, w end
+	local function kop(g, ile) for _ = 1, ile do czas += 1 Akcje.kop(g, czas) Stan.samouczek(g) end end
+	local function nowa(ziarno) local g = Stan.wczytaj(nil, losowe(ziarno or 5)) g.proby = true return g end
+	local function krok(g, ile, co) rowne(g.stan.samouczek, ile, "samouczek, " .. co) end
+	local function kopia(g) return Stan.wczytaj(Stan.doZapisu(g), losowe(3)) end -- wyjście i powrót
+
+	-- cała droga nowego gracza, a po każdym kroku wyjście i powrót: numer zostaje
+	do
+		local g = nowa()
+		krok(g, 1, "nowy gracz") rowne(next(g.stan.poznane), nil, "nowy gracz niczego nie widział") rowne(g.lejek, 0, "nowego gracza mierzymy")
+		local function sprawdz(ile, co)
+			krok(g, ile, co)
+			local h = kopia(g)
+			rowne(h.stan.samouczek, ile, "po powrocie, " .. co) rowne(next(h.zmiany), nil, "po wczytaniu nic nie czeka")
+			Stan.samouczek(h) rowne(h.stan.samouczek, ile, "po powrocie dalej ten sam, " .. co)
+		end
+		sprawdz(1, "wejście")
+		kop(g, 1) sprawdz(2, "pierwsze kopnięcie")
+		spr(g.zmiany.samouczek, "zmiana kroku idzie do klienta")
+		kop(g, K.STREFY[1].sila - 2) sprawdz(2, "jeszcze za słaby")
+		kop(g, 1) sprawdz(3, "starczy na pierwszego bramkarza") rowne(W.silaRazem(g.stan), K.STREFY[1].sila, "dokładnie tyle siły")
+		a(g, "strefa", "trawa") krok(g, 3, "samo wejście na boisko")
+		g.pilka = true Stan.samouczek(g) sprawdz(4, "ma piłkę")
+		g.pilka = false Stan.samouczek(g) krok(g, 4, "zgubiona piłka nie cofa kroku")
+		local ok, w = a(g, "strzal", 1)
+		spr(ok and w.gol and g.pilka, "pierwszy gol") sprawdz(5, "pierwszy gol")
+		spr(a(g, "samouczek", "obrona") and g.stan.poznane.obrona and not g.stan.poznane.zagroda, "zdanie zapamiętane") krok(g, 5, "zdanie nie przesuwa kroku")
+		ok, w = a(g, "samouczek", "zagroda")
+		spr(ok and w.krok == 5 and g.stan.poznane.zagroda and g.zmiany.poznane, "zagroda zobaczona") sprawdz(6, "zagroda") spr(kopia(g).stan.poznane.zagroda and kopia(g).stan.poznane.obrona, "poznane w zapisie")
+		ok, w = a(g, "strzal", 1)
+		spr(ok and w.pet.id == "dwojka" and w.pet.nowy, "drugi gol to Two") sprawdz(0, "Two w drużynie")
+		a(g, "strzal", 1) kop(g, 5) a(g, "samouczek", "zagroda") sprawdz(0, "nie zaczyna się drugi raz")
+		rowne(g.pominiety, nil, "kto przeszedł, ten nie dał SKIP") a(g, "samouczek", "pomin") rowne(g.pominiety, nil, "SKIP po końcu nic nie znaczy")
+	end
+	-- kolejność z życia: dwa gole bez oglądania zagrody, gol wystukany przed 25 siły, kopnięcia po golu
+	do
+		local g = nowa()
+		kop(g, 20) a(g, "strefa", "trawa") krok(g, 2, "20 siły")
+		g.pilka = true Stan.samouczek(g) krok(g, 2, "za słaby, chociaż z piłką")
+		local ok, w = a(g, "strzal", 1)
+		czas += 2
+		local ok2, w2 = Akcje.wykonaj(g, czas, "tap", w.tap.potrzeba)
+		Stan.samouczek(g)
+		spr(ok and ok2 and w2.gol, "gol wystukany") krok(g, 5, "gol wystukany przeskakuje wcześniejsze")
+		kop(g, 10) krok(g, 5, "trening po golu nie cofa")
+		a(g, "strzal", 1) krok(g, 0, "drugi gol bez oglądania zagrody też kończy") rowne(Stan.postep(g), ILE, "postęp pełny")
+	end
+	-- SKIP w każdym kroku: zero już na zawsze, a postęp liczy się dalej
+	for ile = 1, ILE do
+		local g = nowa(ile)
+		if ile >= 2 then kop(g, 1) end
+		if ile >= 3 then kop(g, 40) end
+		if ile >= 4 then g.pilka = true Stan.samouczek(g) end
+		if ile >= 5 then a(g, "strefa", "trawa") a(g, "strzal", 1) end
+		if ile >= 6 then a(g, "samouczek", "zagroda") end
+		krok(g, ile, "przed SKIP")
+		local ok, w = a(g, "samouczek", "pomin")
+		spr(ok and w.krok == 0 and g.stan.samouczek == 0 and g.pominiety == ile and g.zmiany.samouczek, "SKIP w kroku " .. ile, w, g.pominiety)
+		g.pominiety = nil
+		a(g, "samouczek", "pomin") rowne(g.pominiety, nil, "drugi SKIP nic nie znaczy")
+		kop(g, 30) a(g, "strefa", "trawa") a(g, "strzal", 1) krok(g, 0, "po SKIP już nie wraca") spr(Stan.postep(g) >= 4, "postęp po SKIP", Stan.postep(g))
+		krok(kopia(g), 0, "SKIP w zapisie")
+	end
+	-- stare zapisy: jest gol, więc samouczka nie ma i zdań też nie; bez gola zaczyna się od tego, co gracz już umie. Ani jednych, ani drugich nie mierzymy
+	do
+		local g = Stan.wczytaj({ gole = 1, sila = 30, zagroda = { { "krolik", "zwykly", "normal" } } }, losowe(1))
+		krok(g, 0, "stary gracz z golem") Stan.samouczek(g) krok(g, 0, "stary gracz z golem dalej bez")
+		for _, id in S.poznane do spr(g.stan.poznane[id], "stary gracz zna wszystko", id) end
+		rowne(g.lejek, nil, "starego gracza nie mierzymy") rowne(kopia(g).lejek, nil, "także po powrocie")
+		for _, p in { { {}, 1 }, { { sila = 3 }, 2 }, { { sila = 25 }, 3 }, { { sila = 25, gole = 0 }, 3 } } do
+			g = Stan.wczytaj(p[1], losowe(1)) Stan.samouczek(g)
+			krok(g, p[2], "stary zapis bez gola") rowne(g.lejek, nil, "bez pomiaru") rowne(next(g.stan.poznane), nil, "niczego nie widział")
+		end
+	end
+	-- zepsute pola nie psują gry
+	for _, x in { 0 / 0, -3, 1e300, math.huge, 2.7, "3", {}, true } do
+		local g = Stan.wczytaj({ gole = 0, samouczek = x, poznane = x, lejek = x }, losowe(1))
+		local n = g.stan.samouczek
+		spr(n >= 0 and n <= ILE and n % 1 == 0 and next(g.stan.poznane) == nil and (g.lejek == nil or g.lejek >= 0 and g.lejek % 1 == 0), "zepsuty numer kroku", x, n, g.lejek)
+		Stan.samouczek(g) kop(g, 1) Stan.doZapisu(g)
+	end
+	do
+		local g = Stan.wczytaj({ gole = 3, samouczek = 5, poznane = { "obrona", "nic", 7, {}, "obrona", "bohater" }, lejek = 4 }, losowe(1))
+		krok(g, 5, "zapisany krok ma pierwszeństwo przed golami") rowne(g.lejek, 4, "pomiar idzie dalej")
+		rowne(table.concat(Stan.doZapisu(g).poznane, ","), "bohater,obrona", "tylko znane zdania")
+	end
+	-- śmieci od klienta
+	do
+		local g = nowa()
+		for _, x in { 0, 1, 6, 0 / 0, {}, true, "", "trening", "POMIN", "pomin ", "nic" } do
+			local ok, w = a(g, "samouczek", x)
+			spr(ok == false and w == "Bad request" and g.stan.samouczek == 1 and next(g.stan.poznane) == nil, "złe słowo", x, w)
+		end
+		local ok, w = a(g, "samouczek")
+		spr(ok == false and w == "Bad request", "brak słowa")
+	end
+	-- panel admina: samouczek od nowa u bogatego gracza. Znika tylko to, co robi z niego silnego, i Two; całość da się przejść jeszcze raz, dowolnie wiele razy
+	do
+		local g = nowa(8)
+		a(g, "proba", { monety = 5e6, sila = 1e9, poziom = 40, wszystko = "buty" }) a(g, "proba", { wszystko = "bramki" }) a(g, "proba", { skill = "smok", notatnik = K.NOTATNIKI[1].id })
+		a(g, "strefa", "trawa")
+		for _ = 1, 9 do a(g, "strzal", 3) end
+		krok(g, 0, "weteran") spr(W.maBohatera(g.stan, "dwojka"), "weteran ma Two")
+		for raz = 1, 3 do
+			local s = g.stan
+			local ile, uid = #s.zagroda + #s.plecak, g.uid
+			local ok = a(g, "proba", { samouczek = true })
+			spr(ok and s.samouczek == 1 and s.gole == 0 and s.sila == 0 and s.poziom == 1 and s.xp == 0 and s.xpMax == W.xpMax(1) and next(s.poznane) == nil, "od nowa, raz " .. raz, s.samouczek, s.gole, s.sila)
+			spr(W.silaRazem(s) == 0 and W.zaKopniecie(s) == 1 and s.but == false and s.skill == "zwykly", "nic nie mnoży siły", W.silaRazem(s))
+			spr(not W.maBohatera(s, "dwojka") and not s.odkryte.dwojka and #s.zagroda + #s.plecak == ile - 1 and g.uid == uid, "Two wyszedł, reszta zwierzaków została", ile)
+			spr(s.monety >= 5e6 and s.buty.but24 and s.bramki.bramka20 and s.skille.smok and #s.notesy == 1, "monety i rzeczy zostają")
+			rowne(g.lejek, nil, "próba nie psuje pomiaru") rowne(Stan.postep(g), 0, "postęp od zera") rowne(W.szanseZ(s, "trawa"), "slaby", "znowu słaby")
+			kop(g, 1) krok(g, 2, "raz " .. raz) kop(g, 24) krok(g, 3, "raz " .. raz) g.pilka = true Stan.samouczek(g) krok(g, 4, "raz " .. raz)
+			a(g, "strzal", 1) krok(g, 5, "raz " .. raz) a(g, "samouczek", "zagroda") krok(g, 6, "raz " .. raz)
+			local _, w = a(g, "strzal", 1)
+			spr(w.pet.id == "dwojka" and w.pet.nowy, "Two przychodzi jak pierwszy raz", w.pet.id, w.pet.nowy) krok(g, 0, "raz " .. raz)
+		end
+		a(g, "proba", { reset = true }) krok(g, 1, "RESET ALL też zaczyna od początku") rowne(next(g.stan.poznane), nil, "RESET ALL: niczego nie widział")
+		g.proby = false
+		local ok, w = a(g, "proba", { samouczek = true })
+		spr(ok == false and w == "Unknown action", "zwykły gracz tego nie zrobi", w)
+	end
+end
+
 ---------------------------------------------------------------- skróty dużych liczb
 for _, p in { { 0, "0" }, { 9999, "9999" }, { 10000, "10K" }, { 10959, "10.95K" }, { 999999, "999.9K" }, { 1e6, "1M" }, { 999999999, "999.9M" }, { 2.5e10, "25B" }, { 9e14, "900T" }, { 999.99e12, "999.9T" }, { 1e15, "1Qa" }, { 1.2345e16, "12.34Qa" },
 	{ 9.9999e17, "999.9Qa" }, { 1e18, "1Qi" }, { 9.9999e20, "999.9Qi" }, { 1e21, "1Sx" }, { 5.4e21, "5.4Sx" }, { 1.8e23, "180Sx" }, { -2.5e15, "-2.5Qa" }, { 0 / 0, "0" } } do rowne(L.skrot(p[1]), p[2], "skrót") end
@@ -1427,7 +1561,7 @@ table.sort(id)
 local gole = 0
 for i = 1, 60000 do
 	t += los:NextNumber() * 3
-	local nazwa = z({ "kup", "zaloz", "otworzNotatnik", "strefa", "strzal", "strzal", "zagroda", "zagroda", "kop" })
+	local nazwa = z({ "kup", "zaloz", "otworzNotatnik", "strefa", "strzal", "strzal", "zagroda", "zagroda", "kop", "samouczek" })
 	local x = if los:NextNumber() < 0.1 then z(niespodzianki()) else z({ "buty", "bramki", "notatniki", "skille", "wstaw", "zdejmij", "najlepsze", "sprzedaj", "powieksz", z(id), math.floor(los:NextNumber() * 12) })
 	local y = if los:NextNumber() < 0.5 then z(id) else math.floor(los:NextNumber() * (g.uid + 2))
 	if nazwa == "kop" then Akcje.kop(g, t) else
@@ -1473,6 +1607,12 @@ local function tekst(x) -- porównanie bez względu na kolejność kluczy
 	for k, q in x do table.insert(l, tostring(k) .. "=" .. tekst(q)) end
 	table.sort(l)
 	return "{" .. table.concat(l, ",") .. "}"
+end
+local function bezSamouczka(g) -- zapis gracza bez pól, których stary zapis nie miał; weteran ma je zawsze takie same
+	local w = Stan.doZapisu(g)
+	spr(w.samouczek == 0 and #w.poznane == #K.SAMOUCZEK.poznane and w.lejek == nil, "weteran nie zobaczy samouczka", w.samouczek, #w.poznane)
+	w.samouczek, w.poznane = nil, nil
+	return w
 end
 rowne(tekst(Stan.doZapisu(h)), tekst(dane), "zapis i odczyt dają to samo")
 rowne(h.stan.dochod, s.dochod, "dochód po wczytaniu")
@@ -1601,7 +1741,7 @@ do
 		zagroda = { { "smoczek", "gold", "huge" }, { "sfinks", "zwykly", "normal" }, { "krolik", "diamond", "small" } }, plecak = { { "kaczka", "zwykly", "big" } }, odkryte = { "kaczka", "krolik", "sfinks", "smoczek" } }
 	local g = Stan.wczytaj(kopia(stary), losowe(1))
 	stary.kule, stary.przepustki, stary.paragony, stary.najlepszy = 0, {}, {}, W.dochod("smoczek", "gold", "huge") -- pola sklepu za Robux dochodzą puste, rekord liczy się ze zwierzaków
-	rowne(tekst(Stan.doZapisu(g)), tekst(stary), "stary zapis po wczytaniu i zapisaniu")
+	rowne(tekst(bezSamouczka(g)), tekst(stary), "stary zapis po wczytaniu i zapisaniu")
 	spr(g.stan.dochod == W.dochod("smoczek", "gold", "huge") + W.dochod("sfinks") + W.dochod("krolik", "diamond", "small") and W.czyGol(g.stan, "candy") and not W.czyGol(g.stan, "wulkan"), "stary gracz gra dalej")
 end
 -- zapis sprzed lodowca (sześć krain, nawet na dawnym suficie 1e18): nic nie ginie, nic się nie zmienia, a dalej idzie się dopiero po nową siłę
@@ -1611,7 +1751,7 @@ do
 		zagroda = { { "tygrys", "ruby", "infinite" }, { "jednorozec", "gold", "big" }, { "panda", "zwykly", "normal" } }, plecak = { { "ufoludek", "zwykly", "small" } }, odkryte = { "jednorozec", "panda", "tygrys", "ufoludek" },
 		kule = 3, przepustki = { "monety2" }, najlepszy = 1.5e10 * 250 * 450, paragony = { "p1" } }
 	local g = Stan.wczytaj(kopia(stary), losowe(1))
-	rowne(tekst(Stan.doZapisu(g)), tekst(stary), "zapis z sześciu krain po wczytaniu i zapisaniu")
+	rowne(tekst(bezSamouczka(g)), tekst(stary), "zapis z sześciu krain po wczytaniu i zapisaniu")
 	spr(W.czyGol(g.stan, "kosmos") and not W.czyGol(g.stan, "lodowiec"), "nowa kraina czeka na nową siłę", W.silaRazem(g.stan))
 	spr(Akcje.wykonaj(g, 1, "kup", "notatniki", "notes7") and Akcje.wykonaj(g, 2, "kup", "bramki", "bramka16") and g.stan.bramka == "bramka16" and g.stan.monety == 1e18 - K.wg.NOTATNIKI.notes7.cena - K.wg.BRAMKI.bramka16.cena, "stary gracz kupuje nowe rzeczy", g.stan.monety)
 end
@@ -1623,7 +1763,7 @@ do
 		zagroda = { { "kirin", "ruby", "infinite" }, { "hydra", "gold", "big" }, { "zacmienie", "zwykly", "huge" } }, plecak = { { "golab", "zwykly", "small" } }, odkryte = { "golab", "hydra", "kirin", "zacmienie" },
 		kule = 0, przepustki = { "monety2", "szczescie2" }, najlepszy = 1.2e13 * 250 * 450, paragony = {} }
 	local g = Stan.wczytaj(kopia(stary), losowe(1))
-	rowne(tekst(Stan.doZapisu(g)), tekst(stary), "zapis z dziewięciu krain po wczytaniu i zapisaniu")
+	rowne(tekst(bezSamouczka(g)), tekst(stary), "zapis z dziewięciu krain po wczytaniu i zapisaniu")
 	spr(W.czyGol(g.stan, "olimp") and not W.czyGol(g.stan, "widmo"), "Haunted Hollow czeka na nową siłę", W.silaRazem(g.stan))
 	local ok, w = Akcje.wykonaj(g, 1, "kup", "buty", "but25")
 	spr(ok and w.zalozone and g.stan.but == "but25" and W.szybkosc(g.stan) == W.szybkosc({ but = "but24" }), "równie szybkie, ale mocniejsze buty zakładają się same", g.stan.but)

@@ -1,7 +1,8 @@
--- Stałe elementy ekranu: monety, plecak, INDEX i siła po lewej, sloty z paskiem poziomu (Poziom.luau) na dole, wskaźnik szczęścia, przycisk strzału, zachęta „E”, napisy przyklejone do świata.
+-- Stałe elementy ekranu: monety, plecak, INDEX i siła po lewej, sloty z paskiem poziomu (Poziom.luau) na dole, wskaźnik szczęścia, przycisk strzału, zachęta „E”, napisy przyklejone do świata, dymek przewodnika (Dymek.luau).
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
 local Poziom = require(script.Parent:WaitForChild("Poziom"))
+local Dymek = require(script.Parent:WaitForChild("Dymek"))
 local Sklep = require(script.Parent:WaitForChild("RobuxPokaz")) -- znaczek z liczbą
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
@@ -13,6 +14,7 @@ local K = Enum.KeyCode
 local skrot = Liczby.skrot
 local PASEK_MIN = 300 -- pasek poziomu nie robi się węższy
 local ZACHETY = { 50, 66, 84, 108 } -- szerokości zielonego przycisku w pikselach rysunku
+local NISKI = 520 -- na niższym ekranie (telefon) dymek przewodnika nad slotami zasłaniałby łapki kotka i nie mieści się z zielonym przyciskiem
 -- obręcz przycisku strzału według rzadkości skilla; od MYTHIC ma na górze koronę
 local OBRECZE = { common = "Slot1", uncommon = "Slot2", rare = "Slot2", epic = "Slot3", legendary = "Slot3", mythic = "Slot4", divine = "Slot5", primal = "SlotPrimal", astral = "SlotAstral", ascended = "SlotAscended", eternal = "SlotEternal", godly = "SlotGodly", omega = "SlotOmega", secret = "SlotSecret" }
 for id, n in OBRECZE do if not B.rozmiar(n) then OBRECZE[id] = "Slot5" end end -- której jeszcze nie ma w atlasie, tę zastępuje DIVINE
@@ -74,7 +76,7 @@ function H.nowy(gui, swiat)
 	s.pasek = Poziom.nowy(dom)
 
 	-- zachęta przy sklepie, bramie, notatniku
-	local z = B.guzik(dom, "guzG", { Name = "Zacheta", Size = UO(264, 56), Visible = false })
+	local z = B.guzik(dom, "guzG", { Name = "Zacheta", Size = UO(264, 56), Visible = false, ZIndex = 6 }) -- nad dymkiem: palec na jego dolnym brzegu nie trafia w pole SKIP
 	B.palec(z)
 	s.zachK, s.zachKT = B.klawisz(z, "E", { ZIndex = 3 })
 	s.zachT = B.napis(z, { Text = "", Px = 4, ZIndex = 3 })
@@ -125,6 +127,8 @@ function H.nowy(gui, swiat)
 	-- rada i krzyk
 	s.radaT = B.napis(dom, { Name = "Rada", AnchorPoint = V2(0.5, 1), Px = 3, Text = "" })
 	s.krzykT = B.napis(gui, { Name = "Krzyk", Position = US(0.5, 0.30), Px = 6, Text = "", Visible = false, ZIndex = 8 })
+	s.dymek = Dymek.nowy(s) -- samouczek: Two mówi w miejscu rady
+	s.pomin = s.dymek.pomin
 
 	-- napisy przyklejone do świata: siła bramkarzy, strzałka celu, cyferki treningu
 	s.bram = {}
@@ -179,20 +183,28 @@ function H:uloz()
 		B.dajObraz(x.ik, if dotyk then x.id else x.id .. "_m", true)
 	end
 	self.slotyO.Size = UO(krok * n, bok)
+	-- telefon, gdy mówi przewodnik: dymek stoi przy samym brzegu, a sloty (do dwóch) obok niego, między gałką a przyciskiem skoku Robloxa. Dzięki temu widać całego kotka, a koło próby ma tyle miejsca co zawsze
+	local ek = self.gui.AbsoluteSize
+	local naPx, telefon = self.miejsce / max(1, ek.X), min(ek.X, ek.Y) <= 500 -- jednostki interfejsu na piksel ekranu
+	local galka, skok = (if telefon then 100 else 195) * naPx, (if telefon then 95 else 170) * naPx
+	local razem = Dymek.SZER + 12 + krok * n
+	self.niski, self.para = ek.Y * naPx < NISKI, nil
+	if dotyk and lobby and self.niski and self.dymek.jest and razem <= self.miejsce - galka - skok then self.para = floor(max(galka, (self.miejsce - razem) / 2) + Dymek.SZER / 2) end
+	self.slotyO.Position = U2(0.5, if self.para then floor(self.para + (Dymek.SZER + 24 + krok * n) / 2 - self.miejsce / 2) else 0, 1, -8)
 	self.pasek:szerokosc(max(PASEK_MIN, self.pasek:potrzeba(), if lobby then krok * n - 4 else 0))
 	local y = if lobby then 8 + bok + (if self.zazn then 12 else 5) else 10
 	self.pasek.dom.Position = U2(0.5, 0, 1, -y)
-	self.dol = y + Poziom.WYS -- odległość góry paska od dołu ekranu
+	local bez = self.prostoB or self.dymek.jest -- dymek zajmuje miejsce paska, żeby nie zasłaniał łapek kotka
+	self.pasek.dom.Visible = not bez
+	self.dol = y + (if bez then 0 else Poziom.WYS) -- odległość góry paska od dołu ekranu
 	self:_ulozRade()
 	-- monety w lewym górnym rogu, siła w lewym dolnym (Paweł); plecak, INDEX i HOME na komputerze jeden pod drugim w połowie lewego brzegu, a na dotyku obok monet, z dala od gałki
 	local gora = if dotyk and lobby then 40 else 4 -- na telefonie na placu niżej, pod szyldem GOALS
 	self.monetyO.Position = UO(4, gora)
-	local ek = self.gui.AbsoluteSize
-	local galka = (if min(ek.X, ek.Y) <= 500 then 100 else 195) * self.miejsce / max(1, ek.X) -- róg zajmuje gałka Robloxa (na tablecie dwa razy większa), więc na dotyku siła stoi tuż nad nią
-	self.silaO.AnchorPoint, self.silaO.Position = V2(0, 1), U2(0, 4, 1, if dotyk then -galka else -10)
+	self.silaO.AnchorPoint, self.silaO.Position = V2(0, 1), U2(0, 4, 1, if dotyk then -galka else -10) -- róg zajmuje gałka Robloxa (na tablecie dwa razy większa), więc na dotyku siła stoi tuż nad nią
 	self.plecakO.Position = if dotyk then UO(296, gora + 34) else U2(0, 44, 0.5, -10)
 	self.indexO.Position = if dotyk then UO(206, gora + 106) else U2(0, 44, 0.5, 90) -- na komputerze tuż pod plecakiem i jego klawiszem TAB (Paweł); na telefonie pod monetami, na lewo od HOME: dalej w prawo stoi koło próby
-	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 44, 0.5, 186) -- na telefonie pod plecakiem, na komputerze pod INDEX-em, nad siłą
+	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 44, 0.5, if self.prostoB then 90 else 186) -- na telefonie pod plecakiem, na komputerze pod INDEX-em, nad siłą; w samouczku na jego miejscu, żeby pierścień nie wchodził na siłę
 end
 local function ustawZnaczek(z, ile)
 	if ile > 0 and ile ~= z.ile then B.podskok(z.o, 0.4) end
@@ -231,6 +243,7 @@ function H:zachec(tekst, cena) -- nil chowa; z ceną: moneta i liczba, a gdy na 
 	local nowe = self.zachB ~= tekst
 	self.zachB, self.zachCB, self.zachBarwa = tekst, cena, barwa
 	self.zacheta.Visible = tekst ~= nil
+	if self.dymek.jest then self:_ulozRade() end
 	if not tekst then return end
 	self:_ulozZachete()
 	if nowe then B.podskok(self.zacheta, 0.7) end
@@ -266,8 +279,33 @@ function H:_ulozRade() -- jeden wiersz, a gdy się nie mieści (na boisku także
 	local wolne = self.miejsce - (if not self.dotyk then (if boisko then 480 else 500) elseif boisko then 2 * (self.strzalO.Size.X.Offset + 20) else 24) -- na komputerze w lewym dolnym rogu stoi siła
 	local dwa = s > wolne
 	n.Size = UO(if dwa then min(wolne, s * 0.66) else s, (if dwa then 6 else 3) * B.WIERSZ)
-	n.Position = U2(0.5, 0, 1, -(self.dol or 60) + 6)
-	self.zacheta.Position = U2(0.5, 0, 1, -(self.dol or 60) - (if n.Text == "" then 4 elseif dwa then 66 else 32) - 32)
+	local dol, dymek = self.dol or 60, self.dymek
+	n.Position = U2(0.5, 0, 1, 6 - dol)
+	n.Visible = not dymek.jest
+	local schowany = self.zachB ~= nil and self.niski == true and not self.para
+	dymek:uloz(schowany)
+	local y = if not dymek.jest then dol + (if n.Text == "" then 4 elseif dwa then 66 else 32) elseif schowany then dol + 8 else dymek.y + dymek.wys + 4
+	self.zacheta.Position = U2(0.5, 0, 1, -y - 32)
+end
+function H:goraRady() -- piksele ekranu: nad czym muszą się zmieścić koło próby i inne rzeczy na środku
+	return (if self.dymek.o.Visible then self.dymek.kropki[1].Parent else self.radaT).AbsolutePosition.Y
+end
+function H:przewodnik(w) -- wynik klient/Samouczek co klatkę: co mówi Two, co świeci i których przycisków jeszcze nie ma
+	self:mow(if w.t1 then w else nil)
+	self:podswietl(w.swieci, w.mocno)
+	self:prosto(w.prosto == true)
+end
+function H:mow(o) self.dymek:mow(o) end -- co mówi Two (Dymek.luau); nil: znów zwykła rada
+function H:podswietl(nazwa, mocno) self.dymek:podswietl(nazwa, mocno) end -- pierścień i strzałka na przycisku; nil gasi
+function H:prosto(tak) -- pierwsze kroki samouczka: bez plecaka, INDEX-u i paska poziomu, które na razie tylko mylą; ich klawisze też wtedy nie działają (Interfejs/init). Sklep za Robux chowa Interfejs/init
+	if self.prostoB == tak then return end
+	self.prostoB = tak
+	for _, o in { self.plecakO, self.indexO } do
+		o.Visible = not tak
+		if not tak then B.podskok(o, 0.3) end -- wracają tak, żeby było je widać
+	end
+	self:uloz()
+	if self.naProsto then self.naProsto() end
 end
 function H:_ucisz()
 	self.krzykNr = (self.krzykNr or 0) + 1
@@ -376,7 +414,7 @@ function H:bramkarze(lista)
 		end
 	end
 end
-function H:strzalka(p, t, skad) -- p: cel, skad: gdzie stoi kotek (świat); nil chowa
+function H:strzalka(p, t, skad, razy) -- p: cel, skad: gdzie stoi kotek (świat), razy: ile razy większa; nil chowa
 	local o = self.cel
 	if not p or self.nizej then -- w czasie pokazu kompletu wchodziłaby na kafelki
 		o.Visible = false
@@ -385,7 +423,7 @@ function H:strzalka(p, t, skad) -- p: cel, skad: gdzie stoi kotek (świat); nil 
 	local q, widac, kam = naEkran(p + Vector3.yAxis * (0.7 * sin(t * 5)))
 	o.Visible = true
 	local function wielkosc(r, skos) -- cała liczba punktów na piksel rysunku: prosta 14 × 12, skośna 14 × 14
-		local k = max(2, floor(r / 14 + 0.5))
+		local k = max(2, floor(r * (razy or 1) / 14 + 0.5))
 		if self.celS ~= skos then
 			self.celS = skos
 			B.dajObraz(o, if skos then "strzalka2" else "strzalka")
@@ -433,6 +471,7 @@ function H:klatka(t, dt)
 			self.silaB = b
 			B.pisz(self.silaT, b)
 		end
+		self.dymek:klatka(t)
 		if self.wskaz and self.slotyO.Visible and t - (self.wskazOd or 0) > 1.4 then -- slot, o którym mówi rada, podskakuje
 			self.wskazOd = t
 			B.podskok(self.sloty[self.wskaz].b, 0.7)

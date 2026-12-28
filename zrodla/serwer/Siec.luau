@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 local DataStoreService = game:GetService("DataStoreService")
+local GroupService = game:GetService("GroupService")
 local RS = game:GetService("ReplicatedStorage")
 local K = require(RS:WaitForChild("Crycket"):WaitForChild("Katalog"))
 local Stan = require(script.Parent:WaitForChild("Stan"))
@@ -11,6 +12,7 @@ local Akcje = require(script.Parent:WaitForChild("Akcje"))
 local Zapis = require(script.Parent:WaitForChild("Zapis"))
 local Publiczne = require(script.Parent:WaitForChild("Publiczne"))
 local Zakupy = require(script.Parent:WaitForChild("Zakupy"))
+local Pomiar = require(script.Parent:WaitForChild("Pomiar"))
 local Siec = {}
 local OKRES = 0.5 -- co tyle sekund idą zmiany do klientów
 
@@ -30,6 +32,8 @@ local zapis
 
 ---------------------------------------------------------------- wysyłanie
 local function wyslij(gracz, g)
+	Stan.samouczek(g)
+	Pomiar.sprawdz(gracz, g)
 	local zmiany = Stan.zmienione(g)
 	if not zmiany then return end
 	zdStan:FireClient(gracz, zmiany)
@@ -58,6 +62,19 @@ local function otworzSklep() -- DataStore albo nil, gdy go tu nie ma
 	return sklep
 end
 
+-- właściciel gry (UserId): konto, które ją ma, a gdy gra należy do grupy, tylko właściciel tej grupy, nie jej członkowie. Pytamy raz na serwer; nil: jeszcze nie wiadomo, 0: nikt
+local wlasciciel
+local function poznajWlasciciela()
+	local kto = 0
+	if game.CreatorType == Enum.CreatorType.User then
+		kto = game.CreatorId
+	elseif game.CreatorType == Enum.CreatorType.Group and game.CreatorId > 0 then
+		local ok, w = pcall(function() return GroupService:GetGroupInfoAsync(game.CreatorId).Owner.Id end) -- grupa bez właściciela nie ma pola Owner
+		if ok and type(w) == "number" then kto = w else warn("Właściciel grupy: " .. tostring(w)) end
+	end
+	wlasciciel = kto
+end
+
 local KOLEJ = { 3, 4, 2, 5, 1, 6 } -- zagrody od środka: samotny gracz ma swoją naprzeciw startu, a nie na końcu placu
 assert(#KOLEJ == K.GRACZE, "KOLEJ: tyle zagród, ilu graczy")
 local function wejdz(gracz)
@@ -76,13 +93,15 @@ local function wejdz(gracz)
 		end
 		return
 	end
+	local studio, czekam = RunService:IsStudio(), 0
+	while not studio and wlasciciel == nil and czekam < 5 do czekam += task.wait(0.1) end -- klient składa panel admina raz, z pierwszego stanu; czeka tylko ten, kto wszedł na świeży serwer
 	if gracz.Parent ~= Players or Zakupy.koniec then -- wyszedł albo serwer właśnie gaśnie: zamek nie może zostać
 		zapis:oddaj(gracz.UserId)
 		return
 	end
 	local g = Stan.wczytaj(dane, Random.new())
 	-- panel admina: w Studio każdy, w opublikowanej grze tylko jej właściciel; klient dostaje samą informację, że wolno mu pokazać panel
-	g.proby = RunService:IsStudio() or (game.CreatorType == Enum.CreatorType.User and game.CreatorId > 0 and gracz.UserId == game.CreatorId)
+	g.proby = studio or (wlasciciel or 0) > 0 and gracz.UserId == wlasciciel
 	g.stan.admin = g.proby or nil
 	g.stan.nrZagrody = nr
 	Zakupy.wczytany(g)
@@ -92,6 +111,7 @@ local function wejdz(gracz)
 	publiczne:stan(gracz, g.stan, nil)
 	publiczne:przywitaj(gracz)
 	Zakupy.wszedl(gracz, g)
+	Pomiar.wszedl(gracz, g)
 end
 
 local function wyjdz(gracz)
@@ -115,6 +135,7 @@ end
 function Siec.start()
 	-- pierwsze i bez czekania: dopóki nie ma odbiorcy paragonów, Roblox sam uznaje je za rozliczone
 	Zakupy.start({ gracze = gracze, zapisz = zapiszTeraz, dziala = function() return zapis ~= nil and zapis.sklep ~= nil end })
+	task.spawn(poznajWlasciciela)
 	folder.Parent = RS
 	local sklep = otworzSklep()
 	workspace:SetAttribute("ZapisDziala", sklep ~= nil)
@@ -125,8 +146,11 @@ function Siec.start()
 		local g = gracze[gracz]
 		if g then Akcje.kop(g, os.clock()) end
 	end)
-	publiczne.poz.OnServerEvent:Connect(function(gracz, ...)
-		if gracze[gracz] then publiczne:przyjmijPoz(gracz, ...) end
+	publiczne.poz.OnServerEvent:Connect(function(gracz, p, kat, bieg, co)
+		local g = gracze[gracz]
+		if not g then return end
+		if co == 3 then g.pilka = true end -- 3: niesie piłkę
+		publiczne:przyjmijPoz(gracz, p, kat, bieg, co)
 	end)
 
 	Players.PlayerAdded:Connect(wejdz)

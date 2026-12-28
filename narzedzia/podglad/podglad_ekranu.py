@@ -25,6 +25,16 @@ def tekst(p):
     return open(p, encoding="utf-8").read()
 
 
+def wklej(kod):
+    kod = re.sub(r"^--@plik (\S+)$", lambda m: tekst(os.path.join(C11, m[1])), kod, flags=re.M)  # scena może wkleić skrypt gry (ekran ładowania)
+
+    def kawalek(m):  # --@kawalek plik|od|do: prawdziwy kod od wiersza, który zaczyna się tak, do wiersza, który zaczyna się tak (bez niego)
+        s = tekst(os.path.join(C11, m[1]))
+        a = s.index("\n" + m[2]) + 1
+        return s[a:s.index("\n" + m[3], a) + 1]
+    return re.sub(r"^\s*--@kawalek ([^|\n]+)\|([^|\n]+)\|([^|\n]+)$", kawalek, kod, flags=re.M)
+
+
 def sklej(scena):
     rbx = tekst(os.path.join(TU, "rbx.luau"))
     out = [rbx[:rbx.index("---------------------------------------------------------------- siatki")], tekst(os.path.join(TU, "gui.luau")),
@@ -37,6 +47,7 @@ def sklej(scena):
     for f in sorted(os.listdir(k)):
         if f != "init.luau":
             out.append('modul(INT, "%s", function(script)\n%s\nend)' % (f[:-5], tekst(os.path.join(k, f))))
+    out.append('local SAM = modul(nil, "Samouczek", function(script)\n%s\nend)' % tekst(os.path.join(ZR, "klient", "Samouczek.luau")))
     out.append('''local Interfejs, Katalog, Wzory = require(INT), require(CR.Katalog), require(CR.Wzory)
 local function ekran(szer, wys, dotyk, pad)
 	EKRAN.w, EKRAN.h = szer, wys
@@ -46,13 +57,7 @@ local function ekran(szer, wys, dotyk, pad)
 end
 local function klatki(ile) for _ = 1, ile or 60 do czas(1 / 60) Interfejs.klatka(T, 1 / 60) end end
 local function zdjecie(nazwa) zrzut(nazwa, { PG:FindFirstChild("Kino"), PG:FindFirstChild("Swiat"), PG:FindFirstChild("Crycket11"), PG:FindFirstChild("Strzalka") }) end''')
-    kod = re.sub(r"^--@plik (\S+)$", lambda m: tekst(os.path.join(C11, m[1])), tekst(scena), flags=re.M)  # scena może wkleić skrypt gry (ekran ładowania)
-
-    def kawalek(m):  # --@kawalek plik|od|do: prawdziwy kod od wiersza, który zaczyna się tak, do wiersza, który zaczyna się tak (bez niego)
-        s = tekst(os.path.join(C11, m[1]))
-        a = s.index("\n" + m[2]) + 1
-        return s[a:s.index("\n" + m[3], a) + 1]
-    out.append(re.sub(r"^\s*--@kawalek ([^|\n]+)\|([^|\n]+)\|([^|\n]+)$", kawalek, kod, flags=re.M))
+    out.append(wklej(tekst(scena)))
     return "\n".join(out)
 
 
@@ -320,7 +325,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     kod = os.path.join(out, "ekran_kod.luau")
     open(kod, "w", encoding="utf-8").write(sklej(scena))
-    r = subprocess.run([luau(), kod], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    r = subprocess.run([luau(), kod], capture_output=True, text=True, encoding="utf-8", timeout=300)  # zwykle 10–25 s, ale obok innych prac kilka razy dłużej
     if r.stderr or r.returncode:
         print("BŁĄD:", (r.stderr or r.stdout)[-1500:])
     zdj = []

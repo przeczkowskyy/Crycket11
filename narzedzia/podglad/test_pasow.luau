@@ -21,6 +21,7 @@ local function nic() end
 local niby = setmetatable({}, { __index = function() return nic end })
 local KOTWICE, KOTWICA = 0, 0
 local st = {}
+local two = { w = { krok = 0 } } -- samouczek: w kroku 5 doLobby odwraca kotka do jego zagrody
 local moc = 0 -- do którego bramkarza gracz ma dość siły
 Wzory = setmetatable({ czyGol = function(_, s) return s.nr <= moc end }, { __index = Wzory })
 local g = { tryb = "lobby", t = 0, p = LobbyDane.START, v = ZERO, kat = 0, nr = 0, pp = Dane.PILKA, obr = CF(), wejscie = 0 }
@@ -419,6 +420,15 @@ for _, nr in { 2, 9, 4, 10, 6, 8, 11, 5, 7 } do
 	kopula(nr, "po przeniesieniu")
 end
 sprawdz(niebo == 16, "nie wszystkie części nieba sprawdzone, zmieniły się nazwy?", niebo)
+wroc()
+sprawdz(abs(g.kat - (LobbyDane.KAT or 0)) < 1e-6, "po HOME kotek patrzy gdzie indziej niż zwykle", g.kat)
+for nr, z in LobbyDane.ZAGRODY do -- samouczek, krok 5: po pierwszym golu gracz ma od razu widzieć swoją zagrodę, choć stoi ona za plecami
+	two.w.krok, st.nrZagrody = 5, nr
+	wroc()
+	local d = (z.wejscie - g.p) * PLASKO
+	sprawdz(V3(-sin(g.kat), 0, -cos(g.kat)):Dot(d.Unit) > 0.999, "HOME w samouczku nie patrzy na zagrodę", nr, g.kat)
+end
+two.w.krok, st.nrZagrody = 0, nil
 wroc()
 sprawdz(STWORZONE - ZNISZCZONE == i0, "chodzenie po świecie zostawia instancje", i0, STWORZONE - ZNISZCZONE)
 

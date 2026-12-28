@@ -12,6 +12,7 @@
 --   zacmienie  korona: promienie się rozchodzą (ujemna: zbierają się)   skrzydla: rozłożone
 --   motyl      sila: ile gestu zamiast zwykłego machania   skrzydla, dolne: górna i dolna para (0 otwarte, 1 złożone, −0,2 odgięte do przodu)
 --   dwojka     mina: 0 zwykła, 1 zdziwiona, 2 roześmiana   dziob: otwarty   skrz: płetwy w górze   siad: łapki przed sobą (tułów opuścić o 0,155 × k)   kop: prawa łapka do przodu (ujemne: zamach)   wiatr: mocniejszy szalik
+--              slizg: jedzie na brzuchu (łapki przebierają za nim)   skrzL, skrzP: jedna płetwa osobno, { ile tej pozy, w górę, do przodu (radiany) } (używa ich Przewodnik.luau)
 --   dama       pozy = { wachlarz, smiech, druty, garda = waga }: ustawienie ośmiu ramion   smiech: oczy ∩∩ i trzęsąca się kokarda   usta: otwarte   zamkn: duże oczy zamknięte   oczka: ile małych oczu jest otwartych (0–6)
 --              druty: ręce dziergają   lap: sekundy od chwili, gdy zaczyna łapać (ręka po ręce co 0,085 s)
 --
@@ -163,8 +164,11 @@ function RUCH.dwojka(c, t, bieg, radosc, v, s, k)
 	elseif typ == "Skrz" then
 		local w = 0.05 + 0.04 * sin(t * 2.4) + bieg * (0.42 + 0.10 * sin(t * 11)) + radosc * (0.75 + 0.55 * sin(t * 24))
 		if g and g.skrz then w += (1.55 - w) * g.skrz end
+		local q = if not g then nil elseif z < 0 then g.skrzL else g.skrzP
+		if q and q[1] > 0 then return KAT(0, z * q[3] * q[1], z * (w + (q[2] - w) * q[1])) end
 		return KAT(0, 0, z * w)
 	elseif typ == "Noga" and g then
+		if g.slizg and g.slizg > 0 then return KAT(0.32 * g.slizg * sin(t * 13 + 1.6 * z), 0, 0.12 * z * g.slizg) end
 		if g.kop and z > 0 and g.kop ~= 0 then return KAT(1.05 * g.kop, 0, 0) end -- prawa łapka: ujemne to zamach do tyłu
 		if g.siad and g.siad > 0 then return CF(0, 0.02 * k * g.siad, -0.26 * k * g.siad) * KAT(1.30 * g.siad, 0, 0.22 * z * g.siad) end -- siedzi: łapki przed sobą, podeszwy do patrzącego
 	end

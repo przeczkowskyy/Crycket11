@@ -88,12 +88,13 @@ function A.nowy(gui, f)
 	end)
 	rzad(334, "GET ALL", "puchar")
 	local x = X0
-	for _, w in {
-		{ "SKILLS", 34, { wszystko = "skille" } }, { "BOOTS", 34, { wszystko = "buty" } }, { "GOALS", 34, { wszystko = "bramki" } },
-		{ "20 SLOTS", 44, { miejsca = Katalog.MIEJSCA_MAKS } }, { "RESET ALL", 44, { reset = true } },
+	for _, w in { -- czerwone zaczynają coś od nowa. TUTORIAL: samouczek jak u nowego gracza, z siłą i golami od zera; monety, zwierzaki i rzeczy zostają
+		{ "SKILLS", "G", { wszystko = "skille" } }, { "BOOTS", "G", { wszystko = "buty" } }, { "GOALS", "G", { wszystko = "bramki" } },
+		{ "SLOTS", "G", { miejsca = Katalog.MIEJSCA_MAKS } }, { "TUTORIAL", "C", { samouczek = true } }, { "RESET ALL", "C", { reset = true } },
 	} do
-		guzik(daj, x, 354, { Name = w[1], Szer = w[2], Barwa = if w[3].reset then "C" else "B", Tekst = w[1] }, function() s:_proba(w[3]) end)
-		x += w[2] * B.U + 8
+		local szer = if w[2] == "C" then 38 else 30
+		guzik(daj, x, 354, { Name = w[1], Szer = szer, Barwa = w[2], Tekst = w[1] }, function() s:_proba(w[3], nil, w[3].samouczek) end)
+		x += szer * B.U + 6
 	end
 
 	-- PLAY: skill, bramkarz i wynik, zwierzak
@@ -203,13 +204,14 @@ function A:_odswiez()
 	self.szansaT.Text = Wzory.napisPeta(p.id, w.id, r.id):upper() .. " · " .. x.nazwa
 	B.barwaRz(self.szansaT, x, 0.3)
 end
-function A:_proba(x, tekst) -- tekst: co napisać, gdy się uda
+function A:_proba(x, tekst, zamyka) -- tekst: co napisać, gdy się uda; zamyka: panel znika, żeby było widać, co się dzieje
 	if self.zajete then return end
 	self.zajete = true
 	task.spawn(function()
 		local ok, powod = self.f.proba(x)
 		self.zajete = false
 		if ok then self:_powiedz(tekst or "DONE", B.ZIELEN) else self:_powiedz(tostring(powod):upper()) end
+		if ok and zamyka then self:zamknij() end
 	end)
 end
 function A:_graj(co) -- { "strzal" | "kapsula" | "notatnik", dane }; R powtarza ostatnie

@@ -30,7 +30,8 @@ local function numery(tak) -- tak: gra ma założone produkty; nie: same zera, j
 end
 local zegar = 0
 os = { clock = function() return zegar end, time = function() return 1e9 + math.floor(zegar) end }
-Enum = { ProductPurchaseDecision = { PurchaseGranted = "Granted", NotProcessedYet = "NotYet" }, CreatorType = { User = "User" } }
+Enum = { ProductPurchaseDecision = { PurchaseGranted = "Granted", NotProcessedYet = "NotYet" }, CreatorType = { User = "User", Group = "Group" },
+	PlayerPresence = { Connected = "Connected" }, AnalyticsCustomFieldKeys = { CustomField01 = { Name = "CustomField01" } } }
 Random = { new = function() return { NextNumber = function() return math.random() end } end }
 local ostrzezenia = {}
 warn = function(...) table.insert(ostrzezenia, table.concat({ ... }, " ")) end
@@ -95,6 +96,14 @@ function sklep:UpdateAsync(k, f)
 end
 local kraj, wlasne, bladKraju, bladPrzepustek, spozniony = {}, {}, false, false, {} -- [UserId]: true = zakaz; [UserId] = { [numer] = true }; spozniony[UserId]: ile jeszcze razy własność jest nieaktualna
 local pytanOPrzepustki = 0
+local pomiar, bladPomiaru = {}, false -- [UserId] = { "1 Player Joined", … }: co poszło do AnalyticsService
+local grupa, pytanOGrupe = { wolno = 0.5 }, 0 -- odpowiedź GroupService: { wolno = sekundy, blad, info }
+local function zmierz(gracz, tekst)
+	if bladPomiaru then error("AnalyticsService nie działa") end
+	spr(gracz.Parent ~= nil and gracz.Presence == "Connected", "mierzymy tylko tych, którzy są w grze", tekst)
+	pomiar[gracz.UserId] = pomiar[gracz.UserId] or {}
+	table.insert(pomiar[gracz.UserId], tekst)
+end
 
 local function instancja(klasa)
 	local x = { ClassName = klasa }
@@ -114,7 +123,7 @@ game.BindToClose = function(_, f) obecne.serwer.gasnie = f end
 
 local function nowySerwer(opcje) -- opcje: { studio, gameId, bezZapisu }
 	opcje = opcje or {}
-	local s = { Heartbeat = zdarzenie(), nr = #serwery + 1 }
+	local s = { Heartbeat = zdarzenie(), nr = #serwery + 1, zdalne = {} }
 	local P = { lista = {}, PlayerAdded = zdarzenie(), PlayerRemoving = zdarzenie() }
 	function P:GetPlayers() return table.clone(self.lista) end
 	function P:GetPlayerByUserId(id)
@@ -140,6 +149,17 @@ local function nowySerwer(opcje) -- opcje: { studio, gameId, bezZapisu }
 			if bladKraju then error("HTTP 500") end
 			return { ArePaidRandomItemsRestricted = kraj[gracz.UserId] == true }
 		end },
+		GroupService = { GetGroupInfoAsync = function(_, id)
+			rowne(id, game.CreatorId, "pytanie o właściwą grupę")
+			pytanOGrupe += 1
+			task.wait(grupa.wolno)
+			if grupa.blad then error("HTTP 500") end
+			return grupa.info
+		end },
+		AnalyticsService = {
+			LogOnboardingFunnelStepEvent = function(_, gracz, nr, nazwa) zmierz(gracz, nr .. " " .. nazwa) end,
+			LogCustomEvent = function(_, gracz, nazwa, ile, pola) zmierz(gracz, nazwa .. " " .. ile .. " " .. pola.CustomField01) end,
+		},
 	}
 	game.GameId = opcje.gameId or 77
 	for _, w in SERWER do if type(w) == "table" and w ~= SERWER.Parent then WCZYTANE[w] = nil end end
@@ -160,6 +180,7 @@ do
 	Instance.new = function(klasa)
 		local x = stare(klasa)
 		if klasa == "RemoteFunction" then akcjaR = x obecne.serwer.akcja = x end
+		table.insert(obecne.serwer.zdalne, x)
 		return x
 	end
 end
@@ -175,8 +196,9 @@ local function wyjdz(gracz) -- PlayerRemoving, potem Parent = nil
 	kto = przed
 	gracz.Parent = nil
 end
-local function wejdz(s, id)
-	local gracz = { UserId = id, Name = "G" .. id, DisplayName = "G" .. id, Parent = s.P, s = s, dostal = {} }
+local function wejdz(s, id, obecnosc) -- obecnosc: Player.Presence; bez niej od razu w grze
+	local gracz = { UserId = id, Name = "G" .. id, DisplayName = "G" .. id, Parent = s.P, s = s, dostal = {}, Presence = obecnosc or "Connected", zmianaObecnosci = zdarzenie() }
+	function gracz:GetPropertyChangedSignal(pole) return assert(pole == "Presence" and self.zmianaObecnosci, pole) end
 	function gracz:Kick(powod) self.wyrzucony = powod wyjdz(self) end
 	table.insert(s.P.lista, gracz)
 	kto = s
@@ -790,6 +812,125 @@ do
 	a = wejdz(s, 32) biegnij(3)
 	rowne(next(a.dostal.przepustki), nil, "przepustka bez numeru w opublikowanej grze")
 	s.padl = true
+end
+
+---------------------------------------------------------------- samouczek i jego pomiar (AnalyticsService) na prawdziwym serwerze
+do
+	numery(true)
+	sklep.dane, pomiar, ostrzezenia = {}, {}, {}
+	local LEJEK = K.SAMOUCZEK.lejek
+	local function szlo(id) return table.concat(pomiar[id] or {}, " | ") end
+	local function lejek(ile, reszta) -- tak wygląda pomiar gracza, który doszedł do kroku `ile`
+		local w = {}
+		for i = 1, ile do w[i] = i .. " " .. LEJEK[i] end
+		if reszta then table.insert(w, reszta) end
+		return table.concat(w, " | ")
+	end
+	local function zdalne(gracz, nazwa, ...)
+		for _, x in gracz.s.zdalne do
+			if x.Name == nazwa then
+				kto = gracz.s
+				x.OnServerEvent:Fire(gracz, ...)
+				kto = nil
+			end
+		end
+	end
+	local function kop(gracz, ile) for _ = 1, ile do zdalne(gracz, "Kop") biegnij(1) end end
+	local function strzal(gracz) biegnij(4) local ok, w = wolaj(gracz, "strzal", 1) biegnij(1) return ok and w end
+	local s = nowySerwer()
+
+	-- nowy gracz przechodzi całość; każdy krok liczy się raz, także po wyjściu i powrocie w połowie
+	local a = wejdz(s, 40) biegnij(2)
+	spr(a.dostal.samouczek == 1 and type(a.dostal.poznane) == "table", "krok dochodzi do klienta w pierwszym stanie", a.dostal.samouczek) rowne(szlo(40), lejek(1), "wejście")
+	kop(a, 1) rowne(szlo(40), lejek(2), "pierwsze kopnięcie") rowne(a.dostal.samouczek, 2, "krok 2 u klienta")
+	kop(a, 23) rowne(szlo(40), lejek(2), "24 siły to jeszcze nie to")
+	kop(a, 1) rowne(szlo(40), lejek(3), "25 siły") rowne(a.dostal.samouczek, 3, "krok 3 u klienta")
+	wyjdz(a) biegnij(2) a = wejdz(s, 40) biegnij(3)
+	spr(a.dostal.samouczek == 3 and szlo(40) == lejek(3), "powrót nie liczy niczego drugi raz", szlo(40))
+	local P = Vector3.new(0, 0, -70)
+	zdalne(a, "Poz", P, 0, 1, 0) zdalne(a, "Poz", P, 0, 1, 1) zdalne(a, "Poz", P, 0, 1, "3") biegnij(1) rowne(a.dostal.samouczek, 3, "sam bieg to jeszcze nie piłka")
+	zdalne(a, "Poz", P, 0, 1, 3) biegnij(1) rowne(szlo(40), lejek(4), "piłka z pozycji gracza") rowne(a.dostal.samouczek, 4, "krok 4 u klienta")
+	wolaj(a, "strefa", "trawa")
+	local w = strzal(a)
+	spr(w and w.gol and szlo(40) == lejek(5) and a.dostal.samouczek == 5, "pierwszy gol", szlo(40))
+	spr(wolaj(a, "samouczek", "zagroda"), "gracz widział zagrodę") spr(a.dostal.samouczek == 6 and a.dostal.poznane.zagroda and szlo(40) == lejek(6), "krok i pomiar razem z odpowiedzią", szlo(40))
+	w = strzal(a)
+	spr(w and w.pet.id == "dwojka" and szlo(40) == lejek(7) and a.dostal.samouczek == 0, "Two w drużynie", szlo(40))
+	strzal(a) kop(a, 3) wyjdz(a) biegnij(2) a = wejdz(s, 40) biegnij(3) strzal(a) rowne(szlo(40), lejek(7), "po końcu już nic") rowne(a.dostal.samouczek, 0, "i samouczek nie wraca")
+	wyjdz(a) biegnij(2)
+
+	-- SKIP: osobne zdarzenie z krokiem, raz, a lejek liczy się dalej
+	a = wejdz(s, 41) biegnij(2) kop(a, 1)
+	spr(wolaj(a, "samouczek", "pomin") and a.dostal.samouczek == 0, "SKIP u klienta") wolaj(a, "samouczek", "pomin") biegnij(1)
+	rowne(szlo(41), lejek(2, "Tutorial Skipped 2 Step - sila"), "SKIP w kroku 2")
+	kop(a, 24) wolaj(a, "strefa", "trawa") strzal(a) strzal(a)
+	rowne(szlo(41), lejek(2, "Tutorial Skipped 2 Step - sila") .. " | 3 25 Power | 4 Got Ball | 5 First Goal | 6 Saw Pen | 7 Two Joined", "po SKIP lejek idzie do końca") rowne(a.dostal.samouczek, 0, "samouczek nie wraca")
+	wyjdz(a) biegnij(2)
+
+	-- reklama przed grą: póki gracza nie ma, nic nie liczymy, a potem idzie wszystko, co zdążył zrobić
+	a = wejdz(s, 42, "Joining") biegnij(3) kop(a, 2) rowne(szlo(42), "", "jeszcze go nie ma")
+	rowne(a.dostal.samouczek, 2, "samouczek nie czeka na pomiar")
+	a.Presence = "Inactive" a.zmianaObecnosci:Fire() biegnij(1) rowne(szlo(42), "", "inna zmiana to jeszcze nie wejście")
+	a.Presence = "Connected" a.zmianaObecnosci:Fire() rowne(szlo(42), lejek(2), "teraz jest")
+	a.Presence = "Inactive" a.zmianaObecnosci:Fire() a.Presence = "Connected" a.zmianaObecnosci:Fire() biegnij(2) rowne(szlo(42), lejek(2), "drugi raz nic")
+	wyjdz(a) biegnij(2)
+	-- wyszedł, zanim się pojawił: następnym razem liczy się od początku
+	a = wejdz(s, 43, "Joining") biegnij(3) wyjdz(a) biegnij(2) a = wejdz(s, 43) biegnij(3) rowne(szlo(43), lejek(1), "pierwsze prawdziwe wejście") wyjdz(a) biegnij(2)
+
+	-- stary gracz: bez samouczka i bez pomiaru
+	sklep.dane.User_44 = { wersja = 2, dane = { sila = 500, gole = 7, zagroda = { { "krolik", "zwykly", "normal" } } } }
+	sklep.dane.User_45 = { wersja = 2, dane = { sila = 3 } }
+	a = wejdz(s, 44) biegnij(3) spr(a.dostal.samouczek == 0 and a.dostal.poznane.obrona, "stary gracz z golem nie widzi samouczka", a.dostal.samouczek)
+	kop(a, 2) wolaj(a, "strefa", "trawa") strzal(a)
+	local b = wejdz(s, 45) biegnij(3) rowne(b.dostal.samouczek, 2, "stary gracz bez gola zaczyna od tego, co umie") wolaj(b, "samouczek", "pomin") biegnij(1)
+	spr(szlo(44) == "" and szlo(45) == "", "starych nie mierzymy", szlo(44), szlo(45)) wyjdz(a) wyjdz(b) biegnij(2)
+
+	-- usługa nie działa: gra idzie dalej, a kroku nie wysyłamy w kółko
+	bladPomiaru, ostrzezenia = true, {}
+	a = wejdz(s, 46) biegnij(3) kop(a, 2) biegnij(20) spr(a.dostal.samouczek == 2 and szlo(46) == "" and #ostrzezenia == 2, "awaria pomiaru nie szkodzi grze", #ostrzezenia)
+	bladPomiaru = false kop(a, 24) rowne(szlo(46), "3 25 Power", "po awarii idzie dalej")
+	wyjdz(a) biegnij(2) s.padl = true
+	numery(false)
+end
+
+---------------------------------------------------------------- panel admina w opublikowanej grze: właściciel konta albo właściciel grupy, nikt inny; o grupę pytamy raz na serwer
+do
+	sklep.dane, ostrzezenia = {}, {}
+	local function admini(opcje, ...) -- wchodzą po kolei → kto dostał panel (napis z numerów), po ilu sekundach pierwszy był w grze
+		local s = nowySerwer(opcje)
+		local w, od, czas = {}, zegar, nil
+		local g = {}
+		for i, id in { ... } do g[i] = wejdz(s, id) end
+		while zegar < od + 12 do biegnij(0.25) if not czas and g[1].dostal.sila then czas = zegar - od end end
+		for i, id in { ... } do
+			spr(g[i].dostal.sila == 0, "gracz jest w grze", id)
+			local ok = wolaj(g[i], "proba", { samouczek = true })
+			rowne(ok, g[i].dostal.admin == true, "panel i uprawnienie idą razem")
+			if ok then table.insert(w, id) end
+			wyjdz(g[i])
+		end
+		biegnij(3) s.padl = true
+		return table.concat(w, " "), czas
+	end
+	rowne(admini(nil, 1, 50, 555), "1", "gra na koncie")
+	game.CreatorType, game.CreatorId = "Group", 555
+	pytanOGrupe, grupa = 0, { wolno = 0.5, info = { Id = 555, Name = "G", Owner = { Id = 51, Name = "W" } } }
+	rowne(admini(nil, 1, 50, 51, 555), "51", "gra na grupie: tylko jej właściciel") rowne(pytanOGrupe, 1, "jedno pytanie na serwer")
+	rowne(admini({ studio = true }, 50, 51), "50 51", "w Studio każdy")
+	local kto, czas = admini(nil, 51)
+	spr(kto == "51" and czas < 3, "pierwszy gracz nie czeka długo", czas)
+	grupa.wolno = 60
+	kto, czas = admini(nil, 51)
+	spr(kto == "" and czas > 4 and czas < 8, "Roblox nie odpowiada: wpuszcza po chwili, bez panelu", kto, czas)
+	grupa.wolno, grupa.blad, ostrzezenia = 0.5, true, {}
+	rowne(admini(nil, 51, 555, 1), "", "błąd: nikt nie ma panelu") spr(#ostrzezenia == 1, "błąd widać w konsoli", #ostrzezenia)
+	grupa.blad = false
+	for _, info in { { Id = 555 }, { Id = 555, Owner = {} }, { Id = 555, Owner = { Id = "51" } }, { Id = 555, Owner = { Id = 0 } } } do
+		grupa.info = info
+		rowne(admini(nil, 51, 0, 555), "", "grupa bez właściciela")
+	end
+	game.CreatorId = 0 rowne(admini(nil, 51, 0), "", "gra bez właściciela")
+	game.CreatorType, game.CreatorId = "User", 1
 end
 
 print(string.format("\ntesty zakupów: %d dobrze, %d źle", dobrze, zle))

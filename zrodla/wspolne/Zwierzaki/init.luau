@@ -138,7 +138,7 @@ end
 function Z.tempo(k) return 2.3 / math.sqrt(max(k, 0.3)) end -- podskoków na sekundę: duży skacze wolniej
 
 -- s: t, bieg (0–1), skok (studa nad ziemią, z wymachem łap), faza (podskoku; bez niej liczy się z t), patrz (obrót głowy, radiany),
--- zgniot (0–1), radosc (0–1: łapy i skrzydła w górę), oko (sylwetka: skąd patrzymy; bez tego kamera gracza), gest (poza sekretnego zwierzaka: opis w Sekrety.luau)
+-- zgniot (0–1), radosc (0–1: łapy i skrzydła w górę), glowa (CFrame: dodatkowy obrót głowy, np. przechylenie), oko (sylwetka: skąd patrzymy; bez tego kamera gracza), gest (poza sekretnego zwierzaka: opis w Sekrety.luau)
 function Z:ustaw(cf, s)
 	local k, t = self.k, s.t + self.ziarno
 	if self.jest then -- sylwetka: jedna bryła, lekko oddycha i się buja
@@ -184,6 +184,7 @@ function Z:ustaw(cf, s)
 	local rozgl = (sin(t * 0.43) + 0.6 * sin(t * 0.91 + 1)) * 0.22 * spok
 	local przech = max(0, sin(t * 0.37 + 2)) ^ 6 * 0.20 * spok
 	w.Glowa = w.Tulow * CF((st.Glowa + V3(0, 0.014 * odd * spok - 0.10 * zgn + 0.03 * lot, 0)) * k) * KAT(-poch * 0.7 + 0.03 * odd * spok + 0.10 * lot, (s.patrz or 0) + rozgl, przech - kolys * 0.6)
+	if s.glowa then w.Glowa *= s.glowa end
 	local strzyg = max(0, sin(t * 0.83 + 0.7)) ^ 24 * sin(t * 26) * 0.16
 	local wlasny = Sekrety.RUCH[self.id]
 	for _, c in self.kosci do

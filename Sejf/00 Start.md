@@ -10,6 +10,7 @@ Osobna gra na Roblox, nie część BLOCKY & CRYCKET. Ten sejf jest jej mózgiem:
 
 ## Gra
 - [[Pętla gry]] — co gracz robi i po co wraca
+- [[Samouczek]] — pierwsza runda nowego gracza z Two
 - [[Lobby i sklepy]] — zagrody, buty, bramki, notatniki
 - [[Trening i siła]] — klawisz 1, kopnięcia, poziom
 - [[Strefy i bramkarze]] — jedenaście krain, bramkarze, trybuny

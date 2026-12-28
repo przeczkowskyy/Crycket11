@@ -17,7 +17,7 @@ TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(TU))
 from gdzie_luau import luau  # noqa: E402
 ZR = os.path.join(os.path.dirname(os.path.dirname(TU)), "zrodla")
-MODULY = [("Crycket", "wspolne", ("Katalog", "Liczby", "Wzory", "Oferta")), ("Serwer", "serwer", ("Stan", "Akcje", "Zapis", "Publiczne", "Zakupy", "Siec"))]
+MODULY = [("Crycket", "wspolne", ("Katalog", "Liczby", "Wzory", "Oferta")), ("Serwer", "serwer", ("Stan", "Akcje", "Zapis", "Publiczne", "Zakupy", "Pomiar", "Siec"))]
 
 
 CZESCI = {"testy": ("losowania", "krainy1", "krainy2", "reszta")}

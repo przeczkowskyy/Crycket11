@@ -90,6 +90,8 @@ def main():
         if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):
             prace["próba"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "proba_test.luau"), tmp + "/p"]
         prace["sklep"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "sklep_test.luau"), tmp + "/sk"]
+        prace["samouczek"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "samouczek_test.luau"), tmp + "/sa"]
+        prace["przewodnik"] = ["podglad/podglad_przewodnika.py", "--test", tmp + "/pr"]
 
         if tylko:
             prace = {n: c for n, c in prace.items() if n.startswith(tylko)}

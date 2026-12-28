@@ -83,7 +83,7 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
 
 ## Panel admina (polecenie Pawła, 25.12.2026)
 - **Otwieranie:** klawisz P albo przycisk ADMIN po prawej, na placu i na boisku.
-- **Kto go widzi:** w Studio każdy, w opublikowanej grze tylko jej właściciel. Pilnuje tego serwer (`g.proby` w `serwer/Siec.luau`).
+- **Kto go widzi:** w Studio każdy, w opublikowanej grze tylko jej właściciel (gdy gra należy do grupy: właściciel grupy). Pilnuje tego serwer (`g.proby` w `serwer/Siec.luau`).
 - **Zakładka PLAY:** skill, bramkarz, wynik (GOAL albo SAVED), zwierzak z wielkością i wariantem. PLAY SHOT i CAPSULE tylko pokazują animację, bez nagród. NOTEBOOK, GIVE SKILL i GIVE PET dają rzecz naprawdę.
 - **Zakładka GIVE:** PAW COINS i KICK POWER (dodaj albo ZERO; pomarańczowy TAP ustawia siłę tuż pod bramkarzem krainy, w której stoi gracz, żeby od razu obejrzeć TAP TAP TAP!!!), SKILLS, BOOTS, GOALS, 20 SLOTS, RESET ALL.
 - **R** powtarza ostatnią animację.
