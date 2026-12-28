@@ -10,7 +10,7 @@ Najnowsze na górze: data, kto, co się zmieniło.
 - **SHOP** stoi nad plecakiem na placu i na boisku (dotąd tylko na placu). Na komputerze cała kolumna SHOP, plecak, INDEX, HOME jest wyżej, 2X LUCK stoi obok monet, a napis NEXT HERO obok SHOP.
 - **Nazwa zwierzaka** nad jego zarobkiem, w barwie rzadkości. W tłoku pierwszeństwo ma zarobek.
 - **Dźwięk:** piąte nagranie wgrane jako własność grupy (`GRUPA5` w `Dzwiek.luau`), więc kule, Midas Paw oraz sceny Big One i Nine mają w grze swoje dźwięki.
-- Pełne testy na czystej kopii bez błędów.
+- Pełne testy na czystej kopii bez błędów. Wgrane do gry i sprawdzone w Studio: SHOP na placu i na boisku, nazwy w zagrodzie, a nowe nagranie naprawdę gra przy kuli, Midas Paw oraz w scenach Big One i Nine.
 
 ## 2026-12-28 · Claude Code u Pawła (scenariusz odcinka 6)
 - „You're late”: historia brata kotka. 11 i 7 to wynik niedokończonego meczu z dzieciństwa, a brat nigdy nie odszedł. Scenariusz z dialogami i sześcioma pojedynkami: `swiat/film_anime/odc6/SCENARIUSZ.md`, skrót w [[Film anime na TikToka]]. To propozycja, czeka na Pawła; produkcja nie ruszyła.

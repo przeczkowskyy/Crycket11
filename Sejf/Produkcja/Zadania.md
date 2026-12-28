@@ -10,7 +10,7 @@ tags: [produkcja]
 ## Teraz: przycisk SHOP i nazwy nad zwierzakami ([[Polecenie Pawła – przycisk SHOP i nazwy nad zwierzakami 28.12.2026]])
 - [x] SHOP nad plecakiem na placu i na boisku, światło na przycisku; na komputerze cała kolumna wyżej ([[Ekrany]]) ✅ 2026-12-28
 - [x] Nazwa nad zarobkiem każdego zwierzaka w zagrodzie, w barwie rzadkości ([[Zwierzaki]]) ✅ 2026-12-28
-- [ ] Wgranie do gry i próba w Studio
+- [x] Wgranie do gry i próba w Studio: zagroda, plac, boisko, sklep otwierany klawiszem B w biegu ✅ 2026-12-28
 - [ ] Obejrzenie przez Pawła
 
 ## Teraz: muzyka w tle gry ([[Polecenie Pawła – muzyka w tle gry 28.12.2026]])
