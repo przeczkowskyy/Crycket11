@@ -117,14 +117,13 @@ W produkcji od 28.12.2026 za zgodą Pawła ([[Polecenie Pawła – samouczek dal
 - Te same dwa przełączniki co w odcinku 1 i bez dokładania piosenki.
 
 ## Odcinek 6: „The last pass” (最後のパス)
-Sam scenariusz. Z poleceń [[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]] i [[Polecenie Pawła – film anime, kotki na błotnistym boisku 28.12.2026]]: osobny odcinek o braciach, a mecz finałowy dopiero w siódmym. Błotniste boisko, drewniane bramki i trener to pomysł Pawła, reszta to `propozycja` agenta, jeszcze niezatwierdzona. Około 3:35, w trzech częściach po 60–79 s. Rozstanie i prawda o golu zmienione na prośbę Pawła ([[Polecenie Pawła – film anime, inne rozstanie braci 28.12.2026]]).
-- **Część 1:** dwa kociaki grają w błocie na bramkę z patyków, czarny podaje, rudy strzela. Gołąb-trener widzi to zza płotu i bierze obu: „Why would I take HALF?”
-- **Część 2:** ich drużyna THE PUDDLES gra z młodzikami mistrzów. Przy 1:1 kotek podaje bratu w prezencie, bo ten nigdy nie strzelił gola. Za mocno. Kotek nie chce iść do mistrzów bez brata, ale ze wzgórza widzi napisane w błocie wielkie **GO**, więc odchodzi.
-- **Część 3:** brat znalazł piłkę za linią, czyli wygrali, i napisał w błocie **GOAL**, a kałuża zabrała dwie ostatnie litery; trenował po to, żeby złapać następne podanie kotka. Wie o tym tylko mały, a obiecał milczeć.
-- **Zdania do zapamiętania:** „I saw who PASSED.” i „I'm not mad he hit me. I'm mad he STOPPED.”
-- **Łączy się z grą:** Stick Goal, Puddle Boots i MEADOW PITCH, czyli bracia zaczynają tam, gdzie gracz. **Z odcinkiem 1:** gołąb narysował Galaxy Yarn dla dwóch.
+Sam scenariusz. Przebieg historii podał Paweł ([[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]]), wcześniej błotniste boisko i trenera ([[Polecenie Pawła – film anime, kotki na błotnistym boisku 28.12.2026]]). Dialogi, nazwa strzału i dopiski to `propozycja` agenta. Około 4:00, w trzech częściach po ok. 1:20.
+- **Część 1:** dwa kociaki grają w błocie na bramkę z patyków, gołąb-trener bierze obu, a bracia wymyślają własny strzał **MIDNIGHT SUN** ([[Strzał braci Midnight Sun]]): „Jump first. I'll be there.”
+- **Część 2:** finał z młodzikami mistrzów. Czarny skręca łapę i podaje mimo to, rudy strzela, wygrywają. U mistrzów jest jedno miejsce. Czarny każe bratu iść i przegryza szalik, który nosili razem.
+- **Część 3:** czarny uczy się kopać od nowa i ze starą drużyną THE PUDDLES dochodzi do finału: zero goli, wszystkie podania. Mały dowiaduje się, że miejsce u mistrzów było dla czarnego. „…I just pass.”
+- **Dopiski agenta, do przyjęcia albo wyrzucenia:** oddane miejsce, notatnik z odcinka 1 przysłany przez brata, zdanie „Jump first”.
 - **Pytanie do widzów:** SHOULD TWO TELL HIM?
 - Scenariusz: `swiat/film_anime/odc6/SCENARIUSZ.md`. Odrzucona pierwsza wersja: `SCENARIUSZ_wersja1.md` obok.
 
 ## Odcinek 7: mecz braci
-Na razie zarys na końcu scenariusza szóstki, `propozycja` agenta. Wielkie pojedynki braci z pierwszej wersji szóstki przechodzą tutaj. Najlepiej wypuścić razem z grą, bo ostatni kadr zaprasza widza do drużyny.
+Na razie zarys na końcu scenariusza szóstki, `propozycja` agenta. Na końcu bracia robią MIDNIGHT SUN jeszcze raz, z odwróconymi rolami. Najlepiej wypuścić razem z grą, bo ostatni kadr zaprasza widza do drużyny.

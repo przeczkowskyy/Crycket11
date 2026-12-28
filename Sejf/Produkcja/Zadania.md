@@ -73,8 +73,16 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Nowy scenariusz „The last pass”, mecz przeniesiony do odcinka 7 ([[Film anime na TikToka]]) ✅ 2026-12-28
 - [x] Rozwinięcie: zabłocone boisko, drewniane bramki, trener, mecz z dzieciństwa ([[Polecenie Pawła – film anime, kotki na błotnistym boisku 28.12.2026]]) ✅ 2026-12-28
 - [x] Inne rozstanie i prawda o golu: GO i GOAL w błocie ([[Polecenie Pawła – film anime, inne rozstanie braci 28.12.2026]]) ✅ 2026-12-28
+- [x] Historia od nowa według Pawła: braterski strzał, kontuzja w finale, jedno miejsce u mistrzów, pożegnanie, trening ([[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]]) ✅ 2026-12-28
 - [ ] Zgoda Pawła na scenariusz albo uwagi
 - [ ] Produkcja, dopiero po zgodzie i po skończonym odcinku 5
+
+## Teraz: nowy strzał braci w grze ([[Strzał braci Midnight Sun]], [[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]])
+Przywołuje czarnego kota i obaj strzelają razem.
+- [x] Pomysł i przebieg opisane ✅ 2026-12-28
+- [ ] Paweł wybiera nazwę i sposób zdobycia
+- [ ] Animacja, czarny kot, ikona, baner, scena zdobywania, dźwięk, testy
+- [ ] Wgranie do Studio i obejrzenie przez Pawła
 
 ## Teraz: film anime, odcinek 5 ([[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]])
 - [x] Scenariusz: fabuła, dialogi, dziesięć pojedynków, czas co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27

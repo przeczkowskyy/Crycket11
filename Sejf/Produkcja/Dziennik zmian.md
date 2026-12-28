@@ -6,6 +6,11 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (odcinek 6: braterski strzał i pożegnanie)
+Z polecenia [[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]].
+- Scenariusz „The last pass” ułożony od nowa według historii Pawła: własny strzał braci MIDNIGHT SUN, kontuzja w finale, jedno miejsce u mistrzów, pożegnanie, trening i droga THE PUDDLES do finału ([[Film anime na TikToka]]). GO i GOAL w błocie odpadło.
+- Opisany nowy strzał do gry ([[Strzał braci Midnight Sun]]). Budowa jeszcze nie ruszyła, produkcja odcinka też nie.
+
 ## 2026-12-28 · Claude Code u Pawła (muzyka w kodzie gry)
 - Plac i boisko mają własne utwory: pętla bez dziury, przejście przez sekundę, a w strzale, przy otwieraniu i w notatniku muzyka schodzi prawie do zera i wraca w rytmie. Nuta w prawym górnym rogu (klawisz M) wycisza, wybór się zapisuje. Trybuny klaszczą w takt.
 - Brzmienia: nagrania CC0 i własna synteza, więc wolno ich użyć w grze bez opłat i bez podpisu ([[Polecenie Pawła – muzyka w tle gry 28.12.2026]]).

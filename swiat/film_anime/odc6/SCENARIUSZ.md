@@ -1,63 +1,81 @@
 # Odcinek 6: „The last pass” (最後のパス)
 
-Paweł, 28.12.2026: „zróbmy z tego **side odcinek jako 6, a 7 to dopiero będzie mecz**; wymyśl **inną historię** ich” oraz „pokażmy te kotki **grające jako dzieci na jakimś boisku zabłoconym z drewnianymi bramkami** oraz **trenera, który zaprasza ich na trening do zespołu**, zauważa potencjał w braciach; resztę możesz dopisać, rozwijając i mecz, i to, jak ich drogi się rozeszły”. Potem poprosił o lekko inne pokazanie rozstania i prawdy o golu: stąd słowo w błocie.
+Paweł, 28.12.2026, w skrócie (całość w notatce `Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026`): „**zróbmy im nowy braterski strzał, gdzie jeden podaje drugiemu, a drugi strzela**; podczas finału dochodzi do wypadku, jeden z braci doznaje kontuzji, rudy strzela, drużyna wygrywa, ale potem okazuje się, że jest **tylko jedno miejsce w drużynie mistrzów**; rudy nie chce zostawiać brata ani ich kartonika, ale czarny wierzy, że brat jest najlepszy, i **każe mu iść**; bracia emocjonalnie się żegnają; czarny zostaje sam, przysięga sobie, że kiedyś go spotka, **trenuje w pocie czoła, żeby mu dorównać**, i dzięki genialnym podaniom dochodzi ze starą drużyną THE PUDDLES do finału”.
 
-Status: błotniste boisko, drewniane bramki i trener to `polecenie` Pawła; reszta fabuły i dialogi to `propozycja` agenta, jeszcze niezatwierdzona. Produkcja nie ruszyła. Długości są szacowane: razem ok. 3:35, trzy części (ok. 1:00, 1:15, 1:19). Odrzucona pierwsza wersja leży w `SCENARIUSZ_wersja1.md`.
+Status: przebieg historii to `polecenie` Pawła. Dialogi, nazwa strzału i trzy dopiski to `propozycja` agenta:
+1. zdanie „Jump first. I'll be there.”,
+2. miejsce u mistrzów należało do czarnego, a on je oddał,
+3. notatnik z odcinka 1 też był od niego.
+
+Produkcja nie ruszyła. Długości są szacowane: razem ok. 4:00, trzy części po ok. 1:20. Pierwsza, odrzucona wersja leży w `SCENARIUSZ_wersja1.md`.
 
 ## Historia w skrócie
-**Część 1.** Noc przed finałem. Kapitanem przeciwników jest **Siódemka**, starszy brat kotka. Mówi tylko: „You passed. …To HIM.” i odchodzi. Kotek pierwszy raz opowiada, skąd się go boi. Dwa kociaki, zabłocone boisko, bramka z patyków. Czarny zawsze podaje, rudy zawsze strzela. Zza płotu patrzy na nich **gołąb z gwizdkiem**. Wszyscy zawsze widzieli tylko strzelca, a on mówi czarnemu: „I saw who PASSED.” I bierze obu: „Why would I take HALF?”
+**Część 1.** Noc przed finałem. Kapitanem przeciwników jest **Siódemka**, starszy brat kotka. Kotek opowiada małemu, skąd się znają. Dwa kociaki, zabłocone boisko, bramka z patyków. Czarny podaje, rudy strzela. Zza płotu patrzy gołąb z gwizdkiem i bierze obu: „Why would I take HALF?” W kartonie, o północy, bracia wymyślają własny strzał: **MIDNIGHT SUN**. Rudy skacze pierwszy, z zamkniętymi oczami, bo wie, że podanie przyjdzie. „**Jump first. I'll be there.**” Tym strzałem THE PUDDLES dochodzą do finału.
 
-**Część 2.** Drużyna **THE PUDDLES** gra pierwszy mecz, od razu z młodzikami mistrzów. 1:1, burza, dziesięć sekund. Rudy stoi sam przed pustą bramką. I przypomina sobie, że **jego brat nigdy w życiu nie strzelił gola**. Podaje mu, w prezencie, z całego serca. Za mocno. Brat leży w błocie, bramka z patyków się wali, sędzia przerywa mecz. Mistrzowie chcą rudego, ale on odmawia: „Not without my brother!”. O świcie wchodzi na wzgórze, żeby im to powiedzieć, pokazuje dumnie na swoje boisko i widzi, że w błocie jest napisane wielkimi literami: **GO**. Obok stoi brat i macha łapą. Więc poszedł.
+**Część 2.** Finał z młodzikami mistrzów. 1:1, burza, dziesięć sekund. Rudy już wisi w powietrzu, a czarnemu w błocie skręca się łapa. Podaje mimo to, **tą chorą łapą**. Gol, 2:1, wygrali. Wieczorem okazuje się, że mistrzowie mają **jedno miejsce**. Rudy trzyma się kartonu pazurami, a czarny każe mu iść: „You're the BEST. …So GO.” Jeden szalik na dwóch szyjach napina się na wzgórzu i czarny sam go przegryza.
 
-**Część 3.** Po drugiej stronie dachu siedzi Siódemka i mały słyszy resztę.
-- O świcie czarny stawiał przewróconą bramkę i znalazł piłkę **za linią**. Jedyny gol w jego życiu, i **wygrali tamten mecz**.
-- Rudy był już daleko na wzgórzu, więc brat napisał mu to w błocie, literami większymi od siebie: **GOAL**. Kałuża zabrała dwie ostatnie. A machał nie „idź”, tylko „**chodź**”.
-- Trenował przez te wszystkie lata nie po to, żeby kotka pokonać: „…To CATCH it. His next pass.”
+**Część 3.** Czarny zostaje. Przysięga, że go dogoni, i uczy się kopać od nowa, od jednego kroku. Zbiera THE PUDDLES i podaje im tak, że strzelają wszyscy oprócz niego: **zero goli, wszystkie podania**. Dochodzą do finału. Ale mały dowiaduje się jeszcze czegoś: **to jedno miejsce u mistrzów było dla czarnego**. Oddał je i nigdy się nie przyznał. „…I just pass.”
 
-Mały zna teraz całą prawdę, a obiecał milczeć. W tunelu okazuje się, że finałowy przeciwnik to **THE PUDDLES**, cała drużyna z dzieciństwa. Mały pęka, krzyczy „IT WASN'T ‘GO’! IT WAS GOA—” i zagłusza go gwizdek. **Odcinek 7: mecz.**
+Rano kotek mówi: „I left him. So today, I'll let him WIN”, czyli dokładnie to, czego brat nie chce. Mały zna prawdę i obiecał milczeć. Gwizdek. **Odcinek 7: mecz.**
 
 ## Co ma zostać w głowie
-**„Nie zgaduj. Zapytaj.”** Jedno niedoczytane słowo rozdzieliło braci na lata, a wystarczyło zejść ze wzgórza i zapytać. Dlatego prawdę odkrywa mały: on jeden zawsze pyta wprost. Nikt tu nie jest zły.
+**„Za każdym golem stoi ktoś, kto podał.”** Kotek całe życie myślał, że brat przestał mu podawać. Naprawdę nie przestał ani na chwilę:
 
-**Obraz do zapamiętania:** GO → GOAL. Działa bez dźwięku, na jednym zrzucie ekranu i w obu językach: po japońsku „gol” to ゴール (gōru), a bez ostatniego znaku zostaje ゴー (gō), czyli „idź”.
+| Podanie | Kiedy | Czy kotek wie |
+|---|---|---|
+| piłka, chorą łapą | finał w burzy | nie, brat się nie przyznał |
+| miejsce u mistrzów | ten sam wieczór | nie |
+| notatnik | odcinek 1, „USE IT.” | nie |
 
-**Drugie zdanie, od trenera:** ten, kto podaje, jest tak samo ważny jak ten, kto strzela.
+**Dwa zdania, które wracają:** „Jump first. I'll be there.” najpierw jest zasadą strzału, potem pożegnaniem. „I just pass.” najpierw jest nieśmiałością, potem największym wyznaniem w serialu.
 
-**Pierwsza kwestia filmu znaczy na końcu co innego.** „You passed. …To HIM.” brzmi jak groźba. Gdy film się zapętli, widz wie, że to nadzieja: „znowu umiesz podawać”.
+**Pierwsza kwestia filmu znaczy na końcu co innego.** „You passed. …To HIM.” brzmi jak groźba. Gdy film się zapętli, widz słyszy dumę: brat, który umiał tylko strzelać, nauczył się podawać.
 
-**Pytanie do komentarzy:** SHOULD TWO TELL HIM? Odpowiedź daje odcinek 7.
+**Pytanie do komentarzy:** SHOULD TWO TELL HIM? Jeśli powie, kotek da bratu wygrać. Jeśli nie powie, kotek i tak chce dać mu wygrać. Odpowiedź daje odcinek 7.
 
-## Dlaczego to pasuje do gry i do serialu
-**Bracia zaczynają tam, gdzie gracz.** Łąka, bramka z patyków i kalosze to nasze MEADOW PITCH, **Stick Goal** (pierwsza bramka gracza) i **Puddle Boots**. Kto wejdzie do gry po filmie, stanie na boisku braci.
+## Strzał braci: MIDNIGHT SUN
+Zupełnie nowy, nie ma go jeszcze w grze. Innych nazwanych strzałów w tym odcinku nie ma, żeby ten jeden został w pamięci.
 
+- **Pomysł:** czarny jest jak północ, rudy jak słońce. Razem to **słońce o północy**. Po japońsku jest na to jedno słowo: 白夜 (byakuya).
+- **Zawołanie jest na dwa głosy.** Rudy woła brata: „MIDNIGHT!!” (夜！), brat woła rudego: „SUN!!” (太陽！). Bez odpowiedzi strzału nie ma.
+- **Przebieg:**
+  1. Rudy woła i **skacze pierwszy**, tyłem do piłki, z zamkniętymi oczami.
+  2. Zapada noc. Widać tylko dwoje oczu jak lód i niebieską smugę: to biegnie czarny.
+  3. Podanie bez patrzenia. Piłka przychodzi dokładnie pod łapę.
+  4. Kopnięcie. W środku nocy wstaje słońce i przez jedną sekundę na niebie są naraz gwiazdy i dzień.
+- **W wersji kociaków** jeden podaje, drugi strzela. **Pełna wersja**, w grze i w odcinku 7: czarny po podaniu dobiega i kopią piłkę **razem, z dwóch stron**. Opis do gry: `Sejf/Gra/Strzał braci Midnight Sun.md`.
+
+## Dlaczego to pasuje do serialu
 | Było w filmie | Teraz wiadomo, skąd |
 |---|---|
-| Odc. 1: gołąb zjawia się znikąd i rzuca kotkowi notatnik | szukał go od tamtego meczu |
-| Odc. 1: „Red yarn… blue yarn… **together**…” | gołąb narysował Galaxy Yarn dla **dwóch** zawodników: czerwony kłębek to rudy, niebieski to czarny. Kotek przez całe życie robił go sam |
-| Odc. 1: kotek dzieli się z małym szalikiem | robi to drugi raz: pierwszym kawałkiem owinął łapę brata |
+| Odc. 1: gołąb zjawia się znikąd i rzuca kotkowi notatnik | przysłał go brat |
+| Odc. 1: kotek ma czerwony szalik i dzieli się nim z małym | to połowa szalika, który bracia nosili razem |
+| Odc. 3: biała jedenastka u mistrzów | dwie kreski narysował mu na niej brat: „That's you. That's ME.” Mistrzowie tylko je obszyli |
+| Odc. 3: „11 is two ones, side by side” i ucho kotka, które się podnosi | kiedyś już to słyszał |
 | Odc. 3: „I won everything. …Alone.” | puchar ma **dwa ucha**, drugiego nikt nie trzymał |
-| Odc. 3: „11 is two ones, side by side” i ucho kotka, które się podnosi | to samo powiedział mu kiedyś brat |
-| Odc. 4: Nine podaje tylko sobie; „You always shoot.” „…When I was alone.” | u mistrzów nikt nie podaje, więc nikt go nie spytał, dlaczego on też nie |
-| Odc. 5: „Look with your ears.” | pierwsza lekcja gołębia |
-| Odc. 5: brat ma granatową koszulkę i wyblakły szalik | to **ta sama** koszulka z dzieciństwa; kiedyś sięgała mu do ziemi |
+| Odc. 4: „You always shoot.” „…When I was alone.” | podanie do małego było pierwszym w jego życiu |
+| Odc. 5: zdjęcie drużyny z pustym miejscem numer 7 | THE PUDDLES mają puste miejsce numer 11 |
+| Odc. 5: brat ma granatową koszulkę i wyblakły szalik | ta sama koszulka z dzieciństwa; szalik wyblakł od deszczu i treningu |
 
 **Dwie cyfry.** 11 to „ty i ja”. 7 to „**jedynka z daszkiem**”: gdy pada, starszy brat wyciąga łapę nad młodszym i ich cień wygląda jak siódemka.
+
+**Z grą łączy się** początek: łąka, bramka z patyków i kalosze to nasze MEADOW PITCH, Stick Goal i Puddle Boots. Bracia zaczynają tam, gdzie każdy nowy gracz.
 
 ## Kto gra
 | Kto | Jaki jest |
 |---|---|
-| **Siódemka** (Seven) | czarny, oczy jak lód, granatowa koszulka z białą 7. Wygląda groźnie, bo mówi mało. Naprawdę jest nieśmiały |
-| **Kotek** (Eleven) | pierwszy raz mówi dużo i o sobie. Zdradza go napuszony ogon i łapa, którą chowa za siebie |
+| **Siódemka** (Seven) | czarny, oczy jak lód, granatowa 7. Wygląda groźnie, bo mówi mało. Lekko utyka i to ukrywa. W życiu nie strzelił gola |
+| **Kotek** (Eleven) | pierwszy raz mówi dużo i o sobie. Zdradza go ogon napuszony jak szczotka |
 | **Mały** (Two) | jedyny pyta wprost. W części 3 niesie tajemnicę większą od siebie |
-| **Gołąb-trener** | zero emocji. W przeszłości wygląda **dokładnie tak samo**, tylko bluza jest nowsza. Gdy jest wzruszony, spada mu jedno pióro |
 | **Kociaki**: czarny i rudy | te same modele, mniejsze i z większą głową. Rudy gada bez przerwy, czarny się uśmiecha i podaje |
-| **Młody Nine** | kapitan młodzików mistrzów, ma dopiero **trzy ogony**. Bardzo elegancki, bardzo się ślizga |
-| **THE PUDDLES** | mały mamut na bramce, trzygłowy szczeniak Cerberus, który kłóci się sam ze sobą o piłkę, ośmiorniczka w ośmiu kaloszach nie do pary |
-| **Kaczorek** | siedzi na płocie i komentuje wszystko do marchewki. Wyrośnie na naszego komentatora |
+| **Gołąb-trener** | zero emocji. W przeszłości wygląda dokładnie tak samo. Gdy jest wzruszony, spada mu jedno pióro. **Raz w całym serialu biegnie** |
+| **Młody Nine** | kapitan młodzików mistrzów, ma dopiero **trzy ogony**. Bardzo elegancki, bardzo się ślizga. Mądrzejszy, niż wygląda |
+| **THE PUDDLES** | mały mamut na bramce, trzygłowy szczeniak, który kłóci się sam ze sobą, ośmiorniczka w ośmiu kaloszach nie do pary |
+| **Kaczorek** | siedzi na płocie i komentuje do marchewki. Wyrośnie na naszego komentatora |
 
 ## Miejsca i światło
-- **Obręcz stadionu** (`dach6`, noc): okrągły dach, śnieg, w środku ciemne boisko. Bracia siedzą naprzeciwko siebie, **plecami do siebie**.
-- **Błotniste boisko** (`bloto6`): jedno miejsce na całą przeszłość. Łąka, wielka kałuża na środku, dwie krzywe bramki z patyków związanych sznurkiem, płot, a obok bramki karton z okienkiem, czyli dom braci. Patrzymy oczami kociaka, więc wszystko jest trochę za duże. Światła: `lato6` (złote słońce po deszczu, błoto błyszczy jak czekolada) → `burza6` (sinozielono, ściana deszczu) → `deszcz6` (wieczór, ciepłe okienko w kartonie) → `rano6` (różowo, kałuże jak lustra). Nad boiskiem wzgórze z drogowskazem.
+- **Obręcz stadionu** (`dach6`, noc): okrągły dach, śnieg. Bracia siedzą naprzeciwko siebie, **plecami do siebie**.
+- **Błotniste boisko** (`bloto6`): jedno miejsce na całą przeszłość. Łąka, wielka kałuża, dwie krzywe bramki z patyków związanych sznurkiem, płot, karton z okienkiem, czyli dom braci, a nad tym wzgórze z drogą. Światła: `lato6` (złote słońce, błoto jak czekolada), `polnoc6` (granat i gwiazdy), `burza6` (sinozielono, ściana deszczu), `deszcz6` (wieczór, ciepłe okienko), `rano6` (różowo, kałuże jak lustra).
 - **Tunel** (`tunel6`): ciemno, na końcu białe światło.
 
 ## CZĘŚĆ 1
@@ -66,14 +84,14 @@ Mały zna teraz całą prawdę, a obiecał milczeć. W tunelu okazuje się, że 
 Pstryk. Ostatnia lampa z odcinka 5. Czarny kot stoi już o krok od kotka i nikt nie słyszał, jak podszedł.
 > **SIÓDEMKA:** „You passed. …To HIM.”
 
-Patrzy na małego. Mały macha: „Hi!”. Kotek nic nie mówi, tylko chowa prawą łapę za siebie.
+Patrzy na małego. Mały macha: „Hi!”. Kotek patrzy na prawą łapę brata. Siódemka przesuwa ją w cień.
 > **CAŁA DRUŻYNA:** „BROTHER?!”
-> **SIÓDEMKA** *(już odchodzi)***:** „Final. Tomorrow. …Don't hold back.”
+> **SIÓDEMKA** *(już odchodzi)***:** „The final. Tomorrow. …Don't hold back.”
 > **GORYL** *(szeptem)***:** „He's SCARY.”
-> **TWO:** „…He looked sad.”
+> **TWO:** „…He SMILED.”
 
 ### 2. `tytul6` (1,5 s)
-Czerwona wstęga szalika z planszy odcinka 1 przecina ekran i pęka w połowie. THE LAST PASS, 最後のパス. Na litery chlapie błoto.
+Czerwona wstęga szalika z planszy odcinka 1 przecina ekran i napina się. THE LAST PASS, 最後のパス. Wstęga pęka w połowie.
 
 ### 3. `dach6` (8 s): teraz ty siadasz obok
 Kadr z pagórka z odcinka 3 z odwróconymi rolami: siedzi kotek, a mały przychodzi. „Plop”, o jedną łapę dalej.
@@ -84,203 +102,236 @@ Ogon ma jak szczotka do butelek. Obaj na niego patrzą.
 > **TWO:** „Did he hurt you?”
 
 Długa cisza. Śnieg.
-> **ELEVEN:** „No. …**I hurt HIM.**”
+> **ELEVEN:** „No. …**I LEFT him.**”
 
-### 4. `bloto6` (17 s): dwa brązowe kociaki
-Płatek śniegu wpada w kałużę i kałuża jest już letnia. CHLUP. Prosto w obiektyw.
+### 4. `bloto6` (14 s): dwa brązowe kociaki
+Płatek śniegu wpada w kałużę i kałuża jest już letnia. CHLUP, prosto w obiektyw.
 
-Zabłocone boisko, bramka z patyków. Dwa kociaki kontra pięć wielkich szopów. Kociaki są tak brudne, że **nie widać, który jest czarny, a który rudy**. Jeden kicha, błoto z niego spada: rudy. Drugi się otrząsa: czarny. Przez dwie szyje mają przewiązany jeden długi, czerwony szalik.
+Dwa kociaki kontra pięć wielkich szopów. Kociaki są tak brudne, że **nie widać, który jest czarny, a który rudy**. Jeden kicha, błoto z niego spada: rudy. Drugi się otrząsa: czarny. Na dwóch szyjach mają jeden długi, czerwony szalik.
 > **SZOP:** „Two kittens? …Against FIVE?”
 
-Czarny podaje, nie patrząc, między nogami dwóch szopów. Rudy ślizga się na brzuchu przez całą kałużę i strzela. **THUNDER POUNCE**, tylko że tygrys z błyskawic jest wielkości kota i robi „miau”. Gol. Bramka z patyków chwieje się, skrzypi i się przewraca. Bracia stawiają ją razem, jeden za jeden słupek, drugi za drugi, jakby robili to sto razy.
+Czarny podaje, nie patrząc, między nogami dwóch szopów. Rudy jedzie na brzuchu przez całą kałużę i kopie tak, że wyskakuje z kaloszy. Kalosze stoją dalej w błocie. Gol. Bramka z patyków skrzypi i się przewraca. Bracia stawiają ją razem, jeden za jeden słupek, drugi za drugi, jakby robili to sto razy.
 > **RUDY KOCIAK:** „AGAIN!”
 
 Gol. Bramka się przewraca. Gol. Bramka się przewraca. Szopy leżą w błocie, jeden bije brawo.
 > **ELEVEN** *(z offu)***:** „He passed. I scored. …Always.”
 
-### 5. `trener6` (14 s): zza płotu
+### 5. `trener6` (13 s): zza płotu
 Za płotem, w kałuży po kostki, stoi gołąb z gwizdkiem. Kap, kap, kap z dzioba. Nie wiadomo, od kiedy tam jest. Na głowie siedzi mu ślimak. Notuje.
 
-Kociaki zastygają. Czarny od razu wypycha brata do przodu.
+Czarny od razu wypycha brata do przodu.
 > **CZARNY KOCIAK:** „Take HIM! He scores!”
 > **GOŁĄB:** „I know. …**I saw who PASSED.**”
 
 Czarny ogląda się za siebie. Tam nikogo nie ma. Powoli pokazuje łapą na siebie. Gołąb kiwa głową, raz. Nikt nigdy wcześniej tego nie zauważył.
 > **GOŁĄB:** „Training. Tomorrow. Six.”
 > **RUDY KOCIAK:** „WHICH one of us?”
-
-Gołąb zamyka notatnik.
 > **GOŁĄB:** „…Why would I take HALF?”
 
-Zbliżenie na stronę, zanim się zamknie: dwa kłębki włóczki, czerwony i niebieski, połączone jedną nitką. Gołąb odchodzi dostojnie. Ślimak macha na pożegnanie.
+W notatniku stoi jedno działanie: **1 + 1 = 11**.
 
-### 6. `koszulki6` (11 s): jedynka z daszkiem
-Karton z napisem LOST & FOUND, w nim ostatnie dwie granatowe koszulki. Bracia w środku, wystają same uszy. Koszulki sięgają im do ziemi.
+### 6. `koszulki6` (10 s): jedynka z daszkiem
+Karton z napisem LOST & FOUND, w nim ostatnie dwie granatowe koszulki. Sięgają kociakom do ziemi.
 > **CZARNY KOCIAK:** „Eleven. …That's you and me.”
 > **RUDY KOCIAK:** „And YOURS?”
 
 Zaczyna padać. Czarny bez słowa wyciąga łapę nad głową brata. Na płocie rysuje się ich cień: kreska z daszkiem.
 > **CZARNY KOCIAK:** „Seven. …A one with a roof.”
 
+### 7. `polnoc6` (15 s): skacz pierwszy
+Noc, karton od środka, latarka zamiast lampy. Na ścianie rysunek kredką: dwa koty i wielki puchar z dwoma uszami, pod spodem krzywo CHAMPIONS. Przez dziurę w suficie widać gwiazdy.
+> **RUDY KOCIAK:** „You're like… MIDNIGHT.”
+> **CZARNY KOCIAK:** „You're like the SUN.”
+
+Cisza. Obaj siadają naraz.
+> **OBAJ:** „…**MIDNIGHT SUN!!**”
+
+Boisko, dwunasta w nocy. Rudy ma skoczyć, zanim dostanie piłkę.
+> **RUDY KOCIAK:** „But… what if you're LATE?”
+> **CZARNY KOCIAK:** „**Jump first. …I'll be there.**”
+
+Skacze. Plask, buzią w błoto. Skacze. Plask. Skacze, zamyka oczy i tym razem piłka jest dokładnie pod łapą. Na jedno uderzenie serca w środku nocy robi się dzień. Szopy siadają na płocie i mrugają. Kogut pieje przez pomyłkę.
+
+### 8. `droga6` (10 s): do finału
+Trzy mecze, trybuny coraz większe, za każdym razem to samo wołanie.
+> **RUDY KOCIAK:** „MIDNIGHT!!”
+> **CZARNY KOCIAK:** „SUN!!”
+
+W trzecim meczu wołają już całe trybuny, jedna połowa pierwsze słowo, druga drugie. Bramkarz stoi w okularach przeciwsłonecznych. 3:0. 5:0. 9:0.
+> **RUDY KOCIAK:** „You have ZERO goals!”
+> **CZARNY KOCIAK** *(wzrusza ramionami)***:** „…I just pass.”
+
 Nad nimi staje gołąb.
-> **GOŁĄB:** „First match. Sunday.”
-> **RUDY KOCIAK:** „Against WHO?”
-> **GOŁĄB:** „…The champions.”
+> **GOŁĄB:** „The final. Sunday. …The CHAMPIONS.”
 
 Grzmot. *(karta PART 2)*
 
 ## CZĘŚĆ 2
 
-### 7. `trening6` (9 s): patrz uszami
-Szybko i śmiesznie. Mamut nie mieści się w bramce. Trzy głowy Cerberusa ciągną piłkę w trzy strony. Ośmiorniczka wiąże ósmy kalosz i pierwszy się rozwiązuje.
-> **KACZOREK** *(do marchewki)***:** „And they're… TERRIBLE!”
-
-Gołąb zawiązuje czarnemu oczy.
-> **GOŁĄB:** „Look with your ears.”
-
-Cisza. Rudy skrada się po błocie: „chlup”. Podanie ląduje mu dokładnie pod łapą. Gołębiowi spada jedno pióro.
-> **RUDY KOCIAK:** „You're AMAZING! …Why do you never SHOOT?”
-> **CZARNY KOCIAK** *(wzrusza ramionami)***:** „I just pass.”
-
-### 8. `mecz6` (26 s): THE PUDDLES
-Niedziela. Na boisko wchodzą mistrzowie, biali jak śnieg, i rozwijają przed sobą dywan, żeby nie dotknąć błota. Dywan się kończy.
+### 9. `mecz6` (20 s): THE PUDDLES
+Na boisko wchodzą młodzicy mistrzów, biali jak śnieg, i rozwijają przed sobą dywan, żeby nie dotknąć błota. Dywan się kończy.
 > **MŁODY NINE:** „We don't do… mud.”
 
 Robi krok, jedzie na brzuchu przez pół boiska i wstaje, jakby tak miało być.
 > **KACZOREK:** „PUDDLES… against CHAMPIONS!!”
 
-Panele jak w odcinku 5, tylko liczby są malutkie, bo wszyscy są mali.
-
-| # | Strzał | Obrona | Co się dzieje | Wynik |
-|---|---|---|---|---|
-| 1 | **Nine Lives** w wersji ×3: młody Nine, ATTACK 9 | mamut i ośmiorniczka, DEFENSE 6 | trzy piłki; trąba łapie jedną, macki drugą, trzecia wpada | 0:1 |
-| 2 | **Phoenix Flare**: Cerberus, ATTACK 3 | młody Nine, DEFENSE 4 | feniks wielkości wróbla, trzy głowy dmuchają każda w inną stronę; Nine zdmuchuje go jak świeczkę | obronione |
-| 3 | **Kraken Crush**: ośmiorniczka, ATTACK 8 | dywan mistrzów, DEFENSE 8 | z kałuży wstaje fala błota. Bramki nie ma, za to wszyscy mistrzowie są brązowi. „MY SHIRT!!” | obronione |
-| 4 | **Thunder Pounce**: rudy z podania czarnego, ATTACK **11 + 7 = 18** | **Nine-Tail Gate** z trzech ogonów, DEFENSE 17 | brama ma dziurę, bo ogonów jest za mało. Mały tygrys wciąga brzuch i się przeciska | 1:1 |
+| Kto | Co się dzieje | Wynik |
+|---|---|---|
+| Młody Nine | z trzech ogonów robi trzech siebie, trzy piłki naraz; mamut łapie jedną trąbą, ośmiorniczka drugą, trzecia wpada | 0:1 |
+| THE PUDDLES | trzy głowy szczeniaka mają trzy pomysły i kopie w trzy strony; ośmiorniczka rusza w ośmiu kaloszach, błoto leci na wszystkich, mistrzowie są brązowi i podają już do przeciwników | 0:1 |
+| Bracia | „MIDNIGHT!!” „SUN!!” Noc, słońce, gol. Bramka z patyków się przewraca | 1:1 |
 
 Po pierwszym golu:
 > **GOŁĄB:** „Three minus two.”
 > **PUDDLES** *(smutno)***:** „…Is one.”
 
-Po wyrównaniu cała drużyna rzuca się na rudego. Czarny stoi z boku i się uśmiecha. Tylko gołąb klaszcze w jego stronę. Kamera zostaje na rudym: **on to widzi**.
+Po wyrównaniu wszyscy rzucają się na rudego. Tylko młody Nine patrzy gdzie indziej.
+> **MŁODY NINE:** „…Stop the BLACK one.”
 
-### 9. `prezent` (14 s): twoja kolej
-Burza. Deszcz leci w poprzek, bramka z patyków trzeszczy.
+### 10. `podanie6` (18 s): ostatnie podanie
+Burza. Deszcz leci w poprzek, bramka trzeszczy.
 > **KACZOREK:** „TEN SECONDS!!”
+> **RUDY KOCIAK:** „MIDNIGHT!!”
 
-Rudy mija jednego, drugiego. Nine leży w kałuży. **Pusta bramka.** Cała drużyna: „SHOOT!!”. Rudy staje. Patrzy w bok. Czarny, w błocie po uszy, pokazuje mu łapą: strzelaj.
-> **RUDY KOCIAK:** „You never scored. …Not ONCE.”
+I skacze. Pierwszy, jak zawsze, z zamkniętymi oczami. Mistrzowie rzucają się na czarnego. Mija jednego. Mija drugiego. Łapa wpada mu w dziurę pod błotem. **Trzask.** Może to patyk.
 
-Cofa się o krok. Cieszy się tak, że iskrzy mu futro.
-> **RUDY KOCIAK:** „It's a PRESENT!!”
+Wszystko zwalnia. Czarny leży. Krok od niego, w kałuży, stoi piłka. Wysoko nad nim wisi w deszczu brat, uśmiechnięty, i czeka.
 
-Panel, a na nim tylko ich własne cyfry: **ATTACK 11, DEFENSE 7**. Kopnięcie. Dźwięk się urywa.
+Czarny patrzy na łapę. Na brata. Na łapę.
+> **CZARNY KOCIAK** *(przez zęby)***:** „…**SUN.**”
 
-Ściana błota na cały kadr. Trzask patyków. Gdy błoto opada, z bramki została sterta desek, a czarny siedzi w kałuży i trzyma się za łapę. Sędzia, z parasolem wywiniętym na drugą stronę:
-> **SĘDZIA:** „STORM! …One–one! Game over!”
-> **RUDY KOCIAK:** „…Brother?”
+Kopie **tą łapą**. Ani dźwięku, tylko niebieska kreska przez deszcz. Prosto pod łapę rudego.
 
-Na stertę desek nikt nie patrzy.
+Słońce. Chmura otwiera się nad boiskiem jak wieko i na sekundę burza jest złota. GOL. Bramka z patyków się przewraca.
+> **KACZOREK:** „**TWO–ONE!! PUDDLES WIN!!**”
 
-### 10. `go6` (16 s): jedno słowo
-Wieczór po burzy. Czarny śpi w kartonie. Rudy rozrywa szalik na pół i owija mu łapę. Pod klapę zagląda parasol, a pod parasolem młody Nine.
-> **MŁODY NINE:** „You're good. …Come with us.”
-> **RUDY KOCIAK:** „Not without my BROTHER!”
-> **MŁODY NINE:** „Sunrise. On the hill. …If you change your mind.”
+Cała drużyna na rudym. Rudy na samym szczycie sterty:
+> **RUDY KOCIAK:** „Brother! Did you SEE?!”
 
-Świt. Rudy wbiega na wzgórze, wysoko nad boiskiem. Mistrzowie czekają. On nawet nie zwalnia.
-> **RUDY KOCIAK:** „I'm STAYING! We're a TEAM! …Look!”
+Czarny stoi oparty o słupek, na trzech łapach, w błocie po uszy, i się uśmiecha.
+> **CZARNY KOCIAK:** „…I saw.”
 
-Dumnie pokazuje łapą w dół i sam się odwraca. Uśmiech zostaje mu na pyszczku o sekundę za długo.
+Wszyscy patrzą na strzelca. Tylko jeden patrzy na tego, kto podał. **Gołąb biegnie.**
 
-Z góry widać całe boisko. W błocie, literami większymi niż bramka: **GO**. Obok maleńki czarny kotek macha łapą, z góry na dół: sio, sio. Wiatr przynosi strzęp głosu: „…GO…!”
+### 11. `jedno6` (13 s): jedno miejsce
+Wieczór, deszcz bębni o karton. Puchar to blaszany kubek z dwoma uszami, każdy brat trzyma jedno. Łapa czarnego jest w bandażu.
+> **GOŁĄB:** „No football. …Three months.”
+> **RUDY KOCIAK:** „Then I'm not playing EITHER!”
 
-Rudy ściąga granatową jedenastkę i wiesza ją na słupku drogowskazu. Nine bez słowa przesuwa nad niego parasol.
-> **ELEVEN** *(z offu)***:** „He told me to GO. …So I went.”
+Pod klapę zagląda parasol. Pod nim młody Nine i biała koszulka na wieszaku.
+> **MŁODY NINE:** „The champions have ONE spot.”
+> **RUDY KOCIAK:** „…ONE?”
+> **MŁODY NINE:** „It's for—”
+> **CZARNY KOCIAK** *(natychmiast)***:** „For HIM.”
 
-Szary stadion z odcinka 3: kotek trzyma jedno ucho pucharu, a drugie jest puste.
+Nine zamyka pyszczek. Patrzy na czarnego o sekundę za długo.
 
-### 11. `nigdy` (10 s): nikt nie pytał
+### 12. `szalik6` (20 s): pożegnanie
+Świt. Rudy trzyma się kartonu wszystkimi pazurami.
+> **RUDY KOCIAK:** „NO! This is HOME!”
+
+Czarny, na trzech łapach, ciągnie go za nogę. Jadą po błocie razem: kociak, kociak i karton. W końcu czarny puszcza, siada obok i pokazuje rysunek na ścianie.
+> **CZARNY KOCIAK:** „What did we draw?”
+> **RUDY KOCIAK** *(pociąga nosem)***:** „…Champions.”
+> **CZARNY KOCIAK:** „You're the BEST, Eleven. …So **GO**.”
+> **RUDY KOCIAK:** „Not without YOU!”
+
+Czarny rozkłada białą koszulkę. Nie ma na niej numeru. Macza pazur w błocie i rysuje dwie kreski.
+> **CZARNY KOCIAK:** „That's you. …That's ME.”
+
+Wciąga mu ją przez głowę. Rudemu trzęsie się broda.
+> **CZARNY KOCIAK:** „Jump first.”
+> **RUDY KOCIAK:** „…And you'll be there?”
+> **CZARNY KOCIAK:** „**I'll be there.**”
+
+Przytulają się tak mocno, że nie widać, gdzie kończy się jeden, a zaczyna drugi.
+
+Rudy idzie pod górę obok Nine'a. Szalik nadal wisi na obu szyjach. Rozwija się, coraz dalej, aż się napina. Obaj stają. Rudy się odwraca. Czarny uśmiecha się do niego i **przegryza wełnę**.
+
+Czerwony koniec odlatuje pod górę jak ptak.
+
+### 13. `nikt6` (10 s): nikt nie odpowiedział
+Szary stadion z odcinka 3, konfetti, puste trybuny. Kotek w białej jedenastce zamyka oczy i skacze.
+> **ELEVEN:** „MIDNIGHT!!”
+
+Echo. Echo. Ląduje sam. Obok stoi puchar z dwoma uszami, trzyma go za jedno.
+
 Dach, noc.
-> **TWO:** „And you never passed again?”
-> **ELEVEN:** „My pass hurt him. …So, never. Until you.”
+> **ELEVEN:** „I jumped. …He never came.”
+> **TWO:** „He's here NOW.”
 
-Mały sprawdza brzuch, plecy i stopę.
-> **TWO:** „It didn't hurt!”
+Za kominem podsłuchuje cała drużyna. Goryl płacze fontannami. Nine'owi stają dęba wszystkie dziewięć ogonów, a gołębiowi spada pióro.
+> **GORYL:** „…What?”
+> **NINE i GOŁĄB** *(razem)***:** „NOTHING.”
 
-Kap. Kap. Obaj patrzą w górę. Za kominem ryczy goryl, a Lady Eight trzyma osiem parasoli. Obok stoi gołąb.
-> **GOŁĄB:** „…I read it, too. ‘GO.’”
-> **GORYL:** „You're a PIGEON! Why didn't you send a LETTER?!”
-> **GOŁĄB:** „…I'm a coach.”
-
-Cichnie. Gołąb kładzie przed kotkiem stary notatnik, otwarty na dwóch kłębkach.
-> **GOŁĄB:** „I drew it for TWO.”
-> **ELEVEN:** „…He didn't want me back.”
-
-Kamera płynie po obręczy dachu aż na drugą stronę stadionu. Tam plecami do nas siedzi czarny kot. W łapach ma starą, zabłoconą piłkę i **głaszcze ją**. *(karta PART 3)*
+Kamera płynie po obręczy dachu aż na drugą stronę stadionu. Tam plecami do nas siedzi czarny kot i zwija w łapach swoją połowę szalika. *(karta PART 3)*
 
 ## CZĘŚĆ 3
 
-### 12. `druga_strona` (10 s): czy jesteś zły
+### 14. `druga_strona` (9 s): dlaczego nie przyszedłeś
 Tup, tup, tup, wzdłuż całego dachu. Z góry: okrąg, dwie kropki i jedna wędrująca kropka między nimi.
-> **TWO:** „Excuse me. …Are you mad?”
+> **TWO:** „Excuse me. …Why didn't you COME?”
 > **SIÓDEMKA** *(nie odwraca się)***:** „…Go to sleep, Two.”
 
-Mały już siedzi obok. Przykłada postrzępiony koniec swojego szalika do postrzępionego końca jego szalika: złote paski schodzą się co do nitki. Siódemka odwija brzeg. W środku, gdzie nie doszło słońce, wciąż jest czerwony.
-> **TWO:** „Why did you tell him to GO?”
+Mały już siedzi obok. Przykłada przegryziony koniec swojego szalika do przegryzionego końca jego szalika: złote paski schodzą się co do nitki. Siódemka powoli wysuwa z cienia prawą łapę.
+> **SIÓDEMKA:** „I was on my way. …The whole time.”
 
-Siódemka pierwszy raz odwraca głowę.
-> **SIÓDEMKA:** „…I never did.”
+### 15. `sam6` (14 s): przysięga
+Ten sam świt, tylko zostajemy na dole. Czarny kociak macha i się uśmiecha. Macha. Wzgórze jest puste. **Uśmiech gaśnie dopiero teraz.**
 
-### 13. `naprawa6` (11 s): jak zawsze, po golu
-Ten sam świt, tylko jesteśmy na dole. Całe boisko jest jednym lustrem. Czarny kociak z owiniętą łapą wychodzi z kartonu i robi to, co zawsze: stawia przewróconą bramkę. Podnosi swój słupek i czeka, aż brat podniesie drugi.
+Karton. Z przyzwyczajenia nalewa mleko do dwóch misek. Patrzy na drugą. Siada pod rysunkiem i kładzie łapę na rudym kocie z kredki.
+> **CZARNY KOCIAK:** „I'll catch up. …I PROMISE.”
 
-Nikt nie podnosi. Rozgląda się. Odkłada słupek, odciąga poprzeczkę. Pod nią coś okrągłego.
+Owija chorą łapę swoim kawałkiem szalika, wychodzi na deszcz i kopie. „Pof.” Piłka toczy się o jeden krok.
+> **TWO** *(z offu)***:** „ONE step! …Like ME!”
 
-Piłka. A przed nią w błocie bruzda, która **przechodzi przez linię**. Patrzy na piłkę. Na swoją łapę. Na linię. Na piłkę.
-> **CZARNY KOCIAK** *(szeptem)***:** „…It went in.”
-> **CZARNY KOCIAK:** „**IT WENT IN!!**”
+Kuśtyka do niej. Pof. Kuśtyka. Pof. Deszcz, śnieg, słońce, deszcz. Z każdym cięciem piłka leci dalej, a wełna na łapie blaknie: czerwona, różowa, prawie biała. Pof. Paf. PAF. **BUM.**
 
-### 14. `gol6` (17 s): cztery litery
-Najważniejsza scena odcinka. Na wzgórzu, bardzo daleko, widać rudą kropkę. Czarny woła, ale wiatr zabiera mu głos. Łapie słupek od bramki i pisze nim w błocie. Biegnie, ślizga się, ciągnie kreskę za kreską, muzyka pędzi razem z nim. Z bliska nie da się przeczytać, co to za słowo.
+### 16. `kaluze6` (15 s): zero goli
+THE PUDDLES bez braci: mamut siedzi w bramce i dłubie w błocie, trzy głowy płaczą na trzy głosy, osiem kaloszy wisi na sznurku. Piłka wtacza się między nich i staje mamutowi dokładnie pod nogą.
+> **SIÓDEMKA** *(ubłocony po uszy)***:** „Who wants to SCORE?”
 
-Kamera leci w górę: **GOAL**.
+On podaje, oni strzelają. Mamut. Każda głowa po golu. Ośmiornica osiem. Stadiony są coraz większe, a granatowa koszulka coraz mniej za duża.
+> **KOMENTATOR:** „Goals by Seven: ZERO! Passes by Seven: …**ALL OF THEM!!**”
 
-Kociak skacze i macha łapą z góry na dół, tak jak koty zapraszają: **chodź, chodź**.
-> **CZARNY KOCIAK:** „GOAL! Look! We WON! GOAL!!”
+Obok niego zawsze zostaje jedno wolne miejsce.
+> **SĘDZIA:** „You're only TEN.”
+> **SIÓDEMKA:** „Eleven's away.”
 
-Za jego plecami wielka kałuża cichutko przelewa się przez brzeg. Zabiera **L**. Potem **A**. On tego nie widzi.
+Dach.
+> **TWO:** „You trained to BEAT him!”
+> **SIÓDEMKA:** „No. …**To play WITH him. Again.**”
 
-Ten sam kadr ze wzgórza co w części 2, klatka w klatkę. Ruda kropka wiesza coś na drogowskazie i znika. Czarny macha jeszcze chwilę. Potem wolniej. Odwraca się i czyta. Muzyka urywa się w pół nuty.
-> **CZARNY KOCIAK:** „…No. No, no, no—”
+### 17. `prawda6` (15 s): ja tylko podaję
+Z cienia wychodzi Nine. Szedł za małym przez cały dach.
+> **NINE:** „Tell him about the SPOT.”
+> **SIÓDEMKA:** „…No.”
 
-Na trzech łapach pod górę. Pusto. Na słupku kołysze się mała granatowa jedenastka. Trzy sekundy ciszy.
-> **TWO** *(cieniutko)***:** „…It said GOAL?”
-> **SIÓDEMKA:** „…It said GOAL.”
+Więc opowiada obraz. Płot, deszcz, minutę przed tamtą rozmową w kartonie.
+> **MŁODY NINE:** „One spot. …It's YOURS.”
+> **CZARNY KOCIAK:** „…Mine?”
+> **MŁODY NINE:** „Anyone can shoot. NOBODY passes like that.”
 
-### 15. `zlapac` (14 s): żeby złapać
-To samo boisko, te same patyki, tylko lata lecą. Drużyna strzela, Siódemka staje na drodze piłki. Z każdym cięciem wszyscy są więksi, a granatowa koszulka mniej za duża.
+Czarny patrzy na karton. W okienku rudy poleruje kubek własnym ogonem i śpiewa.
+> **CZARNY KOCIAK:** „Take HIM. …He scores.”
 
-| Strzał | Kto strzela | DEFENSE | Co się dzieje |
-|---|---|---|---|
-| **Frost Comet** | mamut | 77 | odlatuje razem z piłką w zaspę, wystaje ogon |
-| **Phoenix Flare** | Cerberus, już wielki | 777 | jedzie na piętach przez całe boisko, dymi mu ogon, ale trzyma |
-| **Kraken Crush** | ośmiornica-pirat | 7,777,777 | fala opada, a on stoi w tym samym miejscu, z piłką w jednej łapie |
+Te same słowa co kiedyś do trenera. Tylko że tym razem nikt go nie poprawił.
+> **TWO:** „It was YOUR spot?!”
 
-Koszulka pasuje jak ulał.
-> **TWO:** „You trained… to BEAT him.”
+Zza komina wysuwa się dziób.
+> **GOŁĄB:** „…The notebook, too.”
 
-Siódemka patrzy na łapę, tę samą.
-> **SIÓDEMKA:** „No. …**To CATCH it.**”
-> **SIÓDEMKA:** „His next pass.”
+Mignięcie z odcinka 1: gołąb rzuca kotkowi notatnik, „USE IT.”
+> **TWO:** „You're a CARRIER pigeon!”
+> **GOŁĄB:** „…I'm a COACH.”
 
-### 16. `sekret6` (14 s): nie mów mu
-> **SIÓDEMKA:** „I'm not mad he hit me.”
-> **SIÓDEMKA:** „…I'm mad he STOPPED.”
+Mały patrzy na Siódemkę. Ten wzrusza ramionami, dokładnie tak samo jak wtedy, gdy był mały.
+> **SIÓDEMKA:** „…**I just pass.**”
 
+### 18. `sekret6` (13 s): nie mów mu
 Mały już biegnie: „I'LL TELL HIM!!”. Czarny ogon łapie go za szalik i nóżki przebierają w powietrzu.
-> **SIÓDEMKA:** „Don't. …He'd pass because he's SORRY.”
-> **SIÓDEMKA:** „I want him to pass… because he WANTS to.”
+> **SIÓDEMKA:** „Don't. …He'd let me WIN.”
+> **SIÓDEMKA:** „Tomorrow… I want the REAL Eleven.”
 
 Mały zatyka sobie dziób obiema łapkami i kiwa głową. Zaczyna padać mokry śnieg. Siódemka bez zastanowienia wyciąga nad nim łapę. Na dachu rysuje się cień: kreska z daszkiem.
 > **TWO** *(przez łapki)***:** „…A one with a roof!”
@@ -288,11 +339,11 @@ Mały zatyka sobie dziób obiema łapkami i kiwa głową. Zaczyna padać mokry �
 Siódemka zastyga. Skąd on to wie?
 > **SIÓDEMKA:** „…He remembers?”
 
-Mały kiwa głową tak mocno, że śnieg spada mu z czuba. Siódemka odwraca się szybko, żeby mały nie widział jego twarzy. Tym razem my ją widzimy.
+Mały kiwa głową tak mocno, że śnieg spada mu z czuba. Siódemka odwraca się szybko, żeby mały nie widział jego twarzy. My ją widzimy.
 
-### 17. `tunel6` (13 s): świt
+### 19. `tunel6` (14 s): świt
 Szatnia. Na haczyku z siódemką pusto. Kotek wiąże but na dwa węzły.
-> **ELEVEN:** „Today… I pass to nobody.”
+> **ELEVEN:** „I left him. …So today, I'll let him WIN.”
 
 Mały robi się okrągły jak balon.
 > **GORYL:** „Two? …You okay?”
@@ -301,48 +352,48 @@ Mały robi się okrągły jak balon.
 Tunel. Obok staje druga drużyna, cała w granacie. Wielki mamut. Trzy głowy. Osiem kaloszy, ani jednej pary. Kotek powoli podnosi wzrok i poznaje ich wszystkich. Ośmiornica nieśmiało macha.
 > **KOMENTATOR** *(głos mu się łamie, w skrzydle marchewka)***:** „The final… **THE PUDDLES!!**”
 
-Gołąb stoi dokładnie w środku, między jednymi a drugimi. Spada mu pióro. Bracia patrzą przed siebie i ruszają w tej samej chwili, z tej samej łapy.
+Urzędnik liczy po głowach, najpierw jednych, potem drugich.
+> **URZĘDNIK:** „Ten. …And ten?”
+
+W naszym rzędzie puste jest miejsce z siódemką. W ich rzędzie, z jedenastką. Bracia patrzą przed siebie i ruszają w tej samej chwili, z tej samej łapy.
 
 Światło, ryk stadionu, piłka na środku. Mały już nie może:
-> **TWO:** „ELEVEN! It wasn't ‘GO’! IT WAS GOA—”
+> **TWO:** „ELEVEN! It was HIS sp—”
 
 **GWIZDEK.** Czerń. EPISODE 7: THE MATCH. Pod spodem: SHOULD TWO TELL HIM?
 
 Pstryk, zapala się lampa i film zaczyna się od nowa: „You passed. …To HIM.”
 
 ## Podłożone tropy (dla tych, co obejrzą drugi raz)
-- Bramka z patyków przewraca się po każdym golu w `bloto6`. W `prezent` też się przewraca: **to znak, że był gol**.
-- W `lampa6` Siódemka patrzy na łapę kotka, a nie na jego twarz.
-- W `go6` po prawej od liter GO błoto jeszcze się marszczy i sterczy z niego kawałek kreski od A.
-- Kot, który macha łapą z góry na dół, zaprasza, tak jak figurka kota na szczęście. Rudy powinien to wiedzieć.
-- Wszystkie liczby Siódemki po tamtym meczu składają się z samych siódemek.
-- Ślimak z głowy gołębia siedzi potem na płocie, na desce i na trybunach finału.
+- „It's for—” „For HIM.” Nine wcale nie chciał powiedzieć „for him”.
+- W `lampa6` kącik pyszczka Siódemki naprawdę idzie w górę, na cztery klatki.
+- Siódemka utyka: w `lampa6`, na dachu i w tunelu, za każdym razem na tę samą łapę.
+- Rysunek na kartonie: czarny kot nie ma na nim piłki, bo właśnie ją podał.
+- Ślimak z głowy gołębia siedzi potem na płocie, na kubku i na trybunach finału.
 
 ## Dźwięk
-Temat braci to **podanie zapisane nutami**: dwie nuty pyta jeden instrument, dwie odpowiada drugi. W `bloto6` odpowiedź przychodzi zawsze. Po `prezent` pytanie wraca bez odpowiedzi, w `gol6` odpowiedź gra pierwszy raz solo, coraz głośniej, i urywa się, gdy czarny czyta, co zostało. Całości nie słychać ani razu: rozwiąże się dopiero w odcinku 7. Krzyk „GOAL!” z `gol6` to dokładnie to samo nagranie, z którego wiatr w `go6` zostawia „GO”. Błoto ma swój rytm: chlup, chlup, plask. Strzały mają dźwięki z gry, w dzieciństwie wyższe i cichsze.
+Temat braci to **pytanie i odpowiedź**: dwie nuty gra jeden instrument, dwie drugi, tak jak wołają „MIDNIGHT!” „SUN!”. W części 1 odpowiedź przychodzi zawsze. W `podanie6` przychodzi spóźniona o jedno uderzenie serca. W `nikt6` nie przychodzi wcale i zostaje samo echo. Całość zabrzmi dopiero w odcinku 7. Przy podaniu chorą łapą jest zupełna cisza: ani burzy, ani muzyki. Błoto ma swój rytm: chlup, chlup, plask. Kopnięcia w `sam6` rosną od „pof” małego do huku.
 
 ## Na co uważać
-- Wypadek ma być miękki: błoto, stłuczona łapka, żadnej krwi. Patyki walą się **za** nim, nie na niego.
-- Rudy nie odchodzi sam: na wzgórzu czeka Nine z całą drużyną i jest dla niego dobry.
-- GO i GOAL muszą być czytelne na telefonie w pół sekundy: grube litery, nic innego w kadrze, oba ujęcia z tej samej kamery.
-- Trener jest obcym dorosłym, który zaprasza dzieci. Dlatego stoi za płotem, zaprasza **obu naraz**, na boisko, przy innych, i niczego nie obiecuje w sekrecie.
+- Kontuzja jest skręceniem: bez krwi, bez krzyku, z bandażem i trenerem, który od razu biegnie.
+- Czarny nie jest porzucony. Zostaje z nim gołąb, a potem cała drużyna. Rudy idzie z Nine'em, który jest dla niego dobry.
+- Trener jest obcym dorosłym, który zaprasza dzieci. Dlatego stoi za płotem, zaprasza obu naraz, przy innych, i niczego nie obiecuje w sekrecie.
 - Cyfry braci mówimy zawsze „eleven… seven”, nigdy odwrotnie: odwrotnie to nazwa sieci sklepów.
-- Najwyżej trzy błyski na sekundę, grzmoty też się liczą. Żadnych cudzych postaci, marek ani melodii.
+- Najwyżej trzy błyski na sekundę; słońce o północy wschodzi płynnie, a nie mruga.
+- Żadnych cudzych postaci, marek ani melodii.
 
 ## Co już jest, a co trzeba zrobić
-- **Gotowe:** model Siódemki, cała drużyna, gołąb, Nine, komentator, sędzia, puchar i szary stadion, szatnia, notatnik, panele, napisy, strzały z gry z dźwiękiem, bramka z patyków z gry.
-- **Nowe:** błotniste boisko w czterech światłach, błoto na postaciach i chlapanie, rozpadająca się bramka, wzgórze i litery w błocie, karton, obręcz dachu, dwa kociaki, Nine z trzema ogonami, mały i duży skład PUDDLES, szopy, kaczorek; głosy Siódemki, obu kociaków, szopa, kaczorka i młodego Nine.
-- **Najtrudniejsze jest błoto.** Dlatego przed produkcją robimy jedną próbną scenę, `bloto6`.
-- **Gdyby miało być krócej:** strzały 2 i 3 z `mecz6` oraz `trening6` dają się wyciąć bez szkody dla historii, razem ok. 17 s.
+- **Gotowe:** Siódemka, cała drużyna, gołąb, Nine, komentator, sędzia, puchar i szary stadion, szatnia, napisy, bramka z patyków z gry.
+- **Nowe:** strzał MIDNIGHT SUN, błotniste boisko w pięciu światłach, błoto i chlapanie, przewracająca się bramka, karton, rozwijający się szalik, obręcz dachu, dwa kociaki, Nine z trzema ogonami, mały i duży skład PUDDLES, szopy, kaczorek; głosy Siódemki, obu kociaków, szopa, kaczorka i młodego Nine.
+- **Gdyby miało być krócej:** `droga6` da się skrócić o połowę, a z `mecz6` wypada środkowy wiersz. Razem ok. 12 s.
 
 ## Odcinek 7: mecz (sam zarys)
 Pełny scenariusz powstanie, gdy Paweł przyjmie szóstkę.
 
-1. **Kotek gra przeciwko własnej drużynie z dzieciństwa** i nie podaje nikomu. Jego zespół nie rozumie, dlaczego. Mały wie i pęka.
-2. **Wielkie pojedynki**, wszystkie z naszej gry: Thunder Pounce w pełnej skali kontra Neon Ronin, Phantom Parade kontra Lucky Fortress, Abyss Breaker, Inkborn Dragon, Mirror Maze, a na końcu Final Chapter kontra Infinite Dream.
-3. Zaczyna lać i stadion mistrzów zmienia się w **zabłocone boisko**. Wszyscy są brązowi i nie widać, kto jest z której drużyny.
-4. **3:3, dziesięć sekund, pusta bramka.** Kotek staje, odwraca się i **podaje do brata**, z całej siły, tak jak wtedy. Nikt mu nic nie powiedział.
-5. Siódemka łapie i nie cofa się ani o krok. „…Got it.” Potem piętą pisze w błocie to samo słowo co wtedy. **Tym razem do końca: GOAL.**
-6. **Galaxy Yarn pierwszy raz we dwóch**, tak jak narysował to gołąb: czerwony kłębek, niebieski kłębek, together.
-7. **Kto wygrywa,** jest do ustalenia z Pawłem. Propozycja: na zgłoszeniu z odcinka 3 przy numerze 7 kotek od początku miał wpisane „my brother”, więc ten gol liczy się dla obu drużyn.
-8. **Ostatni kadr:** puchar ma dwa ucha i każde ktoś trzyma. Z przodu leży koszulka bez numeru, dla widza.
+1. **Kotek gra, żeby przegrać.** Siódemka od razu to widzi: „I said DON'T hold back!”
+2. Mały pęka i mówi prawdę. Pod granatową nitką na starej białej jedenastce kotek znajduje dwie kreski z błota.
+3. Od tej chwili obaj grają naprawdę. Najlepszy strzelec kontra najlepszy podający.
+4. **3:3, dziesięć sekund.** Kotek jest otoczony. Zamyka oczy i woła: „MIDNIGHT!!” Cisza. I wtedy z **przeciwnej** drużyny: „…**SUN!!**”
+5. Tylko że tym razem to kotek podaje: „Jump first. I'll be there.” Siódemka skacze z zamkniętymi oczami i strzela **pierwszego gola w życiu**.
+6. **Kto wygrywa,** jest do ustalenia z Pawłem. Propozycja: w naszej drużynie brakowało siódemki, w ich drużynie jedenastki, więc urzędnik zapisuje gola obu.
+7. **Ostatni kadr:** puchar ma dwa ucha i każde ktoś trzyma. Z przodu leży koszulka bez numeru, dla widza.
