@@ -123,7 +123,7 @@ KTO = dict(siodemka="NOWY: starszy brat kotka, młody, niski, spokojny, mówi ma
            kaczorek="komentator jako dziecko", szop="NOWY: wielki, chropowaty, wesoły", puddles="chórek: mamut, trzy głowy, ośmiorniczka", bracia="rudy i czarny naraz", nine_golab="Nine i gołąb naraz", trybuny_a="połowa trybun", trybuny_b="druga połowa trybun", druzyna="chór naszej drużyny",
            narrator="jak w odcinkach 1–5", pingwin="jak dotąd", kotek="jak dotąd", goryl="jak dotąd", golab="jak dotąd", dziewiatka="jak dotąd", urzednik="jak dotąd", komentator="jak dotąd", sedzia="jak w odcinku 4")
 
-NAGRANE = dict()
+NAGRANE = dict(g001=52, g002=20, g003=22, g004=62, g005=18, g006=33, g007=24, g008=30, g009=21, g010=45, g011=72, g012=75, g013=29, g014=80, g015=52, g016=69, g017=47, g018=21, g019=56, g020=53, g021=37, g022=58, g023=60, g024=45, g025=33, g026=17, g027=38, g028=50, g029=67, g030=20, g031=25, g032=20, g033=25, g034=23, g035=25, g036=51, g037=46, g038=78, g039=48, g040=56, g041=37, g042=26, g043=20, g044=25, g045=45, g046=36, g047=20, g048=28, g049=61, g050=37, g051=34, g052=65, g053=38, g054=65, g055=27, g056=36, g057=25, g058=49, g059=53, g060=46, g061=74, g062=70, g063=62, g064=40, g065=38, g066=38, g067=21, g068=74, g069=30, g070=30, g071=23, g072=75, g073=33, g074=46, g075=56, g076=48, g077=45, g078=90, g079=60, g080=49, g081=51, g082=73, g083=46, g084=21, g085=58, g086=24, g087=76, g088=64, g089=49, g090=28, g091=29, g092=23, g093=60, g094=29, g095=57, g096=78, g097=43, g098=55, g099=88, g100=46, g101=30, g102=65, g103=53, g104=62)
 DL = {g["id"]: NAGRANE.get(g["id"]) or PL.szacuj(g["rom"]) for g in GLOSY}
 
 PLAN = """
