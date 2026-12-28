@@ -66,7 +66,7 @@ function S.swiatlo(g, czynny) -- g: przycisk, czynny() → czy teraz da się go 
 	local o = B.ramka(g, { Name = "Blask", Position = UO(8, 12), Size = UO(w - 16, h - 20), ClipsDescendants = true, Visible = false, ZIndex = 2 }) -- samo pole przycisku, bez wypustek i dolnych klocków
 	return { g = g, o = o, czynny = czynny, szer = w - 16, n = obraz(o, "blask", { Name = "Swiatlo", ImageTransparency = 0.25 }), y = (h - 20) / 2 }
 end
-function S.swiec(lista, t)
+function S.swiec(lista, t, przerwa)
 	local droga = 0
 	for _, x in lista do
 		x.od = nil
@@ -75,7 +75,7 @@ function S.swiec(lista, t)
 			droga += x.szer + PAS
 		end
 	end
-	local d = if t > 0 and droga > 0 then t % (droga / PREDKOSC + PRZERWA) * PREDKOSC else -1
+	local d = if t > 0 and droga > 0 then t % (droga / PREDKOSC + (przerwa or PRZERWA)) * PREDKOSC else -1
 	for _, x in lista do
 		local u = if x.od then d - x.od else -1
 		x.o.Visible = u >= 0 and u < x.szer + PAS

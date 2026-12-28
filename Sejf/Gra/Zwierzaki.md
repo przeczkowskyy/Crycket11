@@ -141,6 +141,6 @@ Gdy zagroda i plecak są pełne, najsłabszy zwierzak sprzedaje się sam, a grac
 
 Zwierzaki chodzą po zagrodzie w swojej wielkości, trochę większe niż w kapsule (`K.ROZMIARY` w Katalogu, pole `wZagrodzie`). Od 26.12.2026 wszystkie są większe (zwykły 1,6 zamiast 1,2). W tłoku najpierw maleją największe, od HUGE w górę; olbrzymy trzymają się dalej od wejścia i robią się przezroczyste, gdy zasłaniają kotka.
 
-**Nad każdym zwierzakiem stoi jego zarobek z ikoną monety,** na przykład „+540K/s”, bez tła, także w zagrodach innych graczy. Widać go z ok. 66 studów od kamery; gdy dwa napisy zachodzą na siebie, zostaje bliższy. Moduł: `wspolne/Zwierzaki/Zarobki.luau`.
+**Nad każdym zwierzakiem stoi jego zarobek z ikoną monety,** na przykład „+540K/s”, bez tła, także w zagrodach innych graczy. Widać go z ok. 66 studów od kamery; gdy dwa napisy zachodzą na siebie, zostaje bliższy. **Nad zarobkiem stoi nazwa zwierzaka** w barwie jego rzadkości ([[Polecenie Pawła – przycisk SHOP i nazwy nad zwierzakami 28.12.2026]]); w tłoku pierwszeństwo ma zarobek, a nazwa znika tam, gdzie weszłaby na inny napis. Moduł: `wspolne/Zwierzaki/Zarobki.luau`.
 
 Inni gracze widzą zagrodę, więc duży i rzadki zwierzak jest powodem do dumy.

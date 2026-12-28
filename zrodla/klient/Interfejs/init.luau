@@ -69,13 +69,13 @@ local function ustaw()
 	local galka = not wOknie and (ekran == "lobby" or ekran == "boisko")
 	if GuiService.TouchControlsEnabled ~= galka then GuiService.TouchControlsEnabled = galka end
 	if admin then admin:pokazGuzik((ekran == "lobby" or ekran == "boisko") and okna.otwarte == nil and not index.otwarte and not robux.otwarte) end
-	if robux then robux:pokazGuzik(ekran == "lobby" and not wOknie and not (hud.prostoB and (hud.st == nil or (hud.st.kule or 0) == 0))) end -- w pierwszych krokach samouczka schowany, chyba że czekają w nim kupione kule
+	if robux then robux:pokazGuzik((ekran == "lobby" or ekran == "boisko") and not wOknie and not (hud.prostoB and (hud.st == nil or (hud.st.kule or 0) == 0))) end -- w pierwszych krokach samouczka schowany, chyba że czekają w nim kupione kule
 end
 hud.naProsto = ustaw
 function I.ekran(n) -- "lobby" | "boisko" | "scena" | "notatnik" | ""
 	if ekran == n then return end
 	ekran = n
-	if robux and robux.otwarte and n ~= "lobby" then robux:zamknij() end
+	if robux and robux.otwarte and n ~= "lobby" and n ~= "boisko" then robux:zamknij() end
 	if okna and okna.otwarte and n ~= "lobby" and n ~= "boisko" then
 		okna.zmiana = 0
 		okna:zamknij()
@@ -181,7 +181,7 @@ function I.start(f)
 		admin = Admin.nowy(gui, f.admin)
 	end
 	robux = Robux.nowy(gui, { akcja = f.akcja, zmiana = ustaw, plecak = function() I.otworz("plecak", "pety") end, dzwiek = f.dzwiek, strzal = f.strzal, krzycz = function(tekst, barwa) hud:krzycz(tekst, barwa, 2.4) end })
-	I.robux = robux
+	I.robux, hud.sklepO = robux, robux.guz
 	local function jest(g) return function() if not hud.prostoB then g() end end end -- schowany przycisk nie działa też z klawisza
 	hud.plecak:Connect(jest(function() I.otworz("plecak", if hud.plecakN.ile > 0 then "pety" else nil) end)) -- ze znaczkiem od razu tam, gdzie czeka lepszy zwierzak
 	hud.plecak2:Connect(jest(function() I.otworz("plecak", "skille") end))

@@ -480,6 +480,20 @@ do
 			dodaj(ja, X, "Index")
 			for _, o in G.Hud:GetChildren() do if o ~= X then dodaj(inne, o, o.Name) end end
 			for _, o in { G.SklepGuzik, G.AdminGuzik } do dodaj(inne, o, o.Name) end
+			-- SHOP: na placu i na boisku, na komputerze nad plecakiem, na nic nie wchodzi
+			local sk, resztaS = {}, {}
+			rowne(G.SklepGuzik.Visible, true, W .. "SHOP widać") dodaj(sk, G.SklepGuzik, "SHOP") rowne(#sk >= 3, true, W .. "części SHOP")
+			for _, o in G.Hud:GetChildren() do dodaj(resztaS, o, o.Name) end
+			dodaj(resztaS, G.AdminGuzik, "AdminGuzik")
+			for _, a in sk do
+				rowne(a[1] >= 0 and a[2] >= -58 and a[3] <= e[1] and a[4] <= e[2] - 58, true, W .. "SHOP na ekranie")
+				for _, b in resztaS do rowne(a[1] < b[3] - 0.5 and b[1] < a[3] - 0.5 and a[2] < b[4] - 0.5 and b[2] < a[4] - 0.5, false, W .. "SHOP nachodzi na " .. b[5] .. (" (%.0f %.0f %.0f %.0f; %.0f %.0f %.0f %.0f)"):format(a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])) end
+			end
+			if not e[3] then
+				local s, p, x = pole(G.SklepGuzik), pole(G.Hud.Plecak), pole(X)
+				rowne(s[4] <= p[2] and p[4] <= x[2] + 0.5, true, W .. "kolejno SHOP, plecak, INDEX")
+				rowne((s[2] + x[4]) / 2 < (e[2] - 58) / 2, true, W .. "przyciski nad środkiem ekranu")
+			end
 			if e[3] then
 				local m = math.min(e[1], e[2]) <= 500
 				local s, g2 = if m then 70 else 120, if m then 100 else 195

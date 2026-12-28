@@ -27,7 +27,7 @@ Pięć zakładek: **ORBS** (kula), **STRIKE** (strzał premium), **PACKS** (sił
 - **Ceny:** 1 kula 99, 5 kul 449, 10 kul 799 Robuxów. Przepustki na zawsze: 2X KICK POWER 299, 2X PAWS 349, 2X LUCK 399, 2X SPEED 199.
 - **2X KICK POWER** podwaja też postęp paska poziomu. 2X LUCK ma okno DETAILS z szansami przed i po, bo wymaga tego Roblox.
 - **Kupione kule czekają,** aż gracz je otworzy: po jednej albo do dziesięciu naraz. Bez miejsca w plecaku nie da się ich otworzyć, a zwierzak z kuli sprzedaje się tylko ręcznie, po drugim stuknięciu w SELL.
-- **Przycisk SHOP** jest na placu (klawisz B, na padzie strzałka w górę) i pokazuje liczbę nieotwartych kul, a bez kul „!”, dopóki czeka nagroda za grupę i gracz w tej sesji do niej nie zajrzał. W samouczku pojawia się od kroku 6.
+- **Przycisk SHOP** stoi nad plecakiem, na placu i na boisku (klawisz B, na padzie strzałka w górę), co kilka sekund przebiega po nim światło ([[Polecenie Pawła – przycisk SHOP i nazwy nad zwierzakami 28.12.2026]]). Otwarte okno zatrzymuje grę, także na boisku. Przycisk pokazuje liczbę nieotwartych kul, a bez kul „!”, dopóki czeka nagroda za grupę i gracz w tej sesji do niej nie zajrzał. W samouczku pojawia się od kroku 6.
 - **2X SPEED** działa w pełni na placu i między krainami. Na boisku z piłką jest to +25%, bo dwa razy szybszy kotek nie dałby się sterować i obrońcy nie mieliby sensu. Karta mówi o tym wprost.
 - **Kraje z zakazem** (PolicyService): nie da się kupić kuli, 2X LUCK ani paczek łapek. Pilnuje tego serwer; gdy nie da się sprawdzić, też nie sprzedaje. Kule kupione wcześniej czekają wtedy nieotwarte.
 - Bez fałszywych odliczań i udawanych przecen: w grę grają dzieci, a Roblox tego nie lubi.

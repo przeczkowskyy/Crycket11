@@ -15,6 +15,8 @@ local K = Enum.KeyCode
 local skrot = Liczby.skrot
 local PASEK_MIN = 300 -- pasek poziomu nie robi się węższy
 local ZACHETY = { 50, 66, 84, 108 } -- szerokości zielonego przycisku w pikselach rysunku
+local KOLUMNA = { sklep = -102, index = 100, dom = 196 } -- komputer, lewy brzeg: SHOP, INDEX i HOME względem środka plecaka
+local WYZEJ, POD_MONETAMI = 68, 224 -- o ile plecak stoi nad środkiem ekranu (Paweł 28.12.2026: przyciski wyżej) i najwyższe miejsce: SHOP nie wchodzi na monety
 local NISKI = 520 -- na niższym ekranie (telefon) dymek przewodnika nad slotami zasłaniałby łapki kotka i nie mieści się z zielonym przyciskiem
 -- obręcz przycisku strzału według rzadkości skilla; od MYTHIC ma na górze koronę
 local OBRECZE = { common = "Slot1", uncommon = "Slot2", rare = "Slot2", epic = "Slot3", legendary = "Slot3", mythic = "Slot4", divine = "Slot5", primal = "SlotPrimal", astral = "SlotAstral", ascended = "SlotAscended", eternal = "SlotEternal", godly = "SlotGodly", omega = "SlotOmega", secret = "SlotSecret", premium = "SlotPremium" }
@@ -208,11 +210,18 @@ function H:uloz()
 	-- monety w lewym górnym rogu, siła w lewym dolnym (Paweł); plecak, INDEX i HOME na komputerze jeden pod drugim w połowie lewego brzegu, a na dotyku obok monet, z dala od gałki
 	local gora = if dotyk and lobby then 40 else 4 -- na telefonie na placu niżej, pod szyldem GOALS
 	self.monetyO.Position = UO(4, gora)
-	self.premiaO.Position = UO(4, gora + (if lobby then 62 else 132)) -- na boisku niżej: tuż pod monetami staje po golu napis o następnym bohaterze (Bohater.luau)
+	-- 2X LUCK: na dotyku pod monetami, a na boisku niżej, bo tuż pod nimi staje po golu napis o następnym bohaterze (Bohater.luau). Na komputerze na prawo od monet, a gdy na wąskim ekranie sięga tam wskaźnik szczęścia, pod nim
+	self.premiaO.Position = if dotyk then UO(4, gora + (if lobby then 62 else 132)) else UO(264, if lobby or self.miejsce >= 1200 then 9 else 26)
 	self.silaO.AnchorPoint, self.silaO.Position = V2(0, 1), U2(0, 4, 1, if dotyk then -galka else -10) -- róg zajmuje gałka Robloxa (na tablecie dwa razy większa), więc na dotyku siła stoi tuż nad nią
-	self.plecakO.Position = if dotyk then UO(296, gora + 34) else U2(0, 44, 0.5, -10)
-	self.indexO.Position = if dotyk then UO(206, gora + 106) else U2(0, 44, 0.5, 90) -- na komputerze tuż pod plecakiem i jego klawiszem TAB (Paweł); na telefonie pod monetami, na lewo od HOME: dalej w prawo stoi koło próby
-	self.domO.Position = if dotyk then UO(296, gora + 110) else U2(0, 44, 0.5, if self.prostoB then 90 else 186) -- na telefonie pod plecakiem, na komputerze pod INDEX-em, nad siłą; w samouczku na jego miejscu, żeby pierścień nie wchodził na siłę
+	local y0 = max(POD_MONETAMI, floor(ek.Y * naPx / 2) - WYZEJ) -- komputer: środek plecaka
+	self.kolumna = if dotyk then nil else y0 + KOLUMNA.sklep - 56 -- jak wysoko sięga ta kolumna razem z klawiszem na rogu SHOP
+	self.plecakO.Position = if dotyk then UO(296, gora + 34) else UO(44, y0)
+	self.indexO.Position = if dotyk then UO(206, gora + 106) else UO(44, y0 + KOLUMNA.index) -- na komputerze tuż pod plecakiem i jego klawiszem TAB (Paweł); na telefonie pod monetami, na lewo od HOME: dalej w prawo stoi koło próby
+	self.domO.Position = if dotyk then UO(296, gora + 110) else UO(44, y0 + (if self.prostoB then KOLUMNA.index else KOLUMNA.dom)) -- na telefonie pod plecakiem, na komputerze pod INDEX-em, nad siłą; w samouczku na jego miejscu, żeby pierścień nie wchodził na siłę
+	if self.sklepO then -- SHOP (Robux.luau): na komputerze nad plecakiem (Paweł), na dotyku na prawo od niego; na tablecie na boisku niżej, bo szeroki wskaźnik szczęścia schodzi tam pod pasek Robloxa
+		local pasek = (self.gui.AbsolutePosition.Y - self.swiat.AbsolutePosition.Y) * naPx
+		self.sklepO.Position = if not dotyk then UO(48, y0 + KOLUMNA.sklep) elseif lobby then UO(388, 74) else UO(388, max(38, floor(124 - pasek)))
+	end
 end
 local function ustawZnaczek(z, ile)
 	if ile > 0 and ile ~= z.ile then B.podskok(z.o, 0.4) end
@@ -223,7 +232,7 @@ function H:nowosci(ile) ustawZnaczek(self.indexN, ile) end -- znaczek przy INDEX
 function H:lepsze(ile) ustawZnaczek(self.plecakN, ile) end -- znaczek przy plecaku
 function H:_licznikPremii(st) -- „2X LUCK 29:41”: ile jeszcze działa; wyłącza je serwer, tu tylko schodzi zegar
 	local ile = if (st.premiaDo or 0) > 0 then max(0, math.ceil(st.premiaDo - workspace:GetServerTimeNow())) else 0
-	local widac = ile > 0 and self.dymek.nazwa ~= "index" -- kiedy przewodnik pokazuje INDEX, w tym miejscu stoi jego strzałka
+	local widac = ile > 0 and self.dymek.nazwa ~= "index" and not (self.nizej and not self.dotyk) -- kiedy przewodnik pokazuje INDEX, na telefonie stoi w tym miejscu jego strzałka; na komputerze ustępuje pokazowi kompletu (Komplet.luau)
 	if widac ~= self.premiaO.Visible then
 		self.premiaO.Visible = widac
 		if widac then B.podskok(self.premiaO, 0.4) end

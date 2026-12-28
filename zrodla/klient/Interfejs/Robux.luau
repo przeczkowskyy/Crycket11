@@ -71,12 +71,13 @@ function R.nowy(gui, f)
 	s.guzN = obraz(g, "ile", { Name = "Ile", Position = UO(8, 8), ZIndex = 6, Visible = false }) -- liczba nieotwartych kul albo „!”: czeka darmowa nagroda
 	s.guzNT = B.napis(s.guzN, { Name = "Napis", Text = "", Px = 3, Szer = 40, Position = US(0.52, 0.52) })
 	B.palec(g, 92, 96)
+	s.guzS = { Strony.swiatlo(g, function() return true end) } -- co kilka sekund przebiega po nim światło, takie jak na przyciskach w sklepie
 	s.kG = B.kontekst("SklepRobux", 2000)
 	B.akcja(s.kG, "Otworz", { K.B, K.DPadUp }, g):Connect(function() if os.clock() - (s.zmiana or 0) > 0.2 then s:otworz() end end)
 	s.k = B.kontekst("Robux", 2300)
 	return s
 end
-function R:pokazGuzik(tak) -- na placu, bez otwartego okna
+function R:pokazGuzik(tak) -- na placu i na boisku, bez otwartego okna; miejsce ustala Hud.uloz
 	self.guz.Visible = tak and not self.otwarte
 	self.kG.Enabled = self.guz.Visible
 end
@@ -704,7 +705,6 @@ end
 function R:dopasuj(wysokosc, szerokosc, dotyk, zPada) -- pole ekranu w jednostkach (po skali całego interfejsu)
 	self.wys, self.szer, self.dotyk = wysokosc, szerokosc, dotyk
 	self.guzKl.Visible = not dotyk and not zPada
-	self.guz.Position = if dotyk then UO(388, 74) else U2(0, 48, 0.5, -112) -- dotyk: obok plecaka u góry; komputer: nad plecakiem przy lewym brzegu
 	self:_miary()
 end
 function R:_zaznacz() -- pad: coś w sklepie musi być zaznaczone
@@ -752,7 +752,10 @@ end
 
 ---------------------------------------------------------------- ruch: liczy się tylko przy otwartym oknie i tylko w zakładce, którą widać
 function R:klatka(t)
-	if self.guz.Visible then self.guzK.Position = UO(44, 36 + 2.5 * sin(t * 2.2)) end
+	if self.guz.Visible then
+		self.guzK.Position = UO(44, 36 + 2.5 * sin(t * 2.2))
+		Strony.swiec(self.guzS, if GuiService.ReducedMotionEnabled then 0 else t, 3.6)
+	end
 	if not self.otwarte then return end
 	self.pokaz:klatka()
 	if self.pokaz.otwarte or self.det then return end

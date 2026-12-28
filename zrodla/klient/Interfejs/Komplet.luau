@@ -47,7 +47,7 @@ function T:_start(x)
 	self.teraz, self.e, self.ilu, self.znalezione, self.kwota = x, 0, 0, false, false
 	-- na telefonie środek jest wąski: kafelki maleją, a napisy nie schodzą poniżej 3 jednostek na piksel litery
 	local wolne = hud.miejsce - (if hud.dotyk then 670 else 500)
-	local nizej = hud.dotyk and self:_wysoki() and (hud.gdzie == "lobby" or wolne < 330)
+	local nizej = hud.dotyk and self:_wysoki() -- na tablecie w górnym rzędzie stoi też SHOP, na placu i na boisku
 	if nizej then wolne = hud.miejsce - 500 end
 	local r = min(1, wolne / (KAF * ile))
 	local function px(tekst, naj) return clamp(floor(wolne / (B.szer(tekst, 1) + 4)), 3, naj) end

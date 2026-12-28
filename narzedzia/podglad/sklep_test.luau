@@ -470,7 +470,8 @@ r:_przejdz("orbs") wynik({ "panda" }, 3) r:_otworzKule(1) ruch(2) r.pokaz:pomin(
 -- LICZNIK 2X LUCK na ekranie gry: tylko dopóki działa, na placu i na boisku, na żadnym ekranie nie stoi na niczym innym
 local function pole(o) local p, q = o.AbsolutePosition, o.AbsoluteSize return p.X, p.Y, p.X + q.X, p.Y + q.Y end
 stan({ grupa = true, premiaDo = 5000 + T + 1781 })
-r:pokazGuzik(true)
+local ig = Interfejs.robux -- sklep, który zbudował sam interfejs gry: jego przycisk ustawia Hud.uloz (r zbudował ten test)
+r:pokazGuzik(false)
 for _, e in { { 568, 320, true }, { 667, 375, true }, { 844, 390, true }, { 932, 430, true }, { 1024, 768, true }, { 1024, 600, false }, { 1280, 720, false }, { 1366, 768, false }, { 1920, 1080, false } } do
 	rozmiar(e[1], e[2], e[3])
 	for _, g in { "lobby", "boisko" } do
@@ -482,11 +483,28 @@ for _, e in { { 568, 320, true }, { 667, 375, true }, { 844, 390, true }, { 932,
 		local a1, b1, a2, b2 = pole(hud.premiaO)
 		a2 = a1 + (a2 - a1) * 150 / 160
 		tak(a1 >= 0 and b1 >= 0, "licznik na ekranie")
-		for _, o in { hud.monetyO, hud.silaO, hud.plecakO, hud.indexO, if g == "boisko" then hud.domO else r.guz, hud.slotyO, hud.radaT, PG.Crycket11:FindFirstChild("Bohater") } do
+		for _, o in { hud.monetyO, hud.silaO, hud.plecakO, hud.indexO, ig.guz, if g == "boisko" then hud.domO else ig.guz, hud.slotyO, hud.radaT, PG.Crycket11:FindFirstChild("Bohater") } do
 			local c1, d1, c2, d2 = pole(o)
 			tak(a2 <= c1 + 0.5 or c2 <= a1 + 0.5 or b2 <= d1 + 0.5 or d2 <= b1 + 0.5, ("licznik wchodzi na %s: %d × %d, %s"):format(o.Name, e[1], e[2], g))
 		end
 	end
 end
 st.premiaDo = 0 Interfejs.stan(st, st) klatki(2) rowne(hud.premiaO.Visible, false, "po czasie licznik znika")
+
+-- PRZYCISK SHOP: na placu i na boisku otwiera sklep klawiszem i palcem, w scenach go nie ma; co kilka sekund przebiega po nim światło
+rozmiar(1280, 720, false)
+local palce = {} for _, b in ig.kG.Otworz:GetChildren() do if b.UIButton then palce[b.UIButton] = true end end
+rowne(palce[ig.guz] and palce[ig.guz.Palec], true, "palec na przycisku i na polu dookoła otwiera sklep")
+for _, g in { "lobby", "boisko" } do
+	Interfejs.ekran("") Interfejs.ekran(g) klatki(30)
+	rowne(ig.guz.Visible and ig.kG.Enabled, true, g .. ": przycisk i klawisz")
+	ig.zmiana = nil ig.kG.Otworz.Pressed:Fire() klatki(2) rowne(ig.otwarte and Interfejs.wOknie() and not ig.guz.Visible, true, g .. ": klawisz otwiera, gra stoi") klatki(20)
+	ig.zmiana = nil ig.k.Zamknij.Pressed:Fire() klatki(20) rowne(not ig.otwarte and ig.guz.Visible, true, g .. ": po zamknięciu przycisk wraca")
+	ig.zmiana = nil ig:otworz() klatki(20)
+	Interfejs.ekran("scena") klatki(2) rowne(ig.otwarte or ig.guz.Visible or ig.kG.Enabled, false, g .. ": scena zamyka sklep i chowa przycisk") Interfejs.ekran(g) klatki(20)
+	local swieci, byl, razy = 0, false, 0
+	for _ = 1, 60 * 12 do klatki(1) local o = ig.guz.Blask.Visible if o then swieci += 1 if not byl then razy += 1 end end byl = o end
+	tak(razy >= 2 and razy <= 4 and swieci < 60 * 2, g .. ": światło kilka razy na 12 sekund, a nie bez przerwy: " .. razy .. ", klatek " .. swieci)
+end
+GS.ReducedMotionEnabled = true for _ = 1, 60 * 8 do klatki(1) rowne(ig.guz.Blask.Visible, false, "ograniczony ruch: bez światła") end GS.ReducedMotionEnabled = false
 print("TEST OK")

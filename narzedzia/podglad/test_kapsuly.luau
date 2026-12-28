@@ -1354,6 +1354,7 @@ if CO == "" or CO == "zagrody" then
 		for _, q in { { "przed bramą", LD.ZAGRODY[3].cf.X, -30, -6, 4 }, { "w zagrodzie", LD.ZAGRODY[6].cf.X, 6, 30, 6 }, { "przed skrajną", LD.ZAGRODY[1].cf.X, -30, -6, 4 } } do
 			cam.CFrame = Swiat.lobby() * CFrame.lookAt(V3(q[2], 12, LD.PRZED + q[3]), V3(q[2], 4.2, LD.PRZED + q[4]))
 			local zachodza, suma, zmian, byly = 0, 0, 0, {}
+			local nazw, zachN, zmianN, bylyN = 0, 0, 0, {}
 			for k = 1, 60 * 20 do
 				klatki(1, KL)
 				if k % 30 ~= 0 then continue end
@@ -1378,10 +1379,38 @@ if CO == "" or CO == "zagrody" then
 					end
 				end
 				byly = sa
+				-- nazwa nad zarobkiem: prawdziwa, w barwie rzadkości, nie wchodzi na żaden inny napis
+				local saN, pola = {}, {}
+				for _, a in w do
+					local p, n = a.p, a.p.napis
+					local px = n.px
+					table.insert(pola, { p, false, a.x, a.y - 3.5 * px, a.w, 3.5 * px })
+					if not n.nazwa then continue end
+					saN[p] = true
+					nazw += 1
+					if not bylyN[p] then zmianN += 1 end
+					local kat = mod("RS/Crycket/Katalog")
+					sprawdz(n.t.Visible and n.t.Text == string.upper(kat.wg.PETY[p.id].nazwa), "nazwa zwierzaka", n.t.Text, p.id)
+					local k, c = kat.RZADKOSCI[Wzory.rzadkoscPeta(p.id, p.wariant, p.rozmiar)].kolor, n.t.TextColor3
+					sprawdz(math.abs(c.R - k.R) + math.abs(c.G - k.G) + math.abs(c.B - k.B) <= 0.46, "barwa nazwy", p.id)
+					sprawdz(n.pn >= 1.5 and n.pn <= px, "litery nazwy większe od zarobku", n.pn, px)
+					local gora = n.wys * (0.5 + n.b.SizeOffset.Y) -- góra pola nad punktem napisu
+					local srodek = gora - 6.25 * n.pn
+					sprawdz(math.abs(srodek - (8 * px + 3.5 * n.pn)) < 0.01 and math.abs(gora - n.wys + 2.75 * px) < 0.01, "miejsce nazwy albo zarobku w polu", srodek, px, n.pn)
+					table.insert(pola, { p, true, a.x, a.y - srodek, p.szerN * n.pn / 2, 3.5 * n.pn })
+				end
+				bylyN = saN
+				for i, a in pola do for j = 1, i - 1 do
+					local b = pola[j]
+					if a[1] ~= b[1] and (a[2] or b[2]) and math.abs(a[3] - b[3]) < 0.7 * (a[5] + b[5]) and math.abs(a[4] - b[4]) < 0.7 * (a[6] + b[6]) then zachN += 1 end
+				end end
 			end
 			print(("  napisy %s: średnio %.0f, wyraźnie zachodzi na siebie %.2f pary naraz, nowych na sekundę %.1f"):format(q[1], suma / 40, zachodza / 40, zmian / 20))
 			sprawdz(suma / 40 >= q[5] and suma / 40 <= 40, "ile napisów", suma / 40)
 			sprawdz(zachodza / 40 < 0.5, "napisy zachodzą na siebie", zachodza / 40)
+			print(("    nazwy: średnio %.1f (%.0f%% widocznych napisów), zachodzi %.2f pary naraz, nowych na sekundę %.1f"):format(nazw / 40, 100 * nazw / suma, zachN / 40, zmianN / 20))
+			sprawdz(nazw >= 0.4 * suma, "za mało nazw", nazw, suma)
+			sprawdz(zachN / 40 < 0.5, "nazwa zachodzi na inny napis", zachN / 40)
 		end
 		Zag.bezNapisow()
 		sprawdz(#widoczne() == 0, "napisy zostały na czas skilla")

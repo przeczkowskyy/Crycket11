@@ -7,6 +7,12 @@ tags: [produkcja]
 ## Repo na GitHubie ([[Polecenie Pawła – publiczne repo 28.12.2026]])
 - [x] `main` wysłane do publicznego repo ✅ 2026-12-28
 
+## Teraz: przycisk SHOP i nazwy nad zwierzakami ([[Polecenie Pawła – przycisk SHOP i nazwy nad zwierzakami 28.12.2026]])
+- [x] SHOP nad plecakiem na placu i na boisku, światło na przycisku; na komputerze cała kolumna wyżej ([[Ekrany]]) ✅ 2026-12-28
+- [x] Nazwa nad zarobkiem każdego zwierzaka w zagrodzie, w barwie rzadkości ([[Zwierzaki]]) ✅ 2026-12-28
+- [ ] Wgranie do gry i próba w Studio
+- [ ] Obejrzenie przez Pawła
+
 ## Teraz: muzyka w tle gry ([[Polecenie Pawła – muzyka w tle gry 28.12.2026]])
 Własna, z kodu, na motywie z filmów. Najpierw próbka do posłuchania.
 - [x] Dwa utwory: plac i boisko; próbka 65 s wysłana Pawłowi ✅ 2026-12-28

@@ -58,9 +58,10 @@ function T:klatka(dt, widac)
 		self.kto, self.o.Visible = nil, false
 		return
 	end
-	local m = self.hud.monetyO.Position
+	local m, kol = self.hud.monetyO.Position, self.hud.kolumna
+	local bok = if kol and kol < m.Y.Offset + 64 + WYS then 104 else 4 -- na niskim ekranie komputera zaraz pod monetami zaczyna się kolumna przycisków: napis staje na prawo od niej
 	local x = if e < WPADA then 1 - (1 - e / WPADA) ^ 2 elseif e > KONIEC then 1 - (e - KONIEC) / ZNIKA else 1
-	self.o.Position = UO(m.X.Offset + 4 - 40 * (1 - x), m.Y.Offset + 64) -- wjeżdża z lewej, spod monet
+	self.o.Position = UO(m.X.Offset + bok - 40 * (1 - x), m.Y.Offset + 64) -- wjeżdża z lewej, spod monet
 	self.sk.Scale = max(0.01, x)
 	if e >= SKOK and not self.doliczone then
 		self.doliczone = true

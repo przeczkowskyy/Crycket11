@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Podgląd zagród ze zwierzakami i napisami „(moneta) +1.2K/s” poza Studio: prawdziwy plac, prawdziwe Zagroda.luau i Zarobki.luau. Litery i monety są z małych klocków w tych miejscach i wielkościach,
+"""Podgląd zagród ze zwierzakami, ich nazwami i napisami „(moneta) +1.2K/s” poza Studio: prawdziwy plac, prawdziwe Zagroda.luau i Zarobki.luau. Litery i monety są z małych klocków w tych miejscach i wielkościach,
 w których rysuje je gra, więc widać też, co je zasłania.
 python -B narzedzia/podglad/podglad_zagrod.py <wynik.jpg> <kamera> … [--ile 20,5,20,12,20,20] [--roz 667x375] [--kol 2] [--sek 8] [--kolosy 1] [--zestaw infinite:1,galactic:2,normal:14] [--miejsca 20] [--hop 0.1] [--gatunki krolik,trex] [--sama 1]
   kamera: nazwa z listy KAMERY albo x,y,z:x,y,z[:fov] (układ lobby); --ile: zwierzaki w zagrodach 1–6; --kolosy: ile pierwszych jest colossal; --sek: ile sekund chodzą przed zdjęciem;
@@ -71,7 +71,7 @@ for i, q in { %(kam)s } do
 	end
 	for _ = 1, 30 do Swiat.ustaw(q[2], 1 / 30) end
 	for _, d in litery:GetChildren() do d.Parent = nil end
-	local stud, ile, naj = cam.ViewportSize.Y / 2 / math.tan(math.rad(cam.FieldOfView / 2)), 0, {}
+	local stud, ile, naj, nazw = cam.ViewportSize.Y / 2 / math.tan(math.rad(cam.FieldOfView / 2)), 0, {}, 0
 	for nr, g in zag do
 		for _, p in g.p do
 			local n = p.napis
@@ -82,15 +82,15 @@ for i, q in { %(kam)s } do
 			local gl = -cam.CFrame:PointToObjectSpace(sr).Z - Zar.przed(p)
 			local m = n.px * gl / stud -- piksel litery w studach
 			local dol = cam.CFrame.Rotation + sr + cam.CFrame.LookVector * -Zar.przed(p)
-			local function rysuj(zb, barwa, przod, x)
-				for j = 1, #p.zarobek do
-					local zn = string.upper(string.sub(p.zarobek, j, j))
+			local function rysuj(zb, barwa, przod, x, tekst, m, gora)
+				for j = 1, #tekst do
+					local zn = string.upper(string.sub(tekst, j, j))
 					local d = zb[zn]
 					for e = 2, #d do
 						local b = nowy("Part")
-						b.Material, b.Color = "Material.Neon", if barwa and string.find("KMBTQA", zn, 1, true) then Color3.fromRGB(255, 222, 96) else barwa or Color3.fromRGB(36, 26, 78)
+						b.Material, b.Color = "Material.Neon", if barwa and gora == 0 and string.find("KMBTQA", zn, 1, true) then Color3.fromRGB(255, 222, 96) else barwa or Color3.fromRGB(36, 26, 78)
 						b.Size = Vector3.new((d[e][3] - d[e][2]) * m, m, 0.01)
-						b.CFrame = dol * CFrame.new((x + (d[e][2] + d[e][3]) / 2) * m, (5.2 - d[e][1]) * m, przod)
+						b.CFrame = dol * CFrame.new((x + (d[e][2] + d[e][3]) / 2) * m, gora + (5.2 - d[e][1]) * m, przod)
 						b.Parent = litery
 					end
 					x += d[1]
@@ -98,8 +98,13 @@ for i, q in { %(kam)s } do
 			end
 			local mo = Zar.MONETA -- bok monety w pikselach litery
 			local od = mo + Zar.ODSTEP - p.szer / 2
-			rysuj(GR, nil, 0, od)
-			rysuj(ZN, Color3.fromRGB(150, 240, 110), 0.03, od)
+			rysuj(GR, nil, 0, od, p.zarobek, m, 0)
+			rysuj(ZN, Color3.fromRGB(150, 240, 110), 0.03, od, p.zarobek, m, 0)
+			if n.nazwa then
+				nazw += 1
+				rysuj(GR, nil, 0, -p.szerN / 2, p.nazwa, n.pn * gl / stud, Zar.NAD * m)
+				rysuj(ZN, p.barwaN, 0.03, -p.szerN / 2, p.nazwa, n.pn * gl / stud, Zar.NAD * m)
+			end
 			local mx, my = (mo - p.szer) / 2, 3.2
 			for _, e in MON do
 				local b = nowy("Part")
@@ -138,7 +143,7 @@ for i, q in { %(kam)s } do
 	end
 	local o = {}
 	for px, c in naj do table.insert(o, c .. " × " .. px) end
-	print(("KADR %%d: napisów %%d (ile × piksel litery): %%s"):format(i, ile, table.concat(o, ", ")))
+	print(("KADR %%d: napisów %%d, z nazwą %%d (ile × piksel litery): %%s"):format(i, ile, nazw, table.concat(o, ", ")))
 	zrzut({ swiat, litery }, i / 100, cam.CFrame, q[3])
 end
 '''
@@ -147,7 +152,7 @@ end
 def znaki():
     f = ImageFont.truetype(os.path.join(TU, "czcionki", "Silkscreen-Regular.ttf"), 8)
     zw, gr = [], []
-    for z in "0123456789.+/SKMBTQAPEX":
+    for z in "0123456789.+/' ABCDEFGHIJKLMNOPQRSTUVWXYZ":
         w = round(f.getlength(z))
         im = Image.new("1", (w + 2, 14), 0)
         d = ImageDraw.Draw(im)

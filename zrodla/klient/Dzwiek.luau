@@ -24,14 +24,14 @@ local NAGRANIE = "rbxassetid://118194305715774" -- crycket11_pojedynki.ogg, wgra
 local NAGRANIE2 = "rbxassetid://77221466172315" -- crycket11_pojedynki2.ogg, wgrane 26.12.2026
 local NAGRANIE3 = "rbxassetid://98603409541445" -- crycket11_pojedynki3.ogg, wgrane 26.12.2026
 local NAGRANIE4 = "rbxassetid://93136416699937" -- crycket11_pojedynki4.ogg, wgrane 27.12.2026; gdyby numer był pusty, gra zapas
-local NAGRANIE5 = "" -- crycket11_pojedynki5.ogg, jeszcze niewgrane: dopóki numer jest pusty, gra zapas
+local NAGRANIE5 = "" -- crycket11_pojedynki5.ogg: na koncie go nie ma, gra stoi na grupie (GRUPA5); przy pustym numerze gra zapas
 local KOTKI = "rbxassetid://98242704767304" -- poprzednie nagranie: bez okrzyków włóczki i kartonu
 -- Gra zapisana na grupie nie ma dostępu do dźwięków z konta człowieka, więc te same pliki są wgrane drugi raz jako własność grupy (wgraj_gre.py … --grupa).
 local GRUPA = "rbxassetid://110473530624701"
 local GRUPA2 = "rbxassetid://109624807382570"
 local GRUPA3 = "rbxassetid://119008302442146"
 local GRUPA4 = "rbxassetid://98998341616372"
-local GRUPA5 = "" -- jeszcze niewgrane
+local GRUPA5 = "rbxassetid://130475322387874"
 if game.CreatorType and game.CreatorType == Enum.CreatorType.Group then
 	NAGRANIE, NAGRANIE2, NAGRANIE3, NAGRANIE4, NAGRANIE5 = GRUPA, GRUPA2, GRUPA3, GRUPA4, GRUPA5
 end
