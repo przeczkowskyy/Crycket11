@@ -9,7 +9,8 @@ tags: [produkcja]
 
 ## Teraz: muzyka w tle gry ([[Polecenie Pawła – muzyka w tle gry 28.12.2026]])
 Własna, z kodu, na motywie z filmów. Najpierw próbka do posłuchania.
-- [ ] Dwa utwory: plac i boisko, próbka dla Pawła
+- [x] Dwa utwory: plac i boisko; próbka 65 s wysłana Pawłowi ✅ 2026-12-28
+- [ ] Ucho Pawła: czy styl pasuje
 - [ ] Odtwarzacz w grze: pętla bez dziury, przejścia, cisza przy strzałach, przycisk wyciszenia z zapisem
 - [ ] Wgranie jako własność grupy i próba w Studio
 - [ ] Wersje motywu dla pozostałych krain, jeśli styl spodoba się Pawłowi
@@ -67,8 +68,9 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Postacie: mały i wielki smok, kosmiczna drużyna, czarny kot, robot z pudeł, oczy w ciemności ✅ 2026-12-28
 - [x] Muzyka i efekty: cały odcinek do posłuchania, zanim powstanie obraz ✅ 2026-12-28
 - [x] Światła i ciemność: same oczy, kontury rysowane dźwiękiem, cienie na mgle ✅ 2026-12-28
-- [ ] Napisy, panele pojedynków, tytuł
-- [ ] Sceny, film, okładka
+- [x] Szkic całego odcinka: sceny, panele, napisy i dźwięk, 135 s, wysłany Pawłowi ✅ 2026-12-28
+- [ ] Uwagi Pawła i drobne poprawki po szkicu
+- [ ] Pełna jakość, okładka, dwie części
 - [ ] Obejrzenie przez Pawła
 
 ## Teraz: film anime, odcinek 4 ([[Polecenie Pawła – film anime, odcinek 4 27.12.2026]])

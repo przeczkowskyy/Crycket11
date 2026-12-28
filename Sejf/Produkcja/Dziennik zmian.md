@@ -6,6 +6,10 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (szkic odcinka 5 i próbka muzyki)
+- **Odcinek 5, szkic całości** wysłany Pawłowi: 135 sekund z dźwiękiem, panelami i napisami ([[Film anime na TikToka]]). Po uwagach Pawła pełna jakość i okładka.
+- **Muzyka w tle, próbka 65 sekund** wysłana Pawłowi: plac (108 uderzeń na minutę) i boisko (132), na motywie z filmów, instrumenty na wolnej licencji CC0 ([[Polecenie Pawła – muzyka w tle gry 28.12.2026]]). Przy strzale muzyka milknie. Odtwarzacz do gry w pracy.
+
 ## 2026-12-28 · Claude Code u Pawła (ceny i promocja)
 - Paweł zatwierdził ceny paczek i promocję: **Midas Paw za 399 zamiast 499**, „20% OFF” ([[Polecenie Pawła – ceny sklepu i promocja 28.12.2026]], [[Sklep za Robux]]).
 - **ORBS:** podpis pod logo co 4 sekundy zmienia się na „THEY GROW WITH YOU”, bo z samego „+16/S” nie było widać, że zarobek tych zwierzaków rośnie z graczem.
