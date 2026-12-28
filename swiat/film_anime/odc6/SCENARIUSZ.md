@@ -7,7 +7,7 @@ Status: Paweł kazał zacząć szkic według tego scenariusza (28.12.2026). Prze
 2. miejsce u mistrzów należało do czarnego, a on je oddał,
 3. notatnik z odcinka 1 też był od niego.
 
-Trwa szkic. Długości niżej są szacowane: razem ok. 4:05, trzy części po ok. 1:20. Czas co do klatki, po nagraniu głosów, liczy `scenariusz.py` obok. Pierwsza, odrzucona wersja leży w `SCENARIUSZ_wersja1.md`.
+Trwa szkic. Długości przy scenach są szacowane. Plan co do klatki daje na razie ok. 4:45, trzy części po ok. 1:35; po nagraniu głosów będzie wiadomo, ile naprawdę. Czas co do klatki, po nagraniu głosów, liczy `scenariusz.py` obok. Pierwsza, odrzucona wersja leży w `SCENARIUSZ_wersja1.md`.
 
 ## Historia w skrócie
 **Część 1.** Noc przed finałem. Kapitanem przeciwników jest **Siódemka**, starszy brat kotka. Kotek opowiada małemu, skąd się znają. Dwa kociaki, zabłocone boisko, bramka z patyków. Czarny podaje, rudy strzela. Zza płotu patrzy gołąb z gwizdkiem i bierze obu: „Why would I take HALF?” W kartonie, o północy, bracia wymyślają własny strzał: **RED THREAD**, czerwoną nitkę. Nitką jest szalik, który noszą razem. Rudy woła „RED!!” i skacze pierwszy, z zamkniętymi oczami, bo wie, że podanie przyjdzie. Czarny przy samym strzale dokłada „THREAD!!”. „**Jump first. I'll be there.**” Tym strzałem THE PUDDLES dochodzą do finału.
@@ -340,7 +340,7 @@ Mały patrzy na Siódemkę. Ten wzrusza ramionami, dokładnie tak samo jak wtedy
 > **SIÓDEMKA:** „…**I just pass.**”
 
 ### 18. `sekret6` (13 s): nie mów mu
-Mały już biegnie: „I'LL TELL HIM!!”. Czarny ogon łapie go za szalik i nóżki przebierają w powietrzu.
+Mały już biegnie: „I'LL TELL HIM!!”. Czarny ogon łapie go w pasie i nóżki przebierają w powietrzu.
 > **SIÓDEMKA:** „Don't. …He'd let me WIN.”
 > **SIÓDEMKA:** „Tomorrow… I want the REAL Eleven.”
 
