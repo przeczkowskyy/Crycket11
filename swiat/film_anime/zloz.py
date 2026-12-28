@@ -5,6 +5,7 @@ PYTHONUTF8=1 python -B swiat/film_anime/zloz.py film [--szkic] [--zakres 312-420
 … zloz.py plansza <wynik.jpg> <0,24,60 | od-do[:co] | uderzenia> [szerokość kafla] [kolumn] [--pole] [--bez]
 … zloz.py okladka [wynik.jpg]                                       okładka filmu na TikToka: scena „okladka” (gdy jej nie ma, klatka 64) z tytułem odcinka → robocze/film_anime/okladka.jpg
 … CZESC=1 zloz.py film --zakres 0-<POLOWA + 24>                      część 1 osobno: z kartą „PART 2” i zatrzymaną ostatnią klatką (odcinek 4)
+… CZESC=1|2|3 zloz.py film                                          od odcinka 6: jedna z części SC.CZESCI; zakres klatek (razem z zatrzymaną kartą „PART 2”, „PART 3”) i nazwa …_cz1.mp4 dobierają się same
 … zloz.py blyski [plik.mp4]                                         czy film nie miga częściej niż 3 razy na sekundę (kod 1: miga)
 Film powstaje w kawałkach po 48 klatek (robocze/film_anime/kawalki); kawałek, w którym nic się nie zmieniło, nie liczy się drugi raz. Dźwięk: robocze/film_anime/dzwiek/film_anime.wav (gdy go nie ma, film jest niemy)."""
 import ctypes, hashlib, multiprocessing as mp, os, subprocess, sys, time
@@ -65,7 +66,7 @@ def zastepcza(id, g):  # plansza zamiast obrazu, którego jeszcze nie ma
              zachod=((92, 84, 150), (255, 170, 104)), zmierzch=((26, 30, 84), (176, 110, 150)), swieto=((34, 28, 96), (255, 176, 84)), wspomnienie=((70, 74, 84), (176, 180, 188)))
     s = SC.SCENY[id.removesuffix("g") if id in DRUGA.values() else id]; a, b = B.get(s["swiatlo"], ((60, 60, 80), (120, 120, 140)))
     y = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; im = np.repeat((np.float32(a) * (1 - y) + np.float32(b) * y).astype(np.uint8), W, 1)
-    u = max(i for i, q in enumerate(s["ujecia"]) if q <= g); t = "%s %s  %d" % (id, "abcdefghij"[u], g)
+    u = max(i for i, q in enumerate(s["ujecia"]) if q <= g); t = "%s %s  %d" % (id, chr(97 + u), g)
     cv2.putText(im, t, (120, 980), cv2.FONT_HERSHEY_DUPLEX, 2.2, (255, 255, 255), 4, cv2.LINE_AA)
     return np.ascontiguousarray(im)
 
@@ -177,8 +178,10 @@ def _kawalek(z):  # jeden kawałek filmu → plik i miary jasności do kontroli 
 def film(a):
     import blyski
     szkic = "--szkic" in a; opc = lambda n, d: a[a.index(n) + 1] if n in a else d
-    od, do = map(int, opc("--zakres", "0-%d" % SC.N).split("-")); proc = int(opc("--procesy", 2)); caly = (od, do) == (0, SC.N)
-    wynik = opc("--wynik", os.path.join(DOM, OD.NAZWA + "%s%s.mp4" % ("_szkic" if szkic else "", "" if caly else "_%d-%d" % (od, do))))
+    cz = int(os.environ.get("CZESC") or 0); C = getattr(SC, "CZESCI", None) if cz else None; zak = (0, SC.N)  # od odcinka 6 granice części stoją w SC.CZESCI: [0, część 2, część 3, N]
+    if C: import nakladki; zak = (C[cz - 1], C[cz] + sum(f >= C[cz] for f in nakladki.ZATRZYMANE))
+    od, do = map(int, opc("--zakres", "%d-%d" % zak).split("-")); proc = int(opc("--procesy", 2)); caly = (od, do) == (0, SC.N)
+    wynik = opc("--wynik", os.path.join(DOM, OD.NAZWA + "%s%s.mp4" % ("_szkic" if szkic else "", "" if caly else "_cz%d" % cz if C and (od, do) == zak else "_%d-%d" % (od, do))))
     kat = os.path.join(DOM, "kawalki"); os.makedirs(kat, exist_ok=True); t0 = time.time()
     czesci = []
     for x in range(od // KAW * KAW, do, KAW):
@@ -209,8 +212,9 @@ def film(a):
                 n.append((q, r, szkic, p2, m))
         licz(n); D = [np.load(p[:-4] + ".npz") for _, _, p in czesci]; L, R = (np.concatenate([d[n_] for d in D]) for n_ in "LR")
     lista = os.path.join(kat, "lista.txt"); open(lista, "w", encoding="utf-8").write("".join("file '%s'\n" % p.replace("\\", "/") for _, _, p in czesci))
-    dz = os.path.exists(DZWIEK); p1 = getattr(SC, "POLOWA", 0); czesc1 = os.environ.get("CZESC") == "1" and od < p1 < do  # część 1 z zatrzymaną ostatnią klatką: dźwięk kończy się razem z nią, a nie wchodzi już w część 2
-    k = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista] + (["-ss", str(od / SC.KL), "-i", DZWIEK] if dz else []) + ["-map", "0:v", *(["-map", "1:a", *(["-af", "atrim=0:%.4f,afade=t=out:st=%.4f:d=0.3,apad" % ((p1 - od) / SC.KL, (p1 - od) / SC.KL - 0.3)] if czesc1 else []), "-c:a", "aac", "-b:a", "256k", "-ar", "48000"] if dz else []), "-c:v", "copy", "-movflags", "+faststart", "-t", str((do - od) / SC.KL), wynik]
+    dz = os.path.exists(DZWIEK); p1 = C[cz] if C else getattr(SC, "POLOWA", 0); czesc1 = cz > 0 and od < p1 < do  # część z zatrzymaną ostatnią klatką: dźwięk kończy się razem z nią, a nie wchodzi już w następną
+    kon, cisza = ((do - od) / SC.KL, (do - p1) / SC.KL) if C else ((p1 - od) / SC.KL, 0.3)  # od odcinka 6 dźwięk wybrzmiewa pod kartą (grzmot na końcu części 1); wcześniej milkł przed nią
+    k = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista] + (["-ss", str(od / SC.KL), "-i", DZWIEK] if dz else []) + ["-map", "0:v", *(["-map", "1:a", *(["-af", "atrim=0:%.4f,afade=t=out:st=%.4f:d=%.4g,apad" % (kon, kon - cisza, cisza)] if czesc1 else []), "-c:a", "aac", "-b:a", "256k", "-ar", "48000"] if dz else []), "-c:v", "copy", "-movflags", "+faststart", "-t", str((do - od) / SC.KL), wynik]
     kod = subprocess.run(k, stdin=subprocess.DEVNULL, creationflags=NISKI).returncode
     uz = {p for _, _, p in czesci} | {p[:-4] + ".npz" for _, _, p in czesci}
     if caly:  # stare kawałki tej samej wielkości nie są już potrzebne
