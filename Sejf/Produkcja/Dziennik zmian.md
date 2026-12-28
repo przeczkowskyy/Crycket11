@@ -6,6 +6,10 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (wyrwana kartka i trzy pomysły na strzał braci)
+Z polecenia [[Polecenie Pawła – kartka z notatnika i inny strzał braci 28.12.2026]].
+- W odcinku 6 bracia znajdują strzał na starej kartce wyrwanej z notatnika. Midnight Sun odpada, bo strzałów ze słońcem jest już dużo; trzy nowe pomysły czekają na wybór Pawła ([[Strzał braci Midnight Sun]]).
+
 ## 2026-12-28 · Claude Code u Pawła (odcinek 6: braterski strzał i pożegnanie)
 Z polecenia [[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]].
 - Scenariusz „The last pass” ułożony od nowa według historii Pawła: własny strzał braci MIDNIGHT SUN, kontuzja w finale, jedno miejsce u mistrzów, pożegnanie, trening i droga THE PUDDLES do finału ([[Film anime na TikToka]]). GO i GOAL w błocie odpadło.

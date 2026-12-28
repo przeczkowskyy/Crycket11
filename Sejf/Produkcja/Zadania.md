@@ -80,7 +80,8 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 ## Teraz: nowy strzał braci w grze ([[Strzał braci Midnight Sun]], [[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]])
 Przywołuje czarnego kota i obaj strzelają razem.
 - [x] Pomysł i przebieg opisane ✅ 2026-12-28
-- [ ] Paweł wybiera nazwę i sposób zdobycia
+- [x] Trzy nowe pomysły bez słońca i wyrwana kartka w scenariuszu ([[Polecenie Pawła – kartka z notatnika i inny strzał braci 28.12.2026]]) ✅ 2026-12-28
+- [ ] Paweł wybiera strzał i sposób zdobycia
 - [ ] Animacja, czarny kot, ikona, baner, scena zdobywania, dźwięk, testy
 - [ ] Wgranie do Studio i obejrzenie przez Pawła
 

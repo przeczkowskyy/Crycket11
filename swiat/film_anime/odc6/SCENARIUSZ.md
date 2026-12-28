@@ -7,7 +7,7 @@ Status: przebieg historii to `polecenie` Pawła. Dialogi, nazwa strzału i trzy 
 2. miejsce u mistrzów należało do czarnego, a on je oddał,
 3. notatnik z odcinka 1 też był od niego.
 
-Produkcja nie ruszyła. Długości są szacowane: razem ok. 4:00, trzy części po ok. 1:20. Pierwsza, odrzucona wersja leży w `SCENARIUSZ_wersja1.md`.
+Produkcja nie ruszyła. Długości są szacowane: razem ok. 4:05, trzy części po ok. 1:20. Pierwsza, odrzucona wersja leży w `SCENARIUSZ_wersja1.md`.
 
 ## Historia w skrócie
 **Część 1.** Noc przed finałem. Kapitanem przeciwników jest **Siódemka**, starszy brat kotka. Kotek opowiada małemu, skąd się znają. Dwa kociaki, zabłocone boisko, bramka z patyków. Czarny podaje, rudy strzela. Zza płotu patrzy gołąb z gwizdkiem i bierze obu: „Why would I take HALF?” W kartonie, o północy, bracia wymyślają własny strzał: **MIDNIGHT SUN**. Rudy skacze pierwszy, z zamkniętymi oczami, bo wie, że podanie przyjdzie. „**Jump first. I'll be there.**” Tym strzałem THE PUDDLES dochodzą do finału.
@@ -34,6 +34,8 @@ Rano kotek mówi: „I left him. So today, I'll let him WIN”, czyli dokładnie
 **Pytanie do komentarzy:** SHOULD TWO TELL HIM? Jeśli powie, kotek da bratu wygrać. Jeśli nie powie, kotek i tak chce dać mu wygrać. Odpowiedź daje odcinek 7.
 
 ## Strzał braci: MIDNIGHT SUN
+> **Do wymiany.** Paweł nie chce kolejnego strzału ze słońcem i wybiera jeden z trzech nowych (`Sejf/Gra/Strzał braci Midnight Sun.md`). Po wyborze zmienią się nazwa, zawołanie i obraz strzału w scenach 7–10 i 13 oraz w zarysie odcinka 7. Kartka i „Jump first. I'll be there.” zostają.
+
 Zupełnie nowy, nie ma go jeszcze w grze. Innych nazwanych strzałów w tym odcinku nie ma, żeby ten jeden został w pamięci.
 
 - **Pomysł:** czarny jest jak północ, rudy jak słońce. Razem to **słońce o północy**. Po japońsku jest na to jedno słowo: 白夜 (byakuya).
@@ -128,7 +130,7 @@ Czarny ogląda się za siebie. Tam nikogo nie ma. Powoli pokazuje łapą na sieb
 > **RUDY KOCIAK:** „WHICH one of us?”
 > **GOŁĄB:** „…Why would I take HALF?”
 
-W notatniku stoi jedno działanie: **1 + 1 = 11**.
+W notatniku stoi jedno działanie: **1 + 1 = 11**. Obok widać postrzępiony brzeg: jednej kartki brakuje.
 
 ### 6. `koszulki6` (10 s): jedynka z daszkiem
 Karton z napisem LOST & FOUND, w nim ostatnie dwie granatowe koszulki. Sięgają kociakom do ziemi.
@@ -138,7 +140,11 @@ Karton z napisem LOST & FOUND, w nim ostatnie dwie granatowe koszulki. Sięgają
 Zaczyna padać. Czarny bez słowa wyciąga łapę nad głową brata. Na płocie rysuje się ich cień: kreska z daszkiem.
 > **CZARNY KOCIAK:** „Seven. …A one with a roof.”
 
-### 7. `polnoc6` (15 s): skacz pierwszy
+### 7. `polnoc6` (19 s): wyrwana kartka
+Wiatr przykleja rudemu do pyszczka starą, pożółkłą kartkę wyrwaną z notatnika. Są na niej dwa koty, jedna piłka i strzałki. Dół jest oderwany. Zostały dwa słowa: **NEEDS TWO**.
+> **RUDY KOCIAK:** „A SECRET shot! …Where's the rest?”
+> **CZARNY KOCIAK:** „…We make it up.”
+
 Noc, karton od środka, latarka zamiast lampy. Na ścianie rysunek kredką: dwa koty i wielki puchar z dwoma uszami, pod spodem krzywo CHAMPIONS. Przez dziurę w suficie widać gwiazdy.
 > **RUDY KOCIAK:** „You're like… MIDNIGHT.”
 > **CZARNY KOCIAK:** „You're like the SUN.”
@@ -369,6 +375,7 @@ Pstryk, zapala się lampa i film zaczyna się od nowa: „You passed. …To HIM.
 - W `lampa6` kącik pyszczka Siódemki naprawdę idzie w górę, na cztery klatki.
 - Siódemka utyka: w `lampa6`, na dachu i w tunelu, za każdym razem na tę samą łapę.
 - Rysunek na kartonie: czarny kot nie ma na nim piłki, bo właśnie ją podał.
+- Kartka pasuje brzegiem do notatnika gołębia. To on ją „zgubił”.
 - Ślimak z głowy gołębia siedzi potem na płocie, na kubku i na trybunach finału.
 
 ## Dźwięk

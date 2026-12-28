@@ -10,6 +10,15 @@ Z polecenia [[Polecenie Pawła – braterski strzał i nowa historia braci 28.12
 - **Japoński napis na planszy (cztery znaki):** 白夜双星, „dwie gwiazdy białej nocy”. Do sprawdzenia przed zrobieniem banera.
 - **Skąd się bierze:** bracia wymyślają go jako kociaki w odcinku 6 filmu ([[Film anime na TikToka]]), a w odcinku 7 robią go znowu razem.
 
+## Trzy nowe pomysły zamiast słońca
+Z polecenia [[Polecenie Pawła – kartka z notatnika i inny strzał braci 28.12.2026]]. Paweł wybiera jeden; opis Midnight Sun niżej jest wtedy nieaktualny. W każdym rudy skacze pierwszy, a czarny brat jest przywołany.
+
+- **A. RED THREAD (polecany).** Kotek rzuca w ciemność swój urwany szalik, ktoś łapie drugi koniec: czarny brat. Połówki same się zszywają. Wołanie: „HOLD—” „—ON!!”. Czarny wybija piłkę, rozkręca brata na szaliku jak młot i puszcza. Kopnięcie, a czerwona wstęga na całe boisko owija bramkę i zaciska kokardę. W filmie: przegryziony szalik znaczy, że strzału już nie ma.
+- **B. ONE HEARTBEAT** (一心同体, „jedno serce, jedno ciało”). Wszystko gaśnie i cichnie, słychać tylko dwa serca, pomarańczowe i niebieskie. Wołanie: „BA—” „—DUM!!”. Z każdym uderzeniem po murawie idą kręgi. Gdy biją równo, bracia zlewają się w jednego olbrzymiego dwukolorowego kota i kopią.
+- **C. CARDBOARD ROCKET.** Spada karton z napisem HOME, w środku siedzi już czarny brat. Wołanie: „THREE! TWO!” „ONE!!”. Karton składa się w wielką rakietę, brat steruje, a kotek wyskakuje z dziobu i kopie. Najśmieszniejszy.
+
+**Zdobywanie a kartka (propozycja):** nagrodą za 777 goli jest stara wyrwana kartka, którą kotek czyta jak notatnik.
+
 ## Co widać w grze
 1. **Wołanie.** Kotek zamyka oczy i woła „MIDNIGHT!”. Noc spada na boisko od bramki aż pod jego łapy, a jego własny cień się wydłuża i **otwiera dwoje oczu jak lód**.
 2. **Brat.** Cień wstaje z murawy, otrząsa się z czarnych kostek i to jest czarny kot w granatowej koszulce. Stukają się łapami.
