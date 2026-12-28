@@ -28,9 +28,9 @@ Potem nie ma triumfu. Dziewiątka siedzi sam, za nim ławka z jedenastoma koszul
 | `kotek` | Eleven, czerwona 11 (`koszulka_kota`) | mało słów; trzy ważne: „all of us”, „when I was alone”, „it's more fun with two” |
 | `goryl` | bramkarz, 1 | w pierwszej połowie ucieka z bramki, w drugiej nie rusza się o centymetr |
 | `pajeczyca` | Lady Eight, 8 | osiem rąk na boisku to osiem razy „handball”; w drugiej połowie te same osiem rąk ratuje mecz |
-| `golab` | trener, 10, z tablicą taktyczną | widzi wszystko, mówi trzy zdania |
+| `golab` | trener, 4, z tablicą taktyczną | widzi wszystko, mówi trzy zdania |
 | `urzednik` | obrońca, 5, mandarynka na głowie | uprzejmość jako siła natury: najpierw przepuszcza piłkę, potem nikt nie może przejść przez niego |
-| `mama`, `tata` | 4 i 6 | na śniegu okazuje się, że pingwiny na brzuchu są najszybsze na świecie |
+| `mama`, `tata` | 6 i 10 | na śniegu okazuje się, że pingwiny na brzuchu są najszybsze na świecie |
 | `dziewiatka` | **Nine** w swoim stroju z odcinka 3 (granatowa 9, korona) i jego osiem identycznych kopii | pewny siebie, a pod spodem samotny; ogony zdradzają, co czuje |
 | `komentator` | **nowy:** kaczor z gry (`kaczka`) w wielkich słuchawkach, przy mikrofonie w budce | przeżywa wszystko trzy razy mocniej niż trzeba |
 | `sedzia` | **nowy głos:** szary kot z trybun z odcinków 1 i 2 (`A.kibic`), w czarnej koszulce sędziego, z gwizdkiem | zero emocji; mina „serio?” |

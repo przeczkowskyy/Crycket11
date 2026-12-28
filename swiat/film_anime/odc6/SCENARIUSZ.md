@@ -50,7 +50,7 @@ Między strzałami 3, 4 i 5 kotek strzela trzy razy i trzy razy pudłuje: słupe
 ## Kto gra
 | Kto | Jaki jest |
 |---|---|
-| **Siódemka** (Seven), starszy brat | czarny, złote oczy, biała siódemka narysowana kredą. Mówi mało i sucho, żartuje bez uśmiechu. Pierwszy raz śmieje się dopiero przy 12:12 i ma dokładnie taki sam śmiech jak kotek |
+| **Siódemka** (Seven), starszy brat | czarny, złote oczy, stara ciemna koszulka, a na niej biała siódemka narysowana kredą. Mówi mało i sucho, żartuje bez uśmiechu. Pierwszy raz śmieje się dopiero przy 12:12 i ma dokładnie taki sam śmiech jak kotek |
 | **Kotek** (Eleven) | cały odcinek jest młodszym bratem: przy Siódemce kładą mu się uszy, a głos robi się wyższy |
 | **Mały** (Two) | liczy kreski, pilnuje kredy i widzi więcej niż dorośli |
 | **Kociaki**: czarny i rudy | te same modele w mniejszej skali, z większą głową. Rudy jest wtedy wzrostu małego pingwina |
@@ -74,7 +74,7 @@ Między strzałami 3, 4 i 5 kotek strzela trzy razy i trzy razy pudłuje: słupe
 Czerń, ostatnia klatka odcinka 5. Otwierają się złote oczy.
 > **SIÓDEMKA:** „…You're late.”
 
-Pstryk, buczenie, stara lampa. Czarny kot siedzi na starej, połatanej piłce, na piersi ma białą siódemkę. Kotkowi kładą się uszy.
+Pstryk, buczenie, stara lampa. To już nie stadion, tylko małe podwórko za jego murem. Czarny kot siedzi na starej, połatanej piłce, na ciemnej koszulce ma białą siódemkę. Kotkowi kładą się uszy.
 > **CAŁA DRUŻYNA:** „BROTHER?!”
 
 Siódemka podnosi pazur i pokazuje mur: dwa rzędy kresek kredą.
@@ -219,7 +219,7 @@ Pierwszy promień na murze. Gong.
 > **URZĘDNIK:** „Um… sunrise.”
 > **WSZYSCY:** „SUNRISE?!”
 
-Kotek ściera łapą kredową siódemkę z futra brata. Spod własnej koszulki wyjmuje złożoną czerwoną **7**, tę z pustego haczyka w szatni.
+Kotek ściera łapą kredową siódemkę ze starej koszulki brata. Spod własnej koszulki wyjmuje złożoną czerwoną **7**, tę z pustego haczyka w szatni.
 > **ELEVEN:** „It was always yours.”
 
 Urzędnik liczy po głowach jeszcze raz, mandarynka podskakuje.
@@ -241,7 +241,7 @@ Lampy gasną jedna po drugiej. Czerń. Otwierają się złote oczy i film zaczyn
 - Odcinek 3: „I was number eleven”, puchar i puste trybuny (jedenastka mistrzów to jego wynik z tamtej nocy); „You're LAAATE!” goryla; „One is a player. Two is a team.”
 - Odcinek 4: puste haczyki 3, 7 i 9 w szatni; „pof” i jeden krok małego.
 - Odcinek 5: „I can't see you”, złote oczy w ciemności, historia pokazana drugi raz od tyłu, „Lights out” smoka zamienione w „Lights ON”, WHO IS 7? i „…Brother.”
-- Numery po tym odcinku: 1 goryl, 2 mały, 3 smok, 4 mama, 5 urzędnik, 6 tata, **7 brat**, 8 Lady Eight, 9 Nine, 10 gołąb, 11 kotek. Komplet.
+- Numery po tym odcinku: 1 goryl, 2 mały, 3 smok, 4 gołąb, 5 urzędnik, 6 mama, **7 brat**, 8 Lady Eight, 9 Nine, 10 tata, 11 kotek. Komplet.
 
 ## Dźwięk
 Temat braci to **pytanie bez odpowiedzi**: dwie nuty z gwizdka pociągu, które przez cały odcinek urywają się w tym samym miejscu. Rozwiązanie pada raz, przy „I'm right here”. „Brother? …I can't see you!” z obu wspomnień to dokładnie to samo nagranie, a w `ostatni` ten sam tekst mówi dorosły głos. Lampa buczy cicho przez cały czas; jej brak jest głośniejszy niż wybuch. W `tamta_noc` nie ma muzyki, tylko świerszcze i pociąg. Kreda ma swój rytm: cztery kreski w dół i jedna w poprzek. Strzały i obrony mają dźwięki z gry.
