@@ -1993,4 +1993,41 @@ przedP = #poszlo
 for _ = 1, 10 do pub:wyslijPoz({ ola, nowa }) end
 for i = przedP + 1, #poszlo do spr(poszlo[i][3]["11"] == nil, "kto wyszedł, tego pozycja znika") end
 
+-- muzyka w tle: wybór wraca po ponownym wejściu, a zapis bez tego pola działa jak dotąd
+do
+	local czas = 0
+	local function a(g, ...) czas += 100 return Akcje.wykonaj(g, czas, ...) end
+	local function kopia(g) return Stan.wczytaj(Stan.doZapisu(g), losowe(3)) end
+	local g = Stan.wczytaj(nil, losowe(1))
+	spr(g.stan.muzyka == true and Stan.doZapisu(g).bezMuzyki == nil, "nowy gracz słyszy muzykę, a zapis nie rośnie")
+	rowne(Stan.wczytaj({ monety = 5, gole = 3 }, losowe(1)).stan.muzyka, true, "zapis sprzed muzyki")
+	local ok, w = a(g, "muzyka", false)
+	spr(ok and w.muzyka == false and g.stan.muzyka == false and g.zmiany.muzyka, "gracz wyłączył")
+	rowne(Stan.doZapisu(g).bezMuzyki, true, "wyłączona idzie do zapisu") rowne(kopia(g).stan.muzyka, false, "po ponownym wejściu dalej wyłączona") rowne(kopia(kopia(g)).stan.muzyka, false, "i po następnym")
+	Stan.zmienione(g)
+	spr(a(g, "muzyka", false) and g.zmiany.muzyka == nil, "ten sam wybór niczego nie wysyła")
+	for _, x in { 0, 1, "false", "true", "", {}, 0 / 0 } do
+		local ok2, w2 = a(g, "muzyka", x)
+		spr(ok2 == false and w2 == "Bad request" and g.stan.muzyka == false, "zły typ", x, w2)
+	end
+	spr(a(g, "muzyka") == false and g.stan.muzyka == false, "bez wartości nic się nie zmienia")
+	g.proby = true
+	spr(a(g, "proba", { reset = true }) and g.stan.muzyka == false, "reset w panelu admina nie włącza muzyki")
+	spr(a(g, "muzyka", true) and kopia(g).stan.muzyka == true and Stan.doZapisu(g).bezMuzyki == nil, "włączona znika z zapisu")
+	for _, x in { false, 0, 1, "true", {} } do rowne(Stan.wczytaj({ bezMuzyki = x }, losowe(1)).stan.muzyka, true, "zepsute pole to muzyka włączona") end
+	czas += 100
+	local ile = 0
+	for i = 1, 200 do if Akcje.wykonaj(g, czas, "muzyka", i % 2 == 0) then ile += 1 end end
+	spr(ile >= 5 and ile <= 10, "ten sam limit co przy innych poleceniach", ile)
+	local szer = nil
+	local pub2 = Publiczne.nowe({ FireClient = function() end, FireAllClients = function(_, x) szer = x end }, nil)
+	pub2:stan({ UserId = 44, DisplayName = "Ewa" }, g.stan, nil)
+	pub2:wyslij()
+	spr(szer ~= nil and szer["44"].muzyka == nil, "inni gracze tego nie widzą")
+	szer = nil
+	pub2:stan({ UserId = 44, DisplayName = "Ewa" }, g.stan, { muzyka = true })
+	pub2:wyslij()
+	spr(szer == nil, "zmiana muzyki nie idzie do innych")
+end
+
 koniec()

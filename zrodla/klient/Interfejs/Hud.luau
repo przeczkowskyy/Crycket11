@@ -3,6 +3,7 @@ local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
 local Poziom = require(script.Parent:WaitForChild("Poziom"))
 local Dymek = require(script.Parent:WaitForChild("Dymek"))
+local Nuta = require(script.Parent:WaitForChild("Nuta")) -- przycisk muzyki
 local Sklep = require(script.Parent:WaitForChild("RobuxPokaz")) -- znaczek z liczbą
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
@@ -70,6 +71,9 @@ function H.nowy(gui, swiat)
 	B.palec(x, 80, 84)
 	s.indexO = x
 	s.index, s.index2 = B.akcja(s.kLobby, "Index", { K.X, K.DPadDown }, x), B.akcja(s.kBoisko, "Index", { K.X, K.DPadDown }, x)
+	-- muzyka w tle: nuta w prawym górnym rogu, na placu i na boisku; klawisz M, na padzie strzałka w prawo
+	s.nutaO = Nuta.nowa(dom)
+	s.nuta, s.nuta2 = B.akcja(s.kLobby, "Muzyka", { K.M, K.DPadRight }, s.nutaO.palec), B.akcja(s.kBoisko, "Muzyka", { K.M, K.DPadRight }, s.nutaO.palec)
 
 	-- dół: sloty (bramka i notatniki) i pasek poziomu
 	local r = B.ramka(dom, { Name = "Sloty", AnchorPoint = V2(0.5, 1), Position = U2(0.5, 0, 1, -8) })
@@ -222,12 +226,14 @@ function H:uloz()
 		local pasek = (self.gui.AbsolutePosition.Y - self.swiat.AbsolutePosition.Y) * naPx
 		self.sklepO.Position = if not dotyk then UO(48, y0 + KOLUMNA.sklep) elseif lobby then UO(388, 74) else UO(388, max(38, floor(124 - pasek)))
 	end
+	self.nutaO:uloz(naPx, self.gui.AbsolutePosition.Y - self.swiat.AbsolutePosition.Y)
 end
 local function ustawZnaczek(z, ile)
 	if ile > 0 and ile ~= z.ile then B.podskok(z.o, 0.4) end
 	z.ile = ile
 	z.o.Visible, z.t.Text = ile > 0, tostring(ile)
 end
+function H:muzyka(gra) self.nutaO:stan(gra) end -- nuta zwykła albo przekreślona
 function H:nowosci(ile) ustawZnaczek(self.indexN, ile) end -- znaczek przy INDEX
 function H:lepsze(ile) ustawZnaczek(self.plecakN, ile) end -- znaczek przy plecaku
 function H:_licznikPremii(st) -- „2X LUCK 29:41”: ile jeszcze działa; wyłącza je serwer, tu tylko schodzi zegar
@@ -569,6 +575,7 @@ function H:sterowanie(dotyk, pad)
 	self.zachKT.Text, self.strzalKT.Text = if pad then "X" else "E", if pad then "X" else "E"
 	self.indexK.Visible, self.indexKT.Visible, self.indexS.Visible = not dotyk, not pad, pad == true
 	self.domK.Visible, self.domKT.Text = not dotyk, if pad then "B" else "H"
+	self.nutaO:sterowanie(dotyk, pad)
 	B.dajObraz(self.obrotK, if pad then "klawiszD" else "klawisz", true)
 	self.obrotK.Visible, self.obrotKT.Text, self.obrotKT.Size = not dotyk, if pad then "RB" else "Q", UO(self.obrotK.Size.X.Offset, 3 * B.WIERSZ)
 	self:_ulozZachete()

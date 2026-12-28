@@ -23,6 +23,7 @@ Dopóki gra była plikiem na dysku, Roblox niczego takiego nie wymagał, dlatego
 ## Zasoby a gra grupy
 - **Obrazki** z konta Pawła działają w grze grupy (domyślnie są „Open Use”).
 - **Dźwięki** z konta Pawła nie działają („Requester does not have permission”). Te same cztery nagrania są wgrane drugi raz jako własność grupy (`tools/roblox_upload_audio.py wgraj … --grupa`), a `Dzwiek.luau` sam wybiera numery według tego, kto jest właścicielem gry.
+- **Muzyka** to dwa pliki z `assets/audio/muzyka/`, numery (własność grupy) w `Muzyka.luau` w tabeli GRUPA. Pusty numer to cisza, bez błędu. Głośność to jedna liczba na górze tego pliku. Gdy utwór zostanie policzony od nowa, `swiat/muzyka_gry/komponuj.py` wypisze wiersz z długością pętli do wklejenia, a pilnuje tego `swiat/muzyka_gry/test_plikow.py`.
 - Każde następne nagranie wgrywać z `--grupa`, przez okno tej gry. Okno drugiej gry nie jest już do tego potrzebne.
 
 ## Jak odświeżyć wersję na telefonie bez wypuszczania gry

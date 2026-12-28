@@ -1825,7 +1825,17 @@ end
 -- Tło ma być ledwo obecne: w scenie strzału gra o ponad połowę ciszej, a przed kopnięciem milknie, bo Kibice zbijają wtedy moc do zera.
 -- W pliku pętla ma na końcu 0,6 s swojego początku. W tym czasie przejmuje ją drugi odtwarzacz, więc nic się nie przewija i nie ma szwu.
 local ZAKLADKA = 0.6
-local GWAR, DOPING = { nazwa = "trybuny_tlo", g = 0 }, { nazwa = "trybuny_doping", g = 0 }
+local GWAR, DOPING = { nazwa = "trybuny_tlo", g = 0 }, { nazwa = "trybuny_doping", g = 0, rytm = true }
+-- Klaskanie idzie w takt muzyki boiska: ze 120 uderzeń na minutę przyspiesza do jej tempa (przy 132 to 1,1 raza), a klapnięcie na „raz” wypada na początku taktu.
+-- D.takt wpina init.client (Muzyka.takt). Gdy muzyki nie słychać (wyłączona, jeszcze niewczytana, bez numeru), pętla gra zwyczajnie, od początku i bez czekania.
+local function rytm(w, kiedy) -- → ile sekund przed chwilą `kiedy` pętla powinna się była zacząć i jej szybkość
+	local ile, cztery
+	if w.rytm and D.takt then ile, cztery = D.takt(kiedy) end -- cztery: tyle trwają cztery takty muzyki; pętla też ma cztery
+	local v = if cztery then (TORY2[w.nazwa][2] - ZAKLADKA) / cztery else 1
+	if not ile or v < 0.9 or v > 1.2 then return 0, 1 end
+	ile %= cztery / 4 -- klaskanie powtarza się co takt, więc wchodzimy zawsze w pierwszy: do końca pętli zostają co najmniej trzy
+	return if cztery / 4 - ile < 0.005 then 0 else ile, v
+end
 local bylDoping, pilnuje, jekOd, hejOd = 0, false, -9, -9
 local function staj(w)
 	for _, o in { w.o or false, w.nast or false } do if o and o.petla == w then wycisz(o, 0.25) end end
@@ -1838,7 +1848,9 @@ local function rusz(w, kiedy) -- nowy odtwarzacz pętli zaczyna jej początek w 
 	if o.zmiana then o.zmiana:Cancel() end
 	o.petla = w
 	o.a:Stop()
-	o.a.Volume, o.a.PlaybackSpeed, o.a.TimePosition = 0, 1, TORY2[w.nazwa][1]
+	local ile, v = rytm(w, kiedy)
+	o.petlaOd, o.petlaV = kiedy - ile, v
+	o.a.Volume, o.a.PlaybackSpeed, o.a.TimePosition = 0, v, TORY2[w.nazwa][1] + ile * v
 	o.a:Play(kiedy)
 	return o
 end
@@ -1852,20 +1864,28 @@ local function warstwa(w, cel, dt)
 	local teraz2, dl = SoundService:GetMixerTime(), t[2] - ZAKLADKA
 	if w.o and w.o.petla ~= w then w.o = nil end
 	if w.nast and w.nast.petla ~= w then w.nast = nil end
-	if not w.o or teraz2 > w.od + dl + ZAKLADKA then -- start albo długa przerwa w klatkach
+	-- gdy następny przebieg jest już w drodze, zacięta klatka niczego nie urywa, tylko od razu go przejmuje
+	if not w.o or not w.nast and teraz2 > w.od + (dl + ZAKLADKA) / w.v then -- start albo długa przerwa w klatkach
 		staj(w)
-		w.od = teraz2 + 0.2
-		w.o = rusz(w, w.od)
+		w.o = rusz(w, teraz2 + 0.2)
+		if w.o then w.od, w.v = w.o.petlaOd, w.o.petlaV end
 		return
 	end
-	local koniec = w.od + dl
+	local koniec = w.od + dl / w.v
+	if w.rytm and not w.nast and koniec - teraz2 > 0.7 then
+		local _, v = rytm(w, teraz2)
+		if v ~= 1 and math.abs(v - w.v) > 0.001 then -- muzyka weszła w środku pętli: na jej rytm przechodzimy od razu, a nie dopiero po ośmiu sekundach
+			koniec = teraz2 + 0.7
+			w.od = koniec - dl / w.v
+		end
+	end
 	if not w.nast and teraz2 > koniec - 0.5 then w.nast = rusz(w, math.max(koniec, teraz2 + 0.16)) end
-	local u = if w.nast then math.clamp((teraz2 - koniec) / (ZAKLADKA - 0.1), 0, 1) else 0
+	local u = if w.nast then math.clamp((teraz2 - koniec) * w.v / (ZAKLADKA - 0.1), 0, 1) else 0
 	w.o.a.Volume = w.g * (1 - u)
 	if w.nast then w.nast.a.Volume = w.g * u end
 	if u >= 1 then
 		wycisz(w.o, 0.02)
-		w.o, w.nast, w.od = w.nast, nil, koniec
+		w.o, w.nast, w.od, w.v = w.nast, nil, w.nast.petlaOd, w.nast.petlaV
 	end
 end
 local function pilnuj() -- gdy nikt już nie woła D.doping, trybuny same milkną

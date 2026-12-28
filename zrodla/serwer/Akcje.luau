@@ -287,6 +287,13 @@ function A.samouczek(g, _, co)
 	return true, { krok = s.samouczek }
 end
 
+-- muzyka w tle: true albo false. Gra ją klient, serwer pamięta tylko wybór, żeby po ponownym wejściu było tak, jak gracz zostawił
+function A.muzyka(g, _, tak)
+	if type(tak) ~= "boolean" then return false, ZLE end
+	if g.stan.muzyka ~= tak then Stan.ustaw(g, "muzyka", tak) end
+	return true, { muzyka = tak }
+end
+
 -- cały stan jeszcze raz, gdyby klient go zgubił
 function A.stan(g)
 	return true, g.stan
@@ -320,7 +327,7 @@ function A.proba(g, t, x)
 		g.grupaCzeka = false -- nagrodę za grupę można po resecie odebrać jeszcze raz
 		local czysty = Stan.nowy(g.los)
 		czysty.stan.nrZagrody, czysty.stan.strefa = g.stan.nrZagrody, g.stan.strefa
-		for _, pole in { "kule", "przepustki", "losoweWolno", "losoweZakaz" } do czysty.stan[pole] = g.stan[pole] end -- kupionego za Robux reset nie zabiera
+		for _, pole in { "kule", "przepustki", "losoweWolno", "losoweZakaz", "muzyka" } do czysty.stan[pole] = g.stan[pole] end -- kupionego za Robux reset nie zabiera, a wyboru muzyki nie zmienia
 		for pole, w in czysty.stan do Stan.ustaw(g, pole, w) end
 	end
 	for _, pole in { "monety", "sila", "poziom", "gole" } do

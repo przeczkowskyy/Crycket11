@@ -84,12 +84,15 @@ def main():
                  **{"tap %d" % i: ["podglad/test_tap.py", "--procesy", "1", "--czesc", "%d/4" % i] for i in range(1, 5)},
                  "dźwięk pojedynków": ["../swiat/strzaly_dzwiek/test_ogona.py"],
                  "dźwięk, zgranie ze sceną": ["../swiat/strzaly_dzwiek/test_gry.py"],
+                 "dźwięk, klaskanie w takt": ["../swiat/muzyka_gry/test_klaskania.py"],
                  "świat": ["podglad/podglad_strefy.py", tmp + "/swiat.jpg", "trawa", "0,12,30:0,4.2,6", "--plac", "--obok", "pustynia,candy,ocean,wulkan,kosmos,lodowiec,miasto,olimp,widmo,smocza", "--roz", "320x148"],
                  "pasy": ["podglad/pasy_test.py", tmp + "/pasy"],
                  **{"notatnik %d" % i: ["podglad/podglad_notatnik.py", "--test", "--czesc", "%d/3" % i] for i in range(1, 4)}}
         if os.path.exists(os.path.join(P, "podglad", "proba_test.luau")):
             prace["próba"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "proba_test.luau"), tmp + "/p"]
         prace["sklep"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "sklep_test.luau"), tmp + "/sk"]
+        prace["muzyka"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "muzyka_test.luau"), tmp + "/mu"]
+        prace["muzyka, pliki"] = ["../swiat/muzyka_gry/test_plikow.py"]
         prace["kula"] = ["podglad/podglad_kuli.py", "--test", tmp + "/ku"]
         prace["samouczek"] = ["podglad/podglad_ekranu.py", os.path.join(P, "podglad", "samouczek_test.luau"), tmp + "/sa"]
         prace["przewodnik"] = ["podglad/podglad_przewodnika.py", "--test", tmp + "/pr"]

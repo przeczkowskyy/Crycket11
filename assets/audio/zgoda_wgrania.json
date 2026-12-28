@@ -67,6 +67,20 @@
       "kiedy": "2026-12-28 20:03",
       "dlugosc_s": 151.74,
       "podstawa": "stała zgoda z CLAUDE.md, 25.12.2026"
+    },
+    {
+      "plik": "assets/audio/muzyka/crycket11_plac.ogg",
+      "sha256": "88f3e0e9cea85674cbcb28729a05d870f6f69c60fde0a13fe7b4428222bf5b64",
+      "kto": "Paweł",
+      "kiedy": "2026-12-28 20:39",
+      "dlugosc_s": 108.17
+    },
+    {
+      "plik": "assets/audio/muzyka/crycket11_boisko.ogg",
+      "sha256": "fff9e2cef981756066dfb90fe69c9ba2b66f120fa3d366ab8e8ee3c5fd152394",
+      "kto": "Paweł",
+      "kiedy": "2026-12-28 20:39",
+      "dlugosc_s": 103.32
     }
   ]
 }

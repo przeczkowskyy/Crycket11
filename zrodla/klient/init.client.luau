@@ -49,6 +49,7 @@ local Kamera = require(script:WaitForChild("Kamera"))
 local Stan = require(script:WaitForChild("Stan"))
 local Aura = require(script:WaitForChild("Aura"))
 local Dzwiek = require(script:WaitForChild("Dzwiek"))
+local Muzyka = require(script:WaitForChild("Muzyka"))
 local Rzeczy = require(script:WaitForChild("Rzeczy"))
 local Notatnik = require(script:WaitForChild("Notatnik"))
 local Trening = require(script:WaitForChild("Trening"))
@@ -60,6 +61,7 @@ local Otwieranie = require(script:WaitForChild("Otwieranie"))
 local hud, pokaz, ksiega, B = Interfejs.hud, Interfejs.pokaz, Interfejs.ksiega, Interfejs.B
 ksiega.dzwiek = Dzwiek.notatnik
 pokaz.naTraf = Dzwiek.koniczynka
+Dzwiek.takt = Muzyka.takt -- trybuny klaszczą w rytmie muzyki
 require(Crycket:WaitForChild("Zwierzaki"):WaitForChild("Sekrety")).dzwiek = Dzwiek.sekretny -- popisy sekretnych zwierzaków w zagrodzie
 local gladko, mix = L.gladko, L.mix
 local V3, CF, KAT = Vector3.new, CFrame.new, CFrame.Angles
@@ -1511,6 +1513,13 @@ Interfejs.start({
 	end } else nil,
 })
 Interfejs.stan(st, st)
+Muzyka.wlacz(st.muzyka ~= false) -- wybór z poprzedniej gry
+hud:muzyka(st.muzyka ~= false)
+for _, x in { hud.nuta, hud.nuta2 } do
+	x:Connect(function() -- u gracza od razu, serwer zapamięta po chwili
+		if not Interfejs.dopieroZamkniete() then hud:muzyka(Muzyka.przelacz(function(tak) return (Stan.akcja("muzyka", tak)) end)) end
+	end)
+end
 g.silaByla = Wzory.silaRazem(st)
 Stan.zmiana(function(s, klucze)
 	Interfejs.stan(s, klucze)
@@ -1645,6 +1654,10 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 	workspace:SetAttribute("Ma", g.ma)
 	workspace:SetAttribute("LuaMB", math.round(gcinfo() / 1024)) -- do pomiarów: pamięć skryptów u gracza
 	workspace:SetAttribute("CzasSceny", if g.tryb == "scena" then czasSceny else 0)
+	-- muzyka w tle milknie w pojedynku i scenie strzału, przy otwieraniu kapsuły, notatnika i kuli za Robux oraz w pokazie ze sklepu (WATCH); zwykłe okna i samouczek jej nie ruszają
+	local kule = Interfejs.robux.pokaz -- powstaje przy pierwszym otwarciu sklepu
+	local sam = g.tryb == "zamach" or g.tryb == "scena" or g.tryb == "otwieranie" or g.tryb == "notatnik" or proba ~= nil or kule ~= nil and kule.otwarte
+	Muzyka.klatka(if pas > 0 then nil elseif g.strefa then g.strefa.id else "plac", sam)
 end))
 -- siła nad bramkarzami, których widać z tego miejsca
 local listaSil = {}

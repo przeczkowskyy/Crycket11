@@ -603,4 +603,8 @@ end
 do
 --@plik narzedzia/podglad/ekran_bohater_test.luau
 end
+-- MUZYKA: nuta w prawym górnym rogu
+do
+--@plik narzedzia/podglad/ekran_nuta_test.luau
+end
 print("TEST OK")

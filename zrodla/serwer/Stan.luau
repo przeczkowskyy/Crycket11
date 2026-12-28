@@ -253,6 +253,7 @@ function Stan.nowy(los)
 			grupa = false, premiaDo = 0, -- nagroda za grupę: czy już odebrana; do której chwili (Stan.teraz) działa darmowe 2X LUCK, 0: nie działa. Do zapisu idą pozostałe sekundy, więc wyjście z gry zatrzymuje licznik
 			podwojne = 0, -- ile następnych kopnięć liczy się podwójnie; nie trafia do zapisu
 			samouczek = 1, poznane = {}, -- krok samouczka (0: skończony albo pominięty) i to, co gracz już widział: { [id] = true } z K.SAMOUCZEK.poznane
+			muzyka = true, -- czy gracz chce muzyki w tle; gra ją klient (Muzyka.luau), a serwer tylko pamięta wybór
 		},
 		paragony = {}, potwierdzone = {}, -- numery zakupów od najstarszego; [numer] = true, gdy jest już w DataStore
 		pewne = {}, -- przepustki potwierdzone przez Roblox w tej sesji
@@ -292,6 +293,7 @@ function Stan.doZapisu(g)
 		zagroda = petyDoZapisu(s.zagroda), plecak = petyDoZapisu(s.plecak), miejsca = s.miejsca, odkryte = klucze(s.odkryte),
 		kule = s.kule, przepustki = klucze(s.przepustki), najlepszy = s.najlepszy, paragony = table.clone(g.paragony), -- kule i numery zakupów zawsze w jednym zapisie
 		samouczek = s.samouczek, poznane = klucze(s.poznane), lejek = g.lejek,
+		bezMuzyki = not s.muzyka or nil, -- tylko u tego, kto ją wyłączył; brak pola (także w starym zapisie) to muzyka włączona
 		grupa = s.grupa or nil, grupaCzeka = g.grupaCzeka or nil, -- tych czterech nie ma w zapisie, dopóki gracz ich nie potrzebuje
 		premia = if s.premiaDo > 0 then max(0, math.ceil(s.premiaDo - Stan.teraz())) else nil,
 		obiecane = if next(g.obiecane) then table.clone(g.obiecane) else nil,
@@ -334,6 +336,7 @@ function Stan.wczytaj(dane, los)
 	for _, id in lista(dane.przepustki) do if Oferta.wg.PRZEPUSTKI[id] then s.przepustki[id] = true end end
 	if type(dane.skill) == "string" and Stan.maSkill(g, dane.skill) then s.skill = dane.skill end -- po przepustkach, bo z nich wynika strzał premium
 	s.grupa, g.grupaCzeka = dane.grupa == true, dane.grupaCzeka == true
+	s.muzyka = dane.bezMuzyki ~= true
 	local premia = min(liczba(dane.premia, 0), DOBA)
 	if premia > 0 then s.premiaDo = Stan.teraz() + premia end
 	for id, ile in lista(dane.obiecane) do if Oferta.wg.LICZBY[id] and liczba(ile, 0) > 0 then g.obiecane[id] = liczba(ile, 0) end end
