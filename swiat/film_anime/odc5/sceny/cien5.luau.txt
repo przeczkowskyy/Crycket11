@@ -1,0 +1,143 @@
+-- CIEN5 (odc. 5): zostało siedem.
+-- 1 zdjęcie drużyny: dziesięcioro w czerwonym, mały smok w trójce stoi na swoim pudełku, a między kotkiem a małym jest jedno puste miejsce; kotek jako jedyny na nie zerka. Kamera stoi (na niej leży pytanie „WHO IS 7?”).
+--   W głębi, na głowie tygrysa, leniwiec dopiero teraz otwiera oczy, powoli podnosi łapę i pyta: „…The captain is… SMALL?”;
+-- 2a kotek sam na boisku, tyłem: lampy strzelają jedna po drugiej od naszej strony w głąb, zostaje ostatnia, a pod nią czarny kot z białą siódemką; kotkowi kładą się uszy; 2b jego twarz: „…Brother.”;
+-- 2c znowu szeroko, gaśnie ostatnia lampa; 2d czerń, otwierają się złote oczy: ostatnia klatka jest taka sama jak pierwsza klatka „ciemno” (A.petla5).
+local M = A.maly5
+local U = UJECIA
+local S = A.mecz({ snieg = true, pora = "po_meczu" })
+local PT = A.petla5()
+A.kwestie5(PT.r)
+local D, nine = PT.D, PT.nine
+local kot, maly = PT.r.kotek, PT.r.pisklak
+local CZERW = A.widac(nine.g, "Koszulka", "-Kurtka")
+local smok = A.rola(A.lalka("kos_smok"), "smok", { ziarno = 41 })
+local k = M.kosmici({ "tygrys", "leniwiec" })
+local pud = A.lalka("kos_pudelko")
+local k7 = A.siodemka5()
+local L = A.lampy5("cien5")
+local PILZ = A.pilkaZimowa({})
+local g51, g52 = GLOS.g51, GLOS.g52
+local GASNA = DZWIEKI5.cien5.lampy_na_koncu
+local OSTATNIA, ZLOTE = floor(GASNA[7]), floor(DZWIEKI5.cien5.zlote_oczy[1])
+local TYL, PRECZ = KAT(0, pi, 0), CF(900, -400, 900)
+local K0 = A.KADR0
+local function para(f, od) return od + (f - od) // 2 * 2 end
+
+---------------------------------------------------------------- 1. ZDJĘCIE
+local function twarza(x, z, th, y) return CF(x, y or 0, z) * KAT(0, pi + rad(th or 0), 0) end
+local ZNAK
+do -- tabliczka z numerem jak w odcinku 4: ciemna, cyfra ze złotych klocków
+	local b = A.bryla()
+	b:skrzynia(V3(0, 0, 0.14), V3(1.15 * 1.6, 1.45 * 1.6, 0.26), "2A1F63", "1B1440", "1B1440")
+	A.napis3d(b, "7", CF(), 1.6, "FFD25A")
+	ZNAK = b:gotowe("BC_Znak", fx)
+end
+local function znak(cf) for _, q in ZNAK do q.Transparency = if cf then 0 else 1 if cf then q.CFrame = cf end end end
+local PUSTE = V3(1.55, 0, 0.4) -- tu ktoś powinien stać: tyle miejsca, ile zajmuje kotek
+local RZ = A.RP or 0.9
+local MP = V3(4.4, 2 * RZ - 0.04, 1.7) -- mały stoi na piłce, inaczej by go nie było widać
+local BOX = twarza(6.3, 2.0, -6)
+local TY = twarza(5.4, -14, -8, 0.9) -- pół głowy wyżej, żeby leniwiec zmieścił się nad napisem
+local MALY = A.akcenty("g51")[2] - 3 -- „…SMALL?”
+local function ujecie1(f, d, x)
+	if x == 0 then
+		S:przesun("tablica", CF(0, -300, 0)) S:przesun("nasza", CF(0, -300, 0)) S:przesun("ich", CF(0, -300, 0))
+		A.slonceZa(f, CFrame.lookAt(V3(0, 5.2, 40), V3(0, 2, 0)), -1, 26)
+		k7:poza(PRECZ, {}, {}) L:schowaj(f) PT.CI:schowaj()
+	end
+	S:ustaw(f, { doping = 0.35, lampy = -1 })
+	local kam, fov = CFrame.lookAt(V3(0, 5.2, 41.5), V3(0, 3.5, 0)), 42
+	A.widz = kam.Position
+	A.swiatlo(f, "zmierzch5")
+	local ser = 0.5 * bije(d, 0, 6) -- wszyscy wskoczyli w kadr
+	local W = { { 0, "widz", "odrazu" } }
+	local OBOK = 34 -- potem kotek zerka na puste miejsce
+	local puste = PUSTE + V3(0, 3.4, 0)
+	D:graj("goryl", twarza(-5.6, -2.0, 6), f, { bio = { 0, -1.75 - 0.12 * ser, 0.3, -14, 0, 0 }, Klatka = { -6, 0, 0 }, Glowa = { 10, 0, 0 }, sP = { 1.9, 0.62, 0.0, -20, 0 }, sL = { -1.9, 0.62, 0.0, 20, 0 }, rP = { 1.75, 2.55, -1.6, 1, 0.1, 0.4 }, rL = { -1.75, 2.55, -1.6, -1, 0.1, 0.4 }, dP = { 20, 0, 0 }, dL = { 20, 0, 0 } }, { patrz = W, mina = "slodka", cicho = true })
+	local po = A.sbSkrzyz({ bio = { 0, 0, 0, -2, 0, 0 } }, 4.35)
+	A.seStoi(po, 1) A.seStoi(po, -1)
+	D:graj("pajeczyca", twarza(6.7, -4.8, -8), f, po, { patrz = W, mina = "dama", cicho = true })
+	D:graj("tata", twarza(-4.3, 0.3, 3), f, { SkrzL1 = { 0, 0, -26 }, SkrzP1 = { 0, 0, 26 } }, { patrz = W, mina = "powazna", cicho = true })
+	D:graj("urzednik", twarza(-7.8, 0.8, 8), f, {}, { patrz = W, mina = "usmiech", cicho = true })
+	D:graj("golab", twarza(-6.2, 1.9, 5), f, {}, { patrz = W, mina = "pewny", cicho = true })
+	D:graj("mama", twarza(-3.3, 1.8, 0), f, { SkrzL1 = { 0, 0, -12 }, SkrzP1 = { 0, 0, 12 } }, { patrz = W, mina = "radosc", cicho = true })
+	D:graj("kotek", twarza(-1.7, 0.4, 0), f, {}, { patrz = { { 0, "widz", "odrazu" }, { OBOK, puste, "oczy" }, { OBOK + 10, puste }, { MALY + 16, "widz" } }, profil = 44, usta = "ciche", brwi = "spokojne", mina = "usmieszek" })
+	local hopk = hop(d, 0, 8)
+	local lapki = 1 - gladko(20, 27, d)
+	D:graj("pisklak", CF(MP + Y * 0.35 * hopk) * TYL, f, { SkrzL1 = { 0, 0, -8 - 96 * lapki }, SkrzP1 = { 0, 0, 8 + 96 * lapki } }, { patrz = { { 0, "widz", "odrazu" }, { MALY + 6, smok, "szybko" } }, profil = 46, mina = "radosc", cicho = true })
+	PILZ:ustaw(CF(MP - Y * (RZ - 0.04)) * KAT(0.4, 0.5, 0), RZ)
+	D:szalik(d, V3(3, -2, 1))
+	local p = { bio = { 0, 0, 0, 0, 0, 2 }, RekaL1 = { 34, 0, 16 }, RekaP1 = { 40, 0, -16 }, RekaL2 = { 62, 0, 74 }, RekaP2 = { 56, 0, -74 }, NogaL1 = { 0, 0, -5 }, NogaP1 = { 0, 0, 5 } }
+	nine:graj(twarza(7.75, 0.4, -10), f, A.ogony(p, { otwarcie = 0.34, f = d, tyl = 38, zywe = 1 }), { widac = CZERW, patrz = W, mina = if d < 12 then "pol" else "zwykla", cicho = true })
+	-- nowy: trójka na swoim pudełku
+	pud:ustaw(BOX, {}, {})
+	smok:graj(BOX * CF(0, 0.9 + 0.3 * hopk, 0), f, A.smokSkrzydla(A.dodaj(A.POZY.smok.duma, {}), 0.5, d), { koszulka = 3, slonce = "brak", cicho = true, mina = if d < MALY + 4 then "usmiech" else "pol", patrz = { { 0, "widz", "odrazu" }, { MALY + 8, maly, "oczy" } }, profil = 40 })
+	znak(CF(PUSTE + V3(0, 2.3 + 0.06 * sin(d * 0.14), 0)) * TYL * KAT(0, 0, rad(2.5 * sin(d * 0.11))))
+	-- w głębi: tygrys nosi leniwca na głowie, bo sam by nie zdążył
+	k.tygrys:graj(TY, f, {}, { patrz = W, mina = "usmiech", cicho = true })
+	local gl = A.naGlowie5(k.tygrys.g, 0.2).Position
+	local ot = mix(0.08, 1, gladko(g51.od + 2, g51.od + 28, d))
+	k.leniwiec:graj(twarza(gl.X, gl.Z, -4, gl.Y - 0.5), f, { bio = { 0, -0.5, 0, -6 }, Glowa = { -8 } }, {
+		otwarte = ot, lapa = gladko(g51.od + 16, MALY + 3, d), mina = if d >= MALY then "zdziwiona" else "zwykla", patrz = { { 0, "widz", "odrazu" }, { g51.od + 14, smok, "wolno" } }, niemruga = true, mrug = M.mrug(d, { 70 }, true),
+	})
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2. LAMPY, BRAT, OCZY
+local KOT, BRAT = CF(-2.2, 0, 6.0) * KAT(0, rad(-12), 0), CF(0, 0, -26) * TYL
+local C1 = para(g52.od - 2, U[2]) -- na twarz kotka, tuż przed słowem
+local C2 = para(OSTATNIA - 4, U[2]) -- i z powrotem
+local C3 = para(OSTATNIA + 2, U[2]) -- w zupełnej czerni: kadr 0
+local USZY = floor(GASNA[6]) - 1 -- uszy kładą się, gdy zostaje jedna lampa
+local WYJ = { { GASNA[1] + 1, "uszy", 0.35 }, { USZY - 8, "uszy", 1.3 } }
+local function lampy(f, x)
+	if x == 0 then
+		D:schowaj() nine:schowaj() smok:schowaj() k.tygrys:schowaj() k.leniwiec:schowaj() pud:ustaw(PRECZ, {}, {}) PILZ:ustaw(PRECZ, 0) znak(nil)
+		A.slonceZa(f, CFrame.lookAt(V3(0, 4, 20), V3(0, 5, -26)), -1, 14)
+	end
+	S:ustaw(f, { doping = 0, lampy = 0 })
+	L:ustaw(f, { z = "zmierzch5" })
+end
+local function ujecie2a(f, d, x)
+	lampy(f, x)
+	local kam, fov = CFrame.lookAt(V3(0.6, 3.4, 21 - 0.03 * x), V3(0.1, 5.4, -26)), 44
+	for _, q in GASNA do kam = A.trzes(kam, f, { { floor(q), 0.05, 3 } }) end
+	A.widz = kam.Position
+	A.lampa(f, "brat", V3(0, 0, 0), "FFF1D0", 0, 10)
+	kot:graj(KOT, f, {}, { patrz = { { 0, V3(0, 8, -20), "odrazu" }, { GASNA[5], BRAT * V3(0, 3.6, 0) } }, reakcje = WYJ, cicho = true })
+	k7:poza(BRAT, {}, {})
+	return kam, fov
+end
+local function ujecie2b(f, d)
+	lampy(f, 1)
+	local e = gladko(C1, C2, f)
+	local kam, fov = CFrame.lookAt(KOT * V3(1.0, 2.9, -8.2 + 0.5 * e), KOT * V3(-0.15, 3.35, 0)), 38
+	A.widz = kam.Position
+	A.lampa(f, "brat", KOT * V3(-2.6, 6.0, -5.0), "DCE4FF", 0.5, 11) -- światło tej jednej lampy, która jeszcze świeci
+	kot:graj(KOT, f, {}, { patrz = { { 0, BRAT * V3(0, 3.6, 0), "odrazu" } }, reakcje = WYJ, usta = "ciche", brwi = "smutne", cien = 0.45, blysk = true, niemruga = true, powieki = 0.28, mrug = M.mrug(d, { g52.od - 1 }, true) })
+	return kam, fov
+end
+local function ujecie2d(f)
+	if f == C3 then
+		L:schowaj(f) kot:schowaj() k7:poza(PRECZ, {}, {}) A.lampa(f, "brat", V3(0, 0, 0), "FFF1D0", 0, 10)
+		S:przesun("ich", CF(0, -300, 0)) A.slonce(f, V3(-0.08, -0.15, 0.985))
+	end
+	local ZL = A.dwojki(N - 1) -- ta klatka jest klatką 0 filmu
+	PT:stadion(S, f, ZL)
+	A.widz = K0.kam.Position
+	local z = gladko(ZLOTE + 1, N - 3, f)
+	A.swiatlo(f, if z >= 1 then "zacmienie" elseif z <= 0 then "czern" else ("czern>zacmienie:%.2f"):format(z))
+	local dd, dr = A.dwojki(f), {}
+	for i, q in { 5, 7, 8, 6, 9, 4 } do dr[i] = udzial(ZLOTE + q - 2, ZLOTE + q, dd) end -- najpierw on, dopiero potem jego drużyna
+	PT:ustaw(f, ZL, { oczy = wyjscie(udzial(ZLOTE - 1, ZLOTE + 5, dd), 2), druzyna = dr })
+	A.lampa(f, "oczy", PT.blask[1], PT.blask[2], PT.blask[3], PT.blask[4])
+	return K0.kam, K0.fov
+end
+
+A.film(function(f, d, u, x)
+	if u == 1 then return ujecie1(f, d, x) end
+	if f == U[2] then S:przesun("ich", nil) end
+	if f < C1 then return ujecie2a(f, d, x) elseif f < C2 then return ujecie2b(f, d) elseif f < C3 then return ujecie2a(f, d, x) end
+	return ujecie2d(f)
+end)

@@ -1,0 +1,249 @@
+-- LAMPA (odc. 5): dwóch małych. Serce filmu, więc mało ruchu i dużo patrzenia. Każda kwestia ma swój kadr.
+-- 1a kadr z końca „nogi” trwa dalej: olbrzym na mgle; 1b na „ANYONE!” od strony mgły: tym głosem krzyczy ktoś malutki, a za jego plecami mały podchodzi na palcach; opuszcza megafon i uchodzi z niego całe powietrze („…Phew.”);
+-- 1c zza pleców, jak w kinie: zeskakuje z pudełka tuż obok małego i go nie widzi, dopiero potem odwraca głowę: dwie pary oczu na tej samej wysokości, na mgle dwa równe cienie;
+-- 2a dwa profile: dobiega i ucisza małego łapami; 2b „they'll all leave”; 2c „Mine stayed.”, a za plecami małego na mgle widać tych, którzy go szukają: goryl woła w dłonie, mama biega i wyciąga do niego skrzydło; 3 smok i jego jedynka;
+-- 4a mały patrzy na cień, na stopę, na piłkę; 4b z bliska „…That was YOU.”, prosto w oczy; 5 smok patrzy na swoją stopę, w piersi zapala się iskra, łapy same sięgają za plecy (dalej: „swiatlo”).
+local M = A.maly5
+local T = M.kulisy({ "pisklak", "goryl", "mama" })
+local S, K, RO, smok, maly, cs, cm, pud, meg, P, n = T.S, T.K, T.RO, T.smok, T.maly, T.cs, T.cm, T.pud, T.meg, T.P, T.n
+local cg, ca = A.cien5(n.goryl.g), A.cien5(n.mama.g) -- sylwetki tych, którzy szukają małego po drugiej stronie mgły
+local U = UJECIA
+local g27, g28, g29, g30, g31, g32, g33, g34, g35 = GLOS.g27, GLOS.g28, GLOS.g29, GLOS.g30, GLOS.g31, GLOS.g32, GLOS.g33, GLOS.g34, GLOS.g35
+local MGLA = K.mgla
+local WID = ZD.widzi
+local ROZ = { lampa = RO.lampa, zasieg = 7 } -- światło przy rozmowie
+local function para(f, od) return od + (f - od) // 2 * 2 end -- cięcia w ujęciu tylko na pełnych rysunkach
+
+local function bezCieni(...) for _, c in { ... } do c:schowaj() end end
+-- cienie w rozmowie: ox, om to przesunięcia na mgle (w studach, + w lewo kadru), żeby dwa olbrzymy na siebie nie nachodziły
+local function cienie(ox, om, skala)
+	cs:ustaw(MGLA * CF(1.1 - (ox or 0), 0, 0), { zero = RO.zero, skala = skala or 2.5, oczy = 0 })
+	cm:ustaw(MGLA * CF(-1.0 - (om or 0), 0, 0), { zero = RO.zero, skala = skala or 2.5 })
+end
+local SMUTNE = { bio = { 0, -0.03, 0, -4 }, UchoL = { 24, 0, 16 }, UchoP = { 24, 0, -16 }, Ogon1 = { -14, 0, 0 } }
+
+---------------------------------------------------------------- 1a. ODSŁONA: ostatni kadr sceny „nogi” trwa dalej
+local _, KOGO = A.przerwa("g27")
+local OPU = g28.od - 2 -- sprzęganie megafonu: puszcza przycisk
+local C1, C2 = para(KOGO - 2, 0), para(WID - 7, 0) -- cięcia w ujęciu 1
+local function kiwa(d) return 1 + 0.6 * (bije(d, 12, 6) + bije(d, 36, 6) + bije(d, 54, 6)) end -- przestępuje z nogi na nogę, skrzypi pudełko
+local TEATR = { { 0, V3(0, 7, -44), "odrazu" } }
+local function ujecie1a(f, d)
+	local q = K.kadry.odslona
+	T:kadr(f, q.kam)
+	pud:ustaw(K.pudelko, {}, {})
+	smok:graj(K.smok, f, A.smokSkrzydla({ bio = { 0, 0, 0, 3 * (kiwa(d) - 1), 0, 3 * sin(d * 0.26) * kiwa(d) } }, 1, d), { mina = "grozna", megafon = 1, patrz = TEATR })
+	cs:ustaw(MGLA, { zero = K.smok, skala = q.skala })
+	cm:schowaj()
+	maly:graj(K.maly, f, {}, { patrz = { { 0, V3(0, 9, -44), "odrazu" }, { 12, smok } } })
+	return q.kam, q.fov
+end
+
+---------------------------------------------------------------- 1b. OD STRONY MGŁY: tak wygląda ten, kogo wszyscy się boją
+local ODDECH = {
+	{ 0, { bio = { 0, 0.02, -0.03, -4 }, Glowa = { 4 } } },
+	{ OPU, { bio = { 0, 0.05, 0, 6 }, Glowa = { 9 } }, 3, "szybko" },
+	{ g28.od + 1, { bio = { 0, -0.10, 0, -5 }, Glowa = { -5, 0, 9 }, UchoL = { 24, 0, 22 }, UchoP = { 24, 0, -22 }, Ogon1 = { -16, 0, 0 } }, 13 },
+}
+local function ujecie1b(f, d)
+	local kam = T:kadr(f, CFrame.lookAt(V3(-1.15, 2.35, -45.4), V3(-0.52, 1.50, -51)))
+	A.lampa(f, "odbicie", V3(0.2, 2.6, -46.4), "FFE6C0", 0.75, 7) -- mgła odbija światło na twarz
+	pud:ustaw(K.pudelko, {}, {})
+	local wyd = gladko(g28.od + 1, g28.od + 13, d)
+	smok:graj(K.smok, f, A.smokSkrzydla(A.dodaj(A.os(ODDECH, d), { bio = { 0, 0, 0, 0, 0, 3 * sin(d * 0.26) * kiwa(d) } }, if d < OPU then 1 else 0), 1 - 1.35 * wyd, d), {
+		mina = if d < OPU then "grozna" elseif d < g28.od + 2 then "zwykla" elseif d < g28.do_ - 3 then "zamkniete" else "pol", megafon = 1 - gladko(OPU, OPU + 4, d), zgniot = { 1 + 0.04 * wyd, 1 - 0.07 * wyd },
+		patrz = { { 0, V3(-0.4, 2.7, -44), "odrazu" } }, reakcje = { { OPU - 4, "wzdryga", 0.8 } },
+	})
+	bezCieni(cs, cm)
+	local cf, s = M.droga(d, { { C1, M.m(-1.75, -56.6, 178) }, { OPU + 6, M.m(-1.50, -53.1, 176) } }) -- na palcach w stronę światła; megafon jest głośniejszy od jego kroków
+	maly:graj(cf, f, { bio = { 0, 0.03, 0, -3 }, SkrzL1 = { -4, 0, -16 }, SkrzP1 = { -4, 0, 16 } }, { patrz = { { C1, smok, "odrazu" } }, idzie = s, krok = 0.7 })
+	return kam, 47
+end
+
+---------------------------------------------------------------- 1c. ZZA PLECÓW: dwóch małych, dwa równe cienie
+local PIL = V3(0.1, A.RP, -48.2)
+local SX, MX = 1.15, -1.15
+local LAD, ZERK = WID - 4, WID - 3 -- ląduje; słychać, jak się odwraca
+local MR_M, MR_S = WID + 3, WID + 9
+local function tyl() pud:ustaw(RO.pudelko, {}, {}) meg:ustaw(RO.pudelko * CF(0.2, 0.9, 0) * KAT(0, 0.5, 0), {}, {}) P:ustaw(CF(PIL) * KAT(0.3, 0.7, 0), A.RP) end
+local function ujecie1c(f, d)
+	local e = gladko(ZERK, U[2], f)
+	local kam = T:kadr(f, CFrame.lookAt(V3(0.2, 0.85, -60.2 + 1.0 * e), V3(0.2, 0.52 + 0.1 * e, -52)), ROZ)
+	A.lampa(f, "odbicie", V3(0, 2, -46), "FFE6C0", 0, 7)
+	tyl()
+	-- smok: skok z pudełka, przysiad, oddech ulgi; potem głowa, a za nią całe ciało
+	local cf = M.skok(f, C2 - 1, LAD, M.m(3.0, -50.6, 180, 0.9), M.m(SX, -52, 180), 0.35)
+	local lad = bije(d, LAD, 4)
+	if d >= LAD then cf = M.m(SX, -52, 180 - 90 * gladko(ZERK, ZERK + 5, d)) end
+	local cofa = gladko(g30.od + 1, g30.od + 5, d)
+	local ak = A.akcenty("g29")[2]
+	local pyta = gladko(ak - 6, ak + 1, d) * (1 - gladko(g30.od, g30.od + 5, d)) -- „mnie?”: łapa na piersi
+	smok:graj(cf, f, A.smokSkrzydla({ bio = { 0, -0.10 * lad, 0.05 * cofa, 9 * cofa }, Glowa = { 0, 0, 7 * pyta }, UchoL = { 20 * cofa }, UchoP = { 20 * cofa } }, mix(-0.4, 0.45, bije(d, g30.od + 4, 9)), d), {
+		mina = if d < ZERK then "pol" elseif d < g29.od - 6 or d >= g30.od + 3 then "szok" else "zwykla", niemruga = true, mrug = M.mrug(d, { MR_S, g29.od + 26 }), zgniot = { 1 + 0.10 * lad, 1 - 0.14 * lad },
+		patrz = { { 0, V3(0.6, 4.4, -44), "odrazu" }, { ZERK - 1, maly, "szybko" }, { g30.do_ + 3, "widz", "szybko" } }, profil = 94, reakcje = { { g30.od, "wzdryga", 1.3 } },
+	})
+	if pyta > 0 then M.lapy(smok, { P = smok.g:gdzie("Tulow", V3(0.08, 0.40, -0.46)) }, pyta) end
+	-- mały: cały czas stał i patrzył na cienie; podbiega o krok dopiero na „widzę cię!”
+	local krok = gladko(g30.od - 6, g30.od - 2, d)
+	local widze = gladko(g30.od - 3, g30.od + 1, d)
+	maly:graj(M.m(MX + 0.30 * krok, -52, 180 + 90 * gladko(ZERK + 1, ZERK + 6, d), 0.16 * hop(d, g30.od - 6, g30.od - 2)), f, A.miedzy({}, { bio = { 0, 0, -0.03, 6 }, SkrzL1 = { 78, 0, -10 }, SkrzP1 = { 30, 0, 74 } }, widze), {
+		patrz = { { 0, V3(-0.6, 5, -44), "odrazu" }, { ZERK, smok, "szybko" } }, profil = 94, niemruga = d < g29.od, mrug = M.mrug(d, { MR_M }), mina = if d >= g30.od - 3 then "radosc" else "zwykla", reakcje = { { g29.od + 16, "przechyl", 0.8 } },
+	})
+	cienie()
+	return kam, 47
+end
+
+---------------------------------------------------------------- 2a. PROFILE: „nie mów”
+local KR1, KR2 = g31.od + 1, g31.od + 4 -- dwa szybkie kroki
+local WOLA = g31.do_ + 1 -- zza mgły woła goryl
+local SZ, SMU = A.przerwa("g31") -- „Don't tell.” | „…They'll all leave.”
+local C2b, C2c = para(SMU - 4, U[2]), para(WOLA, U[2])
+local SB, MB = 0.42, -0.85 -- gdzie stoją, gdy już są blisko
+local function ujecie2a(f, d, x)
+	local kam = T:kadr(f, CFrame.lookAt(V3(-0.15, 0.8, -63.0 + 1.0 * gladko(0, C2b - U[2], x)), V3(-0.15, 0.34, -52)), ROZ)
+	tyl()
+	local w = 0.5 * (gladko(KR1 - 3, KR1, d) + gladko(KR2 - 3, KR2, d))
+	local cicho = gladko(KR2 - 3, KR2 + 1, d) * (1 - 0.5 * gladko(SZ + 2, SZ + 10, d))
+	smok:graj(M.m(mix(SX + 0.2, SB, w), -52, 90), f, A.smokSkrzydla({ bio = { 0, 0, 0, -7 * cicho } }, mix(0.2, -0.35, cicho), d), { mina = "szok", chod = if w < 1 then w else nil, bieg = 0.5, patrz = { { 0, maly, "odrazu" } }, profil = 94 })
+	if cicho > 0.02 then local o = maly:twarz() M.lapy(smok, { P = o + V3(0.40, -0.24, -0.16), L = o + V3(0.40, -0.24, 0.16) }, cicho) end
+	maly:graj(M.m(MB, -52, -90), f, { bio = { 0, 0, 0.05 * cicho, 6 * cicho }, SkrzL1 = { 0, 0, -26 * cicho }, SkrzP1 = { 0, 0, 26 * cicho } }, { patrz = { { 0, smok, "odrazu" } }, profil = 94, mina = if cicho > 0.4 then "szok" else "radosc" })
+	cienie(1.7, -0.7)
+	return kam, 48
+end
+
+---------------------------------------------------------------- 2b. „…WSZYSCY SOBIE PÓJDĄ”: twarz smoka zza ramienia małego
+local function ujecie2b(f, d)
+	local e = gladko(C2b, C2c, f)
+	local kam = T:kadr(f, CFrame.lookAt(V3(-1.85, 1.35, -55.4), V3(0.30, 1.12, -52)) * CF(0, 0, -0.25 * e), ROZ)
+	tyl()
+	maly:graj(M.m(MB - 0.62, -52.1, -90), f, {}, { patrz = { { 0, smok, "odrazu" } } }) -- tylko ramię na skraju kadru
+	local op = gladko(SMU, SMU + 16, d)
+	smok:graj(M.m(SB + 0.06, -52, 82), f, A.smokSkrzydla(A.miedzy({ bio = { 0, 0, 0, -5 }, RekaL1 = { 50, -20, 0 }, RekaP1 = { 50, 20, 0 } }, SMUTNE, op), -0.3, d), {
+		mina = if d < SMU then "szok" elseif d < SMU + 20 then "wstyd" else "w_dol", patrz = { { 0, maly, "odrazu" }, { SMU, V3(3, 4, -46) }, { SMU + 20, function() return smok.g:gdzie("Tulow", V3(0.3, -0.2, -1.6)) end, "wolno" } }, profil = 52,
+	})
+	cienie(2.4, 2)
+	return kam, 41
+end
+
+---------------------------------------------------------------- 2c. „MOI SĄ”: za plecami małego chodzą ci, którzy go szukają
+local MAMA = g32.do_ + 1
+local ZOST = A.akcenty("g32")[2]
+local ZERO = M.m(0, 0, 0, -300)
+local DRUGIE, WRACA = WOLA + 27, MAMA - 7 -- goryl woła drugi raz, w prawo; oboje odwracają się znowu w stronę małego
+local function szukaja(f, d, kam) -- goryl woła w dłonie na dwie strony, a przed nim biega i rozgląda się mama; on jest dalej we mgle, więc bledszy
+	local t = d - WOLA
+	local o, p, q = kam.Position, kam.LookVector, kam.RightVector
+	local function naMgle(r, z) -- r: ile studów w prawo od środka kadru
+		local tu = V3(o.X + p.X * ((z - o.Z - q.Z * r) / p.Z) + q.X * r, -0.1, z)
+		return CFrame.lookAlong(tu, ((o - tu) * V3(1, 0, 1)).Unit)
+	end
+	local wola = max(1 - gladko(9, 15, t), gladko(DRUGIE - 6, DRUGIE, d) * (1 - gladko(DRUGIE + 11, DRUGIE + 17, d)))
+	local w = -0.8 * gladko(WOLA + 8, WOLA + 15, d) + 1.7 * gladko(DRUGIE - 8, DRUGIE, d) - 1.7 * gladko(WRACA, WRACA + 8, d) -- 0: na wprost, 1: w prawo kadru, −0,8: w lewo
+	local wo = max(bije(d, WOLA + 2, 7), bije(d, DRUGIE + 1, 7)) -- każde zawołanie wychyla go do przodu
+	local kol = sin(t * 0.24)
+	local function reka(zn) -- dłoń przy pysku albo luźno w dole
+		local v = V3(3.1, 2.4 + 0.25 * zn * kol, -0.4 - 0.5 * zn * kol):Lerp(V3(0.9, 5.7 + 0.12 * wo, -2.7), wola)
+		return { zn * v.X, v.Y, v.Z, zn, 0, 0.25 }
+	end
+	n.goryl:graj(ZERO * KAT(0, rad(14 * w), 0), f, { bio = { 0.10 * kol, -0.1 + 0.08 * abs(kol), 0, 2 - 6 * wo, 0, 3.5 * kol }, Klatka = { 0, 10 * w, 0 }, Glowa = { 6 + 8 * wo, 26 * w, -3 * kol }, rP = reka(1), rL = reka(-1), sP = { 1.35, 0.62, 0, -18, 0 }, sL = { -1.35, 0.62, 0, 18, 0 } }, { cicho = true, patrz = { { 0, "przod" } } })
+	cg:ustaw(naMgle(2.06, -45), { zero = ZERO, skala = 0.65, krycie = 0.54, oczy = 0 })
+	local v = gladko(MAMA - 5, MAMA - 1, d) -- woła i wyciąga skrzydła w stronę małego
+	local x = gladko(WOLA - 6, WOLA + 20, d)
+	local kat = -56 + 112 * gladko(WOLA + 24, WOLA + 30, d) - 136 * gladko(MAMA - 8, MAMA - 3, d)
+	local bieg = (1 - x) * abs(sin(t * 0.42))
+	n.mama:graj(ZERO * CF(0, 0.45 * hop(d, MAMA - 1, MAMA + 6) + 0.25 * bieg, 0) * KAT(0, rad(kat), 0), f, { bio = { 0, 0, 0, -6 * (1 - x) + 6 * v, 0, 4 * sin(t * 0.3) * (1 - v) }, SkrzL1 = { 80 * v, 0, -46 - 30 * bieg + 36 * v }, SkrzP1 = { 80 * v, 0, 46 + 30 * bieg - 36 * v } }, { cicho = true, patrz = { { 0, "przod" } } })
+	ca:ustaw(naMgle(mix(3.4, 2.12, x), -45.4), { zero = ZERO, skala = 1.05, krycie = 0.95, oczy = 0 })
+end
+local function ujecie2c(f, d)
+	local e = gladko(C2c, U[3], f)
+	local kam = T:kadr(f, CFrame.lookAt(V3(3.61, 1.40, -57.04), V3(-1.31, 1.12, -52.41)) * CF(0, 0, -0.5 * e), { lampa = RO.lampa, zasieg = 7, zrodlo = V3(-10, 3.6, -52), plama = 14, miekko = 0.10 })
+	tyl() smok:schowaj() bezCieni(cs, cm)
+	maly:graj(M.m(MB, -52, -78), f, { SkrzL1 = { 2, 0, -6 }, SkrzP1 = { 2, 0, 6 } }, {
+		patrz = { { 0, V3(0.6, 1.4, -52.6), "odrazu" }, { WOLA + 3, V3(-0.1, 2.0, -55.9), "szybko" }, { ZOST - 9, V3(0.6, 1.4, -52.6) }, { MAMA + 1, V3(-0.3, 2.0, -55.9), "oczy" }, { MAMA + 7, V3(0.6, 1.4, -52.6) } }, mina = if d >= ZOST - 5 then "usmiech" else "zwykla", niemruga = d < ZOST - 6, mrug = M.mrug(d, { WOLA + 6 }),
+	})
+	szukaja(f, d, kam)
+	return kam, 45
+end
+
+---------------------------------------------------------------- 3. TYLKO JEDYNKA
+local LAP = g33.od + 3 -- słychać, jak łapie za koszulkę
+local BEZ, TYLKO = A.przerwa("g33")
+local JEDEN = A.akcenty("g33")[3]
+local function piers(x, y, z) return smok.g:gdzie("Tulow", V3(x, y, z)) end
+local function ujecie3(f, d)
+	local e = gladko(U[3], U[4], f)
+	local kam = T:kadr(f, CFrame.lookAt(V3(-1.75, 0.72, -54.45), V3(0.42, 0.98, -52.0)) * CF(0, 0, -0.3 * e), ROZ)
+	tyl() bezCieni(cg, ca) n.goryl:schowaj() n.mama:schowaj()
+	maly:schowaj()
+	local wd = gladko(JEDEN + 6, JEDEN + 16, d) -- podnosi mokre oczy
+	local ciag = gladko(LAP - 3, LAP + 2, d) * (1 - 0.6 * wd)
+	smok:graj(M.m(0.5, -52, 66), f, A.smokSkrzydla(A.dodaj(SMUTNE, {}), -0.35, d), {
+		mina = if d < LAP then "wstyd" elseif d < JEDEN + 7 then "w_dol" else "lzy", niemruga = d >= JEDEN, mrug = M.mrug(d, { g33.do_ + 3 }),
+		patrz = { { 0, V3(2.4, 3.4, -46), "odrazu" }, { LAP - 2, V3(-1.2, 1.12, -53.3) }, { JEDEN + 5, V3(-1.0, 1.5, -53.2) } }, profil = 44,
+	})
+	local tu = gladko(JEDEN - 5, JEDEN, d) * (1 - gladko(JEDEN + 14, JEDEN + 24, d)) -- pazur na jedynce
+	M.lapy(smok, { L = piers(-0.44, 0.10 + 0.05 * ciag, -0.44 - 0.08 * ciag), P = piers(0.44, 0.10 + 0.05 * ciag, -0.44 - 0.08 * ciag):Lerp(piers(0.20, 0.20, -0.58), tu) }, ciag)
+	cienie(2.4, 2)
+	return kam, 42
+end
+
+---------------------------------------------------------------- 4. „CIENIE NIE KOPIĄ. TO BYŁEŚ TY.”
+local CIEN = V3(1.9, 5.0, -44)
+local KOPIA = A.akcenty("g34")[2]
+local C4 = para(g35.od - 3, U[4]) -- cięcie na twarz tuż przed „to…”
+local _, TY = A.przerwa("g35")
+local function stopa_() return smok.g:gdzie("StopaP", V3(0, 0, -0.2)) end
+local function ujecie4a(f, d, x)
+	local kam = T:kadr(f, CFrame.lookAt(V3(0.05, 1.0, -58.6 + 0.006 * x), V3(-0.18, 0.70, -52)), ROZ)
+	tyl()
+	smok:graj(M.m(0.62, -52, 88), f, A.smokSkrzydla(A.dodaj(SMUTNE, {}), -0.35, d), { mina = "lzy", cicho = true, patrz = { { U[4], maly, "odrazu" }, { KOPIA + 4, stopa_, "wolno" } }, profil = 92 })
+	local mysl = gladko(U[4], U[4] + 8, d)
+	maly:graj(M.m(MB, -52, -80), f, { Glowa = { 0, 0, 5 * mysl }, SkrzL1 = { 4, 0, -4 }, SkrzP1 = { 4, 0, 4 } }, {
+		patrz = { { U[4], smok, "odrazu" }, { g34.od - 2, CIEN }, { KOPIA - 9, stopa_ }, { g34.do_ + 2, PIL, "szybko" } }, profil = 66, mrug = M.mrug(d, { U[4] + 3 }),
+	})
+	cienie(1.2, -0.4)
+	return kam, 45
+end
+local function ujecie4b(f, d)
+	local kam, fov = A.kam({ { C4, V3(1.3, 1.40, -54.8), V3(-0.85, 1.36, -52.0), 41 }, { U[5], V3(1.3, 1.40, -54.8), V3(-0.85, 1.38, -52.0), 35 } }, f, "rowno")
+	T:kadr(f, kam, ROZ)
+	tyl() smok:schowaj() bezCieni(cs, cm)
+	local ty = gladko(TY - 3, TY + 3, d)
+	maly:graj(M.m(MB, -52, -62), f, A.miedzy({ Glowa = { 0, 0, 5 * (1 - gladko(g35.od, g35.od + 8, d)) }, SkrzL1 = { 4, 0, -4 }, SkrzP1 = { 4, 0, 4 } }, { bio = { 0, 0.02, -0.04, 4 }, SkrzL1 = { 66, 18, -8 }, SkrzP1 = { 10, 0, 20 } }, ty), {
+		patrz = { { C4, V3(0.7, 1.5, -53.4), "odrazu" }, { TY - 4, "widz" } }, profil = 40, niemruga = d >= TY - 6, mina = if d >= TY + 16 then "usmiech" elseif d >= TY - 1 then "wzruszony" else "zwykla",
+	})
+	return kam, fov
+end
+
+---------------------------------------------------------------- 5. ISKRA
+local ISK = ZD.iskra
+local C5 = para(g35.do_ + 5, U[4]) -- serce bije pierwszy raz
+local function ujecie5(f, d)
+	local x = f - ISK
+	local kam, fov
+	if f < ISK then kam, fov = CFrame.lookAt(V3(-2.75, 0.42, -55.2), V3(0.42, 0.88, -52)), 44
+	else kam, fov = CFrame.lookAt(V3(-1.15, 1.25, -54.9), V3(0.46, 1.0, -52)), 38 end
+	T:kadr(f, kam, ROZ)
+	tyl() bezCieni(cs, cm)
+	local pod = gladko(C5 + 1, C5 + 7, d) * (1 - gladko(ISK + 4, ISK + 10, d)) -- podnosi stopę i ogląda ją, jakby była nowa
+	local i = if x < 0 then 0 else wyjscie(min(1, x / 5), 2) * (0.85 + 0.35 * max(bije(f, ISK + 6, 5), bije(f, ISK + 14, 5), bije(f, ISK, 4)))
+	local siega = gladko(ISK + 9, ISK + 19, d)
+	smok:graj(M.m(0.5, -52, if x < 0 then 58 else 42), f, A.smokSkrzydla({ bio = { 0.05 * pod, 0.03 * siega, 0, -4 * pod + 4 * siega, 0, -5 * pod }, Glowa = { 6 * siega }, NogaP1 = { 30 * pod, 0, 6 * pod, 0.03 * pod, 0.05 * pod, -0.16 * pod }, StopaP = { 10 * pod }, UchoL = { 20 * (1 - siega) }, UchoP = { 20 * (1 - siega) } }, mix(-0.35, 0.4, gladko(ISK, ISK + 10, d)), d), {
+		mina = if x < -2 then "w_dol" elseif x < 3 then "zwykla" else "iskra", iskra = i, zdejmij = if siega > 0 then 0.9 * siega else nil, cicho = true, niemruga = true,
+		patrz = { { C5, V3(-0.75, 0.62, -53.1), "odrazu" }, { ISK + 3, V3(-1.6, 2.2, -54.9), "szybko" } }, usta = if x >= 3 then "usmiech" else "prosto",
+	})
+	maly:schowaj()
+	if x >= 0 then A.lampa(f, "iskra", piers(0, 0.42, -0.9), "FFD36A", 0.9 * i, 4) end
+	return kam, fov
+end
+
+A.film(function(f, d, u, x)
+	S:ustaw(f, { doping = 0, lampy = -1 })
+	S.T:ustaw(f, "2:2", {})
+	if f == 0 then bezCieni(cg, ca) P:ustaw(CF(0, -300, 0), A.RP) meg:ustaw(CF(0, -300, 0), {}, {}) end
+	local ujecie = if u == 1 then (if f < C1 then ujecie1a elseif f < C2 then ujecie1b else ujecie1c) elseif u == 2 then (if f < C2b then ujecie2a elseif f < C2c then ujecie2b else ujecie2c)
+		elseif u == 3 then ujecie3 elseif f >= C5 then ujecie5 elseif f >= C4 then ujecie4b else ujecie4a
+	local kam, fov = ujecie(f, d, x)
+	n.szal(d, V3(-2, 0, -1)) -- wiatr jak na końcu „nogi”
+	return kam, fov
+end)

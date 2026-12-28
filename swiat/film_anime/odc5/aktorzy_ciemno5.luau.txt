@@ -1,0 +1,297 @@
+-- CIEMNOŚĆ (odcinek 5): rzeczy scen ciemno, zgaslo, sonar, nogi. Prowadzą SCENY B; gra_scen.py dokleja ten plik sam.
+--
+-- 1. PĘTLA. Ostatnia klatka odcinka 4 = pierwsza klatka ciemno = ostatnia klatka cien5. Bierze to samo ustawienie, te same pozy i te same fazy (oddech, mrugnięcia, szaliki, ogony, mgła).
+--    PT = A.petla5() raz, przed A.film (robi dziewiątkę w czerwonym i cień z odcinka 4). Potem co klatkę: PT:ustaw(f, zl, o), gdzie zl = klatka tej sceny, która ma być klatką wspólną.
+--      ciemno: PT:ustaw(f, 0)          cien5: PT:ustaw(f, A.dwojki(N - 1), { oczy = 0–1 }) i ostatnia klatka filmu jest równa pierwszej
+--    o.oczy: ile otwarte są złote oczy (bez tego jak w odcinku 4: otwierają się 32 klatki przed klatką wspólną); o.bezCienia = true: sam skład, cień robi kto inny; o.role = { pisklak = function(p, o) … return cf, p, o end }: dogrywka dla jednej postaci
+--    Kamera i światło należą do sceny: A.KADR0.kam i fov, A.swiatlo(f, "zacmienie"), A.slonce(f, V3(-0.08, -0.15, 0.985)), S = A.mecz({ snieg = true, pora = "po_meczu" }), tablica i ich bramka na y = −300, A.lampa(f, "oczy", unpack(PT.blask)) po PT:ustaw.
+--    Zamiast S:ustaw w tym ujęciu: PT:stadion(S, f, zl, { doping = 0, lampy = 0 }), wtedy chorągiewki stoją tak samo.
+--    PT:schowaj() po cięciu, PT.r.pisklak … role, PT.CI cień.
+-- 2. RÓJ. R = A.roj5({ ile = 260, ziarno = 1 }); R:ustaw(f, function(q, f) return punkt albo nil, skala, kierunek, przodem end): małe cienie ze skrzydłami i czerwonymi oczami, widać je w zupełnej czerni. q.a … q.f: liczby losowe 0–1, q.i numer. R:schowaj().
+-- 3. POWIEKI. W = A.powieki5(); W:ustaw(kam, fov, gora, dol): widok przez złote oko olbrzyma; gora i dol: na ilu pikselach (z 1920) stoją krawędzie powiek. W:schowaj().
+--    A.schowaj5(rola albo lalka, …): nowa lalka stoi na środku boiska, dopóki ktoś jej nie ustawi; w klatce 0 schowaj wszystko, co wejdzie później.
+-- 4. A.ekr5(kam, fov, x, y, z) → punkt świata, który wypada na pikselu x, y (1080 × 1920), z studów przed kamerą.
+-- 5. A.kwestie5({ role }): role dostają swoje kwestie odcinka 5 (stare typy mają w A.ROLE jeszcze numery z odcinka 4). Akcenty g01–g06, g18–g26 i g54 są tutaj, tylko w moich scenach.
+-- 7. ŁAPA CIENIA. L = A.lapa5({ cel = V3 }): wielki czarny kształt łapy z pazurami z kratek, w płaszczyźnie cienia. L:ustaw(punkt dłoni V3, otw 0–1, blask 0–1); blask: pomarańczowa krawędź od strony pierścienia. L:schowaj().
+-- 8. OCZY NA PIKSELU. A.oczyPx5(para, kam, fov, x, y, szer, z, o): para z A.para5 stoi na pikselu x, y (1080 × 1920) i ma razem szer pikseli; o jak w para:ustaw, do tego yaw, pitch, roll w stopniach (yaw > 0: głowa obraca się w prawą stronę kadru) i skala.
+-- 6. OLBRZYM. O = A.olbrzym5(): cień małego smoka na mgle z kadru 0, w skali z odcinka 4. O:ustaw(f, poza smoka, { mina, mrug, oczy, krycie, skala, x, y }); O:schowaj(). Smoka samego nie widać.
+do
+	local MOJE = { ciemno = true, zgaslo = true, sonar = true, nogi = true }
+	if MOJE[ID] then
+		for id, w in { g01 = { 0.12, 0.62 }, g02 = { 0.08, 0.55 }, g03 = { 0.15, 0.66 }, g04 = { 0.08, 0.42, 0.72 }, g05 = { 0.3 }, g06 = { 0.4 }, g18 = { 0.3, 0.7 }, g19 = { 0.05, 0.22, 0.5, 0.82 }, g20 = { 0.1, 0.45, 0.8 }, g21 = { 0.2, 0.62 }, g54 = { 0.4 }, g22 = { 0.2, 0.72 }, g23 = { 0.15, 0.65 }, g24 = { 0.1, 0.45, 0.85 }, g25 = { 0.3, 0.7 }, g26 = { 0.3, 0.7 } } do A.AKCENT[id] = w end
+		for id, u in { g01 = 0.38, g02 = 0.4, g03 = 0.45, g19 = 0.5, g22 = 0.55, g23 = 0.4, g24 = 0.75 } do A.PRZERWA[id] = u end
+	end
+	local KWESTIE = {
+		maly = { "g02", "g11", "g25", "g26", "g30", "g32", "g34", "g35", "g43", "g47", "g48" }, kot = { "g05", "g22", "g24", "g42", "g52" }, goryl = { "g10", "g13", "g20" }, dama = { "g14", "g21" }, golab = { "g16", "g23" },
+		mama = { "g54" }, tata = {}, urzednik = { "g06", "g38" }, dziewiatka = { "g15", "g50" }, komentator = { "g04", "g19", "g36", "g40", "g45", "g53" },
+	}
+	if MOJE[ID] then for typ, w in KWESTIE do A.ROLE[typ].kwestie = w end end -- każda rola zrobiona w moich scenach od razu ma dobre numery
+	function A.kwestie5(role) for _, r in role do if type(r) == "table" and KWESTIE[r.typ or ""] then r.kwestie = KWESTIE[r.typ] end end end
+	function A.schowaj5(...)
+		for _, k in { ... } do
+			if k.g then k:schowaj() elseif k.kot then k:poza(CF(900, -400, 900), {}, {}) else k:ustaw(CF(900, -400, 900), {}, { niewidoczna = true }) end
+		end
+	end
+	local TYL5 = KAT(0, pi, 0)
+	---------------------------------------------------------------- PUNKT Z EKRANU
+	function A.ekr5(kam, fov, x, y, z)
+		local s = z * math.tan(rad(fov) / 2) / 960
+		return kam * V3((x - 540) * s, (960 - y) * s, -z)
+	end
+	---------------------------------------------------------------- PĘTLA: koniec odcinka 4, liczony w jego własnym czasie
+	-- cien4: złote oczy otwierają się w klatce 135, scena ma 169 klatek; ostatni rysunek (na dwójki) jest z klatki 167. 3228: od tej klatki filmu liczyły się oddechy, gdy powstawał gotowy obraz (potem plan odcinka 4 przesunął się o 24 klatki, a obraz został). Odcinek 4 jest skończony, więc to się nie zmieni.
+	local OKO, KON, DL, POCZ = 135, 167, 169, 3228
+	function A.petla5()
+		local K0 = A.KADR0
+		local M_ = K0.miejsca
+		local D = A.sbDruzyna()
+		local NG = A.lalka("dziewiatka")
+		local CZERW = A.widac(NG, "Koszulka", "-Kurtka")
+		local nine = A.rola(NG, "dziewiatka", { ziarno = 8 })
+		local s = { D = D, nine = nine, CI = A.sbCien4(), r = table.clone(D.r), OCZY = V3(0, 15.4, -37.6), KTO = { "pisklak", "kotek", "goryl", "pajeczyca", "tata", "urzednik", "mama", "golab", "dziewiatka" } }
+		s.r.dziewiatka = nine
+		-- krok po kroku tak samo jak w cien4, ujęcie 3; t to czas tamtej sceny, cz() przelicza jej chwile na tę scenę
+		local function krok(f, d, zl, o)
+			local t = KON + d - zl
+			local function cz(x) return zl + x - KON end
+			local przod = V3(M_.lis.X, 4.6, M_.lis.Z)
+			local wdech = gladko(OKO + 16, DL - 2, t)
+			local jez = sprez(udzial(OKO + 3, OKO + 9, t), 1.6)
+			local ro = o.role or {}
+			local function na(od) return { { cz(0), przod, "odrazu" }, { cz(OKO + 2 + od), s.OCZY, "szybko" } } end
+			local function graj(id, cf, p, q)
+				if ro[id] then cf, p, q = ro[id](p, q, cf) end
+				if cf then if id == "dziewiatka" then nine:graj(cf, f, p, q) else D:graj(id, cf, f, p, q) end end
+			end
+			local od0 = OD
+			OD = POCZ + KON - zl -- oddech i mruganie liczą się od początku filmu, więc na chwilę to jest film czwarty
+			graj("pisklak", M_.pisklak, { bio = { 0, 0.05 * wdech, 0, 5 * wdech, 0, 0 }, SkrzL1 = { 0, 0, -16 * wdech }, SkrzP1 = { 0, 0, 16 * wdech } }, { patrz = { { cz(0), przod, "odrazu" }, { cz(OKO + 8), s.OCZY, "wolno" } }, mina = "zwykla", zgniot = { 1 + 0.03 * wdech, 1 + 0.07 * wdech } })
+			if o.szalik ~= false then D:szalik(t, o.wiatr or V3(-7, 0, 3)) end
+			graj("kotek", M_.kotek, {}, { patrz = na(3), reakcje = { { cz(OKO + 2), "wzdryga", 0.8 } }, t = t / KL })
+			graj("goryl", M_.goryl, table.clone(K0.pozy.goryl), { patrz = na(4), mina = "zwykla", reakcje = { { cz(OKO + 6), "cofa", 1 } } })
+			for i, id in { "pajeczyca", "tata", "urzednik", "mama", "golab" } do graj(id, M_[id], {}, { patrz = na(2 + i), reakcje = { { cz(OKO + 3 + i), "cofa", 0.8 } } }) end
+			local p = { bio = { 0, 0, 0, 0, 0, 2 }, RekaL1 = { 0, 0, -9 }, RekaP1 = { 0, 0, 9 } }
+			A.ogony(p, { otwarcie = mix(0.10, 0.60, jez), f = t, tyl = mix(62, 26, jez), zywe = 1 })
+			graj("dziewiatka", CF(0.30, 0, 2.6) * KAT(0, rad(2), 0), p, { widac = CZERW, patrz = na(1), mina = "zwykla" })
+			OD = od0
+			s.blask = { V3(0, 4.0, -3.5), "FFC93C", floor(1.7 * (o.oczy or wyjscie(udzial(OKO + 1, OKO + 6, t), 2)) * 10) / 10, 13 } -- blask złotych oczu na śniegu: A.lampa(f, "oczy", unpack(PT.blask))
+			if not o.bezCienia then
+				local DR = {}
+				for i, k in { 7, 9, 12, 14, 17 } do DR[i] = sprez(udzial(OKO + k, OKO + k + 4, t), 1.2) end
+				DR[6] = gladko(OKO + 25, OKO + 33, t)
+				if o.druzyna then for i in DR do DR[i] *= o.druzyna[i] or 1 end end
+				s.CI:ustaw(f, t, { oczy = o.oczy or wyjscie(udzial(OKO + 1, OKO + 6, t), 2), rosnie = if t > KON then mix(gladko(OKO, DL, KON), 1, min(1, (t - KON) / 30)) else gladko(OKO, DL, t), druzyna = DR })
+			end
+		end
+		function s:ustaw(f, zl, o)
+			o = o or {}
+			if not self.grzane then -- szaliki pamiętają ruch: raz przejeżdżają całe tamto ujęcie
+				self.grzane = true
+				D.sz:odnowa() D.l.kotek:cialem()
+				for t = OKO, KON do -- każdy rysunek dwa razy, jak w filmie; drugi raz klatkę wspólną rysuje już scena
+					local g = A.dwojki(f) + OKO + (t - OKO) // 2 * 2 - KON
+					krok(g, g, A.dwojki(f), { bezCienia = true })
+				end
+			end
+			krok(f, A.dwojki(f), zl, o)
+		end
+		function s:stadion(S, f, zl, p) -- S:ustaw z chorągiewkami i światełkami w tej samej fazie, co na końcu odcinka 4
+			S:ustaw(KON + 1 + f - zl, p or { doping = 0, lampy = 0 })
+		end
+		function s:schowaj() D:schowaj() nine:schowaj() self.CI:schowaj() end
+		return s
+	end
+	---------------------------------------------------------------- OLBRZYM: cień smoka na mgle z kadru 0
+	function A.olbrzym5()
+		local TYL = KAT(0, pi, 0)
+		local g = A.lalka("kos_smok")
+		local s = { smok = g, c = A.cien5(g) }
+		function s:ustaw(f, poza, o)
+			o = o or {}
+			g:ustaw(TYL, poza or {}, { mina = o.mina, mrug = o.mrug, megafon = o.megafon })
+			self.c:ustaw(CF(o.x or 0, o.y or -0.5, o.z or -38) * TYL, { zero = TYL, skala = o.skala, oczy = o.oczy or 1, krycie = o.krycie or 1 })
+			g:ustaw(CF(900, -400, 900), {}, { niewidoczna = true })
+		end
+		function s:schowaj() self.c:schowaj() g:ustaw(CF(900, -400, 900), {}, { niewidoczna = true }) end
+		return s
+	end
+	---------------------------------------------------------------- RÓJ: małe cienie ze skrzydłami; ciało, krawędź skrzydeł i czerwone oczy w jednej siatce
+	-- skrzydło z klocków: w wierszach od przodu do tyłu, ile kratek od osi (od, do); krawędź jaśniejsza, żeby w czerni było widać kształt
+	local SKRZ = { { 1, 3 }, { 0, 6 }, { 0, 8 }, { 0, 9 }, { 1, 9 }, { 2, 4 }, { 6, 9 }, { 8, 9 } }
+	local Roj = {}
+	Roj.__index = Roj
+	function A.roj5(o)
+		o = o or {}
+		local w = setmetatable({ cz = {}, dom = folder(o.nazwa or "BC_roj5", fx) }, Roj)
+		local wzor = {}
+		for wariant, c in { { "0B0619", "5A34B8" }, { "100924", "8654F0" }, { "070410", "3C2482" } } do
+			local b = A.bryla()
+			local K = 1 / 9
+			for r, q in SKRZ do
+				local z0, z1 = (r - 4.5) * 0.5 * K * 1.7, (r - 3.5) * 0.5 * K * 1.7
+				for _, bok in { -1, 1 } do
+					local function pas(a, e, barwa) -- z obu stron, bo skrzydło widać z góry i z dołu
+						local x0, x1 = bok * a * K * 0.5, bok * e * K * 0.5
+						local p1, p2, p3, p4 = V3(x0, abs(x0), z1), V3(x1, abs(x1), z1), V3(x1, abs(x1), z0), V3(x0, abs(x0), z0)
+						b:czw(p1, p2, p3, p4, barwa) b:czw(p4, p3, p2, p1, barwa)
+					end
+					pas(q[1], q[2] - 0.45, c[1])
+					pas(q[2] - 0.45, q[2], c[2])
+					-- przednia i tylna krawędź: tam, gdzie sąsiedni wiersz jest krótszy
+					for _, w in { { SKRZ[r - 1], z0, 0.16 }, { SKRZ[r + 1], z1, -0.16 } } do
+						local od = max(q[1], if w[1] then w[1][2] else q[1])
+						if od < q[2] then
+							local zz0, zz1 = w[2], w[2] + w[3] * K * 1.7 * 0.5
+							z0, z1 = min(zz0, zz1), max(zz0, zz1)
+							pas(od, q[2], c[2])
+							z0, z1 = (r - 4.5) * 0.5 * K * 1.7, (r - 3.5) * 0.5 * K * 1.7
+						end
+					end
+				end
+			end
+			wzor[wariant] = b:gotowe("BC_DiodaRoj", w.dom, { neon = true, przezr = 1 })[1]
+		end
+		local e = A.bryla()
+		for _, bok in { -1, 1 } do e:skrzynia(V3(bok * 0.10, 0.06, -0.27), V3(0.115, 0.03, 0.10), "FF2A3C", "FF2A3C", "FF2A3C") end
+		local oko = e:gotowe("BC_DiodaOczyRoj", w.dom, { neon = true, przezr = 1 })[1]
+		for i = 1, o.ile or 200 do
+			local function r(k) return los((o.ziarno or 1) * 977 + i, 60 + k) end
+			local m, z = wzor[(i - 1) % 3 + 1]:Clone(), oko:Clone()
+			m.Parent, z.Parent = w.dom, w.dom
+			w.cz[i] = { m = m, z = z, r = m.Size, rz = z.Size, i = i, u = i / (o.ile or 200), a = r(1), b = r(2), c = r(3), d = r(4), e = r(5), f = r(6), okres = mix(5.2, 8.4, r(7)), faza = r(8) }
+		end
+		for _, m in wzor do m.Transparency = 1 end
+		oko.Transparency = 1
+		return w
+	end
+	function Roj:ustaw(f, fn)
+		for _, q in self.cz do
+			local p, k, kier, przodem = fn(q, f) -- przodem: kierunek, w który obraca się płaszczyzna skrzydeł (do kamery: widać cały kształt)
+			if not p or not k or k <= 0.01 then q.m.Transparency, q.z.Transparency = 1, 1 continue end
+			if not kier then
+				local n = fn(q, f + 0.5)
+				kier = if n then n - p else -Z
+			end
+			kier = if kier.Magnitude < 1e-3 then -Z else kier.Unit
+			local gora = przodem or (if abs(kier.Y) > 0.96 then Z else Y)
+			local pr = kier:Cross(gora).Unit
+			local g = pr:Cross(kier)
+			local prz = (if przodem then 0.55 else 0.9) * sin(0.21 * f + 6.28 * q.e) -- kładą się na boki w locie
+			pr, g = pr * cos(prz) + g * sin(prz), g * cos(prz) - pr * sin(prz)
+			local x = (f / q.okres + q.faza) % 1
+			local a = rad(mix(-22, 66, 0.5 + 0.5 * cos(2 * pi * x ^ 0.75)))
+			q.m.Transparency, q.z.Transparency = 0, 0
+			q.m.Size = V3(q.r.X * cos(a), q.r.Y * max(0.03, abs(sin(a))), q.r.Z) * (2 * k)
+			local cf = CFrame.fromMatrix(p, pr, g)
+			q.m.CFrame = if a >= 0 then cf else cf * KAT(0, 0, pi) -- siatka ma kształt V, więc skrzydła w dół to to samo V do góry nogami
+			q.z.Size, q.z.CFrame = q.rz * (2 * k), cf
+		end
+	end
+	function Roj:schowaj() for _, q in self.cz do q.m.Transparency, q.z.Transparency = 1, 1 end end
+	---------------------------------------------------------------- ŁAPA CIENIA: im bliżej lampki, tym większy cień, więc smok umie złapać pierścień; rysowana z kratek jak reszta cienia
+	function A.lapa5(o)
+		o = o or {}
+		local K, s = o.kratka or 1.05, { r = {} }
+		local KU = o.ku or V3(-0.45, -0.9, 0) -- w tę stronę od dłoni jest środek pierścienia, stamtąd pada światło na krawędzie
+		local function kaps(px, py, ax, ay, bx, by, ra, rb) -- czy punkt leży w grubej kresce od a do b
+			local dx, dy = bx - ax, by - ay
+			local t = clamp(((px - ax) * dx + (py - ay) * dy) / max(1e-6, dx * dx + dy * dy), 0, 1)
+			local ex, ey = px - ax - dx * t, py - ay - dy * t
+			local ro = ra + (rb - ra) * t
+			return ex * ex + ey * ey < ro * ro
+		end
+		local ILE = 6
+		for nr = 0, ILE do
+			local g = nr / ILE -- 0 pięść, 1 rozcapierzona
+			local pal = {}
+			for i, q in { { 148, 1 }, { 104, 0 }, { 62, -1 }, { 14, -1.4 } } do -- trzy pazury i kciuk; drugi człon zagina się do środka dłoni
+				local kat, zw = rad(q[1]), q[2]
+				local l1, l2 = mix(1.5, if i == 4 then 2.8 else 3.4, g), mix(0.6, if i == 4 then 2.4 else 3.6, g)
+				local bx, by = 2.5 * cos(kat), 2.4 * sin(kat)
+				local mx, my = bx + l1 * cos(kat), by + l1 * sin(kat)
+				local k2 = kat - rad((if zw == 0 then 0 elseif zw > 0 then 1 else -1) * mix(120, 34, g))
+				pal[i] = { bx, by, mx, my, mx + l2 * cos(k2), my + l2 * sin(k2) }
+			end
+			local function pelna(ix, iy)
+				local x, y = ix + 0.5, iy + 0.5
+				if (x / 3.3) ^ 2 + (y / 3.1) ^ 2 < 1 then return true end
+				if kaps(x, y, 0.8, -1.5, 5.5, -13, 2.1, 2.7) or kaps(x, y, 5.5, -13, 7.5, -34, 2.7, 4.2) then return true end
+				for _, q in pal do if kaps(x, y, q[1], q[2], q[3], q[4], 1.15, 0.95) or kaps(x, y, q[3], q[4], q[5], q[6], 0.9, 0.42) then return true end end
+				return false
+			end
+			local b, e = A.bryla(), A.bryla()
+			local function kr(x0, y0, x1, y1) e:czw(V3(x0, y0, 0) * K, V3(x1, y0, 0) * K, V3(x1, y1, 0) * K, V3(x0, y1, 0) * K, "FF8A2E") end
+			b:czw(V3(-0.01, -0.01, 0), V3(0.01, -0.01, 0), V3(0.01, 0.01, 0), V3(-0.01, 0.01, 0), "000000")
+			for iy = -34, 9 do
+				local od
+				for ix = -10, 14 do
+					local p_ = pelna(ix, iy)
+					if p_ and not od then od = ix elseif not p_ and od then b:czw(V3(od, iy, 0) * K, V3(ix, iy, 0) * K, V3(ix, iy + 1, 0) * K, V3(od, iy + 1, 0) * K, "000000") od = nil end
+					if p_ and iy > -13 then
+						if KU.X < 0 and not pelna(ix - 1, iy) then kr(ix, iy, ix + 0.16, iy + 1) end
+						if KU.Y < 0 and not pelna(ix, iy - 1) then kr(ix, iy, ix + 1, iy + 0.16) end
+					end
+				end
+				if od then b:czw(V3(od, iy, 0) * K, V3(15, iy, 0) * K, V3(15, iy + 1, 0) * K, V3(od, iy + 1, 0) * K, "000000") end
+			end
+			-- siatka stoi środkiem w swoim układzie, więc pamiętam, gdzie był punkt dłoni
+			local function gotowe(q, nazwa)
+				local l = q:gotowe(nazwa, fx, { neon = true, przezr = 1 })
+				local w = {}
+				for i, m in l do w[i] = { m = m, c = m.CFrame, r = m.Size } end
+				return w
+			end
+			s.r[nr] = { b = gotowe(b, "BC_DiodaLapa"), e = gotowe(e, "BC_DiodaLapaBrzeg") }
+		end
+		function s:ustaw(p, otw, blask, sk)
+			local n, k = floor(clamp(otw, 0, 1) * ILE + 0.5), sk or 1
+			for nr, q in self.r do
+				for _, w in q.b do w.m.Transparency = if nr == n then 0 else 1 w.m.Size, w.m.CFrame = w.r * k, CF(p + w.c.Position * k) end
+				for _, w in q.e do w.m.Transparency = if nr == n and (blask or 0) > 0.02 then 1 - min(1, blask) else 1 w.m.Size, w.m.CFrame = w.r * k, CF(p + w.c.Position * k + Z * 0.05) end
+			end
+		end
+		function s:schowaj() for _, q in self.r do for _, l in q do for _, w in l do w.m.Transparency = 1 end end end end
+		return s
+	end
+	---------------------------------------------------------------- OCZY NA PIKSELU
+	function A.oczyPx5(para, kam, fov, x, y, szer, z, o)
+		o = o or {}
+		local t = math.tan(rad(fov) / 2)
+		local D = para.D
+		local k = szer / ((D[3] + D[4]) * 960 / (z * t))
+		local yaw = o.yaw or 0
+		local p = A.ekr5(kam, fov, x + 0.42 * szer * sin(rad(yaw)), y - 0.30 * szer * sin(rad(o.pitch or 0)), z)
+		para:ustaw(CF(p) * kam.Rotation * TYL5 * KAT(rad(o.pitch or 0), rad(-yaw), rad(o.roll or 0)), k * (o.skala or 1), o)
+	end
+	---------------------------------------------------------------- POWIEKI: widok przez złote oko olbrzyma; czarne płyty ze schodkową, złotą krawędzią tuż przed kamerą (1 w siatce = 1000 pikseli kadru)
+	function A.powieki5()
+		local s = {}
+		-- krawędź w schodkach co 60 px: o ile klocków bliżej środka oka stoi powieka na danej kolumnie (przy kącikach najwięcej)
+		local GO, DO_ = { 5, 4, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 4, 5 }, { 4, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 4 }
+		for n, S_ in { gora = GO, dol = DO_ } do
+			local b, zn = A.bryla(), if n == "gora" then 1 else -1
+			local function czw(x0, x1, y0, y1, barwa, z) b:czw(V3(x0, min(y0, y1), z) / 1000, V3(x1, min(y0, y1), z) / 1000, V3(x1, max(y0, y1), z) / 1000, V3(x0, max(y0, y1), z) / 1000, barwa) end
+			for i, q in S_ do
+				local x0, x1, y = (i - 10) * 60, (i - 9) * 60, -zn * q * 44
+				czw(x0, x1, y, y + zn * 2100, "000000", 0)
+				czw(x0, x1, y, y + zn * 9, "FFC21E", 1) czw(x0, x1, y + zn * 9, y + zn * 20, "6A340A", 1)
+				local w = S_[i + 1]
+				if w and w ~= q then -- pionowe kawałki krawędzi między schodkami
+					local xs = if q > w then x1 - 9 else x1
+					czw(xs, xs + 9, -zn * q * 44, -zn * w * 44, "FFC21E", 1)
+				end
+			end
+			s[n] = b:gotowe("BC_DiodaPowieka", fx, { neon = true, przezr = 1 })
+			s[n .. "R"] = s[n][1].Size
+		end
+		function s:ustaw(kam, fov, gora, dol)
+			local z = 1.2
+			local k = z * math.tan(rad(fov) / 2) / 960
+			for n, y in { gora = gora, dol = dol } do
+				for _, m in self[n] do m.Transparency, m.Size, m.CFrame = 0, self[n .. "R"] * (1000 * k), kam * CF(0, (960 - y) * k, -z) end
+			end
+		end
+		function s:schowaj() for _, n in { "gora", "dol" } do for _, m in self[n] do m.Transparency = 1 end end end
+		return s
+	end
+end

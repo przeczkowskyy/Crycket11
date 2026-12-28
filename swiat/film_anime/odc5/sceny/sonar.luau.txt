@@ -1,0 +1,192 @@
+-- SONAR (odc. 5): „Look with your ears.” Najładniejsza scena odcinka: w czerni wszystko rysuje dźwięk (A.sonar5, ustawienie A.USTAW5.sonar).
+-- 1 oczy kotka w całym kadrze: mruży, „…that sound”, rozszerza, „again”, zamyka, żeby lepiej słyszeć. „Pof”: krąg światła wypycha kamerę w górę i mija wszystkich po kolei. Gołąb mówi, a rysuje go jego własny głos.
+--   Na „your ears” wszyscy przymykają oczy, zostają kreski; sześć podań na słuch w rytmie: kto dostaje piłkę, ten otwiera oczy. Na końcu piłkę ma kotek.
+-- 2 nisko przy śniegu, za nimi las nóg olbrzymów: kotek stawia piłkę przed małym. „They can't see you. …Go.”
+local US = A.USTAW5.sonar
+local M_, PI = table.clone(US.miejsca), table.clone(US.pilka)
+M_.pisklak += V3(0, 0, -1.8) -- o krok dalej od kamery niż w A.USTAW5: dymek g23 (od y 1060) nie dotyka jego oczu
+PI.pisklak = V3(-2.0, 0, -0.5) -- trochę dalej niż w A.USTAW5, bo piłka zasłaniała małemu oczy
+local TYL = KAT(0, pi, 0)
+local S = A.mecz({ snieg = true })
+local n = A.nasi()
+n.dziewiatka = A.rola(A.lalka("dziewiatka"), "dziewiatka", { ziarno = 8 })
+local CZERW = A.widac(n.dziewiatka.g, "Koszulka", "-Kurtka")
+local kot, maly, golab = n.kotek, n.pisklak, n.golab
+local KTO = { "pisklak", "kotek", "golab", "dziewiatka", "mama", "tata", "pajeczyca", "urzednik", "goryl" } -- w tej kolejności mija ich krąg
+local E = {}
+for id in M_ do E[id] = A.oczy5(n[id]) end
+local P = A.pilka()
+A.sonar5({})
+local g22, g23, g24 = GLOS.g22, GLOS.g23, GLOS.g24
+local PB, SN = ZD.pofB, ZD.SONAR
+local R14 = 14 -- rytm podań (chwile.PODANIA)
+-- piłka: { klatka, u kogo }
+local TOR = { { PB, "pisklak" }, { SN, "pisklak" }, { SN + R14, "goryl" }, { SN + 2 * R14, "pisklak" }, { SN + 3 * R14, "pajeczyca" }, { SN + 4 * R14, "pisklak" }, { SN + 5 * R14, "kotek" }, { N + 200, "kotek" } }
+local function u(k) return M_[k] * PI[k] end
+local function pilka5(q)
+	if q < TOR[1][1] then return u("pisklak") + Y * A.RP, 0, 0 end
+	for i = 1, #TOR - 1 do
+		local a, b = TOR[i], TOR[i + 1]
+		if q < b[1] then
+			if a[2] == b[2] then return u(a[2]) + Y * A.RP, 0, 0 end
+			local x = (q - a[1]) / (b[1] - a[1])
+			local l = (u(b[2]) - u(a[2])).Magnitude
+			local e = 1 - (1 - x) ^ 1.25
+			return u(a[2]):Lerp(u(b[2]), e) + Y * (A.RP + 0.12 * l * 4 * x * (1 - x) * 0.5), l * e, 1
+		end
+	end
+	return u("kotek") + Y * A.RP, 0, 0
+end
+local function gdziePilka(g) return (pilka5(g)) end
+-- kto i kiedy dotyka piłki
+local DOTYK = {}
+for _, q in TOR do DOTYK[q[2]] = DOTYK[q[2]] or {} table.insert(DOTYK[q[2]], q[1]) end
+local function przy(id, d, przed, po) -- 0–1: jak blisko jest chwila dotknięcia
+	local w = 0
+	for _, k in DOTYK[id] or {} do if k <= N then w = max(w, gladko(k - przed, k - przed + 3, d) * (1 - gladko(k + po - 4, k + po, d))) end end
+	return w
+end
+
+---------------------------------------------------------------- 1. OCZY KOTKA, KRĄG, PODANIA
+local PR2, DR2 = A.przerwa("g22") -- „…That sound.” | „Again.”
+local PR3, DR3 = A.przerwa("g23") -- „Look with” | „your ears.”
+local KK = M_.kotek
+local OK_ = KK * V3(0, 3.45, 0) -- oczy kotka
+local PRZOD = KK.LookVector
+local KZ = CFrame.lookAt(OK_ + PRZOD * 8.2 + V3(0, 0.1, 0), OK_ + V3(0, -0.62, 0))
+local FZ = 40
+-- z góry: przy „look with your ears” wszystkie oczy stoją nad napisem, potem kamera podnosi się na tablicę
+local GORA1, GORA2, FG = CFrame.new(US.kam.Position) * KAT(rad(-33.3), 0, 0), CFrame.new(US.kam.Position) * KAT(rad(-25), 0, 0), 62
+local ZASTOJ = PB + 23 -- kamera dojechała na górę
+local PRZYGASLE = 0.32 -- najniższa jasność konturu raz narysowanego przez dźwięk: niżej znika na telefonie w dzień
+local ZADZ = SN + 7 -- dymek g23 już zniknął; kamera podnosi się za piłką na tablicę
+local SLUCHA = DR3 + 6 -- wszyscy przymykają oczy
+local GORYL = { bio = { 0, -0.5, 0, -8, 0, 0 }, rP = { 1.6, 2.2, -2.6, 1, 0.1, 0.4 }, rL = { -1.6, 2.2, -2.6, -1, 0.1, 0.4 } }
+local function ujecie1(f, d)
+	if f == 0 then A.swiatlo(f, "czern") S:przesun("tablica", US.tablica) end
+	S:ustaw(f, { doping = 0, lampy = -1 })
+	S.T:ustaw(f, "1:2", { jasnosc = 0.6 * (gladko(PB + 1, PB + 8, f) * (1 - gladko(PB + 16, PB + 22, f)) + gladko(ZADZ - 2, ZADZ + 9, f)) } )
+	local e = wyjscie(udzial(PB, ZASTOJ, f), 2.2)
+	local gora = gladko(PB, PB + 21, f)
+	local KB = KZ * CF(mix(0.58, 0.26, gladko(DR2 - 5, DR2 + 6, f)), 0.52, 0) -- trzyma oczy pośrodku, gdy kotek odwraca głowę do nas
+	local poz = KB.Position:Lerp(US.kam.Position, e) + V3(0, -2.4 * sin(pi * e), 1.5 * sin(pi * e))
+	local kam = CFrame.new(poz) * KB.Rotation:Lerp(GORA1.Rotation:Lerp(GORA2.Rotation, gladko(ZADZ, ZADZ + 13, f)), gora)
+	local naj = 0.045 * gladko(ZASTOJ, UJECIA[2], f)
+	kam = CFrame.new(kam.Position:Lerp(V3(0.4, 0, 2), naj)) * kam.Rotation
+	kam = A.trzes(kam, f, { { PB, 0.05, 6 } })
+	A.widz = kam.Position
+	local fov = mix(FZ, FG, e)
+	local p, droga, leci = pilka5(d)
+	local spr = pilka5(d + 1)
+	local s23 = A.sila("g23", d)
+	for i, id in KTO do
+		local q = n[id]
+		local cf, po, o = M_[id], {}, { profil = 34 }
+		local bliz = przy(id, d, 6, 9)
+		-- oczy: przed „pof” nie widać nikogo poza kotkiem; krąg budzi kolejnych; „your ears”: zostają kreski
+		local mija = PB + 1 + 2 * (i - 1)
+		local otw = 1.12 * sprez(udzial(mija, mija + 4, d), 1.4)
+		if id ~= "pisklak" then
+			local sl = gladko(SLUCHA + 2 * i, SLUCHA + 2 * i + 4, d) * (1 - gladko(TOR[7][1] + i, TOR[7][1] + i + 5, d))
+			otw = mix(otw, 0.17, sl * (1 - bliz))
+		end
+		if id == "pisklak" and d < PB then otw = 0 end
+		if id == "kotek" then
+			-- słucha: mruży, przy „again” rozszerza, zamyka tuż przed „pof”
+			local mr = mix(0.95, 0.52, gladko(4, 11, d) * (1 - gladko(DR2 - 7, DR2 - 2, d)))
+			mr = mix(mr, 1.25, gladko(DR2 - 4, DR2 + 1, d)) * (1 - gladko(PB - 6, PB - 2, d))
+			if d < mija then otw = mr end
+			o.profil = 28
+			o.patrz = { { 0, function() return KK * V3(-2.4, 3.4, -8) end, "odrazu" }, { DR2 - 5, "widz", "wolno" }, { PB + 4, maly, "szybko" }, { g23.od - 1, golab, "wolno" }, { SN - 6, gdziePilka, "szybko" }, { TOR[7][1] + 6, maly, "wolno" } }
+			local st = gladko(TOR[7][1] - 5, TOR[7][1], d)
+			po = { bio = { 0, -0.12 * st, 0, 3 * st, 0, 0 }, stP = { 0.42, mix(0.29, 1.15, st), mix(-0.4, -1.5, st) * st, 22 * st, 0 } } -- zatrzymuje piłkę podeszwą
+			o.zgniot = { 1 + 0.03 * bije(d, TOR[7][1], 4), 1 - 0.04 * bije(d, TOR[7][1], 4) }
+		elseif id == "pisklak" then
+			local k = 99
+			for _, w in DOTYK.pisklak do if d - w >= -7 and d - w <= 12 then k = d - w end end
+			po = table.clone(A.sbKop(k))
+			o.patrz = { { 0, kot, "odrazu" }, { PB + 8, gdziePilka, "szybko" }, { g23.od + 3, golab }, { SN - 5, gdziePilka, "szybko" }, { TOR[7][1] + 5, kot, "szybko" } }
+		elseif id == "golab" then
+			local uc = gladko(DR3 - 6, DR3, d) * (1 - gladko(g23.do_ + 10, g23.do_ + 18, d)) -- pokazuje skrzydłem na ucho
+			po = { bio = { 0, 0.05 * s23, 0, 6 * s23 - 4 * uc, 0, 0 }, SkrzP1 = { -10 * uc, 0, 138 * uc }, SkrzP2 = { 0, 0, 34 * uc }, Glowa = { -6 * s23, 0, 10 * uc } }
+			o.patrz = { { 0, maly, "odrazu" }, { g23.od - 6, kot, "szybko" }, { DR3 - 3, "widz", "wolno" }, { SN - 4, gdziePilka, "wolno" }, { TOR[7][1] + 8, maly } }
+		else
+			o.patrz = { { 0, maly, "odrazu" }, { g23.od + i % 4, golab, "szybko" }, { SN - 6, gdziePilka, "szybko" }, { TOR[7][1] + 4 + i % 5, kot, "szybko" } }
+			if id == "goryl" then
+				-- odbija pięścią: zamach w górę i w śnieg przed sobą
+				local k = d - TOR[3][1]
+				local za, ud = gladko(-9, -4, k) * (1 - gladko(-3, 0, k)), gladko(-3, 0, k) * (1 - gladko(5, 14, k))
+				po = table.clone(GORYL)
+				po.rP = { mix(1.6, 0.8, max(za, ud)), 2.2 + 3.4 * za - 0.9 * ud, -2.6 + 1.0 * za - 1.2 * ud, 1, 0.1, 0.4 }
+				po.bio = { 0, -0.5 + 0.3 * za - 0.5 * ud, 0, -8 + 12 * za - 14 * ud, 0, 0 }
+			elseif id == "pajeczyca" then
+				local k = d - TOR[5][1]
+				local za, ud = gladko(-8, -3, k) * (1 - gladko(-3, 0, k)), gladko(-3, 0, k) * (1 - gladko(4, 12, k))
+				po = { bio = { 0, 0.4 * za - 0.5 * ud, 0, 9 * za - 12 * ud, 0, 0 } }
+			elseif id == "dziewiatka" then
+				o.widac = CZERW
+			end
+		end
+		-- kontur zapala i gasi dźwięk (sonar.json); tu tylko dno, poniżej którego już nie gaśnie
+		local dno = PRZYGASLE * gladko(mija + 3, mija + 9, d)
+		if id == "golab" then dno = max(dno, clamp(0.20 * gladko(g23.od - 4, g23.od, d) * (1 - gladko(g23.do_ + 4, g23.do_ + 14, d)) + 0.75 * s23, 0, 1)) end -- kto mówi, tego rysuje jego własny głos
+		A.kontur5(f, id, dno)
+		E[id].o = { otw = otw, niemruga = d < SN and d > PB - 8 or bliz > 0.3 }
+		if id == "kotek" and d < PB + 3 then E[id].o.mrug = 0 end
+		q:graj(cf, f, po, o)
+	end
+	n.szal(d, V3(-5, 0, 3))
+	A.kontur5(f, "pilka", if leci > 0 then 0.56 else 0.28 * gladko(PB + 14, PB + 24, d))
+	P:ustaw(CFrame.lookAlong(p, V3(spr.X - p.X, 0, spr.Z - p.Z).Magnitude > 0.01 and V3(spr.X - p.X, 0, spr.Z - p.Z) or -Z) * KAT(-droga / A.RP, 0, 0), A.RP)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2. LAS NÓG
+local STAW = DZWIEKI5.sonar and DZWIEKI5.sonar.stawia and DZWIEKI5.sonar.stawia[1] or (g24.od - 1)
+local OLB = {}
+for _, id in { "tygrys", "jednorozec", "leniwiec", "meduza" } do OLB[id] = A.rola(A.lalka("kos_" .. id), id) end
+local K2 = CFrame.lookAlong(V3(-1.25, 0, -11.2), V3(0.42, 0, 1))
+local M2 = CFrame.lookAlong(V3(1.72, 0, -8.7), V3(-1, 0, -0.30))
+local B2 = V3(0.36, A.RP, -8.5)
+-- za nimi: nogi jednorożca tuż za małym, z lewej macki, w głębi cały tygrys, który patrzy nad nimi
+local LAS = { tygrys = CF(4.0, 0, -29) * TYL, jednorozec = CF(6.1, 0, -17) * KAT(0, rad(-20), 0) * TYL, meduza = CF(-6.4, 0.8, -22) * TYL, leniwiec = CF(9.5, 0, -30) * KAT(0, rad(-20), 0) * TYL }
+local ET = A.oczy5(OLB.tygrys)
+local PR4, DR4 = A.przerwa("g24") -- „They can't see you.” | „…Go.”
+local function NADM() return M2 * V3(0, 4.3, 0) end -- patrzy na małego, ale nie chowa buzi
+local function ujecie2(f, d, x)
+	if x == 0 then
+		n.schowaj() n.dziewiatka:schowaj()
+		for id in E do E[id].o = nil end
+		A.kontur5(f, "golab", 0) A.kontur5(f, "pilka", 0.5)
+		A.swiatlo(f, "noc5>czern:0.45")
+		A.lampa(f, "blask", V3(0.7, 2.9, -5.9), "D6DEFF", 1.25, 7)
+		S:przesun("tablica", CF(0, -300, 0))
+	end
+	S:ustaw(f, { doping = 0, lampy = -1 })
+	local q = udzial(UJECIA[2], N, f)
+	local kam, fov = CFrame.new(0.22, 1.3, 2.0 - 0.8 * q) * KAT(rad(-2.4), 0, 0), 47
+	A.widz = kam.Position
+	local s = A.sila("g24", d)
+	-- kotek w kucki, łapa na piłce; na „…Go.” puszcza ją i uśmiecha się
+	local pusc = gladko(DR4 - 6, DR4 + 2, d)
+	local opad = 1 - gladko(STAW - 3, STAW, d)
+	local kula = B2 + Y * 0.9 * opad
+	local bl = gladko(PR4 - 14, PR4 - 4, d) -- pochyla się do małego
+	local dl = kot:pkt(K2, kula + V3(-0.25, 0.86 + 0.9 * pusc, -0.1))
+	kot:graj(K2, f, { bio = { 0, -0.72, 0, -2 - 3 * bl, 0, -3 * bl }, tul = { -2 * bl, 0, 0 }, siL = { dl.X, dl.Y, dl.Z, 1 - pusc }, reL = { 60, 12, 6, 0 }, reP = { 10, 16, 40, 0 } }, { patrz = { { 0, function() return kula end, "odrazu" }, { STAW - 2, NADM, "szybko" }, { g24.od + 14, V3(-2, 10, -20), "oczy" }, { g24.od + 24, NADM, "oczy" } }, profil = 40, mina = if d >= DR4 - 2 then "usmieszek" else nil, niemruga = d > DR4 - 8 })
+	local kiw = gladko(DR4 + 5, DR4 + 9, d)
+	maly:graj(M2, f, { bio = { 0, 0, 0, 3, 0, 0 }, SkrzL1 = { 0, 0, -8 - 10 * kiw }, SkrzP1 = { 0, 0, 8 + 10 * kiw } }, { patrz = { { 0, function() return kula end, "odrazu" }, { STAW + 3, kot, "szybko" }, { g24.od + 18, V3(-3, 11, -20), "szybko" }, { PR4 - 4, kot, "szybko" }, { DR4 + 10, V3(-1, 2, -30), "wolno" } }, profil = 44, reakcje = { { STAW + 1, "wzdryga", 0.6 }, { DR4 + 5, "kiwa", 1.2 } } })
+	n.szal(d, V3(2, 0, 1))
+	P:ustaw(CF(kula), A.RP)
+	ET.o = { otw = 1, patrz = { 1.2 * sin((f - UJECIA[2]) * 0.07 - 0.9), 0.6 } }
+	for id, r in OLB do r:graj(LAS[id], f, {}, { ciemno = true }) end
+	A.kontur5(f, "kotek", clamp(0.42 + 0.5 * s, 0, 1)) A.kontur5(f, "pisklak", 0.45) A.kontur5(f, "pilka", 0.35)
+	for id in OLB do A.kontur5(f, id, A.blysk5(f, STAW, 22, 0.40) + (if f < STAW then 0.40 else 0)) end
+	return kam, fov
+end
+
+A.film(function(f, d, uj, x)
+	if f == 0 then for _, r in OLB do A.schowaj5(r) end end
+	if uj == 1 then return ujecie1(f, d) end
+	return ujecie2(f, d, x)
+end)

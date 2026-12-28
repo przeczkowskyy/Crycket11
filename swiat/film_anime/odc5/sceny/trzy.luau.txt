@@ -1,0 +1,238 @@
+-- TRZY (odc. 5): jeden i dwa to trzy.
+-- 1a smok siedzi na skraju swojego pudełka, macha nogami i patrzy na tablicę: „…By TWO?!”; 1b mały wskakuje w kadr: ta sama kamera, to samo miejsce i ta sama poza co w pierwszej sekundzie odcinka 3 („Yep! TWO!”), tylko zamiast czerwonej dwójki świeci złote +2, a obok siedzi ten, komu to mówi;
+-- 2a „You're one. I'm two. …Um…”: dwaj mali liczą (na „two” mały odwraca się do nas, dwa razy podskakuje i klepie się w swoją dwójkę), a twarze olbrzymów z obu drużyn zjeżdżają w kadr od góry na cztery skrzypnięcia; 2b wszyscy naraz „THREE!!”; 2c z nieba spada czerwona trójka: zostaje kłębek materiału, po chwili „pop, pop”, wystają rogi;
+-- 3 Nine nachyla się do rogów jak do ucha: „…They do this to everyone.”, a pod koszulką ktoś zaczyna merdać ogonem. Światło dnia schodzi w wieczór (dalej jest zdjęcie z cien5).
+local M = A.maly5
+local S = A.mecz({ snieg = true })
+local n = M.nasi({ "pisklak", "kotek", "goryl", "tata", "mama", "golab", "urzednik", "pajeczyca" })
+local maly = n.pisklak
+local k = M.kosmici()
+local smok = A.rola(A.lalka("kos_smok"), "smok", { ziarno = 41 })
+local NG = A.lalka("dziewiatka")
+local nine = M.glosy(A.rola(NG, "dziewiatka", { ziarno = 8 }))
+nine.widac = A.widac(NG, "Koszulka", "-Kurtka")
+local pud = A.lalka("kos_pudelko")
+local t3 = A.trojka5(smok.g)
+local U = UJECIA
+local g46, g47, g48, g49, g50 = GLOS.g46, GLOS.g47, GLOS.g48, GLOS.g49, GLOS.g50
+local DAL = CF(900, -400, 900)
+local SPADA = ZD.koszulka3 + 6 -- koszulka ląduje na głowie
+local function para(f, od) return od + (f - od) // 2 * 2 end
+local WSZYSCY = { maly, n.kotek, n.goryl, n.tata, n.mama, n.golab, n.urzednik, n.pajeczyca, k.tygrys, k.jednorozec, k.leniwiec, k.meduza, k.robopies, k.ufoludek, nine, smok }
+local LINIE = {} -- linie boiska i wałki śniegu przy nich
+for _, m in tlo:GetChildren() do if m.Name == "BC_Linie" or m.Name == "BC_Walek" then table.insert(LINIE, m) end end
+local function linie(x) for _, m in LINIE do m.Transparency = if x then 0 else 1 end end
+local function tylko(...) -- po cięciu: zostają tylko ci
+	local w = {}
+	for _, r in { ... } do w[r] = true end
+	for _, r in WSZYSCY do if not w[r] then r:schowaj() end end
+end
+-- pudełko i miejsce na jego skraju
+local PU = M.m(2.45, 1.0, 180 - 12)
+local SKRAJ = PU * CF(0, 0.9, -0.8)
+local function siedzi(f, d, p, o, st) -- smok na skraju pudełka; nogi wiszą i machają
+	pud:ustaw(PU, {}, {})
+	local m = o.macha or 1
+	o.slonce = "brak" -- jego słońce świeci już na niebie
+	return smok:graj(SKRAJ * KAT(0, rad(st or 0), 0) + V3(0, o.y or 0, 0), f, A.dodaj(A.smokSkrzydla(A.dodaj(A.POZY.smok.brzeg, p), o.skrz or -0.1, d), { NogaL1 = { 9 * m * sin(d * 0.24) }, NogaP1 = { -9 * m * sin(d * 0.24) } }), o)
+end
+
+---------------------------------------------------------------- 1a. „…BY TWO?!”
+local DWA = A.akcenty("g46")[2]
+local C1 = para(g47.od - 6, 0)
+local TABL = V3(-7, 13, 34) -- tam wisi tablica (za kamerą)
+local function ujecie1a(f, d)
+	local e = gladko(0, C1, f)
+	local kam, fov = CFrame.lookAt(V3(1.25, 1.75, 7.6 - 0.4 * e), V3(2.42, 2.02, 1.2)), 40
+	A.widz = kam.Position
+	A.swiatlo(f, "dzien5") A.slonceZa(f, kam, -1, 24)
+	if f == 0 then tylko(smok, n.goryl, k.tygrys) end
+	local w = bije(d, DWA, 5)
+	siedzi(f, d, A.os({ { 0, { bio = { 0, 0, 0, 5 }, Glowa = { 6 } } }, { DWA - 4, { bio = { 0, -0.05, 0, -5 }, Glowa = { -4 } }, 5 }, { DWA, { bio = { 0, 0.05, 0, 10 }, Glowa = { 6 }, RekaL1 = { 20, 0, -44 }, RekaP1 = { 20, 0, 44 } }, 3, "sprez" } }, d), {
+		macha = 1 - gladko(DWA - 5, DWA - 1, d), y = 0.16 * hop(d, DWA - 1, DWA + 5), skrz = mix(-0.1, 0.55, gladko(DWA - 1, DWA + 2, d)), mina = if d >= DWA - 1 then "szok" else "zwykla",
+		niemruga = true, mrug = M.mrug(d, { 11, 16 }), patrz = { { 0, TABL, "odrazu" }, { g46.do_ - 5, V3(0, 1.5, 2), "szybko" } }, profil = 58,
+	})
+	-- za nim nogi wielkich: jego własnego tygrysa i goryla, który nas nauczył ryczeć
+	n.goryl:graj(M.m(5.9, -6.4, 172), f, {}, { patrz = { { 0, TABL, "odrazu" } }, cicho = true })
+	k.tygrys:graj(M.m(-1.2, -8.2, 186), f, {}, { patrz = { { 0, TABL, "odrazu" } }, cicho = true })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 1b. „YEP! TWO!”: kadr z pierwszej sekundy odcinka 3
+local PLUS
+do
+	local b = A.bryla()
+	A.napis3d(b, "+2", CF(), 4.2, "FFD25A")
+	PLUS = b:gotowe("BC_Znak", fx)
+end
+local function plus(cf) for _, q in PLUS do q.Transparency = if cf then 0 else 1 if cf then q.CFrame = cf end end end
+local TU = ZD.TU or g47.od - 3 -- mały ląduje na swoim miejscu
+local NI = A.akcenty("g47")[2]
+local P1 = {
+	{ C1, { bio = { 0, 0, 0, 6 }, SkrzL1 = { 0, 0, -70 }, SkrzP1 = { 0, 0, 70 } } },
+	{ TU, { bio = { 0, -0.10, 0, -8 }, SkrzL1 = { -10, 0, 8 }, SkrzP1 = { -10, 0, -8 }, Glowa = { -8 } }, 2 },
+	{ g47.od, A.POZY.maly.duma, 5, "sprez" },
+	{ NI - 3, { bio = { 0, -0.06, 0, -3 }, SkrzL1 = { 10, 0, -84 }, SkrzP1 = { 10, 0, 84 } }, 3 },
+	{ NI, A.miedzy(A.POZY.maly.duma, A.POZY.maly.wola, 0.75), 4, "sprez" },
+}
+local function ujecie1b(f, d)
+	if f == C1 then tylko(maly, smok, k.tygrys, n.goryl, k.jednorozec) end
+	local kam, fov = A.kadrWagi(nil, f - C1)
+	kam = kam - V3(0, 1, 0) -- w odcinku 3 stał na wadze, studa wyżej
+	A.widz = kam.Position
+	A.swiatlo(f, "dzien5") A.slonceZa(f, kam, -1, 26)
+	local sk = 1.1 * (1 - udzial(C1 - 4, TU, f) ^ 2) + 0.22 * hop(d, NI - 6, NI - 1) + 0.16 * hop(d, NI + 1, NI + 5)
+	maly:graj(M.m(0, 2, 180, if f < TU then sk else 0.22 * hop(d, NI - 7, NI - 2) + 0.18 * hop(d, NI + 1, NI + 5)), f, A.os(P1, d), { patrz = { { 0, "widz", "odrazu" } }, mina = "radosc" })
+	siedzi(f, d, { bio = { 0, 0, 0, 3 } }, { macha = 0.4, skrz = 0.1, mina = if d < NI + 4 then "szok" else "zwykla", patrz = { { 0, maly, "odrazu" } } })
+	k.tygrys:graj(M.m(-5.7, -5.2, 194), f, { bio = { 0, 0, 0, -4 } }, { patrz = { { 0, maly, "odrazu" } }, schyl = 0.18, cicho = true, mina = "usmiech" })
+	k.jednorozec:graj(M.m(-10.4, -8.4, 200), f, {}, { patrz = { { 0, maly, "odrazu" } }, cicho = true })
+	n.goryl:graj(M.m(6.9, -7.4, 164), f, { bio = { 0, -0.3, 0, -8 } }, { patrz = { { 0, maly, "odrazu" } }, mina = "slodka", cicho = true })
+	local b = bije(f, NI, 5)
+	plus(CF(1.5, 11.7 + 0.25 * hop(f, NI - 1, NI + 7), -7.6) * KAT(0, pi + rad(3 * sin(f * 0.12)), rad(4 * b * sin(f * 1.1))))
+	n.szal(d, V3(-7, 1, 3))
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2a. LICZĄ: twarze zjeżdżają od góry na cztery skrzypnięcia
+local SKR = DZWIEKI5.trzy and DZWIEKI5.trzy.pochylaja or { g48.od + 5, g48.od + 28, g48.od + 57, g48.od + 73 }
+local JEDEN, DWOJKA = g48.od + 2, select(2, A.przerwa("g48"))
+local UM = g48.od + 66 -- „…Um…”
+local RAZEM = g49.od
+local C2 = para(RAZEM - 1, U[2])
+local C3 = para(ZD.koszulka3 - 4, U[2])
+local MA2, MA3 = M.m(0.30, 1.75, 180 - 32), M.m(0.36, 1.7, 180 + 16) -- ciało samo dokręca się za wzrokiem o ok. 50 stopni
+local PODSK = { g48.od + 44, g48.od + 52 } -- „boku wa… ni”: w tych klatkach ląduje i klepie się w swój numer; dwa razy, bo to dwójka
+local function wchodzi(d, i) -- 0–1: na i-te skrzypnięcie wsuwa się w kadr kolejna twarz; przy następnych schodzi jeszcze odrobinę niżej
+	local x = sprez(udzial(SKR[i] - 2, SKR[i] + 6, d))
+	for j = i + 1, 4 do x += 0.07 * wyjscie(udzial(SKR[j] - 1, SKR[j] + 4, d), 2) end
+	return x
+end
+local LICZ = { UM - 4, UM + 3, UM + 10 } -- mrugają na zmianę, bo liczą
+local CEL = V3(1.6, 1.9, 1.6)
+local function ustawka(f, d, W, o) -- W[id] = { x, z, st, y, pochylenie 0–1, mina }: jedna lista na ujęcie; o.hu podskok, o.mowi kwestia chóru
+	local hu = o.hu or 0
+	for id, w in W do
+		local r = if id == "dziewiatka" then nine else n[id] or k[id]
+		local a, q = w[5] or 0, { patrz = { { 0, o.cel or CEL, "odrazu" } }, mina = w[6], mowi = o.mowi, cicho = o.mowi == nil }
+		local po = { bio = { 0, -0.1 * a, 0, -15 * a } }
+		if id == "tygrys" or id == "jednorozec" or id == "robopies" then po, q.schyl = {}, a
+		elseif id == "goryl" then po = { bio = { 0, -1.3 * a, 0.2, -28 * a }, Klatka = { -8 * a }, sP = { 1.9, 0.62, 0, -20, 0 }, sL = { -1.9, 0.62, 0, 20, 0 }, rP = { 1.9, 2.9 - 1.2 * a, -1.4 * a - 0.4, 1, 0.1, 0.4 }, rL = { -1.9, 2.9 - 1.2 * a, -1.4 * a - 0.4, -1, 0.1, 0.4 } }
+		elseif id == "dziewiatka" then po = A.ogony({ bio = { 0, -0.1 * a, 0, -17 * a }, RekaL1 = { 10, 0, -9 }, RekaP1 = { 10, 0, 9 } }, { otwarcie = 0.3 + 0.4 * hu, f = d, tyl = 38, zywe = 1 })
+		elseif id == "pajeczyca" then po = A.wachlarz(r.g, 0.4 + 0.5 * hu, { od = 30, co = 26, dl = 0.8 })
+		elseif id == "leniwiec" then q.otwarte = 0.6
+		elseif id == "tata" or id == "mama" or id == "golab" or id == "urzednik" then po.SkrzL1, po.SkrzP1 = { 0, 0, -16 - 70 * hu }, { 0, 0, 16 + 70 * hu } end
+		r:graj(M.m(w[1], w[2], w[3], (w[4] or 0) + (o.skok and o.skok[id] or 0.35) * hu), f, po, q)
+	end
+end
+local function ujecie2a(f, d)
+	if f == U[2] then tylko(maly, smok, k.tygrys, n.goryl, n.kotek, k.ufoludek) plus(nil) linie(false) end -- koło środkowe wchodziłoby pod napis wielką zieloną plamą
+	local e = gladko(U[2], C2, f)
+	local kam, fov = CFrame.lookAt(V3(1.46, 1.8, 9.9 - 0.4 * e), V3(1.46, 0.75, 1.6)), 54 -- stopy i oba numery nad napisem
+	for i, q in SKR do kam = A.trzes(kam, f, { { q + 1, 0.03, 3 } }) end
+	A.widz = kam.Position
+	A.swiatlo(f, "dzien5") A.slonceZa(f, kam, -1, 26)
+	-- mały: pokazuje na jego jedynkę, potem na siebie, potem liczy na skrzydełkach
+	local na1 = gladko(JEDEN - 1, JEDEN + 5, d) * (1 - gladko(DWOJKA - 5, DWOJKA - 1, d))
+	local na2 = gladko(PODSK[1] - 11, PODSK[1] - 6, d) * (1 - gladko(UM - 6, UM - 1, d)) -- odwraca się numerem do nas
+	local sk, zg = 0, 0
+	for _, q in PODSK do sk += hop(d, q - 7, q) zg = max(zg, bije(d, q, 2.5)) end
+	local li = gladko(UM - 4, UM + 3, d)
+	local pal = sin((d - UM) * 0.45) -- raz jedno skrzydełko, raz drugie
+	maly:graj((MA2 + V3(0.12 * na1, 0.46 * sk, 0)) * KAT(0, rad(36 * na2), 0), f, { bio = { 0, 0.03 * na2, 0, 7 * na2, 0, -7 * na1 }, Glowa = { 0, 0, 7 * li } }, {
+		patrz = { { 0, smok, "odrazu" }, { JEDEN, function() return smok.g:gdzie("Tulow", V3(0, 0.3, -0.5)) end }, { PODSK[1] - 11, V3(1.5, 1.6, 8), "szybko" }, { UM - 5, V3(0.4, 6, 5), "oczy" }, { UM + 9, V3(2.6, 6, 5), "oczy" }, { UM + 17, smok } }, profil = 50,
+		mina = if na2 > 0.4 then "duma" else "zwykla", niemruga = d > DWOJKA, mrug = M.mrug(d, { LICZ[1], LICZ[3] }), zgniot = { 1 + 0.09 * zg, 1 - 0.12 * zg },
+	})
+	M.kosci(maly, { SkrzL1 = { 14, 0, -96 }, SkrzP1 = { 0, 0, 12 } }, na1) M.kosci(maly, A.miedzy({ SkrzL1 = { 46, 0, 42 }, SkrzP1 = { 46, 0, -42 } }, { SkrzL1 = { 8, 0, -100 }, SkrzP1 = { 8, 0, 100 } }, sk), na2) -- w powietrzu skrzydła na boki, na ziemi klaps w brzuch po obu stronach dwójki
+	M.kosci(maly, { SkrzP1 = { 64 + 18 * pal, 10, 0 }, SkrzL1 = { 64 - 18 * pal, -10, 0 } }, li * (1 - gladko(UM + 18, UM + 24, d)))
+	-- smok: ogląda swoją jedynkę, potem jego dwójkę, potem liczy na pazurach
+	siedzi(f, d, { bio = { 0, 0, 0, 3 }, RekaL1 = { 46 * li, -20 * li, 0 }, RekaP1 = { 46 * li + 10 * li * pal, 20 * li, 0 }, Glowa = { 7, 0, -7 * li } }, {
+		macha = 0.5 * (1 - li), skrz = -0.05, mina = "zwykla", patrz = { { 0, maly, "odrazu" }, { JEDEN + 5, function() return smok.g:gdzie("Tulow", V3(0, 0, -1.1)) end }, { DWOJKA - 4, maly }, { PODSK[1] - 6, function() return maly.g:gdzie("Tulow", V3(0, 0.3, -0.5)) end }, { UM - 2, V3(2.6, 6, 5), "oczy" }, { UM + 9, V3(0.6, 6, 5), "oczy" }, { UM + 17, maly } },
+		niemruga = d > UM - 6, mrug = M.mrug(d, { LICZ[2] }), cicho = true, profil = 40,
+	}, 24) -- pierś z jedynką do nas, głowa do małego
+	local a, b, c, e4 = wchodzi(d, 1), wchodzi(d, 2), wchodzi(d, 3), wchodzi(d, 4)
+	ustawka(f, d, { tygrys = { mix(-10.5, -2.4, a), -8.0, 198, 0, 0.46 * a }, goryl = { mix(12.5, 4.7, b), -4.6, 162, 0, b }, kotek = { mix(-5.2, -0.35, c), -2.4, 196, 0, c, "usmieszek" }, ufoludek = { mix(7.5, 4.0, e4), 0.8, 140, 0.5, e4 } }, { cel = V3(1.5, 2.0, 4.6) })
+	n.szal(d, V3(-2, 0, 2))
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2b. „THREE!!”
+local function ujecie2b(f, d)
+	if f == C2 then linie(true) tylko(maly, smok, k.tygrys, n.goryl, k.jednorozec, n.kotek, nine, n.tata, k.ufoludek, k.meduza, n.mama) end
+	local kam, fov = CFrame.lookAt(V3(1.6, 1.0, 16.4 - 1.0 * wyjscie(udzial(C2, RAZEM + 6, f), 2)), V3(1.6, 2.2, 0)), 47
+	kam = A.trzes(kam, f, { { RAZEM, 0.22, 7 }, { RAZEM + 8, 0.10, 6 } })
+	A.widz = kam.Position
+	A.swiatlo(f, "dzien5") A.slonceZa(f, kam, -1, 26)
+	local hu = hop(d, RAZEM - 1, RAZEM + 9) + 0.6 * hop(d, RAZEM + 10, RAZEM + 18)
+	local w = gladko(RAZEM - 1, RAZEM + 2, d)
+	local a = mix(1, 0.4, w)
+	ustawka(f, d, { tygrys = { -2.0, -6.0, 194, 0, 0.36 * a, "usmiech" }, goryl = { 5.0, -5.6, 170, 0.75, 0.18 * a, "ryk" }, jednorozec = { 1.7, -9.5, 180, 0, 0.3 * a, "usmiech" }, meduza = { 2.0, -13, 180, 7.0, a, "usmiech" },
+		kotek = { -0.35, -1.6, 192, 0, a, "usmieszek" }, dziewiatka = { 3.15, -1.4, 170, -0.35, 1.6 * a, "zwykla" }, tata = { 1.75, -2.6, 180, 0, a, "radosc" }, ufoludek = { 4.6, 1.0, 150, 0.5, a, "usmiech" }, mama = { -1.15, 1.9, 194, 0, a, "radosc" } }, { hu = hu, mowi = { "g49" }, skok = { tygrys = 0.3, meduza = 0.6 }, cel = V3(1.6, 2.4, 9) })
+	local pd = hop(d, RAZEM, RAZEM + 8)
+	maly:graj(M.m(0.55, 1.6, 180 + mix(36, 12, w), 0.7 * pd), f, { SkrzL1 = { 0, 0, -20 - 90 * w }, SkrzP1 = { 0, 0, 20 + 90 * w } }, { patrz = { { 0, smok, "odrazu" }, { RAZEM + 2, "widz", "szybko" }, { RAZEM + 12, smok } }, mina = if d < RAZEM + 9 then "szok" else "radosc", cicho = true, profil = 50, niemruga = true })
+	siedzi(f, d, { bio = { 0, 0, 0, 6 * w }, RekaL1 = { 0, 0, -50 * w }, RekaP1 = { 0, 0, 50 * w } }, { macha = 0.4, y = 0.35 * pd, skrz = 0.8 * w, mina = if d < RAZEM + 10 then "szok" else "radosc", patrz = { { 0, maly, "odrazu" }, { RAZEM + 1, "widz", "szybko" }, { RAZEM + 14, maly } }, cicho = true, profil = 50, niemruga = true }, 8 + 8 * w)
+	n.szal(d, V3(-2, 2 * hu, 2))
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2c. TRÓJKA
+local ROG = { SPADA + 6, SPADA + 9 } -- „pop”, „pop”
+local PLIM = SPADA + 12
+local function rog(d, i) local x = d - ROG[i] return if d < SPADA then 1 elseif x < 0 then 0.25 else 1.3 + 0.5 * math.exp(-x / 2.6) * cos(x * 1.1) end
+local function wkoszulce(f, d, o) -- smok pod czerwoną trójką
+	o.koszulka = 1
+	local z = bije(d, SPADA, 4)
+	siedzi(f, d, A.dodaj(o.poza or {}, { bio = { 0, -0.16 * z, 0, -4 * z }, RogL = { 0, 0, 0, 0, 0, 0, rog(d, 1) }, RogP = { 0, 0, 0, 0, 0, 0, rog(d, 2) } }), o, o.st)
+	t3:ustaw(f - SPADA, { ile = SPADA - ZD.koszulka3 + 3, z = V3(-0.8, 7, 0.6), glos = o.glos })
+end
+local function ujecie2c(f, d)
+	if f == C3 then tylko(maly, smok, n.kotek, nine, k.robopies, k.ufoludek) end
+	local e = gladko(C3, U[3], f)
+	local kam, fov = CFrame.lookAt(V3(1.05, 1.75, 8.3 - 0.4 * e), V3(1.4, 1.85, 1.4)), 52
+	kam = A.trzes(kam, f, { { SPADA, 0.05, 4 } })
+	A.widz = kam.Position
+	A.swiatlo(f, "dzien5") A.slonceZa(f, kam, -1, 26)
+	local gora = function() return smok.g:gdzie("Glowa", V3(0, 6, 0)) end
+	wkoszulce(f, d, { macha = if d < SPADA then 0.8 else 0, skrz = if d < SPADA then 0.5 else 0.2 + 0.5 * bije(d, SPADA, 5), mina = "radosc", cicho = true, patrz = { { 0, maly, "odrazu" }, { ZD.koszulka3, gora, "szybko" }, { SPADA - 1, "przod", "odrazu" } }, profil = 48, st = if d < SPADA then 24 else 6, poza = { RekaL1 = { 0, 0, -30 * bije(d, SPADA, 7) }, RekaP1 = { 0, 0, 30 * bije(d, SPADA, 7) } } })
+	maly:graj(MA3 + V3(0, 0.3 * hop(d, SPADA, SPADA + 6) + 0.12 * hop(d, ROG[2], ROG[2] + 5), 0), f, { SkrzL1 = { 0, 0, -20 - 70 * gladko(PLIM - 4, PLIM, d) }, SkrzP1 = { 0, 0, 20 + 70 * gladko(PLIM - 4, PLIM, d) } }, {
+		patrz = { { 0, smok, "odrazu" }, { ZD.koszulka3 + 1, gora, "szybko" }, { SPADA, smok, "szybko" } }, mina = if d < ZD.koszulka3 + 1 then "radosc" elseif d < ROG[2] then "szok" else "radosc", cicho = true, profil = 48,
+	})
+	n.kotek:graj(M.m(0.2, -2.2, 192), f, {}, { patrz = { { 0, smok, "odrazu" } }, mina = "usmieszek", cicho = true })
+	k.robopies:graj(M.m(-1.6, -0.6, 222), f, {}, { patrz = { { 0, smok, "odrazu" } }, mina = "usmiech", cicho = true })
+	k.ufoludek:graj(M.m(4.3, 0.2, 146, 0.5), f, {}, { patrz = { { 0, smok, "odrazu" } }, mina = "usmiech", cicho = true })
+	nine:graj(M.m(4.4, -3.4, 165), f, A.ogony({}, { otwarcie = 0.3, f = d, tyl = 38, zywe = 1 }), { patrz = { { 0, smok, "odrazu" } }, cicho = true, mina = "pol" })
+	n.szal(d, V3(-2, 0, 2))
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. „…THEY DO THIS TO EVERYONE.”
+local NC = M.m(4.35, -0.6, 122)
+local WSZ = A.akcenty("g50")[1]
+local OGO = g50.do_ + 1 -- słychać, jak układa ogony
+local function ujecie3(f, d)
+	if f == U[3] then tylko(smok, nine) n.szal(0) end
+	local e = gladko(U[3], U[3] + 40, f)
+	local kam, fov = CFrame.lookAt(V3(1.7, 2.35, 7.7 - 0.5 * e), V3(2.6, 2.86, 1.0)), 43
+	A.widz = kam.Position
+	A.swiatlo(f, ("dzien5>zmierzch5:%.2f"):format(0.5 * gladko(U[3], N, f))) A.slonceZa(f, kam, -1, 22)
+	local me = gladko(g50.do_ - 2, g50.do_ + 5, d) -- zrozumiał, że to dobrze
+	wkoszulce(f, d, { macha = me, skrz = 0.1 + 0.25 * me * sin(d * 1.1), cicho = true, niemruga = true, patrz = { { 0, "przod", "odrazu" } }, st = 6,
+		poza = { Glowa = { -2, 22 * gladko(g50.od + 2, g50.od + 9, d) * -1, 7 * gladko(g50.od + 2, g50.od + 9, d) }, Ogon1 = { 0, 24 * me * sin(d * 0.9), 0 }, Ogon2 = { 0, 20 * me * sin(d * 0.9 - 0.8), 0 } } })
+	-- Nine: schyla się nisko, zerka w bok, czy nikt nie słyszy, i mówi do rogu jak do ucha
+	local na = gladko(U[3] - 6, U[3] + 7, d)
+	local p = { bio = { 0, -0.55 * na, 0, -30 * na }, Klatka = { -14 * na }, Glowa = { 26 * na, 0, 6 * na }, RekaP1 = { 60 * na, 0, -10 }, RekaP2 = { 96 * na, 0, 0 }, RekaL1 = { 12, 0, -12 }, NogaL1 = { 30 * na }, NogaP1 = { 30 * na } }
+	nine:graj(NC, f, A.ogony(p, { otwarcie = 0.28 + 0.5 * gladko(OGO - 2, OGO + 4, d), f = d, tyl = 40, zywe = 1 }), {
+		patrz = { { 0, smok, "odrazu" }, { U[3] + 6, V3(-1, 3.5, 7), "oczy" }, { g50.od + 11, smok, "oczy" } }, mina = if d < WSZ then "zwykla" elseif d < g50.do_ + 3 then "pol" else "zamkniete",
+	})
+	return kam, fov
+end
+
+A.film(function(f, d, u)
+	S:ustaw(f, { doping = if f < RAZEM then 0.25 elseif f < U[3] then 0.9 else 0.3, lampy = -1 })
+	if f == 0 then
+		S:schowaj("siatka", true) S:przesun("tablica", CF(0, -300, 0)) S:przesun("nasza", CF(0, -300, 0))
+		plus(nil) t3:schowaj()
+	end
+	if u == 1 then return (if f < C1 then ujecie1a else ujecie1b)(f, d) end
+	if u == 2 then return (if f < C2 then ujecie2a elseif f < C3 then ujecie2b else ujecie2c)(f, d) end
+	return ujecie3(f, d)
+end)

@@ -1,0 +1,32 @@
+-- OKŁADKA (jedna klatka): maleńki smok na pudełku robi najgroźniejszą minę, jaką ma, a za nim na mgle stoi jego cień: olbrzym ze złotymi oczami. Obok mały Two patrzy w górę, na cień.
+-- Układ pod okladka_tytul.py: twarze w x 60–1020 i y 260–1060, tytuł zajmuje y 1080–1620 na całej szerokości; na profilu widać tylko y 240–1680.
+-- Miejsce i światło jak w odsłonie (A.USTAW5.kulisy): mgła z = −44, pudełko z = −51, patrzymy z tyłu bramki w +Z.
+local U5 = A.USTAW5.kulisy
+local S = A.mecz({ snieg = true, pora = "zacmienie" })
+S:schowaj("ich", true)
+local smok = A.rola(A.lalka("kos_smok"), "smok")
+local n = A.nasi({ "pisklak" })
+local maly = n.pisklak
+local pud = A.lalka("kos_pudelko")
+local SOB = A.lalka("kos_smok", { nazwa = "sobowtor" }) -- cień rzuca niewidzialny sobowtór odwrócony do mgły: prawdziwy smok stoi przodem do widza, a wtedy złote oczy cienia by zgasły
+local CIEN = A.cien5(SOB)
+local TYL = KAT(0, pi, 0)
+local PUD = CF(0.75, 0, -51)
+local MS = CF(0.75, 0.9, -51.0) * KAT(0, rad(6), 0) -- przodem do widza (kamera stoi w −Z)
+local MM = CF(-1.45, 0, -51.8) * KAT(0, rad(-34), 0)
+A.film(function(f, d, u, x)
+	A.swiatlo(f, "lampa")
+	S:ustaw(f, { doping = 0, lampy = -1 })
+	S:przesun("tablica", CF(0, -300, 0))
+	local kam, fov = CFrame.lookAt(V3(-0.1, 1.9, -65.5), V3(-0.1, 0.18, -44)), 50
+	A.widz = kam.Position
+	A.slonceZa(f, kam, 1, 24)
+	pud:ustaw(PUD * KAT(0, pi, 0), {}, {})
+	smok:graj(MS, f, A.smokSkrzydla({ bio = { 0, 0, 0, 5 }, Szczeka = { -40, 0, 0 }, RekaL1 = { 84, 0, -66 }, RekaP1 = { 84, 0, 66 }, NogaL1 = { 0, 0, -10 }, NogaP1 = { 0, 0, 10 } }, 1, 0), { mina = "grozna", slonce = "brak", niemruga = true, iskra = 1, cicho = true, patrz = { { 0, "widz", "odrazu" } } })
+	SOB:ustaw(CF(0, 0.9, -51) * TYL, A.smokSkrzydla({ RekaL1 = { 96, 0, -74 }, RekaP1 = { 96, 0, 74 } }, 1, 0), { mina = "grozna", slonce = "brak", niewidoczna = true })
+	CIEN:ustaw(U5.mgla, { zero = CF(0, 0.9, -51) * TYL, skala = 3.45, oczy = 1 })
+	maly:graj(MM, f, { bio = { 0, 0, 0, 6 }, SkrzL1 = { 20, 0, -46 }, SkrzP1 = { 20, 0, 46 } }, { mina = "zachwyt", niemruga = true, patrz = { { 0, V3(0.4, 2.6, -54), "odrazu" } } })
+	A.lampa(f, "kulisy", V3(-0.4, 3.2, -57), "FFDCA8", 1.5, 13)
+	A.mgla5(f, { zrodlo = U5.swiatlo, moc = 1, zasieg = 11 })
+	return kam, fov
+end)

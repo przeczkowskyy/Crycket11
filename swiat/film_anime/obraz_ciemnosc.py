@@ -135,9 +135,12 @@ def liczby(s):
     return [float(x) for x in s.split()]
 
 
+PLYNIE_DALEJ = {"lampa": 214}  # scena zaczyna się w tym samym ujęciu, w którym skończyła się poprzednia (nogi, 214 klatek): mgła płynie dalej, a nie od nowa
+
+
 class Ciemnosc:
     def __init__(s, S, program):
-        s.S, s.program = S, program; s.wl, s.miejsca, s.po_klatce, s.kregi, s.kontury, s.mgly = None, {}, {}, [], {}, {}
+        s.S, s.program = S, program; s.wl, s.miejsca, s.po_klatce, s.kregi, s.kontury, s.mgly = None, {}, {}, [], {}, {}; s.mgla_od = PLYNIE_DALEJ.get(S.z["id"], 0)
         for q in S.d["ciemnosc"]:
             typ, f = q[0], int(q[1])
             if typ == "sonar":
@@ -300,7 +303,7 @@ class Ciemnosc:
             dc = GPUTexture((9, S.ile), format="RGBA32F", data=Buffer("FLOAT", s.dane_c.size, s.dane_c.ravel())); dc.filter_mode(False); K.rys("maska5", a, dict(dane=dc), S.partie[1])
             K.rys("maska5r", b, dict(we=a), kier=(kr_, 0.), roz=r_); K.rys("maska5r", a, dict(we=b), kier=(0., kr_), roz=r_)
         j = ust["tlo_mnoz"]; j = max(0., O_jasn([a_ * b_ for a_, b_ in zip(j, ust["tlo_klucz"])])); dz = min(1, max(0, (j - .55) / .40)); dz = dz * dz * (3 - 2 * dz) + max(0, j - 1.1); j /= .40  # od boiska mgła jest tak jasna, jak światło sceny (1: zacmienie); w dzień robi się biała, a przy zupełnej bieli gubi cień
-        s.e = dict(E0=(z, wys, kr, float(f)), E1=(zx, zy, zz, moc), E2=(br, bg, bb, prz), E3=(ox, oy, op, zas), E4=(min(j, 1.15), dol, zak, dz))
+        s.e = dict(E0=(z, wys, kr, float(f + s.mgla_od)), E1=(zx, zy, zz, moc), E2=(br, bg, bb, prz), E3=(ox, oy, op, zas), E4=(min(j, 1.15), dol, zak, dz))
         K.rys("ekran", "ekr", dict(tlo="tlo2", tloC="tC", cien_mgly=a), **s.e); return "tloE", "tCe"
 
     def ekran2(s, K):

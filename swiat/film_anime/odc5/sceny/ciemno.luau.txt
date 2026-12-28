@@ -1,0 +1,207 @@
+-- CIEMNO (odc. 5): nikogo tu nie ma. Pierwsza klatka = ostatnia klatka odcinka 4 (A.petla5 z aktorzy_ciemno5.luau.txt).
+-- 1 kadr 0: kamera cofa się ze strachu, wszyscy maleją, olbrzym zostaje olbrzymi; oczy szukają w lewo, w prawo i nad głowami. Cięcie na małego od przodu: skacze i macha, „Here! Down here!”;
+-- 2 przez złote oko olbrzyma: czerń i na samym dole jedna skacząca kropka; olbrzym mruży oko, żeby lepiej widzieć, i dolna powieka zasłania akurat kropkę: „…Nobody.”;
+-- 3 po obu stronach cienia zapalają się kontury kosmicznej drużyny, leniwiec otwiera oczy sekundę po wszystkich, a z dołu kadru wyskakuje kaczor z latarką pod dziobem; 4 za nogą goryla: nad kolanem sama mandarynka, „…No.” i już jej nie ma.
+local U = UJECIA
+local K0 = A.KADR0
+local M_ = K0.miejsca
+local TYL = KAT(0, pi, 0)
+local DALEKO = CF(900, -400, 900)
+local S = A.mecz({ snieg = true, pora = "po_meczu" })
+local PT = A.petla5()
+A.kwestie5(PT.r)
+local maly, kot, gor, urz = PT.r.pisklak, PT.r.kotek, PT.r.goryl, PT.r.urzednik
+local O = A.olbrzym5()
+local W = A.powieki5()
+local g01, g02, g03, g04, g05, g06 = GLOS.g01, GLOS.g02, GLOS.g03, GLOS.g04, GLOS.g05, GLOS.g06
+local OCZY = PT.OCZY
+local function ciemne(f, z) A.swiatlo(f, z) A.slonce(f, V3(-0.08, -0.15, 0.985)) end
+
+---------------------------------------------------------------- 1. KADR 0, potem mały od przodu
+local PR1, DR1 = A.przerwa("g01") -- „Who's there?” | „…I can't see you.”
+local PR2, DR2 = A.przerwa("g02")
+local CIECIE = floor((g01.do_ + g02.od) / 2 / 2) * 2 -- parzysta klatka w ciszy między kwestiami
+local ZAM = 4 -- olbrzym mruga; pod zamkniętą powieką cień z odcinka 4 zmienia się w ten, który umie się ruszać
+local function olbrzym(f, d)
+	local s = A.sila("g01", d)
+	local bok = 16 * gladko(g01.od - 2, g01.od + 6, d) - 34 * gladko(g01.od + 12, g01.od + 22, d) + 18 * gladko(DR1 - 5, DR1 + 3, d) -- szuka w lewo, w prawo, wraca na środek
+	local nad = gladko(DR1 - 4, DR1 + 4, d)
+	local p = A.smokSkrzydla({ bio = { 0, 0, 0, 0, 0, 0.18 * bok }, Glowa = { 3 * s, bok, -0.35 * bok + 4 * nad * sin(d * 0.12) } }, 1 + 0.16 * s, d)
+	local mina = if d < g01.od + 1 then "zwykla" elseif d < g01.od + 13 then "w_lewo" elseif d < DR1 - 4 then "w_prawo" else "zwykla"
+	O:ustaw(f, p, { mina = mina, mrug = max(1 - udzial(ZAM, ZAM + 3, d), 0.32 * nad, A.mruga(f + 40, 3)), skala = 10.92 * (1 + 0.035 * gladko(ZAM, DR1, d) + 0.012 * s) })
+end
+local function reka(d, a, b) return gladko(a, a + 5, d) * (1 - gladko(b, b + 7, d)) end -- podniesiona i opuszczona
+local function ujecie1a(f, d, x)
+	if x == 0 then
+		S:przesun("tablica", CF(0, -300, 0)) S:przesun("ich", CF(0, -300, 0))
+		ciemne(f, "zacmienie") W:schowaj() O:schowaj()
+	end
+	PT:stadion(S, f, 0)
+	local e = gladko(ZAM + 2, g01.do_, f)
+	local kam, fov = CFrame.new(K0.kam.Position:Lerp(V3(0, 8.4, 34), e)) * (CFrame.lookAt(V3(), V3(0, -6.72, -26)):Lerp(KAT(rad(-15.9), 0, 0), e)), mix(K0.fov, 62, e)
+	A.widz = kam.Position
+	local ja = reka(d, g01.od + 14, DR1 + 8) -- „kto tam?”: zgłasza się jak w szkole
+	PT:ustaw(f, 0, { oczy = if d < ZAM then 1 - 0.95 * udzial(0, ZAM - 2, d) else 1, druzyna = { 1 - udzial(6, 9, d), 1 - udzial(8, 11, d), 1 - udzial(10, 13, d), 1 - udzial(7, 10, d), 1 - udzial(9, 12, d), 1 - udzial(14, 22, d) },
+		role = {
+			pisklak = function(p, o, cf)
+				p.SkrzP1[3] += 118 * ja p.SkrzP1[1] = 10 * ja p.bio[2] += 0.10 * ja
+				o.patrz[3], o.patrz[4] = { DR1 + 10, "dol", "wolno" }, { DR1 + 24, OCZY, "szybko" } -- „nie widzę cię”: ogląda sam siebie, czy na pewno jest
+				return cf, p, o
+			end,
+			kotek = function(p, o, cf) o.patrz[3], o.reakcje[2] = { DR1 + 12, maly, "wolno" }, { g01.od - 5, "uszy", 0.5 } return cf, p, o end,
+			mama = function(p, o, cf) o.patrz[3] = { g01.od + 16, maly } return cf, p, o end,
+			golab = function(p, o, cf) o.patrz[3], o.patrz[4] = { DR1 + 4, maly, "szybko" }, { DR1 + 18, OCZY, "szybko" } return cf, p, o end,
+			goryl = function(p, o, cf) o.reakcje[2] = { g01.od - 4, "wzdryga", 1.2 } return cf, p, o end,
+			urzednik = function(p, o, cf) o.patrz[3] = { g01.od + 6, "dol", "wolno" } return cf, p, o end, -- on już wie, kto to
+		} })
+	A.lampa(f, "oczy", PT.blask[1], PT.blask[2], PT.blask[3], PT.blask[4])
+	if d >= ZAM then
+		for _, q in PT.CI.cz do if q[1].Name == "BC_DiodaCien" or q[1].Name == "BC_DiodaOczy_smok" then q[1].Transparency = 1 end end
+		olbrzym(f, d)
+	end
+	return kam, fov
+end
+-- skok: przysiad, wyskok, lądowanie; h w studach
+local SKOKI = { { g02.od + 1, 0.95 }, { DR2 - 2, 0.75 }, { DR2 + 9, 1.05 }, { DR2 + 20, 0.6 }, { DR2 + 30, 0.7 } }
+local function skacze(d, t, w) -- → wysokość, zgniot
+	local y, sx, sy = 0, 1, 1
+	for _, q in t do
+		local x = d - q[1]
+		if x > -4 and x < 14 then
+			y += q[2] * hop(x, 0, 10)
+			local gn = gladko(-4, -1, x) * (1 - gladko(-1, 1, x)) + hop(x, 9, 14)
+			sy *= 1 - 0.13 * gn + 0.07 * hop(x, 0, 7)
+			sx *= 1 + 0.10 * gn - 0.04 * hop(x, 0, 7)
+		end
+	end
+	return y * (w or 1), sx, sy
+end
+local function macha(d, ile) -- obie łapki w górze, na zmianę
+	local m = 26 * sin(d * 1.05)
+	return { SkrzL1 = { 14 * ile, 0, (-124 + m) * ile }, SkrzP1 = { 14 * ile, 0, (124 + m) * ile } }
+end
+local function ujecie1b(f, d, x)
+	local q = f - CIECIE
+	if q == 0 then
+		PT:schowaj() O:schowaj()
+		A.lampa(f, "oczy", V3(0.9, 5.0, 3.6), "FFE3A0", 0.55, 14)
+	end
+	S:ustaw(f, { doping = 0, lampy = 0 })
+	local MP = CF(-0.1, 0, 10)
+	local kam, fov = CFrame.lookAt(V3(0.75, 1.0, 3.4 - 0.004 * q), V3(-0.12, 1.62, 10)), 42
+	A.widz = kam.Position
+	local y, sx, sy = skacze(d, SKOKI)
+	local p = macha(d, gladko(g02.od - 5, g02.od, d))
+	p.bio, p.Glowa = { 0, y, 0, -4, 0, 0 }, { 6, 0, 0 }
+	maly:graj(MP, f, p, { patrz = { { 0, OCZY, "odrazu" } }, mina = "zwykla", zgniot = { sx, sy }, widac = PT.D.w.pisklak, niemruga = true })
+	PT.D:szalik(d, V3(1, -1 + 3 * (y > 0.2 and 1 or 0), 4))
+	-- z boków stoją więksi: widać ich od przodu, patrzą to w górę, to na niego
+	kot:graj(CF(1.25, 0, 14.0) * KAT(0, rad(4), 0), f, {}, { patrz = { { 0, OCZY, "odrazu" }, { g02.od + 5, maly, "wolno" } } })
+	PT.r.golab:graj(CF(-2.05, 0, 13.4) * KAT(0, rad(-6), 0), f, {}, { widac = PT.D.w.golab, patrz = { { 0, OCZY, "odrazu" }, { g02.od + 3, maly, "szybko" }, { DR2 + 14, OCZY, "szybko" } } })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2. PRZEZ OKO OLBRZYMA
+local PR3, DR3 = A.przerwa("g03")
+local KB = CFrame.new(0, 15.4, -37.6) * KAT(0, pi, 0) * KAT(rad(-12.6), 0, 0)
+local FB = 50
+local MRUZY = DR3 - 9 -- mruży oko tuż przed „…nobody”
+local function ujecie2(f, d, x)
+	if x == 0 then
+		PT:schowaj() O:schowaj() A.lampa(f, "oczy", V3(), "FFC93C", 0, 10) ciemne(f, "noc5>czern:0.55")
+	end
+	S:ustaw(f, { doping = 0, lampy = -1 })
+	-- szuka: wzrok płynie nad boiskiem w lewo i w prawo; kropka zostaje na samym dole
+	local kam = KB * KAT(0, rad(2.2 * sin((f - U[2]) * 0.085)), 0) * KAT(rad(0.5 * sin((f - U[2]) * 0.13)), 0, 0)
+	A.widz = kam.Position
+	local mr = gladko(MRUZY, MRUZY + 7, f) * (1 - gladko(g03.do_ - 2, g03.do_ + 4, f)) -- mruży i znowu otwiera
+	local ot = wyjscie(udzial(U[2] + 1, U[2] + 7, f), 2)
+	W:ustaw(kam, FB, mix(mix(960, 270, ot), 640, mr), mix(mix(960, 1500, ot), 930, mr))
+	local SK, w = {}, U[2] - 3
+	for i = 1, 6 do SK[i] = { w, 1.5 } w += 12 end
+	local y, sx, sy = skacze(d, SK)
+	local MP = CF(-0.6, 0, 10.4)
+	local p = macha(d, 1)
+	p.bio = { 0, y, 0, -4, 0, 0 }
+	maly:graj(MP, f, p, { patrz = { { 0, OCZY, "odrazu" } }, zgniot = { sx, sy }, widac = PT.D.w.pisklak, cicho = true })
+	PT.D:szalik(d, V3(1, 0, 4))
+	A.lampa(f, "kropka", MP * V3(0, 3.0, -2.6), "FFE3A0", 2.4, 5)
+	A.kontur5(f, "pisklak", 0.55)
+	return kam, FB
+end
+
+---------------------------------------------------------------- 3. KOSMICZNA DRUŻYNA
+local function st(x, z, sk) return CF(x, 0, z) * KAT(0, rad(sk or 0), 0) * TYL end -- twarzą do kamery
+local M3 = { tygrys = st(-9.5, -26, -14), jednorozec = st(9.0, -25, 14), meduza = st(-5.4, -21, -8) * CF(0, 0.8, 0), robopies = st(4.8, -19, 10), ufoludek = st(1.6, -17) * CF(0, 0.5, 0), leniwiec = st(-2.4, -18, 4) }
+local KOLEJ = { "tygrys", "robopies", "ufoludek", "jednorozec", "meduza" } -- jak w dźwięku (chwile.KOSMICI)
+local ZAPALA = DZWIEKI5.ciemno.kontury_kosmitow
+local BUDZI = DZWIEKI5.ciemno.leniwiec_otwiera_oczy[1]
+local R, E = {}, {}
+for id in M3 do R[id] = A.rola(A.lalka("kos_" .. id), id) R[id].kwestie = {} E[id] = A.oczy5(R[id]) end
+local kacz = A.rola(A.lalka("komentator"), "komentator", { ziarno = 2 })
+A.kwestie5({ kacz })
+local LAT = A.lalka("kos_latarka")
+local PSTRYK = g04.od - 4 -- latarka
+local function kosmiczni(f, chowaj) for id, g in R do if chowaj then g:graj(DALEKO, f, {}, { ciemno = true }) A.kontur5(f, id, 0) end end end
+local function ujecie3(f, d, x)
+	if x == 0 then
+		PT:schowaj() W:schowaj() A.lampa(f, "kropka", V3(), "FFE3A0", 0, 5) A.kontur5(f, "pisklak", 0)
+		ciemne(f, "zacmienie>noc5:0.80")
+	end
+	S:ustaw(f, { doping = 0, lampy = 0 })
+	local e = udzial(U[3], U[4], f)
+	local kam, fov = CFrame.new(0, 4.0, 6 - 0.6 * e) * KAT(rad(-2), 0, 0), 62
+	kam = A.trzes(kam, f, { { g04.od, 0.05, 6 } })
+	A.widz = kam.Position
+	for i, id in KOLEJ do
+		local k = ZAPALA[i]
+		A.kontur5(f, id, A.blysk5(f, k, 9, 0.30))
+		E[id].o = { otw = udzial(k + 1, k + 4, f) }
+	end
+	A.kontur5(f, "leniwiec", A.blysk5(f, ZAPALA[#ZAPALA] + 1, 9, 0.30))
+	E.leniwiec.o = { otw = 0.6 * udzial(BUDZI, BUDZI + 12, f) }
+	for id, g in R do g:graj(M3[id], f, {}, { ciemno = true }) end
+	PT.CI:ustaw(f, 167 + d, { oczy = 1, rosnie = 1, druzyna = { 0, 0, 0, 0, 0, 0 } })
+	-- kaczor: pstryk, i z ciemności wyskakuje twarz oświetlona od dołu, przerażona i zachwycona
+	if f >= PSTRYK then
+		local KD = CF(0.25, 0, -3.9) * TYL
+		local bum = bije(d, PSTRYK, 4)
+		kacz:graj(KD * CF(0, 0.35 * hop(d, PSTRYK, PSTRYK + 6), 0), f, { bio = { 0, 0, 0, 0, 0, 0 } }, { patrz = { { 0, "widz", "odrazu" }, { g04.do_ - 2, V3(0, 14, -38), "szybko" } }, profil = 40, mina = if d > g04.do_ - 2 then "panika" else "zwykla", niemruga = true, zgniot = { 1 - 0.10 * bum, 1 + 0.14 * bum } })
+		A.latarka5(kacz, LAT, { x = 1, swieci = true, snop = 0.24 })
+		A.lampa(f, "latarka", kacz.g:gdzie("Glowa", V3(0, -0.35, -1.15)), "FFF0C0", 1.1, 3.0)
+	end
+	return kam, fov
+end
+
+---------------------------------------------------------------- 4. „…You know them?” „…No.”
+-- goryl w rozkroku, obie łapy przy pysku ze strachu; za jego kolanem ktoś się chowa i zapomniał o mandarynce
+local G4 = CF(-3.75, 0, -0.4) * TYL * KAT(0, rad(-6), 0)
+local K4 = CF(1.95, 0, 1.2) * TYL * KAT(0, rad(8), 0)
+local PG4 = { bio = { 0, -1.75, 0.3, -10, 0, 0 }, Klatka = { -4, 0, 0 }, Glowa = { 8, 0, 0 }, sP = { 1.9, 0.62, 0.0, -20, 0 }, sL = { -1.9, 0.62, 0.0, 20, 0 }, rP = { 0.75, 5.55, -2.5, 1, -0.6, 0.2 }, rL = { -0.75, 5.55, -2.5, -1, -0.6, 0.2 }, dP = { 60, 0, 0 }, dL = { 60, 0, 0 } }
+local function ujecie4(f, d, x)
+	if x == 0 then
+		kosmiczni(f, true) A.schowaj5(kacz, LAT) A.lampa(f, "latarka", V3(), "FFE9A8", 0, 3)
+		PT.CI:schowaj()
+		ciemne(f, "zacmienie")
+		A.lampa(f, "oczy", V3(1.5, 5.0, 8.5), "FFE3A0", 0.45, 14)
+	end
+	S:ustaw(f, { doping = 0, lampy = 0 })
+	local kam, fov = CFrame.lookAt(V3(0.85, 2.5, 13.2 - 0.12 * udzial(U[4], N, f)), V3(0.80, 2.12, 0)), 45
+	A.widz = kam.Position
+	local TAM = V3(0, 9, 40) -- kosmiczna drużyna, za kamerą
+	gor:graj(G4, f, PG4, { patrz = { { 0, TAM, "odrazu" } }, widac = PT.D.w.goryl, mina = "zwykla", cicho = true })
+	local URZ = CF(-0.72, 0, -1.7) * TYL
+	kot:graj(K4, f, {}, { patrz = { { 0, TAM, "odrazu" }, { g05.od - 3, function() return URZ * V3(0, 2.4, 0) end, "oczy" }, { g06.do_ + 3, TAM, "oczy" } }, profil = 40, niemruga = d > g05.do_ })
+	-- urzędnik: „nie” mówi mandarynka
+	local chow = gladko(g06.do_ + 1, g06.do_ + 5, d)
+	local drz = 0.02 * sin(d * 2.2)
+	A.lampa(f, "mandarynka", V3(-0.6, 3.4, 0.4), "FFE3A0", 0.5, 3.2)
+	urz:graj(URZ * CF(drz, -1.15 - 1.6 * chow + 0.10 * A.sila("g06", d), 0), f, {}, { patrz = { { 0, TAM, "odrazu" }, { g05.do_ - 6, kot, "oczy" }, { g06.od - 5, "prawo", "oczy" } }, profil = 40, widac = PT.D.w.urzednik, mina = "zwykla" })
+	return kam, fov
+end
+
+A.film(function(f, d, u, x)
+	if f == 0 then A.schowaj5(kacz, LAT) for _, g in R do A.schowaj5(g) end end
+	if u == 1 then if f < CIECIE then return ujecie1a(f, d, x) end return ujecie1b(f, d, x) elseif u == 2 then return ujecie2(f, d, x) elseif u == 3 then return ujecie3(f, d, x) end
+	return ujecie4(f, d, x)
+end)

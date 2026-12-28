@@ -1,0 +1,313 @@
+-- POJEDYNKI (odcinek 5): rzeczy sceny `pojedynki`, ujęcia 1–5. Prowadzi autor scen A; gra_scen.py dokleja ten plik sam. Same funkcje: dopóki scena czegoś nie zawoła, nic się nie buduje.
+--
+-- KAMERA Z PIKSELI (panele zasłaniają górę i dół, więc kadr liczy się od okna, a nie od środka ekranu):
+--   kam, fov = A.kadr5({ p = V3, px = 540, py = 820, s = 60, fov = 40, obr = -90, poch = -5, prz = 0 })   punkt p wypada w pikselu (px, py) kadru 1080 × 1920, a 1 stud ma tam s pikseli
+--     obr: 0 patrzy w −Z (ich bramka), 180 w +Z (nasza), −90 w +X (wtedy +Z jest po prawej), 90 w −X; poch: − w dół; prz: przechył
+--   A.wkadrze5(kam, fov, px, py, z) → punkt świata w tym pikselu, z studów przed kamerą;  A.piksel5(kam, fov, V3) → px, py, głębia
+--   kam, fov = A.kam5({ { klatka, { … jak wyżej } }, … }, f, jak)   między kluczami; czego nie ma w następnym kluczu, zostaje z poprzedniego
+-- ZEGAR Z ZERO HOUR (model z gry): Z = A.zegar5(); Z:ustaw(cf, promień, { x = 0–1 składa się po kolei od dwunastej, minut, godz, sek = stopnie, peka = klatki od rozsypania, gr = 0.4 cieńsza (leżąca) }); cf: środek, tarcza patrzy w +Z z cf
+--   A.zegar5Lezy(p, obrót) → cf tarczy leżącej na boisku, dwunasta w stronę −Z
+-- KSIĘŻYC Z MOONFALL HOWL (model z gry): K = A.ksiezyc5(); K:ustaw(cf, promień, { ogon = 0–1, kier = V3 lotu, f = klatka, pek = false chowa pęknięcia }); popękana strona w −Z z cf
+-- LEW JAK MAKARON: M = A.makaron5(); M:ustaw(f, { usta = V3, srodek = V3 (przez co się wygina), lew = V3 (skąd), w = wielkość jak w A.lew, x = 0–1 ile wciągnięte, gora = V3 }); M:schowaj()
+-- KÓŁKO DYMU W KSZTAŁCIE GRZYWY: G = A.grzywa5(); G:ustaw(cf przodem do kamery, promień, x = 0–1 życia)
+-- OLBRZYM JAK PLAKAT: P = A.plakat5(smok, "B4865C"); używać jak A.cien5
+-- SMUGI BIEGU: P = A.ped5({ ile }); P:ustaw(f, kam, siła)   kreski z klocków lecące przez kadr, płasko do kamery
+do
+	local DAL = CF(0, -900, 0)
+	local function miekko(x) x = clamp(x, 0, 1) return x * x * (3 - 2 * x) end
+	local function dane(n) return require(wezel("RS/Crycket/Zwierzaki/Dane/" .. n)) end
+	local function widac(m, x) m.Transparency = if x then 0 else 1 end
+
+	---------------------------------------------------------------- kamera z pikseli
+	function A.kadr5(q)
+		local T = math.tan(rad(q.fov or 40) / 2)
+		local z = 960 / ((q.s or 60) * T)
+		local function proba(poch)
+			local R = KAT(0, rad(q.obr or 0), 0) * KAT(rad(poch), 0, 0) * KAT(0, 0, rad(q.prz or 0))
+			return CF(q.p - R * V3(((q.px or 540) - 540) / 960 * T * z, (960 - (q.py or 960)) / 960 * T * z, -z)) * R
+		end
+		local poch, dol = q.poch or 0, q.dol or 0.8 -- kamera nie schodzi pod śnieg: gdy wypada za nisko, sama pochyla się w dół tyle, ile trzeba
+		local cf = proba(poch)
+		if cf.Y < dol then
+			local a, b = -70, poch
+			for _ = 1, 26 do local c = (a + b) / 2 if proba(c).Y < dol then b = c else a = c end end
+			cf = proba(a)
+		end
+		return cf, q.fov or 40
+	end
+	function A.wkadrze5(kam, fov, px, py, z) -- punkt świata widoczny w pikselu (px, py), z studów przed kamerą
+		local T = math.tan(rad(fov) / 2)
+		return kam * V3((px - 540) / 960 * T * z, (960 - py) / 960 * T * z, -z)
+	end
+	function A.piksel5(kam, fov, p) -- odwrotnie: gdzie w kadrze wypada punkt świata → px, py, głębia
+		local q, T = kam:Inverse() * p, math.tan(rad(fov) / 2)
+		return 540 + 960 * q.X / (-q.Z * T), 960 - 960 * q.Y / (-q.Z * T), -q.Z
+	end
+	function A.kam5(kl, f, jak)
+		for i = 2, #kl do for n, v in kl[i - 1][2] do if kl[i][2][n] == nil then kl[i][2][n] = v end end end
+		local a, b = kl[1], kl[1]
+		for i, k in kl do if f >= k[1] then a, b = k, kl[i + 1] or k end end
+		local x = if b[1] > a[1] then clamp((f - a[1]) / (b[1] - a[1]), 0, 1) else 0
+		x = if jak == "rowno" then x elseif jak == "wyhamuj" then wyjscie(x, 3) elseif jak == "rozped" then wejscie(x, 2.5) else x * x * (3 - 2 * x)
+		local q = {}
+		for n, v in a[2] do
+			local w = b[2][n]
+			q[n] = if n == "p" then v:Lerp(w, x) elseif n == "s" then v * (w / v) ^ x else mix(v, w, x)
+		end
+		return A.kadr5(q)
+	end
+
+	---------------------------------------------------------------- zegar
+	function A.zegar5(o)
+		o = o or {}
+		local Mix = require(wezel("RS/Pojedynek/Wspolne/Mix"))
+		local D = dane("gra_zegar")
+		local dom = folder("zegar5", o.gdzie or fx)
+		local s = { cz = {}, r0 = 8.5 }
+		for i, k in D.kosci do
+			local m = Mix.czesc(D, k[1]):Clone()
+			m.Name, m.Transparency, m.Parent = "BC_" .. k[1], 1, dom
+			local nr = tonumber(string.match(k[1], "%d+$"))
+			local rodz = string.match(k[1], "^%a+")
+			s.cz[i] = { m = m, b = m.Size, p = V3(k[3], k[4], k[5]), nr = nr, rodz = rodz, kol = if rodz == "Rama" then (nr % 12) / 12 * 0.62 elseif rodz == "Godz" then 0.16 + (nr % 12) / 12 * 0.62 elseif rodz == "Srodek" then 0.05 * nr else 0.55, w = V3(los(i, 201) - 0.5, los(i, 202) - 0.5, los(i, 203) - 0.5) }
+		end
+		-- sekundnik: cienka czerwona wskazówka z jasnym grotem, świeci
+		local b = A.bryla()
+		b:skrzynia(V3(0, 3.3, 0), V3(0.36, 9.0, 0.3), "FF5C74", "E03A5A")
+		b:skrzynia(V3(0, 7.9, 0), V3(1.0, 1.0, 0.34), "FFF0D0", "FFC93C")
+		b:skrzynia(V3(0, 0, 0.1), V3(1.5, 1.5, 0.4), "FFC93C", "E89A2A")
+		s.sek = b:gotowe("BC_DiodaSek", dom, { neon = true })[1]
+		s.sekB = s.sek.Size
+		function s:ustaw(cf, r, q)
+			q = q or {}
+			local k, x = r / self.r0, q.x or 1
+			local pe = q.peka
+			for _, c in self.cz do
+				local y = sprez(clamp((x - c.kol) / 0.22, 0, 1), 1.4)
+				if x >= 1 then y = 1 end
+				local g = CF()
+				if pe and pe > 0 then y = y * max(0, 1 - pe / 15) end
+				widac(c.m, y > 0.02)
+				if y <= 0.02 then continue end
+				local gr = q.gr or 1
+				c.m.Size = c.b * (k * y) * (if c.rodz == "Minutowa" or c.rodz == "Godzinowa" then V3(1, gr, 1) else V3(1, 1, gr))
+				local p = c.p * k * V3(1, 1, gr)
+				if c.rodz == "Minutowa" then g = KAT(0, 0, rad(-(q.minut or 0))) * CF(0, 0, 0.55 * k * gr) * KAT(pi / 2, 0, 0)
+				elseif c.rodz == "Godzinowa" then g = KAT(0, 0, rad(-(q.godz or 0))) * CF(0, 0, 0.45 * k * gr) * KAT(pi / 2, 0, 0)
+				else g = CF(p) end
+				if pe and pe > 0 then g = CF(c.w * V3(6, 6, 4) * (pe / 6) + V3(0, 0, 0.55 * pe - 0.03 * pe * pe)) * g * KAT(c.w.X * pe * 0.5, c.w.Y * pe * 0.5, 0) end
+				c.m.CFrame = cf * g
+			end
+			local jest = q.sek ~= nil and x > 0.55 and not (pe and pe > 3)
+			widac(self.sek, jest)
+			if jest then
+				self.sek.Size = self.sekB * k * V3(1, 1, q.gr or 1)
+				self.sek.CFrame = cf * KAT(0, 0, rad(-q.sek)) * CF(0, 0, 0.9 * k * (q.gr or 1))
+			end
+		end
+		function s:schowaj() for _, c in self.cz do widac(c.m, false) end widac(self.sek, false) end
+		return s
+	end
+	function A.zegar5Lezy(p, obr) return CF(p) * KAT(0, rad(obr or 0), 0) * KAT(-pi / 2, 0, 0) end
+
+	---------------------------------------------------------------- księżyc
+	function A.ksiezyc5(o)
+		o = o or {}
+		local Mix = require(wezel("RS/Pojedynek/Wspolne/Mix"))
+		local dom, df = folder("ksiezyc5", o.gdzie or postacie), folder("ksiezyc5ogon", fx)
+		local s = { rz = Mix.rzezba(dom, dane("gra_ksiezyc")), og = {} }
+		for i = 1, o.ile or 96 do
+			local l = los(i, 211)
+			s.og[i] = { m = A.klocek(V3(1, 1, 1), if l < 0.30 then "FFF1BE" elseif l < 0.58 then "FFB534" elseif l < 0.82 then "FF6A2A" else "C03A7E", { gdzie = df, nazwa = "BC_Plomien", neon = true, przezr = 1 }), a = 6.283 * los(i, 212), r = 0.30 + 0.72 * sqrt(los(i, 213)), faza = los(i, 214), v = 0.7 + 0.6 * los(i, 215), b = 0.10 + 0.16 * los(i, 216) }
+		end
+		function s:ustaw(cf, r, q)
+			q = q or {}
+			self.rz:ustaw(cf, r)
+			for _, x in self.rz.lista do if x.m and x.nazwa == "Pekniecia" then widac(x.m, q.pek ~= false) end end
+			local og, f = q.ogon or 0, q.f or 0
+			local kier = (q.kier or V3(0, -1, 0)).Unit
+			local bok = (if abs(kier.Y) > 0.95 then X else kier:Cross(Y)).Unit
+			local gor = bok:Cross(kier)
+			for _, c in self.og do
+				local x = (f * 0.055 * c.v + c.faza) % 1
+				widac(c.m, og > 0.01)
+				if og <= 0.01 then continue end
+				local wz = mix(c.r, c.r * 0.35, x)
+				local p = cf.Position + (bok * cos(c.a) + gor * sin(c.a)) * (r * 0.96 * wz) - kier * (r * (sqrt(max(0, 1 - c.r * c.r)) + 2.6 * og * x * (0.6 + 0.4 * c.v)))
+				local b = r * c.b * (1 - x) ^ 0.7 * min(1, og * 1.4) * 1.35
+				c.m.Size, c.m.CFrame = V3(b, b, b), CF(p) * KAT(x * 5 + c.a, c.a, x * 3)
+			end
+		end
+		function s:schowaj() self.rz:schowaj() for _, c in self.og do widac(c.m, false) end end
+		s:schowaj()
+		return s
+	end
+
+	---------------------------------------------------------------- lew jak makaron
+	-- Twarz lwa z gry pocięta na plastry wzdłuż nosa. Każdy plaster rusza wtedy, gdy przychodzi jego kolej: najpierw nos, na końcu kark, więc lew sam się wydłuża; im bliżej buzi, tym jest cieńszy.
+	function A.makaron5(o)
+		o = o or {}
+		local DL = require(wezel("RS/DaneLwa"))
+		local ILE = o.plastry or 16
+		local dom = folder("lew_makaron", o.gdzie or postacie)
+		local staw, z0, z1 = {}, 9, -9
+		for _, k in DL.kosci do staw[k[1]] = V3(k[3], k[4], k[5]) end
+		local cw = {}
+		for _, d in DL.siatki do
+			local od = staw[d.kosc] or V3()
+			for i = 1, #d.v / 12 do
+				local w = {}
+				for j = 0, 3 do local q = (i - 1) * 12 + j * 3 w[j + 1] = V3(d.v[q + 1], d.v[q + 2], d.v[q + 3]) / 1000 + od end
+				local z = (w[1].Z + w[2].Z + w[3].Z + w[4].Z) / 4
+				z0, z1 = min(z0, z), max(z1, z)
+				cw[#cw + 1] = { w = w, z = z, neon = d.neon, b = DL.barwy[d.q[i]] }
+			end
+		end
+		z0 -= 0.05 z1 += 0.05
+		local s = { pl = {}, dl = z1 - z0, dom = dom }
+		local gr = s.dl / ILE
+		local br = {}
+		for _, c in cw do
+			local nr = clamp(floor((c.z - z0) / gr) + 1, 1, ILE)
+			local kl = nr * 2 + (if c.neon then 1 else 0)
+			br[kl] = br[kl] or A.bryla()
+			local sr = V3(0, 0, z0 + (nr - 0.5) * gr)
+			br[kl]:czw(c.w[1] - sr, c.w[2] - sr, c.w[3] - sr, c.w[4] - sr, c.b)
+		end
+		for kl, b in br do
+			for _, m in b:gotowe("Plaster", dom, { neon = kl % 2 == 1 }) do s.pl[#s.pl + 1] = { m = m, b = m.Size, nr = kl // 2 } end
+		end
+		-- grzywa: trzydzieści sześć promieni jak w A.lew; do tego dwanaście grubych „nitek makaronu”, które wloką się za plastrami
+		s.gr = A.lew({ nazwa = "lew_makaron_grzywa", gdzie = o.gdzie or postacie })
+		s.gr.rz:schowaj()
+		s.ni = {}
+		for i = 1, 12 do s.ni[i] = A.nitka(9, if i % 3 == 0 then "FFD25A" elseif i % 3 == 1 then "FF8A2A" else "D8274E", 0.30, { gdzie = dom, nazwa = "Makaron" }) end
+		function s:ustaw(f, q)
+			local M, C, L = q.usta, q.srodek, q.lew
+			local w, x = q.w or 2.7, clamp(q.x or 0, 0, 1)
+			local function krz(u) return M * ((1 - u) * (1 - u)) + C * (2 * u * (1 - u)) + L * (u * u) end
+			local function sty(u) return ((C - M) * (2 * (1 - u)) + (L - C) * (2 * u)).Unit end
+			local dlk, n0 = 0, krz(0) -- długość łuku od buzi do środka lwa
+			for i = 1, 12 do local p = krz(i / 12) dlk += (p - n0).Magnitude n0 = p end
+			local Wd = self.dl * w
+			local D0 = max(0.2, dlk - Wd * 0.55) -- nos na starcie
+			local function droga(t) -- t: 0 nos, 1 kark → jak daleko od buzi
+				local y = clamp((x - 0.42 * t) / 0.58, 0, 1) ^ 1.9
+				return (D0 + t * Wd) * (1 - y)
+			end
+			local function szer(d) return 0.07 + 0.93 * miekko(d / (D0 * 1.02)) end
+			local g0 = q.gora or Y
+			local function rama(d) -- miejsce i układ na łuku: −Z do buzi
+				local u = d / dlk
+				local p, t = krz(min(u, 1)), sty(clamp(u, 0, 1))
+				if u > 1 then p += t * (d - dlk) end
+				local fala = (1 - szer(d)) * 0.42 * sin(d * 1.5 - f * 0.9)
+				return CFrame.lookAlong(p, -t, g0) * CF(fala, 0.6 * fala, 0)
+			end
+			for _, c in self.pl do
+				local a, b = droga((c.nr - 1) / ILE), droga(c.nr / ILE)
+				widac(c.m, b > 0.06)
+				if b <= 0.06 then continue end
+				local sr = (a + b) / 2
+				local sz = szer(sr) * w
+				c.m.Size = V3(c.b.X * sz, c.b.Y * sz, c.b.Z * max(0.02, (b - a) / gr) * 1.04)
+				c.m.CFrame = rama(sr)
+			end
+			-- grzywa siedzi na wysokości t = 0,72: gdy zaczyna się wciąganie, promienie kładą się do tyłu
+			for i, k in self.gr.grzywa do
+				local wr = (i - 1) // 12 + 1
+				local fi = pi / 2 - ((i - 1) % 12 + ({ 0, 0.5, 0.22 })[wr]) / 12 * 2 * pi
+				local t = 0.62 + 0.12 * wr
+				local d = droga(t)
+				widac(k.m, d > 0.08)
+				if d <= 0.08 then continue end
+				local sz = szer(d)
+				local R = rama(d)
+				local kladz = rad(14 + 6 * wr + 62 * (1 - sz) + 5 * sin(f * 0.8 + i))
+				local dl = w * ({ 1, 1.28, 1.38 })[wr] * (0.96 + 0.10 * sin(f * 0.7 + i * 1.7)) * (0.9 + 0.2 * los(i, 221))
+				local ry, rz_ = V3(cos(fi) * cos(kladz), sin(fi) * cos(kladz), sin(kladz)), V3(-cos(fi) * sin(kladz), -sin(fi) * sin(kladz), cos(kladz))
+				k.m.Size = V3(k.b.X * w * max(0.14, sz), k.b.Y * dl * (1 + 0.9 * (1 - sz)), k.b.Z * w * max(0.3, sz))
+				k.m.CFrame = R * CFrame.fromMatrix(V3(cos(fi), sin(fi), 0) * (0.83 * w * sz), ry:Cross(rz_), ry, rz_)
+			end
+			for i, t in self.ni do -- nitki: skręcają się wokół łuku od buzi do grzywy
+				local dk = droga(0.8)
+				if x < 0.10 or dk < 0.15 then t:schowaj() continue end
+				local gr_ = gladko(0.10, 0.30, x)
+				t:ustaw(function(u)
+					local d = dk * u
+					local R = rama(d)
+					local a = i / 12 * 2 * pi + d * 0.9 - f * 0.5
+					return R * V3(cos(a), sin(a), 0) * 1 + (R * V3(cos(a), sin(a), 0) - R.Position) * (0.55 * w * szer(d) - 1), gr_ * (0.35 + 0.65 * szer(d))
+				end)
+			end
+		end
+		function s:schowaj()
+			for _, c in self.pl do widac(c.m, false) end
+			for _, k in self.gr.grzywa do widac(k.m, false) end
+			for _, t in self.ni do t:schowaj() end
+		end
+		s:schowaj()
+		return s
+	end
+
+	---------------------------------------------------------------- kółko dymu w kształcie grzywy: dwanaście zębów, puste w środku
+	function A.grzywa5(o)
+		o = o or {}
+		local s = { cz = {} }
+		local N = o.ile or 96
+		for i = 1, N do
+			local w = (i - 1) % 2 -- dwa rzędy: jasny w środku, fioletowy na zębach
+			s.cz[i] = { m = A.klocek(V3(1, 1, 1), if w == 0 then (if i % 4 == 1 then "FFE9B0" else "FFD27A") else (if i % 4 == 0 then "E6D2FF" else "FFFFFF"), { nazwa = "BC_Dym", przezr = 1 }), a = 2 * pi * i / N, w = w, l = los(i, 231) }
+		end
+		function s:ustaw(cf, r, x)
+			for i, c in self.cz do
+				local jest = x > 0 and x < 1
+				widac(c.m, jest)
+				if not jest then continue end
+				local zab = cos(12 * c.a) -- −1 … 1
+				local q = r * (if c.w == 0 then 0.80 + 0.10 * zab else 1.0 + 0.30 * zab) * (1 + 0.06 * (c.l - 0.5))
+				local b = r * (if c.w == 0 then 0.17 else 0.15) * (0.75 + 0.5 * c.l) * (1 - 0.92 * miekko((x - 0.45) / 0.55))
+				c.m.Size = V3(b, b, b)
+				c.m.CFrame = cf * CF(q * cos(c.a), q * sin(c.a), (c.l - 0.5) * r * 0.25) * KAT(c.l * 6 + x * 2, c.a, x * 3)
+			end
+		end
+		function s:schowaj() self:ustaw(CF(), 1, 0) end
+		return s
+	end
+
+	---------------------------------------------------------------- kreski biegu
+	function A.ped5(o)
+		o = o or {}
+		local s = { cz = {} }
+		for i = 1, o.ile or 26 do s.cz[i] = A.klocek(V3(1, 1, 1), if i % 3 == 0 then (o.barwa2 or "FFD9A0") else (o.barwa or "FFFFFF"), { nazwa = "BC_BlaskZKreska", neon = true, przezr = 1 }) end
+		function s:ustaw(f, kam, sila, kier) -- kier: 1 kreski lecą w lewo kadru (biegnie w prawo), −1 odwrotnie
+			for i, m in self.cz do
+				local x = (los(i, 241) + f * (0.10 + 0.09 * los(i, 242))) % 1
+				local y = los(i, 243)
+				local jest = sila > 0.02 and abs(y - 0.5) > 0.16 * los(i, 244)
+				m.Transparency = if jest then 1 - 0.75 * sila else 1
+				if not jest then continue end
+				local z = 7 + 5 * los(i, 245)
+				m.Size = V3(z * (0.22 + 0.4 * los(i, 246)), z * 0.0035, 0.01)
+				m.CFrame = kam * CF((0.5 - x) * z * 1.25 * (kier or 1), (y - 0.5) * z * 1.15, -z)
+			end
+		end
+		function s:schowaj() for _, m in self.cz do widac(m, false) end end
+		return s
+	end
+	---------------------------------------------------------------- olbrzym jak plakat: ta sama płaska postać co A.cien5, tylko w innej barwie (cien5 ma w pamięci jeden, czarny wariant)
+	local ILE_P = 0
+	function A.plakat5(kto, barwa)
+		local l0 = A.lalka
+		ILE_P += 1
+		local w = "plakat5_" .. ILE_P
+		A.lalka = function(id, o)
+			if o and o.wariant == "cien5" then o = table.clone(o) o.wariant = w end
+			return l0(id, o)
+		end
+		local s = A.cien5(kto, { barwa = barwa, nazwa = "BC_Plakat" .. ILE_P })
+		A.lalka = l0
+		return s
+	end
+	A.DAL5 = DAL
+end

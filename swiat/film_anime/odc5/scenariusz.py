@@ -325,7 +325,8 @@ POLOWA = SCENY["sonar"]["od"]  # część 1 kończy się w zupełnej ciemności 
 KROK = 2.0  # „jeden krok” w studach, jak w odcinku 4
 TABLICA = [(0, "0:0"), (ZD["GOL_A"], "0:1"), (ZD["GOL_B"], "1:1"), (ZD["GOL_C"], "1:2"), (ZD["pofC"] + 38, "2:2"), (ZD["GOL_D"], "3:2")]  # nasi zawsze z lewej
 WOLNE = (7,)
-WARSTWY, STOI = {}, [(SCENY["tytul5"]["od"], SCENY["tytul5"]["do"])]
+WARSTWY, STOI = {}, [(SCENY["tytul5"]["od"], SCENY["tytul5"]["do"]), (SCENY["cien5"]["od"] + 160, SCENY["cien5"]["do"])]  # na końcu lampy gasną i zostaje czerń
+CZARNE = [*((f, f + 3) for f in (SCENY["ciemno"]["ujecia"][1], SCENY["tytul5"]["od"])), (SCENY["cien5"]["od"] + 160, SCENY["cien5"]["od"] + 168)]  # widok z wysokości smoka i tytuł zaczynają się od czerni, a na końcu gaśnie ostatnia lampa
 CISZA = [(ZD["beknal"] - 5, ZD["beknal"] - 2, "przed „burp”"), (ZD["pofA"] - 12, ZD["pofA"] - 2, "przed pierwszym „pof”"), (ZD["pofD"] - 5, ZD["pofD"] - 2, "przed ostatnim „pof”")]  # tu ma być naprawdę cicho; mierzy to ../kontrola.py
 OKLADKA = dict(numer="EPISODE 5", wiersze=["I CAN'T", "SEE YOU"], jp="見えない")
 

@@ -11,6 +11,7 @@ import odcinek as OD  # noqa: E402
 import scenariusz as SC  # noqa: E402
 FILM = os.path.join(OD.DOM, OD.NAZWA + ".mp4")
 CISZA, STOI = SC.CISZA, SC.STOI  # gdzie ma być cicho i gdzie obraz ma prawie stać
+CZARNE = getattr(SC, "CZARNE", [])  # gdzie kadr ma być zupełnie czarny, na przykład cięcie przez ciemność
 
 
 def polecenie(*a):
@@ -41,7 +42,7 @@ def obraz(p):
     zle = []
     if len(x) != SC.N: zle.append("klatek jest %d zamiast %d" % (len(x), SC.N))
     j = x.mean((1, 2, 3)); r = np.abs(np.diff(x, axis=0)).mean((1, 2, 3))
-    czarne = np.where(j < 5)[0]
+    czarne = [f for f in np.where((j < 5) & (x.max((1, 2, 3)) < 40))[0] if not any(a <= f < b for a, b in CZARNE)]  # same oczy w ciemności to nie pusta klatka
     if len(czarne): zle.append("czarne klatki: " + ", ".join(gdzie(f) for f in czarne[:6]))
     biale = np.where(j > 250)[0]
     if len(biale) > 6: zle.append("%d białych klatek, pierwsza: %s" % (len(biale), gdzie(biale[0])))

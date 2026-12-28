@@ -1,0 +1,264 @@
+-- SWIATLO (odc. 5): wszyscy widzą.
+-- 1a smok trzyma pokrywę słońca, waha się i zerka na małego, ten kiwa głową; 1b zza pleców: wieko idzie nad rogami (olbrzym na mgle robi to samo), błysk, słońce wyskakuje w niebo, wieko spada i kręci się jak moneta;
+-- 2a od boiska: mgła i olbrzym rozwiewają się, a kamera dojeżdża do pudełka, na którym stoi ktoś malutki i zaciska oczy; 2b budka: „Two–TWO?! Since WHEN?!”, kaczor dwa razy sprawdza tablicę i upuszcza latarkę;
+-- 3 z boku, przy ziemi: ogromna głowa tygrysa kładzie się na śniegu, oczy na jednej wysokości, „…Captain.”; 4a zza pleców smoka klęka cała drużyna, jeden po drugim; 4b urzędnik wychodzi zza goryla i zdejmuje daszek, w tle leniwiec klęka jako ostatni;
+-- 5 smok ociera oczy, odkłada megafon na pudełko, wskakuje tygrysowi na głowę i krzyczy już swoim głosem.
+local M = A.maly5
+local T = M.kulisy({ "pisklak", "goryl", "urzednik", "kotek" })
+local S, K, smok, maly, cs, cm, pud, meg, P, n = T.S, T.K, T.smok, T.maly, T.cs, T.cm, T.pud, T.meg, T.P, T.n
+local k = M.kosmici()
+local SL = A.slonce5()
+local pok = A.lalka("kos_pokrywa")
+local kacz = A.rola(A.lalka("komentator"), "komentator", { ziarno = 2 })
+local lat = A.lalka("kos_latarka")
+M.glosy(kacz)
+local U = UJECIA
+local g36, g37, g38, g39 = GLOS.g36, GLOS.g37, GLOS.g38, GLOS.g39
+local SLON, POK = ZD.SLONCE, ZD.pokrywa
+local DAL = CF(0, -900, 0)
+local TYL = KAT(0, pi, 0)
+local function para(f, od) return od + (f - od) // 2 * 2 end
+local function precz(...) for _, r in { ... } do if r.schowaj then r:schowaj() else r:ustaw(DAL, {}, {}) end end end
+local function bezKosmitow(...)
+	local w = {}
+	for _, id in { ... } do w[id] = true end
+	for id, r in k do if not w[id] then r:schowaj() end end
+end
+local NA = K.smok -- stopy smoka na pudełku
+local MEGA = NA * CF(-0.60, 0, -0.34) * KAT(0, rad(24), 0) -- tu odkłada megafon
+
+---------------------------------------------------------------- 1. POKRYWA
+local BRZ = { POK + 8, POK + 9.6, POK + 11.2, POK + 12.8, POK + 14.4 } -- pięć brzęknięć: łapy mu się trzęsą
+local ZDJ = POK + 16
+local UPADA = SLON + 19 -- wieko spada na śnieg
+local C1 = ZDJ
+local MALY1 = M.m(-1.95, -51.7, 180 + 78)
+local function drzy(f) local s = 0 for _, q in BRZ do s = max(s, bije(f, q, 1.6)) end return s end
+local function ujecie1(f, d)
+	local z = if f < ZDJ then mix(0.9, 1.04, gladko(POK, POK + 2, f)) else 1 + wyjscie(udzial(ZDJ, SLON, f), 1.6)
+	local dr = drzy(f)
+	local odk = f >= SLON
+	local puszcza = gladko(SLON + 4, SLON + 9, d) -- wieko wypada, łapy idą do oczu
+	local kam, fov
+	if f < C1 then kam, fov = CFrame.lookAt(V3(-2.0, 2.15, -57.4), V3(-0.86, 1.55, -51)), 45
+	else
+		kam, fov = CFrame.lookAt(V3(-0.6, 3.4, -69), V3(0, 8.7, -44)), 54 -- cały olbrzym i ten, kto go rzuca
+		kam = A.trzes(kam, f, { { SLON, 0.16, 5 } })
+	end
+	T:kadr(f, kam, { z = if f >= SLON + 9 then ("biel5>swit5:%.2f"):format(0.7 * gladko(SLON + 8, SLON + 26, f)) elseif odk then ("lampa>biel5:%.2f"):format(wyjscie(udzial(SLON - 1, SLON + 3, f), 2)) else "lampa", wys = 25, lampa = V3(0, 2.4, -53.5), sila = if odk then 0 else 1.3, moc = 1 + 0.8 * udzial(SLON - 6, SLON + 2, f), plama = 11 + 10 * udzial(SLON - 4, SLON + 3, f) })
+	pud:ustaw(K.pudelko, {}, {}) meg:ustaw(MEGA, {}, {})
+	local zd = if d < SLON + 4 then min(z, 2) else nil
+	local p = { bio = { 0.02 * dr * sin(f * 2.1), 0, 0, 4 * (1 - puszcza) - 7 * puszcza, 0, 2.5 * dr * sin(f * 1.7) }, UchoL = { 18 + 12 * dr }, UchoP = { 18 + 12 * dr } }
+	smok:graj(NA, f, A.smokSkrzydla(p, if odk then 0.7 * (1 - puszcza) else 0.1, d), {
+		mina = if f < ZDJ - 1 then "szok" elseif f < SLON + 3 then "zaciecie" else "zacisniete", zdejmij = zd, slonce = if odk then "brak" else nil, cicho = true, niemruga = true,
+		patrz = { { 0, V3(0, 5, -44), "odrazu" }, { POK + 3, maly, "szybko" }, { ZDJ - 2, V3(0, 6, -44), "szybko" }, { SLON + 3, "dol", "szybko" } }, profil = if f < C1 then 88 else nil,
+	})
+	if puszcza > 0 then M.lapy(smok, { P = smok.g:gdzie("Glowa", V3(0.30, 0.42, -0.62)), L = smok.g:gdzie("Glowa", V3(-0.30, 0.42, -0.62)) }, puszcza) end
+	maly:graj(MALY1, f, A.miedzy({}, { SkrzL1 = { 40, 0, -70 }, SkrzP1 = { 40, 0, 70 }, bio = { 0, 0, 0.06, 7 } }, gladko(SLON, SLON + 3, d)), {
+		patrz = { { 0, smok, "odrazu" }, { SLON + 1, function() return V3(0, 12, -46) end, "szybko" } }, profil = if f < C1 then 80 else nil, mina = if d >= SLON then "radosc" else "zwykla", reakcje = { { POK + 7, "kiwa", 1.2 } },
+	})
+	cs:ustaw(K.mgla, { zero = NA, skala = 8.2, oczy = 0, krycie = 1 - 0.35 * gladko(SLON, U[2], f) })
+	cm:schowaj()
+	-- słońce: z pleców łukiem w niebo, rośnie po drodze
+	if odk then
+		local c0, r0 = A.slonceNaPlecach5(smok.g)
+		local x = wyjscie(udzial(SLON, SLON + 24, f), 2.2)
+		SL:ustaw(c0.Position:Lerp(V3(-3.4, 17.5, -47.5), x), mix(r0, 3.0, wyjscie(udzial(SLON, SLON + 18, f), 1.6)), { kam = kam, aureola = 1.25 - 0.3 * x })
+		-- wieko: wypada z łap w dół i w prawo, od uderzenia o ziemię kręci się na krawędzi coraz niżej
+		local t = f - UPADA
+		local q = udzial(SLON + 4, UPADA, f)
+		if d < SLON + 4 then precz(pok)
+		elseif t < 0 then pok:ustaw(CF(V3(0, 2.1, -50.2):Lerp(V3(-3.3, 0.45, -53.4), q) + V3(0, 1.2 * 4 * q * (1 - q), 0)) * KAT(rad(-90 * (1 - q) - 260 * q), rad(120 * q), 0), {}, {})
+		else local e = math.exp(-t / 13) pok:ustaw(CF(-3.3 + 0.12 * sin(t * 0.9) * e, 0.10 + 0.40 * e, -53.4 + 0.12 * cos(t * 0.9) * e) * KAT(0, t * (0.9 + 0.02 * t), 0) * KAT(rad(-90 + 62 * e), 0, 0), {}, {}) end
+	else SL:schowaj() precz(pok) end
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2a. OD BOISKA: olbrzym znika, zostaje on
+local MRUGA = { ZD.SLONCE + 38, ZD.SLONCE + 40, ZD.SLONCE + 41.6, ZD.SLONCE + 43, ZD.SLONCE + 44.4 } -- stadion mruży oczy, jeden po drugim
+local ZERK1, ZERK2 = g36.od + 21, g36.od + 25 -- kaczor: na tablicę i z powrotem
+local C2 = para(ZERK1 - 3, U[2])
+local ZACIS = { bio = { 0, -0.07, 0, -8 }, Glowa = { -8 }, UchoL = { 26, 0, 20 }, UchoP = { 26, 0, -20 }, Ogon1 = { -16, 20, 0 } }
+local function maluch(f, d, o) -- smok na pudełku, przytula megafon i czeka na śmiech
+	o = o or {}
+	local dr = 0.012 * sin(f * 1.9)
+	return smok:graj((NA + V3(dr, o.y or 0, 0)) * KAT(0, rad(o.st or 0), 0), f, A.smokSkrzydla(A.dodaj(o.poza or ZACIS, {}), o.skrz or -0.45, d), { mina = o.mina or "zacisniete", slonce = "brak", megafon = if o.mega == nil then 0.12 else o.mega, cicho = true, niemruga = true, patrz = o.patrz, profil = o.profil })
+end
+local function ujecie2a(f, d, x)
+	local kr = 1 - gladko(5, 25, x)
+	local e = gladko(9, C2 - U[2], x)
+	local kam, fov = CFrame.lookAt(V3(0.6, 4.5, -12):Lerp(V3(0.4, 2.7, -31), e), V3(0, 6.2, -44):Lerp(V3(-0.2, 2.6, -51), e)), mix(54, 40, e)
+	T:kadr(f, kam, { z = ("biel5>swit5:%.2f"):format(mix(0.7, 1, gladko(0, 12, x))), strona = -1, wys = 22, sila = 0 })
+	A.mgla5(f, { krycie = kr, moc = 0.6, przebija = 0.3, zasieg = 11 })
+	SL:schowaj() precz(pok, meg)
+	maluch(f, d)
+	cs:ustaw(K.mgla, { zero = NA, skala = 10.92, krycie = kr, oczy = 0 })
+	maly:graj(M.m(-2.1, -50.9, 180 + 60), f, {}, { patrz = { { 0, smok, "odrazu" } }, cicho = true })
+	local OL = NA * V3(0, 1.4, 0)
+	local function mruzy(i) return if d < MRUGA[i] - 2 then 0.75 else M.mrug(d, { MRUGA[i], MRUGA[i] + 7 }) end
+	local function obraca(id, i, x_, z_, od, do_, bok) -- mruży oczy do nas, a potem odwraca się, robi krok w bok i patrzy w dół, na tego, kto tam został
+		local o = gladko(MRUGA[i] + 3, MRUGA[i] + 14, d)
+		k[id]:graj(M.m(x_ + bok * o, z_, mix(od, do_, o)), f, {}, { idzie = 3 * o, patrz = { { U[2], "widz", "odrazu" }, { MRUGA[i] + 4, OL, "szybko" } }, niemruga = true, mrug = mruzy(i) })
+	end
+	obraca("tygrys", 1, 6.4, -42.5, 168, 60, 3) obraca("jednorozec", 2, -6.2, -43, 194, -56, -1.6) obraca("robopies", 3, 2.9, -46.5, 172, 40, 0.5)
+	bezKosmitow("tygrys", "jednorozec", "robopies")
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2b. BUDKA: dwa razy sprawdza
+local BU = S.M.budka
+local LAT = g36.do_ + 1 -- latarka spada
+local function ujecie2b(f, d, x)
+	local kam, fov = CFrame.lookAt(BU * V3(-3.4, 2.3, 2.0), BU * V3(1.0, 3.75, -4.0)), 56
+	A.widz = kam.Position
+	A.swiatlo(f, "swit5") A.slonceZa(f, kam, -1, 24)
+	A.lampa(f, "budka", BU * V3(-3.4, 4.2, -3.6), "FFF4C8", 0.8, 14)
+	A.mgla5(f, { krycie = 0 }) cs:schowaj()
+	S:przesun("mikrofon", BU * CF(-2.15, 2.3, -1.9) * KAT(0, rad(-52), 0))
+	local TAB = BU * V3(13.3, 15.3, -23.2) -- cały wynik nad kaczorem
+	S:przesun("tablica", CFrame.lookAt(TAB, kam.Position + V3(0, 6, 0)))
+	local kc = BU * CF(-0.75, 0, -1.35) * KAT(0, rad(62), 0)
+	local sk = hop(d, ZERK2, ZERK2 + 8)
+	kacz:graj(kc * CF(0, 0.4 * sk, 0), f, { bio = { 0, 0, 0, 3 }, Sluchawki = { 0, 0, 0, 0, 0.30 * hop(d, ZERK2 + 1, ZERK2 + 9), 0 } }, {
+		patrz = { { 0, "widz", "odrazu" }, { ZERK1 - 3, TAB, "szybko" }, { ZERK2 - 2, "widz", "szybko" } }, profil = 96, mina = if d >= ZERK2 then "panika" else "zwykla", niemruga = d >= ZERK2,
+	})
+	local pusc = udzial(LAT - 6, LAT, f)
+	if pusc <= 0 then A.latarka5(kacz, lat, { x = 0.7, swieci = true, snop = 0.24 })
+	else local a = lat.cf or kc lat:ustaw(CF((kc * V3(0.5, 1.7 - 1.6 * wejscie(pusc, 2), -0.9))) * kc.Rotation * KAT(rad(-70 * pusc), 0, rad(80 * pusc)), {}, { swieci = pusc < 1, snop = 0.2 }) end
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. „…CAPTAIN.”
+local TUP1, TUP2, SNIEG, DMUCH = g37.od + 1, g37.od + 9, g37.od + 9, g37.od + 12
+local KAPIT = A.akcenty("g37")[1]
+local TY1 = M.m(3.0, -43.1, 35) -- tygrys: głowa kładzie się tuż przed pudełkiem; obaj stoją lekko bokiem do kamery, żeby widać było obie twarze
+local function tygrys(f, d, q)
+	q = q or {}
+	return k.tygrys:graj(q.cf or TY1, f, q.poza or {}, { schyl = q.schyl or 1, mina = q.mina or "zwykla", patrz = q.patrz, profil = q.profil, cicho = q.cicho, niemruga = q.niemruga, mrug = q.mrug })
+end
+local function ujecie3(f, d, x)
+	local e = gladko(SNIEG, U[4], f)
+	local kam, fov = CFrame.lookAt(V3(-12.6, 1.75, -48.9 - 0.4 * e), V3(0, 1.45, -48.5 - 0.75 * e)) * CF(0, 0, -1.4 * e), 46
+	kam = A.trzes(kam, f, { { TUP1, 0.10, 4 }, { TUP2, 0.16, 5 } })
+	A.widz = kam.Position
+	A.swiatlo(f, "swit5") A.slonceZa(f, kam, -1, 22)
+	if x == 0 then S:przesun("tablica", nil) S:przesun("mikrofon", nil) kacz:schowaj() lat:ustaw(DAL, {}, { swieci = false }) A.lampa(f, "budka", V3(0, 0, 0), "FFF4C8", 0, 14) end
+	bezKosmitow("tygrys") precz(meg)
+	local sch = gladko(TUP1 - 1, SNIEG, d)
+	tygrys(f, d, { cf = TY1 * CF(0, 0, 1.2 * (1 - gladko(TUP1 - 4, TUP1, d))), schyl = sch, patrz = { { U[3], "przod", "odrazu" }, { TUP1, smok, "oczy" } }, mina = if d >= KAPIT + 4 then "usmiech" else "zwykla", poza = { bio = { 0, 0, 0, 0.8 * bije(d, DMUCH, 6) }, Glowa = { 9 * sch } } })
+	local otw = d >= KAPIT + 3
+	local cale = d >= KAPIT + 9
+	local bum = 0.10 * (hop(f, TUP1, TUP1 + 5) + 1.5 * hop(f, TUP2, TUP2 + 6))
+	local dm = bije(d, DMUCH, 5)
+	maluch(f, d, { st = -35, y = bum, mina = if cale then "szok" elseif otw then "pol" else "zacisniete", poza = A.miedzy(A.dodaj(ZACIS, { UchoL = { -40 * dm }, UchoP = { -40 * dm }, bio = { 0, 0, 0.05 * dm, 7 * dm } }), { Glowa = { 3 }, UchoL = { 6 }, UchoP = { 6 } }, gladko(KAPIT + 9, KAPIT + 15, d)), patrz = { { U[3], "dol", "odrazu" }, { KAPIT + 4, k.tygrys } }, profil = 60 })
+	maly:graj(M.m(-0.8, -53.0, 170), f, {}, { patrz = { { U[3], V3(0, 7, -45), "odrazu" }, { SNIEG, k.tygrys }, { KAPIT + 10, smok } }, mina = if d >= KAPIT + 10 then "usmiech" else "szok", cicho = true })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 4a. KLĘKAJĄ
+local KL = DZWIEKI5.swiatlo.klekaja -- tygrys, robopies, kosmita, jednorożec, meduza
+local LEN = para(g38.do_ + 1, U[4]) -- leniwiec klęka ostatni
+local STOJA = { tygrys = M.m(6.0, -41.5, 34), robopies = M.m(-2.9, -45.0, -25), ufoludek = M.m(2.3, -44.0, 18, 0.5), jednorozec = M.m(-3.7, -36.5, -14), meduza = M.m(-6.9, -38.5, -26, 1.0), leniwiec = M.m(4.6, -30.5, 12) }
+local GOR, URZ0, URZ1 = M.m(1.3, -29, 2), M.m(-0.4, -27, 0), M.m(-0.3, -38.5, 0)
+local MIERZ, SKAD = A.przerwa("g38") -- „We always knew.” | „…I measured you.”
+local C4 = para(SKAD - 6, U[4])
+local function druzyna(f, d, o)
+	o = o or {}
+	local OL = NA * V3(0, 1.4, 0)
+	for i, id in { "tygrys", "robopies", "ufoludek", "jednorozec", "meduza", "leniwiec" } do
+		local kl = if id == "leniwiec" then LEN else KL[i]
+		local r = k[id]
+		local x = udzial(kl - (if id == "leniwiec" then 12 else 9), kl, d)
+		local cf = STOJA[id]
+		if id == "meduza" then cf = cf - V3(0, 0.75 * gladko(0, 1, x), 0) end
+		r:graj(cf, f, { bio = { 0, -0.08 * bije(d, kl, 4), 0 } }, { klek = wejscie(x, 1.6), schyl = if id == "tygrys" then 0 else nil, patrz = { { 0, OL, "odrazu" }, { kl + 2, OL } }, mina = if id == "robopies" and d > kl + 6 then "usmiech" else "zwykla", cicho = true, rog = id == "jednorozec" })
+	end
+end
+local function ujecie4a(f, d, x)
+	local kam, fov = CFrame.lookAt(V3(0.3, 6.6, -63.4), V3(-0.1, 1.11, -51)), 62 -- stopy małych kończą się nad napisem (y 1135), głowa goryla mieści się od y 60
+	local L = {}
+	for i, q in KL do L[i] = { q, 0.05, 4 } end
+	kam = A.trzes(kam, f, L)
+	A.widz = kam.Position
+	A.swiatlo(f, "swit5") A.slonceZa(f, kam, 1, 24)
+	precz(meg)
+	druzyna(f, d)
+	n.goryl:graj(M.m(1.3, -21, 2), f, {}, { patrz = { { 0, smok, "odrazu" } }, mina = "slodka" })
+	local cf, s = M.droga(d, { { U[4] - 8, URZ0 }, { C4 + 4, URZ1 } }) -- wychodzi zza goryla środkiem, między klękającymi
+	n.urzednik:graj(cf, f, {}, { patrz = { { 0, smok, "odrazu" } }, idzie = s })
+	n.kotek:graj(M.m(-1.9, -27.5, -4), f, {}, { patrz = { { 0, smok, "odrazu" } } })
+	maluch(f, d, { mina = "lzy", mega = 0, skrz = -0.2, poza = { UchoL = { 10 }, UchoP = { 10 }, bio = { 0, 0, 0, 2 } }, patrz = { { 0, k.tygrys, "odrazu" }, { KL[2], k.robopies }, { KL[4], k.jednorozec }, { KL[5] + 4, n.urzednik } } })
+	maly:graj(M.m(-2.1, -51.9, 160), f, {}, { patrz = { { 0, V3(3, 6, -38), "odrazu" }, { KL[4], V3(-4, 5, -36) }, { KL[5] + 6, n.urzednik } }, cicho = true })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 4b. „…I MEASURED YOU.”
+local CZAP = g38.od + 38 -- słychać, jak zdejmuje daszek
+local function ujecie4b(f, d, x)
+	local e = gladko(C4, U[5], f)
+	local cel = URZ1 * V3(0, 2.55, 0)
+	local kam, fov = CFrame.lookAt(URZ1 * V3(-2.0 + 0.2 * e, 2.05, -7.9 + 0.5 * e), cel + V3(0.35, -0.15, 0)), 45
+	A.widz = kam.Position
+	A.swiatlo(f, "swit5") A.slonceZa(f, kam, 1, 24)
+	precz(meg)
+	druzyna(f, d) precz(k.robopies, k.ufoludek, k.jednorozec) -- za nim tylko goryl i leniwiec, który klęka ostatni
+	n.goryl:graj(M.m(-0.3, -25.5, 0), f, {}, { patrz = { { 0, n.urzednik, "odrazu" } }, mina = "slodka" })
+	n.kotek:schowaj() maly:schowaj()
+	n.urzednik:graj(URZ1, f, {}, { patrz = { { 0, smok, "odrazu" } }, mina = if d >= g38.do_ - 4 then "usmiech" elseif d >= SKAD + 6 then "miekka" else "zwykla", reakcje = { { g38.do_ - 2, "kiwa", 0.7 } } })
+	A.daszek5(n.urzednik, udzial(CZAP - 7, CZAP + 14, d))
+	maluch(f, d, { mina = "lzy", mega = 0, skrz = -0.2, poza = {}, patrz = { { 0, n.urzednik, "odrazu" } } })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 5. „…THEN LET'S PLAY!”
+local OCIE, ODKL = g39.od + 1, g39.od + 14 -- ociera oczy; megafon stuka o pudełko
+local GRAJ = select(2, A.przerwa("g39"))
+local HOPS = GRAJ - 6
+local SKAD5 = (NA * CF(0, 1.6, 0)).Position -- skąd smok skacze: potem siedzi tygrysowi na głowie, a na własną głowę nie da się patrzeć (głowa przeskakiwała co klatkę)
+local function ujecie5(f, d, x)
+	precz(k.meduza, k.leniwiec, k.ufoludek, n.urzednik, n.kotek)
+	local wst = gladko(GRAJ - 1, GRAJ + 19, f) -- tygrys podnosi głowę razem z nim
+	tygrys(f, d, { cf = TY1:Lerp(M.m(2.0, -42.0, 8), wst), schyl = 1 - wst, cicho = true, mina = "usmiech", patrz = { { U[5], smok, "odrazu" }, { HOPS, SKAD5, "odrazu" }, { GRAJ - 2, "przod" } } })
+	local GL = CF(A.naGlowie5(k.tygrys.g, 0.4).Position) * KAT(0, rad(10), 0) -- na głowie stoi twarzą do nas i do małego
+	local oc = gladko(OCIE - 3, OCIE + 1, d) * (1 - gladko(ODKL - 7, ODKL - 4, d))
+	local sch = gladko(ODKL - 5, ODKL - 1, d) * (1 - gladko(ODKL + 1, ODKL + 4, d))
+	local cf = NA
+	if f >= GRAJ then cf = GL elseif f >= HOPS then cf = M.skok(f, HOPS, GRAJ, NA, GL, 1.0) end
+	local krz = gladko(GRAJ - 1, GRAJ + 3, d)
+	local wdech = gladko(ODKL + 3, HOPS, d) * (1 - krz)
+	smok:graj(cf, f, A.smokSkrzydla(A.miedzy({ bio = { 0, -0.10 * sch - 0.06 * wdech, 0, -26 * sch + 5 * wdech }, NogaL1 = { 10 * sch }, NogaP1 = { 10 * sch }, RekaL1 = { 46 * (1 - sch), 0, -14 } }, { bio = { 0, 0.05, -0.03, 9 }, Glowa = { 8 }, RekaL1 = { 20, 0, -128 }, RekaP1 = { 20, 0, 128 } }, krz), mix(-0.1, 1, krz), d), {
+		mina = if d < ODKL - 5 then "lzy" elseif d < HOPS then "zaciecie" else "radosc", slonce = "brak", ociera = if oc > 0 then oc else nil, niemruga = true, iskra = 0.9 * gladko(ODKL + 2, GRAJ, d),
+		patrz = { { U[5], V3(2.5, 1.6, -44), "odrazu" }, { ODKL - 6, MEGA.Position }, { ODKL + 3, k.tygrys, "szybko" }, { GRAJ - 3, "widz" } },
+	})
+	-- megafon: w lewej łapie, a od stuknięcia stoi na pudełku
+	if d < ODKL then local a = smok.g:kosc("DlonL") meg:ustaw((CF(a * V3(0, -0.16, 0)) * smok.g.cf.Rotation * KAT(rad(26), rad(30), 0) * CF(0, -0.35, 0)):Lerp(MEGA, gladko(ODKL - 4, ODKL, d)), {}, {}) else meg:ustaw(MEGA, {}, {}) end
+	maly:graj(M.m(-1.9, -51.6, 190), f, {}, { patrz = { { U[5], smok, "odrazu" } }, mina = if d >= ODKL then "radosc" else "usmiech", cicho = true, reakcje = { { GRAJ - 4, "podskok", 1.3 } } })
+	local kam, fov
+	if f < HOPS then
+		kam, fov = CFrame.lookAt(V3(3.3, 1.9, -46.1), V3(-0.1, 1.78, -50.9)), 42
+		precz(k.jednorozec, k.robopies, n.goryl)
+	else -- wjeżdżają w górę: kamera trzyma się smoka, stadion opada
+		local s0 = cf.Position
+		local e = gladko(GRAJ, GRAJ + 21, f)
+		kam, fov = CFrame.lookAt(V3(-2.4 - 0.2 * e, s0.Y + mix(1.2, -1.5, e), -57.6), V3(mix(s0.X, 0.7, e), s0.Y + mix(0.5, -0.5, e), -44.5)), 46
+		k.jednorozec:graj(STOJA.jednorozec, f, {}, { patrz = { { 0, smok, "odrazu" } }, klek = 1 - gladko(GRAJ + 2, GRAJ + 14, d), rog = true, cicho = true, mina = "usmiech" })
+		k.robopies:graj(STOJA.robopies, f, {}, { patrz = { { 0, smok, "odrazu" } }, klek = 1 - gladko(GRAJ, GRAJ + 6, d), cicho = true, mina = "usmiech" })
+		n.goryl:graj(GOR, f, {}, { patrz = { { 0, smok, "odrazu" } }, mina = "smiech" })
+	end
+	A.widz = kam.Position
+	A.swiatlo(f, "swit5") A.slonceZa(f, kam, -1, 24)
+	return kam, fov
+end
+
+A.film(function(f, d, u, x)
+	S:ustaw(f, { doping = if f < SLON then 0 elseif f < g37.od then 0.15 else 0.1 + 0.8 * gladko(g39.do_ - 6, g39.do_ + 2, f), lampy = -1 })
+	S.T:ustaw(f, "2:2", {})
+	if f == 0 then
+		P:ustaw(DAL, A.RP) kacz:schowaj() lat:ustaw(DAL, {}, { swieci = false }) S:przesun("tablica", CF(0, -300, 0)) S:schowaj("nasza", true)
+		n.goryl:schowaj() n.urzednik:schowaj() n.kotek:schowaj() bezKosmitow()
+	end
+	if u == 2 and x == 0 then S:schowaj("nasza", false) S:schowaj("siatka", true) S:przesun("ich", CF(0, -300, 0)) end -- ich bramka zasłaniałaby twarze
+	local kam, fov = (if u == 1 then ujecie1 elseif u == 2 then (if f < C2 then ujecie2a else ujecie2b) elseif u == 3 then ujecie3 elseif u == 4 then (if f < C4 then ujecie4a else ujecie4b) else ujecie5)(f, d, x)
+	n.szal(d, V3(-2, 0, -1) + V3(-3, 3, -16) * gladko(SLON + 1, SLON + 5, f) * (1 - gladko(SLON + 16, U[2], f))) -- słońce wypada z podmuchem
+	return kam, fov
+end)
