@@ -293,6 +293,7 @@ Tak samo `blender`. Zamek sam wygasa po 6 minutach; nie trzymaj go podczas pisan
 - **Udawani gracze:** `bieg.py <folder> graj czekaj:9 splik:narzedzia/boty.luau czekaj:6 zrzut:a`. Pięć kotków biega, zmienia buty i skille i ma pełne zagrody.
 - **Udawany telefon:** `narzedzia/telefon.py`. Prawdziwego telefonu nie zastępuje.
 - **Nowe obrazki:** kod woła je po nazwie (`rbxassetid://C11Nazwa`). `python -B narzedzia/wgraj_obrazki.py` pokazuje, co czeka na numer, a z `--wgraj` wgrywa i wpisuje numery.
+- **Produkty do Creator Hub:** `python -B narzedzia/produkty.py` pokazuje listę z `Oferta.luau`, `ikony` rysuje obrazki 512 × 512, `wpisz <plik>` wstawia numery ([[Sklep za Robux]]).
 
 ## Styl
 MIX, czyli klocki w pixel arcie: [[Styl MIX]] (zasady, wielkość piksela, limity, narzędzia). Żółty wychodzi w Roblox zielonkawo, a krem szaro, więc palety o ton cieplejsze.

@@ -28,6 +28,7 @@ Wszystko z Blendera i kodu. Ceny i ilości to propozycja, zatwierdza Paweł.
 - [ ] Koniec promocji Midas Paw: 499 w `Oferta.luau` i w Creator Hub, dzień wybiera Paweł
 - [x] Wgrane do Studio i sprawdzone w Play: zakładki, WATCH, jedna kula i dziewięć naraz ✅ 2026-12-28
 - [ ] Obejrzenie przez Pawła
+- [x] Nazwy, opisy i 14 ikon do Creator Hub gotowe (`narzedzia/produkty.py`) ✅ 2026-12-28
 - [ ] Założenie produktów w Creator Hub, za osobną zgodą Pawła
 
 ## Teraz: nowi bohaterowie w grze ([[Polecenie Pawła – nowi bohaterowie 28.12.2026]])

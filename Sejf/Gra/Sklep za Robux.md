@@ -76,6 +76,11 @@ Nad nocny stadion zjeżdża z chmur sala tronowa. Kula to pąk spięty trzema z�
 Jedno światło biegnie po przyciskach kupna od lewej do prawej, ikony paczek unoszą się i przechylają, kula, monety i pioruny się kręcą, a za kulami, przy strzale i przy nagrodzie jest ruchomy baner. Rusza się tylko otwarta zakładka. Kto wyłączył animacje w ustawieniach Robloxa, widzi nieruchome okno.
 
 ## Zanim zacznie sprzedawać
-Produkty (3 paczki kul, 6 paczek siły i łapek) i 5 przepustek można założyć dopiero po umieszczeniu gry na Roblox (osobna zgoda Pawła). Do tego czasu `produkt` i `przepustka` mają 0: w Studio zakup jest udawany, w grze przycisk mówi COMING SOON. W ankiecie o wieku trzeba zaznaczyć płatne losowanie. Kuli, paczek łapek i 2X LUCK nie wystawiać na stronie gry: tam sprzedaż omija nasze sprawdzenie kraju.
+Produkty (3 paczki kul, 6 paczek siły i łapek) i 5 przepustek nie są jeszcze założone. Dopóki `produkt` i `przepustka` mają 0, w Studio zakup jest udawany, a w grze przycisk mówi COMING SOON.
+- **Gotowe do założenia:** nazwy, opisy, ceny i 14 ikon. Lista: `python -B narzedzia/produkty.py`, ceny zawsze z `Oferta.luau`, numery wpisuje to samo polecenie z `wpisz`.
+- **Osobna zgoda Pawła**, bo produktu w Creator Hub nie da się skasować, tylko wycofać ze sprzedaży. Do tego trzy zgody w oknie Studio: produkty, przepustki i folder z ikonami.
+- **Niczego nie oznaczać jako „Listed”** (Creator Hub → Monetization → Shop). Wtedy nic nie sprzedaje się poza grą, gdzie sprzedaż omija nasze sprawdzenie kraju przy kuli, łapkach i 2X LUCK.
+- **Bez próbnych przepustek** (free trial): gra ich nie obsługuje, a Roblox w czasie próby zgłasza przepustkę jak kupioną.
+- W ankiecie o wieku trzeba zaznaczyć płatne losowanie.
 
 Gra musi należeć do grupy (nie do konta Pawła), inaczej FREE mówi COMING SOON.
