@@ -72,6 +72,7 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Pierwsza wersja scenariusza, odrzucona: Paweł chce innej historii braci ([[Polecenie Pawła – film anime, scenariusz odcinka 6 28.12.2026]]) ✅ 2026-12-28
 - [x] Nowy scenariusz „The last pass”, mecz przeniesiony do odcinka 7 ([[Film anime na TikToka]]) ✅ 2026-12-28
 - [x] Rozwinięcie: zabłocone boisko, drewniane bramki, trener, mecz z dzieciństwa ([[Polecenie Pawła – film anime, kotki na błotnistym boisku 28.12.2026]]) ✅ 2026-12-28
+- [x] Inne rozstanie i prawda o golu: GO i GOAL w błocie ([[Polecenie Pawła – film anime, inne rozstanie braci 28.12.2026]]) ✅ 2026-12-28
 - [ ] Zgoda Pawła na scenariusz albo uwagi
 - [ ] Produkcja, dopiero po zgodzie i po skończonym odcinku 5
 

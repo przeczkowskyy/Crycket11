@@ -117,10 +117,10 @@ W produkcji od 28.12.2026 za zgodą Pawła ([[Polecenie Pawła – samouczek dal
 - Te same dwa przełączniki co w odcinku 1 i bez dokładania piosenki.
 
 ## Odcinek 6: „The last pass” (最後のパス)
-Sam scenariusz. Z poleceń [[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]] i [[Polecenie Pawła – film anime, kotki na błotnistym boisku 28.12.2026]]: osobny odcinek o braciach, a mecz finałowy dopiero w siódmym. Błotniste boisko, drewniane bramki i trener to pomysł Pawła, reszta to `propozycja` agenta, jeszcze niezatwierdzona. Około 3:30, w trzech częściach po 60–76 s.
+Sam scenariusz. Z poleceń [[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]] i [[Polecenie Pawła – film anime, kotki na błotnistym boisku 28.12.2026]]: osobny odcinek o braciach, a mecz finałowy dopiero w siódmym. Błotniste boisko, drewniane bramki i trener to pomysł Pawła, reszta to `propozycja` agenta, jeszcze niezatwierdzona. Około 3:35, w trzech częściach po 60–79 s. Rozstanie i prawda o golu zmienione na prośbę Pawła ([[Polecenie Pawła – film anime, inne rozstanie braci 28.12.2026]]).
 - **Część 1:** dwa kociaki grają w błocie na bramkę z patyków, czarny podaje, rudy strzela. Gołąb-trener widzi to zza płotu i bierze obu: „Why would I take HALF?”
-- **Część 2:** ich drużyna THE PUDDLES gra z młodzikami mistrzów. Przy 1:1 kotek podaje bratu w prezencie, bo ten nigdy nie strzelił gola. Za mocno. Brat całą noc milczy, więc kotek odchodzi do mistrzów, u których nikt nikomu nie podaje.
-- **Część 3:** brat milczał, bo płakał; piłkę znalazł rano pod deskami, za linią, czyli wygrali; trenował po to, żeby złapać następne podanie kotka. Wie o tym tylko mały, a obiecał milczeć.
+- **Część 2:** ich drużyna THE PUDDLES gra z młodzikami mistrzów. Przy 1:1 kotek podaje bratu w prezencie, bo ten nigdy nie strzelił gola. Za mocno. Kotek nie chce iść do mistrzów bez brata, ale ze wzgórza widzi napisane w błocie wielkie **GO**, więc odchodzi.
+- **Część 3:** brat znalazł piłkę za linią, czyli wygrali, i napisał w błocie **GOAL**, a kałuża zabrała dwie ostatnie litery; trenował po to, żeby złapać następne podanie kotka. Wie o tym tylko mały, a obiecał milczeć.
 - **Zdania do zapamiętania:** „I saw who PASSED.” i „I'm not mad he hit me. I'm mad he STOPPED.”
 - **Łączy się z grą:** Stick Goal, Puddle Boots i MEADOW PITCH, czyli bracia zaczynają tam, gdzie gracz. **Z odcinkiem 1:** gołąb narysował Galaxy Yarn dla dwóch.
 - **Pytanie do widzów:** SHOULD TWO TELL HIM?

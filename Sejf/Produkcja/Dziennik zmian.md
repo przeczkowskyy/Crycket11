@@ -6,6 +6,10 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (odcinek 6: GO i GOAL)
+Z polecenia [[Polecenie Pawła – film anime, inne rozstanie braci 28.12.2026]].
+- Zmienione dwa miejsca scenariusza: zamiast milczenia brata jest słowo GOAL napisane w błocie, z którego woda zostawia GO ([[Film anime na TikToka]]). Reszta bez zmian. To nadal propozycja, produkcja nie ruszyła.
+
 ## 2026-12-28 · Claude Code u Pawła (odcinek 6: błoto, trener i mecz z dzieciństwa)
 Z polecenia [[Polecenie Pawła – film anime, kotki na błotnistym boisku 28.12.2026]].
 - Scenariusz „The last pass” rozwinięty do trzech części: kociaki na zabłoconym boisku, gołąb-trener bierze obu braci, mecz THE PUDDLES z młodzikami mistrzów i rozstanie ([[Film anime na TikToka]]).
