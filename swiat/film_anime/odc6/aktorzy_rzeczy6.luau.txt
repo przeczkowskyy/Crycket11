@@ -1,0 +1,1493 @@
+-- RZECZY ODCINKA 6 (wszystko, co nie żyje, i ślimak). Prowadzą „Rzeczy odcinka 6”; gra_scen.py dokleja ten plik sam. Przykłady do wklejenia: robocze/film_anime6/STAN_RZECZY.md, obraz: robocze/film_anime6/rzeczy/plansza_rzeczy6.jpg.
+-- Każda rzecz: r = A.x6({ nazwa = "_2" (gdy w scenie jest kilka), skala }); r:ustaw(cf, stan); r:punkt("nazwa") → V3 w świecie; r:schowaj(). Przód zawsze w −Z, stojące rzeczy mają spód w zerze.
+-- KARTKA   k = A.kartka6({ ton = "B8C4E8" (chłodniejszy papier) }): ustaw(cf, { zwin, zwinY, fala, trzyma, t }) | trzymana(łapa, łapa, { na = V3, odwroc 0–1 }) | naPyszczku(kot, { tylem, odkleja, t }) | naWodzie(V3, obrót, { t, pochyl, wydluz }) | leci(V3, t, { kam }); k:kreska(0–1) → punkt czerwonej kreski
+-- NOTATNIK n = A.notatnik6(): ustaw(cf środek grzbietu, { otwarcie 0–90, pisze 0–1 }); n:olowek(pisze) → V3;  OŁÓWEK o = A.olowek6(): pisze(V3 czubek, { od = V3 })
+-- ŚLIMAK   s = A.slimak6(): naGlowie(gołąb, q) | ustaw(cf, q); q: patrzy (stopnie) albo na = V3 z ile 0–1, chowa 0–1, powieki 0–1, kiwa, t;  PIÓRO p = A.pioro6(): spada(sekundy, V3, { kam, ziemia });  KROPLE k = A.kapie6({ co, pierwsza }): ustaw(f, V3 dziób, { woda })
+-- KUBEK    A.kubek6(): zaUszy(łapa, łapa) | ustaw(cf, { pelny });  MISKI A.miska6(1 czarnego | 2 rudego): { mleko, fala };  BUTELKA A.mleko6(): ustaw(cf), leje(V3, { od, do_ }), nieLeje()
+-- LATARKA  A.latarka6(): ustaw(cf, { f, swieci, dl, snop, plama = { p, n, r } }), świeci w +Y;  PARASOL A.parasol6(): { otwarty 0–1, obrot }, brzeg(stopnie), suchy();  MARCHEWKA A.marchewka6({ skala }): natka w +Y
+-- PREZENT  A.prezent6({ w, h, g, wstazka = false (bez złotej wstążki, pod czerwoną nitkę) }): { wieko 0–1 | false }, wieko(cf);  WIADRO A.wiadro6(): { raczka = 0 | 97 };  SZNUREK A.sznurek6(): ustaw(V3, V3, { t, wiatr, luz, przod }), osiem kaloszy A.kalosz6(1–8)  WIESZAK w = A.wieszak6(): ustaw(cf łapy, { kolysze, t }), potem koszulka:wisi(w:koszulka(), { t })
+-- Narzędzia do własnych rzeczy: A.bryly6 (tocz, rura, luk, jajo, zywa), A.rys6 (rys, arkusz, naBryle), A.rzecz6(nazwa) (szkielet z ustaw, punkt, schowaj). Nic oprócz kreski na kartce nie jest czerwone: czerwień w przeszłości należy do szalika.
+do
+	---------------------------------------------------------------- RYSUNEK: wypukłe wielokąty na stronie (x w prawo, y w górę, od lewego dolnego rogu); warstwa wyżej zasłania niższą
+	local Rys = {}
+	Rys.__index = Rys
+	local function rys() return setmetatable({ w = {} }, Rys) end
+	function Rys:wiel(l, c, P, caly) -- P = { x1, y1, x2, y2, … }; caly: arkusz nie docina go do kształtu kartki (podkład, który zatyka szpary na granicach kawałków)
+		local pole, n = 0, #P
+		for i = 1, n, 2 do local j = (i + 1) % n + 1 pole += P[i] * P[j + 1] - P[j] * P[i + 1] end
+		if abs(pole) < 1e-7 then return end
+		if pole < 0 then
+			local R = {}
+			for i = n - 1, 1, -2 do table.insert(R, P[i]) table.insert(R, P[i + 1]) end
+			P = R
+		end
+		table.insert(self.w, { l, c, P, caly })
+	end
+	function Rys:kolo(l, c, x, y, rx, ry, kt, n)
+		ry, n = ry or rx, n or 16
+		local P, ca, sa = {}, cos(rad(kt or 0)), sin(rad(kt or 0))
+		for i = 0, n - 1 do
+			local t = 2 * pi * (i + 0.5) / n
+			local a, b = rx * cos(t), ry * sin(t)
+			table.insert(P, x + a * ca - b * sa) table.insert(P, y + a * sa + b * ca)
+		end
+		self:wiel(l, c, P)
+	end
+	local function splot(P, k, zamk) -- gładka krzywa przez punkty { x, y }
+		local w, n = {}, #P
+		local function q(i) return if zamk then P[(i - 1) % n + 1] else P[clamp(i, 1, n)] end
+		for i = 1, if zamk then n else n - 1 do
+			local a, b, c, d = q(i - 1), q(i), q(i + 1), q(i + 2)
+			for j = 0, k - 1 do
+				local t = j / k
+				local function f(o) return 0.5 * (b[o] * 2 + (c[o] - a[o]) * t + (a[o] * 2 - b[o] * 5 + c[o] * 4 - d[o]) * t * t + (b[o] * 3 - a[o] - c[o] * 3 + d[o]) * t * t * t) end
+				table.insert(w, { f(1), f(2) })
+			end
+		end
+		table.insert(w, q(if zamk then 1 else n))
+		return w
+	end
+	function Rys:kreska(l, c, P, gr, o) -- P = { { x, y }, … }; gr: grubość albo funkcja(0–1); o.gladko = na ile części dzielić odcinek, o.zamknij, o.konce = false
+		o = o or {}
+		if o.gladko then P = splot(P, o.gladko, o.zamknij) elseif o.zamknij then P = table.clone(P) table.insert(P, P[1]) end
+		local n, D, dl = #P, {}, { 0 }
+		local g = if type(gr) == "number" then function() return gr end else gr
+		for i = 1, n - 1 do
+			local dx, dy = P[i + 1][1] - P[i][1], P[i + 1][2] - P[i][2]
+			local q = max(sqrt(dx * dx + dy * dy), 1e-9)
+			D[i], dl[i + 1] = { dx / q, dy / q }, dl[i] + q
+		end
+		local function nor(i, k)
+			local a, b = D[i - 1], D[i]
+			if a and b and a[1] * b[1] + a[2] * b[2] > 0.7 then
+				local x, y = a[1] + b[1], a[2] + b[2]
+				local q = sqrt(x * x + y * y)
+				x, y = x / q, y / q
+				local m = 1 / max(0.6, x * a[1] + y * a[2])
+				return -y * m, x * m, true
+			end
+			return -D[k][2], D[k][1], false
+		end
+		for i = 1, n - 1 do
+			local g0, g1 = g(dl[i] / dl[n]) / 2, g(dl[i + 1] / dl[n]) / 2
+			local ax, ay, gl = nor(i, i)
+			local bx, by = nor(i + 1, i)
+			local p, r = P[i], P[i + 1]
+			self:wiel(l, c, { p[1] + ax * g0, p[2] + ay * g0, p[1] - ax * g0, p[2] - ay * g0, r[1] - bx * g1, r[2] - by * g1, r[1] + bx * g1, r[2] + by * g1 })
+			if (i > 1 and not gl) or (i == 1 and o.konce ~= false) then self:kolo(l, c, p[1], p[2], g0, g0, 0, 10) end
+		end
+		if o.konce ~= false then local q = g(1) / 2 self:kolo(l, c, P[n][1], P[n][2], q, q, 0, 10) end
+	end
+	function Rys:wstaw(r, x, y, s, kt, lustro) -- wkleja inny rysunek: miejsce, skala, obrót, odbicie lewo–prawo
+		local ca, sa = cos(rad(kt or 0)), sin(rad(kt or 0))
+		for _, q in r.w do
+			local P = {}
+			for i = 1, #q[3], 2 do
+				local a, b = q[3][i] * s * (if lustro then -1 else 1), q[3][i + 1] * s
+				table.insert(P, x + a * ca - b * sa) table.insert(P, y + a * sa + b * ca)
+			end
+			self:wiel(q[1], q[2], P)
+		end
+	end
+	-- litery pędzlem: szerokość, a potem kreski { x, y, … } w kratce o wysokości 1 (g = gładka)
+	local LIT = {
+		A = { 0.66, { 0, 0, 0.33, 1, 0.66, 0 }, { 0.12, 0.34, 0.54, 0.34 } }, B = { 0.56, { 0, 0, 0, 1 }, { g = true, 0, 1, 0.42, 0.95, 0.42, 0.6, 0, 0.53 }, { g = true, 0, 0.53, 0.52, 0.46, 0.52, 0.06, 0, 0 } },
+		C = { 0.58, { g = true, 0.56, 0.84, 0.3, 1, 0.03, 0.72, 0.03, 0.28, 0.3, 0, 0.56, 0.16 } }, D = { 0.60, { 0, 0, 0, 1 }, { g = true, 0, 1, 0.42, 0.9, 0.6, 0.5, 0.42, 0.1, 0, 0 } },
+		E = { 0.52, { 0.52, 1, 0, 1, 0, 0, 0.52, 0 }, { 0, 0.52, 0.42, 0.52 } }, F = { 0.52, { 0.52, 1, 0, 1, 0, 0 }, { 0, 0.52, 0.42, 0.52 } }, H = { 0.6, { 0, 0, 0, 1 }, { 0.6, 0, 0.6, 1 }, { 0, 0.5, 0.6, 0.5 } },
+		I = { 0.04, { 0.02, 0, 0.02, 1 } }, K = { 0.56, { 0, 0, 0, 1 }, { 0.54, 1, 0.02, 0.44 }, { 0.16, 0.6, 0.56, 0 } }, L = { 0.5, { 0, 1, 0, 0, 0.5, 0 } }, M = { 0.76, { 0, 0, 0.05, 1, 0.38, 0.35, 0.71, 1, 0.76, 0 } },
+		N = { 0.62, { 0, 0, 0, 1, 0.62, 0, 0.62, 1 } }, O = { 0.66, { g = true, z = true, 0.33, 1, 0.05, 0.78, 0.02, 0.34, 0.33, 0, 0.63, 0.34, 0.6, 0.78 } }, P = { 0.54, { 0, 0, 0, 1 }, { g = true, 0, 1, 0.5, 0.92, 0.5, 0.52, 0, 0.44 } },
+		R = { 0.56, { 0, 0, 0, 1 }, { g = true, 0, 1, 0.48, 0.92, 0.48, 0.54, 0, 0.48 }, { 0.2, 0.48, 0.56, 0 } }, S = { 0.54, { g = true, 0.52, 0.84, 0.28, 1, 0.03, 0.8, 0.12, 0.58, 0.42, 0.44, 0.52, 0.2, 0.26, 0, 0, 0.14 } },
+		T = { 0.62, { 0, 1, 0.62, 1 }, { 0.31, 1, 0.31, 0 } }, U = { 0.6, { g = true, 0, 1, 0, 0.35, 0.3, 0, 0.6, 0.35, 0.6, 1 } }, V = { 0.62, { 0, 1, 0.31, 0, 0.62, 1 } }, W = { 0.86, { 0, 1, 0.2, 0, 0.43, 0.72, 0.66, 0, 0.86, 1 } },
+		["1"] = { 0.2, { 0, 0.76, 0.18, 1, 0.18, 0 } }, ["+"] = { 0.44, { 0, 0.46, 0.44, 0.46 }, { 0.22, 0.2, 0.22, 0.72 } }, ["="] = { 0.42, { 0, 0.6, 0.42, 0.6 }, { 0, 0.32, 0.42, 0.32 } }, ["."] = { 0.05, { 0.02, 0.02, 0.03, 0.02 } }, [" "] = { 0.34 },
+	}
+	function Rys:pismo(l, c, tekst, x, y, h, o) -- lewy dolny róg, wysokość; o: gr, odst, szer (rozciągnięcie), drga; → szerokość
+		o = o or {}
+		local x0, sz, gr = x, o.szer or 1, o.gr or h * 0.16
+		for i, kod in utf8.codes(tekst) do
+			local q = LIT[utf8.char(kod)]
+			local dr, ob = (o.drga or 0) * h, rad((o.drga or 0) * 60 * (los(i, 401) - 0.5))
+			local dy = dr * (los(i, 402) - 0.5) * 1.6
+			for k = 2, #q do
+				local P = {}
+				for j = 1, #q[k], 2 do
+					local a, b = q[k][j] * h * sz + dr * (los(i * 13 + j, 403 + k) - 0.5), q[k][j + 1] * h + dr * (los(i * 13 + j, 413 + k) - 0.5)
+					table.insert(P, { x + a - b * ob, y + dy + b + a * ob })
+				end
+				self:kreska(l, c, P, gr, { gladko = q[k].g and 5 or nil, zamknij = q[k].z })
+			end
+			x += q[1] * h * sz + (o.odst or 0.22) * h
+		end
+		return x - x0 - (o.odst or 0.22) * h
+	end
+
+	---------------------------------------------------------------- ARKUSZ: kartka, która się zgina. Wszystko, co na niej narysowane, pocięte jest w tę samą kratkę, więc nigdy nie odstaje.
+	local function tnij(P, a, b, c) -- kawałek wielokąta po stronie a·x + b·y + c ≥ 0
+		local w, n = {}, #P
+		if n < 6 then return w end
+		local x0, y0 = P[n - 1], P[n]
+		local d0 = a * x0 + b * y0 + c
+		for i = 1, n, 2 do
+			local x1, y1 = P[i], P[i + 1]
+			local d1 = a * x1 + b * y1 + c
+			if (d0 >= 0) ~= (d1 >= 0) then local t = d0 / (d0 - d1) table.insert(w, x0 + (x1 - x0) * t) table.insert(w, y0 + (y1 - y0) * t) end
+			if d1 >= 0 then table.insert(w, x1) table.insert(w, y1) end
+			x0, y0, d0 = x1, y1, d1
+		end
+		return w
+	end
+	local function pud(P) -- zakres wielokąta
+		local a, b, c, d = 1e9, -1e9, 1e9, -1e9
+		for i = 1, #P, 2 do a, b, c, d = min(a, P[i]), max(b, P[i]), min(c, P[i + 1]), max(d, P[i + 1]) end
+		return a, b, c, d
+	end
+	local function wspolny(P, Q) -- część wspólna dwóch wypukłych (oba przeciwnie do zegara)
+		local n = #Q
+		for i = 1, n, 2 do
+			local j = (i + 1) % n + 1
+			local a, b = -(Q[j + 1] - Q[i + 1]), Q[j] - Q[i]
+			P = tnij(P, a, b, -(a * Q[i] + b * Q[i + 1]))
+			if #P < 6 then return P end
+		end
+		return P
+	end
+	local Ark = {}
+	Ark.__index = Ark
+	-- o: W, H, nx, ny, sx, sy (środek), ksztalt = { wielokąty wypukłe: z nich składa się kartka }, czesci = { { nazwa, przod = rys, tyl = rys } }, dom
+	local function arkusz(o)
+		local a = setmetatable({ W = o.W, H = o.H, nx = o.nx or 9, ny = o.ny or 10, sx = o.sx or o.W / 2, sy = o.sy or o.H / 2, cz = {}, G = {} }, Ark)
+		local nx, ny, dx, dy = a.nx, a.ny, a.W / (o.nx or 9), a.H / (o.ny or 10)
+		local KS = {}
+		for i, P in o.ksztalt do KS[i] = { P, pud(P) } end
+		for _, c in o.czesci do
+			local em = L.siatka()
+			L.naroza(em, 60)
+			local w, kol, klucz = {}, {}, {}
+			local function barwa(b) if not kol[b] then kol[b] = em:AddColor(HEX(b), 1) end return kol[b] end
+			local function wierz(x, y, l, i, j, g) -- g: górny lewy trójkąt oczka
+				local k = ("%d %d %d"):format(floor(x * 4000 + 0.5), floor(y * 4000 + 0.5), l)
+				if klucz[k] then return klucz[k] end
+				local fx, fy, p0 = x / dx - i, y / dy - j, j * (nx + 1) + i + 1
+				local v = em:AddVertex(Vector3.zero)
+				table.insert(w, if g then { v, p0, 1 - fy, p0 + nx + 2, fx, p0 + nx + 1, fy - fx, l } else { v, p0, 1 - fx, p0 + 1, fx - fy, p0 + nx + 2, fy, l })
+				klucz[k] = v
+				return v
+			end
+			for str, r in { c.przod or false, c.tyl or false } do
+				if not r then continue end
+				for _, q in r.w do
+					local x0, x1, y0, y1 = pud(q[3])
+					for _, s in if q[4] then { { q[3], x0, x1, y0, y1 } } else KS do
+						if s[2] >= x1 or s[3] <= x0 or s[4] >= y1 or s[5] <= y0 then continue end
+						local P = if q[4] then q[3] else wspolny(q[3], s[1])
+						if #P < 6 then continue end
+						local a0, a1, b0, b1 = pud(P)
+						for i = max(0, floor(a0 / dx + 1e-6)), min(nx - 1, floor(a1 / dx - 1e-6)) do
+							for j = max(0, floor(b0 / dy + 1e-6)), min(ny - 1, floor(b1 / dy - 1e-6)) do
+								local R = tnij(tnij(tnij(tnij(P, 1, 0, -i * dx), -1, 0, (i + 1) * dx), 0, 1, -j * dy), 0, -1, (j + 1) * dy)
+								if #R < 6 then continue end
+								for _, g in { false, true } do
+									local zn = if g then -1 else 1
+									local T = tnij(R, zn / dx, -zn / dy, zn * (j - i))
+									local V, ost = {}, nil
+									for k = 1, #T, 2 do local v = wierz(T[k], T[k + 1], if str == 1 then q[1] else -q[1], i, j, g) if v ~= ost and v ~= V[1] then table.insert(V, v) ost = v end end
+									for k = 3, #V do em:SetFaceColors(if str == 1 then em:AddTriangle(V[1], V[k - 1], V[k]) else em:AddTriangle(V[1], V[k], V[k - 1]), (function(b) return { b, b, b } end)(barwa(q[2]))) end
+								end
+							end
+						end
+					end
+				end
+			end
+			local ez = L.zywa(em)
+			local m = L.czesc(ez, Enum.Material.SmoothPlastic, 0, true)
+			m.Name, m.Parent = c.nazwa, c.dom or o.dom
+			table.insert(a.cz, { em = ez, w = w, m = m, b = m.Size })
+		end
+		return a
+	end
+	local WARSTWA = 0.0016
+	function Ark:zegnij(fn) -- fn(u, v): miejsce od środka kartki (w prawo patrzącego, w górę) → x w prawo, y w górę, z w głąb (+ od patrzącego)
+		local nx, ny, dx, dy = self.nx, self.ny, self.W / self.nx, self.H / self.ny
+		local gx, gy, gz = {}, {}, {}
+		for j = 0, ny do for i = 0, nx do
+			local x, y, z = fn(i * dx - self.sx, j * dy - self.sy)
+			local k = j * (nx + 1) + i + 1
+			gx[k], gy[k], gz[k] = -x, y, z
+		end end
+		self.gx, self.gy, self.gz = gx, gy, gz
+		for _, c in self.cz do
+			local em = c.em
+			for _, q in c.w do
+				local a, b, d, wa, wb, wd = q[2], q[4], q[6], q[3], q[5], q[7]
+				local x, y, z = gx[a] * wa + gx[b] * wb + gx[d] * wd, gy[a] * wa + gy[b] * wb + gy[d] * wd, gz[a] * wa + gz[b] * wb + gz[d] * wd
+				if q[8] ~= 0 then -- warstwy rysunku leżą o włos wyżej
+					local ux, uy, uz, vx, vy, vz = gx[b] - gx[a], gy[b] - gy[a], gz[b] - gz[a], gx[d] - gx[a], gy[d] - gy[a], gz[d] - gz[a]
+					local nxx, nyy, nzz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+					local h = WARSTWA * q[8] / max(sqrt(nxx * nxx + nyy * nyy + nzz * nzz), 1e-9)
+					x, y, z = x + nxx * h, y + nyy * h, z + nzz * h
+				end
+				em:SetPosition(q[1], V3(x, y, z))
+			end
+		end
+	end
+	function Ark:postaw(cf, sk) for _, c in self.cz do c.m.CFrame, c.m.Size, c.m.Transparency = cf, c.b * sk, 0 end self.cf, self.sk = cf, sk end
+	function Ark:schowaj() for _, c in self.cz do c.m.Transparency = 1 end end
+	function Ark:gdzie(x, y, nad) -- punkt strony → świat
+		local nx, dx, dy = self.nx, self.W / self.nx, self.H / self.ny
+		local i, j = clamp(floor(x / dx), 0, nx - 1), clamp(floor(y / dy), 0, self.ny - 1)
+		local fx, fy, p = x / dx - i, y / dy - j, j * (nx + 1) + i + 1
+		local gx, gy, gz = self.gx, self.gy, self.gz
+		local function pt(k) return V3(gx[k], gy[k], gz[k]) end
+		local A0, B0, D0 = pt(p), pt(p + 1), pt(p + nx + 1)
+		local v = A0 + (B0 - A0) * fx + (D0 - A0) * fy + (pt(p + nx + 2) - B0 - D0 + A0) * (fx * fy)
+		if nad then v += (B0 - A0):Cross(D0 - A0).Unit * nad end
+		local s = self.sk
+		return self.cf * (if type(s) == "number" then v * s else V3(v.X * s.X, v.Y * s.Y, v.Z * s.Z))
+	end
+	local function gnij(o, W, H) -- zgięcia: zwin i zwinY (stopnie na całej szerokości i wysokości; +: brzegi do tyłu), fala (wysokość trzepotania), trzyma = który brzeg się nie rusza
+		local t = o.t or 0
+		local a, b, am = rad(o.zwin or 0) / W, rad(o.zwinY or 0) / H, o.fala or 0
+		local kx, ky, pr, trz = o.falaX or 3.4, o.falaY or 2.3, o.szybko or 11, o.trzyma
+		return function(u, v)
+			local x, y, z = u, v, 0
+			if abs(a) > 1e-4 then x, z = sin(u * a) / a, (1 - cos(u * a)) / a end
+			if abs(b) > 1e-4 then y, z = sin(v * b) / b, z + (1 - cos(v * b)) / b end
+			if am > 0 then
+				local e = if trz == "dol" then v / H + 0.5 elseif trz == "gora" then 0.5 - v / H elseif trz == "lewa" then u / W + 0.5 elseif trz == "prawa" then 0.5 - u / W elseif trz == "srodek" then 2 * max(abs(u) / W, abs(v) / H) else 1
+				z += am * clamp(e, 0, 1.2) ^ 1.4 * sin(kx * u + ky * v - pr * t)
+			end
+			return x, y, z
+		end
+	end
+	local function naBryle(b, r, fn, tyl) -- ten sam rysunek na nieruchomej bryle: fn(x, y, warstwa) → V3
+		for _, q in r.w do
+			local P, n = q[3], #q[3] / 2
+			local function p(i) return fn(P[i * 2 - 1], P[i * 2], q[1]) end
+			for i = 2, n - 1, 2 do
+				local k = min(n, i + 2)
+				if tyl then b:czw(p(1), p(k), p(i + 1), p(i), q[2]) else b:czw(p(1), p(i), p(i + 1), p(k), q[2]) end
+			end
+		end
+	end
+	A.rys6 = { rys = rys, splot = splot, tnij = tnij, naBryle = naBryle, arkusz = arkusz, gnij = gnij }
+
+	---------------------------------------------------------------- WSPÓLNE DLA PAPIERU: linia, po której kartka została wydarta z notatnika
+	local W6, H6 = 1.44, 1.96 -- strona notatnika
+	local function bok6(y) return 0.135 + 0.030 * sin(y * 7.3 + 0.6) + 0.018 * sin(y * 19.1 + 1.9) + 0.034 * (los(floor(y * 26 + 0.5), 311) - 0.5) end -- ile papieru zostało przy grzbiecie
+	local function dol6(x) return 0.515 + 0.045 * sin(x * 3.4 + 0.2) + 0.024 * sin(x * 9.7 + 1.0) + 0.030 * (los(floor(x * 24 + 0.5), 313) - 0.5) end -- oderwany dół
+	local INK = "2B2436"
+
+	-- kot z kilku pociągnięć pędzla, środek głowy w (0, 0), głowa ma promień ok. 0,55
+	local function kotNaKartce(K, p)
+		local r = rys()
+		for _, q in { { 5, INK, 0.075 }, { 6, K.futro, 0 } } do
+			local l, c, e = q[1], q[2], q[3]
+			r:kreska(l, c, p.ogon, function(s) return 0.16 - 0.03 * s + 2 * e end, { gladko = 5 })
+			for _, n in p.nogi do r:kreska(l, c, n, 0.21 + 2 * e, { gladko = 4 }) end
+			r:kolo(l, c, p.tulow[1], p.tulow[2], 0.30 + e, 0.37 + e, p.tulow[3])
+			for _, n in p.rece do r:kreska(l, c, n, 0.18 + 2 * e, { gladko = 4 }) end
+			for _, z in { -1, 1 } do
+				r:wiel(l, c, { z * 0.53, 0.04, z * 0.50, 0.70, z * 0.06, 0.38 })
+				if e > 0 then r:kreska(l, c, { { z * 0.53, 0.04 }, { z * 0.50, 0.70 }, { z * 0.06, 0.38 } }, 2 * e) end
+			end
+			r:kolo(l, c, 0, 0, 0.58 + e, 0.46 + e, 0, 24)
+		end
+		for _, z in { -1, 1 } do r:wiel(7, K.ucho, { z * 0.45, 0.24, z * 0.44, 0.56, z * 0.22, 0.38 }) end
+		r:kolo(7, K.pysk, 0, -0.22, 0.30, 0.18, 0, 16)
+		r:kolo(7, K.pysk, p.tulow[1], p.tulow[2] + 0.02, 0.17, 0.22, p.tulow[3])
+		for _, q in K.paski do r:kreska(7, K.pasek, { { q[1], q[2] }, { q[3], q[4] } }, 0.055) end
+		for _, z in { -1, 1 } do
+			r:kolo(8, K.oko, z * 0.25, 0.02, 0.095, 0.135)
+			if K.szparka then r:kolo(9, INK, z * 0.25, 0.01, 0.032, 0.105) else r:kolo(9, "FFFFFF", z * 0.25 + 0.03, 0.065, 0.034, 0.042) end
+			for _, w in { { -0.13, -0.10 }, { -0.24, -0.27 } } do r:kreska(8, INK, { { z * 0.42, w[1] }, { z * 0.74, w[2] } }, 0.026) end
+		end
+		r:kolo(8, INK, 0, -0.15, 0.045, 0.032)
+		r:kreska(8, INK, { { -0.11, -0.24 }, { -0.055, -0.285 }, { 0, -0.23 }, { 0.055, -0.285 }, { 0.11, -0.24 } }, 0.034)
+		return r
+	end
+
+	---------------------------------------------------------------- STARA KARTKA
+	local GDZIE = { -- miejsca na stronie
+		czarny = { 0.43, 1.37 }, rudy = { 1.13, 1.655 }, pilka = { 0.80, 1.125 }, lapaCzarnego = { 0.665, 1.06 }, lapaRudego = { 0.925, 1.295 }, napis = { 0.80, 0.755 },
+		chwytL = { 0.20, 0.86 }, chwytP = { 1.40, 0.86 }, lewy = { 0.16, 1.22 }, prawy = { 1.44, 1.22 }, gora = { 0.79, 1.96 }, dol = { 0.79, 0.52 },
+		lg = { 0.13, 1.95 }, pg = { 1.38, 1.90 }, ld = { 0.16, 0.56 }, pd = { 1.43, 0.54 }, srodek = { 0.79, 1.24 },
+	}
+	local KRESKA = splot({ { 0.655, 1.055 }, { 0.725, 1.055 }, { 0.80, 1.125 }, { 0.865, 1.225 }, { 0.935, 1.290 }, { 1.03, 1.245 }, { 1.14, 1.135 }, { 1.28, 1.085 }, { 1.40, 1.125 }, { 1.47, 1.165 } }, 6)
+	local KD = { 0 }
+	for i = 2, #KRESKA do KD[i] = KD[i - 1] + sqrt((KRESKA[i][1] - KRESKA[i - 1][1]) ^ 2 + (KRESKA[i][2] - KRESKA[i - 1][2]) ^ 2) end
+	local function naKresce(x)
+		local s = clamp(x, 0, 1) * KD[#KD]
+		for i = 2, #KD do if KD[i] >= s or i == #KD then local u = clamp((s - KD[i - 1]) / (KD[i] - KD[i - 1]), 0, 1) return mix(KRESKA[i - 1][1], KRESKA[i][1], u), mix(KRESKA[i - 1][2], KRESKA[i][2], u) end end
+	end
+	local Kartka = {}
+	Kartka.__index = Kartka
+	function A.kartka6(o)
+		o = o or {}
+		local dom = folder("rzecz6_kartka" .. (o.nazwa or ""), o.gdzie or postacie)
+		local KS = {}
+		local x1, y1, n1, n2 = 0.30, 0.68, 30, 30
+		table.insert(KS, { x1, y1, W6, y1, W6, H6 - 0.11, W6 - 0.11, H6, x1, H6 })
+		for i = 0, n1 - 1 do local a, b = mix(x1, W6, i / n1), mix(x1, W6, (i + 1) / n1) table.insert(KS, { a, dol6(a), b, dol6(b), b, y1, a, y1 }) end
+		for i = 0, n2 - 1 do local a, b = mix(y1, H6, i / n2), mix(y1, H6, (i + 1) / n2) table.insert(KS, { bok6(a), a, x1, a, x1, b, bok6(b), b }) end
+		table.insert(KS, { bok6(y1), y1, 0.17, 0.60, 0.21, dol6(x1) + 0.004, x1, dol6(x1), x1, y1 })
+		local P, T, S = rys(), rys(), rys()
+		local PAPIER, CIEMNY, JASNY, PLAMA = "EFDFB4", "DCC48C", "FBF3DA", "E2CE9C"
+		P:wiel(0, PAPIER, { 0, 0, W6, 0, W6, H6, 0, H6 })
+		T:wiel(0, "E6D3A2", { 0, 0, W6, 0, W6, H6, 0, H6 })
+		local PODKLAD = { 0.21, 0.615, W6 - 0.004, 0.615, W6 - 0.004, H6 - 0.118, W6 - 0.118, H6 - 0.004, 0.21, H6 - 0.004 }
+		P:wiel(0, PAPIER, PODKLAD, true)
+		T:wiel(0, "E6D3A2", PODKLAD, true)
+		for q, r in { P, T } do -- pożółkłe brzegi, plamy, zagięcia; jaśniejsze włókna tam, gdzie papier jest rozdarty
+			local b = if q == 1 then CIEMNY else "D3B97F"
+			r:kreska(1, b, { { 0.1, H6 }, { 0.5, H6 }, { 0.9, H6 }, { 1.2, H6 }, { W6, H6 } }, function(s) return 0.10 + 0.05 * sin(s * 13 + q) end, { gladko = 5, konce = false })
+			r:kreska(1, b, { { W6, 0.45 }, { W6, 0.9 }, { W6, 1.4 }, { W6, H6 } }, function(s) return 0.09 + 0.05 * sin(s * 17 + 2 * q) end, { gladko = 8, konce = false })
+			local pl = if q == 1 then PLAMA else "D9C28C"
+			r:kolo(1, pl, 0.36, 1.74, 0.13, 0.10, 20, 14)
+			r:kolo(1, pl, 0.50, 1.80, 0.06, 0.05, 0, 12)
+			r:kolo(1, pl, 1.30, 0.80, 0.12, 0.15, 30, 14)
+			r:kreska(1, pl, { { 0.78, 1.70 }, { 0.92, 1.56 }, { 0.78, 1.42 }, { 0.64, 1.56 } }, 0.022, { gladko = 6, zamknij = true })
+			for _, z in { { { 0.10, 1.262 }, { W6, 1.250 } }, { { 0.792, 0.4 }, { 0.785, H6 } } } do
+				local pion = abs(z[1][1] - z[2][1]) < 0.1
+				r:kreska(2, if q == 1 then "D9C38F" else "CDB47C", z, 0.013, { konce = false })
+				local d = if pion then { 0.012, 0 } else { 0, 0.012 }
+				r:kreska(2, if q == 1 then "F8EED0" else "EFDFB4", { { z[1][1] + d[1], z[1][2] + d[2] }, { z[2][1] + d[1], z[2][2] + d[2] } }, 0.010, { konce = false })
+			end
+			local wl = {}
+			for i = 0, 34 do local x = mix(0.12, W6, i / 34) table.insert(wl, { x, dol6(x) }) end
+			r:kreska(3, JASNY, wl, function(s) return 0.05 + 0.022 * sin(s * 37) end, { konce = false })
+			wl = {}
+			for i = 0, 34 do local y = mix(0.5, H6, i / 34) table.insert(wl, { bok6(y), y }) end
+			r:kreska(3, JASNY, wl, function(s) return 0.045 + 0.02 * sin(s * 31 + 1) end, { konce = false })
+		end
+		P:wiel(4, "D3B97F", { W6 - 0.115, H6, W6, H6 - 0.115, W6 - 0.105, H6 - 0.105 }) -- ośle ucho
+		P:kreska(4, "B79C62", { { W6 - 0.115, H6 }, { W6 - 0.105, H6 - 0.105 }, { W6, H6 - 0.115 } }, 0.010)
+		-- duży napis, a pod nim same czubki liter z oderwanego dołu (IT NEVER BREAKS.)
+		P:pismo(4, INK, "NEEDS", 0.235, 0.725, 0.215, { gr = 0.036, drga = 0.05, odst = 0.19, szer = 0.74 })
+		P:pismo(4, INK, "TWO", 0.985, 0.725, 0.215, { gr = 0.036, drga = 0.05, odst = 0.13, szer = 0.74 })
+		P:pismo(4, "5A5064", "IT NEVER BREAKS", 0.25, 0.375, 0.17, { gr = 0.022, drga = 0.05, odst = 0.18, szer = 0.62 })
+		-- koty: czarny podaje, rudy już leci
+		local CZ = { futro = "4A4360", ucho = "7C7196", pysk = "8F86A8", pasek = "2B2436", oko = "E6F6FF", szparka = true, paski = { { 0, 0.40, 0, 0.24 }, { -0.15, 0.37, -0.13, 0.25 }, { 0.15, 0.37, 0.13, 0.25 } } }
+		local RU = { futro = "F2A540", ucho = "F9CF92", pysk = "FFF0CF", pasek = "CF7A1E", oko = "2B2436", paski = CZ.paski }
+		P:wstaw(kotNaKartce(CZ, { ogon = { { -0.2, -0.92 }, { -0.52, -1.02 }, { -0.70, -0.78 }, { -0.62, -0.50 }, { -0.76, -0.30 } }, tulow = { 0.02, -0.76, 6 },
+			nogi = { { { -0.10, -0.98 }, { -0.16, -1.18 }, { -0.12, -1.40 } }, { { 0.14, -0.96 }, { 0.44, -1.10 }, { 0.72, -1.02 } } }, rece = { { { -0.22, -0.62 }, { -0.42, -0.74 }, { -0.50, -0.92 } }, { { 0.22, -0.62 }, { 0.46, -0.66 }, { 0.64, -0.52 } } } }), 0.43, 1.37, 0.31, 4)
+		P:wstaw(kotNaKartce(RU, { ogon = { { -0.2, -0.90 }, { -0.50, -0.96 }, { -0.66, -1.18 }, { -0.90, -1.16 } }, tulow = { 0, -0.76, -8 },
+			nogi = { { { -0.10, -0.98 }, { -0.36, -1.06 }, { -0.38, -1.28 } }, { { 0.14, -0.96 }, { 0.42, -1.00 }, { 0.62, -1.16 } } }, rece = { { { -0.22, -0.60 }, { -0.50, -0.52 }, { -0.68, -0.28 } }, { { 0.22, -0.60 }, { 0.52, -0.50 }, { 0.70, -0.24 } } } }), 1.13, 1.655, 0.31, -6, true)
+		for _, q in { { 1.02, 1.02, 1.16 }, { 1.10, 0.985, 1.24 } } do P:kreska(5, "8C7F78", { { q[1], q[2] }, { (q[1] + q[3]) / 2, q[2] - 0.022 }, { q[3], q[2] } }, 0.014, { gladko = 5 }) end -- pod rudym powietrze
+		-- piłka jak koralik na kresce
+		P:kolo(9, INK, 0.80, 1.125, 0.100, 0.100, 0, 20)
+		P:kolo(10, "FFFFFF", 0.80, 1.125, 0.078, 0.078, 0, 20)
+		P:kolo(11, INK, 0.80, 1.125, 0.030, 0.030, 18, 5)
+		for i = 0, 4 do local t = rad(18 + 72 * i) P:kreska(11, INK, { { 0.80 + 0.030 * cos(t), 1.125 + 0.030 * sin(t) }, { 0.80 + 0.074 * cos(t), 1.125 + 0.074 * sin(t) } }, 0.012) end
+		-- jedna czerwona kreska: osobna grupa „czerwon…”, bo ma zostać czerwona także w szarym świecie, i „Strona”, żeby nie ciemniała w deszczu
+		local function gr(s) return 0.040 + 0.008 * sin(s * 21) - 0.014 * max(0, 1 - s * 16) end
+		local do1, od2 = {}, {}
+		for i, q in KRESKA do local d = sqrt((q[1] - 0.80) ^ 2 + (q[2] - 1.125) ^ 2) if d > 0.082 then table.insert(if q[1] < 0.80 then do1 else od2, q) end end
+		S:kreska(12, "DE2A3E", do1, 0.038)
+		S:kreska(12, "DE2A3E", od2, gr, { konce = false })
+		local k = setmetatable({ dom = dom, sk = o.skala or 1, ton = o.ton }, Kartka)
+		k.a = arkusz({ W = W6, H = H6, nx = 9, ny = 11, sx = 0.79, sy = 1.24, ksztalt = KS, dom = dom, czesci = { { nazwa = o.czesc or "Strona", przod = P, tyl = T }, { nazwa = "Strona", przod = S, dom = folder("czerwona6_kartka" .. (o.nazwa or ""), o.gdzieKreska or fx) } } })
+		k.a:zegnij(gnij({}, W6, H6))
+		return k
+	end
+	function Kartka:ustaw(cf, o)
+		o = o or {}
+		local z = ("%.2f %.2f %.4f %.4f %s"):format(o.zwin or 0, o.zwinY or 0, o.fala or 0, if (o.fala or 0) > 0 then o.t or 0 else 0, tostring(o.trzyma))
+		if z ~= self.z then self.z = z self.a:zegnij(gnij(o, W6, H6 - 0.5)) end
+		local s = self.sk * (o.skala or 1)
+		self.a:postaw(cf, if o.wydluz then V3(s, s * o.wydluz, s) else s)
+		if o.ton or self.ton then for _, c in self.a.cz do c.m.Color = hex(o.ton or self.ton) end end
+		self.cf = cf
+	end
+	function Kartka:schowaj() self.a:schowaj() end
+	function Kartka:punkt(n, nad) local q = GDZIE[n] or n return self.a:gdzie(q[1], q[2], nad) end
+	function Kartka:kreska(x, nad) local a, b = naKresce(x) return self.a:gdzie(a, b, nad or 0.02) end
+	local function przodem(r, f) -- r: prawo patrzącego, f: do patrzącego
+		r = r.Unit
+		f = f - r * f:Dot(r)
+		f = if f.Magnitude > 1e-4 then f.Unit else r:Cross(Y).Unit
+		return -r, f:Cross(r), -f
+	end
+	function Kartka:trzymana(p1, p2, o) -- p1, p2: łapy przy lewym i prawym brzegu (patrząc na rysunek); o.na: na co patrzy rysunek (oczy albo kamera); o.odwroc 0–1: druga strona; o.wyzej: o ile studów łapy trzymają niżej niż zwykle; o.przed: kartka o tyle przed środkiem łap (0,28: łapy są za nią i nie zasłaniają napisu)
+		o = if o then table.clone(o) else {}
+		local s = self.sk * (o.skala or 1)
+		local r, m = p2 - p1, (p1 + p2) / 2
+		if ((o.na or m + Y) - m):Cross(r).Y < 0 then r = -r end -- kolejność łap bez znaczenia: góra kartki jest zawsze na górze
+		local sz = (GDZIE.chwytP[1] - GDZIE.chwytL[1]) * s
+		if o.zwin == nil then -- łapy bliżej niż szerokość kartki: wygina się w łuk
+			local q, a = clamp(r.Magnitude / sz, 0.45, 1), 0
+			for _ = 1, 24 do a += 0.12 if sin(a / 2) / (a / 2) < q then break end end
+			o.zwin = if q < 0.995 then -math.deg(a) else -8
+		end
+		local a, b, c = przodem(r, (o.na or m + Y) - m)
+		m = m - c * (o.przed or 0.28)
+		local cf = CFrame.fromMatrix(m, a, b, c) * KAT(0, pi * (o.odwroc or 0), 0) * CF(0, (GDZIE.srodek[2] - GDZIE.chwytL[2] + (o.wyzej or 0)) * s, 0)
+		self:ustaw(cf, o)
+		if #self.a.cz > 0 and o.zwin ~= 0 then -- łuk odsuwa brzegi od środka: kartka wraca do łap
+			local d = m - (self:punkt("chwytL") + self:punkt("chwytP")) / 2
+			self:ustaw(cf + d, o)
+		end
+	end
+	function Kartka:naPyszczku(k, o) -- wiatr przykleił ją do twarzy kota; o.tylem = true: widać pustą stronę; o.odkleja 0–1: brzeg odchodzi; wołaj po k:poza
+		o = if o then table.clone(o) else {}
+		if not k.kot and k.g then k = k.g end -- rola z A.rola
+		local G = k.kot.R.Head
+		local u = (k:gdzie("Head", Y) - k:gdzie("Head")).Magnitude -- wielkość głowy
+		o.zwin = o.zwin or (if o.tylem then -58 else 58)
+		o.fala, o.trzyma, o.t = o.fala or 0.07, o.trzyma or "srodek", o.t or 0
+		local p = k:gdzie("Head", V3(o.x or 0, o.y or 0.74, -0.93)) - G.LookVector * (-0.02) + G.LookVector * (0.9 * (o.odkleja or 0) * u)
+		self:ustaw(CF(p) * G.Rotation * KAT(rad(14 * sin(o.t * 5) * (o.odkleja or 0)), if o.tylem then pi else 0, rad(o.przechyl or -7)), o)
+	end
+	function Kartka:naWodzie(p, obrot, o) -- leży rysunkiem do góry; obrot 0: czyta się z kamery od +Z; o.pochyl: o ile stopni góra kartki jest podniesiona (oparta o brzeg), o.wydluz: rozciągnięcie w głąb, żeby napis było widać z niska
+		o = if o then table.clone(o) else {}
+		o.fala, o.falaX, o.falaY, o.szybko, o.t = o.fala or 0.016, 4.5, 3.1, 2.2, o.t or 0
+		local cf = CF(p) * KAT(0, rad(obrot or 0), 0) * CFrame.fromMatrix(Vector3.zero, -X, -Z, -Y) * KAT(rad(-(o.pochyl or 0)), 0, 0)
+		if (o.pochyl or 0) ~= 0 then local s = self.sk * (o.skala or 1) * (o.wydluz or 1) cf = cf + Y * (0.72 * s * sin(rad(abs(o.pochyl)))) end
+		self:ustaw(cf + Y * (0.012 + 0.010 * sin(o.t * 1.7)), o)
+	end
+	function Kartka:leci(p, t, o) -- wiruje na wietrze: p środek (świat), t sekundy; o.kam: rysunek co chwilę pokazuje się tej kamerze
+		o = if o then table.clone(o) else {}
+		o.t, o.fala, o.zwin, o.zwinY = t, o.fala or 0.10, 46 * sin(t * 3.1), 24 * sin(t * 4.3 + 1)
+		local c = if o.kam then CFrame.lookAt(p, if typeof(o.kam) == "CFrame" then o.kam.Position else o.kam) else CF(p)
+		self:ustaw(c * KAT(rad(38 * sin(t * 2.7)), rad(62 * sin(t * 2.1 + 0.7)), rad((o.obrot or 0) + 34 * sin(t * 1.9 + 2) + 40 * t)), o)
+	end
+
+	---------------------------------------------------------------- NOTATNIK GOŁĘBIA: ten z odcinka 1, otwarty na jednym działaniu; przy grzbiecie sterczy strzęp wydartej kartki
+	local NAPIS = { x = 0.335, y = 0.86, h = 0.46 } -- działanie na prawej stronie (układ strony: 0–1,44 × 0–1,96)
+	local JED = {} -- dwie ostatnie jedynki: punkty kreski
+	do
+		local h = NAPIS.h
+		for i, x in { 1.055, 1.245 } do JED[i] = { { x, NAPIS.y + 0.76 * h }, { x + 0.18 * h, NAPIS.y + h }, { x + (0.19 - 0.02 * i) * h, NAPIS.y } } end
+	end
+	local function naLamanej(P, x) -- punkt 0–1 wzdłuż łamanej
+		local d = { 0 }
+		for i = 2, #P do d[i] = d[i - 1] + sqrt((P[i][1] - P[i - 1][1]) ^ 2 + (P[i][2] - P[i - 1][2]) ^ 2) end
+		local s = clamp(x, 0, 1) * d[#d]
+		for i = 2, #P do if d[i] >= s or i == #P then local u = clamp((s - d[i - 1]) / (d[i] - d[i - 1]), 0, 1) return mix(P[i - 1][1], P[i][1], u), mix(P[i - 1][2], P[i][2], u) end end
+	end
+	local Not = {}
+	Not.__index = Not
+	function A.notatnik6(o)
+		o = o or {}
+		local nazwa = "rzecz6_notatnik" .. (o.nazwa or "")
+		local s = setmetatable({ sk = o.skala or 1 }, Not)
+		s.n = A.notatnik({ nazwa = nazwa, gdzie = o.gdzie or postacie, strony = function(b, q)
+			local r = rys()
+			for i = 1, 6 do r:kreska(1, "E4D8EE", { { 0.12, 0.22 + 0.27 * i - 0.10 }, { W6 - 0.12, 0.22 + 0.27 * i - 0.10 } }, 0.010, { konce = false }) end
+			if q == 1 then
+				local h, x, y = NAPIS.h, NAPIS.x, NAPIS.y
+				for i, z in { "1", "+", "1", "=" } do r:pismo(3, INK, z, ({ 0.245, 0.405, 0.665, 0.82 })[i], y, h * (if i % 2 == 0 then 0.86 else 1), { gr = 0.052, drga = 0.02, szer = if i % 2 == 0 then 0.42 / 0.44 * 0.95 else 1 }) end
+			end
+			naBryle(b, r, function(x, y, l) return V3(q * 0.74 + x - W6 / 2, y - H6 / 2, 0.042 + 0.0016 * l) end)
+		end })
+		local dom = nil
+		for _, q in (o.gdzie or postacie):GetChildren() do if q.Name == nazwa then dom = q end end
+		-- strzęp przy grzbiecie: ta sama linia, co lewy brzeg kartki
+		local b = A.bryla()
+		local st = rys()
+		for i = 0, 33 do
+			local a, c = H6 * i / 34, H6 * (i + 1) / 34
+			st:wiel(1, "EFDFB4", { 0, a, bok6(a) - 0.030, a, bok6(c) - 0.030, c, 0, c })
+			st:wiel(1, "FBF3DA", { bok6(a) - 0.030, a, bok6(a), a, bok6(c), c, bok6(c) - 0.030, c })
+		end
+		for _, tyl in { false, true } do naBryle(b, st, function(x, y) return V3(x, y - H6 / 2, 0) end, tyl) end
+		s.strzep = b:gotowe("Strona", dom)[1]
+		s.sb = s.strzep.Size
+		-- dwie ostatnie kreski: rosną za ołówkiem
+		local em = L.siatka()
+		L.naroza(em, 60)
+		local kol = em:AddColor(HEX(INK), 1)
+		s.kr = {}
+		for i = 1, 2 do -- dwa odcinki i trzy okrągłe końce, żeby wyglądały jak reszta pisma
+			local q = {}
+			for j = 1, 2 do
+				local v = {}
+				for k = 1, 4 do v[k] = em:AddVertex(Vector3.zero) end
+				em:SetFaceColors(em:AddTriangle(v[1], v[2], v[3]), { kol, kol, kol })
+				em:SetFaceColors(em:AddTriangle(v[1], v[3], v[4]), { kol, kol, kol })
+				q[j] = v
+			end
+			for j = 3, 5 do
+				local v = {}
+				for k = 1, 10 do v[k] = em:AddVertex(Vector3.zero) end
+				for k = 3, 10 do em:SetFaceColors(em:AddTriangle(v[1], v[k - 1], v[k]), { kol, kol, kol }) end
+				q[j] = v
+			end
+			s.kr[i] = q
+		end
+		s.em = L.zywa(em)
+		s.m = L.czesc(s.em, Enum.Material.SmoothPlastic, 0, true)
+		s.m.Name, s.m.Parent = "Strona", dom
+		s.mb = s.m.Size
+		return s
+	end
+	local function etap(x) -- 0–1 → która kreska, ile jej jest, o ile ołówek jest uniesiony
+		if x <= 0.42 then return 1, x / 0.42, 0 elseif x < 0.58 then local u = (x - 0.42) / 0.16 return 1.5, u, sin(pi * u) end
+		return 2, (x - 0.58) / 0.42, 0
+	end
+	function Not:_kreski(x)
+		if self.x == x then return end
+		self.x = x
+		for i = 1, 2 do
+			local ile = clamp((x - (i - 1) * 0.58) / 0.42, 0, 1)
+			local P, q, g = JED[i], self.kr[i], if ile <= 0 then 0 else 0.026
+			local function pkt(v, x0, y0) self.em:SetPosition(v, V3(0.02 + x0, y0 - H6 / 2, 0.048)) end
+			local d1, d2 = (V3(P[2][1], P[2][2], 0) - V3(P[1][1], P[1][2], 0)).Magnitude, (V3(P[3][1], P[3][2], 0) - V3(P[2][1], P[2][2], 0)).Magnitude
+			local dl = ile * (d1 + d2)
+			local K = { P[1] }
+			for j, s0 in { min(dl / d1, 1), clamp((dl - d1) / d2, 0, 1) } do
+				local a, b = P[j], P[j + 1]
+				local e = { mix(a[1], b[1], s0), mix(a[2], b[2], s0) }
+				local dx, dy = b[1] - a[1], b[2] - a[2]
+				local m = g / sqrt(dx * dx + dy * dy)
+				dx, dy = dx * m, dy * m
+				if s0 <= 0 then a, e = K[j], K[j] end
+				pkt(q[j][1], a[1] - dy, a[2] + dx) pkt(q[j][2], a[1] + dy, a[2] - dx) pkt(q[j][3], e[1] + dy, e[2] - dx) pkt(q[j][4], e[1] - dy, e[2] + dx)
+				if s0 <= 0 then for k = 1, 4 do pkt(q[j][k], e[1], e[2]) end end
+				K[j + 1] = e
+			end
+			for j = 3, 5 do for k = 1, 10 do local t = 2 * pi * k / 10 pkt(q[j][k], K[j - 2][1] + g * cos(t), K[j - 2][2] + g * sin(t)) end end
+		end
+		self.m.Transparency = if x > 0 then 0 else 1
+	end
+	function Not:ustaw(cf, o) -- cf: środek grzbietu, strony patrzą w −Z; o.otwarcie 0 zamknięty – 90 na płask, o.pisze 0–1 (ile dopisane z „11”), o.skala
+		o = o or {}
+		local ot, sk = o.otwarcie or 84, self.sk * (o.skala or 1)
+		local c = cf * KAT(0, pi, 0) -- notatnik z odcinka 1 patrzy w +Z
+		self.n:ustaw(c, ot, sk)
+		local prawa = c * KAT(0, rad(-(90 - ot)), 0)
+		self:_kreski(clamp(o.pisze or 1, 0, 1))
+		self.m.CFrame, self.m.Size = prawa, self.mb * sk
+		self.strzep.CFrame, self.strzep.Size, self.strzep.Transparency = prawa * CF(0.02 * sk, 0, 0.055 * sk) * KAT(0, rad(-(o.strzep or 16)), 0), self.sb * sk, if ot > 8 then 0 else 1
+		if ot <= 8 then self.m.Transparency = 1 self.x = nil end
+		self.prawa, self.lewa, self.s, self.cf = prawa, c * KAT(0, rad(90 - ot), 0), sk, cf
+	end
+	function Not:schowaj() self.n:ustaw(CF(), 0, 0) self.m.Transparency, self.strzep.Transparency, self.x = 1, 1, nil end
+	function Not:punkt(n) -- "dzialanie", "strzep", "lewa", "prawa" (środki stron), "lewyBrzeg", "prawyBrzeg" (gdzie trzyma się łapą albo skrzydłem)
+		local T = { dzialanie = { 1, 0.80, 0.24 }, strzep = { 1, 0.14, 0 }, prawa = { 1, 0.74, 0 }, lewa = { -1, 0.74, 0 }, prawyBrzeg = { 1, 1.60, -0.3 }, lewyBrzeg = { -1, 1.60, -0.3 } }
+		local q = T[n]
+		return (if q[1] == 1 then self.prawa else self.lewa) * V3(q[1] * q[2] * self.s, q[3] * self.s, 0.05 * self.s)
+	end
+	function Not:olowek(x) -- gdzie jest czubek ołówka przy pisze = x
+		local i, u, gora = etap(clamp(x, 0, 1))
+		local a, b
+		if i == 1.5 then
+			local x0, y0 = naLamanej(JED[1], 1)
+			local x1, y1 = naLamanej(JED[2], 0)
+			a, b = mix(x0, x1, u), mix(y0, y1, u)
+		else a, b = naLamanej(JED[i], u) end
+		return self.prawa * V3((0.02 + a) * self.s, (b - H6 / 2) * self.s, (0.05 + 0.16 * gora) * self.s)
+	end
+end
+do
+	---------------------------------------------------------------- BRYŁY: toczone (kubek, miska, wiadro), rury po krzywej (ucha, rączki), jaja
+	local function tocz(b, P, o) -- P = { { promień, wysokość, barwa odcinka w górę (szesnastkowo albo funkcja(kąt)) } … } po zewnętrznej stronie od dołu, przez brzeg i dalej środkiem w dół; o: n, cf, fn(V3, kąt) → V3
+		o = o or {}
+		local n, cf, fn = o.n or 24, o.cf or CF(), o.fn
+		local T = {}
+		for j, q in P do
+			T[j] = {}
+			for i = 0, n do
+				local t = 2 * pi * (i % n) / n
+				local v = V3(q[1] * cos(t), q[2], q[1] * sin(t))
+				if fn then v = fn(v, t, j) end
+				T[j][i] = cf * v
+			end
+		end
+		for j = 1, #P - 1 do for i = 0, n - 1 do
+			local a, c, d, e = T[j][i + 1], T[j][i], T[j + 1][i], T[j + 1][i + 1]
+			local bw = P[j][3]
+			if type(bw) == "function" then bw = bw(2 * pi * (i + 0.5) / n) end
+			if P[j][1] < 1e-5 then b:czw(a, d, e, e, bw) elseif P[j + 1][1] < 1e-5 then b:czw(a, c, d, d, bw) else b:czw(a, c, d, e, bw) end
+		end end
+	end
+	local function rura(b, P, gr, barwa, n, o) -- P = { V3 … }, gr: promień albo funkcja(0–1); barwa: szesnastkowo albo funkcja(0–1); końce zaokrąglone, chyba że o.plasko
+		n, o = n or 8, o or {}
+		local m = #P
+		local g, bw = if type(gr) == "number" then function() return gr end else gr, if type(barwa) == "string" then function() return barwa end else barwa
+		local T = {}
+		for i = 1, m do T[i] = (P[min(i + 1, m)] - P[max(i - 1, 1)]).Unit end
+		local u = if abs(T[1].Y) < 0.9 then T[1]:Cross(Y).Unit else T[1]:Cross(X).Unit
+		local K = {}
+		local function pier(c, r, uu, vv, s)
+			local w = { s = s }
+			for k = 0, n - 1 do local t = 2 * pi * k / n w[k] = c + (uu * cos(t) + vv * sin(t)) * r end
+			table.insert(K, w)
+		end
+		for i = 1, m do
+			u = (u - T[i] * u:Dot(T[i])).Unit
+			local v, s = T[i]:Cross(u), (i - 1) / (m - 1)
+			local r = g(s)
+			if i == 1 then for _, a in if o.plasko then { 89.9 } else { 89, 55, 25 } do pier(P[1] - T[1] * (if o.plasko then 0 else r * sin(rad(a))), r * cos(rad(a)), u, v, 0) end end
+			pier(P[i], r, u, v, s)
+			if i == m then for _, a in if o.plasko then { 89.9 } else { 25, 55, 89 } do pier(P[m] + T[m] * (if o.plasko then 0 else r * sin(rad(a))), r * cos(rad(a)), u, v, 1) end end
+		end
+		for i = 1, #K - 1 do for k = 0, n - 1 do
+			local q = (k + 1) % n
+			b:czw(K[i][k], K[i][q], K[i + 1][q], K[i + 1][k], bw(K[i].s))
+		end end
+	end
+	local function luk(a, c, d, n) -- krzywa Beziera przez trzy punkty kontrolne
+		local w = {}
+		for i = 0, n do local t = i / n table.insert(w, a * ((1 - t) * (1 - t)) + c * (2 * t * (1 - t)) + d * (t * t)) end
+		return w
+	end
+	local function jajo(b, cf, R, barwa, n, m) -- elipsoida: cf środek, R = V3 półosie; barwa: szesnastkowo albo funkcja(−1 dół … 1 góra)
+		n, m = n or 18, m or 10
+		local P, bw = {}, if type(barwa) == "string" then function() return barwa end else barwa
+		for j = 0, m do local a = pi * (j / m - 0.5) P[j + 1] = { max(cos(a), 0), sin(a), bw(sin(pi * ((j + 0.5) / m - 0.5))) } end
+		P[1][1], P[m + 1][1] = 0, 0
+		tocz(b, P, { n = n, cf = cf, fn = function(v) return v * R end })
+	end
+	A.bryly6 = { tocz = tocz, rura = rura, luk = luk, jajo = jajo }
+	-- zwykła rzecz: lista części, każda ze swoim miejscem względem całości
+	local Rz = {}
+	Rz.__index = Rz
+	function A.rzecz6(nazwa, o) -- wspólny szkielet: r.dom, r:dodaj(nazwa części, bryła, { neon, przezr }), r:ustaw(cf, stan), r:schowaj(), r:punkt(nazwa)
+		o = o or {}
+		return setmetatable({ dom = folder("rzecz6_" .. nazwa .. (o.nazwa or ""), o.gdzie or postacie), sk = o.skala or 1, cz = {}, P = {}, cf = CF() }, Rz)
+	end
+	function Rz:dodaj(nazwa, b, o)
+		local w = b:gotowe(nazwa, self.dom, o)
+		local c = { m = w, b = {}, wz = CF(), p = o and o.przezr or 0 }
+		for i, m in w do c.b[i] = m.Size end
+		table.insert(self.cz, c)
+		return c
+	end
+	function Rz:_postaw(cf, sk)
+		self.cf, self.s = cf, sk
+		for _, c in self.cz do
+			local g = cf * CF(c.wz.Position * sk) * c.wz.Rotation
+			for i, m in c.m do m.CFrame, m.Size, m.Transparency = g, c.b[i] * sk * (c.roz or 1), if c.niema then 1 else c.p end
+		end
+	end
+	function Rz:ustaw(cf, o)
+		o = o or {}
+		if self.stan then self:stan(o) end
+		self:_postaw(cf, self.sk * (o.skala or 1))
+	end
+	function Rz:schowaj() for _, c in self.cz do for _, m in c.m do m.Transparency = 1 end end end
+	function Rz:punkt(n) return self.cf * ((if typeof(n) == "Vector3" then n else self.P[n]) * (self.s or self.sk)) end
+
+	---------------------------------------------------------------- OŁÓWEK GOŁĘBIA: czubek w zerze, trzonek w +Y
+	function A.olowek6(o)
+		local r = A.rzecz6("olowek", o)
+		local b = A.bryla()
+		tocz(b, { { 0, 0, "2B2436" }, { 0.026, 0.065, "F3D6A4" }, { 0.078, 0.20, "F6C22F" }, { 0.082, 0.205, "F6C22F" }, { 0.082, 0.94, "D9DEEA" }, { 0.090, 0.945, "D9DEEA" }, { 0.090, 1.03, "7B5BD0" }, { 0.084, 1.035, "7B5BD0" }, { 0.080, 1.13, "9A7EE4" }, { 0.052, 1.165, "9A7EE4" }, { 0, 1.17 } }, { n = 12 })
+		r:dodaj("Olowek", b)
+		r.P = { czubek = V3(0, 0, 0), chwyt = V3(0, 0.36, 0), koniec = V3(0, 1.17, 0) }
+		function r:pisze(czubek, o2) -- czubek w punkcie (np. n:olowek(x)), trzonek w stronę o.od (V3, np. ręka albo skrzydło)
+			o2 = o2 or {}
+			local y = ((o2.od or czubek + V3(-0.45, 0.8, -0.55)) - czubek).Unit
+			local x = y:Cross(if abs(y.Z) < 0.9 then Z else X).Unit
+			self:ustaw(CFrame.fromMatrix(czubek, x, y, x:Cross(y)), o2)
+		end
+		return r
+	end
+end
+do
+	local Q = A.bryly6
+	local tocz, rura, luk, jajo = Q.tocz, Q.rura, Q.luk, Q.jajo
+
+	---------------------------------------------------------------- ŻYWA RURA: szyja ślimaka, strumień mleka, sznurek (w każdej klatce inny kształt)
+	local Zr = {}
+	Zr.__index = Zr
+	local function zywa(dom, nazwa, ile, n, barwa) -- ile odcinków wzdłuż, ile boków; barwa: szesnastkowo albo funkcja(numer odcinka)
+		local em = L.siatka()
+		L.naroza(em, 60)
+		local s, kol = setmetatable({ ile = ile, n = n, v = {} }, Zr), {}
+		local function kb(h) if not kol[h] then kol[h] = em:AddColor(HEX(h), 1) end return kol[h] end
+		for i = 0, ile do s.v[i] = {} for k = 0, n - 1 do s.v[i][k] = em:AddVertex(Vector3.zero) end end
+		s.v0, s.v1 = em:AddVertex(Vector3.zero), em:AddVertex(Vector3.zero)
+		for i = 0, ile - 1 do
+			local c = kb(if type(barwa) == "function" then barwa(i) else barwa)
+			for k = 0, n - 1 do
+				local q = (k + 1) % n
+				em:SetFaceColors(em:AddTriangle(s.v[i][k], s.v[i][q], s.v[i + 1][q]), { c, c, c })
+				em:SetFaceColors(em:AddTriangle(s.v[i][k], s.v[i + 1][q], s.v[i + 1][k]), { c, c, c })
+				if i == 0 then em:SetFaceColors(em:AddTriangle(s.v0, s.v[0][q], s.v[0][k]), { c, c, c }) end
+				if i == ile - 1 then em:SetFaceColors(em:AddTriangle(s.v1, s.v[ile][k], s.v[ile][q]), { c, c, c }) end
+			end
+		end
+		s.em = L.zywa(em)
+		s.m = L.czesc(s.em, Enum.Material.SmoothPlastic, 0, true)
+		s.m.Name, s.m.Parent = nazwa, dom
+		return s
+	end
+	local function rowno(P, m) -- m + 1 punktów w równych odstępach na łamanej
+		local d, n = { 0 }, #P
+		for i = 2, n do d[i] = d[i - 1] + (P[i] - P[i - 1]).Magnitude end
+		local w, j = {}, 1
+		for i = 0, m do
+			local s = d[n] * i / m
+			while j < n - 1 and d[j + 1] < s do j += 1 end
+			local h = d[j + 1] - d[j]
+			w[i + 1] = if h > 1e-9 then P[j]:Lerp(P[j + 1], clamp((s - d[j]) / h, 0, 1)) else P[j]
+		end
+		return w
+	end
+	function Zr:rysuj(P, gr, o) -- P = { V3 … } (dowolnie dużo), gr: promień albo funkcja(0–1)
+		local M, n = self.ile, self.n
+		local g = if type(gr) == "number" then function() return gr end else gr
+		P = rowno(P, M)
+		local T = {}
+		for i = 1, M + 1 do local v = P[min(i + 1, M + 1)] - P[max(i - 1, 1)] T[i] = if v.Magnitude > 1e-6 then v.Unit else (T[i - 1] or Y) end
+		local u = if abs(T[1].Y) < 0.9 then T[1]:Cross(Y).Unit else T[1]:Cross(X).Unit
+		for i = 1, M + 1 do
+			u = u - T[i] * u:Dot(T[i])
+			u = if u.Magnitude > 1e-4 then u.Unit else T[i]:Cross(Z).Unit
+			local v, r = T[i]:Cross(u), g((i - 1) / M)
+			for k = 0, n - 1 do local t = 2 * pi * k / n self.em:SetPosition(self.v[i - 1][k], P[i] + (u * cos(t) + v * sin(t)) * r) end
+		end
+		self.em:SetPosition(self.v0, P[1] - T[1] * g(0) * 0.6)
+		self.em:SetPosition(self.v1, P[M + 1] + T[M + 1] * g(1) * 0.6)
+		self.m.CFrame, self.m.Transparency = CF(), 0
+	end
+	function Zr:schowaj() self.m.Transparency = 1 end
+	Q.zywa, Q.rowno = zywa, rowno
+
+	---------------------------------------------------------------- ŚLIMAK: spód w zerze, przodem w −Z, ok. 1 studa długości, 0,85 wysokości (z czułkami 1,0)
+	local CIALO, CIEMNE = "EBDDA6", "D2BE7E"
+	local SZYJA = V3(0, 0.13, -0.27) -- skąd wychodzi szyja
+	local Sl = {}
+	Sl.__index = Sl
+	function A.slimak6(o)
+		o = o or {}
+		local s = setmetatable({ sk = o.skala or 1, dom = folder("rzecz6_slimak" .. (o.nazwa or ""), o.gdzie or postacie), cz = {} }, Sl)
+		local function czesc(nazwa, b)
+			local m = b:gotowe(nazwa, s.dom)[1]
+			local c = { m = m, b = m.Size }
+			table.insert(s.cz, c)
+			return c
+		end
+		-- noga: płaska od spodu, ogonek z tyłu
+		local b = A.bryla()
+		tocz(b, { { 0, 0, CIEMNE }, { 0.10, 0.004, CIEMNE }, { 0.135, 0.03, CIALO }, { 0.13, 0.09, CIALO }, { 0.10, 0.15, CIALO }, { 0.05, 0.185, CIALO }, { 0, 0.195 } }, { n = 28, fn = function(v)
+			local z = v.Z / 0.135 -- −1 przód … 1 ogon
+			local dl = if z > 0 then 0.50 * z + 0.06 * z * z * z else 0.38 * z
+			local wys = if z > 0 then (1 - 0.86 * z * z) else 1 - 0.12 * z * z
+			return V3(v.X * (1.15 - 0.30 * max(0, z)), v.Y * wys, dl)
+		end })
+		s.noga = czesc("Noga", b)
+		-- muszla: rura zwinięta w ślimacznicę, wypukła na boki
+		b = A.bryla()
+		local R0, ZW, KR, ILE = 0.285, 0.45, 0.40, 2.5 -- promień, ile zostaje po obrocie, grubość rury, ile obrotów
+		local kk = math.log(1 / ZW) / (2 * pi)
+		local m, n = 84, 12
+		local K = {}
+		for i = 0, m do
+			local th = 2 * pi * ILE * i / m
+			local ro, fi = R0 * math.exp(-kk * th), rad(-74) - th
+			local N = V3(0, sin(fi), -cos(fi))
+			local r, bok = ro * KR * (if i == 0 then 1.16 elseif i == 1 then 1.18 elseif i == 2 then 1.02 else 1), mix(0.165, 0.225, clamp(th / (2 * pi * 1.6), 0, 1))
+			if i > m - 3 then r, bok = r * ({ 0.9, 0.7, 0.05 })[i - m + 3], bok * ({ 0.98, 0.9, 0.7 })[i - m + 3] end
+			K[i] = {}
+			for k = 0, n - 1 do local a = 2 * pi * k / n K[i][k] = N * (ro + r * cos(a)) + X * (bok * (if i <= 1 then 1.12 else 1) * sin(a)) end
+		end
+		for i = 0, m - 1 do
+			local bw = if i < 2 then "FFE9B4" elseif i // 3 % 4 == 0 then "C9762A" elseif i // 3 % 2 == 0 then "F6C35A" else "EBA93C"
+			for k = 0, n - 1 do local q = (k + 1) % n b:czw(K[i][k], K[i][q], K[i + 1][q], K[i + 1][k], bw) end
+		end
+		for k = 1, n - 2 do b:czw(K[0][0], K[0][k + 1], K[0][k], K[0][k], "8A4E1E") end -- ciemne wejście do środka
+		for k = 1, n - 2 do b:czw(K[m][0], K[m][k], K[m][k + 1], K[m][k + 1], "C9762A") end
+		s.muszla = czesc("Muszla", b)
+		-- głowa: pyszczek z uśmiechem
+		b = A.bryla()
+		jajo(b, CF(0, 0, -0.02), V3(0.150, 0.135, 0.165), function(y) return if y < -0.45 then CIEMNE else CIALO end, 18, 10)
+		rura(b, { V3(-0.085, -0.025, -0.158), V3(-0.05, -0.058, -0.168), V3(0, -0.070, -0.172), V3(0.05, -0.058, -0.168), V3(0.085, -0.025, -0.158) }, 0.0125, "5A4024", 6)
+		s.glowa = czesc("Glowka", b)
+		-- oczy: gałka, źrenica i ciężka powieka (ta sama mina, co u gołębia)
+		s.oko = {}
+		for i = 1, 2 do
+			b = A.bryla()
+			jajo(b, CF(), V3(0.105, 0.105, 0.105), "FFFFFF", 16, 10)
+			jajo(b, CF(0, -0.012, -0.068), V3(0.056, 0.062, 0.044), "2B2436", 12, 8)
+			jajo(b, CF(0.022, 0.018, -0.106), V3(0.016, 0.018, 0.010), "FFFFFF", 8, 6)
+			local g = czesc("OkoSlimaka", b)
+			b = A.bryla() -- powieka: pół kuli odrobinę większej, zamyka się w dół
+			local P = {}
+			for j = 0, 6 do local a = pi / 2 * j / 6 P[j + 1] = { max(0.118 * cos(a), 0), 0.118 * sin(a), CIALO } end
+			P[7][1] = 0
+			table.insert(P, 1, { 0.102, 0, CIEMNE })
+			tocz(b, P, { n = 16 })
+			s.oko[i] = { g = g, p = czesc("PowiekaSlimaka", b), cz = zywa(s.dom, "Czulek", 6, 8, CIALO) }
+		end
+		s.szyja = zywa(s.dom, "Szyja", 8, 12, CIALO)
+		return s
+	end
+	-- cf: gdzie siedzi (spód, przodem w −Z). o: patrzy (stopnie, + w jego lewo), wdol (stopnie), na = V3 (na co patrzy; wtedy patrzy liczy się samo) i ile 0–1 (jak bardzo już się odwrócił: najpierw oczy, potem głowa),
+	-- chowa 0–1 (w muszli), powieki 0 szeroko – 1 zamknięte (0,42), kiwa (stopnie na bok), t (sekundy, czułki lekko pływają), skala
+	function Sl:ustaw(cf, o)
+		o = o or {}
+		local sk, t = self.sk * (o.skala or 1), o.t or 0
+		cf = cf * KAT(rad(o.kiwaWprzod or 0), 0, rad(o.kiwa or 0))
+		local ch = clamp(o.chowa or 0, 0, 1)
+		local w = 1 - ch * ch * (3 - 2 * ch)
+		self.cf, self.s = cf, sk
+		local function daj(c, g, q) c.m.CFrame, c.m.Size, c.m.Transparency = g, c.b * (if q then q * sk else sk), 0 end
+		local function sw(v) return cf * (v * sk) end
+		-- dokąd patrzy
+		local yaw, pit = rad(o.patrzy or 0), rad(o.wdol or 0)
+		if o.na then
+			local d = cf:PointToObjectSpace(o.na) / sk - V3(0, 0.55, -0.30)
+			yaw, pit = math.atan2(-d.X, -d.Z), math.atan2(-d.Y, sqrt(d.X * d.X + d.Z * d.Z))
+		end
+		pit = clamp(pit, rad(-40), rad(48))
+		local x = o.ile or 1
+		local xo, xg = gladko(0, 0.45, x), gladko(0.3, 1, x)
+		local yg, pg = yaw * xg, pit * xg
+		-- noga i muszla; schowany kuli się pod muszlę
+		daj(self.noga, cf * CF(0, 0, 0.02 * (1 - w) * sk), V3(mix(0.75, 1, w), mix(0.55, 1, w), mix(0.46, 1, w)))
+		self.muszlaCF = cf * CF(V3(0, mix(0.405, 0.475, w), 0.13) * sk) * KAT(rad(mix(-6, 4, w)), 0, 0)
+		daj(self.muszla, self.muszlaCF)
+		-- szyja i głowa: szyja skręca się w górę, głowa odjeżdża w stronę, w którą patrzy
+		local kier = KAT(0, yg, 0)
+		local G = SZYJA + V3(0, 0.36, 0) + kier * V3(0, -0.06 * sin(pg), -0.15 - 0.05 * sin(pg))
+		G = V3(0, 0.26, -0.02):Lerp(G, w)
+		local u = mix(0.55, 1, w)
+		self.szyja:rysuj((function() local P = luk(sw(SZYJA + V3(0, -0.02, 0.06)), sw(SZYJA + V3(0, 0.16 * w, -0.10 * w)), sw(G + V3(0, -0.03 * w, 0.10 * (1 - w))), 10) return P end)(), function(a) return (0.125 - 0.030 * a) * sk * mix(0.35, 1, w) end)
+		local GC = cf * CF(G * sk) * KAT(0, yg, 0) * KAT(-pg, 0, 0)
+		self.glowaCF = GC
+		daj(self.glowa, GC, u)
+		local cz = clamp(1 - ch * 1.6, 0, 1) -- czułki wciąga najpierw
+		for i, q in self.oko do
+			local z = if i == 1 then -1 else 1
+			local plyw = V3(0.014 * sin(t * 2.3 + i), 0, 0.018 * sin(t * 1.9 + 2 * i))
+			local dol, gora = V3(z * 0.065, 0.09, -0.05), V3(z * 0.135, 0.36, -0.075) + plyw
+			gora = dol:Lerp(gora, mix(0.12, 1, cz))
+			q.cz:rysuj(luk(GC * (dol * sk * u), GC * (V3(z * 0.075, 0.24, -0.02) * sk * u * mix(0.3, 1, cz)), GC * (gora * sk * u), 8), 0.036 * sk * u)
+			-- oko patrzy samo: reszta kąta, której głowa jeszcze nie obróciła
+			local dy, dp = clamp(yaw * xo - yg, rad(-62), rad(62)) + rad(o.oczy or 0), clamp(pit * xo - pg, rad(-40), rad(40))
+			local O = GC * CF((gora + V3(0, 0.05, -0.01)) * sk * u) * KAT(0, dy, 0) * KAT(-dp, 0, 0)
+			local e = mix(0.35, 1, cz) * u
+			daj(q.g, O, e)
+			local pw = clamp(max(o.powieki or 0.42, 1 - cz), 0, 1)
+			daj(q.p, O * KAT(rad(mix(38, -64, pw)), 0, 0), e)
+			q.O = O
+		end
+		if ch > 0.97 then for _, c in self.cz do if c ~= self.muszla and c ~= self.noga then c.m.Transparency = 1 end end self.szyja:schowaj() for _, q in self.oko do q.cz:schowaj() end end
+	end
+	local NAGLOWIE = CF(0, 1.17, 0.10) -- czubek gołębia: ślimak leży na jego grzywce
+	function Sl:naGlowie(g, o) -- przyklejony do głowy gołębia (albo innej lalki: o.kosc, o.miejsce = CFrame względem kości); wołaj po ustawieniu gołębia
+		o = o or {}
+		if not g.kosc and g.g then g = g.g end -- rola z A.rola: ślimak siedzi na jej lalce
+		local B, k = g:kosc(o.kosc or "Glowa"), (g:gdzie("Dziob") - g:gdzie("Glowa")).Magnitude / 0.545
+		local m = o.miejsce or NAGLOWIE
+		self:ustaw(B * CF((m.Position + Y * 0.08 * (o.chowa or 0)) * k) * m.Rotation, o)
+	end
+	function Sl:schowaj() for _, c in self.cz do c.m.Transparency = 1 end self.szyja:schowaj() for _, q in self.oko do q.cz:schowaj() end end
+	function Sl:punkt(n) -- "oczy", "glowa", "muszla", "spod"
+		if n == "oczy" then return (self.oko[1].O.Position + self.oko[2].O.Position) / 2 elseif n == "glowa" then return self.glowaCF.Position elseif n == "muszla" then return self.muszlaCF.Position end
+		return self.cf.Position
+	end
+
+	---------------------------------------------------------------- PIÓRO GOŁĘBIA: nasada w −X, czubek w +X, leży w płaszczyźnie XZ, wygięte w górę na końcach; 0,95 studa
+	local Pi = {}
+	Pi.__index = Pi
+	function A.pioro6(o)
+		o = o or {}
+		local s = setmetatable({ sk = o.skala or 1, dom = folder("rzecz6_pioro" .. (o.nazwa or ""), o.gdzie or postacie) }, Pi)
+		local b = A.bryla()
+		local n = 20
+		local function sz(x, z) -- szerokość chorągiewki 0–1 wzdłuż; z: strona (−1 węższa)
+			if x < 0.16 then return 0 end
+			local u = (x - 0.16) / 0.84
+			local w = 0.165 * (sin(pi * u ^ 0.72)) ^ 0.55 * (if z < 0 then 0.72 else 1)
+			for _, q in (if z < 0 then { 0.46 } else { 0.36, 0.71 }) do local d = (u - q) / 0.055 if d > -1 and d < 0 then w *= 1 - 0.55 * (1 + d) end end -- wcięcia
+			return max(w, 0)
+		end
+		local function p(x, z, k) -- k 0–1 od stosiny do brzegu
+			local w = sz(x, z) * k
+			return V3((x - 0.5) * 0.95 + 0.10 * w * 6 * k, 0.30 * (x - 0.45) ^ 2 + 0.45 * w * w * 6, z * w)
+		end
+		for i = 0, n - 1 do
+			local a, c = i / n, (i + 1) / n
+			for _, z in { -1, 1 } do for k = 0, 1 do
+				local q = { p(a, z, k / 2), p(a, z, (k + 1) / 2), p(c, z, (k + 1) / 2), p(c, z, k / 2) }
+				local bw = if c > 0.86 then "4C5478" elseif k == 1 then "8E9ABF" else "B9C4DE"
+				if z > 0 then b:czw(q[1], q[2], q[3], q[4], bw) b:czw(q[4], q[3], q[2], q[1], bw) else b:czw(q[4], q[3], q[2], q[1], bw) b:czw(q[1], q[2], q[3], q[4], bw) end
+			end end
+		end
+		local S = {}
+		for i = 0, 12 do S[i + 1] = p(i / 12 * 0.93, 1, 0) + V3(0, 0.004, 0) end
+		rura(b, S, function(a) return 0.017 - 0.011 * a end, "F4EBD2", 6)
+		s.m = b:gotowe("Pioro", s.dom)[1]
+		s.b = s.m.Size
+		return s
+	end
+	function Pi:ustaw(cf, o) local k = self.sk * (o and o.skala or 1) self.m.CFrame, self.m.Size, self.m.Transparency, self.cf, self.s = cf, self.b * k, 0, cf, k end
+	function Pi:schowaj() self.m.Transparency = 1 end
+	function Pi:punkt(n) return self.cf * (({ nasada = V3(-0.47, 0.05, 0), czubek = V3(0.47, 0.08, 0) })[n] * self.s) end
+	-- spada, kołysząc się jak łódka: t sekundy od chwili, gdy się odczepiło, p0 skąd; o: kam = V3 (kamera: pióro pokazuje jej całą chorągiewkę), ziemia = y (tam się kładzie na płask), szybko (1,0 studa/s), szeroko (0,55), wiatr = V3, obrot, lustro. → true, gdy już leży
+	function Pi:spada(t, p0, o)
+		o = o or {}
+		if t < 0 then self:schowaj() return false end
+		local v, A0, om = o.szybko or 1.0, o.szeroko or 0.55, 2 * pi / (o.okres or 1.7)
+		local do_ = (o.kam or A.widz or p0 - Z * 10) - p0
+		do_ = V3(do_.X, 0, do_.Z)
+		do_ = if do_.Magnitude > 0.01 then do_.Unit else -Z
+		local os = Y:Cross(do_) * (if o.lustro then -1 else 1) -- w prawo kadru
+		local roz = min(1, t / 0.5)
+		local tz = if o.ziemia then max(0, (p0.Y - o.ziemia - 0.03) / v) else 1e9
+		local te = min(t, tz)
+		local gas = if o.ziemia then gladko(0, 0.45, tz - te) else 1 -- tuż nad ziemią kładzie się płasko
+		local s, c = sin(om * te), cos(om * te)
+		local p = p0 + os * (A0 * s * roz) + (o.wiatr or Vector3.zero) * te - Y * (v * te - 0.16 * roz * gas * s * s)
+		if o.ziemia then p = V3(p.X, max(p.Y, o.ziemia + 0.03), p.Z) end
+		local be = rad((58 + 10 * sin(om * te * 1.3 + 1)) * gas)
+		local n = Y * cos(be) + do_ * sin(be)
+		local a = CFrame.fromAxisAngle(n, rad(o.obrot or 12) + rad(40) * c * roz * gas) * os
+		self:ustaw(CFrame.fromMatrix(p, a, n, a:Cross(n)), o)
+		return t >= tz
+	end
+
+	---------------------------------------------------------------- KROPLA Z DZIOBA: k = A.kapie6({ co = 12, pierwsza = klatka uderzenia }); k:ustaw(f, dziób V3, { woda = y })
+	function A.kapie6(o)
+		o = o or {}
+		local dom = folder("rzecz6_kropla" .. (o.nazwa or ""), o.gdzie or postacie)
+		local s, co, r = { l = {} }, o.co or 12, o.r or 0.075
+		for i = 1, 3 do
+			local b = A.bryla()
+			tocz(b, { { 0, -1, "DDF3FF" }, { 0.62, -0.78, "BFE6FA" }, { 0.95, -0.25, "BFE6FA" }, { 0.90, 0.2, "BFE6FA" }, { 0.55, 0.85, "DDF3FF" }, { 0.2, 1.5, "FFFFFF" }, { 0, 1.9 } }, { n = 12 })
+			local m = b:gotowe("Kropla", dom)[1]
+			s.l[i] = { m = m, b = m.Size }
+		end
+		function s:ustaw(f, p, q)
+			q = q or {}
+			local woda = q.woda or 0
+			local g = 30 / 900 -- studa na klatkę²
+			local T = sqrt(2 * max(p.Y - woda, 0.05) / g) -- ile klatek leci
+			local f0 = o.pierwsza or 0
+			for _, m in self.l do m.m.Transparency = 1 end
+			local n = 0
+			for i = max(0, math.ceil((f - f0) / co - 1e-6)), max(0, math.ceil((f - f0) / co - 1e-6)) + 2 do
+				local uderza = f0 + co * i
+				if o.ostatnia and uderza > o.ostatnia then break end
+				local d = f - (uderza - T)
+				if f == uderza then A.krag6(f, V3(p.X, woda, p.Z), o.sila or 0.55) end
+				if f < uderza and d > -7 and n < 3 then
+					n += 1
+					local m, ros = self.l[n], if d < 0 then (d + 7) / 7 else 1
+					local y = if d < 0 then p.Y - r * ros else p.Y - r - g * d * d / 2
+					m.m.CFrame, m.m.Transparency = CF(p.X, y, p.Z), 0
+					m.m.Size = m.b * V3(r * ros * (if d > 2 then 0.86 else 1), r * ros * (if d > 2 then 1.35 else 1), r * ros * (if d > 2 then 0.86 else 1))
+				end
+			end
+		end
+		function s:schowaj() for _, m in self.l do m.m.Transparency = 1 end end
+		return s
+	end
+end
+do
+	local Q, RY = A.bryly6, A.rys6
+	local tocz, rura, luk, jajo, zywa = Q.tocz, Q.rura, Q.luk, Q.jajo, Q.zywa
+	local rys, naBryle = RY.rys, RY.naBryle
+
+	---------------------------------------------------------------- KUBEK: puchar braci. Blaszany, pogięty, dwa wielkie uszy; spód w zerze, 0,95 wysokości, z uszami 1,7 szerokości
+	function A.kubek6(o)
+		local r = A.rzecz6("kubek", o)
+		local b = A.bryla()
+		local function blacha(t) -- jasna i ciemna smuga dookoła, jak na metalu w anime
+			local a = math.deg(t) % 360
+			if a > 288 and a < 312 or a > 108 and a < 128 then return "F2F7FC" elseif a > 235 and a < 262 or a > 40 and a < 70 then return "93A2BC" end
+			return "BECADB"
+		end
+		local WG = { { 0.55, 0.52, 0.055, 0.5 }, { 3.9, 0.36, 0.05, 0.45 }, { 5.35, 0.62, 0.035, 0.35 } } -- wgniecenia: kąt, wysokość, głębokość, zasięg
+		tocz(b, { { 0, 0.012, "8794AE" }, { 0.30, 0, "8794AE" }, { 0.345, 0.03, "8794AE" }, { 0.35, 0.06, blacha }, { 0.362, 0.20, blacha }, { 0.375, 0.36, blacha }, { 0.388, 0.52, blacha }, { 0.40, 0.68, blacha }, { 0.41, 0.83, "34509F" }, { 0.447, 0.85, "34509F" }, { 0.457, 0.895, "4B69BE" }, { 0.44, 0.94, "4B69BE" }, { 0.40, 0.945, "34509F" }, { 0.378, 0.90, "8290AB" }, { 0.365, 0.70, "74829E" }, { 0.32, 0.09, "66738F" }, { 0, 0.07 } }, { n = 36, fn = function(v, t)
+			local k = 1
+			for _, w in WG do
+				local da = (t - w[1] + pi) % (2 * pi) - pi
+				k -= w[3] / 0.38 * math.exp(-(da / w[4]) ^ 2 - ((v.Y - w[2]) / 0.13) ^ 2)
+			end
+			return V3(v.X * k, v.Y + 0.012 * sin(t * 2 + 0.7) * (v.Y / 0.9), v.Z * k)
+		end })
+		for _, z in { -1, 1 } do -- uszy
+			local P = luk(V3(z * 0.37, 0.76, 0), V3(z * 0.80, 1.02, 0), V3(z * 0.83, 0.56, 0), 9)
+			for i, q in luk(V3(z * 0.83, 0.56, 0), V3(z * 0.84, 0.20, 0), V3(z * 0.335, 0.17, 0), 10) do if i > 1 then table.insert(P, q) end end
+			rura(b, P, function(a) return 0.056 + 0.012 * abs(a * 2 - 1) end, function(a) return if a > 0.30 and a < 0.42 then "F2F7FC" else "AEBCD0" end, 10)
+			jajo(b, CF(z * 0.375, 0.765, 0), V3(0.05, 0.075, 0.085), "8E9DB8", 10, 6)
+			jajo(b, CF(z * 0.35, 0.175, 0), V3(0.05, 0.075, 0.085), "8E9DB8", 10, 6)
+		end
+		r:dodaj("Kubek", b)
+		-- to, co jest w środku (deszczówka albo mleko)
+		b = A.bryla()
+		tocz(b, { { 0.36, -0.01, o and o.plyn or "BFE3F7" }, { 0.36, 0, o and o.plyn or "BFE3F7" }, { 0, 0.001 } }, { n = 28 })
+		local w = r:dodaj("Plyn", b)
+		w.niema = true
+		r.P = { uchoL = V3(-0.80, 0.56, 0), uchoP = V3(0.80, 0.56, 0), srodek = V3(0, 0.48, 0), brzeg = V3(0, 0.94, -0.42), spod = V3(0, 0, 0), gora = V3(0, 0.94, 0) }
+		function r:stan(q) local x = q.pelny or 0 w.niema = x <= 0 w.wz = CF(0, mix(0.14, 0.86, x), 0) w.roz = mix(0.93, 1.02, x) end
+		-- trzymany za oba uszy: p1, p2 dwie łapy w świecie (kolejność bez znaczenia), o.gora = V3 (domyślnie pion): kubek sam staje między nimi
+		function r:zaUszy(p1, p2, q)
+			q = q or {}
+			local d = p2 - p1
+			local g = q.gora or Y
+			local xx = d.Unit
+			if q.przod and (xx:Cross(g)):Dot(q.przod) < 0 or not q.przod and xx.X < 0 then xx = -xx end
+			local yy = (g - xx * g:Dot(xx)).Unit
+			local cf = CFrame.fromMatrix((p1 + p2) / 2, xx, yy)
+			local s = self.sk * (q.skala or 1)
+			self:ustaw(cf * CF(0, -0.56 * s, 0), q)
+		end
+		return r
+	end
+
+	---------------------------------------------------------------- MISKI: nr 1 czarnego (morska), nr 2 rudego (słoneczna); z przodu pyszczek właściciela. Spód w zerze, 1,3 szerokości, 0,42 wysokości
+	local MI = { { "3F9AAE", "2F7C92", "8FD9DE", "3A3550", "E6F6FF" }, { "F0B83C", "D2952A", "FFE7A0", "E8842A", "2B2436" } }
+	function A.miska6(nr, o)
+		if type(nr) == "table" then nr, o = nr.nr or 1, nr end
+		o = o or {}
+		local q = MI[(nr - 1) % 2 + 1]
+		o = table.clone(o)
+		o.nazwa = tostring(nr) .. (o.nazwa or "")
+		local r = A.rzecz6("miska", o)
+		local b = A.bryla()
+		tocz(b, { { 0, 0.01, q[2] }, { 0.40, 0, q[2] }, { 0.43, 0.02, q[2] }, { 0.415, 0.07, q[1] }, { 0.50, 0.17, q[1] }, { 0.565, 0.28, q[1] }, { 0.60, 0.375, q[3] }, { 0.632, 0.385, q[3] }, { 0.64, 0.415, q[3] }, { 0.62, 0.435, q[3] }, { 0.585, 0.425, q[2] }, { 0.56, 0.36, q[1] }, { 0.42, 0.13, q[1] }, { 0.28, 0.085, q[1] }, { 0, 0.08 } }, { n = 36 })
+		-- pyszczek właściciela na przedniej ścianie (−Z)
+		local R = rys()
+		local function lico(l, c, e)
+			R:kolo(l, c, 0, 0, 0.135 + e, 0.095 + e, 0, 18)
+			for _, z in { -1, 1 } do R:wiel(l, c, { z * (0.125 + e), 0.02, z * (0.128 + e * 1.2), 0.150 + 1.6 * e, z * (0.01), 0.085 + e }) end
+		end
+		lico(1, "FFF8E6", 0.028) lico(2, q[4], 0)
+		for _, z in { -1, 1 } do R:kolo(3, q[5], z * 0.055, 0.005, 0.019, 0.028, 0, 10) end
+		R:kreska(3, q[5], { { -0.028, -0.045 }, { -0.014, -0.058 }, { 0, -0.044 }, { 0.014, -0.058 }, { 0.028, -0.045 } }, 0.011)
+		naBryle(b, R, function(x, y, l)
+			local h = 0.205 + y
+			local ro = (if h < 0.17 then mix(0.415, 0.50, (h - 0.07) / 0.10) elseif h < 0.28 then mix(0.50, 0.565, (h - 0.17) / 0.11) else mix(0.565, 0.60, (h - 0.28) / 0.095)) + 0.006 + 0.004 * l
+			local a = x / 0.53
+			return V3(-sin(a) * ro, h, -cos(a) * ro)
+		end)
+		r:dodaj("Miska", b)
+		b = A.bryla()
+		tocz(b, { { 1, -0.02, "FFF6E4" }, { 1, 0, "FFF6E4" }, { 0.88, 0.004, "EFE2CC" }, { 0.83, 0.004, "FFF6E4" }, { 0, 0.006 } }, { n = 32 })
+		local m = r:dodaj("Strona", b)
+		m.niema = true
+		b = A.bryla() -- krąg w mleku pod strumieniem
+		tocz(b, { { 1, 0, "E9D9C0" }, { 0.84, 0.02, "E9D9C0" }, { 0.70, 0 } }, { n = 24 })
+		local kr = r:dodaj("Strona", b)
+		kr.niema = true
+		r.P = { srodek = V3(0, 0.30, 0), brzeg = V3(0, 0.43, -0.62), spod = V3(0, 0, 0), dno = V3(0, 0.09, 0) }
+		function r:stan(z) -- mleko 0–1, fala 0–1 (krąg pod strumieniem)
+			local x = z.mleko or 0
+			local y = mix(0.10, 0.365, x)
+			m.niema, m.wz, m.roz = x <= 0, CF(0, y, 0), if y < 0.13 then mix(0.30, 0.42, (y - 0.085) / 0.045) else mix(0.42, 0.555, (y - 0.13) / 0.23)
+			local fa = z.fala or 0
+			kr.niema, kr.wz, kr.roz = x <= 0 or fa <= 0, CF(0, y + 0.004, 0), 0.12 + 0.24 * (fa % 1)
+			self.P.srodek = V3(0, max(y, 0.09), 0)
+		end
+		return r
+	end
+
+	---------------------------------------------------------------- BUTELKA MLEKA: spód w zerze, 1,15 wysokości; m:leje(cel V3, { od, do_ })
+	function A.mleko6(o)
+		local r = A.rzecz6("mleko", o)
+		local b = A.bryla()
+		local function dwa(j, c) return function(t) local q = math.deg(t) % 360 return if q > 60 and q < 235 then c else j end end -- namalowany cień z jednego boku
+		local BI, ET, SZ, KA = dwa("FFF8EA", "E6D8C6"), dwa("5F93DB", "4A78BF"), dwa("D9E8F6", "B9CBE0"), dwa("F3F8FF", "CBD9EA")
+		tocz(b, { { 0, 0.01, BI }, { 0.215, 0, BI }, { 0.24, 0.03, BI }, { 0.24, 0.20, ET }, { 0.243, 0.205, ET }, { 0.243, 0.47, BI }, { 0.24, 0.475, BI }, { 0.235, 0.60, BI }, { 0.19, 0.74, BI }, { 0.115, 0.88, SZ }, { 0.105, 1.02, SZ }, { 0.128, 1.03, KA }, { 0.132, 1.10, KA }, { 0.105, 1.115, "B7CDE8" }, { 0.085, 1.02, "B7CDE8" }, { 0, 1.0 } }, { n = 26 })
+		local R = rys() -- na etykiecie łapka
+		R:kolo(1, "FFFFFF", 0, -0.02, 0.052, 0.040, 0, 14)
+		for i, x in { -0.062, -0.022, 0.022, 0.062 } do R:kolo(1, "FFFFFF", x, if i == 1 or i == 4 then 0.036 else 0.062, 0.018, 0.024, 0, 10) end
+		naBryle(b, R, function(x, y, l) local a = x / 0.243 return V3(-sin(a) * (0.247 + 0.003 * l), 0.325 + y, -cos(a) * (0.247 + 0.003 * l)) end)
+		r:dodaj("Strona", b)
+		local st = zywa(r.dom, "Strona", 14, 10, "FFF6E4")
+		r.P = { szyjka = V3(0, 1.10, 0), chwyt = V3(0, 0.35, 0), spod = V3(0, 0, 0) }
+		function r:leje(cel, q) -- strumień od szyjki do celu (punkt w misce); od, do_ 0–1: która część już leci (na początku rośnie do_, na końcu od)
+			q = q or {}
+			local a, od, do_ = self:punkt("szyjka"), q.od or 0, q.do_ or 1
+			if do_ - od < 0.02 then st:schowaj() return end
+			local P = {}
+			for i = 0, 14 do
+				local s = mix(od, do_, i / 14)
+				P[i + 1] = V3(mix(a.X, cel.X, s ^ 0.8), mix(a.Y, cel.Y, s * s * 0.72 + s * 0.28), mix(a.Z, cel.Z, s ^ 0.8))
+			end
+			local gr = (q.gr or 0.062) * self.s
+			st:rysuj(P, function(x) return gr * (1.15 - 0.45 * x) * (1 + 0.10 * sin(x * 9 - (q.t or 0) * 24)) end)
+		end
+		function r:nieLeje() st:schowaj() end
+		local sch = r.schowaj
+		function r:schowaj() sch(self) st:schowaj() end
+		return r
+	end
+
+	---------------------------------------------------------------- LATARKA: stoi na końcu trzonka, świeci w +Y; 1,1 wysokości. Barwy jak latarka na sznurku w A.karton6
+	function A.latarka6(o)
+		o = o or {}
+		local r = A.rzecz6("latarka", o)
+		local b = A.bryla()
+		local function rowek(t) return if math.deg(t) % 45 < 22.5 then "5C78C8" else "4A64B4" end
+		tocz(b, { { 0, 0.005, "3A4F96" }, { 0.135, 0, "3A4F96" }, { 0.155, 0.02, "3A4F96" }, { 0.155, 0.13, "3A4F96" }, { 0.135, 0.145, rowek }, { 0.135, 0.66, "F2C250" }, { 0.155, 0.665, "F2C250" }, { 0.155, 0.71, "F2C250" }, { 0.235, 0.87, "F2C250" }, { 0.25, 0.885, "E0AC38" }, { 0.25, 1.06, "E0AC38" }, { 0.222, 1.075, "E8EEF6" }, { 0.17, 0.98, "E8EEF6" }, { 0, 0.93 } }, { n = 24 })
+		b:skrzynia(V3(0, 0.46, -0.14), V3(0.075, 0.15, 0.05), "FFE9B0", "FFE9B0")
+		r:dodaj("Latarka", b)
+		b = A.bryla()
+		tocz(b, { { 0.212, 0, "FFF6D8" }, { 0.14, 0.03, "FFFFFF" }, { 0, 0.045 } }, { n = 24 })
+		r.szklo = b:gotowe("DiodaLatarka6", o.gdzieSwiatlo or fx, { neon = true })[1]
+		r.szb = r.szklo.Size
+		-- snop i plama powstają przy pierwszym użyciu
+		local barwa = o.barwa or "FFD98A"
+		r.P = { szklo = V3(0, 1.07, 0), chwyt = V3(0, 0.42, 0), spod = V3(0, 0, 0) }
+		local us = r.ustaw
+		-- f: klatka (do światła), swieci 0–1, dl = długość snopa, kat = pół kąta (15), snop = jak mocno widać snop (0,16), plama = { p = V3, n = V3 (od ściany), r }, lampa = false: bez światła punktowego
+		function r:ustaw(cf, q)
+			q = q or {}
+			us(self, cf, q)
+			local s, x = self.s, clamp(q.swieci or 1, 0, 1.3)
+			self.szklo.CFrame, self.szklo.Size, self.szklo.Transparency = cf * CF(0, 1.045 * s, 0), self.szb * s, 0
+			self.szklo.Color = HEX("56608A"):Lerp(Color3.new(1, 1, 1), clamp(x, 0, 1))
+			local g, dl = cf * V3(0, 1.08 * s, 0), q.dl or 4.2
+			local up = cf.YVector
+			if q.plama and q.plama.p and not q.dl then dl = (q.plama.p - g).Magnitude end
+			if not self.sn and (q.snop or 0.16) > 0 then
+				self.sn, self.dl0 = {}, dl / s -- stożek liczy się dla pierwszej długości; potem tylko się wydłuża
+				for i, w in { 1, 0.6 } do
+					local bb, th = A.bryla(), math.tan(rad(q.kat or o.kat or 15))
+					for j = 0, 23 do
+						local a, c = 2 * pi * j / 24, 2 * pi * (j + 1) / 24
+						local r1, r2 = 0.2 * w, (0.2 + th * self.dl0) * w
+						bb:czw(V3(r2 * cos(c), -0.5, r2 * sin(c)), V3(r2 * cos(a), -0.5, r2 * sin(a)), V3(r1 * cos(a), 0.5, r1 * sin(a)), V3(r1 * cos(c), 0.5, r1 * sin(c)), barwa)
+					end
+					local m = bb:gotowe("SnopZ", fx, { neon = true, przezr = 1 })[1]
+					self.sn[i] = { m = m, b = m.Size }
+				end
+			end
+			for i, m in self.sn or {} do
+				local k = (q.snop or 0.16) * x * (if i == 1 then 1 else 0.8)
+				m.m.Transparency = if k > 0.004 then 1 - k else 1
+				m.m.CFrame, m.m.Size = CFrame.fromMatrix(g + up * (dl / 2), cf.XVector, -up), m.b * V3(s, dl, s)
+			end
+			if q.plama then
+				if not self.pl then
+					self.pl = {}
+					for i, w in { 1, 0.74 } do
+						local bb = A.bryla()
+						tocz(bb, { { w, 0, barwa }, { 0, 0.004 } }, { n = 36 })
+						local m = bb:gotowe("Blask", fx, { neon = true, przezr = 1 })[1]
+						self.pl[i] = { m = m, b = m.Size }
+					end
+				end
+				local P = q.plama
+				local n = (P.n or Y).Unit
+				local bok = if abs(n.Y) < 0.9 then n:Cross(Y).Unit else n:Cross(X).Unit
+				for i, m in self.pl do
+					local k = (P.moc or 0.24) * x
+					m.m.Transparency = if k > 0.004 then 1 - k else 1
+					m.m.CFrame, m.m.Size = CFrame.fromMatrix(P.p + n * (0.02 + 0.012 * i), bok, n), m.b * (P.r or 1.4)
+				end
+			end
+			if q.f and q.lampa ~= false then A.lampa(q.f, "latarka6" .. (o.nazwa or ""), g + up * 0.35, barwa, (q.moc or 0.9) * x, q.zasieg or 9) end
+		end
+		local sch = r.schowaj
+		function r:schowaj(f)
+			sch(self)
+			self.szklo.Transparency = 1
+			for _, l in { self.sn or {}, self.pl or {} } do for _, m in l do m.m.Transparency = 1 end end
+			if f then A.lampa(f, "latarka6" .. (o.nazwa or ""), V3(0, 0, 0), barwa, 0, 9) end
+		end
+		return r
+	end
+end
+do
+	local Q, RY = A.bryly6, A.rys6
+	local tocz, rura, luk, jajo, zywa = Q.tocz, Q.rura, Q.luk, Q.jajo, Q.zywa
+	local rys, naBryle = RY.rys, RY.naBryle
+
+	---------------------------------------------------------------- PARASOL MŁODEGO NINE'A: łapa trzyma w zerze, +Y w górę; lodowy, z białymi klinami i złotym brzegiem. Czasza 2,9 studa szerokości
+	function A.parasol6(o)
+		o = o or {}
+		local H = o.trzon or 3.0 -- od łapy do czubka czaszy
+		local r = A.rzecz6("parasol", o)
+		local b = A.bryla()
+		tocz(b, { { 0.034, -0.12, "D7DFEC" }, { 0.034, H + 0.02, "F2C14E" }, { 0.075, H + 0.03, "F2C14E" }, { 0.055, H + 0.10, "F2C14E" }, { 0.022, H + 0.26, "F2C14E" }, { 0, H + 0.30 } }, { n = 10 })
+		local P = luk(V3(0, 0.16, 0), V3(0, -0.2, 0), V3(0, -0.40, 0), 5)
+		for i, q in luk(V3(0, -0.40, 0), V3(0, -0.74, 0), V3(0.18, -0.72, 0), 7) do if i > 1 then table.insert(P, q) end end
+		for i, q in luk(V3(0.18, -0.72, 0), V3(0.36, -0.70, 0), V3(0.34, -0.50, 0), 6) do if i > 1 then table.insert(P, q) end end
+		rura(b, P, 0.062, "E0A63A", 10)
+		r:dodaj("Trzonek", b)
+		-- czasza: żywa siatka, dwie strony
+		local DR, KL_, POD = 1.75, 8, 4
+		local n, m = KL_ * POD, 9
+		local em = L.siatka()
+		L.naroza(em, 50)
+		local function kb(h) return em:AddColor(HEX(h), 1) end
+		local K1, K2, KZ, S1, S2 = kb("F7FAFF"), kb("8FC7EE"), kb("F2C14E"), kb("B4C6E4"), kb("7DA2D0")
+		local v = {}
+		for str = 1, 2 do
+			v[str] = {}
+			for j = 0, m do v[str][j] = {} for i = 0, n - 1 do v[str][j][i] = em:AddVertex(Vector3.zero) end end
+			for j = 0, m - 1 do for i = 0, n - 1 do
+				local a, c, d, e = v[str][j + 1][(i + 1) % n], v[str][j + 1][i], v[str][j][i], v[str][j][(i + 1) % n]
+				local kl = (i // POD) % 2 == 0
+				local c1 = if j == m - 1 then KZ elseif str == 1 then (if kl then K1 else K2) else (if kl then S1 else S2)
+				for _, t in if str == 1 then { { a, c, d }, { a, d, e } } else { { a, d, c }, { a, e, d } } do em:SetFaceColors(em:AddTriangle(t[1], t[2], t[3]), { c1, c1, c1 }) end
+			end end
+		end
+		local ez = L.zywa(em)
+		local cz = L.czesc(ez, Enum.Material.SmoothPlastic, 0, true)
+		cz.Name, cz.Parent = "Czasza", r.dom
+		local bs = cz.Size
+		r.P = { raczka = V3(0, 0, 0), czubek = V3(0, H + 0.30, 0), srodek = V3(0, H - 0.75, 0), chwyt = V3(0, 0, 0) }
+		local X1 = nil
+		local function pkt(s, i, x) -- s 0–1 od czubka do brzegu, i: który punkt dookoła
+			local w = (i % POD) / POD -- 0 na drucie, w środku klina materiał się zapada
+			local kr = if w == 0 and s > 0.99 then 1.05 else 1
+			local a0, a1 = rad(mix(86, 6, x)), rad(mix(86.5, 56, x))
+			local rr, y = 0, 0
+			for q = 1, 12 do local a = mix(a0, a1, s * (q - 0.5) / 12) rr += cos(a) y -= sin(a) end
+			rr, y = 0.03 + rr / 12 * s * DR * kr, y / 12 * s * DR * kr
+			local z = sin(pi * w)
+			rr *= 1 - z * mix(0.45, 0.07 * s, x)
+			y += z * s * s * mix(0, 0.13, x)
+			local fi = 2 * pi * i / n
+			return V3(rr * cos(fi), H + y, rr * sin(fi))
+		end
+		function r:stan(q) -- otwarty 0–1
+			local x = clamp(q.otwarty or 1, 0, 1)
+			self.x = x
+			if X1 == x then return end
+			X1 = x
+			for j = 0, m do for i = 0, n - 1 do
+				local p = pkt(j / m, i, x)
+				ez:SetPosition(v[1][j][i], p) ez:SetPosition(v[2][j][i], p)
+			end end
+		end
+		local us = r.ustaw
+		function r:ustaw(cf, q)
+			us(self, cf, q)
+			cz.CFrame, cz.Size, cz.Transparency = cf * KAT(0, rad(q and q.obrot or 0), 0), bs * self.s, 0
+		end
+		local sch = r.schowaj
+		function r:schowaj() sch(self) cz.Transparency = 1 end
+		function r:brzeg(st) return self.cf * (pkt(1, floor(st / 360 * n + 0.5) % n, self.x or 1) * self.s) end -- punkt na brzegu czaszy (stopnie dookoła), stąd kapie
+		function r:suchy() local s = self.s return { cf = CF(self.cf * V3(0, 0, 0)), wx = 2.7 * s, y1 = (H - 0.35) * s, zt = 1.35 * s, zp = 1.35 * s } end -- A.deszcz6(…, { sucho = p:suchy() }): pod parasolem nie pada
+		return r
+	end
+
+	---------------------------------------------------------------- MARCHEWKA-MIKROFON: skrzydło trzyma w zerze, natka w +Y (tam się mówi), czubek w dół. Kaczorek: skala 1 (0,95 studa), dorosły komentator: 1,5
+	function A.marchewka6(o)
+		local r = A.rzecz6("marchewka", o)
+		local b = A.bryla()
+		local O1, O2 = "FF8A2B", "E56C14"
+		tocz(b, { { 0, -0.46, O2 }, { 0.022, -0.445, O1 }, { 0.055, -0.34, O2 }, { 0.058, -0.325, O1 }, { 0.092, -0.18, O2 }, { 0.095, -0.165, O1 }, { 0.128, 0.00, O2 }, { 0.131, 0.015, O1 }, { 0.150, 0.13, O1 }, { 0.155, 0.20, O1 }, { 0.135, 0.265, O1 }, { 0.075, 0.295, "C95A10" }, { 0, 0.285 } }, { n = 16, fn = function(v) return V3(v.X + 0.035 * sin((v.Y + 0.1) * 3.1), v.Y, v.Z) end })
+		for i = 0, 5 do
+			local a, w = 2 * pi * i / 6 + 0.3, if i % 2 == 0 then 0.26 else 0.17
+			local k = V3(cos(a), 0, sin(a))
+			rura(b, luk(V3(0.03, 0.27, 0) + k * 0.025, V3(0.03, 0.44, 0) + k * 0.05, V3(0.03, 0.56 - w * 0.35, 0) + k * w, 7), function(s) return 0.022 + 0.040 * sin(pi * min(1, s * 0.9 + 0.08)) end, if i % 2 == 0 then "6DBB3C" else "4F9A30", 7)
+		end
+		rura(b, { V3(0.03, 0.27, 0), V3(0.035, 0.45, 0), V3(0.02, 0.63, 0) }, function(s) return 0.024 + 0.038 * sin(pi * min(1, s * 0.9 + 0.05)) end, "82CF4C", 7)
+		r:dodaj("Marchewka", b)
+		r.P = { chwyt = V3(0, 0, 0), natka = V3(0.03, 0.52, 0), czubek = V3(0, -0.46, 0) }
+		return r
+	end
+
+	---------------------------------------------------------------- PUDEŁKO NA PREZENT: stoi w zerze, −Z przód; wymiary o.w, o.h, o.g (3,2 × 2,4 × 3,0). Wieko osobno
+	local function wstega(b, P, sz, bok, c1, c2) -- wstążka: łamana P, szerokość sz w kierunku bok, dwie strony
+		for i = 1, #P - 1 do
+			local a, c, k = P[i], P[i + 1], bok * (sz / 2)
+			b:czw(a - k, a + k, c + k, c - k, c1)
+			b:czw(c - k, c + k, a + k, a - k, c2)
+		end
+	end
+	function A.prezent6(o)
+		o = o or {}
+		local w, h, g = o.w or 3.2, o.h or 2.4, o.g or 3.0
+		local r = A.rzecz6("prezent", o)
+		local WST = o.wstazka ~= false -- wstazka = false: samo pudełko w kropki, gdy zawiązuje je dopiero czerwona nitka
+		local BA, CIEM, KROP, WS, WS2, SR = o.barwa or "8F7BEA", o.ciemna or "6F5CCB", "FFF3D2", "FFCE54", "E0A32E", "E3C794"
+		local function sciany(b, x, y0, y1, z, d, dno) -- cztery ściany z papieru, w środku tektura
+			local function P(a, y, c) return V3(a, y, c) end
+			for i = 0, 3 do
+				local k = KAT(0, i * pi / 2, 0)
+				local a, c = if i % 2 == 0 then x / 2 else z / 2, if i % 2 == 0 then z / 2 else x / 2
+				b:czw(k * P(a, y0, -c), k * P(-a, y0, -c), k * P(-a, y1, -c), k * P(a, y1, -c), BA) -- na zewnątrz
+				b:czw(k * P(-a + d, y0, -c + d), k * P(a - d, y0, -c + d), k * P(a - d, y1, -c + d), k * P(-a + d, y1, -c + d), SR) -- do środka
+				if dno then b:czw(k * P(a, y1, -c), k * P(-a, y1, -c), k * P(-a + d, y1, -c + d), k * P(a - d, y1, -c + d), "F4E2BC") end -- górny rant ma tylko pudełko: wieko jest z góry zamknięte
+				b:czw(k * P(-a, y0, -c), k * P(a, y0, -c), k * P(a - d, y0, -c + d), k * P(-a + d, y0, -c + d), SR)
+				if not WST then continue end
+				b:czw(k * P(0.19, y0, -c - 0.012), k * P(-0.19, y0, -c - 0.012), k * P(-0.19, y1, -c - 0.012), k * P(0.19, y1, -c - 0.012), WS) -- wstążka
+				for _, s in { -1, 1 } do b:czw(k * P(s * 0.15 + 0.012, y0, -c - 0.016), k * P(s * 0.15 - 0.012, y0, -c - 0.016), k * P(s * 0.15 - 0.012, y1, -c - 0.016), k * P(s * 0.15 + 0.012, y1, -c - 0.016), WS2) end
+			end
+			if dno then b:czw(V3(-x / 2, y0 + d, z / 2), V3(x / 2, y0 + d, z / 2), V3(x / 2, y0 + d, -z / 2), V3(-x / 2, y0 + d, -z / 2), "C7A772") end
+		end
+		local function kropki(b, x, y0, y1, z) -- jasne kropki na papierze
+			for i = 0, 3 do
+				local k, R = KAT(0, i * pi / 2, 0), rys()
+				local a, c = if i % 2 == 0 then x / 2 else z / 2, if i % 2 == 0 then z / 2 else x / 2
+				local nx, ny = floor((2 * a - 0.2) / 0.56), floor((y1 - y0 - 0.1) / 0.40)
+				for q = 0, ny do for p = 0, nx do
+					local px, py = -a + 0.24 + p * 0.56 + (q % 2) * 0.28, y0 + 0.22 + q * 0.40
+					if WST and abs(px) < 0.32 or px > a - 0.12 or py > y1 - 0.11 then continue end
+					if (p + q) % 3 == 0 then R:kreska(1, KROP, { { px - 0.08, py }, { px + 0.08, py } }, 0.05) R:kreska(1, KROP, { { px, py - 0.08 }, { px, py + 0.08 } }, 0.05) else R:kolo(1, KROP, px, py, 0.075, 0.075, 0, 12) end
+				end end
+				naBryle(b, R, function(px, py) return k * V3(-px, py, -c - 0.010) end)
+			end
+		end
+		local b = A.bryla()
+		sciany(b, w, 0, h, g, 0.08, true)
+		kropki(b, w, 0, h, g)
+		-- punkt bez pola, głęboko pod spodem: rysownik mierzy nim wielkość rzeczy; bez niego obwódka światła zalewa strzępami płaską ścianę widzianą z ukosa
+		local D = V3(0, -2.8 * max(w, g), 0)
+		b:czw(D, D, D, D, SR)
+		r:dodaj("Pudelko", b)
+		-- wieko: spód w zerze
+		b = A.bryla()
+		local W, G, hw = w + 0.22, g + 0.22, 0.46
+		sciany(b, W, 0, hw, G, 0.07)
+		b:czw(V3(-W / 2, hw, G / 2), V3(W / 2, hw, G / 2), V3(W / 2, hw, -G / 2), V3(-W / 2, hw, -G / 2), BA)
+		b:czw(V3(-W / 2, hw - 0.07, -G / 2), V3(W / 2, hw - 0.07, -G / 2), V3(W / 2, hw - 0.07, G / 2), V3(-W / 2, hw - 0.07, G / 2), SR)
+		if WST then b:czw(V3(-0.19, hw + 0.012, G / 2), V3(0.19, hw + 0.012, G / 2), V3(0.19, hw + 0.012, -G / 2), V3(-0.19, hw + 0.012, -G / 2), WS) end
+		if WST then b:czw(V3(-W / 2, hw + 0.012, 0.19), V3(W / 2, hw + 0.012, 0.19), V3(W / 2, hw + 0.012, -0.19), V3(-W / 2, hw + 0.012, -0.19), WS) end
+		for _, z in if WST then { -1, 1 } else {} do -- kokarda z tej samej wstążki
+			local P = luk(V3(0, hw + 0.05, 0), V3(z * 0.42, hw + 0.95, 0), V3(z * 0.88, hw + 0.52, 0), 8)
+			for i, q in luk(V3(z * 0.88, hw + 0.52, 0), V3(z * 1.05, hw + 0.10, 0), V3(0, hw + 0.05, 0), 9) do if i > 1 then table.insert(P, q) end end
+			wstega(b, P, 0.40, Z * z, WS, WS2)
+			wstega(b, luk(V3(0, hw + 0.08, 0), V3(z * 0.35, hw + 0.24, -0.30), V3(z * 0.62, hw + 0.03, -0.78), 6), 0.34, V3(z * 0.8, 0, 0.6).Unit, WS, WS2)
+		end
+		if WST then jajo(b, CF(0, hw + 0.13, 0), V3(0.17, 0.15, 0.23), WS, 12, 8) end
+		local wi = r:dodaj("Wieko", b)
+		r.P = { srodek = V3(0, 0.08, 0), przod = V3(0, h, -g / 2), gora = V3(0, h, 0), tyl = V3(0, h, g / 2) }
+		function r:stan(q) -- wieko 0 zamknięte – 1 odchylone do tyłu na tylnej krawędzi; false: schowane
+			local x = if q.wieko == nil then 0 else q.wieko
+			wi.niema = x == false
+			if x then wi.wz = CF(0, h - 0.34, g / 2 + 0.03) * KAT(rad(108) * x, 0, 0) * CF(0, 0.06 * sin(pi * min(1, x * 3)), -(g / 2 + 0.03)) end
+		end
+		function r:wieko(cf, q) -- wieko osobno (na czyjejś głowie, w locie): cf = środek spodu; wołaj po r:ustaw
+			local s = self.sk * (q and q.skala or 1)
+			for i, m in wi.m do m.CFrame, m.Size, m.Transparency = cf, wi.b[i] * s, 0 end
+		end
+		return r
+	end
+
+	---------------------------------------------------------------- WIADRO SZOPÓW: ocynkowane, z wymalowaną maską (na trybunach siedzi obok nich jak czwarty kibic); spód w zerze, 1,1 wysokości
+	function A.wiadro6(o)
+		local r = A.rzecz6("wiadro", o)
+		local b = A.bryla()
+		local function blacha(t)
+			local a = math.deg(t) % 360
+			if a > 300 and a < 322 or a > 120 and a < 136 then return "E3ECF5" elseif a > 200 and a < 228 or a > 28 and a < 52 then return "8191AC" end
+			return "A9B8CC"
+		end
+		tocz(b, { { 0, 0.03, "7484A0" }, { 0.40, 0.03, "7484A0" }, { 0.42, 0, "7484A0" }, { 0.45, 0.01, "7484A0" }, { 0.455, 0.06, blacha }, { 0.50, 0.30, blacha }, { 0.525, 0.32, "C6D3E2" }, { 0.532, 0.36, "7F8FAA" }, { 0.515, 0.38, blacha }, { 0.575, 0.72, blacha }, { 0.60, 0.74, "C6D3E2" }, { 0.607, 0.78, "7F8FAA" }, { 0.59, 0.80, blacha }, { 0.625, 0.99, "D5DFEB" }, { 0.66, 1.0, "D5DFEB" }, { 0.672, 1.04, "D5DFEB" }, { 0.655, 1.08, "93A2BC" }, { 0.62, 1.07, "7888A4" }, { 0.60, 0.95, "66758F" }, { 0.44, 0.12, "586680" }, { 0, 0.10 } }, { n = 36, fn = function(v, t)
+			local da = (t - 2.5 + pi) % (2 * pi) - pi
+			local k = 1 - 0.09 * math.exp(-(da / 0.4) ^ 2 - ((v.Y - 0.55) / 0.16) ^ 2)
+			return V3(v.X * k, v.Y, v.Z * k)
+		end })
+		if not (o and o.maska == false) then
+			local R = rys()
+			for _, z in { -1, 1 } do
+				R:kolo(1, "FFFFFF", z * 0.215, 0.035, 0.215, 0.165, z * -16, 20)
+				R:kolo(2, "3A3550", z * 0.215, 0.020, 0.180, 0.125, z * -16, 20)
+				R:kolo(3, "FFFFFF", z * 0.180, 0.030, 0.072, 0.082, 0, 16)
+				R:kolo(4, "2B2436", z * 0.165, 0.022, 0.034, 0.045, 0, 12)
+			end
+			R:kolo(3, "2B2436", 0, -0.135, 0.050, 0.036, 0, 12)
+			R:kreska(3, "2B2436", { { -0.11, -0.215 }, { -0.055, -0.250 }, { 0, -0.205 }, { 0.055, -0.250 }, { 0.11, -0.215 } }, 0.026, { gladko = 3 })
+			naBryle(b, R, function(x, y, l)
+				local hh = 0.575 + y
+				local ro = mix(0.455, 0.625, (hh - 0.06) / 0.93) + 0.020 + 0.004 * l
+				local a = x / 0.56
+				return V3(-sin(a) * ro, hh, -cos(a) * ro)
+			end)
+		end
+		for _, z in { -1, 1 } do jajo(b, CF(z * 0.64, 0.93, 0), V3(0.045, 0.075, 0.075), "7F8FAA", 10, 6) end
+		r:dodaj("Wiadro", b)
+		b = A.bryla()
+		local P = {}
+		for i = 0, 16 do local a = pi * i / 16 P[i + 1] = V3(0.655 * cos(a), 0.70 * sin(a), 0) end
+		rura(b, P, 0.026, "D5DFEB", 7)
+		rura(b, { P[7], P[8], P[9], P[10], P[11] }, 0.062, "D79B45", 9)
+		local ra = r:dodaj("Kablak", b)
+		r.P = { raczka = V3(0, 1.63, 0), srodek = V3(0, 0.6, 0), gora = V3(0, 1.08, 0), spod = V3(0, 0, 0), brzeg = V3(0, 1.08, -0.65) }
+		function r:stan(q) -- raczka: stopnie, 0 w górze (niesione), 97 leży na brzegu z tyłu, −97 z przodu
+			local a = rad(q.raczka or 97)
+			ra.wz = CF(0, 0.93, 0) * KAT(a, 0, 0)
+			self.P.raczka = V3(0, 0.93 + 0.70 * cos(a), 0.70 * sin(a))
+		end
+		return r
+	end
+
+	---------------------------------------------------------------- WIESZAK na białą koszulkę: zero = haczyk w łapie; koszulka wisi pod nim: b:wisi(w:koszulka(), { t })
+	function A.wieszak6(o)
+		local r = A.rzecz6("wieszak", o)
+		local b = A.bryla()
+		local D1, D2 = "D29A56", "B47C3C"
+		for _, z in { -1, 1 } do rura(b, luk(V3(0, -0.44, 0), V3(z * 0.30, -0.45, 0), V3(z * 0.64, -0.63, 0), 8), function(x) return 0.060 + 0.012 * sin(pi * x) end, function(x) return if x > 0.86 then D2 else D1 end, 9) end
+		rura(b, { V3(-0.60, -0.66, 0), V3(0, -0.70, 0), V3(0.60, -0.66, 0) }, 0.026, D2, 7) -- poprzeczka
+		local P = { V3(0, -0.42, 0), V3(0, -0.26, 0), V3(0.02, -0.16, 0) }
+		for i = 0, 9 do local a = rad(-60 + 26 * i) table.insert(P, V3(0.02 + 0.115 * cos(a) - 0.0, -0.055 + 0.115 * sin(a), 0)) end
+		rura(b, P, 0.026, "D5DFEB", 7)
+		r:dodaj("Wieszak", b)
+		r.P = { haczyk = V3(0, 0, 0), koszulka = V3(0, -0.52, 0) }
+		function r:koszulka() return self.cf * CF(0, -0.52 * self.s, 0) end
+		local us = r.ustaw
+		function r:ustaw(cf, q) -- kolysze (stopnie) i t: wisi w łapie i lekko się buja
+			q = q or {}
+			us(self, cf * KAT(0, 0, rad((q.kolysze or 0) * sin((q.t or 0) * 2.4))), q)
+		end
+		return r
+	end
+
+	---------------------------------------------------------------- SZNUREK Z OŚMIOMA KALOSZAMI (każdy inny: A.kalosz6(1–8) od „Postaci”)
+	function A.sznurek6(o)
+		o = o or {}
+		local r = A.rzecz6("sznurek", o)
+		local lina = zywa(r.dom, "Sznurek", 28, 6, function(i) return if i % 2 == 0 then "EAD9A8" else "D3BC82" end)
+		local ILE = o.ile or 8
+		local kal, kl = {}, {}
+		for i = 1, ILE do
+			kal[i] = A.kalosz6((o.od or 1) + i - 1, { skala = o.kalosz or 0.62, nazwa = "rzecz6_kaloszNaSznurku" .. (o.nazwa or "") .. i })
+			local b = A.bryla()
+			for _, z in { -1, 1 } do b:skrzynia(V3(0, -0.02, z * 0.035), V3(0.085, 0.30, 0.045), "F3D59A", "E2B96E", "E2B96E") end
+			b:skrzynia(V3(0, 0.02, 0), V3(0.10, 0.045, 0.13), "9FB0C6", "9FB0C6", "9FB0C6")
+			kl[i] = { r:dodaj("Klamerka", b), r:dodaj("Klamerka", b) }
+		end
+		local slup = {}
+		if o.slupki then -- dwa krzywe patyki z rozwidleniem, wbite w ziemię
+			for i = 1, 2 do
+				local b = A.bryla()
+				rura(b, { V3(0, 0, 0), V3(0.05, 0.3, 0.02), V3(-0.03, 0.62, 0), V3(0, 1, 0) }, function(x) return 0.105 - 0.025 * x end, "9A6B3C", 8)
+				slup[i] = r:dodaj("Slupek", b)
+				local g = A.bryla()
+				for _, z in { -1, 1 } do rura(g, luk(V3(0, -0.08, 0), V3(0, 0.02, z * 0.10), V3(0, 0.24, z * 0.15), 5), function(x) return 0.075 - 0.02 * x end, "8A5E33", 7) end
+				slup[i + 2] = r:dodaj("Rozwidlenie", g)
+			end
+		end
+		-- a, b: dwa końce sznurka (V3); o: t (sekundy), wiatr 0–1, luz (zwis w studach, 0,35), przod = V3 (skąd patrzy kamera: noski pokazują się bokiem do niej), ziemia = y (dokąd sięgają słupki)
+		function r:ustaw(a, b, q)
+			q = q or {}
+			local t, wi, luz, ziemia = q.t or 0, q.wiatr or 0.25, q.luz or 0.35, q.ziemia or 0
+			self.a, self.b = a, b
+			local d = b - a
+			local wz = V3(d.X, 0, d.Z).Unit
+			local przod = q.przod and q.przod - (a + b) / 2 or wz:Cross(Y)
+			przod = V3(przod.X, 0, przod.Z)
+			przod = (przod - wz * przod:Dot(wz)).Unit
+			local function p(x) return a + d * x - Y * (luz * 4 * x * (1 - x) * (1 + 0.05 * wi * sin(t * 2.1))) + przod * (0.05 * wi * sin(t * 2.6 + x * 5) * sin(pi * x)) end
+			self.p = p
+			local P = {}
+			for i = 0, 28 do P[i + 1] = p(i / 28) end
+			lina:rysuj(P, 0.032)
+			for i = 1, ILE do
+				local x = (i - 0.5) / ILE * 0.94 + 0.03
+				local c = p(x)
+				local h = (o.wysKalosza or 1) * r.WYS
+				local buja = rad((7 + 5 * wi) * wi * 2 * sin(t * (2.0 + 0.13 * i) + i * 1.7) + 6 * wi)
+				local bok = rad(3 + 5 * wi) * sin(t * 1.6 + i * 2.3)
+				local M = CFrame.fromMatrix(c, przod:Cross(Y) * -1, Y) * KAT(buja, 0, bok) -- −Z patrzy w kamerę
+				local yaw = rad(-56 + 13 * sin(i * 2.7)) -- noski do kamery i w prawo kadru, trzy czwarte
+				kal[i]:ustaw(M * CF(0, -h, 0) * KAT(0, yaw, 0), { przechyl = 4 * wi * sin(t * 2.4 + i), przod = 3 * wi * sin(t * 1.9 + 2 * i) })
+				for z = 1, 2 do kl[i][z].wz = M * CF((z * 2 - 3) * 0.13, 0.02, 0) * KAT(0, 0, rad((z * 2 - 3) * -5)) end
+			end
+			self:_postaw(CF(), self.sk)
+			for i, q in { a, b } do
+				if not slup[i] then break end
+				local zi = ziemia
+				local g = CFrame.fromMatrix(V3(q.X, zi, q.Z), wz, Y)
+				for k, m in slup[i].m do m.CFrame, m.Size = g, slup[i].b[k] * V3(1, q.Y - zi, 1) end
+				for k, m in slup[i + 2].m do m.CFrame = CFrame.fromMatrix(q, wz, Y) end
+			end
+		end
+		local sch = r.schowaj
+		function r:schowaj() sch(self) lina:schowaj() for _, k in kal do k:schowaj() end end
+		function r:punkt(n) return if type(n) == "number" then self.p(n) else self[n] end -- 0–1 wzdłuż sznurka albo "a", "b"
+		r.kalosze, r.WYS = kal, 0.60
+		return r
+	end
+end

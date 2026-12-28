@@ -1,0 +1,2413 @@
+-- OBSADA (odcinek 6): szalik braci, czerwona nitka, kokarda, kociaki, THE PUDDLES, młody Nine, szopy, rzeczy. Prowadzą „Postacie odcinka 6”; gra_scen.py dokleja ten plik sam. Wszystko z odcinków 3–5 działa dalej.
+-- Punkty i kierunki podajesz w układzie świata (V3), miary w studach, t = d / 30 (sekundy, „na dwójkach”). Każdą rzecz tworzysz raz, przed A.film, a w każdej klatce wołasz jeden sposób rysowania albo :schowaj().
+--
+-- 1. SZALIK BRACI. s = A.szalik6({ dl = 9, szer = 0.5, gr = 0.15, kawalek = "caly" | "rudy" | "czarny", nazwa = "_2" (gdy w scenie jest kilka) }). Wstążka z wełny: czerwone pasy, złote paski, frędzle.
+--    „caly”: koniec a należy do rudego, b do czarnego, pośrodku trzy złote paski (tam pęknie). „rudy” i „czarny” to połówki: a = prawdziwy koniec z frędzlami (do łapy), b = koniec przegryziony, z luźnymi nitkami; zęby obu pasują co do nitki.
+--    s:karki(k1, k2, { t })                 na dwóch szyjach (rudy, czarny); nigdy nie ciągnie: gdy są za daleko, robi się dłuższy
+--    s:miedzy(a, b, { t, dl })              między dwiema łapami albo punktami: dłuższy niż odległość zwisa, krótszy jest prosty jak struna. Łapa: k:gdzie("RightHand", V3(0, -0.2, 0))
+--    s:wolny(a, { t, wiatr = V3(30, 4, 0) }) koniec a w łapie, drugi powiewa (bez wiatru wisi)
+--    s:puszczony(a, b, x, { t, wiatr })     x 0–1: w 0 jeszcze struna od a do b, w 1 już wolny; koniec b odskakuje (tuż po przegryzieniu)
+--    s:leci(cf, { t, dl })                  nikt nie trzyma: leci jak ptak, środek w cf, −Z to kierunek lotu
+--    s:punkty({ V3, … }, { t, gladko = 6 })  dowolna droga (wokół czegoś, na trawie);  s:schowaj()
+--    Wspólne w o: dl widoczna długość; ziemia = y (poniżej nie zejdzie, kładzie się); wiatr; fala (0,1); kam = kamera (szeroka strona zawsze do widza; bez tego stoi pionowo); skret (stopnie na całej długości);
+--      zwisA, zwisB: ile zwisa za łapą (0,5–0,7 wygląda najlepiej); rolkaA, rolkaB: ile jest zwinięte w rulon przy tym końcu (rozwijanie: zmniejszaj rolkaB i oddalaj punkty); drga (0,05–0,15: trącona struna); srodek = true: przy małym dl widać środek szalika;
+--      blady 0–1 (czerwony, różowy, prawie biały), wraca 0–1 (przy przegryzieniu znowu czerwony); gryzie 0–1 (tylko „caly”: zęby przechodzą przez środek, od 0,75 jest przecięty); nitka 0–1 (cały zwęża się w czerwoną nitkę); napiecie, zszyte 0–1.
+--    s:koniec("a" | "b") → CFrame (X: dokąd biegnie, Y: szerokość); s:gdzie(x) → punkt 0–1. Zszywanie: z = A.szew6(); po ustawieniu połówek z:ustaw(polowkaRudego, x) robi ścieg po ściegu; połówkom daj wtedy zszyte = x.
+--    Przegryzienie: caly:miedzy(lapaRudego, pyszczek, { gryzie = x }) → w klatce pęknięcia caly:schowaj(), rudy:puszczony(lapaRudego, pyszczek, x, { wiatr = pod górę }), czarny:wolny(lapaCzarnego, …).
+--    Dwa końce razem (druga_strona): rudy:miedzy(łapa małego, M, { … }), czarny:miedzy(łapa Siódemki, M, { blady = 1, wraca = x }): oba kończą się w tym samym punkcie M.
+-- 2. CZERWONA NITKA. n = A.nitka6(); n:ustaw(droga, { kam, fov, t }): droga = lista punktów V3 (przejdzie przez nie gładko) albo funkcja (0–1) → V3. Świeci sama, z daleka nie robi się cieńsza (kam i fov z tej klatki).
+--    o: od, do_ (widoczny kawałek 0–1: rośnie za piłką), drga (0,1–0,3: trącona struna), luz (zwis w studach), gr, px, blask 0–1.  n:punkt(x) → miejsce, kierunek.
+--    Koralik: p = A.pilka(); n:koralik(p, x, promień): piłka nawleczona na nitkę w miejscu x, obraca się po drodze. Po kopnięciu: n:ustaw(droga, { do_ = x }) i n:koralik(p, x, r).
+--    Szalik w nitkę: s:miedzy(a, b, { nitka = 0→1 }), potem s:schowaj() i nitka po tych samych punktach.
+-- 3. KOKARDA. k = A.kokarda6({ typ = "bramka" | "brzuch" | "paczka" | "pudelko", w, h, g }): wymiary tego, co owija (szerokość, wysokość, głębokość); k:ustaw(cf, x, { t }): cf stoi na ziemi w środku celu, −Z to przód (tam jest kokarda).
+--    x: do 0,55 nitka owija, 0,5–0,8 wyskakują pętle, do 1 zaciska się. Gdy bramka się przewraca, podawaj ten sam przechylony cf. „paczka”: szeroki szalik wokół dwóch kociaków, „pudelko”: na krzyż, kokarda na wierzchu.
+--    ky = na jakiej części wysokości kokarda, y0 i y1 = zwoje, duza = wielkość kokardy (studa). Brzuch: zawsze poniżej szyi.
+-- 4. SIÓDEMKA (dorosły). s = A.siodemka6({ utyka = 0.5, blady = 0.8, owinieta = true }): kot z odcinka 5 z prawą łapą owiniętą wyblakłą wełną; s:poza(cf, p, o) i s:ustaw(cf, s, o) jak u kotka, rola: A.rola(s, "siodemka") (kwestie odcinka 6 ma już wpisane).
+--    Dodatki w o: utyka 0–1 (zawsze na prawą; działa sam w każdym kroku i w staniu), chowa 0–1 (cofa prawą łapę za lewą, w cień), kacik 0–1 (kącik pyszczka w górę; kacikStrona 1, −1 albo 0 = oba), trzy 0–1 (prawa łapa w powietrzu),
+--      blady 0–1 (czerwona, różowa, prawie biała), owiniete 0–1 (ile już owinięte). Role odcinka 6: siodemka, rudy, czarny, a stare typy (kot, maly, goryl, golab, dziewiatka…) dostały numery kwestii odcinka 6; akcenty liczą się z nagrań.
+-- 5. DWA KOCIAKI. k = A.kociak6("rudy" | "czarny", { bloto, koszulka, kalosze, bandaz, skala = 0.53, nazwa, gdzie }); k:poza(cf, p, o), k:ustaw(cf, ruch, o) i A.rola(k, "rudy" | "czarny") tak samo jak kotek; pozy podajesz w miarach dorosłego kota, kociak sam się zmniejsza (ok. 2,7 z uszami).
+--    Wszystko poniżej działa przy tworzeniu i w każdej klatce w o (raz podane zostaje do odwołania):
+--      bloto 0–1 (plamy na 0,3 · 0,5 · 0,75, od 0,95 obaj cali brązowi i nie do odróżnienia); koszulka = 11 | 7 | "biala" | "biala_kreski" | false; kalosze = true | 1–8 | false; bandaz = true | 0–1 | false (prawa łapa);
+--      wklada: −0,7 wisi tuż nad głową, 0 spadła i zasłania oczy, 0,55 w połowie, 1 na miejscu;  kreska1, kreska2 0–1 (kreski z błota na białej);  brudKoszulki 0–1 (bez tego tyle co bloto);  dlKoszulki (studa; stale 1,37: do ziemi na kociaku, do bioder na dorosłym);
+--      skala 0.53 → 1: dorasta, a koszulka jest coraz mniej za duża;  trzy 0–1 (prawa łapa w powietrzu), utyka 0–1, chowa 0–1;  welna, owiniete, blady 0–1 (kawałek szalika na prawej łapie, jak u A.siodemka6);
+--      ziemia = y, na której kładzie się koszulka (bez tego y z cf; w skoku i w locie podaj ziemię albo false);  wiatr;  brwi = "model" (zacięte, z gry; czarny ma stale „spokojne”);  mina, oczy, powieki, uszy jak u kotka.
+--    k:pkt6(cf, punkt) → gotowe { x, y, z, 1 } do siP i siL: łapa sięga do punktu świata (A.pkt6(kot, cf, punkt) działa też dla kotka i Siódemki);  k:gdzie("LeftHand" | "Mouth" | "Head"…, V3) → punkt w świecie;  k:wirt6(cf, punkt) → punkt dla gestów A.echo6;  k:schowaj().
+--    Szalik na dwóch kociakach: s:karki(rudy, czarny, …) jak u dorosłych. Ubrania z A.ubierz nie działają na kociaku.
+-- 6. LUŹNA KOSZULKA. b = A.koszulka6({ biala = true } | { numer = 11 | 7 }), wielkość jak na kociaku. Jeden sposób na klatkę:
+--    b:wisi(cf, { t, wiatr, kolysze }) na wieszaku: cf = środek ramion, −Z przód;  b:wlapach(a, b, przod, { t, kreska1, kreska2 }) trzymana za ramiona w dwóch punktach świata, przod = V3, w którą stronę patrzy;  b:leci(cf, { t }) w powietrzu (dół zostaje za ruchem);  b:schowaj().
+--    Rysowanie: kreska1, kreska2 0–1 rosną z góry na dół, b:kreska(1 | 2, x) → V3 końca kreski (tam prowadź pazur: siP = k:pkt6(cf, b:kreska(1, x))).
+--    Lądowanie na głowie: b:leci do k:nadGlowa6() (cel lotu z obrotem), w następnej klatce b:schowaj() i k:poza(…, { koszulka = 11, wklada = -0.7 → 0 → 1 }).
+-- 7. KALOSZ. g = A.kalosz6(nr 1–8); g:ustaw(cf, { przechyl, przod (stopnie, cholewka się gnie), skala }): cf na ziemi pod piętą, −Z czubek; g:schowaj(). Osiem barw, żadna nie jest czerwona (A.KALOSZE6). Pusty but w błocie po kociaku: ten sam numer co kalosze kociaka.
+-- 8. SZOPY. g = A.szop6(nr 1–5) (model kal_szop1…5, z uszami 5,5–6,8 studa); A.rola(g, "szop") mówi g012. 1 szef (naderwane ucho, źdźbło trawy) · 2 żółty kapelusz od deszczu · 3 największy, plaster na nosie · 4 kwiatek za uchem, brak kła · 5 gogle.
+--    Kości: Tulow, Glowa, UchoL/P, Szczeka (−24 mówi, −40 śmieje się), RekaL/P, NogaL/P (wiszą na korzeniu), Ogon. Miny: zwykla, szok, zamkniete, usmiech, w_dol.
+--    Prześwit na piłkę: bio = { 0, -0.42, 0 }, NogaL = { 0, 0, -27 }, NogaP = { 0, 0, 27 } (ok. 2 × 1,4). Na plecach: bio = { 0, 0.62, 0, 90, 0, 0 }; klaskanie: RekaL = { 74, 0, 34 - 40 * k }, RekaP = { 74, 0, -34 + 40 * k }. Siedzi: NogaL i NogaP = { 84, 0, ∓8 }, bio y −1,4.
+--    Błoto na każdej lalce (szopy, młody Nine, młodziki, THE PUDDLES mają je od razu, inne przez g = A.blotne6(A.lalka(…))): o.bloto 0–1 w ustaw i graj, raz podane zostaje; progi jak u kociaków, od 0,95 cały brązowy.
+-- 9. MŁODY NINE. g = A.mlodyNine6({ nazwa = "nine_2" (gdy jest go kilku), skala = 0.92 }), z uszami 3,2 studa; A.rola(g, "mlody_nine") mówi g039, g045, g054, g056, g085, g087, chodzi z o.idzie. Kości i pozy jak u dziewiątki (RekaP1 {…}, rP = punkt dłoni w roli, NogaP1 …).
+--    Miny: zwykla, usmiech, w_dol, w_gore, w_lewo, w_prawo, powazna, zdziwiona, lagodna, pol, zamkniete, wzruszona, wstyd_lewo, wstyd_prawo, fuj (błoto). Trzy ogony stoją w wachlarzu same; własny układ: A.ogony6(poza, { f, otwarcie 0–1, kat = 36, zywe }).
+--    o.ogony = 0–3 ile ogonów widać (z każdego robi się drugi on: ubywa ogona, przybywa kopia), o.korona = false | "krzywo" | "oczy" (zjechała na czoło po ślizgu), o.bloto. Unosi łapkę: NogaP1 = { 60, 0, 6 }, NogaP2 = { -50, 0, 0 }.
+--    Ślizg na brzuchu: bio = { 0, -0.55, 0, -84, 0, 0 }, Glowa = { 56, 0, 0 }, RekaL1 = { 160, 0, -8 }, RekaP1 = { 160, 0, 8 }. Parasol i wieszak robią „Rzeczy”: trzymaj je w g:gdzie("DlonP", V3(0, -0.1, 0)).
+-- 10. GOŁĄB W GRANACIE. g = A.golab6({ kurtka = "granat" }): ten sam trener co w odcinku 5 (kości, miny, rola „golab”), czerwienie kurtki zamienione na granat THE PUDDLES, białe paski zostają. Tak w scenach z przeszłości; bez parametru zwykła czerwona kurtka (teraz). Drugi gołąb w tej samej scenie: nazwa = "golab2".
+-- 11. MŁODZI MISTRZOWIE. g = A.mlodzik6(nr 1–4): 1 zając z oklapniętym uchem · 2 baranek · 3 miś polarny · 4 lis polarny; biali jak śnieg, białe stroje ze złotem, ok. 2,8 studa bez uszu. A.rola(g) (rola „mlodzik”) chodzi z o.idzie; kości i pozy jak u młodego Nine'a (RekaP1, NogaP1, Szczeka, UszL, UszP, Ogon), o.bloto 0–1.
+--    Miny młodzików i THE PUDDLES: zwykla, usmiech, szok, zamkniete, zaciecie, smutna, placz (wodospady), lzy (szklą się), w_gore, w_dol, w_lewo, w_prawo.
+--    Dwie pozy dla małych z nogami z dwóch części (młodziki, Nine, mamut, szczeniak): A.kuca6(g, p, x 0–1, { rece = 1 }) kuca z łapkami przy głowie (schyla się pod rudym), A.siada6(g, p, x 0–1) siada na ziemi. Obie dopisują do pozy p i ją oddają; g to lalka albo rola.
+-- 12. THE PUDDLES. A.mamut6, A.trzyglowy6, A.osmiornica6 ({ wiek = "maly" (3,6 · 3,0 · 2,4 studa) | "duzy" (9,0 · 7,0 · 5,2), nazwa, skala }); A.rola(g) sama zna typ, wszyscy troje mówią g042, chodzą z o.idzie, mają o.bloto. To, czego nie ma w pozie, żyje samo (trąba, uszy, ogon, boczne głowy, macki).
+--    MAMUT: trąba w opcjach: traba = 0–1 (w górę, radość), lapie = 0–1 (koniec robi łyżkę pod piłkę), trabaBok (stopnie, + w jego prawo); piłka na trąbie: pi:ustaw(CF(g:wTrabie6(r)), r) po ustawieniu mamuta. uszy = 0–1 (rozłożone). Siedzi w bramce: poza A.siada6(g, {}, 1).
+--    SZCZENIAK: mina, minaL, minaP (jego lewa i prawa głowa; bez nich wszystkie jak środkowa); osobne spojrzenia: GlowaL, GlowaP w pozie { góra–dół, lewo–prawo (+ w lewo), przechył }; szczęki boków idą za środkiem 3 i 6 klatek później; mowi6 = "L" | "S" | "P": mówi tylko jedna. Przy „placz” każda głowa szlocha we własnym tempie. g:oczy6("L" | "S" | "P") → V3.
+--    OŚMIORNICZKA: kalosze = true | false | ile (raz podane zostaje; puste buty: A.kalosz6(nr) albo A.sznurek6 z „Rzeczy”). Macki: 1 przód–prawa, 2 i 3 prawy bok, 4 i 5 tył, 6 i 7 lewy bok, 8 przód–lewa. Nieśmiało macha: poza A.macha6({}, f, x 0–1, 2) z miną w_dol; łapie piłkę: poza A.lapmacka6({}, x 0–1, 2), potem pi:ustaw(CF(g:naMacce6(2, r)), r). Dowolny ruch jednej: A.macka6(p, nr, gora, bok, koniec, dl) (gora do 65, dalej chowa się za głową).
+--    Opcje: mlynek = 0–1 (macki w bok jak karuzela; obracaj cf ok. 22° na klatkę), obejmij = 0–1 (przyssana do tego, na czym siedzi: szczyt sterty).
+-- 13. KACZOREK. g = A.kaczorek6() (1,6 studa, na głowie pół skorupki); A.rola(g) mówi g040, g046, g049. Kości i miny jak u komentatora: zwykla, krzyk, panika, placz, w_gore, w_dol, zamkniete. Siedzi na płocie: NogaL1 i NogaP1 = { 70, 0, 0 }.
+--    Marchewka z „Rzeczy”: o.marchewka = "P" | "L" (to skrzydło trzyma ją pod dziobem), potem mar:ustaw(g:marchewka6("P")).
+--    Jak flaga: A.flaga6(k (lalka albo rola), punkt chwytu na płocie, V3 wiatr, f, { sila = 0–1, reka = "P", twarz = V3 (dokąd patrzy, domyślnie do +Z), poza = {…}, o = { mina, marchewka = "L" … } }): sama ustawia kaczorka, zamiast s:graj; rola dalej rusza dziobem.
+-- 14. GOŁĄB BIEGNIE (raz w serialu). s = A.rola(A.golab6({ kurtka = "granat" }), "golab"); s:graj(cf, f, A.biegGolebia6({}, { f = f, idzie = droga w studach, sila = 0–1 }), { niemruga = true, patrz … }) bez o.idzie. Skrzydła w tył, nogi młócą, głowa i mina jak zawsze. Najlepiej 6–10 studów na sekundę.
+do
+	local function miekko(x) x = clamp(x, 0, 1) return x * x * (3 - 2 * x) end
+	local function jedn(v, zapas) return if v.Magnitude > 1e-5 then v.Unit else zapas end
+	local function dopisz(P, Q, od) for i = od or 1, #Q do table.insert(P, Q[i]) end return P end
+
+	---------------------------------------------------------------- LINIA: krzywa z punktów cięta na równe odcinki; w każdym miejscu wiadomo, dokąd biegnie (t), gdzie ma szerokość (b) i grubość (n)
+	-- bok: V3 (w którą stronę szerokość) albo funkcja (punkt, kierunek, 0–1) → V3; twardo: bierze ją dosłownie; skret: funkcja (0–1) → radiany
+	local function linia(P, bok, skret, twardo, gesto)
+		local d, n = { 0 }, #P
+		for i = 2, n do d[i] = d[i - 1] + (P[i] - P[i - 1]).Magnitude end
+		local L = max(d[n], 1e-4)
+		local M = clamp(math.ceil(L / (gesto or 0.16)), 8, 150)
+		local p, j = table.create(M + 1), 1
+		for i = 0, M do
+			local q = L * i / M
+			while j < n - 1 and d[j + 1] < q do j += 1 end
+			local h = d[j + 1] - d[j]
+			p[i + 1] = if h > 1e-9 then P[j]:Lerp(P[j + 1], clamp((q - d[j]) / h, 0, 1)) else P[j]
+		end
+		local t, c, i0, naj = table.create(M + 1), table.create(M + 1), 1, -1
+		for i = 1, M + 1 do
+			t[i] = jedn(p[min(M + 1, i + 1)] - p[max(1, i - 1)], t[i - 1] or X)
+			local v = if type(bok) == "function" then bok(p[i], t[i], (i - 1) / M) else bok
+			c[i] = v - t[i] * v:Dot(t[i])
+			if c[i].Magnitude > naj + 0.02 then i0, naj = i, c[i].Magnitude end
+		end
+		local b, nn = table.create(M + 1), table.create(M + 1)
+		b[i0] = jedn(c[i0], jedn(t[i0]:Cross(if abs(t[i0].Y) < 0.9 then Y else X), X))
+		for _, kr in { 1, -1 } do -- od najpewniejszego miejsca w obie strony: szerokość nie przeskakuje, gdy szalik zwisa pionowo
+			local i = i0 + kr
+			while i >= 1 and i <= M + 1 do
+				local s = b[i - kr]
+				s = jedn(s - t[i] * s:Dot(t[i]), s)
+				local q, w = c[i], c[i].Magnitude
+				if twardo then b[i] = if w > 1e-3 then q.Unit else s else
+					if q:Dot(s) < 0 then q = -q end
+					b[i] = jedn(s + q * (min(1, w) * 0.35), s)
+				end
+				i += kr
+			end
+		end
+		for i = 1, M + 1 do
+			local a = if skret then skret((i - 1) / M) else 0
+			if a ~= 0 then b[i] = b[i] * cos(a) + t[i]:Cross(b[i]) * sin(a) end
+			nn[i] = t[i]:Cross(b[i])
+		end
+		return { p = p, t = t, b = b, n = nn, L = L, M = M }
+	end
+	local function ramka(l, q) -- q: odległość od początku; poza końcami prosto dalej
+		local M = l.M
+		local x = clamp(q / l.L, 0, 1) * M
+		local i = min(floor(x), M - 1)
+		local f = x - i
+		local p = l.p[i + 1]:Lerp(l.p[i + 2], f)
+		local t = l.t[i + 1]:Lerp(l.t[i + 2], f)
+		if q < 0 then p += l.t[1] * q elseif q > l.L then p += l.t[M + 1] * (q - l.L) end
+		return p, t, l.b[i + 1]:Lerp(l.b[i + 2], f), l.n[i + 1]:Lerp(l.n[i + 2], f)
+	end
+	local function gladka(P, n) -- gładka krzywa przez punkty (Catmull–Rom), n odcinków między każdymi dwoma
+		if #P < 3 then return P end
+		local w = {}
+		for i = 1, #P - 1 do
+			local a, b, c, d = P[max(1, i - 1)], P[i], P[i + 1], P[min(#P, i + 2)]
+			for k = 0, n - 1 do
+				local x = k / n
+				table.insert(w, (b * 2 + (c - a) * x + (a * 2 - b * 5 + c * 4 - d) * (x * x) + (b * 3 - a - c * 3 + d) * (x * x * x)) * 0.5)
+			end
+		end
+		table.insert(w, P[#P])
+		return w
+	end
+
+	---------------------------------------------------------------- SIATKA, KTÓRĄ RUSZAMY: rzędy naroży wzdłuż linii
+	local function zywaCzesc(em, nazwa, dom, o)
+		local m = L.czesc(em, if o.neon then Enum.Material.Neon else Enum.Material.SmoothPlastic, o.przezr or 0, true)
+		m.Name, m.CFrame, m.Parent = nazwa, CF(), dom
+		return m
+	end
+	local function sciana(em, a, b, c, d, k)
+		em:SetFaceColors(em:AddTriangle(a, b, c), { k, k, k })
+		em:SetFaceColors(em:AddTriangle(a, c, d), { k, k, k })
+	end
+
+	---------------------------------------------------------------- PAS: zwykła wstążka o stałej szerokości (owijanie, kokarda, nitka)
+	-- p = pas(n, { nazwa, gdzie, szer, gr, barwa = funkcja(i) → { przód, brzeg }, neon, przezr }); p:rysuj(punkty, { bok, skret, twardo, od, do_, szer = funkcja(0–1), gr })
+	local Pas = {}
+	Pas.__index = Pas
+	local function pas(n, o)
+		local em = L.siatka()
+		L.naroza(em, 60)
+		local s = setmetatable({ n = n, w = {}, szer = o.szer or 0.4, gr = o.gr or 0.12 }, Pas)
+		local z = Vector3.zero
+		for i = 0, n do s.w[i] = { em:AddVertex(z), em:AddVertex(z), em:AddVertex(z), em:AddVertex(z) } end
+		for i = 0, n - 1 do
+			local a, b, c = s.w[i], s.w[i + 1], o.barwa(i)
+			local k1, k2 = em:AddColor(HEX(c[1]), 1), em:AddColor(HEX(c[2] or c[1]), 1)
+			sciana(em, a[1], b[1], b[2], a[2], k1) -- przód: +n
+			sciana(em, a[3], b[3], b[4], a[4], k1) -- tył
+			sciana(em, a[2], b[2], b[3], a[3], k2)
+			sciana(em, a[4], b[4], b[1], a[1], k2)
+			if i == 0 then sciana(em, a[1], a[2], a[3], a[4], k2) end
+			if i == n - 1 then sciana(em, b[4], b[3], b[2], b[1], k2) end
+		end
+		s.em = L.zywa(em)
+		s.m = zywaCzesc(s.em, o.nazwa or "Pas", o.gdzie, o)
+		return s
+	end
+	function Pas:rysuj(P, o)
+		local l = if P.p then P else linia(P, o.bok or Y, o.skret, o.twardo, o.gesto)
+		local od, do_ = (o.od or 0) * l.L, (o.do_ or 1) * l.L
+		self.m.Transparency = if do_ - od < 1e-3 then 1 else 0
+		if do_ - od < 1e-3 then return l end
+		for i = 0, self.n do
+			local x = i / self.n
+			local p, _, b, n = ramka(l, mix(od, do_, x))
+			local sz = (if o.szer then o.szer(x, p) else self.szer) / 2
+			local gr = (if o.gr then (if type(o.gr) == "function" then o.gr(x, p) else o.gr) else self.gr) / 2
+			b, n = b * sz, n * gr
+			local w = self.w[i]
+			self.em:SetPosition(w[1], p - b + n)
+			self.em:SetPosition(w[2], p + b + n)
+			self.em:SetPosition(w[3], p + b - n)
+			self.em:SetPosition(w[4], p - b - n)
+		end
+		return l
+	end
+	function Pas:schowaj() self.m.Transparency = 1 end
+
+	---------------------------------------------------------------- SZALIK BRACI
+	local PAS = 0.42 -- jeden pasek wełny
+	local KOL = 4 -- kolumny w poprzek (ściągacz i zęby)
+	local ZAB = { 0.36, -0.44, 0.28, -0.38, 0.46 } -- linia przegryzienia, w częściach paska: ta sama na obu połówkach, więc pasują co do nitki
+	local BARWY6 = { -- czerwony → różowy → prawie biały (jak szyja dorosłego Siódemki)
+		jasny = { HEX("CE263C"), HEX("E48A98"), HEX("E9E6F4") }, ciemny = { HEX("A41A32"), HEX("C06C80"), HEX("B2B8D6") }, zloty = { HEX("F2B544"), HEX("EFCB8E"), HEX("E8DFD6") } }
+	local NITKA6 = HEX("F0263A")
+	local function barwa6(jaka, x)
+		local b = BARWY6[jaka]
+		return if x <= 0.5 then b[1]:Lerp(b[2], x * 2) else b[2]:Lerp(b[3], min(1, x * 2 - 1))
+	end
+	local function ciemniej(c, x) return Color3.new(c.R * x, c.G * x, c.B * x) end
+	local Szalik6 = {}
+	Szalik6.__index = Szalik6
+	function A.szalik6(o)
+		o = o or {}
+		local ka = o.kawalek or "caly"
+		local w, h, sk = o.szer or 0.5, o.gr or 0.15, o.pas or PAS
+		local dl = o.dl or (if ka == "caly" then 9 else 4.5)
+		local ile = max(2, floor((if ka == "caly" then dl / 2 else dl) / sk)) -- ile pasków ma jedna połówka
+		local H = (ile + 0.5) * sk -- od prawdziwego końca do przegryzienia
+		local dom = folder("szalik6" .. (o.nazwa or ""), o.gdzie or postacie)
+		local em, em2 = L.siatka(), nil
+		L.naroza(em, 80)
+		local s = setmetatable({ dom = dom, dl = if ka == "caly" then 2 * H else H, H = H, w = w, h = h, sk = sk, ka = ka, rz = {}, od = {}, nici = {} }, Szalik6)
+		local z = Vector3.zero
+		local function rzad(q, zeby, zn, kol0) -- rząd naroży: przód (KOL + 1), tył (KOL + 1)
+			local r = { q = q, v = {}, zeby = zeby }
+			for j = 0, KOL do
+				local dq = if zeby then ZAB[j + 1] * sk * zn else 0
+				r.v[j + 1], r.v[KOL + 2 + j] = { em:AddVertex(z), j / KOL * 2 - 1, 1, dq }, { em:AddVertex(z), j / KOL * 2 - 1, -1, dq }
+			end
+			table.insert(s.rz, r)
+			return r
+		end
+		local function odcinek(a, b, i, poc, kon) -- i: numer paska od przegryzienia
+			local jaka = if i == 0 or i == 2 or i == ile - 1 then "zloty" elseif i % 2 == 1 then "jasny" else "ciemny"
+			local k = { jaka = jaka, s = i * sk, em:AddColor(HEX("FFFFFF"), 1), em:AddColor(HEX("FFFFFF"), 1), em:AddColor(HEX("FFFFFF"), 1) }
+			table.insert(s.od, k)
+			local V, U, T = a.v, b.v, KOL + 1
+			for j = 1, KOL do
+				local kol = k[1 + j % 2]
+				sciana(em, V[j][1], U[j][1], U[j + 1][1], V[j + 1][1], kol)
+				sciana(em, V[T + j + 1][1], U[T + j + 1][1], U[T + j][1], V[T + j][1], kol)
+				if poc then sciana(em, V[j][1], V[j + 1][1], V[T + j + 1][1], V[T + j][1], k[3]) end
+				if kon then sciana(em, U[T + j][1], U[T + j + 1][1], U[j + 1][1], U[j][1], k[3]) end
+			end
+			sciana(em, V[KOL + 1][1], U[KOL + 1][1], U[T + KOL + 1][1], V[T + KOL + 1][1], k[3])
+			sciana(em, V[T + 1][1], U[T + 1][1], U[1][1], V[1][1], k[3])
+		end
+		local function fredzle(q, kier) -- prawdziwy koniec: trzy krótkie frędzle
+			local k = { jaka = "ciemny", s = H, em:AddColor(HEX("FFFFFF"), 1), em:AddColor(HEX("FFFFFF"), 1), em:AddColor(HEX("FFFFFF"), 1) }
+			table.insert(s.od, k)
+			for j = 1, 3 do
+				local n = { q = q, kier = kier, u = (j - 2) * 0.68, dl = 0.32 + 0.05 * (j % 2), sz = 0.27 * w, gr = 0.8 * h, op = j * 1.3, w = {} }
+				for r = 0, 2 do n.w[r] = { em:AddVertex(z), em:AddVertex(z), em:AddVertex(z), em:AddVertex(z) } end
+				for r = 0, 1 do
+					local a, b = n.w[r], n.w[r + 1]
+					if kier < 0 then a, b = b, a end
+					for f = 1, 4 do sciana(em, a[f], b[f], b[f % 4 + 1], a[f % 4 + 1], k[if f % 2 == 1 then 1 else 3]) end
+				end
+				local e = n.w[2]
+				if kier > 0 then sciana(em, e[4], e[3], e[2], e[1], k[3]) else sciana(em, e[1], e[2], e[3], e[4], k[3]) end
+				table.insert(s.nici, n)
+			end
+		end
+		local function strzepy(q, kier) -- przegryziony koniec: luźne nitki (w fx, bo cienkie rzeczy kreska zalałaby na czarno)
+			em2 = L.siatka()
+			L.naroza(em2, 80)
+			local em = em2
+			for j = 1, 5 do
+				local k = { jaka = if j % 2 == 0 then "zloty" else "jasny", s = 0, em:AddColor(HEX("FFFFFF"), 1), em:AddColor(HEX("FFFFFF"), 1), em:AddColor(HEX("FFFFFF"), 1) }
+				k.em2 = true
+				table.insert(s.od, k)
+				local n = { q = q, kier = kier, luzna = true, u = ({ -0.86, -0.42, 0.04, 0.46, 0.9 })[j], dl = ({ 0.34, 0.52, 0.28, 0.6, 0.4 })[j], sz = 0.06, gr = 0.06, op = j * 2.1, w = {} }
+				for r = 0, 4 do n.w[r] = { em:AddVertex(z), em:AddVertex(z), em:AddVertex(z), em:AddVertex(z) } end
+				for r = 0, 3 do
+					local a, b = n.w[r], n.w[r + 1]
+					if kier < 0 then a, b = b, a end
+					for f = 1, 4 do sciana(em, a[f], b[f], b[f % 4 + 1], a[f % 4 + 1], k[if f % 2 == 1 then 1 else 3]) end
+				end
+				table.insert(s.nici, n)
+			end
+		end
+		local function polowa(q0, kier) -- rzędy od prawdziwego końca do przegryzienia (kier 1) albo odwrotnie (−1)
+			local l = {}
+			for i = 0, 2 * ile do l[i] = i * sk / 2 end -- odległość od prawdziwego końca
+			if kier > 0 then
+				local a = rzad(q0)
+				for i = 1, 2 * ile do
+					local b = rzad(q0 + l[i])
+					odcinek(a, b, ile - (i - 1) // 2, i == 1)
+					a = b
+				end
+				odcinek(a, rzad(q0 + H, true, 1), 0, false, true)
+			else
+				local a = rzad(q0, true, 1)
+				for i = 2 * ile, 0, -1 do
+					local b = rzad(q0 + H - l[i])
+					odcinek(a, b, if i == 2 * ile then 0 else ile - i // 2, i == 2 * ile, i == 0)
+					a = b
+				end
+			end
+		end
+		if ka == "caly" then
+			polowa(0, 1) polowa(H, -1)
+			fredzle(0, -1) fredzle(2 * H, 1)
+		else
+			polowa(0, 1)
+			if ka == "czarny" then for _, v in s.rz[#s.rz].v do v[4] = -v[4] end end -- drugi brzeg tej samej linii
+			fredzle(0, -1) strzepy(H, 1)
+		end
+		s.em = L.zywa(em)
+		s.m = zywaCzesc(s.em, "Szalik6", dom, o)
+		if em2 then
+			s.em2 = L.zywa(em2)
+			s.m2 = zywaCzesc(s.em2, "Strzepy6", folder("szalik6_strzepy" .. (o.nazwa or ""), fx), o)
+		end
+		return s
+	end
+	-- rysuje szalik wzdłuż punktów P; wszystkie sposoby niżej kończą się tutaj
+	function Szalik6:punkty(P, o)
+		o = o or {}
+		if o.gladko then P = gladka(P, o.gladko) end
+		local t = o.t or 0
+		local kam = o.kam and (if typeof(o.kam) == "CFrame" then o.kam.Position else o.kam)
+		local bok = if kam then function(p, tt) return tt:Cross(kam - p) end else o.bok or Y -- kam: szeroka strona zawsze do kamery
+		local fal, sk0 = o.faluje or (if kam then 0.35 else 0.5), rad(o.skret or 0)
+		local l = linia(P, bok, function(x) return sk0 * x + fal * sin(t * 2.3 - x * self.dl * 0.8) * min(1, 6 * x * (1 - x)) * (1 - (o.napiecie or 0)) end)
+		self.l = l
+		local qa, qb = o.od or 0, o.do_ or self.dl
+		local k = l.L / max(qb - qa, 1e-3) -- rozciągnięcie
+		self.k, self.qa, self.qb = k, qa, qb
+		local ni, na = o.nitka or 0, o.napiecie or 0
+		local W = mix(self.w * (1 - 0.30 * na), 0.09, ni) / 2
+		local G = mix(self.h * (1 + 0.15 * na), 0.09, ni) / 2
+		local gr = o.gryzie or 0
+		local em = self.em
+		local chwytA, chwytB = o.lapaA, o.lapaB -- gdzie szalik ściska łapa (odległość od końca)
+		local pol = 1 -- w całym szaliku drugi rząd zębów należy do drugiej połówki
+		for _, r in self.rz do
+			local q = clamp(r.q, qa, qb)
+			local p, tt, b, n = ramka(l, (q - qa) * k)
+			local sc = 1
+			if chwytA then sc = min(sc, 1 - 0.45 * math.exp(-((q - qa - chwytA) / 0.28) ^ 2)) end
+			if chwytB then sc = min(sc, 1 - 0.45 * math.exp(-((qb - q - chwytB) / 0.28) ^ 2)) end
+			local bw, nw = b * (W * sc), n * (G * (2 - sc))
+			local schowany = r.q ~= q
+			for j, v in r.v do
+				local dq = if schowany then 0 else v[4]
+				if r.zeby and gr > 0 and self.ka == "caly" then
+					local g = 0.30 * miekko((gr * 1.5 - (v[2] + 1) / 2 * 0.9) / 0.6)
+					dq += if pol == 1 then -g else g
+				end
+				em:SetPosition(v[1], p + bw * v[2] + nw * v[3] + tt * dq)
+			end
+			if r.zeby then pol = 2 end
+		end
+		-- frędzle i luźne nitki
+		local widN = if ni > 0.5 then 0 else 1
+		for _, c in self.nici do
+			local jest = (if c.kier < 0 then qa <= c.q + 0.01 else qb >= c.q - 0.01) and widN == 1
+			local dl = if not jest then 0 elseif c.luzna then c.dl * (1 - (o.zszyte or 0)) * (o.strzepy or 1) else c.dl
+			local p, tt, b, n = ramka(l, (clamp(c.q, qa, qb) - qa) * k)
+			local x0 = p + b * (c.u * W)
+			local T = tt * c.kier
+			for r, w in c.w do
+				local x = r / #c.w
+				local od = dl * x
+				local wij = (if c.luzna then 0.16 else 0.05) * x * sin(t * (if c.luzna then 5 else 3) + c.op - x * 2)
+				local pp = x0 + T * od + b * wij - Y * ((if c.luzna then 0.22 else 0.10) * x * x * min(1, dl * 3) * (1 - 0.7 * abs(T.Y)))
+				local sz, g = (if jest then c.sz else 0.001) * (1 - (if c.luzna then 0.35 else 0) * x) / 2, (if jest then c.gr else 0.001) / 2
+				local e = if c.luzna then self.em2 else em
+				e:SetPosition(w[1], pp - b * sz + n * g)
+				e:SetPosition(w[2], pp + b * sz + n * g)
+				e:SetPosition(w[3], pp + b * sz - n * g)
+				e:SetPosition(w[4], pp - b * sz - n * g)
+			end
+		end
+		-- barwy: bledną, a przy przegryzieniu wracają
+		local bl, wr = o.blady or 0, o.wraca or 0
+		for _, c in self.od do
+			local x = if type(bl) == "function" then bl(c.s) else bl
+			x = clamp(x * (1 - wr * (1 - miekko((c.s - 0.35) / (0.4 + 1.1 * wr)))), 0, 1)
+			local b = barwa6(c.jaka, x)
+			if ni > 0 then b = b:Lerp(NITKA6, ni) end
+			local z = ("%.3f %.3f"):format(x, ni)
+			if c.z ~= z then
+				c.z = z
+				local e = if c.em2 then self.em2 else em
+				e:SetColor(c[1], b) e:SetColor(c[2], ciemniej(b, 0.90)) e:SetColor(c[3], ciemniej(b, 0.74))
+			end
+		end
+		self.m.Transparency = 0
+		if self.m2 then self.m2.Transparency = if (o.zszyte or 0) > 0.97 or ni > 0.5 then 1 else 0 end
+		return l
+	end
+	function Szalik6:schowaj()
+		self.m.Transparency = 1
+		if self.m2 then self.m2.Transparency = 1 end
+	end
+	function Szalik6:koniec(ktory) -- "a" albo "b" → CFrame: miejsce końca, X = dokąd szalik by dalej biegł, Y = jego szerokość
+		local l = self.l
+		local i = if ktory == "a" then 1 else l.M + 1
+		local x = l.t[i] * (if ktory == "a" then -1 else 1)
+		return CFrame.fromMatrix(l.p[i], x, l.b[i])
+	end
+	function Szalik6:gdzie(x) -- punkt na szaliku, 0–1 od końca a do b
+		return (ramka(self.l, self.l.L * x))
+	end
+
+	-- wolno zwisający albo powiewający kawałek od punktu a
+	local function zwis(a, dl, o)
+		local w, t = o.wiatr or Vector3.zero, o.t or 0
+		local n = clamp(math.ceil(dl / 0.14), 3, 150)
+		local ds = dl / n
+		local moc = w.Magnitude / (w.Magnitude + 14)
+		local wk = jedn(w, Z)
+		local perp = jedn(wk:Cross(Y), X)
+		local gora = perp:Cross(wk)
+		if gora.Y < 0 then gora = -gora end
+		local P, p, op = { a }, a, o.op or 0
+		local st = o.start
+		local z = o.ziemia and o.ziemia + 0.09
+		local klad = jedn((o.klad or wk) * V3(1, 0, 1), X)
+		local lezy = 0
+		for i = 1, n do
+			local s = i * ds
+			local x = min(1, s / 1.6) -- przy łapie spokojnie, dalej fala rośnie
+			local fz = t * mix(2.0, 10, moc) - s * mix(0.8, 1.5, moc) + op
+			local v = wk * moc - Y * (1 - moc) ^ 1.3 + gora * (sin(fz) * x * mix(0.08, 0.62, moc)) + perp * (sin(fz * 0.63 + 1.3) * x * mix(0.14, 0.26, moc))
+			if st then v = v.Unit:Lerp(st.Unit, 1 - miekko(s / (o.sztywno or 0.7))) end
+			v = jedn(v, -Y)
+			if z and p.Y + v.Y * ds < z then -- kładzie się na ziemi i wije
+				lezy += ds
+				local a2 = 0.9 * sin(lezy * 1.5 + op)
+				local kl = klad * cos(a2) + klad:Cross(Y) * sin(a2)
+				local h = v * V3(1, 0, 1)
+				v = jedn(h * 0.4 + kl, kl)
+				p = V3(p.X + v.X * ds, max(z, p.Y - ds), p.Z + v.Z * ds)
+			else p += v * ds end
+			P[i + 1] = p
+		end
+		return P
+	end
+	local function rolka(b, T, gora, dl, gr) -- zwinięty kawałek: spirala, w którą szalik wchodzi stycznie w punkcie b
+		local N = gora - T * gora:Dot(T)
+		N = jedn(N, jedn(Y - T * Y:Dot(T), Z))
+		local r0 = 0.07
+		local R = sqrt(dl * gr / pi + r0 * r0)
+		local c = b + N * R
+		local P, th, r, s = {}, 0, R, 0
+		while s < dl and r > r0 do
+			th += 0.42
+			r = max(r0, R - gr * th / (2 * pi))
+			s += 0.42 * r
+			table.insert(P, c - N * (r * cos(th)) + T * (r * sin(th)))
+		end
+		return P, T:Cross(N)
+	end
+	local function skrecDoRolki(o, os, x0, dl, zn) -- przed zwojem wstążka przekręca się na bok: widać i jej szeroką stronę, i spiralę
+		local kam, stary = o.kam and (if typeof(o.kam) == "CFrame" then o.kam.Position else o.kam), o.bok or Y
+		o.kam = nil
+		o.bok = function(p, t, x)
+			local v = if kam then t:Cross(kam - p).Unit elseif type(stary) == "function" then stary(p, t, x) else stary
+			local w = miekko(((x - x0) * zn + dl) / dl)
+			if v:Dot(os) < 0 then os = -os end
+			return v:Lerp(os, w)
+		end
+	end
+	local function odwroc(P) local w = {} for i = #P, 1, -1 do table.insert(w, P[i]) end return w end
+
+	-- MIĘDZY DWOMA PUNKTAMI. Gdy szalik jest dłuższy niż odległość, zwisa (albo leży, gdy dotknie ziemi); gdy krótszy, jest prosty i napięty.
+	function Szalik6:miedzy(a, b, o)
+		o = if o then table.clone(o) else {}
+		local t, cz = o.t or 0, o.dl or self.dl
+		if o.srodek and cz < self.dl then o.od = (self.dl - cz) / 2 end
+		if o.do_ == nil then o.do_ = (o.od or 0) + min(cz, self.dl - (o.od or 0)) end
+		cz = o.do_ - (o.od or 0)
+		local zA, zB, rA, rB = o.zwisA or 0, o.zwisB or 0, o.rolkaA or 0, o.rolkaB or 0
+		local L1 = max(0.05, cz - zA - zB - rA - rB)
+		local D = (b - a).Magnitude
+		local w = o.wiatr or Vector3.zero
+		local dol = jedn(w * 0.035 - Y, -Y)
+		local kier = jedn(b - a, X)
+		dol = jedn(dol - kier * (dol:Dot(kier) * 0.85), dol)
+		local bk = jedn(kier:Cross(dol), Z)
+		local n = clamp(math.ceil(max(L1, D) / 0.16), 10, 140)
+		local z = o.ziemia and o.ziemia + 0.09
+		local fa = (o.fala or 0.10) * (1 + w.Magnitude * 0.05)
+		local luz = clamp((L1 / max(D, 1e-3) - 1) * 6, 0, 1)
+		local function licz(h)
+			local P, dlg = table.create(n + 1), 0
+			for i = 0, n do
+				local x = i / n
+				local e = 4 * x * (1 - x)
+				local p = a:Lerp(b, x) + dol * (h * e) + bk * (fa * luz * sqrt(e) * sin(t * 2.6 - x * L1 * 1.1)) + dol * (0.6 * fa * luz * sqrt(e) * sin(t * 3.4 - x * L1 * 1.7 + 1))
+				if o.drga and o.drga ~= 0 then p += dol * (o.drga * sin(pi * x * 3) * cos(t * 46)) + bk * (o.drga * 0.5 * sin(pi * x * 2) * cos(t * 39)) end
+				if o.wygiecie then p += o.wygiecie * e end
+				if z and p.Y < z then -- na ziemi: nadmiar układa się w bok
+					local g = z - p.Y
+					p = V3(p.X, z, p.Z) + bk * V3(1, 0, 1) * (min(g, 1.2) * 0.8 * sin(x * L1 * 1.5))
+				end
+				P[i + 1] = p
+				if i > 0 then dlg += (p - P[i]).Magnitude end
+			end
+			return P, dlg
+		end
+		local P
+		if L1 <= D * 1.004 then P = licz(0) else
+			local lo, hi = 0, L1 * 0.6
+			for _ = 1, 12 do
+				local h = (lo + hi) / 2
+				local _, dl = licz(h)
+				if dl < L1 then lo = h else hi = h end
+			end
+			P = licz((lo + hi) / 2)
+		end
+		if zA > 0 then P = dopisz(odwroc(zwis(a, zA, { t = t, wiatr = w, ziemia = o.ziemia, op = 1, start = o.startA })), P, 2) o.lapaA = zA end
+		if zB > 0 then dopisz(P, zwis(b, zB, { t = t, wiatr = w, ziemia = o.ziemia, op = 3, start = o.startB }), 2) o.lapaB = zB end
+		if rB > 0.05 then
+			local Q, os = rolka(P[#P], jedn(P[#P] - P[#P - 1], X), o.rolkaGora or Y, rB, self.h * (o.ciasno or 1.15))
+			dopisz(P, Q) skrecDoRolki(o, os, 1 - rB / cz, 1.1 / cz, 1)
+		end
+		if rA > 0.05 then
+			local Q, os = rolka(P[1], jedn(P[1] - P[2], X), o.rolkaGora or Y, rA, self.h * (o.ciasno or 1.15))
+			P = dopisz(odwroc(Q), P) skrecDoRolki(o, os, rA / cz, 1.1 / cz, -1)
+		end
+		if o.napiecie == nil then o.napiecie = 1 - luz end
+		return self:punkty(P, o)
+	end
+	-- JEDEN KONIEC TRZYMANY (a), drugi wolny: wisi, powiewa albo kładzie się na ziemi
+	function Szalik6:wolny(a, o)
+		o = if o then table.clone(o) else {}
+		o.do_ = o.do_ or (o.od or 0) + min(o.dl or self.dl, self.dl - (o.od or 0))
+		local cz = o.do_ - (o.od or 0)
+		local rA, zA = o.rolkaA or 0, o.zwisA or 0
+		local P = zwis(a, max(0.1, cz - rA - zA), o)
+		if zA > 0 then P = dopisz(odwroc(zwis(a, zA, { t = o.t, wiatr = o.wiatr, ziemia = o.ziemia, op = 1 })), P, 2) o.lapaA = zA end
+		if rA > 0.05 then
+			local Q, os = rolka(a, jedn(P[1] - P[2], Y), o.rolkaGora or Z, rA, self.h * (o.ciasno or 1.15))
+			P = dopisz(odwroc(Q), P) skrecDoRolki(o, os, rA / cz, 1.1 / cz, -1)
+		end
+		return self:punkty(P, o)
+	end
+	-- PUSZCZONY: x = 0 jeszcze prosty jak struna od a do b, x = 1 już wolny (o jak w :wolny); fala biegnie od puszczonego końca do trzymanego
+	function Szalik6:puszczony(a, b, x, o)
+		o = if o then table.clone(o) else {}
+		o.do_ = o.do_ or (o.od or 0) + min(o.dl or self.dl, self.dl - (o.od or 0))
+		local cz = o.do_ - (o.od or 0)
+		local Q = zwis(a, cz, o)
+		local n = #Q
+		for i = 1, n do
+			local s = (i - 1) / (n - 1)
+			local e = miekko(clamp(x, 0, 1) * 1.7 - (1 - s) * 0.7)
+			local pr = a:Lerp(b, s)
+			Q[i] = pr:Lerp(Q[i], e) + (a - b) * (0.22 * s * s * sin(pi * e)) -- koniec odskakuje w stronę trzymającego
+		end
+		o.napiecie = 1 - miekko(x * 2)
+		return self:punkty(Q, o)
+	end
+	-- LECI JAK PTAK: nikt go nie trzyma; cf = środek, −Z dokąd leci, połówki biją jak skrzydła
+	function Szalik6:leci(cf, o)
+		o = if o then table.clone(o) else {}
+		o.do_ = o.do_ or (o.od or 0) + min(o.dl or self.dl, self.dl - (o.od or 0))
+		local cz, t = o.do_ - (o.od or 0), o.t or 0
+		local n = clamp(math.ceil(cz / 0.3), 6, 60)
+		local fz, moc = t * (o.tempo or 9), o.moc or 1
+		local function skrzydlo(zn)
+			local P, p, ds = { cf.Position }, cf.Position, cz / 2 / n
+			for i = 1, n do
+				local s = i / n
+				local a = (0.30 + 0.85 * sin(fz - s * 1.9) * (0.35 + 0.65 * s)) * moc
+				local b = 0.35 + 0.75 * s
+				p += cf.Rotation * V3(zn * cos(a) * cos(b), sin(a), cos(a) * sin(b)) * ds
+				P[i + 1] = p
+			end
+			return P
+		end
+		o.bok = o.bok or cf.ZVector
+		return self:punkty(dopisz(odwroc(skrzydlo(-1)), skrzydlo(1), 2), o)
+	end
+	-- DWA KARKI: ten sam szalik na dwóch szyjach. Nigdy nie ciągnie: gdy bracia są za daleko, robi się dłuższy, a nie napięty.
+	function Szalik6:karki(k1, k2, o)
+		o = if o then table.clone(o) else {}
+		local a, b = if typeof(k1) == "Vector3" then k1 else A.kark6(k1), if typeof(k2) == "Vector3" then k2 else A.kark6(k2)
+		o.dl = max(o.dl or min(self.dl, 3.4), (b - a).Magnitude * 1.12)
+		o.srodek = true
+		return self:miedzy(a, b, o)
+	end
+	function A.kark6(k) -- punkt z tyłu szyi kota albo kociaka, skąd wychodzi szalik
+		if k.kark6 then return k:kark6() end
+		return k:gdzie("UpperTorso", V3(0, 0.62, 0.62))
+	end
+
+	-- ZSZYWANIE: z = A.szew6(); po ustawieniu obu połówek z:ustaw(polowka, x): x 0–1 kolejne ściegi przez przegryzione miejsce
+	local Szew6 = {}
+	Szew6.__index = Szew6
+	function A.szew6(o)
+		o = o or {}
+		local s = setmetatable({ cz = {}, n = o.ile or 6, dom = folder("szalik6_szew" .. (o.nazwa or ""), o.gdzie or fx) }, Szew6)
+		for i = 1, s.n do for q = 1, 2 do table.insert(s.cz, { i = i, q = q, m = A.klocek(V3(1, 1, 1), "D9203A", { gdzie = s.dom, nazwa = "Scieg", przezr = 1 }) }) end end
+		return s
+	end
+	function Szew6:ustaw(sz, x, o)
+		o = o or {}
+		local F = sz:koniec("b")
+		for _, c in self.cz do
+			local u = (c.i - 0.5) / self.n
+			local e = clamp(x * (self.n + 1.5) - (c.i - 1), 0, 1.5) / 1.5
+			c.m.Transparency = if e <= 0.02 then 1 else 0
+			local dl = (0.44 + 0.06 * (c.i % 2)) * sprez(e, 2.2) * (o.dl or 1)
+			c.m.Size = V3(max(0.01, dl), 0.05, 0.05)
+			c.m.CFrame = F * CF(0, (u * 2 - 1) * 0.78 * sz.w / 2, (if c.q == 1 then 1 else -1) * (sz.h / 2 + 0.018)) * KAT(0, 0, rad(if c.i % 2 == 0 then 14 else -14))
+		end
+	end
+	function Szew6:schowaj() for _, c in self.cz do c.m.Transparency = 1 end end
+
+	---------------------------------------------------------------- CZERWONA NITKA
+	local Nitka6 = {}
+	Nitka6.__index = Nitka6
+	function A.nitka6(o)
+		o = o or {}
+		local dom = folder("nitka6" .. (o.nazwa or ""), o.gdzie or fx)
+		local s = setmetatable({ dom = dom, gr = o.gr or 0.07, n = o.n or 110 }, Nitka6)
+		s.p = pas(s.n, { nazwa = "DiodaNitka6", gdzie = dom, barwa = function() return { o.barwa or "FF2A40" } end, neon = true })
+		if o.blask ~= false then s.b = pas(s.n // 2, { nazwa = "BlaskZ_nitka6", gdzie = dom, barwa = function() return { "FF2A40" } end, neon = true, przezr = 0.8 }) end
+		return s
+	end
+	-- droga: funkcja (0–1) → V3 albo lista punktów (gładka krzywa przez nie). o: od, do_ (widoczny kawałek 0–1), t, drga (jak trącona struna), luz (zwisa o tyle studów),
+	--   kam i fov (kamera tej klatki: nitka nigdy nie jest cieńsza niż o.px = 5 z 1920), gr, blask 0–1
+	function Nitka6:ustaw(droga, o)
+		o = o or {}
+		local t, P = o.t or 0, nil
+		if type(droga) == "function" then
+			P = {}
+			for i = 0, 96 do P[i + 1] = droga(i / 96) end
+		else P = gladka(droga, max(4, 96 // max(1, #droga - 1))) end
+		if #P == 2 then P = { P[1], P[1]:Lerp(P[2], 0.25), P[1]:Lerp(P[2], 0.5), P[1]:Lerp(P[2], 0.75), P[2] } P = gladka(P, 24) end
+		local kier = jedn(P[#P] - P[1], X)
+		local gora = jedn(Y - kier * kier.Y, Z)
+		local bk = kier:Cross(gora)
+		for i, p in P do
+			local x = (i - 1) / (#P - 1)
+			local e = sin(pi * x)
+			P[i] = p - Y * ((o.luz or 0) * 4 * x * (1 - x)) + gora * ((o.drga or 0) * e * sin(5 * pi * x) * cos(t * 58)) + bk * ((o.drga or 0) * 0.6 * e * sin(3 * pi * x) * cos(t * 47))
+		end
+		local kam = o.kam and (if typeof(o.kam) == "CFrame" then o.kam.Position else o.kam)
+		local na1 = 2 * math.tan(rad((o.fov or 35) / 2)) * (o.px or 5) / 1920
+		local gr = o.gr or self.gr
+		local function grub(_, p) return if kam then max(gr, (kam - p).Magnitude * na1) else gr end
+		local l = linia(P, Y, nil, false, 0.25)
+		self.l = l
+		local op = { od = o.od, do_ = o.do_, szer = grub, gr = grub }
+		self.p:rysuj(l, op)
+		if self.b then
+			local bl = o.blask or 1
+			if bl <= 0.02 then self.b:schowaj() else
+				local function szer(_, p) return grub(nil, p) * 3.6 end
+				self.b:rysuj(l, { od = o.od, do_ = o.do_, szer = szer, gr = szer })
+				self.b.m.Transparency = if (o.do_ or 1) - (o.od or 0) < 1e-3 then 1 else 1 - 0.22 * bl
+			end
+		end
+		return l
+	end
+	function Nitka6:punkt(x) -- → miejsce i kierunek nitki w x 0–1
+		local p, t = ramka(self.l, self.l.L * x)
+		return p, jedn(t, X)
+	end
+	function Nitka6:koralik(pil, x, r, o) -- piłka nawleczona na nitkę w miejscu x 0–1; obraca się, jakby się po niej toczyła
+		o = o or {}
+		local p, t = self:punkt(x)
+		local cf = CFrame.lookAlong(p, t, if abs(t.Y) > 0.95 then X else Y) * KAT(0, 0, (o.obrot or 1) * x * self.l.L * 1.6)
+		pil:ustaw(cf, r or 0.5)
+		return cf
+	end
+	function Nitka6:schowaj() self.p:schowaj() if self.b then self.b:schowaj() end end
+
+	---------------------------------------------------------------- KOKARDA: owija bramkę, brzuch albo pudełko i zaciska się
+	local Kokarda6 = {}
+	Kokarda6.__index = Kokarda6
+	local CEL = { -- domyślne wymiary (szerokość, wysokość, głębokość), ile zwojów, od jakiej do jakiej wysokości, jak kanciasto, gdzie i jak duża kokarda
+		bramka = { w = 8, h = 4.4, g = 0.5, zw = 3, y0 = 0.40, y1 = 0.72, kant = 9, ky = 0.60, duza = 1.9 },
+		brzuch = { w = 2, h = 3, g = 1.6, zw = 3, y0 = 0.24, y1 = 0.42, kant = 2.6, ky = 0.36, duza = 0.95 },
+		paczka = { w = 3.4, h = 2.6, g = 2.2, zw = 3, y0 = 0.16, y1 = 0.46, kant = 2.8, ky = 0.52, duza = 1.2 },
+		pudelko = { w = 3, h = 3, g = 3, zw = 1, y0 = 0, y1 = 1, kant = 14, ky = 1, duza = 1.3 },
+	}
+	function A.kokarda6(o)
+		o = o or {}
+		local typ = o.typ or "bramka"
+		local c = table.clone(CEL[typ])
+		for n, v in o do if c[n] ~= nil then c[n] = v end end
+		local dom = folder("kokarda6" .. (o.nazwa or ""), o.gdzie or postacie)
+		local s = setmetatable({ typ = typ, c = c, dom = dom, szer = o.szer or (if typ == "paczka" then 0.42 elseif typ == "pudelko" then 0.3 else 0.17), gr = o.gr or 0.12, petla = {}, ogon = {} }, Kokarda6)
+		local function paski(i) return if i // 3 % 2 == 0 then { "CE263C", "8E142A" } else { "B31E36", "7E1024" } end
+		local function wst(n) return function(i) return if i == n - 2 then { "F2B544", "B57E22" } else paski(i) end end
+		local zwoje = if typ == "pudelko" then 2 else 1
+		s.zwoj = {}
+		for i = 1, zwoje do s.zwoj[i] = pas(if typ == "pudelko" then 40 else 40 * c.zw, { nazwa = "Zwoj6", gdzie = dom, barwa = if typ == "bramka" or typ == "brzuch" then function() return { "D8283E", "9A162C" } end else paski, szer = s.szer, gr = s.gr }) end
+		for i = 1, 2 do
+			s.petla[i] = pas(22, { nazwa = "Petla6", gdzie = dom, barwa = function(j) return if j >= 11 then { "A81B32", "7A0F22" } else { "DC2C42", "8E142A" } end, gr = 0.13 })
+			s.ogon[i] = pas(12, { nazwa = "Ogon6", gdzie = dom, barwa = wst(12), gr = 0.12 })
+		end
+		s.wezel = A.klocek(V3(1, 1, 1), "C82238", { gdzie = dom, nazwa = "Wezel6", przezr = 1 })
+		return s
+	end
+	-- cf: środek podstawy celu (ziemia), −Z to przód; gdy bramka się przewraca, przechyla się razem z cf. x: 0 nic, do 0,55 owija, 0,55–0,8 wyskakują pętle, do 1 zaciska
+	-- o: w, h, g (wymiary celu), t, wiatr
+	function Kokarda6:ustaw(cf, x, o)
+		o = o or {}
+		local c = self.c
+		local w, h, g, t = o.w or c.w, o.h or c.h, o.g or c.g, o.t or 0
+		local ow = clamp(x / 0.55, 0, 1)
+		local pe = clamp((x - 0.5) / 0.3, 0, 1)
+		local za = clamp((x - 0.8) / 0.2, 0, 1)
+		local ciasno = mix(1.10, 1.0, miekko(ow)) - 0.02 * sin(pi * za) -- przy zaciśnięciu wszystko na chwilę wchodzi głębiej
+		local gw, luz = self.gr / 2 + 0.03, 0.03
+		local function obrys(a, rw, rg) -- zaokrąglony prostokąt wokół celu
+			local e = 2 / c.kant
+			local cs, sn = cos(a), sin(a)
+			return V3((if cs < 0 then -1 else 1) * abs(cs) ^ e * rw, 0, (if sn < 0 then -1 else 1) * abs(sn) ^ e * rg)
+		end
+		if self.typ == "pudelko" then
+			for i, z in self.zwoj do
+				local P = {}
+				for k = 0, 64 do
+					local a = pi / 2 + 2 * pi * k / 64 -- od środka spodu, dookoła
+					local q = obrys(a, (if i == 1 then w else g) / 2 * ciasno + gw, h / 2 + gw)
+					P[k + 1] = cf * (if i == 1 then V3(q.X, h / 2 - q.Z, 0) else V3(0, h / 2 - q.Z, q.X))
+				end
+				z:rysuj(P, { bok = if i == 1 then cf.ZVector else cf.XVector, twardo = true, do_ = clamp(ow * 1.6 - (i - 1) * 0.6, 0, 1), gesto = 0.1 })
+			end
+		else
+			local P, n = {}, 48 * c.zw
+			for k = 0, n do
+				local a = -pi / 2 + 2 * pi * c.zw * k / n -- zaczyna z przodu na środku
+				local q = obrys(a, w / 2 * ciasno + gw + luz, g / 2 * ciasno + gw + luz)
+				local s = k / n
+				P[k + 1] = cf * (q + Y * (h * mix(c.y0, c.y1, s) + 0.05 * h * sin(a + 0.6) * (1 - 0.5 * miekko(ow))))
+			end
+			self.zwoj[1]:rysuj(P, { bok = cf.YVector, do_ = ow, gesto = 0.12 })
+		end
+		-- kokarda
+		local D = c.duza * (o.duza or 1)
+		local K = if self.typ == "pudelko" then cf * CF(0, h + 0.10, 0) * KAT(rad(38), 0, 0) else cf * CF(0, h * c.ky, -(g / 2 + 0.16))
+		self.srodek = K
+		local r = sprez(pe, 2.6) * (1 + 0.10 * sin(pi * za) - 0.0 * za)
+		local sc = D * r
+		local zac = 1 - 0.35 * miekko(za) -- węzeł się zaciska
+		local ft = 0.05 * sin(t * 5.2) * miekko(pe)
+		for i, zn in { 1, -1 } do
+			local P, b = {}, {}
+			for k = 0, 40 do
+				local f = k / 40
+				local s1 = sin(pi * f)
+				local xx = zn * (0.08 + 0.92 * s1 ^ 1.15)
+				local gl = -sin(2 * pi * f) * 0.30 * (0.35 + 0.65 * s1)
+				local yy = 0.10 * s1 + gl * -0.95 + ft * zn * s1 * 0.4 -- przód pętli schodzi niżej, tył wyżej: widać jej wnętrze
+				P[k + 1] = K * V3(xx * sc, yy * sc + 0.16 * s1 * sc, gl * 0.9 * sc - 0.05)
+			end
+			self.petla[i]:rysuj(P, { bok = K.YVector * 0.8 - K.ZVector * 0.55, twardo = true, gesto = 0.05 * D, szer = function(xk) return D * mix(0.20 * zac, 0.52, miekko(sin(pi * xk) * 1.15)) * min(1, r) end })
+			self.petla[i].m.Transparency = if pe < 0.03 then 1 else 0
+			local Q = {}
+			for k = 0, 24 do
+				local f = k / 24
+				Q[k + 1] = K * V3(zn * (0.10 + 0.52 * f + 0.05 * sin(f * 5 + t * 4)) * sc, (-0.06 - 0.98 * f ^ 1.15 + ft * f) * sc, (-0.06 - 0.10 * sin(pi * f)) * sc - 0.03)
+			end
+			self.ogon[i]:rysuj(Q, { bok = K.XVector * 0.88 + K.YVector * (zn * 0.42), gesto = 0.05 * D, szer = function(xk) return D * mix(0.17 * zac, 0.38, miekko(xk * 1.8)) * min(1, r) end })
+			self.ogon[i].m.Transparency = if pe < 0.03 then 1 else 0
+		end
+		self.wezel.Transparency = if pe < 0.03 then 1 else 0
+		self.wezel.Size = V3(0.36, 0.40, 0.30) * (D * min(1.1, r)) * V3(zac, 1 + 0.10 * miekko(za), 1)
+		self.wezel.CFrame = K * CF(0, 0, -0.08 * D)
+	end
+	function Kokarda6:schowaj()
+		for _, l in { self.zwoj, self.petla, self.ogon } do for _, p in l do p:schowaj() end end
+		self.wezel.Transparency = 1
+	end
+	A.linia6 = linia -- dla innych części tej biblioteki
+	A.pas6 = pas
+end
+do
+	---------------------------------------------------------------- KOTY: nakładki na kościach (owijka, bandaż, kalosze), utykanie, chora łapa. Modeli nie zmieniamy.
+	local function miekko(x) x = clamp(x, 0, 1) return x * x * (3 - 2 * x) end
+	local GLOWY = { Head = true, LeftEar = true, RightEar = true }
+	local function hx(b) return if type(b) == "string" then HEX(b) else b end
+	A.WELNA6 = { -- barwy wełny: czerwona → różowa → prawie biała (te same co w A.szalik6)
+		jasny = { HEX("CE263C"), HEX("E48A98"), HEX("E9E6F4") }, ciemny = { HEX("A41A32"), HEX("C06C80"), HEX("B2B8D6") }, zloty = { HEX("F2B544"), HEX("EFCB8E"), HEX("E8DFD6") },
+	}
+	local function welna(jaka, x)
+		local b = A.WELNA6[jaka]
+		return if x <= 0.5 then b[1]:Lerp(b[2], x * 2) else b[2]:Lerp(b[3], min(1, x * 2 - 1))
+	end
+	local function rozciag(k, n) return (k.nogi and k.nogi[n]) or (k.siega and k.siega[n]) or 1 end -- ile razy kończyna jest rysunkowo wydłużona
+
+	-- s.nak6 = { { m = część, kosc, b = wielkość przed skalą, widac = funkcja albo wartość } }: idą za kotem po każdej pozie
+	local function nakladki(s)
+		local k = s.kot
+		for _, c in s.nak6 or {} do
+			local jest = c.widac
+			if type(jest) == "function" then jest = jest() end
+			c.m.Transparency = if jest then 0 else 1
+			if jest then
+				c.m.CFrame = k.R[c.kosc]
+				c.m.Size = V3(c.b.X, c.b.Y * rozciag(k, c.kosc), c.b.Z) * k.k
+			end
+		end
+	end
+	local function dodajNak(s, m, kosc, widac)
+		s.nak6 = s.nak6 or {}
+		local c = { m = m, kosc = kosc, b = m.Size, widac = if widac == nil then true else widac }
+		table.insert(s.nak6, c)
+		return c
+	end
+	local function sciana(em, a, b, c, d, k)
+		em:SetFaceColors(em:AddTriangle(a, b, c), { k, k, k })
+		em:SetFaceColors(em:AddTriangle(a, c, d), { k, k, k })
+	end
+
+	---------------------------------------------------------------- OWIJKA na prawej łapie: wełna z szalika (blaknie) albo bandaż
+	-- w = owijka(s, "welna" | "bandaz"); w.x 0–1 ile już owinięte, w.blady 0–1, w.widac
+	local NA, ZWG, ZWS = 14, 4, 3 -- odcinków na zwój, zwojów na goleni, zwojów na stopie
+	local function kwadrat(a, hx_, hz) -- kąt → punkt na ściętym prostokącie
+		local c, q = cos(a), sin(a)
+		local m = max(abs(c), abs(q), (abs(c) + abs(q)) / 1.5)
+		return c / m * hx_, q / m * hz
+	end
+	local function owijka(s, typ)
+		local w = { x = 1, blady = 0, widac = true, cz = {}, kolZ = 0, kolY = 0 }
+		local ban = typ == "bandaz"
+		local function pasek(kosc, n, punkt, od, do_, odw) -- punkt(u 0–1) → zewnątrz-dół, zewnątrz-góra, wnętrze-dół, wnętrze-góra
+			local em0 = L.siatka()
+			L.naroza(em0, 1.2)
+			local z, W, kol = Vector3.zero, {}, {}
+			for i = 0, n do W[i] = { em0:AddVertex(z), em0:AddVertex(z), em0:AddVertex(z), em0:AddVertex(z) } end
+			local function barwa(jaka, x) local c = em0:AddColor(HEX("FFFFFF"), 1) table.insert(kol, { c, jaka, x }) return c end
+			local k1, k2, k3, k4 = barwa("jasny", 1), barwa("ciemny", 1), barwa("zloty", 1), barwa("ciemny", 0.78)
+			for i = 0, n - 1 do
+				local a, b = W[i], W[i + 1]
+				local g = (i // 2) % 11
+				local k = if g == 4 or g == 6 then k3 elseif g % 2 == 0 then k1 else k2
+				if odw then a, b = b, a end -- goleń idzie dookoła w drugą stronę niż stopa
+				sciana(em0, a[1], b[1], b[2], a[2], k)
+				sciana(em0, a[2], b[2], b[4], a[4], k4)
+				sciana(em0, a[3], b[3], b[1], a[1], k4)
+			end
+			for i, w_ in { W[0], W[n] } do sciana(em0, w_[1], w_[2], w_[4], w_[3], k4) sciana(em0, w_[3], w_[4], w_[2], w_[1], k4) end
+			local em = L.zywa(em0)
+			local m = L.czesc(em, Enum.Material.SmoothPlastic, 0, true)
+			m.Name, m.Parent = "Owijka6", s.kot.dom
+			table.insert(w.cz, { em = em, W = W, n = n, punkt = punkt, kol = kol, od = od, do_ = do_, m = m })
+			dodajNak(s, m, kosc, function() return w.widac and w.x > od + 0.001 end)
+		end
+		-- stopa: dwa skośne zwoje przez śródstopie, od palców do kostki
+		pasek("RightFoot", NA * ZWS, function(u)
+			local a = u * ZWS * 2 * pi + 0.9
+			local x, y = kwadrat(a, 0.292, 0.132)
+			local x1, y1 = kwadrat(a, 0.262, 0.105)
+			local z0 = mix(-0.47, -0.12, u) + 0.05 * sin(a)
+			return V3(x, y - 0.080, z0 - 0.066), V3(x, y - 0.080, z0 + 0.066), V3(x1, y1 - 0.080, z0 - 0.066), V3(x1, y1 - 0.080, z0 + 0.066)
+		end, 0, ZWS / (ZWS + ZWG))
+		-- goleń: cztery zwoje od kostki w górę, dolny brzeg wystaje bardziej (zakładka)
+		pasek("RightLowerLeg", NA * ZWG, function(u)
+			local a = u * ZWG * 2 * pi + 0.4
+			local r = mix(0.280, 0.330, miekko(u * 1.3)) -- szersza u góry, żeby przykryć dół uda
+			local y = mix(-0.262, -0.020, u) + 0.016 * sin(a + 1)
+			local function p(yy, rr) -- zgięte kolano odsłania z przodu szparę pod udem: przód owijki sięga wtedy aż do niego
+				local x, z0 = kwadrat(a, rr, rr)
+				local prz, g = miekko(-z0 / rr * 1.4), (yy + 0.262) / 0.242
+				if prz > 0 then
+					yy = mix(yy, -0.262 + g * (max(-0.02, w.kolY + 0.02) + 0.262), prz)
+					z0 = mix(z0, z0 / rr * max(w.kolZ, 0.22), prz * clamp(g, 0, 1) * clamp(w.kolY * 8, 0, 1))
+				end
+				return V3(x, yy, z0)
+			end
+			return p(y - 0.046, r), p(y + 0.044, r - 0.022), p(y - 0.046, r * 0.7), p(y + 0.044, r * 0.7)
+		end, ZWS / (ZWS + ZWG), 1, true)
+		-- koniec z frędzlami albo dwa ucha supełka, z boku goleni
+		local b = A.bryla()
+		if ban then
+			for _, q in { { 0.10, 0.045, 24 }, { -0.10, 0.045, -24 } } do
+				local c = CF(0.335, -0.12, -0.06) * KAT(rad(q[3]), 0, 0) * CF(0, 0, q[1])
+				local function p(x, y, z) return c * V3(x, y, z) end
+				local r = { V3(0.024, 0.05, 0.075) }
+				local e = r[1]
+				b:czw(p(e.X, -e.Y, e.Z), p(e.X, -e.Y, -e.Z), p(e.X, e.Y, -e.Z), p(e.X, e.Y, e.Z), "FBF7EE")
+				b:czw(p(-e.X, -e.Y, -e.Z), p(-e.X, -e.Y, e.Z), p(-e.X, e.Y, e.Z), p(-e.X, e.Y, -e.Z), "D8CDBD")
+				b:czw(p(-e.X, e.Y, e.Z), p(e.X, e.Y, e.Z), p(e.X, e.Y, -e.Z), p(-e.X, e.Y, -e.Z), "F1EADC")
+				b:czw(p(-e.X, -e.Y, -e.Z), p(e.X, -e.Y, -e.Z), p(e.X, -e.Y, e.Z), p(-e.X, -e.Y, e.Z), "D8CDBD")
+				b:czw(p(-e.X, -e.Y, e.Z), p(e.X, -e.Y, e.Z), p(e.X, e.Y, e.Z), p(-e.X, e.Y, e.Z), "E6DCCB")
+				b:czw(p(e.X, -e.Y, -e.Z), p(-e.X, -e.Y, -e.Z), p(-e.X, e.Y, -e.Z), p(e.X, e.Y, -e.Z), "E6DCCB")
+			end
+			for _, m in b:gotowe("Supelek6", s.kot.dom) do dodajNak(s, m, "RightLowerLeg", function() return w.widac and w.x > 0.97 end) end
+		end
+		local ost
+		function w.rysuj()
+			if not w.widac then return end
+			local x, bl = clamp(w.x, 0, 1), clamp(w.blady, 0, 1)
+			local R, K = s.kot.R, s.kot.k
+			local c = R.RightLowerLeg:PointToObjectSpace(R.RightUpperLeg * V3(0, -0.295 * K * rozciag(s.kot, "RightUpperLeg"), -0.30 * K)) / K -- dolny przedni brzeg uda
+			w.kolZ, w.kolY = floor((-c.Z + 0.035) * 50 + 0.5) / 50, floor(c.Y / rozciag(s.kot, "RightLowerLeg") * 50 + 0.5) / 50
+			local z = ("%.3f %.2f %.2f %.2f"):format(x, bl, w.kolZ, w.kolY)
+			if z == ost then return end
+			ost = z
+			for _, c in w.cz do
+				local g = clamp((x - c.od) / (c.do_ - c.od), 0, 1)
+				for i = 0, c.n do
+					local p1, p2, p3, p4 = c.punkt(min(i / c.n, g))
+					local W = c.W[i]
+					c.em:SetPosition(W[1], p1) c.em:SetPosition(W[2], p2) c.em:SetPosition(W[3], p3) c.em:SetPosition(W[4], p4)
+				end
+				for _, q in c.kol do
+					local b_ = if ban then ({ jasny = HEX("FBF7EE"), ciemny = if q[3] == 1 then HEX("EFE7DA") else HEX("CFC3B2"), zloty = HEX("F6F0E4") })[q[2]] else welna(q[2], bl)
+					c.em:SetColor(q[1], Color3.new(b_.R * (if ban then 1 else q[3]), b_.G * (if ban then 1 else q[3]), b_.B * (if ban then 1 else q[3])))
+				end
+			end
+		end
+		return w
+	end
+
+	---------------------------------------------------------------- UTYKANIE i chora łapa (zawsze prawa noga)
+	local STOJ = A.STOI
+	local function kulawyBieg(p, ut) -- do kot:ustaw(cf, { bieg, faza }): na prawej łapie stoi krócej i przysiada
+		if ut <= 0 or (p.bieg or 0) <= 0 then return p end
+		p = table.clone(p)
+		local a = p.faza or 0
+		local x = (a / (2 * pi)) % 1
+		local r = 0.5 - 0.13 * ut
+		local y = if x < r then x / r * 0.5 else 0.5 + (x - r) / (1 - r) * 0.5
+		local podp = if y < 0.5 then sin(y * 2 * pi) else 0
+		p.faza = a + (y - x) * 2 * pi
+		p.kuca = (p.kuca or 0) + 0.13 * ut * podp
+		p.skret = (p.skret or 0) + 0.7 * ut * podp
+		return p
+	end
+	local function kulawaPoza(p, ut, chowa, trzy)
+		if ut <= 0 and chowa <= 0 and trzy <= 0 then return p end
+		p = if p then table.clone(p) else {}
+		local sP, sL, b = table.clone(p.stP or STOJ.stP), p.stL or STOJ.stL, table.clone(p.bio or STOJ.bio)
+		for i = 1, 6 do b[i] = b[i] or 0 end
+		for i = 1, 5 do sP[i] = sP[i] or (if i == 2 then 0.29 else 0) end
+		local wL, wP = clamp(((sL[2] or 0.29) - 0.29) / 0.22, 0, 1), clamp((sP[2] - 0.29) / 0.22, 0, 1)
+		local stoi = (1 - wL) * (1 - wP) * ut
+		b[2] -= 0.11 * ut * wL -- lewa w powietrzu: cały ciężar na chorej, więc przysiada i przechyla się w jej stronę
+		b[6] -= 5 * ut * wL
+		b[1] -= 0.06 * stoi -- stoi: odciąża ją
+		b[6] += 1.6 * stoi
+		sP[2] += 0.04 * stoi
+		sP[4] -= 9 * stoi
+		if chowa > 0 then -- cofa prawą łapę za lewą (w cień)
+			local c = { 0.16, 0.33, 0.62, -20, -22 }
+			for i = 1, 5 do sP[i] = mix(sP[i], c[i], chowa) end
+			b[1] -= 0.05 * chowa
+		end
+		if trzy > 0 then -- na trzech łapach: prawa wisi zgięta nad ziemią
+			local c = { 0.44, 0.74, 0.34, -34, -4 }
+			for i = 1, 5 do sP[i] = mix(sP[i], c[i], trzy) end
+			b[1] -= 0.16 * trzy
+			b[6] += 3 * trzy
+		end
+		p.stP, p.bio = sP, b
+		return p
+	end
+
+	---------------------------------------------------------------- KĄCIK PYSZCZKA: mały uśmiech Siódemki (0–1); strona 1 = +X (jego prawa), −1 = lewa, 0 = oba
+	local function kacik(s)
+		local st = {}
+		for r, P0 in { w = { 0.185, 0.487, 0.255, 0.494, 0.315, 0.505 }, cicho = { 0.080, 0.450, 0.165, 0.454, 0.235, 0.464 } } do -- przy zwykłym pyszczku i przy cichej kresce
+			for i = 1, 4 do
+				for _, zn in { 1, -1 } do
+					local b, x = A.bryla(), i / 4
+					local Q = { { P0[1], P0[2] }, { P0[3], P0[4] + 0.026 * x }, { P0[5], P0[6] + 0.080 * x } }
+					for j = 1, 2 do
+						local a, c = V3(zn * Q[j][1], Q[j][2], -0.812), V3(zn * Q[j + 1][1], Q[j + 1][2], -0.812)
+						if a.X > c.X then a, c = c, a end
+						local d = (c - a).Unit
+						local n = V3(-d.Y, d.X, 0) * 0.021
+						b:czw(c + d * 0.008 - n, a - d * 0.008 - n, a - d * 0.008 + n, c + d * 0.008 + n, "120E1A")
+					end
+					local m = b:gotowe("OkoKacik", s.kot.dom)[1]
+					m.Transparency = 1
+					st[r .. i .. zn] = { m = m, b = m.Size }
+				end
+			end
+		end
+		return st
+	end
+	local function rysujKacik(s, q)
+		local i = floor(clamp(q.kacik or 0, 0, 1) * 4 + 0.5)
+		local r = if q.usta == "ciche" or q.mina == "neutralna" or q.mina == "mowi_cicho" then "cicho" else "w"
+		local str = q.kacikStrona or 1
+		for n, c in s.kaciki do
+			local jest = i > 0 and (n == r .. i .. "1" and str >= 0 or n == r .. i .. "-1" and str <= 0)
+			c.m.Transparency = if jest then 0 else 1
+			if jest then c.m.CFrame, c.m.Size = s.kot.R.Head, c.b * s.kot.k end
+		end
+	end
+
+	---------------------------------------------------------------- DOROSŁY SIÓDEMKA
+	function A.siodemka6(o)
+		o = o or {}
+		local s = A.siodemka5(o)
+		s.typ6 = "siodemka"
+		s.utyka = o.utyka or 0.5
+		s.owijka = owijka(s, "welna")
+		s.owijka.blady = o.blady or 0.8
+		s.owijka.widac = o.owinieta ~= false
+		s.kaciki = kacik(s)
+		for _, n in { "ustaw", "poza" } do
+			local stare = s[n]
+			s[n] = function(self, cf, p, q)
+				q = q or {}
+				local ut = q.utyka or self.utyka
+				p = if n == "ustaw" then kulawyBieg(p, ut) else kulawaPoza(p, ut, q.chowa or 0, q.trzy or 0)
+				stare(self, cf, p, q)
+				if q.blady then self.owijka.blady = q.blady end
+				if q.owiniete then self.owijka.x = q.owiniete end
+				self.owijka.rysuj()
+				nakladki(self)
+				rysujKacik(self, q)
+			end
+		end
+		return s
+	end
+	A.pom6 = { nakladki = nakladki, dodajNak = dodajNak, owijka = owijka, kulawyBieg = kulawyBieg, kulawaPoza = kulawaPoza, welna = welna, rozciag = rozciag, miekko = miekko, GLOWY = GLOWY }
+end
+do
+	---------------------------------------------------------------- KOSZULKA ZA DUŻA (żywy materiał): na kociaku do ziemi, na wieszaku, w łapach; i kalosze
+	local Q = A.pom6
+	local miekko = Q.miekko
+	local function jedn(v, zapas) return if v.Magnitude > 1e-5 then v.Unit else zapas end
+	local function hx(b) return if type(b) == "string" then HEX(b) else b end
+
+	---------------- siatka z pierścieni: P[j][i] (j 0–m z góry na dół, i 0–n−1 dookoła), narożniki w świecie
+	local Pier = {}
+	Pier.__index = Pier
+	-- o: m, n, farby = { hex… }, barwa = f(j, i) → numer farby, wnetrze = numer farby (widać od środka), nazwa, gdzie, srodek = { [j] = true } denko
+	local function pierscienie(o)
+		local em = L.siatka()
+		L.naroza(em, 80)
+		local z = Vector3.zero
+		local s = setmetatable({ m = o.m, n = o.n, w = {}, kol = {}, P = {} }, Pier)
+		for q, b in o.farby do s.kol[q] = em:AddColor(hx(b), 1) end
+		for j = 0, o.m do s.w[j], s.P[j] = {}, {} for i = 0, o.n - 1 do s.w[j][i], s.P[j][i] = em:AddVertex(z), z end end
+		for j = 0, o.m - 1 do
+			for i = 0, o.n - 1 do
+				local a, b, c, d = s.w[j + 1][i], s.w[j + 1][(i + 1) % o.n], s.w[j][(i + 1) % o.n], s.w[j][i]
+				local k = s.kol[o.barwa(j, i)]
+				em:SetFaceColors(em:AddTriangle(a, b, c), { k, k, k })
+				em:SetFaceColors(em:AddTriangle(a, c, d), { k, k, k })
+				if o.wnetrze then
+					k = s.kol[o.wnetrze]
+					em:SetFaceColors(em:AddTriangle(c, b, a), { k, k, k })
+					em:SetFaceColors(em:AddTriangle(d, c, a), { k, k, k })
+				end
+			end
+		end
+		s.em = L.zywa(em)
+		s.cz = L.czesc(s.em, Enum.Material.SmoothPlastic, 0, true)
+		s.cz.Name, s.cz.CFrame, s.cz.Parent = o.nazwa or "Tkanina", CF(), o.gdzie
+		return s
+	end
+	function Pier:rysuj()
+		self.cz.Transparency = 0
+		for j = 0, self.m do local w, P = self.w[j], self.P[j] for i = 0, self.n - 1 do self.em:SetPosition(w[i], P[i]) end end
+	end
+	function Pier:schowaj() self.cz.Transparency = 1 end
+	function Pier:farba(q, c) self.em:SetColor(self.kol[q], hx(c)) end
+	Q.pierscienie = pierscienie
+
+	---------------- przekrój: ścięty prostokąt; i rośnie od +X przez przód (−Z) do −X i tyłem z powrotem
+	local function wzor(n, sc)
+		local w = {}
+		for i = 0, n - 1 do
+			local a = 2 * pi * (i + 0.5) / n
+			local c, q = cos(a), -sin(a)
+			local m = max(abs(c), abs(q), (abs(c) + abs(q)) / (sc or 1.55))
+			w[i] = { c / m, q / m }
+		end
+		return w
+	end
+	local NK, MK, NR, MR = 20, 13, 12, 6 -- tułów: naroży dookoła, pasów w dół; rękawy
+	local WK, WR = wzor(NK), wzor(NR, 1.78)
+	local WG = wzor(NK, 1.92) -- kanciasty: tam, gdzie materiał przechodzi przez głowę
+	local GORA, BIODRA = 0.62, -0.25 -- w układzie tułowia: góra koszulki (pod szalikiem), biodra
+	local DLUG = 1.37 -- studów od szyi do brzegu: zawsze tyle samo, więc na kociaku sięga ziemi, a na dorosłym do bioder
+	local WZORY6 = {
+		granat = { tlo = "2F3683", bok = "262B6C", wn = "1B1F50", lam = "F4F1FF", cyfra = "FFFFFF", cien = "14173F" },
+		biala = { tlo = "FFFDF8", bok = "ECE9F8", wn = "C9C6E4", lam = "2A2F78", cyfra = "2A2F78", cien = "C9C6E4" },
+	}
+	local BLOTO1, BLOTO2 = HEX("7A4B2A"), HEX("5E3A22")
+
+	-- k = A.koszulka6({ numer = 11 | 7 | nil, biala = true, kreski = true, gdzie, nazwa }): materiał; sama się ubiera przez A.kociak6({ koszulka = … }), a luzem: k:wisi, k:wlapach
+	local Kosz = {}
+	local function srodekKreski(q, u) return (if q == 1 then -0.20 else 0.20) + 0.022 * sin(u * 7 + q * 2), 0.25 - 0.72 * u end -- x widza, y
+	Kosz.__index = Kosz
+	function A.koszulka6(o)
+		o = o or {}
+		local W = WZORY6[if o.biala then "biala" else "granat"]
+		if o.barwy then W = table.clone(W) for n, v in o.barwy do W[n] = v end end
+		local dom = folder(o.nazwa or "szata6", o.gdzie or postacie)
+		local s = setmetatable({ dom = dom, W = W, kreski = { 0, 0 }, bloto = 0, o = o, op = o.ziarno or 0 }, Kosz)
+		if o.kreski then s.kreski = { 1, 1 } end
+		s.t = pierscienie({ m = MK, n = NK, farby = { W.tlo, W.bok, W.lam, W.wn, W.tlo }, wnetrze = 4, nazwa = "Tkanina6", gdzie = dom,
+			barwa = function(j, i) return if j == MK - 1 then 3 elseif j >= MK - 3 then 5 elseif (i + j) % 2 == 0 then 1 else 1 end })
+		s.r = {}
+		for _, n in { "Right", "Left" } do
+			s.r[n] = pierscienie({ m = MR, n = NR, farby = { W.tlo, W.bok, W.lam, W.wn }, wnetrze = 4, nazwa = "Tkanina6", gdzie = dom, barwa = function(j) return if j == MR - 1 then 3 else 1 end })
+		end
+		-- znaki na materiale: cyfry, kreski z błota, plamy. Każde naroże: strona (−1 przód, 1 tył), x, głębokość (miary kota), odsunięcie
+		local em = L.siatka()
+		L.naroza(em, 80)
+		s.zn, s.zk = {}, {}
+		local z = Vector3.zero
+		local function kolor(n, b) s.zk[n] = em:AddColor(hx(b), 1) return s.zk[n] end
+		local function czworo(k, a, b, c, d, wl) -- naroża zegarowo albo przeciwnie: rysuje z obu stron
+			local v = {}
+			for q, p in { a, b, c, d } do v[q] = em:AddVertex(z) table.insert(s.zn, { v = v[q], p = p, wl = wl }) end
+			for _, t in { { 1, 2, 3 }, { 1, 3, 4 }, { 3, 2, 1 }, { 4, 3, 1 } } do em:SetFaceColors(em:AddTriangle(v[t[1]], v[t[2]], v[t[3]]), { k, k, k }) end
+		end
+		local function pole(k, str, a, b, c, d, od, gx, gy, wl) -- czworokąt cięty na gx × gy, żeby układał się na fałdach; naroża { x widza, y w górę }
+			local function p(u, v)
+				local x = (a[1] * (1 - u) + b[1] * u) * (1 - v) + (d[1] * (1 - u) + c[1] * u) * v
+				local y = (a[2] * (1 - u) + b[2] * u) * (1 - v) + (d[2] * (1 - u) + c[2] * u) * v
+				return { str = str, x = str * x, y = y, od = od } -- prawa strona widza: z przodu −X, z tyłu +X
+			end
+			for i = 0, gx - 1 do for j = 0, gy - 1 do czworo(k, p(i / gx, j / gy), p((i + 1) / gx, j / gy), p((i + 1) / gx, (j + 1) / gy), p(i / gx, (j + 1) / gy), wl) end end
+		end
+		local kc, kn, kb1, kb2 = kolor("cien", W.cien), kolor("cyfra", W.cyfra), kolor("bloto", BLOTO1), kolor("mokre", BLOTO2)
+		local nr = o.numer and tostring(o.numer)
+		if nr then
+			for _, q in { { -1, -0.10, 0.92 }, { 1, 0.02, 1.30 } } do -- strona, środek cyfr względem tułowia, wielkość
+				local str, y0, w = q[1], q[2], q[3] * (o.wielkoscCyfr or 1)
+				local function belka(p) -- lista czworokątów cyfry
+					for _, r in { { kc, 0.030, 0.010 }, { kn, 0, 0.022 } } do
+						local d = {}
+						for i = 1, 4 do d[i] = { (p[i][1] + r[2]) * w, y0 + (p[i][2] - r[2]) * w } end
+						pole(r[1], str, d[1], d[2], d[3], d[4], r[3], p.gx or 2, p.gy or 4, function() return s.bloto < 0.93 end)
+					end
+				end
+				if nr == "7" then
+					belka({ { -0.21, 0.10 }, { 0.21, 0.10 }, { 0.21, 0.24 }, { -0.21, 0.24 }, gx = 4, gy = 1 })
+					belka({ { -0.135, -0.24 }, { 0.025, -0.24 }, { 0.21, 0.10 }, { 0.050, 0.10 } })
+				else
+					for i = 1, #nr do -- jedynki: laska i daszek
+						local x = (i - (#nr + 1) / 2) * 0.29
+						belka({ { x - 0.02, -0.24 }, { x + 0.10, -0.24 }, { x + 0.10, 0.24 }, { x - 0.02, 0.24 }, gx = 1 })
+						belka({ { x - 0.12, 0.06 }, { x - 0.02, 0.12 }, { x - 0.02, 0.24 }, { x - 0.12, 0.16 }, gx = 1, gy = 1 })
+					end
+				end
+			end
+		end
+		if o.biala then -- dwie kreski palcem umoczonym w błocie
+			for q = 1, 2 do
+				for i = 0, 9 do
+					local function kr(j) local u = j / 10 local xs, ys = srodekKreski(q, u) return xs, ys, 0.070 + 0.016 * sin(u * 11 + q) - (if j == 0 then 0.02 elseif j == 10 then 0.03 else 0) end
+					local xa, ya, ga = kr(i)
+					local xb, yb, gb = kr(i + 1)
+					local function p(x, y) return { str = -1, x = -x, y = y, od = 0.022 } end
+					czworo(kb1, p(xb - gb, yb), p(xb + gb, yb), p(xa + ga, ya), p(xa - ga, ya), function() return s.kreski[q] * 10 > i + 0.3 end)
+				end
+			end
+		end
+		for q = 1, 26 do -- plamy błota: im niżej, tym gęściej
+			local str, x, y = if los(q, 3) < 0.55 then -1 else 1, 1.5 * los(q, 5) - 0.75, mix(0.30, -0.95, los(q, 7) ^ 0.6)
+			local r = 0.07 + 0.13 * los(q, 9)
+			local function rog(j) local a = 2 * pi * j / 8 local rr = r * (0.75 + 0.5 * los(q * 9 + j % 8, 11)) return { str = str, x = x + rr * cos(a), y = y + rr * sin(a) * 1.1, od = 0.030 } end
+			local sr = { str = str, x = x, y = y, od = 0.034 }
+			for j = 0, 6, 2 do czworo(if q % 4 == 0 then kb2 else kb1, sr, rog(j), rog(j + 1), rog(j + 2), function() return s.bloto * 26 > q - 0.5 and s.bloto < 0.93 end) end
+		end
+		s.em = L.zywa(em)
+		s.cz = L.czesc(s.em, Enum.Material.SmoothPlastic, 0, true)
+		s.cz.Name, s.cz.CFrame, s.cz.Parent = "Znaki6", CF(), dom
+		return s
+	end
+	function Kosz:schowaj()
+		self.t:schowaj() self.r.Right:schowaj() self.r.Left:schowaj()
+		self.cz.Transparency, self.hist = 1, nil
+	end
+	function Kosz:_naMateriale(p) -- { str = −1 przód | 1 tył, x, y (miary kota względem tułowia), od = odsunięcie } → punkt w świecie
+		local Lc, P = self.Lc, self.t.P
+		if p.Lc ~= Lc then -- miejsce na siatce: liczy się raz (i od nowa, gdy kociak urośnie)
+			p.Lc = Lc
+			local dd = clamp(GORA - p.y, 0, Lc - 0.02)
+			p.j = if dd < 0.05 then dd / 0.05 elseif dd < 0.14 then 1 + (dd - 0.05) / 0.09 else min(MK - 0.01, 2 + (dd - 0.14) / ((Lc - 0.14) * (1 - 0.05 / Lc)) * (MK - 2))
+			local e = clamp(p.x / mix(0.80, self.rxd, miekko(dd / Lc * 1.1)), -0.97, 0.97)
+			p.i = 0
+			for i = 0, NK - 1 do
+				local a, b = WK[i], WK[(i + 1) % NK]
+				if (a[2] + b[2]) * p.str > 0 and (a[1] - e) * (b[1] - e) <= 0 and a[1] ~= b[1] then p.i = i + (e - a[1]) / (b[1] - a[1]) end
+			end
+		end
+		local j0, i0 = floor(p.j), floor(p.i)
+		local fj, fi = p.j - j0, p.i - i0
+		local A0, A1 = P[j0], P[min(MK, j0 + 1)]
+		local a, b, c, d = A0[i0 % NK], A0[(i0 + 1) % NK], A1[i0 % NK], A1[(i0 + 1) % NK]
+		local n = (c - a):Cross(b - a)
+		if n.Magnitude < 1e-6 then n = (d - b):Cross(d - c) end
+		return a:Lerp(b, fi):Lerp(c:Lerp(d, fi), fj) + jedn(n, Y) * (p.od * self.u)
+	end
+	function Kosz:kreska(q, x) -- gdzie w świecie jest koniec kreski z błota, gdy narysowana jest w x 0–1 (tam prowadź pazur)
+		local a, b = srodekKreski(q, clamp(x, 0, 1))
+		return self:_naMateriale({ str = -1, x = -a, y = b, od = 0.03 })
+	end
+	-- sz: { T = tułów, H = biodra (CFrame w świecie), u = studów na miarę kota, rece = { Right = { ramię, przedramię }, Left = … }, nogi = { { V3, zapas } }, glowa = powiększenie głowy albo nil, szalik = czy na szyi jest szalik }
+	-- q: t, wiatr, zaklada 0–1 (0: nad głową), ziemia (y), plasko 0–1 (na wieszaku), dl (studa), bloto
+	function Kosz:_licz(sz, q)
+		local T, H, u, t = sz.T, sz.H, sz.u, q.t or 0
+		local x = q.wklada or q.zaklada or 1
+		if q.kreska1 then self.kreski[1] = q.kreska1 end
+		if q.kreska2 then self.kreski[2] = q.kreska2 end
+		local gl = sz.glowa or 1
+		local gora = GORA + (1 - x) * (0.85 - GORA + 1.62 * gl) -- gdzie jest otwór na szyję
+		local Lc = (q.dl or DLUG) / u -- długość w miarach kota
+		local dHip = gora - BIODRA
+		local a = u / 1.6 -- wielkość kota (1: dorosły)
+		local rxd, rzd = clamp(0.62 / a, 0.88, 1.14), clamp(0.56 / a, 0.76, 1.02) -- brzeg: na małym szeroki dzwon
+		local pl = q.plasko or 0
+		-- bezwład: dół zostaje za biodrami
+		local h = self.hist
+		local bz = Vector3.zero
+		if h and (H.Position - h.p).Magnitude < 1.6 then
+			if (H.Position - h.p).Magnitude > 1e-4 then h.v, h.p = h.v:Lerp(H.Position - h.p, 0.6), H.Position end
+			bz = -h.v * 0.9
+			if bz.Magnitude > 0.45 then bz = bz.Unit * 0.45 end
+		else self.hist = { p = H.Position, v = Vector3.zero } end
+		local wi = (q.wiatr or Vector3.zero) * 0.012
+		-- kierunek dolnej części: trochę za ciałem, trochę w dół, trochę za stopami
+		local d0 = -H.YVector
+		local st = Vector3.zero
+		for _, p in sz.nogi or {} do st += p[1] end
+		local dS = d0 * 0.55 - Y * 0.45
+		if sz.nogi and #sz.nogi > 0 then dS = d0 * 0.45 - Y * 0.2 + jedn(st / #sz.nogi - H.Position, d0) * 0.45 end
+		dS = jedn(dS, d0)
+		local E = jedn(H.XVector - dS * H.XVector:Dot(dS), X)
+		local HS = CFrame.fromMatrix(H.Position, E, -dS)
+		local gy = q.ziemia
+		local P = self.t.P
+		local czub = 0.85 + 1.50 * gl
+		for j = 0, MK do
+			local dd = if j == 0 then 0 elseif j == 1 then 0.05 elseif j == 2 then 0.14 else 0.14 + (Lc - 0.14) * (if j == MK then 1 elseif j == MK - 1 then 1 - 0.075 / Lc else (j - 2) / (MK - 2) * (1 - 0.05 / Lc))
+			local s = clamp(dd / Lc, 0, 1)
+			local F, c -- układ pierścienia i środek
+			local y = gora - dd
+			if y >= BIODRA then
+				local w = miekko((0.25 - y) / 0.5) * 0.5
+				c = T * V3(0, y * u, 0)
+				F = T:Lerp(HS, w)
+			else c, F = H.Position + dS * ((BIODRA - y) * u), HS end
+			local rx, rz = mix(0.80, rxd, miekko(s * 1.1)), mix(0.68, rzd, miekko(s * 1.1))
+			if j == 0 then rx, rz = 0.52, 0.46 elseif j == 1 then rx, rz = 0.80, 0.68 end
+			local prz, WW = 0, WK
+			if sz.glowa and x < 0.995 then -- zakładana przez głowę: rozpycha ją głowa, a niżej szalik
+				if y > 0.90 and y < czub then rx, rz, prz, WW = max(rx, 0.95 * gl), max(rz, 0.90 * gl), -0.03 * gl, WG
+				elseif y > 0.42 and sz.szalik then rx, rz = max(rx, 1.12), max(rz, 1.10) end
+			end
+			rz = rz * (1 - 0.72 * pl)
+			local ex, ez = F.XVector * u, F.ZVector * u
+			c += (bz + wi * 1.0) * (s * s) + ez * prz
+			local ss = s ^ 1.6
+			local pch = {}
+			if y < BIODRA + 0.35 then
+				for q1, p in sz.nogi or {} do
+					local tp = (p[1] - H.Position):Dot(dS) / u
+					if tp > (p[3] or -0.5) then
+						local f = clamp((BIODRA + 0.35 - y) / (max(tp, 0.05) + 0.35), 0, 1)
+						table.insert(pch, { p[1] - c, p[2], f })
+					end
+				end
+			end
+			local rz_ = P[j]
+			for i = 0, NK - 1 do
+				local w = WW[i]
+				local fa = ss * (0.045 * sin(i * 2 * pi / NK * 5 + 1.3 + self.op) + 0.028 * sin(i * 2 * pi / NK * 8 + 0.7 + t * 1.3)) + 0.012 * sin(t * 2.1 + i * 1.1) * s
+				local v = ex * (w[1] * (rx + fa)) + ez * (w[2] * (rz + fa * (1 - pl)))
+				local D = v.Unit
+				local ile = 0
+				for _, p in pch do
+					local r = p[1]:Dot(D) + p[2] * u
+					local e = (r - v.Magnitude) * p[3]
+					if e > ile then ile = e end
+				end
+				local pkt = c + v + D * min(ile, 1.1 * u)
+				if gy and pkt.Y < gy + 0.03 then -- leży na ziemi i rozkłada się na boki
+					local g = gy + 0.03 - pkt.Y
+					local D2 = jedn(D * V3(1, 0, 1), X)
+					pkt = V3(pkt.X, gy + 0.03 + 0.012 * (MK - j) * min(1, g * 4), pkt.Z) + D2 * min(0.55 * g, 0.22)
+				end
+				rz_[i] = pkt
+			end
+		end
+		self.t:rysuj()
+		-- rękawy: od ramienia do nadgarstka; dopóki koszulka jest nad głową, zwisają po bokach
+		for n, R in self.r do
+			local zn = if n == "Right" then 1 else -1
+			local rk = sz.rece and sz.rece[n]
+			local luz = 1 - miekko((x - 0.72) / 0.26)
+			local B = T * CF(zn * 0.80 * u, (gora - 0.12) * u, 0) * KAT(0, 0, rad(zn * (24 - 14 * pl))) -- wolny rękaw
+			local ROZ = { { 0.215, 0.03 }, { 0.190, 0.30 }, { 0.12, 0.350 }, { -0.12, 0.355 }, { -0.30, 0.352 }, { -0.47, 0.352 }, { -0.53, 0.357 } }
+			for j = 0, MR do
+				local y, r = ROZ[j + 1][1], ROZ[j + 1][2]
+				local Fr = B * CF(0, (y - 0.05) * u, 0)
+				if rk and luz < 1 then
+					local g = if y > -0.28 then rk[1] * CF(0, y * u, 0) else rk[2] * CF(0, (y + 0.28) * u, 0)
+					Fr = if luz <= 0 then g else g:Lerp(Fr, luz)
+				end
+				local e1, e2 = Fr.XVector * (r * u), Fr.ZVector * (r * u * (1 - 0.6 * pl))
+				local zw = Vector3.zero
+				if j >= 4 then zw = -Y * (0.03 * u * (j - 3)) + bz * (0.1 * (j - 2)) end
+				for i = 0, NR - 1 do
+					local w = WR[i]
+					local pkt = Fr.Position + e1 * w[1] + e2 * w[2] + zw
+					if gy and pkt.Y < gy + 0.03 then pkt = V3(pkt.X, gy + 0.03, pkt.Z) end
+					R.P[j][i] = pkt
+				end
+			end
+			R:rysuj()
+		end
+		-- znaki leżą na materiale
+		local bl = q.bloto or self.bloto
+		self.bloto = bl
+		self.cz.Transparency = 0
+		self.Lc, self.rxd, self.u = Lc, rxd, u
+		for _, z in self.zn do
+			local pk = if z.wl and not z.wl() then Vector3.zero else self:_naMateriale(z.p)
+			self.em:SetPosition(z.v, pk)
+		end
+		-- błoto: najpierw moknie brzeg, na końcu cała koszulka jest brązowa
+		local zb = ("%.2f"):format(bl)
+		if zb ~= self.zb then
+			self.zb = zb
+			local W, c1, c2 = self.W, miekko((bl - 0.72) / 0.23), miekko((bl - 0.12) / 0.45)
+			for _, R in { self.t, self.r.Right, self.r.Left } do
+				R:farba(1, hx(W.tlo):Lerp(BLOTO1, c1)) R:farba(2, hx(W.bok):Lerp(BLOTO1, c1)) R:farba(3, hx(W.lam):Lerp(if R == self.t then BLOTO2 else BLOTO1, if R == self.t then max(c1, c2) else c1)) R:farba(4, hx(W.wn):Lerp(BLOTO2, c1))
+			end
+			self.t:farba(5, hx(W.tlo):Lerp(BLOTO1, max(c1, 0.85 * c2)))
+			self.em:SetColor(self.zk.cyfra, hx(W.cyfra):Lerp(BLOTO1, c1)) self.em:SetColor(self.zk.cien, hx(W.cien):Lerp(BLOTO2, c1))
+		end
+	end
+	-- WISI: cf = środek ramion (−Z przód), sama w powietrzu albo na wieszaku. q: t, wiatr, plasko (domyślnie 0,75), u = wielkość (studów na miarę kota, domyślnie jak na kociaku), kolysze (stopnie), ziemia
+	function Kosz:wisi(cf, q)
+		q = if q then table.clone(q) else {}
+		local u, t = q.u or 0.85, q.t or 0
+		q.plasko = q.plasko or 0.75
+		local C = cf * KAT(0, 0, rad((q.kolysze or 0) * sin(t * 2.2))) * CF(0, -(GORA - 0.05) * u, 0)
+		q.zaklada = 1
+		local rece = {}
+		for _, n in { "Right", "Left" } do
+			local zn = if n == "Right" then 1 else -1
+			local B = C * CF(zn * 0.84 * u, 0.48 * u, 0) * KAT(rad(3 * sin(t * 2 + zn)), 0, rad(zn * (13 + 3 * sin(t * 1.7))))
+			rece[n] = { B, B * CF(0, -0.28 * u, 0) }
+		end
+		self:_licz({ T = C, H = C * CF(0, BIODRA * u, 0), u = u, rece = rece }, q)
+		return C
+	end
+	-- LECI: cf = środek ramion razem z obrotem (dół sam zostaje z tyłu za ruchem), q: t, plasko 0–1, wiatr, ziemia. Lądowanie na głowie: prowadź cf do kociak:nadGlowa6(), a od następnej klatki luzem :schowaj() i kociak:poza(…, { koszulka = 11, wklada = -0.7 → 0 (spadła, zasłania oczy) → 1 (zsunęła się na miejsce) })
+	function Kosz:leci(cf, q)
+		q = if q then table.clone(q) else {}
+		q.plasko = q.plasko or 0.40
+		return self:wisi(cf, q)
+	end
+	-- W ŁAPACH: a, b = punkty w świecie, w których trzyma się ją za ramiona (a: prawe ramię koszulki, +X), przod = kierunek, w który patrzy jej przód
+	function Kosz:wlapach(a, b, przod, q)
+		local x = jedn(a - b, X)
+		local z = -(przod - x * przod:Dot(x)).Unit
+		local C = CFrame.fromMatrix((a + b) / 2, x, z:Cross(x))
+		return self:wisi(C * CF(0, 0.02, 0), q)
+	end
+
+	---------------------------------------------------------------- KALOSZE: żywa cholewka + stopa; osiem par barw, żaden nie jest czerwony
+	A.KALOSZE6 = { -- barwa, podeszwa, brzeg cholewki, deseń ("kropki", "pasy" albo nic)
+		{ "2FA88F", "1F6F66", "7FE0C4" }, { "F4C430", "B98A1C", "FFE58A" }, { "5B7BE8", "3A4FA8", "A9BCFF", "kropki", "FFFFFF" }, { "9A5BD0", "64369A", "D3A8F5" },
+		{ "7DBB3C", "4F7F25", "C6E88A", "pasy", "4F7F25" }, { "F08F3C", "A85A1E", "FFC48A" }, { "3E4660", "252B40", "8A94B8", "kropki", "F4C430" }, { "F3A6C8", "B56A8E", "FFD9E8", "pasy", "FFFFFF" },
+	}
+	-- część na kości stopy (miary kota): dolna część buta z podeszwą
+	local function butDol(b, B)
+		local function wielo(P0, P1, y0, y1, h) -- ściany między dwoma obrysami
+			for i, p in P0 do
+				local q, r, s = P0[i % #P0 + 1], P1[i % #P1 + 1], P1[i]
+				b:czw(V3(p[1], y0, p[2]), V3(q[1], y0, q[2]), V3(r[1], y1, r[2]), V3(s[1], y1, s[2]), h)
+			end
+		end
+		local function wieko(P, y, h, dol)
+			local c = V3(0, y, -0.24)
+			for i = 1, #P, 1 do
+				local p, q = P[i], P[i % #P + 1]
+				local a, d = V3(p[1], y, p[2]), V3(q[1], y, q[2])
+				if dol then b:czw(c, d, a, c, h) else b:czw(c, a, d, c, h) end
+			end
+		end
+		local function obrys(r, zp) -- przeciwnie do zegara z góry: od prawej pięty do przodu i z powrotem
+			return { { 0.30 * r, 0.14 }, { 0.31 * r, -0.40 }, { 0.26 * r, zp + 0.13 }, { 0.13 * r, zp }, { -0.13 * r, zp }, { -0.26 * r, zp + 0.13 }, { -0.31 * r, -0.40 }, { -0.30 * r, 0.14 }, { -0.20 * r, 0.24 }, { 0.20 * r, 0.24 } }
+		end
+		local P0, P1, P2, P3 = obrys(1.08, -0.80), obrys(1.0, -0.76), obrys(0.96, -0.72), obrys(0.72, -0.60)
+		wielo(P0, P0, -0.215, -0.150, B[2]) wieko(P0, -0.215, B[2], true)
+		wielo(P0, P1, -0.150, -0.140, B[2])
+		wielo(P1, P2, -0.140, -0.010, B[1])
+		wielo(P2, P3, -0.010, 0.060, B[1]) wieko(P3, 0.060, B[1])
+	end
+	local MC, NC = 6, 12
+	local WC = wzor(NC, 1.4)
+	local function cholewka(dom, B)
+		return pierscienie({ m = MC, n = NC, farby = { B[1], B[3], B[2], B[5] or B[1] }, wnetrze = 3, nazwa = "Kalosz6", gdzie = dom,
+			barwa = function(j, i) return if j == 0 then 2 elseif B[4] == "pasy" and j == 2 then 4 elseif B[4] == "pasy" and j == 4 then 4 elseif B[4] == "kropki" and (j == 1 or j == 3) and (i + j) % 4 == 0 then 4 else 1 end })
+	end
+	-- St, Go, Ud: stopa, goleń, udo (w świecie), u: studów na miarę kota
+	local function rysujCholewke(c, St, Go, Ud, u, roz)
+		roz = roz or 1
+		local kolY, kolZ = 0, 0.3
+		if Ud then
+			local q = Go:PointToObjectSpace(Ud * V3(0, -0.295 * u, -0.30 * u)) / u
+			kolY, kolZ = clamp(q.Y, 0, 0.3), -q.Z + 0.05
+		end
+		local PO = { -- od brzegu w dół: układ, wysokość, promień
+			{ Go, 0.015, 0.345 }, { Go, -0.045, 0.325 }, { Go, -0.105, 0.305 }, { Go, -0.170, 0.295 }, { Go, -0.225, 0.290 }, { St, 0.065, 0.285 }, { St, -0.030, 0.290 } }
+		for j = 0, MC do
+			local q = PO[j + 1]
+			local F, y, r = q[1], q[2], q[3] * roz
+			for i = 0, NC - 1 do
+				local w = WC[i]
+				local x, z, yy = w[1] * r, w[2] * r, y
+				if F == Go and kolY > 0.02 then
+					local prz, g = miekko(-w[2] * 1.4), (y + 0.24) / 0.255
+					yy = mix(yy, -0.24 + g * (kolY + 0.03 + 0.24), prz)
+					z = mix(z, w[2] * max(kolZ, 0.25), prz * clamp(g, 0, 1) * clamp(kolY * 8, 0, 1))
+				end
+				if F == St then z -= 0.02 end
+				c.P[j][i] = F * V3(x * u, yy * u, z * u)
+			end
+		end
+		c:rysuj()
+	end
+	Q.butDol, Q.cholewka, Q.rysujCholewke = butDol, cholewka, rysujCholewke
+	-- SAM KALOSZ (stoi w błocie, wisi na sznurku): k = A.kalosz6(nr 1–8, { skala }); k:ustaw(cf, { przechyl = cholewka w bok w stopniach }): cf na ziemi pod piętą, −Z czubek
+	function A.kalosz6(nr, o)
+		o = o or {}
+		local B = A.KALOSZE6[(nr - 1) % 8 + 1]
+		local dom = folder(o.nazwa or "kalosz6", o.gdzie or postacie)
+		local b = A.bryla()
+		butDol(b, B)
+		local m = b:gotowe("Kalosz6", dom)[1]
+		local s = { m = m, b = m.Size, c = cholewka(dom, B), u = 1.6 * (o.skala or 0.53) }
+		function s:ustaw(cf, q)
+			q = q or {}
+			local u = s.u * (q.skala or 1)
+			local St = cf * CF(0, 0.215 * u, 0)
+			m.Transparency, m.Size, m.CFrame = 0, s.b * u, St
+			rysujCholewke(s.c, St, St * CF(0, 0.285 * u, 0) * KAT(rad(q.przod or 0), 0, rad(q.przechyl or 0)), nil, u)
+		end
+		function s:schowaj() m.Transparency = 1 s.c:schowaj() end
+		return s
+	end
+end
+do
+	---------------------------------------------------------------- DWA KOCIAKI: te same modele co kotek i Siódemka, mniejsze, z większą głową; błoto, koszulka do ziemi, kalosze, bandaż
+	local Q = A.pom6
+	local miekko, GLOWY = Q.miekko, Q.GLOWY
+	local MALY, GLOWA = 0.53, 1.30 -- wielkość kociaka i o ile większa głowa
+	local BLOTO = { "7A4B2A", "6B4128", "8A5833", "5E3A22" }
+
+	-- barwy: bez koszulki kot nie ma granatowego ubrania z gry, tylko futro i prążki
+	local RUDY = { ["4157B4"] = "F28A2E", F2B544 = "D9601C" }
+	local CZARNY = { F28A2E = "3A3548", D9601C = "1F1B2A", FFD9A6 = "6A637E", ["7A3410"] = "110E18", E88A78 = "5B4660", F08F8F = "6E5270", F29AAA = "9A7F9C", ["4157B4"] = "3A3548", F2B544 = "1F1B2A", ["1B1625"] = "120E1A", F4F1EA = "120E1A" }
+	local BRUD = { F28A2E = "7A4B2A", D9601C = "6B4128", FFD9A6 = "8A5833", ["7A3410"] = "3A2114", E88A78 = "7F4C33", F08F8F = "6B4128", F29AAA = "9C6A4A", F5879F = "7F4C33", ["4157B4"] = "7A4B2A", F2B544 = "6B4128" }
+
+	---------------- łaty błota: trójkąty modelu pocięte w kratkę, a kostki tam, gdzie wypada błoto, dostają brąz. poziom 1–3
+	local KR = 0.135
+	local function szum(p) -- gładkie plamy, 0–1
+		return 0.5 + 0.25 * sin(p.X * 5.1 + 1.3 * sin(p.Y * 3.7 + 2)) * cos(p.Z * 4.3 - p.Y * 2.1 + 0.6) + 0.25 * sin(p.Y * 6.3 - p.X * 3.1 + p.Z * 5.3 + 1.7)
+	end
+	local PROG = { 0.80, 0.62, 0.42 }
+	local WSP = {} -- gotowe dane pociętych siatek, wspólne dla obu kociaków
+	local function wBlocie(dk, poziom)
+		if WSP[poziom] then return WSP[poziom] end
+		local st = {}
+		for _, k in dk.kosci do st[k[1]] = V3(k[3], k[4], k[5]) end
+		local barwy = table.clone(dk.barwy)
+		local ile0 = #barwy
+		for _, h in BLOTO do table.insert(barwy, "#" .. h) end -- „#”: ta barwa jest błotem i nie przechodzi przez przemalowanie
+		local FUTRO = {}
+		local ubranie = 1
+		for i, h in dk.barwy do FUTRO[i] = BRUD[h] ~= nil and h ~= "7A3410" if h == "4157B4" then ubranie = i end end
+		local siatki = {}
+		for _, d in dk.siatki do
+			local n = { kosc = d.kosc, neon = d.neon, v = {}, t = {} }
+			local S = st[d.kosc] or Vector3.zero
+			local function w(i) return V3(d.v[i * 3 - 2], d.v[i * 3 - 1], d.v[i * 3]) / 1000 end
+			local function dodaj(P, k)
+				local o = #n.v / 3
+				for _, p in P do table.insert(n.v, p.X * 1000) table.insert(n.v, p.Y * 1000) table.insert(n.v, p.Z * 1000) end
+				for i = 3, #P do for _, q in { o + 1, o + i - 1, o + i, k } do table.insert(n.t, q) end end
+			end
+			for i = 1, #d.t, 4 do
+				local a, b, c, k = w(d.t[i]), w(d.t[i + 1]), w(d.t[i + 2]), d.t[i + 3]
+				if d.kosc == "UpperTorso" and max(a.Y, b.Y, c.Y) < 0.5 and (dk.barwy[k] == "DE2A3E" or dk.barwy[k] == "B01C34") then k = ubranie end -- czerwona łatka z ubrania: kociak go nie nosi
+				local nor = (b - a):Cross(c - a)
+				if poziom == 0 or not FUTRO[k] or nor.Magnitude < 1e-7 then dodaj({ a, b, c }, k) continue end
+				nor = nor.Unit
+				local ax, ay, az = abs(nor.X), abs(nor.Y), abs(nor.Z)
+				local osie = if ax >= ay and ax >= az then { "Y", "Z" } elseif ay >= az then { "X", "Z" } else { "X", "Y" }
+				local kaw = { { a, b, c } }
+				for _, o in osie do -- cięcie płaszczyznami kratki
+					local s = S[o]
+					local nowe = {}
+					for _, P in kaw do
+						local lo, hi = math.huge, -math.huge
+						for _, p in P do local q = (p[o] + s) / KR lo, hi = min(lo, q), max(hi, q) end
+						local g0, g1 = floor(lo + 1e-4), math.ceil(hi - 1e-4) - 1
+						for g = g0, max(g0, g1) do
+							local R = P
+							for _, zn in { 1, -1 } do
+								local gr = (if zn == 1 then g else g + 1) * KR - s
+								local T = {}
+								for x, p in R do
+									local r = R[x % #R + 1]
+									local dp, dr = (p[o] - gr) * zn, (r[o] - gr) * zn
+									if dp >= -1e-7 then table.insert(T, p) end
+									if (dp >= -1e-7) ~= (dr >= -1e-7) then table.insert(T, p:Lerp(r, dp / (dp - dr))) end
+								end
+								R = T
+								if #R < 3 then break end
+							end
+							if #R >= 3 then table.insert(nowe, R) end
+						end
+					end
+					kaw = nowe
+				end
+				for _, P in kaw do
+					local m = Vector3.zero
+					for _, p in P do m += p end
+					m = m / #P
+					local M = m + S
+					local kom = V3(floor(M.X / KR) + 0.5, floor(M.Y / KR) + 0.5, floor(M.Z / KR) + 0.5)
+					local los1 = los(kom.X * 31 + kom.Y * 7 + 300, kom.Z * 3 + 40)
+					local x = szum(kom * KR * 1.5) + 0.20 * (los1 - 0.5) + 0.20 * clamp(1 - M.Y / 2.2, -0.4, 1)
+					if d.kosc == "Head" and poziom < 4 and m.Z < -0.6 then -- oczy i pyszczek zostają czyste
+						local e = min(((abs(m.X) - 0.43) / 0.34) ^ 2 + ((m.Y - 0.90) / 0.40) ^ 2, (m.X / 0.44) ^ 2 + ((m.Y - 0.50) / 0.26) ^ 2)
+						if e < 1.25 then x -= 0.6 * clamp((1.25 - e) * 3, 0, 1) end
+					end
+					local brudny = poziom >= 4 or x > PROG[poziom]
+					dodaj(P, if brudny then ile0 + 1 + floor(clamp(szum(kom * KR * 2.7 + V3(3, 1, 2)) * 1.25 - 0.12 + 0.25 * (los1 - 0.5), 0, 0.99) * 3) else k)
+				end
+			end
+			table.insert(siatki, n)
+		end
+		WSP[poziom] = { siatki = siatki, barwy = barwy }
+		return WSP[poziom]
+	end
+	local function zKota(poziom, f) -- na chwilę podmienia dane kota, buduje i oddaje je bez zmian
+		local dk = require(wezel("RS/DaneKota"))
+		local s0, b0 = dk.siatki, dk.barwy
+		local n = wBlocie(dk, poziom)
+		dk.siatki, dk.barwy = n.siatki, n.barwy
+		local ok, w = pcall(f)
+		dk.siatki, dk.barwy = s0, b0
+		if not ok then error(w) end
+		return w
+	end
+
+	---------------- skalowanie po pozie: ciało wokół miejsca na ziemi, głowa dodatkowo wokół karku
+	local function naGlowie(c) -- części, które idą za głową
+		local w = {}
+		for _, q in c.kot.cz do if GLOWY[q.k] then w[q.m] = true end end
+		for _, q in c.kot.oczy do w[q.lid], w[q.a], w[q.b] = true, true, true end
+		if c.buzia then for _, m in c.buzia.m do w[m] = true end end
+		if c.twarz then for _, m in c.twarz.m do w[m] = true end end
+		for _, q in c.nak6 or {} do if GLOWY[q.kosc] then w[q.m] = true end end
+		for _, u in c.ubrania or {} do for i, q in u.z.cz do if GLOWY[q.kosc] then w[u.z.m[i]] = true end end end
+		for _, m in c.kot.dom:GetDescendants() do if m.Name == "OkoBrata" or m.Name == "OkoKacik" then w[m] = true end end
+		return w
+	end
+	local function przed(c)
+		for m, r in c.wirt do m.Size = r end
+		table.clear(c.wirt)
+	end
+	local function daleko(c) -- stan, którego nie widać: razem z nakładkami
+		przed(c)
+		c:poza(CF(900, -400, 900), {}, {})
+		for _, n in { "owBandaz", "owWelna" } do if c[n] then c[n].widac = false c[n].rysuj() end end
+		Q.nakladki(c)
+	end
+	local function po(c, cf, a, h)
+		local k = c.kot
+		local O, J = cf.Position, k.R.Head.Position
+		local J1 = O + (J - O) * a
+		for _, m in c.czesci do
+			if m.Transparency < 1 then
+				local C, w = m.CFrame, m.Size
+				c.wirt[m] = w
+				if c.gl[m] then m.CFrame, m.Size = CF(J1 + (C.Position - J) * (a * h)) * C.Rotation, w * (a * h)
+				else m.CFrame, m.Size = CF(O + (C.Position - O) * a) * C.Rotation, w * a end
+			end
+		end
+		local R1 = {}
+		for n, C in k.R do R1[n] = if GLOWY[n] then CF(J1 + (C.Position - J) * (a * h)) * C.Rotation else CF(O + (C.Position - O) * a) * C.Rotation end
+		k.R = R1
+	end
+
+	-- punkt świata → tabela { x, y, z, w } do pozy (siP, siL, a po dopisaniu kąta stP, stL) dla każdego kota: kotka, Siódemki i kociaków
+	function A.pkt6(k, cf, v, w)
+		local p = cf:PointToObjectSpace(v) / (if k.wielkosc6 then k:wielkosc6() else 1)
+		return { p.X, p.Y, p.Z, w or 1, X = p.X, Y = p.Y, Z = p.Z } -- można też czytać .X .Y .Z
+	end
+	local Kociak = {}
+	Kociak.__index = Kociak
+	function A.kociak6(kto, o)
+		o = o or {}
+		local s = setmetatable({ typ6 = kto, nazwa = o.nazwa or (kto .. "6"), gdzie_ = o.gdzie, skala6 = o.skala or MALY, glowaStala = o.glowa, bloto = o.bloto or 0, stany = {}, o = o, zaklada = 1, bandaz = o.bandaz or false, welna = o.welna, trzy = o.trzy or 0, zKaloszami = false, wKoszulce = false, szaty = {} }, Kociak)
+		s:_szata(o.koszulka)
+		s:_kalosze(o.kalosze)
+		s:_stan(s.bloto)
+		return s
+	end
+	-- koszulka i kalosze: przy tworzeniu albo w dowolnej klatce (powstają przy pierwszym użyciu). v: nil bez zmian | false zdjęte | true ostatnie | 11 | 7 | "biala" | "biala_kreski"
+	function Kociak:_szata(v)
+		if v == nil then return end
+		self.wKoszulce = v ~= false
+		if v == false then return end
+		if v == true then v = self.jakaSzata or if self.typ6 == "rudy" then 11 else 7 end
+		local nr = tonumber(v)
+		local klucz = if nr then tostring(nr) else "biala"
+		self.jakaSzata = v
+		if not self.szaty[klucz] then
+			self.szaty[klucz] = A.koszulka6({ numer = nr, biala = not nr, nazwa = self.nazwa, gdzie = self.o.gdzie, ziarno = if self.typ6 == "rudy" then 0 else 2 })
+		end
+		if self.szata and self.szata ~= self.szaty[klucz] then self.szata:schowaj() end
+		self.szata = self.szaty[klucz]
+		if v == "biala_kreski" then self.szata.kreski = { 1, 1 } end
+	end
+	function Kociak:_kalosze(v) -- true: rudy morskie, czarny żółte; 1–8: para z A.KALOSZE6 (barwy wybiera się raz)
+		if v == nil then return end
+		self.zKaloszami = v ~= false
+		if not v or self.cholewki then return end
+		self.farbyButa = A.KALOSZE6[if type(v) == "number" then v elseif self.typ6 == "rudy" then 1 else 2]
+		self.cholewki = {}
+		local dom = folder(self.nazwa, self.o.gdzie or postacie)
+		for _, n in { "Right", "Left" } do self.cholewki[n] = Q.cholewka(dom, self.farbyButa) end
+	end
+	function Kociak:_poziom(b) return if b >= 0.95 then 4 else clamp(floor(b * 4 + 0.35), 0, 3) end
+	function Kociak:_stan(b) -- kot dla tego poziomu błota; buduje się przy pierwszym użyciu
+		local nr = self:_poziom(b)
+		if self.nr == nr then return self.kotek6 end
+		local c = self.stany[nr]
+		if not c then
+			local kto, o = self.typ6, self.o
+			local szyja = o.szyja ~= false
+			local mapa = if kto == "rudy" then RUDY else CZARNY
+			local function barwa(h)
+				if string.sub(h, 1, 1) == "#" then return string.sub(h, 2) end
+				if h == "DE2A3E" or h == "B01C34" then -- szalik na szyi zostaje czerwony także w błocie
+					if szyja then return h end
+					h = if h == "DE2A3E" then "F28A2E" else "D9601C"
+				end
+				if nr == 4 then return BRUD[h] or h end
+				return mapa[h] or h
+			end
+			c = zKota(nr, function()
+				if kto == "czarny" and nr < 4 then
+					local k = A.siodemka5({ nazwa = self.nazwa, gdzie = o.gdzie, barwa = barwa })
+					k.koszulka.widac = false
+					return k
+				end
+				return A.kotek({ nazwa = self.nazwa, gdzie = o.gdzie, szalik = false, twarz = true, barwa = barwa })
+			end)
+			c.wirt = {}
+			c.owBandaz, c.owWelna = nil, nil
+			c.czesci, c.gl = {}, {}
+			self.stany[nr] = c
+			c.swiezy = true
+		end
+		if self.kotek6 and self.kotek6 ~= c then -- poprzedni stan znika
+			local st = self.kotek6
+			daleko(st)
+		end
+		self.kotek6, self.nr = c, nr
+		self.kot, self.buzia, self.twarz, self.futro = c.kot, c.buzia, c.twarz, c.futro
+		return c
+	end
+	local function spisz(c) -- lista części do skalowania (po dołożeniu nakładek)
+		c.czesci, c.gl = {}, naGlowie(c)
+		for _, m in c.kot.dom:GetDescendants() do if m:IsA("BasePart") and m.Name ~= "Cien" then table.insert(c.czesci, m) end end
+		c.swiezy = false
+	end
+	function Kociak:_ow(c, typ)
+		local n = if typ == "bandaz" then "owBandaz" else "owWelna"
+		if not c[n] then c[n] = Q.owijka(c, typ) c.swiezy = true end
+		return c[n]
+	end
+	function Kociak:_rysuj(jak, cf, p, q)
+		q = q or {}
+		if q.bloto then self.bloto = q.bloto end
+		if q.skala then self.skala6 = q.skala end
+		if q.brwi == nil and (self.typ6 == "czarny" or self:_poziom(self.bloto) == 4) then q = table.clone(q) q.brwi = "spokojne" end -- z zaciętymi brwiami wygląda na złego, a on się uśmiecha (brwi = "model" przywraca)
+		if q.brwi == "model" then q = table.clone(q) q.brwi = nil end
+		if q.wklada or q.zaklada then self.zaklada = q.wklada or q.zaklada end
+		if q.bandaz ~= nil then self.bandaz = q.bandaz end
+		if q.welna ~= nil then self.welna = q.welna end -- false: bez wełny; 0–1: wyblakła o tyle
+		if q.trzy then self.trzy = q.trzy end
+		self:_kalosze(q.kalosze)
+		self:_szata(q.koszulka)
+		local c = self:_stan(self.bloto)
+		if self.zKaloszami and not c.buty6 then -- stopy w butach: osobne na każdym kocie
+			c.buty6 = true
+			local b1 = A.bryla()
+			Q.butDol(b1, self.farbyButa)
+			for _, n in { "RightFoot", "LeftFoot" } do Q.dodajNak(c, b1:gotowe("Kalosz6", c.kot.dom)[1], n, function() return self.zKaloszami end) end
+			c.swiezy = true
+		end
+		if self.bandaz then self:_ow(c, "bandaz") end
+		if self.welna == nil and (q.owiniete or q.blady) then self.welna = 0 end
+		if self.welna then self:_ow(c, "welna") end
+		przed(c)
+		if c.swiezy then spisz(c) end
+		if jak == "poza" then p = Q.kulawaPoza(p, q.utyka or 0, q.chowa or 0, self.trzy) elseif q.utyka then p = Q.kulawyBieg(p, q.utyka) end
+		c[jak](c, cf, p, q)
+		if c.owBandaz then c.owBandaz.widac = self.bandaz and true or false c.owBandaz.x = if type(self.bandaz) == "number" then self.bandaz else 1 c.owBandaz.rysuj() end
+		if c.owWelna then
+			c.owWelna.widac = self.welna and true or false
+			if type(self.welna) == "number" then c.owWelna.blady = self.welna end
+			if q.blady then c.owWelna.blady = q.blady end
+			c.owWelna.x = q.owiniete or 1
+			c.owWelna.rysuj()
+		end
+		Q.nakladki(c)
+		local a = self.skala6
+		local h = self.glowaStala or (1 + (GLOWA - 1) * clamp((1 - a) / (1 - MALY), 0, 1.2)) -- dorastając, głowa wraca do zwykłej wielkości
+		self.glowa6 = h
+		po(c, cf, a, h)
+		self.cf, self.kot = cf, c.kot
+		local R, u = c.kot.R, Postac.SKALA * a
+		-- kalosze
+		if self.cholewki then
+			for n, ch in self.cholewki do
+				if self.zKaloszami then Q.rysujCholewke(ch, R[n .. "Foot"], R[n .. "LowerLeg"], R[n .. "UpperLeg"], u) else ch:schowaj() end
+			end
+		end
+		-- koszulka
+		if self.szata then
+			if self.wKoszulce then
+				local nogi = {}
+				for _, n in { "Right", "Left" } do
+					table.insert(nogi, { R[n .. "LowerLeg"].Position, 0.30 })
+					table.insert(nogi, { R[n .. "Foot"] * V3(0, -0.05 * u, 0.10 * u), 0.20, 0.45 })
+					table.insert(nogi, { R[n .. "Foot"] * V3(0, -0.05 * u, -0.30 * u), 0.22, 0.45 })
+				end
+				self.szata:_licz({ T = R.UpperTorso, H = R.LowerTorso, u = u, glowa = h, szalik = self.o.szyja ~= false, nogi = nogi,
+					rece = { Right = { R.RightUpperArm, R.RightLowerArm }, Left = { R.LeftUpperArm, R.LeftLowerArm } } },
+					{ t = q.t or 0, wiatr = q.wiatr, zaklada = self.zaklada, kreska1 = q.kreska1, kreska2 = q.kreska2, ziemia = if q.ziemia == false then nil else q.ziemia or cf.Position.Y, bloto = q.brudKoszulki or self.bloto, dl = q.dlKoszulki })
+			else self.szata:schowaj() end
+		end
+	end
+	function Kociak:poza(cf, p, q) self:_rysuj("poza", cf, p, q) end
+	function Kociak:ustaw(cf, p, q) self:_rysuj("ustaw", cf, p, q) end
+	function Kociak:gdzie(kosc, v)
+		if kosc == "Mouth" then kosc, v = "Head", V3(0, 0.47, -0.88) + (v or Vector3.zero) end
+		local R = self.kot.R
+		local g = R[kosc] == nil or GLOWY[kosc]
+		return (R[kosc] or R.Head) * ((v or Vector3.zero) * (self.kot.k * self.skala6 * (if g then self.glowa6 else 1)))
+	end
+	function Kociak:kark6() return self:gdzie("UpperTorso", V3(0, 0.70, 0.80)) end
+	function Kociak:nadGlowa6(x) -- gdzie są ramiona koszulki przy wklada = x (domyślnie −0,7: wisi tuż nad głową): cel lotu dla A.koszulka6:leci
+		return self.kot.R.UpperTorso * CF(0, (0.57 + (1 - (x or -0.7)) * (0.23 + 1.62 * self.glowa6)) * Postac.SKALA * self.skala6, 0)
+	end
+	function Kociak:wielkosc6() return self.skala6 end
+	function Kociak:pkt6(cf, v, w) return A.pkt6(self, cf, v, w) end -- punkt świata → gotowa tabela { x, y, z, w } do pozy: siP = k:pkt6(cf, punkt)
+	function Kociak:wirt6(cf, v) return cf * (cf:PointToObjectSpace(v) / self.skala6) end -- punkt świata dla gestów z A.echo6 (one same odejmują cf)
+	function Kociak:cialem() end
+	function Kociak:schowaj() -- cały kociak znika (do następnej pozy)
+		local c = self.kotek6
+		daleko(c)
+		if self.szata then self.szata:schowaj() end
+		if self.cholewki then for _, ch in self.cholewki do ch:schowaj() end end
+	end
+end
+do
+	---------------------------------------------------------------- ROLE odcinka 6: kto ma które kwestie, akcenty z nagrania i jak mówią nowe postacie
+	local ROLE, MOWA = A.ROLE, A.MOWA
+	local function wpisz(t, i, x) t[i] = (t[i] or 0) + x end
+	local KW = {
+		kot = { "g009", "g011", "g014", "g067", "g068", "g099" },
+		siodemka = { "g001", "g004", "g073", "g074", "g080", "g082", "g084", "g093", "g095", "g096", "g098" },
+		rudy = { "g013", "g018", "g021", "g023", "g025", "g027", "g028", "g030", "g032", "g036", "g043", "g047", "g050", "g053", "g055", "g058", "g060", "g062", "g065" },
+		czarny = { "g015", "g020", "g022", "g024", "g026", "g027", "g029", "g031", "g033", "g037", "g044", "g048", "g051", "g057", "g059", "g061", "g063", "g064", "g066", "g075", "g077", "g086", "g088" },
+		maly = { "g002", "g003", "g006", "g008", "g010", "g069", "g072", "g076", "g081", "g089", "g091", "g094", "g097", "g101", "g104" },
+		golab = { "g016", "g017", "g019", "g038", "g041", "g052", "g071", "g090", "g092" },
+		goryl = { "g003", "g005", "g070", "g100" }, dziewiatka = { "g003", "g071", "g083" }, dama = { "g003" }, mama = { "g003" }, tata = { "g003" },
+		mlody_nine = { "g039", "g045", "g054", "g056", "g085", "g087" }, kaczorek = { "g040", "g046", "g049" }, szop = { "g012" },
+		komentator = { "g078", "g102" }, sedzia = { "g079" }, urzednik = { "g103" },
+		mamut = { "g042" }, trzyglowy = { "g042" }, osmiornica = { "g042" },
+	}
+	A.KWESTIE6 = KW
+	-- akcenty: najgłośniejsze miejsca nagrania, co najmniej 9 klatek od siebie (bez nagrania: początek i dwie trzecie)
+	table.clear(A.AKCENT) table.clear(A.PRZERWA)
+	for id, g in GLOS do
+		local n = g.do_ - g.od
+		if g.x and n > 4 then
+			local s = {}
+			for i = 1, #g.x do s[i] = ((g.x[i - 1] or 0) + g.x[i] * 2 + (g.x[i + 1] or 0)) / 4 end
+			local w = {}
+			for _ = 1, clamp(floor(n / 26 + 0.6), 1, 4) do
+				local naj, gdzie = 0.12, nil
+				for i, v in s do
+					local wolne = true
+					for _, k in w do if abs(k - i) < 9 then wolne = false end end
+					if wolne and v > naj then naj, gdzie = v, i end
+				end
+				if gdzie then table.insert(w, gdzie) end
+			end
+			table.sort(w)
+			for i, k in w do w[i] = clamp((k - 1) / n, 0, 1) end
+			A.AKCENT[id] = if #w > 0 then w else { 0.3 }
+		else A.AKCENT[id] = if n > 36 then { 0.08, 0.66 } else { 0.12 } end
+	end
+	local BAZA = {} -- typ → stary typ, po którym dziedziczy krok i zachowanie
+	local function rola6(typ, baza, zmiany, mowa)
+		local c = table.clone(ROLE[baza])
+		for n, v in zmiany do c[n] = v end
+		c.kwestie = KW[typ] or {}
+		ROLE[typ], MOWA[typ], BAZA[typ] = c, mowa or MOWA[baza], baza
+	end
+	A.rola6 = rola6
+	-- Siódemka: mówi mało i prawie bez ruchu; na akcent tylko powieki i jeden milimetr brody
+	rola6("siodemka", "kot", { refleks = 9, op = 4, ile = 14, oddech = 104, pow = 0.14, gy = 54, swob = 34, maks = 30 }, function(G, w)
+		wpisz(G.gl, 1, 1.0 * w.wd - 2.0 * w.a) wpisz(G.cz, 1, 0.8 * w.wd) wpisz(G.og, 1, 5 * w.a2) wpisz(G.og, 2, 6 * w.a2 * w.bok)
+		G.po = max(G.po, 0.10 * w.a)
+	end)
+	-- rudy kociak: gada całym sobą, podskakuje na sylabach, łapki latają
+	rola6("rudy", "kot", { refleks = 3, op = 2, ile = 6, opc = 5, ilec = 9, oddech = 54, pow = 0, gy = 60, gp = { -28, 30 }, swob = 26, maks = 46, zywy = true }, function(G, w)
+		local m = 8 * w.s * sin(w.f * 0.8)
+		wpisz(G.gl, 1, 3 * w.s + 9 * w.a - 7 * w.z + 5 * w.wd) wpisz(G.gl, 2, 3 * w.s * w.bok) wpisz(G.gl, 3, (3 * w.s + 6 * w.a) * w.bok)
+		wpisz(G.bi, 2, 0.10 * w.u + 0.24 * w.a - 0.10 * w.z) wpisz(G.bi, 4, -2 * w.s - 5 * w.a + 4 * w.z) wpisz(G.bi, 6, 2 * w.s * w.bok)
+		wpisz(G.rL, 1, 12 * w.s + 26 * w.a) wpisz(G.rL, 2, 10 * w.wd + 12 * w.s + 22 * w.a + m)
+		wpisz(G.rP, 1, 12 * w.s + 26 * w.a) wpisz(G.rP, 2, 10 * w.wd + 12 * w.s + 22 * w.a - m)
+		wpisz(G.og, 1, 14 * w.a2) wpisz(G.og, 2, 16 * w.s * w.bok)
+	end)
+	-- czarny kociak: cichy, patrzy na brata; na akcent mały krok ciałem do przodu
+	rola6("czarny", "kot", { refleks = 5, op = 3, ile = 9, opc = 6, ilec = 12, oddech = 70, pow = 0.04, gy = 58, gp = { -26, 28 }, swob = 28, maks = 42 }, function(G, w)
+		wpisz(G.gl, 1, 2 * w.wd - 4 * w.a) wpisz(G.gl, 3, 3 * w.s * w.bok)
+		wpisz(G.bi, 2, 0.05 * w.a) wpisz(G.bi, 4, -2.5 * w.a) wpisz(G.cz, 1, 1.5 * w.wd)
+		wpisz(G.rL, 1, 8 * w.a) wpisz(G.rP, 1, 8 * w.a) wpisz(G.og, 1, 8 * w.a2)
+	end)
+	for typ, k in KW do if ROLE[typ] then ROLE[typ].kwestie = k end end
+
+	local rola0 = A.rola
+	function A.rola(g, typ, o) -- jak w odcinku 3; nowe typy pożyczają krok od starych, a dla kociaków i małych postaci droga liczy się w ich krokach
+		typ = typ or g.typ6
+		local s = rola0(g, typ, o)
+		local baza = BAZA[typ]
+		local ma = g.kot and g.wielkosc6 -- kociak: tyle razy mniejszy od dorosłego kota (zmienia się, gdy rośnie)
+		if baza or ma then
+			local poza0 = s.poza
+			s.poza = function(self, cf, f, p, q)
+				local sk = if ma then g:wielkosc6() else ROLE[typ].skalaKroku or 1
+				if q and q.idzie and sk ~= 1 then
+					q = table.clone(q)
+					q.idzie = q.idzie / sk
+					if not ma then q.krok = (q.krok or 1) * sk end
+				end
+				if not baza then return poza0(self, cf, f, p, q) end
+				local m = MOWA[baza]
+				self.typ, MOWA[baza] = baza, MOWA[typ]
+				local a, b, c = poza0(self, cf, f, p, q)
+				self.typ, MOWA[baza] = typ, m
+				return a, b, c
+			end
+		end
+		if ma then s.pkt = function(self, cf, v) return cf:PointToObjectSpace(v) / g:wielkosc6() end end
+		return s
+	end
+end
+do
+	---------------------------------------------------------------- BŁOTO NA KAŻDEJ LALCE: g = A.blotne6(g); potem o.bloto 0–1 w ustaw i graj (raz podane zostaje). Plamy jak na kociakach, od 0,95 cała brązowa; oczy i miny zostają
+	local BL = {}
+	for i, h in { "7A4B2A", "6B4128", "8A5833", "5E3A22" } do BL[i] = HEX(h) end
+	local B0, B1 = HEX("3E2414"), HEX("9C6C46") -- cała w błocie: od cienia do światła
+	local KR = 0.13
+	local PROG = { 0.80, 0.62, 0.42 }
+	local function cyfra(c) return if c == 125 then 58 else c - 35 end
+	local function dekoduj(d, zakres) -- odwrotność zapisu z klocki.py: naroża, barwy, trójkąty
+		local V, C, T = {}, {}, {}
+		local s, k, byte = d.v, 2 * zakres / 8099, string.byte
+		for i = 1, #s, 12 do
+			local a, b, e, f, g, h, _, _, _, x, y, z = byte(s, i, i + 11)
+			table.insert(V, V3((cyfra(a) * 90 + cyfra(b)) * k - zakres, (cyfra(e) * 90 + cyfra(f)) * k - zakres, (cyfra(g) * 90 + cyfra(h)) * k - zakres))
+			table.insert(C, Color3.new(cyfra(x) / 89, cyfra(y) / 89, cyfra(z) / 89))
+		end
+		s = d.t
+		for i = 1, #s, 6 do
+			local a, b, e, f, g, h = byte(s, i, i + 5)
+			table.insert(T, { cyfra(a) * 90 + cyfra(b) + 1, cyfra(e) * 90 + cyfra(f) + 1, cyfra(g) * 90 + cyfra(h) + 1 })
+		end
+		return V, C, T
+	end
+	local function szum(p) return 0.5 + 0.25 * sin(p.X * 5.1 + 1.3 * sin(p.Y * 3.7 + 2)) * cos(p.Z * 4.3 - p.Y * 2.1 + 0.6) + 0.25 * sin(p.Y * 6.3 - p.X * 3.1 + p.Z * 5.3 + 1.7) end
+	local function potnij(P, S) -- trójkąt na kawałki w kratce; S: miejsce kości w spoczynku
+		local nor = (P[2] - P[1]):Cross(P[3] - P[1])
+		if nor.Magnitude < 1e-8 then return { P } end
+		local a, b, c = P[1], P[2], P[3]
+		local rx, ry, rz = max(a.X, b.X, c.X) - min(a.X, b.X, c.X), max(a.Y, b.Y, c.Y) - min(a.Y, b.Y, c.Y), max(a.Z, b.Z, c.Z) - min(a.Z, b.Z, c.Z)
+		if max(rx, ry, rz) < KR * 1.2 then return { P } end
+		nor = nor.Unit
+		local ax, ay, az = abs(nor.X), abs(nor.Y), abs(nor.Z)
+		local kaw = { P }
+		for _, o in if ax >= ay and ax >= az then { "Y", "Z" } elseif ay >= az then { "X", "Z" } else { "X", "Y" } do
+			local s, nowe = S[o], {}
+			for _, W in kaw do
+				local lo, hi = math.huge, -math.huge
+				for _, p in W do local q = (p[o] + s) / KR lo, hi = min(lo, q), max(hi, q) end
+				local g0 = floor(lo + 1e-4)
+				for g = g0, max(g0, math.ceil(hi - 1e-4) - 1) do
+					local R = W
+					for _, zn in { 1, -1 } do
+						local gr, T = (if zn == 1 then g else g + 1) * KR - s, {}
+						for x, p in R do
+							local r = R[x % #R + 1]
+							local dp, dr = (p[o] - gr) * zn, (r[o] - gr) * zn
+							if dp >= -1e-7 then table.insert(T, p) end
+							if (dp >= -1e-7) ~= (dr >= -1e-7) then table.insert(T, p:Lerp(r, dp / (dp - dr))) end
+						end
+						R = T
+						if #R < 3 then break end
+					end
+					if #R >= 3 then table.insert(nowe, R) end
+				end
+			end
+			kaw = nowe
+		end
+		return kaw
+	end
+	local WZORY = {} -- [id .. poziom][numer części] = { część wzorcowa, wielkość }: raz na model, potem kopie
+	local function wzor(id, d, nr, n, poziom, prze) -- poziom 1–4: błoto, 0: tylko inne barwy; prze = { klucz, f(barwa) → barwa }
+		local kl = id .. "/" .. poziom .. "/" .. nr .. (if prze then "/" .. prze[1] else "")
+		if WZORY[kl] then return WZORY[kl] end
+		local S = Vector3.zero
+		for _, k in d.kosci do if k[1] == n.kosc then S = V3(k[3], k[4], k[5]) end end
+		local V, C, T = dekoduj(n, d.zakres)
+		local em, kol, r = L.siatka(), {}, 0
+		for _, v in V do r = max(r, abs(v.X), abs(v.Y), abs(v.Z)) end
+		L.naroza(em, r + 0.01)
+		local function barwa(c)
+			local q = ("%.3f %.3f %.3f"):format(c.R, c.G, c.B)
+			kol[q] = kol[q] or em:AddColor(c, 1)
+			return kol[q]
+		end
+		local function dodaj(P, k)
+			local v = {}
+			for i, p in P do v[i] = em:AddVertex(p) end
+			for i = 3, #P do em:SetFaceColors(em:AddTriangle(v[1], v[i - 1], v[i]), { k, k, k }) end
+		end
+		for _, t in T do
+			local P, c = { V[t[1]], V[t[2]], V[t[3]] }, C[t[1]]
+			if prze then c = prze[2](c) end
+			if poziom == 0 then dodaj(P, barwa(c)) continue end
+			local lum = 0.30 * c.R + 0.59 * c.G + 0.11 * c.B
+			if poziom >= 4 then dodaj(P, barwa(B0:Lerp(B1, clamp(lum * 1.05, 0, 1)))) continue end
+			for _, W in potnij(P, S) do
+				local m = Vector3.zero
+				for _, p in W do m += p end
+				local M = m / #W + S
+				local kom = V3(floor(M.X / KR) + 0.5, floor(M.Y / KR) + 0.5, floor(M.Z / KR) + 0.5)
+				local l1 = los(kom.X * 31 + kom.Y * 7 + 300, kom.Z * 3 + 40)
+				local x = szum(kom * KR * 1.3) + 0.20 * (l1 - 0.5) + 0.22 * clamp(1 - M.Y / 1.6, -0.4, 1)
+				dodaj(W, if x > PROG[poziom] then barwa(BL[1 + floor(clamp(szum(kom * KR * 2.3 + V3(3, 1, 2)) * 1.25 - 0.12 + 0.25 * (l1 - 0.5), 0, 0.99) * 4)]) else barwa(c))
+			end
+		end
+		local m = L.czesc(em, Enum.Material.SmoothPlastic, 0)
+		m.Name = n.kosc
+		WZORY[kl] = { m, m.Size }
+		return WZORY[kl]
+	end
+	-- INNE BARWY TEGO SAMEGO MODELU: A.przemaluj6(g, "nazwa zestawu", f(barwa) → barwa, { kości, w których się zmienia }); przed A.blotne6
+	function A.przemaluj6(g, klucz, f, kosci)
+		local z = g.z
+		g.prze6 = g.prze6 or {}
+		for i, c in z.cz do
+			if not kosci[c.kosc] then continue end
+			g.prze6[i] = { klucz, f }
+			local w = wzor(g.id, z.d, i, z.d.siatki[i], 0, g.prze6[i])
+			local m = w[1]:Clone()
+			m.Parent = z.dom
+			z.m[i]:Destroy()
+			z.m[i], c.b = m, w[2]
+		end
+		return g
+	end
+	function A.blotne6(g)
+		local z, d = g.z, g.z.d
+		local stany = { [0] = {} }
+		for i, m in z.m do stany[0][i] = { m, z.cz[i].b } end
+		g.poziom6 = 0
+		function g:blotnie6(b)
+			local nr = if b >= 0.95 then 4 else clamp(floor(b * 4 + 0.35), 0, 3)
+			if nr == self.poziom6 then return end
+			if not stany[nr] then
+				stany[nr] = {}
+				for i, c in z.cz do
+					local k = string.sub(c.kosc, 1, 4)
+					if k == "Mina" or k == "Oczy" or k == "Diod" or k == "Blas" or k == "Lzy_" or d.siatki[i].neon then stany[nr][i] = stany[0][i] continue end
+					local w = wzor(g.id, d, i, d.siatki[i], nr, g.prze6 and g.prze6[i])
+					local m = w[1]:Clone()
+					m.Parent = z.dom
+					stany[nr][i] = { m, w[2] }
+				end
+			end
+			for i, m in z.m do if stany[nr][i][1] ~= m then m.Transparency = 1 end end
+			for i, c in z.cz do z.m[i], c.b = stany[nr][i][1], stany[nr][i][2] end
+			self.poziom6 = nr
+		end
+		local ust = g.ustaw
+		function g:ustaw(cf, p, o)
+			if o and o.bloto then self:blotnie6(o.bloto) end
+			return ust(self, cf, p, o)
+		end
+		return g
+	end
+end
+do
+	---------------------------------------------------------------- SZOPY: g = A.szop6(nr 1–5); A.rola(g, "szop") mówi g012
+	local SKALA = { 1.0, 0.93, 1.16, 1.02, 0.96 }
+	function A.szop6(nr, o)
+		nr = (nr - 1) % 5 + 1
+		o = if o then table.clone(o) else {}
+		o.nazwa, o.skala = o.nazwa or "szop6_" .. nr, o.skala or SKALA[nr]
+		return A.blotne6(A.lalka("kal_szop" .. nr, o))
+	end
+	A.rola6("szop", "mama", { refleks = 6, gy = 62, gp = { -52, 40 }, swob = 40, maks = 24, otw = -30, oddech = 96, czub = 1.5 })
+end
+do
+	---------------------------------------------------------------- MŁODY NINE: g = A.mlodyNine6({ nazwa, skala }); A.rola(g, "mlody_nine"). Te same kości co dziewiątka, trzy ogony
+	local miekko = A.pom6.miekko
+	-- trzy ogony w wachlarzu: p = A.ogony6(p, { f = klatka, otwarcie = 1 (0: złożone w tył), kat = 36 (stopnie między ogonami), zywe = 1 }); samo działa, gdy poza nie ma pola Ogony
+	function A.ogony6(p, o)
+		o = o or {}
+		local f, z, s = o.f or 0, o.zywe or 1, miekko(o.otwarcie or 1)
+		p.Ogony = { 100 + ((o.tyl or 24) - 100) * s, 0, 0 }
+		for i = 4, 6 do
+			local q = 5 - i
+			local function fala(op) return sin(f * 0.13 - abs(q) * 0.7 + q * 0.5 - op) * z end
+			p["Ogon" .. i .. "a"] = { 3 * fala(0), 0, q * (5 + ((o.kat or 36) - 5) * s) + 2 * fala(0.4) }
+			p["Ogon" .. i .. "b"] = { -12 * (1 - s) + 5 * fala(0.9), 0, -q * 6 * s + 2.5 * fala(1.3) }
+			p["Ogon" .. i .. "c"] = { -16 * (1 - s) + 8 * fala(1.8), 0, -q * 10 * s + 3 * fala(2.1) }
+		end
+		return p
+	end
+	function A.mlodyNine6(o)
+		o = if o then table.clone(o) else {}
+		o.nazwa, o.skala = o.nazwa or "mlody_nine6", o.skala or 0.92
+		local g = A.blotne6(A.lalka("kal_nine", o))
+		local ust, nr = g.ustaw, 0
+		function g:ustaw(cf, p, q) -- o.ogony: ile ogonów widać (3); o.korona: false chowa, "krzywo" przekrzywiona, "oczy" zjechała na oczy
+			p, q = if p then table.clone(p) else {}, if q then table.clone(q) else {}
+			nr += 1
+			if not p.Ogony then A.ogony6(p, { f = q.f or nr }) end
+			if q.korona == "oczy" then p.Korona = { -46, 0, -10, 0.06, -0.42, -0.66 } elseif q.korona == "krzywo" then p.Korona = { 5, 0, -24, 0.20, -0.08, 0 } end
+			if q.ogony or q.korona == false then
+				q.widac = if q.widac then table.clone(q.widac) else {}
+				if q.korona == false then q.widac.Korona = false end
+				for i, n in { 5, 4, 6 } do for _, l in { "a", "b", "c" } do if q.ogony and i > q.ogony then q.widac["Ogon" .. n .. l] = false end end end
+			end
+			return ust(self, cf, p, q)
+		end
+		return g
+	end
+	A.rola6("mlody_nine", "dziewiatka", { skalaKroku = 0.36, refleks = 6, op = 2, ile = 10, opc = 5, ilec = 12, oddech = 78, czub = 1.5, maks = 36 })
+end
+do
+	---------------------------------------------------------------- GOŁĄB: g = A.golab6({ kurtka = "granat" }); ten sam trener, w scenach z przeszłości w granacie THE PUDDLES
+	local STOP = { { 0.30, HEX("141A3E") }, { 0.49, HEX("1C2350") }, { 0.68, HEX("2A3570") }, { 0.90, HEX("4157B4") }, { 1.0, HEX("6E84DC") } }
+	local function granat(c) -- czerwienie kurtki na granat o tym samym tonie; reszta bez zmian
+		if c.R < 0.25 or c.G > 0.44 * c.R or c.B > 0.52 * c.R then return c end
+		for i = 2, #STOP do
+			if c.R <= STOP[i][1] or i == #STOP then return STOP[i - 1][2]:Lerp(STOP[i][2], clamp((c.R - STOP[i - 1][1]) / (STOP[i][1] - STOP[i - 1][1]), 0, 1)) end
+		end
+		return c
+	end
+	function A.golab6(o)
+		o = o or {}
+		local g = A.lalka("golab", o)
+		if o.kurtka == "granat" then
+			local kosci = {}
+			for _, c in g.z.cz do local k = string.sub(c.kosc, 1, 4) if k ~= "Glow" and k ~= "Dzio" and k ~= "Mina" and k ~= "Noga" then kosci[c.kosc] = true end end
+			A.przemaluj6(g, "granat", granat, kosci)
+		end
+		return g
+	end
+end
+do
+	---------------------------------------------------------------- MŁODZI MISTRZOWIE: g = A.mlodzik6(nr 1–4); A.rola(g, "mlodzik") chodzi z o.idzie. Kości i pozy jak u młodego Nine'a
+	local miekko, deg = A.pom6.miekko, math.deg
+	local DLON = V3(0, -0.12, -0.02)
+	local SKALA = { 0.92, 0.94, 1.0, 0.92 }
+	function A.mlodzik6(nr, o)
+		nr = (nr - 1) % 4 + 1
+		o = if o then table.clone(o) else {}
+		o.nazwa, o.skala = o.nazwa or "mlodzik6_" .. nr, o.skala or SKALA[nr]
+		local g = A.blotne6(A.lalka("kal_mlodzik" .. nr, o))
+		g.typ6 = "mlodzik"
+		return g
+	end
+	A.rola6("mlodzik", "dziewiatka", { skalaKroku = 0.36, refleks = 5, op = 2, ile = 9, opc = 5, ilec = 12, oddech = 70, czub = 1.5, maks = 38, dlon = DLON })
+	A.ROLE.mlody_nine.dlon = DLON
+
+	---------------------------------------------------------------- DWIE POZY dla wszystkich małych z nogami z dwóch części
+	-- A.kuca6(g, p, x 0–1, { rece = 0–1 łapki na głowę, pochyl = 16 }) stopy zostają na miejscu;  A.siada6(g, p, x 0–1, { rozstaw = 14, pupa = 0.16 }) siad na ziemi, nogi do przodu
+	local function dod(p, n, x, y, z, a, b, c) local q = p[n] or {} p[n] = { (q[1] or 0) + (x or 0), (q[2] or 0) + (y or 0), (q[3] or 0) + (z or 0), (q[4] or 0) + (a or 0), (q[5] or 0) + (b or 0), (q[6] or 0) + (c or 0), q[7] } end
+	local function nogi(g) local s = g.z.st return s.Tulow.Y + s.NogaL1.Y, -s.NogaL2.Y, -s.StopaL.Y end
+	function A.kuca6(g, p, x, o)
+		o, g = o or {}, g.g or g
+		local _, a, b = nogi(g)
+		local u, l = 78 * x, -120 * x
+		dod(p, "bio", 0, -(a * (1 - cos(rad(u))) + b * (1 - cos(rad(u + l)))), a * sin(rad(u)) + b * sin(rad(u + l)))
+		dod(p, "Klatka", -(o.pochyl or 16) * x)
+		dod(p, "Glowa", 0.5 * (o.pochyl or 16) * x)
+		for _, n in { "L", "P" } do
+			local zn = if n == "L" then -1 else 1
+			dod(p, "Noga" .. n .. "1", u, 0, zn * 9 * x) dod(p, "Noga" .. n .. "2", l) dod(p, "Stopa" .. n, -(u + l), 0, -zn * 9 * x)
+			local r = (o.rece or 0) * x
+			if r > 0 then dod(p, "Reka" .. n .. "1", 162 * r, 0, zn * 42 * r) dod(p, "Reka" .. n .. "2", 12 * r, 0, -zn * 58 * r) end
+		end
+		return p
+	end
+	function A.siada6(g, p, x, o)
+		o, g = o or {}, g.g or g
+		local h = nogi(g)
+		dod(p, "bio", 0, -(h - (o.pupa or (if g.jest.Traba1 then 0.24 else 0.16))) * x)
+		for _, n in { "L", "P" } do
+			local zn = if n == "L" then -1 else 1
+			dod(p, "Noga" .. n .. "1", 84 * x, 0, zn * (o.rozstaw or 14) * x) dod(p, "Noga" .. n .. "2", 4 * x) dod(p, "Stopa" .. n, 4 * x)
+		end
+		return p
+	end
+
+	---------------------------------------------------------------- THE PUDDLES: A.mamut6, A.trzyglowy6, A.osmiornica6 ({ wiek = "maly" | "duzy", nazwa, skala })
+	local function lalka(id, o, male, duze)
+		o = if o then table.clone(o) else {}
+		local duzy = o.wiek == "duzy"
+		o.nazwa = o.nazwa or id .. "6" .. (if duzy then "_duzy" else "")
+		o.skala = o.skala or (if duzy then duze else male)
+		local g = A.lalka("kal_" .. id .. (if duzy then "_d" else ""), o)
+		g.duzy6, g.typ6 = duzy, id
+		return g
+	end
+	local function kopie(p, q) return if p then table.clone(p) else {}, if q then table.clone(q) else {} end
+
+	-- MAMUT. Trąba: p = A.traba6(p, { f, unies 0–1 (nad głowę), zwin 0–1 (koniec robi łyżkę pod piłkę), bok (stopnie, + w prawo mamuta), zywa = 1 }); bez niej wisi i lekko się kołysze
+	function A.traba6(p, o)
+		o = o or {}
+		local f, z = o.f or 0, o.zywa or 1
+		local u, w, b = miekko(clamp(o.unies or 0, 0, 1)), o.zwin or 0, o.bok or 0
+		local function fala(op) return 3.5 * z * (1 - 0.5 * u) * sin(f * 0.085 - op) end
+		local function boki(op) return 4.5 * z * (1 - 0.5 * u) * sin(f * 0.06 - op) end
+		local n = 1 - w -- zwin = 1: koniec robi łyżkę, na której leży piłka; unies podnosi ją razem z trąbą
+		p.Traba1 = { (74 * n + 62 * w) * u + 35 * w + fala(0), 0, 0.45 * b + boki(0) * n }
+		p.Traba2 = { 44 * u * n - 15 * w + fala(0.7) * n, 0, 0.30 * b + boki(0.7) * n }
+		p.Traba3 = { 22 * u * n + 30 * w + 1.4 * fala(1.4) * n, 0, 0.25 * b + boki(1.4) * n }
+		p.Traba4 = { -26 * u * n + 8 * w + 1.7 * fala(2.1) * n, 0, 1.3 * boki(2.1) * n }
+		return p
+	end
+	function A.mamut6(o)
+		local g = A.blotne6(lalka("mamut", o, 0.95, 2.15))
+		local ust, nr = g.ustaw, 0
+		function g:ustaw(cf, p, q)
+			p, q = kopie(p, q)
+			nr += 1
+			local f = q.f or nr
+			if not p.Traba1 then A.traba6(p, { f = f, unies = q.traba, zwin = q.lapie, bok = q.trabaBok }) end
+			for i, n in { "UszL", "UszP" } do if not p[n] then local zn = if i == 1 then -1 else 1 p[n] = { 0, zn * ((q.uszy or 0) * 46 + 5 * sin(f * 0.07 + i)), 0 } end end -- uszy: 0 przy głowie, 1 rozłożone do przodu
+			if not p.Ogon then p.Ogon = { 0, 0, 14 * sin(f * 0.11) } end
+			return ust(self, cf, p, q)
+		end
+		function g:wTrabie6(r) return self:gdzie("Traba4", V3(0, 0.17, -0.985) * (0.17 + (r or 0.5) / (self.kk or self.k))) end -- środek piłki o promieniu r, trzymanej przy zwin = 1
+		return g
+	end
+
+	-- SZCZENIAK Z TRZEMA GŁOWAMI. S: środek, L i P: boki (lewa i prawa szczeniaka). o.mina, o.minaL, o.minaP; osobne spojrzenia: GlowaL, GlowaP w pozie ({ góra–dół, lewo–prawo, przechył }); szczęki boków idą za środkiem z opóźnieniem 3 i 6 klatek
+	-- o.mowi6 = "L" | "S" | "P": mówi tylko ta głowa (bez niej wszystkie trzy, każda trochę później)
+	function A.trzyglowy6(o)
+		o = if o then table.clone(o) else {}
+		o.bez = if o.bez then table.clone(o.bez) else {}
+		local g = lalka("trzyglowy", o, 0.93, 1.95)
+		local MI = { L = {}, P = {} }
+		for n in g.jest do
+			local s, m = string.match(n, "^Mina([LP])_(.+)$")
+			if s then MI[s][m], g.bez[n] = n, true end
+		end
+		A.blotne6(g)
+		local ust, nr, pam = g.ustaw, 0, {}
+		local OP, TEMPO = { L = 3, P = 6 }, { L = 0.36, S = 0.44, P = 0.29 }
+		function g:ustaw(cf, p, q)
+			p, q = kopie(p, q)
+			nr += 1
+			local f = q.f or nr
+			q.widac = if q.widac then table.clone(q.widac) else {}
+			local sz = p.Szczeka and p.Szczeka[1] or 0
+			pam[nr % 16] = sz
+			local gl, mina = p.Glowa or {}, q.mina or "zwykla"
+			local placze = { S = mina == "placz" }
+			local wid = {}
+			for i, b in { "L", "P" } do
+				local m = q["mina" .. b] or mina
+				local n = MI[b][m] or MI[b].zwykla
+				placze[b] = m == "placz"
+				q.widac[n], wid[b] = true, n
+				local ks, kg = "Szczeka" .. b, "Glowa" .. b
+				if not p[ks] then
+					local x = pam[(nr - OP[b]) % 16] or 0
+					p[ks] = { if q.mowi6 == b then sz elseif q.mowi6 then 0 else x }
+				end
+				if not p[kg] then
+					local zn = if b == "L" then 1 else -1
+					p[kg] = { 0.55 * (gl[1] or 0) + 2.5 * sin(f * 0.071 + i * 2), 0.55 * (gl[2] or 0) + 4 * sin(f * 0.043 + i * 3.1), 0.4 * (gl[3] or 0) + zn * 2 + 2.5 * sin(f * 0.057 + i) }
+				end
+				if placze[b] then local w = abs(sin(f * TEMPO[b] + i)) dod(p, kg, -10 + 7 * w) if not q.mowi6 and sz > -4 then p[ks] = { -20 * w } end end
+			end
+			if placze.S then local w = abs(sin(f * TEMPO.S)) dod(p, "Glowa", -8 + 7 * w) if sz > -4 then p.Szczeka = { -20 * w } end end
+			if q.mowi6 and q.mowi6 ~= "S" then p.Szczeka = { 0 } end
+			-- uszy żyją osobno
+			for i, n in { "UszL", "UszP", "UszLL", "UszLP", "UszPL", "UszPP" } do if not p[n] then p[n] = { 3 * sin(f * 0.09 + i * 1.7), 0, 3 * sin(f * 0.063 + i * 2.3) } end end
+			if not p.Ogon then p.Ogon = { 6, 18 * sin(f * (if mina == "usmiech" then 0.55 else 0.18)), 0 } end
+			ust(self, cf, p, q)
+			for i, b in { "L", "P" } do -- boczne głowy mrugają po swojemu
+				local mr = if q.niemruga or placze[b] then 0 else A.mruga(f, 7 + 6 * i)
+				if mr > 0.02 then for j, c in self.z.cz do if c.kosc == wid[b] then local m = self.z.m[j] m.Size = V3(m.Size.X, m.Size.Y * max(0.08, 1 - mr), m.Size.Z) end end end
+			end
+		end
+		function g:oczy6(b) return self:gdzie(if b == "L" then "GlowaL" elseif b == "P" then "GlowaP" else "Glowa", if b == "L" then V3(-0.70, 0.55, -0.6) elseif b == "P" then V3(0.70, 0.55, -0.6) else V3(0, 0.6, -0.5)) end -- twarz tej głowy w świecie: „L”, „S”, „P”
+		return g
+	end
+
+	-- OŚMIORNICZKA. Numery macek: 1 przód–prawa (+X), 2 i 3 prawy bok, 4 tył–prawa, 5 tył–lewa, 6 i 7 lewy bok, 8 przód–lewa. o.kalosze = true | false | ile (pierwsze n)
+	local KIER = {}
+	for i = 1, 8 do local a = rad(22.5 + 45 * (i - 1)) KIER[i] = { sin(a), -cos(a) } end
+	-- jedna macka: p = A.macka6(p, nr, gora (stopnie, o ile unosi się nasada; ponad 70 chowa się za głową), bok (stopnie w poziomie, + ku przodowi), koniec (+ prostuje i unosi czubek, − podwija), dl = 1 (wydłużona))
+	function A.macka6(p, i, gora, bok, koniec, dl)
+		local sx, sz = KIER[i][1], KIER[i][2]
+		local u, zn = V3(-sz, 0, sx), if sx > 0 then 1 else -1
+		p["Macka" .. i .. "a"] = A.stopnie(KAT(0, rad(zn * (bok or 0)), 0) * CFrame.fromAxisAngle(u, rad(gora or 0)))
+		p["Macka" .. i .. "b"] = A.stopnie(CFrame.fromAxisAngle(u, rad(koniec or 0)))
+		if dl and dl ~= 1 then
+			local a = p["Macka" .. i .. "a"]
+			a[4], a[5], a[6], a[7] = 0, 0, 0, dl
+			p["But" .. i] = { 0, 0, 0, 0, 0, 0, 1 / dl }
+		end
+		return p
+	end
+	function A.macha6(p, f, x, i) -- nieśmiałe machanie boczną macką: x 0–1 unosi ją z ziemi, i = 2 (prawa) albo 7 (lewa)
+		x = miekko(clamp(x or 1, 0, 1))
+		return A.macka6(p, i or 2, 40 * x, 6 * x, (70 + 17 * sin(f * 0.55)) * x, 1 + 0.2 * x)
+	end
+	function A.lapmacka6(p, x, i) -- macka wyciągnięta pod piłkę: x 0–1; piłka: g:naMacce6(i, r)
+		x = miekko(clamp(x or 1, 0, 1))
+		return A.macka6(p, i or 2, 60 * x, 8 * x, 44 * x, 1 + 0.55 * x)
+	end
+	-- wszystkie naraz: p = A.macki6(p, { f, idzie (studów), krok = 1, mlynek 0–1 (macki w bok jak karuzela; obracaj cf), obejmij 0–1 (przyssana do tego, na czym siedzi), zywe = 1 })
+	function A.macki6(p, o)
+		o = o or {}
+		local f, z, k = o.f or 0, o.zywe or 1, o.k or 1
+		local ml, ob, sk = miekko(clamp(o.mlynek or 0, 0, 1)), o.obejmij or 0, 0
+		for i = 1, 8 do
+			if p["Macka" .. i .. "a"] then continue end
+			local sx, sz = KIER[i][1], KIER[i][2]
+			local gora, bok, kon = 2 * z * sin(f * 0.08 + i * 1.9), 0, 3 * z * sin(f * 0.08 + i * 1.9 - 0.8)
+			if o.idzie then
+				local L_ = 1.25 * k * (o.krok or 1)
+				local x, y = A.stopa(o.idzie / L_ + (i % 2) * 0.5 + 0.07 * i, L_, 0.26 * k * (o.krok or 1))
+				bok, gora, kon = deg(math.atan2(x * abs(sx), 0.88 * k)), gora + deg(math.atan2(y, 0.55 * k)), kon - deg(math.atan2(-sz * -x, 0.5 * k)) - 0.4 * deg(math.atan2(y, 0.55 * k))
+				sk = 1
+			end
+			gora = gora * (1 - ml) + ml * (30 + 8 * sin(f * 0.9 + i)) - 34 * ob
+			kon = kon * (1 - ml) + ml * (52 + 10 * sin(f * 0.9 + i + 1)) - 46 * ob
+			A.macka6(p, i, gora, bok, kon)
+		end
+		if sk > 0 then dod(p, "bio", 0, 0.05 * abs(sin(2 * pi * o.idzie / (1.25 * k * (o.krok or 1)))), 0, 0, 0, 3 * sin(2 * pi * o.idzie / (1.25 * k * (o.krok or 1)))) end
+		return p
+	end
+	function A.osmiornica6(o)
+		o = if o then table.clone(o) else {}
+		local g = A.blotne6(lalka("osmiornica", o, 0.92, 2.1))
+		local ust, nr, kal = g.ustaw, 0, if o.kalosze == nil then true else o.kalosze
+		function g:ustaw(cf, p, q)
+			p, q = kopie(p, q)
+			nr += 1
+			local f = q.f or nr
+			if q.kalosze ~= nil then kal = q.kalosze end
+			if kal ~= true then
+				q.widac = if q.widac then table.clone(q.widac) else {}
+				for i = 1, 8 do if i > (kal or 0) then q.widac["But" .. i] = false end end
+			end
+			A.macki6(p, { f = f, idzie = q.idzie, krok = q.krok, mlynek = q.mlynek, obejmij = q.obejmij, zywe = q.zywe, k = self.k })
+			return ust(self, cf, p, q)
+		end
+		function g:czubek6(i) return self:gdzie("But" .. i, V3(KIER[i][1] * 0.10, -0.16, KIER[i][2] * 0.10)) end -- koniec macki albo środek kalosza w świecie
+		function g:naMacce6(i, r) -- środek piłki o promieniu r leżącej na czubku uniesionego kalosza
+			local a = self:gdzie("But" .. i, V3(KIER[i][1] * 0.26, -0.10, KIER[i][2] * 0.26))
+			return a + (a - self:gdzie("But" .. i)).Unit * (r or 0.5) * 0.35 + V3(0, 0.75 * (r or 0.5), 0)
+		end
+		return g
+	end
+	A.rola6("mamut", "dziewiatka", { skalaKroku = 0.27, refleks = 8, op = 4, ile = 16, opc = 8, ilec = 18, oddech = 96, pow = 0.06, czub = 1.4, maks = 30, gy = 44, dlon = V3(-0.01, -0.14, -0.05) })
+	A.rola6("trzyglowy", "dziewiatka", { skalaKroku = 0.34, refleks = 4, op = 2, ile = 9, opc = 5, ilec = 12, oddech = 64, czub = 1.5, maks = 34, gy = 40, dlon = DLON })
+	A.rola6("osmiornica", "dama", { refleks = 7, op = 3, ile = 12, opc = 6, ilec = 14, oddech = 80, pow = 0, czub = 1.2, maks = 30, gy = 34, gp = { -24, 26 }, szczeka = "Szczeka", otw = -26, cialo = "Klatka" }, function(G, w)
+		dod(G, "gl", 2 * w.s + 4 * w.a, 0, 4 * w.s * w.bok) dod(G, "bi", 0, 0.03 * w.a)
+	end)
+	-- duzi chodzą dłuższym krokiem: rola patrzy na wielkość lalki
+	local rola0 = A.rola
+	local DUZY = { mamut = 1.25, trzyglowy = 1.05 }
+	function A.rola(g, typ, o)
+		typ = typ or g.typ6
+		local s = rola0(g, typ, o)
+		if g.duzy6 and DUZY[typ] then
+			local poza0 = s.poza
+			s.poza = function(self, cf, f, p, q)
+				local c = A.ROLE[typ]
+				local s0 = c.skalaKroku
+				c.skalaKroku = DUZY[typ]
+				local a, b, d_ = poza0(self, cf, f, p, q)
+				c.skalaKroku = s0
+				return a, b, d_
+			end
+		end
+		return s
+	end
+end
+do
+	---------------------------------------------------------------- KACZOREK: g = A.kaczorek6(); A.rola(g, "kaczorek") mówi g040, g046, g049. Kości jak u komentatora (Dziob −24 mówi, −45 krzyczy; SkrzL1, SkrzL2, SkrzP1, SkrzP2, NogaL1, NogaP1, Ogon, Czub, Skorupka)
+	local function dod(p, n, x, y, z, a, b, c) local q = p[n] or {} p[n] = { (q[1] or 0) + (x or 0), (q[2] or 0) + (y or 0), (q[3] or 0) + (z or 0), (q[4] or 0) + (a or 0), (q[5] or 0) + (b or 0), (q[6] or 0) + (c or 0), q[7] } end
+	local CZUBEK, miekko6 = V3(0, -0.21, -0.02), A.pom6.miekko
+	function A.kaczorek6(o)
+		o = if o then table.clone(o) else {}
+		o.nazwa, o.skala = o.nazwa or "kaczorek6", o.skala or 0.95
+		local g = A.blotne6(A.lalka("kal_kaczorek", o))
+		g.typ6 = "kaczorek"
+		local ust, nr = g.ustaw, 0
+		function g:ustaw(cf, p, q) -- o.marchewka = "P" | "L": to skrzydło trzyma marchewkę przy dziobie
+			p, q = if p then table.clone(p) else {}, if q then table.clone(q) else {}
+			nr += 1
+			local m = q.marchewka
+			if m then
+				local zn = if m == "L" then -1 else 1
+				local s1 = p["Skrz" .. m .. "1"] or {} -- co dopisała rola: macha połową siły, żeby marchewka nie uciekła od dzioba
+				p["Skrz" .. m .. "1"] = { 84 + 0.25 * (s1[1] or 0), zn * 24, -zn * 6 + 0.2 * (s1[3] or 0) }
+				p["Skrz" .. m .. "2"] = { 26, 0, 0 }
+			end
+			if not p.Ogon then p.Ogon = { 0, 9 * sin((q.f or nr) * 0.4), 0 } end
+			if not p.Skorupka then p.Skorupka = { 0, 0, 1.6 * sin((q.f or nr) * 0.21) } end
+			return ust(self, cf, p, q)
+		end
+		function g:skrzydlo6(b) return self:gdzie("Skrz" .. (b or "P") .. "2", CZUBEK) end -- koniec skrzydła w świecie
+		function g:marchewka6(b) -- CFrame dla A.marchewka6: w skrzydle, natka (+Y) przy dziobie
+			local W, D = self:skrzydlo6(b), self:gdzie("Glowa", V3(if b == "L" then -0.13 else 0.13, -0.04, -0.62)) -- tuż pod dziobem, żeby było widać, jak mówi
+			local y = (D - W).Unit
+			local z = self.cf.ZVector - y * self.cf.ZVector:Dot(y)
+			z = if z.Magnitude > 1e-3 then z.Unit else self.cf.XVector
+			return CFrame.fromMatrix(W, y:Cross(z), y, z)
+		end
+		return g
+	end
+	-- JAK FLAGA: A.flaga6(k, punkt, wiatr, f, { sila = 1, reka = "P", twarz = V3 (dokąd patrzy), poza, o }); k: kaczorek (lalka albo rola). Trzyma się punktu jednym skrzydłem, wiatr rozciąga go w poziomie, a on dalej mówi
+	function A.flaga6(k, punkt, wiatr, f, o)
+		o = o or {}
+		local g, s, b = k.g or k, o.sila or 1, o.reka or "P"
+		local zn = if b == "L" then -1 else 1
+		local w = wiatr.Unit
+		local th = rad((93 + 5 * sin(f * 0.31) + 2 * sin(f * 0.83)) * s)
+		local gora = (V3(0, 1, 0) * cos(th) - w * sin(th)).Unit -- od nóg do głowy: pod wiatr, nogi trochę wyżej niż głowa
+		local tw = o.twarz or V3(0, 0, 1)
+		tw = tw - gora * tw:Dot(gora)
+		tw = if tw.Magnitude > 0.05 then tw.Unit else (V3(0, 1, 0) - gora * gora.Y).Unit
+		local cf = CFrame.fromMatrix(punkt, gora:Cross(-tw), gora, -tw)
+		local p = if o.poza then table.clone(o.poza) else {}
+		local fa = function(op, a) return a * s * sin(f * 0.72 - op) end
+		dod(p, "Skrz" .. b .. "1", 20 + 138 * s, 0, zn * (20 + 24 * s)) dod(p, "Skrz" .. b .. "2", 0, 0, zn * 4)
+		local d_ = if b == "L" then "P" else "L"
+		if not (o.o and o.o.marchewka) then dod(p, "Skrz" .. d_ .. "1", fa(1.2, 14) - 10 * s, 0, -zn * (52 * s + fa(0.6, 20))) dod(p, "Skrz" .. d_ .. "2", 0, 0, -zn * fa(1.4, 26)) end
+		dod(p, "Klatka", fa(0.3, 7), 0, fa(0.5, 5)) dod(p, "Tulow", fa(1.0, 12), 0, fa(1.1, 7))
+		dod(p, "NogaL1", -24 * s + fa(1.9, 26), 0, 0) dod(p, "NogaP1", -24 * s + fa(2.6, 26), 0, 0)
+		dod(p, "Ogon", fa(1.7, 26), 0, 0) dod(p, "Czub", -46 * s + fa(0.8, 16), 0, 0)
+		dod(p, "Glowa", fa(0.1, 3), 0, fa(0.2, 4))
+		local q = if o.o then table.clone(o.o) else {}
+		q.f = q.f or f
+		local function daj(c) if k.graj then k:graj(c, f, p, q) else k:ustaw(c, p, q) end end
+		daj(cf)
+		daj(cf + (punkt - g:skrzydlo6(b)))
+		return g
+	end
+	A.rola6("kaczorek", "komentator", { refleks = 2, op = 1, ile = 5, opc = 3, ilec = 6, oddech = 30, gy = 72, dlon = CZUBEK })
+
+	---------------------------------------------------------------- GOŁĄB BIEGNIE (raz w całym serialu): s:graj(cf, f, A.biegGolebia6({}, { f = f, idzie = d }), { mina, patrz … }) bez o.idzie. Głowa i mina spokojne jak zawsze, pod spodem wszystko pędzi
+	-- idzie: przebyta droga w studach (jeden cykl = 3,4 studa); sila 0–1: 0 stoi, 1 bieg (łagodny start i koniec); do 9–12 studów na sekundę wygląda dobrze
+	local UD, LY, BI = 0.42, 0.42, 0.96
+	function A.biegGolebia6(p, o)
+		p = p or {}
+		local s = clamp(o.sila or 1, 0, 1)
+		local fz = (o.idzie or 0) / (o.dl or 3.4)
+		local naj, K = math.huge, {}
+		for i, n in { "P", "L" } do
+			local q = (fz + (i - 1) * 0.5) % 1 -- 0: stopa najdalej z przodu, 0,5: odbicie z tyłu
+			local ud = 8 + 50 * cos(2 * pi * q)
+			local w = if q > 0.45 then sin(pi * (q - 0.45) / 0.55) else 0
+			local ly = -(12 + 88 * w * w ^ 0.3)
+			ud, ly = ud * s, ly * s
+			local y = BI - UD * cos(rad(ud)) - LY * cos(rad(ud + ly)) - 0.12
+			naj = min(naj, y)
+			K[n] = { ud, ly, q }
+		end
+		for n, c in K do
+			local pcha = if c[3] > 0.38 and c[3] < 0.62 then -34 * s * (1 - abs(c[3] - 0.5) / 0.12) else 0
+			dod(p, "Noga" .. n .. "1", c[1]) dod(p, "Noga" .. n .. "2", c[2]) dod(p, "Stopa" .. n, clamp(-(c[1] + c[2]), -10, 60) + pcha)
+		end
+		local lot = abs(sin(2 * pi * fz + 0.6))
+		dod(p, "bio", 0, -naj + 0.13 * s * lot * lot, 0, -13 * s, 5 * s * sin(2 * pi * fz), 3 * s * cos(2 * pi * fz))
+		dod(p, "Klatka", -5 * s, -7 * s * sin(2 * pi * fz), 0)
+		-- głowa: zostaje w miejscu i dogania ciało szarpnięciem, dwa razy na cykl
+		local h = (2 * fz + 0.2) % 1
+		local dz = if h < 0.7 then -0.13 + 0.26 * h / 0.7 else 0.13 - 0.26 * miekko6((h - 0.7) / 0.3)
+		dod(p, "Glowa", 15 * s, 2 * s * sin(2 * pi * fz), 0, 0, 0.02 * s * lot, dz * s)
+		for i, n in { "L", "P" } do -- skrzydła odrzucone w tył
+			local zn = if i == 1 then -1 else 1
+			dod(p, "Skrz" .. n .. "1", (-58 + 9 * sin(4 * pi * fz + i)) * s, 0, zn * (20 + 7 * cos(4 * pi * fz)) * s) dod(p, "Skrz" .. n .. "2", (-16 + 8 * sin(4 * pi * fz + 1)) * s)
+		end
+		dod(p, "Ogon", (16 + 12 * sin(4 * pi * fz)) * s) dod(p, "Gwizdek", (26 + 30 * sin(4 * pi * fz + 0.5)) * s, 0, 16 * s * sin(2 * pi * fz))
+		return p
+	end
+end
