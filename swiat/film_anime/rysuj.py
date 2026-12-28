@@ -11,7 +11,8 @@ BL = os.environ.get("BLENDER", "C:/Program Files/Blender Foundation/Blender 5.3/
 DOM = OD.DOM
 ROZ = {"szkic": (540, 960), "pelny": (1080, 1920)}
 WARSTWY = getattr(SC, "WARSTWY", {})  # druga warstwa kadru: czas i światło sceny, do której należy
-MIN_GB = 4.0  # tyle wolnej pamięci musi być, zanim ruszy Blender
+MIN_GB = 3.0  # tyle wolnej pamięci musi być, zanim ruszy Blender (sam bierze ok. 1,3)
+KTO = "FILM-%d" % os.getpid()  # każdy proces osobno: przy jednej wspólnej nazwie autorzy scen nie czekali na siebie i ruszało po sześć Blenderów naraz
 BEZ_OKNA = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -19,7 +20,7 @@ def wolne_gb():
     class M(ctypes.Structure):
         _fields_ = [("dl", ctypes.c_ulong), ("zajete", ctypes.c_ulong)] + [(n, ctypes.c_ulonglong) for n in ("cala", "wolna", "f1", "f2", "w1", "w2", "w3")]
     m = M(); m.dl = ctypes.sizeof(M); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
-    return m.wolna / 2**30
+    return min(m.wolna, m.f2) / 2**30  # RAM i pamięć razem z plikiem wymiany: gdy skończy się ta druga, padają programy obok
 
 
 def ile_blenderow():
@@ -28,7 +29,7 @@ def ile_blenderow():
 
 
 def zamek(co):
-    return subprocess.run([sys.executable, "-B", os.path.join(KOR, "narzedzia", "zamek.py"), co, "blender", "FILM"], capture_output=True, text=True, encoding="utf-8", errors="replace").returncode == 0
+    return subprocess.run([sys.executable, "-B", os.path.join(KOR, "narzedzia", "zamek.py"), co, "blender", KTO], capture_output=True, text=True, encoding="utf-8", errors="replace").returncode == 0
 
 
 def czekaj():  # aż będzie zamek, pamięć i najwyżej jeden cudzy Blender
