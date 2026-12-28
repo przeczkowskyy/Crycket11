@@ -1,0 +1,1511 @@
+-- MIEJSCA, ŚWIATŁO I POGODA (odcinek 6): błotniste boisko, karton braci od środka, obręcz dachu, tunel z numerami, deszcz, śnieg, błoto na szkle, szary świat. Prowadzą „Miejsca i światło”; gra_scen.py dokleja ten plik sam (tylko w odcinku 6).
+-- Najpierw obejrzyj: robocze/film_anime6/miejsca/plansza_bloto6.jpg, plansza_dach6.jpg, plansza_karton6.jpg, plansza_tunel6.jpg, plansza_ustaw6.jpg. Dłuższy opis z przykładami: robocze/film_anime6/STAN_MIEJSCA.md.
+--
+-- 0. NAJKRÓCEJ. local S, Q = A.USTAW6.szalik6()  buduje miejsce i oddaje sprawdzone pozycje (Q.M.czarny, Q.M.rudy…) i kamery:  return Q.kam(3)  w ujęciu 3. Są wszystkie sceny z planu oprócz szatnia6 i gwizdek6 (te mają własne pliki).
+-- 1. JAKIE ŚWIATŁO W KTÓREJ SCENIE (podaje je plan; w scenie zmienia A.swiatlo(f, "burza6") albo mieszanka A.swiatlo(f, "lato6>burza6:0.45")):
+--    lampa6: lampa6 · dach6, komin6, druga_strona, razem6, notes6, sekret6: dach6 · bloto6, trener6, koszulki6, droga6, kaluze6: lato6 · mecz6: lato6>burza6:0.45 · podanie6: burza6 · kartka6, trening6, prawda6: deszcz6
+--    karton6, jedno6, miski6: karton6 · polnoc6: polnoc6 · szalik6, sam6: rano6 · nikt6: szary6 · szatnia6: szatnia6 · tunel6: tunel6 · gwizdek6: poludnie
+--    Miejsce samo ustawia słońce; gdy światło zmienia się w środku sceny, zmień też słońce: S:slonce(f, "burza6") na boisku, A.slonceZa(f, kam, 1, 14) na niski zachód.
+-- 2. BOISKO. S = A.bloto6({ pora = "lato6" | "deszcz6" | "polnoc6" | "burza6" | "rano6", trybuny, snieg, dywan, zguby = true (dodatki), karton, bramki = false (bez nich) }); co klatkę S:ustaw(f, { okno, klapa 0–1, A = { pada, skrzyp }, B = { … }, trybuny 0–3, doping, snieg, dywan 0–1 }).
+--    Kałuża w środku (0.2, 0.4), promienie 7,4 × 5,6; bramka S.A w z = −15, S.B w z = +15; karton w (−11.6, −11.2), przodem do kałuży; płot za bramką A i z prawej (dziura w (15.3, −1.4), za nią kałuża gołębia (18.3, −1.4)); droga od (−6.4, −12.6) na wzgórze z = −60.
+--    S:na(x, z, obrót) postać na ziemi (0: przodem do −Z, 180: do +Z) · S:ziemia(x, z) · S.WODA · S:naPlocie(1 | 2, x) · S:droga(0–1, wDol) · S.M.dziura, S.M.lawka[1–3], S.M.koniecDywanu · S:zguby(cf) pudło LOST & FOUND
+--    Bramka pada i wstaje: local p, s = S.padnij(f, 40)  → A = { pada = p, skrzyp = s };  S.wstan(f − 90, 24). Punkty, które jadą z bramką: S.A:slupek("L" | "P", 0–1), S.A:poprzeczka(0–1), S.A:srodek(y).
+--    Karton: S.KARTON (przód −Z), S:wKartonie(V3), okienko w (1.95, 2.4, −3), drzwi w (−1.65, 0, −3). S.otwarty = true: przez okienko i drzwi widać środek z rysunkiem (S.rysunek:rudy() → CFrame rudego kota z kredki).
+--    Kamerę przy wodzie trzymaj nisko (y 1,2–3): im płasko patrzysz, tym więcej odbicia. Trawa jest w tle: postać w wysokiej trawie dostaje kreskę na źdźbłach.
+-- 3. KARTON OD ŚRODKA. K = A.karton6({ latarka = false gdy trzyma ją ktoś w łapie }); K:ustaw(f, { klapa, dziura, latarka, buja, trzesie, okno }) 0–1. Przekrój jak domek dla lalek, kamera z +Z. K.M.czarny, rudy, golab, wejscie, miska[1 | 2], podRysunkiem, latarka, gwiazdy.
+--    K.rysunek:rudy(), :czarny() → CFrame na kredce;  K.rysunek:ustaw(cf) przewiesza;  osobno R = A.rysunek6({ skala, gdzie }).  Deszcz tylko na dworze: A.deszcz6(0.8, { sucho = K.SUCHO }), na boisku { sucho = S:suchy() }.
+-- 4. DACH. D = A.dach6(): dwa układy, D.K (kotek) i D.S (Siódemka): zero tam, gdzie się siedzi, −Z na zewnątrz, +Z do środka stadionu, plecami do siebie, 78 studów. D.M.kotek, maly, siodemka, malyS, siodemkaStoi, malyStoi, druzyna (za kominem), pagorek.
+--    D:idzie(stopnie, 34, wstecz) obchód małego (0 = kotek, 180 = Siódemka) · D:na(stopnie, promień, obrót) · D:golab(0–1) wysuwa się zza komina · SL = D:slady(4, 176, { skala = 1.7 }), SL:ustaw(0–1) · D:lot(0–1), 52 lot kamery po obręczy.
+--    Księżyc: A.ksiezyc6(kierunek, promień) w stałym miejscu nieba albo A.ksiezycW6(kam, kąt, x, y, promień) w wybranym miejscu kadru; na światło nie wpływa. P = A.platek6({ r = 0.35 }), P:ustaw(cf, przezroczystość).
+-- 5. TUNEL. T = A.tunel6({ statysci = true | { ich = { nr… }, nasi = { nr… } } }): wylot z białym światłem w +Z, THE PUDDLES na granatowych numerach (lewa strona od przodu), nasi na czerwonych. T.M.ich(nr), T.M.nasz(nr), T.M.pusty.ich, .nasz, T.M.urzednik; T:ustaw(f, { plama, marsz, krok, sufit }).
+-- 6. POGODA (rysuje obraz_pogoda.py: widać ją dopiero w Blenderze, nie w szybkim podglądzie). Wołaj co klatkę; raz podana zostaje, 0 gasi.
+--    A.deszcz6(0–1, { wiatr = V3(-1.3, -2.0, 0.3) na burzę, t = własny czas (zwolnienie: wolniejszy t, krople same robią się krótkie), dlug, sucho }) · A.snieg6(0–1, { wiatr, t, roz, sucho }); mokry śnieg: 0.8, wiatr = V3(-0.01, -0.14, 0), roz = 1.6
+--    C = A.chlup6(klatka, V3, { sila, kier, na = pozycja kamery, barwa }), co klatkę C:ustaw(f): chlupnięcie z kręgami · A.krag6(klatka, V3, siła) sam krąg na wodzie · A.obiektyw6(klatka, { co = "bloto" | "woda", ile, do_ }) krople na szkle, raz przed A.film · A.woda6({ t, fala, odbicie })
+--    A.szarosc6(0–1): świat traci kolor. Czerwone zostają: szalik, nitka, kokarda i czerwień na szyjach kotów; rudy szarzeje razem ze światem. Prowadź liczbę płynnie, bez skoku; powrót koloru najlepiej w 6–10 klatkach.
+-- 7. LAMPA z odcinka 5 (lampa6): S = A.mecz({ snieg = true, pora = "po_meczu" }), S:ustaw(f, { doping = 0, lampy = 0 }), L = A.lampy5({ uklad = "cien5", gasna = { -60, -50, -40, -30, -20, -10 } }) i co klatkę L:ustaw(f) (sześć zgaszonych, siódma pali się nad bratem), A.slonceZa(f, kam, -1, 14); kadry w A.USTAW6.lampa6. SZARY STADION (nikt6, światło szary6): T = A.pustyStadion(), słońce V3(-0.45, -0.62, 0.64) i co klatkę A.szarosc6(1): bez tego świat zostaje kolorowy.
+--    SZATNIA: A.szatnia(), haczyk 7 jest pusty.
+-- 8. NAZWY, NA KTÓRE PATRZY RYSOWNIK: część w tle „Kaluza…” odbija świat, „Bloto…” jest jak czekolada; grupa „rzecz6…” ma kreskę postaci, ale barwy tła i płaskie ściany; „BC_…” nie rzuca cienia. Nie nazywaj grupy „olbrzym”, a sceny „wszystko”.
+local KLATKA = 0
+do
+	local film0 = A.film
+	function A.film(rysuj, pomin) film0(function(f, d, u, x) KLATKA = f return rysuj(f, d, u, x) end, pomin) end
+end
+local kostka, Grupa = A.KLOCKI.kostka, A.KLOCKI.Grupa
+local TYL = KAT(0, pi, 0)
+local function hx(b) return if type(b) == "string" then HEX(b) else b end
+local function krok(a, b, x) x = clamp((x - a) / (b - a), 0, 1) return x * x * (3 - 2 * x) end
+local function widac(m, x) m.Transparency = if x then 0 else 1 end
+
+---------------------------------------------------------------- POGODA (rysuje obraz_pogoda.py; w szybkim podglądzie podejrzyj.py jej nie widać)
+do
+	local ost = {}
+	local function pisz(typ, s) if ost[typ] ~= s then ost[typ] = s print(("E|%s|%d|%s"):format(typ, KLATKA, s)) end end
+	function A.szarosc6(x) pisz("szarosc", ("%.3f"):format(clamp(x or 0, 0, 1))) end
+	-- sucho: pudełko, w którym nie pada (K.SUCHO z A.karton6, S:suchy() z A.bloto6): { cf = środek podłogi, wx = szerokość, y1 = dach, zt = ile w tył, zp = ile do przodu }
+	local function suche(q)
+		if q then local k = q.cf.LookVector pisz("sucho", ("%.3f %.3f %.3f %.4f %.3f %.3f %.3f %.3f"):format(q.cf.X, q.cf.Y, q.cf.Z, math.atan2(-k.X, -k.Z), q.wx / 2, q.y1, q.zt, q.zp)) elseif ost.sucho then pisz("sucho", "0 0 0 0 0 0 0 0") end
+	end
+	function A.deszcz6(sila, o)
+		o = o or {}
+		suche(o.sucho)
+		local w = o.wiatr or V3(-0.35, -2.1, 0.1)
+		pisz("deszcz", ("%.3f %.3f %.3f %.3f %.3f %.3f"):format(sila, w.X, w.Y, w.Z, o.t or -1, o.dlug or 1))
+	end
+	function A.snieg6(sila, o)
+		o = o or {}
+		suche(o.sucho)
+		local w = o.wiatr or V3(-0.02, -0.075, 0.01)
+		pisz("snieg", ("%.3f %.4f %.4f %.4f %.3f %.3f"):format(sila, w.X, w.Y, w.Z, o.t or -1, o.roz or 1))
+	end
+	function A.woda6(o) pisz("woda", ("%.3f %.3f %.3f"):format(o.t or -1, o.fala or 1, o.odbicie or 1)) end
+	function A.krag6(f, p, sila) print(("E|kolko|%d|%.3f %.3f %.3f %.3f"):format(f, p.X, p.Y, p.Z, sila or 1)) end
+	-- tarcza księżyca w stałym miejscu na niebie (zwykle zestaw światła liczy ją od kamery): kier = V3 od ziemi do księżyca, r = promień (0.05 zwykły, 0.09 wielki, 0 brak)
+	function A.ksiezyc6(kier, r) pisz("ksiezyc", ("%.4f %.4f %.4f %.4f"):format(kier.X, kier.Y, kier.Z, r or 0.05)) end
+	-- to samo, ale w wybranym miejscu kadru: x 0–1 od lewej, y 0–1 od góry (np. wielki księżyc za plecami postaci)
+	function A.ksiezycW6(kam, fov, x, y, r)
+		local t = math.tan(rad(fov) / 2)
+		A.ksiezyc6((kam.LookVector + kam.RightVector * ((2 * x - 1) * t * 9 / 16) + kam.UpVector * ((1 - 2 * y) * t)).Unit, r or 0.082)
+	end
+	function A.obiektyw6(f, o)
+		o = o or {}
+		print(("E|obiektyw|%d|%d %d %d %d %.3f %.3f %.3f"):format(f, o.do_ or f + 24, if o.co == "bloto" then 1 else 0, o.ile or 24, o.ziarno or 1, o.sila or 1, o.x or 0.5, o.y or 0.5))
+	end
+end
+
+---------------------------------------------------------------- CHLUPNIĘCIE: korona z poszarpanej tafli błota i krople (grupa pilka/chlup6_…, ma kreskę jak rysunek)
+-- C = A.chlup6(f0, V3(x, y wody, z), { sila = 1, barwa = "8A5632", kier = V3() dokąd leci, jezyki = 9, ile = 34 krople, kolko = true, na = pozycja kamery: część kropel leci prosto w nią }); C:ustaw(f)
+do
+	local nrCh = 0
+	function A.chlup6(f0, p, o)
+		o = o or {}
+		nrCh += 1
+		local s, zi, kier = o.sila or 1, 1000 + nrCh * 131 + (o.ziarno or 0), o.kier or Vector3.zero
+		local dom = folder("chlup6_" .. nrCh, pilka)
+		local B0 = hx(o.barwa or "8A5632")
+		local B1, B2 = B0:Lerp(HEX("FFD9A0"), 0.20), B0:Lerp(HEX("2A1408"), 0.25)
+		local n, FAZ = o.jezyki or 9, 9 -- faz po dwie klatki
+		local JE, F, K = {}, {}, {}
+		for i = 1, n do JE[i] = { a = 2 * pi * (i + 0.7 * los(zi + i, 1)) / n, h = mix(0.55, 1.15, los(zi + i, 2)), w = mix(0.13, 0.26, los(zi + i, 3)), zn = mix(0.75, 1.15, los(zi + i, 4)) } end
+		local plask = V3(kier.X, 0, kier.Z)
+		for k = 1, FAZ do
+			local x = (k - 0.45) / FAZ
+			local b, N = A.bryla(), 64
+			local Rb, H, tafla = s * (0.30 + 1.25 * x ^ 0.62), s * 2.7 * sin(pi * min(1, x ^ 0.60)), max(0, 0.34 * (1 - x * 1.5))
+			local function pkt(i, v)
+				local a = 2 * pi * i / N
+				local w = tafla * (0.85 + 0.15 * sin(a * 7 + zi))
+				for _, q in JE do
+					local d = math.atan2(sin(a - q.a), cos(a - q.a)) / (q.w * (1.25 - 0.55 * x))
+					local zyje = clamp((q.zn - x) / 0.22, 0, 1)
+					w = max(w, q.h * zyje * math.exp(-abs(d) ^ 1.35))
+				end
+				if w * H < 0.05 * s then return nil end
+				local d = V3(cos(a), 0, sin(a))
+				local nap = 1 + 0.35 * d:Dot(plask) / (1 + plask.Magnitude)
+				local r = Rb * (0.82 + (0.30 + 0.55 * w) * v ^ 1.7) * nap
+				return p + d * r + Y * (w * H * (v - 0.10 * v * v) * nap - 0.06) + kier * (0.045 * x * v * 18 / 30 * 6)
+			end
+			for i = 0, N - 1 do
+				local ok = pkt(i, 1) and pkt(i + 1, 1)
+				if ok then for _, v in { { 0, 0.34 }, { 0.34, 0.70 }, { 0.70, 1 } } do b:czw(pkt(i, v[1]), pkt(i + 1, v[1]), pkt(i + 1, v[2]), pkt(i, v[2]), if v[1] > 0.6 then B1 elseif v[1] > 0.2 then B0 else B2) end end
+			end
+			F[k] = if #b.cw > 0 then b:gotowe("Chlup", dom) else {}
+			for _, m in F[k] do m.DoubleSided, m.Transparency = true, 1 end
+		end
+		for i = 1, o.ile or 34 do
+			local q = JE[1 + i % n]
+			local a = q.a + 0.5 * (los(zi + i, 11) - 0.5)
+			local d = V3(cos(a), 0, sin(a))
+			local v = d * mix(2.5, 7.5, los(zi + i, 13)) * s ^ 0.6 + Y * mix(6, 15, los(zi + i, 12)) * s ^ 0.6 + kier * mix(0.6, 1.3, los(zi + i, 14))
+			local lot = o.na and i <= 12
+			if lot then local g = o.na - p v = (g + V3(los(zi + i, 15) - 0.5, los(zi + i, 16) - 0.5, los(zi + i, 17) - 0.5) * 0.45 * g.Magnitude) * mix(2.4, 4.4, los(zi + i, 18)) + Y * 2.5 end
+			K[i] = { p = p + d * 0.5 * s, v = v, r = mix(0.045, 0.15, los(zi + i, 19) ^ 2.2) * s ^ 0.6, op = 1 + 5 * los(zi + i, 20), z = mix(13, 24, los(zi + i, 21)), m = A.klocek(V3(1, 1, 1), if i % 4 == 0 then B1 else B0, { gdzie = dom, nazwa = "Chlup", kula = true, przezr = 1 }) }
+		end
+		if o.kolko ~= false then A.krag6(f0, p, min(1.4, s)) end
+		local C = {}
+		function C:ustaw(f)
+			local k = floor((f - f0) / 2) + 1
+			for i, l in F do for _, m in l do m.Transparency = if i == k then 0 else 1 end end
+			for _, q in K do
+				local w = f - f0 - q.op
+				local t = w / KL
+				local c = q.p + q.v * t - Y * 17 * t * t
+				if w < 0 or w > q.z or c.Y < p.Y - 0.05 then q.m.Transparency = 1 continue end
+				local v = q.v - Y * 34 * t
+				local ty = if v.Magnitude > 0.5 then v.Unit else Y
+				local r = q.r * min(1, (q.z - w) / 5)
+				q.m.Transparency, q.m.Size, q.m.CFrame = 0, V3(r * 2, r * 2 * (1 + min(1.6, v.Magnitude * 0.07)), r * 2), CFrame.fromMatrix(c, ty:Cross(if abs(ty.Z) < 0.9 then Z else X).Unit, ty)
+			end
+		end
+		return C
+	end
+end
+
+---------------------------------------------------------------- BŁOTNISTE BOISKO
+do
+	local WODA = -0.10 -- poziom wody; murawa jest na 0
+	local KALUZE = { -- x, z, promień x, promień z, głębokość, ziarno
+		{ 0.2, 0.4, 7.4, 5.6, 0.36, 1 }, { -4.9, 8.2, 2.7, 1.7, 0.27, 2 }, { 6.4, -8.0, 2.0, 1.3, 0.25, 3 }, { -3.2, -10.4, 1.8, 1.2, 0.25, 4 }, { 4.6, 11.6, 1.7, 1.2, 0.24, 5 },
+		{ 18.3, -1.4, 2.7, 2.2, 0.40, 6 }, { -7.6, -6.4, 1.6, 1.1, 0.24, 7 },
+	}
+	local function kal(q, x, z) -- 0 w środku kałuży, 1 na brzegu
+		local dx, dz, s = (x - q[1]) / q[3], (z - q[2]) / q[4], q[6]
+		local a = math.atan2(dz, dx)
+		return sqrt(dx * dx + dz * dz) * (1 + 0.11 * sin(3 * a + s * 1.7) + 0.07 * sin(5 * a - s * 2.3) + 0.04 * sin(9 * a + s))
+	end
+	local function szum(x, z) return 0.5 * sin(x * 0.61 + 1.3) * cos(z * 0.53 - 0.7) + 0.3 * sin(x * 1.31 + z * 0.87 + 2.1) + 0.2 * sin(x * 2.3 - z * 1.9 + 0.4) end
+	local function gorka(x, z)
+		return 13 * math.exp(-((x - 5) / 38) ^ 2 - ((z + 60) / 20) ^ 2) + 5 * math.exp(-((x + 50) / 26) ^ 2 - ((z + 48) / 22) ^ 2) + 6 * math.exp(-((x - 62) / 28) ^ 2 - ((z + 54) / 24) ^ 2)
+			+ 9 * krok(90, 190, sqrt(x * x + z * z)) * (0.7 + 0.5 * sin(math.atan2(z, x) * 5 + 1) + 0.25 * sin(math.atan2(z, x) * 11))
+	end
+	local function blot(x, z) -- ile tu błota (0–1)
+		local e = 9
+		for _, q in KALUZE do e = min(e, (kal(q, x, z) - 1) * min(q[3], q[4], 3.2)) end
+		local m = 1 - krok(0.5, 1.9, e + 0.9 * szum(x * 1.3, z * 1.3))
+		local pas = sqrt((x / 6.6) ^ 4 + (z / 15.6) ^ 4) ^ 0.5 + 0.10 * szum(x * 1.1 + 3, z * 1.1)
+		m = max(m, 1 - krok(0.80, 1.02, pas))
+		for _, b in { { -8.8, -7.4, 3.4 }, { 0, -15, 4.2 }, { 0, 15, 4.2 }, { 15.4, -1.2, 2.4 } } do m = max(m, 1 - krok(0.75, 1.1, sqrt(((x - b[1]) / b[3]) ^ 2 + ((z - b[2]) / (b[3] * 0.6)) ^ 2) + 0.16 * szum(x * 1.7, z * 1.7 + 2))) end
+		return m
+	end
+	local function wys(x, z)
+		local dip, m = 0, blot(x, z)
+		for _, q in KALUZE do
+			local e = kal(q, x, z)
+			if e < 1.5 then dip = max(dip, q[5] * (1 - krok(0.68, 1.22, e)) - 0.07 * krok(0.95, 1.18, e) * (1 - krok(1.18, 1.5, e))) end
+		end
+		return gorka(x, z) - dip + (1 - m) * (0.10 + 0.06 * szum(x, z)) + m * 0.05 * szum(x * 1.1 + 5, z * 1.1)
+	end
+	-- droga: od boiska na wzgórze
+	local DR = { V3(-6.4, 0, -12.6), V3(-7.6, 0, -19.5), V3(-8.4, 0, -27), V3(-3.4, 0, -34), V3(4.4, 0, -40), V3(5.4, 0, -47), V3(0.6, 0, -53.5), V3(-2.6, 0, -60), V3(-3.2, 0, -70) }
+	local PKT, DL = {}, { 0 }
+	do
+		local function cr(a, b, c, d, t) return (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t * t * t) * 0.5 end
+		for i = 1, #DR - 1 do for k = 0, 11 do PKT[#PKT + 1] = cr(DR[max(1, i - 1)], DR[i], DR[i + 1], DR[min(#DR, i + 2)], k / 12) end end
+		PKT[#PKT + 1] = DR[#DR]
+		for i = 2, #PKT do DL[i] = DL[i - 1] + (PKT[i] - PKT[i - 1]).Magnitude end
+	end
+	local function droga(t) -- 0 przy boisku, ok. 0.86 na szczycie, 1 za wzgórzem → punkt na ziemi, kierunek pod górę
+		local s, i = clamp(t, 0, 1) * DL[#DL], 1
+		while i < #PKT - 1 and DL[i + 1] < s do i += 1 end
+		local p = PKT[i]:Lerp(PKT[i + 1], (s - DL[i]) / max(1e-6, DL[i + 1] - DL[i]))
+		return V3(p.X, wys(p.X, p.Z) + 0.05, p.Z), (PKT[i + 1] - PKT[i]).Unit
+	end
+
+	-- S = A.bloto6({ karton = true, bramki = true, trybuny = false, snieg = false, dywan = false, zguby = false })
+	function A.bloto6(o)
+		o = o or {}
+		local ST = { okno = 0, klapa = 1, A = {}, B = {}, trybuny = 0, doping = 0, snieg = 0, dywan = 0, zguby = 0 }
+		local S = { M = {}, WODA = WODA }
+		local los_ = los
+		local SL = ({ lato6 = V3(0.78, 0.50, 0.34), deszcz6 = V3(0.62, 0.42, -0.40), rano6 = V3(-0.62, 0.30, -0.66), burza6 = V3(-0.5, 0.75, 0.35), polnoc6 = V3(-0.55, 0.62, -0.30) })[o.pora or "lato6"] -- skąd świeci słońce (albo księżyc); inny kąt w jednym ujęciu: A.slonceZa
+		if SL and o.slonce ~= false then A.slonce(0, -SL) end
+		---------------- ziemia
+		do
+			local laka, blo = A.bryla(), A.bryla()
+			local ZIEL = { HEX("86B94A"), HEX("7BB044"), HEX("93C452"), HEX("6FA43E") }
+			local BLO = {} for i = 0, 8 do BLO[i] = HEX("6C4027"):Lerp(HEX("89552F"), i / 8) end
+			local SUCH, MOK, DNO = HEX("9A7746"), HEX("5E3A22"), HEX("4A2E1C")
+			local function siatka(x0, x1, z0, z1, k, pomin, dol)
+				local nx, nz = floor((x1 - x0) / k + 0.5), floor((z1 - z0) / k + 0.5)
+				local W = {}
+				for i = 0, nx do W[i] = {} for j = 0, nz do local x, z = x0 + i * k, z0 + j * k W[i][j] = V3(x, wys(x, z) - (dol or 0), z) end end
+				for i = 0, nx - 1 do
+					for j = 0, nz - 1 do
+						local x, z = x0 + (i + 0.5) * k, z0 + (j + 0.5) * k
+						if pomin and pomin(x, z) then continue end
+						local m = if abs(x) < 26 and abs(z) < 26 then blot(x, z) else 0
+						local r = los_(i * 131 + j + floor(k * 10), 61)
+						if m > 0.5 then
+							local h = (W[i][j].Y + W[i + 1][j + 1].Y) / 2
+							blo:czw(W[i][j + 1], W[i + 1][j + 1], W[i + 1][j], W[i][j], if h < WODA then DNO elseif h < WODA + 0.05 then MOK else BLO[floor(clamp(0.5 + 0.7 * szum(x * 0.6, z * 0.6 + 7), 0, 1) * 8.99) // 1])
+						else
+							local c = ZIEL[1 + floor(clamp(0.5 + 0.50 * szum(x * 0.45, z * 0.45) + 0.16 * (r - 0.5), 0, 0.99) * 4)]
+							if m > 0.22 then c = c:Lerp(SUCH, krok(0.18, 0.5, m) * 0.85) end
+							laka:czw(W[i][j + 1], W[i + 1][j + 1], W[i + 1][j], W[i][j], c)
+						end
+					end
+				end
+			end
+			siatka(-22, 22, -22, 22, 0.5)
+			siatka(-34, 34, -78, 40, 1, function(x, z) return abs(x) < 22 and abs(z) < 22 end)
+			siatka(-210, 210, -210, 150, 6, function(x, z) return abs(x) < 30 and z > -72 and z < 36 end, 0.12)
+			laka:gotowe("Laka", tlo)
+			blo:gotowe("Bloto", tlo)
+			-- woda
+			for _, q in KALUZE do
+				local b, n = A.bryla(), 48
+				local function p(i, r)
+					local a = 2 * pi * i / n
+					local ro = r / (1 + 0.11 * sin(3 * a + q[6] * 1.7) + 0.07 * sin(5 * a - q[6] * 2.3) + 0.04 * sin(9 * a + q[6]))
+					return V3(q[1] + q[3] * ro * cos(a), WODA, q[2] + q[4] * ro * sin(a))
+				end
+				for i = 0, n - 1 do for _, r in { { 0.01, 0.6 }, { 0.6, 1.16 } } do b:czw(p(i + 1, r[1]), p(i + 1, r[2]), p(i, r[2]), p(i, r[1]), "6A4528") end end
+				b:gotowe("Kaluza", tlo)
+			end
+			-- droga
+			local d = A.bryla()
+			local PIA = { HEX("CDAE76"), HEX("C1A06A"), HEX("D8BC88") }
+			local popr = nil
+			for i = 0, 150 do
+				local c, k = droga(i / 150)
+				local bok = V3(-k.Z, 0, k.X)
+				local r = {}
+				for j = 0, 4 do
+					local s = (j - 2) / 2 * (1.45 + 0.18 * sin(i * 0.9 + j) + 0.12 * sin(i * 2.3)) * krok(-2, 14, i)
+					local x, z = c.X + bok.X * s, c.Z + bok.Z * s
+					r[j] = V3(x, wys(x, z) + 0.07 - 0.05 * abs(j - 2) / 2, z)
+				end
+				if popr then for j = 0, 3 do d:czw(popr[j], popr[j + 1], r[j + 1], r[j], PIA[1 + (i + 2 * j + i // 3) % 3]) end end
+				popr = r
+			end
+			d:gotowe("Droga", tlo)
+			S.siatka6 = siatka
+		end
+		---------------- trawa i kwiaty
+		do
+			local b, kw = A.bryla(), A.bryla()
+			local TR = { HEX("7FB546"), HEX("95C955"), HEX("69A03A"), HEX("A8D662"), HEX("5A8E34") }
+			local KW = { "FFFFFF", "FFE07A", "FFFFFF", "9DBBFF", "FFF2B0" }
+			local function kepka(x, z, sk, nr)
+				local y = wys(x, z) - 0.04
+				for k = 1, 4 do
+					local a, h = 6.28 * los_(nr * 5 + k, 71), sk * (0.55 + 0.6 * los_(nr * 5 + k, 72))
+					local bok, wy = V3(cos(a), 0, sin(a)), V3(cos(a + 1.3) * 0.30 * h, h, sin(a + 1.3) * 0.30 * h)
+					local p = V3(x + 0.26 * sk * (los_(nr * 5 + k, 73) - 0.5) * 2, y, z + 0.26 * sk * (los_(nr * 5 + k, 74) - 0.5) * 2)
+					local w = 0.085 * sk ^ 0.7
+					b:czw(p - bok * w, p + bok * w, p + wy + bok * w * 0.25, p + wy - bok * w * 0.25, TR[1 + floor(los_(nr * 5 + k, 75) * 4.99)])
+				end
+			end
+			local n = 0
+			for i = 1, 5200 do
+				local x, z = -30 + 60 * los_(i, 81), -46 + 80 * los_(i, 82)
+				local m = if abs(x) < 26 and abs(z) < 26 then blot(x, z) else 0
+				if m > 0.42 or (x + 11.6) ^ 2 + (z + 11.2) ^ 2 < 36 then continue end
+				local bl = min(1, m * 3.2) -- przy samym błocie trawa jest gęstsza i wyższa
+				if los_(i, 83) > 0.34 + 0.66 * bl + (if abs(x) > 13 or z < -19 then 0.25 else 0) then continue end
+				n += 1
+				kepka(x, z, 0.55 + 0.45 * los_(i, 84) + 0.35 * bl + (if x > 14.2 or z < -20.5 then 0.35 else 0), n)
+				if los_(i, 85) < 0.085 and m < 0.2 then
+					local c, h = KW[1 + floor(los_(i, 86) * 4.99)], 0.5 + 0.4 * los_(i, 87)
+					local p = V3(x, wys(x, z) + h, z)
+					kw:skrzynia(p, V3(0.26, 0.10, 0.26), c, c)
+					kw:skrzynia(p + Y * 0.06, V3(0.11, 0.08, 0.11), "FFC23C", "F0AA2C")
+					b:czw(p - X * 0.02 - Y * h, p + X * 0.02 - Y * h, p + X * 0.02, p - X * 0.02, TR[3])
+				end
+			end
+			for _, m in b:gotowe("BC_Trawa", tlo) do m.DoubleSided = true end
+			kw:gotowe("BC_Kwiaty", tlo)
+		end
+		---------------- drzewa, krzaki, daleki stadion mistrzów
+		do
+			local function drzewo(x, z, s, nr, pien)
+				local y = wys(x, z)
+				A.klocek(V3(pien * s, 1.0 * s, 1.0 * s), "8A6240", { gdzie = tlo, nazwa = "Pien", walec = true, cf = CF(x, y + pien * s / 2 - 0.3, z) * KAT(0, 0, pi / 2) })
+				for k = 1, 9 do
+					local a, r = 2.4 * k + nr, (if k < 7 then 2.1 else 0.9) * s * (0.8 + 0.4 * los_(nr * 20 + k, 91))
+					local q = s * (2.5 + 1.1 * los_(nr * 20 + k, 92))
+					A.klocek(V3(q, q * 0.80, q) * 1.25, ({ "5F9A3C", "78B347", "6BA642" })[1 + k % 3], { gdzie = tlo, nazwa = "Korona", kula = true, cf = CF(x + r * cos(a), y + pien * s + s * (0.6 + 2.0 * (k / 9) ^ 1.2 + 0.7 * los_(nr * 20 + k, 93)), z + r * sin(a)) })
+				end
+			end
+			drzewo(-18.5, -19.5, 1.6, 1, 5.0)
+			drzewo(25, -27, 1.25, 2, 3.4)
+			drzewo(-31, -33, 1.4, 3, 3.2)
+			drzewo(33, -13, 1.3, 4, 3.6)
+			for i, q in { { -13.6, -22.5, 1.3 }, { 19.5, -23.5, 1.4 }, { 22.5, -9, 1.2 }, { -18, 4, 1.3 }, { -21.5, -3, 1.7 }, { 21, 12, 1.5 }, { -17, 17, 1.4 }, { 12, 24, 1.3 } } do
+				for k = 1, 3 do
+					local r = q[3] * (0.9 + 0.5 * los_(i * 7 + k, 95))
+					A.klocek(V3(r, r * 0.78, r) * 1.7, ({ "5F9A3C", "76B046", "68A240" })[k], { gdzie = tlo, nazwa = "Krzak", kula = true, cf = CF(q[1] + (k - 2) * 1.0 * q[3], wys(q[1], q[2]) + 0.35 * r, q[2] + 0.7 * (los_(i * 7 + k, 96) - 0.5)) })
+				end
+			end
+			local b = A.bryla() -- na horyzoncie: miasto i wielki stadion, do którego prowadzi droga
+			for i = 0, 23 do
+				local a, c = 2 * pi * i / 24, 2 * pi * (i + 1) / 24
+				local function p(t, r, y) return V3(r * 1.35 * cos(t), y, r * sin(t)) end
+				b:czw(p(c, 13, 0), p(a, 13, 0), p(a, 15.5, 8), p(c, 15.5, 8), if i % 2 == 0 then "B9C4E4" else "AAB6DA")
+				b:czw(p(c, 15.5, 8), p(a, 15.5, 8), p(a, 11, 9.4), p(c, 11, 9.4), "DCE4F6")
+			end
+			for _, q in { { -17, 9 }, { 17, 9 }, { -17, -9 }, { 17, -9 } } do
+				b:skrzynia(V3(q[1], 9, q[2]), V3(0.9, 18, 0.9), "8E9CC8", "8E9CC8")
+				b:skrzynia(V3(q[1], 18.6, q[2]), V3(5, 3, 0.8), "F2F5FF", "D8E0F6")
+			end
+			b:gotowe("BC_Daleko", tlo, { cf = CF(62, gorka(62, -168) - 1, -168) })
+		end
+		---------------- płot z desek
+		do
+			local b = A.bryla()
+			local DE = { "BF9264", "B08355", "CBA074", "A87C50" }
+			local PLOTY, nr = {}, 0
+			local function plot(a, c, dziury)
+				local d = c - a
+				local dl, k = d.Magnitude, d.Unit
+				local n = floor(dl / 1.02)
+				local cf = CFrame.fromMatrix(a, k, Y)
+				for i = 0, n - 1 do
+					nr += 1
+					if dziury and dziury[i] then continue end
+					local r = los_(nr, 101)
+					local h, x = 3.45 + 0.45 * r, (i + 0.5) * dl / n
+					local p = cf * V3(x, 0, 0)
+					local q = cf * CF(x, wys(p.X, p.Z) - 0.25, 0.10 * (los_(nr, 102) - 0.5)) * KAT(rad(3 * (los_(nr, 103) - 0.5)), 0, rad(4.5 * (los_(nr, 104) - 0.5)))
+					local bar = DE[1 + floor(los_(nr, 105) * 3.99)]
+					kostka(b, q, V3(0, h / 2, 0), V3(0.90 + 0.06 * los_(nr, 106), h, 0.15), "D9B388", bar)
+					if r > 0.62 then kostka(b, q, V3(0.12 * (r - 0.8) * 8, h * (0.3 + 0.45 * los_(nr, 107)), 0.078), V3(0.16, 0.22, 0.02), "7E5A38", "7E5A38") end -- sęk
+				end
+				for i = 0, floor(dl / 3.4) do
+					local x = min(dl - 0.2, 0.2 + i * 3.4)
+					local p = cf * V3(x, 0, 0)
+					kostka(b, cf, V3(x, wys(p.X, p.Z) + 1.75, -0.30), V3(0.36, 4.1, 0.36), "D9B388", "96704A")
+				end
+				for _, y in { 0.95, 2.75 } do kostka(b, cf, V3(dl / 2, y + 0.1, -0.16), V3(dl, 0.34, 0.16), "D0A97C", "A2784E") end
+				table.insert(PLOTY, { cf = cf, dl = dl })
+			end
+			-- przód desek (+Z układu odcinka) patrzy na boisko
+			plot(V3(-4.6, 0, -20.6), V3(15.6, 0, -20.2))
+			plot(V3(15.6, 0, -19.8), V3(14.6, 0, 13.4) + V3(0.4, 0, 0), { [17] = true, [18] = true, [19] = true })
+			b:gotowe("Plot", tlo)
+			-- miejsce na płocie: k = 1 za bramką, 2 z prawej; x: ile studów od początku; przodem do boiska
+			function S:naPlocie(k, x)
+				local q = PLOTY[k]
+				local p = q.cf * V3(x, 0, 0)
+				return CF(p.X, wys(p.X, p.Z) + 3.55, p.Z) * (q.cf - q.cf.Position) * KAT(0, pi, 0)
+			end
+			S.M.dziura = CF(15.3, 0, -1.4) * KAT(0, rad(90), 0) -- dziura w prawym płocie, twarzą do boiska
+		end
+		---------------- bramki z patyków związanych sznurkiem
+		do
+			local PAT = { "A87848", "B98652", "966A3E" }
+			local function bramka(nazwa, cf0)
+				local dom = folder("bramka6" .. nazwa, postacie)
+				local g = { cf0 = cf0, pada = 0, skrzyp = 0 }
+				local function T(p) -- skrzypienie: przechył w bok; padanie: obrót wokół linii bramkowej, prawy słupek leci odrobinę później
+					local a = rad(90) * g.pada * (1 + (if g.pada < 0.98 then 0.07 else 0) * p.X / 3.4)
+					local s = g.skrzyp * 0.085
+					local q = V3(p.X + s * p.Y, p.Y - abs(s) * 0.05 * abs(p.X), p.Z)
+					return cf0 * V3(q.X, q.Y * cos(a) - q.Z * sin(a) * 0.2 + 0.16 * sin(a), -q.Y * sin(a) + q.Z * cos(a))
+				end
+				g.T = T
+				local CZ = {}
+				local function kij(p, q, gr, barwa, sz) CZ[#CZ + 1] = { p, q, gr, A.klocek(V3(1, gr, gr), barwa, { gdzie = dom, nazwa = if sz then "Sznur" else "Patyk", walec = true }) } end
+				local SL, SP, PO = { V3(-3.05, -0.4, 0), V3(-3.28, 1.25, 0.06), V3(-3.0, 2.75, -0.05), V3(-3.22, 4.45, 0.02) }, { V3(3.1, -0.4, 0), V3(3.34, 1.5, -0.06), V3(3.06, 3.05, 0.05), V3(3.36, 4.30, 0) }, { V3(-3.95, 4.02, 0.10), V3(-1.25, 4.20, 0.12), V3(1.2, 3.90, 0.08), V3(3.95, 3.80, 0.12) }
+				for i = 1, 3 do
+					kij(SL[i], SL[i + 1], 0.34 - 0.03 * i, PAT[i])
+					kij(SP[i], SP[i + 1], 0.35 - 0.03 * i, PAT[1 + i % 3])
+					kij(PO[i], PO[i + 1], 0.30 - 0.02 * i, PAT[1 + (i + 1) % 3])
+				end
+				kij(V3(-3.1, 3.5, -0.1), V3(-2.7, -0.3, -1.9), 0.20, PAT[3]) -- zastrzały z tyłu
+				kij(V3(3.15, 3.35, -0.1), V3(2.8, -0.3, -1.9), 0.20, PAT[1])
+				kij(V3(3.30, 2.2, 0), V3(3.95, 2.95, 0.15), 0.12, PAT[2]) -- gałązka, która dalej rośnie
+				for _, q in { { -3.13, 4.06 }, { 3.27, 3.83 } } do -- wiązania
+					for j = 0, 3 do kij(V3(q[1] - 0.26, q[2] - 0.20 + 0.13 * j, -0.17), V3(q[1] + 0.26, q[2] - 0.10 + 0.13 * j, 0.30), 0.10, if j % 2 == 0 then "F0DEB2" else "D9C08C", true) end
+					for j = 0, 2 do kij(V3(q[1] - 0.20 + 0.18 * j, q[2] - 0.28, 0.30), V3(q[1] - 0.12 + 0.18 * j, q[2] + 0.30, 0.26), 0.09, if j % 2 == 0 then "E6D09E" else "F0DEB2", true) end
+					kij(V3(q[1] + 0.1, q[2] - 0.25, 0.32), V3(q[1] + 0.22, q[2] - 0.95, 0.30), 0.07, "F0DEB2", true)
+				end
+				local LI = {}
+				for i, q in { V3(3.95, 3.05, 0.15), V3(3.68, 2.80, 0.22) } do LI[i] = { q, A.klocek(V3(0.42, 0.06, 0.24), if i == 1 then "8FCB4E" else "72B040", { gdzie = dom, nazwa = "Listek", kula = true }) } end
+				function g:ustaw(pada, skrzyp)
+					self.pada, self.skrzyp = pada or 0, skrzyp or 0
+					for _, c in CZ do
+						local a, b = T(c[1]), T(c[2])
+						local x = (b - a).Unit
+						local y = if abs(x.Y) > 0.95 then Z else Y
+						c[4].Size, c[4].CFrame = V3((b - a).Magnitude + c[3] * 0.25, c[3], c[3]), CFrame.fromMatrix((a + b) / 2, x, (y - x * y:Dot(x)).Unit)
+					end
+					for i, l in LI do l[2].CFrame = CF(T(l[1])) * (cf0 - cf0.Position) * KAT(0.3, 0.6 * i, 0.5 * i - rad(80) * self.pada) end
+				end
+				function g:slupek(ktory, h) local L_ = if ktory == "L" then SL else SP local s = clamp(h, 0, 1) * 3 local i = min(2, floor(s)) return T(L_[i + 1]:Lerp(L_[i + 2], s - i) + Y * (if h <= 0 then 0.4 else 0)) end -- układ bramki: L = −X, P = +X
+				function g:poprzeczka(u) local s = clamp(u, 0, 1) * 3 local i = min(2, floor(s)) return T(PO[i + 1]:Lerp(PO[i + 2], s - i)) end
+				function g:srodek(y) return T(V3(0, y or 2, -0.6)) end
+				g:ustaw(0, 0)
+				return g
+			end
+			if o.bramki ~= false then
+				S.A = bramka("A", CF(0, 0, -15)) -- daleka, otworem do +Z
+				S.B = bramka("B", CF(0, 0, 15) * KAT(0, pi, 0)) -- bliska, otworem do −Z
+			end
+			-- gotowe ruchy: x = klatki od gola → pada 0–1, skrzypienie. Skrzypi 10 klatek, leci 13, dwa razy podskakuje.
+			function S.padnij(x, czeka)
+				x -= czeka or 0
+				if x <= 0 then return 0, 0 end
+				local sk = if x < 14 then sin(x * 1.25) * krok(0, 4, x) * (1 - krok(9, 14, x)) else 0
+				local q = (x - 9) / 13
+				local p = if q <= 0 then 0 elseif q < 1 then q ^ 2.4 elseif q < 1.55 then 1 - 0.10 * 4 * ((q - 1) / 0.55) * (1 - (q - 1) / 0.55) elseif q < 1.9 then 1 - 0.03 * 4 * ((q - 1.55) / 0.35) * (1 - (q - 1.55) / 0.35) else 1
+				return p, sk
+			end
+			function S.wstan(x, ile) -- bracia podnoszą: dwa szarpnięcia i stoi, jeszcze się buja
+				ile = ile or 24
+				local q = clamp(x / ile, 0, 1)
+				local p = 1 - (0.42 * krok(0, 0.38, q) + 0.58 * krok(0.46, 1, q))
+				return p, if x > ile then 0.8 * sin((x - ile) * 0.9) * math.exp(-(x - ile) / 7) else 0
+			end
+		end
+		---------------- karton, czyli dom braci
+		if o.karton ~= false then
+			local W, D, H, GR = 7.4, 6.0, 5.0, 0.16
+			local dom = folder("budka", postacie)
+			local JA, CI, BR, SR, TA = "D9AE74", "C59A62", "E8C690", "B0834E", "EADBB4"
+			local b = A.bryla()
+			local C0 = CF()
+			local function sc(x0, x1, y0, y1, z, gr, bar) if y0 == 0 then y0 = -0.35 end kostka(b, C0, V3((x0 + x1) / 2, (y0 + y1) / 2, z), V3(x1 - x0, y1 - y0, gr or GR), BR, bar or JA, BR) end
+			-- przód (−Z): drzwi x −2.9…−0.4, okienko x 1.0…2.9
+			local zp = -D / 2
+			sc(-W / 2, -2.9, 0, H, zp) sc(-2.9, -0.4, 3.35, H, zp) sc(-0.4, 1.0, 0, H, zp) sc(1.0, 2.9, 0, 1.55, zp) sc(1.0, 2.9, 3.25, H, zp) sc(2.9, W / 2, 0, H, zp)
+			sc(-W / 2, W / 2, 0, H, D / 2, GR, CI)
+			for s = -1, 1, 2 do kostka(b, C0, V3(s * W / 2, H / 2 - 0.18, 0), V3(GR, H + 0.35, D + GR), BR, if s < 0 then CI else JA, BR) end
+			kostka(b, C0, V3(0, 0.03, 0), V3(W, 0.1, D), SR, SR)
+			-- okienko: krzyż i ramka z taśmy
+			kostka(b, C0, V3(1.95, 2.40, zp - 0.02), V3(0.12, 1.72, 0.12), BR, BR, BR)
+			kostka(b, C0, V3(1.95, 2.44, zp - 0.02), V3(1.92, 0.12, 0.12), BR, BR, BR)
+			for _, q in { { 1.95, 1.50, 2.2, 0.20 }, { 1.95, 3.32, 2.2, 0.16 } } do kostka(b, C0, V3(q[1], q[2], zp - 0.12), V3(q[3], q[4], 0.16), TA, TA, SR) end
+			-- taśma, nadruk, łaty
+			sc(-0.28, 0.28, 4.2, H + 0.02, zp - 0.09, 0.03, TA)
+			kostka(b, CF(-W / 2 - 0.09, 2.6, 0.7) * KAT(rad(8), 0, 0), V3(0, 0, 0), V3(0.03, 1.5, 1.9), TA, TA)
+			A.napis3d(b, "FRAGILE", CF(-1.62, 4.02, zp - 0.10) * KAT(0, 0, rad(-3)), 0.46, "8A5F36", { gr = 0.03 })
+			for _, x in { 3.15, 3.42 } do kostka(b, C0, V3(x, 4.15, zp - 0.09), V3(0.09, 0.55, 0.03), "8A5F36", "8A5F36") kostka(b, CF(x, 4.42, zp - 0.09) * KAT(0, 0, rad(45)), V3(0, 0, 0), V3(0.17, 0.17, 0.03), "8A5F36", "8A5F36") end -- strzałki „tą stroną w górę”
+			A.napis3d(b, "FRAGILE", CF(W / 2 + 0.10, 3.4, 0.2) * KAT(0, rad(-90), rad(4)), 0.62, "9A6C3E", { gr = 0.03 })
+			-- dach: dwie klapy, w prawej dziura na gwiazdy
+			for s = -1, 1, 2 do
+				local q = CF(s * (W / 2 + 0.08), H, 0) * KAT(0, 0, rad(-s * 13))
+				local dl = W / 2 + 0.5
+				if s < 0 then kostka(b, q, V3(dl / 2 - 0.25, 0.08, 0), V3(dl, 0.14, D + 0.9), JA, BR, SR) else
+					for _, r in { { 0.25, 1.15, 0, D + 0.9 }, { 2.35, dl - 0.25, 0, D + 0.9 } } do kostka(b, q, V3(-(r[1] + r[2]) / 2 + 0.25, 0.08, r[3]), V3(r[2] - r[1], 0.14, r[4]), JA, BR, SR) end
+					kostka(b, q, V3(-1.5, 0.08, -2.55), V3(1.2, 0.14, 1.8), JA, BR, SR) kostka(b, q, V3(-1.5, 0.08, 1.9), V3(1.2, 0.14, 3.1), JA, BR, SR)
+				end
+			end
+			kostka(b, CF(-1.3, H + 0.62, 1.2) * KAT(0, rad(20), rad(13)), V3(0, 0, 0), V3(1.5, 0.05, 1.1), TA, TA) -- łata
+			local puszka = CF(-2.2, H + 0.50, 1.5) * KAT(0, 0, rad(9))
+			for i = 0, 7 do kostka(b, puszka * KAT(0, i * pi / 4, 0), V3(0, 0.55, 0.36), V3(0.31, 1.2, 0.06), "E9EEF6", if i % 2 == 0 then "AEB9CC" else "98A4BA") end
+			kostka(b, puszka, V3(0, 1.22, 0), V3(1.05, 0.08, 1.05), "C6CFDE", "8E99AE")
+			local KA = { b:gotowe("Karton", dom) }
+			-- klapa drzwi i światło w środku
+			local kl = A.bryla()
+			kostka(kl, C0, V3(1.22, 1.66, 0), V3(2.44, 3.3, 0.12), BR, JA, BR)
+			kostka(kl, C0, V3(2.05, 1.6, -0.08), V3(0.16, 0.5, 0.06), TA, TA)
+			local klapa = kl:gotowe("Klapa", dom)
+			local srodek = A.klocek(V3(W - 0.4, H - 0.3, 0.05), "7A5232", { gdzie = dom, nazwa = "Srodek" })
+			local swiatlo = { A.klocek(V3(1.86, 1.66, 0.04), "FFC765", { gdzie = fx, nazwa = "Dioda", neon = true, przezr = 1 }), A.klocek(V3(2.44, 3.3, 0.04), "F2A24C", { gdzie = fx, nazwa = "Dioda", neon = true, przezr = 1 }) }
+			S.KARTON = CF(-11.6, 0.14, -11.2) * KAT(0, pi + rad(38), 0)
+			S.rysunek = if A.rysunek6 then A.rysunek6({ skala = 0.80, gdzie = dom }) else nil -- na tylnej ścianie w środku; widać go przez otwarte drzwi, gdy S.otwarty = true
+			S.otwarty = false -- true: w okienku widać środek (postać za szybą), a nie samo światło
+			function S:karton(cf) S.KARTON = cf or S.KARTON end
+			function S:uklad() -- wszystko, co jedzie z kartonem
+				local c = S.KARTON
+				for _, m in KA[1] do m.CFrame = c end
+				for _, m in klapa do m.CFrame = c * CF(-2.88, 0.02, zp - 0.08) * KAT(0, rad(-118) * ST.klapa, 0) end
+				srodek.CFrame = c * CF(0, H / 2, D / 2 - 0.2)
+				if S.rysunek then S.rysunek:ustaw(c * CF(-1.35, 1.95, D / 2 - 0.25)) end
+				swiatlo[1].CFrame, swiatlo[2].CFrame = c * CF(1.95, 2.40, zp + 0.10), c * CF(-1.65, 1.66, zp + 0.5)
+			end
+			function S:wKartonie(p) return S.KARTON * p end -- układ kartonu: przód −Z, okienko w (1.95, 2.4, −3), drzwi w (−1.65, 0, −3)
+			function S:suchy() return { cf = S.KARTON, wx = W, y1 = H + 0.7, zt = D / 2, zp = D / 2 } end -- A.deszcz6(…, { sucho = S:suchy() }): w kartonie nie pada (gdy widać środek)
+			function S:swiec(f)
+				local x = ST.okno
+				swiatlo[1].Transparency = if S.otwarty or x <= 0.01 then 1 else 0
+				swiatlo[2].Transparency = if S.otwarty or x <= 0.01 then 1 else 0
+				A.lampa(f, "okno", S.KARTON * V3(1.4, 2.3, zp - 1.1), "FFBE62", 0.95 * x, 9)
+				A.lampa(f, "drzwi", S.KARTON * V3(-1.6, 1.2, zp - 0.9), "FFB45A", 0.7 * x * ST.klapa, 6)
+				if S.otwarty then A.lampa(f, "wkartonie", S.KARTON * V3(0.4, 3.6, 0), "FFC770", 1.1 * x, 8) end
+			end
+		end
+		---------------- pudło LOST & FOUND
+		if o.zguby then
+			local b = A.bryla()
+			for s = -1, 1, 2 do kostka(b, CF(), V3(s * 1.45, 1.0, 0), V3(0.12, 2.0, 2.1), "E2BE88", "C99E66") kostka(b, CF(), V3(0, 1.0, s * 1.0), V3(2.9, 2.0, 0.12), "E2BE88", "D3A86E") end
+			kostka(b, CF(), V3(0, 0.05, 0), V3(2.9, 0.1, 2.0), "9A7244", "9A7244", "B98F5A")
+			for s = -1, 1, 2 do kostka(b, CF(s * 1.5, 2.0, 0) * KAT(0, 0, rad(-s * 35)), V3(s * 0.55, 0, 0), V3(1.1, 0.08, 2.0), "E2BE88", "D3A86E", "C99E66") end
+			A.napis3d(b, "LOST &", CF(0, 1.40, -1.08), 0.42, "6E4A2A", { gr = 0.03 })
+			A.napis3d(b, "FOUND", CF(0, 0.72, -1.08), 0.42, "6E4A2A", { gr = 0.03 })
+			local g = Grupa(CF())
+			g:lista(b:gotowe("Karton", folder("rzecz6zguby", postacie)))
+			function S:zguby(cf) g:ustaw(cf) end
+			S:zguby(CF(11.6, 0.05, 3.2) * KAT(0, pi + rad(-40), 0))
+		end
+		---------------- trybuny: 1 ławka i wiadro, 2 prawdziwe ławki, 3 całe trybuny
+		if o.trybuny then
+			local GR_, FA = { {}, {}, {} }, { {}, {}, {} }
+			local DE, LU = { "C89C6A", "B78A5A" }, { "7FA8E8", "F2C65A", "8BCB9A", "B79BE4", "F4F1E4", "6E8FD0", "F0A968" }
+			local function widz(b, p, k, nr)
+				local c, c2 = LU[1 + floor(los_(nr, 111) * 6.99)], LU[1 + floor(los_(nr, 112) * 6.99)]
+				local q = CFrame.lookAlong(p, k)
+				kostka(b, q, V3(0, 0.55, 0), V3(1.0, 1.1, 0.8), c, c)
+				kostka(b, q, V3(0, 1.45, 0), V3(0.95, 0.85, 0.8), c2, c2)
+				for s = -1, 1, 2 do kostka(b, q * CF(s * 0.32, 1.95, 0) * KAT(0, 0, rad(45)), V3(0, 0, 0), V3(0.26, 0.26, 0.2), c2, c2) end
+			end
+			local function lawka(b, a, c, y) local d = c - a kostka(b, CFrame.fromMatrix((a + c) / 2, d.Unit, Y), V3(0, y, 0), V3(d.Magnitude, 0.2, 0.9), DE[1], DE[2], DE[2]) for i = 0, 3 do local p = a:Lerp(c, i / 3) kostka(b, CF(p.X, 0, p.Z), V3(0, y / 2 + 0.2, 0), V3(0.3, y + 0.4, 0.3), DE[2], "8E6840") end end
+			local b1 = A.bryla() -- 1
+			lawka(b1, V3(-7.5, 0, -18.6), V3(-1.2, 0, -19.2), 1.1)
+			for i = 0, 7 do kostka(b1, CF(1.1, 0.15, -18.6) * KAT(0, i * pi / 4, 0), V3(0, 0.75, 0.62), V3(0.54, 1.5, 0.08), "D4DCEA", if i % 2 == 0 then "9FB0CC" else "8B9CBA") end
+			GR_[1] = b1:gotowe("Trybuna", tlo)
+			S.M.lawka = { CF(-6.4, 1.2, -18.7) * TYL, CF(-4.3, 1.2, -18.9) * TYL, CF(-2.2, 1.2, -19.1) * TYL }
+			local function rzedy(b, F, a, c, k, ile, skok, nr0) -- rzędy ławek od a do c, coraz wyżej w stronę −k
+				for w = 1, ile do
+					local q = -k * (1.7 * (w - 1))
+					lawka(b, a + q, c + q, 0.6 + skok * w)
+					local d = c - a
+					for i = 0, floor(d.Magnitude / 1.35) do
+						local nr = nr0 + w * 60 + i
+						if los_(nr, 113) < 0.86 then widz(F[1 + nr % 3], a + q + d.Unit * (0.7 + i * 1.35) + Y * (0.7 + skok * w), k, nr) end
+					end
+				end
+			end
+			local b2, f2 = A.bryla(), { A.bryla(), A.bryla(), A.bryla() }
+			rzedy(b2, f2, V3(-8, 0.3, -23.5), V3(17, 0.3, -23.0), Z, 3, 1.35, 100)
+			GR_[2] = b2:gotowe("Trybuna", tlo)
+			for i = 1, 3 do FA[2][i] = f2[i]:gotowe("BC_Tlum", tlo) end
+			local b3, f3 = A.bryla(), { A.bryla(), A.bryla(), A.bryla() }
+			rzedy(b3, f3, V3(-15, 0.3, -23.5), V3(19, 0.3, -23.0), Z, 8, 1.5, 700)
+			rzedy(b3, f3, V3(19, 0.3, -21), V3(19, 0.3, 17), -X, 7, 1.5, 1500)
+			rzedy(b3, f3, V3(-19, 0.3, 17), V3(-19, 0.3, -21), X, 7, 1.5, 2300)
+			for i = 0, 9 do -- proporczyki nad ostatnim rzędem
+				local x = -15 + 3.8 * i
+				kostka(b3, CF(x, 15.4, -36), V3(0, 0, 0), V3(0.2, 5, 0.2), "C89C6A", "B78A5A")
+				b3:czw(V3(x, 17.8, -35.9), V3(x, 16.4, -35.9), V3(x + 2.0, 17.1, -35.9), V3(x + 2.0, 17.1, -35.9), if i % 2 == 0 then "F2C65A" else "7FA8E8")
+			end
+			GR_[3] = b3:gotowe("Trybuna", tlo)
+			for i = 1, 3 do FA[3][i] = f3[i]:gotowe("BC_Tlum", tlo) end
+			function S:trybuny_(f)
+				for n = 1, 3 do
+					for _, m in GR_[n] do widac(m, ST.trybuny == n) end
+					for i, l in FA[n] do for _, m in l do widac(m, ST.trybuny == n) m.CFrame = CF(0, abs(sin(f * 0.26 + i * 2.1)) * 0.75 * ST.doping, 0) end end
+				end
+			end
+		end
+		---------------- śnieg na boisku (trening6)
+		if o.snieg then
+			local b = A.bryla()
+			local W = {}
+			for i = -34, 34 do W[i] = {} for j = -76, 34 do W[i][j] = V3(i, max(wys(i, j), WODA) + 0.16 + 0.10 * szum(i * 0.7 + 4, j * 0.7), j) end end
+			for i = -34, 33 do for j = -76, 33 do b:czw(W[i][j + 1], W[i + 1][j + 1], W[i + 1][j], W[i][j], if los_(i * 97 + j, 121) < 0.25 then "DDE8FC" else "F2F7FF") end end
+			local sn = b:gotowe("Sniezek", tlo)
+			function S:snieg_() for _, m in sn do widac(m, ST.snieg > 0.5) end end
+		end
+		---------------- dywan mistrzów: biały ze złotym brzegiem, kończy się tuż przed kałużą
+		if o.dywan then
+			local ile, KAW = 26, {}
+			for i = 1, ile do
+				local z = -14.2 + 7.4 * (i - 0.5) / ile
+				KAW[i] = { A.klocek(V3(3.0, 0.07, 7.4 / ile + 0.02), "FBFAFF", { gdzie = tlo, nazwa = "Dywan", cf = CF(0, 0.14, z) }), A.klocek(V3(3.4, 0.05, 7.4 / ile + 0.02), "F0C04E", { gdzie = tlo, nazwa = "Dywan", cf = CF(0, 0.13, z) }) }
+			end
+			local rolka = A.klocek(V3(3.4, 1, 1), "F4F2FA", { gdzie = tlo, nazwa = "Dywan", walec = true })
+			function S:dywan_()
+				local x = ST.dywan
+				for i, k in KAW do local w = (i - 0.5) / ile < x k[1].Transparency, k[2].Transparency = if w then 0 else 1, if w then 0 else 1 end
+				local r = mix(1.5, 0.34, x ^ 0.7)
+				rolka.Transparency = if x <= 0.001 then 1 else 0
+				rolka.Size, rolka.CFrame = V3(3.3, r, r), CF(0, 0.12 + r / 2, -14.2 + 7.4 * x)
+			end
+			S.M.koniecDywanu = CF(0, 0.16, -6.9) * TYL
+		end
+		function S:slonce(f, pora) A.slonce(f, -({ lato6 = V3(0.78, 0.50, 0.34), deszcz6 = V3(0.62, 0.42, -0.40), rano6 = V3(-0.62, 0.30, -0.66), burza6 = V3(-0.5, 0.75, 0.35), polnoc6 = V3(-0.55, 0.62, -0.30) })[pora]) end -- gdy światło zmienia się w środku sceny
+		---------------- miejsca i stan
+		function S:ziemia(x, z) return wys(x, z) end -- wysokość gruntu; w kałuży dno, czyli stopy pod wodą
+		function S:na(x, z, obrot) return CF(x, wys(x, z), z) * KAT(0, rad(obrot or 0), 0) end -- postać na ziemi; obrót 0: przodem do −Z, 180: do +Z
+		function S:droga(t, wDol) local p, k = droga(t) return CFrame.lookAlong(p, if wDol then -V3(k.X, 0, k.Z) else V3(k.X, 0, k.Z)) end
+		function S:ustaw(f, q)
+			for n, v in q or {} do ST[n] = v end
+			if S.A then S.A:ustaw(ST.A.pada or ST.A[1], ST.A.skrzyp or ST.A[2]) S.B:ustaw(ST.B.pada or ST.B[1], ST.B.skrzyp or ST.B[2]) end
+			if S.uklad then S:uklad() S:swiec(f) end
+			if S.trybuny_ then S:trybuny_(f) end
+			if S.snieg_ then S:snieg_() end
+			if S.dywan_ then S:dywan_() end
+		end
+		return S
+	end
+end
+
+---------------------------------------------------------------- DACH STADIONU: okrągła obręcz w śniegu, dwa kominy, w środku ciemne boisko, dookoła miasto
+do
+	local RW, RZ = 22, 40 -- obręcz: promień wewnętrzny i zewnętrzny
+	local RS = RZ - 0.95 -- tu się siedzi: nogi zwisają za krawędź
+	local KOM = V3(9.6, 0, 8.6) -- komin w układzie strony (przód −Z: na zewnątrz)
+	local KSI, KSW = V3(-0.22, 0.60, -0.80), V3(-0.075, 0.205, -0.976) -- skąd świeci księżyc i gdzie widać jego tarczę: przed kotkiem, za plecami Siódemki
+	local function pol(a, r, y) return V3(r * sin(a), y or 0, -r * cos(a)) end -- a = 0: strona kotka (−Z), dalej jak wskazówki zegara, pi: strona Siódemki
+	local function ukl(a, r) return CF(pol(a, r)) * KAT(0, -a, 0) end
+	local function szum(x, z) return 0.5 * sin(x * 0.55 + 1.3) * cos(z * 0.49 - 0.7) + 0.3 * sin(x * 1.13 + z * 0.87 + 2.1) + 0.2 * sin(x * 2.1 - z * 1.7 + 0.4) end
+	local STRONY = { ukl(0, RS), ukl(pi, RS) }
+	local function gladkie(p) -- 1 tam, gdzie śnieg jest gładki jak kartka: przy obu miejscach do siedzenia i na polu cienia obok komina
+		local w = 0
+		for _, c in STRONY do
+			local q = c:PointToObjectSpace(p)
+			w = max(w, 1 - krok(0.75, 1.15, sqrt(((q.X - 0.6) / 8.2) ^ 2 + ((q.Z - 4.6) / 8.4) ^ 2)))
+		end
+		return w
+	end
+	local function wys(a, r)
+		local p = pol(a, r)
+		local g = gladkie(p)
+		local y = 0.10 + 0.16 * (1 - ((r - 31) / 9) ^ 2) + 0.24 * szum(p.X, p.Z) * (1 - g)
+		y = mix(y, 0.0, g * 0.999)
+		if r > RZ - 0.7 then y -= 0.42 * ((r - RZ + 0.7) / 0.7) ^ 2.2 elseif r < RW + 0.7 then y -= 0.42 * ((RW + 0.7 - r) / 0.7) ^ 2.2 end
+		return y
+	end
+
+	-- płatek śniegu z sześcioma ramionami: P = A.platek6({ r = 0.35, gdzie = fx }); P:ustaw(cf, przezroczystość); leży w płaszczyźnie XY układu
+	function A.platek6(o)
+		o = o or {}
+		local r, b = o.r or 0.35, A.bryla()
+		for i = 0, 5 do
+			local q = CF() * KAT(0, 0, i * pi / 3)
+			local g = 0.085 * r
+			kostka(b, q, V3(0, 0.5 * r, 0), V3(g * 1.3, r, g), "FFFFFF", "F2F7FF")
+			for _, h in { { 0.42, 0.30 }, { 0.68, 0.22 } } do for s = -1, 1, 2 do kostka(b, q * CF(0, h[1] * r, 0) * KAT(0, 0, s * rad(-55)), V3(0, h[2] * r / 2, 0), V3(g, h[2] * r, g), "FFFFFF", "F2F7FF") end end
+			kostka(b, q * CF(0, 0.16 * r, 0) * KAT(0, 0, rad(45)), V3(0, 0, 0), V3(0.13 * r, 0.13 * r, g), "FFFFFF", "F2F7FF")
+		end
+		local l = b:gotowe("DiodaPlatek", o.gdzie or folder("platek6", fx), { neon = true })
+		local P = {}
+		function P:ustaw(cf, przezr) for _, m in l do m.CFrame, m.Transparency = cf, przezr or 0 end end
+		return P
+	end
+
+	-- D = A.dach6({ slady = true, miasto = true })
+	function A.dach6(o)
+		o = o or {}
+		local D = { M = {}, R = RS, RW = RW, RZ = RZ, KSIEZYC = KSI }
+		A.slonce(0, -KSI)
+		A.ksiezyc6(KSW, 0.082)
+		D.K, D.S = STRONY[1], STRONY[2]
+		---------------- śnieg na obręczy
+		do
+			local b, N, W = A.bryla(), 252, 18
+			local BI = { HEX("F6F9FF"), HEX("EEF3FF"), HEX("E6EEFD"), HEX("FAFCFF") }
+			local function r_(j) return if j == 0 then RW elseif j == 1 then RW + 0.35 elseif j == 2 then RW + 0.8 elseif j >= W then RZ elseif j == W - 1 then RZ - 0.35 elseif j == W - 2 then RZ - 0.8 else mix(RW + 0.8, RZ - 0.8, (j - 2) / (W - 4)) end
+			local P = {}
+			for i = 0, N - 1 do P[i] = {} for j = 0, W do local a, r = 2 * pi * i / N, r_(j) P[i][j] = pol(a, r, wys(a, r)) end end
+			P[N] = P[0]
+			for i = 0, N - 1 do
+				for j = 0, W - 1 do
+					local c = P[i][j]
+					b:czw(P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1], if gladkie(c) > 0.5 then BI[2] else BI[1 + floor(clamp(0.5 + 0.55 * szum(c.X * 0.8 + 3, c.Z * 0.8), 0, 0.99) * 4)])
+				end
+				-- nawis śniegu i sople
+				local a0, a1 = 2 * pi * i / N, 2 * pi * (i + 1) / N
+				local function n(a) return 0.62 + 0.20 * sin(a * 31) + 0.14 * sin(a * 57 + 1) end
+				for _, q in { { RZ, RZ + 0.10, RZ - 0.30, 1 }, { RW, RW - 0.10, RW + 0.30, -1 } } do
+					local y0 = wys(a0, q[1])
+					local y1 = wys(a1, q[1])
+					local A0, A1, B0, B1, C0, C1 = pol(a0, q[1], y0), pol(a1, q[1], y1), pol(a0, q[2], y0 - n(a0) * 0.6), pol(a1, q[2], y1 - n(a1) * 0.6), pol(a0, q[3], y0 - n(a0)), pol(a1, q[3], y1 - n(a1))
+					if q[4] > 0 then b:czw(A0, A1, B1, B0, "E9F0FF") b:czw(B0, B1, C1, C0, "CFDCF8") else b:czw(A1, A0, B0, B1, "E9F0FF") b:czw(B1, B0, C0, C1, "CFDCF8") end
+				end
+			end
+			b:gotowe("Sniezek", tlo)
+			local so = A.bryla()
+			for i = 1, 150 do
+				local a, zew = 2 * pi * los(i, 201), los(i, 202) < 0.62
+				local r, h, g = if zew then RZ - 0.18 else RW + 0.18, 0.25 + 0.85 * los(i, 203) ^ 2, 0.07 + 0.05 * los(i, 204)
+				local q = ukl(a, r)
+				local y = -0.75
+				local d = q * V3(0, y - h, 0)
+				local function n(x, z) return q * V3(x * g, y, z * g) end
+				for _, k in { { -1, -1, 1, -1 }, { 1, -1, 1, 1 }, { 1, 1, -1, 1 }, { -1, 1, -1, -1 } } do so:czw(n(k[1], k[2]), n(k[3], k[4]), d, d, "DCE9FF") end
+			end
+			so:gotowe("BC_Sople", tlo)
+		end
+		---------------- blacha pod śniegiem: pas z lampkami, spód, kratownica
+		do
+			local b, l, N = A.bryla(), A.bryla(), 144
+			for i = 0, N - 1 do
+				local a, c = 2 * pi * i / N, 2 * pi * (i + 1) / N
+				local function pas(r0, y0, r1, y1, k, wew) if wew then b:czw(pol(c, r0, y0), pol(a, r0, y0), pol(a, r1, y1), pol(c, r1, y1), k) else b:czw(pol(a, r0, y0), pol(c, r0, y0), pol(c, r1, y1), pol(a, r1, y1), k) end end
+				pas(RZ - 0.30, -0.3, RZ - 0.30, -1.5, "56639E") pas(RZ - 0.30, -1.5, RZ - 0.22, -1.6, "D5DEF6") pas(RZ - 0.22, -1.6, RZ - 0.22, -2.1, "D5DEF6") pas(RZ - 0.22, -2.1, RZ - 0.5, -3.4, "47538C")
+				pas(RZ - 0.5, -3.4, RW + 0.5, -2.6, "39447A")
+				pas(RW + 0.30, -0.3, RW + 0.30, -1.2, "56639E", true) pas(RW + 0.30, -1.2, RW + 0.24, -1.6, "D5DEF6", true) pas(RW + 0.24, -1.6, RW + 0.5, -2.6, "47538C", true)
+				if i % 3 == 1 then
+					for _, q in { { RZ - 0.16, -1.0, 1 }, { RW + 0.24, -0.95, -1 } } do
+						local e = ukl((a + c) / 2, q[1]) * CF(0, q[2], 0) * (if q[3] > 0 then CF() else KAT(0, pi, 0))
+						l:czw(e * V3(0.17, -0.13, 0), e * V3(-0.17, -0.13, 0), e * V3(-0.17, 0.13, 0), e * V3(0.17, 0.13, 0), if i % 6 == 1 then "FFD894" else "BFE3FF")
+					end
+				end
+			end
+			b:gotowe("Blacha", tlo)
+			l:gotowe("DiodaLampki", tlo, { neon = true })
+		end
+		---------------- niecka: rzędy krzeseł i małe boisko w świetle księżyca
+		do
+			local b, N, rz = A.bryla(), 96, 10
+			local KR = { HEX("4E5B9A"), HEX("465290"), HEX("5966A8"), HEX("404B86") }
+			for w = 0, rz - 1 do
+				local r0, r1 = RW + 2.4 - 1.36 * w, RW + 2.4 - 1.36 * (w + 1)
+				local y0, y1 = -8 - 1.35 * w, -8 - 1.35 * (w + 1)
+				for i = 0, N - 1 do
+					local a, c = 2 * pi * i / N, 2 * pi * (i + 1) / N
+					local prz = i % 12 == 0
+					local k = if prz then HEX("8E9BD0") else KR[1 + (i // 4 + w) % 4]
+					local s = if not prz and los(i * 13 + w, 211) < 0.30 then HEX("BFCDF2") else k:Lerp(HEX("FFFFFF"), 0.06)
+					b:czw(pol(c, r0, y0), pol(a, r0, y0), pol(a, r1, y0), pol(c, r1, y0), s)
+					b:czw(pol(c, r1, y0), pol(a, r1, y0), pol(a, r1, y1), pol(c, r1, y1), k:Lerp(HEX("1E2550"), 0.35))
+				end
+			end
+			local y = -21.8
+			local RB = RW + 2.4 - 1.36 * rz + 0.2
+			for i = 0, 47 do local a, c = 2 * pi * i / 48, 2 * pi * (i + 1) / 48 b:czw(pol(a, 0.01, y), pol(c, 0.01, y), pol(c, RB, y), pol(a, RB, y), "3E5A86") end
+			for i = 0, 7 do b:czw(V3(-5.2, y + 0.05, -7.6 + 1.9 * (i + 1)), V3(5.2, y + 0.05, -7.6 + 1.9 * (i + 1)), V3(5.2, y + 0.05, -7.6 + 1.9 * i), V3(-5.2, y + 0.05, -7.6 + 1.9 * i), if i % 2 == 0 then "4F7A8C" else "5A8896") end
+			local function li(x0, z0, x1, z1) b:czw(V3(x0, y + 0.1, z1), V3(x1, y + 0.1, z1), V3(x1, y + 0.1, z0), V3(x0, y + 0.1, z0), "E8F0FF") end
+			for s = -1, 1, 2 do
+				li(s * 5.2 - 0.09, -7.6, s * 5.2 + 0.09, 7.6) li(-5.2, s * 7.6 - 0.09, 5.2, s * 7.6 + 0.09)
+				li(-2.4, s * 5.5 - 0.07, 2.4, s * 5.5 + 0.07) li(-2.4 - 0.07, min(s * 5.5, s * 7.6), -2.4 + 0.07, max(s * 5.5, s * 7.6)) li(2.4 - 0.07, min(s * 5.5, s * 7.6), 2.4 + 0.07, max(s * 5.5, s * 7.6))
+			end
+			li(-5.2, -0.08, 5.2, 0.08)
+			for i = 0, 27 do local a, c = 2 * pi * i / 28, 2 * pi * (i + 1) / 28 b:czw(pol(a, 1.62, y + 0.1), pol(c, 1.62, y + 0.1), pol(c, 1.80, y + 0.1), pol(a, 1.80, y + 0.1), "E8F0FF") end
+			b:gotowe("Niecka", tlo)
+		end
+		---------------- kominy (kreska jak na postaciach): 1 przy kotku, 2 przy Siódemce, dwa mniejsze po bokach
+		D.komin = {}
+		do
+			local CEG = { HEX("77739E"), HEX("6B6793"), HEX("827EA9"), HEX("625E88") }
+			local function komin(nazwa, cf, w, g, h)
+				local b = A.bryla()
+				local C0 = CF()
+				kostka(b, C0, V3(0, h / 2 - 0.4, 0), V3(w, h + 0.8, g), "8A86B0", "6F6B97")
+				local rzedy = floor(h / 0.62)
+				for i = 0, rzedy - 1 do
+					for _, bok in { { w, g, 0 }, { w, g, pi }, { g, w, pi / 2 }, { g, w, -pi / 2 } } do
+						local n = floor(bok[1] / 1.15)
+						for k = 0, n - 1 do
+							local nr = i * 37 + k * 5 + floor(bok[3] * 3) + #nazwa * 11
+							if los(nr, 221) < 0.42 then
+								local x = -bok[1] / 2 + (k + 0.5 + (if i % 2 == 0 then 0.22 else -0.22)) * bok[1] / n
+								kostka(b, KAT(0, bok[3], 0), V3(clamp(x, -bok[1] / 2 + 0.55, bok[1] / 2 - 0.55), 0.35 + i * 0.62, -bok[2] / 2), V3(0.98, 0.50, 0.10), CEG[3], CEG[1 + floor(los(nr, 222) * 3.99)])
+							end
+						end
+					end
+				end
+				kostka(b, C0, V3(0, h + 0.10, 0), V3(w + 0.7, 0.42, g + 0.7), "C9D2EE", "98A2CC", "6C76A6")
+				kostka(b, C0, V3(0, h + 0.48, 0), V3(w + 0.25, 0.36, g + 0.25), "AEB8DC", "8A94C0")
+				kostka(b, C0, V3(0, h + 0.82, 0), V3(w + 0.5, 0.42, g + 0.5), "F8FAFF", "DCE6FB")
+				kostka(b, C0, V3(-0.3, h + 1.12, 0.1), V3(w - 0.7, 0.30, g - 0.5), "FFFFFF", "E6EEFD")
+				for k = -1, 1 do
+					if k == 0 and w < 5 then continue end
+					local q = CF(k * w * 0.30, h + 1.2, 0)
+					for i = 0, 7 do kostka(b, q * KAT(0, i * pi / 4, 0), V3(0, 0.55, 0.50), V3(0.42, 1.3, 0.10), "B4AED0", if i % 2 == 0 then "9A94BC" else "8A84AC") end
+					kostka(b, q, V3(0, 1.22, 0), V3(1.25, 0.14, 1.25), "F8FAFF", "DCE6FB")
+				end
+				for i = -4, 4 do kostka(b, KAT(0, 0, rad(i * 3)), V3(i * w / 8.6, 0.10 + 0.05 * los(i + 9, 223), -g / 2 - 0.15), V3(w / 7, 0.42 + 0.2 * los(i + 9, 224), 0.6), "FAFCFF", "E9F0FF") end -- zaspa przy ścianie
+				local l = b:gotowe("Komin", folder("rzecz6" .. nazwa, postacie))
+				for _, m in l do m.CFrame = cf end
+				D.komin[#D.komin + 1] = { cf = cf, w = w, g = g, h = h }
+			end
+			komin("kominA", D.K * CF(KOM), 7.2, 3.4, 7.0)
+			komin("kominB", D.S * CF(KOM), 7.2, 3.4, 7.0)
+			komin("kominC", ukl(rad(97), 27.5), 3.4, 3.0, 5.0)
+			komin("kominD", ukl(rad(-80), 27.5), 3.4, 3.0, 5.0)
+		end
+		---------------- zgaszone lampy na wewnętrznym brzegu, wywietrzniki, chorągiewki
+		do
+			local b = A.bryla()
+			for _, kat in { 27, 66, 118, 152, -140, -92, -44 } do -- siedem lamp; żadna nie stoi za plecami braci
+				local q = ukl(rad(kat), RW + 1.0)
+				for s = -1, 1, 2 do kostka(b, q * CF(s * 1.5, 0, 0) * KAT(rad(-6), 0, 0), V3(0, 3.2, 0), V3(0.26, 6.6, 0.26), "8C98C8", "5E6AA0") end
+				local e = q * CF(0, 6.7, 0.5) * KAT(rad(-24), 0, 0) -- lampy patrzą do środka (+Z układu)
+				kostka(b, e, V3(0, 0, 0), V3(5.4, 2.7, 0.4), "DCE6FB", "4A5690", "39447A")
+				for x = 0, 3 do for y = 0, 1 do kostka(b, e, V3(-1.92 + 1.28 * x, -0.62 + 1.24 * y, 0.26), V3(1.0, 0.98, 0.14), "A9B6DE", "8F9DCB") end end
+				kostka(b, e, V3(0, 1.48, 0), V3(5.6, 0.34, 0.8), "FAFCFF", "E6EEFD")
+			end
+			for i, q in { { 38, 29 }, { 62, 35.5 }, { 128, 34.5 }, { 150, 28 }, { -30, 30 }, { -52, 35 }, { -112, 29 }, { -138, 35 }, { 18, 25.5 }, { -160, 27 } } do
+				local e = ukl(rad(q[1]), q[2]) * CF(0, 0.05, 0)
+				if i % 3 == 0 then
+					for k = 0, 7 do kostka(b, e * KAT(0, k * pi / 4, 0), V3(0, 0.6, 0.42), V3(0.38, 1.4, 0.10), "9AA6D2", if k % 2 == 0 then "7683B8" else "6A77AC") end
+					kostka(b, e, V3(0, 1.45, 0), V3(1.6, 0.30, 1.6), "FAFCFF", "8793C2") kostka(b, e, V3(0, 1.72, 0), V3(1.2, 0.28, 1.2), "FFFFFF", "E6EEFD")
+				else
+					kostka(b, e, V3(0, 0.55, 0), V3(1.9, 1.2, 1.5), "8E9ACA", "6E7BB0") kostka(b, e, V3(0, 1.28, 0), V3(2.1, 0.34, 1.7), "FAFCFF", "E6EEFD")
+					for k = -1, 1 do kostka(b, e, V3(k * 0.5, 0.6, -0.78), V3(0.32, 0.7, 0.05), "4A5690", "4A5690") end
+				end
+			end
+			b:gotowe("Dachowe", tlo)
+		end
+		---------------- miasto, wzgórza, a za plecami Siódemki, tam gdzie patrzy, stary pagórek z kałużą
+		if o.miasto ~= false then
+			local b, w, G = A.bryla(), A.bryla(), -36
+			for i = 0, 71 do for _, r in { { 30, 90 }, { 90, 200 }, { 200, 520 } } do
+				local a, c = 2 * pi * i / 72, 2 * pi * (i + 1) / 72
+				b:czw(pol(a, r[1], G), pol(c, r[1], G), pol(c, r[2], G), pol(a, r[2], G), if (i + r[1]) % 3 == 0 then "7C8CC4" else "7484BD")
+			end end
+			local SC = { HEX("5563A2"), HEX("4A5896"), HEX("626FB0"), HEX("434F8A"), HEX("6C63A6") }
+			for i = 1, 520 do
+				local a, u = 2 * pi * los(i, 231), los(i, 232)
+				local r = 58 + 250 * u ^ 1.25
+				local dom = abs(math.atan2(sin(a - pi), cos(a - pi))) -- przy stronie Siódemki jest pusto: pola i pagórek
+				if dom < rad(34) and r > 74 or dom < rad(60) and los(i, 233) < 0.5 then continue end
+				local h = mix(5, 13, los(i, 234)) + (if r > 110 then 12 * los(i, 235) ^ 2.5 else 0)
+				local sx, sz = mix(5, 11, los(i, 236)), mix(5, 10, los(i, 237))
+				local q = ukl(a, r) * CF(0, G, 0) * KAT(0, rad(90 * floor(los(i, 238) * 4) + 14 * (los(i, 239) - 0.5)), 0)
+				local k = SC[1 + floor(los(i, 240) * 4.99)]
+				kostka(b, q, V3(0, h / 2, 0), V3(sx, h, sz), k, k)
+				kostka(b, q, V3(0, h + 0.25, 0), V3(sx + 0.7, 0.8, sz + 0.7), "E9F0FF", "C4D2F4")
+				if los(i, 241) < 0.5 then kostka(b, q, V3(sx * 0.2, h + 1.4, 0), V3(1.4, 2.2, 1.4), "E9F0FF", k) end
+				for s = 0, 3 do
+					local e = q * KAT(0, s * pi / 2, 0)
+					local n = e.LookVector
+					if n:Dot(-pol(a, 1)) < 0.25 then continue end -- okna tylko od strony stadionu
+					local bw, gl = if s % 2 == 0 then sx else sz, if s % 2 == 0 then sz else sx
+					local nx, ny = floor(bw / 1.7), floor(h / 2.0)
+					for x = 0, nx - 1 do for y = 0, ny - 1 do
+						local nr = i * 97 + s * 31 + x * 7 + y
+						if los(nr, 242) < 0.30 then
+							local c = V3(-bw / 2 + (x + 0.5) * bw / nx, 1.1 + y * 2.0, -gl / 2 - 0.06)
+							w:czw(e * (c + V3(0.40, -0.48, 0)), e * (c + V3(-0.40, -0.48, 0)), e * (c + V3(-0.40, 0.48, 0)), e * (c + V3(0.40, 0.48, 0)), ({ "FFD98C", "FFC873", "FFE7B4", "F2B768" })[1 + floor(los(nr, 243) * 3.99)])
+						end
+					end end
+				end
+			end
+			for i = 0, 63 do -- wzgórza na horyzoncie
+				local a, c = 2 * pi * i / 64, 2 * pi * (i + 1) / 64
+				local function h(t) return G + 30 + 10 * sin(t * 5 + 1) + 6 * sin(t * 11) end
+				b:czw(pol(a, 330, G), pol(c, 330, G), pol(c, 420, h(c)), pol(a, 420, h(a)), "8E9DD2")
+			end
+			-- stary pagórek
+			local C = pol(pi + rad(5), 150)
+			local function y(x, z) return G + 27 * math.exp(-(x / 40) ^ 2 - (z / 26) ^ 2) + 5 * math.exp(-((x - 34) / 22) ^ 2 - ((z + 6) / 16) ^ 2) end
+			for i = -14, 13 do for j = -9, 9 do
+				local x, z = i * 7, j * 7
+				local function p(u, v) return V3(C.X + x + u, y(x + u, z + v), C.Z + z + v) end
+				b:czw(p(0, 7), p(7, 7), p(7, 0), p(0, 0), if (i + j) % 2 == 0 then "B4C4EE" else "AABBE8")
+			end end
+			local function na(x, z) return CF(C.X + x, y(x, z), C.Z + z) end
+			kostka(b, na(-9, -9) * KAT(0, rad(24), 0), V3(0, 2.2, 0), V3(6.6, 5, 5.4), "E2EAFC", "8C86AE") -- karton
+			for s = -1, 1, 2 do kostka(b, na(-9, -9) * KAT(0, rad(24), 0) * CF(s * 1.75, 5.2, 0) * KAT(0, 0, rad(-s * 14)), V3(0, 0, 0), V3(4.0, 0.4, 6.2), "F4F8FF", "C4D2F4") end
+			kostka(b, na(-17, -5), V3(0, 4, 0), V3(1.2, 9, 1.2), "6A6494", "6A6494")
+			for k = 1, 7 do A.klocek(V3(6, 5, 6) * (0.8 + 0.4 * los(k, 251)), if k % 2 == 0 then "7A86BE" else "8E9BD0", { gdzie = tlo, nazwa = "Korona", kula = true, cf = na(-17, -5) * CF(3.4 * cos(k * 0.9), 9 + 2.6 * los(k, 252), 3.0 * sin(k * 0.9)) }) end
+			b:gotowe("Miasto", tlo)
+			w:gotowe("DiodaOkna", tlo, { neon = true })
+			local ka = A.bryla() -- kałuża na pagórku: srebrna, świeci w niej księżyc
+			for i = 0, 23 do local a, c = 2 * pi * i / 24, 2 * pi * (i + 1) / 24 local function p(t, r) local x, z = 6 + 5.0 * r * cos(t), -15 + 2.6 * r * sin(t) return V3(C.X + x, y(6, -15) + 0.5, C.Z + z) end ka:czw(p(c, 0.01), p(a, 0.01), p(a, 1), p(c, 1), "7F97D8") end
+			for _, m in ka:gotowe("KaluzaDaleka", tlo) do m.DoubleSided = true end
+			D.M.pagorek = V3(C.X, y(0, 0), C.Z)
+		end
+		---------------- ślady małego: po całym dachu albo kawałku; d = D:slady(od, do, { skala = 1, r = 34 }) stopnie, d:ustaw(x) 0–1
+		function D:na(a, r, obrot) return CF(pol(rad(a), r, wys(rad(a), r))) * KAT(0, -rad(a) + rad(obrot or 0), 0) end
+		function D:idzie(a, r, wstecz) return D:na(a, r or 34, if wstecz then 90 else -90) end
+		function D:slady(a0, a1, q)
+			q = q or {}
+			local r, k, sk = q.r or 34, q.krok or 0.62, q.skala or 1
+			local n = floor(abs(rad(a1 - a0)) * r / k)
+			local l, b, ile = {}, A.bryla(), 0
+			for i = 1, n do
+				local a = mix(a0, a1, (i - 0.5) / n)
+				local e = D:idzie(a, r + (if i % 2 == 0 then 0.26 else -0.26) * sk, a1 < a0) * CF(0, 0.035, 0) * KAT(0, rad(if i % 2 == 0 then 8 else -8), 0)
+				local function pl(x0, x1, z0, z1) b:czw(e * V3(x0 * sk, 0, z1 * sk), e * V3(x1 * sk, 0, z1 * sk), e * V3(x1 * sk, 0, z0 * sk), e * V3(x0 * sk, 0, z0 * sk), "8FA4DE") end
+				pl(-0.16, 0.16, -0.10, 0.22) for t = -1, 1 do pl(t * 0.16 - 0.07, t * 0.16 + 0.07, -0.34 + 0.05 * abs(t), -0.08) end
+				ile += 1
+				if ile >= (q.co or 4) or i == n then for _, m in b:gotowe("BC_Slady", tlo) do l[#l + 1] = { x = i / n, m = m } end b, ile = A.bryla(), 0 end
+			end
+			local d = {}
+			function d:ustaw(x) for _, c in l do widac(c.m, c.x <= x + 0.001) end end
+			return d
+		end
+		---------------- miejsca: K = strona kotka, S = strona Siódemki (układ: przód −Z na zewnątrz, X w prawo, gdy patrzy się od tyłu)
+		D.M.maly, D.M.kotek = D.K * CF(-1.05, 0, 0), D.K * CF(1.45, 0, 0)
+		D.M.siodemka, D.M.malyS = D.S * CF(1.45, 0, 0), D.S * CF(-1.05, 0, 0)
+		D.M.siodemkaStoi, D.M.malyStoi = D.S * CF(1.0, 0, 8.6), D.S * CF(-0.9, 0, 8.2) -- na polu cienia obok komina
+		function D:golab(x) return D.S * CF(KOM) * CF(mix(-0.2, -6.0, x), 0, 3.6) * KAT(0, pi / 2, 0) end -- wysuwa się zza komina dziobem naprzód: 0 schowany, ok. 0.35 sam dziób, 1 cały
+		D.M.druzyna = D.K * CF(KOM) * CF(0, 0, 3.6) -- za kominem, twarzą do braci
+		-- lot kamery po obręczy z tyłu kotka za plecy Siódemki: t 0–1
+		local LOT = { { 0, 17.5, 3.4, 0, 41, 1.6 }, { 9, 19.5, 11.5, 26, 34, 1.5 }, { 36, 26, 11.0, 66, 33, 0.8 }, { 80, 28, 8.0, 112, 33, 0.6 }, { 124, 26, 6.4, 158, 35, 0.8 }, { 158, 23.4, 4.0, 180, 38, 1.4 }, { 180, 24.4, 2.4, 180, 39.05, 1.6 } }
+		function D:lot(t)
+			local s = clamp(t, 0, 1) * (#LOT - 1)
+			local i = min(#LOT - 2, floor(s))
+			local x = s - i
+			local function v(k, n) local p0, p1, p2, p3 = LOT[max(1, i)][n], LOT[i + 1][n], LOT[i + 2][n], LOT[min(#LOT, i + 3)][n] return 0.5 * (2 * p1 + (p2 - p0) * x + (2 * p0 - 5 * p1 + 4 * p2 - p3) * x * x + (3 * p1 - p0 - 3 * p2 + p3) * x ^ 3) end
+			return CFrame.lookAt(pol(rad(v(i, 1)), v(i, 2), v(i, 3)), pol(rad(v(i, 4)), v(i, 5), v(i, 6)))
+		end
+		function D:ustaw(f) end
+		return D
+	end
+end
+
+---------------------------------------------------------------- RYSUNEK KREDKĄ: dwa koty (czarny z lewej, rudy z prawej), puchar z dwoma uszami, wspólny szalik i krzywe CHAMPIONS
+-- R = A.rysunek6({ skala = 1, gdzie = tlo, tlo = true }); R:ustaw(cf): cf na ścianie, przodem (−Z) do widza; przy skali 1 ma 3,6 × 2,6 studa
+-- R:rudy(), R:czarny() → CFrame środka brzucha narysowanego kota (−Z do widza): tam kładzie się łapę
+do
+	local LIT = { -- litery z kresek, w kwadracie 0–1
+		C = { { { 0.95, 0.85 }, { 0.6, 1 }, { 0.2, 0.85 }, { 0.05, 0.5 }, { 0.2, 0.12 }, { 0.6, 0 }, { 0.95, 0.18 } } }, H = { { { 0.08, 1 }, { 0.1, 0 } }, { { 0.9, 1 }, { 0.88, 0 } }, { { 0.08, 0.52 }, { 0.9, 0.48 } } },
+		A = { { { 0, 0 }, { 0.5, 1 }, { 1, 0 } }, { { 0.2, 0.36 }, { 0.82, 0.36 } } }, M = { { { 0, 0 }, { 0.1, 1 }, { 0.5, 0.35 }, { 0.9, 1 }, { 1, 0 } } }, P = { { { 0.1, 0 }, { 0.1, 1 }, { 0.7, 0.98 }, { 0.92, 0.75 }, { 0.7, 0.5 }, { 0.1, 0.48 } } },
+		I = { { { 0.5, 1 }, { 0.5, 0 } } }, O = { { { 0.5, 1 }, { 0.1, 0.8 }, { 0, 0.45 }, { 0.2, 0.08 }, { 0.6, 0 }, { 0.95, 0.3 }, { 0.92, 0.75 }, { 0.5, 1 } } }, N = { { { 0.08, 0 }, { 0.08, 1 }, { 0.9, 0 }, { 0.92, 1 } } },
+		S = { { { 0.92, 0.85 }, { 0.5, 1 }, { 0.12, 0.8 }, { 0.3, 0.56 }, { 0.75, 0.42 }, { 0.92, 0.18 }, { 0.5, 0 }, { 0.06, 0.14 } } },
+	}
+	function A.rysunek6(o)
+		o = o or {}
+		local sk, b, nr, W = o.skala or 1, A.bryla(), 0, 0
+		-- jedno pociągnięcie kredki: trzy pasma, brzegowe z przerwami; punkty { w prawo, w górę } tak, jak widzi je widz
+		local function kreda(P, gr, barwa, krzywa, sila)
+			nr += 1
+			W += 0.0012
+			local C = { hx(barwa), hx(barwa):Lerp(HEX("FFFFFF"), 0.16), hx(barwa):Lerp(HEX("000000"), 0.12) }
+			local L = {}
+			local n = #P
+			for i = 1, n - 1 do
+				local a, c = P[i], P[i + 1]
+				local p, q = P[max(1, i - 1)], P[min(n, i + 2)]
+				local k = max(1, math.ceil(sqrt((c[1] - a[1]) ^ 2 + (c[2] - a[2]) ^ 2) / 0.055))
+				for j = 0, k - 1 + (if i == n - 1 then 1 else 0) do
+					local t = j / k
+					local function v(m) if not krzywa then return mix(a[m], c[m], t) end return 0.5 * (2 * a[m] + (c[m] - p[m]) * t + (2 * p[m] - 5 * a[m] + 4 * c[m] - q[m]) * t * t + (3 * a[m] - p[m] - 3 * c[m] + q[m]) * t ^ 3) end
+					local s = nr * 7.1 + #L * 0.37
+					L[#L + 1] = { v(1) + 0.010 * sin(s) + 0.006 * sin(s * 2.7), v(2) + 0.010 * cos(s * 1.3) + 0.006 * sin(s * 3.1) }
+				end
+			end
+			for i = 1, #L - 1 do
+				local a, c = L[i], L[i + 1]
+				local dx, dy = c[1] - a[1], c[2] - a[2]
+				local d = max(1e-4, sqrt(dx * dx + dy * dy))
+				local nx, ny = -dy / d, dx / d
+				for m = -1, 1 do
+					if los(nr * 211 + i * 3 + m, 301) < (if m == 0 then 0.03 else 0.26) * (sila or 1) then continue end
+					local s, w = m * gr * 0.33, gr * (0.17 + 0.07 * los(nr * 97 + i, 302 + m))
+					local function p(q, u) return V3(-(q[1] + nx * u) * sk, (q[2] + ny * u) * sk, -W * sk) end
+					b:czw(p(a, s - w), p(c, s - w), p(c, s + w), p(a, s + w), C[1 + floor(los(nr * 31 + i // 2 + m, 306) * 2.99)])
+				end
+			end
+		end
+		local function luk(x, y, rx, ry, od, do_, n) local t = {} for i = 0, n or 14 do local a = rad(mix(od, do_, i / (n or 14))) t[#t + 1] = { x + rx * cos(a), y + ry * sin(a) } end return t end
+		local function kresk(x, y, rx, ry, kat, ile, gr, barwa, sila) -- zamalowanie elipsy zygzakiem
+			local t, c, s = {}, cos(rad(kat)), sin(rad(kat))
+			for i = 0, ile do
+				local v = -1 + 2 * i / ile
+				local w = sqrt(max(0, 1 - v * v)) * (0.90 + 0.14 * los(nr * 13 + i, 311))
+				for _, u in (if i % 2 == 0 then { -w, w } else { w, -w }) do t[#t + 1] = { x + rx * (u * c - v * s), y + ry * (u * s + v * c) } end
+			end
+			kreda(t, gr, barwa, false, sila or 1.4)
+		end
+		if o.tlo ~= false then -- jasna kreda pod spodem, żeby kolory się odcinały
+			for i = 0, 25 do local v = -1.08 + 2.36 * i / 25 local w = 1.86 + 0.10 * los(i, 321) kreda({ { -w + 0.12 * los(i, 322), v - 0.05 }, { w, v + 0.05 } }, 0.115, "FFF3DA", false, 0.5) end
+		end
+		for i = 0, 1 do kreda({ { -1.75, -0.74 - 0.07 * i }, { -0.6, -0.70 - 0.07 * i }, { 0.7, -0.76 - 0.07 * i }, { 1.75, -0.71 - 0.07 * i } }, 0.10, "6FAE3E", true) end
+		for i, q in { { -0.62, 0.98, 0.13 }, { 0.02, 1.16, 0.16 }, { 0.66, 0.95, 0.12 } } do local t = {} for k = 0, 5 do local a = rad(90 + 144 * k) t[#t + 1] = { q[1] + q[3] * cos(a), q[2] + q[3] * sin(a) } end kreda(t, 0.045, "F0B428") end
+		-- koty: s = −1 czarny z lewej, 1 rudy z prawej
+		local function kot(s, B, OB, OK)
+			local x = s * 1.08
+			kreda({ { x + s * 0.28, -0.42 }, { x + s * 0.55, -0.30 }, { x + s * 0.60, 0.02 }, { x + s * 0.48, 0.16 } }, 0.11, B, true) -- ogon
+			for _, n in { -0.15, 0.15 } do kreda({ { x + n, -0.45 }, { x + n * 1.2, -0.74 } }, 0.12, B) end
+			kresk(x, -0.24, 0.27, 0.33, 24, 9, 0.105, B)
+			kreda(luk(x, -0.24, 0.27, 0.33, 0, 372, 16), 0.05, OB, true)
+			kresk(x, 0.44, 0.37, 0.31, -18, 9, 0.105, B)
+			kreda({ { x - 0.36, 0.60 }, { x - 0.34, 0.97 }, { x - 0.10, 0.74 } }, 0.10, B) kreda({ { x + 0.10, 0.74 }, { x + 0.34, 0.97 }, { x + 0.36, 0.60 } }, 0.10, B)
+			kreda({ { x - 0.37, 0.66 }, { x - 0.35, 1.0 }, { x - 0.08, 0.77 }, { x + 0.08, 0.77 }, { x + 0.35, 1.0 }, { x + 0.38, 0.64 }, { x + 0.38, 0.28 }, { x + 0.2, 0.13 }, { x - 0.2, 0.13 }, { x - 0.38, 0.28 }, { x - 0.37, 0.66 } }, 0.045, OB)
+			for _, n in { -0.15, 0.15 } do kreda({ { x + n, 0.52 }, { x + n + 0.005, 0.42 } }, 0.10, OK) end
+			kreda(luk(x, 0.33, 0.13, 0.10, 190, 350, 8), 0.045, OK, true)
+			for _, n in { -1, 1 } do for k = 0, 1 do kreda({ { x + n * 0.27, 0.36 - 0.08 * k }, { x + n * 0.50, 0.40 - 0.14 * k } }, 0.028, OB) end end
+			kreda({ { x - s * 0.22, -0.10 }, { x - s * 0.42, 0.06 }, { x - s * 0.55, 0.26 } }, 0.11, B, true) -- łapa na uchu pucharu
+			kreda({ { x + s * 0.22, -0.14 }, { x + s * 0.46, -0.05 }, { x + s * 0.58, 0.20 } }, 0.10, B, true)
+		end
+		kot(-1, "2E2C44", "17152A", "D6ECFF")
+		kot(1, "F2862B", "9A4A12", "3A2414")
+		-- puchar: dwa ucha, każde ktoś trzyma
+		for s = -1, 1, 2 do kreda(luk(s * 0.36, 0.34, 0.17, 0.20, if s > 0 then -80 else 100, if s > 0 then 95 else 275, 10), 0.075, "D99A1C", true) end
+		kresk(0, 0.36, 0.34, 0.30, 12, 7, 0.10, "FFD04A") kresk(0, 0.10, 0.17, 0.14, 0, 4, 0.08, "FFD04A")
+		kreda({ { -0.36, 0.64 }, { -0.33, 0.30 }, { -0.10, 0.02 }, { -0.08, -0.22 }, { -0.24, -0.36 }, { 0.25, -0.37 }, { 0.09, -0.22 }, { 0.10, 0.02 }, { 0.34, 0.30 }, { 0.36, 0.65 }, { -0.36, 0.64 } }, 0.06, "C07F12")
+		kreda({ { -0.06, 0.48 }, { 0.02, 0.53 }, { 0.01, 0.22 } }, 0.05, "FFFFFF")
+		-- szalik: jeden na dwóch, idzie od szyi do szyi
+		for i = 0, 2 do kreda({ { -1.36, 0.08 - 0.045 * i }, { -1.08, 0.04 - 0.045 * i }, { -0.78, 0.06 - 0.045 * i }, { -0.42, -0.30 - 0.04 * i }, { 0, -0.47 - 0.04 * i }, { 0.42, -0.30 - 0.04 * i }, { 0.78, 0.06 - 0.045 * i }, { 1.08, 0.04 - 0.045 * i }, { 1.36, 0.08 - 0.045 * i } }, 0.062, if i == 1 then "F04A55" else "DE2A3E", true, 0.7) end
+		-- piłka jest przy rudym: czarny właśnie ją podał
+		kresk(1.62, -0.56, 0.13, 0.13, 30, 5, 0.06, "FFFFFF") kreda(luk(1.62, -0.56, 0.145, 0.145, 0, 380, 12), 0.04, "2A2840", true) kreda({ { 1.58, -0.54 }, { 1.66, -0.58 } }, 0.07, "2A2840")
+		-- CHAMPIONS, krzywo: litery rosną ku końcowi i ledwo mieszczą się na kartonie
+		local x = -1.72
+		for i, c in string.split("CHAMPIONS", "") do
+			local h, w = 0.36 + 0.035 * sin(i * 2.3) + 0.004 * i, if c == "I" then 0.13 elseif c == "M" then 0.38 else 0.30
+			local y, k = -1.24 + 0.05 * sin(i * 1.7) + 0.008 * i, rad(7 * sin(i * 2.9 + 1))
+			for _, l in LIT[c] do local t = {} for _, q in l do local u, v = (q[1] - 0.5) * w, (q[2] - 0.5) * h t[#t + 1] = { x + w / 2 + u * cos(k) - v * sin(k), y + h / 2 + u * sin(k) + v * cos(k) } end kreda(t, 0.082, "2F46A8", #t > 4) end
+			x += w + 0.105
+		end
+		local l = b:gotowe("BC_Rysunek", o.gdzie or tlo)
+		for _, m in l do m.DoubleSided = true end
+		local R = { cf = CF() }
+		function R:ustaw(cf) self.cf = cf for _, m in l do m.CFrame = cf end end
+		function R:schowaj(x) for _, m in l do widac(m, not x) end end
+		function R:rudy() return self.cf * CF(-1.08 * sk, -0.20 * sk, -0.02) end
+		function R:czarny() return self.cf * CF(1.08 * sk, -0.20 * sk, -0.02) end
+		return R
+	end
+end
+
+---------------------------------------------------------------- KARTON OD ŚRODKA (światło karton6)
+-- K = A.karton6({ deszcz = false }): przekrój kartonu: przednia ściana zdjęta, kamera patrzy z +Z na tylną (z rysunkiem). Środek 9,2 × 5,2 × 7. Z prawej wejście z klapą, z lewej okienko, w suficie dziura na gwiazdy.
+-- K:ustaw(f, { klapa = 0–1 podniesiona, dziura = 1 (0: zaklejona, na czas deszczu), latarka = 1 moc światła, buja = 0–1 kołysanie światła, trzesie = 0–1 sufit podskakuje, okno = 0–1 zimne światło z okienka })
+do
+	local W, H, ZT, ZP, GR = 9.2, 5.2, -3.6, 3.4, 0.22 -- szerokość, wysokość, tylna ściana, przednia krawędź, grubość tektury
+	function A.karton6(o)
+		o = o or {}
+		local K = { M = {}, W = W, H = H }
+		local ST = { klapa = 0, dziura = 1, latarka = 1, buja = 0, trzesie = 0, okno = 1 }
+		A.slonce(0, V3(0.34, -0.62, -0.71)) -- latarka wisi z przodu, wysoko z lewej
+		local JA, CI, BR, SR, TA = "D8AC72", "C2965C", "F0D3A0", "A97C48", "EADBB4"
+		local C0 = CF()
+		local b = A.bryla()
+		local function sc(x0, x1, y0, y1, z0, z1, wew, bok) kostka(b, C0, V3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), V3(x1 - x0, y1 - y0, z1 - z0), bok or BR, wew or JA, bok or BR) end
+		-- podłoga, tył, lewa ściana z okienkiem, prawa z wejściem
+		sc(-W / 2 - GR, W / 2 + GR, -GR, 0, ZT - GR, ZP, CI, CI)
+		sc(-W / 2 - GR, W / 2 + GR, 0, H, ZT - GR, ZT)
+		b:czw(V3(-W / 2 - GR, H, ZT), V3(0, H, ZT), V3(0, H + 0.80, ZT), V3(-W / 2 - GR, H + 0.02, ZT), HEX(JA)) b:czw(V3(0, H, ZT), V3(W / 2 + GR, H, ZT), V3(W / 2 + GR, H + 0.02, ZT), V3(0, H + 0.80, ZT), HEX(JA)) -- szczyt pod dachem
+		local L0, L1 = -W / 2 - GR, -W / 2
+		sc(L0, L1, 0, H, ZT, -1.9, CI) sc(L0, L1, 0, 1.7, -1.9, 0.1, CI) sc(L0, L1, 3.5, H, -1.9, 0.1, CI) sc(L0, L1, 0, H, 0.1, ZP, CI)
+		kostka(b, C0, V3(-W / 2 - GR / 2, 2.6, -0.9), V3(0.14, 1.8, 0.14), BR, BR, BR) kostka(b, C0, V3(-W / 2 - GR / 2, 2.6, -0.9), V3(0.14, 0.14, 2.0), BR, BR, BR)
+		local R0, R1 = W / 2, W / 2 + GR
+		sc(R0, R1, 0, H, ZT, -1.0, CI) sc(R0, R1, 3.5, H, -1.0, 1.9, CI) sc(R0, R1, 0, H, 1.9, ZP, CI)
+		-- fala w przekroju tektury na przedniej krawędzi
+		for i = 0, 25 do local y = 0.1 + i * 0.2 for _, x in { L0, R0 } do kostka(b, CF(x + GR / 2, y, ZP + 0.01) * KAT(0, 0, rad(if i % 2 == 0 then 42 else -42)), V3(0, 0, 0), V3(0.25, 0.05, 0.03), "9A6F3E", "9A6F3E") end end
+		for i = 0, 44 do kostka(b, CF(-W / 2 + 0.1 + i * 0.205, -GR / 2, ZP + 0.01) * KAT(0, 0, rad(if i % 2 == 0 then 42 else -42)), V3(0, 0, 0), V3(0.25, 0.05, 0.03), "9A6F3E", "9A6F3E") end
+		-- prążki tektury, taśma, zagniecenia
+		for i = 0, 30 do local x = -W / 2 + 0.15 + i * 0.30 kostka(b, C0, V3(x, H / 2, ZT + 0.006), V3(0.05, H, 0.012), "CFA268", "CFA268") end
+		for i = 0, 22 do local z = ZT + 0.2 + i * 0.30 for _, x in { -W / 2 + 0.006, W / 2 - 0.006 } do if (x < 0 and z > -2.0 and z < 0.2) or (x > 0 and z > -1.1 and z < 2.0) then continue end kostka(b, C0, V3(x, H / 2, z), V3(0.012, H, 0.05), "B78A52", "B78A52") end end
+		for _, q in { { -3.35, 4.2, 1.5, 0.42, 8 }, { 3.3, 0.9, 1.2, 0.42, -14 } } do kostka(b, CF(q[1], q[2], ZT + 0.03) * KAT(0, 0, rad(q[5])), V3(0, 0, 0), V3(q[3], q[4], 0.03), TA, TA) end
+		for _, m in b:gotowe("BC_Karton", tlo) do end
+		-- sufit: dwie klapy dachu, w prawej dziura z postrzępionym brzegiem
+		local su, G = A.bryla(), Grupa(CF())
+		for s = -1, 1, 2 do
+			local q = CF(s * (W / 2 + GR), H, 0) * KAT(0, 0, rad(-s * 9))
+			local dl = W / 2 + GR + 0.1
+			local function pl(a, c, z0, z1) kostka(su, q, V3(-s * (a + c) / 2, 0.08, (z0 + z1) / 2), V3(c - a, 0.16, z1 - z0), BR, JA, "C79A60") end
+			if s < 0 then pl(0, dl, ZT - 0.5, ZP + 0.1) else pl(0, 1.0, ZT - 0.5, ZP + 0.1) pl(3.1, dl, ZT - 0.5, ZP + 0.1) pl(1.0, 3.1, ZT - 0.5, -2.2) pl(1.0, 3.1, 0.1, ZP + 0.1)
+				for i = 0, 7 do kostka(su, q * CF(-(1.0 + 0.15 + i * 0.26), 0.08, if i % 2 == 0 then -2.15 else 0.02) * KAT(0, rad(45), 0), V3(0, 0, 0), V3(0.24, 0.13, 0.24), BR, JA, "C79A60") end end
+			for i = 0, 21 do kostka(su, q * CF(-s * (0.1 + i * 0.21), 0.08, ZP + 0.11) * KAT(0, 0, rad(if i % 2 == 0 then 38 else -38)), V3(0, 0, 0), V3(0.24, 0.045, 0.03), "9A6F3E", "9A6F3E") end
+		end
+		G:lista(su:gotowe("BC_Karton", tlo))
+		local la = A.bryla()
+		kostka(la, CF(W / 2 + GR, H, 0) * KAT(0, 0, rad(-9)), V3(-2.05, -0.03, -1.05), V3(2.5, 0.05, 2.7), CI, CI, "B98A50") kostka(la, CF(W / 2 + GR, H, 0) * KAT(0, 0, rad(-9)), V3(-2.05, -0.07, -1.05), V3(2.9, 0.03, 0.34), TA, TA, TA)
+		local lata = la:gotowe("BC_Lata", tlo)
+		-- klapa wejścia: zawiasy u góry, podnosi się na zewnątrz
+		local kl = A.bryla()
+		kostka(kl, C0, V3(0.05, -1.72, 0), V3(0.12, 3.44, 2.8), BR, JA, BR) kostka(kl, C0, V3(-0.03, -3.0, 0), V3(0.05, 0.42, 1.5), TA, TA)
+		local klapa = kl:gotowe("BC_Klapa", tlo)
+		-- posłanie, poduszka, girlanda z kapsli, sznurek z kredkami
+		local rz = A.bryla()
+		local LA = { "6E86C8", "F2C76A", "8CC08A", "EADFC6", "9A86C6" }
+		for i = 0, 6 do for j = 0, 3 do rz:skrzynia(V3(-3.7 + i * 0.62, 0.08 + 0.03 * los(i * 5 + j, 331), -3.0 + j * 0.62), V3(0.61, 0.16, 0.61), LA[1 + (i * 2 + j * 3) % 5], LA[1 + (i + j) % 5]) end end
+		for i = 0, 4 do rz:skrzynia(V3(-3.9 + 0.06 * i, 0.34 + 0.05 * sin(i * 1.6), -2.9 + i * 0.34), V3(1.0, 0.44, 0.33), "FFF6E2", "EADFC6") end
+		for i = 0, 5 do kostka(rz, CF(3.72 + 0.14 * (i % 3), 0.42, -3.1 + 0.13 * (i // 3)) * KAT(rad(6 * (i % 3) - 6), 0, rad(9 - 4 * i)), V3(0, 0.2, 0), V3(0.09, 0.8, 0.09), ({ "2F46A8", "F2862B", "6FAE3E", "F0B428", "2E2C44", "9A86C6" })[i + 1], ({ "2F46A8", "F2862B", "6FAE3E", "F0B428", "2E2C44", "9A86C6" })[i + 1]) end
+		for i = 0, 7 do kostka(rz, CF(3.86, 0.32, -3.02) * KAT(0, i * pi / 4, 0), V3(0, 0, 0.34), V3(0.30, 0.64, 0.05), "AEB9CC", if i % 2 == 0 then "9AA8C0" else "B9C4D8") end
+		rz:gotowe("Graty", tlo)
+		-- na zewnątrz: błoto, trawa, ciemny pagórek
+		if o.dwor ~= false then
+			local z = A.bryla()
+			for i = -16, 15 do for j = -9, 16 do
+				local x, zz = i * 1.6, j * 1.6
+				local function p(u, v) local xx, z2 = x + u, zz + v return V3(xx, -GR - 0.04 + 0.05 * sin(xx * 1.3) * cos(z2 * 1.7) + (if z2 < -7 then 1.6 * krok(0, 1, (-7 - z2) / 8) * (1 + 0.4 * sin(xx * 0.4)) else 0), z2) end
+				z:czw(p(0, 1.6), p(1.6, 1.6), p(1.6, 0), p(0, 0), if zz < -6 or abs(x) > 14 then "5E8A3A" elseif (i + j) % 2 == 0 then "6A4329" else "5F3B24")
+			end end
+			z:gotowe("Blotko", tlo)
+			local t = A.bryla()
+			for i = 1, 420 do
+				local x, zz = -24 + 48 * los(i, 341), -9.5 + 13 * los(i, 342)
+				if abs(x) < 6.3 and zz > -4.8 then continue end
+				local h, a = 0.5 + 0.7 * los(i, 343), 6.28 * los(i, 344)
+				local p, u = V3(x, -0.3 + (if zz < -7 then 1.2 * krok(0, 1, (-7 - zz) / 8) else 0), zz), V3(cos(a) * 0.06, 0, sin(a) * 0.06)
+				t:czw(p - u, p + u, p + V3(cos(a + 1) * 0.3 * h, h, 0), p + V3(cos(a + 1) * 0.3 * h, h, 0) - u * 0.3, if i % 3 == 0 then "7FB546" else "5A8E34")
+			end
+			for _, m in t:gotowe("BC_Trawa", tlo) do m.DoubleSided = true end
+		end
+		-- latarka na sznurku zamiast lampy (o.latarka = false, gdy trzyma ją ktoś w łapie)
+		local LT = Grupa(CF())
+		if o.latarka ~= false then
+			local l = A.bryla()
+			for i = 0, 7 do
+				local q = KAT(0, i * pi / 4, 0)
+				kostka(l, q, V3(0, 0.42, 0.13), V3(0.115, 0.62, 0.05), "5C78C8", if i % 2 == 0 then "4A64B4" else "5C78C8") kostka(l, q * KAT(rad(-16), 0, 0), V3(0, 0.02, 0.21), V3(0.20, 0.26, 0.05), "F2C250", if i % 2 == 0 then "E0AC38" else "F2C250")
+			end
+			kostka(l, C0, V3(0, 0.74, 0), V3(0.24, 0.07, 0.24), "3A4F96", "3A4F96") kostka(l, C0, V3(0, 1.3, 0), V3(0.035, 1.2, 0.035), "F0DEB2", "D9C08C") kostka(l, C0, V3(0, 0.80, 0), V3(0.13, 0.10, 0.13), "F0DEB2", "D9C08C")
+			LT:lista(l:gotowe("BC_Latarka", folder("rzecz6latarka", postacie)))
+			LT:czesc(A.klocek(V3(0.40, 0.10, 0.40), "FFF2C4", { gdzie = fx, nazwa = "DiodaLatarka", neon = true, kula = true }), CF(0, -0.10, 0))
+		end
+		-- rysunek na tylnej ścianie
+		K.rysunek = A.rysunek6({ skala = 1.12 })
+		K.rysunek:ustaw(CF(0.15, 3.05, ZT + 0.03) * TYL) -- w miski6 można zawiesić niżej: K.rysunek:ustaw(CF(0.15, 2.45, -3.57) * KAT(0, pi, 0))
+		---------------- miejsca (kamera z +Z: czarny z lewej, rudy z prawej)
+		K.M.czarny, K.M.rudy = CF(-1.0, 0, -0.7) * KAT(0, pi - rad(22), 0), CF(1.05, 0, -0.7) * KAT(0, pi + rad(22), 0) -- siedzą, półprofilem do siebie i do kamery
+		K.M.golab = CF(-3.0, 0, -1.5) * KAT(0, pi - rad(40), 0)
+		K.M.wejscie = CF(W / 2 + 1.5, -0.2, 0.45) * KAT(0, pi / 2, 0) -- na dworze przed klapą, twarzą do środka
+		K.M.miska = { CF(-0.75, 0.02, 0.55), CF(0.85, 0.02, 0.55) } -- lewa czarnego, prawa rudego
+		K.M.podRysunkiem = CF(0.15, 0, -2.5) * TYL
+		K.M.latarka = V3(-1.35, 4.35, 0.9) -- tu wisi latarka na sznurku, świeci w dół
+		K.M.gwiazdy = V3(2.35, H - 0.2, -1.05) -- środek dziury w suficie
+		K.SUCHO = { cf = CF(0, 0, 0), wx = W + 2 * GR, y1 = H + 0.9, zt = -ZT + 0.3, zp = 40 } -- do A.deszcz6(…, { sucho = K.SUCHO }): w kartonie i przed nim nie pada
+		---------------- stan
+		function K:ustaw(f, q)
+			for n, v in q or {} do ST[n] = v end
+			local t = f / KL
+			local sw = ST.buja * sin(t * 2.4)
+			local p = K.M.latarka + V3(0.35 * sw, 0, 0.1 * sw)
+			A.lampa(f, "latarka", p + V3(0, -0.3, 0), "FFD08A", 0.95 * ST.latarka * (1 + 0.03 * sin(f * 1.7)), 10)
+			LT:ustaw(CF(K.M.latarka) * KAT(0.10 * sw * 0.4, 0, -0.13 * sw))
+			A.lampa(f, "tyl", V3(p.X * 0.5 + 0.2, 2.6, ZT + 1.7), "FFB85C", 0.55 * ST.latarka, 5.5)
+			A.lampa(f, "okienko", V3(-W / 2 + 0.7, 2.7, -0.9), "7FA8FF", 0.55 * ST.okno, 4.2)
+			A.lampa(f, "gwiazdy", V3(2.35, H - 1.0, -1.05), "8FB4FF", 0.40 * ST.dziura, 4.0)
+			G:ustaw(CF(0, 0.16 * ST.trzesie * abs(sin(f * 0.9)), 0) * KAT(0, 0, rad(1.2) * ST.trzesie * sin(f * 1.3)))
+			for _, m in lata do widac(m, ST.dziura < 0.5) end
+			for _, m in klapa do m.CFrame = CF(W / 2 + GR / 2, 3.46, 0.45) * KAT(0, 0, rad(88) * ST.klapa) end
+		end
+		return K
+	end
+end
+
+---------------------------------------------------------------- TUNEL PRZED FINAŁEM (światło tunel6)
+-- T = A.tunel6({ zamien = false, statysci = true | { ich = { nr… }, nasi = { nr… } } }): wylot z białym światłem jest w +Z, w głąb jest −Z. Drużyny stoją w dwóch rzędach przodem do wylotu,
+--   każdy na swoim numerze: THE PUDDLES na granatowych (−X, lewa strona kadru od przodu), nasi na czerwonych (+X). Z przodu kapitanowie, zaraz za nimi puste 11 i puste 7 w plamie światła.
+-- T.M.ich(nr), T.M.nasz(nr) → CFrame pod stopy, twarzą do wylotu; T.M.pusty.ich, T.M.pusty.nasz → środek pustego numeru; T.M.urzednik (między rzędami, twarzą do drużyn)
+-- T:ustaw(f, { sufit = false do kadru z góry, plama = 0–1 światło na pustych, marsz = studów (o ile statyści już poszli do przodu), krok = 0–1 jak bardzo podskakują w marszu })
+do
+	local BX, WY, ZT, ZW = 5.6, 8.8, -52, 13 -- pół szerokości, wysokość, koniec w głębi, wylot
+	local RX, SK, LEN = 2.6, 4.5, 3.1 -- rząd od środka, odstęp numerów, długość numeru
+	local KOLEJ = { ich = { 7, 11, 8, 3, 1, 2, 4, 5, 6, 9, 10 }, nasi = { 11, 7, 2, 9, 1, 3, 4, 5, 6, 8, 10 } }
+	local PISMO, pali = A.KLOCKI.PISMO, A.KLOCKI.pali
+	function A.tunel6(o)
+		o = o or {}
+		local T = { M = { pusty = {} }, KOLEJ = KOLEJ }
+		local ST = { plama = 1, marsz = 0, krok = 0, sufit = true }
+		local STR = if o.zamien then { ich = 1, nasi = -1 } else { ich = -1, nasi = 1 }
+		local GRA, CZE = "22348C", "C8283C"
+		A.slonce(0, V3(-0.14, -0.78, -0.61))
+		local C0 = CF()
+		---------------- podłoga, ściany, żebra, sufit
+		do
+			local b = A.bryla()
+			local n = floor((ZW - ZT) / 2)
+			for i = 0, n - 1 do for k = 0, 5 do
+				local x0, x1 = -BX + 2 * BX * k / 6, -BX + 2 * BX * (k + 1) / 6
+				local z0 = ZW - 2 * (i + 1)
+				b:czw(V3(x0, 0, z0 + 2), V3(x1, 0, z0 + 2), V3(x1, 0, z0), V3(x0, 0, z0), if (i + k) % 2 == 0 then "7F8BC0" else "7581B8")
+			end end
+			b:czw(V3(-BX, 0, 60), V3(BX, 0, 60), V3(BX, 0, ZW), V3(-BX, 0, ZW), "FFFFFF")
+			b:gotowe("Podloga", tlo)
+			local s = A.bryla()
+			for _, zn in { -1, 1 } do
+				local pas = if STR.ich == zn then GRA else CZE
+				for i = 0, n - 1 do
+					local z1, z0 = ZW - 2 * i, ZW - 2 * (i + 1)
+					local function sc(y0, y1, c) if zn < 0 then s:czw(V3(-BX, y0, z1), V3(-BX, y0, z0), V3(-BX, y1, z0), V3(-BX, y1, z1), c) else s:czw(V3(BX, y0, z0), V3(BX, y0, z1), V3(BX, y1, z1), V3(BX, y1, z0), c) end end
+					sc(0, 0.5, "4F5C98") sc(0.5, 2.5, if i % 2 == 0 then "8391CB" else "7A88C3") sc(2.5, 3.3, pas) sc(3.3, 5.4, if i % 2 == 0 then "9DAAD9" else "94A2D3") sc(5.4, WY, if i % 2 == 1 then "9DAAD9" else "94A2D3")
+				end
+				for i = 0, 4 do -- strzałki do wylotu na pasie
+					local z = 6 - 9 * i
+					for _, q in { 0, 0.9 } do for _, w in { -1, 1 } do
+						local x = zn * (BX - 0.02)
+						local a, c, d, e = V3(x, 2.9, z + q + 0.55), V3(x, 2.9, z + q + 0.20), V3(x, 2.9 + 0.32 * w, z + q - 0.15), V3(x, 2.9 + 0.32 * w, z + q + 0.20)
+						if zn * w > 0 then s:czw(a, e, d, c, "F4F7FF") else s:czw(a, c, d, e, "F4F7FF") end
+					end end
+				end
+			end
+			local h = A.bryla() -- sufit osobno: do kadru z góry można go zdjąć
+			h:czw(V3(-BX, WY, ZT), V3(BX, WY, ZT), V3(BX, WY, ZW), V3(-BX, WY, ZW), "5B68A4")
+			s:czw(V3(-BX, 0, ZT), V3(BX, 0, ZT), V3(BX, WY, ZT), V3(-BX, WY, ZT), "56639E")
+			for i = 0, 10 do -- żebra
+				local z = ZW - 0.4 - 6.4 * i
+				local c, d = if i == 0 then "DCE4FA" else "6F7CB8", if i == 0 then "BCC8EC" else "5D6AA6"
+				for _, zn in { -1, 1 } do kostka(s, C0, V3(zn * (BX - 0.25), WY / 2, z), V3(0.5, WY, 0.8), c, c, d) kostka(h, CF(zn * (BX - 0.9), WY - 0.9, z) * KAT(0, 0, rad(-45 * zn)), V3(0, 0, 0), V3(0.5, 2.6, 0.78), c, c, d) end
+				kostka(h, C0, V3(0, WY - 0.25, z), V3(2 * BX, 0.5, 0.8), c, c, d)
+			end
+			for _, q in { { -3.4, 0.17, "A9B6E2" }, { -2.9, 0.12, "8795CC" }, { 3.6, 0.20, "8795CC" } } do for k = 0, 5 do kostka(h, CF(q[1], WY - 0.85, (ZT + ZW) / 2) * KAT(0, 0, k * pi / 3), V3(0, q[2] * 0.87, 0), V3(q[2] * 1.02, 0.02, ZW - ZT), q[3], q[3], q[3]) end end
+			-- drzwi szatni w głębi
+			for _, zn in { -1, 1 } do kostka(s, C0, V3(zn * 1.35, 2.7, ZT + 0.15), V3(2.6, 5.4, 0.3), "8795CC", "7F8DC6") kostka(s, C0, V3(zn * 0.5, 2.6, ZT + 0.35), V3(0.14, 0.9, 0.2), "E9F0FF", "C4D2F4") end
+			s:gotowe("BC_Tunel", tlo)
+			T.sufit = h:gotowe("BC_Tunel", tlo)
+			local l = A.bryla()
+			for _, zn in { -1, 1 } do local e = CF(zn * 1.35, 3.9, ZT + 0.33) for k = 0, 7 do local a, c = k * pi / 4, (k + 1) * pi / 4 l:czw(e * V3(0, 0, 0), e * V3(0.55 * cos(a), 0.55 * sin(a), 0), e * V3(0.55 * cos(c), 0.55 * sin(c), 0), e * V3(0, 0, 0), "D9B878") end end
+			for _, m in l:gotowe("DiodaDrzwi", tlo, { neon = true }) do m.DoubleSided = true end
+		end
+		---------------- numery na podłodze: długie jak na jezdni, żeby czytały się z niskiej kamery od strony wylotu
+		local MIE = { ich = {}, nasi = {} }
+		do
+			local b = A.bryla()
+			local function linia(x0, x1, z0, z1, k) b:czw(V3(x0, 0.022, z1), V3(x1, 0.022, z1), V3(x1, 0.022, z0), V3(x0, 0.022, z0), k) end
+			local function cyfry(tekst, cx, cz, barwa)
+				local n = #tekst
+				local cw, ch = (if n == 1 then 1.7 / 5 else 2.3 / 11), LEN / 7
+				local dl = n * 6 - 1
+				for i = 1, n do
+					local g = PISMO[string.sub(tekst, i, i)]
+					for w = 1, 7 do
+						local od = nil
+						for s = 0, 5 do
+							if pali(g, w, s) then od = od or s
+							elseif od then
+								local x0, x1 = cx + ((i - 1) * 6 + od - dl / 2) * cw, cx + ((i - 1) * 6 + s - dl / 2) * cw
+								linia(x0, x1, cz + (w - 4.5) * ch, cz + (w - 3.5) * ch, barwa)
+								od = nil
+							end
+						end
+					end
+				end
+			end
+			for kto, l in KOLEJ do
+				local k = if kto == "ich" then GRA else CZE
+				for i, nr in l do
+					local x, z = STR[kto] * RX, if i == 1 then 2.4 else 0.7 - SK * (i - 1) -- kapitan krok przed resztą: puste numery widać całe
+					b:czw(V3(x - 1.62, 0.014, z + 2.02), V3(x + 1.62, 0.014, z + 2.02), V3(x + 1.62, 0.014, z - 2.02), V3(x - 1.62, 0.014, z - 2.02), "E6ECFC") -- jasne pole: numer czyta się nawet w ciemnym tunelu
+					cyfry(tostring(nr), x, z, k)
+					for _, q in { { -1.50, -1.40, -1.90, 1.90 }, { 1.40, 1.50, -1.90, 1.90 }, { -1.50, 1.50, 1.80, 1.90 }, { -1.50, 1.50, -1.90, -1.80 } } do linia(x + q[1], x + q[2], z + q[3], z + q[4], k) end
+					MIE[kto][nr] = CF(x, 0.02, z - 0.95) * TYL
+				end
+			end
+			b:gotowe("BC_Numery", tlo)
+		end
+		function T.M.ich(nr) return MIE.ich[nr] end
+		function T.M.nasz(nr) return MIE.nasi[nr] end
+		T.M.pusty.ich, T.M.pusty.nasz = CF(STR.ich * RX, 0.02, 0.7 - SK), CF(STR.nasi * RX, 0.02, 0.7 - SK)
+		T.M.urzednik = CF(0, 0.02, 6.2)
+		---------------- plama światła na dwóch pustych numerach
+		local SN = {}
+		for _, c in { T.M.pusty.ich, T.M.pusty.nasz } do
+			local s, p = A.bryla(), A.bryla()
+			for i = 0, 19 do
+				local a, e = 2 * pi * i / 20, 2 * pi * (i + 1) / 20
+				local function k(t, r, y) return V3(c.X + r * cos(t), y, c.Z + r * 1.15 * sin(t)) end
+				s:czw(k(a, 1.75, 0.05), k(e, 1.75, 0.05), k(e, 0.30, WY - 0.7), k(a, 0.30, WY - 0.7), "FFF7E0")
+				p:czw(k(e, 0.01, 0.045), k(a, 0.01, 0.045), k(a, 1.75, 0.045), k(e, 1.75, 0.045), "FFF7E0")
+			end
+			SN[#SN + 1] = { s:gotowe("SnopZ", folder("plamy6", fx), { neon = true, przezr = 0.80 }), 0.80 }
+			SN[#SN + 1] = { p:gotowe("BlaskZ", folder("plamy6", fx), { neon = true, przezr = 0.7 }), 0.70 }
+			T.sufit[#T.sufit + 1] = A.klocek(V3(0.9, 0.5, 0.9), "3C4880", { gdzie = tlo, nazwa = "Oprawa", cf = CF(c.X, WY - 0.55, c.Z) })
+		end
+		---------------- statyści: reszta składu, żeby urzędnik miał kogo liczyć (dziesięciu i dziesięciu razem z aktorami autora sceny)
+		local LUDZIE = {}
+		if o.statysci then
+			local L = if type(o.statysci) == "table" then o.statysci else { ich = { 2, 4, 5, 6, 9, 10 }, nasi = { 3, 4, 5, 6, 8, 10 } }
+			local FUT = { { "8C93B8", "B9BFDC" }, { "C79A64", "EBD0A4" }, { "7FA77C", "BFD8B4" }, { "E2E4F0", "FFFFFF" }, { "6E6480", "A79CBC" }, { "D8B45C", "F6E2A6" } }
+			for kto, l in L do
+				for j, nr in l do
+					local b, w = A.bryla(), 1000 + nr * 17 + (if kto == "ich" then 5 else 0)
+					local f, h, sz = FUT[1 + (nr + (if kto == "ich" then 2 else 0)) % 6], mix(0.88, 1.18, los(w, 401)), mix(0.95, 1.15, los(w, 402))
+					local K1, K2 = if kto == "ich" then "2C3F9C" else "D6334A", if kto == "ich" then "22348C" else "B0243A"
+					local q = CF() * CFrame.new(0, 0, 0)
+					local function kk(x, y, z, a, c, d, g, bk) kostka(b, q, V3(x * sz, y * h, z * sz), V3(a * sz, c * h, d * sz), g, bk or g, bk or g) end
+					for _, s in { -1, 1 } do
+						kk(s * 0.45, 0.45, 0, 0.66, 0.9, 0.8, f[1]) kk(s * 0.45, 0.16, -0.16, 0.74, 0.32, 1.1, f[2], f[1]) kk(s * 1.22, 1.75, 0, 0.46, 1.5, 0.6, f[1]) kk(s * 1.20, 2.25, 0, 0.56, 0.62, 0.74, K1, K2)
+						kk(s * 0.42, 3.55, -0.98, 0.26, 0.42, 0.06, "1E1B2E")
+						kk(s * 0.42 + 0.05, 3.65, -1.02, 0.10, 0.14, 0.04, "FFFFFF")
+						if nr % 4 == 0 then kk(s * 0.55, 4.95, 0, 0.42, 1.3, 0.34, f[1]) elseif nr % 4 == 1 then kk(s * 0.72, 4.42, 0, 0.62, 0.62, 0.40, f[1]) elseif nr % 4 == 2 then kk(s * 1.10, 3.7, 0.1, 0.32, 1.0, 0.6, f[2], f[1]) else kk(s * 0.62, 4.45, -0.1, 0.62, 0.55, 0.62, f[1]) end
+					end
+					kk(0, 1.65, 0, 1.95, 1.7, 1.15, K1, K2) kk(0, 0.98, 0, 1.85, 0.36, 1.2, "F4F6FF", "C9D3F0")
+					kk(0, 3.4, 0, 2.1, 1.75, 1.8, f[1]) kk(0, 3.02, -0.95, 0.95, 0.55, 0.22, f[2]) kk(0, 3.2, -1.08, 0.30, 0.20, 0.10, "3A2F48")
+					A.napis3d(b, tostring(nr), CF(0, 1.72 * h, -0.60 * sz), 0.8, "F6F8FF", { gr = 0.05 })
+					A.napis3d(b, tostring(nr), CF(0, 1.72 * h, 0.60 * sz) * TYL, 1.0, "F6F8FF", { gr = 0.05 })
+					LUDZIE[#LUDZIE + 1] = { m = b:gotowe("Cialo", folder("statysta6_" .. kto .. nr, postacie)), cf = MIE[kto][nr], w = w }
+				end
+			end
+		end
+		function T:ustaw(f, q)
+			for n, v in q or {} do ST[n] = v end
+			for _, m in T.sufit do widac(m, ST.sufit) end
+			for _, s in SN do for _, m in s[1] do m.Transparency = 1 - (1 - s[2]) * ST.plama end end
+			A.lampa(f, "pusty1", T.M.pusty.ich * V3(0, 3.2, 0), "FFF3D8", 2.0 * ST.plama, 6)
+			A.lampa(f, "pusty2", T.M.pusty.nasz * V3(0, 3.2, 0), "FFF3D8", 2.0 * ST.plama, 6)
+			for i, l in LUDZIE do
+				local odd = 0.03 * sin(f * 0.10 + l.w)
+				local kr = ST.krok * sin(ST.marsz * 1.7 + l.w % 3)
+				local cf = l.cf * CF(0, 0.16 * abs(kr), -ST.marsz) * KAT(0, rad(3) * sin(f * 0.05 + l.w), rad(3.5) * kr)
+				for _, m in l.m do m.CFrame = cf * CF(0, odd * 0.4, 0) end
+			end
+		end
+		return T
+	end
+end
+
+---------------------------------------------------------------- SPRAWDZONE MIEJSCA I KAMERY: A.USTAW6.<scena>
+-- local S, Q = A.USTAW6.szalik6()          buduje miejsce i oddaje je razem z ustawieniem; gdy miejsce już masz: local _, Q = A.USTAW6.szalik6(S)
+-- Q.M.<kto> → CFrame pod stopy (przód −Z) albo V3;  return Q.kam(3) → kamera i kąt do ujęcia 3 (gdy ujęcie nie ma własnej, wraca najbliższa wcześniejsza);  Q.kadry[nr] = { kam, fov, opis }
+-- Kadry są w pionie: twarze w polu, pas napisów spokojny, czarny z lewej, rudy z prawej. Kamera stoi; ruch dodaje autor sceny.
+do
+	local U = {}
+	A.USTAW6 = U
+	local function lu(a, b, fov, opis, gora) return { kam = if gora then CFrame.lookAt(a, b, gora) else CFrame.lookAt(a, b), fov = fov, opis = opis } end
+	local function wpis(id, miejsce, uklad)
+		U[id] = function(S)
+			S = S or miejsce()
+			local Q = uklad(S)
+			function Q.kam(nr) while nr > 1 and not Q.kadry[nr] do nr -= 1 end local k = Q.kadry[nr] return k.kam, k.fov end
+			return S, Q
+		end
+	end
+	local function boisko(o) return function() return A.bloto6(o) end end
+	local function dach() return A.dach6() end
+	local function karton(o) return function() return A.karton6(o) end end
+
+	---------------- BOISKO
+	wpis("bloto6", boisko({ pora = "lato6" }), function(S)
+		local n = function(x, z, o) return S:na(x, z, o) end
+		return {
+			M = { czarny = n(-1.4, 1.0, 172), rudy = n(1.4, 1.0, 188), szopy = { n(-5.6, -4.6, 160), n(-2.9, -6.2, 170), n(0.3, -6.8, 180), n(3.4, -6.0, 190), n(6.2, -4.4, 200) } },
+			kadry = {
+				lu(V3(4.6, 3.0, 12.6), V3(-4.6, 2.9, -8), 60, "całe boisko z domem"),
+				lu(V3(0, 1.6, 11.5), V3(0, 3.0, -3), 52, "dwa kociaki w kałuży, za nimi szopy"),
+				[5] = lu(V3(0.2, 27, 1.2), V3(0.2, 0, -5.5), 50, "z góry na kałużę i bramkę"),
+			},
+		}
+	end)
+	wpis("trener6", boisko({ pora = "lato6" }), function(S)
+		local g = CF(18.3, 0, -1.2) * KAT(0, rad(90), 0)
+		return {
+			M = { golab = g, czarny = S:na(13.4, 0.5, -96), rudy = S:na(13.4, -2.4, -84) }, -- gołąb za płotem w swojej kałuży, bracia przy dziurze
+			kadry = { lu(V3(24.6, 2.9, 3.0), V3(15.2, 2.1, -1.9), 50, "zza płotu: gołąb z przodu, w dziurze bracia i boisko"), [2] = lu(V3(17.4, 2.0, -6.6), V3(13.6, 1.9, -0.6), 46, "bracia przy płocie") },
+		}
+	end)
+	wpis("koszulki6", boisko({ pora = "lato6", zguby = true }), function(S)
+		S:zguby(S:na(8.3, -18.3, 180))
+		return {
+			M = { czarny = S:na(6.7, -15.9, 176), rudy = S:na(9.9, -15.9, 184), pudlo = S:na(8.3, -18.3, 180) }, -- za nimi tylny płot (z ok. −20.4)
+			kadry = { lu(V3(8.3, 2.3, -3.6), V3(8.3, 2.3, -16.5), 46, "przed pudłem LOST & FOUND, za nimi płot"), [2] = lu(V3(8.3, 2.3, -7.4), V3(9.0, 2.2, -16), 42, "bliżej, rudy z prawej") },
+		}
+	end)
+	wpis("kartka6", boisko({ pora = "deszcz6" }), function(S)
+		local K = S.KARTON
+		return {
+			M = { czarny = K * CF(3.45, 0, -5.0) * KAT(0, rad(-10), 0), rudy = K * CF(0.45, 0, -5.0) * KAT(0, rad(10), 0) }, -- między głowami świeci okienko (okno = 1)
+			kadry = { lu(K * V3(1.95, 2.0, -15.2), K * V3(1.95, 2.3, -4), 46, "obaj przed ciepłym okienkiem"), [2] = lu(K * V3(1.8, 2.3, -9.2), K * V3(1.8, 1.9, -4.6), 36, "kartka z bliska") },
+		}
+	end)
+	wpis("polnoc6", boisko({ pora = "polnoc6" }), function(S)
+		local sk = CF(1.9, 4.4, -4.5) * KAT(0, pi + rad(14), 0)
+		return {
+			M = { czarny = S:na(-1.75, 1.8, -118), rudy = S:na(1.75, 1.8, 118), czarnyPodaje = S:na(-2.1, 3.0, -35), rudyLeci = sk, bramka = S.A:srodek(2.2) },
+			kadry = {
+				lu(V3(0, 1.25, 14.2), V3(0, 2.7, 0), 45, "naprzeciwko siebie, gwiazdy w wodzie"),
+				[2] = lu(V3(1.7, 2.3, 7.6), V3(-1.6, 2.4, 1.9), 40, "czarny z bliska"),
+				[5] = lu(V3(-1.2, 1.0, 10.6), V3(0.1, 3.3, -3), 52, "skok: czarny w lewym dole, rudy w prawej górze (KADR 5)"),
+				[7] = lu(V3(3.0, 2.0, 5.0), V3(-0.3, 3.2, -15), 50, "nitka leci do bramki, na niej kokarda"),
+			},
+		}
+	end)
+	wpis("droga6", boisko({ pora = "lato6", trybuny = true }), function(S)
+		local function dr(t, bok, wDol) return S:droga(t, wDol) * CF(bok, 0, 0) end
+		local p7, g7 = S:droga(0.07).Position, S:droga(0.26).Position
+		local l7 = ((g7 - p7) * V3(1, 0, 1)).Unit
+		local function obok(ile, bok) local q = p7 + l7 * ile + l7:Cross(Y) * bok return CFrame.lookAlong(V3(q.X, S:ziemia(q.X, q.Z) + 0.05, q.Z), l7) end -- dwaj bracia plecami do kamery, między nimi gołąb
+		return {
+			M = { bramkarz = S:na(0, -13.8, 180), czarnyKopie = S:na(-0.7, -3.4, -14), rudyLeci = CF(2.1, 4.6, -7.5) * KAT(0, pi + rad(10), 0), czarny = dr(0.205, 1.35, true), rudy = dr(0.205, -1.35, true), golab = dr(0.26, 0, true), czarny7 = obok(6.4, -2.1), rudy7 = obok(6.4, 2.1) }, -- w ujęciu 7 bracia odwróceni pod górę, do gołębia,
+			kadry = {
+				lu(V3(1.2, 2.0, 5.6), V3(-0.2, 3.6, -15), 50, "strzał na bramkę A; ten sam kadr w trzech meczach, trybuny = 1, 2, 3"),
+				[6] = lu(dr(0.04, 0) * V3(0, 3.0, 0), dr(0.205, 0) * V3(0, 2.2, 0), 46, "wracają drogą w dół, prosto na nas; zachód: A.slonceZa(f, kam, 1, 14)"),
+				[7] = lu(p7 + V3(0, 1.9, 0), g7 + V3(0, 2.7, 0), 54, "zza braci w górę na gołębia"),
+			},
+		}
+	end)
+	wpis("mecz6", boisko({ pora = "lato6", trybuny = true, dywan = true }), function(S)
+		return {
+			M = { nine = S.M.koniecDywanu * CF(0, 0, 0.9), mistrzowie = { S.M.koniecDywanu * CF(1.5, 0, 3.0), S.M.koniecDywanu * CF(-1.5, 0, 3.0), S.M.koniecDywanu * CF(1.5, 0, 6.0), S.M.koniecDywanu * CF(-1.5, 0, 6.0) }, golab = S:na(12.6, 3.4, 60), czarny = S:na(-3.0, 3.2, -30), rudyLeci = CF(2.2, 4.9, -4) * KAT(0, pi, 0), sterta = S:na(3.3, -6.0, 180), nineBrudny = S:na(1.6, 4.6, 205), czarnySam = S:na(-2.1, -5.4, 170) },
+			kadry = {
+				lu(V3(0.4, 1.5, 7.4), V3(0, 2.9, -9), 52, "dywan kończy się przed kałużą"),
+				[2] = lu(V3(1.3, 1.5, 0.6), V3(-0.1, 1.9, -7), 40, "łapka nad błotem"),
+				[5] = lu(V3(1.6, 3.2, 21.0), V3(-0.3, 1.9, 1), 52, "zza naszej bramki"),
+				[6] = lu(V3(7.6, 2.3, 9.4), V3(12.4, 2.4, 3.0), 44, "gołąb przy płocie"),
+				[9] = lu(V3(8.8, 4.6, 11.5), V3(-0.2, 3.4, -1.5), 56, "szeroko: rudy krąży na szaliku"),
+				[12] = lu(V3(-1.2, 1.7, 12.4), V3(0.9, 2.2, 0), 46, "z przodu brudny Nine, z tyłu sterta"),
+			},
+		}
+	end)
+	wpis("podanie6", boisko({ pora = "burza6", trybuny = true }), function(S)
+		local L = S:na(-2.2, 3.6, -50)
+		return {
+			M = { czarnyLezy = L, pilka = V3(-0.7, S.WODA + 0.35, 2.6), rudyWisi = CF(2.3, 7.0, -5.0) * KAT(0, pi + rad(12), 0), kaczorek = S:naPlocie(2, 24), slupek = S.B:slupek("L", 0.25), czarnyOparty = S:na(2.2, 13.6, 20), sterta = S:na(-1.5, -8, 180), golabBiegnie = S:na(1.6, -1.0, 178) },
+			kadry = {
+				lu(V3(11.8, 2.4, 8.6), V3(14.9, 3.9, 4.0), 48, "kaczorek na płocie"),
+				[4] = lu(V3(-1.5, 1.1, 11.4), V3(0.2, 3.9, -2), 54, "czarny w lewym dole, piłka o krok, brat wysoko w deszczu"),
+				[5] = lu(V3(-2.2, 1.1, 3.6), V3(2.2, 7.7, -5), 42, "oczami czarnego w górę"),
+				[7] = lu(L * V3(0.7, 1.9, -5.2), L * V3(0, 1.7, 0), 36, "zęby i oczy z bliska"),
+				[10] = lu(V3(1.6, 2.0, 1.2), V3(0, 3.0, -15), 50, "bramka i kokarda"),
+				[13] = lu(V3(-0.6, 1.8, 5.6), V3(0.7, 2.2, 15), 46, "czarny oparty o słupek własnej bramki, prawa strona pusta"),
+				[14] = lu(V3(2.6, 2.4, 9.6), V3(-0.4, 2.2, -6), 48, "gołąb biegnie do nas"),
+			},
+		}
+	end)
+	wpis("szalik6", boisko({ pora = "rano6" }), function(S)
+		local K = S.KARTON
+		S.otwarty = true -- przez drzwi widać rysunek; w S:ustaw daj okno = 0.7, klapa = 1
+		local D0, D1 = S:droga(0.015), S:droga(0.17)
+		return {
+			M = { czarny = K * CF(0, 0, -4.4), rudy = K * CF(-3.4, 0, -4.4), czarnyDol = D0 * CF(-1.7, 0, 0), czarnyMacha = D0, rudyIdzie = D1 * CF(-0.4, 0, 0), nine = D1 * CF(1.9, 0, -0.5), czarnyWoda = K * CF(-6.2, 0, -7.0), rudyWoda = K * CF(-8.4, 0, -7.0) }, -- czarnyWoda i rudyWoda: uścisk nad kałużą
+			kadry = {
+				lu(K * V3(-1.7, 1.9, -13.0), K * V3(-1.7, 2.3, 0), 44, "przed drzwiami, między nimi rysunek"),
+				[4] = lu(K * V3(-1.7, 2.3, -11.8), K * V3(-1.7, 2.3, -4), 40, "głowa przy głowie"),
+				[10] = lu(D0 * V3(0.6, 2.7, 7.6), D1 * V3(0.3, 1.9, 0), 46, "zza czarnego: droga pod górę, bramka A leży (pada = 1)"),
+				[11] = lu(D0 * V3(-0.8, 2.4, -8.4), D0 * V3(0.1, 2.2, 0), 41, "czarny od przodu (M.czarnyMacha), za nim boisko"),
+				[12] = lu(V3(2.6, 0.7, 7.8), V3(-3.6, 2.9, -13), 54, "nisko nad kałużą, w górę drogi"),
+			},
+		}
+	end)
+	wpis("sam6", boisko({ pora = "rano6" }), function(S)
+		local _, Q = U.szalik6(S)
+		return { M = Q.M, kadry = { Q.kadry[11], Q.kadry[10] } } -- te same dwa kadry: najpierw jego twarz, potem puste wzgórze
+	end)
+	wpis("trening6", boisko({ pora = "deszcz6", snieg = true }), function(S)
+		return {
+			M = { czarny = S:na(-3.7, 2.8, -126), pilka = V3(-2.0, S:ziemia(-2.0, 2.8) + 0.42, 2.8), krok = V3(1.6, 0, 0) },
+			kadry = { lu(V3(-2.6, 1.9, 13.6), V3(-2.6, 2.5, 1), 42, "z boku: kopie w prawo; ten sam kadr dla deszczu, śniegu i słońca"), [3] = lu(V3(8.4, 1.1, 7.2), V3(-3.2, 1.9, 1.4), 48, "kałuża się rozstępuje, piłka leci obok kamery") },
+		}
+	end)
+	wpis("kaluze6", boisko({ pora = "lato6", trybuny = true }), function(S)
+		return {
+			M = { mamut = S:na(-3.0, -3.4, 170), glowy = S:na(1.4, -4.2, 184), osmiornica = S:na(5.0, -3.0, 200), czarny = S:na(-0.2, 4.4, 180), pilka = V3(-2.2, S.WODA + 0.35, -0.6), siodemka = S:na(-2.4, 1.2, 180), wolne = S:na(2.6, 1.2, 180) },
+			kadry = { lu(V3(0.6, 1.9, 14.6), V3(0.4, 3.0, -4), 54, "drużyna w błocie"), [2] = lu(V3(1.0, 2.2, 12.8), V3(-0.1, 2.6, 4.4), 38, "czarny z bliska, drużyna za nim"), [3] = lu(V3(1.2, 2.0, 5.6), V3(-0.2, 3.6, -15), 50, "gole; ten sam kadr co w droga6") },
+		}
+	end)
+	wpis("prawda6", boisko({ pora = "deszcz6" }), function(S)
+		return {
+			M = { czarny = CF(16.7, 0, 1.6) * KAT(0, rad(222), 0), nine = CF(17.6, 0, 4.3) * KAT(0, rad(-40), 0), okienko = S.KARTON * V3(1.95, 2.4, -3) }, -- na zewnątrz płotu, przy dziurze
+			kadry = {
+				lu(V3(28.2, 2.2, 1.7), V3(16.5, 2.4, 1.7), 58, "Nine i czarny za płotem; w dziurze, daleko, okienko"),
+				[2] = lu(V3(22.6, 2.4, 1.0), V3(16.7, 2.4, 1.5), 40, "czarny z bliska"),
+				[4] = lu(S.KARTON * V3(2.6, 2.3, -9.0), S.KARTON * V3(1.95, 2.4, -3), 36, "okienko kartonu; S.otwarty = true, żeby było widać środek"),
+				[5] = lu(V3(23.4, 1.95, 1.3), V3(15.3, 1.95, -0.85), 40, "przez dziurę prosto w okienko"),
+			},
+		}
+	end)
+
+	---------------- KARTON OD ŚRODKA
+	local KA = { lu(V3(0.1, 4.3, 9.8), V3(0.1, 2.8, -1), 44, "dwaj i nad nimi cały rysunek"), lu(V3(-0.4, 2.0, 10.5), V3(-0.4, 2.3, -1), 46, "troje: gołąb, czarny, rudy"), lu(V3(-2.2, 2.0, 7.6), V3(4.7, 1.9, 0.3), 50, "wejście z parasolem"), lu(V3(0.1, 4.2, 21), V3(0.1, 3.6, 0), 46, "przekrój z niebem"), lu(V3(-0.6, 1.2, 5.2), V3(0.9, 3.2, -3), 56, "z dołu, w dziurze gwiazdy"), lu(V3(0.1, 1.7, 8.6), V3(0.1, 2.2, -1), 42, "dwaj z bliska") }
+	wpis("karton6", karton(), function(K)
+		K.rysunek:ustaw(CF(0.15, 3.6, -3.57) * KAT(0, pi, 0)) -- wyżej niż zwykle, żeby głowy siedzących go nie zasłaniały
+		return { M = K.M, kadry = { KA[1], KA[6], KA[5] } }
+	end)
+	wpis("jedno6", karton(), function(K) return { M = K.M, kadry = { KA[4], KA[2], KA[3], KA[6] } } end)
+	wpis("miski6", karton({ latarka = false }), function(K)
+		K.rysunek:ustaw(CF(0.15, 2.45, -3.57) * KAT(0, pi, 0)) -- niżej, żeby siedzący dosięgnął rudego kota z kredki: K.rysunek:rudy()
+		return { M = { czarny = K.M.podRysunkiem * CF(1.15, 0, 0) * KAT(0, rad(24), 0), miska = K.M.miska, golab = K.M.golab }, kadry = { lu(V3(0.4, 2.6, 6.4), V3(0.1, 1.1, 0.2), 44, "dwie miski"), lu(V3(0.4, 1.9, 5.6), V3(-0.1, 2.1, -3), 44, "pod rysunkiem") } }
+	end)
+
+	---------------- DACH: pozycje w D.M, kamery w układach braci
+	local function strona(E) return function(a, b, fov, opis) return lu(E * a, E * b, fov, opis) end end
+	wpis("dach6", dach, function(D)
+		local k = strona(D.K)
+		return { M = D.M, kadry = { k(V3(1.6, 5.5, 46), V3(1.25, 4.98, 0), 40, "kadr z pagórka z odcinka 3"), [2] = k(V3(1.2, 2.4, 14.6), V3(0.9, 1.6, 0), 41, "obaj od tyłu, przed nimi miasto i księżyc"), [3] = k(V3(0.75, 2.4, -12), V3(0.75, 2.7, 0), 48, "obaj od przodu") } }
+	end)
+	wpis("komin6", dach, function(D)
+		local k = strona(D.K)
+		D.M.rog = { golab = D.K * CF(5.5, 0, 11.2), dziewiatka = D.K * CF(5.7, 0, 12.9), goryl = D.K * CF(3.3, 0, 15.8) } -- podsłuchują za rogiem komina, twarzą do braci
+		return { M = D.M, kadry = { k(V3(0.75, 2.4, -12), V3(0.75, 2.7, 0), 48, "kotek i mały od przodu"), [2] = k(V3(4.8, 2.9, -0.4), V3(5.7, 3.5, 12), 40, "zza rogu komina wystają głowy, jedna nad drugą (M.rog)") } } -- ujęcie 3: D:lot(0–1), 52
+	end)
+	wpis("druga_strona", dach, function(D)
+		local k = strona(D.S)
+		return { M = D.M, kadry = { lu(V3(0, 132, 0.01), V3(), 60, "z góry: góra kadru kotek, dół Siódemka", V3(0, 0, -1)), [2] = k(V3(1.2, 2.4, 14.6), V3(0.9, 1.6, 0), 41, "Siódemka od tyłu"), [3] = k(V3(0.75, 2.4, -12), V3(0.75, 2.6, 0), 48, "obaj od przodu"), [4] = k(V3(-0.2, 2.8, -8.8), V3(1.4, 3.0, 0), 42, "Siódemka z bliska") } }
+	end)
+	wpis("razem6", dach, function(D)
+		local k = strona(D.S)
+		return { M = { maly = D.M.malyS, siodemka = D.M.siodemka, nine = D.S * CF(5.2, 0, 6.2) * KAT(0, rad(24), 0) }, kadry = { k(V3(0.75, 2.4, -12), V3(0.75, 2.7, 0), 48, "obaj od przodu, w głębi po drugiej stronie kotek"), [3] = k(V3(0.6, 2.9, -10.6), V3(3.0, 3.0, 4), 46, "Nine wychodzi zza Siódemki") } }
+	end)
+	wpis("notes6", dach, function(D)
+		local k = strona(D.S)
+		return { M = { maly = D.M.malyStoi, siodemka = D.M.siodemkaStoi, golab = D:golab(1), dziob = D:golab(0.35) }, kadry = { k(V3(0.1, 2.6, -5.0), V3(0.1, 2.6, 8.4), 44, "obaj od przodu"), [2] = k(V3(2.0, 2.5, 4.4), V3(6.5, 3.0, 12), 40, "zza komina wysuwa się dziób") } }
+	end)
+	wpis("sekret6", dach, function(D)
+		local k = strona(D.S)
+		return { M = { maly = D.M.malyStoi, siodemka = D.M.siodemkaStoi }, kadry = { k(V3(0.1, 2.6, -5.0), V3(0.1, 2.6, 8.4), 44, "obaj od przodu") } }
+	end)
+
+	---------------- STADIONY Z POPRZEDNICH ODCINKÓW
+	wpis("lampa6", function() return A.mecz({ snieg = true, pora = "po_meczu" }) end, function(S) -- lampy: L = A.lampy5("cien5"), sześć zgaszonych, siódma pali się nad bratem
+		local KOT, BRAT = CF(-2.2, 0, 6.0) * KAT(0, rad(-12), 0), CF(0, 0, -26) * TYL
+		return { M = { kotek = KOT, siodemka = BRAT }, kadry = { lu(V3(0.6, 3.4, 21), V3(0.1, 5.4, -26), 44, "jak koniec odcinka 5"), [3] = lu(KOT * V3(1.0, 2.9, -8.2), KOT * V3(-0.15, 3.35, 0), 38, "kotek z bliska; do tego A.lampa(f, \"brat\", KOT * V3(-2.6, 6, -5), \"DCE4FF\", 0.5, 11)") } }
+	end)
+	wpis("nikt6", function() local T = A.pustyStadion() A.slonce(0, V3(-0.45, -0.62, 0.64)) return T end, function(T)
+		return {
+			M = { kotekLeci = CF(-1.5, 3.0, 0) * KAT(0, pi + rad(-16), 0), kotek = CF(-1.5, 0, 0) * KAT(0, pi + rad(-16), 0), puste = CF(2.6, 0, -2.2) * TYL, puchar = CF(3.0, 0, 0.6) * TYL },
+			kadry = { lu(V3(0.4, 1.2, 14.5), V3(0.2, 4.2, -4), 50, "skok, za nim puste trybuny"), [3] = lu(V3(0.4, 2.0, 16.0), V3(0.4, 2.7, 0), 50, "sam na trawie, obok puchar") },
+		}
+	end)
+
+	---------------- TUNEL
+	wpis("tunel6", function() return A.tunel6({ statysci = true }) end, function(T)
+		return {
+			M = { siodemka = T.M.ich(7), kotek = T.M.nasz(11), maly = T.M.nasz(2), dziewiatka = T.M.nasz(9), goryl = T.M.nasz(1), urzednik = T.M.urzednik },
+			kadry = {
+				lu(V3(0, 2.7, 23.5), V3(0, 3.0, 0), 40, "kapitanowie od przodu"), lu(V3(-3.7, 3.0, 13.5), V3(2.3, 2.0, -2.0), 44, "kotek, za nim puste 7"),
+				lu(V3(0, 24, -4.4), V3(0, 0, -5.6), 46, "liczenie z góry; T:ustaw(f, { sufit = false })", V3(0, 0, -1)), lu(V3(0, 7.8, -12.4), V3(0, 0.5, 0.8), 66, "z tyłu: dwa puste numery i białe światło"),
+			},
+		}
+	end)
+end

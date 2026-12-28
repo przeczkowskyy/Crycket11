@@ -137,7 +137,7 @@ def ktory(nazwa, grupa, proba):  # → (klasa, aktor)
 TWARZ = ("Oko", "Mina", "Brew", "Zren", "Blik", "Powiek", "Buzia")  # bez cienia; do tego „Oczy”, „OczyL”, „OczyP”
 SKRZYDLA, NICI = ("Motyl", "Skrzydlo"), ("Nic", "Siec")  # odcinek 2: świecą własną barwą; białe nici, które nigdy nie są cieńsze niż ok. 2 px
 DIODY = ("Dioda", "BlaskZ", "SnopZ")  # odcinek 3: klocki wyświetlacza i lampki, świecą dokładnie podaną barwą, także przygaszoną; światła na „Z” nie robią się fioletowe, gdy są blade
-OLBRZYM = "-" if os.environ.get("ODC") in ("3", "4", "5") else "olbrzym"  # motyl-olbrzym z odcinka 2 świeci jak skrzydła; olbrzymy z kolejki w odcinku 3 to zwykłe postacie
+OLBRZYM = "-" if os.environ.get("ODC") in ("3", "4", "5", "6") else "olbrzym"  # motyl-olbrzym z odcinka 2 świeci jak skrzydła; olbrzymy z kolejki w odcinku 3 to zwykłe postacie
 CIEMNE = ("wyswietlacz", "czapa")  # odcinek 3: lampy prawie ich nie barwią
 BUDOWLE = ("budka", "brama", "wyswietlacz", "tabliczka", "waga", "dzwignia", "latarnie", "lada", "bramka")  # aktorzy z płaskimi ścianami: cień bez zaokrąglania
 SWIATLA = ("Snop", "Smuga", "Promien", "Odblask", "Blask")  # przezroczyste części, które są samym światłem: dodają jasność; trzy pierwsze gasną wzdłuż
@@ -308,7 +308,9 @@ class Scena:
             od = 0
             for q in p:
                 self.zakres[int(q[4][0])] = (g, od, len(q[0])); od += len(q[0])
-        self.kam, self.ust_uj, self.ciemnosc = {}, {}, None
+        self.kam, self.ust_uj, self.ciemnosc, self.pogoda = {}, {}, None, None
+        if os.environ.get("ODC") == "6":  # odcinek 6: kałuże, deszcz, krople na obiektywie, szary świat z czerwoną nitką
+            import obraz_pogoda; self.pogoda = obraz_pogoda.Pogoda(self, program); d["ciemnosc"] = [q for q in d.get("ciemnosc", ()) if q[0] not in obraz_pogoda.NOWE]
         if d.get("ciemnosc"):  # odcinek 5: kreska rysowana dźwiękiem i ekran z mgły
             import obraz_ciemnosc; self.ciemnosc = obraz_ciemnosc.Ciemnosc(self, program)
         print("ZBUD %s: %.1f s, części %d, trójkątów %d, obrazków %d (%d px)" % (z["id"], time.time() - t0, self.ile, self.trojk, len(lista), bok), flush=True)
@@ -446,6 +448,8 @@ def kierunek(R, sl):  # (obrót w prawo od patrzenia, wysokość) → wektor do 
 def ustaw(K, S, f, i, Sr, r):
     z = S.z; uj = max([u for u in z.get("ujecia", [0]) if u <= f] or [0]); nazwa = z.get("proba_swiatla") or S.ostatni(S.d.get("swiatlo"), f, z["swiatlo"]); s = O.zestaw(nazwa)
     s.update(O.POPRAWKI.get((z["id"], uj), {}))
+    if S.pogoda:
+        S.pogoda.zestaw(s, f)
     P, R, kat = S.kamera(f); R0 = S.kamera(uj)[1]; t = math.tan(math.radians(kat) / 2); W, H = K.W, K.H
     U = K.U; U[:] = 0
     bl, da = .08, 6000.; V = np.eye(4); V[:3, :3] = R.T; V[:3, 3] = -R.T @ P
@@ -456,6 +460,8 @@ def ustaw(K, S, f, i, Sr, r):
     U[23] = *s["kreska"], s["kreska_px"]; U[24] = *s["mgla"], s["mgla_d"]; U[25] = s["mgla_max"], s["mgla_h"], s["mgla_niebo"], s["kreska_w"]
     U[26] = *s["zenit"], s["el_srodek"]; U[27] = *s["srodek"], s["el_zenit"]; U[28] = *s["horyzont"], s["zaspy"]; U[74] = s["od_dolu"]; U[75] = s["ton"]; U[76] = s["mgla_dol"], s["oczy_dol"], *s["snop"][1:]; U[77] = s["dal"]; U[29] = *slo, s["tarcza"]; U[30] = *s["tarcza_b"], s["halo"]
     U[31] = s["chmury"], s["chm_skala"], s["chm_ziarno"], s["chm_wys"]; U[32] = *s["chm_jasne"], s["cirrus"]; U[33] = *s["chm_cien"], s["snop"][0]; U[34, :2] = s["gwiazdy"], s["ksiezyc"]; U[35, :3] = kierunek(R0, s["ksiezyc_k"])
+    if S.pogoda:
+        S.pogoda.niebo(U, f)
     U[36] = s["zorza"], s["zorza_el"], s["zorza_az"], 0; U[37, :3] = s["zorza_1"]; U[38, :3] = s["zorza_2"]; U[39] = *s["tlo_klucz"], s["pedzel"]; U[40, :3] = s["tlo_cien"]
     la = []
     for n, v in S.d.get("lampy", {}).items():
@@ -553,8 +559,14 @@ def klatka(K, S, f):
     K.rys("sklad", "zl", dict(tlo="tlo0", kolor="kol", kreska="kre", maska="mas", swiat="swi", tloC=tc))
     if cm:
         cm.ekran2(K); cm.kreska(K, f, dane, tc)
+    pg, czer = S.pogoda, []
+    if pg:
+        pg.kaluze(K, f)
     prz = [(np.dot(Sr[j] - P, -R[:, 2]), int(i[j])) for j in np.nonzero(D[i, 4, 3] < .995)[0]]
-    if prz:
+    if pg:
+        prz, czer = pg.podziel(prz, f)
+
+    def szklo(prz):
         st.blend_set("ALPHA_PREMULT")
         for _, j in sorted(prz, reverse=True):
             g, od, ile = S.zakres[j]; p = K.p["szklo"]
@@ -564,6 +576,13 @@ def klatka(K, S, f):
                     p.uniform_sampler(n, x)
                 S.partie[g].draw_range(p, elem_start=od, elem_count=ile)
         st.blend_set("NONE")
+    if prz:
+        szklo(prz)
+    if pg:
+        pg.pada(K, f); pg.szary(K, f)
+        if czer:
+            szklo(czer)
+        pg.obiektyw(K, f)
     for a, b in (("zk", "ok"), ("zs", "os"), ("zm", "om")):
         K.rys("mniej", b, dict(we=a))
     we = "os"

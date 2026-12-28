@@ -27,6 +27,7 @@ DOM = dict(
     gwiazdy=0, ksiezyc=0, ksiezyc_k=(30, 28), zorza=0, zorza_el=.22, zorza_1=(.25, 1, .62), zorza_2=(.52, .30, .98), zorza_az=0,
     gora=(1, 1, 1, 0), dol=(.2, .15, .45, 0), oczy_zas=.62, oczy_dol=.9, lampy_sila=1, siatka=.28, snop=(1, 1, 1), poswiata=.55, prog_posw=.80, winieta=.14, promienie=0, postac=(1, 1, 1), blask=.40, przezr=0,
     reflektory=0, refl_1=(1, .30, .66), refl_2=(1, .66, .46), szew=0, szarosc=0, gladko=0, iskry=0, iskry_1=(1, .42, .78), iskry_2=(1, .82, .40), swiatelko=(1, 1, 1, 0),
+    woda=(.24, .15, .10, .55), lustro=(1, 1, 1), fala=.35, blyszczy=.5, deszcz=(.86, .92, 1),  # odcinek 6 (obraz_pogoda.py): barwa wody w głębi i siła odbicia, zabarwienie odbicia, jak mocno woda faluje, połysk mokrego błota, barwa smug deszczu
 )
 ZESTAWY = dict(
     zloty=dict(slonce=(-24, 13), klucz=(1.12, 1.0, .86), prog=.04, cien1=(1.04, .95, 1.0), od_dolu=(.66, .78, 1, .42), rim=(1, .90, .62), rim_px=14, rim_sila=1.0, rim_skad=(.85, .45),
@@ -153,10 +154,38 @@ ZESTAWY = dict(
                    tlo_klucz=(.78, .60, .88), tlo_cien=(.36, .32, .72), zaspy=.7, dal=(.36, .30, .74, .6), mgla=(.62, .34, .60), mgla_d=420, mgla_max=.58, mgla_h=90, mgla_niebo=.55, mgla_dol=.6,
                    zenit=(.08, .07, .36), srodek=(.62, .27, .56), horyzont=(1, .55, .33), el_srodek=.33, el_zenit=.86, tarcza=0, halo=.7, tarcza_b=(1, .60, .36),
                    gwiazdy=.6, chmury=1, chm_wys=.22, chm_skala=.66, chm_ziarno=.4, chm_jasne=(1, .58, .44), chm_cien=(.40, .20, .50), cirrus=.6, gora=(.04, .03, .20, .10), dol=(.10, .05, .28, .12), poswiata=1.0, winieta=.22, kreska=(.07, .04, .18)),
+    # ODCINEK 6. Teraz: lampa6 (pod słowem „zestaw” niżej), dach6, szatnia6, tunel6, szary6. Przeszłość, czyli błotniste boisko: lato6, deszcz6, polnoc6, burza6, rano6 i karton6. Opis: nagłówek odc6/aktorzy_miejsca6.luau.txt, wygląd: robocze/film_anime6/miejsca/
+    # Przeszłość jest ciepła i nic oprócz szalika nie jest w niej czerwone; teraźniejszość jest chłodna. woda: barwa wody w głębi i siła odbicia (obraz_pogoda.py)
+    lato6=dict(slonce=(-32, 24), klucz=(1.15, 1.03, .82), prog=.05, cien1=(1.05, .92, .92), nasyc=1.16, od_dolu=(1, .78, .44, .42), rim=(1, .92, .58), rim_px=15, rim_sila=1.0, rim_skad=(.85, .5),
+               tlo_klucz=(1.12, 1.03, .80), tlo_cien=(.60, .66, .78), zaspy=0, dal=(.66, .80, .92, .45), mgla=(1, .90, .64), mgla_d=360, mgla_max=.55, mgla_h=60, mgla_niebo=.45, mgla_dol=.45,
+               zenit=(.10, .44, .86), srodek=(.44, .76, .94), horyzont=(1, .90, .62), el_srodek=.24, el_zenit=.82, tarcza=.032, tarcza_b=(1, .94, .68), halo=.75,
+               chmury=1, chm_wys=.20, chm_skala=.70, chm_ziarno=.4, chm_jasne=(1, .97, .84), chm_cien=(.86, .74, .80), cirrus=.4, promienie=.45, poswiata=.8, winieta=.12, kreska=(.16, .08, .13), woda=(.44, .24, .10, .60), lustro=(1.06, .88, .66), fala=.30, blyszczy=.8),
+    polnoc6=dict(slonce=(-128, 42), klucz=(.80, .88, 1.10), ton=(.80, .90, 1.20, .16), prog=.12, cien1=(.52, .58, .92), od_dolu=(.30, .44, .92, .30), rim=(.74, .90, 1), rim_px=12, rim_sila=1.0, rim_skad=(-.7, .7),
+                 tlo_klucz=(.44, .60, .92), tlo_cien=(.19, .26, .56), zaspy=0, mgla=(.13, .22, .50), mgla_d=240, mgla_max=.72, zenit=(.015, .03, .16), srodek=(.05, .11, .36), horyzont=(.18, .34, .66), tarcza=0, halo=0,
+                 gwiazdy=1.4, ksiezyc=.046, ksiezyc_k=(-24, 27), chmury=.5, chm_wys=.09, chm_jasne=(.32, .44, .78), chm_cien=(.10, .15, .38), gora=(.02, .03, .16, .14), dol=(.05, .05, .24, .12), poswiata=.9, winieta=.26, kreska=(.04, .04, .16), cirrus=0, lampy_sila=1, woda=(.03, .06, .18, .92), fala=.12, blyszczy=.45),
+    burza6=dict(slonce=(-112, 40), klucz=(.80, .95, .98), ton=(.80, 1.0, 1.04, .20), prog=.16, cien1=(.50, .62, .78), cien2=(.84, .84, .94), od_dolu=(.36, .62, .74, .26), rim=(.80, 1, .98), rim_px=12, rim_sila=1.0, rim_skad=(-.7, .7),
+                tlo_klucz=(.52, .70, .72), tlo_cien=(.23, .34, .46), zaspy=0, dal=(.50, .70, .80, .4), mgla=(.34, .52, .56), mgla_d=62, mgla_max=.88, mgla_h=0, mgla_niebo=.35, mgla_dol=.5, zenit=(.05, .12, .18), srodek=(.13, .26, .32), horyzont=(.42, .60, .62), el_srodek=.22, el_zenit=.7, tarcza=0, halo=0,
+                chmury=1, chm_wys=.60, chm_skala=1.1, chm_jasne=(.36, .52, .56), chm_cien=(.09, .18, .25), cirrus=.2, poswiata=.7, winieta=.30, kreska=(.04, .08, .13), gora=(.02, .07, .11, .20), dol=(.02, .06, .10, .16), woda=(.10, .15, .16, .60), fala=.9, blyszczy=.55, deszcz=(.78, .93, .95)),
+    deszcz6=dict(slonce=(-60, 26), klucz=(.90, .84, .98), ton=(.94, .90, 1.10, .14), prog=.12, cien1=(.68, .62, .90), cien2=(.88, .84, .95), od_dolu=(.62, .50, .80, .30), rim=(1, .80, .58), rim_px=13, rim_sila=.95, rim_skad=(.7, .6),
+                 tlo_klucz=(.60, .60, .74), tlo_cien=(.31, .31, .52), zaspy=0, dal=(.60, .60, .86, .5), mgla=(.44, .42, .62), mgla_d=130, mgla_max=.80, mgla_h=0, mgla_niebo=.5, mgla_dol=.5, zenit=(.12, .14, .32), srodek=(.32, .30, .50), horyzont=(.88, .60, .54), el_srodek=.17, el_zenit=.6, tarcza=0, halo=.25, tarcza_b=(1, .70, .50),
+                 chmury=1, chm_wys=.42, chm_skala=.9, chm_ziarno=.4, chm_jasne=(.80, .58, .62), chm_cien=(.27, .24, .42), cirrus=.4, poswiata=1.0, winieta=.24, kreska=(.09, .06, .16), gora=(.05, .05, .18, .14), dol=(.08, .05, .16, .12), woda=(.16, .12, .18, .85), fala=.45, blyszczy=.7, deszcz=(.86, .86, 1)),
+    rano6=dict(slonce=(-30, 15), klucz=(1.10, .97, .92), prog=.05, cien1=(1.02, .90, 1.02), nasyc=1.08, od_dolu=(1, .78, .84, .42), rim=(1, .86, .74), rim_px=15, rim_sila=1.0, rim_skad=(.8, .55),
+               tlo_klucz=(1.06, .97, .92), tlo_cien=(.74, .70, .86), zaspy=0, dal=(.86, .78, 1, .4), mgla=(1, .82, .84), mgla_d=95, mgla_max=.72, mgla_h=26, mgla_niebo=.35, mgla_dol=.75,
+               zenit=(.42, .58, .94), srodek=(.92, .74, .90), horyzont=(1, .80, .74), el_srodek=.24, el_zenit=.82, tarcza=.034, tarcza_b=(1, .92, .80), halo=.8,
+               chmury=1, chm_wys=.20, chm_skala=.66, chm_ziarno=.4, chm_jasne=(1, .92, .90), chm_cien=(.86, .66, .82), cirrus=.7, promienie=.5, poswiata=.95, winieta=.10, kreska=(.16, .09, .20), woda=(.44, .33, .42, 1.05), fala=.06, blyszczy=.55),
+    karton6=dict(slonce=(-60, 30), klucz=(1.12, .93, .70), ton=(1.06, .92, .80, .10), prog=.02, cien1=(.84, .62, .68), cien2=(.86, .80, .92), nasyc=1.05, od_dolu=(1, .66, .34, .50), rim=(1, .82, .46), rim_px=13, rim_sila=1.0, rim_skad=(.6, .6),
+                 tlo_klucz=(.62, .44, .40), tlo_cien=(.36, .25, .32), zaspy=0, dal=(1, 1, 1, 0), mgla=(.10, .05, .12), mgla_d=60, mgla_max=.6, mgla_h=0, mgla_niebo=0, mgla_dol=0, zenit=(.015, .03, .16), srodek=(.05, .11, .36), horyzont=(.18, .34, .66), tarcza=0, halo=0,
+                 gwiazdy=1.4, cirrus=0, poswiata=1.05, winieta=.42, kreska=(.13, .06, .09), gora=(.05, .02, .08, .22), dol=(.10, .04, .06, .14), woda=(.10, .06, .06, .3), blyszczy=.3),
+    dach6=dict(slonce=(-118, 40), klucz=(.84, .90, 1.10), ton=(.82, .90, 1.18, .14), prog=.14, cien1=(.56, .62, .94), od_dolu=(.36, .48, .96, .30), rim=(.80, .92, 1), rim_px=12, rim_sila=1.0, rim_skad=(-.7, .7),
+               tlo_klucz=(.70, .80, 1.04), tlo_cien=(.25, .32, .66), zaspy=.25, mgla=(.16, .24, .54), mgla_d=420, mgla_max=.75, mgla_h=0, mgla_dol=.6, zenit=(.015, .025, .15), srodek=(.06, .11, .34), horyzont=(.22, .34, .64), el_srodek=.22, el_zenit=.75, tarcza=0, halo=0,
+               gwiazdy=1.1, ksiezyc=.050, ksiezyc_k=(-5, 13), chmury=.7, chm_wys=.12, chm_jasne=(.38, .48, .80), chm_cien=(.12, .16, .40), gora=(.02, .03, .16, .14), dol=(.06, .06, .26, .14), poswiata=.85, winieta=.26, kreska=(.05, .05, .18), cirrus=0),
+    tunel6=dict(ton=(.98, 1.0, 1.06, .26), slonce=(178, 14), klucz=(1.02, 1.03, 1.08), prog=.38, cien1=(.62, .62, .86), cien2=(.76, .74, .90), od_dolu=(.90, .94, 1, .42), rim=(1, 1, 1), rim_px=17, rim_sila=1.0, rim_skad=(.75, .5),
+                tlo_klucz=(.66, .71, .94), tlo_cien=(.17, .18, .38), zaspy=0, snop=(.94, .97, 1), mgla=(1, 1, 1), mgla_d=110, mgla_max=.70, mgla_h=0, mgla_niebo=0, zenit=(1, 1, 1), srodek=(1, 1, 1), horyzont=(1, 1, 1), tarcza=0, tarcza_b=(1, 1, 1), halo=0, cirrus=0,
+                promienie=.9, poswiata=1.05, winieta=.36, kreska=(.06, .06, .15)),
 )
 
 
-if os.environ.get("ODC") in ("3", "4", "5"):  # odcinki 3–5: miejsca mają środek w (0, 0, 0), a kamery patrzą we wszystkie strony
+if os.environ.get("ODC") in ("3", "4", "5", "6"):  # odcinki 3–6: miejsca mają środek w (0, 0, 0), a kamery patrzą we wszystkie strony
     DOM.update(szew=-1.4, gladko=40, cien2=(.93, .89, .97))  # cien2: twarze pod słońce mają być czytelne
 
 # poprawki pojedynczych ujęć: (scena, pierwsza klatka ujęcia) → zmiany w zestawie
@@ -188,6 +217,12 @@ def zestaw(n):
     if n not in ZESTAWY and n + "_laka" in ZESTAWY:
         n += "_laka"
     return {**DOM, **ZESTAWY.get(n, ZESTAWY["noc"])}
+
+
+if os.environ.get("ODC") == "6":
+    ZESTAWY["lampa6"] = zestaw("zmierzch5>noc5:0.88")  # dokładnie tak kończy się odcinek 5 (cien5: sześć z siedmiu lamp zgasło)
+    ZESTAWY["szary6"] = dict(ZESTAWY["wspomnienie"], szarosc=0)  # szary stadion z odcinka 3; szarość daje scena przez A.szarosc6(1), dzięki temu szalik i nitka zostają czerwone
+    ZESTAWY["szatnia6"] = {**ZESTAWY["szatnia"], "klucz": (1.08, 1.0, .90), "tlo_klucz": (1.02, .93, .88), "tlo_cien": (.38, .38, .66)}  # ta sama szatnia, rano
 
 
 # ------------------------------------------------------------------ program karty: część wspólna
@@ -864,3 +899,8 @@ void main() {
   oK = vec4(clamp(c, 0., 1.), 1.); oM = vec4(M.rgb, 1.);
 }
 """
+
+if os.environ.get("ODC") == "6":  # patyki bramki i karton (znak 1 << 22 z obraz_pogoda.py): kreska i twarde stopnie jak u postaci, ale barwy tła, bo zwykły cień postaci robi z tektury czerwień, a ta należy do braci
+    _a = "  if (gl > .5 || zren) c1 = a * mix(vec3(1.), CIEN1, .8);\n"; _b = "if (gl < .5 && oko == 0) c = czyste(c);"
+    assert FS_POSTAC.count(_a) == 1 and FS_POSTAC.count(_b) == 1
+    FS_POSTAC = FS_POSTAC.replace(_a, _a + "  bool rzecz = (fl & 4194304) != 0; if (rzecz) { jas = a * TKLUCZ; c1 = a * mix(TCIEN, vec3(jasn(TCIEN)), .15) * 1.16; c2 = c1 * .92; }\n").replace(_b, "if (gl < .5 && oko == 0 && !rzecz) c = czyste(c);")
