@@ -118,7 +118,7 @@ Tylko Blender i kod, bez Higgsfielda.
 - [x] Jak się ich zdobywa i ile zarabiają, sprawdzone w symulacji ✅ 2026-12-27
 - [x] Własne sceny zdobywania i popisy w zagrodzie, dźwięk ✅ 2026-12-27
 - [x] Wgranie arkusza ikon i dźwięku, wgranie do gry ✅ 2026-12-27
-- [ ] Próba scen Two i Lady Eight w Studio
+- [x] Próba scen Two i Lady Eight w Studio ✅ 2026-12-28
 
 ## Teraz: film anime, odcinek 2 ([[Polecenie Pawła – film anime, odcinek 2 27.12.2026]])
 - [x] Fabuła i scenariusz co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
