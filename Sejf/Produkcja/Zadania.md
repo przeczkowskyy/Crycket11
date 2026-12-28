@@ -62,6 +62,11 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [ ] Próba na prawdziwym telefonie
 - [ ] Wypuszczenie do graczy: osobna decyzja Pawła
 
+## Teraz: film anime, odcinek 6 ([[Polecenie Pawła – film anime, scenariusz odcinka 6 28.12.2026]])
+- [x] Scenariusz: brat kotka, rozstanie, spotkanie, dialogi, sześć pojedynków ([[Film anime na TikToka]]) ✅ 2026-12-28
+- [ ] Zgoda Pawła na scenariusz albo uwagi
+- [ ] Produkcja, dopiero po zgodzie i po skończonym odcinku 5
+
 ## Teraz: film anime, odcinek 5 ([[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]])
 - [x] Scenariusz: fabuła, dialogi, dziesięć pojedynków, czas co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
 - [x] Zgoda Pawła na scenariusz: „zacznij skladac 5 film pomalu” ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]) ✅ 2026-12-28

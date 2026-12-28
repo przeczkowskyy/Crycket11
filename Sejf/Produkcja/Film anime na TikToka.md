@@ -107,3 +107,13 @@ W produkcji od 28.12.2026 za zgodą Pawła ([[Polecenie Pawła – samouczek dal
 - **Dziesięć pojedynków** ze strzałami i obronami z gry: Zero Hour, Supernova Lion, Moonfall Howl, Nine Lives, Bullet Express, Prism Overdrive, High Noon, Shadow Swarm i na koniec Twin Dragons kontra Supernova Lion ×2; bronią Event Horizon, Cardboard Titan i Avalanche. Wynik 3:2, różnica siły: dokładnie 2.
 - **Koniec:** smok dostaje czerwoną 3. Zostaje numer 7: czarny kot, do którego kotek mówi „…Brother.” To haczyk na finał.
 - Scenariusz: `swiat/film_anime/odc5/SCENARIUSZ.md`.
+
+## Odcinek 6: „You're late” (遅いよ)
+Sam scenariusz, `propozycja` agenta; Paweł jeszcze go nie zatwierdził. Z polecenia [[Polecenie Pawła – film anime, scenariusz odcinka 6 28.12.2026]]: brat kotka, jego przeszłość, rozstanie i spotkanie. Około 2:25, w dwóch częściach po ok. 1:10.
+- **Fabuła:** 11 i 7 to nie numery koszulek, tylko wynik meczu, którego bracia nie dokończyli w dzieciństwie. Do finału brakuje jednego zawodnika, a Siódemka stawia warunek: „Finish our game”. Kotek pudłuje specjalnie, bo gdy trafi, mecz się skończy i brat znowu zniknie.
+- **Zwrot akcji:** to nie brat odszedł. W pociągu mistrzów było jedno miejsce, kotek nie chciał jechać sam, więc brat zbił lampę i w ciemności zamknął oczy, żeby kotek go nie znalazł. Potem co noc zapalał naprawioną lampę.
+- **Zdanie do zapamiętania:** „I never left.”, a na końcu „We'll take it from here”.
+- **Siedem strzałów i dwie obrony, których w filmach jeszcze nie było:** Thunder Pounce, Phantom Parade, Abyss Breaker, Inkborn Dragon, Mirror Maze, Final Chapter i Infinite Dream; bronią Neon Ronin i Lucky Fortress.
+- **Koniec:** stara piłka pęka na dwie połówki, po jednej do każdej bramki, 12:12. Siódemka dostaje czerwoną 7, drużyna ma komplet, a na zdjęciu zostaje jedno wolne miejsce z koszulką bez numeru: dla widza.
+- **Kiedy wypuścić:** najlepiej razem z grą, bo ostatnia klatka zaprasza do drużyny (propozycja).
+- Scenariusz: `swiat/film_anime/odc6/SCENARIUSZ.md`.

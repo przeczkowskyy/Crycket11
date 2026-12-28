@@ -6,6 +6,9 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (scenariusz odcinka 6)
+- „You're late”: historia brata kotka. 11 i 7 to wynik niedokończonego meczu z dzieciństwa, a brat nigdy nie odszedł. Scenariusz z dialogami i sześcioma pojedynkami: `swiat/film_anime/odc6/SCENARIUSZ.md`, skrót w [[Film anime na TikToka]]. To propozycja, czeka na Pawła; produkcja nie ruszyła.
+
 ## 2026-12-28 · Claude Code u Pawła (dźwięki kul, Midas Paw i bohaterów)
 - Piąte nagranie `crycket11_pojedynki5.ogg`, policzone w kodzie (`swiat/strzaly_dzwiek/`): otwieranie ROYAL ORB (każdy z sześciu zwierzaków ma swój dźwięk), strzał premium Midas Paw, sceny i popisy Big One i Nine.
 - Dźwięki trafiają w obraz co do klatki, naraz gra ich najwyżej pięć. Pełne testy na czystej kopii bez błędów. Uchem jeszcze nikt ich nie sprawdził: filmy do odsłuchu są u Pawła.
