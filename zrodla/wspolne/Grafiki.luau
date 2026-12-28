@@ -16,9 +16,9 @@ return {
 	UIMix14 = "rbxassetid://89177208979544",
 	UIMix15 = "rbxassetid://100686980786557",
 	UIMix16 = "rbxassetid://73667541732789",
-	UIMix17 = "rbxassetid://C11UIMix17",
-	UIMix18 = "rbxassetid://C11UIMix18",
-	UIMix19 = "rbxassetid://C11UIMix19",
+	UIMix17 = "rbxassetid://121620912792812",
+	UIMix18 = "rbxassetid://72891147293716",
+	UIMix19 = "rbxassetid://71307433013936",
 	baner_czas = "rbxassetid://79714314964939", -- baner skilla w notatniku
 	baner_dzwiek = "rbxassetid://105891609939095", -- baner skilla w notatniku
 	baner_klebek = "rbxassetid://138310858653829", -- baner skilla w notatniku
@@ -49,5 +49,5 @@ return {
 	baner_sen = "rbxassetid://89637224155787", -- baner skilla w notatniku
 	baner_final = "rbxassetid://136769018241072", -- baner skilla w notatniku
 	baner_skrzydla = "rbxassetid://114862919757263", -- baner skilla w notatniku
-	baner_midas = "rbxassetid://C11BanerMixMidas", -- baner skilla w notatniku
+	baner_midas = "rbxassetid://131543746383677", -- baner skilla w notatniku
 }

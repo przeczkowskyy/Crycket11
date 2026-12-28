@@ -2,10 +2,10 @@
 -- czesci: { obraz, x, y, szerokość, wysokość, ile jednostek ekranu ma piksel pliku }; film: wymiary jednej klatki, następne w prawo po wRzedzie, potem niżej; gladkie: bez siatki pikseli
 return {
 	obrazy = {
-		"rbxassetid://C11UISklepB1",
-		"rbxassetid://C11UISklepB2",
-		"rbxassetid://C11UISklepB3",
-		"rbxassetid://C11UISklepB4",
+		"rbxassetid://140567148919652",
+		"rbxassetid://77902074931443",
+		"rbxassetid://104268674053038",
+		"rbxassetid://92594745981147",
 	},
 	czesci = {
 		lapki1 = { 1, 504, 392, 192, 192, 0.5 },
