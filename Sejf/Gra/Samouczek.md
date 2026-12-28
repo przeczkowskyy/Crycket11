@@ -6,7 +6,7 @@ tags: [gra]
 
 [[Polecenie Pawła – tutorial 27.12.2026]], [[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]. Przewodnikiem jest **Two the Penguin** z filmów. Prowadzi nowego gracza przez pierwszą rundę, a na końcu sam dołącza do jego drużyny (przy 2. golu, tak jak dotąd: [[Zwierzaki]]).
 
-**Stan 28.12.2026:** gotowe w kodzie i sprawdzone poza Studio. Nie ma tego jeszcze w Studio i nie widział tego Paweł.
+**Stan 28.12.2026:** jest w grze. Agent przeszedł w Studio wszystkie sześć kroków od zera na układzie komputera, razem ze stratą piłki i wskazówką o ruletce: bez błędów. Czeka próba na telefonie i oko Pawła.
 
 ## Zasady
 Z zaleceń Roblox o pierwszych minutach gracza (create.roblox.com, stan 18.12.2026) i z naszego celu „pierwszy gol w 60–90 s” ([[Ekonomia i balans]]):

@@ -25,7 +25,8 @@ Wszystko z Blendera i kodu. Ceny i ilości to propozycja, zatwierdza Paweł.
 - [x] Pod logo ROYAL ORB widać, że zwierzaki z kul rosną z graczem („THEY GROW WITH YOU”) ✅ 2026-12-28
 - [ ] Dźwięki otwierania kul i Midas Paw
 - [ ] Koniec promocji Midas Paw: 499 w `Oferta.luau` i w Creator Hub, dzień wybiera Paweł
-- [ ] Wgranie do Studio i obejrzenie przez Pawła
+- [x] Wgrane do Studio i sprawdzone w Play: zakładki, WATCH, jedna kula i dziewięć naraz ✅ 2026-12-28
+- [ ] Obejrzenie przez Pawła
 - [ ] Założenie produktów w Creator Hub, za osobną zgodą Pawła
 
 ## Teraz: nowi bohaterowie w grze ([[Polecenie Pawła – nowi bohaterowie 28.12.2026]])
@@ -34,14 +35,16 @@ Goryl i Nine, lis o dziewięciu ogonach. Pewna nagroda za gole, tak jak Two i La
 - [x] Sceny zdobywania i popisy w zagrodzie ✅ 2026-12-28
 - [x] THE TEAM z czworgiem, licznik NEXT HERO, testy ✅ 2026-12-28
 - [ ] Dźwięki scen i popisów
-- [ ] Wgranie do Studio i obejrzenie przez Pawła
+- [x] Wgrane do Studio, sceny Big One i Nine sprawdzone w Play: 60 klatek na sekundę ✅ 2026-12-28
+- [ ] Obejrzenie przez Pawła
 
 ## Teraz: samouczek ([[Samouczek]], [[Polecenie Pawła – tutorial 27.12.2026]])
 Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Projekt: sześć kroków, zdania „na później”, pomiar ✅ 2026-12-27
 - [x] Two chodzi po świecie i prowadzi do piłki i zagrody ✅ 2026-12-27
 - [x] Dymek, strzałki i ramki, logika, zapis na serwerze, pomiar, testy ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]) ✅ 2026-12-28
-- [ ] Wgranie do Studio i próba od zera na telefonie i komputerze
+- [x] Wgrane do Studio, cała droga od zera na komputerze bez błędów ✅ 2026-12-28
+- [ ] Próba od zera na telefonie
 - [ ] Obejrzenie przez Pawła
 
 ## Teraz: obrońcy zamarzają ([[Polecenie Pawła – obrońcy zamarzają 27.12.2026]])

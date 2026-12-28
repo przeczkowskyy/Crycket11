@@ -10,6 +10,7 @@ Najnowsze na górze: data, kto, co się zmieniło.
 - Paweł zatwierdził ceny paczek i promocję: **Midas Paw za 399 zamiast 499**, „20% OFF” ([[Polecenie Pawła – ceny sklepu i promocja 28.12.2026]], [[Sklep za Robux]]).
 - **ORBS:** podpis pod logo co 4 sekundy zmienia się na „THEY GROW WITH YOU”, bo z samego „+16/S” nie było widać, że zarobek tych zwierzaków rośnie z graczem.
 - Sklep, bohaterowie, samouczek i osiem obrazków są wgrane do gry i zapisane na Roblox, jeszcze bez nowych dźwięków. Próba nowego sklepu w Studio: wszystkie zakładki, WATCH, jedna kula i dziewięć naraz, 60 klatek na sekundę, konsola bez błędów gry.
+- **Samouczek przeszedł cały w prawdziwej grze** ([[Samouczek]]): trening, piłka, strata piłki, pierwszy gol, zagroda, drugi gol i Two w drużynie. Sceny Big One i Nine też działają, 60 klatek na sekundę.
 
 ## 2026-12-28 · Claude Code u Pawła (większy sklep za Robux)
 Z polecenia [[Polecenie Pawła – sklep, grupa i strzał premium 28.12.2026]]. Wszystko z Blendera i kodu. Ceny i ilości to `propozycja` ([[Sklep za Robux]]).
