@@ -51,8 +51,10 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Zgoda Pawła na scenariusz: „zacznij skladac 5 film pomalu” ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]) ✅ 2026-12-28
 - [x] Głosy: 54 kwestie, prawdziwy czas scen 135,5 s ✅ 2026-12-28
 - [x] Postacie: mały i wielki smok, kosmiczna drużyna, czarny kot, robot z pudeł, oczy w ciemności ✅ 2026-12-28
+- [x] Muzyka i efekty: cały odcinek do posłuchania, zanim powstanie obraz ✅ 2026-12-28
 - [ ] Światła i ciemność: same oczy, kontury rysowane dźwiękiem
-- [ ] Sceny, napisy i panele pojedynków, muzyka i efekty, film, okładka
+- [ ] Napisy, panele pojedynków, tytuł
+- [ ] Sceny, film, okładka
 - [ ] Obejrzenie przez Pawła
 
 ## Teraz: film anime, odcinek 4 ([[Polecenie Pawła – film anime, odcinek 4 27.12.2026]])

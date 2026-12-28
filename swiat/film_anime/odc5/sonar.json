@@ -1,0 +1,2001 @@
+{
+ "opis": "Dźwięki, które w ciemności rysują kontury. klatka: klatka filmu (30 kl./s), w_scenie: klatka sceny; x: strona od -1 (lewa) do 1 (prawa), g: głębia od 0 (tuż przed kamerą) do 1 (daleko); sila: 1 = „pof”, 0.05 = ledwie słychać (30 dB ciszej), powyżej 1 = głośniej niż „pof”; gasnie: po ilu klatkach dźwięk słabnie o 18 dB, tyle może świecić kontur. krzywa: siła wszystkich efektów klatka po klatce od „od”. glosy: z której strony słychać kwestię. chwile: inne miejsca, w które trafiają dźwięki. Plik robi swiat/film_anime/odc5/dzwiek.py; nie poprawiać ręcznie, zmieniać chwile.py.",
+ "zdarzenia": [
+  {
+   "klatka": 1492,
+   "scena": "zgaslo",
+   "w_scenie": 50,
+   "co": "lampa",
+   "kto": "stadion",
+   "x": 0.7,
+   "g": 1.0,
+   "db": -6.3,
+   "sila": 0.79,
+   "gasnie": 7
+  },
+  {
+   "klatka": 1497,
+   "scena": "zgaslo",
+   "w_scenie": 55,
+   "co": "lampa",
+   "kto": "stadion",
+   "x": -0.63,
+   "g": 0.88,
+   "db": -5.9,
+   "sila": 0.8,
+   "gasnie": 7
+  },
+  {
+   "klatka": 1501,
+   "scena": "zgaslo",
+   "w_scenie": 59,
+   "co": "lampa",
+   "kto": "stadion",
+   "x": 0.56,
+   "g": 0.76,
+   "db": -6.5,
+   "sila": 0.78,
+   "gasnie": 9
+  },
+  {
+   "klatka": 1504,
+   "scena": "zgaslo",
+   "w_scenie": 62,
+   "co": "lampa",
+   "kto": "stadion",
+   "x": -0.49,
+   "g": 0.64,
+   "db": -4.0,
+   "sila": 0.87,
+   "gasnie": 7
+  },
+  {
+   "klatka": 1508,
+   "scena": "zgaslo",
+   "w_scenie": 66,
+   "co": "lampa",
+   "kto": "stadion",
+   "x": 0.42,
+   "g": 0.52,
+   "db": -2.4,
+   "sila": 0.92,
+   "gasnie": 6
+  },
+  {
+   "klatka": 1510,
+   "scena": "zgaslo",
+   "w_scenie": 68,
+   "co": "lampa",
+   "kto": "stadion",
+   "x": -0.35,
+   "g": 0.4,
+   "db": -1.5,
+   "sila": 0.95,
+   "gasnie": 7
+  },
+  {
+   "klatka": 1512,
+   "scena": "zgaslo",
+   "w_scenie": 70,
+   "co": "lampa",
+   "kto": "stadion",
+   "x": 0.28,
+   "g": 0.28,
+   "db": -3.3,
+   "sila": 0.89,
+   "gasnie": 8
+  },
+  {
+   "klatka": 1517,
+   "scena": "zgaslo",
+   "w_scenie": 75,
+   "co": "huk",
+   "kto": "smok",
+   "x": 0.35,
+   "g": 0.95,
+   "db": 10.8,
+   "sila": 1.36,
+   "gasnie": 11
+  },
+  {
+   "klatka": 1519,
+   "scena": "zgaslo",
+   "w_scenie": 77,
+   "co": "roj",
+   "kto": "smok",
+   "x": 0.65,
+   "g": 0.85,
+   "db": -4.8,
+   "sila": 0.84,
+   "gasnie": 7
+  },
+  {
+   "klatka": 1523,
+   "scena": "zgaslo",
+   "w_scenie": 81,
+   "co": "roj",
+   "kto": "smok",
+   "x": 0.41,
+   "g": 0.73,
+   "db": -5.5,
+   "sila": 0.82,
+   "gasnie": 7
+  },
+  {
+   "klatka": 1528,
+   "scena": "zgaslo",
+   "w_scenie": 86,
+   "co": "roj",
+   "kto": "smok",
+   "x": 0.17,
+   "g": 0.61,
+   "db": -2.7,
+   "sila": 0.91,
+   "gasnie": 6
+  },
+  {
+   "klatka": 1532,
+   "scena": "zgaslo",
+   "w_scenie": 90,
+   "co": "roj",
+   "kto": "smok",
+   "x": -0.07,
+   "g": 0.49,
+   "db": -1.9,
+   "sila": 0.94,
+   "gasnie": 6
+  },
+  {
+   "klatka": 1537,
+   "scena": "zgaslo",
+   "w_scenie": 95,
+   "co": "roj",
+   "kto": "smok",
+   "x": -0.31,
+   "g": 0.37,
+   "db": -3.6,
+   "sila": 0.88,
+   "gasnie": 5
+  },
+  {
+   "klatka": 1541,
+   "scena": "zgaslo",
+   "w_scenie": 99,
+   "co": "roj",
+   "kto": "smok",
+   "x": -0.55,
+   "g": 0.25,
+   "db": -3.4,
+   "sila": 0.89,
+   "gasnie": 6
+  },
+  {
+   "klatka": 1547,
+   "scena": "zgaslo",
+   "w_scenie": 105,
+   "co": "siatka",
+   "kto": "bramka",
+   "x": -0.2,
+   "g": 0.3,
+   "db": -1.5,
+   "sila": 0.95,
+   "gasnie": 20
+  },
+  {
+   "klatka": 1753,
+   "scena": "zgaslo",
+   "w_scenie": 311,
+   "co": "pof",
+   "kto": "maly",
+   "x": 0.12,
+   "g": 0.45,
+   "db": 0.1,
+   "sila": 1.0,
+   "gasnie": 6
+  },
+  {
+   "klatka": 1831,
+   "scena": "sonar",
+   "w_scenie": 54,
+   "co": "pof",
+   "kto": "maly",
+   "x": 0.12,
+   "g": 0.45,
+   "db": 0.1,
+   "sila": 1.0,
+   "gasnie": 23
+  },
+  {
+   "klatka": 1834,
+   "scena": "sonar",
+   "w_scenie": 57,
+   "co": "mija",
+   "kto": "kotek",
+   "x": -0.18,
+   "g": 0.12,
+   "db": -8.4,
+   "sila": 0.72,
+   "gasnie": 32
+  },
+  {
+   "klatka": 1836,
+   "scena": "sonar",
+   "w_scenie": 59,
+   "co": "mija",
+   "kto": "golab",
+   "x": 0.55,
+   "g": 0.3,
+   "db": -8.4,
+   "sila": 0.72,
+   "gasnie": 30
+  },
+  {
+   "klatka": 1838,
+   "scena": "sonar",
+   "w_scenie": 61,
+   "co": "mija",
+   "kto": "dziewiatka",
+   "x": 0.45,
+   "g": 0.78,
+   "db": -9.8,
+   "sila": 0.67,
+   "gasnie": 31
+  },
+  {
+   "klatka": 1840,
+   "scena": "sonar",
+   "w_scenie": 63,
+   "co": "mija",
+   "kto": "mama",
+   "x": -0.25,
+   "g": 0.8,
+   "db": -9.8,
+   "sila": 0.67,
+   "gasnie": 29
+  },
+  {
+   "klatka": 1842,
+   "scena": "sonar",
+   "w_scenie": 65,
+   "co": "mija",
+   "kto": "tata",
+   "x": -0.5,
+   "g": 0.72,
+   "db": -10.4,
+   "sila": 0.65,
+   "gasnie": 28
+  },
+  {
+   "klatka": 1844,
+   "scena": "sonar",
+   "w_scenie": 67,
+   "co": "mija",
+   "kto": "pajeczyca",
+   "x": 0.82,
+   "g": 0.5,
+   "db": -11.9,
+   "sila": 0.6,
+   "gasnie": 28
+  },
+  {
+   "klatka": 1846,
+   "scena": "sonar",
+   "w_scenie": 69,
+   "co": "mija",
+   "kto": "urzednik",
+   "x": 0.7,
+   "g": 0.88,
+   "db": -11.9,
+   "sila": 0.6,
+   "gasnie": 26
+  },
+  {
+   "klatka": 1848,
+   "scena": "sonar",
+   "w_scenie": 71,
+   "co": "mija",
+   "kto": "goryl",
+   "x": -0.78,
+   "g": 0.45,
+   "db": -13.0,
+   "sila": 0.57,
+   "gasnie": 25
+  },
+  {
+   "klatka": 1883,
+   "scena": "sonar",
+   "w_scenie": 106,
+   "co": "pof",
+   "kto": "maly",
+   "x": 0.12,
+   "g": 0.45,
+   "db": 0.1,
+   "sila": 1.0,
+   "gasnie": 6
+  },
+  {
+   "klatka": 1897,
+   "scena": "sonar",
+   "w_scenie": 120,
+   "co": "tok",
+   "kto": "goryl",
+   "x": -0.78,
+   "g": 0.45,
+   "db": -1.4,
+   "sila": 0.95,
+   "gasnie": 9
+  },
+  {
+   "klatka": 1911,
+   "scena": "sonar",
+   "w_scenie": 134,
+   "co": "pof",
+   "kto": "maly",
+   "x": 0.12,
+   "g": 0.45,
+   "db": 0.1,
+   "sila": 1.0,
+   "gasnie": 6
+  },
+  {
+   "klatka": 1925,
+   "scena": "sonar",
+   "w_scenie": 148,
+   "co": "tok",
+   "kto": "pajeczyca",
+   "x": 0.82,
+   "g": 0.5,
+   "db": -0.6,
+   "sila": 0.98,
+   "gasnie": 6
+  },
+  {
+   "klatka": 1939,
+   "scena": "sonar",
+   "w_scenie": 162,
+   "co": "pof",
+   "kto": "maly",
+   "x": 0.12,
+   "g": 0.45,
+   "db": 0.1,
+   "sila": 1.0,
+   "gasnie": 6
+  },
+  {
+   "klatka": 1953,
+   "scena": "sonar",
+   "w_scenie": 176,
+   "co": "tok",
+   "kto": "kotek",
+   "x": -0.18,
+   "g": 0.12,
+   "db": 2.4,
+   "sila": 1.08,
+   "gasnie": 6
+  },
+  {
+   "klatka": 1970,
+   "scena": "sonar",
+   "w_scenie": 193,
+   "co": "stawia",
+   "kto": "kotek",
+   "x": -0.18,
+   "g": 0.12,
+   "db": -8.3,
+   "sila": 0.72,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2038,
+   "scena": "nogi",
+   "w_scenie": 0,
+   "co": "tup",
+   "kto": "maly",
+   "x": -0.55,
+   "g": 0.15,
+   "db": -16.5,
+   "sila": 0.45,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2044,
+   "scena": "nogi",
+   "w_scenie": 6,
+   "co": "tup",
+   "kto": "maly",
+   "x": -0.49,
+   "g": 0.19,
+   "db": -18.3,
+   "sila": 0.39,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2047,
+   "scena": "nogi",
+   "w_scenie": 9,
+   "co": "lapa",
+   "kto": "tygrys",
+   "x": -0.65,
+   "g": 0.25,
+   "db": -5.6,
+   "sila": 0.81,
+   "gasnie": 7
+  },
+  {
+   "klatka": 2050,
+   "scena": "nogi",
+   "w_scenie": 12,
+   "co": "tup",
+   "kto": "maly",
+   "x": -0.43,
+   "g": 0.22,
+   "db": -18.9,
+   "sila": 0.37,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2056,
+   "scena": "nogi",
+   "w_scenie": 18,
+   "co": "tup",
+   "kto": "maly",
+   "x": -0.37,
+   "g": 0.26,
+   "db": -18.6,
+   "sila": 0.38,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2057,
+   "scena": "nogi",
+   "w_scenie": 19,
+   "co": "kopyto",
+   "kto": "jednorozec",
+   "x": 0.6,
+   "g": 0.4,
+   "db": -7.6,
+   "sila": 0.75,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2062,
+   "scena": "nogi",
+   "w_scenie": 24,
+   "co": "tup",
+   "kto": "maly",
+   "x": -0.31,
+   "g": 0.29,
+   "db": -18.9,
+   "sila": 0.37,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2068,
+   "scena": "nogi",
+   "w_scenie": 30,
+   "co": "tup",
+   "kto": "maly",
+   "x": -0.25,
+   "g": 0.33,
+   "db": -17.4,
+   "sila": 0.42,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2074,
+   "scena": "nogi",
+   "w_scenie": 36,
+   "co": "tup",
+   "kto": "maly",
+   "x": -0.19,
+   "g": 0.36,
+   "db": -18.3,
+   "sila": 0.39,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2080,
+   "scena": "nogi",
+   "w_scenie": 42,
+   "co": "tup",
+   "kto": "maly",
+   "x": -0.13,
+   "g": 0.4,
+   "db": -17.4,
+   "sila": 0.42,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2086,
+   "scena": "nogi",
+   "w_scenie": 48,
+   "co": "tup",
+   "kto": "maly",
+   "x": -0.06,
+   "g": 0.44,
+   "db": -18.2,
+   "sila": 0.39,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2092,
+   "scena": "nogi",
+   "w_scenie": 54,
+   "co": "tup",
+   "kto": "maly",
+   "x": -0.0,
+   "g": 0.47,
+   "db": -17.9,
+   "sila": 0.4,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2098,
+   "scena": "nogi",
+   "w_scenie": 60,
+   "co": "tup",
+   "kto": "maly",
+   "x": 0.06,
+   "g": 0.51,
+   "db": -17.1,
+   "sila": 0.43,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2104,
+   "scena": "nogi",
+   "w_scenie": 66,
+   "co": "tup",
+   "kto": "maly",
+   "x": 0.12,
+   "g": 0.54,
+   "db": -17.0,
+   "sila": 0.43,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2110,
+   "scena": "nogi",
+   "w_scenie": 72,
+   "co": "tup",
+   "kto": "maly",
+   "x": 0.18,
+   "g": 0.58,
+   "db": -17.8,
+   "sila": 0.41,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2113,
+   "scena": "nogi",
+   "w_scenie": 75,
+   "co": "macka",
+   "kto": "meduza",
+   "x": -0.35,
+   "g": 0.55,
+   "db": -13.3,
+   "sila": 0.56,
+   "gasnie": 10
+  },
+  {
+   "klatka": 2116,
+   "scena": "nogi",
+   "w_scenie": 78,
+   "co": "tup",
+   "kto": "maly",
+   "x": 0.24,
+   "g": 0.61,
+   "db": -18.5,
+   "sila": 0.38,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2122,
+   "scena": "nogi",
+   "w_scenie": 84,
+   "co": "tup",
+   "kto": "maly",
+   "x": 0.3,
+   "g": 0.65,
+   "db": -18.9,
+   "sila": 0.37,
+   "gasnie": 4
+  },
+  {
+   "klatka": 2129,
+   "scena": "nogi",
+   "w_scenie": 91,
+   "co": "pof",
+   "kto": "maly",
+   "x": 0.28,
+   "g": 0.65,
+   "db": -0.3,
+   "sila": 0.99,
+   "gasnie": 13
+  },
+  {
+   "klatka": 2155,
+   "scena": "nogi",
+   "w_scenie": 117,
+   "co": "puf",
+   "kto": "pilka",
+   "x": 0.35,
+   "g": 0.9,
+   "db": -12.3,
+   "sila": 0.59,
+   "gasnie": 21
+  },
+  {
+   "klatka": 2167,
+   "scena": "nogi",
+   "w_scenie": 129,
+   "co": "klapka",
+   "kto": "tablica",
+   "x": -0.3,
+   "g": 1.0,
+   "db": -16.2,
+   "sila": 0.46,
+   "gasnie": 31
+  }
+ ],
+ "krzywa": {
+  "od": 1487,
+  "sila": [
+   1.04,
+   0.97,
+   0.92,
+   0.8,
+   0.83,
+   0.85,
+   0.78,
+   0.75,
+   0.69,
+   0.82,
+   0.84,
+   0.84,
+   0.78,
+   0.79,
+   0.86,
+   0.8,
+   0.77,
+   0.91,
+   0.83,
+   0.85,
+   0.97,
+   0.87,
+   0.92,
+   0.95,
+   0.94,
+   0.95,
+   0.94,
+   0.82,
+   0.8,
+   0.75,
+   1.36,
+   1.3,
+   1.26,
+   1.25,
+   1.2,
+   1.18,
+   1.11,
+   1.03,
+   1.01,
+   0.99,
+   0.93,
+   0.88,
+   0.93,
+   0.98,
+   0.9,
+   0.88,
+   0.89,
+   1.0,
+   0.91,
+   0.9,
+   0.85,
+   0.9,
+   0.91,
+   0.9,
+   0.76,
+   0.81,
+   0.89,
+   0.89,
+   0.68,
+   0.52,
+   0.95,
+   0.92,
+   0.95,
+   0.93,
+   0.87,
+   0.95,
+   0.96,
+   0.91,
+   0.9,
+   0.88,
+   0.99,
+   0.93,
+   0.88,
+   0.76,
+   0.72,
+   0.66,
+   0.58,
+   0.51,
+   0.42,
+   0.38,
+   0.25,
+   0.15,
+   0.05,
+   0.03,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.4,
+   0.0,
+   0.0,
+   0.0,
+   0.35,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.53,
+   0.24,
+   0.0,
+   0.28,
+   0.0,
+   0.28,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.36,
+   0.33,
+   0.32,
+   0.31,
+   0.4,
+   0.01,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.27,
+   0.0,
+   0.37,
+   0.03,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.25,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.74,
+   0.41,
+   0.44,
+   0.16,
+   0.41,
+   0.07,
+   0.35,
+   0.08,
+   0.39,
+   0.53,
+   0.57,
+   0.38,
+   0.14,
+   0.11,
+   0.18,
+   0.12,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.74,
+   0.42,
+   0.69,
+   0.72,
+   0.65,
+   0.61,
+   0.63,
+   0.64,
+   0.67,
+   0.65,
+   0.63,
+   0.59,
+   0.6,
+   0.6,
+   0.6,
+   0.57,
+   0.56,
+   0.5,
+   0.49,
+   0.49,
+   0.47,
+   0.44,
+   0.39,
+   0.35,
+   0.35,
+   0.34,
+   0.32,
+   0.28,
+   0.24,
+   0.22,
+   0.21,
+   0.21,
+   0.18,
+   0.14,
+   0.1,
+   0.08,
+   0.08,
+   0.07,
+   0.05,
+   0.01,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.74,
+   0.51,
+   0.42,
+   0.39,
+   0.5,
+   0.42,
+   0.4,
+   0.36,
+   0.35,
+   0.33,
+   0.3,
+   0.23,
+   0.11,
+   0.95,
+   0.76,
+   0.58,
+   0.53,
+   0.53,
+   0.46,
+   0.43,
+   0.41,
+   0.45,
+   0.36,
+   0.31,
+   0.22,
+   0.15,
+   0.07,
+   1.0,
+   0.75,
+   0.51,
+   0.42,
+   0.39,
+   0.5,
+   0.42,
+   0.4,
+   0.36,
+   0.35,
+   0.33,
+   0.3,
+   0.23,
+   0.11,
+   0.98,
+   0.75,
+   0.65,
+   0.54,
+   0.45,
+   0.47,
+   0.37,
+   0.4,
+   0.37,
+   0.32,
+   0.3,
+   0.26,
+   0.2,
+   0.17,
+   1.0,
+   0.75,
+   0.51,
+   0.43,
+   0.4,
+   0.5,
+   0.42,
+   0.4,
+   0.36,
+   0.36,
+   0.34,
+   0.3,
+   0.23,
+   0.12,
+   1.08,
+   0.84,
+   0.62,
+   0.54,
+   0.53,
+   0.53,
+   0.48,
+   0.43,
+   0.41,
+   0.38,
+   0.38,
+   0.33,
+   0.24,
+   0.16,
+   0.08,
+   0.03,
+   0.0,
+   0.72,
+   0.51,
+   0.21,
+   0.01,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.38,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.45,
+   0.37,
+   0.29,
+   0.0,
+   0.0,
+   0.0,
+   0.39,
+   0.37,
+   0.22,
+   0.74,
+   0.81,
+   0.58,
+   0.55,
+   0.52,
+   0.44,
+   0.29,
+   0.21,
+   0.17,
+   0.39,
+   0.76,
+   0.56,
+   0.58,
+   0.32,
+   0.16,
+   0.37,
+   0.3,
+   0.3,
+   0.0,
+   0.0,
+   0.0,
+   0.42,
+   0.38,
+   0.24,
+   0.0,
+   0.0,
+   0.0,
+   0.39,
+   0.37,
+   0.29,
+   0.0,
+   0.0,
+   0.0,
+   0.42,
+   0.37,
+   0.24,
+   0.0,
+   0.0,
+   0.0,
+   0.39,
+   0.35,
+   0.3,
+   0.0,
+   0.0,
+   0.0,
+   0.4,
+   0.35,
+   0.26,
+   0.0,
+   0.0,
+   0.0,
+   0.43,
+   0.4,
+   0.3,
+   0.0,
+   0.0,
+   0.0,
+   0.44,
+   0.38,
+   0.25,
+   0.0,
+   0.0,
+   0.0,
+   0.41,
+   0.32,
+   0.28,
+   0.0,
+   0.56,
+   0.3,
+   0.6,
+   0.42,
+   0.37,
+   0.18,
+   0.08,
+   0.01,
+   0.38,
+   0.31,
+   0.26,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.99,
+   0.73,
+   0.41,
+   0.42,
+   0.54,
+   0.58,
+   0.55,
+   0.45,
+   0.51,
+   0.48,
+   0.5,
+   0.47,
+   0.46,
+   0.39,
+   0.38,
+   0.39,
+   0.39,
+   0.35,
+   0.37,
+   0.29,
+   0.27,
+   0.27,
+   0.25,
+   0.21,
+   0.16,
+   0.12,
+   0.58,
+   0.6,
+   0.55,
+   0.5,
+   0.44,
+   0.38,
+   0.31,
+   0.28,
+   0.28,
+   0.26,
+   0.23,
+   0.18,
+   0.48,
+   0.24,
+   0.41,
+   0.41,
+   0.38,
+   0.39,
+   0.36,
+   0.35,
+   0.31,
+   0.31,
+   0.29,
+   0.26,
+   0.24,
+   0.22,
+   0.19,
+   0.18,
+   0.16,
+   0.14,
+   0.12,
+   0.1,
+   0.08,
+   0.06,
+   0.04,
+   0.02,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.38,
+   0.46,
+   0.27,
+   0.0
+  ]
+ },
+ "glosy": {
+  "g19": {
+   "kto": "komentator",
+   "od": 1551,
+   "do": 1625,
+   "x": 0.35
+  },
+  "g20": {
+   "kto": "goryl",
+   "od": 1631,
+   "do": 1665,
+   "x": -0.55
+  },
+  "g21": {
+   "kto": "pajeczyca",
+   "od": 1669,
+   "do": 1705,
+   "x": 0.55
+  },
+  "g54": {
+   "kto": "mama",
+   "od": 1713,
+   "do": 1737,
+   "x": -0.25
+  },
+  "g22": {
+   "kto": "kotek",
+   "od": 1777,
+   "do": 1827,
+   "x": 0.0
+  },
+  "g23": {
+   "kto": "golab",
+   "od": 1851,
+   "do": 1879,
+   "x": 0.4
+  },
+  "g24": {
+   "kto": "kotek",
+   "od": 1971,
+   "do": 2030,
+   "x": -0.12
+  },
+  "g25": {
+   "kto": "pingwin",
+   "od": 2062,
+   "do": 2109,
+   "x": 0.1
+  },
+  "g26": {
+   "kto": "pingwin",
+   "od": 2169,
+   "do": 2202,
+   "x": 0.25
+  }
+ },
+ "miejsca": {
+  "maly": {
+   "x": 0.12,
+   "g": 0.45
+  },
+  "kotek": {
+   "x": -0.18,
+   "g": 0.12
+  },
+  "golab": {
+   "x": 0.55,
+   "g": 0.3
+  },
+  "goryl": {
+   "x": -0.78,
+   "g": 0.45
+  },
+  "pajeczyca": {
+   "x": 0.82,
+   "g": 0.5
+  },
+  "tata": {
+   "x": -0.5,
+   "g": 0.72
+  },
+  "mama": {
+   "x": -0.25,
+   "g": 0.8
+  },
+  "dziewiatka": {
+   "x": 0.45,
+   "g": 0.78
+  },
+  "urzednik": {
+   "x": 0.7,
+   "g": 0.88
+  }
+ },
+ "chwile": {
+  "kontury_kosmitow": [
+   {
+    "klatka": 185,
+    "scena": "ciemno",
+    "w_scenie": 185
+   },
+   {
+    "klatka": 190,
+    "scena": "ciemno",
+    "w_scenie": 190
+   },
+   {
+    "klatka": 195,
+    "scena": "ciemno",
+    "w_scenie": 195
+   },
+   {
+    "klatka": 200,
+    "scena": "ciemno",
+    "w_scenie": 200
+   },
+   {
+    "klatka": 205,
+    "scena": "ciemno",
+    "w_scenie": 205
+   }
+  ],
+  "leniwiec_otwiera_oczy": [
+   {
+    "klatka": 235,
+    "scena": "ciemno",
+    "w_scenie": 235
+   }
+  ],
+  "litery_otwieraja_oczy": [
+   {
+    "klatka": 316.0,
+    "scena": "tytul5",
+    "w_scenie": 1
+   },
+   {
+    "klatka": 316.4,
+    "scena": "tytul5",
+    "w_scenie": 1
+   },
+   {
+    "klatka": 316.9,
+    "scena": "tytul5",
+    "w_scenie": 1
+   },
+   {
+    "klatka": 317.4,
+    "scena": "tytul5",
+    "w_scenie": 2
+   },
+   {
+    "klatka": 317.8,
+    "scena": "tytul5",
+    "w_scenie": 2
+   },
+   {
+    "klatka": 318.2,
+    "scena": "tytul5",
+    "w_scenie": 3
+   },
+   {
+    "klatka": 318.7,
+    "scena": "tytul5",
+    "w_scenie": 3
+   },
+   {
+    "klatka": 319.1,
+    "scena": "tytul5",
+    "w_scenie": 4
+   },
+   {
+    "klatka": 319.6,
+    "scena": "tytul5",
+    "w_scenie": 4
+   },
+   {
+    "klatka": 320.1,
+    "scena": "tytul5",
+    "w_scenie": 5
+   },
+   {
+    "klatka": 320.5,
+    "scena": "tytul5",
+    "w_scenie": 5
+   }
+  ],
+  "litery_mrugaja": [
+   {
+    "klatka": 346,
+    "scena": "tytul5",
+    "w_scenie": 31
+   },
+   {
+    "klatka": 349,
+    "scena": "tytul5",
+    "w_scenie": 34
+   }
+  ],
+  "kroki_leniwca": [
+   {
+    "klatka": 360,
+    "scena": "pojedynki",
+    "w_scenie": 5
+   },
+   {
+    "klatka": 377,
+    "scena": "pojedynki",
+    "w_scenie": 22
+   },
+   {
+    "klatka": 394,
+    "scena": "pojedynki",
+    "w_scenie": 39
+   },
+   {
+    "klatka": 411,
+    "scena": "pojedynki",
+    "w_scenie": 56
+   },
+   {
+    "klatka": 428,
+    "scena": "pojedynki",
+    "w_scenie": 73
+   }
+  ],
+  "zegar_tyka": [
+   {
+    "klatka": 460,
+    "scena": "pojedynki",
+    "w_scenie": 105
+   },
+   {
+    "klatka": 468,
+    "scena": "pojedynki",
+    "w_scenie": 113
+   },
+   {
+    "klatka": 476,
+    "scena": "pojedynki",
+    "w_scenie": 121
+   },
+   {
+    "klatka": 484,
+    "scena": "pojedynki",
+    "w_scenie": 129
+   },
+   {
+    "klatka": 492,
+    "scena": "pojedynki",
+    "w_scenie": 137
+   },
+   {
+    "klatka": 500,
+    "scena": "pojedynki",
+    "w_scenie": 145
+   }
+  ],
+  "rekawice": [
+   {
+    "klatka": 988.0,
+    "scena": "pojedynki",
+    "w_scenie": 633
+   },
+   {
+    "klatka": 989.6,
+    "scena": "pojedynki",
+    "w_scenie": 634
+   },
+   {
+    "klatka": 991.2,
+    "scena": "pojedynki",
+    "w_scenie": 636
+   },
+   {
+    "klatka": 992.8,
+    "scena": "pojedynki",
+    "w_scenie": 637
+   },
+   {
+    "klatka": 994.4,
+    "scena": "pojedynki",
+    "w_scenie": 639
+   },
+   {
+    "klatka": 996.0,
+    "scena": "pojedynki",
+    "w_scenie": 641
+   },
+   {
+    "klatka": 997.6,
+    "scena": "pojedynki",
+    "w_scenie": 642
+   },
+   {
+    "klatka": 999.2,
+    "scena": "pojedynki",
+    "w_scenie": 644
+   }
+  ],
+  "kciuk": [
+   {
+    "klatka": 1039,
+    "scena": "pojedynki",
+    "w_scenie": 684
+   }
+  ],
+  "dziewiec_kopniec": [
+   {
+    "klatka": 1081.0,
+    "scena": "pojedynki",
+    "w_scenie": 726
+   },
+   {
+    "klatka": 1082.4,
+    "scena": "pojedynki",
+    "w_scenie": 727
+   },
+   {
+    "klatka": 1083.8,
+    "scena": "pojedynki",
+    "w_scenie": 728
+   },
+   {
+    "klatka": 1085.2,
+    "scena": "pojedynki",
+    "w_scenie": 730
+   },
+   {
+    "klatka": 1086.6,
+    "scena": "pojedynki",
+    "w_scenie": 731
+   },
+   {
+    "klatka": 1088.0,
+    "scena": "pojedynki",
+    "w_scenie": 733
+   },
+   {
+    "klatka": 1089.4,
+    "scena": "pojedynki",
+    "w_scenie": 734
+   },
+   {
+    "klatka": 1090.8,
+    "scena": "pojedynki",
+    "w_scenie": 735
+   },
+   {
+    "klatka": 1092.2,
+    "scena": "pojedynki",
+    "w_scenie": 737
+   }
+  ],
+  "osiem_lykow": [
+   {
+    "klatka": 1094,
+    "scena": "pojedynki",
+    "w_scenie": 739
+   },
+   {
+    "klatka": 1099,
+    "scena": "pojedynki",
+    "w_scenie": 744
+   },
+   {
+    "klatka": 1104,
+    "scena": "pojedynki",
+    "w_scenie": 749
+   },
+   {
+    "klatka": 1109,
+    "scena": "pojedynki",
+    "w_scenie": 754
+   },
+   {
+    "klatka": 1114,
+    "scena": "pojedynki",
+    "w_scenie": 759
+   },
+   {
+    "klatka": 1119,
+    "scena": "pojedynki",
+    "w_scenie": 764
+   },
+   {
+    "klatka": 1124,
+    "scena": "pojedynki",
+    "w_scenie": 769
+   },
+   {
+    "klatka": 1129,
+    "scena": "pojedynki",
+    "w_scenie": 774
+   }
+  ],
+  "dziewiata_turla_sie": [
+   {
+    "klatka": 1162,
+    "scena": "pojedynki",
+    "w_scenie": 807
+   }
+  ],
+  "wymiana": {
+   "W1": {
+    "kop": {
+     "klatka": 1230,
+     "w_scenie": 875
+    },
+    "obrona": {
+     "klatka": 1249,
+     "w_scenie": 894
+    },
+    "koniec": {
+     "klatka": 1262,
+     "w_scenie": 907
+    }
+   },
+   "W2": {
+    "kop": {
+     "klatka": 1274,
+     "w_scenie": 919
+    },
+    "obrona": {
+     "klatka": 1293,
+     "w_scenie": 938
+    },
+    "koniec": {
+     "klatka": 1304,
+     "w_scenie": 949
+    }
+   },
+   "W3": {
+    "kop": {
+     "klatka": 1328,
+     "w_scenie": 973
+    },
+    "obrona": {
+     "klatka": 1339,
+     "w_scenie": 984
+    },
+    "koniec": {
+     "klatka": 1350,
+     "w_scenie": 995
+    }
+   }
+  },
+  "lampy_gasna": [
+   {
+    "klatka": 1492,
+    "scena": "zgaslo",
+    "w_scenie": 50
+   },
+   {
+    "klatka": 1497,
+    "scena": "zgaslo",
+    "w_scenie": 55
+   },
+   {
+    "klatka": 1501,
+    "scena": "zgaslo",
+    "w_scenie": 59
+   },
+   {
+    "klatka": 1504.5,
+    "scena": "zgaslo",
+    "w_scenie": 62
+   },
+   {
+    "klatka": 1507.5,
+    "scena": "zgaslo",
+    "w_scenie": 65
+   },
+   {
+    "klatka": 1510,
+    "scena": "zgaslo",
+    "w_scenie": 68
+   },
+   {
+    "klatka": 1512,
+    "scena": "zgaslo",
+    "w_scenie": 70
+   }
+  ],
+  "oczy_w_jedna_strone": [
+   {
+    "klatka": 1762,
+    "scena": "zgaslo",
+    "w_scenie": 320
+   }
+  ],
+  "puf": [
+   {
+    "klatka": 2155,
+    "scena": "nogi",
+    "w_scenie": 117
+   }
+  ],
+  "tablica_2_2": [
+   {
+    "klatka": 2167,
+    "scena": "nogi",
+    "w_scenie": 129
+   }
+  ],
+  "klekaja": [
+   {
+    "klatka": 3016,
+    "scena": "swiatlo",
+    "w_scenie": 171
+   },
+   {
+    "klatka": 3019,
+    "scena": "swiatlo",
+    "w_scenie": 174
+   },
+   {
+    "klatka": 3022,
+    "scena": "swiatlo",
+    "w_scenie": 177
+   },
+   {
+    "klatka": 3025,
+    "scena": "swiatlo",
+    "w_scenie": 180
+   },
+   {
+    "klatka": 3028,
+    "scena": "swiatlo",
+    "w_scenie": 183
+   }
+  ],
+  "dwa_lwy": [
+   {
+    "klatka": 3350,
+    "scena": "final5",
+    "w_scenie": 180
+   },
+   {
+    "klatka": 3354,
+    "scena": "final5",
+    "w_scenie": 184
+   }
+  ],
+  "pchaja": [
+   {
+    "klatka": 3386,
+    "scena": "final5",
+    "w_scenie": 216
+   },
+   {
+    "klatka": 3395,
+    "scena": "final5",
+    "w_scenie": 225
+   },
+   {
+    "klatka": 3404,
+    "scena": "final5",
+    "w_scenie": 234
+   },
+   {
+    "klatka": 3413,
+    "scena": "final5",
+    "w_scenie": 243
+   },
+   {
+    "klatka": 3422,
+    "scena": "final5",
+    "w_scenie": 252
+   },
+   {
+    "klatka": 3431,
+    "scena": "final5",
+    "w_scenie": 261
+   }
+  ],
+  "plus_dwa": [
+   {
+    "klatka": 3455,
+    "scena": "final5",
+    "w_scenie": 285
+   }
+  ],
+  "kosmita_sie_odsuwa": [
+   {
+    "klatka": 3516,
+    "scena": "final5",
+    "w_scenie": 346
+   }
+  ],
+  "lampy_na_koncu": [
+   {
+    "klatka": 3978,
+    "scena": "cien5",
+    "w_scenie": 94
+   },
+   {
+    "klatka": 3984,
+    "scena": "cien5",
+    "w_scenie": 100
+   },
+   {
+    "klatka": 3990,
+    "scena": "cien5",
+    "w_scenie": 106
+   },
+   {
+    "klatka": 3996,
+    "scena": "cien5",
+    "w_scenie": 112
+   },
+   {
+    "klatka": 4002,
+    "scena": "cien5",
+    "w_scenie": 118
+   },
+   {
+    "klatka": 4008,
+    "scena": "cien5",
+    "w_scenie": 124
+   },
+   {
+    "klatka": 4043,
+    "scena": "cien5",
+    "w_scenie": 159
+   }
+  ],
+  "zlote_oczy": [
+   {
+    "klatka": 4051,
+    "scena": "cien5",
+    "w_scenie": 167
+   }
+  ]
+ }
+}
