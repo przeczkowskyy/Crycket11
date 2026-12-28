@@ -117,12 +117,13 @@ W produkcji od 28.12.2026 za zgodą Pawła ([[Polecenie Pawła – samouczek dal
 - Te same dwa przełączniki co w odcinku 1 i bez dokładania piosenki.
 
 ## Odcinek 6: „The last pass” (最後のパス)
-Sam scenariusz, `propozycja` agenta; Paweł jeszcze go nie zatwierdził. Z polecenia [[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]]: osobny odcinek o braciach, a mecz dopiero w siódmym. Około 2:40, w dwóch częściach po ok. 1:20.
-- **Fabuła:** w dzieciństwie czarny brat zawsze podawał, a kotek zawsze strzelał. Kotek chciał mu podarować pierwszego gola w życiu, podał z całego serca i zrobił mu krzywdę. Brat całą noc milczał, więc kotek odszedł i już nigdy nikomu nie podał.
-- **Zwroty akcji:** brat milczał, bo płakał i nie chciał, żeby kotek to słyszał; tamto podanie wpadło do bramki i było jedynym golem w jego życiu; trenował nie po to, żeby kotka pokonać, tylko żeby złapać jego następne podanie.
-- **Zdanie do zapamiętania:** „I'm not mad he hit me. I'm mad he STOPPED.”
-- **Koniec:** obie połowy historii zna tylko mały, a obiecał milczeć. Gwizdek zagłusza jego „IT WENT I—”. Pytanie do widzów: SHOULD TWO TELL HIM?
-- **Strzały z gry:** Thunder Pounce w wersji kociaków oraz trening Siódemki: Frost Comet, Phoenix Flare i Kraken Crush.
+Sam scenariusz. Z poleceń [[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]] i [[Polecenie Pawła – film anime, kotki na błotnistym boisku 28.12.2026]]: osobny odcinek o braciach, a mecz finałowy dopiero w siódmym. Błotniste boisko, drewniane bramki i trener to pomysł Pawła, reszta to `propozycja` agenta, jeszcze niezatwierdzona. Około 3:30, w trzech częściach po 60–76 s.
+- **Część 1:** dwa kociaki grają w błocie na bramkę z patyków, czarny podaje, rudy strzela. Gołąb-trener widzi to zza płotu i bierze obu: „Why would I take HALF?”
+- **Część 2:** ich drużyna THE PUDDLES gra z młodzikami mistrzów. Przy 1:1 kotek podaje bratu w prezencie, bo ten nigdy nie strzelił gola. Za mocno. Brat całą noc milczy, więc kotek odchodzi do mistrzów, u których nikt nikomu nie podaje.
+- **Część 3:** brat milczał, bo płakał; piłkę znalazł rano pod deskami, za linią, czyli wygrali; trenował po to, żeby złapać następne podanie kotka. Wie o tym tylko mały, a obiecał milczeć.
+- **Zdania do zapamiętania:** „I saw who PASSED.” i „I'm not mad he hit me. I'm mad he STOPPED.”
+- **Łączy się z grą:** Stick Goal, Puddle Boots i MEADOW PITCH, czyli bracia zaczynają tam, gdzie gracz. **Z odcinkiem 1:** gołąb narysował Galaxy Yarn dla dwóch.
+- **Pytanie do widzów:** SHOULD TWO TELL HIM?
 - Scenariusz: `swiat/film_anime/odc6/SCENARIUSZ.md`. Odrzucona pierwsza wersja: `SCENARIUSZ_wersja1.md` obok.
 
 ## Odcinek 7: mecz braci

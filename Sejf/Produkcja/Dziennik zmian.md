@@ -6,6 +6,11 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (odcinek 6: błoto, trener i mecz z dzieciństwa)
+Z polecenia [[Polecenie Pawła – film anime, kotki na błotnistym boisku 28.12.2026]].
+- Scenariusz „The last pass” rozwinięty do trzech części: kociaki na zabłoconym boisku, gołąb-trener bierze obu braci, mecz THE PUDDLES z młodzikami mistrzów i rozstanie ([[Film anime na TikToka]]).
+- To nadal propozycja, czeka na Pawła; produkcja nie ruszyła.
+
 ## 2026-12-28 · Claude Code u Pawła (film anime, odcinek 5 w pełnej jakości)
 - Cały odcinek „I can't see you” (135,5 s), dwie części i okładka w `robocze/film_anime5/`. Kontrola pliku, głośności i błysków bez uwag. Podpisy i kolejność wrzucania w [[Film anime na TikToka]] to propozycja; na TikToka nic nie poszło.
 
