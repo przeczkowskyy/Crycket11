@@ -6,18 +6,24 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (strzał braci to Red Thread, start budowy i szkicu)
+Z polecenia [[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]].
+- Strzał braci: RED THREAD, czerwona nitka z ich wspólnego szalika. Jeden krzyczy „RED!!”, drugi przy strzale dokłada „THREAD!!”. Scenariusz odcinka 6 i zarys siódemki przepisane pod ten strzał.
+- Opis dla gry: przebieg, gol, obrona, zdobywanie za 77 goli, okno GOAL REWARDS ([[Strzał braci Red Thread]]).
+- Ruszyły: budowa strzału w grze (jeden agent) i szkic odcinka 6 (osobni agenci).
+
 ## 2026-12-28 · Claude Code u Pawła (strzał braci: 77 goli)
 Z polecenia [[Polecenie Pawła – 77 goli i więcej pomysłów na strzał braci 28.12.2026]].
-- Strzał będzie pewną nagrodą za 77 goli. Doszły trzy pomysły, razem do wyboru jest sześć ([[Strzał braci Midnight Sun]]).
+- Strzał będzie pewną nagrodą za 77 goli. Doszły trzy pomysły, razem do wyboru jest sześć ([[Strzał braci Red Thread]]).
 
 ## 2026-12-28 · Claude Code u Pawła (wyrwana kartka i trzy pomysły na strzał braci)
 Z polecenia [[Polecenie Pawła – kartka z notatnika i inny strzał braci 28.12.2026]].
-- W odcinku 6 bracia znajdują strzał na starej kartce wyrwanej z notatnika. Midnight Sun odpada, bo strzałów ze słońcem jest już dużo; trzy nowe pomysły czekają na wybór Pawła ([[Strzał braci Midnight Sun]]).
+- W odcinku 6 bracia znajdują strzał na starej kartce wyrwanej z notatnika. Midnight Sun odpada, bo strzałów ze słońcem jest już dużo; trzy nowe pomysły czekają na wybór Pawła ([[Strzał braci Red Thread]]).
 
 ## 2026-12-28 · Claude Code u Pawła (odcinek 6: braterski strzał i pożegnanie)
 Z polecenia [[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]].
 - Scenariusz „The last pass” ułożony od nowa według historii Pawła: własny strzał braci MIDNIGHT SUN, kontuzja w finale, jedno miejsce u mistrzów, pożegnanie, trening i droga THE PUDDLES do finału ([[Film anime na TikToka]]). GO i GOAL w błocie odpadło.
-- Opisany nowy strzał do gry ([[Strzał braci Midnight Sun]]). Budowa jeszcze nie ruszyła, produkcja odcinka też nie.
+- Opisany nowy strzał do gry ([[Strzał braci Red Thread]]). Budowa jeszcze nie ruszyła, produkcja odcinka też nie.
 
 ## 2026-12-28 · Claude Code u Pawła (muzyka w kodzie gry)
 - Plac i boisko mają własne utwory: pętla bez dziury, przejście przez sekundę, a w strzale, przy otwieraniu i w notatniku muzyka schodzi prawie do zera i wraca w rytmie. Nuta w prawym górnym rogu (klawisz M) wycisza, wybór się zapisuje. Trybuny klaszczą w takt.

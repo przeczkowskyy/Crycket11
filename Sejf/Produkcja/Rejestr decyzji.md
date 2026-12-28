@@ -8,8 +8,10 @@ Najnowsze na górze. `zdecydował` wpisuje się tylko wtedy, gdy człowiek napra
 
 | Nr | Decyzja | Status |
 |---|---|---|
+| C-33 | Odcinek 6 „The last pass” idzie do szkicu według obecnego scenariusza ([[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]]) | zdecydował: Paweł 2026-12-28 |
+| C-32 | Strzał braci to **RED THREAD**: jeden na początku krzyczy „RED!!”, a drugi przy samym strzale dokłada „THREAD!!” ([[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]]). Chwilę wcześniej Paweł wybrał Pinball Brothers i sam to zmienił. Przebieg strzału to `propozycja` agenta ([[Strzał braci Red Thread]]) | zdecydował: Paweł 2026-12-28 |
 | C-31 | Strzał braci jest pewną nagrodą za 77 goli ([[Polecenie Pawła – 77 goli i więcej pomysłów na strzał braci 28.12.2026]]) | zdecydował: Paweł 2026-12-28 |
-| C-30 | Do gry wchodzi zupełnie nowy strzał braci, możliwy do zdobycia: przywołuje czarnego kota, brata bohatera, i strzelają razem ([[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]]). Nazwa Midnight Sun, przebieg i sposób zdobycia to `propozycja` agenta ([[Strzał braci Midnight Sun]]) | zdecydował: Paweł 2026-12-28 |
+| C-30 | Do gry wchodzi zupełnie nowy strzał braci, możliwy do zdobycia: przywołuje czarnego kota, brata bohatera, i strzelają razem ([[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]]). Nazwa i zawołanie: C-32, sposób zdobycia: C-31 ([[Strzał braci Red Thread]]) | zdecydował: Paweł 2026-12-28 |
 | C-29 | Odcinek 6 filmu anime to osobna opowieść o braciach kotach, a mecz jest dopiero w odcinku 7 ([[Polecenie Pawła – film anime, odcinek 6 o braciach 28.12.2026]]). Sama historia braci to `propozycja` agenta | zdecydował: Paweł 2026-12-28 |
 | C-28 | Ceny w sklepie na razie: paczki siły i łapek po 49, 149 i 399 Robuxów; Midas Paw w promocji „% OFF” za 399 zamiast 499 ([[Polecenie Pawła – ceny sklepu i promocja 28.12.2026]]). Podpis „LAUNCH PRICE, 499 LATER” to `propozycja` agenta; założenie produktów w Creator Hub wymaga osobnej zgody | zdecydował: Paweł 2026-12-28 |
 | C-27 | Repo na GitHubie jest publiczne, żeby Karol mógł czerpać z niego workflow: https://github.com/przeczkowskyy/Crycket11 ([[Polecenie Pawła – publiczne repo 28.12.2026]]) | zdecydował: Paweł 2026-12-28 |
