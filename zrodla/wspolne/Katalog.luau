@@ -257,6 +257,8 @@ K.SEKRETNE = {
 K.BOHATEROWIE = {
 	{ id = "dwojka", nazwa = "Two the Penguin", rzadkosc = "hero", gole = 2, razy = 1, podloga = 0, rozmiar = "small", bohater = true },
 	{ id = "dama", nazwa = "Lady Eight", rzadkosc = "hero", gole = 88, razy = 3, podloga = 0, rozmiar = "huge", bohater = true },
+	{ id = "jedynka", nazwa = "Big One", rzadkosc = "hero", gole = 250, razy = 4, podloga = 0, rozmiar = "huge", bohater = true },
+	{ id = "dziewiatka", nazwa = "Nine the Fox", rzadkosc = "hero", gole = 999, razy = 6, podloga = 0, rozmiar = "huge", bohater = true },
 }
 -- kolejność od najzwyklejszego; szansa „1 in N”, mnoznik dochodu
 K.WARIANTY = {

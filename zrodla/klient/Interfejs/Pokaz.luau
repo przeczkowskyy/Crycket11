@@ -41,6 +41,7 @@ function P.nowy(gui, swiat)
 	s.kapW = B.obraz(s.kapO, "guzG", { Name = "Nowy", Size = UO(120, 56), Visible = false, ZIndex = 3 })
 	B.napis(s.kapW, { Text = "NEW!", Px = 4, Position = US(0.5, 0.53) })
 	s.kapSk = B.nowy("UIScale", {}, s.kapT)
+	s.szept = B.napis(gui, { Name = "Szept", Px = 4, Szer = 620, AnchorPoint = V2(0.5, 1), Position = U2(0.5, 0, 1, -14), Visible = false, ZIndex = 6 }) -- to, co bohater filmu mówi pod nosem: podpis na dole ekranu, jak w filmie
 	return s
 end
 
@@ -227,8 +228,23 @@ function P:dodatek(jest) -- wielkość i wariant nad nazwą: do swojej chwili st
 end
 function P:kapsula(co, dane, strefa)
 	if co == "koniec" then
-		self.kapO.Visible, self.tecza = false, false
+		self.kapO.Visible, self.szept.Visible, self.tecza = false, false, false
 		return
+	end
+	if co == "szept" then -- nil gasi
+		self.szept.Visible = dane ~= nil
+		if dane then
+			self.szept.Text = dane
+			B.podskok(self.szept, 1.25)
+		end
+		return
+	end
+	if co == "okrzyk" then -- wielkie słowo w środku sceny bohatera („GOTCHA!”, liczenie ogonów); nil gasi
+		self.tecza, self.kapO.Visible = false, dane ~= nil
+		if not dane then return end
+		self.kapO.Position = U2(0.5, 0, 0, 12 - 44 / self.skala())
+		self.kapTab.Visible, self.kapD.Visible = false, false
+		return self:_naglowek(dane, B.ZLOTO, if #dane <= 2 then 1.4 else 1.15, if #dane <= 2 then 2.1 else 1.8)
 	end
 	if co == "rozmiar" then return self:_szczebel(dane) end -- zwierzak wylądował w kolejnej wielkości
 	if co == "wariant" then -- przeszła po nim fala koloru

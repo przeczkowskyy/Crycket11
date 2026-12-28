@@ -1,9 +1,15 @@
 -- Testy bohaterów filmu (Katalog.BOHATEROWIE) na ekranie. Wkleja je ekran_test.luau na końcu: używa st, dziennik, ost, rowne, zamknij, wszystko, G, KON, PT, POLE, PASEK, hud, pokaz, proba_.
 local B, Kafle, ATLAS = Interfejs.B, require(INT.Kafle), require(CR.Atlas)
 local DW, DA = Katalog.wg.PETY.dwojka, Katalog.wg.PETY.dama
+local ILU, OSTATNI = #Katalog.BOHATEROWIE, Katalog.BOHATEROWIE[#Katalog.BOHATEROWIE] -- lista rośnie z odcinkami filmu: „wszyscy” to cała lista, a każdy jej wpis musi się zmieścić
 local UW, OPIS = G.okno.Rama.Uwaga, G.okno.Rama.Info
 local przed = { zagroda = st.zagroda, plecak = st.plecak, miejsca = st.miejsca, monety = st.monety, dochod = st.dochod, odkryte = st.odkryte or false, gole = st.gole or false, najlepszy = st.najlepszy or false }
 local function zw(uid, id, d) return { uid = uid, id = id, wariant = "zwykly", rozmiar = Katalog.wg.PETY[id].rozmiar or "normal", dochod = d } end
+local function druzyna(ilu) -- gracz ma już tylu pierwszych z listy
+	local l = {}
+	for i = 1, ilu do local b = Katalog.BOHATEROWIE[i] table.insert(l, zw("b" .. i, b.id, 24 * b.razy)) end
+	return l
+end
 local function gracz(gole, zagroda, plecak)
 	st.gole, st.zagroda, st.plecak, st.miejsca, st.najlepszy, st.odkryte, st.dochod = gole, zagroda, plecak or {}, 5, 24, {}, 0
 	for _, l in { st.zagroda, st.plecak } do for _, p in l do st.odkryte[p.id] = true end end
@@ -36,10 +42,12 @@ local function index(gole, zagroda, sprawdz)
 end
 local function wskaz(L, INF, nr) L["Kafel" .. nr].Activated:Fire() mieszcza(INF, INF.Nazwa.Text) return INF end
 index(0, {}, function(R, L, INF)
-	rowne(L.NaglowekIle0.Text .. " " .. INF.Nazwa.Text .. " " .. INF.Ile.Text, "0/2 THE TEAM 0/2", "na początku nikogo") rowne(INF.Rada1.Text .. " " .. INF.Nastepny.Text, "NEXT: TWO THE PENGUIN 2 GOALS TO GO", "kto pierwszy")
+	rowne(L.NaglowekIle0.Text .. " " .. INF.Nazwa.Text .. " " .. INF.Ile.Text, ("0/%d THE TEAM 0/%d"):format(ILU, ILU), "na początku nikogo") rowne(INF.Rada1.Text .. " " .. INF.Nastepny.Text, "NEXT: TWO THE PENGUIN 2 GOALS TO GO", "kto pierwszy")
 	rowne(R.Krainy.Kraina0.Pilka.Visible, true, "pole z piłką") rowne(R.Krainy.Kraina0.Nr.Visible or R.Krainy.Kraina0.Kula.Visible, false, "pole bez numeru i kuli") for i = 1, #Katalog.STREFY do rowne(R.Krainy["Kraina" .. i].Pilka.Visible, false, "piłka tylko przy THE TEAM") rowne(R.Krainy["Kraina" .. i].Nr.Text, tostring(i), "numer krainy") end
 	wskaz(L, INF, 1) rowne(INF.Nazwa.Text .. " " .. INF.Gdzie.Text .. " " .. INF.Licznik.Text .. " " .. INF.Stan.Text, "TWO THE PENGUIN SCORE 2 GOALS 0/2 2 GOALS TO GO", "nieodkryty: nazwa i licznik")
+	for i, b in Katalog.BOHATEROWIE do rowne(wskaz(L, INF, i).Licznik.Text, "0/" .. b.gole, "licznik w opisie: " .. b.id) end
 end)
+for i, b in Katalog.BOHATEROWIE do index(b.gole - 1, druzyna(i - 1), function(_, L, INF) rowne(L.NaglowekIle0.Text .. " " .. INF.Rada1.Text .. " " .. INF.Nastepny.Text, i - 1 .. "/" .. ILU .. " NEXT: " .. b.nazwa:upper() .. " 1 GOAL TO GO", "czeka " .. b.id) end) end
 index(1, {}, function(_, L, INF) rowne(INF.Nastepny.Text, "1 GOAL TO GO", "jeden gol") rowne(wskaz(L, INF, 1).Stan.Text, "1 GOAL TO GO", "jeden gol w opisie") end)
 index(12, { zw("z1", "dwojka", 24) }, function(R, L, INF)
 	rowne(INF.Rada1.Text .. " " .. INF.Nastepny.Text, "NEXT: LADY EIGHT " .. DA.gole - 12 .. " GOALS TO GO", "kto następny") rowne(L.NaglowekPremia0.Visible, false, "za bohaterów nie ma premii procentowej")
@@ -49,13 +57,15 @@ index(12, { zw("z1", "dwojka", 24) }, function(R, L, INF)
 	rowne(R.Razem.Napis.Text, "1/" .. #Katalog.PETY + #Katalog.SEKRETNE + #Katalog.BOHATEROWIE, "bohaterowie liczą się do całości")
 end)
 index(DA.gole + 40, { zw("z1", "dwojka", 24) }, function(_, L, INF) rowne(INF.Nastepny.Text, "NEXT GOAL!", "zaległa") rowne(wskaz(L, INF, 2).Stan.Text, "WITH YOUR NEXT GOAL!", "zaległa w opisie") rowne(INF.Licznik.Text, DA.gole .. "/" .. DA.gole, "licznik nie rośnie ponad próg") end)
-index(DA.gole + 41, { zw("z1", "dwojka", 24), zw("z2", "dama", 72) }, function(_, L, INF) rowne(INF.Rada1.Text .. " " .. INF.Rada2.Text, "YOU FOUND THEM ALL!", "komplet bohaterów") rowne(INF:FindFirstChild("Nastepny"), nil, "nikt już nie czeka") rowne(wskaz(L, INF, 2).Stan.Text, "FOUND!", "Lady odkryta") end)
+index(OSTATNI.gole + 41, druzyna(ILU), function(_, L, INF) rowne(INF.Rada1.Text .. " " .. INF.Rada2.Text, "YOU FOUND THEM ALL!", "komplet bohaterów") rowne(INF:FindFirstChild("Nastepny"), nil, "nikt już nie czeka") for i, b in Katalog.BOHATEROWIE do rowne(wskaz(L, INF, i).Stan.Text .. " " .. INF.Gdzie.Text, "FOUND! " .. b.gole .. " GOALS", "odkryty: " .. b.id) end end)
 do -- następne odcinki: wielki próg nie wychodzi z kafelka, a pasek pól mieści się nadal
 	rowne(Kafle.postep(DA, 12), "12/88", "licznik na kafelku") rowne(Kafle.postep({ gole = 250 }, 100), "40%", "wielki próg: procent") rowne(Kafle.postep({ gole = 1000 }, 999), "99%", "prawie: jeszcze nie sto") rowne(Kafle.postep({ gole = 1000 }, 5000), "100%", "ponad próg")
 end
 
 -- plecak: jedna postać, bez SELL, w sprzedaży kilku naraz odmowa; przenosić wolno
 Interfejs.otworz("plecak", "pety")
+gracz(OSTATNI.gole, {}, druzyna(ILU)) klatki(60)
+for i = 1, ILU do klatki(30) POLE["Kafel" .. i].Activated:Fire() mieszcza(OPIS, OPIS.Nazwa.Text) rowne(OPIS:FindFirstChild("Sprzedaj"), nil, "bez SELL: " .. OPIS.Nazwa.Text) end
 gracz(130, { zw("z1", "dama", 72), zw("z2", "krolik", 24), zw("z3", "krolik", 2) }, { zw("p1", "dwojka", 24), zw("p2", "krolik", 2), zw("p3", "krolik", 1) }) klatki(60)
 local function stuk(n) klatki(30) POLE[n].Activated:Fire() end
 for _, w in { { "Zagr1", "LADY EIGHT", "HERO +72/s 88 GOALS!", "X3 BEST PET" }, { "Kafel1", "TWO THE PENGUIN", "HERO +24/s 2 GOALS!", "DOUBLES YOUR BEST PET" } } do
@@ -79,7 +89,8 @@ zamknij()
 Interfejs.ekran("scena")
 local KA = G.Szansa
 local KAT = nil for _, x in KA:GetChildren() do if x._klasa == "TextLabel" and x.Position.Y.Offset == 34 then KAT = x end end
-for _, w in { { DW, 24, "2 GOALS!", "DOUBLES YOUR BEST PET" }, { DA, 72, "88 GOALS!", "X3 BEST PET" } } do
+for _, b in Katalog.BOHATEROWIE do
+	local w = { b, 24 * b.razy, b.gole .. " GOALS!", if b.razy == 1 then "DOUBLES YOUR BEST PET" else "X" .. b.razy .. " BEST PET" }
 	local p = { id = w[1].id, wariant = "zwykly", rozmiar = w[1].rozmiar, szansa = 1, dochod = w[2], nowy = true, strefa = "pustynia" }
 	pokaz:kapsula("bohater", p) klatki(5) rowne(KA.Visible and KAT.Text, "HERO!", "najpierw samo HERO!") rowne(KA.Tablica.Visible, false, "jeszcze bez nazwy")
 	pokaz:kapsula("wynik", p) klatki(5)
@@ -140,7 +151,8 @@ Interfejs.ekran("boisko") klatki(20) rowne(LI.Visible, true, "po scenie") rowne(
 klatki(120) rowne(LI.Visible, false, "znika sam") Interfejs.stan(st, st) klatki(60) rowne(LI.Visible, false, "ten sam gol tylko raz")
 gracz(13, dwa) klatki(30) Interfejs.otworz("index") klatki(2) rowne(LI.Visible, false, "okno go chowa") klatki(20) KON.Index.Zamknij.Pressed:Fire() klatki(60) rowne(LI.Visible, false, "i już nie wraca")
 gracz(DA.gole + 9, dwa) klatki(80) rowne(LI.Napis.Text .. " " .. LI.Postep.Ile.Text, "NEXT GOAL! 88/88", "zaległa: przy następnym golu") cisza()
-gracz(DA.gole + 10, { zw("z1", "dwojka", 24), zw("z2", "dama", 72) }) klatki(80) rowne(LI.Visible, false, "ma wszystkich: nic") gracz(0, {}) klatki(80) rowne(LI.Visible, false, "wyzerowana gra: nic") gracz(1, {}) klatki(80) rowne(LI.Napis.Text .. " " .. LI.Postep.Ile.Text, "NEXT GOAL! 1/2", "pierwszy gol: do Two brakuje jednego") cisza()
+for i, b in Katalog.BOHATEROWIE do if b.gole > 2 then gracz(b.gole - 2, druzyna(i - 1)) cisza() gracz(b.gole - 1, druzyna(i - 1)) klatki(80) rowne(LI.Napis.Text .. " " .. LI.Postep.Ile.Text, "NEXT GOAL! " .. Kafle.postep(b, b.gole - 1), "za chwilę przyjdzie " .. b.id) cisza() end end
+gracz(OSTATNI.gole + 9, druzyna(ILU)) cisza() gracz(OSTATNI.gole + 10, druzyna(ILU)) klatki(80) rowne(LI.Visible, false, "ma wszystkich: nic") gracz(0, {}) klatki(80) rowne(LI.Visible, false, "wyzerowana gra: nic") gracz(1, {}) klatki(80) rowne(LI.Napis.Text .. " " .. LI.Postep.Ile.Text, "NEXT GOAL! 1/2", "pierwszy gol: do Two brakuje jednego") cisza()
 local ma = wszystko() for i = 2, 6 do gracz(i, {}) cisza() end rowne(wszystko(), ma, "śmieci po licznikach")
 -- układ: na żadnym ekranie nie wchodzi na nic, co widać na boisku, ani na gałkę i skok Robloxa
 local pary = 0

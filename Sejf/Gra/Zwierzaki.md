@@ -92,20 +92,31 @@ Zamówił Paweł: najpierw trzy, z kapsuły każdej krainy, z małym procentem (
 | Prism Butterfly | z szarej poczwarki wstają olbrzymie skrzydła-witraże, które zapalają się szybka po szybce, i tęcza przez całe boisko |
 
 ## Bohaterowie filmu
-Dwie postacie z filmów na TikToka są w grze zwierzakami ([[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]]). To nie traf szczęścia, tylko pewna nagroda za łączną liczbę goli. Kiedy przychodzą, ile zarabiają i cała reszta poniżej to `propozycja` agenta. Liczby: `K.BOHATEROWIE` w Katalogu.
+Cztery postacie z filmów na TikToka są w grze zwierzakami ([[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]], goryl i lis: [[Polecenie Pawła – nowi bohaterowie 28.12.2026]]). To nie traf szczęścia, tylko pewna nagroda za łączną liczbę goli. Kiedy przychodzą, ile zarabiają i cała reszta poniżej to `propozycja` agenta. Liczby: `K.BOHATEROWIE` w Katalogu.
 
 | Bohater | Przychodzi z kapsuły | Kiedy to jest | Zarobek (razy najlepszy zwykły zwierzak gracza) |
 |---|---|---|---|
 | **Two the Penguin** | 2. gola | ok. 2,3 min gry | ×1, czyli drugie tyle: „DOUBLES YOUR BEST PET” |
 | **Lady Eight** | 88. gola | ok. 1,8 h gry | ×3: „X3 BEST PET” |
+| **Big One**, goryl w bluzie bramkarza z jedynką | 250. gola | ok. 5,2 h gry | ×4: „X4 BEST PET” |
+| **Nine the Fox**, lis o dziewięciu ogonach | 999. gola | ok. 21 h gry | ×6: „X6 BEST PET” |
 
-- **Po jednym na gracza i na zawsze:** bez wariantów, w jednej wielkości (Two jest mały, Lady Eight wielka). Zamiast SELL w plecaku stoi „STAYS FOREVER”, w MULTI SELL nie da się ich zaznaczyć, a pełny plecak ich nie sprzeda.
+- **Po jednym na gracza i na zawsze:** bez wariantów, w jednej wielkości (Two jest mały, pozostali wielcy). Zamiast SELL w plecaku stoi „STAYS FOREVER”, w MULTI SELL nie da się ich zaznaczyć, a pełny plecak ich nie sprzeda.
 - **Kto ma już więcej goli,** dostaje zaległych po jednym przy następnych golach.
 - **Własna rzadkość HERO** (czerwień szalika i złoto). Stoi poza drabiną z [[Rzadkości]], bo bohatera nie da się wylosować. Zamiast „1 in N” gracz widzi „2 GOALS!”.
 - **Zarobek idzie za rekordem gracza,** tak jak u sekretnych.
 - **Licznik po golu:** dopóki jest na kogo czekać, pod monetami na ok. 3 sekundy staje „NEXT HERO”, sylwetka i „12/88”. Gdy bohater przyjdzie już przy następnym golu: „NEXT GOAL!”.
 - O ile przyspiesza to grę: [[Ekonomia i balans]].
 - Następny odcinek filmu może dopisać do tej samej listy następnego bohatera.
+
+**Akt zdobywania** (cała scena trwa ok. 10 s, SKIP od razu pokazuje ostatnią pozę) i **popis w zagrodzie:**
+
+| Bohater | Co widać w kapsule | Co robi w zagrodzie |
+|---|---|---|
+| Two the Penguin | kapsuła jest pusta, a z daleka idzie maleńki pingwin; kopie piłkę, „pof”, i wyskakuje z niej złote ×2 | turla piłkę, siada z wrażenia, gdy wyskakuje z niej ×2 |
+| Lady Eight | gaśnie światło, na tle księżyca wschodzi cień z kokardą, a osiem rękawic rozkłada się jak pawi ogon | robi szalik na drutach ośmioma rękawicami i śmieje się „ohohoho” |
+| Big One | kapsuła zamiast się otworzyć leci na bramkę jak strzał, a on ją łapie: „GOTCHA!”. Pęka mu w palcach, więc bije się w pierś, a potem przytula bramkarza i płacze ze szczęścia, aż bramkarz pływa w połówce kapsuły | łapie piłkę, kręci nią na palcu, bije się w pierś tak, że podskakuje cała zagroda, piłka pęka i jest płacz |
+| Nine the Fox | dziewięć takich samych lisów podaje tylko do siebie, potem ośmiu zmienia się w jego ogony, a kapsuła spada mu na głowę: „...THE TAIL DID IT.” | ogony żonglują za jego plecami, a w popisie podaje do własnej kopii coraz szybciej, nie patrząc na piłkę |
 
 ## Index
 Okno PET INDEX pokazuje wszystkie zwierzaki do zdobycia ([[Polecenie Pawła – index zwierzaków 26.12.2026]]). Od 26.12.2026 ma własny przycisk przy plecaku, klawisz X ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Wygląd i zasady to `propozycja` agenta.
@@ -114,7 +125,7 @@ Okno PET INDEX pokazuje wszystkie zwierzaki do zdobycia ([[Polecenie Pawła – 
 - Nieodkryty zwierzak to ciemna sylwetka, a nieodkryty SECRET to złoty „?”. Szansę widać zawsze.
 - Po kliknięciu: nazwa, rzadkość, zarobek, szansa i gdzie go szukać. Nieodkryty sekretny nazywa się „???”.
 - Szansa i zarobek są dla zwykłego zwierzaka bez wariantu, bez szczęścia.
-- Odkryte zostaje na zawsze, także po sprzedaży. Kula nie liczy się do kompletu (52 z krain, sześć sekretnych i dwoje bohaterów filmu), żeby nie wymagał Robuxów; gdzie losowania za Robux są zakazane, w ogóle jej tam nie ma.
+- Odkryte zostaje na zawsze, także po sprzedaży. Kula nie liczy się do kompletu (52 z krain, sześć sekretnych i czworo bohaterów filmu), żeby nie wymagał Robuxów; gdzie losowania za Robux są zakazane, w ogóle jej tam nie ma.
 - **Bonus za komplet** (C-21 w [[Rejestr decyzji]]): każda kraina z odkrytymi wszystkimi zwierzakami daje na stałe +5% monet z zagrody (`Katalog.KOMPLET`). Bonusy się dodają, jedenaście krain to +55%. Zostaje po sprzedaży. Sekretne, bohaterowie filmu i te z kuli się nie liczą.
 - **Skąd gracz o nim wie:** opis krainy („FIND ALL 5 TO GET +5% PAWS FOREVER!”), zielone +5% przy skompletowanej krainie, suma w rogu okna i co czwarty bieg podpowiedź „FIND 2 MORE PETS HERE FOR +5% PAWS!”.
 - **Chwila kompletu:** po scenie kapsuły zwierzaki z krainy wskakują jeden po drugim i dostają ptaszki, potem ALL PETS FOUND!, wielkie +5% PAWS i monety, które lecą do zarobku. Trwa ok. 4 sekundy i niczego nie blokuje.

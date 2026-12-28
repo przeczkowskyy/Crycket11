@@ -932,7 +932,7 @@ KROL = ["panda", "pingwin", "wilk", "gryf", "pegaz", "kitsune"]  # zwierzaki z k
 TAJNE = ["aksolotl", "kapibara", "zacmienie", "flaming", "leniwiec", "motyl"]  # zwierzaki sekretne: tak samo, obrazy robi modele/kostki_sekret.py --render; trzy ostatnie są w RYSOWANE
 
 
-BOHATEROWIE = ["dwojka", "dama"]  # bohaterowie filmu (Katalog.BOHATEROWIE): też w RYSOWANE; bez szarej wersji, bo nie mają wariantów, a nieodkrytego przyciemnia okno INDEX
+BOHATEROWIE = ["dwojka", "dama", "jedynka", "dziewiatka"]  # bohaterowie filmu (Katalog.BOHATEROWIE): też w RYSOWANE; bez szarej wersji, bo nie mają wariantów, a nieodkrytego przyciemnia okno INDEX
 
 
 def z_modelu(n, bok=32):
@@ -1011,6 +1011,18 @@ RYSOWANE = {
         ("K", 9, 12, ["....vvvvvvvvv....", "..uvvvvvvvvvvvV..", ".uvyyyyyyyyyyyvV.", ".uywmywmywmywmyV.", "uvywwywwywwywwyvV", "uvfyyyyyyyyyyyfvV", "ufkkkkkffkkkkkfvV", "ufvvvvvffvvvvvfFV", "ufkwmkwffwkmwkfFV", "uffwmmwffwmmwffFV",
                      "ufffffffffffffpFV", ".uqqfffmfmfmfqFV.", ".uFffffmLLLmfFFV.", "..uFFfffmmfFFFV..", "....uuFFFFFVV...."]),  # małe oczy w diademie i półprzymknięte duże
         ("K", 15, 7, [".qpp.", "qpppP", "ppppP", ".PPP."])]),
+    "jedynka": ({"h": (150, 138, 226), "f": (108, 94, 188), "F": (66, 52, 132), "s": (222, 210, 255), "S": (186, 170, 236), "e": (200, 206, 232), "y": (255, 200, 56), "Y": (218, 142, 24), "r": (246, 48, 64), "R": (182, 20, 50), "l": (255, 112, 112), "k": (26, 20, 62), "v": (126, 58, 226), "V": (198, 142, 255), "p": (255, 150, 186), "m": (120, 20, 60)}, [
+        ("K", 4, 19, ["..lrrrrrrrrrrrrrrrrrrrrrR..", ".lrrrrrrrrrrrrrrrrrrrrrrRR.", "lrrrrrrrrrrrrrrrrrrrrrrrrRR", "rrrrrrrrrrrrrrrrrrrrrrrrRRR", "rrrrrrrrrrrrrrrrrrrrrrrrRRR", "rrrrrrrrrrrrrrrrrrrrrrrrRRR", "rrrrrrrrrrrrrrrrrrrrrrrrRRR", "rrrrrrrrrrrrrrrrrrrrrrrrRRR", "rrrrrrrrrrrrrrrrrrrrrrrrRRR", "rrrrrrrrrrrrrrrrrrrrrrrrRRR", "rrrrrrrrrrrrrrrrrrrrrrrrRRR"]), ("K", 9, 30, ["yyyyyyyy.yyyyyyYY", "FFFFFFFF.FFFFFFFF"]), ("k", 14, 23, ["...ww..", "..www..", "...ww..", "...ww..", "...ww..", "..wwww."]),  # koszulka z jedynką
+        ("K", 8, 0, [".........hh........", ".......hhfff.......", "....hhhhhffffff....", "..hhhhhhffffffffff.", ".hhhhhhffffffffffF.", ".hhhhfffffffffffFF.", "hhhfffFFfffFFffffFF", "hhfFFFssssssssFFFFF", "sfFssssssssssssssFS", "sfsssssssssssssssFS", "sfsssssssssssssssFS", "sfsssssssssssssssFS", ".fsssssssssssssssF.", ".fsssssssssssssssF.", ".fppsssssssssssppF.", ".fsssssssssssssssF.", ".Fsssssssssssssssf.", "..sssssssssssssss..", "..skwkwkwkwkwkwks..", "..sSkkkkkkkkkkkSs..", "..ssssssssssssssS..", "...SSSSSSSSSSSSS..."]),
+        *[("k", x, 7, ["..kkk..", ".kvvvk.", "kwwvvvk", "kwwkkvk", "kvkkkwk", "kvvkVVk", ".kVVVk.", "..kkk.."]) for x in (10, 18)], ("k", 15, 16, ["k...k"]),  # dobre oczy
+        ("K", 10, 16, [".w.", "ww.", "ww.", "wwe"]), ("K", 22, 16, [".w.", ".ww", ".ww", "eww"]),  # kły
+        *[("K", x, 17, w) for x, w in (lambda r: ((0, r), (24, [k[::-1] for k in r])))([".w.w.w.w...", "wewewewe...", "wewewewe...", "wewewewe...", "wewewewe.ww", "wwwwwwwewww", "wwwwwwwwwwe", "wyyyyywwwe.", "wyyyyywwe..", "wyyyyywwe..", "wYYYYYwe...", "ewwwwwee...", ".eeeeee....", ".yyyyyy....", ".YYYYYY...."])]]),  # rękawice bramkarskie
+    "dziewiatka": ({"a": (128, 122, 246), "b": (84, 74, 200), "c": (56, 44, 146), "y": (255, 200, 56), "Y": (222, 146, 24), "o": (255, 138, 28), "e": (255, 244, 222), "E": (232, 208, 178), "v": (146, 78, 246), "u": (176, 108, 255), "r": (246, 48, 64), "R": (182, 20, 50), "k": (26, 18, 56), "g": (255, 190, 40), "G": (232, 120, 16), "m": (110, 24, 70), "q": (255, 60, 90)}, [
+        ("K", 0, 0, ["...................................", "...................................", "...................................", "...................................", "...................................", "...........eEE.......eee...........", "...........eeE.......eee...........", "..........eeeEy.....yeeEE..........", "......eEE..eyyy.....yyyE..eee......", "......eeEkyyyyoo...ooyyyykeee......", ".....eeeeykyoooo...ooooykyeeEE.....", "......eyyykooooo...oooookyyyE......", "....E.yyyokoooooo.ooooookoyyy.e....", "..eeEEkyoookoooov.vooookoooykeeee..", "..eeeyykoookovvvkvvvvvokoookyyeeE..", "..eeeyyokoookvvvkvvvvvkoookoyyEEE..", "....yyoookovkvvvkvvvvvkvokoooyy....", "..E.kyoookkvkvvkvvvvvvkvkkoooyk.e..", "EEEEykkoookkvkvkvvvvvkvkkoookkyeeee", "eeeyyokkkvvkvkvvv.vvvkvkvvkkkoyyeee", ".eeyyoookkvvkkvv...vvkkvvkkoooyyEE.", "...yyoooovkkvkv.....vkvkkvooooyy...", ".......oovvvkkv.....vkkvvvoo.......", "..............v.....v..............", "...................................", "...................................", "...................................", "...................................", "...................................", "...................................", "...................................", "...................................", "..................................."]),  # osiem ogonów, dziewiąty stoi za głową
+        ("K", 10, 21, ["..rrrrrrrrrrr..", "rrrrrwwwwrrrrRR", "rrrrwwrrwwrrRRR", "wwrrwwrrwwrrRww", "bbrrrwwwwwrrRcc", "yyrrrrrrwwrRRYY", "ww.rrwwwwrrRR.w", "ww.wwwwwwwwww.w"]), ("K", 12, 29, [".wwww.wwww.", ".wwww.wwww.", "yyyyy.yyyyy"]),  # koszulka z dziewiątką
+        ("K", 9, 3, ["yy.............yy", "bbb...........bbb", "byb...........byb", "byyb.........byyb", "bbyyb.......byybb", "bbbbbbbbbbbbbbbbb", "aaaaaaaaaabbbbbbb", "aabbbbbbbbbbbbbcc", "abbbbbbbbbbbbbbcc", "abbbbbbbbbbbbbbcc", "abbbbbbbbbbbbbbcc", "ybbbbbbbbbbbbbbcy", "yybbbbbbbbbbbbbyy", "yyyyyyyyyyyyyyyyY", "yyyyyyyyyyyyyyyYY", ".yyyyyyyyyyyyyYY.", "..yyyyyyyyyyyYY..", "....YYYYYYYYY...."]),
+        *[("k", x, 11, ["kkkkkkk", "kuuuuuk", "kkkkkkk", "kwgkgwk", "kwGkGwk", ".wwkww."]) for x in (10, 18)], ("k", 10, 9, ["yyyyy.....yyyyy"]),  # półprzymknięte oczy i brwi
+        ("K", 13, 16, ["..kkkkk..", ".eekkkee.", "eeeekeeeE", "eeeeeeemE", ".eemmmmE."]), ("K", 13, 1, ["y..y.y..y", "yy.yyy.yy", "yyyyyyyyY", "yyyqqyyYY", "YYYYYYYYY"])]),  # pyszczek i korona
 }
 
 
@@ -1911,7 +1923,9 @@ def drobny(n):  # znaki nazw i szare zwierzaki piątej i szóstej rundy: piksel 
 
 
 def runda(n):
-    """6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    """7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    if n in BOHATEROWIE[2:]:
+        return 7
     if n.split("_")[0] in Z_BLENDERA or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_7 or n in BOHATEROWIE or re.match(r"(kafel|tabl)Hero(_|$)", n):
         return 6
     if n in ZAGRODA or n in RYSOWANE or re.match(r"(kafel|tabl|Slot)(%s)(_|$)" % "|".join(SIODMA), n):
@@ -2048,7 +2062,7 @@ def zapisz():
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
     miejsca, ile = {}, 0
-    for r in (0, 1, 2, 3, 4, 5, 6):
+    for r in range(8):
         q = {n: w for n, w in razem_.items() if runda(n) == r}
         m, i = uloz_ciasno(q, ile + 1) if r == 5 else uloz(q, ile + 1, 99 if r == 4 else 6)  # w szóstej rundzie zapełniają się też końce wysokich półek, bo inaczej ostatnia strona byłaby dwa razy większa
         miejsca, ile = {**miejsca, **m}, ile + i

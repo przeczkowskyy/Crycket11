@@ -6,6 +6,14 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (goryl i lis w grze)
+Z polecenia [[Polecenie Pawła – nowi bohaterowie 28.12.2026]].
+- **Big One** (goryl z filmu, 250. gol, ×4) i **Nine the Fox** (lis o dziewięciu ogonach, 999. gol, ×6): pewna nagroda za gole, tak jak Two i Lady Eight ([[Zwierzaki]]). W INDEX rząd THE TEAM ma teraz cztery miejsca.
+- **Sceny zdobywania po 10 s:** goryl łapie kapsułę lecącą na bramkę, zgniata ją i płacze ze szczęścia; dziewięć lisów podaje sobie kapsułę coraz szybciej, a na koniec spada ona Nine'owi na głowę: „...THE TAIL DID IT.”
+- **Popisy w zagrodzie:** goryl kręci piłką na palcu i bije się w pierś, Nine podaje do własnej kopii.
+- **Tempo gry:** z czworgiem dalsze krainy przychodzą o 24–31% szybciej niż bez bohaterów (z dwojgiem 14–21%), początek gry bez zmian ([[Ekonomia i balans]]).
+- **Sprawdzone poza Studio:** pełne testy na czystej kopii. Ikony obu czekają na wgranie obrazka (`C11UIMix17`), dźwięki scen w pracy.
+
 ## 2026-12-28 · Claude Code u Pawła (samouczek)
 Z poleceń [[Polecenie Pawła – tutorial 27.12.2026]] i [[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]].
 - **Two the Penguin prowadzi nowego gracza** przez pierwszą rundę: sześć krótkich kroków od pierwszego kopnięcia do drugiego gola, po którym sam dołącza do drużyny ([[Samouczek]]).

@@ -1,8 +1,8 @@
 """Podgląd otwierania kapsuły poza Studio (bez poświaty i lamp) oraz testy sceny i zagród. Na boisku strefy stoi jej bramkarz; piłka leży w siatce,
 a kamera rusza tam, gdzie kończy ją skill. Na kadrach są czarne pasy, napis losowania (przybliżenie tego, co rysuje Interfejs/Pokaz) i przygaszenie krainy (ColorCorrection).
 Pod planszą wypisuje oś czasu sceny i najgorętszą chwilę: ile części i trójkątów ma wtedy sama scena, bez boiska i bramkarza.
-python -B narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 30] [--bram 1] [--panel 0] [--roz 480x270] [--kol n] [--podpis 1] [--popis 1] [--koniec 0] [--chwile 1.2,3.5] [--film plik.mp4]
-    jeden wiersz planszy na zwierzaka; sekretne (aksolotl, kapibara, zacmienie, flaming, leniwiec, motyl) i bohaterowie filmu (dwojka, dama) nie mają krainy: kapsuła jest ze <strefa>, wariant i wielkość podstawiają się same; bram 0: scena bez bramkarza; panel 1: kamera rusza zza kotka na środku boiska, jak z panelu admina; popis 1: tylko własny ruch zwierzaka na końcu sceny (bez --od i --do); koniec 0.4: po jednym kadrze na zwierzaka, tyle sekund przed jego zniknięciem (porównanie wielkości, razem z --kol 4); chwile: tylko te sekundy popisu (czas `u` z tabeli POPIS); film: 30 klatek na sekundę zamiast planszy, najlepiej z --popis 1 i --roz 667x375 (akt trwa wtedy ok. minuty)
+python -B narzedzia/podglad/podglad_kapsuly.py <plansza.jpg poza repo> <strefa> <zwierzak:wariant:wielkość> [...] [--co 0.3] [--od 0] [--do 30] [--bram 1] [--panel 0] [--roz 480x270] [--kol n] [--podpis 1] [--popis 1] [--koniec 0] [--chwile 1.2,3.5] [--film plik.mp4] [--wzrost 1.6]
+    jeden wiersz planszy na zwierzaka; sekretne (aksolotl, kapibara, zacmienie, flaming, leniwiec, motyl) i bohaterowie filmu (dwojka, dama, jedynka, dziewiatka) nie mają krainy: kapsuła jest ze <strefa>, wariant i wielkość podstawiają się same; bram 0: scena bez bramkarza; panel 1: kamera rusza zza kotka na środku boiska, jak z panelu admina; wzrost: bramkarz w innej skali niż w grze (1.6), do sprawdzania scen, w których ktoś go nosi; popis 1: tylko własny ruch zwierzaka na końcu sceny (bez --od i --do); koniec 0.4: po jednym kadrze na zwierzaka, tyle sekund przed jego zniknięciem (porównanie wielkości, razem z --kol 4); chwile: tylko te sekundy popisu (czas `u` z tabeli POPIS); film: 30 klatek na sekundę zamiast planszy, najlepiej z --popis 1 i --roz 667x375 (akt trwa wtedy ok. minuty)
 python -B narzedzia/podglad/podglad_kapsuly.py --test <folder poza repo> [sceny|pozne|klasy|popisy|poczatek|kadry|zagrody] [kadry i popisy: strefy po przecinku; sceny, klasy i początek: numer części, na przykład 1/8]
 python -B narzedzia/podglad/podglad_kapsuly.py --po-golu <folder poza repo> <obrona> [strzał] [x,z gracza]   gdzie po golu są piłka, bramkarz i kamera: gotowy wiersz do K (niżej) i PO_GOLU (test_kapsuly.luau)
 Potrzebny node i program luau (narzedzia/bin)."""
@@ -93,6 +93,7 @@ Swiat.kotwicz(NR)
 local tlo, koty = nowy("Folder"), nowy("Folder")
 local b = require(wezel("RS/Crycket/Boisko")).nowe(tlo, "%(strefa)s")
 b.pilka.m.Parent, b.cien.Parent = nil, nil
+Postac.SKALA = %(wzrost)s
 local br = Postac.nowa(require(wezel("RS/DaneBramkarza/" .. ({ "zwykla", "twierdza", "tytan", "fala", "paszcza", "dziura", "lawina", "ronin", "wrota", "dynia", "dzwon" })[NR])), koty, true)
 local BR = BD.CF * BD.BRAMKA
 Swiat.niebo(require(wezel("RS/Crycket/LobbyDane")).Z[NR]) -- w grze niebo jedzie za graczem (Swiat.ustaw), tu trzeba je postawić nad tym pasem
@@ -122,7 +123,9 @@ for _, w in { %(kto)s } do
 	if dp.tajny or dp.bohater then w[2], w[3] = "zwykly", dp.rozmiar end -- sekretny i bohater filmu: zawsze bez wariantu i w swojej wielkości, kapsuła z krainy podanej w poleceniu
 	local wyn = { id = w[1], wariant = w[2], rozmiar = w[3], szansa = Wzory.szansa(w[1], w[2], w[3]), strefa = "%(strefa)s" }
 	local nap, kl_ = "", 0
-	local function barwa(k) -- napis ma barwę rzadkości, którą ten szczebel ma w tej krainie
+	local szept = ""
+	local function barwa(k) -- napis ma barwę rzadkości, którą ten szczebel ma w tej krainie; okrzyk bohatera (-1) jest złoty
+		if k == -1 then return "#ffd23c" end
 		local b = if k > 0 then Katalog.RZADKOSCI[if dp.bohater then dp.rzadkosc else Wzory.rzadkosc(Wzory.kraina(wyn), k)].kolor else Color3.new(1, 1, 1)
 		return ("#%%02x%%02x%%02x"):format(math.round(255 * b.R), math.round(255 * b.G), math.round(255 * b.B))
 	end
@@ -130,7 +133,7 @@ for _, w in { %(kto)s } do
 	local wielkosc, liczba = "", ""
 	local o = Otw.graj({ wynik = wyn, pilka = pilka, bramkarz = if %(bram)s == 1 then { kot = br, od = L.pozy(br), t = 3 } else nil, kamera = kam0, powrot = function() return za, 50 end, napis = function(co, d)
 		local szansa = if d and d.szansa then Wzory.napisSzansy(d.szansa):upper() else ""
-		if co == "tasma" then nap, kl_ = szansa, d.klasa elseif co == "licznik" then nap = szansa elseif co == "bohater" then nap, kl_ = "HERO!", Wzory.klasa(w[1], w[2], w[3]) elseif co == "wynik" then
+		if co == "tasma" then nap, kl_ = szansa, d.klasa elseif co == "licznik" then nap = szansa elseif co == "bohater" then nap, kl_ = "HERO!", Wzory.klasa(w[1], w[2], w[3]) elseif co == "okrzyk" then nap, kl_ = d or "", -1 elseif co == "szept" then szept = d or "" elseif co == "wynik" then
 			liczba, kl_ = Wzory.napisPeta(w[1], w[2], w[3]):upper() .. (if dp.tajny then " CHANCE" else ""), Wzory.klasa(w[1], w[2], w[3])
 			nap = if dp.bohater then liczba .. "~" .. Wzory.napisMocy(w[1]):upper() .. "~" .. dp.nazwa:upper() else liczba .. "~" .. rzad .. "~+ PAWS / SEC"
 		elseif co == "rozmiar" then
@@ -180,7 +183,7 @@ for _, w in { %(kto)s } do
 			local cf, fov = o:kamera()
 			nr += 1
 			local cc = o.cc
-			print("KL|" .. nr .. "|" .. w[1] .. "|" .. string.format("%%.2f", t) .. "|" .. nap .. "|" .. barwa(kl_) .. "|" .. (o:kino() or 0) .. "|" .. (if cc and cc.Enabled then ("%%.3f %%.3f %%.3f %%.3f %%.3f %%.3f"):format(cc.Brightness, cc.Contrast, cc.Saturation, cc.TintColor.R, cc.TintColor.G, cc.TintColor.B) else ""))
+			print("KL|" .. nr .. "|" .. w[1] .. "|" .. string.format("%%.2f", t) .. "|" .. nap .. "^" .. szept .. "|" .. barwa(kl_) .. "|" .. (o:kino() or 0) .. "|" .. (if cc and cc.Enabled then ("%%.3f %%.3f %%.3f %%.3f %%.3f %%.3f"):format(cc.Brightness, cc.Contrast, cc.Saturation, cc.TintColor.R, cc.TintColor.G, cc.TintColor.B) else ""))
 			local s = {}
 			for _, d in workspace._dz do if d ~= workspace.CurrentCamera then table.insert(s, d) end end
 			zrzut({ tlo, koty, unpack(s) }, nr, cf, fov)
@@ -207,7 +210,7 @@ def przygas(im, cc):  # ColorCorrectionEffect: barwa, nasycenie, kontrast, jasno
 
 
 def scena(a):
-    op = {"--chwile": "", "--film": "", "--koniec": "0", "--popis": "0", "--co": "0.3", "--od": "0.02", "--do": "30", "--bram": "1", "--panel": "0", "--roz": "480x270", "--kol": "0", "--podpis": "1"}
+    op = {"--wzrost": "1.6", "--chwile": "", "--film": "", "--koniec": "0", "--popis": "0", "--co": "0.3", "--od": "0.02", "--do": "30", "--bram": "1", "--panel": "0", "--roz": "480x270", "--kol": "0", "--podpis": "1"}
     for k in list(op):
         if k in a:
             i = a.index(k); op[k] = a[i + 1]; del a[i:i + 2]
@@ -216,7 +219,7 @@ def scena(a):
     if op["--film"]:
         op["--co"], op["--podpis"] = "0.0333333", "0"
     out = tempfile.mkdtemp(dir=os.path.dirname(os.path.abspath(plik)))
-    s = sklej(SCENA % {"strefa": strefa, "bram": op["--bram"], "panel": op["--panel"], "popis": op["--popis"], "koniec": op["--koniec"], "od": op["--od"], "do": op["--do"], "co": op["--co"], "chwile": op["--chwile"], "ogon": "0.6" if op["--film"] else "0.04",
+    s = sklej(SCENA % {"wzrost": op["--wzrost"], "strefa": strefa, "bram": op["--bram"], "panel": op["--panel"], "popis": op["--popis"], "koniec": op["--koniec"], "od": op["--od"], "do": op["--do"], "co": op["--co"], "chwile": op["--chwile"], "ogon": "0.6" if op["--film"] else "0.04",
                        "kto": ", ".join('{ "%s", "%s", "%s" }' % tuple((x or y) for x, y in zip(k + ["", ""], ("", "zwykly", "normal"))) for k in kto)})
     p, d = os.path.join(out, "_g.luau"), os.path.join(out, "_g.txt")
     open(p, "w", encoding="utf-8", newline="\n").write(s)
@@ -247,6 +250,9 @@ def scena(a):
         for y0, y1 in ((0, 0.115 * float(kino)), (1 - 0.115 * float(kino), 1)):
             if y1 - y0 > 0.001:
                 d_.rectangle((0, y0 * H, W, y1 * H), fill="black")
+        nap, _, szept = nap.partition("^")
+        if szept:
+            d_.text((W / 2, H * 0.94), szept, font=ImageFont.truetype(os.path.join(TU, "czcionki", "Silkscreen-Bold.ttf"), max(7, int(H * 0.062))), fill="white", stroke_width=max(1, H // 130), stroke_fill="#1b1230", anchor="mm")
         if nap:
             for w, y, r in zip(nap.split("~"), (0.115, 0.23, 0.32), (0.12, 0.055, 0.055)):  # miejsca jak na telefonie 667 x 375
                 c = ImageFont.truetype(os.path.join(TU, "czcionki", "Silkscreen-Bold.ttf"), max(7, int(H * r)))

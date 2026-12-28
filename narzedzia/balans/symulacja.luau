@@ -377,6 +377,7 @@ if TYLKO == "bohaterowie" then
 		end
 		print("  zarobione do minuty: " .. table.concat(d, ", "))
 	end
+	local DAMA_K = K.wg.PETY.dama.razy
 	wariant("bez bohaterów", 0)
 	if DAMA then
 		wariant("Two i Lady Eight x" .. DAMA, 2, DAMA)
@@ -384,6 +385,7 @@ if TYLKO == "bohaterowie" then
 		wariant("sam Two", 1)
 		for _, razy in { 2, 3, 4 } do wariant("Two i Lady Eight x" .. razy, 2, razy) end
 	end
+	wariant("cała drużyna z Katalogu: " .. #BOHATEROWIE, #BOHATEROWIE, DAMA_K)
 	return
 end
 

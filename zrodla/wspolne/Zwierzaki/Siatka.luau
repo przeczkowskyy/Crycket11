@@ -240,4 +240,37 @@ function S.wzor(dane, wariant)
 	if not ok then error(x, 0) end
 	return x
 end
+-- Cały zwierzak w zastygłej pozie jako JEDNA część, w zwykłych barwach. Z takiego wzoru robi się kopie (ośmiu towarzyszy Nine, jego drugie ja w zagrodzie): kopia to jedna część zamiast trzydziestu i nie zajmuje edytowalnej siatki.
+-- jest(kość) → nil: bez niej, true: jak w modelu, CFrame: obrócona w swoim stawie (dzieci tego nie dziedziczą); klocki: { { rozmiar, CFrame, barwa }, … } dokładane do modelu, na przykład strój; zero: punkt modelu, który ma wypaść w środku części
+function S.zlepek(dane, jest, klocki, zero)
+	local v, n, c, tr, uv, st = {}, {}, {}, {}, {}, {}
+	zero = zero or Vector3.zero
+	for _, k in dane.kosci do st[k[1]] = V3(k[3], k[4], k[5]) end
+	for _, d in dane.siatki do
+		local q = jest(d.kosc)
+		if not q then continue end
+		local ile, cf = #v, CFrame.new(st[d.kosc]) * (if q == true then CFrame.identity else q)
+		wczytaj(d, dane.zakres, v, n, c, tr, Vector3.zero)
+		for i = ile + 1, #v do v[i], n[i] = cf * v[i], cf:VectorToWorldSpace(n[i]) end
+	end
+	for _, q in klocki or {} do
+		local r, cf = q[1] / 2, q[2]
+		for os = 1, 3 do
+			for _, str in { -1, 1 } do
+				local x = V3(if os == 1 then str else 0, if os == 2 then str else 0, if os == 3 then str else 0)
+				local a = V3(if os == 2 then 1 else 0, if os == 3 then 1 else 0, if os == 1 then 1 else 0) * str
+				local b, ile = x:Cross(a), #v
+				for _, w in { { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } } do
+					table.insert(v, cf * ((x + a * w[1] + b * w[2]) * r))
+					table.insert(n, cf:VectorToWorldSpace(x))
+					table.insert(c, q[3])
+				end
+				table.insert(tr, { ile + 1, ile + 2, ile + 3 })
+				table.insert(tr, { ile + 1, ile + 3, ile + 4 })
+			end
+		end
+	end
+	for i, p in v do uv[i], v[i] = Cegielki.uv(p, n[i], dane.krok), p - zero end
+	return Cegielki.siatka(v, n, c, tr, uv)
+end
 return S

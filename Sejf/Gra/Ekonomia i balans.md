@@ -72,6 +72,23 @@ Pierwsze sześć krain bez zmian. Do końca dochodzą wszyscy: najszybsi po ok. 
 - Bramkarzy nie wzmacniamy. Gdyby od Volcano Forge mieli ×1,6 siły, zostałoby 4–15%, ale zmieniłaby się gra tym, którzy już tam są.
 - W pierwszych 10 minutach Two daje ok. 1,3–1,4 raza więcej monet, a pustynię przybliża o minutę, więc drugi gol nie wymaga łagodzenia.
 
+**Czworo bohaterów (28.12.2026, 160 gier po 160 h; `propozycja` agenta):** do Two i Lady Eight dochodzą Big One przy 250. golu (×4, po ok. 5,2 h) i Nine the Fox przy 999. golu (×6, po ok. 21 h). O ile krócej idzie się do pierwszego gola w krainie niż bez bohaterów (dokładność ok. ±2 punkty):
+
+| Kraina | Bez bohaterów | Z dwojgiem | Z czworgiem |
+|---|---|---|---|
+| Pustynia, Candy, Coral Cove | 22 min / 2,5 h / 3,7 h | 6 / 12 / 13% | bez zmian |
+| Volcano Forge | 9,3 h | 21% | **24%** (7,1 h) |
+| Cosmic Arena | 20,3 h | 21% | **28%** (14,5 h) |
+| Aurora Glacier | 32,7 h | 21% | **30%** (22,7 h) |
+| Neon City | 45,8 h | 19% | **31%** (31,7 h) |
+| Sky Olympus | 62,9 h | 18% | **31%** (43,2 h) |
+| Haunted Hollow | 81,9 h | 16% | **30%** (57,5 h) |
+| Dragon Shrine | 98,9 h | 14% | **28%** (71,3 h) |
+
+- Początek gry się nie zmienia, a dalej droga jest krótsza o prawie jedną trzecią zamiast jednej piątej.
+- Większy mnożnik prawie nic by nie dał: przy ×5 i ×9 koniec gry przybliża się o 31% zamiast 28%. Mniejszy też niewiele zmienia: przy ×2 i ×4 jest 24%.
+- Nine zostaje poniżej pierwszego zwierzaka SECRET (×8), więc sekretne dalej są najlepsze.
+
 **Stukanie (27.12.2026):** kto stuka w pojedynku, dla tego każdy bramkarz jest do 25% słabszy ([[Szczęście i strzał]]). Symulacja gra bez stukania, więc prawdziwi gracze przejdą każdą krainę trochę wcześniej niż w tabelach.
 
 **Zakupy za Robux (24 gry po 30 h, wszystko kupione na starcie):**
@@ -112,4 +129,4 @@ Od 5 do 20, po jednym za monety. Miejsca 17–20 kosztują 25B, 180B, 8T i 30T. 
 - **Trening leci sam,** więc zostawiona gra nabija siłę.
 - Między trawą a pustynią ceny skaczą ok. 25 razy, bo tak skacze dochód.
 
-Powtórzenie: `python -B narzedzia/balans/uruchom.py symulacja` (wymaga zmiennej `LUAU` ze ścieżką do `luau.exe`). Z bohaterami filmu i bez nich: `… symulacja bohaterowie 60 160 dama=3` (ok. 1,5 min; przy mniejszej liczbie gier wynik skacze o kilka punktów).
+Powtórzenie: `python -B narzedzia/balans/uruchom.py symulacja` (wymaga zmiennej `LUAU` ze ścieżką do `luau.exe`). Z bohaterami filmu i bez nich: `… symulacja bohaterowie 60 160 dama=3` (ok. 2 min; liczy grę bez nich, z dwojgiem i z całą drużyną z Katalogu; przy mniejszej liczbie gier wynik skacze o kilka punktów).

@@ -20,8 +20,9 @@ Wszystko z Blendera i kodu. Ceny i ilości to propozycja, zatwierdza Paweł.
 ## Teraz: nowi bohaterowie w grze ([[Polecenie Pawła – nowi bohaterowie 28.12.2026]])
 Goryl i Nine, lis o dziewięciu ogonach. Pewna nagroda za gole, tak jak Two i Lady Eight.
 - [x] Modele, ikony, liczby: Big One 250 goli ×4, Nine the Fox 999 goli ×6; plansze wysłane Pawłowi ✅ 2026-12-28
-- [ ] Sceny zdobywania i popisy w zagrodzie
-- [ ] THE TEAM z czworgiem, licznik NEXT HERO, dźwięki, testy
+- [x] Sceny zdobywania i popisy w zagrodzie ✅ 2026-12-28
+- [x] THE TEAM z czworgiem, licznik NEXT HERO, testy ✅ 2026-12-28
+- [ ] Dźwięki scen i popisów
 - [ ] Wgranie do Studio i obejrzenie przez Pawła
 
 ## Teraz: samouczek ([[Samouczek]], [[Polecenie Pawła – tutorial 27.12.2026]])

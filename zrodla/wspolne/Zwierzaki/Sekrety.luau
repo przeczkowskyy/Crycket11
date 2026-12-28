@@ -15,6 +15,12 @@
 --              slizg: jedzie na brzuchu (łapki przebierają za nim)   skrzL, skrzP: jedna płetwa osobno, { ile tej pozy, w górę, do przodu (radiany) } (używa ich Przewodnik.luau)
 --   dama       pozy = { wachlarz, smiech, druty, garda = waga }: ustawienie ośmiu ramion   smiech: oczy ∩∩ i trzęsąca się kokarda   usta: otwarte   zamkn: duże oczy zamknięte   oczka: ile małych oczu jest otwartych (0–6)
 --              druty: ręce dziergają   lap: sekundy od chwili, gdy zaczyna łapać (ręka po ręce co 0,085 s)
+--   jedynka    rece = { stop, gora, lapie, klask, bije, zamach, jeden, szczypie, oczy, biodro = waga }: ustawienie obu rąk, lewa / prawa = { … }: jednej   bark: o ile kostek w górę
+--              mina: 0 zwykła, 1 zdziwiona, 2 roześmiana, 3 bojowa (oczy świecą), 4 we łzach   szczeka: otwarta   brwi: o ile kostek w górę   oko: przesunięcie źrenic (Vector3 w kostkach)   zez   rozkrok
+--   dziewiatka merda: ogony się cieszą   wachlarz: 1 rozłożone, 0 złożone w jeden   mina: 0 zwykła, 1 wzruszona, 2 zawstydzona   oko: przesunięcie źrenic   korona: o ile kostek w górę
+--              lewa, prawa: ręka, { ile tej pozy, do przodu, w bok, skręt (radiany) }   kop: prawa noga do przodu (ujemne: zamach)   rozkrok   krzywo: przechylona korona (radiany)
+--              podbij: { [ogon] = ile }: ten ogon idzie w górę (ujemne: opada)   polowa: ogony 6–9 chowają się za środkowym
+--   każdy      glowa: dodatkowy obrót głowy (CFrame)   zgniot: 0–1 (oba tylko w zagrodzie; w kapsule robi to scena)
 --
 -- ZYCIE: w zagrodzie każdy ma coś, co dzieje się stale, a co kilkanaście sekund popis, na który reagują sąsiedzi z tej samej zagrody. Woła to tylko Zagroda.luau:
 --   Sekrety.nowy(p)                     -- nowy wpis zagrody; → czy to sekretny
@@ -210,7 +216,7 @@ local POZY = {
 	},
 }
 local SMIECH_P = { V3(-4, 19.4, 0), V3(-4.6, -0.6, -8.6), V3(0.52, 0.84, 0.05), V3(-0.15, 0.10, -1) }
-local LUSTRO = V3(-1, 1, 1)
+local LUSTRO, ZERO_0 = V3(-1, 1, 1), V3(0, 0, 0)
 local function osie(palce, wierzch) -- obrót, w którym Y to palce, a −Z wierzch dłoni
 	local x = palce:Cross(-wierzch).Unit
 	return CFrame.fromMatrix(V3(0, 0, 0), x, palce, x:Cross(palce))
@@ -286,6 +292,162 @@ function RUCH.dama(c, t, bieg, radosc, v, s, k)
 		return if widac then nil else CF(0, 0, 0.42 * k) -- to, czego nie widać, stoi w głębi głowy
 	elseif typ == "Ucho" and g and g.smiech then -- przy śmiechu kokarda się trzęsie
 		return KAT(0.05 * sin(t * 2.4), 0, -c.z * (0.05 * sin(t * 1.7 + c.z) + 0.09 * sin(t * 19) * g.smiech))
+	end
+	return nil
+end
+
+---------------------------------------------------------------- jedynka (bohater filmu): goryl-bramkarz, ręce ustawia się od celu dla rękawicy
+-- Poza lewej ręki (prawa to odbicie), w kostkach, układ modelu: { nadgarstek, dokąd wypycha łokieć, dokąd pokazują palce, dokąd patrzy wnętrze dłoni, zgięcie palców, wskazującego, kciuka (radiany) }.
+-- Bark i łokieć liczą się same. gest.rece = { nazwa = waga }: obie ręce, gest.lewa i gest.prawa: tylko jedna (zamiast rece); reszta do 1 to gotowy, w której stoi. Liczby w gotowy i LOKIEC są takie jak GOTOWY w modele/kostki_bohaterowie.py.
+local VOX_1 = 0.1 -- bok kostki modelu
+local BARK, LOKIEC = V3(-13.4, 22.6, 0.5), V3(-17.6, 13.4, 3)
+local LAPY = {
+	gotowy = { V3(-16, 11.6, -6.6), LOKIEC - BARK, V3(-0.12, -0.66, -0.74), V3(0.12, 0.8, -1), 0, 0, 0 },
+	stop = { V3(-17.4, 18.4, -7), V3(-0.5, -1, 0.4), V3(-0.16, 1, -0.05), V3(0.1, 0, -1), 0, 0, 0 }, -- rękawice przy głowie, wnętrzem do patrzącego
+	gora = { V3(-17, 38, -2), V3(-1, -0.2, 0.3), V3(-0.12, 1, 0.05), V3(0.2, 0, -1), 0, 0, 0 }, -- obie w górze
+	lapie = { V3(-11.5, 13.5, -15), V3(-1, -0.5, 0.2), V3(0.25, 0.45, -1), V3(1, 0.25, -0.1), 0.35, 0.35, 0.3 }, -- coś okrągłego między rękawicami, przed brzuchem
+	klask = { V3(-3.4, 14, -15.5), V3(-1, -0.6, 0.2), V3(0, 0.75, -0.7), V3(1, 0, 0), 0, 0, -0.3 }, -- klaśnięcie: wnętrza prawie się stykają
+	bije = { V3(-6.2, 14.6, -13.6), V3(-1, -0.1, -0.1), V3(0.94, 0.3, 0.1), V3(0.05, 0, 1), 1.5, 1.5, 1.1 }, -- pięść na piersi
+	zamach = { V3(-13, 17.5, -14.5), V3(-1, 0.1, 0), V3(0.7, 0.5, -0.5), V3(0.4, 0, 1), 1.5, 1.5, 1.1 }, -- pięść odwiedziona od piersi
+	jeden = { V3(-16.5, 27, -8), V3(-0.8, -1, 0.2), V3(-0.06, 1, -0.04), V3(0.15, 0, -1), 2.3, 0, 1.2 }, -- jeden palec w górę
+	szczypie = { V3(-9, 14.5, -17.5), V3(-1, -0.7, 0), V3(0.62, 0.78, 0), V3(0.75, -0.55, 0.2), 1.5, 0.55, 0.75 }, -- palec i kciuk trzymają coś małego przed nosem
+	oczy = { V3(-10.5, 23.5, -15.5), V3(-1, -0.6, 0), V3(0.32, 0.92, 0.18), V3(0.2, 0, 1), 1.45, 1.45, 0.9 }, -- pięść przy oku: ociera łzy
+	biodro = { V3(-15.5, 9.5, -2.5), V3(-1, 0.1, 0.4), V3(0.75, -0.3, -0.5), V3(0.3, 0.1, 1), 1.3, 1.3, 0.8 }, -- pod bokiem
+}
+local REKA_1, REKA_2 = (LOKIEC - BARK).Magnitude, (LAPY.gotowy[1] - LOKIEC).Magnitude
+local function uklad(y, x) -- obrót, w którym Y to y, a X leży jak najbliżej x
+	y = y.Unit
+	x = (x - y * x:Dot(y)).Unit
+	return CFrame.fromMatrix(ZERO_0, x, y, x:Cross(y))
+end
+local PLASZCZ = (LOKIEC - BARK):Cross(LAPY.gotowy[1] - BARK) -- normalna płaszczyzny ręki w modelu
+local RAMIE_1, PRZED_1 = uklad(LOKIEC - BARK, PLASZCZ):Inverse(), uklad(LAPY.gotowy[1] - LOKIEC, PLASZCZ):Inverse()
+local DLON_1 = uklad(LAPY.gotowy[3], LAPY.gotowy[4]):Inverse()
+local OS_G = LAPY.gotowy[3].Unit
+local OS_ZG = OS_G:Cross((LAPY.gotowy[4] - OS_G * LAPY.gotowy[4]:Dot(OS_G)).Unit) -- wokół niej zginają się palce, do wnętrza dłoni; kciuk wokół OS_G
+local function odbicie(c) -- to samo po prawej stronie
+	local x, y, z, a, b, d, e, f, g, h, i, j = c:GetComponents()
+	return CF(-x, y, z, a, -b, -d, -e, f, g, -h, i, j)
+end
+local kosciRak = { [-1] = {}, [1] = {} } -- przedramię, rękawica i palce, policzone razem z rękawem chwilę wcześniej
+local function rekaG(c, t, bieg, radosc, s, k)
+	local g, z = s.gest, c.z
+	local pozy = if not g then nil else (if z < 0 then g.lewa else g.prawa) or g.rece
+	local W, E, G, D, a1, a2, a3, suma = ZERO_0, ZERO_0, ZERO_0, ZERO_0, 0, 0, 0, 0
+	local function dodaj(q, w)
+		if w < 0.001 then return end
+		W, E, G, D, suma = W + q[1] * w, E + q[2].Unit * w, G + q[3].Unit * w, D + q[4].Unit * w, suma + w
+		a1, a2, a3 = a1 + q[5] * w, a2 + q[6] * w, a3 + q[7] * w
+	end
+	if pozy then for n, w in pozy do dodaj(LAPY[n], w) end end
+	if not (g and g.rece or pozy) then
+		dodaj(LAPY.gora, 0.9 * radosc)
+		local u = (t * 0.11 + 0.3) % 1 * 9 -- co dziewięć sekund klaszcze w rękawice, dwa razy
+		if u < 0.9 then dodaj(LAPY.klask, (1 - bieg) * (1 - radosc) * gladko(0, 0.16, u) * (1 - gladko(0.62, 0.9, u)) * (1 - 0.40 * sin(pi * udzial(0.20, 0.46, u)))) end
+	end
+	local stoi = max(0, 1 - suma)
+	dodaj(LAPY.gotowy, stoi)
+	W, a1, a2, a3 = W / suma, a1 / suma, a2 / suma, a3 / suma
+	local f = t * 2.4
+	W += V3(0.35 * sin(0.7 * f + z), 0.55 * sin(f + 0.5 * z), 0.4 * sin(0.5 * f)) * (0.35 + 0.65 * stoi) -- czeka na strzał: rękawice chodzą w rytm oddechu, a palce przebierają
+	a1 += 0.12 * (1 + sin(1.3 * f + z)) * stoi
+	a2 += 0.12 * (1 + sin(1.3 * f + z + 0.8)) * stoi
+	if bieg > 0.01 then
+		local a = TAU * (s.faza or t * 2.3 / sqrt(max(k, 0.3)))
+		W += V3(0, -1.5 + 1.2 * abs(sin(a)), 6.5 * sin(a) * z) * (bieg * stoi)
+	end
+	if radosc > 0.01 and suma > stoi then W += V3(1.6 * sin(t * 19), 1.2 * abs(cos(t * 9.5)), 0) * min(1, radosc) * (1 - stoi) end -- macha
+	local B = if g and g.bark then BARK + V3(0, g.bark, 0) else BARK -- wzruszenie ramion (kostki)
+	local d = W - B
+	local r = clamp(d.Magnitude, abs(REKA_1 - REKA_2) + 0.5, REKA_1 + REKA_2 - 0.05)
+	local n = d.Unit
+	local a = (REKA_1 * REKA_1 - REKA_2 * REKA_2 + r * r) / (2 * r)
+	local p = (E - n * E:Dot(n)).Unit
+	local L_ = B + n * a + p * sqrt(max(0, REKA_1 * REKA_1 - a * a))
+	W = B + n * r
+	local N = p:Cross(n) -- ta sama normalna co PLASZCZ
+	local R1, R2 = uklad(L_ - B, N) * RAMIE_1, uklad(W - L_, N) * PRZED_1
+	local R3 = uklad(G, D) * DLON_1
+	local w = kosciRak[z]
+	w.Prze, w.Dlon, w.Palc, w.Pale, w.Kciu = R1:Inverse() * R2, R2:Inverse() * R3, OS(OS_ZG, a1), OS(OS_ZG, a2), OS(OS_G, a3) * OS(OS_ZG, 0.5 * a3)
+	local o = CF((B - BARK) * (VOX_1 * k)) * R1
+	if z > 0 then
+		for i, q in w do w[i] = odbicie(q) end
+		return odbicie(o)
+	end
+	return o
+end
+local MINY_1 = { [0] = "Oczy", "OczySzok", "OczySmiech", "OczyBoj", "Oczy" } -- gest.mina
+local function zerka(t, n, ile) -- spojrzenie, które co jakiś czas przeskakuje gdzie indziej; → −ile…ile
+	local x = t * 0.55
+	local i, u = floor(x), min(1, (x % 1) * 12)
+	return ((los(i - 1, n) - 0.5) * (1 - u) + (los(i, n) - 0.5) * u) * 2 * ile
+end
+function RUCH.jedynka(c, t, bieg, radosc, v, s, k)
+	local typ, n, z, g = c.typ, c.n, c.z, s.gest
+	if typ == "Reka" then return rekaG(c, t, bieg, radosc, s, k) end
+	local mina = if g and g.mina then g.mina elseif radosc > 0.4 then 2 else 0
+	local kos = kosciRak[z][typ]
+	if kos then
+		return kos
+	elseif typ == "Oczy" then
+		local zren = string.sub(n, 1, 8) == "OczyZren"
+		local widac = if n == "OczyLzy" then mina == 4 elseif zren then MINY_1[mina] == "Oczy" else MINY_1[mina] == n
+		if not widac then return CF(0, 0, 0.8 * k) end -- stoi w głębi głowy
+		if not zren then return nil end
+		local o = if g and g.oko then g.oko else V3(zerka(t, 3, 0.55), zerka(t, 7, 0.25), 0) -- gest.oko: źrenice w kostkach, x w prawo modelu
+		return CF((o.X - z * (g and g.zez or 0)) * VOX_1 * k, o.Y * VOX_1 * k, 0)
+	elseif typ == "Brew" then
+		local kat, y = 0.03 * sin(t * 0.9), 0.15 * sin(t * 0.7) -- kat: zewnętrzny koniec w dół
+		if mina == 1 then kat, y = 0.05, 2.0 elseif mina == 2 then kat, y = 0.10, 0.8 elseif mina == 3 then kat, y = -0.46, -0.7 elseif mina == 4 then kat, y = 0.26, 0.9 end
+		if g and g.brwi then y += g.brwi end
+		return CF(0, y * VOX_1 * k, 0) * KAT(0, 0, -z * kat)
+	elseif typ == "Szcz" then
+		return KAT(-0.42 * (if g and g.szczeka then g.szczeka else 0.55 * radosc * (0.7 + 0.3 * sin(t * 17))), 0, 0)
+	elseif typ == "Noga" and g and g.rozkrok then
+		return CF(z * 2.2 * g.rozkrok * VOX_1 * k, 0, 0) * KAT(0, -0.35 * z * g.rozkrok, 0)
+	end
+	return nil
+end
+
+---------------------------------------------------------------- dziewiatka (bohater filmu): lis, który udaje, że nic go nie rusza, i dziewięć ogonów, które mówią prawdę
+local VOX_9, OGON_KAT = 0.09, rad(20.5) -- bok kostki modelu, kąt między ogonami
+local BOK_9 = {}
+for i = 1, 9 do BOK_9[i] = V3(cos((i - 5) * OGON_KAT), -sin((i - 5) * OGON_KAT), 0) end -- wokół tej osi ogon kładzie się do tyłu albo do przodu
+function RUCH.dziewiatka(c, t, bieg, radosc, v, s, k)
+	local typ, n, z, g = c.typ, c.n, c.z, s.gest
+	if typ == "Ogon" then
+		if n == "OgonKorona" then -- wisi nad głową, w skoku zostaje w tyle
+			return CF(0, (0.45 * sin(t * 1.9) - 1.3 * v + (g and g.korona or 0)) * VOX_9 * k, 0) * KAT(0.05 * sin(t * 1.3), 0.22 * sin(t * 0.8), 0.05 * sin(t * 1.7 + 1) + (g and g.krzywo or 0))
+		end
+		local nr = tonumber(c.nr) :: number
+		local kat = (nr - 5) * OGON_KAT
+		local konc = string.sub(n, 5, 5) == "B"
+		local wach = if g and g.wachlarz then g.wachlarz else 1 - 0.62 * bieg -- 1: rozłożone, 0: złożone w jeden
+		local merda = max(radosc, g and g.merda or 0)
+		local wlasny = 1 + 0.25 * (los(nr, 1) - 0.5) -- każdy ma swoje tempo
+		local f, m = t * 1.5 * wlasny - 0.75 * nr, t * 15 * wlasny + 2.1 * nr
+		if konc then -- koniec spóźnia się za nasadą
+			return KAT(0, 0, 0.13 * sin(f - 1.1) + 0.34 * merda * sin(m - 1.0)) * OS(BOK_9[nr], 0.10 * sin(1.3 * f - 1.4) + 0.30 * bieg - 0.35 * v * bieg)
+		end
+		local zloz = max(1 - wach, if nr > 5 and g and g.polowa then g.polowa else 0)
+		local pod = if g and g.podbij and g.podbij[nr] then 0.34 * g.podbij[nr] * (if nr < 5 then -1 else 1) else 0
+		return KAT(0, 0, kat * zloz + pod + 0.055 * sin(f) + 0.17 * merda * sin(m)) * OS(BOK_9[nr], 0.05 * sin(1.3 * f) + 0.62 * bieg + 0.04 * (nr % 3) * zloz)
+	elseif typ == "Oczy" then
+		local mina = g and g.mina or 0 -- 0 zwykła, 1 wzruszony (wielkie oczy), 2 zawstydzony (rumieniec, źrenice w bok)
+		local widac = if n == "OczyDuze" then mina == 1 elseif n == "OczyRumien" then mina == 2 else mina ~= 1
+		if not widac then return CF(0, 0, 0.45 * k) end
+		if n ~= "OczyZren" then return nil end
+		local o = if g and g.oko then g.oko elseif mina == 2 then V3(1.25, -0.15, 0) else V3(zerka(t, 5, 0.9), 0, 0)
+		return CF(o.X * VOX_9 * k, o.Y * VOX_9 * k, 0)
+	elseif typ == "Reka" then
+		local q = if not g then nil elseif z < 0 then g.lewa else g.prawa -- { ile tej pozy, do przodu, w bok, skręt (radiany) }
+		local f = TAU * (s.faza or t * 2.3 / sqrt(max(k, 0.3)))
+		local x, w = 0.5 * sin(f) * z * -bieg + 0.03 * sin(t * 2.4), 0.03 * sin(t * 2.4 + z) + 0.12 * bieg
+		if q then return KAT(x + (q[2] - x) * q[1], z * q[4] * q[1], z * (w + (q[3] - w) * q[1])) end
+		return KAT(x, 0, z * w)
+	elseif typ == "Noga" and g and (g.kop and z > 0 or g.rozkrok) then
+		return KAT(if g.kop and z > 0 then 1.05 * g.kop else 0, 0, 0.5 * z * (g.rozkrok or 0)) -- prawa noga: ujemne to zamach do tyłu
 	end
 	return nil
 end
@@ -956,6 +1118,342 @@ function ZYCIE.dama.kostki(e, p, g, t)
 	end
 end
 
+local function okno(a, b, c, d, x) return gladko(a, b, x) * (1 - gladko(c, d, x)) end -- wchodzi od a do b, schodzi od c do d
+local function pilka4(e, i, cf, R) -- piłka z czterech kostek, taka jak u dwojki; i: pierwsza z nich; przy ziemi podskakuje na rogach
+	cf += V3(0, max(0, max(0.94, lezy(cf, 0.85, 0.85, 0.85)) * R - cf.Position.Y), 0)
+	daj(e, i, cf, 1.7 * R, 1.7 * R, 1.7 * R, PILKA_B, false)
+	daj(e, i + 1, cf, 1.86 * R, 0.62 * R, 0.62 * R, PILKA_C, false)
+	daj(e, i + 2, cf, 0.62 * R, 1.86 * R, 0.62 * R, PILKA_C, false)
+	daj(e, i + 3, cf, 0.62 * R, 0.62 * R, 1.86 * R, PILKA_C, false)
+end
+
+---------------- jedynka: ziemia sypie mu się spod nóg, a z klaszczących rękawic leci kreda. Popis: piłka spada z nieba, łapie ją jedną ręką, nie patrząc, kręci nią na palcu i bębni w pierś tak, że podskakuje cała zagroda.
+-- Za mocno: piłka pęka. Cisza, dwie fontanny łez, ociera oczy i znów stoi w bramce
+do
+	local LAP_1, KRECI_1, BUM_1, PYK_1, LZY_1, OCIERA_1 = 0.62, 1.45, { 2.50, 2.86, 3.22 }, 3.44, 4.05, 5.30
+	local LZA, LZA_J, KREDA, FALA = N(96, 196, 255), N(214, 244, 255), RGB(250, 250, 255), N(255, 214, 90)
+	local ZIEMIA_1 = { RGB(120, 92, 74), RGB(96, 176, 72), RGB(146, 112, 88) }
+	local function lustroP(v) return V3(-v.X, v.Y, v.Z) end -- z lewej ręki na prawą
+	local DO_PALCOW, OD_DLONI = lustroP(LAPY.gotowy[3].Unit), lustroP(LAPY.gotowy[4].Unit) -- w układzie prawej rękawicy
+	ZYCIE.jedynka = { czas = 6.5, chwile = { { LAP_1, "lap" }, { KRECI_1, "kreci" }, { BUM_1[1], "bum" }, { BUM_1[2], "bum" }, { BUM_1[3], "bum" }, { PYK_1, "pyk" }, { LZY_1, "lzy" }, { OCIERA_1, "ociera" } } }
+	function ZYCIE.jedynka.ruch(e, p, g, t)
+		local k, x, G = p.z.k, e.x, e.gest
+		if not x then
+			if G.mina then table.clear(G) end -- znów stoi jak w bramce i klaszcze sam z siebie (RUCH)
+			p.poza, p.wisi = nil, 0
+			return
+		end
+		local bije, hop = 0, 0
+		for _, s in BUM_1 do
+			bije, hop = max(bije, okno(s - 0.08, s, s + 0.08, s + 0.22, x)), max(hop, sin(pi * udzial(s, s + 0.34, x)))
+		end
+		local widzi, bebni, smutny, placze, ociera = 1 - gladko(0.30, 0.50, x), okno(2.22, 2.40, 3.36, 3.60, x), okno(PYK_1 + 0.22, PYK_1 + 0.38, LZY_1, LZY_1 + 0.2, x), okno(LZY_1, LZY_1 + 0.18, OCIERA_1 + 0.1, OCIERA_1 + 0.3, x), okno(OCIERA_1, OCIERA_1 + 0.24, 6.05, 6.4, x)
+		local kreci = okno(KRECI_1 - 0.1, KRECI_1 + 0.1, 2.25, 2.4, x)
+		G.prawa = { stop = okno(0.16, LAP_1 - 0.12, 1.14, KRECI_1 - 0.02, x), jeden = 0.84 * okno(1.14, KRECI_1 - 0.02, LZY_1 - 0.05, LZY_1 + 0.25, x), oczy = ociera }
+		G.lewa = { biodro = okno(0.30, 0.60, 2.16, 2.36, x), bije = bebni * bije, zamach = 0.85 * bebni * (1 - bije), oczy = ociera }
+		G.mina = if x < 0.42 then 0 elseif x < 1.20 then 2 elseif x < 2.30 then 0 elseif x < PYK_1 then 3 elseif x < PYK_1 + 0.32 then 1 elseif x < LZY_1 then 0 elseif x < OCIERA_1 + 0.24 then 4 elseif x < 6.1 then 2 else 0
+		G.oko = if G.mina == 0 then V3(0.9, 0.6, 0) * max(widzi, kreci, smutny) else nil
+		G.brwi = 0.8 * widzi + 0.6 * kreci + 1.2 * smutny + 0.6 * placze
+		G.szczeka = max(bebni * (0.45 + 0.55 * bije), 0.8 * okno(PYK_1, PYK_1 + 0.05, PYK_1 + 0.2, PYK_1 + 0.34, x), smutny * (0.14 + 0.12 * sin(46 * x)), placze * (0.85 + 0.15 * sin(17 * x)))
+		G.rozkrok = 0.6 * bebni
+		G.zgniot = max(if x > LAP_1 then 0.55 * exp(-9 * (x - LAP_1)) else 0, 0.35 * hop * bebni)
+		G.glowa = KAT(0.20 * widzi + 0.06 * kreci - 0.10 * smutny + 0.13 * placze + 0.03 * placze * sin(11 * x), -0.16 * widzi + 0.45 * okno(0.36, 0.54, 1.0, 1.25, x) - 0.12 * max(kreci, smutny), -0.08 * kreci + 0.07 * smutny)
+		p.wisi = 0.16 * k * sin(pi * udzial(PYK_1, PYK_1 + 0.26, x)) -- aż podskoczył
+		p.poza = CF(0, p.wisi, 0) * KAT(0.05 * bebni * (1 - bije), 0, 0)
+		if x > PYK_1 and x < PYK_1 + 1.2 then patrza(g, p, 18) end
+		if hop > 0 then
+			for _, q in g.p do if q ~= p and odleglosc(p, q) < 20 then q.hop = max(q.hop, 0.62 * hop * sqrt(q.z.k)) end end
+		end
+	end
+	function ZYCIE.jedynka.kostki(e, p, g, t, K, cf)
+		local k, x, w, inv = p.z.k, e.x, p.z.w, cf:Inverse()
+		local ck, sk = cos(p.kat), sin(p.kat)
+		local function wbok(a, b) return p.x + a * ck + b * sk, p.y - a * sk + b * ck end -- z układu zwierzaka (a w bok, b do tyłu) w układ zagrody
+		if not x then
+			if p.bieg > 0.3 then -- przy każdym kroku trzy grudki spod ciężkiej stopy
+				local f = 2 * p.faza + 0.5
+				local u, nr = f % 1, floor(f)
+				for i = 1, 3 do
+					local b = 0.20 * k * sin(pi * min(1, u + 0.12)) * (1 - 0.4 * los(i, nr))
+					local a, c = wbok((if nr % 2 == 0 then 0.5 else -0.5) * k + (i - 2) * 0.45 * k * u, (0.25 + 0.4 * u) * k)
+					a, c = wPlocie(g, a, c, b)
+					daj(e, i, CF(a, 0.87 * b + 0.42 * k * 4 * u * (1 - u) * (0.6 + 0.4 * los(nr, i)), c) * KAT(5 * u + i, 3 * u, i), b, b, b, ZIEMIA_1[i], false)
+				end
+			end
+			local u = ((t - (p.lag or 0) + p.z.ziarno) * 0.11 + 0.3) % 1 * 9 -- ta sama chwila co klaśnięcie w RUCH.jedynka
+			for j, s in { 0.17, 0.46 } do
+				local q = (u - s) / 0.42
+				if q > 0 and q < 1 and p.bieg < 0.2 and p.stan ~= "radosc" then
+					local sr = (inv * w.DlonL).Position:Lerp((inv * w.DlonP).Position, 0.5)
+					for i = 1, 4 do
+						local a = TAU * (i / 4 + 0.13 * j)
+						local b = 0.15 * k * sin(pi * min(1, q + 0.15))
+						daj(e, 3 + 4 * (j - 1) + i, CF(sr) * K * CF(cos(a) * (0.35 + 0.5 * q) * k, (sin(a) * (0.35 + 0.5 * q) + 0.2 * q) * k, 0) * KAT(2 * q, i, 0), b, b, b, KREDA, false)
+					end
+				end
+			end
+			return
+		end
+		local R = 0.38 * k
+		local dlon = (inv * w.DlonP) * (DO_PALCOW * (0.36 * k) + OD_DLONI * (0.13 * k + R))
+		local palec = (inv * w.PalecP) * (DO_PALCOW * (0.56 * k)) + V3(0, 0.96 * R, 0)
+		if x < PYK_1 then
+			local c, obr
+			if x < LAP_1 then
+				local u = x / LAP_1
+				c, obr = dlon + V3(0.25 * k * (1 - u), 3.6 * k * (1 - u ^ 1.7), 0), KAT(5 * x, 0, 3 * x)
+			else
+				local u = udzial(1.14, KRECI_1, x)
+				local drzy = 0
+				for _, s in BUM_1 do drzy = max(drzy, sin(pi * udzial(s, s + 0.2, x))) end
+				c, obr = dlon:Lerp(palec, gladko(0, 1, u)) + V3(0, 0.55 * k * 4 * u * (1 - u) + 0.14 * k * drzy, 0), KAT(0.35 + 0.1 * sin(9 * x), 15 * max(0, x - 1.14), 0.2)
+			end
+			pilka4(e, 1, CF(c) * obr, R * min(1, x / 0.10 + 0.2))
+			if x < LAP_1 then -- smugi za spadającą
+				for i = 1, 3 do daj(e, 4 + i, CF(c + V3((i - 2) * 0.55 * R, 1.9 * R + 0.3 * k * los(i, 2), 0)), 0.05 * k, 0.55 * k, 0.05 * k, KREDA, true) end
+			elseif x < LAP_1 + 0.30 then -- plask
+				local u = (x - LAP_1) / 0.30
+				for i = 1, 8 do daj(e, 4 + i, CF(c) * K * KAT(0, 0, TAU * i / 8) * CF(0, R + (0.18 + 0.5 * u) * k, 0), 0.07 * k, 0.36 * k * (1 - u), 0.07 * k, if i % 2 == 0 then FALA else KREDA, true) end
+			elseif x > KRECI_1 and x < BUM_1[1] - 0.1 then -- wiruje
+				for i = 1, 4 do daj(e, 4 + i, CF(c + V3(0, (i % 2 - 0.5) * 0.7 * R, 0)) * KAT(0, 17 * x + TAU * i / 4, 0) * CF(0, 0, 1.28 * R), 0.42 * k, 0.05 * k, 0.05 * k, KREDA, true) end
+			end
+		else
+			local u = (x - PYK_1) / 0.60
+			if u < 1 then
+				for i = 1, 14 do
+					local a, q = TAU * los(i, 1), pi * (los(i, 2) - 0.42)
+					local r, b = (0.45 + 1.15 * los(i, 3)) * k * (1 - (1 - u) ^ 2), 0.27 * k * (1 - u) * (0.6 + 0.6 * los(i, 4))
+					daj(e, i, CF(palec + V3(cos(a) * cos(q) * r, sin(q) * r - 0.9 * k * u * u, sin(a) * cos(q) * r)) * KAT(6 * u + i, 4 * u, i), b, b, b, if i % 3 == 0 then PILKA_C else PILKA_B, false)
+				end
+			end
+		end
+		local b = 0
+		for i, s in BUM_1 do if x >= s and x < s + 0.34 then b = i end end
+		if b > 0 then -- fala po ziemi z ośmiu listew
+			local u = (x - BUM_1[b]) / 0.34
+			local r = (0.95 + 1.15 * u) * k
+			for i = 1, 8 do
+				local a = TAU * (i + 0.5 * (b % 2)) / 8
+				local cx, cz = wPlocie(g, p.x + r * sin(a), p.y + r * cos(a), 0.2 * k)
+				daj(e, 4 + i, CF(cx, 0.08 * k, cz) * KAT(0, a, 0), 0.74 * r * (1 - 0.45 * u), 0.14 * k, 0.24 * k * (1 - 0.8 * u), if i % 2 == 0 then FALA else KREDA, true)
+			end
+		end
+		if x > LZY_1 then -- dwie fontanny: siedem kropli na oko
+			local gl = inv * w.Glowa
+			for i = 1, 14 do
+				local s, f = if i % 2 == 0 then 1 else -1, 1.5 * (x - LZY_1) + i / 14
+				local u = f % 1
+				local start = x - u / 1.5 -- kiedy ta kropla wypłynęła
+				if start < LZY_1 or start > OCIERA_1 + 0.05 then continue end
+				local od = gl * (V3(0.62 * s, 0.70, -0.98) * k)
+				local a, c = wbok(2.5 * s * k, -1.2 * k)
+				a, c = wPlocie(g, a, c, 0.1 * k)
+				local bok = 0.30 * k * (1 - 0.35 * u) * min(1, 0.45 + 4 * u)
+				daj(e, i, CF(od.X + (a - od.X) * u, max(0.87 * bok, od.Y * (1 - u) + 1.05 * k * 4 * u * (1 - u)), od.Z + (c - od.Z) * u) * KAT(5 * u + i, 3 * u, i), bok, bok, bok, if i % 3 == 0 then LZA_J else LZA, true)
+			end
+		end
+	end
+end
+
+---------------- dziewiatka: nudzi się, a ogony za jego plecami podbijają sobie piłkę. Popis: puf, rozdwaja się (pięć ogonów i cztery) i podaje sam sobie coraz szybciej, aż ten drugi puszcza mu piłkę między nogami.
+-- Klik, znów jest jeden: korona siada krzywo, on patrzy w bok, a ogony biją brawo. Drugi lis to jedna siatka i osobna noga (Siatka.zlepek), zbudowane raz; w zagrodzie stoją ich klony, a popis czeka, aż wzór będzie gotowy
+do
+	local PUF_9, SIATKA_9, KLIK_9 = 0.55, 3.52, 5.00
+	local PODAJE_9 = { 1.12, 1.55, 1.93, 2.26, 2.54, 2.78, 2.99, 3.18 } -- na zmianę: on, tamten, on…; przy ostatnim tamten zatrzymuje piłkę
+	local BOK_9_, TEMPO_9 = 1.35, 0.66 -- jak daleko od środka staje każdy z nich (× k); co ile sekund ogony przerzucają piłkę
+	local OBLOK, OBLOK_J, SMUGA_9 = N(190, 130, 255), N(232, 222, 255), N(255, 226, 150)
+	local KIER_9 = {} -- w którą stronę rośnie ogon
+	for i = 1, 9 do KIER_9[i] = V3(sin((i - 5) * OGON_KAT), cos((i - 5) * OGON_KAT), 0.23).Unit end
+	local OGONY_9 = {}
+	for i = 1, 9 do OGONY_9[i] = "OgonB" .. i end
+	local lis9 = { wolne = {} } -- wzor: { cialo, noga, staw }
+	local function przygotujLisa()
+		if lis9.wzor then return end
+		lis9.wzor = false
+		local ok, w = pcall(function()
+			local Siatka = require(script.Parent:WaitForChild("Siatka"))
+			local d, staw = require(script.Parent:WaitForChild("Dane"):WaitForChild("dziewiatka")), nil
+			for _, q in d.kosci do if q[1] == "NogaP1" then staw = V3(q[3], q[4], q[5]) end end
+			local BEZ = { OgonKorona = true, OczyDuze = true, OczyRumien = true, NogaP1 = true }
+			local cialo = Siatka.zlepek(d, function(n)
+				if BEZ[n] or string.sub(n, 1, 4) == "Ogon" and tonumber(string.sub(n, -1)) < 6 then return nil end
+				return if n == "RekaL" then KAT(0.25, 0, -0.55) elseif n == "RekaP" then KAT(0.25, 0, 0.55) else true
+			end)
+			return { cialo = cialo, noga = Siatka.zlepek(d, function(n) return n == "NogaP1" end, nil, staw), staw = staw }
+		end)
+		lis9.wzor = if ok then w else nil -- po błędzie spróbuje następny lis
+	end
+	local function schowajLisa(e)
+		if not e.lis then return end
+		for _, m in e.lis do m.Parent = nil end
+		table.insert(lis9.wolne, e.lis)
+		e.lis = nil
+	end
+	local function kopie(s, x) -- noga przy podaniu w chwili s: zamach i kopnięcie
+		return okno(s - 0.05, s, s + 0.05, s + 0.16, x) - 0.7 * okno(s - 0.17, s - 0.08, s - 0.06, s - 0.01, x)
+	end
+	ZYCIE.dziewiatka = { czas = 7.0, przygotuj = przygotujLisa, schowaj = schowajLisa, gotowy = function() return lis9.wzor end, chwile = { { PUF_9, "puf" } } }
+	for i = 1, 7 do table.insert(ZYCIE.dziewiatka.chwile, { PODAJE_9[i], "podanie" }) end
+	for _, c in { { SIATKA_9, "siatka" }, { KLIK_9, "klik" }, { 5.45, "ogony" } } do table.insert(ZYCIE.dziewiatka.chwile, c) end
+	local function dwaj(p, g, x) -- → układ pary (zagroda; −X po prawej dla patrzącego: tam staje on), jak daleko od środka
+		local k = p.z.k
+		local ck, sk = abs(cos(p.kat)), abs(sin(p.kat))
+		local a, b = max(0, g.hx + 1.0 - (3.66 * ck + 1.0 * sk) * k), max(0, g.hz + 1.0 - (3.66 * sk + 1.0 * ck) * k)
+		local s = gladko(PUF_9, PUF_9 + 0.42, x) * (1 - gladko(KLIK_9 - 0.32, KLIK_9, x))
+		return CF(p.x + (clamp(p.x, -a, a) - p.x) * s, 0, p.y + (clamp(p.y, -b, b) - p.y) * s) * KAT(0, p.kat, 0), BOK_9_ * k * s, s
+	end
+	local function skoki(x) return 0.42 * (sin(pi * udzial(PUF_9, PUF_9 + 0.42, x)) + sin(pi * udzial(KLIK_9 - 0.32, KLIK_9, x))) end -- jak wysoko obaj są w powietrzu (× k)
+	local function cieszy(x) return if x > SIATKA_9 + 0.24 and x < SIATKA_9 + 1.14 then abs(sin(pi * (x - SIATKA_9 - 0.24) / 0.30)) else 0 end -- trzy podskoki
+	function ZYCIE.dziewiatka.ruch(e, p, g, t)
+		local k, x, G, w = p.z.k, e.x, e.gest, e.w
+		w.pb = w.pb or {}
+		table.clear(w.pb)
+		G.podbij = w.pb
+		if not x then
+			G.mina, G.kop, G.rozkrok, G.polowa, G.krzywo, G.korona, G.merda, G.glowa, G.zgniot = nil, nil, nil, nil, nil, nil, nil, nil, nil
+			p.poza, p.wisi = nil, 0
+			local f = t / TEMPO_9 + 0.37 * e.nr
+			local u, nr = f % 1, floor(f)
+			w.od, w.do_, w.u = if nr % 2 == 0 then 2 + floor(3 * los(nr, 5)) else 6 + floor(3 * los(nr, 5)), if nr % 2 == 1 then 2 + floor(3 * los(nr + 1, 5)) else 6 + floor(3 * los(nr + 1, 5)), u
+			w.pb[w.od], w.pb[w.do_] = 1 - gladko(0.05, 0.35, u), -0.45 * gladko(0.72, 0.95, u) -- jeden ogon podbija, drugi się nadstawia
+			local nuda = 0.9 * (1 - p.bieg)
+			local r = { nuda, 1.05, -0.42, -0.4 }
+			G.lewa, G.prawa = r, r
+			G.oko = V3((if nr % 2 == 0 then -1.05 else 1.05) * gladko(0.1, 0.3, u) * (if (nr // 2) % 4 == 3 then -0.8 else 1), 0, 0) -- patrzy tam, gdzie piłki akurat nie ma; raz na cztery podbicia zerka
+			return
+		end
+		local C, d, s = dwaj(p, g, x)
+		local obok = okno(PUF_9 + 0.1, PUF_9 + 0.45, SIATKA_9 + 0.50, SIATKA_9 + 0.80, x) -- stoją twarzą do siebie
+		local kop = 0
+		for i = 1, 7, 2 do kop += kopie(PODAJE_9[i], x) end
+		kop += kopie(6.26, x)
+		G.kop = if abs(kop) > 0.01 then kop else nil
+		local wtem, patrzy, wstyd = okno(SIATKA_9 + 0.08, SIATKA_9 + 0.16, SIATKA_9 + 0.62, SIATKA_9 + 0.78, x), okno(SIATKA_9 + 0.66, SIATKA_9 + 0.84, KLIK_9 - 0.3, KLIK_9 - 0.1, x), okno(KLIK_9 + 0.34, KLIK_9 + 0.52, 6.0, 6.25, x)
+		G.rozkrok = if wtem > 0 then wtem else nil
+		G.polowa = 1 - gladko(0, 1, 1 - gladko(PUF_9, PUF_9 + 0.10, x))
+		if x > KLIK_9 then G.polowa = 1 - sprezyscie(udzial(KLIK_9, KLIK_9 + 0.32, x)) end
+		G.mina = if x > SIATKA_9 + 0.10 and x < SIATKA_9 + 0.72 then 1 elseif x > KLIK_9 + 0.40 and x < 6.2 then 2 else 0
+		G.oko = if G.mina == 2 then nil elseif x < PUF_9 then V3(0, -0.3, 0) elseif x < SIATKA_9 then V3(0.9 * obok, 0, 0) else V3(1.0 * patrzy, 0, 0)
+		local r = { max(0.9 * (1 - gladko(0.1, 0.4, x)), wtem, wstyd), if wtem > 0.05 then 0.4 else 1.05, if wtem > 0.05 then 0.85 else -0.42, if wtem > 0.05 then 0 else -0.4 }
+		G.lewa, G.prawa = r, r
+		G.korona = 6.5 * sin(pi * udzial(KLIK_9, KLIK_9 + 0.36, x)) - 1.3 * wstyd
+		G.krzywo = 0.36 * gladko(KLIK_9 + 0.28, KLIK_9 + 0.38, x) * (1 - gladko(6.3, 6.6, x))
+		G.merda = gladko(KLIK_9 + 0.40, KLIK_9 + 0.6, x) * (1 - gladko(6.5, 6.9, x))
+		G.glowa = KAT(-0.42 * wtem, -0.55 * patrzy + 0.55 * wstyd, 0.05 * patrzy) -- w dół, gdzie przed chwilą była piłka; na tamtego; a na końcu byle nie na nas
+		G.zgniot = 0.6 * (sin(pi * udzial(PUF_9 - 0.16, PUF_9 + 0.04, x)) + sin(pi * udzial(PUF_9 + 0.42, PUF_9 + 0.58, x)) + sin(pi * udzial(KLIK_9, KLIK_9 + 0.16, x)))
+		local h = (skoki(x) + 0.20 * sin(pi * udzial(SIATKA_9 + 0.10, SIATKA_9 + 0.32, x))) * k
+		p.wisi = h
+		p.poza = (CF(p.x, 0, p.y) * KAT(0, p.kat, 0)):Inverse() * C * CF(-d, h, 0) * KAT(0, -1.0 * obok, 0)
+		if x > PODAJE_9[1] and x < SIATKA_9 then patrza(g, p, 14) end
+		local hop = cieszy(x) -- zagroda śmieje się razem z tamtym
+		if hop > 0 then
+			for _, q in g.p do if q ~= p and odleglosc(p, q) < 20 then q.hop = max(q.hop, 0.5 * hop * sqrt(q.z.k)) end end
+		end
+	end
+	function ZYCIE.dziewiatka.kostki(e, p, g, t, K, cf)
+		local k, x, w, m, inv = p.z.k, e.x, e.w, e.m, cf:Inverse()
+		local dt = clamp(t - (w.t or t), 0, 0.2)
+		w.t = t
+		local R = 0.27 * k
+		local function czubek(nr) return (inv * p.z.w[OGONY_9[nr]]) * (KIER_9[nr] * (1.18 * k)) + V3(0, 0.8 * R, 0) end
+		local function podbita(u) return czubek(w.od):Lerp(czubek(w.do_), u) + V3(0, 1.0 * k * 4 * u * (1 - u), 0) end
+		local function wZagrodzie(q, r) -- na ziemi nie wychodzi za płotek
+			local a, b = wPlocie(g, q.X, q.Z, r)
+			return V3(a, max(q.Y, r), b)
+		end
+		local cel
+		local C, d
+		if not x then
+			cel = podbita(w.u)
+			w.krec = (w.krec or 0) + 5 * dt
+		else
+			C, d = dwaj(p, g, x)
+			local a, b = V3(-d + 0.80 * k, R, -0.40 * k), V3(d - 0.80 * k, R, -0.40 * k) -- gdzie piłka czeka na jego nogę i na nogę tamtego
+			local za = V3(-d - 0.95 * k, R, 0.62 * k) -- za jego plecami
+			local przed = V3(0.55 * k, R, -1.05 * k)
+			local q
+			if x < PODAJE_9[1] then
+				local u = gladko(0, PUF_9, x)
+				q = przed:Lerp(a, gladko(PUF_9 + 0.05, PODAJE_9[1] - 0.12, x)) + V3(0, 0.5 * k * abs(cos(2.5 * pi * u)) * (1 - u), 0)
+			elseif x < PODAJE_9[8] then
+				local i = 1
+				while x >= PODAJE_9[i + 1] do i += 1 end
+				local u = (x - PODAJE_9[i]) / (PODAJE_9[i + 1] - PODAJE_9[i])
+				q = (if i % 2 == 1 then a:Lerp(b, u) else b:Lerp(a, u)) + V3(0, 0.30 * k * 4 * u * (1 - u), 0)
+			elseif x < SIATKA_9 then
+				q = b + V3(0, 0.10 * k * abs(sin(pi * (x - PODAJE_9[8]) / 0.17)), 0) -- tamten chwilę się zastanawia
+			elseif x < KLIK_9 - 0.1 then
+				local u = 1 - (1 - udzial(SIATKA_9, SIATKA_9 + 0.55, x)) ^ 1.8
+				q = if u < 0.5 then b:Lerp(V3(-d + 0.70 * k, R, -0.40 * k), 2 * u) else V3(-d + 0.70 * k, R, -0.40 * k):Lerp(za, 2 * u - 1)
+			else
+				q = za:Lerp(przed, gladko(KLIK_9 - 0.1, KLIK_9 + 0.6, x))
+			end
+			cel = wZagrodzie(C * q, R)
+			if x > 6.26 then -- podbija ją z powrotem na ogony
+				local u = udzial(6.26, 6.95, x)
+				local f = t / TEMPO_9 + 0.37 * e.nr
+				local nr = floor(f)
+				w.od, w.do_, w.u = if nr % 2 == 0 then 2 + floor(3 * los(nr, 5)) else 6 + floor(3 * los(nr, 5)), if nr % 2 == 1 then 2 + floor(3 * los(nr + 1, 5)) else 6 + floor(3 * los(nr + 1, 5)), f % 1
+				cel = cel:Lerp(podbita(w.u), gladko(0, 1, u)) + V3(0, 1.3 * k * 4 * u * (1 - u), 0)
+			end
+			w.krec = (w.krec or 0) + (if x > PODAJE_9[1] and x < KLIK_9 then 13 else 7) * dt
+		end
+		if (x == nil) ~= (w.byl == nil) and w.pil then w.odch = w.pil - cel end -- wejście w popis i wyjście z niego: różnica zanika, zamiast przeskoczyć
+		w.byl = x
+		w.odch = (w.odch or ZERO) * exp(-9 * dt)
+		local pil = cel + w.odch
+		w.pil = pil
+		pilka4(e, 1, CF(pil) * KAT(0, if C then p.kat else 0.6 * t, 0) * KAT(w.krec, 0, 0.3), if x then R else R * m)
+		-- smuga za piłką
+		w.slad = w.slad or {}
+		table.insert(w.slad, 1, pil)
+		w.slad[10] = nil
+		for i = 1, 3 do
+			local q = w.slad[2 * i + 1]
+			if q and (q - pil).Magnitude > 0.5 * R then
+				local b = (0.20 - 0.04 * i) * k * (if x then 1 else m)
+				daj(e, 4 + i, CF(q) * KAT(i, 2 * i, 0), b, b, b, if x then SMUGA_9 else OBLOK_J, true)
+			end
+		end
+		-- drugi lis
+		local jest = x and x > PUF_9 and x < KLIK_9
+		if jest and lis9.wzor and not e.lis then
+			e.lis = table.remove(lis9.wolne) or { lis9.wzor.cialo:Clone(), lis9.wzor.noga:Clone() }
+			for i, c in e.lis do
+				c.Name = "Drugi"
+				c.Size = (if i == 1 then lis9.wzor.cialo else lis9.wzor.noga).Size * k
+				c.Parent = g.dom
+			end
+		elseif not jest then
+			schowajLisa(e)
+		end
+		if e.lis then
+			local obok = okno(PUF_9 + 0.1, PUF_9 + 0.45, SIATKA_9 + 0.18, SIATKA_9 + 0.40, x)
+			local kop = 0
+			for i = 2, 6, 2 do kop += kopie(PODAJE_9[i], x) end
+			kop += kopie(SIATKA_9, x)
+			local r = cieszy(x)
+			local M = cf * C * CF(d, (skoki(x) + 0.42 * r) * k, 0) * KAT(0, 1.0 * obok, 0) * KAT(-0.05 * r, 0, 0.16 * sin(2 * pi * (x - SIATKA_9 - 0.24) / 0.60) * (if x > SIATKA_9 + 0.24 and x < SIATKA_9 + 1.14 then 1 else 0) + 0.02 * sin(4 * x))
+			e.lis[1].CFrame, e.lis[2].CFrame = M, M * CF(lis9.wzor.staw * k) * KAT(1.05 * kop, 0, 0)
+			for _, c in e.lis do c.Transparency = p.prze or 0 end
+		end
+		-- obłoczki: przy rozdwojeniu i przy złożeniu
+		if x then
+			for j, s in { PUF_9, KLIK_9 } do
+				local u = (x - s) / 0.45
+				if u > 0 and u < 1 then
+					for i = 1, 7 do
+						local a = TAU * (i + 0.5 * j) / 7
+						local r, b = (0.75 + 0.9 * u) * k, 0.58 * k * sin(pi * min(1, u + 0.12))
+						local q = C * V3(cos(a) * r, (1.5 + 0.95 * sin(a) * (0.7 + 0.6 * u)) * k, -0.8 * k)
+						daj(e, 7 + i, CF(q.X, max(q.Y, 0.87 * b), q.Z) * KAT(2 * u + i, i, u), b, b, b, if i % 2 == 0 then OBLOK_J else OBLOK, true)
+					end
+				end
+			end
+		end
+	end
+end
+
 ---------------------------------------------------------------- pula, popisy i sąsiedzi
 local wolne, uzyte, numer = {}, 0, 0 -- uzyte: ile zwierzaków ma teraz swoje kostki
 local function wez(e, dom)
@@ -976,6 +1474,7 @@ local function wez(e, dom)
 	return true
 end
 local function oddaj(e)
+	if e.z.schowaj then e.z.schowaj(e) end -- to, co ma oprócz kostek (drugi lis)
 	if not e.cz then return end
 	uzyte -= 1
 	for _, c in e.cz do
@@ -991,6 +1490,7 @@ function Sekrety.nowy(p)
 	numer += 1
 	p.sek = { z = z, nr = numer, n = 0, czeka = PIERWSZY + 3 * los(numer, 1), gest = {}, w = {}, cf = table.create(ILE, SCHOWANA), sw = table.create(ILE, SCHOWANA), roz = {}, kol = {}, neo = {}, m = 1 }
 	p.gest, p.wolny = p.sek.gest, z.wolny
+	if z.przygotuj then task.spawn(z.przygotuj) end -- siatki do popisu budują się, zanim będą potrzebne
 	return true
 end
 function Sekrety.zdejmij(g, p)
@@ -1024,7 +1524,7 @@ function Sekrety.przed(g, t, dt, blisko, q)
 			end
 		elseif blisko then
 			e.czeka -= dt
-			if e.czeka < naj and p.stan ~= "radosc" and p.wejscie >= 1 then kto, naj = p, e.czeka end -- pierwszy ten, kto czeka najdłużej
+			if e.czeka < naj and p.stan ~= "radosc" and p.wejscie >= 1 and (not e.z.gotowy or e.z.gotowy()) then kto, naj = p, e.czeka end -- pierwszy ten, kto czeka najdłużej
 		end
 	end
 	if kto and not g.popis and t >= (g.wolnyOd or 0) then
@@ -1080,7 +1580,7 @@ function Sekrety.po(g, cf, t, blisko)
 		K = K or (cf:Inverse() * workspace.CurrentCamera.CFrame).Rotation -- obrót kamery w układzie zagrody
 		for i = 1, ILE do e.cf[i] = SCHOWANA end
 		e.m = 1 - (p.prze or 0) -- olbrzym zasłania kotka: to, co wisi wysoko, też robi miejsce
-		e.z.kostki(e, p, g, t, K)
+		e.z.kostki(e, p, g, t, K, cf)
 		for i = 1, ILE do e.sw[i] = cf * e.cf[i] end
 		workspace:BulkMoveTo(e.cz, e.sw, BM)
 	end

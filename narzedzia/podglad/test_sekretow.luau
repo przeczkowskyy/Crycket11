@@ -1,5 +1,5 @@
 -- Próby życia sekretnych zwierzaków i bohaterów filmu w zagrodzie (Sekrety.luau), poza Studio. Uruchamia je podglad_sekretow.py --test (skleja zegar i planistę z test_kapsuly.luau, moduły gry i ten plik).
--- CZESC: 1 i 2 to popisy (po cztery zwierzaki), 3 to reszta, pusta: wszystko.
+-- CZESC: 1 i 2 to popisy (po pięć zwierzaków), 3 to reszta, pusta: wszystko.
 -- Pilnują: nic nie zostaje po zwierzaku ani po zagrodzie, najwyżej ILE kostek na zwierzaka i MAKS zwierzaków naraz, sąsiedzi wracają na ziemię i do swojego czasu,
 -- nikt nie skacze między klatkami ani nie wychodzi za płotek, kostki nie wchodzą w ziemię, nie wylatują poza zagrodę i nie zasłaniają napisu z zarobkiem.
 local function mod(sc) return require(wezel("RS/Crycket/" .. sc)) end
@@ -140,10 +140,10 @@ for _, id in IDS do
 end
 for id in Sek.ZYCIE do sprawdz(table.find(IDS, id) ~= nil, "życie ma zwierzak, który nie jest sekretny", id) end
 
----------------------------------------------------------------- 2: popis każdego z ósemki: na środku i przy samym płotku
+---------------------------------------------------------------- 2: popis każdego z nich: na środku i przy samym płotku
 local NAJ = {}
 for nrI, id in IDS do
-	if CZESC ~= "" and CZESC ~= (if nrI <= 4 then "1" else "2") then continue end
+	if CZESC ~= "" and CZESC ~= (if nrI <= 5 then "1" else "2") then continue end
 	local n = { ile = 0, bok = -1e9, dol = 1e9, gora = 0, skok = 0, skokS = 0, plot = -1e9, dal = 0, unies = 0, wolno = 1, hop = 0, napis = 0, widac = 0 }
 	NAJ[id] = n
 	for nrG, gdzie in { { 0, -12 }, { 40, 40 } } do -- za duże liczby: zagroda sama dosunie go do płotka
@@ -254,7 +254,7 @@ for nrI, id in IDS do
 	sprawdz(n.widac > 0.9 * Sek.ZYCIE[id].czas and n.napis <= 0.1 * n.widac, "kostki zasłaniają napis z zarobkiem albo go nie ma", id, n.napis, n.widac)
 end
 -- co który popis robi z sąsiadami
-for id, co in { aksolotl = { "hop", 0.2, 1 }, flaming = { "hop", 0.4, 3 }, kapibara = { "unies", 1.2, 3 }, leniwiec = { "wolno", 0.1, 3 }, motyl = { "hop", 0.4, 3 }, dama = { "hop", 0.4, 3 }, dwojka = { "hop", 0.3, 0 } } do
+for id, co in { aksolotl = { "hop", 0.2, 1 }, flaming = { "hop", 0.4, 3 }, kapibara = { "unies", 1.2, 3 }, leniwiec = { "wolno", 0.1, 3 }, motyl = { "hop", 0.4, 3 }, dama = { "hop", 0.4, 3 }, dwojka = { "hop", 0.3, 0 }, jedynka = { "hop", 0.6, 3 }, dziewiatka = { "hop", 0.4, 3 } } do
 	local n = NAJ[id]
 	if n then sprawdz((if co[1] == "wolno" then n.wolno < co[2] else n[co[1]] > co[2]) and n.ruszeni >= co[3], "sąsiedzi nie reagują na popis", id, co[1], n[co[1]], n.ruszeni) end
 end
@@ -328,7 +328,7 @@ do
 	g:usun()
 end
 
----------------------------------------------------------------- 5: ośmiu sekretnych w jednej zagrodzie: kostki ma najwyżej MAKS, popisy po kolei, każdy się doczeka
+---------------------------------------------------------------- 5: wszyscy sekretni i bohaterowie w jednej zagrodzie: kostki ma najwyżej MAKS, popisy po kolei, każdy się doczeka
 do
 	local ids = table.clone(IDS)
 	math.randomseed(3)
@@ -354,7 +354,7 @@ do
 	end
 	local najm = 9
 	for i = 1, #ids do najm = math.min(najm, ile["s" .. i] or 0) end
-	print(("  ośmiu sekretnych przez 100 s: każdy popisał się co najmniej %d raz(y), przerwa co najmniej %.1f s, naraz widać do %d kostek"):format(najm, przerwa, razem))
+	print(("  wszyscy naraz przez 100 s: każdy popisał się co najmniej %d raz(y), przerwa co najmniej %.1f s, naraz widać do %d kostek"):format(najm, przerwa, razem))
 	sprawdz(najm >= 1, "ktoś nie doczekał się popisu", najm)
 	sprawdz(przerwa > 1, "popisy jeden za drugim", przerwa)
 	g:usun()
@@ -392,13 +392,13 @@ do
 		return czasy[1], czasy[2]
 	end
 	local dw = {} -- te same miejsca zajmują zwykłe, tej samej wielkości
-	for i, id in { "wieloryb", "mamut", "smoczek", "lis", "sowa", "zuraw", "krolik", "foka" } do
+	for i, id in { "wieloryb", "mamut", "smoczek", "lis", "sowa", "zuraw", "krolik", "foka", "goryl", "fenek" } do
 		task.spawn(Zw.przygotuj, id, "zwykly")
 		dw[i] = { uid = "s" .. i, id = id, wariant = "zwykly", rozmiar = rozmiar(IDS[i]), dochod = 1.2e6 }
 	end
 	for _ = 1, 20 do tik(KL) end
 	local a, b = koszt(zwykle(dw, 14), zwykle(sekretne(IDS), 14))
-	print(("  KOSZT pełnej zagrody z bliska: osiem zwykłych %.2f ms na klatkę, sześć sekretnych i dwoje bohaterów %.2f ms"):format(a, b))
+	print(("  KOSZT pełnej zagrody z bliska: dziesięć zwykłych %.2f ms na klatkę, sześć sekretnych i czworo bohaterów %.2f ms"):format(a, b))
 	sprawdz(b < 2.5 * a + 1, "życie sekretnych kosztuje za dużo", a, b)
 	local z = zagroda(zwykle({}, 8))
 	klatki(z, 1)

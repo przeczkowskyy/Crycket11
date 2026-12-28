@@ -102,7 +102,7 @@ end
 local DODATEK = { small = 1.2, normal = 0, big = 0.8, huge = 1.8, colossal = 3, titanic = 4, galactic = 5, infinite = 6.5 } -- o ile sekund wielkość wolno wydłużyć scenę zwykłego zwierzaka tej samej klasy
 local function graj(Otw, w, op) -- op: nr = bramkarz strefy (0: bez niego), po = PO_GOLU[i] | false (nic nie wiadomo, jak z panelu), kamera
 	op = op or {}
-	local nap, liczby = { wielkosci = {}, kolej = {} }, {} -- wielkosci: napisy „BIG!”, „HUGE!”… po kolei; kolej: wszystkie napisy po kolei
+	local nap, liczby = { wielkosci = {}, kolej = {}, mowa = {}, teraz = {} }, {} -- wielkosci: napisy „BIG!”, „HUGE!”… po kolei; kolej: wszystkie napisy po kolei oprócz słów aktu; mowa: słowa aktu (okrzyk, szept) po kolei, teraz: te, które widać
 	local nr = op.nr or 1
 	local po = if op.po == nil then PO_GOLU[math.max(1, nr)] else op.po
 	local b = nil
@@ -114,6 +114,12 @@ local function graj(Otw, w, op) -- op: nr = bramkarz strefy (0: bez niego), po =
 		kamera = op.kamera or BR * CFrame.lookAt(if po then po[3] else V3(3, 12, 60), V3(0.6, 2.6, 0)), powrot = function() return ZA_KOTKIEM, 50 end,
 		napis = function(co, d)
 			nap[co] = (nap[co] or 0) + 1
+			if co == "okrzyk" or co == "szept" then
+				table.insert(nap.mowa, d or "-")
+				nap.teraz[co] = d
+				return
+			end
+			if co == "koniec" then table.clear(nap.teraz) end -- ekran chowa wtedy wszystko
 			table.insert(nap.kolej, co)
 			if co == "rozmiar" then table.insert(nap.wielkosci, d.id) end
 			if co == "tasma" or co == "licznik" then table.insert(liczby, d.szansa) end
@@ -142,7 +148,7 @@ if CO == "" or CO == "sceny" then
 		{ "manta", "zwykly", "normal" }, { "goryl", "gold", "big" }, { "kruk", "diamond", "small" }, { "ryu", "ruby", "infinite" }, { "zolw", "emerald", "titanic" }, { "zuraw", "zwykly", "normal" },
 		{ "aksolotl", "zwykly", "huge", "trawa" }, { "kapibara", "zwykly", "huge", "kosmos" }, { "zacmienie", "zwykly", "huge", "olimp" }, -- sekretne: czwarte pole to kraina gola
 		{ "motyl", "zwykly", "huge", "trawa" }, { "flaming", "zwykly", "huge", "miasto" }, { "leniwiec", "zwykly", "huge", "lodowiec" },
-		{ "dwojka", "zwykly", "small", "trawa" }, { "dama", "zwykly", "huge", "pustynia" }, -- bohaterowie filmu
+		{ "dwojka", "zwykly", "small", "trawa" }, { "dama", "zwykly", "huge", "pustynia" }, { "jedynka", "zwykly", "huge", "wulkan" }, { "dziewiatka", "zwykly", "huge", "kosmos" }, -- bohaterowie filmu
 	} do if moja(i) then table.insert(KTO, k) end end
 	for _, k in KTO do for _, w in { k[2], "zwykly" } do task.spawn(mod(sciezki.Zw).przygotuj, k[1], w) end end -- wariant wchodzi najpierw w zwykłych barwach
 	for _ = 1, 200 do tik(KL) end
@@ -230,13 +236,29 @@ if CO == "" or CO == "sceny" then
 		end
 		sprawdz(byl and byl > CH.otwarcie + 0.2 and byl < CH.otwarcie + pop.szczyt - 0.5, "bohater wchodzi nie w swojej chwili", k[1], byl)
 		sprawdz(#liczby == 0, "losowanie przy pewnej nagrodzie", k[1], #liczby)
+		local ma, ost = {}, nil -- słowa aktu bez powtórek i w kolejności, w jakiej stoją w jego spisie
+		for _, x in pop.okrzyki or {} do if x[2] then table.insert(ma, x[2]) end end
+		for _, x in pop.szept or {} do
+			table.insert(ma, x[2])
+			if x[3] > pop.dl then ost = x[2] end
+		end
+		local byly = {}
+		for _, x in nap.mowa do if x ~= "-" then table.insert(byly, x) end end
+		table.sort(ma)
+		table.sort(byly)
+		sprawdz(table.concat(ma, "|") == table.concat(byly, "|"), "słowa aktu", k[1], table.concat(byly, "|"))
+		sprawdz(next(nap.teraz) == nil, "słowa aktu zostały po scenie", k[1])
 		for _, ch in { CH.otwarcie - 0.3, CH.otwarcie + 1, CH.otwarcie + pop.skok + 0.3 } do -- SKIP w środku aktu dogrywa koniec jego motywu, przed wiekiem i po puencie nie ma czego
-			local o2 = graj(Otw, wynik(k[1], k[2], k[3], k[4]), { nr = 1 })
+			local o2, nap2 = graj(Otw, wynik(k[1], k[2], k[3], k[4]), { nr = 1 })
 			local przed = #o2.CH.dzwieki
 			while o2.t < ch do o2:ustaw(KL) end
 			for _ = 1, 3 do o2:przyspiesz() end
-			local ost = o2.CH.dzwieki[#o2.CH.dzwieki]
-			local ma = #o2.CH.dzwieki == przed + 1 and ost[2] == "popis" and ost[3] == pop.final
+			if ch > CH.otwarcie then
+				o2:ustaw(KL)
+				sprawdz(nap2.teraz.okrzyk == nil and nap2.teraz.szept == ost, "po SKIP widać nie te słowa", k[1], ch, tostring(nap2.teraz.okrzyk), tostring(nap2.teraz.szept))
+			end
+			local od = o2.CH.dzwieki[#o2.CH.dzwieki]
+			local ma = #o2.CH.dzwieki == przed + 1 and od[2] == "popis" and od[3] == pop.final
 			sprawdz(ma == (ch > CH.otwarcie and ch < CH.otwarcie + pop.skok) and #o2.CH.dzwieki <= przed + 1, "motyw po SKIP", k[1], ch, #o2.CH.dzwieki - przed)
 			o2:usun()
 		end
@@ -708,7 +730,7 @@ local function ksztalt(cel) -- prawdziwe wierzchołki widocznych części; pude�
 	return w
 end
 local BI = BR:Inverse()
-local ekran, pokrycie, punkty
+local ekran, pokrycie, punkty, zakrycie
 do -- co widać na ekranie: x i y od −1 do 1
 	function ekran(cf, fov, punkty)
 		local tg = math.tan(math.rad(fov / 2))
@@ -725,6 +747,29 @@ do -- co widać na ekranie: x i y od −1 do 1
 	function pokrycie(a, b) -- jaka część b jest pod a
 		local x, y = math.min(a[2], b[2]) - math.max(a[1], b[1]), math.min(a[4], b[4]) - math.max(a[3], b[3])
 		return if x <= 0 or y <= 0 then 0 else x * y / ((b[2] - b[1]) * (b[4] - b[3]))
+	end
+	function zakrycie(kam, cele, czesci) -- jaką część tych miejsc naprawdę coś zasłania: prosta od kamery przecina pudełko widocznej części
+		local n = 0
+		for _, p in cele do
+			for _, m in czesci do
+				if m.Transparency >= 0.9 then continue end
+				local a, b, h = m.CFrame:PointToObjectSpace(kam), m.CFrame:PointToObjectSpace(p), m.Size * 0.46
+				local t0, t1 = 0, 1
+				for _, x in { { a.X, b.X - a.X, h.X }, { a.Y, b.Y - a.Y, h.Y }, { a.Z, b.Z - a.Z, h.Z } } do
+					if math.abs(x[2]) < 1e-6 then
+						if math.abs(x[1]) > x[3] then t0 = 2 end
+					else
+						local u, v = (-x[3] - x[1]) / x[2], (x[3] - x[1]) / x[2]
+						t0, t1 = math.max(t0, math.min(u, v)), math.min(t1, math.max(u, v))
+					end
+				end
+				if t0 <= t1 then
+					n += 1
+					break
+				end
+			end
+		end
+		return n / #cele
 	end
 	function punkty(cel, k) -- rogi pudełek trochę do środka, bo siatki są mniejsze od pudełek
 		local w = {}
@@ -874,6 +919,7 @@ if CO == "" or CO == "kadry" then
 				tik(1 / 20)
 				prev = kameraOk(o, st.id .. " " .. p.id .. " " .. p.rozmiar, prev)
 			end
+			sprawdz(o.CH.koniec <= 10.1, "scena bohatera za długa", st.id, p.id, o.CH.koniec)
 		end
 	end
 	print(("KADRY: %d scen, kamera najbliżej przeszkody %.1f studa, najszybszy obrót %d st./s, kapsuła %.1f–%.1f studa od kamery, głowa bramkarza zakryta najwyżej w %d%%, start sceny %.2f ms"):format(n, najblizej, najKat, dalK[1], dalK[2], zakryty * 100, czasU / n * 1000))
@@ -942,6 +988,14 @@ if CO == "" or CO == "popisy" then -- każdy zwierzak krainy w każdej wielkośc
 					local t = (" t %.2f: %.2f %.2f %.2f %.2f"):format(o.t, q[1], q[2], q[3], q[4])
 					local popis = o.t > o.RAD
 					if p.bohater and o.t < o.KONF + 0.20 then popis = false end -- wcześniej gra kamera: pingwin nadchodzi z daleka, a sylwetka damy wystaje z kadru
+					local bliz = p.bohater and o.pop.zblizenie
+					if bliz and o.t - o.RAD > bliz[1] and o.t - o.RAD < bliz[2] then -- zapowiedziane zbliżenie: ręce i nogi mogą wystawać, ale twarz jest cała i nic jej nie zasłania
+						popis = false
+						local glowa, twarz, inne = {}, {}, {}
+						for _, m in o.pet.m do if m.Name == "Glowa" or m.Name == "Szczeka" then table.insert(glowa, m) else table.insert(inne, m) end end
+						local g = ekran(cf, fov, ksztalt(glowa))
+						if g[1] < -0.95 or g[2] > 0.95 or g[3] < -0.95 or g[4] > 0.98 then zlicz("kadr", opis .. (" t %.2f: głowa w zbliżeniu %.2f %.2f %.2f %.2f"):format(o.t, g[1], g[2], g[3], g[4])) end
+					end
 					if popis then
 						naj[1], naj[2], naj[3], naj[4] = math.min(naj[1], q[1]), math.max(naj[2], q[2]), math.min(naj[3], q[3]), math.max(naj[4], q[4])
 						if q[1] < -0.98 or q[2] > 0.98 or q[3] < -1 or q[4] > 0.72 then zlicz("kadr", opis .. t) end -- w skoku wolno wejść pod napisy, ale nie w liczbę
@@ -949,6 +1003,11 @@ if CO == "" or CO == "popisy" then -- każdy zwierzak krainy w każdej wielkośc
 						local g = {}
 						for _, a in { -1.6, 1.6 } do for _, c in { 0, 2.4 } do for _, d in { -1.5, 1.5 } do table.insert(g, gl * V3(a, c, d)) end end end
 						local z = pokrycie(q, (ekran(cf, fov, g)))
+						if p.bohater and z > 0.5 then -- bohater bierze bramkarza w objęcia albo wozi go przed sobą, więc liczy się to, co naprawdę stoi między jego twarzą a kamerą
+							local tw = {}
+							for _, a in { -1.1, 0, 1.1 } do for _, c in { 0.4, 1.2, 2 } do table.insert(tw, gl * V3(a, c, 0) + (cf.Position - gl.Position).Unit * 1.6) end end
+							z = zakrycie(cf.Position, tw, o.pet.m)
+						end
 						bylS = if z > 0.5 then (bylS or 0) + 1 / 20 else 0 -- przelot przed bramkarzem jest w porządku, stanie przed nim nie; sekretny smok może go zasłonić rozpostartymi skrzydłami
 						naj[5] = math.max(naj[5], z)
 						if bylS > (if p.tajny then 1.3 else 0.40) then zlicz("bramkarz", opis .. t .. (" zakryty %.2f"):format(z)) end
@@ -1185,7 +1244,7 @@ if CO == "" or CO == "zagrody" then
 	local najszerszy = Katalog.PETY[1].id
 	for _, p in GATUNKI do if Zw.dane(p.id).r > Zw.dane(najszerszy).r then najszerszy = p.id end end
 	if cz(2) then -- wielkości: NISKO zgadza się z modelem w ruchu, każda następna jest wyraźnie większa, a INFINITE stoi łapami w zagrodzie
-		local dalej, krok, wszyscy = 0, 1e9, table.clone(GATUNKI)
+		local dalej, krok, wszyscy, bohater = 0, 1e9, table.clone(GATUNKI), ""
 		for _, p in Katalog.BOHATEROWIE do table.insert(wszyscy, p) end -- bohater ma jedną wielkość, ale jego miara też ma być prawdziwa
 		for _, g in wszyscy do
 			local z, nis = Zw.nowy(g.id, "zwykly", 1), 0
@@ -1197,10 +1256,11 @@ if CO == "" or CO == "zagrody" then
 			end
 			z:usun()
 			sprawdz(nis <= Zag.nisko(g.id) + 0.04, "NISKO w Zagroda.luau za małe", g.id, nis, Zag.nisko(g.id))
+			if g.bohater then bohater ..= (" %s %.2f"):format(g.id, nis) continue end -- przychodzi zawsze w jednej wielkości, więc dalsze go nie dotyczą
 			dalej = math.max(dalej, Zag.nisko(g.id) * Zag.wielkosc("infinite", g.id))
 			for i = 2, #Katalog.ROZMIARY do krok = math.min(krok, Zag.wielkosc(Katalog.ROZMIARY[i].id, g.id) / Zag.wielkosc(Katalog.ROZMIARY[i - 1].id, g.id)) end
 		end
-		print(("  wielkości: INFINITE sięga nisko najdalej %.1f studa od środka, następna wielkość jest co najmniej %.2f raza większa"):format(dalej, krok))
+		print(("  wielkości: INFINITE sięga nisko najdalej %.1f studa od środka, następna wielkość jest co najmniej %.2f raza większa; bohaterowie nisko:%s"):format(dalej, krok, bohater))
 		sprawdz(dalej <= LD.ZAGRODY[1].szer / 2 + ZA_PLOT and krok > 1.07, "wielkości olbrzymów", dalej, krok)
 		-- zwykła zagroda: kilka zwierzaków, w pełnej wielkości; w tłoku kolejność wielkości zostaje, a HUGE jest co najmniej dwa razy większy od zwykłego
 		for _, q in { { "kilka", { infinite = 1, huge = 1, normal = 4 }, 0.99 }, { "kilka różnych", { colossal = 1, huge = 1, big = 2, normal = 3, small = 1 }, 0.99 }, { "same HUGE", { huge = 14, big = 3, normal = 3 }, 0 }, { "wszystkie wielkości", { infinite = 1, galactic = 2, titanic = 2, colossal = 3, huge = 4, big = 3, normal = 4, small = 1 }, 0 } } do

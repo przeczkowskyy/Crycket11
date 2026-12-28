@@ -8,7 +8,7 @@
 -- WIELKOŚCI (Otwieranie, SZCZEBLE) mają własne rzeczy, tym więcej, im wyższy szczebel: kostki do nabierania i odrzut, grudy ziemi, od HUGE połamana ziemia (od COLOSSAL więcej, od TITANIC cały wieniec płyt),
 -- od GALACTIC gwiazdy na niebie, a przy INFINITE te same gwiazdy układają się w znak nieskończoności.
 -- SEKRETNE: kocie oko po awansie na SECRET (oko) i sześć aktów w tabeli POPISY (aksolotl, kapibara, zacmienie, flaming, leniwiec, motyl): oprócz kostek mają własne siatki (siatki, ruch w `g`); trzy nowsze budują je z WZORY_AKTU, dopiero gdy ten zwierzak naprawdę wypadł.
--- BOHATEROWIE FILMU (dwojka, dama): scena ma klasę 1, więc nic z drabiny się nie świeci; wszystko robią ich akty w POPISY.
+-- BOHATEROWIE FILMU (dwojka, dama, jedynka, dziewiatka): scena ma klasę 1, więc nic z drabiny się nie świeci; wszystko robią ich akty w POPISY.
 -- UCZCIWOŚĆ: każdy efekt bierze moc z klasy, na której orb stoi TERAZ (c.k), a nie z wyniku. Dopóki orb się wspina, nic nie zdradza, dokąd dojdzie.
 local Wspolne = game:GetService("ReplicatedStorage"):WaitForChild("Pojedynek"):WaitForChild("Wspolne")
 local L = require(Wspolne:WaitForChild("Klocki"))
@@ -1583,7 +1583,7 @@ do
 			return pret(a + y, b + y, 0.30 * k * min(1, (a - b).Magnitude / k), c.patrz)
 		end }
 end
----------------------------------------------------------------- bohaterowie filmu (Otwieranie, POPIS.dwojka i POPIS.dama)
+---------------------------------------------------------------- bohaterowie filmu (Otwieranie, POPIS.dwojka, dama, jedynka i dziewiatka)
 do
 	local function okno(u, a, b, c, d) return gladko(a, b, u) * (1 - gladko(c, d, u)) end
 	-- PISMO z kostek w ciemnym obrysie: jedna kostka to 1 / KP wzoru, środek napisu w zerze, przodem w +Z. Barwę liter daje część.
@@ -1857,6 +1857,241 @@ do
 			local wglab = if abs(bok) < 1.8 then -2.4 + 1.1 * los(j, 93) else -2.4 + 4.0 * los(j, 93) -- przed nią samą nie pada
 			return q.sr + s.R * ((bok + 0.18 * sin(6 * e + j)) * k) + s.F * (wglab * k) + Y * (k * 7.2 * (1 - e)), k * (0.13 + 0.07 * los(j, 94)) * min(1, e / 0.06) * (1 - gladko(0.88, 1, e)), KAT(8 * e + j, 3 * j, 6 * e), V3(1, 0.25, 0.75)
 		end }
+
+	-- BIG ONE: smugi za kapsułą, murawa spod łap i przy każdym BUM, promienie przy „łap”, okruchy i litery POP!, trzy kręgi za plecami, a na końcu cztery fontanny łez i kałuża
+	do
+		local SPADL, LAP, PYK, BUM, PUSZCZA = 0.46, 1.02, 2.02, { 2.46, 2.82, 3.18 }, 4.22 -- te same chwile co w POPIS.jedynka
+		local TRAWA, TRAWA2, ZIEMIA, WODA, PIANA = RGB(104, 190, 78), RGB(140, 220, 96), RGB(150, 98, 62), RGB(96, 196, 255), RGB(214, 244, 255)
+		local BLASK2, CZERW2 = RGB(255, 232, 140), RGB(235, 56, 60)
+		local LUKI = { { 1.5, 9.6, 9.0, 3.0, 0.95 }, { -1.5, -9.6, 9.0, 3.0, 0.95 }, { 1.7, 7.4, 10.6, 2.2, 0.72 }, { -1.7, -7.4, 10.6, 2.2, 0.72 } } -- fontanna: skąd w bok od oczu, gdzie spada (w bok, na boisko), jak wysoko, jak gruba
+		WZORY_AKTU.napisPOP = napis("POP!")
+		-- 1–72 murawa, potem krople; 73–88 smugi, promienie; 89–118 okruchy kapsuły
+		POPISY.jedynka = { n = 118, siatki = { { "krag", BLASK2, true }, { "krag", ZLOTY, true }, { "krag", BIEL, true }, { "krag", ZLOTY, true }, { "plama", WODA }, { "napisPOP", BIEL, true }, { "krag", PIANA } },
+			jaka = function(i)
+				if i <= 72 then return if i % 3 == 0 then ZIEMIA elseif i % 3 == 1 then TRAWA else TRAWA2, false end
+				if i <= 88 then return if i % 2 == 0 then ZLOTY else JASNY, true end
+				return ({ ZLOTY, BIEL, JASNY, CZERW2 })[i % 4 + 1], i % 2 == 0
+			end,
+			g = function(q, x)
+				local u, s, c = q.u, q.s, q.c
+				local B = s.BR
+				local function krag(m, t0, dl, p, r0, r1, lezyT) -- rośnie i cienieje
+					local e = (u - t0) / dl
+					local jest = e > 0 and e < 1
+					krycie(m.m, if jest then min(1, 0.05 + 0.95 * e ^ 2.2) else 1)
+					if not jest then return end
+					local r = mix(r0, r1, wyjscie(e, 2.4))
+					if lezyT then lezy(m, p, s.y + 0.16, r) return end
+					m.m.Size, m.m.CFrame = V3(m.b.X * r, m.b.Y, m.b.Z * r), CFrame.lookAlong(p, c.patrz) * KAT(pi / 2, 0, 0)
+				end
+				krag(x[1], if u < 0.95 then SPADL else LAP, if u < 0.95 then 0.42 else 0.36, B * (if u < 0.95 then V3(0, 0, 2.2) else V3(0, 5.6, 0.6)), if u < 0.95 then 4 else 4.5, if u < 0.95 then 12 else 11.5, u < 0.95)
+				for i, t in BUM do krag(x[1 + i], t, 0.46, B * V3(0, 6.2, 1.2 - 0.4 * i), 5.2, 13.5) end
+				local e = u - PYK
+				local w = if e > 0 then sprezyscie(min(1, e / 0.12)) * (1 - gladko(0.30, 0.42, e)) else 0
+				daj(x[6], w > 0.03, x[6].b * (KP * 0.27 * w), CFrame.fromMatrix(B * V3(3.7, 12.7, 7.6), c.bok, c.gora) * KAT(0, 0, 0.12 + 0.10 * sin(20 * e) * exp(-6 * max(0, e))))
+				local wo = sprezyscie(clamp((u - PUSZCZA - 0.10) / 0.42, 0, 1)) * (1 - gladko(5.22, 5.40, u))
+				krycie(x[5].m, if wo > 0.03 then 0.22 else 1)
+				if wo > 0.03 then lezy(x[5], B * V3(-0.6, 0, 8.6), s.y + 0.10, 14 * wo) end
+				local f = (u * 0.9) % 1 -- krąg na wodzie dookoła łódki
+				krycie(x[7].m, if wo > 0.5 and u > 4.62 then 0.25 + 0.75 * f else 1)
+				if wo > 0.5 and u > 4.62 then lezy(x[7], B * V3(-9.6, 0, 10.4), s.y + 0.14, mix(2.4, 5.0, f)) end
+			end,
+			f = function(i, q)
+				local u, s = q.u, q.s
+				local B = s.BR
+				if i == 1 then
+					local o = s:_kosc("Oczy")
+					q.oczy = if o then B:PointToObjectSpace(o.Position) else V3(0, 11, 5.4)
+				end
+				if i <= 72 then
+					if u < 1.4 then -- ląduje
+						if i > 36 then return nil end
+						return pryska(q, i, 36, SPADL, 0.72, B * V3(0, 0.2, 2.4), 3.0, 1.15, 0.17)
+					elseif u < PUSZCZA then
+						local nr = (i - 1) // 24 + 1
+						return pryska(q, (i - 1) % 24 + 1, 24, BUM[nr], 0.60, B * V3(0, 0.2, 2.6), 3.6, 0.95, 0.16)
+					end
+					local L_ = LUKI[(i - 1) // 18 + 1]
+					local j = (i - 1) % 18
+					local x = (j / 18 + 1.5 * (u - PUSZCZA)) % 1 -- krople płyną łukiem
+					local czolo, tyl = (u - PUSZCZA) / 0.42, (u - 5.02) / 0.42 -- pierwsza kropla musi dolecieć, ostatnia też
+					if x > czolo or x < tyl then return nil end
+					local p = V3(L_[1], q.oczy.Y - 0.3, q.oczy.Z):Lerp(V3(L_[2], 0.2, L_[3]), x) + V3(q.oczy.X * (1 - x) + 0.15 * sin(9 * x + i), 4 * L_[4] * x * (1 - x), 0)
+					return B * p, (1.02 - 0.30 * x) * L_[5] * min(1, x / 0.06), KAT(4 * x + i, 2 * i, 3 * x), nil, if i % 3 == 0 then PIANA else WODA
+				elseif i <= 88 then
+					local j = i - 72
+					if u < 0.98 then -- smugi za kapsułą: długie, póki leci szybko
+						local v = okno(u, 0.10, 0.16, 0.28, 0.40) + 0.35 * okno(u, 0.30, 0.42, 0.80, 0.95)
+						if j > 11 or v <= 0.03 then return nil end
+						local d = B:VectorToWorldSpace(V3(-0.15, 0.10, 0.98).Unit)
+						local uk = CFrame.lookAlong(Vector3.zero, d)
+						local dl = (2.2 + 2.6 * los(j, 61)) * v
+						local o = uk.RightVector * (1.4 * cos(2.4 * j)) + uk.UpVector * (1.4 * sin(2.4 * j))
+						return q.c.G.Position + o + d * (1.6 + 0.5 * dl + 1.6 * ((3 * u + los(j, 62)) % 1)), 0.16, uk, V3(1, 1, dl / 0.16)
+					end
+					local e = (u - LAP) / 0.34 -- promienie dookoła rękawic
+					if e <= 0 or e >= 1 then return nil end
+					local a = TAU * j / 16
+					local d = q.c.bok * cos(a) + q.c.gora * sin(a)
+					local r = 4.4 + 4.2 * wyjscie(e, 2.2) + 0.8 * los(j, 63)
+					local dl = (1.4 + 1.6 * los(j, 64)) * (1 - e) ^ 0.7
+					return B * V3(0, 5.1, 9.2) + d * r, 0.30 * (1 - 0.5 * e), CFrame.lookAlong(Vector3.zero, d), V3(1, 1, dl / 0.30)
+				end
+				local j = i - 88
+				local e = (u - PYK - 0.04 * los(j, 65)) / 0.62
+				if e <= 0 or e >= 1 then return nil end
+				local a, b = TAU * los(j, 66), pi * (los(j, 67) - 0.5)
+				local d = V3(cos(a) * cos(b), 0.8 * sin(b), 0.6 * sin(a) * cos(b))
+				return B * (V3(2.26, 7.87, 7.6) + d * (1.0 + (3.4 + 2.6 * los(j, 68)) * wyjscie(e, 2.4)) - Y * (6.5 * e * e)), (0.26 + 0.24 * los(j, 69)) * min(1, e / 0.08) * (1 - gladko(0.62, 1, e)), KAT(8 * e + j, 3 * j, 6 * e)
+			end }
+	end
+
+	-- NINE THE FOX: ośmiu towarzyszy (kopie dwóch wzorów: lis bez nogi i noga, która kopie), stary strój, dziewięć świecących podań, które składają się w gwiazdę, a przy BACH strój rozpryskuje się na kostki
+	do
+		local GRANAT, BIELK, ZL9 = RGB(46, 38, 104), RGB(236, 232, 248), RGB(255, 190, 40)
+		local BARWY9 = { RGB(255, 96, 110), RGB(255, 150, 60), RGB(255, 214, 70), RGB(150, 240, 110), RGB(80, 230, 190), RGB(90, 200, 255), RGB(130, 140, 255), RGB(190, 120, 255), RGB(255, 130, 220) }
+		local LILA = RGB(232, 222, 255)
+		local BOK9, REKA9 = 0.09, 0.30 -- bok kostki modelu; tak rozstawione ręce mają kopie
+		local function dane9() return require(game:GetService("ReplicatedStorage"):WaitForChild("Crycket"):WaitForChild("Zwierzaki")) end
+		local function kostki9(tulow, lewa, prawa) -- stary strój: granat ze złotą dziewiątką i białe rękawy, w układach podanych kości (nil: bez tej części)
+			local w, b = {}, BOK9
+			if tulow then
+				table.insert(w, { V3(12.9, 11.4, 8.2) * b, tulow * CF(V3(0, 1.8, -0.55) * b), GRANAT })
+				table.insert(w, { V3(13.2, 0.9, 8.5) * b, tulow * CF(V3(0, -3.6, -0.55) * b), ZL9 })
+				for _, x in { { 0, 3, 5, 1 }, { 0, 0, 5, 1 }, { 0, -3, 5, 1 }, { 2, 1.5, 1, 2 }, { -2, 0, 1, 5 } } do -- cyfra z pięciu listew: środek i wymiary w kratkach
+					table.insert(w, { V3(x[3] * 0.84, x[4] * 0.84, 0.5) * b, tulow * CF(V3(x[1] * 0.84, x[2] * 0.84 + 2.2, -4.75) * b), ZL9 })
+				end
+			end
+			for str, r in { [-1] = lewa or false, [1] = prawa or false } do
+				if not r then continue end
+				local d = V3(0.24 * str, -1, -0.16).Unit
+				table.insert(w, { V3(5.2, 8.6, 5.6) * b, r * CF((V3(str, 0.2, 0) + d * 2.7) * b) * CFrame.fromMatrix(Vector3.zero, (-d):Cross(Vector3.zAxis).Unit, -d), BIELK })
+			end
+			return w
+		end
+		local BEZ = { OgonKorona = true, OczyDuze = true, OczyRumien = true, NogaP1 = true }
+		local function stawy9()
+			local w = {}
+			for _, k in dane9().dane("dziewiatka").kosci do w[k[1]] = CF(k[3], k[4], k[5]) end
+			return w
+		end
+		local function lisi(jest, klocki, zero) return require(game:GetService("ReplicatedStorage").Crycket.Zwierzaki:WaitForChild("Siatka")).zlepek(dane9().dane("dziewiatka"), jest, klocki, zero) end
+		WZORY_AKTU.lis9 = function()
+			local st = stawy9()
+			local l, p = KAT(0.25, 0, -REKA9), KAT(0.25, 0, REKA9)
+			return lisi(function(k)
+				if BEZ[k] or string.sub(k, 1, 4) == "Ogon" and string.sub(k, -1) ~= "5" then return nil end
+				return if k == "RekaL" then l elseif k == "RekaP" then p else true
+			end, kostki9(st.Tulow, st.RekaL * l, st.RekaP * p))
+		end
+		WZORY_AKTU.noga9 = function() return lisi(function(k) return k == "NogaP1" end, nil, stawy9().NogaP1.Position) end
+		WZORY_AKTU.stroj9 = function() return lisi(function() return nil end, kostki9(CFrame.identity)) end
+		WZORY_AKTU.rekawL9 = function() return lisi(function() return nil end, kostki9(nil, CFrame.identity)) end
+		WZORY_AKTU.rekawP9 = function() return lisi(function() return nil end, kostki9(nil, nil, CFrame.identity)) end
+		local SIATKI9 = { { "stroj9", BIEL, false, true }, { "rekawL9", BIEL, false, true }, { "rekawP9", BIEL, false, true }, { "krag", JASNY, true }, { "krag", ZLOTY, true } }
+		for _ = 1, 8 do
+			table.insert(SIATKI9, { "lis9", BIEL, false, true })
+			table.insert(SIATKI9, { "noga9", BIEL, false, true })
+		end
+		local function zgniot(g) return V3(1 + 0.42 * g, 1 - g, 1 + 0.42 * g) end
+		-- 1–9 podania, 10–27 promienie przy BACH, 28–91 kostki: obłoczki, iskry przy liczeniu, stary strój, na końcu konfetti
+		POPISY.dziewiatka = { n = 91, siatki = SIATKI9,
+			jaka = function(i)
+				if i <= 9 then return BARWY9[i], true elseif i <= 27 then return if i % 2 == 0 then ZLOTY else BIEL, true end
+				return if i % 5 == 0 then ZL9 elseif i % 5 < 3 then GRANAT else BIELK, false
+			end,
+			g = function(q, x)
+				local u, s, N = q.u, q.s, q.s.pop.nine
+				local B = s.BR
+				local stary = s.pet ~= nil and u > N.WYSK + 0.01 and u < N.BACH -- stary strój na nim: chodzi z tułowiem i rękami
+				for i, n in { "Tulow", "RekaL", "RekaP" } do
+					local cf = if stary then s:_kosc(n) else nil
+					daj(x[i], cf ~= nil, x[i].b * (q.k * 1.01 * (s.gn or Vector3.one)), cf)
+				end
+				local t9 = N.KIEDY[10]
+				local e = (u - t9) / 0.34 -- gotowa gwiazda: fala po murawie
+				krycie(x[4].m, if e > 0 and e < 1 then e ^ 2 else 1)
+				if e > 0 and e < 1 then lezy(x[4], B * N.SR, s.y + 0.2, mix(5.6, 12, wyjscie(e, 2))) end
+				e = (u - N.BACH) / 0.5
+				krycie(x[5].m, if e > 0 and e < 1 then 0.05 + 0.95 * e ^ 2.2 else 1)
+				if e > 0 and e < 1 then
+					local r = mix(4.6, 13.5, wyjscie(e, 2.4))
+					x[5].m.Size, x[5].m.CFrame = V3(x[5].b.X * r, x[5].b.Y, x[5].b.Z * r), CFrame.lookAlong(B * V3(0, 6.4, 6.5), q.c.patrz) * KAT(pi / 2, 0, 0)
+				end
+				for i = 1, 8 do
+					local cf, k, g = N.kopia(i, u, s.kk)
+					local a, b = x[4 + 2 * i], x[5 + 2 * i]
+					local v = if cf then zgniot(g) * k else nil
+					daj(a, cf ~= nil, if v then a.b * v else nil, if cf then B * cf else nil)
+					local kop = 0
+					for j = 1, 9 do
+						if N.PODAJA[j] == i then
+							local t = N.KIEDY[j]
+							kop += okno(u, t - 0.04, t, t + 0.05, t + 0.14) - 0.7 * okno(u, t - 0.13, t - 0.06, t - 0.05, t - 0.01)
+						end
+					end
+					daj(b, cf ~= nil, if v then b.b * v else nil, if cf then B * cf * CF(N.NOGA * v) * KAT(1.05 * kop, 0, 0) else nil)
+				end
+			end,
+			f = function(i, q)
+				local u, s, N = q.u, q.s, q.s.pop.nine
+				local B, k = s.BR, q.k
+				if i <= 9 then -- podanie zostawia świecącą kreskę; dziewięć kresek to gwiazda
+					local t0, t1 = N.KIEDY[i], N.KIEDY[i + 1]
+					if u <= t0 or u >= N.GORA + 0.12 then return nil end
+					local a, b = N.noga(N.PODAJA[i]) - Y * (0.80 - 0.02 * i), N.noga(N.PODAJA[i + 1]) - Y * (0.80 - 0.02 * i)
+					b = a:Lerp(b, min(1, (u - t0) / (t1 - t0)))
+					local w = sprezyscie(clamp((u - N.KIEDY[10]) / 0.14, 0, 1)) -- gotowa wzlatuje nad głowy, więc nic jej nie zasłania
+					if w > 0 then
+						local o = CF(N.SR + V3(0, 6.4, 3.0) * w) * KAT(0, 0.35 * w, 0)
+						a, b = o * ((a - N.SR) * (1 + 0.10 * w)), o * ((b - N.SR) * (1 + 0.10 * w))
+					end
+					local g = 0.42 + 0.34 * exp(-9 * max(0, u - t1)) * (if u > t1 then 1 else 0) + 0.46 * gladko(N.KIEDY[10], N.KIEDY[10] + 0.05, u)
+					g *= 1 - gladko(N.GORA - 0.02, N.GORA + 0.12, u)
+					local dl = (b - a).Magnitude
+					if dl < 0.05 then return nil end
+					return B * ((a + b) / 2), g, CFrame.lookAlong(Vector3.zero, B:VectorToWorldSpace((b - a).Unit)), V3(1, 0.5, (dl + 0.5 * g) / g)
+				elseif i <= 27 then
+					local e = (u - N.BACH) / 0.42
+					if e <= 0 or e >= 1 then return nil end
+					local j = i - 9
+					local a = TAU * j / 18
+					local d = q.c.bok * cos(a) + q.c.gora * sin(a)
+					local r = 7.4 + 5.0 * wyjscie(e, 2.2) + 0.8 * los(j, 71)
+					return B * V3(0, 6.2, 6) + d * r, 0.40 * (1 - 0.5 * e), CFrame.lookAlong(Vector3.zero, d), V3(1, 1, (2.2 + 2.4 * los(j, 72)) * (1 - e) ^ 0.7 / 0.40)
+				end
+				local j = i - 27
+				if u < 1.7 then -- obłoczki: gdy wyskakują ogony i gdy zza niego wybiegają kopie
+					if j > 48 then return nil end
+					local t0 = if j <= 20 then N.OGON else N.ROZ + 0.012 * (j - 20)
+					local e = (u - t0) / (0.42 + 0.2 * los(j, 73))
+					if e <= 0 or e >= 1 then return nil end
+					local a = TAU * los(j, 74)
+					local d = V3(cos(a), 0.35 * sin(a) + 0.25, 0.8 * sin(a)) * ((if j <= 20 then 2.2 else 4.2) * (0.6 + los(j, 75)) * wyjscie(e, 2.4))
+					return B * (N.A + V3(0, if j <= 20 then 2.6 else 1.0, -1) + d), (0.36 + 0.34 * los(j, 76)) * min(1, e / 0.1) * (1 - e) ^ 0.6, KAT(4 * e + j, 2 * j, 3 * e), nil, if j % 3 == 0 then BIEL else LILA
+				elseif u < N.BACH then -- przy każdym ogonie garść iskier w jego barwie
+					local nr = (j - 1) % 9 + 1
+					local t0 = N.licz(nr)
+					local e = (u - t0) / 0.40
+					if e <= 0 or e >= 1 then return nil end
+					local a = TAU * los(j, 77)
+					local d = V3(cos(a), sin(a), 0.4 * los(j, 78)) * (k * (0.9 + 1.5 * wyjscie(e, 2.2) * (0.6 + 0.6 * los(j, 79))))
+					return B * (N.ja(u) + V3(0, 1.7 * k, -0.6 * k) + d), (0.24 + 0.24 * los(j, 80)) * min(1, e / 0.1) * (1 - e) ^ 0.7, KAT(5 * e + j, 3 * j, 4 * e), nil, BARWY9[nr]
+				elseif u < 4.45 then -- strój pęka na kostki; lecą na boki, twarz i numer zostają odsłonięte
+					local e = (u - N.BACH) / (0.62 + 0.25 * los(j, 81))
+					if e >= 1 then return nil end
+					local a, b = TAU * los(j, 82), pi * (los(j, 83) - 0.5)
+					local d = V3(cos(a) * cos(b), sin(b), abs(sin(a)) * cos(b))
+					local p = V3(0, 5.0, 10) + V3(1.7 * d.X, 2.6 * d.Y, 1.2 * d.Z) + (d + V3(if d.X < 0 then -0.55 else 0.55, 0.25, 0)) * ((6.5 + 5.5 * los(j, 84)) * wyjscie(e, 2.2)) - Y * (7 * e * e)
+					return B * p, (0.45 + 0.75 * los(j, 85)) * min(1, e / 0.05) * (1 - gladko(0.55, 1, e)), KAT(7 * e + j, 3 * j, 6 * e), nil, if i % 5 == 0 then ZL9 elseif i % 5 < 3 then GRANAT else BIELK
+				end
+				local e = (u - N.WSTYD - 0.10 - 0.55 * los(j, 86)) / (1.0 + 0.3 * los(j, 87)) -- konfetti w barwach podań
+				if e <= 0 or e >= 1 then return nil end
+				local bok = (j * 0.618 % 1) * 28 - 14
+				if abs(bok) < 5.4 then bok = if bok < 0 then bok - 5.4 else bok + 5.4 end
+				return B * V3(bok + 0.4 * sin(6 * e + j), 16.5 * (1 - e), 4 + 9 * los(j, 88)), (0.34 + 0.22 * los(j, 89)) * min(1, e / 0.06) * (1 - gladko(0.88, 1, e)), KAT(8 * e + j, 3 * j, 6 * e), V3(1, 0.3, 0.8), BARWY9[j % 9 + 1]
+			end }
+	end
 end
 local function popis(s, c)
 	local P = s.popE
@@ -1873,7 +2108,7 @@ local function popis(s, c)
 	P.jest = true
 	w.u, w.k, w.c, w.r, w.wys = p.u, c.kP, c, c.rk, c.wys
 	w.a = s:_sila(c.t)
-	w.p, w.h = s.Q2 + s.R * p.X + s.F * p.Z, p.H -- na ziemi i jak wysoko nad nią, zanim trop() policzy inną chwilę
+	w.p, w.h = s.Q2 + s.oR * p.X + s.oF * p.Z, p.H -- na ziemi i jak wysoko nad nią, zanim trop() policzy inną chwilę
 	local konc = 1 - gladko(s.KY - 0.10, s.KY, c.t)
 	for i, m in s.popK do
 		local q, bok, obr, plaska, kol = P.d.f(i, w, #s.popK)
@@ -1987,7 +2222,7 @@ function E.pule(s)
 				wzor(x[1])
 				if s.po then return end
 				s.popS[i] = kopia(s, x[1], if x[3] then S.E(x[2]) else x[2])
-				s.popS[i].m.Material = if x[3] then NEON else GLADKI
+				if not x[4] then s.popS[i].m.Material = if x[3] then NEON else GLADKI end -- x[4]: wzór ze spoinami, zostaje taki, jaki jest
 			end
 			s.popS.jest = true
 		end)
@@ -2022,7 +2257,7 @@ function E.pekniecia(s, c, Dol, Gora)
 	for i, para in s.pek do
 		local t0 = if s.WST[i] then s.WST[i][1] + 0.06 else math.huge -- pęka w chwili najmocniejszego przechyłu; kapsuła bohatera szarpie się tylko raz
 		local q = c.t - t0
-		local jest = q > 0 and c.od < 0
+		local jest = q > 0 and c.odK < 0
 		for j, x in para do
 			krycie(x.m, if jest then 0 else 1)
 			if not jest then continue end
@@ -2105,7 +2340,7 @@ local function pyl(s, c)
 	if s.bram then dodaj(s.ODB, s.B1, 1.0, 0.20, 0.30) end
 	dodaj(s.LAD, s.C, 1.3, 0.26, 0.34)
 	for i, w in s.WST do dodaj(w[1] + 0.08, s.C + s.R * (s.STRONA[i] * (0.5 + 0.3 * i)), 0.55 + 0.25 * i, 0.12 + 0.07 * i, 0.34, s.STRONA[i]) end
-	dodaj(s.ZNIK + 0.10, s.C + Y * 0.6, 1.5, 0.36, 0.46)
+	if not (s.pop and s.pop.kaps) then dodaj(s.ZNIK + 0.10, s.C + Y * 0.6, 1.5, 0.36, 0.46) end
 	if not s.boh then dodaj(s.L1, c.Qt, 1.5, 0.26, 0.42) end
 	if s.PYK then dodaj(s.PYK, c.Qt + Y * (0.4 * c.wys), 1.5, 0.22, 0.40) end
 	if c.szcz then
