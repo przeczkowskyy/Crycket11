@@ -226,6 +226,34 @@
       "assetId": "130475322387874",
       "moderacja": "Reviewing",
       "blad": null
+    },
+    {
+      "plik": "assets/audio/muzyka/crycket11_plac.ogg",
+      "sha256": "88f3e0e9cea85674cbcb28729a05d870f6f69c60fde0a13fe7b4428222bf5b64",
+      "nazwa": "Crycket 11 plac",
+      "droga": "studio",
+      "wlasciciel": "grupa",
+      "kiedy": "2026-12-28 21:11",
+      "etap": "gotowe",
+      "operacja": "740d8f5d-0b53-499b-ab16-28bb0315809a",
+      "gotowe": true,
+      "assetId": "93418075452033",
+      "moderacja": "Reviewing",
+      "blad": null
+    },
+    {
+      "plik": "assets/audio/muzyka/crycket11_boisko.ogg",
+      "sha256": "fff9e2cef981756066dfb90fe69c9ba2b66f120fa3d366ab8e8ee3c5fd152394",
+      "nazwa": "Crycket 11 boisko",
+      "droga": "studio",
+      "wlasciciel": "grupa",
+      "kiedy": "2026-12-28 21:12",
+      "etap": "gotowe",
+      "operacja": "beadce87-892a-41ec-9dc8-88caa5d18753",
+      "gotowe": true,
+      "assetId": "103672306169112",
+      "moderacja": "Reviewing",
+      "blad": null
     }
   ]
 }

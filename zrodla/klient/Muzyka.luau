@@ -12,7 +12,7 @@ local M = {}
 local GLOSNOSC = 0.30 -- JEDNA LICZBA OD GŁOŚNOŚCI MUZYKI: 0,30 to ok. −28 LUFS, czyli 13 dB ciszej niż pojedynek. 0,42 to o 3 dB głośniej, 0,21 o 3 dB ciszej
 -- Pliki: assets/audio/muzyka/crycket11_<nazwa>.ogg. Gra stoi na grupie, więc numer "rbxassetid://…" wpisz w GRUPA. NAGRANIA (kopia na koncie człowieka) liczy się tylko w pliku gry otwartym poza grupą, tak samo jak w Dzwiek.luau.
 local NAGRANIA = { plac = "", boisko = "" }
-local GRUPA = { plac = "", boisko = "" }
+local GRUPA = { plac = "rbxassetid://93418075452033", boisko = "rbxassetid://103672306169112" }
 local NUMERY = if game.CreatorType and game.CreatorType == Enum.CreatorType.Group then GRUPA else NAGRANIA
 local UTWORY = { -- petla: długość w sekundach co do próbki (wypisuje ją swiat/muzyka_gry/komponuj.py), bez zakładki; takty po cztery ćwierćnuty
 	plac = { petla = 5120000 / 48000, taktow = 48 },
