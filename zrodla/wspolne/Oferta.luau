@@ -46,12 +46,13 @@ O.GRUPA = { zwierzak = "kapitan", szczescie = 2, sekundy = 1800 }
 
 -- na zawsze; losowe = zmienia szanse losowań, więc podlega tym samym zakazom co kula
 -- skill: to strzał premium (Katalog.SKILLE, pole `premium`), a nie mnożnik: ma go ten, kto ma przepustkę, i nie pokazuje się w zakładce 2X
+-- potem: cena po promocji na start. Dopóki jest wpisana, sklep pokazuje „20% OFF” i „499 LATER”, więc promocja musi się kiedyś skończyć: wtedy robux = potem, pole `potem` znika, a cenę zmienia się też w Creator Hub
 O.PRZEPUSTKI = {
 	{ id = "sila2", nazwa = "2X KICK POWER", opis = "Every training kick gives double power.", razy = 2, robux = 299, przepustka = 0 },
 	{ id = "monety2", nazwa = "2X PAWS", opis = "All your pets earn double paws.", razy = 2, robux = 349, przepustka = 0 },
 	{ id = "szczescie2", nazwa = "2X LUCK", opis = "Double luck on every goal. Does not change the Royal Orb.", razy = 2, robux = 399, przepustka = 0, losowe = true },
 	{ id = "szybkosc2", nazwa = "2X SPEED", opis = "Run twice as fast. On the pitch with the ball: +25%.", razy = 2, naBoisku = 1.25, robux = 199, przepustka = 0 },
-	{ id = "midas", nazwa = "MIDAS PAW", skill = "midas", robux = 499, przepustka = 0 },
+	{ id = "midas", nazwa = "MIDAS PAW", skill = "midas", robux = 399, potem = 499, przepustka = 0 },
 }
 
 O.wg = { PETY = {}, PRZEPUSTKI = {}, PACZKI = {}, LICZBY = {} }

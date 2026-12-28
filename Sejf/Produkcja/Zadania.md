@@ -7,6 +7,13 @@ tags: [produkcja]
 ## Repo na GitHubie ([[Polecenie Pawła – publiczne repo 28.12.2026]])
 - [x] `main` wysłane do publicznego repo ✅ 2026-12-28
 
+## Teraz: muzyka w tle gry ([[Polecenie Pawła – muzyka w tle gry 28.12.2026]])
+Własna, z kodu, na motywie z filmów. Najpierw próbka do posłuchania.
+- [ ] Dwa utwory: plac i boisko, próbka dla Pawła
+- [ ] Odtwarzacz w grze: pętla bez dziury, przejścia, cisza przy strzałach, przycisk wyciszenia z zapisem
+- [ ] Wgranie jako własność grupy i próba w Studio
+- [ ] Wersje motywu dla pozostałych krain, jeśli styl spodoba się Pawłowi
+
 ## Teraz: większy sklep za Robux ([[Polecenie Pawła – sklep, grupa i strzał premium 28.12.2026]], [[Sklep za Robux]])
 Wszystko z Blendera i kodu. Ceny i ilości to propozycja, zatwierdza Paweł.
 - [x] Paczki siły kopnięcia i monet z liczbą na karcie ✅ 2026-12-28
@@ -14,9 +21,12 @@ Wszystko z Blendera i kodu. Ceny i ilości to propozycja, zatwierdza Paweł.
 - [x] Ruch w oknie: połysk na przyciskach, unoszące się i kręcące ikony, animowany baner ✅ 2026-12-28
 - [x] Nowa animacja otwierania kul za Robux ✅ 2026-12-28
 - [x] Strzał premium Midas Paw: baner, ikona, animacja ✅ 2026-12-28
+- [x] Ceny zatwierdzone przez Pawła, Midas Paw w promocji za 399 (C-28) ✅ 2026-12-28
+- [x] Pod logo ROYAL ORB widać, że zwierzaki z kul rosną z graczem („THEY GROW WITH YOU”) ✅ 2026-12-28
 - [ ] Dźwięki otwierania kul i Midas Paw
+- [ ] Koniec promocji Midas Paw: 499 w `Oferta.luau` i w Creator Hub, dzień wybiera Paweł
 - [ ] Wgranie do Studio i obejrzenie przez Pawła
-- [ ] Założenie produktów w Creator Hub, gdy Paweł zatwierdzi ceny
+- [ ] Założenie produktów w Creator Hub, za osobną zgodą Pawła
 
 ## Teraz: nowi bohaterowie w grze ([[Polecenie Pawła – nowi bohaterowie 28.12.2026]])
 Goryl i Nine, lis o dziewięciu ogonach. Pewna nagroda za gole, tak jak Two i Lady Eight.

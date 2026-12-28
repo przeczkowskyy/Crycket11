@@ -23,7 +23,7 @@ Pięć zakładek: **ORBS** (kula), **STRIKE** (strzał premium), **PACKS** (sił
 
 - **ROYAL ORB:** kula z jednym z sześciu zwierzaków, których nie ma nigdzie indziej. Paczki: 1, 5 i 10.
 - **Szanse** widać w procentach przed zakupem, razem 100. Szczęście i 2X LUCK ich nie zmieniają. Kula nie losuje wariantu ani wielkości.
-- **Zarobek** to mnożnik najlepszego zwykłego zwierzaka gracza, więc taki zwierzak nie starzeje się i nie psuje początku gry. W sklepie widać gotową liczbę dla tego gracza.
+- **Zarobek** to mnożnik najlepszego zwykłego zwierzaka gracza, więc taki zwierzak nie starzeje się i nie psuje początku gry. W sklepie widać gotową liczbę dla tego gracza, a podpis pod logo mówi „THEY GROW WITH YOU”.
 - **Ceny:** 1 kula 99, 5 kul 449, 10 kul 799 Robuxów. Przepustki na zawsze: 2X KICK POWER 299, 2X PAWS 349, 2X LUCK 399, 2X SPEED 199.
 - **2X KICK POWER** podwaja też postęp paska poziomu. 2X LUCK ma okno DETAILS z szansami przed i po, bo wymaga tego Roblox.
 - **Kupione kule czekają,** aż gracz je otworzy: po jednej albo do dziesięciu naraz. Bez miejsca w plecaku nie da się ich otworzyć, a zwierzak z kuli sprzedaje się tylko ręcznie, po drugim stuknięciu w SELL.
@@ -61,7 +61,8 @@ Nad nocny stadion zjeżdża z chmur sala tronowa. Kula to pąk spięty trzema z�
 - Za łapki kupuje się notatniki, a one losują strzał, więc dla Robloxa to też płatne losowanie. Dlatego karta notatnika pokazuje przed kupnem szansę każdego strzału, także sekretnego, z nazwą ([[Notatniki i skille]]).
 
 ## STRIKE: Midas Paw
-- Przepustka na zawsze, 499 Robuxów. **Szczęście** takie jak najlepszy strzał, który gracz zdobył sam, **siła** 1,5 raza większa niż jego najmocniejszy. Rośnie razem z graczem i nie wypada z notatników.
+- Przepustka na zawsze, **399 Robuxów w promocji na start**, potem 499 (C-28). Sklep pokazuje „20% OFF” i „LAUNCH PRICE, 499 LATER”. Promocja musi się naprawdę skończyć, bo inaczej to udawana przecena. Wtedy w `Oferta.luau`: `robux = 499`, bez pola `potem`, i nowa cena w Creator Hub; gdyby ktoś zapomniał o grze, napis znika sam, gdy cena w Creator Hub wróci do 499.
+- **Szczęście** takie jak najlepszy strzał, który gracz zdobył sam, **siła** 1,5 raza większa niż jego najmocniejszy. Rośnie razem z graczem i nie wypada z notatników.
 - Po zakupie strzał trzeba założyć (EQUIP w sklepie albo w plecaku). WATCH pokazuje go przed zakupem i wraca do sklepu.
 - Czego dotknie złota łapa, zamienia się w złoto. Przebieg strzału: [[Notatniki i skille]].
 

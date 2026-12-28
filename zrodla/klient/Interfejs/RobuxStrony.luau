@@ -207,6 +207,11 @@ function S.STRIKE(s, r)
 	local szer = str.g.Size.X.Offset - 16
 	str.c = B.rowny(str.g, { Name = "Cena", Text = "", Px = 6, Szer = szer, Position = UO(str.g.Size.X.Offset / 2, 40), ZIndex = 8 })
 	B.klik(str.g, function() s:_kup(p.id) end)
+	if p.potem then -- promocja na start: procent z naszych cen, bo w innym kraju obie są niższe tak samo
+		str.w = obraz(dol, "wstazka", { Name = "Promocja", Position = UO(X + 132, 17), ZIndex = 5, Visible = false })
+		B.napis(str.w, { Name = "Napis", Text = floor(100 * (1 - p.robux / p.potem) + 1e-6) .. "% OFF", Px = 3, Szer = 108, Obrys = 0, Position = US(0.52, 0.54) })
+		str.potem = B.rowny(dol, { Name = "Potem", Text = "", Px = 3, Szer = 330, TextColor3 = B.ZLOTO, Position = UO(X, 99), ZIndex = 3 })
+	end
 	str.ma = B.ramka(dol, { Name = "Mam", AnchorPoint = V2(0.5, 0.5), Position = UO(X, 20), Size = UO(170, 32), Visible = false, ZIndex = 3 })
 	B.obraz(str.ma, "ptaszek_m", { Position = UO(30, 16) })
 	B.napis(str.ma, { Name = "Napis", Text = "OWNED", Px = 4, TextColor3 = B.ZIELEN, Position = UO(106, 17) })
@@ -256,6 +261,12 @@ function S.STRIKE(s, r)
 		local t, czynny = s:_cenaTekst(p.id)
 		S.wpisz(str.c, t, 6, szer)
 		str.czynny = czynny
+		if p.potem then
+			local w = s.wpisy[p.id]
+			local jest = not ma and w.stan == "gotowe" and type(w.cena) == "number" and w.cena < p.potem -- zapomniana promocja: cena w Creator Hub wróciła, napis znika sam
+			str.w.Visible, str.potem.Visible = jest, jest
+			str.potem.Text = if jest and w.cena == p.robux then "LAUNCH PRICE, " .. p.potem .. " LATER" else "LAUNCH PRICE" -- w innym kraju późniejszej ceny nie znamy
+		end
 		daj(str.g, if s:_szary(p.id) then "kup10S" else "kup10")
 		local na = st.skill == p.skill
 		str.zakladalny = not na and not str.zaklada

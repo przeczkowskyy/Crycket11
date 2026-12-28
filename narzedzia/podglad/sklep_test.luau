@@ -105,6 +105,18 @@ for _, p in Oferta.PETY do
 end
 rowne(ile, 6, "sześć kart") rowne(math.abs(suma - 100) < 1e-9, true, "razem 100%")
 rowne(orbs.pacz.kula10.g.Position.Y.Offset + orbs.pacz.kula10.g.Size.Y.Offset <= 392, true, "przyciski w polu zakładki")
+do -- podpis pod logo: na zmianę, ile jest zwierzaków i że ich zarobek rośnie z graczem; oba mieszczą się na pasku, a pasek nie zachodzi na pandę
+	local pas, widac = orbs.pod.Parent.PodTlo, {}
+	for _ = 1, 20 do ruch(30) widac[orbs.pod.Text] = true end
+	for _, t in orbs.podpisy do
+		rowne(widac[t], true, "podpis się pokazuje: " .. t)
+		tak(B.szer(t, 3) + 12 <= pas.Size.X.Offset + 0.01, "podpis na pasku: " .. t)
+	end
+	local panda = orbs.zw[2].n
+	tak(pas.Position.X.Offset + pas.Size.X.Offset <= panda.Position.X.Offset - panda.Size.X.Offset * 0.3, "pasek podpisu obok pandy")
+	r:klatka(0) rowne(orbs.pod.Text, orbs.podpisy[1], "bez animacji stoi pierwszy podpis") ruch(1)
+	for _, p in Oferta.PETY do tak(Oferta.dochod(p.id, 1e6) > Oferta.dochod(p.id, 1e3), "podpis mówi prawdę: " .. p.id .. " rośnie z graczem") end
+end
 local function doch(id) return goly(orbs.karty[id].d) end
 rowne(doch("wilk"), "+" .. skrot(Oferta.dochod("wilk", 1000)) .. "/s", "zarobek dla tego gracza")
 stan({ najlepszy = 270e3 }) rowne(doch("wilk"), "+540K/s", "zarobek rośnie z graczem")
@@ -228,8 +240,15 @@ r:_przejdz("strike") local strike = r.strony.strike
 stan({ skille = {}, skill = "zwykly", przepustki = {} }) rowne(goly(strike.pola[1].ile), "x1", "bez strzałów: szczęście zwykłego kopnięcia") rowne(goly(strike.pola[2].ile), "+30", "i najmniejsza siła") rowne(strike.pola[2][1].Text, "GROWS WITH", "nie obiecuje wielokrotności")
 stan({ skille = { lod = 1, sen = 1 } }) rowne(goly(strike.pola[1].ile), "x470", "najlepsze szczęście") rowne(goly(strike.pola[2].ile), "+3Qa", "1,5 najmocniejszego") rowne(strike.pola[2][1].Text .. " " .. strike.pola[2][2].Text, "1.5X YOUR BEST STRIKE", "skąd siła")
 rowne(strike.c.Text, ZNAK .. " 500", "cena") rowne(strike.zal.Visible or strike.ma.Visible, false, "bez EQUIP przed zakupem")
+-- promocja na start: widać ją tylko przy cenie niższej od późniejszej, a późniejszą cenę tylko tam, gdzie ją znamy
+rowne(strike.w.Visible or strike.potem.Visible, false, "cena wyższa od późniejszej: bez promocji")
+for _, c in { { 399, "LAUNCH PRICE, 499 LATER" }, { 250, "LAUNCH PRICE" } } do
+	r.wpisy.midas.cena = c[1] r:_odswiez()
+	rowne(strike.w.Visible and strike.potem.Visible, true, "promocja przy " .. c[1]) rowne(strike.w.Napis.Text, "20% OFF", "procent z naszych cen") rowne(goly(strike.potem), c[2], "podpis przy " .. c[1])
+end
+r.wpisy.midas.cena = 499 r:_odswiez() rowne(strike.w.Visible or strike.potem.Visible, false, "promocja się skończyła") r.wpisy.midas.cena = 500 r:_odswiez()
 strike.g.Activated:Fire() ruch(2) rowne(ost(), "kule kup midas", "pyta serwer") rowne(okna[#okna], "przepustka 108", "okno przepustki") M.PromptGamePassPurchaseFinished:Fire(JA, 108, true) rowne(strike.ma.Visible, false, "OWNED dopiero od serwera")
-stan({ przepustki = { midas = true } }) rowne(strike.ma.Visible and strike.zal.Visible and not strike.g.Visible, true, "OWNED i EQUIP") rowne(strike.zalT.Text, "EQUIP", "EQUIP") rowne(r.uwagaT.Text, "MIDAS PAW IS YOURS!", "napis")
+stan({ przepustki = { midas = true } }) r.wpisy.midas.cena = 399 r:_odswiez() rowne(strike.w.Visible or strike.potem.Visible, false, "kto ma strzał, nie widzi promocji") rowne(strike.ma.Visible and strike.zal.Visible and not strike.g.Visible, true, "OWNED i EQUIP") rowne(strike.zalT.Text, "EQUIP", "EQUIP") rowne(r.uwagaT.Text, "MIDAS PAW IS YOURS!", "napis")
 odp = { false, "Try again" } strike.zal.Activated:Fire() ruch(2) rowne(ost(), "zaloz skille midas", "EQUIP idzie do serwera") rowne(strike.zalT.Text, "EQUIP", "odmowa: dalej EQUIP") odp = nil
 strike.zal.Activated:Fire() ruch(2) stan({ skill = "midas" }) rowne(strike.zalT.Text, "EQUIPPED", "założony") ileD = #dziennik strike.zal.Activated:Fire() ruch(2) rowne(#dziennik, ileD, "drugi raz nic nie wysyła")
 umieStrzelac = true strike.pokaz.Activated:Fire() rowne(strzaly[#strzaly], "midas", "WATCH: gra pokazuje strzał") rowne(strike.kinoOd, nil, "bez zastępczego filmu") umieStrzelac = false

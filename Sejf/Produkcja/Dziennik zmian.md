@@ -6,6 +6,11 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-28 · Claude Code u Pawła (ceny i promocja)
+- Paweł zatwierdził ceny paczek i promocję: **Midas Paw za 399 zamiast 499**, „20% OFF” ([[Polecenie Pawła – ceny sklepu i promocja 28.12.2026]], [[Sklep za Robux]]).
+- **ORBS:** podpis pod logo co 4 sekundy zmienia się na „THEY GROW WITH YOU”, bo z samego „+16/S” nie było widać, że zarobek tych zwierzaków rośnie z graczem.
+- Sklep, bohaterowie, samouczek i osiem obrazków są wgrane do gry i zapisane na Roblox, jeszcze bez nowych dźwięków. Próba nowego sklepu w Studio: wszystkie zakładki, WATCH, jedna kula i dziewięć naraz, 60 klatek na sekundę, konsola bez błędów gry.
+
 ## 2026-12-28 · Claude Code u Pawła (większy sklep za Robux)
 Z polecenia [[Polecenie Pawła – sklep, grupa i strzał premium 28.12.2026]]. Wszystko z Blendera i kodu. Ceny i ilości to `propozycja` ([[Sklep za Robux]]).
 - **PACKS:** po trzy paczki siły i łapek (49, 149, 399 Robuxów). Na karcie stoi gotowa liczba dla tego gracza. Duża skraca drogę do następnej krainy o co najmniej 30%, a siła z jednej paczki otwiera najwyżej jedną krainę.

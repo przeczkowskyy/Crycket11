@@ -141,9 +141,11 @@ function ORBS.baner(s, r, str)
 	obraz(b, "logo1", { Name = "Logo1", AnchorPoint = V2(0, 0), Position = UO(16, 6), ZIndex = 7 })
 	obraz(b, "logo2", { Name = "Logo2", AnchorPoint = V2(0, 0), Position = UO(16, 56), ZIndex = 7 })
 	obraz(b, "korona", { Name = "Korona", Position = UO(200, 84), ZIndex = 7 })
-	local pod = #Oferta.PETY .. " EXCLUSIVE PETS"
-	B.ramka(b, { Name = "PodTlo", Position = UO(8, 106), Size = UO(B.szer(pod, 3) + 16, 22), BackgroundTransparency = 0.2, BackgroundColor3 = TUSZ, ZIndex = 6 }) -- posadzka sali jest jasna, więc biały napis stoi na ciemnym pasku
-	B.napis(b, { Name = "Pod", Text = pod, Px = 3, Do = "Left", Position = UO(16, 118), ZIndex = 7 })
+	-- podpis pod logo zmienia się co 4 s: ile ich jest i że ich zarobek rośnie razem z graczem (Oferta.dochod idzie za najlepszym zwykłym zwierzakiem). Pasek ma szerokość dłuższego
+	str.podpisy = { #Oferta.PETY .. " EXCLUSIVE PETS", "THEY GROW WITH YOU" }
+	local szer = max(B.szer(str.podpisy[1], 3), B.szer(str.podpisy[2], 3))
+	B.ramka(b, { Name = "PodTlo", Position = UO(8, 106), Size = UO(szer + 12, 22), BackgroundTransparency = 0.2, BackgroundColor3 = TUSZ, ZIndex = 6 }) -- posadzka sali jest jasna, więc biały napis stoi na ciemnym pasku
+	str.pod = B.rowny(b, { Name = "Pod", Text = str.podpisy[1], Px = 3, Szer = szer + 6, Do = "Left", Position = UO(16, 118), ZIndex = 7 })
 	-- kule gracza
 	local p = obraz(b, "skrytka", { Name = "Skrytka", AnchorPoint = V2(0, 0), Position = UO(730, 4), ZIndex = 7 })
 	B.napis(p, { Name = "Tytul", Text = "YOUR ORBS", Px = 3, Szer = 180, Position = UO(100, 20), TextColor3 = B.ZLOTO, ZIndex = 2 })
@@ -252,6 +254,8 @@ function ORBS.nowa(s, r)
 		str.kula.n.Position = UO(ORB.X, ORB.Y + 4 * sin(t * 1.9))
 		for _, z in str.zw do z.n.Position = UO(z.x, z.y - (if t == 0 then 0 else 3 * math.abs(sin(t * 1.5 + z.f)))) end
 		for _, k in str.karty do k.z.Position = UO(76, k.y + (if t == 0 then 0 else 2.5 * sin(t * 1.7 + k.f * 1.1))) end
+		local pod = str.podpisy[1 + floor(t / 4) % #str.podpisy]
+		if str.pod.Text ~= pod then str.pod.Text = pod end
 	end
 	function str.wybor() return if str.otw[1].g.Visible then str.otw[1].g else str.pacz.kula1.g end
 	return str
