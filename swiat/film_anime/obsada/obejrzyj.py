@@ -83,6 +83,11 @@ end
 
 
 UKRYTE = {"pajeczyca": ("Sweter", "Drut", "Oko", "Koszulka", "PowiekiSince"), "urzednik": ("Usmiech", "Galaktyka", "Koszulka"), "urzednik_kosmos": ("Usmiech", "Koszulka"), "formularz": ("Odrzucone", "Przyjete"), "pieczatka": ("StopkaZ",),
+          "kos_leniwiec": ("DiodaTarcza", "OkoPow"),
+          "kos_tytan": ("DiodaWysilek", "DiodaIksy"), "kos_pudla": ("DiodaWysilek", "DiodaIksy"),
+          "kos_jednorozec": ("DiodaRog",), "kos_meduza": ("Szczeka",), "kos_robopies": ("DiodaUsta_usmiech", "DiodaUsta_mowi", "DiodaUsta_krzyczy"),
+          "kos_ufoludek": ("Usta_dziubek", "Usta_krzywe", "Szczeka", "Policzek", "Warga", "DiodaDziura", "DiodaWir"),
+          "kos_smok": ("Koszulka", "DiodaIskra", "BlaskIskry", "Megafon", "Usta_usmiech", "Usta_smutek", "Usta_drzy", "Usta_prosto"),
           **{k: ("Koszulka",) for k in ("pisklak", "mama", "tata", "goryl", "golab")}}  # przedrostki kości, które w filmie widać dopiero po o.widac; tu pokazuje je +Sweter,+DrutP2
 
 

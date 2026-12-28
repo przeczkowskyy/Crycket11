@@ -49,7 +49,7 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Scenariusz: fabuła, dialogi, dziesięć pojedynków, czas co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27
 - [x] Zgoda Pawła na scenariusz: „zacznij skladac 5 film pomalu” ([[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]) ✅ 2026-12-28
 - [x] Głosy: 54 kwestie, prawdziwy czas scen 135,5 s ✅ 2026-12-28
-- [ ] Postacie: mały i wielki smok, kosmiczna drużyna, czarny kot
+- [x] Postacie: mały i wielki smok, kosmiczna drużyna, czarny kot, robot z pudeł, oczy w ciemności ✅ 2026-12-28
 - [ ] Światła i ciemność: same oczy, kontury rysowane dźwiękiem
 - [ ] Sceny, napisy i panele pojedynków, muzyka i efekty, film, okładka
 - [ ] Obejrzenie przez Pawła
