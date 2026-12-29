@@ -59,6 +59,20 @@ local function pole(b, x, y, r, g, bl)
 		end
 	end
 end
+local TAU = 2 * math.pi
+local OPAL = { { 255, 206, 230 }, { 196, 246, 230 }, { 200, 224, 255 }, { 255, 230, 196 } }
+local PEKNIECIA = table.create(PUL * PUL, 0) -- obsidian: jak daleko stąd do najbliższej szczeliny między płytkami (dziewięć płytek, wzór powtarza się bez szwu)
+for i = 1, PUL * PUL do
+	local x, y, a, b = (i - 1) % PUL, (i - 1) // PUL, 1e9, 1e9
+	for q = 0, 8 do
+		local dx = abs(x - PUL * (q % 3 + 0.15 + 0.7 * los(q, 71)) / 3)
+		local dy = abs(y - PUL * (q // 3 + 0.15 + 0.7 * los(q, 73)) / 3)
+		dx, dy = min(dx, PUL - dx), min(dy, PUL - dy)
+		local d = math.sqrt(dx * dx + dy * dy)
+		if d < a then a, b = d, a elseif d < b then b = d end
+	end
+	PEKNIECIA[i] = b - a
+end
 local MALUJ = {
 	gold = function(b, t) -- skośny pas blasku przechodzi po cegiełkach co 3,2 s, schodkami co pół kostki
 		local s = floor((t / 3.2) % 1 * BOK / 2) * 2
@@ -139,6 +153,106 @@ local MALUJ = {
 			end
 		end
 	end,
+	-- Grono kryształów: wąskie słupki w jodełkę, każdy z jasną lewą i ciemną prawą ścianką; po słupkach z dołu do góry wspina się światło, w każdym w innej chwili
+	amethyst = function(b, t)
+		for y = 0, PUL - 1 do
+			for x = 0, PUL - 1 do
+				local sl, u = x // 4, x % 4
+				local v = (y + (if sl % 2 == 0 then u else 3 - u) + 5 * sl) % 16 -- czubek co 16 pól, ścięty na skos
+				local s = if v < 2 then 1 elseif u == 0 then 0.96 elseif u == 3 then 0.72 else 0.86
+				local h = floor((t / 2.4 + los(sl, 23)) % 1 * 24) - (15 - v)
+				local k = if h == 0 then 1 elseif h == 1 then 0.65 elseif h == 2 then 0.3 else 0
+				s += (1 - s) * k
+				pole(b, x, y, (176 + 79 * k) * s, (92 + 140 * k) * s, 255 * s)
+			end
+		end
+	end,
+	-- Mleczny kamień: plamy różu, mięty, błękitu i brzoskwini powoli przelewają się jedna w drugą, a na ich granicach zapala się perłowy brzeg
+	opal = function(b, t)
+		for y = 0, PUL - 1 do
+			for x = 0, PUL - 1 do
+				local f, g = TAU * x / PUL, TAU * y / PUL -- pełne obroty na bok obrazka, więc wzór powtarza się bez szwu
+				local w = 2 + 1.1 * sin(f + 0.5 * t) + 1.1 * sin(g - 0.4 * t + 1.3 * sin(f)) + 0.8 * sin(f + g + 0.7 * t)
+				local nr, reszta = floor(w) % 4, w % 1
+				local c = OPAL[nr + 1]
+				local k = if reszta < 0.14 then 1 else 0
+				pole(b, x, y, c[1] + (255 - c[1]) * k, c[2] + (255 - c[2]) * k, c[3] + (255 - c[3]) * k)
+			end
+		end
+	end,
+	-- Czarne szkło popękane na płytki: w szczelinach płynie lawa, żar przechodzi po niej falą, a gładkie płytki mają zimny fioletowy połysk
+	obsidian = function(b, t)
+		for i = 1, PUL * PUL do
+			local x, y, d = (i - 1) % PUL, (i - 1) // PUL, PEKNIECIA[i]
+			if d < 1.1 then
+				local k = 0.5 + 0.5 * sin(2.4 * t + TAU * (x + y) / PUL)
+				k = floor(k * 4) / 4
+				if d < 0.55 then pole(b, x, y, 255, 120 + 110 * k, 30 + 90 * k) else pole(b, x, y, 190 + 65 * k, 48 + 50 * k, 22) end
+			else
+				local s = if d > 3 then 1 else 0.82
+				local polysk = if (x + y - floor(t * 9)) % PUL < 2 then 60 else 0
+				pole(b, x, y, (70 + polysk) * s, (56 + polysk) * s, (88 + 1.3 * polysk) * s)
+			end
+		end
+	end,
+	-- Uwięziona błyskawica: po granatowym polu biegną dwa białe pioruny z błękitną poświatą i co chwilę przeskakują gdzie indziej
+	plasma = function(b, t)
+		local tor = {}
+		for q = 1, 2 do
+			local nr = floor(t * 7 + 0.5 * q) % 61
+			local p = floor(PUL * (los(q, 31) + 0.06 * t * (if q == 1 then 1 else -1))) % PUL
+			local l, h = {}, 0
+			for y = 0, PUL - 1 do
+				h += floor(3 * los(y + 37 * nr, 41 + q)) - 1
+				l[y] = (p + floor(h * min(1, (PUL - 1 - y) / 8))) % PUL -- pod koniec wraca, skąd wyszedł: obrazek łączy się sam ze sobą
+			end
+			tor[q] = l
+		end
+		local tetno = 0.5 + 0.5 * sin(5 * t)
+		for y = 0, PUL - 1 do
+			for x = 0, PUL - 1 do
+				local d = PUL
+				for q = 1, 2 do
+					local a = abs(x - tor[q][y])
+					d = min(d, a, PUL - a)
+				end
+				if d == 0 then pole(b, x, y, 255, 255, 255)
+				elseif d == 1 then pole(b, x, y, 120, 232, 255)
+				elseif d == 2 then pole(b, x, y, 64, 150 + 30 * tetno, 255)
+				else
+					local s = 0.9 + 0.1 * tetno
+					pole(b, x, y, 36 * s, (if (x // 2 + y // 2) % 2 == 0 then 84 else 70) * s, 232 * s)
+				end
+			end
+		end
+	end,
+	-- Nocne niebo: fioletowa mgławica płynie po granacie, złote gwiazdy rosną w krzyżyki i gasną, a co 2,8 s na skos przelatuje spadająca gwiazda
+	stellar = function(b, t)
+		for y = 0, PUL - 1 do
+			for x = 0, PUL - 1 do
+				local f, g = TAU * x / PUL, TAU * y / PUL
+				local w = 0.5 + 0.25 * sin(f + 0.35 * t + 1.2 * sin(g)) + 0.25 * sin(2 * g - f - 0.3 * t)
+				w = floor(w * 5) / 5
+				pole(b, x, y, 26 + 178 * w * w, 34 + 26 * w, 112 + 84 * w)
+			end
+		end
+		for q = 0, 10 do
+			local e = t / (1.5 + 0.9 * los(q, 51)) + los(q, 53)
+			local a, x, y = e % 1, floor(PUL * los(q, 55)), floor(PUL * los(q, 57))
+			local duza = q < 5 and a > 0.25 and a < 0.6
+			pole(b, x, y, 255, if duza then 252 else 226, if duza then 226 else 130)
+			if duza then for _, r in KRZYZ do pole(b, (x + r[1]) % PUL, (y + r[2]) % PUL, 255, 206, 84) end end
+		end
+		local e = t / 2.8
+		local krok, nr = floor(e % 1 * 3 * PUL), floor(e) % 53
+		for i = 0, 7 do
+			local j = krok - i
+			if j >= 0 and j < PUL then
+				local k = 1 - i / 8
+				pole(b, (floor(PUL * los(nr, 59)) + j) % PUL, (floor(PUL * los(nr, 61)) + j // 2) % PUL, 255, 214 + 41 * k, 120 + 135 * k)
+			end
+		end
+	end,
 }
 local obrazy = {}
 local function obraz(wariant)
@@ -163,7 +277,13 @@ local DIAMENT = { { 0.10, hex("2C3E86") }, { 0.32, hex("4E8AE4") }, { 0.55, hex(
 -- Emerald i ruby mają w obrazku część swojej barwy, więc tu tony są jaśniejsze: biały błysk obrazka odsłania je w całości
 local SZMARAGD = { { 0.10, hex("06403C") }, { 0.32, hex("0EA468") }, { 0.55, hex("1EDC84") }, { 0.75, hex("66F8A8") }, { 0.9, hex("CCFFDC") }, { 1, hex("FFFFEE") } }
 local RUBIN = { { 0.10, hex("4A0A34") }, { 0.32, hex("E44470") }, { 0.55, hex("F86488") }, { 0.75, hex("FFB4C6") }, { 0.9, hex("FFF0F4") }, { 1, hex("FFFFFF") } }
-local RAMPY = { gold = ZLOTO, diamond = DIAMENT, emerald = SZMARAGD, ruby = RUBIN }
+-- Od amethyst w górę całą barwę daje obrazek, a tu zostają same cienie i światła modelu, każde z lekkim odcieniem
+local AMETYST = { { 0.10, hex("3A1470") }, { 0.32, hex("9A68D8") }, { 0.55, hex("C8A0F4") }, { 0.75, hex("E8D4FF") }, { 0.9, hex("FFFFFF") }, { 1, hex("FFFFFF") } }
+local OPALOWY = { { 0.10, hex("5A4A78") }, { 0.32, hex("B8A4C8") }, { 0.55, hex("E2D4EA") }, { 0.75, hex("F8F0FA") }, { 0.9, hex("FFFFFF") }, { 1, hex("FFFFFF") } }
+local OBSYDIAN = { { 0.10, hex("5A4660") }, { 0.32, hex("98808E") }, { 0.55, hex("CCB4B4") }, { 0.75, hex("F0DCD4") }, { 0.9, hex("FFFFFF") }, { 1, hex("FFFFFF") } }
+local PLAZMA = { { 0.10, hex("283070") }, { 0.32, hex("7C94D8") }, { 0.55, hex("B0C8F8") }, { 0.75, hex("DCECFF") }, { 0.9, hex("FFFFFF") }, { 1, hex("FFFFFF") } }
+local GWIEZDNY = { { 0.10, hex("3C2C70") }, { 0.32, hex("9484C8") }, { 0.55, hex("C8BCF0") }, { 0.75, hex("ECE4FF") }, { 0.9, hex("FFFFFF") }, { 1, hex("FFFFFF") } }
+local RAMPY = { gold = ZLOTO, diamond = DIAMENT, emerald = SZMARAGD, ruby = RUBIN, amethyst = AMETYST, opal = OPALOWY, obsidian = OBSYDIAN, plasma = PLAZMA, stellar = GWIEZDNY }
 local function barwa(wariant, j, n)
 	local lum = jasnosc(j)
 	if RAMPY[wariant] then return rampa(RAMPY[wariant], lum) end

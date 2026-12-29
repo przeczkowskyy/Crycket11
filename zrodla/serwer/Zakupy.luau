@@ -253,7 +253,7 @@ local function wolno(g, x, rodzaj) -- → true | false, powód
 		if not s.losoweWolno then return false, Zakupy.NIEWIADOMO end
 	end
 	if rodzaj == "przepustka" and s.przepustki[x.id] then return false, "Already owned" end
-	if x.co and (if x.co == "sila" then s.sila + W.paczka(s, x) > Stan.NAJWIECEJ_SILY else s.monety + W.paczka(s, x) > Stan.NAJWIECEJ) then return false, "You can't hold any more" end -- ponad sufit nic by nie doszło
+	if x.co and (if x.co == "sila" then s.sila + W.paczka(s, x) > Stan.NAJWIECEJ_SILY else s.monety >= Stan.NAJWIECEJ or s.monety + W.paczka(s, x) > Stan.NAJWIECEJ) then return false, "You can't hold any more" end -- ponad sufit nic by nie doszło
 	return true
 end
 

@@ -22,9 +22,32 @@ rowne(INF.Guzik ~= nil, true, "opis domyślnie: zwykłe kopnięcie") zamknij() r
 Interfejs.ekran("boisko") KON.Boisko.Plecak.Pressed:Fire() rowne(G.okno.Visible, true, "plecak z boiska") zamknij() Interfejs.ekran("lobby")
 -- skille: widać tylko zdobyte i zwykłe kopnięcie, na końcu; założenie
 local function kafli() local n = 0 for _, x in L:GetChildren() do if x.Name:sub(1, 5) == "Kafel" and x.Visible then n += 1 end end return n end
-Interfejs.otworz("plecak", "skille") rowne(kafli(), 2, "zdobyty skill i zwykłe kopnięcie") rowne(L:FindFirstChild("Pusto"), nil, "bez zachęty, gdy jest skill")
+Interfejs.otworz("plecak", "skille") rowne(kafli(), 3, "zdobyty skill, zwykłe kopnięcie i strzał za gole do odblokowania") rowne(L:FindFirstChild("Pusto"), nil, "bez zachęty, gdy jest skill")
 L.Kafel2.Activated:Fire() rowne(INF.Nazwa.Text, "PLAIN KICK", "zwykłe na końcu")
 L.Kafel1.Activated:Fire() INF.Guzik.Activated:Fire() rowne(ost(), "zaloz skille klebek", "EQUIP skilla")
+-- strzał za gole: przygaszony, z licznikiem, który rośnie z golami; dopiero zdobyty da się założyć
+do
+	local gole = st.gole
+	local function napisy(o, l) for _, d in o:GetChildren() do if d:IsA("TextLabel") then l[d.Text] = true end napisy(d, l) end return l end
+	for _, n in { 0, 12, 76 } do
+		st.gole = n Interfejs.stan(st, { gole = true })
+		local jest = napisy(L.Kafel3, {})[n .. "/77"]
+		rowne(jest, true, "licznik goli na kafelku " .. n) L.Kafel3.Activated:Fire()
+		local opis = napisy(INF, {})
+		rowne(opis["SCORE 77 GOALS"] and opis[n .. "/77"], true, "opis strzału do odblokowania") rowne(INF.Guzik.Napis.Text, "LOCKED", "nie da się założyć")
+		local ile = #dziennik INF.Guzik.Activated:Fire() rowne(#dziennik, ile, "LOCKED nic nie robi")
+	end
+	local bylo = st.skille st.gole, st.skille = 77, { klebek = 1, bracia = 1 } Interfejs.stan(st, { gole = true, skille = true }) rowne(kafli(), 3, "zdobyty: już bez kłódki")
+	L.Kafel1.Activated:Fire() rowne(INF.Guzik.Napis.Text, "EQUIP", "zdobyty da się założyć")
+	-- powtórki
+	st.gole, st.skille = 0, { klebek = 4 } Interfejs.stan(st, { gole = true, skille = true }) rowne(L.Kafel1.Plus.Text, "+3", "trzy powtórki") rowne(L.Kafel1.Plus.Visible, true, "widać plusy") L.Kafel1.Activated:Fire()
+	st.skille = { klebek = 1 } Interfejs.stan(st, { skille = true }) rowne(L.Kafel1.Plus.Visible, false, "bez powtórek bez plusa")
+	-- samouczek w oknie: zdanie na dolnym pasku i pierścień na zakładce
+	Interfejs.rada({ rada = { "TAP GOALS!", "bramki" } }) Interfejs.hud:podswietl("okno") klatki(2) rowne(G.okno.Rama.Uwaga.Text, "TAP GOALS!", "pasek") rowne(Interfejs.hud.dymek.ring.Parent, G.okno.Rama.Zakl_bramki, "świeci zakładka") rowne(Interfejs.torba(), "skille", "która zakładka")
+	Interfejs.rada({ rada = { "TAP BOOTS!", "buty" } }) Interfejs.hud:podswietl("okno") klatki(2) rowne(Interfejs.hud.dymek.ring.Parent, G.okno.Rama.Zakl_buty, "przeskakuje na następną")
+	Interfejs.rada({}) Interfejs.hud:podswietl(nil) klatki(2) rowne(G.okno.Rama.UwagaTlo.Visible, false, "pasek znika") rowne(Interfejs.hud.dymek.ring.Parent, nil, "pierścień też")
+	st.gole, st.skille = gole, bylo Interfejs.stan(st, st) klatki(20) L.Kafel1.Activated:Fire()
+end
 st.skill = "klebek" Interfejs.stan(st, { skill = "klebek" }) rowne(INF.Guzik.Activated ~= nil, true, "") local ile = #dziennik INF.Guzik.Activated:Fire() rowne(#dziennik, ile, "EQUIPPED nic nie robi")
 -- notatniki: jeden kafelek z ×2, HOLD zamyka okno
 Interfejs.otworz("plecak", "notesy") -- otwarte już: nic
@@ -32,9 +55,9 @@ KON.Okno.ZaklPrawo.Pressed:Fire() rowne(kafli(), 2, "dwa rodzaje notatników")
 rowne(INF.Nazwa.Text .. " " .. INF.Nazwa2.Text .. " " .. INF.Ile.Text, "SCHOOL NOTEBOOK x2", "liczba") klatki(20) INF.Guzik.Activated:Fire() rowne(ost(), "trzymaj notes1", "HOLD") rowne(G.okno.Visible, false, "HOLD zamyka")
 -- sam zwykły strzał: jeden kafelek i zachęta zależna od tego, czy notatnik już jest; nowy skill od razu dochodzi
 local ma, mial = st.skille, st.notesy
-klatki(20) st.skille, st.skill = {}, "zwykly" Interfejs.stan(st, { skille = true }) Interfejs.otworz("plecak", "skille") rowne(kafli(), 1, "sam zwykły strzał") rowne(L.Pusto.Text .. " " .. L.Pusto2.Text, "OPEN YOUR NOTEBOOK TO GET A NEW SKILL!", "zachęta z notatnikiem")
+klatki(20) st.skille, st.skill = {}, "zwykly" Interfejs.stan(st, { skille = true }) Interfejs.otworz("plecak", "skille") rowne(kafli(), 2, "sam zwykły strzał i strzał za gole") rowne(L.Pusto.Text .. " " .. L.Pusto2.Text, "OPEN YOUR NOTEBOOK TO GET A NEW SKILL!", "zachęta z notatnikiem")
 st.notesy = {} Interfejs.stan(st, { notesy = true }) rowne(L.Pusto.Text .. " " .. L.Pusto2.Text, "BUY A NOTEBOOK TO GET A NEW SKILL!", "zachęta bez notatnika")
-st.skille = { klebek = 1, smok = 1, dzwiek = 3 } Interfejs.stan(st, { skille = true }) rowne(kafli(), 4, "trzy zdobyte i zwykły") rowne(L:FindFirstChild("Pusto"), nil, "zachęta znika") rowne(INF.Nazwa.Text, "PLAIN KICK", "opis założonego")
+st.skille = { klebek = 1, smok = 1, dzwiek = 3 } Interfejs.stan(st, { skille = true }) rowne(kafli(), 5, "trzy zdobyte, zwykły i strzał za gole") rowne(L:FindFirstChild("Pusto"), nil, "zachęta znika") rowne(INF.Nazwa.Text, "PLAIN KICK", "opis założonego")
 st.skille, st.notesy, st.skill = ma, mial, "klebek" Interfejs.stan(st, st) zamknij()
 -- pasek poziomu: napisy, płynny postęp, awans dobija do końca i rusza od zera
 local PAS = G.Hud.Pasek
@@ -146,7 +169,7 @@ do
 	end
 	for _, id in Katalog.DRABINA do rowne(bylyRz[id], true, "jest skill " .. id) end
 	st.skill = "pryzmat" Interfejs.stan(st, { skill = true })
-	klatki(20) Interfejs.otworz("plecak", "skille") rowne(kafli(), PRYZMAT, "wszystkie skille do pryzmatu") rowne(INF.Nazwa.Text .. " " .. INF.Dodatek.Text, "PRISM OVERDRIVE MYTHIC", "najmocniejszy pierwszy")
+	klatki(20) Interfejs.otworz("plecak", "skille") rowne(kafli(), PRYZMAT + 1, "wszystkie skille do pryzmatu i strzał za gole") rowne(INF.Nazwa.Text .. " " .. INF.Dodatek.Text, "PRISM OVERDRIVE MYTHIC", "najmocniejszy pierwszy")
 	rowne(L.Kafel1.ImageRectOffset, kafelek("mythic"), "kafelek MYTHIC") rowne(L.Kafel3.ImageRectOffset, kafelek("legendary"), "zwykły kafelek")
 	st.skill, st.skille = mialS, mialK Interfejs.stan(st, { skill = true, skille = true }) rowne(L.Kafel1.ImageRectOffset, kafelek("common"), "kafelek wraca do zwykłego") zamknij()
 	pokaz:kapsula("wynik", { id = "tygrys", wariant = "zwykly", rozmiar = "normal", dochod = 1.5e10, szansa = Wzory.szansa("tygrys", "zwykly", "normal") })

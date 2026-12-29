@@ -9,6 +9,7 @@ local GuiService = game:GetService("GuiService")
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
 local Kafle = require(script.Parent:WaitForChild("Kafle"))
+local Laczenie = require(script.Parent:WaitForChild("Laczenie"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
 local Liczby = require(Crycket:WaitForChild("Liczby"))
@@ -37,6 +38,7 @@ function P.nowe(o, f)
 	local dom = B.ramka(o.rama, { Name = "Pety", Size = US(1, 1), Visible = false, ZIndex = 3 })
 	local pas = B.obraz(dom, "plyta", { Name = "Pasek", AnchorPoint = V2(0, 0), Position = UO(LEWY, GORA), Size = UO(LISTA, 60), ZIndex = 2 })
 	s.dom, s.pas = dom, pas
+	s.lacz = Laczenie.nowe(o.rama, { dzwiek = f.dzwiek, cel = function(p) return s:_miejsceW(p.uid) end, koniec = function(nowy) s:_poLaczeniu(nowy) end })
 	B.obraz(pas, "plotek", { Position = UO(38, 30), ZIndex = 2 })
 	s.ileT = B.rowny(pas, { Name = "Zagroda", Text = "", Px = 3, Szer = 206, Do = "Left", Position = UO(76, 18), ZIndex = 2 })
 	s.dochodT = B.rowny(pas, { Name = "Dochod", Text = "", Px = 4, Szer = 206, Do = "Left", Position = UO(76, 41), ZIndex = 2, TextColor3 = B.ZIELEN })
@@ -98,6 +100,7 @@ function P:pokaz()
 end
 function P:schowaj()
 	self.dom.Visible, self.sprzedaje = false, false
+	self.lacz:stop() -- zamknięcie okna w trakcie łączenia niczego nie gubi: serwer i tak zrobił swoje
 	self.zagr:schowaj()
 	self.plec:schowaj()
 end
@@ -137,7 +140,7 @@ function P:_wybrany()
 end
 function P:odswiez()
 	local st = self.o.st
-	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and not self.lacz.trwa -- w trakcie łączenia zaznaczone jest całe widowisko
 	local byl = pad and GuiService.SelectedObject
 	byl = byl and (byl:IsDescendantOf(self.dom) or byl:IsDescendantOf(self.o.info)) and byl.Name
 	local poz = self.lista.CanvasPosition
@@ -182,14 +185,14 @@ function P:odswiez()
 	if not self.sprzedaje then B.dajObraz(self.wiele, if #self.wPlec > 0 then "guzO" else "guzS") end
 	self.ileT.Text = "IN PEN " .. #self.wZagr .. "/" .. st.miejsca
 	self.ileT.TextColor3 = if #self.wZagr < st.miejsca then B.BIEL else B.ZLOTO
-	self:_licz(st.dochod)
+	if not self.lacz.trwa then self:_licz(st.dochod) end -- po łączeniu dochód rośnie dopiero, gdy nowy stanie na miejscu
 	self:_zaznacz()
 	self:_opis()
 	if pad then GuiService.SelectedObject = self:_skup(byl) end
 end
 function P:_flagi()
 	for _, l in { self.wZagr, self.wPlec } do
-		for _, w in l do w.leci, w.sprzedaz = self.leci[w.id] == true, not w.z and self.doSp[w.id] == true end
+		for _, w in l do w.leci, w.sprzedaz = self.leci[w.id] == true or self.znane ~= nil and not self.znane[w.id], not w.z and self.doSp[w.id] == true end
 	end
 end
 function P:_znaki()
@@ -199,7 +202,7 @@ function P:_znaki()
 end
 function P:_zaznacz() -- obwódka pod wybranym; gdy zagroda jest pełna, także pod tym, który zrobi mu miejsce
 	local w, i
-	if not self.sprzedaje then w, i = self:_wybrany() end
+	if not self.sprzedaje and not self.lacz.trwa then w, i = self:_wybrany() end
 	self.zagr:zaznacz(w and w.z and i or nil)
 	self.plec:zaznacz(w and not w.z and i or nil)
 	local ustapi = w ~= nil and not w.z and #self.wZagr >= self.o.st.miejsca
@@ -403,71 +406,100 @@ local function lepszyO(p) -- co się w nim zmieni: „GOLD”, a po ostatnim war
 	local n = Wzory.polaczony(p)
 	return if n.wariant ~= p.wariant then Katalog.wg.WARIANTY[n.wariant].nazwa elseif Katalog.wg.ROZMIARY[n.rozmiar].nazwa ~= "" then Katalog.wg.ROZMIARY[n.rozmiar].nazwa else "BIGGER"
 end
-local SRODEK = V2(480, 216)
-function P:_pokazNowego(p, ile) -- nowy zwierzak na środku okna: błysk, nazwa, zarobek; sam znika i niczego nie blokuje
-	if self.nowyO then self.nowyO:Destroy() end
-	local r = B.ramka(self.o.rama, { Name = "Nowy", Position = UO(SRODEK.X, SRODEK.Y), ZIndex = 14 })
-	self.nowyO = r
-	local tlo = B.ramka(r, { AnchorPoint = V2(0.5, 0.5), Size = UO(420, 250), BackgroundTransparency = 0.05, BackgroundColor3 = B.ATRAMENT })
-	local rz = Katalog.RZADKOSCI[Wzory.rzadkoscPeta(p.id, p.wariant, p.rozmiar)]
-	for _, y in { 0, 1 } do B.ramka(tlo, { AnchorPoint = V2(0, y), Position = US(0, y), Size = U2(1, 0, 0, 6), BackgroundTransparency = 0, BackgroundColor3 = rz.kolor }) end
-	for i = 1, 8 do -- iskry rozlatują się z miejsca zderzenia
-		local a = math.pi / 4 * i
-		local f = B.ramka(r, { AnchorPoint = V2(0.5, 0.5), Position = UO(0, -40), Size = UO(16, 16), BackgroundTransparency = 0, BackgroundColor3 = if i % 2 == 0 then B.ZLOTO else rz.kolor, ZIndex = 2 })
-		TweenService:Create(f, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UO(190 * math.cos(a), -40 + 120 * math.sin(a)), Size = UO(0, 0) }):Play()
+function P:_miejsceW(id) -- gdzie w oknie jest kafelek tego zwierzaka; przewinięty poza kadr: na brzegu listy
+	for _, x in { { self.zagr, self.wZagr }, { self.plec, self.wPlec } } do
+		for i, w in x[2] do if w.id == id then return self:_naLiscie(x[1], i) end end
 	end
-	local k = B.ramka(r, { Position = UO(0, -46), ZIndex = 3 })
-	Kafle.kafel(k, Kafle.pet(p, false), 0, 0)
-	B.podskok(k, 2)
-	local d = Kafle.dodatek(p)
-	local nazwa = Katalog.wg.PETY[p.id].nazwa:upper()
-	local wiersze = { { if d ~= "" then d .. "!" else "BIGGER!", 5, if p.wariant == "zwykly" then B.ZLOTO else Kafle.WAR[p.wariant]:Lerp(B.BIEL, 0.25) }, { nazwa, 3, B.BIEL }, { naSekunde(p.dochod) .. (if ile > 1 then "  " .. ile .. " MERGES" else ""), 3, B.ZIELEN } }
-	for i, w in wiersze do B.rowny(r, { Name = "Wiersz" .. i, Text = w[1], Px = w[2], Szer = 400, Position = UO(0, 6 + 28 * i), ZIndex = 3, TextColor3 = w[3] }) end
-	task.delay(1.6, function()
-		if self.nowyO == r then self.nowyO = nil end
-		r:Destroy()
-	end)
+	return V2(LEWY + LISTA / 2, GORA + PASEK)
 end
-function P:_polacz(w) -- w: ta para; nil: wszystkie
+function P:_doPolaczenia() -- pary na teraz, od najlepszej: { { a, b } }
+	local w, czeka = {}, {}
+	for _, l in { self.wZagr, self.wPlec } do
+		for _, x in l do
+			if not self.para[x.id] then continue end
+			local k = x.p.id .. " " .. x.p.wariant .. " " .. x.p.rozmiar
+			if czeka[k] then
+				table.insert(w, { czeka[k], x })
+				czeka[k] = nil
+			else
+				czeka[k] = x
+			end
+		end
+	end
+	table.sort(w, function(a, b)
+		local x, y = Laczenie.szczebel(a[1].p), Laczenie.szczebel(b[1].p)
+		if x ~= y then return x > y end
+		if a[1].p.dochod ~= b[1].p.dochod then return a[1].p.dochod > b[1].p.dochod end
+		return starszy(a[1].id, b[1].id)
+	end)
+	return w
+end
+function P:_polacz(w) -- w: ta para; nil: wszystkie. Widowisko rusza od razu (Laczenie.luau), a serwer odpowiada w tym czasie
+	if self.lacz.trwa then return self.lacz:szybciej() end
 	if os.clock() - self.ruchT < 0.4 then return end
 	self.ruchT = os.clock()
-	local kto = {}
+	local pary
 	if w then
 		local drugi -- z plecaka, tak samo wybiera serwer (Stan.polacz)
 		for _, l in { self.wPlec, self.wZagr } do for _, x in l do if not drugi and x ~= w and Wzory.takieSame(x.p, w.p) then drugi = x end end end
-		if not drugi then return end
-		kto = { w, drugi }
+		pary = if drugi then { { w, drugi } } else {}
 	else
-		for _, l in { self.wZagr, self.wPlec } do for _, x in l do if self.para[x.id] then table.insert(kto, x) end end end
+		pary = self:_doPolaczenia()
 	end
-	local loty = {}
-	for _, x in kto do
-		local b = (if x.z then self.zagr else self.plec):kafel(x)
-		if b and b.Visible and #loty < 10 then table.insert(loty, self:_lot(x, self:_srodek(b), SRODEK)) end
-		self.leci[x.id] = true
+	if #pary == 0 then return end
+	self.znane = {} -- kto już był: nowy kafelek pokaże się dopiero, gdy dolecą do niego widowisko i zwierzak
+	for _, l in { self.wZagr, self.wPlec } do for _, x in l do self.znane[x.id] = true end end
+	for _, x in pary do
+		for q = 1, 2 do
+			x[2 + q] = self:_miejsceW(x[q].id)
+			self.leci[x[q].id] = true
+		end
 	end
+	self.lacza = pary
 	self:_znaki()
 	self.zagr:zaznacz(nil)
 	self.plec:zaznacz(nil)
-	self.f.dzwiek("pet_polacz", #kto // 2)
-	local do_ = os.clock() + LOT
+	self.lacz:start(pary)
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then GuiService.SelectedObject = self.lacz.dotyk end -- przycisk na padzie też przyspiesza
 	self:_zrob(function()
-		local ok, x = self.f.akcja("zagroda", "polacz", w and w.id)
-		if do_ > os.clock() then task.wait(do_ - os.clock()) end
-		for _, l in loty do l:Destroy() end
-		for _, y in kto do self.leci[y.id] = nil end
-		self:_znaki()
-		self:_zaznacz()
-		if ok and x and x.pet then
-			if w then self.wyb = x.pet.uid else self.wyb = nil end -- wskazany zostaje nowy: gdy i on ma parę, wystarczy stuknąć jeszcze raz
-			if self.dom.Visible then
-				self:_zaznacz()
-				self:_opis()
-				self:_pokazNowego(x.pet, x.ile or 1)
-			end
+		local caly, ok, x = pcall(self.f.akcja, "zagroda", "polacz", w and w.id)
+		if self.lacza ~= pary then -- okno zamknięte w trakcie: nie ma już czego pokazywać
+			if not caly then error(ok, 0) end
+			return ok, x
 		end
+		if caly and ok and x and x.pet then
+			self.wyb = if w then x.pet.uid else nil -- wskazany zostaje nowy: gdy i on ma parę, wystarczy stuknąć jeszcze raz
+			self:_opis()
+			self.lacz:wynik(x.pet, x.ile or 1)
+		else
+			self.lacz:cofnij()
+		end
+		if not caly then error(ok, 0) end
 		return ok, x
 	end)
+end
+function P:_poLaczeniu(nowy) -- widowisko się skończyło (także przerwane): kafelki wracają, a dochód dolicza się na oczach
+	local pary, znane = self.lacza or {}, self.znane or {}
+	self.lacza, self.znane = nil, nil
+	for _, x in pary do for q = 1, 2 do self.leci[x[q].id] = nil end end
+	if not self.dom.Visible then return end
+	self:_znaki()
+	self:_zaznacz()
+	self:_licz(self.o.st.dochod)
+	if nowy then
+		local n = 0
+		for _, l in { self.wZagr, self.wPlec } do
+			for _, w in l do
+				if w.id == nowy.uid then
+					self:_podskok(w.id, 1.35)
+				elseif not znane[w.id] and n < 12 then -- pozostałe z MERGE ALL wyskakują po kolei
+					n += 1
+					self:_podskok(w.id, 0.3 + 0.03 * n)
+				end
+			end
+		end
+	end
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then GuiService.SelectedObject = self:_skup("Polacz") end
 end
 
 ---------------------------------------------------------------- MULTI SELL

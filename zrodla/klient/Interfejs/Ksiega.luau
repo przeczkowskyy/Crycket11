@@ -235,7 +235,7 @@ function P.nowy(gui)
 
 	s.mamT = B.obraz(b, "guzB", { Name = "Powtorka", Position = U2(0.5, RW / 2 - 90, 0.5, -RH / 2), Size = UO(168, 56), ZIndex = 12 })
 	B.obraz(s.mamT, "ptaszek_m", { Position = U2(0, 26, 0.5, 0), ZIndex = 2 })
-	B.napis(s.mamT, { Text = "OWNED", Px = 4, Position = U2(0.5, 16, 0.53, 0), ZIndex = 2 })
+	s.mamN = B.napis(s.mamT, { Text = "OWNED", Px = 4, Position = U2(0.5, 16, 0.53, 0), ZIndex = 2 })
 	s.rekN = B.obraz(b, "guzZ", { Name = "Rekord", Position = U2(0.5, RW / 2 - 140, 0.5, -RH / 2), Size = UO(264, 56), ZIndex = 12 })
 	B.napis(s.rekN, { Text = "BEST YET!", Px = 4, Position = US(0.5, 0.53) })
 	s.rek = B.ramka(d, { Name = "Szczescie", AnchorPoint = V2(0.5, 0.5), Position = U2(0.5, 292, 1, -138), Size = UO(200, 64), ZIndex = 10, Visible = false }) -- bez tła (Paweł): duża koniczynka i tuż obok liczba
@@ -405,7 +405,10 @@ function P:_przygotuj(w, koniec)
 	if n.rek then self.rek.Size = UO(82 + B.szer("x" .. tostring(n.rekDo), 6), 64) end -- koniczynka i liczba razem na środku nad EQUIP
 	n.daje = not k.gole and not k.premium -- tamte biorą liczby od najlepszych strzałów gracza, a baner ich nie zna
 	if n.daje then
-		for i, tekst in { "x" .. tostring(k.szczescie) .. " LUCK", "+" .. Liczby.skrot(k.sila) .. " POWER" } do
+		local plus = w.plus or 0 -- powtórka: liczby razem z tym, co właśnie doszło
+		self.mamN.Text = if plus > 0 then "+" .. plus .. (if plus < Katalog.POWTORKI.maks then "!" else " MAX") else "OWNED"
+		local szczescie, sila = Wzory.zPlusem(k, plus)
+		for i, tekst in { "x" .. tostring(szczescie) .. " LUCK", "+" .. Liczby.skrot(sila) .. " POWER" } do
 			local x, sz, y = self.dajeW[i], B.szer(tekst, 4), 0.5 + (i - 1.5) * 0.5
 			x.t.Text = tekst
 			x.o.Position, x.t.Position = U2(0.5, -sz / 2 - 14, y, 0), U2(0.5, 26, y, 0) -- ikona i napis razem na środku

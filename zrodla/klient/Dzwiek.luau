@@ -971,7 +971,7 @@ function D.komplet(i, ile) -- odkryta cała kraina (Interfejs/Komplet.luau): ka�
 		nuty(0.5, 0.085, 0, { 1.335, 2, 2.67, 3.36, 4 })
 	end
 end
--- zwierzaki w plecaku (Interfejs/Pety.luau): "wybor" (nr 2: zaznaczony do sprzedaży), "wstaw", "zdejmij", "najlepsze", "polacz" (nr: ile par), "sprzedaz" (nr: ile sztuk); głuchy koniec lotu kafelka jest po 0,2 s
+-- zwierzaki w plecaku (Interfejs/Pety.luau): "wybor" (nr 2: zaznaczony do sprzedaży), "wstaw", "zdejmij", "najlepsze", "polacz" (nr: ile par), "para" (nr: która z kolei), "zderzenie" i "laduje" (nr: szczebel 0–10), "sprzedaz" (nr: ile sztuk); głuchy koniec lotu kafelka jest po 0,2 s
 function D.pety(co, nr)
 	if co == "wybor" then
 		zagraj("ton", 0.16, if nr == 2 then 2 else 1.5, 0, 0.06)
@@ -982,10 +982,22 @@ function D.pety(co, nr)
 	elseif co == "zdejmij" then
 		zagraj("swist", 3, 1.3, 0.3, 0.2)
 		nuty(0.28, 0.06, 0.2, { 1.26, 1 })
-	elseif co == "polacz" then -- zlecenie, zderzenie i radosny skok w górę; nr: ile połączeń
-		zagraj("swist", 4, 1.0, 0.3, 0.3)
-		zagraj("kop", 5, 0.9, 0, 0.2, 0.24)
-		nuty(0.6, 0.07, 0.26, if (nr or 1) > 1 then { 1, 1.26, 1.5, 2, 2.52, 3 } else { 1, 1.5, 2, 3 })
+	elseif co == "polacz" then -- zwierzaki krążą do środka (Interfejs/Laczenie.luau): świst i coraz gęstsze nuty w górę; dźwięk zderzenia przychodzi osobno, bo czeka na odpowiedź serwera
+		zagraj("swist", 3, 0.9, 0.3, 0.3)
+		zagraj("swist", 4, 1.35, 0.3, 0.3, 0.34)
+		for i, za in { 0.06, 0.20, 0.32, 0.42, 0.50, 0.57 } do zagraj("ton", 0.14 + 0.03 * i, 0.75 * GAMA[i], 0, 0.09, za) end
+	elseif co == "para" then -- MERGE ALL: każda połączona para o nutę wyżej
+		zagraj("kop", 2.6, 1.4, 0, 0.12)
+		zagraj("ton", 0.34, GAMA[((nr or 1) - 1) % #GAMA + 1], 0, 0.2)
+	elseif co == "zderzenie" then -- im wyższy szczebel, tym wyżej, dłużej i mocniej; na szczycie fanfara
+		local s = math.clamp(nr or 1, 0, 10)
+		local w = 2 ^ (s / 12)
+		zagraj("kop", 5 + 0.3 * s, 0.95 - 0.02 * s, 0, 0.25)
+		if s >= 5 then zagraj("huk", 0.3 + 0.03 * s, 1.5, 0.04, 0.5) end
+		if s < 9 or not krotki("wynik5", 0.70, 1, 0.08) then nuty(0.6, 0.065, 0.09, { w, 1.26 * w, 1.5 * w, 2 * w, 2.52 * w, 3 * w }, 3 + s // 2) end
+	elseif co == "laduje" then -- nowy siada na swoim kafelku
+		zagraj("kop", 3, 1.3, 0, 0.12)
+		nuty(0.34, 0.06, 0, { 1.5, 2 })
 	elseif co == "najlepsze" then
 		zagraj("swist", 4, 1.2, 0.3, 0.3)
 		nuty(0.42, 0.05, 0.05, { 1, 1.26, 1.5, 2, 2.52 })
@@ -1424,13 +1436,14 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 		if szcz == 4 then for i = 1, 3 do zagraj("krok", 2.2 - 0.4 * i, 0.55, 0.6 * i, 0.14, za + 0.07 * i) end -- TITANIC: pęka ziemia
 		elseif szcz == 5 then nuty(0.15, 0.06, za + 0.25, { 4, 5.04, 6, 8 }) -- GALACTIC: gwiazdy
 		elseif szcz == 6 then krotki("mythic", 0.68, 1.12, za + 0.05) end -- INFINITE: największy finał kapsuły
-	elseif co == "wariant" then -- fala koloru; ile: 1 gold, 2 rainbow, 3 diamond, 4 emerald, 5 ruby
+	elseif co == "wariant" then -- fala koloru; ile: 1 gold, 2 rainbow, 3 diamond, 4 emerald, 5 ruby, 6–10 amethyst … stellar
 		local moc = math.clamp(n, 1, 5)
 		if not krotki("wariant", 0.52 + 0.03 * moc, 0.94 + 0.03 * moc, za) then nuty(0.24, 0.045, za, { 1.5, 2, 2.52, 3, 4, 5.04 }) end
 		if moc >= 4 then -- z ziemi wychodzą kryształy
 			krotki("korona", 0.35 + 0.08 * moc, if moc == 5 then 0.89 else 1.12, za + 0.32)
 			for i = 1, 2 * moc - 5 do zagraj("krok", 1.4, 1.2 + 0.15 * i, 0.6 * (i % 4), 0.08, za + 0.30 + 0.05 * i) end
 		end
+		for i = 1, math.clamp(n - 5, 0, 5) do nuty(0.11, 0.05, za + 0.36 + 0.07 * i, { ({ 4, 5.04, 6, 8, 10.08 })[i] }) end -- za każdy szczebel ponad RUBY jeden dzwonek wyżej
 	elseif co == "skok" then
 		zagraj("skok", 0.8, 1.15, 0, 0.25, za)
 	end

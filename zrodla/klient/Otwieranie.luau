@@ -5,7 +5,7 @@
 -- i zamyka się w kapsułę z uszami → trzy szarpnięcia, każde mocniejsze i z nowymi pęknięciami (toczy się po ziemi bez poślizgu) → cisza: światło wraca do środka
 -- → skobel puszcza, wieko odskakuje na zawiasie, lecą odłamki krainy → wypływa szary orb i WSPINA SIĘ po rzadkościach → siada na ziemi i staje się bańką:
 -- pod dużym pytajnikiem jadą sylwetki, coraz wolniej → bańka pęka, zwierzak spada na ziemię w zwykłej wielkości → WSPINA SIĘ po wielkościach (niżej)
--- → fala koloru odsłania wariant (GOLD, RAINBOW, DIAMOND, EMERALD, RUBY) → skok z obrotem i własny ruch radości → zwierzak zmienia się w iskry i małym orbem odlatuje
+-- → fala koloru odsłania wariant (od GOLD do STELLAR) → skok z obrotem i własny ruch radości → zwierzak zmienia się w iskry i małym orbem odlatuje
 -- do zagrody (+Z boiska). Po końcu nic nie zostaje.
 -- MIEJSCE: zawsze to samo, na wolnej murawie przed bramką pasa, który stoi w BoiskoDane.CF. Kamera jest między graczem a bramką, więc gracza nie widać.
 -- SKIN KRAINY: każda strefa ma własną kapsułę (Dane/kapsula_<strefa>) i własne odłamki, strefę mówi zwierzak. Bramkarz podnosi zwykłą piłkę;
@@ -36,7 +36,7 @@
 --   o:przyspiesz(poczatek)   -- true: tylko początek z bramkarzem (o.szybkoP), bez tego cała reszta sceny (o.szybko)    o:usun()    o.klasa: 1–8
 --   o.CH: chwile (sekundy z o.t); o.CH.dzwieki = { { chwila, co, ile } } po kolei, nazwy dla Dzwiek.kapsula. ile ma tylko część:
 --       "awans" klasa 2–8 · "mrok" (świat gaśnie przed MYTHIC i SECRET) · "swit" (kolumny światła przed DIVINE) · "zapowiedz" (kocie oko, tylko sekretne zwierzaki, po awansie na SECRET; o.CH.oko) · "cisza" (tuż przed otwarciem) · "laduje" klasa · "nadyma" i "pyk" (SMALL) · na każdym szczeblu "nabiera", "rosnie", "lomot" 1–6 (BIG … INFINITE)
---       · "wariant" 1–5 (gold … ruby) · "skok" · "popis" nazwa gestu z tabeli POPIS ("tupie", "ryk", "laduje" …; same popisy: o.CH.popis = { { chwila, nazwa } })
+--       · "wariant" 1–10 (gold … stellar) · "skok" · "popis" nazwa gestu z tabeli POPIS ("tupie", "ryk", "laduje" …; same popisy: o.CH.popis = { { chwila, nazwa } })
 local Lighting = game:GetService("Lighting")
 local RS = game:GetService("ReplicatedStorage")
 local Wspolne = RS:WaitForChild("Pojedynek"):WaitForChild("Wspolne")
@@ -1248,9 +1248,9 @@ local function osCzasu(s, w)
 	end
 	s.BUM = s.UD or s.L1 -- najcięższe uderzenie
 	s.uskoki = s.wzrost -- przy każdym szczeblu bramkarz odskakuje w bok
-	s.moc = Katalog.wg.WARIANTY[w.wariant].nr - 1 -- siła wariantu: 1 gold … 5 ruby
+	s.moc = Katalog.wg.WARIANTY[w.wariant].nr - 1 -- siła wariantu: 1 gold … 5 ruby … 10 stellar
 	if w.wariant ~= "zwykly" and E.AKCENT[w.wariant] then
-		s.W0, s.W1 = po, po + 0.30 + 0.02 * kl + 0.05 * max(0, s.moc - 3)
+		s.W0, s.W1 = po, po + 0.30 + 0.02 * kl + 0.05 * clamp(s.moc - 3, 0, 2)
 		po = s.W1 + 0.10
 	end
 	local pop = POPIS[w.id]
@@ -2449,7 +2449,7 @@ function O:kamera()
 	else
 		uderz(s.L1, 0.03 + 0.012 * min(s.klasa, 6))
 	end
-	if s.W1 and s.moc >= 4 then uderz(s.W1, 0.04 * (s.moc - 3) * s.kk ^ 0.5) end -- EMERALD i RUBY: kryształy wychodzą z ziemi
+	if s.W1 and s.moc >= 4 then uderz(s.W1, 0.04 * min(s.moc - 3, 3) * s.kk ^ 0.5) end -- od EMERALD w górę: kryształy wychodzą z ziemi
 	if s.PZ and s.klasa >= 3 then uderz(s.PZ + s.PD, 0.03) end
 	for _, w in s.wzrost do
 		uderz(w.u, 0.04 + 0.085 * w.k, max(6, 9 - w.nr))

@@ -73,14 +73,30 @@ end
 -- PREMIUM (pole `premium`, kupiony wprost za Robux) nie ma własnych liczb: ma tyle szczęścia, co najlepszy strzał gracza, i K.PREMIUM razy siłę najmocniejszego, najmniej tyle, ile stoi w katalogu.
 -- Szukanie strzałów w notatnikach nie traci więc sensu (każdy lepszy podnosi też ten kupiony), a kupiony nigdy nie jest gorszy od tego, co gracz już ma. Szczęście i siła liczą się osobno, bo najszczęśliwszy strzał nie zawsze jest najmocniejszy
 -- STRZAŁ ZA GOLE (pole `gole`) liczy się tak samo, ale bez mnożnika. Obydwa patrzą tylko na strzały z notatników, więc nie podbijają siebie nawzajem
+-- ile plusów ma strzał gracza: każda powtórka z notatnika to jeden, najwyżej K.POWTORKI.maks. Strzał premium i za gole ma się raz
+function W.plus(stan, skill)
+	local k = wpis("SKILLE", skill)
+	if not k or k.zawsze or k.premium or k.gole then return 0 end
+	return min(K.POWTORKI.maks, max(0, (stan.skille and stan.skille[k.id] or 0) - 1))
+end
+-- liczby strzału z tyloma plusami → szczescie, sila. Szczęście ma najwyżej trzy, cztery cyfry, żeby mieściło się na kafelku: x2.06, x20.6, x278
+function W.zPlusem(k, plus)
+	if plus <= 0 then return k.szczescie, k.sila end
+	local x = k.szczescie * (1 + K.POWTORKI.szczescie * plus)
+	local q = if x >= 100 then 1 elseif x >= 10 then 10 else 100
+	return floor(x * q + 0.5) / q, floor(k.sila * (1 + K.POWTORKI.sila * plus) + 0.5)
+end
 function W.strzal(stan, skill)
 	local k = wpis("SKILLE", skill or stan.skill)
 	if not k then return 1, 0 end
-	if not k.premium and not k.gole then return k.szczescie, k.sila end
+	if not k.premium and not k.gole then return W.zPlusem(k, W.plus(stan, k.id)) end
 	local szczescie, sila = k.szczescie, 0
 	for id, ile in stan.skille or {} do
 		local x = K.wg.SKILLE[id]
-		if x and not x.premium and not x.gole and ile > 0 then szczescie, sila = max(szczescie, x.szczescie), max(sila, x.sila) end
+		if x and not x.premium and not x.gole and ile > 0 then
+			local a, b = W.zPlusem(x, W.plus(stan, id))
+			szczescie, sila = max(szczescie, a), max(sila, b)
+		end
 	end
 	return szczescie, max(k.sila, if k.premium then floor(K.PREMIUM * sila) else sila)
 end
@@ -350,6 +366,21 @@ function W.maBohatera(stan, id)
 		for _, p in stan[pole] or {} do if p.id == id then return true end end
 	end
 	return false
+end
+-- czy gracz ma strzał z notatnika: strzał za gole przychodzi sam, a premium jest przepustką, więc nie znaczą, że umie już otwierać notatniki
+function W.zNotatnika(stan)
+	for _, x in K.SKILLE do if not x.zawsze and not x.gole and not x.premium and (stan.skille[x.id] or 0) > 0 then return true end end
+	return false
+end
+-- samouczek po dołączeniu Two: ile z sześciu rzeczy gracz ma już za sobą (lepsza bramka, buty, strzał z notatnika, obejrzany ekwipunek, zakładka zwierzaków, gol ze skillem). Liczy się z samego stanu, więc kto kupił coś wcześniej, przeskakuje
+function W.poTwo(stan)
+	local bramka = false
+	for _, x in K.BRAMKI do if x.cena > 0 and stan.bramki[x.id] then bramka = true break end end
+	if not bramka then return 0 end
+	if next(stan.buty) == nil then return 1 end
+	if not W.zNotatnika(stan) then return 2 end
+	local p = stan.poznane or {}
+	return if not p.ekwipunek then 3 elseif not p.zwierzaki then 4 elseif p.popis then 6 else 5
 end
 -- pierwszy, którego gracz jeszcze nie ma (wpis z K.BOHATEROWIE; nil: ma wszystkich), i ile goli do niego brakuje (0: przyjdzie przy najbliższym golu)
 function W.nastepnyBohater(stan)

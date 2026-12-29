@@ -1,6 +1,6 @@
 --!native
 --!optimize 2
--- Zwierzaki: model, ruch, wariant (zwykly, gold, rainbow, diamond, emerald, ruby) i wielkość z Katalogu.
+-- Zwierzaki: model, ruch, wariant (zwykly, gold, rainbow, diamond, emerald, ruby, amethyst, opal, obsidian, plasma, stellar) i wielkość z Katalogu.
 --   local z = Zwierzaki.nowy(id, wariant, rozmiar)       -- przy pierwszym takim samym może oddać kilka klatek
 --   z:ustaw(cf, { t, bieg = 0–1, skok = studa, … })      -- cf: miejsce na ziemi, przód −Z
 --   z:sylwetka(tak)   z:pokaz(tak, rodzic)   z:rozmiar(k)   z:usun()   Zwierzaki.sama(id): tylko sylwetka z pytajnikiem

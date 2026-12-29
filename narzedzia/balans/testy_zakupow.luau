@@ -1,6 +1,7 @@
 -- Testy sklepu za Robux na prawdziwych modułach serwera (Siec, Zapis, Stan, Akcje, Zakupy) z udawanym Robloxem: własny zegar i wątki, DataStore z awariami,
 -- kilka serwerów naraz, paragony, które wracają tak jak w dokumentacji (przy następnym zakupie i przy wejściu gracza). Kończy się błędem, gdy coś nie przechodzi.
 local K, W, Oferta = require(RS.Crycket.Katalog), require(RS.Crycket.Wzory), require(RS.Crycket.Oferta)
+K.STRZAL.minimum = 0 -- tu strzela się bez biegu; próg ma test w testy.luau
 local dobrze, zle = 0, 0
 local function spr(tak, co, ...)
 	if tak then dobrze += 1 return end
@@ -28,6 +29,13 @@ local NUMERY = { sila2 = 201, monety2 = 202, szczescie2 = 203, szybkosc2 = 204, 
 local function numery(tak) -- tak: gra ma założone produkty; nie: same zera, jak dziś w Ofercie
 	for id, nr in PRODUKTY do (Oferta.wg.PACZKI[id] or Oferta.wg.LICZBY[id]).produkt = if tak then nr else 0 end
 	for id, nr in NUMERY do Oferta.wg.PRZEPUSTKI[id].przepustka = if tak then nr else 0 end
+end
+do -- prawdziwe numery w Ofercie: każda rzecz ma swój, żadne dwie tego samego
+	local byly, ile = {}, 0
+	local function nr(n, id) ile += 1 spr(type(n) == "number" and n > 0 and n % 1 == 0 and not byly[n], "numer z Robloxa: " .. id, n) byly[n] = id end
+	for id in PRODUKTY do nr((Oferta.wg.PACZKI[id] or Oferta.wg.LICZBY[id]).produkt, id) end
+	for id in NUMERY do nr(Oferta.wg.PRZEPUSTKI[id].przepustka, id) end
+	rowne(ile, 14, "tyle rzeczy na sprzedaż")
 end
 local zegar = 0
 os = { clock = function() return zegar end, time = function() return 1e9 + math.floor(zegar) end }
@@ -649,11 +657,11 @@ do
 		rowne(W.zaKopniecie(d.stan), 2 * W.zaKopniecie(c.stan), "2X KICK POWER z ostatnią bramką")
 		local naj
 		for _, p in K.PETY do if p.strefa == x.id and (not naj or p.dochod > naj.dochod) then naj = p end end
-		Stan.dodajZwierzaka(d, naj.id, "ruby", "infinite")
+		Stan.dodajZwierzaka(d, naj.id, "stellar", "infinite")
 		local kit = Stan.dodajZwierzaka(d, "kitsune", "zwykly", "normal")
 		local suma = 0
 		for _, p in d.stan.zagroda do suma += p.dochod end
-		spr(kit.dochod == 10 * W.dochod(naj.id, "ruby", "infinite") and d.stan.dochod == 2 * suma and #require(RS.Crycket.Liczby).skrot(d.stan.dochod) <= 7, "Royal Orb i 2X PAWS w krainie " .. x.id, kit.dochod, d.stan.dochod)
+		spr(kit.dochod == 10 * W.dochod(naj.id, "stellar", "infinite") and d.stan.dochod == 2 * suma and #require(RS.Crycket.Liczby).skrot(d.stan.dochod) <= 7, "Royal Orb i 2X PAWS w krainie " .. x.id, kit.dochod, d.stan.dochod)
 		local s = W.skutekSzczescia(c.stan, x.id)
 		spr(s.pety[4].po > s.pety[4].przed, "karta 2X LUCK w krainie " .. x.id)
 	end
@@ -792,7 +800,7 @@ do
 		rowne(dwie, 0, "jedna paczka nie otwiera dwóch bram") rowne(drozsza, 0, "większa paczka nigdy nie jest gorszą okazją") rowne(czasZly, 0, "zdanie pod liczbą mówi prawdziwy czas") rowne(luzna, 0, "ograniczenie nie jest mocniejsze, niż trzeba") spr(ograniczonych > 300, "ograniczenie w ogóle sprawdzone", ograniczonych)
 	end
 	-- sufit: gdy paczka nic by już nie dała, nie sprzedajemy jej
-	daj(b, { monety = 1e22, sila = 1e18 })
+	daj(b, { monety = 1e24, sila = 1e18 })
 	for _, id in { "lapki1", "moc1" } do local ok, w = wolaj(b, "kule", "kup", id) biegnij(1) spr(ok == false and w == "You can't hold any more", "pełno: " .. id, w) end
 	s.padl = true
 
@@ -1228,8 +1236,17 @@ do
 	spr(w and w.gol and szlo(40) == lejek(5) and a.dostal.samouczek == 5, "pierwszy gol", szlo(40))
 	spr(wolaj(a, "samouczek", "zagroda"), "gracz widział zagrodę") spr(a.dostal.samouczek == 6 and a.dostal.poznane.zagroda and szlo(40) == lejek(6), "krok i pomiar razem z odpowiedzią", szlo(40))
 	w = strzal(a)
-	spr(w and w.pet.id == "dwojka" and szlo(40) == lejek(7) and a.dostal.samouczek == 0, "Two w drużynie", szlo(40))
-	strzal(a) kop(a, 3) wyjdz(a) biegnij(2) a = wejdz(s, 40) biegnij(3) strzal(a) rowne(szlo(40), lejek(7), "po końcu już nic") rowne(a.dostal.samouczek, 0, "i samouczek nie wraca")
+	spr(w and w.pet.id == "dwojka" and szlo(40) == lejek(7) and a.dostal.samouczek == 7 and w.prezent == K.SAMOUCZEK.prezent and a.dostal.monety >= w.prezent, "Two w drużynie, z prezentem", szlo(40))
+	spr(wolaj(a, "kup", "bramki", K.BRAMKI[2].id), "bramka") spr(szlo(40) == lejek(8) and a.dostal.samouczek == 8, "bramka u klienta", szlo(40))
+	spr(wolaj(a, "kup", "buty", K.BUTY[1].id) and wolaj(a, "kup", "notatniki", K.NOTATNIKI[1].id), "buty i notatnik") spr(szlo(40) == lejek(9) and a.dostal.samouczek == 9, "buty u klienta", szlo(40))
+	do
+		local ok, n = wolaj(a, "otworzNotatnik", 1)
+		spr(ok and szlo(40) == lejek(10) and a.dostal.samouczek == 10, "skill u klienta", szlo(40)) wolaj(a, "zaloz", "skille", n.skill)
+		wolaj(a, "samouczek", "ekwipunek") spr(szlo(40) == lejek(11) and a.dostal.samouczek == 11, "ekwipunek u klienta", szlo(40))
+		wolaj(a, "samouczek", "zwierzaki") spr(szlo(40) == lejek(12) and a.dostal.samouczek == 12, "zagroda u klienta", szlo(40))
+	end
+	w = strzal(a) spr(w and w.gol and szlo(40) == lejek(13) and a.dostal.samouczek == 0, "gol ze skillem kończy", szlo(40))
+	strzal(a) kop(a, 3) wyjdz(a) biegnij(2) a = wejdz(s, 40) biegnij(3) strzal(a) rowne(szlo(40), lejek(13), "po końcu już nic") rowne(a.dostal.samouczek, 0, "i samouczek nie wraca")
 	wyjdz(a) biegnij(2)
 
 	-- SKIP: osobne zdarzenie z krokiem, raz, a lejek liczy się dalej

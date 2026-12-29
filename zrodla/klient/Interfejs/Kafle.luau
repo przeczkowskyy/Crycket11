@@ -17,8 +17,10 @@ local skrot = Liczby.skrot
 local Kf = { W_RZEDZIE = 5, X = 104, Y = 96, PANEL = 320 } -- ile kafelków obok siebie, odstępy, szerokość opisu (jego treść liczy się od lewego górnego rogu)
 local W_RZEDZIE, KAF_X, KAF_Y, PANEL = Kf.W_RZEDZIE, Kf.X, Kf.Y, Kf.PANEL
 local RZEDOW = 5 -- ile rzędów naraz istnieje
-Kf.WAR = { zwykly = RGB(255, 255, 255), gold = RGB(255, 214, 80), rainbow = RGB(255, 150, 230), diamond = RGB(130, 235, 255), emerald = RGB(56, 230, 140), ruby = RGB(255, 62, 108) }
-local SKORA = { gold = RGB(255, 204, 64), diamond = RGB(150, 226, 255), emerald = RGB(74, 240, 150), ruby = RGB(255, 74, 112) } -- barwi szary obrazek zwierzaka (<id>_g), więc zielony jeż w ruby jest czerwony, a nie brązowy
+Kf.WAR = { zwykly = RGB(255, 255, 255), gold = RGB(255, 214, 80), rainbow = RGB(255, 150, 230), diamond = RGB(130, 235, 255), emerald = RGB(56, 230, 140), ruby = RGB(255, 62, 108),
+	amethyst = RGB(186, 112, 255), opal = RGB(255, 214, 240), obsidian = RGB(255, 132, 48), plasma = RGB(72, 150, 255), stellar = RGB(255, 226, 130) }
+local SKORA = { gold = RGB(255, 204, 64), diamond = RGB(150, 226, 255), emerald = RGB(74, 240, 150), ruby = RGB(255, 74, 112),
+	amethyst = RGB(176, 104, 255), opal = RGB(255, 236, 248), obsidian = RGB(112, 92, 118), plasma = RGB(70, 140, 255), stellar = RGB(112, 88, 206) } -- barwi szary obrazek zwierzaka (<id>_g), więc zielony jeż w ruby jest czerwony, a nie brązowy
 local SPRZEDAZ = RGB(255, 132, 44)
 local SR = PANEL / 2
 -- od MYTHIC w górę każda rzadkość ma własny rysunek kafelka: MYTHIC paski, DIVINE promienie, SECRET czarny ze złotą ramką…; reszta to biały kafelek w jej barwie
@@ -193,6 +195,9 @@ function S:przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie 
 		local para = x.w ~= nil and x.w.para == true
 		if para and not x.para then x.para = B.napis(x.b, { Name = "Para", Text = "2X", Px = 3, Position = UO(82, 12), TextColor3 = B.ZLOTO, ZIndex = 6 }) end
 		if x.para then x.para.Visible = para end
+		local plus = x.w and x.w.plus or 0 -- strzał z powtórkami: „+3” w lewym rogu
+		if plus > 0 and not x.plus then x.plus = B.napis(x.b, { Name = "Plus", Text = "", Px = 4, Szer = 60, Do = "Left", Position = UO(2, 12), TextColor3 = B.ZLOTO, ZIndex = 6 }) end
+		if x.plus then x.plus.Visible, x.plus.Text = plus > 0, "+" .. plus end
 	end
 end
 

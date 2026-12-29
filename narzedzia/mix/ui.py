@@ -1797,6 +1797,32 @@ def wariant(barwa):  # ramka na kafelku 25 × 23; barwa(x, y) → jasny, środek
     return o
 
 
+def material(co):  # ramki pięciu materiałów po RUBY (11. runda, 29.12.2026): każda ma własny wzór, nie tylko barwę
+    def rog(x, y):
+        return min(x, 24 - x) + min(y, 22 - y)
+
+    def ametyst(x, y):  # strzeliste kryształy: skośne ścianki i jasne czubki
+        return ((250, 236, 255),) * 3 if rog(x, y) < 5 else ((232, 200, 255), (178, 96, 252), (96, 30, 176)) if (x - y) % 6 < 3 else ((206, 150, 255), (126, 52, 214), (70, 16, 140))
+
+    def opal(x, y):  # mleczny, z plamkami wszystkich pastelowych barw
+        b = [(255, 244, 250), (255, 190, 224), (186, 240, 255), (255, 240, 180), (206, 255, 214)][(x // 3 * 2 + y // 3 * 3 + x // 6) % 5]
+        return (255, 255, 255), b, tuple(int(v * 0.72) for v in b)
+
+    def obsydian(x, y):  # czarne szkło popękane żarem
+        return ((255, 236, 140), (255, 150, 32), (214, 70, 8)) if (3 * x + 5 * y) % 19 < 4 else ((104, 92, 120), (44, 36, 56), (18, 12, 26))
+
+    def plazma(x, y):  # błękitne pole i biało-różowe wyładowania
+        f = (x + 3 * (y // 3 % 2) + 2 * y) % 11
+        return ((255, 255, 255),) * 3 if f == 0 else ((255, 170, 255), (240, 84, 255), (160, 30, 220)) if f in (1, 10) else ((150, 226, 255), (40, 120, 255), (18, 52, 190))
+
+    def gwiazdy(x, y):  # nocne niebo ze złotymi gwiazdami i złotymi rogami
+        if rog(x, y) < 6:
+            return (255, 252, 210), (255, 220, 84), (226, 150, 20)
+        return ((255, 250, 200),) * 3 if (7 * x + 11 * y) % 23 < 3 else ((112, 96, 226), (58, 40, 150), (30, 18, 92))
+    return wariant(dict(amethyst=ametyst, opal=opal, obsidian=obsydian, plasma=plazma, stellar=gwiazdy)[co])
+
+
+MATERIALY = ("amethyst", "opal", "obsidian", "plasma", "stellar")
 TECZA = [(240, 72, 84), (255, 150, 48), (255, 222, 96), (112, 206, 60), (62, 178, 252), (180, 96, 244)]
 
 
@@ -1959,6 +1985,7 @@ def czesci():
     # emerald: ciemne i jasne ścianki szlifu na zmianę; ruby: czerwień z różowymi klockami i białymi rogami
     o["war_emerald"] = wariant(lambda x, y: ((214, 255, 226), (70, 236, 146), (10, 136, 92)) if (x + y) // 5 % 2 else ((150, 250, 190), (18, 178, 104), (4, 104, 76)))
     o["war_ruby"] = wariant(lambda x, y: ((255, 246, 250),) * 3 if min(x, 24 - x) + min(y, 22 - y) < 6 else ((255, 206, 222), (255, 84, 140), (190, 18, 76)) if (x + y) // 5 % 2 else ((255, 132, 160), (222, 14, 58), (134, 4, 44)))
+    o.update({"war_" + n: material(n) for n in MATERIALY})
     for b in (14, 18, 22):
         o["slot_%dx%d" % (b, b)], o["slotG_%dx%d" % (b, b)] = kafel(ra, b, b, GRANAT), kafel(KREMOWA, b, b, (186, 106, 14))  # wybrany: jasna rama i bursztynowy środek
     o["ramaB"] = kafel(jasny, 209, 55, "dziura")
@@ -2009,7 +2036,9 @@ def drobny(n):  # znaki nazw i szare zwierzaki piątej i szóstej rundy: piksel 
 
 
 def runda(n):
-    """10: Red Thread (ikona, cztery znaki) i obręcz HERO; 9: zwierzak klubowy (ikona); 8: Midas Paw (ikona, cztery znaki, kafelek, ramy i obręcz PREMIUM); 7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    """11: ramki materiałów po RUBY; 10: Red Thread (ikona, cztery znaki) i obręcz HERO; 9: zwierzak klubowy (ikona); 8: Midas Paw (ikona, cztery znaki, kafelek, ramy i obręcz PREMIUM); 7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    if n[:4] == "war_" and n[4:] in MATERIALY:  # osobna strona, więc wcześniejsze zostają wgrane
+        return 11
     if n.split("_")[0] == "SkillBracia" or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_10 or n == "SlotHero":  # osobna strona, więc wcześniejsze zostają wgrane
         return 10
     if n in KLUB:  # osobna strona, więc wcześniejsze zostają bez zmian
@@ -2156,7 +2185,7 @@ def zapisz():
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
     miejsca, ile = {}, 0
-    for r in range(11):
+    for r in range(12):
         q = {n: w for n, w in razem_.items() if runda(n) == r}
         m, i = uloz_ciasno(q, ile + 1) if r == 5 else uloz(q, ile + 1, 99 if r == 4 else 6)  # w szóstej rundzie zapełniają się też końce wysokich półek, bo inaczej ostatnia strona byłaby dwa razy większa
         miejsca, ile = {**miejsca, **m}, ile + i

@@ -14,12 +14,14 @@ tags: [gra, skille]
   - Do przycisków, według klasy w tym notatniku: pierwsza 3,5 s, druga 4,2, trzecia 5,1, czwarta 6,2, piąta 7,3, szósta 11,4. Dotknięcie przyspiesza trzy razy, ale nie zamknie strony przed wynikiem.
   - Żarówki mrugają najwyżej trzy razy na sekundę (grają dzieci). Błysku na cały ekran już nie ma.
   - **Co daje skill:** między OK a EQUIP stoi zawsze szczęście i siła, na przykład „x2 LUCK” i „+150 POWER” ([[Polecenie Pawła – co robi skill w samouczku i nowe miniatury 29.12.2026]]).
-  - Skill, który gracz już ma, dostaje plakietkę OWNED. Nowy ma NEW!, a gdy daje więcej szczęścia niż wszystkie dotąd zdobyte, złote **BEST YET!**: nad EQUIP szczęście przeskakuje wtedy ze starego na nowe, na przykład x12 → x15.
+  - Skill, który gracz już ma, dostaje plakietkę z nowym plusem, na przykład **+3!** (niżej). Nowy ma NEW!, a gdy daje więcej szczęścia niż wszystkie dotąd zdobyte, złote **BEST YET!**: nad EQUIP szczęście przeskakuje wtedy ze starego na nowe, na przykład x12 → x15.
 - **Baner skilla:** znaki siadają w jego górnej części, pod nimi pojawia się angielska nazwa, na końcu „1 in N”.
 - **„1 IN N” na karcie** ([[Polecenie Pawła – bonus, karty, INDEX i TAP 27.12.2026]]): im rzadszy skill, tym większa liczba i tym większe litery, od „1 IN 2” (Sonic Fracture) do „1 IN 20T” (Final Chapter). Bez teł pod szczęściem, liczbą i japońskim napisem.
   - Liczba należy do skilla i jest taka sama w każdym notatniku. Lepsze notatniki mają na karcie w sklepie „SKILL LUCK x2B”, które tę szansę podnosi. Tak samo działają „1 in N” i szczęście przy zwierzakach.
   - Prawdziwe szanse się nie zmieniły i dalej stoją w sklepie w procentach. Test pilnuje, że skill nigdy nie wypada rzadziej, niż wychodzi z „1 IN N” i SKILL LUCK. Liczby to `propozycja` agenta.
-- **Plecak pokazuje tylko zdobyte skille** i Plain Kick. Czego jeszcze można szukać, widać w sklepie z notatnikami, z dokładnymi szansami.
+- **Powtórki się łączą** ([[Polecenie Pawła – powtórki skilli i sklep Robux 29.12.2026]]): ten sam skill jeszcze raz to +1 do niego. Każdy plus daje 3% więcej szczęścia i 5% więcej siły tego skilla, najwyżej +10, czyli +30% i +50%. Liczą się też powtórki sprzed tej zmiany. Liczby to `propozycja`: `K.POWTORKI`. Plus widać na kafelku i w opisie w plecaku.
+- **Strzał za gole czeka w zakładce SKILLS** ([[Polecenie Pawła – strzał za gole w zakładce SKILLS 29.12.2026]]): dopóki gracz go nie ma, za jego skillami stoi przygaszony Red Thread z licznikiem 0/77, który rośnie z każdym golem.
+- **Poza tym plecak pokazuje tylko zdobyte skille** i Plain Kick. Czego jeszcze można szukać, widać w sklepie z notatnikami, z dokładnymi szansami.
 - Zakłada się jeden skill naraz.
 
 | Skill | Rzadkość | Szczęście | Siła | Co widać |

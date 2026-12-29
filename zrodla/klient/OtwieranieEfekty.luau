@@ -40,7 +40,9 @@ E.MOC = {
 }
 local CUKIERKI = { RGB(255, 96, 170), RGB(72, 190, 255), RGB(255, 204, 52), RGB(110, 226, 120), RGB(176, 120, 255) }
 E.AKCENT = { gold = { RGB(255, 196, 44), RGB(255, 232, 140) }, rainbow = CUKIERKI, diamond = { RGB(120, 214, 255), RGB(226, 248, 255) },
-	emerald = { RGB(16, 196, 92), RGB(150, 255, 186) }, ruby = { RGB(232, 18, 62), RGB(255, 142, 156) } }
+	emerald = { RGB(16, 196, 92), RGB(150, 255, 186) }, ruby = { RGB(232, 18, 62), RGB(255, 142, 156) },
+	amethyst = { RGB(146, 52, 240), RGB(222, 176, 255) }, opal = { RGB(255, 176, 220), RGB(170, 246, 236), RGB(255, 246, 206) }, obsidian = { RGB(255, 96, 24), RGB(44, 32, 56) },
+	plasma = { RGB(36, 96, 255), RGB(170, 244, 255) }, stellar = { RGB(255, 206, 84), RGB(104, 72, 220) } }
 E.PYL = { trawa = RGB(214, 226, 176), pustynia = RGB(246, 216, 158), candy = RGB(255, 220, 236), ocean = RGB(214, 240, 232), wulkan = RGB(150, 120, 130), kosmos = RGB(196, 178, 246), lodowiec = RGB(240, 250, 255), miasto = RGB(178, 146, 255), olimp = RGB(255, 240, 206), widmo = RGB(190, 152, 242), smocza = RGB(255, 214, 226), krol = RGB(255, 236, 180) }
 -- odłamki, które wylatują z kapsuły przy otwarciu: c spadają i odbijają się, l unoszą się (co który, jak szybko); neon: lekkie świecą; dl: wydłużone jak posypka
 local ODL = {
@@ -2126,7 +2128,7 @@ local CZERN, CZERN2 = RGB(22, 16, 32), RGB(52, 38, 70)
 local TECZA = {}
 for i, k in { RGB(255, 60, 120), RGB(255, 140, 40), RGB(255, 214, 40), RGB(70, 224, 110), RGB(50, 170, 255), RGB(160, 90, 255) } do TECZA[i] = S.E(k) end
 local ZBIOR, GRUD = { 8, 10, 12, 12, 14, 16 }, { 6, 9, 12, 14, 16, 18 } -- kostki do nabierania i grudy ziemi na szczeblu
-local PLYT, RYS, GWIAZD, KRYSZ = 14, 16, 26, { 0, 0, 0, 8, 12 } -- połamana ziemia (od HUGE), gwiazdy (GALACTIC), kryształy (EMERALD, RUBY)
+local PLYT, RYS, GWIAZD, KRYSZ = 14, 16, 26, { 0, 0, 0, 8, 12, 12, 13, 14, 15, 16 } -- połamana ziemia (od HUGE), gwiazdy (GALACTIC), kryształy (od EMERALD w górę)
 -- KOCIE OKO: zapowiedź tylko dla sekretnych, już po awansie na SECRET. Tarcza zaćmienia za orbem otwiera się jak oko w barwie zwierzaka, szuka wzrokiem, patrzy na gracza i mruga
 local TECZOWKA = { aksolotl = RGB(255, 52, 190), kapibara = RGB(40, 214, 210), zacmienie = RGB(255, 176, 24), motyl = RGB(255, 96, 214), flaming = RGB(255, 74, 168), leniwiec = RGB(40, 220, 190) }
 local POWIEK = 14 -- kostek na jedną powiekę
@@ -2196,7 +2198,7 @@ function E.pule(s)
 	end)
 	s.akcN = if akc then {} else nil -- barwy wariantu dla Neonu
 	for i, k in akc or {} do s.akcN[i] = S.E(k) end
-	s.war = if akc then pula(({ 14, 14, 16, 24, 28 })[s.moc] or 14, function(i) return s.akcN[i % #akc + 1] end, NEON) else {}
+	s.war = if akc then pula(({ 14, 14, 16, 24, 28 })[min(s.moc, 5)] or 14, function(i) return s.akcN[i % #akc + 1] end, NEON) else {}
 	s.krysz = pula(if akc then KRYSZ[s.moc] or 0 else 0, function(i) return if i % 3 == 0 then akc[2] else akc[1] end)
 	local n = #s.wzrost
 	s.zbior = pula(ZBIOR[min(n, #ZBIOR)] or 0, nic, NEON)
@@ -2609,7 +2611,7 @@ local function falaWariantu(s, c) -- pierścień kostek jedzie po zwierzaku od �
 			krycie(m, 1)
 			continue
 		end
-		local drugi = s.moc >= 4 and i % 2 == 0 -- EMERALD i RUBY: drugi pierścień jedzie z góry na dół i mija się z pierwszym
+		local drugi = s.moc >= 4 and i % 2 == 0 -- od EMERALD w górę: drugi pierścień jedzie z góry na dół i mija się z pierwszym
 		local f = TAU * i / #s.war + (if drugi then -5 else 5) * x
 		local r = 1.30 * s.rk * (1 + 0.10 * sin(pi * x)) + 0.12
 		local b = (0.20 + 0.07 * s.rk) * min(1, x / 0.12)
@@ -2623,7 +2625,7 @@ local function falaWariantu(s, c) -- pierścień kostek jedzie po zwierzaku od �
 	end
 end
 
-local function krysztaly(s, c) -- EMERALD i RUBY: zaraz za falą koloru dookoła zwierzaka wyrastają z ziemi kryształy
+local function krysztaly(s, c) -- od EMERALD w górę: zaraz za falą koloru dookoła zwierzaka wyrastają z ziemi kryształy
 	local n = #s.krysz
 	for i, m in s.krysz do
 		local q = clamp((c.t - s.W1 + 0.16 - 0.018 * i) / 0.30, 0, 1)

@@ -3,6 +3,8 @@
 local STUDIO, CENY, okna = false, {}, {}
 local Oferta, Liczby = require(CR.Oferta), require(CR.Liczby)
 local skrot, ZNAK = Liczby.skrot, utf8.char(0xE002)
+for _, l in { Oferta.wg.PACZKI, Oferta.wg.LICZBY } do for _, x in l do x.produkt = 0 end end -- próba zaczyna od sklepu bez numerów, a potem wpisuje własne
+for _, x in Oferta.wg.PRZEPUSTKI do x.przepustka = 0 end
 uslugi.RunService = { IsStudio = function() return STUDIO end }
 local M = {
 	GetProductInfoAsync = function(_, nr, typ)

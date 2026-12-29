@@ -19,6 +19,7 @@ end
 
 ---------------------------------------------------------------- udawana gra
 local DT, START, PILKA, ZAGRODA, SKLEP = 1 / 30, V3(0, 0, 6), V3(0, 0.9, -70), V3(-19, 0, 53), V3(22, 0, -26)
+local SKLEPY = { bramki = V3(-23.7, 0, -25.7), buty = V3(-56, 0, -19.7), notatniki = SKLEP }
 local st, s, x, w, kronika -- kronika: co poszło do serwera, gesty, kroki
 local function od(krok) -- nowy gracz, od razu z zapisem na tym kroku
 	st = nowyStan()
@@ -29,9 +30,19 @@ local function od(krok) -- nowy gracz, od razu z zapisem na tym kroku
 		zwierzak(st, "krolik", 2)
 	end
 	if krok >= 6 then st.poznane.zagroda = true end
+	if krok >= 7 then
+		st.gole = 2
+		zwierzak(st, TWO.id, 4)
+		st.monety = S.prezent
+	end
+	if krok >= 8 then st.bramki.bramka02, st.bramka, st.monety = true, "bramka02", 1100 end
+	if krok >= 9 then st.buty.but01, st.but, st.monety = true, "but01", 1000 end
+	if krok >= 10 then st.skille, st.skill, st.monety = { klebek = 1 }, "klebek", 0 end
+	if krok >= 11 then st.poznane.ekwipunek = true end
+	if krok >= 12 then st.poznane.zwierzaki = true end
 	st.samouczek = krok
 	s = Samouczek.nowy()
-	x = { st = st, tryb = "lobby", nr = 0, p = START, przod = V3(0, 0, -1), ma = false, u = 0, czeka = false, dotyk = false, pad = false, okno = false, kolo = false, zajete = false, pilka = PILKA, laka = PILKA, zagroda = ZAGRODA, sklep = SKLEP }
+	x = { st = st, tryb = "lobby", nr = 0, p = START, przod = V3(0, 0, -1), ma = false, u = 0, czeka = false, dotyk = false, pad = false, okno = false, kolo = false, zajete = false, pilka = PILKA, laka = PILKA, zagroda = ZAGRODA, sklepy = SKLEPY, niesie = false }
 	kronika = { wyslij = {}, gest = {}, nowy = {}, koniec = {} }
 end
 local JAK, CO = { stoj = true, obok = true, prowadz = true }, { pomin = true }
@@ -39,6 +50,7 @@ for _, id in S.poznane do CO[id] = true end
 local GESTY = { macha = true, skok = true, brawo = true, wskazuje = true }
 local MIEJSCA = Interfejs.hud.dymek.MIEJSCA
 local D = Interfejs.hud.dymek
+local TORBA = { skille = true, notesy = true, buty = true, bramki = true, pety = true, najlepsze = true, zamknij = true }
 local teksty = {} -- każdy wiersz, jaki padł w tym teście
 local function krok() -- jedna klatka i zasady, które obowiązują zawsze
 	w = s:klatka(DT, x)
@@ -57,8 +69,13 @@ local function krok() -- jedna klatka i zasady, które obowiązują zawsze
 	spr(not w.jak or JAK[w.jak] and (w.jak == "obok" or w.cel ~= nil), "dokąd idzie Two: " .. tostring(w.jak))
 	spr(not w.gest or GESTY[w.gest], "gest " .. tostring(w.gest))
 	spr(not w.wyslij or CO[w.wyslij], "akcja " .. tostring(w.wyslij))
+	if w.rada then
+		spr(x.okno and x.torba ~= nil and w.krok >= 10, "pasek w oknie tylko przy otwartym plecaku")
+		spr(w.rada[1] == w.rada[1]:upper() and Interfejs.B.szer(w.rada[1], 4) <= 600, "za długie na pasek okna: " .. w.rada[1])
+		spr(w.rada[2] == nil or w.rada[2] ~= x.torba and TORBA[w.rada[2]] ~= nil, "co świeci w oknie: " .. tostring(w.rada[2]))
+	end
 	spr(not (w.pomin or w.kropka) or w.krok > 0, "SKIP i kropki tylko w samouczku")
-	spr(w.prosto == (w.krok >= 1 and w.krok <= 5), "proste przyciski")
+	spr(w.prosto == (w.krok >= 1 and w.krok <= 5 or w.krok >= 7 and w.krok <= 11 and x.nr > 0), "proste przyciski")
 	spr(not (x.tryb == "trening" and w.pomin), "SKIP w treningu")
 	if w.wyslij and w.wyslij ~= "pomin" then st.poznane[w.wyslij] = true end -- serwer
 	return w
@@ -71,8 +88,10 @@ local function strzal(gol, pet, dochod) -- cała scena: odskok, skill, kapsuła 
 	x.tryb = "scena" czekaj(2)
 	if gol then
 		st.gole += 1
+		if st.skill ~= "zwykly" then st.poznane.popis = true end
+		if pet == TWO.id then st.monety += S.prezent end
 		if pet then zwierzak(st, pet, dochod) end
-		if st.samouczek > 0 then st.samouczek = if Wzory.maBohatera(st, TWO.id) then 0 elseif st.gole > 0 then math.max(5, st.samouczek) else st.samouczek end
+		if st.samouczek > 0 then st.samouczek = if Wzory.maBohatera(st, TWO.id) then (7 + Wzory.poTwo(st)) % 13 elseif st.gole > 0 then math.max(5, st.samouczek) else st.samouczek end
 	end
 	czekaj(3) rowne(w.t1, nil, "w scenie milczy")
 	if gol then x.tryb = "otwieranie" czekaj(6) rowne(w.t1, nil, "przy kapsule milczy") end
@@ -119,17 +138,45 @@ for _, e in { { "klawiatura", false, false }, { "telefon", true, false }, { "pad
 	idz(ZAGRODA + V3(0, 0, -20), 1.5) rowne(kronika.wyslij[2], nil, N .. "jeszcze nie przy zagrodzie") idz(ZAGRODA + V3(0, 0, -10), 0.6) rowne(kronika.wyslij[2], "zagroda", N .. "widział zagrodę") mowi("+2 PAWS / SEC!", "GET MORE PETS!", N .. "ile zarabia") rowne(w.swieci, "monety", N .. "monety świecą")
 	st.samouczek = 6 czekaj(3) rowne(w.krok, 5, N .. "chwila na patrzenie") czekaj(1) mowi("ONE MORE GOAL", "AND I'M IN!", N .. "jeszcze jeden gol") rowne(w.krok, 6, N .. "ostatni krok") rowne(w.prosto, false, N .. "plecak i INDEX wracają")
 	idz(V3(0, 0, -40), 5) x.tryb, x.nr = "boisko", 1 idz(V3(0, 0, -69), 2) x.ma = true krok() mowi("ONE MORE GOAL", "AND I'M IN!", N .. "z piłką") rowne(w.swieci, nil, N .. "wskaźnik już zna") x.u = 0.5 krok() mowi("NOW SHOOT!", t("TAP SHOOT!", "PRESS X!", "PRESS E!"), N .. "drugi strzał")
-	strzal(true, TWO.id, 2) rowne(table.concat(kronika.koniec, " "), "druzyna", N .. "Two w drużynie, znika raz") x.zajete = true czekaj(2) rowne(w.t1, nil, N .. "czeka, aż zgaśnie napis o zarobku") x.zajete = false
+	strzal(true, TWO.id, 2) rowne(table.concat(kronika.koniec, " "), "druzyna", N .. "Two w drużynie, znika raz")
+	-- zakupy: bramka, buty, notatnik
+	krok() mowi("+1350 PAWS FOR YOU!", t("TAP HOME TO SHOP!", "PRESS B TO SHOP!", "PRESS H TO SHOP!"), N .. "prezent") rowne(w.krok, 7, N .. "siódmy krok") rowne(w.kropka, 7, N .. "kropka") rowne(w.swieci, "dom", N .. "dom świeci") rowne(w.pomin, true, N .. "SKIP dalej jest")
+	x.tryb, x.nr, x.p, x.pilka = "lobby", 0, START, PILKA
+	local KUP = t("TAP THE BUTTON!", "PRESS X!", "PRESS E!")
+	for i, q in { { "bramki", "GOAL = MORE POWER!", "BUY A NEW GOAL!" }, { "buty", "BOOTS = SPEED!", "BUY YOUR BOOTS!" }, { "notatniki", "NOTEBOOK = SKILL!", "BUY A NOTEBOOK!" } } do
+		krok() rowne(w.krok, 6 + i, N .. "krok, " .. q[1]) mowi(q[2], "FOLLOW ME!", N .. q[1]) spr(w.strzalka == SKLEPY[q[1]] + V3(0, 7, 0), N .. "strzałka nad sklepem") rowne(w.jak, "prowadz", N .. "Two prowadzi") rowne(w.cel, SKLEPY[q[1]], N .. "do sklepu")
+		idz(SKLEPY[q[1]] + V3(0, 0, 2), 3) mowi(q[3], KUP, N .. "przy sklepie") rowne(w.strzalka, nil, N .. "już na miejscu") czekaj(9) rowne(w.t2, KUP, N .. "stoi, ale nie uczy go biegać")
+		x.okno = true krok() rowne(w.t1, nil, N .. "w sklepie milczy")
+		if i == 1 then st.bramki.bramka02, st.monety, st.samouczek = true, 1100, 8 elseif i == 2 then st.buty.but01, st.monety, st.samouczek = true, 1000, 9 else st.notesy, st.monety = { "notes1" }, 0 end
+		czekaj(1) x.okno = false
+	end
+	krok() mowi("HOLD YOUR NOTEBOOK!", t("TAP IT BELOW!", "OPEN YOUR BAG!", "PRESS 2!"), N .. "kupiony") rowne(w.krok, 9, N .. "dalej dziewiąty") rowne(w.swieci, t("notes", "plecak", "notes"), N .. "gdzie jest")
+	x.niesie = true krok() mowi("OPEN IT NOW!", KUP, N .. "w łapkach") x.tryb = "notatnik" krok() rowne(w.t1, nil, N .. "nad notatnikiem milczy") st.notesy, st.skille, st.samouczek, x.niesie = {}, { klebek = 1 }, 10, false s:zdarzenie("skill", "klebek") czekaj(2)
+	-- plecak: gdzie leży bramka, buty i skill; na banerze wybrał OK, więc jeszcze założyć
+	x.tryb = "lobby" krok() mowi("SEE YOUR NEW STUFF", "IN THE BACKPACK!", N .. "plecak") rowne(w.krok, 10, N .. "dziesiąty krok") rowne(w.swieci, "plecak", N .. "plecak świeci") rowne(w.prosto, false, N .. "plecak jest na ekranie")
+	local function torba(z) x.okno, x.torba = z ~= nil, z krok() if z then rowne(w.t1, nil, N .. "w oknie Two milczy") end end
+	local function rada(a, b, co) rowne(w.rada and w.rada[1], a, co) rowne(w.rada and w.rada[2], b, co .. ", świeci") end
+	torba("skille") rada("TAP GOALS!", "bramki", N .. "najpierw bramka") czekaj(5) rada("TAP GOALS!", "bramki", N .. "czeka na niego")
+	torba("bramki") rada("YOUR NEW GOAL IS HERE!", nil, N .. "bramka") czekaj(2.3) rada("TAP BOOTS!", "buty", N .. "teraz buty")
+	torba(nil) rowne(w.t1, "SEE YOUR NEW STUFF", N .. "zamknął za wcześnie") torba("skille") rada("TAP BOOTS!", "buty", N .. "zaczyna tam, gdzie skończył")
+	torba("buty") rada("YOUR BOOTS ARE HERE!", nil, N .. "buty") czekaj(2.3) rada("TAP SKILLS!", "skille", N .. "teraz skill") torba("skille") rada("YOUR SKILLS ARE HERE!", nil, N .. "skill") czekaj(2.3) rada("TAP YOUR SKILL, THEN EQUIP!", nil, N .. "załóż")
+	torba("pety") rada("TAP SKILLS!", "skille", N .. "bez założenia dalej nie idzie") torba("skille")
+	st.skill = "klebek" krok() rada("NOW TAP PETS!", "pety", N .. "założony") rowne(st.poznane.ekwipunek, true, N .. "serwer wie") st.samouczek = 11 krok() rowne(w.krok, 11, N .. "jedenasty krok")
+	torba(nil) mowi("NOW SEE YOUR PETS", "IN THE BACKPACK!", N .. "zamknął okno") rowne(w.swieci, "plecak", N .. "znów plecak")
+	torba("pety") rada("PETS IN THE PEN MAKE PAWS!", nil, N .. "zagroda") czekaj(2.3) rada("TAP EQUIP BEST!", "najlepsze", N .. "najlepsze") czekaj(9) rada("TAP EQUIP BEST!", "najlepsze", N .. "czeka") s:zdarzenie("najlepsze") krok() rada("TAP A PET TWICE TO MOVE IT", nil, N .. "przenoszenie") czekaj(3.4) rada("ALL DONE! CLOSE THE BAG", "zamknij", N .. "gotowe") rowne(st.poznane.zwierzaki, true, N .. "serwer wie") st.samouczek = 12 krok() rada("ALL DONE! CLOSE THE BAG", "zamknij", N .. "dalej każe zamknąć") rowne(w.krok, 12, N .. "dwunasty krok")
+	torba(nil) mowi("X2 LUCK FOR PETS", "+150 KICK POWER!", N .. "co daje") czekaj(4) rowne(w.t1, "X2 LUCK FOR PETS", N .. "długo stoi") czekaj(1.2) mowi("SCORE A GOAL", "TO SEE YOUR SKILL!", N .. "idź zobaczyć") spr(w.strzalka == PILKA + V3(0, 2.4, 0), N .. "strzałka na piłkę")
+	x.tryb, x.nr, x.p, x.ma = "boisko", 1, V3(0, 0, -72), true krok() mowi("SCORE A GOAL", "TO SEE YOUR SKILL!", N .. "z piłką") x.u = 0.5 krok() rowne(w.t1, "NOW SHOOT!", N .. "strzał")
+	strzal(true, "krolik", 2) rowne(table.concat(kronika.koniec, " "), "druzyna meta", N .. "koniec") x.zajete = true czekaj(2) rowne(w.t1, nil, N .. "czeka, aż zgaśnie napis o zarobku") x.zajete = false
 	czekaj(1.2) mowi("NEXT: 3000 POWER", "FOR DESERT ARENA!", N .. "następny cel") rowne(w.krok, 0, N .. "samouczka już nie ma") rowne(w.pomin, nil, N .. "nie ma czego pomijać") rowne(w.kropka, nil, N .. "bez kropek") czekaj(7) rowne(w.t1, nil, N .. "i cisza") czekaj(30) rowne(w.t1, nil, N .. "na dobre")
-	rowne(table.concat(kronika.nowy, " "), "2 3 4 5 6", N .. "każdy krok zaliczony raz") rowne(table.concat(kronika.wyslij, " "), "obrona zagroda", N .. "do serwera poszło tylko to")
+	rowne(table.concat(kronika.nowy, " "), "2 3 4 5 6 7 8 9 10 11 12", N .. "każdy krok zaliczony raz") rowne(table.concat(kronika.wyslij, " "), "obrona zagroda ekwipunek zwierzaki", N .. "do serwera poszło tylko to")
 end
 
 ---------------------------------------------------------------- kto wraca w połowie, widzi od razu swój krok; SKIP działa na każdym
-local PIERWSZE = { "HI! I'M TWO!", "PRESS 1 AND KICK!", "STRONG ENOUGH!", "STRONG ENOUGH!", "PETS MAKE PAWS!", "ONE MORE GOAL" } -- piłki z poprzedniej sesji już nie ma, więc czwarty zaczyna od niej
+local PIERWSZE = { "HI! I'M TWO!", "PRESS 1 AND KICK!", "STRONG ENOUGH!", "STRONG ENOUGH!", "PETS MAKE PAWS!", "ONE MORE GOAL", "GOAL = MORE POWER!", "BOOTS = SPEED!", "NOTEBOOK = SKILL!", "SEE YOUR NEW STUFF", "NOW SEE YOUR PETS", "X2 LUCK FOR PETS" } -- piłki z poprzedniej sesji już nie ma, więc czwarty zaczyna od niej
 for nr, tekst in PIERWSZE do
 	od(nr) czekaj(0.2) rowne(w.t1, tekst, "powrót na krok " .. nr) spr(not w.nowy, "powrót to nie nowy krok") rowne(#kronika.nowy, 0, "bez dźwięku na wejście")
 	s:pomin() krok() rowne(w.t1, nil, "SKIP od razu, krok " .. nr) rowne(w.krok, 0, "SKIP: nie ma kroku") rowne(w.koniec, "pomin", "SKIP: Two się żegna") rowne(w.prosto, false, "SKIP: przyciski wracają")
-	st.samouczek = 0 czekaj(20) rowne(w.t1, nil, "po SKIP cicho") rowne(#kronika.koniec, 1, "żegna się raz") rowne(#kronika.wyslij, 0, "SKIP wysyła przycisk, nie zegar")
+	st.samouczek, st.monety = 0, 0 czekaj(20) rowne(w.t1, nil, "po SKIP cicho") rowne(#kronika.koniec, 1, "żegna się raz") rowne(#kronika.wyslij, 0, "SKIP wysyła przycisk, nie zegar")
 end
 od(1) st.samouczek = 0 czekaj(5) rowne(w.t1, nil, "skończony samouczek nie wraca") rowne(#kronika.koniec, 0, "nie ma się z kim żegnać")
 od(1) st.samouczek = nil czekaj(1) rowne(w.krok, 0, "stan bez tego pola") -- stary serwer
@@ -145,6 +192,14 @@ st.sila = 19 krok() mowi("RUN!", "LUCK = RARER PETS!", "da się wystukać") x.u 
 x.tryb, x.nr, x.ma, x.u, x.p = "lobby", 0, false, 0, START krok() mowi("PRESS 1 AND KICK!", nil, "w domu dalej trenuje") rowne(w.ile, "19/25", "ile siły")
 od(3) x.tryb, x.nr, x.p, x.pilka = "boisko", 2, V3(0, 0, -260), V3(0, 0.9, -250) krok() mowi("TOO FAR!", "BACK TO THE MEADOW!", "przebiegł za bramkę") spr(w.strzalka == PILKA + V3(0, 7, 0), "strzałka na łąkę") x.ma = true krok() rowne(w.t1, "TOO FAR!", "z cudzą piłką też")
 st.sila = 7000 krok() rowne(w.t1, "RUN!", "kto pokona i tego, gra tu dalej")
+
+-- wydał prezent na co innego: zbiera, a gdy uzbiera, idzie dalej
+od(9) st.monety = 400 krok() mowi("SAVE UP PAWS!", nil, "nie stać") rowne(w.ile, "400/1000", "ile brakuje") rowne(w.swieci, nil, "sam pasek") st.monety = 1000 krok() rowne(w.t1, "NOTEBOOK = SKILL!", "już stać")
+od(9) st.monety = 999 for _, nr in { 0, 1, 0, 1 } do x.nr, x.tryb = nr, if nr > 0 then "boisko" else "lobby" czekaj(30) mowi("SAVE UP PAWS!", nil, "brakuje jednej monety: ani czas, ani boisko nie puszcza dalej") rowne(w.krok, 9, "wciąż notatnik") rowne(w.swieci, nil, "nie wysyła do domu") end st.monety = 1000 krok() rowne(w.t1, "LET'S GO SHOPPING!", "uzbierał na boisku") rowne(w.swieci, "dom", "teraz do domu")
+od(9) st.monety = 0 krok() st.odkryte = {} for i = 1, 40 do st.odkryte["z" .. i] = true end for _ = 1, 40 do czekaj(0.5) rowne(w.t1, "SAVE UP PAWS!", "podpowiedź nie zasłania zbierania") end
+od(9) st.monety, st.notesy, x.nr, x.tryb = 0, { "notes1" }, 1, "boisko" krok() rowne(w.t1, "LET'S GO SHOPPING!", "ma już notatnik, więc nie zbiera")
+od(8) x.tryb, x.nr = "boisko", 1 krok() rowne(w.t1, "LET'S GO SHOPPING!", "z boiska do sklepu") rowne(w.swieci, "dom", "przez dom")
+od(7) st.poznane = nil krok() rowne(w.krok, 7, "stary serwer bez poznanych")
 
 ---------------------------------------------------------------- gdy nie wie, co dalej: po 8 s większe, po 20 s Two podbiega. Liczy się postęp, a nie sam ruch
 od(1) krok() czekaj(7.5) rowne(w.mocno, false, "jeszcze zwyczajnie") czekaj(1) rowne(w.mocno, true, "większe") rowne(w.jak, "stoj", "Two jeszcze stoi") kronika.gest = {} czekaj(7) spr(#kronika.gest >= 2 and kronika.gest[1] == "skok", "podskakuje") czekaj(5) rowne(w.mocno, true, "wciąż większe") kronika.gest = {} czekaj(9) spr(table.find(kronika.gest, "skok") ~= nil and table.find(kronika.gest, "macha") ~= nil, "macha i skacze na zmianę")
@@ -197,9 +252,9 @@ math.randomseed(7)
 local los = math.random
 local TRYBY = { "lobby", "lobby", "trening", "boisko", "boisko", "boisko", "zamach", "scena", "otwieranie", "pasy", "notatnik" }
 for proba = 1, 60 do
-	od(los(1, 6))
+	od(los(1, 12))
 	for _ = 1, 60 do
-		local co = los(1, 14)
+		local co = los(1, 18)
 		if co <= 3 then
 			x.tryb = TRYBY[los(1, #TRYBY)]
 			local pasy = x.tryb == "boisko" or x.tryb == "zamach" or x.tryb == "scena" or x.tryb == "otwieranie"
@@ -207,15 +262,19 @@ for proba = 1, 60 do
 			x.ma = pasy and los() < 0.6
 			x.u = if pasy then los() else 0
 		elseif co == 4 then st.sila = math.floor(10 ^ (los() * 6))
-		elseif co == 5 then st.gole += 1 if st.gole == 2 then zwierzak(st, TWO.id, 2) st.samouczek = 0 end
+		elseif co == 5 then st.gole += 1 if st.gole == 2 then zwierzak(st, TWO.id, 2) st.samouczek = 7 end
+		elseif co == 15 then st.bramki.bramka02 = true
+		elseif co == 16 then st.buty.but01 = true
+		elseif co == 17 then st.notesy, x.niesie = if los() < 0.5 then { "notes1" } else {}, los() < 0.5
+		elseif co == 18 then st.skille, st.skill = { klebek = 1 }, if los() < 0.5 then "klebek" else "zwykly"
 		elseif co == 6 then st.monety = los(0, 3000)
-		elseif co == 7 then s:zdarzenie(({ "kop", "traf", "strata", "obrot" })[los(1, 4)])
-		elseif co == 8 then x.okno = los() < 0.4
+		elseif co == 7 then s:zdarzenie(({ "kop", "traf", "strata", "obrot", "najlepsze" })[los(1, 5)])
+		elseif co == 8 then x.okno, x.torba = los() < 0.5, nil if x.okno and los() < 0.8 then x.torba = ({ "skille", "buty", "bramki", "notesy", "pety" })[los(1, 5)] end
 		elseif co == 9 then x.kolo, x.zajete, x.czeka = los() < 0.3, los() < 0.3, x.ma and los() < 0.3
 		elseif co == 10 then x.dotyk, x.pad = los() < 0.5, los() < 0.5
 		elseif co == 11 then if los() < 0.1 then s:pomin() st.samouczek = 0 end
 		elseif co == 12 then st.odkryte["z" .. los(1, 9)] = true
-		elseif co == 13 then if los() < 0.15 then st.samouczek, st.gole, st.sila, st.poznane, st.zagroda, st.plecak = 1, 0, 0, {}, {}, {} table.clear(kronika.wyslij) end
+		elseif co == 13 then if los() < 0.15 then st.samouczek, st.gole, st.sila, st.poznane, st.zagroda, st.plecak, st.skille, st.skill, st.notesy = 1, 0, 0, {}, {}, {}, {}, "zwykly", {} table.clear(kronika.wyslij) end
 		else x.p = V3(los(-60, 60), 0, los(-300, 60)) end
 		czekaj(los() * 6)
 	end

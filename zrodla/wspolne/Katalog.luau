@@ -121,6 +121,8 @@ K.WYZEJ = { trawa = 2, pustynia = 2, candy = 2, ocean = 2.5, wulkan = 2 }
 -- prawdziwe liczby idą za graczem (Wzory.strzal): szczęście jak najlepszy zdobyty strzał, nigdy większe, a siła K.PREMIUM razy większa
 -- gole: strzał za tyle goli (K.NAGRODY), pewny i jeden na gracza, też bez notatnika i bez `szansa`. Liczby idą za graczem tak jak u premium, ale bez żadnej premii: jest dokładnie tak dobry, jak najlepsze strzały z notatników, więc nie zmienia tempa gry
 K.PREMIUM = 1.5
+-- POWTÓRKI (Paweł 29.12.2026): ten sam strzał z notatnika drugi raz łączy się z pierwszym i dostaje +1. Każdy plus to tyle szczęścia i siły więcej, licząc od liczb z katalogu; ponad `maks` już nic nie dochodzi
+K.POWTORKI = { szczescie = 0.03, sila = 0.05, maks = 10 }
 K.SKILLE = {
 	{ id = "zwykly", nazwa = "Plain Kick", rzadkosc = "common", szczescie = 1, sila = 0, zawsze = true },
 	{ id = "dzwiek", nazwa = "Sonic Fracture", rzadkosc = "common", szansa = 2, szczescie = 1.5, sila = 30 },
@@ -191,7 +193,7 @@ K.STREFY = {
 
 -- klasa: szczebel gatunku w jego krainie (1, 2, 4, 5, 6; opis przy K.RZADKOSCI); szansa: „1 in N” bez szczęścia; dochod: monety na sekundę zwykłego zwierzaka
 -- Dalsze krainy liczą się ze szczęściem, z jakim się tam gra (setki i tysiące): klasa 1 wypada przy pełnym wskaźniku tylko ze skillem, z którym się tu wchodzi, klasa 5 mniej więcej raz na 100–150 goli, klasa 6 raz na dwa, trzy tysiące
--- Krainy od lodowca mają te same proporcje co kosmos (klasa 4: 5,6, klasa 5: 100, klasa 6: 2900 razy rzadsza od klasy 2). Dochód z krainy na krainę 8–9 razy większy: najdroższy zwierzak (RUBY INFINITE Blossom Dragon) daje 90Qi na sekundę, a sprzedaje się za 5.4Sx, czyli pod sufitem monet (Stan.NAJWIECEJ).
+-- Krainy od lodowca mają te same proporcje co kosmos (klasa 4: 5,6, klasa 5: 100, klasa 6: 2900 razy rzadsza od klasy 2). Dochód z krainy na krainę 8–9 razy większy: najdroższy zwierzak (STELLAR INFINITE Blossom Dragon) daje 9Sx na sekundę, a sprzedaje się za 540Sx, czyli pod sufitem monet (Stan.NAJWIECEJ).
 -- Klasa 2 zarabia trochę więcej niż klasa 4 z poprzedniej krainy: inaczej przy szczęściu ze strzału SECRET nowa kraina dawałaby często tyle samo co stara. `dochod` ma jedną, dwie cyfry, bo tylko wtedy największe iloczyny są dokładne
 -- Klasa 1 wypada tylko wtedy, gdy klasa 2 ma N większe od szczęścia, z jakim się tu gra: fenek ponad 18 (Zero Hour), chomik ponad 60 (Nine Lives). Klasa 4 musi być przy tym co najmniej 5,6 razy rzadsza
 -- od drugiej, bo inaczej BIG klasy 2 od razu ma klasę 4 i trzeci szczebel wspinaczki znika
@@ -280,6 +282,12 @@ K.WARIANTY = {
 	{ id = "diamond", nazwa = "DIAMOND", szansa = 600, mnoznik = 25 },
 	{ id = "emerald", nazwa = "EMERALD", szansa = 4000, mnoznik = 80 },
 	{ id = "ruby", nazwa = "RUBY", szansa = 30000, mnoznik = 250 },
+	-- pięć następnych (Paweł 29.12.2026). Mnożniki rosną ok. 2,5 raza, czyli tak jak wielkości, które do tej pory dawało łączenie dwóch RUBY: dłuższa drabina nie przyspiesza gry, a łączenie zawsze się opłaca
+	{ id = "amethyst", nazwa = "AMETHYST", szansa = 500000, mnoznik = 600 },
+	{ id = "opal", nazwa = "OPAL", szansa = 4e6, mnoznik = 1500 },
+	{ id = "obsidian", nazwa = "OBSIDIAN", szansa = 3e7, mnoznik = 4000 },
+	{ id = "plasma", nazwa = "PLASMA", szansa = 2.5e8, mnoznik = 10000 },
+	{ id = "stellar", nazwa = "STELLAR", szansa = 2e9, mnoznik = 25000 },
 }
 K.ROZMIARY = { -- skala: w kapsule; wZagrodzie: chodzi po placu trochę większy
 	{ id = "small", nazwa = "SMALL", szansa = 1, mnoznik = 0.5, skala = 0.85, wZagrodzie = 1.05 },
@@ -308,7 +316,8 @@ K.POZIOM = { xp = 10, rozped = 21, stromo = 3.5, sila = 0.2, maks = 100000 }
 -- odstep: najmniej sekund między strzałami (od tylu sekund po strzale liczy się też nowy bieg); zapas: o ile serwer wybacza różnice w pomiarze drogi
 -- tap: „TAP TAP TAP!!!” w siłowaniu, gdy graczowi brakuje najwyżej `ile` siły bramkarza (0.25 = wystarczy trzy czwarte). Kto w `okno` sekund stuknie dość razy, strzela gola.
 -- potrzeba stuknięć: od `od` (brakuje prawie nic) do `do_` (brakuje całe `ile`); naSekunde: więcej stuknięć na sekundę serwer nie uzna; czeka: tyle sekund od strzału dogrywka jest ważna
-K.STRZAL = { odstep = 3, zapas = 1.1, sekundy = 0.75, tap = { ile = 0.25, okno = 2.8, od = 6, do_ = 14, naSekunde = 20, czeka = 45 } }
+-- minimum: jaką część wskaźnika szczęścia trzeba nabić, żeby strzelić. Bez tego dało się stać z piłką i naciskać samo E: gol i zwierzak co kilka sekund bez biegania (Paweł 29.12.2026)
+K.STRZAL = { minimum = 0.2, odstep = 3, zapas = 1.1, sekundy = 0.75, tap = { ile = 0.25, okno = 2.8, od = 6, do_ = 14, naSekunde = 20, czeka = 45 } }
 -- wykładnik: jak mocno szczęście działa na wariant i wielkość (1 = tak jak na zwierzaka); powyżej ×od działa już tylko z wykładnikiem `dalej`, żeby w dalekich krainach nie każdy był złoty i ogromny
 K.LOSOWANIE = { wariant = 0.5, rozmiar = 0.5, od = 60, dalej = 0.1 }
 K.SPRZEDAZ = 60 -- zwierzaka sprzedaje się za tyle sekund jego dochodu
@@ -329,11 +338,14 @@ K.PASEK = 9 -- miejsca na dole ekranu: 1 bramka, dalej notatniki
 -- zdanie: tyle sekund stoi zdanie „na później”; okazy, gole: przy tylu odkrytych zwierzakach i golach pada zdanie o spisie i o następnym bohaterze
 K.SAMOUCZEK = {
 	przewodnik = "dwojka",
-	kroki = { "trening", "sila", "pilka", "strzal", "zagroda", "druzyna" },
-	poznane = { "zagroda", "obrona", "tap", "notatnik", "index", "bohater", "skill", "popis", "zaloz", "polacz" },
-	lejek = { "Player Joined", "First Kick", "25 Power", "Got Ball", "First Goal", "Saw Pen", "Two Joined" },
+	kroki = { "trening", "sila", "pilka", "strzal", "zagroda", "druzyna", "bramka", "buty", "notatnik", "ekwipunek", "zwierzaki", "popis" }, -- od siódmego Two jest już w drużynie i oprowadza po sklepach (Wzory.poTwo)
+	poznane = { "zagroda", "obrona", "tap", "notatnik", "index", "bohater", "skill", "popis", "zaloz", "polacz", "ekwipunek", "zwierzaki" },
+	lejek = { "Player Joined", "First Kick", "25 Power", "Got Ball", "First Goal", "Saw Pen", "Two Joined", "Bought Goal", "Bought Boots", "Learned Skill", "Saw Bag", "Saw Pets", "Skill Goal" },
 	stoi = { 8, 20 }, blisko = 14, szczescie = 1 / 3, zdanie = 5, okazy = 3, gole = 10,
 }
+
+-- prezent od Two, gdy dołącza do drużyny: dokładnie na to, co zaraz pokazuje w sklepach
+K.SAMOUCZEK.prezent = K.BRAMKI[2].cena + K.BUTY[1].cena + K.NOTATNIKI[1].cena
 
 -- wyszukiwanie po id
 K.wg = {}

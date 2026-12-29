@@ -6,6 +6,24 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-29 · Claude Code u Pawła (materiały, plecak w samouczku, powtórki, sklep podłączony)
+- **Najpierw bieg, potem strzał** ([[Polecenie Pawła – najpierw bieg, potem strzał 29.12.2026]]): stanie z piłką i klikanie E nie daje już goli ani zwierzaków. Pilnuje tego serwer ([[Szczęście i strzał]]).
+- **Pięć materiałów po RUBY:** AMETHYST, OPAL, OBSIDIAN, PLASMA, STELLAR ([[Polecenie Pawła – pięć materiałów po RUBY 29.12.2026]], [[Zwierzaki]]). Tempo pierwszych krain w symulacji bez zmian. SECRET wypada przez nie o ok. 20% częściej niż przedtem, na przykład na Dragon Shrine raz na 29 tys. goli zamiast raz na 35 tys.
+- **Nowa animacja łączenia** ([[Polecenie Pawła – animacja łączenia zwierzaków 29.12.2026]]).
+- **Powtórki skilli łączą się w +1** (3% szczęścia i 5% siły za każdą, najwyżej +10; [[Notatniki i skille]]).
+- **Red Thread czeka w zakładce SKILLS** z licznikiem 0/77 ([[Polecenie Pawła – strzał za gole w zakładce SKILLS 29.12.2026]]).
+- **Samouczek ma dwa kroki więcej:** plecak i zagroda, prowadzone wewnątrz okna ([[Samouczek]]).
+- **Sklep za Robux podłączony** (C-37, [[Sklep za Robux]]): 14 rzeczy na sprzedaż. Zakupu za prawdziwe Robuxy nikt jeszcze nie próbował.
+- **Sprawdzone w Studio (Play):** strzał bez biegu odrzuca i gra, i serwer; po biegu gol wchodzi; prezent 1350 wystarcza na trzy zakupy; plecak prowadzi przez GOALS, BOOTS i SKILLS; Red Thread pokazuje 1/77. Zakupy i otwarcie notatnika wywołane były poleceniem, bez chodzenia do sklepów.
+- **Niesprawdzone w Studio** (w oknie znów grał człowiek): założenie skilla, zagroda, nowa animacja łączenia i ramki nowych materiałów. Poza tym prawdziwy telefon i brzmienie łączenia.
+
+## 2026-12-29 · Claude Code u Pawła (zakupy w samouczku)
+Z polecenia [[Polecenie Pawła – zakupy w samouczku 29.12.2026]].
+- **Two dołącza z prezentem:** 1350 monet, dokładnie na nową bramkę, buty i pierwszy notatnik.
+- **Cztery nowe kroki samouczka** ([[Samouczek]]): Two prowadzi po kolei do trzech sklepów, każe otworzyć notatnik, mówi, co daje skill, i prowadzi po gola, żeby gracz zobaczył swój strzał.
+- **SAVE UP PAWS! czeka na całą cenę** ([[Polecenie Pawła – SAVE UP PAWS czeka na 1000 monet 29.12.2026]]), także na boisku.
+- **Gracze sprzed zmiany** z ukończonym samouczkiem nic nowego nie zobaczą. Do obejrzenia: panel admina → TUTORIAL (zabiera buty, bramki i skille z notatników; oddaje je GET ALL).
+
 ## 2026-12-29 · Claude Code u Pawła (łączenie zwierzaków i co daje skill)
 Z poleceń [[Polecenie Pawła – łączenie zwierzaków 29.12.2026]] i [[Polecenie Pawła – co robi skill w samouczku i nowe miniatury 29.12.2026]].
 - **Dwa takie same zwierzaki łączą się w jednego lepszego** ([[Zwierzaki]]): przycisk MERGE przy zwierzaku i MERGE ALL dla wszystkich naraz, znaczek 2X na kafelkach, błysk i nowy zwierzak na środku okna. Zasady to `propozycja` agenta.

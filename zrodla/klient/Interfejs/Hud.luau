@@ -525,10 +525,17 @@ function H:klatka(t, dt)
 		elseif not wolne and self.awansNr == self.krzykNr then
 			self.krzykT.Visible = false -- koło wyskoczyło, zanim napis zgasł
 		end
+	elseif self.dymek.nazwa == "okno" then -- samouczek w plecaku: HUD jest schowany, ale pierścień świeci na przycisku okna
+		self.dymek:klatka(t)
 	end
 	local f = self.fart
 	if self.fartO.Visible and f.x then
 		local u = (f.x - 1) / max(0.01, f.maks - 1)
+		local wolno = u >= Katalog.STRZAL.minimum -- za mało szczęścia na strzał: znak skilla na przycisku jest przygaszony
+		if wolno ~= self.strzalW then
+			self.strzalW, self.strzalI.ImageTransparency = wolno, if wolno then 0 else 0.6
+			if wolno then B.podskok(self.strzalO, 0.4) end
+		end
 		self.fartP.Size, self.fartP.Visible = UO(260 * math.clamp(u, 0, 1), 28), u > 0.01
 		local tx = H.mnoznik(f.x)
 		if tx ~= self.fartT.Text then self.fartT.Text = tx end

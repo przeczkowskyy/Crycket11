@@ -8,9 +8,10 @@ do
 		return jest == ma, jest .. " zamiast " .. ma
 	end
 	local st = nowyStan()
+	local notes = nil -- notatnik w łapkach
 	local two = { s = Samouczek.nowy(), w = { krok = 0 } }
 	local g = { tryb = "lobby", nr = 0, p = START, kat = 0, t = 0, pp = V3(0, 0.9, 0), ma = false }
-	local Dane, LobbyDane = { PILKA = V3(0, 0.9, 0) }, { SKLEPY = { notatniki = { p = SKLEP } }, ZAGRODY = { [3] = { wejscie = ZAGRODA } } }
+	local Dane, LobbyDane = { PILKA = V3(0, 0.9, 0) }, { SKLEPY = { notatniki = { p = SKLEP }, bramki = { p = SKLEPY.bramki }, buty = { p = SKLEPY.buty } }, ZAGRODY = { [3] = { wejscie = ZAGRODA } } }
 	local Swiat = { Z = { -70, -180 }, lobby = function() return CFrame.new() end }
 	local gracz = { PlayerGui = { FindFirstChild = function(_, n) return if mur and n == "Wczytywanie" then {} else nil end } }
 	local CI, PLASKO = CFrame.new(), V3(1, 0, 1)
@@ -97,15 +98,20 @@ do
 	-- pasy zasłaniają ekran
 	pas = 0.5 klatka(0.1) spr(bylo("schowany")) rowne(widac(hud.dymek.o), false, "pod pasami dymka nie ma") g.nr, g.p = 0, START tryb("lobby") pas = 0 klatka(0.1) spr(bylo("widać")) rowne(two.w.t2, "LOOK! FOLLOW ME!", "do zagrody")
 	g.p = ZAGRODA + V3(0, 0, -8) klatka(0.1) spr(bylo("serwer samouczek zagroda", "wskazuje")) st.poznane.zagroda = true klatka(5) rowne(two.w.krok, 6, "szósty krok") bez("macha") spr(bylo("dźwięk traf 6")) rowne(hud.prostoB, false, "przyciski wróciły")
-	-- drugi gol: Two wypada z kapsuły, więc z trawy znika od razu i już nie wraca
-	tryb("boisko", 1) klatka(0.1) tryb("scena") klatka(0.1) table.clear(dziennik) st.gole = 2 zwierzak(st, TWO.id, 4) st.samouczek = 0 klatka(1) spr(bylo("od razu")) rowne(two.p, nil, "nie ma go") tryb("otwieranie") klatka(1) tryb("boisko") klatka(1.2) rowne(two.w.t1, "NEXT: 3000 POWER", "co dalej") rowne(widac(hud.dymek.guz), false, "bez SKIP") klatka(8) rowne(two.w.t1, nil, "koniec") spr(bylo()) rowne(#pingwiny, 1, "jeden pingwin")
+	-- drugi gol: Two wypada z kapsuły, więc z trawy znika od razu, a po scenie wraca nowy i prowadzi do sklepów
+	tryb("boisko", 1) klatka(0.1) tryb("scena") klatka(0.1) table.clear(dziennik) st.gole = 2 zwierzak(st, TWO.id, 4) st.monety, st.samouczek = S.prezent, 7 klatka(1) spr(bylo("od razu", "nowy", "schowany")) tryb("otwieranie") klatka(1) spr(bylo()) tryb("boisko") klatka(0.2) spr(bylo("widać")) rowne(two.w.t1, "+1350 PAWS FOR YOU!", "prezent") rowne(two.w.krok, 7, "siódmy krok")
+	g.nr, g.p = 0, START tryb("lobby") klatka(0.1) rowne(two.w.strzalka, SKLEPY.bramki + V3(0, 7, 0), "strzałka do sklepu z bramkami") rowne(pingwiny[2].cel, SKLEPY.bramki, "Two prowadzi") st.bramki.bramka02, st.samouczek = true, 8 klatka(0.1) rowne(two.w.strzalka, SKLEPY.buty + V3(0, 7, 0), "do butów")
+	st.buty.but01, st.samouczek = true, 9 klatka(0.1) rowne(two.w.strzalka, SKLEP + V3(0, 7, 0), "do notatników") st.notesy = { "notes1" } klatka(0.1) rowne(two.w.t1, "HOLD YOUR NOTEBOOK!", "do łapek") notes = {} klatka(0.1) rowne(two.w.t1, "OPEN IT NOW!", "otwórz") notes = nil
+	st.notesy, st.skille, st.skill, st.samouczek = {}, { klebek = 1 }, "klebek", 10 klatka(0.1) rowne(two.w.t1, "SEE YOUR NEW STUFF", "plecak") st.poznane.ekwipunek, st.poznane.zwierzaki, st.samouczek = true, true, 12 klatka(0.1) rowne(two.w.t1, "X2 LUCK FOR PETS", "co daje") tryb("boisko", 1) klatka(0.1) tryb("scena") klatka(0.1) table.clear(dziennik) st.gole, st.poznane.popis, st.samouczek = 3, true, 0 klatka(0.1) spr(bylo("żegna się", "od razu")) rowne(two.p, nil, "nie ma go")
+	tryb("boisko") klatka(1.2) rowne(two.w.t1, "NEXT: 3000 POWER", "co dalej") rowne(widac(hud.dymek.guz), false, "bez SKIP") klatka(8) rowne(two.w.t1, nil, "koniec") spr(bylo()) rowne(#pingwiny, 2, "dwa pingwiny")
+	st.skille, st.skill, st.bramki.bramka02, st.buty, st.monety = {}, "zwykly", nil, {}, 0
 	-- od nowa (panel admina) i SKIP: żegna się, a serwer dostaje to nawet wtedy, gdy dwa razy nie odpowie
-	st.samouczek, st.gole, st.sila, st.zagroda, st.odkryte, st.poznane = 1, 0, 0, {}, {}, {} g.nr, g.p = 0, START tryb("lobby") klatka(0.2) spr(bylo("nowy", "widać")) rowne(#pingwiny, 2, "nowy pingwin") pingwiny[2].gotowy = true klatka(0.2) spr(bylo("macha"))
+	st.samouczek, st.gole, st.sila, st.zagroda, st.odkryte, st.poznane = 1, 0, 0, {}, {}, {} g.nr, g.p = 0, START tryb("lobby") klatka(0.2) spr(bylo("nowy", "widać")) rowne(#pingwiny, 3, "nowy pingwin") pingwiny[3].gotowy = true klatka(0.2) spr(bylo("macha"))
 	odmow = 2 rowne(KON.Samouczek.Enabled, true, "SKIP działa") KON.Samouczek.Pomin.Pressed:Fire() klatka(0.1) spr(bylo("serwer samouczek pomin", "żegna się")) rowne(widac(hud.dymek.o), false, "dymek znika od razu") rowne(hud.prostoB, false, "wszystkie przyciski") klatka(5) spr(bylo("serwer samouczek pomin", "serwer samouczek pomin")) klatka(5) spr(bylo()) rowne(two.p, nil, "i nie wraca")
 	-- strzał tuż po SKIP: pożegnanie nie wchodzi w kadr sceny
-	st.samouczek = 0 klatka(0.1) st.samouczek = 1 klatka(0.2) pingwiny[3].gotowy = true klatka(0.2) table.clear(dziennik) KON.Samouczek.Pomin.Pressed:Fire() klatka(0.1) spr(bylo("serwer samouczek pomin", "żegna się")) st.samouczek = 0 tryb("scena") klatka(0.1) spr(bylo("od razu"))
+	st.samouczek = 0 klatka(0.1) st.samouczek = 1 klatka(0.2) pingwiny[4].gotowy = true klatka(0.2) table.clear(dziennik) KON.Samouczek.Pomin.Pressed:Fire() klatka(0.1) spr(bylo("serwer samouczek pomin", "żegna się")) st.samouczek = 0 tryb("scena") klatka(0.1) spr(bylo("od razu"))
 	-- kto wchodzi już po samouczku, nie buduje pingwina wcale; „NEW GOAL” i strzałka działają po staremu
-	two.s, two.w, two.p = Samouczek.nowy(), { krok = 0 }, nil st.gole, st.sila, st.samouczek = 5, 100, 0 tryb("lobby") klatka(3) spr(bylo()) rowne(#pingwiny, 3, "bez pingwina") rowne(hud.radaT.Visible, true, "zwykła rada") rowne(two.w.strzalka, nil, "bez strzałki")
+	two.s, two.w, two.p = Samouczek.nowy(), { krok = 0 }, nil st.gole, st.sila, st.samouczek = 5, 100, 0 tryb("lobby") klatka(3) spr(bylo()) rowne(#pingwiny, 4, "bez pingwina") rowne(hud.radaT.Visible, true, "zwykła rada") rowne(two.w.strzalka, nil, "bez strzałki")
 
 	-- KAŻDY KROK, na placu i na boisku, na telefonie, komputerze i padzie: kto wraca w połowie, widzi od razu swój krok, a SKIP jednym naciśnięciem wszystko sprząta
 	local URZ = { { 667, 375, true }, { 1366, 768, false }, { 1280, 720, false, true } }
@@ -121,6 +127,15 @@ do
 			zwierzak(st, "krolik", 2)
 		end
 		if nr >= 6 then st.poznane.zagroda = true end
+		if nr >= 7 then
+			st.gole, st.monety = 2, S.prezent
+			zwierzak(st, TWO.id, 4)
+		end
+		if nr >= 8 then st.bramki.bramka02 = true end
+		if nr >= 9 then st.buty.but01 = true end
+		if nr >= 10 then st.skille, st.skill = { klebek = 1 }, "klebek" end
+		if nr >= 11 then st.poznane.ekwipunek = true end
+		if nr >= 12 then st.poznane.zwierzaki = true end
 		st.samouczek = nr
 		two.s, two.w, two.p = Samouczek.nowy(), { krok = 0 }, nil
 		g.p, g.pp, g.ma, g.u = if pas_ then V3(0, 0, -20) else START, V3(0, 0.9, 0), ma == true, if ma then 0.6 else 0
@@ -141,7 +156,7 @@ do
 				local W = ("krok %d, %d×%d, %s: "):format(nr, e[1], e[2], if pas_ then "boisko" else "plac")
 				local zPilka = pas_ and nr ~= 3 and nr ~= 5
 				local p = wroc(nr, e, pas_ or nil, zPilka)
-				rowne(two.w.krok, if nr == 4 and not zPilka then 3 else nr, W .. "swój krok") spr(two.w.t1 and widac(hud.dymek.o) and p.chce, W .. "Two jest i mówi") rowne(hud.prostoB, nr <= 5, W .. "które przyciski widać") rowne(widac(hud.plecakO), nr == 6, W .. "plecak")
+				rowne(two.w.krok, if nr == 4 and not zPilka then 3 else nr, W .. "swój krok") spr(two.w.t1 and widac(hud.dymek.o) and p.chce, W .. "Two jest i mówi") local prosto = nr <= 5 or nr <= 11 and nr >= 7 and pas_ == 1 rowne(hud.prostoB, prosto, W .. "które przyciski widać") rowne(widac(hud.plecakO), not prosto, W .. "plecak")
 				rowne(widac(hud.dymek.guz), true, W .. "jest SKIP") rowne(KON.Samouczek.Enabled, true, W .. "i działa")
 				KON.Samouczek.Pomin.Pressed:Fire() klatka(0.1)
 				spr(bylo("serwer samouczek pomin", "żegna się")) rowne(widac(hud.dymek.o), false, W .. "dymek znika") rowne(KON.Samouczek.Enabled, false, W .. "drugi raz nie ma czego naciskać") rowne(hud.dymek.ring.Parent, nil, W .. "nic nie świeci")
@@ -169,7 +184,7 @@ do
 	-- szybszy od samouczka: gol wystukany z 19 siły, zanim Two w ogóle zawołał o strzał; drugi gol, zanim gracz zobaczył zagrodę
 	do
 		local p = wroc(2, URZ[1], 1, true) tryb("scena") klatka(0.1) st.gole, st.samouczek = 1, 5 zwierzak(st, "krolik", 2) klatka(1) g.ma, g.u = false, 0 tryb("boisko") klatka(0.2) rowne(two.w.krok, 5, "od razu piąty krok") rowne(hud.dymek.nr, 5, "i piąta kropka") rowne(p.po, nil, "ten sam pingwin")
-		tryb("scena") klatka(0.1) table.clear(dziennik) st.gole, st.samouczek = 2, 0 zwierzak(st, TWO.id, 2) klatka(0.1) spr(bylo("od razu")) rowne(two.p, nil, "Two jest już w drużynie") tryb("boisko") klatka(1.2) rowne(two.w.t1, "NEXT: 3000 POWER", "i zostaje sam następny cel") rowne(hud.prostoB, false, "z wszystkimi przyciskami")
+		tryb("scena") klatka(0.1) table.clear(dziennik) st.gole, st.samouczek = 2, 7 zwierzak(st, TWO.id, 2) klatka(0.1) spr(bylo("od razu", "nowy", "schowany")) tryb("boisko") klatka(1.2) rowne(two.w.krok, 7, "Two w drużynie: od razu prezent i sklepy") rowne(hud.prostoB, true, "na boisku świeci sam HOME")
 	end
 	hud:przewodnik({})
 end

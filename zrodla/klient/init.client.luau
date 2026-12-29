@@ -594,6 +594,10 @@ end
 local function strzel()
 	if g.tryb ~= "boisko" or Interfejs.wOknie() or pas > 0 then return end
 	if not g.ma then return hud:krzycz("GET THE BALL FIRST!", B.ZLOTO, 0.9) end
+	if not proba and (g.szcz - 1) / (g.strefa.maks - 1) < Katalog.STRZAL.minimum then -- to samo sprawdza serwer
+		czeka = false
+		return hud:krzycz("RUN WITH THE BALL FIRST!", B.ZLOTO, 0.9)
+	end
 	if not gotowa or gotowa.klucz ~= klucz() or Swiat.nr ~= g.nr or g.t - g.strzalOd < Katalog.STRZAL.odstep + 0.3 then
 		czeka, g.naTap = true, nil
 		return
@@ -754,6 +758,10 @@ local function poOtwarciu()
 	local w = g.odp
 	local function oZwierzaku()
 		if w.pet.gdzie == "zagroda" then
+			if w.prezent then
+				Dzwiek.kup()
+				return hud:krzycz("TWO'S GIFT: +" .. skrot(w.prezent) .. " PAWS!", B.ZLOTO, 2.6)
+			end
 			hud:krzycz("+" .. skrot(w.pet.dochod) .. " PAWS / SEC", B.ZIELEN, 1.8)
 		elseif w.sprzedany then -- zagroda i plecak pełne: serwer sprzedał najsłabszego, nieraz właśnie tego nowego
 			hud:krzycz((if w.pet.gdzie == "sprzedany" then "BAG FULL! PET SOLD FOR " else "BAG FULL! WEAKEST PET SOLD FOR ") .. skrot(w.sprzedany.monety), B.ZLOTO, 2.6)
@@ -1305,7 +1313,8 @@ do
 	local Przewodnik = require(script:WaitForChild("Przewodnik"))
 	local LAKA = Dane.PILKA + V3(0, 0, Swiat.Z[1]) -- tu czeka piłka na łące
 	local WIDAC = { lobby = true, trening = true, boisko = true, zamach = true }
-	local x, dla = { laka = LAKA, sklep = LobbyDane.SKLEPY.notatniki.p }, {}
+	local x, dla = { laka = LAKA, sklepy = {} }, {}
+	for id, s in LobbyDane.SKLEPY do x.sklepy[id] = s.p end
 	local mur, zegna, gest, gestDo = true, nil, nil, 0 -- mur: stoi jeszcze ekran ładowania; zegna: pingwin, który właśnie odchodzi; gest: czeka, aż model się zbuduje
 	local GLOS = { tup = "tup", slizg = "pof", puf = "pof", macha = "pisk", brawo = "pisk" } -- nagrane dźwięki Two z zagrody (Dzwiek.sekretny): ciche, a z daleka jeszcze cichsze; „skok” milczy, bo wtedy słychać kopnięcie
 	Przewodnik.dzwiek = function(co, gdzie) if GLOS[co] then Dzwiek.sekretny("dwojka", GLOS[co], CF(gdzie)) end end
@@ -1331,14 +1340,16 @@ do
 		x.ma, x.u, x.czeka = g.ma, if g.nr > 0 then g.u or 0 else 0, czeka
 		x.dotyk, x.pad, x.okno, x.kolo = hud.dotyk, hud.pad == true, Interfejs.wOknie(), Interfejs.proba.o.Visible
 		x.zajete = hud.krzykT.Visible or hud.zajete() or hud.awans ~= nil or hud.nizej ~= nil or hud.zachB ~= nil or g.umie ~= nil
+		x.niesie, x.torba = notes ~= nil, Interfejs.torba()
 		x.pilka, x.zagroda = if g.nr > 0 then g.pp + V else LAKA, z and z.wejscie
 		local w = two.s:klatka(dt, x)
 		two.w = w
+		Interfejs.rada(w)
 		hud:przewodnik(w)
 		if w.wyslij then wyslij(w.wyslij) end
 		local widac = WIDAC[g.tryb] == true and not zaslona
 		if w.nowy and widac then Dzwiek.proba("traf", w.krok) end
-		if w.koniec and p then -- drugi gol: wypada zaraz z kapsuły, więc z trawy znika od razu; po SKIP najpierw się żegna
+		if w.koniec and p then -- drugi gol: wypada zaraz z kapsuły, więc z trawy znika od razu, a po scenie wraca jako nowy i prowadzi do sklepów; po SKIP najpierw się żegna
 			p:znikaj(w.koniec == "druzyna")
 			zegna, p = p, nil
 		end
@@ -1346,7 +1357,7 @@ do
 			zegna:znikaj(true)
 			zegna = nil
 		end
-		if w.krok > 0 and not p then p = Przewodnik.nowy(workspace, Swiat.lobby) end
+		if w.krok > 0 and not p and g.tryb ~= "zamach" then p = Przewodnik.nowy(workspace, Swiat.lobby) end
 		two.p = p
 		if not p then return end
 		p:pokaz(widac)
@@ -1564,6 +1575,7 @@ Interfejs.start({
 	end,
 	trzymaj = wezNotes,
 	slot = slot,
+	najlepsze = function() two.s:zdarzenie("najlepsze") end,
 	strzal = Pokazy.sklep,
 	dzwiek = function(co, nr, ile): boolean? -- sklep za Robux, otwieranie kul, zwierzaki w plecaku i komplet krainy; true: scena kul ma własny dźwięk i nic zastępczego grać nie trzeba
 		if co:sub(1, 3) == "kk_" then return Dzwiek.kula(co, nr) end

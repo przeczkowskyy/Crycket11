@@ -7,6 +7,23 @@ tags: [produkcja]
 ## Repo na GitHubie ([[Polecenie Pawła – publiczne repo 28.12.2026]])
 - [x] `main` wysłane do publicznego repo ✅ 2026-12-28
 
+## Teraz: materiały, plecak w samouczku, powtórki skilli, bieg przed strzałem (29.12.2026)
+- [x] Pięć materiałów po RUBY ([[Polecenie Pawła – pięć materiałów po RUBY 29.12.2026]]) ✅ 2026-12-29
+- [x] Samouczek pokazuje plecak i zagrodę ([[Polecenie Pawła – ekwipunek i zagroda w samouczku 29.12.2026]]) ✅ 2026-12-29
+- [x] Nowa animacja łączenia zwierzaków ([[Polecenie Pawła – animacja łączenia zwierzaków 29.12.2026]]) ✅ 2026-12-29
+- [x] Powtórki skilli dają +1, sklep za Robux podłączony ([[Polecenie Pawła – powtórki skilli i sklep Robux 29.12.2026]]) ✅ 2026-12-29
+- [x] Strzał dopiero po biegu z piłką ([[Polecenie Pawła – najpierw bieg, potem strzał 29.12.2026]]) ✅ 2026-12-29
+- [x] Red Thread z licznikiem 0/77 w zakładce SKILLS ([[Polecenie Pawła – strzał za gole w zakładce SKILLS 29.12.2026]]) ✅ 2026-12-29
+- [x] Wgranie do Studio i samouczek w Play do zakładki SKILLS w plecaku ✅ 2026-12-29
+- [ ] W Play: założenie skilla, zagroda, łączenie zwierzaków, ramki nowych materiałów; potem zapis pliku gry
+- [ ] Obejrzenie przez Pawła i wgranie wersji dla testerów
+- [ ] Przed wypuszczeniem gry: płatne losowanie w ankiecie o wieku (Paweł)
+
+## Teraz: zakupy w samouczku ([[Polecenie Pawła – zakupy w samouczku 29.12.2026]])
+- [x] Prezent od Two i kroki 7–10: bramka, buty, notatnik, gol ze skillem ([[Samouczek]]) ✅ 2026-12-29
+- [ ] Przejście całości w Studio do końca
+- [ ] Obejrzenie przez Pawła i wgranie wersji dla testerów
+
 ## Teraz: łączenie zwierzaków, skill w samouczku, miniatury ([[Polecenie Pawła – łączenie zwierzaków 29.12.2026]], [[Polecenie Pawła – co robi skill w samouczku i nowe miniatury 29.12.2026]])
 - [x] Baner notatnika i Two mówią, co daje skill ([[Samouczek]]) ✅ 2026-12-29
 - [x] Dwa takie same zwierzaki łączą się w lepszego: MERGE i MERGE ALL ([[Zwierzaki]]) ✅ 2026-12-29
@@ -51,7 +68,7 @@ Wszystko z Blendera i kodu. Ceny i ilości to propozycja, zatwierdza Paweł.
 - [x] Wgrane do Studio i sprawdzone w Play: zakładki, WATCH, jedna kula i dziewięć naraz ✅ 2026-12-28
 - [ ] Obejrzenie przez Pawła
 - [x] Nazwy, opisy i 14 ikon do Creator Hub gotowe (`narzedzia/produkty.py`) ✅ 2026-12-28
-- [ ] Założenie produktów w Creator Hub, za osobną zgodą Pawła
+- [x] Założenie produktów w Creator Hub, za osobną zgodą Pawła (C-37) ✅ 2026-12-29
 
 ## Teraz: nowi bohaterowie w grze ([[Polecenie Pawła – nowi bohaterowie 28.12.2026]])
 Goryl i Nine, lis o dziewięciu ogonach. Pewna nagroda za gole, tak jak Two i Lady Eight.
@@ -291,7 +308,7 @@ Podział pracy: [[Umowa agentów]], „Piąta runda”.
 - [x] Ruletka: kotek obraca się z piłką i unika wślizgów ✅ 2026-12-26
 - [x] Tajny strzał ABYSS BREAKER: podgląd pokazany, Paweł: „Zrób z poprawkami” ✅ 2026-12-26
 - [ ] Obejrzenie przez Pawła
-- [ ] Po publikacji: założyć w Creator Dashboard trzy produkty i cztery przepustki, wpisać ich numery ([[Sklep za Robux]])
+- [x] Założyć w Creator Dashboard produkty i przepustki, wpisać ich numery ([[Sklep za Robux]])
 
 ## Teraz: duży update ([[Polecenie Pawła – duży update 26.12.2026]])
 Podział pracy: [[Umowa agentów]], „Trzecia runda”.

@@ -3,13 +3,15 @@
 --   local s = Samouczek.nowy()
 --   s:zdarzenie(co)   -- "kop" (kopnięcie w treningu) | "traf" (trafiona próba) | "strata" (obrońca zabrał piłkę) | "obrot" (ruletka)
 --   s:zdarzenie("skill", id)   -- strzał zdobyty z notatnika: Two powie, co daje i jak go zobaczyć
+--   s:zdarzenie("najlepsze")   -- EQUIP BEST w plecaku
 --   s:pomin()         -- SKIP: od razu, bez czekania na serwer
 --   local w = s:klatka(dt, x)   -- co klatkę; w to zawsze ta sama tabela
 --   x: st (stan z serwera), tryb (g.tryb z init.client), nr (pas, 0 = plac), p (kotek), przod (dokąd patrzy kamera, poziomo), ma (piłkę), u (0–1: ile szczęścia nabite), czeka (strzał zamówiony, skill się jeszcze buduje),
---      dotyk, pad, okno (otwarte okno), kolo (na ekranie jest koło próby), zajete (na środku ekranu stoi coś ważniejszego); miejsca: pilka (na pasie gracza, a z placu ta na łące), laka (gdzie piłka czeka na łące), zagroda (może być nil), sklep.
+--      dotyk, pad, okno (otwarte okno), kolo (na ekranie jest koło próby), zajete (na środku ekranu stoi coś ważniejszego); miejsca: pilka (na pasie gracza, a z placu ta na łące), laka (gdzie piłka czeka na łące), zagroda (może być nil), sklepy = { bramki, buty, notatniki } (kręgi wejścia); niesie (trzyma w łapkach notatnik); torba (otwarta zakładka plecaka albo nil).
 --      Wszystkie miejsca w układzie lobby
---   w: krok (1–6, 0: samouczka nie ma), nowy (właśnie doszedł krok), t1, t2, pasek, ile, kropka, pomin (dymek: Interfejs/Dymek; t1 nil: Two milczy), swieci (nazwa z Dymek.MIEJSCA), strzalka (punkt), mocno (gracz nie wie, co dalej: wszystko większe),
---      prosto (schowaj przyciski, które na razie mylą), cel, jak, gest (Two w świecie: Przewodnik.idz i gest; przy "obok" cel to tylko to, co pokazuje), wyslij (akcja "samouczek" do serwera), koniec ("druzyna" | "pomin": Two znika z trawy)
+--   w: krok (1–12, 0: samouczka nie ma), nowy (właśnie doszedł krok), t1, t2, pasek, ile, kropka, pomin (dymek: Interfejs/Dymek; t1 nil: Two milczy), swieci (nazwa z Dymek.MIEJSCA), strzalka (punkt), mocno (gracz nie wie, co dalej: wszystko większe),
+--      prosto (schowaj przyciski, które na razie mylą), cel, jak, gest (Two w świecie: Przewodnik.idz i gest; przy "obok" cel to tylko to, co pokazuje), wyslij (akcja "samouczek" do serwera), koniec ("druzyna": właśnie wypada z kapsuły, a samouczek idzie dalej | "meta" | "pomin": Two znika z trawy),
+--      rada (tylko przy otwartym plecaku: { zdanie na dolny pasek okna, co świeci: zakładka, "najlepsze" albo "zamknij" })
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
@@ -22,6 +24,17 @@ local PATRZY, KONIEC = 4, 6 -- tyle sekund stoi zdanie przy zagrodzie i ostatnie
 local PODBIEGA, PROWADZI = 3.5, 6 -- kto długo nie rusza: Two na zmianę podbiega do niego i znów prowadzi do celu
 local WIDZIAL, PRZERWA, PO_SKIP, SPOKOJ = 1.5, 3, 10, 0.8 -- zdanie „na później” liczy się za przeczytane po tylu sekundach; cisza między dwoma zdaniami i po SKIP; tyle musi być spokojnie, zanim padnie
 local WYSOKO, NISKO = V3(0, 7, 0), V3(0, 2.4, 0) -- strzałka nad bramą zagrody i sklepem; tuż nad piłką: wyżej zasłaniałaby siłę bramkarza, który stoi w tej samej linii
+local PRZY_SKLEPIE = 5 -- z tylu studów widać już zielony przycisk sklepu
+-- kroki po dołączeniu Two: sklep, najtańsza rzecz, na którą starcza prezent, i co ona daje
+local ZAKUPY = {
+	[7] = { sklep = "bramki", rzecz = Katalog.BRAMKI[2], po = "GOAL = MORE POWER!", kup = "BUY A NEW GOAL!" },
+	[8] = { sklep = "buty", rzecz = Katalog.BUTY[1], po = "BOOTS = SPEED!", kup = "BUY YOUR BOOTS!" },
+	[9] = { sklep = "notatniki", rzecz = Katalog.NOTATNIKI[1], po = "NOTEBOOK = SKILL!", kup = "BUY A NOTEBOOK!" },
+}
+local JESZCZE = { [6] = { "ONE MORE GOAL", "AND I'M IN!" }, [12] = { "SCORE A GOAL", "TO SEE YOUR SKILL!" } } -- kroki, w których gracz umie już strzelać: jedno zdanie aż do strzału
+-- kroki 10 i 11, już w oknie plecaka: gdzie leży to, co gracz przed chwilą kupił
+local RZECZY = { { "bramki", "GOALS", "YOUR NEW GOAL IS HERE!" }, { "buty", "BOOTS", "YOUR BOOTS ARE HERE!" }, { "skille", "SKILLS", "YOUR SKILLS ARE HERE!" } }
+local CZYTA = 2.2 -- tyle sekund stoi zdanie w oknie, zanim przyjdzie następne
 local S = {}
 S.__index = S
 
@@ -29,7 +42,7 @@ function S.nowy()
 	return setmetatable({ w = { krok = 0 }, krok = 0, naj = 0, stoi = 0, bezruch = 0, stal = 9, przerwa = 0, spokoj = 0, wyslane = {}, gestOd = 0 }, S)
 end
 function S:_odNowa() -- z panelu admina: jak u nowego gracza
-	for _, k in { "pominiety", "kopal", "trafil", "strata", "obrocil", "przy", "widzial", "final", "pozne", "czekaGest", "kotwica", "klucz", "nauczyl" } do self[k] = nil end
+	for _, k in { "pominiety", "kopal", "trafil", "strata", "obrocil", "przy", "widzial", "final", "pozne", "czekaGest", "kotwica", "klucz", "nauczyl", "daje", "obejrzane", "wZagrodzie", "najlepsze", "dosc" } do self[k] = nil end
 	self.krok, self.naj, self.przerwa, self.wyslane = 0, 0, 0, {}
 end
 function S:pomin()
@@ -47,6 +60,8 @@ function S:zdarzenie(co, id)
 		self.obrocil = true
 	elseif co == "skill" then
 		self.nauczyl = id
+	elseif co == "najlepsze" then
+		self.najlepsze = true
 	end
 end
 
@@ -55,9 +70,9 @@ local function jak(x, palec, pad, klawisz) return if x.dotyk then palec elseif x
 local function daleko(a, b) return ((a - b) * V3(1, 0, 1)).Magnitude end
 local PUSTE = {}
 local function zna(st, id) return (st.poznane or PUSTE)[id] end -- co gracz już widział, według serwera
-local function maSkill(st)
-	for _, k in Katalog.SKILLE do if not k.zawsze and not k.gole and (st.skille[k.id] or 0) > 0 then return true end end -- strzał za gole przychodzi sam, więc nie znaczy, że gracz umie już otwierać notatniki
-	return false
+local function coDaje(st, w) -- liczby założonego strzału
+	local szczescie, sila = Wzory.strzal(st)
+	w.t1, w.t2 = "X" .. tostring(szczescie) .. " LUCK FOR PETS", "+" .. skrot(sila) .. " KICK POWER!"
 end
 local function odkryte(st) -- ile różnych zwierzaków gracz już miał
 	local n = 0
@@ -77,16 +92,93 @@ end
 function S:_ktory(x)
 	local st = x.st
 	if (st.samouczek or 0) == 0 or self.pominiety then return 0 end
+	if Wzory.maBohatera(st, TWO) then
+		local ile = Wzory.poTwo(st)
+		return if ile < 6 then 7 + ile else 0
+	end
 	if st.gole > 0 then return if x.zagroda and (self.przy or not (self.widzial or zna(st, "zagroda"))) then 5 else 6 end
 	local szansa = Wzory.szanseZ(st, PIERWSZA)
 	if szansa == "gol" or szansa == "tap" and x.nr > 0 then return if x.ma then 4 else 3 end
 	return if self.kopal or st.sila > 0 or x.tryb == "trening" then 2 else 1
 end
 
+---------------------------------------------------------------- w otwartym plecaku: Two milczy, a prowadzą pasek na dole okna i pierścień
+function S:_torba(dt, x, w)
+	if w.krok == 10 then
+		local o = self.obejrzane or {}
+		self.obejrzane = o
+		for _, r in RZECZY do
+			if (o[r[1]] or 0) >= CZYTA then continue end
+			if x.torba ~= r[1] then
+				w.rada = { "TAP " .. r[2] .. "!", r[1] }
+			else
+				o[r[1]] = (o[r[1]] or 0) + dt
+				w.rada = { r[3] }
+			end
+			return
+		end
+		if x.st.skill == "zwykly" then -- na banerze wybrał OK
+			w.rada = if x.torba == "skille" then { "TAP YOUR SKILL, THEN EQUIP!" } else { "TAP SKILLS!", "skille" }
+		else
+			w.wyslij = self:_raz("ekwipunek")
+			w.rada = { "NOW TAP PETS!", "pety" }
+		end
+	elseif w.krok == 11 then
+		if x.torba ~= "pety" then
+			w.rada = { "NOW TAP PETS!", "pety" }
+			return
+		end
+		local t = self.wZagrodzie or 0
+		if t < CZYTA then
+			self.wZagrodzie, w.rada = t + dt, { "PETS IN THE PEN MAKE PAWS!" }
+		elseif not self.najlepsze then
+			w.rada = { "TAP EQUIP BEST!", "najlepsze" }
+		elseif t < 2.5 * CZYTA then
+			self.wZagrodzie, w.rada = t + dt, { "TAP A PET TWICE TO MOVE IT" }
+		else
+			w.wyslij, self.dosc = self:_raz("zwierzaki"), true
+			w.rada = { "ALL DONE! CLOSE THE BAG", "zamknij" }
+		end
+	elseif w.krok == 12 and self.dosc then
+		w.rada = { "ALL DONE! CLOSE THE BAG", "zamknij" }
+	end
+end
+function S:_raz(id) -- do serwera tylko raz
+	if self.wyslane[id] then return nil end
+	self.wyslane[id] = true
+	return id
+end
+
 ---------------------------------------------------------------- co mówi w tym kroku → klucz zdania i miara postępu (ma maleć)
-local function pasek(st, w)
-	local ma, trzeba = Wzory.silaRazem(st), PIERWSZA.sila
+local function pasek(w, ma, trzeba)
 	w.pasek, w.ile = math.min(1, ma / trzeba), skrot(ma) .. "/" .. skrot(trzeba)
+end
+local function zakupy(x, w, z) -- kroki 7–9: do domu, do sklepu, kup; z notatnikiem jeszcze: weź do łapek i otwórz
+	local st, cel = x.st, x.sklepy[z.sklep]
+	local maNotes = w.krok == 9 and #st.notesy > 0
+	if not maNotes and st.monety < z.rzecz.cena then -- wydał prezent na co innego: to zdanie zostaje, także na boisku, dopóki nie uzbiera całej ceny
+		w.t1 = "SAVE UP PAWS!" -- sam pasek: strzałka pod monetami wchodziłaby na licznik nagród
+		pasek(w, st.monety, z.rzecz.cena)
+		return "zbiera", -100 * st.monety / z.rzecz.cena
+	elseif x.nr > 0 then
+		w.t1, w.t2, w.swieci = if w.krok == 7 then "+" .. skrot(K.prezent) .. " PAWS FOR YOU!" else "LET'S GO SHOPPING!", jak(x, "TAP HOME TO SHOP!", "PRESS B TO SHOP!", "PRESS H TO SHOP!"), "dom"
+		return "dom"
+	elseif maNotes then
+		if x.niesie then
+			w.t1, w.t2 = "OPEN IT NOW!", jak(x, "TAP THE BUTTON!", "PRESS X!", "PRESS E!")
+			return "otworz"
+		end
+		w.t1, w.t2, w.swieci = "HOLD YOUR NOTEBOOK!", jak(x, "TAP IT BELOW!", "OPEN YOUR BAG!", "PRESS 2!"), if x.pad then "plecak" else "notes"
+		return "wez"
+	end
+	local d = daleko(x.p, cel)
+	w.cel, w.jak = cel, "prowadz"
+	if d < PRZY_SKLEPIE then
+		w.t1, w.t2 = z.kup, jak(x, "TAP THE BUTTON!", "PRESS X!", "PRESS E!")
+		return "sklep" .. w.krok
+	end
+	w.t1, w.t2, w.strzalka = z.po, "FOLLOW ME!", cel + WYSOKO
+	return "do sklepu" .. w.krok, d
 end
 function S:_mowi(x, w)
 	local st, krok = x.st, w.krok
@@ -95,6 +187,22 @@ function S:_mowi(x, w)
 	if x.czeka then
 		w.t1 = "GET READY..."
 		return "czeka"
+	elseif ZAKUPY[krok] then
+		return zakupy(x, w, ZAKUPY[krok])
+	elseif krok == 10 or krok == 11 then -- plecak: reszta w S:_torba
+		w.t1 = if krok == 10 then "SEE YOUR NEW STUFF" else "NOW SEE YOUR PETS"
+		if x.nr > 0 then
+			w.t2, w.swieci = jak(x, "TAP HOME FIRST!", "PRESS B FIRST!", "PRESS H FIRST!"), "dom"
+			return "dom"
+		end
+		w.t2, w.swieci = "IN THE BACKPACK!", "plecak"
+		return "torba"
+	elseif krok == 12 and st.skill == "zwykly" then -- zdjął strzał
+		w.t1, w.t2, w.swieci = "EQUIP YOUR SKILL", "IN THE BACKPACK!", if x.nr == 0 then "plecak" else nil
+		return "zaloz"
+	elseif krok == 12 and not x.ma and (self.daje or 0) < K.zdanie then
+		coDaje(st, w)
+		return "daje"
 	elseif krok == 5 then -- pierwszy zwierzak: niech gracz zobaczy, skąd biorą się monety
 		if self.przy then
 			w.t1, w.t2 = if (st.dochod or 0) > 0 then "+" .. skrot(st.dochod) .. " PAWS / SEC!" else "PETS MAKE PAWS!", "GET MORE PETS!"
@@ -114,14 +222,14 @@ function S:_mowi(x, w)
 			w.t1, w.t2, w.swieci = "TOO WEAK!", jak(x, "TAP HOME!", "PRESS B TO TRAIN!", "PRESS H TO TRAIN!"), "dom"
 			return "slaby"
 		elseif x.tryb == "trening" then
-			pasek(st, w)
+			pasek(w, Wzory.silaRazem(st), PIERWSZA.sila)
 			if x.kolo and not self.trafil then w.t1 = "HIT THE GOLD!" else w.t1, w.swieci = "KICK UP TO " .. skrot(PIERWSZA.sila) .. " POWER!", "sila" end
 			return "kopie"
 		end
 		local co = jak(x, "TAP THE GOAL!", "PRESS Y AND KICK!", "PRESS 1 AND KICK!")
 		if krok == 1 then w.t1, w.t2 = "HI! I'M TWO!", co else
 			w.t1 = co
-			pasek(st, w)
+			pasek(w, Wzory.silaRazem(st), PIERWSZA.sila)
 		end
 		w.swieci = "trening"
 		return "slot"
@@ -129,13 +237,13 @@ function S:_mowi(x, w)
 		w.t1, w.t2, w.strzalka, w.cel, w.jak = "TOO FAR!", "BACK TO THE MEADOW!", x.laka + WYSOKO, x.laka, "prowadz"
 		return "za daleko", daleko(x.p, x.laka)
 	elseif x.ma then
-		if krok == 6 then w.t1, w.t2 = "ONE MORE GOAL", "AND I'M IN!" else w.t1, w.t2, w.swieci = "RUN!", "LUCK = RARER PETS!", "szczescie" end
+		if JESZCZE[krok] then w.t1, w.t2 = JESZCZE[krok][1], JESZCZE[krok][2] else w.t1, w.t2, w.swieci = "RUN!", "LUCK = RARER PETS!", "szczescie" end
 		if x.u < K.szczescie then return "biegnie", -50 * x.u end
 		w.swieci = "strzal"
 		if szansa == "tap" then w.t1, w.t2 = "ALMOST! SHOOT,", "THEN TAP TAP TAP!" else w.t1, w.t2 = "NOW SHOOT!", jak(x, "TAP SHOOT!", "PRESS X!", "PRESS E!") end
 		return "strzela"
 	end
-	if krok == 6 then w.t1, w.t2 = "ONE MORE GOAL", "AND I'M IN!" elseif x.nr > 0 then w.t1, w.t2 = "GET THE BALL!", "RUN INTO IT!" else w.t1, w.t2 = "STRONG ENOUGH!", "FOLLOW ME!" end
+	if JESZCZE[krok] then w.t1, w.t2 = JESZCZE[krok][1], JESZCZE[krok][2] elseif x.nr > 0 then w.t1, w.t2 = "GET THE BALL!", "RUN INTO IT!" else w.t1, w.t2 = "STRONG ENOUGH!", "FOLLOW ME!" end
 	w.strzalka, w.cel, w.jak = x.pilka + NISKO, x.pilka, "prowadz"
 	return "pilka" .. math.min(x.nr, 1), daleko(x.p, x.pilka)
 end
@@ -157,8 +265,8 @@ local POZNE = {
 	},
 	{
 		id = "notatnik",
-		kiedy = function(_, x) return x.nr == 0 and #x.st.notesy == 0 and x.st.monety >= Katalog.NOTATNIKI[1].cena and not maSkill(x.st) end,
-		mowi = function(x, w) w.t1, w.t2, w.strzalka = "A NOTEBOOK!", "LEARN A SKILL!", x.sklep + WYSOKO end,
+		kiedy = function(_, x) return x.nr == 0 and #x.st.notesy == 0 and x.st.monety >= Katalog.NOTATNIKI[1].cena and not Wzory.zNotatnika(x.st) end,
+		mowi = function(x, w) w.t1, w.t2, w.strzalka = "A NOTEBOOK!", "LEARN A SKILL!", x.sklepy.notatniki + WYSOKO end,
 		juz = function(_, x) return x.nr > 0 or #x.st.notesy > 0 end,
 	},
 	{
@@ -170,10 +278,7 @@ local POZNE = {
 	{
 		id = "skill", -- co daje strzał z pierwszego notatnika: baner pokazuje samą nazwę i rzadkość
 		kiedy = function(s, x) return s.nauczyl ~= nil and x.st.skill == s.nauczyl end,
-		mowi = function(x, w)
-			local szczescie, sila = Wzory.strzal(x.st)
-			w.t1, w.t2 = "X" .. tostring(szczescie) .. " LUCK FOR PETS", "+" .. skrot(sila) .. " KICK POWER!"
-		end,
+		mowi = function(x, w) coDaje(x.st, w) end,
 		juz = function(s, x) return x.st.skill ~= s.nauczyl end,
 	},
 	{
@@ -224,6 +329,7 @@ function S:_pozne(dt, x, w) -- → czy teraz mówi takie zdanie
 	self.przerwa += dt
 	self.spokoj = if x.zajete or x.czeka then 0 else self.spokoj + dt
 	local cicho = w.krok == 0 and not self.final and self.przerwa >= PRZERWA and self.spokoj >= SPOKOJ
+	if self.klucz == "zbiera" and w.krok > 0 then return false end -- SAVE UP PAWS! niczym się nie zasłania; podpowiedzi poczekają
 	for _, z in POZNE do
 		if self.wyslane[z.id] or zna(x.st, z.id) or not (z.szybko or cicho) or not z.kiedy(self, x) then continue end
 		self.pozne = { z = z, t = 0 }
@@ -271,7 +377,7 @@ function S:_two(dt, x, w)
 end
 
 ---------------------------------------------------------------- jedna klatka
-local NA_KROK = { "macha", "skok", "brawo", "brawo", "brawo", "macha" } -- czym Two wita nowy krok
+local NA_KROK = { "macha", "skok", "brawo", "brawo", "brawo", "macha", "brawo", "brawo", "brawo", "brawo", "skok", "brawo" } -- czym Two wita nowy krok
 function S:klatka(dt, x)
 	local st, w = x.st, self.w
 	table.clear(w)
@@ -292,13 +398,14 @@ function S:klatka(dt, x)
 		end
 	end
 	local krok = self:_ktory(x)
-	w.krok, w.prosto = krok, krok > 0 and krok <= 5
+	w.krok, w.prosto = krok, krok > 0 and krok <= 5 or krok >= 7 and krok <= 11 and x.nr > 0 -- po prezencie na boisku ma świecić sam HOME, a nie stać w tłoku z plecakiem i sklepem za Robux
 	if krok ~= self.krok then
 		w.nowy = krok > self.naj and self.naj > 0 -- odzyskana piłka to nie nowy krok
 		if w.nowy or self.naj == 0 then self.czekaGest = NA_KROK[krok] end
+		if krok > 6 and self.krok > 0 and self.krok <= 6 then w.koniec = "druzyna" end
 		self.naj = math.max(self.naj, krok)
 		if krok == 0 then
-			w.koniec = if self.pominiety then "pomin" else "druzyna"
+			w.koniec = if self.pominiety then "pomin" else "meta"
 			self.przerwa = if self.pominiety then PRZERWA - PO_SKIP else 0
 			if not self.pominiety and Wzory.maBohatera(st, TWO) and nastepnaKraina(st) then self.final = KONIEC end
 			self.czekaGest = nil
@@ -310,6 +417,8 @@ function S:klatka(dt, x)
 	if zamach then self.nauczyl = nil end -- właśnie zobaczy go sam
 	self.zamach = zamach
 	if not gra then
+		if x.torba then self:_torba(dt, x, w) end
+		if not x.torba and krok == 12 then self.dosc = nil end
 		local p = self.pozne
 		if x.okno and p and p.z.id == "index" then self.pozne, self.przerwa, self.wyslane.index, w.wyslij = nil, 0, true, "index" end -- otworzył spis, więc już wie
 		return w
@@ -344,11 +453,12 @@ function S:klatka(dt, x)
 		if klucz == "strzela" then self.czekaGest = "skok" end -- pora na strzał: Two wyskakuje, zanim gracz przeczyta zdanie
 	end
 	self.stoi += dt
+	if klucz == "daje" then self.daje = (self.daje or 0) + dt end
 	if miara then
 		if miara < self.miara - 2 then self.miara, self.stoi = miara, 0 elseif miara > self.miara + 6 then self.miara = miara end
 	end
-	w.mocno = self.stoi >= K.stoi[1] and klucz ~= "patrzy" and klucz ~= "czeka"
-	if w.mocno and w.jak == "prowadz" and self.bezruch >= K.stoi[1] / 2 then w.t2 = jak(x, "DRAG TO RUN!", "USE THE LEFT STICK!", "RUN: W A S D KEYS!") end -- może nie wie, jak się biega
+	w.mocno = self.stoi >= K.stoi[1] and klucz ~= "patrzy" and klucz ~= "czeka" and klucz ~= "daje"
+	if w.mocno and w.jak == "prowadz" and w.strzalka and self.bezruch >= K.stoi[1] / 2 then w.t2 = jak(x, "DRAG TO RUN!", "USE THE LEFT STICK!", "RUN: W A S D KEYS!") end -- może nie wie, jak się biega
 	w.kropka = krok
 	w.pomin = x.tryb ~= "trening" -- w treningu dzieci stukają po całym ekranie, żeby trafić w złote pole
 	self:_two(dt, x, w)

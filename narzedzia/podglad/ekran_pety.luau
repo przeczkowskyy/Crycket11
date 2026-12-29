@@ -127,8 +127,97 @@ rowne(INF.Rada1.Text .. " " .. INF.Guzik.Napis.Text, "TWO THE SAME? MERGE ALL", 
 stuk("Zagr2") rowne(INF.Polacz.Napis.Text .. " " .. INF.Polacz.Co.Text, "MERGE GOLD!", "co z tego będzie") rowne(INF:FindFirstChild("Sprzedaj"), nil, "zamiast SELL") INF.Polacz.Activated:Fire() rowne(ost(), "zagroda polacz a1", "MERGE") klatki(60) rowne(G.okno.Rama:FindFirstChild("Leci"), nil, "koniec lotu")
 stuk("Zagr1") rowne(INF:FindFirstChild("Polacz"), nil, "bez pary nie ma MERGE") rowne(INF:FindFirstChild("Sprzedaj") ~= nil, true, "jest SELL")
 for _, k in Katalog.WARIANTY do for _, r in Katalog.ROZMIARY do -- każdy napis mieści się na przycisku
-	daj({ pet("a1", 2, "krolik", k.id, r.id), pet("a2", 2, "krolik", k.id, r.id) }, {}) stuk("Zagr1") local m = INF:FindFirstChild("Polacz") rowne(m ~= nil, not (k.id == "ruby" and r.id == "infinite"), "MERGE: " .. k.id .. " " .. r.id)
+	daj({ pet("a1", 2, "krolik", k.id, r.id), pet("a2", 2, "krolik", k.id, r.id) }, {}) stuk("Zagr1") local m = INF:FindFirstChild("Polacz") rowne(m ~= nil, not (k.id == Katalog.WARIANTY[#Katalog.WARIANTY].id and r.id == Katalog.ROZMIARY[#Katalog.ROZMIARY].id), "MERGE: " .. k.id .. " " .. r.id)
 	if m then rowne(m.Co.Position.X.Offset + B.szer(m.Co.Text, 3) <= 258 and m.Napis.Position.X.Offset >= 6, true, "MERGE się mieści: " .. m.Co.Text) end
 end end
 klatki(120)
+-- WIDOWISKO ŁĄCZENIA (Laczenie.luau): serwer odpowiada po `opoz` sekundach, `jak`: "ok" | "odmowa" | "blad"
+do
+	local LA, PE = require(INT.Laczenie), require(INT.Pety)
+	warn = warn or function() end -- luau poza Studio go nie ma, a okno ostrzega nim o błędzie przycisku
+	local Z, opis = nil, PE._opis -- zakładka PETS od środka
+	PE._opis = function(s, ...) Z = s return opis(s, ...) end
+	daj({}, {}) PE._opis = opis
+	local W, akcja, dzwiek = Z.lacz, Z.f.akcja, Z.lacz.o.dzwiek
+	local opoz, jak, wolano, dzwieki, konce = 0.12, "ok", 0, {}, 0
+	local koniec = W.o.koniec
+	W.o.koniec = function(n) konce += 1 koniec(n) end
+	W.o.dzwiek = function(co) dzwieki[co] = (dzwieki[co] or 0) + 1 end
+	local function para(w, r, ile) -- ile par: każda to inny zwierzak; po jednym w zagrodzie i w plecaku
+		st.zagroda, st.plecak, st.miejsca, Z.wyb = {}, {}, 8, nil
+		for i = 1, ile or 1 do for q = 1, 2 do table.insert(if q == 1 and i <= 8 then st.zagroda else st.plecak, pet("m" .. i .. "_" .. q, 100 * i, Katalog.PETY[i].id, w, r)) end end
+		st.dochod = 0 for _, p in st.zagroda do st.dochod += p.dochod end
+		Interfejs.stan(st, st)
+	end
+	Z.f.akcja = function(_, co, uid)
+		if co ~= "polacz" then return true, {} end
+		wolano += 1 task.wait(opoz)
+		if jak == "blad" then error("sieć padła") end
+		if jak == "odmowa" then return false, "You need two of the same pet" end
+		local w, naj, n = {}, nil, 0
+		for _, l in { st.zagroda, st.plecak } do for _, p in l do
+			local k = p.id
+			if w[k] then local x = Wzory.polaczony(p) n += 1 w[k] = pet("n" .. n, p.dochod * 3, p.id, x.wariant, x.rozmiar) if not naj or w[k].dochod > naj.dochod then naj = w[k] end else w[k] = p end
+		end end
+		st.zagroda, st.plecak, st.dochod = {}, {}, 0
+		for _, p in w do table.insert(st.zagroda, p) st.dochod += p.dochod end
+		Interfejs.stan(st, { zagroda = true, plecak = true, dochod = true })
+		return true, { pet = naj, ile = n }
+	end
+	local WW = function() return G.okno.Rama:FindFirstChild("Laczenie") end
+	local function widac(poczatek) local n = 0 for _, x in WW().Scena:GetChildren() do if x.Visible and (not poczatek or x.Name:match("^" .. poczatek)) then n += 1 end end return n end
+	local function start(calosc) klatki(60) wolano, dzwieki, konce = 0, {}, 0 if calosc then INF.Guzik.Activated:Fire() else stuk("Zagr1") klatki(30) INF.Polacz.Activated:Fire() end rowne(W.trwa, true, "widowisko ruszyło") end
+	local function czysto(co) -- nic nie zostało: okno działa, każdy zwierzak ma swój kafelek
+		rowne(W.trwa, false, co .. ": koniec") rowne(WW().Visible, false, co .. ": schowane") rowne(widac(), 0, co .. ": nic nie wisi") rowne(konce, 1, co .. ": koniec raz") rowne(next(Z.leci), nil, co .. ": nikt nie leci") rowne(Z.znane, nil, co .. ": nic nie czeka")
+		rowne(ile("Zagr"), #st.zagroda, co .. ": kafelki zagrody") rowne(Z.robi, false, co .. ": kolejka wolna")
+	end
+	local function doKonca(limit) local n, naraz = 0, 0 while W.trwa do klatki(1) n += 1 naraz = math.max(naraz, widac()) if n > limit * 60 then error("widowisko trwa za długo: " .. n) end end return n / 60, naraz end
+	-- szczebel rośnie z każdym połączeniem, dla każdego wariantu i wielkości z Katalogu
+	do local p, przed = pet("s", 1), -1 while true do local x = LA.szczebel(p) rowne(x >= przed and x <= 1, true, "szczebel rośnie: " .. p.wariant .. " " .. p.rozmiar) przed = x local n = Wzory.polaczony(p) if not n then break end p = pet("s", 1, nil, n.wariant, n.rozmiar) end rowne(przed, 1, "szczyt drabiny") rowne(LA.szczebel(pet("s", 1)), 0, "zwykły na dole") end
+	-- jedna para: każdy wariant i wielkość w 1,6–2,3 s
+	for _, k in Katalog.WARIANTY do for _, r in { "small", "normal", "infinite" } do
+		if not Wzory.polaczony(pet("s", 1, nil, k.id, r)) then continue end
+		para(k.id, r) start() local co = "MERGE " .. k.id .. " " .. r
+		rowne(POLE.Zagr1.Visible, false, co .. ": kafelek ustąpił") klatki(20) rowne(ile("Zagr"), 0, co .. ": nowy czeka na swoją chwilę") rowne(PASEK.Dochod.Text, "+100/s", co .. ": dochód czeka")
+		local s, naraz = doKonca(3) s += 20 / 60 rowne(s >= 1.6 and s <= 2.25, true, co .. ": trwa " .. s) rowne(naraz <= 60, true, co .. ": ruchomych naraz " .. naraz)
+		rowne(wolano, 1, co .. ": jedna prośba") rowne(dzwieki.pet_polacz == 1 and dzwieki.pet_zderzenie == 1, true, co .. ": dźwięki po razie") rowne(Z.wyb, "n1", co .. ": wskazany nowy") rowne(POLE.Zagr1.Visible, true, co .. ": nowy na miejscu")
+		klatki(30) czysto(co) klatki(30) rowne(PASEK.Dochod.Text, "+300/s", co .. ": dochód doliczony") rowne(dzwieki.pet_laduje, 1, co .. ": lądowanie")
+	end end
+	-- MERGE ALL: czas nie zależy od liczby par
+	for _, n in { 1, 2, 3, 5, 8, 14 } do
+		para("zwykly", "normal", n) start(true) local s, naraz = doKonca(3.1) local co = "MERGE ALL " .. n
+		rowne(s <= 3, true, co .. ": trwa " .. s) rowne(naraz <= 60, true, co .. ": ruchomych naraz " .. naraz) rowne(dzwieki.pet_para or 0, if n == 1 then 0 else math.min(n, LA.PAR), co .. ": pary na oczach") rowne(WW().Scena.Razy.Napis.Text, if n == 1 then "x3" else n .. " MERGES", co .. ": napis")
+		klatki(60) czysto(co)
+		if n == 14 then print("MERGE ALL, 14 par:", s, "s, ruchomych naraz", naraz) end
+	end
+	-- dotknięcie przyspiesza, drugie kończy od razu; ponowne MERGE w trakcie nie wysyła drugiej prośby
+	para() start() klatki(18) WW().Dotyk.Activated:Fire() local s = doKonca(3) rowne(s < 0.45, true, "po dotknięciu: " .. s) klatki(30) czysto("dotknięcie")
+	para() start() klatki(18) WW().Dotyk.Activated:Fire() klatki(1) WW().Dotyk.Activated:Fire() rowne(W.trwa, false, "dwa dotknięcia") czysto("dwa dotknięcia")
+	para("zwykly", "normal", 2) start(true) klatki(30) Z:_polacz(nil) rowne(wolano, 1, "bez drugiej prośby") doKonca(1) klatki(30) czysto("MERGE w trakcie")
+	-- zamknięcie okna i zmiana zakładki w środku, przed odpowiedzią i po niej; odpowiedź po zamknięciu niczego nie psuje
+	for _, f in { 1, 4, 12, 45, 70, 105 } do for _, opozniony in { 0.12, 1 } do
+		opoz = opozniony para("zwykly", "normal", 3) start(true) klatki(f) local co = "zamknięcie po " .. f .. " klatkach"
+		klatki(12) KON.Okno.Zamknij.Pressed:Fire() rowne(G.okno.Visible, false, co) rowne(W.trwa, false, co .. ": przerwane") klatki(90)
+		Interfejs.otworz("plecak", "pety") klatki(30) czysto(co) rowne(#st.zagroda, 3, co .. ": serwer zrobił swoje")
+	end end
+	opoz = 0.12 para() start() klatki(30) KON.Okno.ZaklLewo.Pressed:Fire() rowne(W.trwa, false, "inna zakładka przerywa") klatki(30) KON.Okno.ZaklPrawo.Pressed:Fire() klatki(30) czysto("zmiana zakładki")
+	-- odmowa, błąd i brak odpowiedzi: wszystko wraca
+	for _, j in { "odmowa", "blad" } do for _, o in { 0.05, 0.4, 1.5 } do for _, n in { 1, 3 } do
+		jak, opoz = j, o para("zwykly", "normal", n) start(n > 1) doKonca(o + 0.4) rowne(dzwieki.pet_zderzenie, nil, j .. ": bez zderzenia") klatki(5) czysto(j .. " po " .. o) rowne(POLE.Zagr1.Visible and POLE.Kafel1.Visible, true, j .. ": para wróciła") rowne(UW.Text ~= "", true, j .. ": napis")
+	end end end
+	jak, opoz = "ok", 1.5 para() start() klatki(80) rowne(dzwieki.pet_zderzenie, nil, "krąży, aż serwer odpowie") doKonca(3) rowne(dzwieki.pet_zderzenie, 1, "zderzenie po odpowiedzi") klatki(30) czysto("wolny serwer")
+	opoz = 20 para() start() doKonca(8) rowne(POLE.Zagr1.Visible, true, "bez odpowiedzi: zwierzak wrócił") klatki(60 * 15) opoz = 0.12 klatki(30) rowne(#st.zagroda, 1, "spóźniona odpowiedź") rowne(ile("Zagr"), 1, "spóźniona odpowiedź: nowy widoczny")
+	-- pad: przycisk przyspiesza, a potem zaznaczenie wraca do opisu
+	ekran(1280, 720, false, true) para() start() rowne(GS.SelectedObject == WW().Dotyk, true, "pad: widowisko") klatki(30) rowne(GS.SelectedObject == WW().Dotyk, true, "pad: odświeżenie go nie zabiera") doKonca(3) rowne(GS.SelectedObject:IsDescendantOf(WW()), false, "pad: zaznaczenie wróciło") ekran(667, 375, true) klatki(30)
+	-- napisy mieszczą się w oknie na najniższym plecaku
+	for _, k in Katalog.WARIANTY do for _, r in Katalog.ROZMIARY do
+		if k.id == "zwykly" then continue end
+		W.w.Visible = true W.trwa, W.wyn, W.cofa, W.stary = true, nil, nil, 1 W:wynik(pet("n", 1e18, nil, k.id, r.id), 1) W.trwa = false W:_schowaj()
+		local t = WW().Scena.Co.Napis rowne(B.szer(t.Text, t.TextSize / 10.24 * 9 / 8) <= 860, true, "napis się mieści: " .. t.Text)
+	end end
+	-- nic nie przybywa
+	local function obiegL() para("zwykly", "normal", 6) start(true) doKonca(3) klatki(60) para("gold") start() doKonca(3) klatki(60) end
+	obiegL() ileI = 0 policz(WW()) local mam = ileI for _ = 1, 4 do obiegL() end ileI = 0 policz(WW()) rowne(ileI, mam, "śmieci po łączeniu") print("instancje widowiska łączenia:", mam)
+	W.o.koniec, W.o.dzwiek, Z.f.akcja = koniec, dzwiek, akcja klatki(30)
+end
 st.zagroda, st.plecak, st.miejsca, st.monety = przedtem[1], przedtem[2], 20, 50 Interfejs.stan(st, st) zamknij()

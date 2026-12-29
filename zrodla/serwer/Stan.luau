@@ -7,7 +7,7 @@ local W = require(Crycket:WaitForChild("Wzory"))
 local Oferta = require(Crycket:WaitForChild("Oferta"))
 local Stan = {}
 local floor, min, max = math.floor, math.min, math.max
-local NAJWIECEJ = 1e22 -- tyle monet można mieć („10Sx”): najdroższy zwierzak (RUBY INFINITE Blossom Dragon) sprzedaje się za 5.4Sx, a najdroższa rzecz w sklepie kosztuje 60Qi. Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
+local NAJWIECEJ = 1e24 -- tyle monet można mieć („1Sp”): najdroższy zwierzak (STELLAR INFINITE Blossom Dragon) sprzedaje się za 540Sx, a najdroższa rzecz w sklepie kosztuje 60Qi. Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
 local NAJWIECEJ_SILY = 1e18 -- tyle siły z treningu. Ostatni bramkarz ma 7Qa, więc wszystko, co porównuje się przy golu, jest poniżej 2^53 (9Qa) i liczy się co do jedności
 Stan.NAJWIECEJ, Stan.NAJWIECEJ_SILY = NAJWIECEJ, NAJWIECEJ_SILY
 function Stan.teraz() return workspace:GetServerTimeNow() end -- wspólny zegar serwera i klientów; potrzebny tylko darmowemu szczęściu (premiaDo)
@@ -274,10 +274,10 @@ function Stan.powieksz(g)
 end
 
 ---------------------------------------------------------------- samouczek (K.SAMOUCZEK)
--- ile kroków gracz ma już za sobą, policzone z samego stanu gry: działa też, gdy ktoś zrobił coś wcześniej, dał SKIP albo wrócił po przerwie. 6: Two jest w drużynie
+-- ile kroków gracz ma już za sobą, policzone z samego stanu gry: działa też, gdy ktoś zrobił coś wcześniej, dał SKIP albo wrócił po przerwie. 6: Two jest w drużynie, dalej zakupy i pierwszy gol ze skillem (W.poTwo)
 function Stan.postep(g)
 	local s = g.stan
-	if W.maBohatera(s, K.SAMOUCZEK.przewodnik) then return 6 end
+	if W.maBohatera(s, K.SAMOUCZEK.przewodnik) then return 6 + W.poTwo(s) end
 	if s.gole > 0 then return if s.poznane.zagroda then 5 else 4 end
 	if W.czyGol(s, K.STREFY[1]) then return if g.pilka then 3 else 2 end
 	return if s.sila > 0 then 1 else 0

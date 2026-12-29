@@ -49,12 +49,13 @@ Od najzwyklejszego do najrzadszego. Nazwa rzadkości zależy od krainy: [[Rzadko
 Po pięć nowych zwierzaków na każdą nową krainę zamówił Paweł ([[Polecenie Pawła – duży update 26.12.2026]], [[Polecenie Pawła – trzy krainy i dziesięć strzałów 26.12.2026]], [[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Każdy ma w kapsule własny popis, na przykład kruk poprawia cylinder, pająk zjeżdża na nitce, a żuraw rozkłada się z papieru.
 
 - **Warianty:** zwykły, gold, rainbow, diamond, a od 26.12.2026 emerald (1 na 4000, zarobek ×80) i ruby (1 na 30 000, ×250).
+- **Pięć materiałów po RUBY** ([[Polecenie Pawła – pięć materiałów po RUBY 29.12.2026]]; nazwy, wygląd i liczby to `propozycja` agenta): AMETHYST (1 na 500 tys., ×600, fioletowe kryształy), OPAL (1 na 4M, ×1500, mleczny z tęczowymi plamkami), OBSIDIAN (1 na 30M, ×4000, czarne szkło popękane żarem), PLASMA (1 na 250M, ×10 000, błękit z wyładowaniami) i STELLAR (1 na 2B, ×25 000, nocne niebo ze złotymi gwiazdami). Z kapsuły prawie nie wypadają, droga do nich to łączenie.
 - **Wielkości:** small, normalna, big, huge, colossal, a od 26.12.2026 titanic (1 na 6000, ×45), galactic (1 na 50 000, ×140) i infinite (1 na 400 000, ×450).
 - **Większe zwierzaki naprawdę są większe** ([[Polecenie Pawła – większe rozmiary petów 26.12.2026]]): BIG jest 1,7 raza większy od zwykłego, HUGE 2,6, COLOSSAL 3,8, TITANIC 5, GALACTIC 6, INFINITE 7,4. W kapsule kamera cofa się mniej, niż rośnie zwierzak, więc widać różnicę.
 - Nowe warianty, wielkości i rzadkości zamówił Paweł ([[Polecenie Pawła – nowe warianty, wielkości i rzadkości 26.12.2026]]); szanse, mnożniki i nazwy to `propozycja` agenta.
 - Rodzaj, wariant i wielkość razem dają monety na sekundę.
 - **Klasa 6 to też zwykły zwierzak w bardzo rzadkim wydaniu:** klasę orbu liczy się z rodzaju, wariantu i wielkości razem, a próg (`K.MYTHIC`) to 30 razy rzadziej niż klasa 5 krainy.
-- **Klasy 7 i 8** działają tak samo, 800 i 6000 razy rzadziej niż próg klasy 6 (w pięciu pierwszych krainach jeszcze 2–2,5 raza rzadziej, żeby nie opłacało się po nie wracać; `K.WYZEJ`). Dobry gracz trafia klasę 7 raz na ok. 6–11 tys. goli, klasę 8 raz na ok. 40–90 tys. Klasa 8 to w każdej krainie SECRET.
+- **Klasy 7 i 8** działają tak samo, 800 i 6000 razy rzadziej niż próg klasy 6 (w pięciu pierwszych krainach jeszcze 2–2,5 raza rzadziej, żeby nie opłacało się po nie wracać; `K.WYZEJ`). Dobry gracz trafia klasę 7 raz na ok. 6–11 tys. goli, klasę 8 raz na ok. 30–90 tys. Klasa 8 to w każdej krainie SECRET.
 - **Sześć zwierzaków tylko z kuli za Robux:** [[Sklep za Robux]].
 - **Cactus Hedgehog i Gummy Bear** prawie nie wypadały. Uncommony z ich krain są teraz rzadsze (Dune Fennec 1 in 21, Cupcake Hamster 1 in 66), więc jeż i miś wypadają mniej więcej co 14 goli. Paweł zostawił to agentowi 26.12.2026.
 - **Wygląd:** zwierzaki, kapsuła i orb są z małych kostek ([[Styl MIX]]). Wariant to te same kostki w innych barwach, po których biegnie blask, tęcza albo błyski.
@@ -145,10 +146,11 @@ Zwierzaki chodzą po zagrodzie w swojej wielkości, trochę większe niż w kaps
 
 ## Łączenie
 Zamówił Paweł: „1+1 daje lepszego peta” ([[Polecenie Pawła – łączenie zwierzaków 29.12.2026]]). Zasady i wygląd to `propozycja` agenta.
-- **Dwa takie same** (ten sam gatunek, wariant i wielkość) dają jednego w następnym wariancie: zwykły → GOLD → RAINBOW → DIAMOND → EMERALD → RUBY. Dwa RUBY dają jednego o wielkość większego, aż do INFINITE.
+- **Dwa takie same** (ten sam gatunek, wariant i wielkość) dają jednego w następnym wariancie: zwykły → GOLD → RAINBOW → DIAMOND → EMERALD → RUBY → AMETHYST → OPAL → OBSIDIAN → PLASMA → STELLAR. Dwa STELLAR dają jednego o wielkość większego, aż do INFINITE.
 - **Zawsze się opłaca:** nowy zarabia co najmniej tyle co oba razem i zajmuje jedno miejsce zamiast dwóch. Nic nie kosztuje i zawsze się udaje, więc nie ma tu losowania.
 - **Nie łączą się** zwierzaki sekretne, z kuli za Robux, bohaterowie filmu i Captain Corgi, bo mają jedną postać.
 - **W plecaku:** zwierzak z parą ma znaczek 2X. Po wskazaniu go stoi **MERGE GOLD!** w miejscu SELL (sprzedać można go dalej w MULTI SELL). Bez wskazanego zwierzaka stoi **MERGE ALL**, które łączy wszystko, także to, co dopiero powstało.
+- **Widowisko** ([[Polecenie Pawła – animacja łączenia zwierzaków 29.12.2026]]): oba zwierzaki wylatują z kafelków, krążą coraz szybciej, zderzają się w błysku, a z wybuchu klocków wyskakuje nowy z nazwą materiału i zarobkiem, który dobiega do nowej liczby. Potem odlatuje na swoje miejsce. Trwa ok. 2 s, im wyższy materiał, tym więcej się dzieje. MERGE ALL łączy do pięciu par naraz i ma jeden finał. Pierwsze dotknięcie przewija, drugie kończy. Kod: `Laczenie.luau`.
 - Nowy staje w zagrodzie, jeśli stał w niej którykolwiek z dwóch, a wolne miejsca zajmują najlepsi z plecaka.
 - Liczy się do rekordu gracza jak każdy inny zwierzak.
 - Kod: `Wzory.polaczony`, `Wzory.pary`, `Stan.polacz`, akcja `zagroda polacz`, okno `Pety.luau`.

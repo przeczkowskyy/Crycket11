@@ -7,6 +7,7 @@ tags: [gra]
 1. Po wejściu na boisko u góry pojawia się wskaźnik szczęścia: ×1.
 2. Każdy krok z piłką go podnosi, aż do maksimum strefy. **Im szybszy kotek, tym szybciej rośnie**, więc buty przydają się podwójnie.
 3. Strzał pod **E**. Można wcześniej, ale szczęście zostaje niższe.
+   - **Najpierw bieg** ([[Polecenie Pawła – najpierw bieg, potem strzał 29.12.2026]]): bez nabitej jednej piątej wskaźnika strzału nie ma, na łące to ok. 2,6 s biegu bez butów. Znak na przycisku SHOOT jest do tego czasu przygaszony, a gra mówi RUN WITH THE BALL FIRST! Pilnuje tego serwer, który sam liczy, ile kotek mógł przebiec, więc stanie i klikanie E nic nie daje. Próg to `propozycja`: `K.STRZAL.minimum`.
 4. W locie piłki małe koniczynki lecą z niej do dużej u góry i cyferki rosną na żywo, aż do **szczęście strefy × szczęście skilla**. Największa liczba pojawia się dokładnie wtedy, gdy piłka dolatuje do bramki.
 
 Przykład Pawła: strefa ×3, skill ×2, razem ×6.

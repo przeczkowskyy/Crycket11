@@ -76,11 +76,11 @@ Nad nocny stadion zjeżdża z chmur sala tronowa. Kula to pąk spięty trzema z�
 Jedno światło biegnie po przyciskach kupna od lewej do prawej, ikony paczek unoszą się i przechylają, kula, monety i pioruny się kręcą, a za kulami, przy strzale i przy nagrodzie jest ruchomy baner. Rusza się tylko otwarta zakładka. Kto wyłączył animacje w ustawieniach Robloxa, widzi nieruchome okno.
 
 ## Zanim zacznie sprzedawać
-Produkty (3 paczki kul, 6 paczek siły i łapek) i 5 przepustek nie są jeszcze założone. Dopóki `produkt` i `przepustka` mają 0, w Studio zakup jest udawany, a w grze przycisk mówi COMING SOON.
-- **Gotowe do założenia:** nazwy, opisy, ceny i 14 ikon. Lista: `python -B narzedzia/produkty.py`, ceny zawsze z `Oferta.luau`, numery wpisuje to samo polecenie z `wpisz`.
-- **Osobna zgoda Pawła**, bo produktu w Creator Hub nie da się skasować, tylko wycofać ze sprzedaży. Do tego trzy zgody w oknie Studio: produkty, przepustki i folder z ikonami.
+**Podłączony 29.12.2026** (C-37, [[Polecenie Pawła – powtórki skilli i sklep Robux 29.12.2026]]): 9 produktów i 5 przepustek jest na Roblox, z ikonami i cenami z `Oferta.luau`, a ich numery są w grze. Zakup w grze to od teraz prawdziwe Robuxy, także u testerów, gdy tylko Paweł wgra tę wersję.
+- **Zmiana ceny** wymaga poprawki w dwóch miejscach: `Oferta.luau` i Creator Hub. Lista: `python -B narzedzia/produkty.py`, ceny zawsze z `Oferta.luau`, numery wpisuje to samo polecenie z `wpisz`.
+- Produktu w Creator Hub nie da się skasować, tylko wycofać ze sprzedaży.
 - **Niczego nie oznaczać jako „Listed”** (Creator Hub → Monetization → Shop). Wtedy nic nie sprzedaje się poza grą, gdzie sprzedaż omija nasze sprawdzenie kraju przy kuli, łapkach i 2X LUCK.
 - **Bez próbnych przepustek** (free trial): gra ich nie obsługuje, a Roblox w czasie próby zgłasza przepustkę jak kupioną.
-- W ankiecie o wieku trzeba zaznaczyć płatne losowanie.
+- **Do zrobienia przez Pawła przed wypuszczeniem gry:** w ankiecie o wieku zaznaczyć płatne losowanie.
 
 Gra musi należeć do grupy (nie do konta Pawła), inaczej FREE mówi COMING SOON.

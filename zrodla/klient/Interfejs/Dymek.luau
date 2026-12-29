@@ -26,15 +26,17 @@ D.DLUGI, D.PX, D.SZER = DLUGI, 4, SZER
 -- `para`: strona i odstępy na telefonie, gdy slot stoi obok dymka (Hud.uloz)
 local MIEJSCA = {
 	trening = { function(h) return h.sloty[1].b end, "lewo", "lewo", { -4, -4, -4, -4 }, para = { "gora", { -11, -8, -8, -8 } } }, -- nad slotem stoi dymek, a na prawo następne sloty
+	notes = { function(h) return h.sloty[2].b end, "prawo", "prawo", { -4, -4, -4, -4 }, para = { "gora", { -11, -8, -8, -8 } } }, -- kupiony notatnik
 	sila = { function(h) return h.silaO end, "gora", "gora", { -8, 0, -18, 0 } },
 	monety = { function(h) return h.monetyO end, "dol", "dol", { -8, 0, -30, 0 } },
 	szczescie = { function(h) return h.fartO end, "prawo", "prawo", { 0, 0, 0, 0 } },
 	strzal = { function(h) return h.strzalO end, "gora", "gora", { -8, -8, -8, -8 }, kolo = true }, -- na samej obręczy, bo tuż obok stoi ruletka
 	dom = { function(h) return h.domO end, "prawo", "prawo", { 0, 0, 0, 0 } },
 	ruletka = { function(h) return h.obrotO end, "gora", "gora", { -10, -10, -10, -10 } },
-	plecak = { function(h) return h.plecakO end, "lewo", "prawo", { 0, 0, 0, 0 } },
+	plecak = { function(h) return h.plecakO end, "lewo", "prawo", { 0, 0, -4, 0 } },
 	index = { function(h) return h.indexO end, "lewo", "prawo", { 0, 0, 0, 14 } }, -- razem z napisem pod ikoną
 	nagrody = { function(h) return h.nagrodyO end, "dol", "prawo", { -8, -6, -12, 0 }, ciasno = true }, -- licznik następnej nagrody za gole (Bohater.luau): nad nim monety, obok INDEX albo SHOP, więc pierścień go obejmuje; na najmniejszym telefonie (hud.ciasno) bez strzałki, bo pod nim stoi siła
+	okno = { function(h) return h.wOknieO end, "gora", "gora", { 0, 0, 0, 0 } }, -- przycisk w otwartym oknie plecaka; stronę strzałki daje hud.wOknieS (Interfejs/init: I.rada)
 }
 D.MIEJSCA = MIEJSCA
 local STRZALKA = { gora = { 0.5, 0, 0, -1, 0 }, dol = { 0.5, 1, 0, 1, 180 }, lewo = { 0, 0.5, -1, 0, -90 }, prawo = { 1, 0.5, 1, 0, 90 } } -- skala x, y, kierunek od przycisku, obrót obrazka, który sam celuje w dół
@@ -143,7 +145,7 @@ end
 ---------------------------------------------------------------- co świeci
 function D:podswietl(nazwa, mocno) -- nil gasi; mocno: gracz stoi i nie wie, co dalej, więc wszystko robi się większe
 	self.mocno = mocno == true
-	if nazwa == self.nazwa then return end
+	if nazwa == self.nazwa and (nazwa ~= "okno" or self.ring.Parent == self.hud.wOknieO) then return end
 	self.nazwa = nazwa
 	local m = MIEJSCA[nazwa or ""]
 	if not m then
@@ -186,7 +188,7 @@ function D:_pierscien(t)
 		end
 		for i = 5, 8 do self.belki[i].BackgroundColor3 = barwa end
 	end
-	local s = STRZALKA[if para then para[1] elseif self.hud.dotyk then m[2] else m[3]]
+	local s = STRZALKA[if self.nazwa == "okno" then self.hud.wOknieS elseif para then para[1] elseif self.hud.dotyk then m[2] else m[3]]
 	local ile = if self.mocno then 3 else 2 -- cała wielokrotność rysunku 14 × 12
 	local d = gr + (if m.kolo then 16 else 10) + 12 * ile + 8 * fala
 	self.strz.Visible = not (m.ciasno and self.hud.ciasno)

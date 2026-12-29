@@ -117,8 +117,13 @@ function O:powiedz(tekst, kolor)
 	self.uwaga.Text, self.uwaga.TextColor3, self.uwagaT.Visible = tostring(tekst):upper(), kolor or B.BIEL, true
 	B.podskok(self.uwaga, 1.2)
 	local nr = (self.uwNr or 0) + 1
-	self.uwNr = nr
-	task.delay(2.2, function() if self.uwNr == nr then self.uwaga.Text, self.uwagaT.Visible = "", false end end)
+	self.uwNr, self.uwZajeta = nr, true
+	task.delay(2.2, function() if self.uwNr == nr then self.uwaga.Text, self.uwagaT.Visible, self.uwZajeta = "", false, false end end)
+end
+function O:rada(tekst) -- zdanie samouczka, co klatkę: stoi na tym samym pasku, dopóki trwa; ustępuje temu, co mówi `powiedz`
+	if self.uwZajeta or self.uwaga.Text == (tekst or "") then return end
+	self.uwaga.Text, self.uwaga.TextColor3, self.uwagaT.Visible = tekst or "", B.ZLOTO, tekst ~= nil
+	if tekst then B.podskok(self.uwaga, 0.6) end
 end
 
 ---------------------------------------------------------------- co jest na kartach
@@ -217,13 +222,18 @@ O.dodatek, O.WAR = Kafle.dodatek, Kafle.WAR
 
 ---------------------------------------------------------------- plecak: co leży w zakładce
 -- rzecz: { id, ikona, rz (rzadkość) albo barwa, stat, zal, odcien (barwa obrazka), war (ramka wariantu), korona (znak wielkości) } i to, czego potrzebuje opis: k, n, b, p, ile, z
+local ZAMEK = RGB(120, 110, 165) -- przygaszony, ale widać, co to za strzał: jego ikona jest kwadratem, więc czarna sylwetka byłaby plamą
 local RZ = {}
-function RZ.skille(st) -- tylko zdobyte, najmocniejsze pierwsze; zwykłe kopnięcie ma każdy
+function RZ.skille(st) -- zdobyte, najmocniejsze pierwsze (zwykłe kopnięcie ma każdy), a za nimi strzały za gole, których jeszcze nie ma: ciemne, z licznikiem „12/77”, jak bohaterowie w INDEX-ie
 	local w = {}
 	for nr = #Katalog.SKILLE, 1, -1 do
 		local k = Katalog.SKILLE[nr]
 		if not Wzory.maSkill(st, k) then continue end
-		table.insert(w, { id = k.id, k = k, ikona = Skille.A[k.id].ikona, rz = k.rzadkosc, zal = (st.skill or "zwykly") == k.id, stat = "x" .. tostring((Wzory.strzal(st, k))) })
+		table.insert(w, { id = k.id, k = k, ikona = Skille.A[k.id].ikona, rz = k.rzadkosc, plus = Wzory.plus(st, k.id), zal = (st.skill or "zwykly") == k.id, stat = "x" .. tostring((Wzory.strzal(st, k))) })
+	end
+	for _, k in Katalog.NAGRODY do
+		if k.bohater or Wzory.maSkill(st, k) then continue end
+		table.insert(w, { id = k.id, k = k, zamek = true, ikona = Skille.A[k.id].ikona, rz = k.rzadkosc, plus = 0, odcien = ZAMEK, stat = Kafle.postep(k, st.gole or 0) })
 	end
 	return w
 end
@@ -292,8 +302,17 @@ function OPIS.skille(s, w)
 	local k, rz = w.k, Katalog.RZADKOSCI[w.k.rzadkosc]
 	local szczescie, moc = Wzory.strzal(s.st, k) -- strzał premium ma liczby od najlepszych strzałów gracza
 	Kafle.glowa(s.info, k.nazwa:upper(), nil, rz)
+	if w.zamek then
+		Kafle.kafel(s.info, w, SR, 112)
+		Kafle.wiersze(s.info, SR, 180, 32, PANEL - 16, { { nil, "SCORE " .. k.gole .. " GOALS" }, { nil, min(s.st.gole or 0, k.gole) .. "/" .. k.gole, B.ZLOTO } })
+		s:_guzik({ Name = "Guzik", Tekst = "LOCKED", Barwa = "S" }, SR, 256)
+		return nil
+	end
+	local zPlusem = w.plus > 0 -- trzy wiersze: kafelek wyżej, wiersze ciaśniej, jak przy butach z siłą
 	Kafle.kafel(s.info, w, SR, 112)
-	Kafle.wiersze(s.info, SR, 180, 32, PANEL - 16, if k.zawsze then { { nil, "NO SKILL, JUST A" }, { nil, "GOOD OLD KICK" } } else { { "koniczyna", "x" .. tostring(szczescie) .. " LUCK" }, { "kop", "+" .. skrot(moc) .. " POWER" } })
+	local op = { { "koniczyna", "x" .. tostring(szczescie) .. " LUCK" }, { "kop", "+" .. skrot(moc) .. " POWER" } }
+	if zPlusem then table.insert(op, { nil, "BONUS +" .. w.plus .. (if w.plus >= Katalog.POWTORKI.maks then " (MAX)" else " OF +" .. Katalog.POWTORKI.maks), B.ZLOTO }) end
+	Kafle.wiersze(s.info, SR, if zPlusem then 172 else 180, if zPlusem then 25 else 32, PANEL - 16, if k.zawsze then { { nil, "NO SKILL, JUST A" }, { nil, "GOOD OLD KICK" } } else op)
 	return "skille"
 end
 function OPIS.notesy(s, w)
@@ -390,7 +409,7 @@ function O:odswiez()
 		if #self.rzeczy == 0 then
 			local t = PUSTO[self.zakl]
 			self:pusto(t[1], t[2], t[3], 92, self.lista.Size.X.Offset, 5)
-		elseif self.zakl == "skille" and #self.rzeczy == 1 then -- sam zwykły strzał: skąd wziąć nowe
+		elseif self.zakl == "skille" and (#self.rzeczy == 1 or self.rzeczy[2].zamek) then -- sam zwykły strzał: skąd wziąć nowe
 			local n = self.st.notesy[1]
 			self:pusto(if n then "OPEN YOUR NOTEBOOK" else "BUY A NOTEBOOK", "TO GET A NEW SKILL!", n or "notes1", KAF_Y + 56, LISTA, 4)
 		end
@@ -450,6 +469,7 @@ function O:otworz(co, zakl) -- "buty" | "bramki" | "notatniki" | "plecak"
 	if self.otwarte == co or os.clock() - (self.zmiana or 0) < 0.2 then return end -- jedno naciśnięcie nie może zamknąć i od razu otworzyć
 	self.zmiana, self.otwarte = os.clock(), co
 	self.tytul.Text, self.uwaga.Text, self.uwagaT.Visible = TYTULY[co], "", false
+	self.uwZajeta = false
 	local pl = co == "plecak"
 	for _, b in self.zakladki do b.Visible = pl end
 	self:_wymiar()
@@ -483,7 +503,7 @@ function O:zamknij()
 	self.f.zamknieto()
 end
 -- st: cały stan, klucze: co się zmieniło (same monety nie przebudowują listy, chyba że właśnie wystarcza na coś nowego)
-local PRZEBUDOWA = { buty = true, but = true, bramki = true, bramka = true, notesy = true, skille = true, skill = true, zagroda = true, plecak = true, miejsca = true, dochod = true }
+local PRZEBUDOWA = { buty = true, but = true, bramki = true, bramka = true, notesy = true, skille = true, skill = true, zagroda = true, plecak = true, miejsca = true, dochod = true, gole = true }
 function O:stan(st, klucze)
 	local stare = self.monety or 0
 	self.st, self.monety = st, st.monety

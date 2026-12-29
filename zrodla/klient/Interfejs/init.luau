@@ -61,6 +61,16 @@ end
 ---------------------------------------------------------------- ekrany
 local ekran = ""
 function I.wOknie() return (okna ~= nil and okna.otwarte ~= nil) or (index ~= nil and index.otwarte) or (nagrody ~= nil and nagrody.otwarte) or (admin ~= nil and admin.otwarte) or (robux ~= nil and robux.otwarte) end
+function I.torba() return if okna and okna.otwarte == "plecak" then okna.zakl else nil end -- otwarta zakładka plecaka; nil, gdy jest zamknięty
+-- samouczek w oknie plecaka: w.rada = { zdanie na dolnym pasku okna, co świeci } (Samouczek.luau). Pierścień jest ten sam co na przyciskach gry
+function I.rada(w)
+	if not okna then return end
+	local r = w.rada
+	okna:rada(r and r[1])
+	local cel = r and r[2]
+	hud.wOknieO, hud.wOknieS = if not cel then nil elseif cel == "zamknij" then okna.zam elseif cel == "najlepsze" then okna.pety.naj else okna.zakladki[cel], if cel == "zamknij" or cel == "najlepsze" then "lewo" else "dol"
+	if hud.wOknieO then w.swieci = "okno" end
+end
 function I.dopieroZamkniete() return okna ~= nil and os.clock() - math.max(okna.zmiana or 0, index.zmiana or 0, nagrody.zmiana or 0, robux.zmiana or 0) < 0.2 end -- to samo naciśnięcie nie zamyka okna i nie robi jeszcze czegoś pod nim
 local function ustaw()
 	local wOknie = I.wOknie()
@@ -176,6 +186,7 @@ end
 -- f: { akcja(nazwa, …), trzymaj(id notatnika), slot(nr), dzwiek(co, nr) sklepu za Robux, strzal(id) → true, gdy gra pokazuje ten strzał (WATCH w sklepie) albo nil, admin = funkcje panelu admina (Admin.luau) albo nil }
 function I.start(f)
 	okna = Okna.nowe(gui, { akcja = f.akcja, trzymaj = f.trzymaj, dzwiek = f.dzwiek or function() end, otwarto = ustaw, zamknieto = ustaw })
+	B.klik(okna.pety.naj, function() if f.najlepsze then f.najlepsze() end end) -- dla samouczka; także, gdy lepszych nie ma
 	komplet = Komplet.nowy(gui, hud, function(i, ile) if f.dzwiek then f.dzwiek("komplet", i, ile) end end)
 	I.komplet = komplet
 	bohater = Bohater.nowy(gui, hud, function() I.otworz("nagrody") end)

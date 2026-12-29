@@ -24,6 +24,20 @@ local SYTUACJE = {
 	{ "6 drugi gol", 6, function() end },
 	{ "6 z piłką", 6, function() boisko(0.1) end },
 	{ "6 strzał", 6, function() boisko(1) end },
+	{ "7 prezent", 7, function() boisko(0, false) end },
+	{ "7 do bramek", 7, function() end },
+	{ "7 przy sklepie", 7, function() x.p = SKLEPY.bramki end },
+	{ "8 do butów", 8, function() end },
+	{ "9 do notatników", 9, function() end },
+	{ "9 zbiera", 9, function() st.monety = 400 end },
+	{ "9 weź", 9, function() st.notesy = { "notes1" } end },
+	{ "9 otwórz", 9, function() st.notesy, x.niesie = { "notes1" }, true end },
+	{ "10 plecak", 10, function() end },
+	{ "10 na boisku", 10, function() boisko(0, false) end },
+	{ "11 zwierzaki", 11, function() end },
+	{ "12 załóż", 12, function() st.skill = "zwykly" end },
+	{ "12 co daje", 12, function() end, true },
+	{ "12 z piłką", 12, function() boisko(0.1) end },
 	{ "ruletka", 4, function() boisko(0.1) s:zdarzenie("strata") end },
 	{ "tap", 0, function() boisko(0.6) st.sila = 2600 x.nr = 2 end },
 	{ "notatnik", 0, function() st.monety = 1200 end },
@@ -134,7 +148,7 @@ for _, e in EKRANY do
 				rowne(d.ring.Parent, MIEJSCA[w.swieci][1](hud), W .. "świeci właściwy element")
 			else rowne(d.ring.Parent, nil, W .. "nic nie świeci") end
 			local cel, nad = w.swieci and MIEJSCA[w.swieci][1](hud), {} -- nad: elementy rysowane nad pierścieniem (stoją wyżej niż przycisk, na którym świeci), więc nic im nie zasłoni
-			local cz = if cel == hud.sloty[1].b then hud.slotyO else cel
+			local cz = if cel and (cel == hud.sloty[1].b or cel == hud.sloty[2].b) then hud.slotyO else cel
 			local czesci = G.Hud:GetChildren()
 			for i, o in czesci do
 				if o ~= d.o then dodaj(inne, o, o.Name, d.ring) end

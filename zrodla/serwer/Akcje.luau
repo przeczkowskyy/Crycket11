@@ -130,10 +130,10 @@ function A.otworzNotatnik(g, _, nr)
 	g.wymusSkill = nil
 	local nowy = not s.skille[skill]
 	local bylo = 1 -- największe szczęście ze zdobytych dotąd skilli; ekran wyniku pokazuje, o ile nowy jest lepszy
-	for id2 in s.skille do bylo = math.max(bylo, K.wg.SKILLE[id2] and K.wg.SKILLE[id2].szczescie or 1) end
+	for id2 in s.skille do bylo = math.max(bylo, (W.strzal(s, id2))) end
 	s.skille[skill] = (s.skille[skill] or 0) + 1
 	g.zmiany.skille = true
-	return true, { skill = skill, rzadkosc = K.wg.SKILLE[skill].rzadkosc, szansa = W.szansaSkilla(skill), nowy = nowy, rekord = if K.wg.SKILLE[skill].szczescie > bylo then bylo else nil, notatnik = id }
+	return true, { skill = skill, rzadkosc = K.wg.SKILLE[skill].rzadkosc, szansa = W.szansaSkilla(skill), nowy = nowy, rekord = if nowy and K.wg.SKILLE[skill].szczescie > bylo then bylo else nil, plus = W.plus(s, skill), notatnik = id }
 end
 
 -- wejście na pas (id) albo zejście na plac (nil) → { strefa, wymagana, sila }. Pasy leżą jeden za drugim, więc przy granicy przychodzi to nieraz
@@ -165,6 +165,14 @@ local function gol(g, w)
 		g.zmiany.skille = true
 		w.nagroda = n.id
 	end
+	if s.skill ~= "zwykly" and not s.poznane.popis then -- zobaczył swój skill: ostatni krok samouczka
+		s.poznane.popis = true
+		g.zmiany.poznane = true
+	end
+	if n and z.id == n.id and n.id == K.SAMOUCZEK.przewodnik then -- raz w życiu, bo bohater przychodzi raz; także po SKIP
+		w.prezent = K.SAMOUCZEK.prezent
+		Stan.monety(g, w.prezent)
+	end
 	local nowy = not s.odkryte[z.id]
 	local p, gdzie, sprzedany = Stan.dodajZwierzaka(g, z.id, z.wariant, z.rozmiar)
 	w.pet = table.clone(p)
@@ -172,7 +180,7 @@ local function gol(g, w)
 	w.sprzedany = sprzedany
 end
 -- nabite: szczęście z biegu (bez skilla) → { gol, sila, wymagana, szczescie = nabite × skill, nabite, pet = { uid, id, wariant, rozmiar, dochod, szansa, nowy, gdzie } | nil, sprzedany | nil,
--- nagroda = id strzału za gole | nil, tap = { potrzeba, okno } | nil: brakło mało siły, gola można jeszcze wystukać (A.tap) }
+-- nagroda = id strzału za gole | nil, prezent = monety od Two | nil, tap = { potrzeba, okno } | nil: brakło mało siły, gola można jeszcze wystukać (A.tap) }
 function A.strzal(g, t, nabite)
 	local s = g.stan
 	if not liczba(nabite) then return false, ZLE end
@@ -180,6 +188,7 @@ function A.strzal(g, t, nabite)
 	if t < g.strzalOd then return false, "Too fast" end
 	g.pilka = true
 	nabite = max(1, min(nabite, najwiecej(g, t)))
+	if nabite - 1 < K.STRZAL.minimum * (K.wg.STREFY[s.strefa].maks - 1) - 1e-6 then return false, "Run with the ball first" end -- stanie w miejscu i samo E niczego nie daje; bieg liczy się dalej
 	g.strzalOd = t + K.STRZAL.odstep
 	nowyBieg(g, g.strzalOd)
 	local w = {
@@ -288,7 +297,7 @@ function A.kule(g, t, co, x)
 	return Zakupy.akcja(g, t, co, x)
 end
 
--- samouczek: "pomin" (SKIP w dymku) albo id tego, co gracz właśnie zobaczył (K.SAMOUCZEK.poznane) → { krok }. Kroki przesuwa sam serwer (Stan.samouczek), a nagród za nie nie ma, więc nie ma tu czego oszukiwać
+-- samouczek: "pomin" (SKIP w dymku) albo id tego, co gracz właśnie zobaczył (K.SAMOUCZEK.poznane) → { krok }. Kroki przesuwa sam serwer (Stan.samouczek), a prezent od Two przychodzi z golem (gol), więc nie ma tu czego oszukiwać
 function A.samouczek(g, _, co)
 	local s = g.stan
 	if co == "pomin" then
@@ -323,7 +332,7 @@ end
 -- { reset = true, samouczek = true, monety, sila, poziom, gole, miejsca, wszystko = "skille" | "buty" | "bramki", skill = id, oddajSkill = id, notatnik = id, pet = { id, wariant, rozmiar }, ile, wymusPet = { … }, wymusSkill = id, czas = s, tempo = true }
 -- pet: dodaje zwierzaka (ile razy); wymusPet / wymusSkill: następny gol / notatnik da właśnie to; czas: przewija monety i bieg; tempo: zdejmuje przerwy
 -- oddajSkill: strzał za gole wraca na listę nagród, więc jego gol i scenę da się obejrzeć jeszcze raz
--- samouczek: od nowa, jak u nowego gracza; monety, zwierzaki, rzeczy w szafie, notatniki i skille zostają, zdjęte jest tylko to, co mnoży siłę
+-- samouczek: od nowa, jak u nowego gracza; monety, zwierzaki i strzały za gole zostają, a bramki, buty, notatniki i skille z notatników znikają, bo samouczek uczy je zdobyć (oddaje je GET ALL)
 function A.proba(g, t, x)
 	if type(x) ~= "table" then return false, ZLE end
 	if x.samouczek then
@@ -335,6 +344,13 @@ function A.proba(g, t, x)
 		g.zmiany.odkryte = true
 		dolicz(g, t)
 		for pole, w in { but = false, skill = "zwykly", bramka = K.BRAMKI[1].id, podwojne = 0, samouczek = 1, poznane = {} } do Stan.ustaw(g, pole, w) end
+		for pole in { buty = true, notesy = true, bramki = true } do
+			table.clear(g.stan[pole])
+			g.zmiany[pole] = true
+		end
+		g.stan.bramki[K.BRAMKI[1].id] = true
+		for _, sk in K.SKILLE do if not sk.gole then g.stan.skille[sk.id] = nil end end
+		g.zmiany.skille = true
 		g.wymusPet = nil
 		x = table.clone(x)
 		x.sila, x.poziom, x.gole = x.sila or 0, x.poziom or 1, x.gole or 0

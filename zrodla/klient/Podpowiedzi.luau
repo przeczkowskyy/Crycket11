@@ -86,7 +86,7 @@ function P.boisko(st, strefa, u, ma, dotyk, pad) -- u 0–1: ile szczęścia ju�
 	if not ma and u < 0.05 and pokonana(st, strefa.id) and zakup(st) then return "NEW STUFF IN THE SHOP! " .. (if dotyk then "TAP THE HOUSE" elseif pad then "PRESS B" else "PRESS H") end
 	if jak == "tap" and (not ma or u < 0.05) then return prawie(strefa) end
 	if not ma then return "GET THE BALL!" end
-	if u < 0.05 then return "RUN WITH THE BALL TO GROW YOUR LUCK" end
+	if u < Katalog.STRZAL.minimum then return "RUN WITH THE BALL TO CHARGE YOUR SHOT" end
 	if u < 0.999 and st.gole % 4 == 3 then return "ANY CAPSULE CAN HIDE A SECRET PET!" end -- co czwarty bieg
 	local brak = Wzory.brakuje(st, strefa)
 	if u < 0.999 and brak > 0 and st.gole % 4 == 1 then return "FIND " .. brak .. " MORE PET" .. (if brak == 1 then "" else "S") .. " HERE FOR +" .. Katalog.KOMPLET .. "% PAWS!" end -- też co czwarty: komplet krainy daje premię na stałe

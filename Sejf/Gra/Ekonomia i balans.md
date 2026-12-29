@@ -11,7 +11,7 @@ Jedyne źródło liczb: `zrodla/wspolne/Katalog.luau`. Tu jest cel i wynik, a ni
 |---|---|
 | 60–90 s | pierwszy gol i zwierzak |
 | do 3 min | pierwsze buty i druga bramka |
-| ok. 5 min | pierwszy notatnik |
+| ok. 3–4 min | pierwszy notatnik (z prezentem od Two) |
 | 12–16 min | pokonany bramkarz pustyni |
 | 40–55 min | pokonany bramkarz candy |
 | 1,5–2 h | pokonany bramkarz Coral Cove |
@@ -22,6 +22,9 @@ Cele od pustyni w dół są nowe (29.12.2026, `propozycja` agenta).
 - Zawsze jest coś do kupienia w ciągu 2–4 minut grania.
 - Najlepiej wychodzi się na mieszaniu treningu i boiska. Samo stanie i kopanie nie może wygrywać.
 - Późniejsza strefa zawsze daje więcej niż wcześniejsza.
+
+## Prezent od Two (29.12.2026, `propozycja` agenta)
+[[Polecenie Pawła – zakupy w samouczku 29.12.2026]]: 1350 monet przy drugim golu ([[Samouczek]]). Symulacja, 20 gier: pierwszy notatnik po ok. 3,3 min, pustynia po 13,4 min (było 13,6), candy po 46 min (bez zmian). Prezent przyspiesza tylko pierwsze minuty.
 
 ## Łączenie zwierzaków a tempo (29.12.2026, `propozycja` agenta)
 [[Polecenie Pawła – łączenie zwierzaków 29.12.2026]], zasady: [[Zwierzaki]]. Symulacja, te same 10 gier po 60 h, raz bez łączenia, raz z łączeniem wszystkiego po każdym golu (mediana):
@@ -167,7 +170,7 @@ Na candy bez butów obrońcy prawie nigdy nie dają dobiec do pełna.
 Od trzynastej pary butów szybkość rośnie już tylko po trochu (osiemnasta para +110%, od dwudziestej czwartej do ostatniej, dwudziestej ósmej, +116%, czyli 36,7 studa na sekundę), za to mocniej rośnie siła. Szybszy kotek byłby na boisku nie do opanowania.
 
 ## Limity liczb
-Monety mają sufit 1e22 (10Sx), siła 1e18, a skróty idą do Sx: K, M, B, T, Qa, Qi, Sx. Na ekranie liczba ma najwyżej 7 znaków.
+Monety mają sufit 1e24 (1Sp), siła 1e18, a skróty idą do Sp: K, M, B, T, Qa, Qi, Sx, Sp. Sufit podniosły materiały po RUBY: najdroższy zwierzak gry, STELLAR INFINITE Blossom Dragon, zarabia 9Sx na sekundę. Na ekranie liczba ma najwyżej 7 znaków.
 
 ## Miejsca w zagrodzie
 Od 5 do 20, po jednym za monety. Od 29.12.2026 każde kupione daje na stałe +5% zarobku całej zagrody, czyli z kompletem dwudziestu +75%. Miejsca 17–20 kosztują 5B, 100B, 500B i 250T.
