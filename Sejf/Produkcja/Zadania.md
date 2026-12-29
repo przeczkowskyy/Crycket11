@@ -14,7 +14,8 @@ tags: [produkcja]
 - [x] Cztery nowe miniatury ✅ 2026-12-29
 - [x] Dodanie ich na stronę gry ✅ 2026-12-29
 - [x] Dodanie ich na stronę główną Roblox, lista Home Page ✅ 2026-12-29
-- [ ] Obejrzenie przez Pawła i wgranie wersji dla testerów
+- [x] Wgranie wersji 28 dla testerów (Paweł) ✅ 2026-12-29
+- [ ] Obejrzenie przez Pawła
 
 ## Teraz: optymalizacja i balans ([[Polecenie Pawła – optymalizacja i balans gry 29.12.2026]])
 - [x] Krótsza budowa świata za ekranem ładowania, lżejsze siatki, pomiar klatek i pamięci ([[Gra na Roblox]]) ✅ 2026-12-29
