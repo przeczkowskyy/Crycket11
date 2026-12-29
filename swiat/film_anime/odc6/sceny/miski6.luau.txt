@@ -1,0 +1,69 @@
+-- miski6: pierwszy wieczór bez brata. Z rozpędu nalewa do dwóch misek; miejsce za drugą jest puste i zostaje puste. Potem czoło przy rudym kocie z kredki.
+local D = A.D6
+local miekko, ku, SIAD = D.miekko, D.ku, D.SIAD
+local U = UJECIA
+local K = A.karton6()
+local ck = A.kociak6("czarny", { bandaz = true })
+local CZ = A.rola(ck, "czarny", { cf = CF(-1, 0, -0.7) })
+local M1, M2, BU = A.miska6(1), A.miska6(2), A.mleko6()
+local PC = A.szalik6({ dl = 4.4, kawalek = "czarny", nazwa = "_c" })
+local MI1, MI2 = V3(-0.80, 0.02, 0.45), V3(0.95, 0.02, 0.45)
+local PRZOD = KAT(0, pi, 0) -- pyszczki na miskach do widza
+
+A.film(function(f, d, u, x)
+	local t = d / 30
+	K:ustaw(f, { klapa = 0, dziura = 1, latarka = 0.92, buja = 0.12, trzesie = 0, okno = 1 })
+	K.rysunek:ustaw(CF(0.15, 2.45, -3.57) * KAT(0, pi, 0))
+	local kam, fov
+	local z1, z2 = ZD.mleko1, ZD.mleko2
+	local w1, w2 = udzial(z1 + 1, z1 + 14, d), udzial(z2 + 1, z2 + 14, d)
+	M1:ustaw(CF(MI1) * PRZOD, { mleko = 0.12 + 0.76 * w1, fala = if w1 > 0 and w1 < 1 then 0.8 else 0.8 * math.exp(-max(0, d - z1 - 14) / 6) })
+	M2:ustaw(CF(MI2) * PRZOD, { mleko = 0.02 + 0.80 * w2, fala = if w2 > 0 and w2 < 1 then 0.8 else 0.8 * math.exp(-max(0, d - z2 - 14) / 8) })
+
+	---------------------------------------------------------------- 1. dwie miski
+	if u == 1 then
+		kam, fov = D.kadr(V3(0.10, 1.60, -0.2), 520, 660, V3(0, 0, -1), 5.5, 36, 1.75)
+		local prz = miekko(udzial(z1 + 14, z2 + 1, d)) -- krok w stronę drugiej miski
+		local stop = miekko(udzial(z2 + 15, z2 + 23, d)) -- dopiero teraz widzi, co zrobił
+		local cc = CFrame.lookAlong(V3(mix(-0.95, 0.15, prz), 0.14 * sin(pi * prz), -0.72), ku(kam, mix(12, 22, prz), 0))
+		local nad1, nad2 = MI1 + V3(0.40, 1.36, 0), MI2 + V3(0.40, 1.36, 0)
+		local gdzie = nad1:Lerp(nad2, prz) - V3(0, 0.30, -0.10) * sin(pi * prz)
+		local kat = 108
+		if d > z1 + 14 then kat = mix(108, 62, miekko(udzial(z1 + 14, z1 + 17, d))) end
+		if d >= z2 - 2 then kat = mix(62, 108, miekko(udzial(z2 - 2, z2 + 1, d))) end
+		kat = mix(kat, 34, stop)
+		BU:ustaw(CF(gdzie + V3(0.22, -0.52, 0.05) * stop) * KAT(0, 0, rad(kat)))
+		if d >= z1 and d < z1 + 19 then BU:leje(M1:punkt("srodek"), { do_ = udzial(z1, z1 + 3, d), od = udzial(z1 + 13, z1 + 16, d), t = t })
+		elseif d >= z2 and d < z2 + 19 then BU:leje(M2:punkt("srodek"), { do_ = udzial(z2, z2 + 3, d), od = udzial(z2 + 13, z2 + 16, d), t = t })
+		else BU:nieLeje() end
+		local cp = { bio = { 0, -0.12, 0.05, -10 + 4 * stop, 0, 0 }, tul = { -6, 0, 0 }, uszy = { 0.15 + 0.65 * miekko(udzial(z2 + 18, z2 + 27, d)) }, ogon = { 0, 10 } }
+		cp.siL = ck:pkt6(cc, BU:punkt("chwyt"))
+		cp.siP = ck:pkt6(cc, cc * V3(0.55, 0.85, -0.55))
+		local cel = if d < z1 + 15 then MI1 else MI2
+		D.glowa(ck, cc, cp, ku(kam, mix(mix(18, 24, prz), 34, stop), mix(-17, -13, stop)), -4 * stop)
+		CZ:graj(cc, f, cp, { t = t, cicho = true, trzy = 1, spojrzenie = "w_dol", mina = if stop > 0.6 then "kreska" elseif stop > 0.2 then "neutralna" else "usmieszek", brwi = if stop > 0.3 then "smutne" else "spokojne", niemruga = stop > 0 })
+		PC:wolny(D.szyja(ck, -0.7), { t = t, dl = 2.0, kam = kam })
+		return kam, fov
+	end
+
+	---------------------------------------------------------------- 2. rysunek
+	BU:schowaj()
+	kam, fov = D.kadr(V3(0.42, 2.02, -3.0), 550, 600, V3(0.10, 0, -1), 4.7, 34, 2.15)
+	local g = GLOS.g075
+	local dt = ZD.dotyka
+	local dr = g.od + floor(0.58 * (g.do_ - g.od)) -- „…I promise”
+	local czolo = miekko(udzial(dr - 6, dr + 8, d))
+	local cc = CFrame.lookAlong(V3(-0.42 + 0.10 * czolo, -0.10, -2.75), ku(kam, 40, 0))
+	local cp = D.z(SIAD.czarny, { uszy = { 0.55 + 0.20 * czolo }, ogon = { -18, -20 } })
+	local rb = K.rysunek:rudy().Position
+	local kon = rb + V3(-0.10, -0.42, 0.16)
+	local wzn = wyjscie(udzial(dt - 6, dt + 4, d), 2)
+	local zjazd = miekko(udzial(dt + 6, dt + 16, d))
+	cp.bio[6] = (cp.bio[6] or 0) - 7 -- wychyla się do rysunku
+	cp.siL = ck:pkt6(cc, (cc.Position + V3(0.75, 0.9, 0.35)):Lerp(kon + V3(0, 0.12 - 0.16 * zjazd, 0), wzn))
+	cp.reL = { 0, 0, 0, 0 }
+	D.glowa(ck, cc, cp, ku(kam, mix(46, 40, czolo), mix(11, -12, czolo)), mix(-4, -13, czolo))
+	CZ:graj(cc, f, cp, { t = t, trzy = 0, brwi = "smutne", mina = if d < g.do_ then "neutralna" else "usmieszek", usta = "ciche", oczy = if czolo > 0.6 then "zamkniete" else "otwarte", spojrzenie = "w_lewo" })
+	PC:wolny(D.szyja(ck, -0.7), { t = t, dl = 2.0, kam = kam, ziemia = 0.03 })
+	return kam, fov
+end)

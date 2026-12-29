@@ -1,0 +1,63 @@
+-- sam6: ten sam świt, zostajemy na dole. Ujęcie 1 = kamera, którą przegryzał szalik; ujęcie 2 = kamera, w której rudy odchodził, tylko droga jest pusta.
+-- Uśmiech gaśnie dopiero, gdy czarny odwróci się od wzgórza; potem do końca nic się nie rusza oprócz końcówki szalika.
+local D = A.D6
+local miekko, ku = D.miekko, D.ku
+local S = A.bloto6({ pora = "rano6" })
+S.otwarty = true
+local ck = A.kociak6("czarny", { bandaz = true })
+local CZ = A.rola(ck, "czarny", { cf = CF(D.CZ) })
+local PC = A.szalik6({ dl = 4.4, kawalek = "czarny", nazwa = "_c" })
+local K1 = D.dom(S)
+local kr0 = S:droga(0.257).Position
+
+local function macha(cc, d, od, moc) -- co 5 klatek w drugą stronę (tak liczy dźwięk)
+	local s = -cos(pi * (d - od) / 5)
+	return cc * V3(-1.42 - 0.40 * s * moc, 2.30 - 0.22 * s * s * moc, -0.75)
+end
+
+A.film(function(f, d, u, x)
+	local t = d / 30
+	S:karton(if u == 1 then K1 * CF(3, 0, 3) else K1) -- z przodu dom zjeżdża z kadru
+	S:ustaw(f, { okno = 0.55, klapa = 1, A = { pada = 1, skrzyp = 0 } })
+	local naDroge = D.stoi(S, D.CZ, (kr0 - D.CZ))
+	local kam, fov
+	if u == 1 then
+		kam, fov = D.kamPrzod(S, 5.4, 470, 600)
+		local cc = naDroge
+		local s = -cos(pi * (d - ZD.macha) / 5)
+		local cp = { bio = { 0, 0.03 * abs(s), 0, 2, 0, 1.5 * s }, tul = { 2, 0, 2 * s }, uszy = { 0.05 }, ogon = { 0, 12 * s } }
+		cp.siL = ck:pkt6(cc, macha(cc, d, ZD.macha, 1))
+		cp.siP = ck:pkt6(cc, cc * V3(0.80, 1.05, -0.50))
+		D.glowa(ck, cc, cp, ku(kam, 14, 7), -3 + 2 * s)
+		CZ:graj(cc, f, cp, { t = t, trzy = 1, mina = "usmiech", spojrzenie = "w_gore", niemruga = true })
+		PC:wolny(ck:gdzie("RightHand", V3(0, -0.2, 0)), { t = t, dl = 3.0, fala = 0.35, wiatr = V3(4 + 3 * sin(t * 4), 0, -2), kam = kam })
+		return kam, fov
+	end
+
+	-- puste wzgórze
+	kam, fov = D.kamDroga()
+	local z0 = ZD.gasnie
+	local gl = miekko(udzial(z0 + 12, z0 + 20, d)) -- odwraca głowę
+	local ci = miekko(udzial(z0 + 15, z0 + 25, d)) -- potem resztę, na zdrowej łapie
+	local ga = d - (z0 + 27) -- od tej klatki gaśnie uśmiech
+	local a0, a1 = naDroge.LookVector, ku(kam, 20, 0)
+	local y0, y1 = math.atan2(-a0.X, -a0.Z), math.atan2(-a1.X, -a1.Z)
+	local dy = (y1 - y0 + pi) % (2 * pi) - pi
+	local kier = KAT(0, y0 + dy * ci, 0)
+	local cc = CF(naDroge.Position + Y * (0.16 * abs(sin(2 * pi * ci)))) * kier
+	local moc = 1 - gladko(z0 + 6, z0 + 11, d)
+	local op = miekko(udzial(z0 + 12, z0 + 24, d)) -- łapa opada
+	local sm = clamp(ga / 8, 0, 1)
+	local cp = { bio = { 0, -0.10 * sm, 0, -5 * sm, 0, 0 }, tul = { -6 * sm, 0, 0 }, uszy = { 0.1 + 0.75 * miekko(clamp((ga - 1) / 7, 0, 1)) }, ogon = { 0, 14 * (1 - ci) } }
+	cp.siL = ck:pkt6(cc, macha(cc, d, z0, moc):Lerp(cc * V3(-0.62, 0.85, -0.30), op))
+	cp.siP = ck:pkt6(cc, cc * V3(0.72, 1.30, -0.50))
+	local wz = a0:Lerp(ku(kam, 26, -4 - 14 * miekko(clamp((ga - 2) / 8, 0, 1))), gl)
+	D.glowa(ck, cc, cp, wz.Unit, 5 * sm)
+	CZ:graj(cc, f, cp, { t = t, trzy = 1, niemruga = true,
+		mina = if ga < 0 then "usmiech" elseif ga < 3 then "usmieszek" elseif ga < 6 then "neutralna" else "kreska",
+		brwi = if ga < 3 then "spokojne" else "smutne",
+		spojrzenie = if ga < 4 then "w_lewo" else "w_dol",
+		powieki = 0.34 * miekko(clamp((ga - 5) / 7, 0, 1)) })
+	PC:wolny(ck:gdzie("RightHand", V3(0, -0.2, 0)), { t = t, dl = 3.0, fala = 0.35, wiatr = V3(4 + 2.5 * sin(t * 3.2), 0, 2), kam = kam })
+	return kam, fov
+end)

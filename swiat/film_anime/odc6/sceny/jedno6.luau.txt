@@ -1,0 +1,171 @@
+-- jedno6: wieczór w kartonie. Kubek ma dwa uszy, każdy brat trzyma jedno; potem okazuje się, że miejsce jest jedno.
+-- Ustawienie (KADRY.md, wiersz 6): czarny z lewej, rudy z prawej, kubek między nimi, gołąb w granatowej kurtce za czarnym, wejście i młody Nine z parasolem z prawej.
+local D = A.D6
+local miekko, ku, SIAD = D.miekko, D.ku, D.SIAD
+local U = UJECIA
+local K = A.karton6()
+local rk, ck = A.kociak6("rudy", { koszulka = false }), A.kociak6("czarny", { bandaz = true })
+local CB, RB, KUB = V3(-0.62, 0, -0.55), V3(1.55, 0, -0.55), V3(0.47, 0.62, 0.30) -- czarny, rudy, kubek
+local RU, CZ = A.rola(rk, "rudy", { cf = CF(RB) }), A.rola(ck, "czarny", { cf = CF(CB) })
+local GB = CFrame.lookAt(V3(-2.75, 0, -1.55), V3(0.4, 0, 1.0))
+local GO = A.rola(D.golab(), "golab", { cf = GB })
+local NIN = CF(5.05, -0.05, 0.45) * KAT(0, rad(90 + 24), 0) -- na progu, twarzą do środka
+local nn = A.mlodyNine6()
+local NN = A.rola(nn, "mlody_nine", { cf = NIN })
+local W = A.szalik6({ dl = 9 })
+local KU, PA, WI = A.kubek6(), A.parasol6({ trzon = 2.15 }), D.wieszak()
+local BK = A.koszulka6({ biala = true, nazwa = "luzem6" })
+local KROPLE = {}
+for i, q in { 9, 21 } do KROPLE[i] = { f = ZD.zadlugo + q, m = A.klocek(V3(0.09, 0.15, 0.09), "BFD8FF", { gdzie = fx, nazwa = "Kropla" }) } end
+
+local function siadaja(kam, kc, kr) -- cf obu braci: siedzą półprofilem do siebie
+	return CFrame.lookAlong(CB, ku(kam, kc, 0)), CFrame.lookAlong(RB, ku(kam, kr, 0))
+end
+local function trzyma(kot, cf, p, strona, cel) p[strona] = kot:pkt6(cf, cel) end
+
+A.film(function(f, d, u, x)
+	local t = d / 30
+	local kl = wyjscie(udzial(ZD.parasol + 1, ZD.parasol + 8, d), 2) * (1 + 0.08 * sin((d - ZD.parasol - 8) * 0.7) * math.exp(-max(0, d - ZD.parasol - 8) / 8)) -- parasol podważa klapę
+	local bum = bije(d, U[2] + 2, 5) -- rudy uderza głową w sufit
+	K:ustaw(f, { klapa = if d < ZD.parasol then 0 else kl, dziura = 0, latarka = 1, buja = 0.25 + 0.9 * (if d >= U[2] + 2 then math.exp(-(d - U[2] - 2) / 22) else 0), trzesie = 1.4 * bum, okno = 0.9 })
+	A.deszcz6(0.85, { sucho = K.SUCHO })
+	for _, q in KROPLE do q.m.Transparency = 1 end
+	if u == 1 or u == 2 or u == 4 or u == 6 then PA:schowaj() WI:schowaj() BK:schowaj() NN:schowaj() end
+	local kam, fov
+
+	-- kubek i bracia w spoczynku; używa ich większość ujęć
+	local function bracia(o)
+		local cc, rc = siadaja(kam, o.kc or 24, o.kr or -24)
+		local kcf = CF((o.kub or KUB) + Y * (o.kubY or 0)) * CFrame.lookAlong(Vector3.zero, -kam.LookVector * V3(1, 0, 1)).Rotation * KAT(0, pi, rad(o.kubKat or 0))
+		KU:ustaw(kcf * CF(0, -0.47, 0), { pelny = 0.55 })
+		local l, p = KU:punkt("uchoL"), KU:punkt("uchoP")
+		if (l - p):Dot(kam.RightVector) > 0 then l, p = p, l end -- l: ucho z lewej strony kadru
+		local cp, rp = D.z(SIAD.czarny, o.cp), D.z(SIAD.rudy, o.rp)
+		if o.czTrzyma ~= false then trzyma(ck, cc, cp, "siL", l) end
+		if o.ruTrzyma ~= false then trzyma(rk, rc, rp, "siP", p) end
+		return cc, rc, cp, rp
+	end
+
+	---------------------------------------------------------------- 1. kubek z dwoma uszami, gołąb: trzy miesiące
+	if u == 1 then
+		kam, fov = D.kadr(V3(-0.50, 1.95, -0.6), 500, 640, V3(0, 0, -1), 7.0, 38, 2.2)
+		local g = GLOS.g052
+		local brz = bije(d, ZD.bebni + 6, 5) + 0.8 * bije(d, U[2] - 1, 3)
+		local lapa = gladko(g.od + 30, g.od + 40, d) -- „trzy miesiące”: wszyscy patrzą na bandaż
+		local pusc = gladko(U[2] - 5, U[2] - 1, d)
+		local cc, rc, cp, rp = bracia({ kubY = 0.05 * brz + 0.02 * sin(d * 0.12), kubKat = -3 * brz + 16 * pusc, ruTrzyma = d < U[2] - 4 })
+		cp.uszy, rp.uszy = { 0.15 + 0.35 * lapa }, { 0.2 + 0.7 * gladko(g.od + 34, g.od + 60, d) }
+		D.glowa(ck, cc, cp, ku(kam, mix(-26, 6, lapa), mix(2, -16, lapa)), -3)
+		D.glowa(rk, rc, rp, ku(kam, mix(-38, -34, lapa), mix(4, -10, lapa) + 12 * gladko(g.od + 56, g.do_, d)), 4)
+		rp.bio[2] -= 0.10 * gladko(U[2] - 10, U[2] - 2, d) -- zbiera się do skoku
+		CZ:graj(cc, f, cp, { t = t, mina = if d > g.od + 44 then "usmieszek" else "neutralna", spojrzenie = if lapa > 0.5 then "w_dol" else nil, brwi = if lapa > 0.5 then "smutne" else "spokojne" })
+		RU:graj(rc, f, rp, { t = t, koszulka = false, mina = if d > g.od + 50 then "kreska" else "neutralna", brwi = if d > g.do_ - 14 then "model" else "smutne", spojrzenie = if lapa > 0.5 and d < g.do_ - 14 then "w_dol" else "w_prawo" })
+		GO:graj(GB, f, { SkrzP1 = { 30 + 40 * lapa, 0, 10 }, SkrzL1 = { 8, 0, -6 } }, { t = t, patrz = { { 0, CZ }, { g.od, RU }, { g.od + 28, function() return ck:gdzie("RightFoot", V3(0, 0, 0)) end } } })
+		W:karki(rk, ck, { t = t, ziemia = 0.02 })
+		return kam, fov
+	end
+
+	---------------------------------------------------------------- 2. rudy zrywa się i wali głową w sufit
+	if u == 2 then
+		kam, fov = D.kadr(V3(0.70, 2.45, -0.5), 540, 640, V3(-0.12, 0, -1), 6.0, 40, 2.3)
+		local g = GLOS.g053
+		local z = d - U[2]
+		local sk = if z <= 2 then mix(0.9, 1.72, z / 2) elseif z < 9 then 1.72 * (1 - ((z - 2) / 7) ^ 2) else 0 -- czubek głowy 3,46 w staniu, sufit 5,2
+		local lad = bije(d, U[2] + 9, 4)
+		local cc, rc, cp, rp = bracia({ ruTrzyma = false, kubKat = -14 * math.exp(-z / 5), kc = 30, kub = KUB - V3(0.25, 0.10, 0) })
+		rp = { bio = { 0, -0.22 * lad, 0, 4, 0, 0 }, tul = { 4, 0, 0 }, uszy = { if z < 12 then 1 else 0.85 }, stP = { 0.42, 0.29, 0, 0, -10 }, stL = { -0.42, 0.29, 0, 0, 10 }, ogon = { 40, 14 * sin(d * 0.5) } }
+		rc = CFrame.lookAlong(RB + Y * sk, ku(kam, -20, 0))
+		local us = A.usta("g053", d)
+		local tup = 0
+		for _, q in { 0.36, 0.72 } do tup += bije(d, floor(mix(g.od, g.do_, q)), 4) end -- tupie w rytm słów
+		rp.bio[2] -= 0.08 * tup
+		if z < 12 then rp.reP, rp.reL = { 120, 10, 30, 0 }, { 120, 10, 30, 0 } rp.stP, rp.stL = { 0.45, 0.45, 0.3, 30, 0 }, { -0.45, 0.55, 0.2, 40, 0 }
+		else local a = miekko(clamp((z - 12) / 6, 0, 1)) rp.reP, rp.reL = { 60 * (1 - a) + 14, 30 * a, 20 + 34 * a, 60 * a }, { 60 * (1 - a) + 14, 30 * a, 20 + 34 * a, 60 * a } end
+		D.glowa(rk, rc, rp, ku(kam, -30, 6 + 5 * tup), -4)
+		rk:poza(rc, rp, { t = t, koszulka = false, ziemia = 0, brwi = "model", mina = if us > 0.08 then "krzyk" elseif z < 6 then "zeby" else "kreska", otwarta = if us > 0.08 then 0.5 + 0.6 * us else nil, oczy = if z < 7 then "zamkniete" else "otwarte", spojrzenie = "w_prawo" })
+		RU.cf, RU.byl = rc, true
+		local dow = d >= ZD.parasol - 4 -- na dworze otwiera się parasol: oglądają się
+		cp.uszy = { if z < 10 then 0.8 else 0.25 }
+		cp.siP = ck:pkt6(cc, KU:punkt("srodek") - kam.RightVector * 0.42)
+		D.glowa(ck, cc, cp, ku(kam, if dow then 52 else 40, if z < 24 then 20 else 14), 4)
+		CZ:graj(cc, f, cp, { t = t, mina = if z < 14 then "miau" else "neutralna", otwarta = 0.35, brwi = "smutne", spojrzenie = "w_lewo" })
+		GO:graj(GB, f, { SkrzP1 = { 20, 0, 8 } }, { t = t, cicho = true, patrz = { { U[2], RU, "odrazu" } } })
+		W:karki(rk, ck, { t = t, ziemia = 0.02 })
+		return kam, fov
+	end
+
+	---------------------------------------------------------------- 3., 5. i 7. wejście: parasol, pod nim Nine i biała koszulka
+	if u == 3 or u == 5 or u == 7 then
+		local z = d - ZD.parasol
+		local wej = miekko(udzial(ZD.parasol + 1, ZD.parasol + 10, d)) -- z dworu wchodzi parasol, czaszą naprzód
+		local otw = mix(0.70, 1, wyjscie(udzial(ZD.parasol + 6, ZD.parasol + 11, d), 2)) -- do końca otwiera się dopiero w środku
+		local wch = miekko(udzial(ZD.parasol + 12, ZD.parasol + 21, d)) -- odchyla się i odsłania Nine
+		local nc = NIN * CF(0, 0, 0.75 * (1 - wch) + 2.1 * (1 - wej))
+		kam, fov = D.kadr(V3(NIN.X, 2.25, NIN.Z), if u == 3 then 650 else 700, if u == 3 then 620 else 580, V3(0.84, 0, -0.54), if u == 3 then 5.8 elseif u == 5 then 4.5 else 4.1, if u == 3 then 58 else 48, 2.1)
+		local g, h = GLOS.g054, GLOS.g056
+		local dal = if u == 3 then 0.25 * bije(d, ZD.parasol + 15, 6) else 0
+		local pod = if u == 3 then miekko(udzial(g.od + 40, g.od + 50, d)) elseif u == 5 then 1 else 1 -- „jedno miejsce”: podnosi koszulkę
+		local np = { Glowa = { 0, 0, 0 }, bio = { -0.12, 0, 0, 0, 0, -4 } }
+		local wys = miekko(udzial(ZD.parasol + 12, ZD.parasol + 20, d)) -- koszulka wyjeżdża zza parasola
+		local reka = nc * V3(mix(0.05, 1.90, wys), mix(1.75, 2.05 + 0.30 * pod, wys), mix(-0.55, -0.10, wys))
+		local function tab(v) return { v.X, v.Y, v.Z } end
+		np.rP = tab(NN:pkt(nc, reka))
+		local trz = nc * V3(-0.70, 1.35, -0.25)
+		np.rL = tab(NN:pkt(nc, trz))
+		local oczyCz, oczyRu = CB + Y * 2.2, RB + Y * 2.2
+		local pat = if u == 3 then { { U[3], oczyRu, "odrazu" }, { g.od + 34, oczyCz } } else { { U[u], oczyCz, "odrazu" } }
+		NN:graj(nc, f, np, { t = t, patrz = pat, mina = if u == 5 and d < h.od then "lagodna" elseif u == 7 then "powazna" else "zwykla", niemruga = u == 7, mrug = if u == 7 then A.mrugniecie(d - ZD.zadlugo - 13, true) else nil })
+		-- parasol: najpierw wchodzi czaszą naprzód, potem staje nad głową
+		local pc = CF(nn:gdzie("DlonL", V3(0, -0.1, 0))) * nc.Rotation * KAT(rad(-74 * (1 - wch) + 9 * wch), 0, rad(-6 * wch))
+		PA:ustaw(pc, { otwarty = otw })
+		local hk = CF(nn:gdzie("DlonP", V3(0, -0.1, 0))) * CFrame.lookAlong(Vector3.zero, (-kam.LookVector * V3(1, 0, 1)).Unit).Rotation * KAT(0, rad(8), rad(3 * sin(d * 0.14) + 14 * math.exp(-max(0, d - ZD.parasol - 14) / 9) * sin((d - ZD.parasol - 14) * 0.5)))
+		if d < ZD.parasol + 9 then WI:schowaj() BK:schowaj() else WI:ustaw(hk) BK:wisi(WI:ramiona(), { t = t, kolysze = 0.3, u = 0.70, dl = 1.25 }) end
+		rk:schowaj() ck:schowaj() KU:schowaj() GO:schowaj() W:schowaj() -- bracia są za kamerą
+		CZ.cf, RU.cf = CF(CB), CF(RB)
+		for i, q in KROPLE do -- krople z brzegu parasola, gdy nikt nic nie mówi
+			local s = d - q.f + 6
+			if s >= 0 and s < 13 then
+				local p0 = PA:brzeg(if i == 1 then 150 else 205)
+				q.m.Transparency = 0
+				q.m.CFrame = CF(p0 - Y * (0.10 * min(s, 6) / 6 + 0.045 * max(0, s - 6) ^ 2))
+			end
+		end
+		return kam, fov
+	end
+
+	---------------------------------------------------------------- 4. dwaj bracia i kubek między nimi
+	if u == 4 then
+		kam, fov = D.kadr(V3(0.47, 1.95, -0.5), 500, 590, V3(0, 0, -1), 5.3, 36, 2.1)
+		local g = GLOS.g055
+		local pusc = miekko(udzial(g.do_, g.do_ + 4, d)) -- czarny pierwszy puszcza swoje ucho
+		local cc, rc, cp, rp = bracia({ czTrzyma = pusc < 0.5, kubKat = 10 * pusc, kubY = -0.10 * pusc })
+		if pusc >= 0.5 then cp.siL = ck:pkt6(cc, KU:punkt("uchoL"):Lerp(cc.Position + V3(0.55, 0.75, 0.55), pusc)) end
+		cp.uszy, rp.uszy = { 0.2 + 0.3 * gladko(g.od + 6, g.do_, d) }, { 0.7 }
+		local na = gladko(g.od + 4, g.od + 14, d)
+		D.glowa(ck, cc, cp, ku(kam, mix(40, 44, na), -3), -4)
+		D.glowa(rk, rc, rp, ku(kam, mix(44, -34, na), mix(0, -4, na)), 5) -- od Nine do brata
+		CZ:graj(cc, f, cp, { t = t, mina = "neutralna", spojrzenie = if d < g.do_ - 6 then "w_lewo" else "w_dol", brwi = "smutne" })
+		RU:graj(rc, f, rp, { t = t, koszulka = false, brwi = "smutne", mina = "neutralna", spojrzenie = if na < 0.5 then "w_lewo" else "w_prawo" })
+		GO:schowaj()
+		W:karki(rk, ck, { t = t, ziemia = 0.02 })
+		return kam, fov
+	end
+
+	---------------------------------------------------------------- 6. „For him.”: czarny od razu, z uśmiechem, łapa na ramieniu brata
+	kam, fov = D.kadr(V3(-0.10, 2.05, -0.5), 420, 590, V3(-0.22, 0, -1), 5.2, 34, 2.15)
+	local g = GLOS.g057
+	local w = wyjscie(udzial(g.od - 2, g.od + 6, d), 2)
+	local cc, rc, cp, rp = bracia({ czTrzyma = false, kubKat = 12, kubY = -0.12, kub = KUB + V3(0.35, 0, 0), kc = 34 })
+	local bark = RB + V3(-0.66, 1.06, 0.30)
+	cp.siL = ck:pkt6(cc, (cc.Position + V3(0.55, 0.8, 0.6)):Lerp(bark, w))
+	cp.uszy, rp.uszy = { 0.05 }, { 0.75 }
+	cp.bio[6] -= 3 * w
+	D.glowa(ck, cc, cp, ku(kam, 34, 6), -5)
+	local ob = gladko(g.od + 12, g.od + 20, d)
+	D.glowa(rk, rc, rp, ku(kam, mix(30, -42, ob), -2), 4)
+	CZ:graj(cc, f, cp, { t = t, mina = "usmieszek", spojrzenie = "w_lewo", niemruga = true })
+	RU:graj(rc, f, rp, { t = t, koszulka = false, brwi = "smutne", mina = if ob > 0.5 then "miau" else "neutralna", otwarta = 0.3, spojrzenie = if ob > 0.5 then "w_prawo" else "w_lewo", niemruga = true })
+	GO:schowaj()
+	W:karki(rk, ck, { t = t, ziemia = 0.02 })
+	return kam, fov
+end)
