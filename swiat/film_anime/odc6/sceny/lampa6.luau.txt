@@ -1,0 +1,168 @@
+-- LAMPA6 (odc. 6): podałeś.
+-- 1 KADR 0: ostatnia lampa z odcinka 5, ta sama kamera i kotek w tym samym miejscu, ale czarny kot stoi już o krok od niego; „You passed.”, a na „…To HIM.” schodzi wzrokiem na kogoś niżej;
+-- 2 bokiem: czarny z lewej, rudy z prawej, między nimi mały macha całym skrzydłem („HI!”); przez cztery klatki kącik pyszczka czarnego idzie w górę; 3 zbliżenie: łapa owinięta wyblakłą wełną cofa się w cień, kotek to widzi;
+-- 4 cała drużyna, głowa nad głową: najpierw patrzą na kotka, potem wszyscy naraz na czarnego; 5 on już wychodzi z kręgu, utyka, nie odwraca głowy; 6 goryl chowa się za małym: „He's scary.” „…He smiled.”
+local s6 = A.s6a
+local M = A.maly5
+local U = UJECIA
+local TYL, PRECZ = KAT(0, pi, 0), CF(900, -400, 900)
+local S = A.mecz({ snieg = true, pora = "po_meczu" })
+local n = A.nasi()
+local kot, maly = n.kotek, n.pisklak
+local k7 = s6.siodemka()
+local nine = s6.nine()
+local ONI = { "mama", "tata", "golab", "urzednik", "pajeczyca", "goryl" }
+
+-- miejsca: kotek stoi tam, gdzie skończył się odcinek 5; brat o krok od niego, lampa między nimi
+local KOT = CF(-2.2, 0, 6.0) * KAT(0, rad(-12), 0)
+local BRAT = CF(0.95, 0, 2.4) * KAT(0, rad(148), 0)
+local SR = V3(-0.875, 0, 4.2)
+local Q = s6.uklad(SR, V3(-2.2, 0, 6.0)) -- bok: X od czarnego do rudego, Z do kamery
+local LA = s6.lampa({ g = V3(0.40, 7.9, 4.1), p = SR + V3(0.15, 0, 0), r = 3.35, skala = 0.33 })
+local LEWY = s6.cienie({ strona = "lewo" })
+local function q(x, y, z, st) return Q * CF(x, y, z) * KAT(0, rad(st or 0), 0) end -- miejsce w układzie bocznym; st: 90 patrzy w lewo kadru, −90 w prawo
+local function kq(a, b, fov) return CFrame.lookAt(Q * a, Q * b), fov end
+local BR2, KO2 = q(-2.235, 0, 0, -112), q(2.235, 0, 0, 108)
+local MA2 = q(0.85, 0, 4.0, 162) -- bliżej widza niż oni: jest mały, a to on tu mówi
+local OCZY7 = 4.69
+
+local function wspolne(f, x, u)
+	if x == 0 then
+		if u == 1 then
+			S:przesun("tablica", CF(0, -300, 0)) S:przesun("nasza", CF(0, -300, 0))
+			A.slonceZa(f, CFrame.lookAt(V3(0, 4, 20), V3(0, 5, -26)), -1, 14)
+		else A.slonce(f, Q:VectorToWorldSpace(V3(0.42, -0.80, -0.45))) end -- lampa z góry, odrobinę od strony widza
+	end
+	S:ustaw(f, { doping = 0, lampy = 0 })
+end
+local function reszta(d, jacy) for _, id in ONI do if not (jacy and jacy[id]) then n[id]:schowaj() end end if not (jacy and jacy.nine) then nine:schowaj() end end
+
+---------------------------------------------------------------- 1
+local _, DRUGIE = A.przerwa("g001") -- od tego miejsca „…TO HIM.”
+local NIZEJ = V3(-2.9, 2.35, 9.4) -- gdzieś za kotkiem, znacznie niżej
+local ZASTAL = { { 1, "wzdryga", 1.2 }, { 1, "cofa", 1.1 }, { -30, "uszy", 1.0 } }
+local function u1(f, d, x)
+	local e = gladko(4, U[2] + 10, f)
+	local kam = CFrame.lookAt(V3(0.6, 3.4, 19.1), V3(0.1, 5.4, -26)):Lerp(CFrame.lookAt(V3(0.75, 3.8, 15.9), V3(0.35, 4.45, 0)), e)
+	A.widz = kam.Position
+	local moc = if f < 2 then 1 elseif f < 4 then 0.35 elseif f < 6 then 1.1 else 1
+	LA:ustaw(f, moc, { swiatlo = V3(0.7, 6.6, 7.4), sila = 1.7, zasieg = 12 })
+	kot:graj(KOT, f, {}, { patrz = { { 0, V3(0, 8, -20), "odrazu" }, { 2, k7, "szybko" }, { DRUGIE + 14, "dol", "oczy" } }, reakcje = ZASTAL, cicho = true })
+	maly:schowaj()
+	k7:graj(BRAT, f, { uszy = { 0.05 }, ogon = { 4, 6 * sin(d * 0.05) } }, { patrz = { { 0, kot, "odrazu" }, { DRUGIE - 4, NIZEJ, "wolno" } }, brwi = "spokojne", oddech = 0.6, niemruga = d < 40 })
+	reszta(d)
+	return kam, 44
+end
+
+---------------------------------------------------------------- 2
+local function macha(d, od) -- całe skrzydło, z rozmachem, i podskok na „HI!”
+	local e = sprez(udzial(od, od + 6, d), 1.4)
+	return { bio = { 0, 0.30 * hop(d, od + 4, od + 12) + 0.16 * hop(d, od + 14, od + 21), 0, 0, 0, -4 * e * sin(d * 0.75) }, SkrzP1 = { 0, 0, 8 + 92 * e + 36 * e * sin(d * 0.75) }, SkrzL1 = { 0, 0, -8 - 14 * e } }
+end
+local HAJ = GLOS.g002.od
+local function u2(f, d, x)
+	local kam, fov = kq(V3(-0.35, 1.7, 13.6), V3(-0.35, 1.85, 0), 50)
+	A.widz = kam.Position
+	LA:ustaw(f, 1, { swiatlo = Q * V3(0.2, 7.2, 4.2), sila = 1.7, zasieg = 13 })
+	local us = ZD.usmiech
+	kot:graj(KO2, f, {}, { patrz = { { 0, k7, "odrazu" }, { HAJ + 9, maly }, { us + 5, Q * V3(-2.2, 0.3, 0.5), "szybko" } }, profil = 58, reakcje = { { -30, "uszy", 0.8 } }, usta = "ciche", brwi = "smutne" })
+	maly:graj(MA2, f, macha(d, HAJ - 5), { patrz = { { 0, k7, "odrazu" } }, profil = 50, mina = "radosc" })
+	k7:graj(BR2, f, { uszy = { 0.05 }, ogon = { 4, 8 } }, { patrz = { { 0, maly, "odrazu" } }, profil = 58, cicho = true, brwi = "spokojne", oddech = 0.6, kacik = ({ 0.6, 1, 1, 0.5 })[f - us + 1] or 0 })
+	reszta(d)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3
+local LAPA = ZD.lapa
+local TWARZ = LAPA + 15 -- od tej klatki twarz kotka
+local function u3(f, d, x)
+	local e = gladko(LAPA + 5, LAPA + 13, d) -- jakby nigdy nic
+	local kam, fov
+	if f < TWARZ then
+		kam, fov = kq(V3(-2.55, 1.0, 8.2), V3(-2.35, 0.62, 0.4), 38)
+		LA:ustaw(f, 1, { swiatlo = Q * V3(-0.9, 5.2, 3.0), sila = 1.7, zasieg = 12 })
+		LEWY:ustaw(kam, fov, 1, mix(0.60, 0.80, e)) -- cień podchodzi po łapę
+	else
+		kam, fov = kq(V3(-6.4, 3.0, 2.9), V3(2.35, 4.05, -0.55), 40)
+		LA:ustaw(f, 1, { swiatlo = Q * V3(-3.2, 4.6, 2.2), sila = 1.4, zasieg = 13 })
+		LEWY:ustaw(kam, fov, 0)
+	end
+	A.widz = kam.Position
+	if f < TWARZ then k7:graj(q(-2.235, 0, 0, -90), f, { ogon = { -6, -40 }, uszy = { 0.05 } }, { patrz = { { 0, kot, "odrazu" } }, cicho = true, oddech = 0.6, chowa = e, utyka = 0.5 }) else k7:schowaj() end
+	kot:graj(q(2.35, 0, -0.2, 90), f, {}, { patrz = { { 0, Q * V3(-2.4, 0.2, 0.5), "odrazu" }, { LAPA + 19, Q * V3(-2.235, OCZY7, 0), "szybko" } }, profil = 40, reakcje = { { -30, "uszy", 0.8 } }, usta = "ciche", brwi = "smutne", niemruga = true, mrug = M.mrug(d, { LAPA + 19 }) })
+	maly:schowaj()
+	reszta(d)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 4
+local WIEZA = { -- kto, x (dodatnie: lewo kadru), wysokość oczu, głębokość, kiedy wyskakuje, przechył
+	{ "pisklak", 0.15, 1.46, 0.0, 0, 0 }, { "mama", -1.85, 2.83, 1.5, 1, 6 }, { "tata", 2.0, 3.45, 1.8, 2, -5 }, { "golab", -0.35, 3.95, 2.4, 3, 4 },
+	{ "urzednik", 0.95, 5.0, 3.2, 4, -6 }, { "nine", -3.05, 5.15, 3.4, 5, 5 }, { "pajeczyca", 3.15, 5.6, 4.4, 6, -4 }, { "goryl", -0.75, 7.9, 6.2, 8, 0 },
+}
+local ZWROT = GLOS.g003.od + 7
+local function u4(f, d, x)
+	local kam, fov = kq(V3(-17, 2.9, 2.6), V3(4.0, 2.85, 0.2), 40)
+	A.widz = kam.Position
+	LA:ustaw(f, 1, { swiatlo = Q * V3(-3.4, 8.0, 2.6), sila = 1.6, zasieg = 16 })
+	local B = Q * CF(4.0, 0, 0.2) * KAT(0, rad(88), 0)
+	for _, w in WIEZA do
+		local r = if w[1] == "nine" then nine else n[w[1]]
+		local e = sprez(udzial(U[4] + w[5] - 3, U[4] + w[5] + 5, d), 1.5)
+		local y = w[3] - r.oko0.Y - 2.6 * (1 - e)
+		local po = { bio = { 0, 0, 0, 0, 0, w[6] * e } }
+		if w[1] == "nine" then po = A.ogony(po, { otwarcie = 0.2, f = d, tyl = 30, zywe = 1 }) end
+		r:graj(B * CF(w[2], if w[1] == "pisklak" then 0.25 * (1 - e) else y, w[4]), f, po, { patrz = { { 0, Q * V3(-5, 4.7, 5.5), "odrazu" }, { ZWROT, Q * V3(-6, 4.7, -5.0), "odrazu" } }, mina = "szok", profil = 55, niemruga = true })
+	end
+	kot:schowaj() k7:schowaj()
+	LEWY:ustaw(kam, fov, 0)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 5
+local ODCHODZI = U[5]
+local _, DON = A.przerwa("g004")
+local STAJE = DON - 4 -- przystaje przed „…DON'T HOLD BACK.”
+local RUSZA = GLOS.g004.do_ - 6
+local function droga5(f) -- klatki marszu: przystaje na „DON'T HOLD BACK”
+	local a = f - ODCHODZI + 16
+	local b = max(0, f - STAJE)
+	return a - min(b, RUSZA - STAJE)
+end
+local function u5(f, d, x)
+	local kam, fov = kq(V3(-17.5, 3.35, 4.83), V3(2.35, 3.45, -2.56), 38)
+	A.widz = kam.Position
+	LA:ustaw(f, 1, { swiatlo = Q * V3(-0.2, 7.4, 1.4), sila = 1.7, zasieg = 12 })
+	local dr = s6.kulawo(droga5(d), 50)
+	local stoi = gladko(STAJE, STAJE + 5, d) * (1 - gladko(RUSZA, RUSZA + 5, d))
+	k7:graj(q(-2.4 - dr, 0, 0.05, 90), f, { uszy = { 0.1 + 0.35 * stoi }, ogon = { 2, 0 } }, { idzie = dr, krok = 0.86, patrz = { { 0, Q * V3(-40, 3.4, 5), "odrazu" } }, brwi = "spokojne", cien = 0.55 * gladko(-3.0, -6.0, -2.4 - dr), blysk = true, oddech = 0.6 })
+	kot:graj(q(2.35, 0, -0.2, 90), f, {}, { patrz = { { 0, k7, "odrazu" } }, reakcje = { { -30, "uszy", 0.9 }, { STAJE + 6, "uszy", 0.2 } }, cicho = true, usta = "ciche", brwi = "smutne" })
+	maly:graj(q(1.5, 0, -2.0, 92), f, {}, { patrz = { { 0, k7, "odrazu" } }, cicho = true })
+	reszta(d)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 6
+local function u6(f, d, x)
+	local kam, fov = kq(V3(-6.6, 1.9, 2.9), V3(2.6, 2.05, 0.3), 48)
+	A.widz = kam.Position
+	LA:ustaw(f, 1, { swiatlo = Q * V3(-2.6, 7.0, 2.4), sila = 1.7, zasieg = 13 })
+	local on = Q * V3(-16, 4.0, -6.5) -- odszedł w tę stronę
+	local G5, G6 = GLOS.g005, GLOS.g006
+	local wst = gladko(U[6] - 6, U[6] + 5, d) -- wystawia głowę zza małego
+	local kryje = gladko(G6.od + 4, G6.od + 13, d) -- a na „HE SMILED” chowa się jeszcze niżej
+	maly:graj(q(0.9, 0, 0.7, 88), f, {}, { patrz = { { 0, on, "odrazu" }, { G6.do_ + 3, "widz", "wolno" } }, profil = 48, mina = "zwykla" })
+	n.goryl:graj(q(7.6, 0, -0.1, 86), f, { bio = { 0, -4.3 + 1.75 * wst - 1.15 * kryje, 0.2, -24, 0, 0 }, Klatka = { -6, 0, 0 }, Glowa = { 24, 0, 0 }, sP = { 1.6, 0.4, 0, -20, 0 }, sL = { -1.6, 0.4, 0, 20, 0 }, rP = { 1.9, 0.55, -3.6, 1, 0.2, 0.2 }, rL = { -1.9, 0.55, -3.6, -1, 0.2, 0.2 }, dP = { 10, 0, 0 }, dL = { 10, 0, 0 } },
+		{ patrz = { { 0, on, "odrazu" }, { G6.od + 6, maly, "oczy" } }, profil = 44, mina = "wstyd", reakcje = { { G5.do_ + 2, "wzdryga", 1 } } })
+	kot:schowaj() k7:schowaj()
+	reszta(d, { goryl = true })
+	return kam, fov
+end
+
+A.film(function(f, d, u, x)
+	wspolne(f, x, u)
+	local kam, fov = ({ u1, u2, u3, u4, u5, u6 })[u](f, d, x)
+	if u ~= 3 then LEWY:ustaw(kam, fov, 0) end
+	n.szal(d, V3(1.5, 0, -1.5))
+	return kam, fov
+end)

@@ -1,0 +1,147 @@
+-- NIKT6 (odc. 6): nikt nie odpowiedział. Szary stadion z `wspomnienie` (odc. 3), konfetti, puste trybuny; czerwony zostaje tylko szalik.
+-- 1 KADR 5 (te same liczby co w `podanie6`, miary dorosłego): skok z zamkniętymi oczami, „RED!!”; w lewym dolnym rogu, tam gdzie była łapa brata, nie ma nikogo;
+-- 2 z boku: rzuca przegryziony koniec w lewo, szalik rozwija się na całą długość i wisi, bo nikt go nie złapał; przy drugim echu ucho drga, otwiera jedno oko, potem drugie; koniec opada;
+-- 3 nieruchomo: szalik kładzie się na trawie, kotek ląduje sam; puchar ma dwoje uszu, on trzyma za prawe, a przy lewym nie stoi nikt (tak samo ułożony jest rysunek z `bloto6`: czarny z lewej, rudy z prawej).
+local s6 = A.s6a
+local U = UJECIA
+local ST = A.sePusty()
+local k = A.kotek({ nazwa = "kotek", szalik = false })
+local kot = A.rola(k, "kot", { ziarno = 3 })
+local KO = A.seJedenastka(k)
+local PU = A.lalka("puchar", { gdzie = fx, nazwa = "puchar", skala = 0.72 })
+local DL = 4.9
+local SZ = A.szalik6({ dl = DL, kawalek = "rudy", nazwa = "_n" })
+local NIT = A.szalik6({ dl = 3.4, kawalek = "caly", nazwa = "_nit" }) -- luźna nitka z przegryzionego końca
+local DLUGI = 11 -- na trawie widać go całego
+local SZD = A.szalik6({ dl = DLUGI, kawalek = "rudy", nazwa = "_d" })
+local KF = A.C.konfetti({ ile = 170, obszar = V3(26, 26, 26), v = 4.2, barwy = { "FFFFFF", "DDE4F2", "B9C4DC", "F2F5FB" }, bok = { 0.14, 0.32 }, ziarno = 3 })
+local SK, ECHO, ECHO2, OPADA = ZD.SKOKn, ZD.echo1, ZD.echo2, ZD.opada
+local g67 = GLOS.g067
+A.slonce(0, V3(-0.45, -0.62, -0.64))
+A.slonce(U[3], V3(-0.40, -0.66, 0.64))
+
+-- pozy z `podanie6` (autor C)
+local KUCA = { bio = { 0, -0.60, 0.05, -20, 0, 0 }, tul = { -14, 0, 0 }, glowa = { 26, 0, 0 }, reP = { -52, 24, 18, 0 }, reL = { -52, 24, 18, 0 }, stP = { 0.56, 0.29, 0, 0, 0 }, stL = { -0.56, 0.29, 0.1, 0, 0 }, uszy = { 0.6 }, ogon = { -10, 0 } }
+local WYBIJA = { bio = { 0, 0.30, 0, 6, 0, 0 }, tul = { 6, 0, 0 }, glowa = { 10, 0, 0 }, reP = { 150, 28, 6, 0 }, reL = { 164, 20, 6, 0 }, stP = { 0.34, -0.30, 0.20, -50, 0 }, stL = { -0.34, -0.40, 0.30, -58, 0 }, uszy = { 0.8 }, ogon = { -24, 0 } }
+local WISI = { bio = { 0, 0.05, 0, 8, 0, -4 }, tul = { 5, 0, 0 }, glowa = { -2, 0, 7 }, reP = { 66, 74, 14, 0 }, reL = { 74, 82, 10, 0 }, stP = { 0.60, 0.72, 0.80, -50, 0 }, stL = { -0.44, 0.36, -0.20, -18, 0 }, uszy = { 0.1 }, ogon = { 26, 16 } }
+local SKOK = A.pozyKota({ { 0, KUCA, 0 }, { SK + 4, WYBIJA, 5, "szybko" }, { SK + 11, WISI, 12, "miekko" } })
+local W = 1 / 0.53 -- kociak → dorosły
+local function lapa() return k:gdzie("RightHand", V3(0, -0.30, -0.05)) end
+local function szyja() return k:gdzie("UpperTorso", V3(-0.62, 0.62, -0.62)) end
+
+local function kadr(p, kl, f) -- jak A.kam5, ale punkt p jedzie razem z postacią
+	for i = 2, #kl do for q, v in kl[i - 1][2] do if kl[i][2][q] == nil then kl[i][2][q] = v end end end
+	local a, b = kl[1], kl[1]
+	for i, w in kl do if f >= w[1] then a, b = w, kl[i + 1] or w end end
+	local x = if b[1] > a[1] then gladko(a[1], b[1], f) else 0
+	local q = {}
+	for m, v in a[2] do q[m] = mix(v, b[2][m], x) end
+	q.p, q.dol = p, 1.5
+	return A.kadr5(q)
+end
+
+---------------------------------------------------------------- 1
+local function u1(f, d, x)
+	local h = W * (4.8 * (1 - (1 - clamp((f - SK - 4) / 18, 0, 1)) ^ 2.3) + 0.02 * max(0, f - SK - 16))
+	local c = CF(0, h, 0) * KAT(0, rad(168), 0)
+	local kam, fov = kadr(c * V3(0, 1.35 * W, 0), { { 0, { px = 690, py = 650, s = 238 / W, fov = 52, obr = -14, poch = 4, prz = -3 } }, { 4, { py = 665 } }, { 10, { px = 700, py = 560, s = 214 / W, poch = 22 } }, { 16, { px = 705, py = 520, s = 206 / W, poch = 31, prz = 3 } }, { 34, { py = 510, s = 196 / W, poch = 33 } } }, f)
+	A.widz = kam.Position
+	kot:graj(c, f, A.os(SKOK, f), { patrz = { { 0, "przod", "odrazu" } }, oczy = "zamkniete", niemruga = true, wiatr = V3(-10, -34, 12) })
+	KO(true)
+	SZ:wolny(lapa(), { t = d / KL, dl = DL * gladko(SK + 2, SK + 12, f) + 0.8 * (1 - gladko(SK + 2, SK + 12, f)), wiatr = V3(5, -26, -4), kam = kam })
+	PU:ustaw(CF(3000, 0, 3000), {}, { niewidoczna = true })
+	KF(f + 60, 0, c.Position + V3(0, 4, -8))
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2: patrzy w −X, czyli w lewo kadru; kamera z +Z
+local RZUT = U[2] + 3
+local PELNY = RZUT + 11
+local SPADA = ECHO2 + 6
+local OKO1, OKO2 = ECHO2 + 5, ECHO2 + 10
+local function u2(f, d, x)
+	local y = 11 - 0.02 * x - 0.05 * max(0, f - SPADA) ^ 1.35
+	local kam, fov = A.kadr5({ p = V3(0, 13.6, 0), px = 800, py = 560, s = 98, fov = 40, obr = 0, poch = 3, prz = 0, dol = 1.5 })
+	A.widz = kam.Position
+	local c = CF(0, y, 0) * KAT(0, rad(132), 0) -- trzy czwarte do widza, rzuca prawą łapą
+	local zam = sprez(udzial(RZUT - 3, RZUT + 4, d), 1.3) -- z góry zza głowy do przodu
+	local op = gladko(OKO2 + 2, U[3], d)
+	local po = A.dodaj(A.pelna(WISI), {}, 1)
+	po.siP = { mix(1.0, 1.55, zam), mix(4.0, 3.0, zam) - 0.6 * op, mix(0.8, -1.35, zam) + 0.3 * op, 1 }
+	po.bio = { 0, 0.05, 0, mix(10, -4, zam), mix(-14, 8, zam), 3 }
+	po.uszy = { mix(0.1, -0.5, op) }
+	po.glowa = { mix(-2, -8, op), 0, 0 }
+	local o1, o2 = gladko(OKO1, OKO1 + 3, d), gladko(OKO2, OKO2 + 2, d)
+	local pusto = V3(-7, y + 3.6, 1.5) -- tam powinien ktoś być
+	kot:graj(c, f, po, { patrz = { { 0, pusto, "odrazu" } }, profil = 56, oczy = if d < OKO1 then "zamkniete" else "przymkniete", powieki = if d < OKO1 then 1 else mix(1, mix(0.55, 0.0, o2), o1), niemruga = true, usta = if d >= OKO2 then "ciche" else nil, brwi = if d >= OKO2 then "smutne" else nil, reakcje = { { ECHO2 - 1, "uszy", 1.0 } } })
+	KO(true)
+	-- koniec leci w lewo, wisi, opada
+	local a = lapa()
+	local e = 1 - (1 - clamp((f - RZUT) / (PELNY - RZUT), 0, 1)) ^ 2.6
+	local sp = clamp((f - SPADA) / 26, 0, 1)
+	local kat = rad(mix(16, 4, gladko(PELNY - 3, SPADA, f)) - 82 * sp ^ 1.7)
+	local L = mix(0.9, DL * 0.95, e)
+	local E = a + V3(-cos(kat), sin(kat), 0.10) * L
+	SZ:miedzy(a, E, { t = d / KL, dl = DL, rolkaA = max(0, DL - L * 1.04), fala = 0.16, kam = kam, wygiecie = Y * (0.8 * bije(f, RZUT + 4, 12)) + Y * (0.7 * sp) })
+	if L > 2 then NIT:wolny(E, { t = d / KL, dl = 3.4 * gladko(RZUT + 5, PELNY + 6, f), nitka = 1, wiatr = V3(0.8, 0, 0) }) else NIT:schowaj() end
+	PU:ustaw(CF(3000, 0, 3000), {}, { niewidoczna = true })
+	KF(f + 60, 0, V3(-3, 14, -9))
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3: kamera z −Z, X rośnie w lewo kadru
+local PADA = OPADA + 16 -- ląduje (dźwięk w miksie)
+local LEZY = OPADA + 12
+local TRZYMA = OPADA + 30
+local GP = CF(-0.10, 0, 0.6) -- puchar
+local KP = V3(-4.45, 0, 0.1) -- ucho pucharu na długość łapy
+local PYL = A.bryzg({ f0 = PADA, ile = 26, p = KP + V3(0, 0.1, 0), r = 0.9, v = V3(0, 3.0, 0), roz = 4.5, g = 18, bok = { 0.08, 0.22 }, ziemia = 0, zycie = { 9, 18 }, ziarno = 6 })
+local function u3(f, d, x)
+	local kam, fov = CFrame.lookAt(V3(-0.80, 3.3, -29.5), V3(-0.80, 2.15, 0)), 40
+	A.widz = kam.Position
+	local y = if f < PADA then 8.4 * (1 - (x / (PADA - U[3])) ^ 1.7) else 0
+	local c = CF(KP + Y * y) * KAT(0, rad(-6), 0)
+	local lad = if f < PADA then 0 else max(0, 1 - gladko(PADA + 3, PADA + 13, d))
+	local tr = gladko(TRZYMA - 9, TRZYMA, d)
+	local po
+	if f < PADA then
+		po = A.dodaj(A.pelna(WISI), {}, 1)
+		po.stP, po.stL = { 0.45, -0.25, -0.1, 18, 0 }, { -0.45, -0.15, 0.1, 10, 0 }
+		po.uszy = { 0.9 }
+	else
+		po = A.pelna({ bio = { 0, -0.62 * lad, 0.05, -18 * lad, 0, 0 }, tul = { -12 * lad, 0, 0 }, glowa = { 20 * lad - 9 * gladko(TRZYMA - 2, TRZYMA + 8, d), 0, 0 }, uszy = { mix(0.5, -0.55, gladko(PADA + 6, PADA + 16, d)) }, ogon = { -26, -10 } })
+	end
+	if tr > 0 then po.siP = { mix(0.9, 2.10, tr), mix(1.5, 3.55, tr), mix(-0.6, 0.20, tr), tr } po.bio = { 0, -0.62 * lad, 0.05, -18 * lad, 0, 4.5 * tr } end -- łapa na dole prawego ucha
+	kot:graj(c, f, po, {
+		patrz = { { 0, KP + V3(1.5, 0.5, -5), "odrazu" }, { PADA + 9, V3(4.4, 3.4, -1.5), "wolno" }, { TRZYMA + 4, V3(1.5, 0.6, -5), "wolno" } }, oczy = "przymkniete", powieki = 0.22, brwi = "smutne", usta = "ciche", cicho = true, profil = 62,
+		zgniot = if f >= PADA and f < PADA + 2 then { 1.10, 0.90 } elseif f >= PADA + 2 and f < PADA + 4 then { 0.98, 1.03 } else nil,
+	})
+	KO(true)
+	PYL:ustaw(f)
+	PU:ustaw(GP * CF(0, 0, 0) * KAT(0, 0, rad(1.6 * bije(d, TRZYMA, 8))), {}, {})
+	-- szalik: od szyi przed pucharem w lewo, gdzie nikogo nie ma
+	local a = szyja()
+	local g = gladko(U[3] - 4, LEZY, f)
+	local LEZ = { V3(-4.4, 0.10, -1.9), V3(-3.1, 0.10, -2.6), V3(-1.7, 0.10, -2.1), V3(-0.2, 0.10, -2.7), V3(1.3, 0.10, -2.2), V3(2.6, 0.10, -2.6), V3(3.5, 0.10, -2.1) }
+	local P = { a }
+	for i, q in LEZ do
+		local s = i / #LEZ
+		local gp = clamp((f - (U[3] - 6 + 9 * (1 - s))) / (LEZY - U[3] - 3), 0, 1) -- najpierw kładzie się daleki koniec
+		P[#P + 1] = V3(q.X, q.Y, q.Z) + Y * ((y + 1.5 + 4.5 * (1 - s)) * (1 - gp ^ 1.8)) + V3(0.5 * sin(d * 0.35 + 2.2 * s), 0, 0) * (1 - gp)
+	end
+	local L_ = 0
+	for i = 2, #P do L_ += (P[i] - P[i - 1]).Magnitude end
+	SZD:punkty(P, { t = d / KL, gladko = 6, ziemia = 0.05, od = max(0, DLUGI - L_), do_ = DLUGI, kam = V3(0, 14, -14) })
+	local ko = P[#P]
+	if ko.Y > 0.6 then NIT:wolny(ko, { t = d / KL, dl = 3.4, nitka = 1, wiatr = V3(1.5, 0, 0), ziemia = 0.05 }) else NIT:punkty({ ko, ko + V3(0.5, 0, 0.15), ko + V3(0.9, 0, -0.35), ko + V3(1.4, 0, 0.10), ko + V3(1.2, 0, 0.45) }, { t = 0, gladko = 6, ziemia = 0.05, nitka = 1, kam = V3(0, 14, -14) }) end
+	KF(f + 60, 0, V3(0, 9, 3))
+	return kam, fov
+end
+
+A.film(function(f, d, u, x)
+	ST:ustaw(f)
+	A.szarosc6(1)
+	if u == 1 then NIT:schowaj() end
+	if u < 3 then SZD:schowaj() elseif x == 0 then SZ:schowaj() end
+	return ({ u1, u2, u3 })[u](f, d, x)
+end)

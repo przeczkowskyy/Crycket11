@@ -1,0 +1,142 @@
+-- DACH6 (odc. 6): teraz ty siadasz obok. Kadr z pagórka z odcinka 3 z odwróconymi rolami: siedzi kotek, a mały przychodzi (tamta kamera: ujęcie 2 w odc3/sceny/pagorek).
+-- 1a od tyłu: kotek sam na krawędzi dachu, mały drepcze z lewej i siada, plop; 1b od przodu: „You're scared.” „…No.”; daleko po drugiej stronie obręczy siedzi ktoś z uszami, plecami do nas (nikt o nim nie mówi);
+-- 2 ogon: najeża się jak szczotka, obaj na niego patrzą, kotek przykrywa go łapą, a kłaki i tak wystają; 3 nieruchomo i długo: dwa profile, śnieg, a w szparze między nimi ten drugi; „Did he hurt you?” … „No. …I left him.”;
+-- 4 płatek śniegu mija ich i spada, kamera razem z nim (ostatnia klatka: płatek w środku kadru, dalej wpada w kałużę w bloto6).
+local s6 = A.s6a
+local M = A.maly5
+local U = UJECIA
+local D = A.dach6()
+local n = A.nasi({ "kotek", "pisklak" })
+local kot, maly = n.kotek, n.pisklak
+local k7 = s6.siodemka()
+local SZ = A.szczotka6(kot)
+local PLOP, OGON = ZD.plop, ZD.ogon
+local PLA = A.platek6({ r = 0.35 })
+local PUF = A.bryzg({ f0 = PLOP, ile = 30, p = D.M.maly * V3(0, 0.12, 0.1), r = 0.45, v = V3(0, 2.6, 0), roz = 3.6, g = 20, bok = { 0.04, 0.14 }, ziemia = 0, zycie = { 8, 15 }, ziarno = 2 })
+local g8, g9, g10, g11 = GLOS.g008, GLOS.g009, GLOS.g010, GLOS.g011
+local PRZOD = PLOP + 9 -- cięcie na twarze
+
+local function brat() -- siedzi tam cały czas; w tej scenie nikt o nim nie wie
+	k7:graj(D.M.siodemka, 0, s6.siadK(0, { ogon = { -30, 8 } }), { patrz = { { 0, "przod", "odrazu" } } })
+end
+local function kam_(a, b, fov) return CFrame.lookAt(D.K * a, D.K * b), fov end
+
+---------------------------------------------------------------- 1
+local SKAD, GDZIE = V3(-4.3, 0, 1.5), V3(-1.05, 0, 0)
+local function wchodzi(d) -- mały: idzie z lewej, obraca się i siada
+	if d >= PLOP then
+		local x = d - PLOP
+		return D.M.maly, s6.siadM(d, nil, 0.2 + 0.5 * gladko(4, 20, x)), { zgniot = if x < 2 then { 1.22, 0.78 } elseif x < 4 then { 0.94, 1.07 } elseif x < 6 then { 1.04, 0.97 } else nil }
+	end
+	local e = clamp(d / (PLOP - 6), 0, 1)
+	local p = SKAD:Lerp(GDZIE, e)
+	local s = (GDZIE - SKAD).Magnitude * e
+	local obr = -62 * (1 - gladko(PLOP - 8, PLOP - 3, d))
+	local po = {}
+	if d >= PLOP - 4 then po = { bio = { 0, 0.16, 0, -8, 0, 0 }, SkrzL1 = { 0, 0, -36 }, SkrzP1 = { 0, 0, 36 } } end
+	return D.K * CF(p) * KAT(0, rad(obr), 0), po, { idzie = if e < 1 then s else nil }
+end
+local function u1(f, d, x)
+	local cf, po, o = wchodzi(d)
+	local kam, fov
+	if f < PRZOD then
+		kam, fov = kam_(V3(0.55, 2.4, 14.6), V3(0.55, 1.45, 0), 41)
+		A.widz = kam.Position
+		o.patrz = { { 0, V3(1.45, 1.2, -4), "odrazu" }, { PLOP + 3, kot } }
+		o.patrz[1][2] = D.K * V3(1.2, 1.4, -3)
+		kot:graj(D.M.kotek, f, s6.siadK(d, { glowa = { -7, 0, 0 } }), { patrz = { { 0, D.K * V3(1.8, 1.5, -20), "odrazu" } }, reakcje = { { -20, "uszy", 0.35 }, { PLOP, "uszy", 0.5 } }, cicho = true })
+	else
+		kam, fov = kam_(V3(0.02, 3.6, -13.4), V3(0.504, 1.906, 0), 42)
+		A.widz = kam.Position
+		o.patrz, o.profil = { { 0, kot, "odrazu" }, { g8.do_ + 20, kot } }, 62
+		local dal = D.K * V3(3.4, 2.4, -30)
+		kot:graj(D.M.kotek, f, s6.siadK(d), {
+			patrz = { { 0, dal, "odrazu" }, { g8.od + 14, maly, "oczy" }, { g8.do_ + 1, D.K * V3(6.5, 3.4, -14), "szybko" } }, -- na „scared” zerk, a potem odwraca się w drugą stronę
+			reakcje = { { -20, "uszy", 0.3 }, { g8.od + 16, "uszy", 0.6 } }, brwi = if d < g8.do_ then "spokojne" else nil, mina = nil, usta = if d < g9.od - 2 then "ciche" else nil, niemruga = true, mrug = M.mrug(d, { g8.od + 4, g8.do_ + 3, g9.do_ - 6 }),
+		})
+	end
+	maly:graj(cf, f, po, o)
+	PUF:ustaw(f)
+	SZ:ustaw(0)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2
+local PRZYK = OGON + 17 -- łapa rusza na ogon
+local function u2(f, d, x) -- od tyłu i trochę z boku: ogon w środku, obie głowy odwrócone do niego
+	local kam, fov = kam_(V3(-3.0, 2.6, 10.9), V3(0.20, 0.72, 0), 41)
+	A.widz = kam.Position
+	A.lampa(f, "ogon6", D.K * V3(-2.6, 4.4, 5.4), "C4D4FF", 0.9, 9)
+	local e = gladko(PRZYK, PRZYK + 5, d)
+	local x7 = SZ.jezy(d, OGON + 2) -- 3–4 klatki i sprężyste drgnięcie
+	if d >= PRZYK + 5 then x7 = min(x7, 1) + 0.2 * bije(d, PRZYK + 5, 4) end
+	local ost = 5 * bije(d, OGON + 2, 5) * cos(d * 1.9)
+	local po = s6.siadK(d, { ogon = { -4 + ost, -8 + ost } })
+	if e > 0 then
+		local c = D.M.kotek:PointToObjectSpace(SZ.cel or D.K * V3(0, 1.3, 1.4))
+		po.siL = { mix(-1.34, c.X, e), mix(0.30, c.Y + 0.05, e) + 0.9 * sin(pi * e), mix(-0.30, c.Z - 0.1, e), 1 }
+	end
+	local ogon = D.K * V3(-0.1, 1.2, 1.4)
+	local ZERK = OGON + 6 -- obaj w tej samej klatce
+	kot:graj(D.M.kotek, f, po, { patrz = { { 0, D.K * V3(5, 3, -12), "odrazu" }, { ZERK, ogon, "szybko" }, { PRZYK + 8, D.K * V3(3, 5.0, -12), "szybko" } }, cicho = true, reakcje = { { OGON + 1, "wzdryga", 1 } }, usta = "ciche", niemruga = true, mrug = M.mrug(d, { PRZYK + 8 }) })
+	SZ:ustaw(x7)
+	SZ.cel = SZ:srodek(0.80)
+	maly:graj(D.M.maly, f, s6.siadM(d, nil, 0.2), { patrz = { { 0, kot, "odrazu" }, { ZERK, ogon, "szybko" }, { PRZYK + 11, kot, "szybko" } }, cicho = true, mina = if d >= ZERK and d < PRZYK + 9 then "szok" else "zwykla" })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3
+local _, LEFT = A.przerwa("g011") -- „…I LEFT HIM.”
+local function kadr3() return s6.kadrDwoje(D.K) end -- z wysokości oczu kotka: nad małym widać całą obręcz i tego drugiego
+local function twarze3(f, d)
+	kot:graj(D.M.kotek, f, s6.siadK(d, { ogon = { -14, 20 } }, 0.35), {
+		patrz = { { 0, D.K * V3(2.6, 2.6, -16), "odrazu" }, { g10.od + 20, maly, "oczy" }, { g10.do_ + 8, D.K * V3(1.9, 1.4, -8), "wolno" }, { g11.od - 3, maly, "oczy" }, { LEFT - 7, D.K * V3(2.2, 0.6, -7), "wolno" } }, profil = 58, -- na „left him” spuszcza wzrok, a oko i policzek zostają w kadrze
+
+		reakcje = { { -20, "uszy", 0.25 }, { g10.do_ + 6, "uszy", 0.45 }, { LEFT + 4, "opada", 0.45 } }, usta = if d < g11.od - 3 then "ciche" else nil, brwi = "smutne", niemruga = true, mrug = M.mrug(d, { g10.od + 22, g10.do_ + 12, g11.od - 6, g11.do_ + 3 }, true),
+	})
+	SZ:ustaw(0)
+	maly:graj(D.M.maly, f, s6.siadM(d, nil, 0.25 * (1 - gladko(g10.od, g10.od + 10, d))), {
+		patrz = { { 0, kot, "odrazu" } }, profil = 66, mina = if d < g10.do_ + 4 then "smutek" elseif d < LEFT + 8 then "zwykla" else "szok", reakcje = { { g10.do_ + 14, "przechyl", 0.5 } },
+	})
+end
+local function u3(f, d, x)
+	if x == 0 then A.lampa(f, "ogon6", V3(), "C4D4FF", 0, 9) end
+	local kam, fov = kadr3()
+	A.widz = kam.Position
+	twarze3(f, d)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 4
+local PL0 = ZD.platek
+local WCHODZI = PL0 - 16 -- płatek pojawia się już w ujęciu 3
+local function platek(f) -- droga: najpierw kołysze się między nami a nimi, potem leci w dół, na miasto
+	local a, b = f - WCHODZI, max(0, f - PL0)
+	local y = 5.15 - 0.105 * a - 0.10 * b ^ 2
+	return D.K * V3(-0.75 + 0.35 * sin(a * 0.16), y, -6.6 - 0.05 * b), a
+end
+local function u4(f, d, x)
+	local k3, fov = kadr3()
+	local p = platek(f)
+	local e = gladko(PL0, PL0 + 9, f)
+	local ile = N - 1 - PL0
+	-- kamera wychyla się za płatkiem i spada za nim; na koniec płatek jest pod nią, w środku kadru
+	local skad = k3.Position:Lerp(V3(p.X, p.Y, p.Z) + D.K:VectorToWorldSpace(V3(0, mix(2.4, 7.5, (f - PL0) / ile), -2.2 * (1 - e) - 0.6)), e)
+	local cel = (k3.Position + k3.LookVector * 5):Lerp(p, gladko(PL0, PL0 + 6, f))
+	local kam = CFrame.lookAt(skad, cel, D.K:VectorToWorldSpace(V3(0, 1, 0.35 * e)).Unit)
+	A.widz = k3.Position
+	twarze3(f, d)
+	return kam, mix(fov, 46, e)
+end
+
+A.film(function(f, d, u, x)
+	A.snieg6(0.42)
+	brat()
+	local kam, fov = ({ u1, u2, u3, u4 })[u](f, d, x)
+	if f >= WCHODZI then
+		local p, a = platek(f)
+		PLA:ustaw(CFrame.lookAt(p, kam.Position) * KAT(0.35 * sin(a * 0.2), 0.45 * sin(a * 0.13), a * 0.06), 0)
+	else PLA:ustaw(CF(0, -900, 0), 1) end
+	n.szal(d, V3(-2.5, 0, 1.5))
+	return kam, fov
+end)

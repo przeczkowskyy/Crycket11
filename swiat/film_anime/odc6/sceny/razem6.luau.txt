@@ -1,0 +1,102 @@
+-- RAZEM6 (odc. 6): nie po to, żeby go pokonać.
+-- 1 mały zrywa się na nogi: „You trained to beat him!”; 2 Siódemka przekręca głowę przez ramię na drugą stronę dachu, w szparze malutki rudy brat: „No. …To play with him. …Again.”, mały też tam patrzy;
+-- 3a z cienia komina wychodzi Nine (szedł za małym przez cały dach i słyszał wszystko): „Tell him about the spot.”; 3b Siódemka chowa owiniętą łapę pod drugą, nie patrzy na nikogo: „…No.”
+local s6 = A.s6a
+local M = A.maly5
+local U = UJECIA
+local D = A.dach6()
+local n = A.nasi({ "kotek", "pisklak" })
+local kot, maly = n.kotek, n.pisklak
+local k7 = s6.siodemka()
+local nine = s6.nine()
+local ZW = s6.zwija(k7, D)
+local g81, g82, g83, g84 = GLOS.g081, GLOS.g082, GLOS.g083, GLOS.g084
+local function ks(a, b, fov) return CFrame.lookAt(D.S * a, D.S * b), fov end
+local STAJE = D.S * CF(-1.30, 0, 0.95) * KAT(0, rad(-74), 0) -- to samo miejsce, z którego pytał w `druga_strona`
+local function kotek_() kot:graj(D.M.kotek, 0, s6.siadK(0, { ogon = { -20, 30 } }), { patrz = { { 0, "przod", "odrazu" } } }) end
+local BRAT = D.K * V3(1.45, 2.6, 0)
+
+---------------------------------------------------------------- 1. ZRYWA SIĘ
+local SKOK = U[1]
+local _, BIJ = A.przerwa("g081")
+local function wstaje(d) -- z siedzenia hop na nogi; na „BEAT HIM” drugi, mniejszy podskok i oba skrzydła w górę
+	local e = gladko(SKOK, SKOK + 5, d)
+	local cf = D.M.malyS:Lerp(STAJE, e)
+	local h = 0.75 * hop(d, SKOK + 1, SKOK + 9) + 0.34 * hop(d, BIJ + 1, BIJ + 8)
+	local krzyk = max(bije(d, s6.akcent("g081", 1), 10), bije(d, BIJ + 2, 16))
+	local po = { bio = { 0, h, 0, -5 * krzyk, 0, 0 }, SkrzL1 = { 0, 0, -14 - 62 * krzyk }, SkrzP1 = { 0, 0, 14 + 62 * krzyk } }
+	if d < SKOK + 2 then po = s6.siadM(d, nil, 0) end
+	local zg = if d >= SKOK + 9 and d < SKOK + 11 then { 1.18, 0.82 } elseif d >= SKOK + 11 and d < SKOK + 13 then { 0.95, 1.06 } else nil
+	return cf, po, zg
+end
+local function u1(f, d, x)
+	kotek_()
+	local kam, fov = ks(V3(-0.9, 3.1, -12.2), V3(0.34, 1.95, 0), 40)
+	A.widz = kam.Position
+	A.lampa(f, "styk6", D.S * V3(-2.4, 3.4, -6), "C8D4FF", 0.55, 9)
+	local cf, po, zg = wstaje(d)
+	maly:graj(cf, f, po, { patrz = { { 0, k7, "odrazu" } }, mina = "zaciecie", profil = 62, zgniot = zg })
+	k7:graj(D.M.siodemka, f, s6.siadK(d, { siP = { 0.42, 0.98, -1.22, 1 }, siL = { -0.36, 0.98, -1.24, 1 }, stP = { 0.62, 0.02, -1.40, -6, -12 } }, 0.2), {
+		patrz = { { 0, D.S * V3(1.6, 1.0, -9), "odrazu" }, { SKOK + 4, maly, "szybko" } }, utyka = 0, oddech = 0.7, brwi = "spokojne", powieki = 0.12, usta = "ciche", cicho = true, niemruga = true, mrug = M.mrug(d, { g81.do_ - 2 }, true),
+		reakcje = { { SKOK + 2, "uszy", 0.8 }, { BIJ + 3, "cofa", 0.35 } }, profil = 52,
+	})
+	ZW:przod(d, 0.62)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2. PATRZY NA DRUGĄ STRONĘ
+local _, GRAC = A.przerwa("g082")
+local ZNOW = s6.akcent("g082", 9)
+local function u2(f, d, x)
+	kotek_()
+	local kam, fov = ks(V3(-0.35, 3.9, -11.4), V3(0.62, 2.25, 0), 38)
+	A.widz = kam.Position
+	A.lampa(f, "styk6", D.S * V3(-3.0, 4.2, -4.5), "D8E0FF", 0.6, 9)
+	local bok = D.S * V3(1.6, 1.0, -9)
+	k7:graj(D.M.siodemka, f, s6.siadK(d, { siP = { 0.42, 0.98, -1.22, 1 }, siL = { -0.36, 0.98, -1.24, 1 }, stP = { 0.62, 0.02, -1.40, -6, -12 } }, 0.2), {
+		patrz = { { 0, D.S * V3(-1.6, 2.2, -4.5), "odrazu" }, { GRAC - 12, BRAT, "wolno" } }, utyka = 0, oddech = 0.7, brwi = "smutne", powieki = 0.10, niemruga = true, mrug = M.mrug(d, { GRAC - 10, g82.do_ + 5 }, true),
+		reakcje = { { GRAC - 4, "uszy", 0.6 }, { ZNOW + 6, "opada", 0.6 } }, profil = 66, usta = if d < g82.od - 1 or d > g82.do_ + 1 then "ciche" else nil,
+	})
+	ZW:przod(d, 0.62)
+	maly:graj(STAJE, f, {}, { patrz = { { 0, k7, "odrazu" }, { GRAC + 6, BRAT, "wolno" }, { g82.do_ + 4, k7 } }, mina = if d < GRAC then "zaciecie" elseif d < g82.do_ + 4 then "zwykla" else "wzruszony", profil = 80 })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. Z CIENIA WYCHODZI NINE
+local KTOS = ZD.nine
+local BLISKO = g83.do_ + 2 -- cięcie na twarz Siódemki
+local N0, N1 = V3(7.6, 0, 11.7), V3(4.6, 0, 11.0)
+local CIEN = s6.cienie({ strona = "lewo" })
+local function u3(f, d, x)
+	kotek_()
+	local kam, fov
+	local szeroko = f < BLISKO
+	if szeroko then kam, fov = ks(V3(3.1, 4.0, -13.5), V3(2.53, 2.75, 0), 40) else kam, fov = ks(V3(0.2, 3.5, -11.6), V3(0.75, 2.0, 0), 38) end
+	A.widz = kam.Position
+	A.lampa(f, "styk6", D.S * (if szeroko then V3(3.6, 6.5, 4.5) else V3(-2.4, 3.6, -6)), "D8E0FF", if szeroko then 1.1 * gladko(KTOS + 4, KTOS + 18, d) else 0.6, if szeroko then 13 else 9)
+	local e = clamp((d - KTOS) / 22, 0, 1)
+	local p = N0:Lerp(N1, e)
+	local idzie = if e < 1 then (N1 - N0).Magnitude * e else nil
+	local cel = D.S * V3(1.45, 3.6, 0)
+	local od = mix(78, 16, gladko(0.72, 1, e)) -- najpierw idzie wzdłuż komina (w stronę −X), potem odwraca się do pleców Siódemki
+	local po = A.ogony({}, { otwarcie = 0.14, f = d, tyl = 34, zywe = 0.6 })
+	nine:graj(D.S * CF(p) * KAT(0, rad(od), 0), f, po, { idzie = idzie, patrz = { { 0, cel, "odrazu" }, { g83.od + 26, maly }, { g83.do_ - 14, cel } }, profil = 70, mina = if d > g83.do_ + 1 then "zwykla" else nil })
+	k7:graj(D.M.siodemka, f, s6.siadK(d, { siP = { 0.42, 0.98, -1.22, 1 }, siL = { mix(-0.36, 0.28, gladko(BLISKO + 2, BLISKO + 9, d)), 0.98, -1.24, 1 }, stP = { mix(0.62, 0.30, gladko(BLISKO, BLISKO + 9, d)), mix(0.02, -0.12, gladko(BLISKO, BLISKO + 9, d)), mix(-1.40, -0.62, gladko(BLISKO, BLISKO + 9, d)), mix(-6, 26, gladko(BLISKO, BLISKO + 9, d)), -10 } }, 0.2), {
+		patrz = { { 0, BRAT, "odrazu" }, { U[3] - 40, BRAT, "odrazu" }, { KTOS + 6, D.S * V3(2.2, 2.6, -16), "wolno" }, { BLISKO, D.S * V3(2.0, 1.9, -9), "wolno" } }, utyka = 0, oddech = 0.7, brwi = if d < BLISKO then "spokojne" else "smutne", powieki = 0.14, niemruga = true, mrug = M.mrug(d, { KTOS + 12, g84.do_ + 3 }, true),
+		reakcje = { { KTOS + 3, "uszy", 0.9 }, { g83.do_ - 6, "opada", 0.7 } }, profil = 60, usta = if d < g84.od - 2 or d > g84.do_ + 1 then "ciche" else nil,
+	})
+	ZW:przod(d, 0.62)
+	if not szeroko then nine:schowaj() end -- stoi dokładnie za jego głową
+	maly:graj(if szeroko then STAJE else STAJE + D.S:VectorToWorldSpace(V3(0.32, 0, -0.2)), f, {}, { patrz = { { 0, k7, "odrazu" }, { KTOS + 10, nine, "szybko" }, { g83.do_ - 4, k7, "szybko" } }, mina = "zwykla", profil = 74 })
+	CIEN:ustaw(kam, fov, 0)
+	return kam, fov
+end
+
+A.film(function(f, d, u, x)
+	A.snieg6(0.4)
+	if u < 3 then nine:schowaj() end
+	local kam, fov = ({ u1, u2, u3 })[u](f, d, x)
+	if u < 3 then CIEN:ustaw(kam, fov, 0) end
+	n.szal(d, V3(-2, 0, 1.5))
+	return kam, fov
+end)

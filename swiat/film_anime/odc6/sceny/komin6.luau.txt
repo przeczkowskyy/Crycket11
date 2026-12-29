@@ -1,0 +1,127 @@
+-- KOMIN6 (odc. 6): nie przyszedł. Ten sam dach co w `dach6`, chwilę później.
+-- 1a blisko, od przodu: „I jumped. …He never came.”; 1b kadr z `dach6` („I left him”), w szparze malutki Siódemka: „He's here now.”, a uszy obu braci drgają w tej samej klatce;
+-- 2a zza komina, ze wszystkich stron, wystają głowy całej drużyny: goryl płacze fontannami (łuki nad Nine'em i gołębiem, prosto na czapkę urzędnika, a on ani drgnie), Nine'owi stają dęba wszystkie ogony; wszyscy naraz patrzą na goryla: „…What?”; 2b bliżej: Nine i gołąb: „Nothing.”, każdy patrzy w inną stronę, z gołębia spada pióro;
+-- 3 kamera płynie po obręczy na drugą stronę: tam, plecami do nas, Siódemka zwija swoją połowę szalika (ostatnia klatka = kadr od tyłu z `druga_strona`, nad y 1040).
+local s6 = A.s6a
+local M = A.maly5
+local C = A.C
+local U = UJECIA
+local D = A.dach6()
+local n = A.nasi()
+local kot, maly = n.kotek, n.pisklak
+local k7 = s6.siodemka()
+local nine = s6.nine()
+local ZW = s6.zwija(k7, D)
+local g68, g69, g70, g71 = GLOS.g068, GLOS.g069, GLOS.g070, GLOS.g071
+local FG = C.lzy(n.goryl.g.z.dom)
+local PIORO = A.pioro6({ skala = 1.9 })
+local ONI = { "mama", "tata", "golab", "urzednik", "pajeczyca", "goryl" }
+
+---------------------------------------------------------------- 1. DWAJ
+local _, NIGDY = A.przerwa("g068")
+local DWOJE = g68.do_ + 5 -- cięcie na kadr z malutkim Siódemką
+local UCHO = g69.do_ - 6
+local function brat(d, uszy)
+	k7:graj(D.M.siodemka, d, s6.siadK(0, { ogon = { -30, 8 } }), { patrz = { { 0, "przod", "odrazu" } }, reakcje = if uszy then { { UCHO, "uszy", 1.0 } } else nil, cicho = true })
+end
+local function u1(f, d, x)
+	local kam, fov
+	local blisko = f < DWOJE
+	if blisko then kam, fov = CFrame.lookAt(D.K * V3(0.35, 3.75, -9.6), D.K * V3(0.86, 2.30, 0)), 44 else kam, fov = s6.kadrDwoje(D.K) end
+	A.widz = kam.Position
+	brat(d, not blisko)
+	local cicho = 0.6 + 0.4 * gladko(g68.do_, g68.do_ + 10, d)
+	kot:graj(D.M.kotek, f, s6.siadK(d, { siP = { 0.34, 0.98, -1.22, 1 }, siL = { -0.30, 0.98, -1.24, 1 }, ogon = { -26, 10 + 5 * sin(d * 0.06) }, glowa = { -4 * gladko(NIGDY - 6, NIGDY + 8, d), 0, 0 } }, 0.35), {
+		patrz = { { 0, D.K * V3(1.45, 0.5, -3.4), "odrazu" }, { NIGDY - 10, D.K * V3(3.2, 7.5, -30), "wolno" }, { g68.do_ - 2, D.K * V3(1.2, 2.7, -8), "wolno" }, { g69.od + 6, maly, "oczy" }, { UCHO, D.K * V3(0.3, 4.3, -20), "szybko" } },
+		brwi = "smutne", oddech = 0.7, usta = if f < g68.do_ + 1 then nil else "ciche", powieki = 0.10 * (1 - gladko(UCHO, UCHO + 3, d)), niemruga = true, mrug = M.mrug(d, { NIGDY - 8, g68.do_ + 8 }, true), profil = 40,
+		reakcje = { { NIGDY + 4, "opada", 0.8 }, { UCHO, "uszy", 1.0 } },
+	})
+	maly:graj(D.M.maly, f, s6.siadM(d, nil, 0.25), { patrz = { { 0, kot, "odrazu" }, { g69.od - 5, D.K * V3(-1.05, 1.5, -10), "szybko" }, { g69.od + 6, kot } }, mina = if f < g69.od - 2 then "smutek" else "zwykla", profil = 62 })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2. ZA KOMINEM
+local Q = D.K * CF(9.6, 0, 8.6) -- środek komina: 7,2 × 3,4, czapa na 8,5; od przodu X rośnie w lewo kadru, bracia siedzą w (−9, −8.6)
+local function kq(a, b, fov) return CFrame.lookAt(Q * a, Q * b), fov end
+local CO = g70.od - 3 -- wszyscy naraz patrzą na goryla
+local NIC = g71.od - 4 -- cięcie bliżej: Nine i gołąb
+local STOJA = U[2] + 3
+local GLOWY = { -- kto, x, wysokość oczu, z, przechył, mina, kiedy wychyla się
+	{ "goryl", 0, 12.0, 7.0, 0, "szloch", -9 }, { "nine", 2.95, 11.0, 2.6, -4, "wzruszona", -9 }, { "golab", -2.9, 10.9, 2.5, 4, nil, 1 },
+	{ "pajeczyca", 4.5, 6.5, 2.7, -7, "zachwyt", 2 }, { "mama", 4.45, 2.9, 2.0, -6, "radosc", 0 }, { "urzednik", -4.75, 6.3, 2.5, 6, "miekka", 3 }, { "tata", -4.55, 3.45, 2.0, 7, "placz", 1 },
+}
+local function deba(d, po) -- wszystkie ogony naraz jak szczotka
+	local e = sprez(udzial(STOJA, STOJA + 6, d), 1.6)
+	local dr = 5 * bije(d, STOJA + 5, 14) * sin(d * 2.6)
+	po.Ogony = { mix(74, 4, e), 0, 0 }
+	for i = 1, 9 do
+		local q = 5 - i
+		po["Ogon" .. i .. "a"] = { mix(4, 0, e), 0, q * mix(4, 10, e) + dr }
+		po["Ogon" .. i .. "b"] = { mix(-14, 0, e), 0, -q * 1.4 * e + dr }
+		po["Ogon" .. i .. "c"] = { mix(-20, 0, e), 0, -q * 1.4 * e - dr }
+	end
+	return po
+end
+local TAMCI = Q * V3(-9.4, 3.4, -9.5) -- tam siedzą kotek i mały
+local function glowa_(f, d, w, bok)
+	local r = if w[1] == "nine" then nine else n[w[1]]
+	local e = if w[7] < 0 then 1 else sprez(udzial(U[2] + w[7] - 1, U[2] + w[7] + 7, d), 1.5)
+	local cf = Q * CF(w[2] * mix(0.72, 1, e), w[3] - r.oko0.Y - 0.8 * (1 - e), w[4]) * KAT(0, rad(16), 0)
+	local po = { bio = { 0, if w[1] == "goryl" then 0.07 * sin(d * 1.3) else 0, 0, 0, 0, w[5] * e } }
+	if w[1] == "nine" then deba(d, po) end
+	local pt = { { 0, TAMCI, "odrazu" } }
+	local mi = w[6]
+	if w[1] == "goryl" then
+		pt = { { 0, TAMCI, "odrazu" }, { g70.od - 1, Q * V3(9, 8, -12), "szybko" }, { g70.od + 14, Q * V3(-9, 8, -12) }, { NIC + 8, TAMCI } }
+		if f >= g70.od - 2 then mi = "placz" end
+	else
+		table.insert(pt, { CO + (if w[1] == "urzednik" then 10 else (w[7] + 9) % 4), n.goryl, "szybko" })
+		if w[1] == "nine" then table.insert(pt, { NIC - 1, Q * V3(14, 11.5, -9), "odrazu" }) mi = if f < CO then mi elseif f < NIC then "zdziwiona" else "wstyd_lewo" end
+		if w[1] == "golab" then table.insert(pt, { NIC - 1, Q * V3(-14, 12.5, -9), "odrazu" }) end
+	end
+	r:graj(cf, f, po, { patrz = pt, mina = mi, profil = if w[1] == "goryl" then 28 else 74, niemruga = w[1] == "goryl" })
+	return cf
+end
+local function u2(f, d, x)
+	if x == 0 then
+		ZW:schowaj()
+		kot:graj(D.M.kotek, 0, s6.siadK(0), { patrz = { { 0, "przod", "odrazu" } } })
+		maly:graj(D.M.maly, 0, s6.siadM(0, nil, 0), { patrz = { { 0, "przod", "odrazu" } }, cicho = true })
+	end
+	local kam, fov
+	if f < NIC then kam, fov = kq(V3(-1.2, 7.4, -32), V3(0, 5.7, 0), 40) else kam, fov = kq(V3(0.1, 11.0, -20.5), V3(0.1, 9.6, 0), 38) end
+	A.widz = kam.Position
+	A.lampa(f, "komin6", Q * V3(-6, 12, -12), "C8D4FF", 0.9, 24)
+	for _, w in GLOWY do glowa_(f, d, w) end
+	FG(n.goryl.g, 1, f, { mina = "Mina_szloch", x = 0.75, y = -0.1, v = { 3.7, 13.6, -1.6 }, gr = 0.42, T = 1.3, od = -40 })
+	PIORO:spada((f - NIC - 3) / KL, Q * V3(-2.7, 10.3, -1.3), { szybko = 2.6, szeroko = 0.9, kam = kam.Position, wiatr = Q:VectorToWorldSpace(V3(0.7, 0, -1.9)) })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. NA DRUGĄ STRONĘ
+local LECI, STOI = U[3], N - 8
+local function u3(f, d, x)
+	if x == 0 then PIORO:schowaj() end
+	kot:graj(D.M.kotek, f, s6.siadK(d, nil, 0.3), { patrz = { { 0, "przod", "odrazu" } }, cicho = true })
+	maly:graj(D.M.maly, f, s6.siadM(d, nil, 0.2), { patrz = { { 0, kot, "odrazu" } }, cicho = true })
+	local e = gladko(LECI, STOI, f)
+	for _, w in { { "mama", 4.6, 2.0 }, { "tata", -1.2, 4.6 }, { "urzednik", -4.9, 2.6 } } do -- z lotu widać ich od tyłu: stoją przyklejeni do komina
+		if e < 0.42 then n[w[1]]:graj(Q * CF(w[2], 0, w[3]), f, {}, { patrz = { { 0, TAMCI, "odrazu" } }, cicho = true }) elseif x > 0 then n[w[1]]:schowaj() end
+	end
+	if x == 0 then nine:schowaj() for _, id in { "goryl", "golab", "pajeczyca" } do n[id]:schowaj() end FG(n.goryl.g, 0, f, {}) end
+	local lapy = 0.05 * sin(d * 0.5)
+	k7:graj(D.M.siodemka, f, s6.siadK(d, { siP = { 0.42, 0.98 + lapy, -1.22, 1 }, siL = { -0.36, 0.98 - lapy, -1.24, 1 }, stP = { 0.34, -0.10, -0.74, 26, -10 }, glowa = { -5, 0, 0 } }, 0.3), { patrz = { { 0, D.S * V3(4, 3.4, -40), "odrazu" } }, utyka = 0, oddech = 0.7, brwi = "spokojne", cicho = true })
+	ZW:tyl(d, 0.30 * gladko(LECI, N, f))
+	local kon, fk = s6.kadrS(D)
+	local kam = D:lot(e):Lerp(kon, gladko(0.62, 1, e))
+	A.widz = kam.Position
+	return kam, fk
+end
+
+A.film(function(f, d, u, x)
+	A.snieg6(0.4)
+	if u == 1 then for _, id in ONI do n[id]:schowaj() end nine:schowaj() ZW:schowaj() PIORO:schowaj() end
+	local kam, fov = ({ u1, u2, u3 })[u](f, d, x)
+	n.szal(if u == 1 then -1e3 else -1e3)
+	return kam, fov
+end)

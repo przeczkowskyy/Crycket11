@@ -1,0 +1,131 @@
+-- DRUGA_STRONA (odc. 6): dlaczego nie przyszedłeś.
+-- 1 z góry, kamera ani drgnie: okrąg dachu, czarna kropka, ruda kropka i jedna wędrująca między nimi, za nią ślady; tu widz rozumie, gdzie oni siedzą; 2a kadr z końca `komin6`: Siódemka od tyłu, mały staje obok: „Excuse me. …Why didn't you come?”;
+-- 2b od przodu, ten sam kadr co „I left him” w `dach6`, tylko brat jest drugi: „…Go to sleep, Two.”, nie odwraca się, w szparze malutki kotek; 3 dwa przegryzione końce schodzą się i wełna robi się znowu czerwona;
+-- 4 prawa łapa powoli wysuwa się z cienia: „I was on my way. …The whole time.”
+local s6 = A.s6a
+local M = A.maly5
+local U = UJECIA
+local D = A.dach6()
+local n = A.nasi({ "kotek", "pisklak" })
+local kot, maly = n.kotek, n.pisklak
+local k7 = s6.siodemka()
+local ZW = s6.zwija(k7, D)
+local g72, g73, g74 = GLOS.g072, GLOS.g073, GLOS.g074
+local PRECZ = CF(900, -400, 900)
+local function kotek_(d) kot:graj(D.M.kotek, 0, s6.siadK(0, { ogon = { -20, 30 } }), { patrz = { { 0, "przod", "odrazu" } } }) end
+local function ks(a, b, fov) return CFrame.lookAt(D.S * a, D.S * b), fov end
+
+---------------------------------------------------------------- 1. Z GÓRY
+local TUP, CO = ZD.tup, 5
+local mg = A.lalka("pisklak", { nazwa = "maly_z_gory", skala = 2.7 }) -- z tej wysokości prawdziwy byłby kropką na dziesięć pikseli
+local mr = A.rola(mg, "maly", { ziarno = 5 })
+mr.widac = A.widac(mg, "Koszulka")
+local A0, A1 = 104, 171
+local SL = D:slady(5, 176, { skala = 3.4, krok = 2.1 })
+local function gdzieMaly(f) -- skok na każde „tup”
+	local k = (f - TUP) / CO
+	local ile = math.ceil(U[2] / CO)
+	local n0 = floor(k)
+	local e = gladko(0, 0.75, k - n0)
+	return mix(A0, A1, clamp((n0 + e) / ile, 0, 1)), 1.5 * hop(k - n0, 0, 0.8)
+end
+local function u1(f, d, x)
+	-- czarny z lewej (na dole), rudy z prawej (u góry), okrąg cały w bezpiecznym polu
+	local gora = CFrame.Angles(0, rad(33), 0) * V3(0, 0, -1)
+	local kam = CFrame.lookAt(V3(0, 152, 0.01), V3(), gora) * CF(0, -25, 0)
+	A.widz = kam.Position
+	local a, h = gdzieMaly(f)
+	kotek_(d)
+	k7:graj(D.M.siodemka, 0, s6.siadK(0, { ogon = { -20, 20 } }), { patrz = { { 0, "przod", "odrazu" } } })
+	mr:graj(D:idzie(a, 34) * CF(0, h, 0), f, { SkrzL1 = { 0, 0, -10 - 40 * h }, SkrzP1 = { 0, 0, 10 + 40 * h } }, { patrz = { { 0, "przod", "odrazu" } }, cicho = true })
+	SL:ustaw((a - 5) / 171)
+	maly:schowaj()
+	ZW:schowaj()
+	return kam, 60
+end
+
+---------------------------------------------------------------- 2. OD TYŁU, POTEM OD PRZODU
+local _, WHY = A.przerwa("g072")
+local CIECIE = g72.do_ + 4
+local function stoi(tyl) return D.S * CF(if tyl then -2.0 else -1.30, 0, if tyl then 0.55 else 0.95) * KAT(0, rad(-74), 0) end -- mały stoi z boku i trochę z tyłu, twarzą do Siódemki
+local function zwiniete(f) return mix(0.30, 0.52, gladko(U[2], g72.od + 12, f)) end -- na „Excuse me” łapy zastygają
+local function u2(f, d, x)
+	if x == 0 then mg:ustaw(PRECZ, {}, { niewidoczna = true }) SL:ustaw(0) end
+	kotek_(d)
+	local kam, fov
+	local tyl = f < CIECIE
+	if tyl then kam, fov = s6.kadrS(D) else kam, fov = s6.kadrDwoje(D.S) end
+	A.widz = kam.Position
+	local dal = D.S * V3(4, 3.4, -40)
+	local lapy = 0.05 * sin(d * 0.5) * (1 - gladko(g72.od + 4, g72.od + 14, d))
+	k7:graj(D.M.siodemka, f, s6.siadK(d, { siP = { 0.42, 0.98 + lapy, -1.22, 1 }, siL = { -0.36, 0.98 - lapy, -1.24, 1 }, stP = { 0.34, -0.10, -0.74, 26, -10 }, glowa = { -5, 0, 0 } }, 0.3), {
+		patrz = { { 0, dal, "odrazu" }, { g73.od - 5, D.S * V3(1.5, 0.6, -9), "wolno" }, { g73.do_ + 3, dal, "wolno" } }, utyka = 0, oddech = 0.7, brwi = "spokojne", powieki = 0.18,
+		reakcje = { { g72.od + 3, "uszy", 0.5 }, { WHY + 6, "uszy", 0.35 } }, cicho = tyl, usta = if f < g73.od - 3 then "ciche" else nil, niemruga = true, mrug = M.mrug(d, { CIECIE + 4, g73.do_ + 6 }, true),
+	})
+	if tyl then ZW:tyl(d, zwiniete(f)) else ZW:przod(d, 0.62) end
+	local pyta = bije(d, WHY, 12)
+	maly:graj(stoi(tyl), f, { bio = { 0, 0, 0, 0, 0, 0 }, SkrzL1 = { 0, 0, -12 - 20 * pyta }, SkrzP1 = { 0, 0, 12 + 20 * pyta } }, { patrz = { { 0, k7, "odrazu" } }, profil = if tyl then 86 else 66, mina = if tyl or d >= g73.do_ then "zwykla" else "smutek" })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. DWA KOŃCE
+local RUDY = A.szalik6({ dl = 2.9, kawalek = "rudy", nazwa = "_r" })
+local PAS = ZD.pasuje
+local STYK = PAS + 12
+local M0 = D.S * V3(0.06, 0.76, -0.62) -- tu się schodzą: tyle sięga skrzydło małego, a łapa, to miejsce i szyja leżą na jednej prostej
+local SKRZ = { 86, 0, -10 }
+local LAPA = { -0.83, 1.10, -1.05, 1 } -- lewa łapa Siódemki, w niej zwinięta reszta
+local ROLKA = A.szalik6({ dl = 2.0, kawalek = "czarny", nazwa = "_rol" })
+local function konce(d, m, mr_, x, kam) -- x 0–1: oba kawałki przegryzionym końcem do siebie, nitki się chowają, wełna robi się czerwona
+	local szyja, lapa = maly.g:kosc("Glowa") * V3(0.30, -0.30, -0.62), k7.g:gdzie("LeftHand", V3(0, -0.30, -0.05))
+	local ile = max(1.0, (mr_ - szyja).Magnitude * 1.08)
+	RUDY:miedzy(szyja, mr_, { t = d / KL, dl = ile, od = max(0, 2.9 - ile), strzepy = 1 - 0.8 * x, kam = kam })
+	ile = (m - lapa).Magnitude * 1.03
+	ZW.s:miedzy(lapa, m, { t = d / KL, dl = ile, od = max(0, ZW.s.dl - ile), blady = 1, wraca = x, strzepy = 1 - 0.8 * x, kam = kam })
+	ROLKA:miedzy(lapa, k7.g:gdzie("LeftHand", V3(0.35, -0.15, 0.10)), { t = d / KL, dl = 1.9, rolkaA = 1.5, blady = 1, kam = kam })
+end
+local function u3(f, d, x) -- twarzy Siódemki tu nie ma: grają dwa końce i mały
+	if x == 0 then ZW:schowaj() end
+	kotek_(d)
+	local kam, fov = ks(V3(-0.28, 1.2, -6.9), V3(-0.28, 0.246, -0.7), 34)
+	A.widz = kam.Position
+	A.lampa(f, "styk6", D.S * V3(0.2, 2.6, -3.6), "D8E0FF", 1.0, 8)
+	local e = gladko(PAS - 4, STYK, d)
+	local mr_ = M0 + D.S:VectorToWorldSpace(V3(-0.42 * (1 - e), -0.26 * (1 - e), 0.05 * (1 - e)))
+	local drga = V3(0, 0.02 * sin(d * 1.3) * e, 0)
+	k7:graj(D.M.siodemka, f, s6.siadK(d, { siP = { 0.30, 1.05, -1.20, 1 }, siL = LAPA, stP = { 0.34, -0.10, -0.74, 26, -10 } }, 0.2), { patrz = { { 0, M0, "odrazu" } }, utyka = 0, cicho = true, usta = "ciche", brwi = "spokojne", powieki = 0.15 })
+	maly:graj(D.M.malyS, f, s6.siadM(d, { SkrzP1 = { mix(70, SKRZ[1], e), 0, mix(-24, SKRZ[3], e) }, SkrzL1 = { 40, 0, -10 } }, 0.1), { patrz = { { 0, M0, "odrazu" }, { STYK + 14, k7, "oczy" } }, mina = if d < STYK + 2 then "zwykla" else "wzruszony", cicho = true, profil = 60 })
+	konce(d, M0 + drga, mr_ + drga, gladko(STYK, STYK + 14, d), kam)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 4. ŁAPA Z CIENIA
+local _, CALY = A.przerwa("g074")
+local WYSUWA = ZD.lapa2
+local DOL = s6.cienie({ strona = "dol", barwa = "080A24", sila = 0.86 })
+local function u4(f, d, x) -- kamera nisko, żeby twarz i łapa zmieściły się nad napisami
+	kotek_(d)
+	local kam, fov = ks(V3(0.9, 1.2, -13.9), V3(0.71, 0.73, 0), 40)
+	A.widz = kam.Position
+	local e = gladko(WYSUWA + 4, g74.od + 14, d)
+	A.lampa(f, "styk6", D.S * V3(2.6, 2.2, -5.5), "C8D4FF", 0.6 + 0.5 * e, 9)
+	DOL:ustaw(kam, fov, 1 - 0.85 * e, 0.88)
+	local dal = D.S * V3(3.4, 2.9, -40) -- na pagórek z kartonem
+	local noga = D.S * V3(1.9, -0.2, -3.2)
+	k7:graj(D.M.siodemka, f, s6.siadK(d, { siP = { 0.50, 1.00, -1.18, 1 }, siL = LAPA, stP = { mix(0.30, 0.62, e), mix(-0.10, 0.10, e) + 0.18 * sin(pi * e), mix(-0.62, -1.66, e), mix(26, -16, e), mix(-10, -12, e) } }, 0.2), {
+		patrz = { { 0, M0, "odrazu" }, { U[4] + 8, noga, "wolno" }, { CALY - 8, dal, "wolno" } }, utyka = 0, oddech = 0.8, brwi = "smutne", powieki = 0.12 * gladko(U[4] + 8, U[4] + 16, d), -- najpierw reakcja na czerwoną wełnę
+		 niemruga = true, mrug = M.mrug(d, { g74.od - 5, CALY - 6, g74.do_ + 4 }, true), reakcje = { { U[4] + 1, "uszy", 0.7 }, { g74.do_, "uszy", 0.4 } }, profil = 34, usta = if d < g74.od - 3 or d > g74.do_ + 1 then "ciche" else nil,
+	})
+	maly:graj(D.M.malyS, f, s6.siadM(d, { SkrzP1 = SKRZ, SkrzL1 = { 40, 0, -10 } }, 0), { patrz = { { 0, k7, "odrazu" }, { U[4] + 12, noga }, { g74.od + 10, k7 } }, mina = if d < g74.od + 10 then "zwykla" else "smutek", profil = 64 })
+	konce(d, M0, M0, 1, kam)
+	return kam, fov
+end
+
+A.film(function(f, d, u, x)
+	A.snieg6(if u == 1 then 0.25 else 0.4)
+	if u < 3 then RUDY:schowaj() ROLKA:schowaj() end
+	local kam, fov = ({ u1, u2, u3, u4 })[u](f, d, x)
+	if u < 4 then DOL:ustaw(kam, fov, 0) end
+	if u == 2 then n.szal(d, V3(-2, 0, 1.5)) else n.szal(-1e3) end
+	return kam, fov
+end)
