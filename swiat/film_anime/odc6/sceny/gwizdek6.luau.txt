@@ -1,0 +1,72 @@
+-- GWIZDEK (gwizdek6, 100 klatek). Jedno ujęcie, kamera stoi z boku środka boiska: czarny z lewej, rudy z prawej, między nimi piłka, za nią sędzia z łapą w górze.
+-- 0–10: z białego światła tunelu wychodzi słoneczne boisko; mały stoi obok kotka i trzyma dziób obiema łapkami. „ELEVEN!”: wskakuje na piłkę; „It was HIS…”: obraca się i pokazuje skrzydłem Siódemkę;
+-- kotek już patrzy na małego, a potem samymi oczami na brata; Siódemka zrywa łapę, żeby zatkać małemu dziób, brakuje mu tyle co palec. Sędzia nachyla się nad małym z gwizdkiem w pysku i GWIZDEK ucina wszystko w pół słowa.
+-- Twarze trzymają się powyżej y ok. 900 (niżej wchodzi napis i ピーーッ). Czas tylko z ZD i GLOS.
+local E, M = A.e6, A.maly5
+local S = A.mecz({ snieg = false })
+S.T:ustaw(0, "0:0")
+local g = GLOS.g104
+local n = E.nasi({ "pisklak", "kotek" })
+local maly, kot = n.pisklak, n.kotek
+local brat = E.siodemka({ nazwa = "siodemka" })
+local BUT = E.buty(kot.g)
+local SL = A.sedzia({ nazwa = "sedzia" })
+local sed = A.rola(SL, "sedzia", { ziarno = 17 })
+sed.kwestie = {}
+A.gwizdek(SL, true)
+local PI = A.pilka()
+local RP = A.RP
+local GW = ZD.GWIZDEK
+local WAS = floor(mix(g.od, GW, 0.40)) -- „it was”
+local HIS = floor(mix(g.od, GW, 0.62)) -- „HIS”
+
+local function st(z, th, x) return CF(x or 0, 0, z) * KAT(0, rad(th), 0) end
+local CB, CK, CS = st(-2.72, 152), st(2.72, 28), st(0.0, 90, 4.8)
+local M0 = V3(-1.55, 0, 1.05) -- tu stoi mały na początku, przed kotkiem
+local SKOK, LAD = g.od - 1, g.od + 9
+local A7 = GW - 11 -- Siódemka zrywa łapę
+local WYCH = GW - 15 -- sędzia podchodzi
+
+A.film(function(f, d, u, x)
+	S:ustaw(f, { doping = 1, lampy = 0 })
+	local kam, fov = A.kam({ { 0, V3(-11.4, 2.5, 0), V3(0, 1.10, 0), 56 }, { 100, V3(-10.3, 2.5, 0), V3(0, 1.16, 0), 56 } }, f, "rowno")
+	A.widz = kam.Position
+	if f == 0 then A.slonceZa(f, kam, 1, 46) end
+	A.swiatlo(f, if f < 9 then ("biel5>poludnie:%.2f"):format(gladko(0, 9, f)) else "poludnie")
+	PI:ustaw(CF(0, RP, 0) * KAT(0.3, 0.6, 0.1), RP)
+
+	---------------------------------------------------------------- mały: skok na piłkę, potem obrót do Siódemki
+	local sk = udzial(SKOK, LAD, d)
+	local ob = gladko(WAS - 4, WAS + 6, d) -- obrót z „do kotka” na „do nas”, skrzydło w bok
+	local lad = bije(d, LAD, 7)
+	local pcha = gladko(HIS - 3, HIS + 5, d) -- całym ciałem w stronę Siódemki
+	local p0 = M0:Lerp(V3(-0.05, 2 * RP - 0.02, 0), wyjscie(sk, 1.4)) + V3(0, 1.1 * 4 * sk * (1 - sk), 0)
+	local cfm = CF(p0) * KAT(0, rad(mix(mix(120, 146, sk), 92, ob)), 0) * KAT(0, 0, rad(3 * sin(d * 0.35) * sk))
+	local fala = sin(d * 0.9) * sk
+	local PW = { bio = { 0, 0.05 * abs(fala), 0, 4, 0, 0 }, Glowa = { -3, 0, 0 }, SkrzL1 = { 26, 0, -104 + 8 * fala }, SkrzP1 = { 26, 0, 104 - 8 * fala } } -- „ELEVEN!”
+	local PH = { bio = { 0, 0.03, 0, 3, 0, -7 * pcha }, Glowa = { -4, 0, 5 }, SkrzL1 = { 18, 0, -52 + 6 * fala }, SkrzP1 = { 34, 0, 104 + 9 * bije(d, HIS, 8), 0, 0, 0, 1.12 }, SkrzP2 = { 0, 0, 4 } } -- „HIS”
+	local q = A.miedzy(A.miedzy({}, PW, wyjscie(udzial(SKOK, SKOK + 5, d), 2)), PH, ob)
+	maly:graj(cfm, f, q, { mina = "zwykla", zgniot = { 1 + 0.14 * lad + 0.10 * (1 - gladko(SKOK - 2, SKOK + 3, d)), 1 - 0.14 * lad }, niemruga = true, profil = 62,
+		patrz = { { 0, kot, "odrazu" }, { HIS - 4, brat, "szybko" }, { HIS + 13, kot, "szybko" } } })
+	E.dziob(maly, 1 - gladko(SKOK - 3, SKOK + 1, d))
+	n.szal(d, V3(-2, 2, 6))
+
+	---------------------------------------------------------------- bracia
+	local pk = { bio = { 0, 0, 0, -2, 0, 0 }, uszy = { 0.05 + 0.25 * bije(d, LAD, 8) } }
+	kot:graj(CK, f, pk, { usta = "ciche", patrz = { { 0, brat, "odrazu" }, { g.od + 5, maly, "szybko" }, { HIS + 9, brat, "oczy" } }, profil = 58, wiatr = V3(4, 0, 6), reakcje = { { g.od + 2, "uszy", 0.3 }, { WAS + 4, "przechyl", 0.7 } } })
+	BUT:ustaw()
+	local zr = wejscie(udzial(A7, GW - 1, d), 1.4) -- łapa do dzioba: rusza ostro i brakuje jej kawałka
+	local pb = { bio = { 0, 0, 0, -2 - 7 * zr, 0, 0 }, tul = { -5 * zr, 10 * zr, 0 }, uszy = { 0.30 * gladko(HIS - 2, HIS + 4, d) } }
+	if zr > 0 then
+		local dz = cfm * V3(0, 1.32, -0.62)
+		local cel = CB:PointToObjectSpace(dz + V3(-0.45, 0.02, -0.55))
+		pb.siP = { mix(1.55, cel.X, zr), mix(1.15, cel.Y, zr), mix(-0.35, cel.Z, zr), min(1, zr * 4) }
+	end
+	brat:graj(CB, f, pb, { patrz = { { 0, kot, "odrazu" }, { WAS + 5, maly, "oczy" }, { HIS + 2, maly, "szybko" } }, profil = 58, wiatr = V3(4, 0, 6), utyka = 0.4 })
+
+	---------------------------------------------------------------- sędzia: łapa w górze, gwizdek w pysku; na koniec podchodzi, staje na palcach i nachyla się nad małym (nogi zasłania piłka), nabiera powietrza
+	local wy = gladko(WYCH, WYCH + 7, d)
+	local wd = gladko(WYCH + 5, GW, d)
+	sed:graj(CS * CF(0, 1.05 * wy, -2.5 * wy), f, { bio = { 0, 0.05 * wd, 0, -4 * wy + 5 * wd, 0, 0 }, tul = { -7 * wy + 8 * wd, 0, 0 }, stP = { 0.46, 0.29 - 0.9 * wy, 0 }, stL = { -0.46, 0.29 - 0.9 * wy, 0 }, siL = { -1.75, 5.9 + 0.12 * wd, -0.5, 1 } }, { patrz = { { 0, V3(0, 3, 0), "odrazu" }, { WYCH, "widz", "szybko" } }, brwi = if d > WYCH + 3 then nil else "spokojne", usta = "ciche", cicho = true })
+	return A.trzes(kam, f, { { 0, 0.10, 8 }, { LAD, 0.05, 5 } }), fov
+end)

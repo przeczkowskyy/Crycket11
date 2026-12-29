@@ -1,0 +1,219 @@
+-- TUNEL (tunel6, 246 klatek), światło tunel6. Od przodu: THE PUDDLES z lewej na granatowych numerach, nasi z prawej na czerwonych; puste ich 11 i puste nasze 7 leżą obok siebie.
+-- 1a (0–28): same nogi: osiem kaloszy, ani jednej pary, drobi na numer 8, a za nimi ląduje stopa mamuta (8, 24: dudnienie w dźwięku). 1b (28–42): przy czerwonych korkach kotka cicho staje owinięta łapa i zaraz się chowa.
+-- 2a (42–52): kotek przez ramię: wzrok znad tej łapy w górę; 2b (52–70): jego oczami: wychylają się zza siebie jak w kolejce: ośmiornica nieśmiało macha (53, 58, 63), nad nią trzy głowy, nad nimi mamut;
+-- 2c (70–C2): komentator z marchewką, głos mu się łamie: „The final…”; 2d (C2–143): „THE PUDDLES!!”: ten sam kadr co 2b, a w środku mignięcie: ci sami troje mali, w błocie, w tych samych miejscach kadru (kamera zmniejszona razem z nimi, więc tunel jest dla nich ogromny).
+-- 3a (143–154): urzędnik liczy ołówkiem; 3b (154–204): z góry: biegnie między rzędami, na każdy pik zapala się jeden numer, staje dokładnie między dwoma pustymi i podnosi pyszczek do nas: „…AND TEN?”; 195: puste numery mrugają.
+-- 4 (204–246): od przodu, nisko: bracia ruszają w tej samej chwili, z tej samej łapy (co 9 klatek, jak kroki w dźwięku); na siebie zerkają, ale nigdy naraz. Na końcu biel.
+local E, M = A.e6, A.maly5
+local miekko = E.miekko
+local U = UJECIA
+local g102, g103 = GLOS.g102, GLOS.g103
+local T = A.tunel6({ statysci = { ich = { 2, 4, 5, 6, 9, 10 }, nasi = { 3, 4, 5, 6, 8, 10 } } })
+local n = E.nasi({ "pisklak", "kotek", "goryl" })
+local maly, kot, gor = n.pisklak, n.kotek, n.goryl
+local nine = A.s6a.nine() -- w naszej czerwonej koszulce
+local brat = E.siodemka({ nazwa = "siodemka" })
+local BUT = E.buty(kot.g)
+local MA, TG, OS = A.rola(A.mamut6({ wiek = "duzy", skala = 1.95 })), A.rola(A.trzyglowy6({ wiek = "duzy" })), A.rola(A.osmiornica6({ wiek = "duzy" }))
+local ma, tg, os = A.rola(A.mamut6({ wiek = "maly" })), A.rola(A.trzyglowy6({ wiek = "maly" })), A.rola(A.osmiornica6({ wiek = "maly" }))
+for _, r in { MA, TG, OS, ma, tg, os } do r.kwestie = {} end
+local KOM = E.kto(A.rola(A.lalka("komentator"), "komentator", { ziarno = 5 }), "komentator")
+local URZ = E.kto(A.rola(A.lalka("urzednik"), "urzednik", { ziarno = 6 }), "urzednik")
+local MAR = A.marchewka6({ skala = 1.5 })
+local OLO = A.olowek6()
+local M11, M7, M2 = T.M.nasz(11), T.M.ich(7), T.M.nasz(2)
+local P1, P2 = A.przerwa("g102")
+local C2 = P2 - 2 -- „THE PUDDLES!!”
+local KID = { C2 + 13, C2 + 24 } -- mignięcie: tacy byli
+local TN = { ich = { 10, 9, 6, 5, 4, 2, 1, 3, 8, 7 }, nasi = { 10, 8, 6, 5, 4, 3, 1, 9, 2, 11 } } -- kolejność liczenia: od końca rzędu do kapitana, puste numery pominięte
+local function tyk(i) return g103.od + 2 + 2.6 * i end -- klatki pików w dźwięku: 0–9 oni, 10–19 my
+
+-- numery zapalają się pod policzonymi: jasna ramka na podłodze
+local RAM = {}
+for i = 1, 20 do
+	local nr = if i <= 10 then TN.ich[i] else TN.nasi[i - 10]
+	local cf = if i <= 10 then T.M.ich(nr) else T.M.nasz(nr)
+	RAM[i] = {}
+	for k, q in { { 0, -2.98, 3.5, 0.24 }, { 0, 1.08, 3.5, 0.24 }, { -1.63, -0.95, 0.24, 4.1 }, { 1.63, -0.95, 0.24, 4.1 } } do -- numer leży 0,95 przed stopami
+		RAM[i][k] = A.klocek(V3(q[3], 0.04, q[4]), "FFE9A0", { nazwa = "DiodaRamka", neon = true, przezr = 1, cf = cf * CF(q[1], 0.05, q[2]) })
+	end
+end
+
+local function rzad(f, d, dr, o) -- cała nasza trójka na miejscach; dr: ile studów już przeszli
+	o = o or {}
+	local s = CF(0, 0, -dr)
+	maly:graj(M2 * s, f, { bio = { 0, 0.03 * sin(d * 0.5), 0 } }, { mina = "w_gore", patrz = { { 0, o.maly or V3(-2.6, 6, -10), "odrazu" } }, cicho = true, niemruga = true, zgniot = { 1.13, 1.05 }, idzie = if dr > 0 then dr else nil })
+	E.dziob(maly, 1)
+	n.szal(d)
+	nine:graj(T.M.nasz(9) * s, f, A.ogony({}, { otwarcie = 0, f = d }), { cicho = true, patrz = { { 0, "przod", "odrazu" } }, idzie = if dr > 0 then dr else nil })
+	gor:graj(T.M.nasz(1) * s, f, {}, { cicho = true, patrz = { { 0, "przod", "odrazu" } } })
+end
+local KK, P8 = 0.44, V3(-2.6, 0, -9.25) -- mali są 0,44 dużych; wszystko (miejsca i kamera) zmniejsza się do numeru 8
+local function maleMiejsce(cf) return CF(P8 + (cf.Position - P8) * KK) * cf.Rotation end
+local function malaKam(kam) return CF(P8 + (kam.Position - P8) * KK) * kam.Rotation end
+local function trojka(f, d, dr, o, mali)
+	o = o or {}
+	local a, b, c = if mali then ma else MA, if mali then tg else TG, if mali then os else OS
+	local s = CF(0, 0, -dr)
+	local w = o.wychyl or 0 -- wychylają się zza siebie: ośmiornica trochę w prawo kadru, szczeniak mocno w prawo, mamut w lewo
+	local function m(cf) return if mali then maleMiejsce(cf) else cf end
+	local id = if dr > 0 then dr else nil
+	local bl = if mali then 0.6 else 0
+	a:graj(m(CF(-0.55 * w, 0, 0) * T.M.ich(1) * s), f, { bio = { 0, 0, 0, 0, 0, -2 * w } }, { f = f, traba = o.traba or 0, uszy = o.uszy or 0.2, patrz = o.patrz, mina = o.minaA or "zwykla", idzie = id, bloto = bl, cicho = true })
+	b:graj(m(CF(1.0 * w, 0, 0) * T.M.ich(3) * s), f, { bio = { 0, 0, 0, 0, 0, 11 * w }, GlowaL = o.gL, GlowaP = o.gP }, { f = f, patrz = o.patrz, mina = o.minaS or "zwykla", minaL = o.minaL or "smutna", minaP = o.minaP or "w_gore", idzie = id, bloto = bl, cicho = true })
+	c:graj(m(CF(0.45 * w, 0, 0) * T.M.ich(8) * s), f, A.macha6({}, f, o.macha or 0, 2), { f = f, patrz = o.patrz, mina = o.minaO or "w_dol", kalosze = true, idzie = id, bloto = bl, cicho = true })
+end
+
+---------------------------------------------------------------- 1. nogi
+local C1 = 28
+local function s1a(f, d)
+	local kam = CFrame.lookAt(V3(-2.1, 1.2, -2.2), V3(-2.3, -0.22, -9.0)) -- twarzy jeszcze nie widać: same nogi i numer 8
+	A.widz = kam.Position
+	local zo = 6.4 * (1 - wyjscie(udzial(0, 27, d), 1.25))
+	OS:graj(T.M.ich(8) * CF(0, 0, zo), f, {}, { f = f, kalosze = true, idzie = 6.4 - zo, mina = "w_dol", patrz = { { 0, "przod", "odrazu" } }, cicho = true })
+	local dr = min(d, 24) * 0.211 -- pełny cykl mamuta to 6,75 studa: prawa stopa ląduje w 8, lewa w 24
+	MA:graj(CF(-2.45, 0.02, -19.6 + dr) * KAT(0, pi, 0), f, {}, { f = f, idzie = 6.75 * 3 + (min(d, 24) - 8) * 0.211, cicho = true, patrz = { { 0, "przod", "odrazu" } } })
+	return A.trzes(kam, f, { { 8, 0.12, 5 }, { 24, 0.16, 6 } }), 40
+end
+local function s1b(f, d)
+	local kam = CFrame.lookAt(V3(5.2, 1.3, 3.7), V3(-1.9, 0.15, 1.75))
+	A.widz = kam.Position
+	local st = wyjscie(udzial(C1 - 6, C1 + 3, d), 2) -- łapa dochodzi ostrożnie
+	local ch = gladko(C1 + 7, C1 + 12, d) -- i chowa się za zdrową
+	kot:graj(M11, f, {}, { cicho = true, patrz = { { 0, function() return brat.g:gdzie("RightFoot", V3(0, 0, 0)) end, "odrazu" } } })
+	BUT:ustaw()
+	local z = mix(0.6, -0.75, st)
+	brat:graj(M7, f, { bio = { 0, -0.05 * st, 0.10, 0, 0, 0 }, stP = { 0.46, 0.29 + 0.35 * sin(pi * st), mix(z, 0.35, ch), 0, 0 } }, { cicho = true, chowa = ch, patrz = { { 0, "przod", "odrazu" } } })
+	return kam, 44
+end
+
+---------------------------------------------------------------- 2. poznaje ich
+local C2A, C2B = U[2] + 10, g102.od
+local function s2a(f, d)
+	local kam = CFrame.lookAt(V3(-1.7, 3.3, -4.9), V3(2.35, 3.0, 1.4))
+	A.widz = kam.Position
+	-- stoi do nas prawym bokiem, za nim światło z wylotu; najpierw patrzy na owiniętą łapę obok, potem przez ramię w głąb tunelu
+	kot:graj(CF(2.6, 0, 1.45) * KAT(0, rad(mix(92, 78, gladko(U[2], U[2] + 5, d))), 0), f, { bio = { 0, 0.08 * sprez(udzial(U[2] + 1, U[2] + 6, d), 1.3), 0 }, uszy = { 0.5 * (1 - gladko(U[2] + 1, U[2] + 5, d)) } }, { cicho = true, niemruga = true, patrz = { { 0, V3(-2.6, 0.9, 0.2), "odrazu" }, { U[2], V3(-2.6, 5.2, -9.0), "szybko" } }, brwi = if d > U[2] + 2 then "spokojne" else nil, mina = if d > U[2] + 3 then "miau" else "neutralna", otwarta = 0.35 })
+	BUT:ustaw()
+	return kam, 44
+end
+local KAM7 = { V3(0.4, 5.8, 1.8), V3(-1.75, 3.4, -11.0) } -- od strony kotka, z góry: trzy twarze jedna nad drugą
+local function patrzTrojka(d) return { { 0, "przod", "odrazu" }, { C2A - 2, V3(2.6, 3.6, 1.4), "wolno" } } end
+local function s2b(f, d)
+	local kam = CFrame.lookAt(KAM7[1], KAM7[2])
+	A.widz = kam.Position
+	trojka(f, d, 0, { wychyl = sprez(udzial(C2A - 8, C2A + 6, d), 1.1), macha = udzial(C2A - 1, C2A + 4, d), patrz = patrzTrojka(d), minaL = "smutna", minaP = "w_gore", gL = { -6, 14, -8 }, gP = { 4, -12, 7 } })
+	return kam, 46
+end
+local function s2c(f, d)
+	local kam = CFrame.lookAt(V3(0.4, 2.6, 22.0), V3(1.75, 2.25, 14.0))
+	A.widz = kam.Position
+	local a = 0
+	for _, k in A.akcenty("g102") do a = max(a, bije(d, k, 8)) end
+	local ze = gladko(C2 - 9, C2 - 1, d) -- odwraca się do tunelu
+	rzad(f, d, 0)
+	trojka(f, d, 0, {})
+	kot:graj(M11, f, {}, { cicho = true, patrz = { { 0, "przod", "odrazu" } } })
+	BUT:ustaw()
+	brat:graj(M7, f, {}, { cicho = true, patrz = { { 0, "przod", "odrazu" } } })
+	KOM:graj(CF(2.45, 0.02, 13.6) * KAT(0, rad(mix(168, 118, ze)), 0), f, { bio = { 0, -0.05 * a, 0, -3 + 5 * a, 0, 3 * sin(d * 1.1) }, SkrzP1 = { 84, 24, -6 }, SkrzP2 = { 26, 0, 0 }, SkrzL1 = { 30 + 40 * ze, 0, -34 - 50 * ze } }, { mina = if d < P1 + 1 then "placz" else "krzyk", patrz = { { 0, "widz", "odrazu" }, { C2 - 8, V3(-2.6, 5, -9), "szybko" } }, profil = 60 })
+	local W, D = KOM.g:gdzie("SkrzP2", V3(0, -0.21, -0.02)), KOM.g:gdzie("Glowa", V3(0.13, -0.04, -0.62))
+	local y = (D - W).Unit
+	local z = kam.LookVector - y * kam.LookVector:Dot(y)
+	MAR:ustaw(CFrame.fromMatrix(W, y:Cross(z.Unit), y, z.Unit))
+	return kam, 36
+end
+local function s2d(f, d)
+	local q = miekko(udzial(C2, U[3], d))
+	local kam = CFrame.lookAt(KAM7[1], KAM7[2] + V3(0, 0.25 * q, 0))
+	local k = sprez(udzial(C2 + 1, C2 + 8, d), 1.2)
+	local mali = d >= KID[1] and d < KID[2]
+	if mali then kam = malaKam(kam) end
+	A.widz = kam.Position
+	trojka(f, d, 0, { wychyl = 1, macha = 1, traba = k, uszy = 0.2 + 0.8 * k, patrz = { { 0, "widz", "odrazu" } }, minaA = "usmiech", minaS = "usmiech", minaL = "usmiech", minaP = "usmiech", minaO = "usmiech", gL = { -6, 10, -8 }, gP = { -4, -10, 7 } }, mali)
+	return A.trzes(kam, f, { { C2 + 2, if mali then 0.04 else 0.10, 8 } }), mix(46, 43, q)
+end
+
+---------------------------------------------------------------- 3. „TEN. …AND TEN?”
+local C3 = U[3] + 11
+local STOI = tyk(9) - 1 -- urzędnik staje między pustymi numerami
+local function s3a(f, d)
+	local kam = CFrame.lookAt(V3(-0.1, 2.6, -6.6), V3(-0.42, 2.1, -14.5)) -- od przodu, środkiem przejścia: za nim z lewej mamut, z prawej goryl
+	A.widz = kam.Position
+	return kam, 40
+end
+local function urzednik(f, d, z, rece, th, o)
+	local r = URZ
+	r:graj(CF(0, 0.02, z) * KAT(0, rad(th), 0), f, rece, o)
+	OLO:pisze(r.g:gdzie("DlonP", V3(0.05, -0.1, -0.45)), { od = r.g:gdzie("DlonP", V3(0, 0, 0)) })
+end
+local function s3(f, d)
+	local top = d >= C3
+	local kam, fov
+	local i0 = clamp((d - g103.od - 2) / 2.6, 0, 19)
+	local ti = i0 % 1
+	local bi = math.exp(-ti * 3) -- każdy pik: ołówek dziobie w powietrzu
+	local z = mix(-14.5, -3.8, wyjscie(udzial(C3 - 2, STOI, d), 1.4))
+	local stoi = d >= STOI
+	if top then
+		local q = wyjscie(udzial(C3, STOI + 3, d), 1.6)
+		local zc = mix(-13.5, -5.4, q)
+		kam, fov = CFrame.lookAt(V3(0, 24, zc + 1.2), V3(0, 0, zc), V3(0, 0, -1)), 44
+	else kam, fov = s3a(f, d) end
+	A.widz = kam.Position
+	local lewo = d < g103.od + 27 -- najpierw oni
+	local gora = gladko(tyk(17), tyk(18) + 1, d) -- podnosi pyszczek do nas
+	local cel = if lewo then V3(-2.6, 4, z + 1.5) else V3(2.6, 3.5, z + 0.5)
+	urzednik(f, d, if top then z else -14.5, { rP = if top then { 0.55 + (if lewo then 0.5 else -0.5), 2.35 - 0.25 * bi, -1.25 } else { 0.95, 2.95 - 0.45 * bi, -1.15 }, bio = { 0, 0, 0, 5 * gora, 0, 0 }, Glowa = { 26 * gora, 0, 6 * gora } }, if top then 180 else 170, { patrz = { { 0, if top then cel else V3(-2.6, 4.6, -11.5), "odrazu" }, { g103.od + 26, V3(2.6, 3.5, -4), "szybko" }, { tyk(17), V3(0, 24, -4.2), "wolno" } }, idzie = if top and not stoi then 14.5 + z else nil, niemruga = d < tyk(19), mrug = if d >= tyk(19) + 1 then A.mrugniecie(d - tyk(19) - 1, true) else nil })
+	rzad(f, d, 0, { maly = V3(0, 3, -4) })
+	trojka(f, d, 0, {})
+	kot:graj(M11, f, {}, { cicho = true, patrz = { { 0, "przod", "odrazu" } } })
+	BUT:ustaw()
+	brat:graj(M7, f, {}, { cicho = true, patrz = { { 0, "przod", "odrazu" } } })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 4. ruszają
+local V = 2.3 / 9 -- krok kota to 2,3 studa, w dźwięku co 9 klatek
+local function s4(f, d)
+	local k = d - U[4]
+	local dr = V * k
+	local kam = CFrame.lookAt(V3(0, 1.5, 20.8 + 0.80 * dr), V3(0, 2.65, 3.4 + 0.80 * dr))
+	local ku = 0.85 * miekko(k / 40) -- idą coraz bliżej siebie
+	A.widz = kam.Position
+	local id = 4.6 * 4 + dr -- w klatce 204 u obu ląduje prawa łapa
+	-- samymi oczami: najpierw rudy, potem czarny, nigdy naraz
+	kot:graj(M11 * CF(ku, 0, -dr), f, {}, { cicho = true, idzie = id, niemruga = true, patrz = { { 0, V3(2.2, 3.4, 60), "odrazu" }, { U[4] + 10, brat, "oczy" }, { U[4] + 20, V3(2.2, 3.4, 60), "oczy" } } })
+	BUT:ustaw()
+	brat:graj(M7 * CF(-ku, 0, -dr), f, {}, { cicho = true, idzie = id, utyka = 0.6, niemruga = true, patrz = { { 0, V3(-2.2, 3.4, 60), "odrazu" }, { U[4] + 23, kot, "oczy" }, { U[4] + 34, V3(-2.2, 3.4, 60), "oczy" } } })
+	rzad(f, d, dr + 0.01, { maly = V3(2.6, 3.2, 20 + dr) })
+	trojka(f, d, dr + 0.01, { patrz = { { 0, "przod", "odrazu" } }, minaL = "zwykla", minaP = "zwykla", minaO = "zwykla", uszy = 0.4 })
+	return A.trzes(kam, f, { { U[4], 0.05, 5 }, { U[4] + 9, 0.05, 5 }, { U[4] + 18, 0.05, 5 }, { U[4] + 27, 0.06, 5 }, { U[4] + 36, 0.07, 5 } }), mix(48, 43, miekko(k / 40))
+end
+
+A.film(function(f, d, u, x)
+	local topp = u == 3 and d >= C3
+	local mrug = if d >= tyk(19) then 1 - bije(d, tyk(19) + 0.6, 5) else 1 -- puste numery mrugają raz
+	T:ustaw(f, { plama = if u == 3 then mrug elseif d < C1 then 0.3 else 1, -- 1a patrzy przez snop nad pustym numerem: słabszy, żeby kalosze miały kolory
+		 -- w mignięciu statyści odchodzą w głąb: kamera jest zmniejszona razem z małymi, więc staliby za nimi jak olbrzymy
+		 sufit = not topp, marsz = if u == 4 then V * (d - U[4]) elseif u == 2 and d >= KID[1] and d < KID[2] then -40 else 0, krok = if u == 4 then 1 else 0 })
+	A.swiatlo(f, if u == 2 and d >= KID[1] and d < KID[2] then "tunel6>zloty:0.75" elseif u == 4 and d > N - 11 then ("tunel6>biel5:%.2f"):format(0.85 * gladko(N - 11, N - 1, d)) else "tunel6")
+	for i, r in RAM do
+		local w = if u == 3 and d >= tyk(i - 1) then 0.55 + 0.45 * bije(d, tyk(i - 1), 8) else 0
+		for _, m in r do m.Transparency = 1 - w end
+	end
+	local czesc = if u == 1 then (if d < C1 then "1a" else "1b") elseif u == 2 then (if d < C2A then "2a" elseif d < C2B then "2b" elseif d < C2 then "2c" else "2d") elseif u == 3 then "3" else "4"
+	local jest = ({ ["1a"] = "to", ["1b"] = "kb", ["2a"] = "k", ["2b"] = "t", ["2c"] = "kbrtm", ["2d"] = "t", ["3"] = "kbrtu", ["4"] = "kbrt" })[czesc]
+	local function ma_(s) return string.find(jest, s, 1, true) ~= nil end
+	if not ma_("k") then kot:schowaj() BUT:schowaj() end
+	if not ma_("b") then brat:schowaj() end
+	if not ma_("r") then maly:schowaj() n.szal(0) nine:schowaj() gor:schowaj() end
+	local mali = czesc == "2d" and d >= KID[1] and d < KID[2]
+	if not ma_("t") or mali then MA:schowaj() TG:schowaj() OS:schowaj() end
+	if not mali then ma:schowaj() tg:schowaj() os:schowaj() end
+	if czesc == "1a" then TG:schowaj() end
+	if not ma_("m") then KOM:schowaj() MAR:schowaj() end
+	if not ma_("u") then URZ:schowaj() OLO:schowaj() end
+	if czesc == "1a" then return s1a(f, d) elseif czesc == "1b" then return s1b(f, d) elseif czesc == "2a" then return s2a(f, d) elseif czesc == "2b" then return s2b(f, d) elseif czesc == "2c" then return s2c(f, d) elseif czesc == "2d" then return s2d(f, d) elseif czesc == "3" then return s3(f, d) end
+	return s4(f, d)
+end)

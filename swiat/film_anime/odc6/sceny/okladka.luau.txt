@@ -1,0 +1,54 @@
+-- OKŁADKA (jedna klatka): deszcz przed kartonem. Czarny trzyma łapę nad głową rudego jak daszek, sam moknie i patrzy na nas z cichym, smutnym uśmiechem; rudy patrzy w górę, na tę łapę. Jeden czerwony szalik na dwóch szyjach.
+-- Układ pod okladka_tytul.py: twarze w x 60–900 i y 260–1060, tytuł od y 1080, japoński tytuł przy prawym brzegu (x 910–1035, y 260–800): tam jest samo ciemne niebo. Na profilu widać tylko y 240–1680.
+-- Światło: deszczowa noc (polnoc6 z domieszką deszcz6). Za czarnym jest brązowa ściana kartonu, za rudym granat nieba (pomarańcz na granacie); od łapy odbijają się krople.
+local M5 = A.maly5
+local S = A.bloto6({ pora = "deszcz6" })
+local ck, rk = A.kociak6("czarny", { koszulka = 7, skala = 0.70 }), A.kociak6("rudy", { koszulka = 11, skala = 0.50 }) -- na okładce starszy jest większy, wtedy cała łapa leży nad młodszym jak daszek
+local CZ, RU = A.rola(ck, "czarny"), A.rola(rk, "rudy")
+local W = A.szalik6({ dl = 5.2 })
+-- krople odbijają się od łapy: to ona jest daszkiem
+local KRO = {}
+for i, q in { { "LeftHand", V3(0, 0.30, -0.1), -3 }, { "LeftHand", V3(-0.2, 0.28, 0.1), -6 }, { "LeftLowerArm", V3(-0.2, 0.30, 0), -4 }, { "LeftLowerArm", V3(0.35, 0.05, 0), -6 } } do
+	KRO[i] = { q[1], q[2], A.bryzg({ f0 = q[3], ile = 11, p = V3(), r = 0.12, v = V3(0, 1.7, 0), roz = 1.7, g = 16, bok = { 0.04, 0.11 }, barwy = { "FFFFFF", "DCE9FF", "B7CDF6" }, zycie = { 16, 24 }, neon = true, ziarno = 3 + i }) }
+end
+-- układ okładki: zero między braćmi, −Z do kamery (tak stoi przód kartonu), +X to lewa strona kadru
+local B0 = S.KARTON * V3(-3.36, 0, -7.6)
+local M = CF(B0.X, S:ziemia(B0.X, B0.Z), B0.Z) * S.KARTON.Rotation
+local function ziem(x, z, th) local p = M * V3(x, 0, z) return CF(p.X, S:ziemia(p.X, p.Z), p.Z) * S.KARTON.Rotation * KAT(0, rad(th), 0) end
+A.film(function(f, d, u, x)
+	A.swiatlo(f, "polnoc6>deszcz6:0.22")
+	S:ustaw(f, { okno = 1, klapa = 1 })
+	local kam, fov = CFrame.lookAt(M * V3(0, 1.9, -13), M * V3(0, 0.88, 0)), 43
+	A.widz = kam.Position
+	-- rudy: krok bliżej nas i niżej (ziemia zasłania mu nogi, a tytuł i tak zakrywa dół); głowa zadarta, patrzy na łapę
+	local rc = ziem(-1.0, -0.75, -4) * CF(0, -0.88, 0)
+	local rp = { bio = { 0, 0, 0.05, -2, 0, -4 }, tul = { -4, 0, 0 }, reP = { -14, 16, 40, 0 }, reL = { -14, 16, 40, 0 }, uszy = { 0.12 } }
+	RU:graj(rc, f, rp, { koszulka = 11, wklada = 1, t = 0, ziemia = rc.Y, niemruga = true, cicho = true, profil = 34, mina = "miau", otwarta = 0.28, brwi = "smutne", nakladki = { "rumieniec" }, patrz = { { 0, M * V3(-0.5, 6.4, -6.5), "odrazu" } } })
+	-- czarny: z lewej, pół kroku za nim; łapa leży nad głową brata, a twarze widać całe
+	local cc = ziem(1.22, 0.0, -6)
+	local nad = rk:gdzie("Head", V3(-0.18, 2.06, -1.0))
+	local cp = A.echo6.daszek(f + 60, 0, { cf = cc, nad = ck:wirt6(cc, nad), reka = "L", zapas = 0.12, baza = { bio = { 0, 0.02, 0, 0, 0, 3 }, glowa = { 0, 0, -6 }, uszy = { 0.22 } } })
+	CZ:graj(cc, f, cp, { koszulka = 7, wklada = 1, t = 0, niemruga = true, cicho = true, profil = 34, mina = "usmieszek", brwi = "smutne", patrz = { { 0, "widz", "odrazu" } } })
+	do -- dłoń płasko, opuszkami w dół (opuszki są po stronie +Z dłoni): łapa ma być daszkiem, a nie machaniem
+		local nadg = ck:gdzie("LeftHand", V3(0, 0.28, 0))
+		local st = CFrame.fromMatrix(nadg, (ck:gdzie("LeftHand", V3(0, 0.28, 1)) - nadg).Unit, (ck:gdzie("LeftHand", V3(0, 1.28, 0)) - nadg).Unit) -- X: opuszki, Y: do łokcia
+		local y2 = -(M.Rotation * V3(-1, -0.12, -0.30)).Unit -- palce w prawo kadru, trochę w dół i do nas
+		local n2 = V3(0, -1, 0)
+		n2 = (n2 - y2 * n2:Dot(y2)).Unit
+		local nowa = CFrame.fromMatrix(nadg, n2, y2)
+		for _, c in ck.kot.cz do if c.k == "LeftHand" then c.m.CFrame = nowa * (st:Inverse() * c.m.CFrame) end end
+	end
+	for _, q in KRO do
+		local m
+		for _, c in ck.kot.cz do if c.k == q[1] then m = c.m end end
+		q[3].o.p = m.Position + M.Rotation * q[2]
+		for _, c in q[3].cz do c.p += q[3].o.p end -- jedna klatka, więc wystarczy przesunąć raz
+		q[3]:ustaw(f)
+	end
+	W:karki(rk, ck, { t = 0, kam = kam.Position, ziemia = M.Y + 0.05 })
+	-- ciepłe światło na rudego, jakby z przodu ktoś trzymał latarnię; na czarnym tylko odblask, żeby został czarny
+	A.lampa(f, "okladka", M * V3(-1.3, 1.4, -4.3), "FFD9A0", 1.3, 5.9)
+	A.lampa(f, "okladka2", M * V3(1.6, 1.5, -4.2), "E6ECFF", 0.3, 6)
+	A.deszcz6(0.9, { t = 100, sucho = { cf = rc, wx = 1.7, y1 = 3.1, zt = 0.9, zp = 0.9 } })
+	return kam, fov
+end)

@@ -1,0 +1,108 @@
+-- SZATNIA (szatnia6, 229 klatek), rano przed finałem.
+-- 1a (0–pauza w g099): pusty haczyk z siódemką, kamera zjeżdża na kotka, który siedzi dokładnie pod nim i wiąże but; pierwszy węzeł. „I left him.” mówi do buta.
+-- 1b (do 125): bliżej, kotek i mały obok siebie na ławce; „So today, I'll let him WIN.” i drugi węzeł zaciągnięty z całej siły; małemu stają nogi i rosną oczy (wie, że Siódemka prosił o coś odwrotnego).
+-- 2 (125–229): wzdłuż ławki: mały odwraca się do nas, zatyka dziób tak samo jak na dachu, nadyma się i unosi jak balon; za nim goryl nachyla wielką głowę: „Two? …You okay?”; „MMMMMH!!”.
+-- Miejsca: ławka y 1,6, z −4,4; haczyk 7: x 1,9. Czas tylko z UJECIA, ZD, GLOS.
+local E, M = A.e6, A.maly5
+local S = A.sbSzatnia()
+local C, tw = A.C, A.C.twarza
+local U = UJECIA
+local g99, g100, g101 = GLOS.g099, GLOS.g100, GLOS.g101
+local n = E.nasi({ "pisklak", "kotek", "goryl" })
+local maly, kot, gor = n.pisklak, n.kotek, n.goryl
+local BUT = E.buty(kot.g)
+local SZN = E.sznur({ gr = 0.075 })
+local PA, PB = A.przerwa("g099") -- „I left him.” | „So today…”
+local CIE = PB - 3 -- cięcie na bliższy plan
+local WIN = floor(mix(g99.od, g99.do_, 0.80)) -- „kata(seru)”: najbliższy akcent z nagrania
+for _, k in A.akcenty("g099") do if abs(k - mix(g99.od, g99.do_, 0.80)) < 9 then WIN = k end end
+local KX, MX = 2.0, 4.55 -- gdzie na ławce siedzą
+
+local function lawka(x, s) return CF(x, 1.6, -4.4) * KAT(0, pi + rad(s or 0), 0) end
+
+-- kotek na ławce: prawa łapa na desce, but przed nim, lewa wisi
+local SIEDZI = { bio = { 0, -0.98, 0.15, 2, 0, 0 }, tul = { -16, -6, 0 }, glowa = { 0, 0, 0 }, stP = { 0.30, 0.30, -1.00, 0, 0 }, stL = { -0.50, -0.66, -1.10, 8, 8 }, ogon = { -30, 24 } }
+local function wiaze(x, mocno) -- x: 0 dłonie przy bucie, 1 dłonie rozciągnięte na boki (węzeł)
+	local p = table.clone(SIEDZI)
+	p.tul = { -16 + 9 * x * mocno, -6, 0 }
+	p.bio = { 0, -0.98, 0.15 + 0.05 * x * mocno, 2 + 3 * x * mocno, 0, 0 }
+	p.siP = { 0.62 + (0.50 + 0.35 * mocno) * x, 0.86 + 0.42 * x, -1.52, 1 }
+	p.siL = { -0.02 - (0.50 + 0.35 * mocno) * x, 0.86 + 0.42 * x, -1.52, 1 }
+	return p
+end
+local function sznurki(sup, kok, luz, trzyma)
+	BUT:ustaw()
+	local dl, dp = kot.g:gdzie("LeftHand", V3(0, -0.20, -0.05)), kot.g:gdzie("RightHand", V3(0, -0.20, -0.05))
+	SZN:ustaw(BUT:wezel("P"), if trzyma then dl else nil, if trzyma then dp else nil, { supel = sup, kokarda = kok, luz = luz })
+end
+
+---------------------------------------------------------------- 1. HACZYK I DWA WĘZŁY
+local Z1 = ZD.wezel + 17 -- pierwszy węzeł
+local function zaciaga(d, k) return wyjscie(udzial(k - 3, k + 1, d), 2.2) * (1 - gladko(k + 7, k + 15, d)) end
+local function s1(f, d)
+	S:ustaw(f, { lawka = 0, lampa = 1, drzwi = 0 })
+	gor:schowaj()
+	local kam, fov
+	if d < CIE then -- od pustego haczyka w dół; potem kamera stoi
+		local x = gladko(4, 16, d)
+		kam, fov = CFrame.lookAt(V3(mix(1.9, 2.35, x), mix(6.6, 3.3, x), mix(4.4, 7.6, x)), V3(mix(1.9, 2.35, x), mix(8.1, 3.05, x), -5.0)), mix(40, 58, x)
+	else
+		kam, fov = CFrame.lookAt(V3(2.75, 3.35, 5.0), V3(2.75, 2.16, -4.4)), 57
+	end
+	A.widz = kam.Position
+	if d == 0 or d == CIE then kot.g:cialem() end
+	-- kotek: węzeł, oczy w but; w połowie zdania patrzy na małego, na „WIN” zaciąga drugi raz
+	local x1, x2 = zaciaga(d, Z1), zaciaga(d, WIN)
+	local w = max(x1 * 0.75, x2)
+	local krz = (1 - max(x1, x2)) * gladko(Z1 + 8, Z1 + 16, d) * (1 - gladko(PB + 4, PB + 10, d)) * (0.10 + 0.10 * sin(d * 0.5)) -- palce plączą kokardę
+	local p = wiaze(w + krz, if d > PB then 1 else 0.45)
+	p.uszy = { 0.15 + 0.45 * gladko(PA - 8, PB, d) }
+	p.glowa = { -4 * x1 - 5 * x2, 0, 0 }
+	kot:graj(lawka(KX, -10), f, p, { usta = "ciche", brwi = if d < PB then "smutne" else nil, powieki = if d < CIE then 0.28 else 0,
+		patrz = { { 0, lawka(KX) * V3(0.3, 0.6, -1.6), "odrazu" }, { CIE - 3, maly, "odrazu" }, { WIN - 9, lawka(KX) * V3(0.3, 0.6, -1.6), "szybko" }, { g99.do_ + 3, V3(2.4, 3.6, 4), "wolno" } }, profil = 46 })
+	sznurki(0.4 * udzial(Z1 - 2, Z1 + 1, d) + 0.6 * udzial(WIN - 2, WIN + 1, d), sprez(udzial(WIN + 2, WIN + 9, d), 1.4), max(0, 0.7 - w), d < WIN + 12)
+	-- mały: macha nogami i słucha; przy „WIN” nogi stają
+	local stop = gladko(WIN - 2, WIN + 6, d)
+	local mach = sin(d * 0.40) * (1 - stop)
+	local q, dd = A.sbSiad("pisklak", { NogaL = { 16 * mach }, NogaP = { -16 * mach } })
+	maly:graj(lawka(MX, 8) * dd, f, q, { mina = if d >= WIN + 8 then "szok" elseif d < CIE then "w_prawo" else "zwykla", patrz = { { 0, kot, "odrazu" }, { WIN + 16, V3(4.4, 2.6, 6), "szybko" } }, profil = 58, reakcje = { { WIN + 2, "wzdryga", 0.8 } }, niemruga = d >= WIN + 8 })
+	n.szal(d, V3(-1, -3, 1))
+	return A.trzes(kam, f, { { WIN, 0.05, 5 } }), fov
+end
+
+---------------------------------------------------------------- 2. BALON (kamera wzdłuż ławki, z miejsca kotka: mały odwraca się od goryla, twarzą do nas)
+local BAL = ZD.balon or U[2]
+local GC2 = CF(9.9, 0, -2.75) * KAT(0, rad(82), 0)
+local function s2(f, d)
+	S:ustaw(f, { lawka = 0, lampa = 1, drzwi = 0 })
+	kot:schowaj() BUT:schowaj() SZN:schowaj()
+	local kam, fov = A.kam({ { U[2], V3(-1.9, 3.2, -2.9), V3(8, 1.80, -4.42), 50 }, { 229, V3(-1.6, 3.2, -2.95), V3(8, 1.85, -4.42), 50 } }, f, "rowno")
+	A.widz = kam.Position
+	if f == U[2] then A.slonceZa(f, kam, -1, 40) end
+	local k = d - BAL
+	-- trzy pompnięcia, potem na „MMMMMH” jeszcze trochę
+	local s = 0
+	for _, c in { 2, 7, 12 } do s += sprez(udzial(c, c + 4, k), 1.5) / 3 end
+	local krzyk = A.sila("g101", f) * udzial(g101.od - 2, g101.od + 2, d) * (1 - udzial(g101.do_, g101.do_ + 5, d))
+	local gr = s + 0.12 * gladko(g101.od - 1, g101.od + 5, d) * (1 - gladko(g101.do_, g101.do_ + 8, d))
+	-- odrywa się od ławki i wisi jak balonik; na „MMMMMH” podjeżdża wyżej
+	local lot = 0.42 * gladko(6, 30, k) + 0.26 * gladko(g101.od, g101.od + 8, d) - 0.2 * gladko(g101.do_ + 1, N, d)
+	local kol, wis = sin(k * 0.21), min(1, lot * 2)
+	local dr = 0.04 * krzyk * (if f % 4 < 2 then 1 else -1)
+	local cfm = CF(4.4, 1.6 + lot + 0.05 * sin(k * 0.33) * wis, -4.2 + dr + 0.06 * kol * wis) * KAT(0, rad(101), 0) * KAT(0, 0, rad(4 * kol * wis))
+	local mach = sin(k * 0.45) * wis
+	maly:graj(cfm, f, { Glowa = { 4, 0, 0 }, NogaL = { 10 + 24 * mach, 0, -14 * gr }, NogaP = { 10 - 24 * mach, 0, 14 * gr }, Czub = { 16 * krzyk } }, { zgniot = { 1 + 0.36 * gr, 1 + 0.16 * gr },
+		mina = if d >= g101.od - 2 and d < g101.do_ + 3 then "zamkniete" elseif d >= g100.od + 4 and d < g100.do_ then "w_prawo" else "szok", patrz = { { 0, "widz", "odrazu" } }, niemruga = true, cicho = true })
+	E.dziob(maly, udzial(-1, 3, k))
+	n.szal(d, V3(1, 1.2 * lot, 0))
+	-- goryl: przysiadł za nim i nachyla wielką głowę; pyta cicho, przekrzywia głowę
+	local wch = wyjscie(udzial(g100.od - 11, g100.od + 1, d), 2)
+	local pg = { bio = { 0, -1.35 - 0.35 * wch, 0.3, -14 - 12 * wch, 0, 0 }, Klatka = { -6 - 6 * wch, 0, 0 }, Glowa = { 12 + 6 * wch, 0, 9 * gladko(g100.od + 18, g100.od + 30, d) }, sP = { 1.9, 0.62, 0.0, -20, 0 }, sL = { -1.9, 0.62, 0.0, 20, 0 }, rP = { 1.9, 2.2, -1.6, 1, 0.1, 0.4 }, rL = { -1.9, 2.2, -1.6, -1, 0.1, 0.4 }, dP = { 20, 0, 0 }, dL = { 20, 0, 0 } }
+	gor:graj(GC2, f, pg, { mina = "zwykla", patrz = { { 0, maly, "odrazu" } }, reakcje = { { g101.od, "cofa", 0.6 } } })
+	return A.trzes(kam, f, { { g101.od, 0.05, 10 } }), fov
+end
+
+A.film(function(f, d, u, x)
+	if u == 1 then return s1(f, d) end
+	return s2(f, d)
+end)

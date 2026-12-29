@@ -1,0 +1,197 @@
+-- NOTATNIK (notes6, 297 klatek), dach, zaraz po wspomnieniu spod płotu. Od przodu: Siódemka z lewej, mały z prawej, w głębi malutki kotek pod księżycem.
+-- 1 (0–56): „IT WAS YOUR SPOT?!”: mały najpierw nie dowierza, potem wskazuje na Siódemkę, na końcu oba skrzydła w górę.
+-- 2 (56–110): zza rogu komina wysuwa się sam dziób: „…The notebook, too.” i pod dziobem wysuwa się notatnik.
+-- 3 (110–136, mig): jedno podanie przez dwa czasy: Siódemka rzuca notatnik, gołąb w granatowej kurtce go łapie; cięcie w klatce 120 (trzecia nuta tematu) w tej samej pozie: tunel z odcinka 1, czerwona kurtka, rzut do nas, w 125 notatnik się otwiera (klaps w dźwięku).
+-- 4a (136–170): mały wskazuje na gołębia: „You're a CARRIER pigeon!”; 4b: gołąb z notatnikiem przy piersi, urażony: „…I'm a COACH.”, za nim Nine przewraca oczami.
+-- 5 (216–297, KADR 3): wzruszenie ramion, to samo co w droga6: „…I just pass.” Prawa połowa kadru wolna, tylko daleko malutki brat.
+local E, M = A.e6, A.maly5
+local D = A.dach6()
+local U = UJECIA
+local g89, g90, g91, g92, g93 = GLOS.g089, GLOS.g090, GLOS.g091, GLOS.g092, GLOS.g093
+local function P(x, y, z) return D.S * V3(x, y, z) end
+local function st(x, z, th, y) return D.S * CF(x, y or 0, z) * KAT(0, rad(th), 0) end
+local function kamera(a, b, fov) return CFrame.lookAt(P(a[1], a[2], a[3]), P(b[1], b[2], b[3])), fov end
+local wiatr = D.S:VectorToWorldSpace(V3(-3, 0, -2))
+local SZAL = D.S:VectorToWorldSpace(V3(-2, 0, 2))
+local KSIEZYC = (P(-1.45, 8.4, 78.1) - P(-1, 3.5, -1)).Unit -- tarcza księżyca zawsze za malutkim kotkiem
+
+local n = E.nasi({ "pisklak", "kotek", "golab" })
+local maly, kot, gol = n.pisklak, n.kotek, n.golab
+local brat = E.siodemka({ nazwa = "siodemka" })
+local nine = A.s6a.nine() -- w naszej czerwonej koszulce
+local dawny = A.rola(A.golab6({ kurtka = "granat", nazwa = "golab2" }), "golab", { ziarno = 9 }) -- ten sam gołąb, wtedy trener THE PUDDLES
+local PIO = A.pioro6()
+local NOT = A.notatnik6({ nazwa = "" })
+local BRAT, STOI = st(1.0, 8.6, 14), st(-1.25, 8.2, -34)
+local C4 = floor((g91.do_ + g92.od) / 2) -- cięcie na gołębia
+
+---------------------------------------------------------------- tunel z odcinka 1 (te same klocki, światło i kamera), głęboko pod dachem
+local T0 = CF(0, -420, 0)
+do
+	local dom = folder("tunel1", tlo)
+	local w = A.bryla()
+	local function skrz(s, r, ...) w:skrzynia(T0 * s, r, ...) end
+	for i = 0, 17 do
+		local z = 9 - i * 3
+		for q = 0, 2 do
+			local kol = if (i + q) % 3 == 0 then "3C4378" else "343A6C"
+			for _, s in { -1, 1 } do skrz(V3(s * 6, 1.5 + 3 * q, z), V3(2, 2.94, 2.94), "4A528C", kol) end
+		end
+		skrz(V3(0, -0.5, z), V3(10, 1, 2.96), if i % 2 == 0 then "474E86" else "3F467C", "2B305C")
+		skrz(V3(0, 9.5, z), V3(14, 1, 2.96), "2B305C", "2B305C", if i % 2 == 0 then "30366A" else "2B305C")
+		if i % 2 == 1 then
+			for _, s in { -1, 1 } do skrz(V3(s * 4.7, 4.5, z), V3(0.8, 9, 1), "5A63A2", "4A528C") end
+			skrz(V3(0, 8.7, z), V3(10, 0.7, 1), "5A63A2", "4A528C", "4A528C")
+		end
+	end
+	w:gotowe("Tunel", dom)
+	A.klocek(V3(24, 18, 1), "FFF0CC", { gdzie = dom, nazwa = "Swiatlo", neon = true, cf = T0 * CF(0, 6, -58) })
+	for i = 0, 8 do for _, s in { -1, 1 } do A.klocek(V3(0.25, 0.22, 1.8), "FFD98A", { gdzie = dom, nazwa = "Lampka", neon = true, cf = T0 * CF(s * 4.9, 0.5, 6 - i * 6) }) end end
+	A.klocek(V3(3.4, 0.03, 60), "FFE3AE", { gdzie = dom, nazwa = "Odblask", przezr = 0.72, neon = true, cf = T0 * CF(0, 0.02, -20) })
+end
+local promien = {}
+for i = 1, 9 do promien[i] = A.klocek(V3(0.16, 1, 0.02), if i % 2 == 0 then "C78CFF" else "8E4DFF", { nazwa = "Promien", neon = true, przezr = 0.45 }) end
+local ZAMACH = { bio = { 0, -0.08, 0, 2, -16, 0 }, Klatka = { 4, -18, 0 }, Glowa = { 0, 26, 0 }, SkrzP1 = { -40, 0, 40 }, SkrzP2 = { 70, 0, 0 }, SkrzL1 = { 8, 0, -16 }, SkrzL2 = { 14, 0, 0 } }
+local RZUT = { bio = { 0, 0, -0.1, -4, 14, 0 }, Klatka = { -4, 20, 0 }, Glowa = { 2, -20, 0 }, SkrzP1 = { 104, 0, 26 }, SkrzP2 = { 10, 0, 0 }, SkrzL1 = { -14, 0, -22 }, SkrzL2 = { 14, 0, 0 } }
+local PO = { bio = { 0, 0, 0, 2, 6, 0 }, Klatka = { 6, 6, 0 }, Glowa = { 4, -6, 5 }, SkrzP1 = { 40, 0, 16 }, SkrzP2 = { 30, 0, 0 }, SkrzL1 = { 0, 0, -10 }, SkrzL2 = { 14, 0, 0 } }
+local CZEKA = { bio = { 0, -0.04, 0, 3, 14, 0 }, Klatka = { 2, 16, 0 }, Glowa = { -2, 34, 0 }, SkrzP1 = { 58, 0, 66 }, SkrzP2 = { 14, 0, 0 }, SkrzL1 = { 4, 0, -12 }, SkrzL2 = { 14, 0, 0 } } -- skrzydło wystawione po podanie
+
+local function zaDaleko(f) kot:graj(D.M.kotek, f, table.clone(A.POZY.kot.siad), { cicho = true, wiatr = wiatr }) end
+
+---------------------------------------------------------------- 1. „IT WAS YOUR SPOT?!”
+local AK = A.akcenty("g089")
+local A1, A2 = AK[1] or g89.od + 10, AK[#AK] or g89.do_ - 14
+local function s1(f, d)
+	local kam, fov = kamera({ -2.5, 1.54, 0.98 }, { -0.47, 2.0, 8.4 }, 44) -- obie twarze całe w kadrze
+	A.widz = kam.Position
+	brat:graj(BRAT, f, {}, { wiatr = wiatr, patrz = { { 0, P(-2.6, 3.3, 3.5), "odrazu" }, { A2, maly, "wolno" } }, profil = 46, cicho = true, brwi = "spokojne" })
+	local w = gladko(A1 - 4, A1, d) * (1 - gladko(A2 - 5, A2 - 1, d)) -- wskazuje
+	local g = sprez(udzial(A2 - 2, A2 + 3, d), 1.4) -- oba skrzydła w górę
+	local dr = bije(d, A2, 6)
+	maly:graj(STOI, f, { bio = { 0, 0.10 * hop(d, A2 - 1, A2 + 6), -0.10 * w, -6 * w + 3 * g, 0, 0 }, Glowa = { -6 * g, 0, 0 } }, { mina = "w_gore", patrz = { { 0, P(0.4, 3.6, 7.2), "odrazu" } }, profil = 46, niemruga = true, zgniot = { 1 - 0.05 * g + 0.08 * dr, 1 + 0.06 * g - 0.08 * dr } })
+	M.kosci(maly, { SkrzP1 = { mix(6, 92, w), 0, mix(20, 34, w), 0, 0, 0, 1 + 0.12 * w }, SkrzP2 = { 0, 0, 0 } }, w)
+	M.kosci(maly, { SkrzP1 = { 20, 0, 118 + 6 * sin(d * 1.6) }, SkrzL1 = { 20, 0, -118 - 6 * sin(d * 1.6) } }, clamp(g, 0, 1))
+	n.szal(d, SZAL)
+	return kam, fov
+end
+
+---------------------------------------------------------------- 2. DZIÓB
+local TOO = g90.do_ - 12
+local function s2(f, d)
+	local kam, fov = kamera({ 1.5, 2.5, 4.4 }, { 6.5, 3.0, 12.0 }, 40) -- lewa trzecia część kadru to komin
+	A.widz = kam.Position
+	-- najpierw sam dziób z profilu, patrzy prosto przed siebie; na „TOO” wychyla się i zerka na nich
+	local too = sprez(udzial(TOO - 1, TOO + 5, d), 1.2)
+	local x = 0.04 + 0.19 * sprez(udzial(U[2] + 1, U[2] + 7, d), 1.25) + 0.26 * too
+	gol:graj(D:golab(x), f, { bio = { 0, 0, 0, -20 * (1 - too), 0, 0 }, Glowa = { 2 + 18 * (1 - too), 0, 0 } }, { mina = if d < TOO + 1 then "zwykla" else "w_prawo", patrz = { { 0, P(-6, 3.4, 15), "odrazu" }, { TOO, P(0, 2.4, 6), "szybko" } }, profil = 84, niemruga = true })
+	local w = sprez(udzial(TOO - 1, TOO + 5, d), 1.3)
+	local b = gol.g:gdzie("Dziob", V3(0, 0, 0))
+	NOT:ustaw(CF(b) * (D.S - D.S.Position) * CF(mix(1.6, -0.35, w), -0.95, -0.15) * KAT(rad(-6), rad(20), rad(-8)), { otwarcie = 0, pisze = 1, skala = if w > 0.02 then 0.6 else 0.01 })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. MIG: jedno podanie przez dwa czasy
+local KS = 0.605
+local TN = 10 -- cięcie granat → czerwień
+local function s3(f, d)
+	local t = d - U[3]
+	local f1 = t + 9 -- klatka sceny „golab” z odcinka 1
+	local kam, fov = A.kam({ { 18, T0 * V3(-0.2, 1.7, 5.6), T0 * V3(-0.1, 2.05, -4), 44 }, { 24, T0 * V3(-0.3, 1.9, 6.4), T0 * V3(-0.25, 2.2, -4), 44 }, { 35, T0 * V3(-0.32, 2.0, 6.0), T0 * V3(-0.28, 2.25, -4), 44 } }, max(18, f1))
+	A.widz = kam.Position
+	local G = T0 * CF(0.58, 0, -4.2) * KAT(0, pi, 0)
+	local dl = V3(0, -0.75, 0)
+	local cf, otw, kto
+	if t < TN then
+		kto = dawny
+		dawny.g:ustaw(G, A.os({ { 0, CZEKA }, { 5, CZEKA }, { 9, ZAMACH } }, t), { mina = "pewny" })
+		-- Siódemka z lewej: podaje notatnik jak piłkę
+		local rz = wyjscie(udzial(0, 3, t), 2)
+		local B = T0 * CF(-2.35, 0, -5.0) * KAT(0, rad(-138), 0)
+		brat:graj(B, f, { bio = { 0, 0, -0.18 * rz, -5 * rz, 0, 0 }, tul = { -4, mix(-16, 14, rz), 0 }, siP = { mix(1.5, 0.35, rz), mix(1.7, 2.55, rz), mix(-0.5, -2.2, rz), 1 } }, { patrz = { { 0, G * V3(0, 3, -1), "odrazu" } }, profil = 50, cicho = true, niemruga = true })
+		local od, do_ = B * V3(0.35, 2.7, -2.5), dawny.g:gdzie("SkrzP2", dl)
+		local q = udzial(1, 7, t)
+		cf = CF(od:Lerp(do_, q) + Y * 0.8 * sin(pi * q)) * KAT(rad(-420 * (1 - q)), rad(160 * (1 - q)), 0.5)
+		if q >= 1 then cf = CF(do_) * KAT(0.4, 0.6, 0.5) end
+		otw = 0
+	else
+		kto = gol
+		gol.g:ustaw(G, A.os({ { TN - 1, ZAMACH }, { TN + 2, RZUT }, { TN + 6, PO } }, t), { mina = if t >= 20 then "oczko" else "pewny" })
+		local cel = T0 * V3(-0.30, 1.75, 0.7)
+		local od = gol.g:gdzie("SkrzP2", dl)
+		local q = udzial(TN + 1, 15, t)
+		cf = CF(od:Lerp(cel, wyjscie(q, 1.6)) + Y * 0.9 * sin(pi * q)) * (T0 - T0.Position) * KAT(0, pi, 0) * KAT(rad(540 * (1 - q) + 8), rad(200 * (1 - q)), rad(6 - 90 * (1 - q)))
+		if q <= 0 then cf = CF(od) * KAT(0.4, 0.6, 0.5) end
+		otw = if t < 15 then 0 else 78 * sprez(udzial(14, 19, t), 1.4)
+	end
+	if kto == gol then dawny:schowaj() else gol:schowaj() end
+	NOT:ustaw(cf, { otwarcie = min(88, otw), pisze = 1, skala = KS })
+	for i, m in promien do
+		local w = wyjscie(udzial(15, 19, t), 2)
+		m.Transparency = if w > 0.02 then 0.5 else 1
+		if w > 0.02 then
+			local dlu = (1.7 + 1.2 * los(i, 9)) * w * (0.85 + 0.15 * sin(t * 1.1 + 2 * i))
+			m.Size = V3(0.10 + 0.10 * los(i, 10), dlu, 0.02)
+			m.CFrame = CF(cf.Position) * CF(0, 0, -0.4) * KAT(0, 0, rad(-100 + 25 * (i - 1) + 5 * sin(t * 0.6 + i))) * CF(0, dlu / 2 + 0.3, 0)
+		end
+	end
+	A.lampa(f, "notes", cf.Position + V3(0, 0, 1.0), "A050FF", if t >= 15 then 3.4 else 0, 12)
+	return A.trzes(kam, f, { { U[3] + 15, 0.10, 4 } }), fov
+end
+
+---------------------------------------------------------------- 4. GOŁĄB POCZTOWY
+local A91 = A.akcenty("g091")
+local function s4a(f, d) -- mały wskazuje w lewo, na róg komina
+	local kam, fov = kamera({ -2.5, 1.7, 2.2 }, { -0.72, 1.85, 8.4 }, 43)
+	A.widz = kam.Position
+	brat:graj(BRAT, f, {}, { wiatr = wiatr, patrz = { { 0, maly, "odrazu" }, { U[4] + 14, P(5, 3.4, 9), "wolno" } }, profil = 44, cicho = true, kacik = 0.5 })
+	local w = sprez(udzial(U[4] - 1, U[4] + 4, d), 1.4)
+	local a = 0
+	for _, k in A91 do a = max(a, bije(d, k, 6)) end
+	maly:graj(st(-1.25, 8.2, -46), f, { bio = { 0, 0.10 * a, -0.14 * w, -9 * w, 0, 0 } }, { mina = "zaciecie", patrz = { { 0, P(5.4, 3.2, 7.5), "odrazu" } }, profil = 46, niemruga = true, zgniot = { 1 + 0.05 * a, 1 - 0.05 * a } })
+	M.kosci(maly, { SkrzP1 = { 92 + 6 * a, 0, 30, 0, 0, 0, 1.16 }, SkrzP2 = { 0, 0, 0 }, SkrzL1 = { -18, 0, -40 } }, clamp(w, 0, 1))
+	n.szal(d, SZAL)
+	return kam, fov
+end
+local function s4b(f, d)
+	local kam, fov = kamera({ -0.6, 2.5, 8.1 }, { 3.75, 3.15, 12.9 }, 46)
+	A.widz = kam.Position
+	local ur = gladko(g92.od - 2, g92.od + 6, d) -- z szoku w urażoną dumę
+	gol:graj(D:golab(0.90) * KAT(0, rad(-10), 0), f, { bio = { 0, 0.06 * ur, 0, -5 * (1 - ur) + 5 * ur, 0, 0 }, Klatka = { -4 * (1 - ur) + 7 * ur, 0, 0 }, Glowa = { -10 * ur, 10 * ur, -4 * ur } }, { mina = if d < g92.od - 2 then "szok" else "pewny", patrz = { { 0, P(-1.3, 2.0, 8.2), "odrazu" }, { g92.od - 2, P(-2, 3.6, 13.5), "wolno" }, { g92.do_ + 1, P(-1.3, 2.0, 8.2), "oczy" } }, profil = 40 })
+	M.kosci(gol, { SkrzL1 = { 50, 0, 22 }, SkrzL2 = { 58, 0, 10 }, SkrzP1 = { 46, 0, -18 }, SkrzP2 = { 62, 0, -10 } }, 1)
+	local G = gol.g:kosc("Klatka")
+	NOT:ustaw(G * CF(0.05, 0.10, -1.12) * KAT(rad(-10), pi, rad(8)), { otwarcie = 0, pisze = 1, skala = 0.58 })
+	PIO:spada((d - g91.do_ - 3) / KL, G * V3(0.9, 0.9, -0.9), { kam = kam.Position, ziemia = P(0, 0, 0).Y, szeroko = 0.45 })
+	nine:graj(D.S * CF(4.4, 0, 15.4) * KAT(0, rad(48), 0), f, A.ogony({}, { otwarcie = 0, f = d }), { -- ogony złożone jak tren: korona i uszy na tle nieba
+		 mina = if d < g92.od + 8 then "zdziwiona" elseif d < g92.do_ - 6 then "pol" else "usmiech", patrz = { { 0, P(2.6, 3.6, 11.4), "odrazu" }, { g92.do_ - 8, P(-1.3, 2, 8.2), "wolno" } }, profil = 44, cicho = true, reakcje = { { g92.od + 6, "nie", 0.4 } } })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 5. „…I JUST PASS.” (KADR 3)
+local S5 = { -1.6, 3.5, -5.1 }
+local KS5 = (P(-1.45, 8.4, 78.1) - P(S5[1], S5[2], S5[3])).Unit -- z tej kamery tarcza też stoi dokładnie za kotkiem
+local function s5(f, d)
+	local kam, fov = kamera(S5, { -0.25, 2.4, 8.6 }, 44)
+	A.widz = kam.Position
+	local p, o = A.echo6.wzrusza(f, g93.od - 8, g93.do_)
+	o.wiatr, o.profil = wiatr, 42
+	o.patrz = { { 0, P(-3.0, 2.2, 3.4), "odrazu" }, { g93.do_ - 16, P(-1.6, 0.6, 3.6), "wolno" }, { g93.do_ + 8, P(-3.0, 2.2, 3.4), "wolno" } }
+	o.kacik = 0.6 * gladko(g93.do_ + 2, g93.do_ + 12, d)
+	brat:graj(st(1.0, 8.6, 18), f, p, o)
+	return kam, fov
+end
+
+A.film(function(f, d, u, x)
+	local mig = u == 3
+	A.snieg6(if mig then 0 else 0.28)
+	A.swiatlo(f, if not mig then "dach6" elseif d < U[3] + TN then "zloty" else "tunel")
+	A.slonce(f, if mig then V3(0.10, -0.30, 1) else -D.KSIEZYC)
+	A.ksiezyc6(if u == 5 then KS5 else KSIEZYC, if mig then 0 else 0.07)
+	zaDaleko(f)
+	if u ~= 3 then dawny:schowaj() for _, m in promien do m.Transparency = 1 end A.lampa(f, "notes", T0 * V3(0, 2, 3), "A050FF", 0) end
+	if not (u == 1 or u == 4 and d < C4) then maly:schowaj() n.szal(0) end
+	if not (u == 1 or u == 5 or u == 4 and d < C4 or mig and d < U[3] + TN) then brat:schowaj() end
+	if not (u == 2 or mig or u == 4 and d >= C4) then gol:schowaj() NOT:schowaj() end
+	if not (u == 4 and d >= C4) then nine:schowaj() PIO:schowaj() end
+	if u == 1 then return s1(f, d) elseif u == 2 then return s2(f, d) elseif mig then return s3(f, d) elseif u == 4 and d < C4 then return s4a(f, d) elseif u == 4 then return s4b(f, d) end
+	return s5(f, d)
+end)

@@ -1,0 +1,97 @@
+-- ECHA (odcinek 6): gesty, które wracają po latach i mają być TYM SAMYM ruchem. Prowadzą SCENY E; gra_scen.py dokleja ten plik sam. Kadry do nich: robocze/film_anime6/KADRY.md.
+-- Pozy są dla kota z biblioteki (A.kotek, A.siodemka5/6, A.kociak6): miary dorosłego kota, przód −Z, w kadrze stoi się przodem do kamery z lekkim skrętem. Każda funkcja oddaje pozę i dodatki do o (powieki, brwi…):
+--     local p, o = A.echo6.wzrusza(f, GLOS.g093.od - 8, GLOS.g093.do_)      potem kot:poza(cf, p, o) albo rola:graj(cf, f, p, o); do o można dopisać patrz, mina, wiatr…
+-- p, o = A.echo6.wzrusza(f, od, do_, baza)     „I just pass.”: barki i obie łapy w górę (7 klatek), głowa na bok, powieki w pół; trzyma do do_, potem wszystko opada (12 klatek). baza: poza, z której rusza (domyślnie zwykłe stanie).
+-- p, o = A.echo6.wypycha(f, od, ile, s)        „Take HIM. He scores.”: łapy na piersi, potem obie w bok i do przodu, w stronę brata (lewa ręka kota, prawa strona kadru). ile: klatek pchnięcia (dawniej 5, drugi raz 16).
+--                                              s.jedna = 0–1: prawa łapa zostaje przy słupku płotu (s.slupek = { x, y, z } w układzie kota), pcha sama lewa; s.trzy = 0–1: chora prawa noga nad ziemią; s.baza: poza na początek.
+-- p, o = A.echo6.daszek(f, od, s)              „A one with a roof.”: łapa bez zastanowienia nad głową młodszego, w 5 klatek, potem ani drgnie. s.nad = V3 czubek głowy młodszego (świat), s.cf = cf kota; s.ile = klatek (5), s.reka = "L" (domyślnie, brat z prawej strony kadru) | "P".
+-- C = A.echo6.cien7()                          cień na ziemi: kreska, a z daszkiem „7”. Co klatkę C:ustaw(cf pod stopami młodszego (−Z: góra cyfry, od kamery), V3 w stronę światła, { dl = 6, daszek = 0–1, gr = 1, pochyl = 5 }) albo C:schowaj().
+--                                              To prawdziwy cień płytki zawieszonej za kamerą, więc prawdziwe cienie postaci w tym ujęciu trzeba wyłączyć: A.echo6.bezCienia(function() … tu tworzymy lalki … end) (części dostają nazwę „BC_…”).
+do
+	local E = {}
+	A.echo6 = E
+	function E.bezCienia(tworz)
+		local bylo = {}
+		for _, c in postacie:GetDescendants() do bylo[c] = true end
+		local w = { tworz() }
+		for _, c in postacie:GetDescendants() do if not bylo[c] and c:IsA("BasePart") then c.Name = "BC_" .. c.Name end end
+		return unpack(w)
+	end
+	local function miekko(x) x = clamp(x, 0, 1) return x * x * (3 - 2 * x) end
+	local function dodaj(p, q) local w = table.clone(p) for n, v in q do w[n] = v end return w end
+
+	---------------------------------------------------------------- WZRUSZENIE RAMION
+	local WZR = { bio = { 0, 0.07, 0, 0, 0, 0 }, tul = { 4, 0, 0 }, glowa = { -5, 0, 11 }, siP = { 1.95, 2.15, -0.85, 1 }, siL = { -1.95, 2.15, -0.85, 1 }, uszy = { 0.45 }, ogon = { 14, 0 } }
+	function E.wzrusza(f, od, do_, baza)
+		local b = A.pelna(baza or {})
+		local w = A.pelna(dodaj(b, WZR))
+		-- dłonie ruszają z miejsca, w którym wiszą: punkt sięgania dochodzi wagą, więc nic nie przeskakuje
+		b.siP, b.siL = b.siP or { 1.55, 1.15, -0.35, 0 }, b.siL or { -1.55, 1.15, -0.35, 0 }
+		local x = if f < do_ then sprez(udzial(od, od + 7, f), 1.3) else 1 - gladko(do_, do_ + 12, f)
+		local y = clamp(x, 0, 1)
+		local p = A.miedzy(b, w, y)
+		if x > 1 then p.siP[2] += (x - 1) * 1.2 p.siL[2] += (x - 1) * 1.2 p.bio[2] += (x - 1) * 0.3 end
+		return p, { powieki = 0.42 * y, brwi = "spokojne", usta = "ciche" }
+	end
+
+	---------------------------------------------------------------- WYPYCHA BRATA DO PRZODU
+	local PIERS = { bio = { 0, -0.04, 0.10, 4, 0, 0 }, tul = { 4, -6, 0 }, glowa = { 0, 0, 0 }, siP = { 0.55, 2.05, -1.25, 1 }, siL = { -0.75, 2.05, -1.25, 1 }, uszy = { 0.2 } }
+	local PCHA = { bio = { -0.28, -0.10, -0.10, -4, 8, 5 }, tul = { -8, 26, 0 }, glowa = { 2, 14, 0 }, siP = { -1.35, 2.25, -1.70, 1 }, siL = { -2.75, 2.15, -0.85, 1 }, uszy = { 0.5 }, ogon = { 16, 0 } }
+	function E.wypycha(f, od, ile, s)
+		s = s or {}
+		local b = A.pelna(s.baza or {})
+		b.siP, b.siL = b.siP or { 1.55, 1.15, -0.35, 0 }, b.siL or { -1.55, 1.15, -0.35, 0 }
+		ile = ile or 5
+		local prz = max(3, floor(ile * 0.6))
+		local a, c = miekko(udzial(od - prz, od, f)), wyjscie(udzial(od, od + ile, f), 2)
+		local P1, P2 = A.pelna(PIERS), A.pelna(PCHA)
+		if s.jedna and s.jedna > 0 then
+			local sl = s.slupek or { 1.9, 2.0, -0.4 }
+			for _, q in { P1, P2 } do q.siP = { mix(q.siP[1], sl[1], s.jedna), mix(q.siP[2], sl[2], s.jedna), mix(q.siP[3], sl[3], s.jedna), 1 } end
+		end
+		if s.trzy and s.trzy > 0 then for _, q in { b, P1, P2 } do q.stP = { 0.46, 0.29 + 0.42 * s.trzy, 0.18 * s.trzy, -18 * s.trzy, 0 } end end
+		local p = A.miedzy(A.miedzy(b, P1, a), P2, c)
+		return p, {}
+	end
+
+	---------------------------------------------------------------- ŁAPA NAD GŁOWĄ
+	function E.daszek(f, od, s)
+		local b = A.pelna(s.baza or {})
+		local str = s.reka or "L"
+		local zn = if str == "L" then -1 else 1
+		local x = wyjscie(udzial(od, od + (s.ile or 5), f), 2.4)
+		local c = s.cf:PointToObjectSpace(s.nad) + V3(0, s.zapas or 0.34, 0)
+		local n0 = { zn * 1.55, 1.15, -0.35 }
+		local luk = sin(pi * x) * 0.5 -- łapa idzie łukiem od dołu, a nie przez głowę młodszego
+		local p = A.miedzy(b, A.pelna(dodaj(b, { bio = { zn * 0.10, 0.02, 0, 0, 0, -zn * 3 }, tul = { 0, -zn * 4, 0 } })), x)
+		p["si" .. str] = { mix(n0[1], c.X, x), mix(n0[2], c.Y, x) + luk, mix(n0[3], c.Z, x) - 0.5 * luk, min(1, x * 3) }
+		return p, {}
+	end
+
+	---------------------------------------------------------------- CIEŃ „KRESKA Z DASZKIEM” (prawdziwy cień od płytki, która wisi daleko za kamerą, w stronę słońca albo księżyca)
+	local C7 = {}
+	C7.__index = C7
+	function E.cien7(o) -- o: gdzie, nazwa
+		local dom = folder((o and o.nazwa) or "cien7", (o and o.gdzie) or postacie)
+		local s = setmetatable({ c = {} }, C7)
+		for i, n in { "kreska", "stopa", "daszek", "lapa", "p1", "p2", "p3" } do s.c[n] = A.klocek(V3(1, 0.05, 1), "2A2840", { gdzie = dom, nazwa = "Plytka7", kula = i ~= 1 and i ~= 3 }) end
+		return s
+	end
+	function C7:schowaj() for _, c in self.c do c.Transparency = 1 end end
+	-- cf: ziemia pod stopami młodszego, −Z = góra cyfry (od kamery), X = prawa kadru; swiatlo: V3 w stronę światła; o: dl = długość kreski (6), daszek 0–1 (0 = sama kreska „1”, 1 = „7”), gr = grubość (1), pochyl = stopnie (5), od = o ile studów dalej od stóp zaczyna się cień (0; daj tyle, ile i tak zasłania sam młodszy, wtedy nie leży na nim), wys = jak wysoko wisi płytka (22)
+	function C7:ustaw(cf, swiatlo, o)
+		o = o or {}
+		local dl, x, g, h = o.dl or 6, o.daszek or 1, o.gr or 1, o.wys or 22
+		local w = swiatlo.Unit
+		local R = cf * KAT(0, -rad(o.pochyl or 5), 0) + w * (h / w.Y)
+		local function daj(n, px, pz, sx, sz) local c = self.c[n] c.Transparency, c.Size, c.CFrame = if sx > 0.05 then 0 else 1, V3(max(0.05, sx), 0.05, sz), R * CF(px, 0, pz) end
+		local od = o.od or 0
+		daj("kreska", 0, -(dl + od) / 2, 1.0 * g, dl - od)
+		daj("stopa", 0, 0, if od > 0 then 0 else 1.25 * g, 0.9 * g)
+		local b = 2.75 * g * x -- daszek wysuwa się od prawej w lewo; na końcu łapa z trzema palcami
+		daj("daszek", 0.5 * g - b / 2, -dl + 0.42 * g, b, 0.86 * g)
+		local k = if x > 0.05 then 1 else 0
+		daj("lapa", 0.5 * g - b, -dl + 0.46 * g, 1.10 * g * k, 1.06 * g)
+		for i = 1, 3 do daj("p" .. i, 0.5 * g - b - (0.42 + (if i == 2 then 0.10 else 0)) * g, -dl + (0.46 + (i - 2) * 0.34) * g, 0.42 * g * k, 0.40 * g) end
+	end
+end
