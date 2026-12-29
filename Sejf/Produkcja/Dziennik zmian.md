@@ -6,6 +6,14 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-29 · Claude Code u Pawła (szkic odcinka 6 gotowy)
+Z polecenia [[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]].
+- **Cały odcinek 6 w szkicu:** 4 min 38 s w trzech częściach (1:31, 1:30, 1:38), z głosami, muzyką, efektami, napisami i okładką. Czeka na uwagi Pawła ([[Film anime na TikToka]]).
+- 104 kwestie i sześcioro nowych aktorów. Kociaki grają ci sami aktorzy co dorosłych braci.
+- **Sprawdzone komputerem:** żadnej brakującej klatki, błyski najwyżej 2 na sekundę w całym kadrze i 3 w jego części, głośność i obie cisze według planu.
+- **Niesprawdzone:** nikt jeszcze nie słuchał całości uchem. Najsłabiej zrozumiałe są okrzyki trybun „RED!!” i „THREAD!!” w drodze do finału.
+- Grafiki strzału Red Thread są wgrane do Roblox: ikona, baner karty i 11 szarych wersji świata ([[Strzał braci Red Thread]]).
+
 ## 2026-12-29 · Claude Code u Pawła (nagroda za 77 goli i okno GOAL REWARDS)
 Z polecenia [[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]].
 - **Red Thread** jest w grze pewną nagrodą za 77 goli: jeden na gracza, zapisywany na serwerze, tak dobry jak jego najlepszy strzał z notatników. Kto ma już więcej goli, dostanie go przy następnym.

@@ -76,11 +76,13 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Historia od nowa według Pawła: braterski strzał, kontuzja w finale, jedno miejsce u mistrzów, pożegnanie, trening ([[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]]) ✅ 2026-12-28
 - [x] Paweł: zacząć szkic według scenariusza (C-33) ✅ 2026-12-28
 - [x] Strzał RED THREAD w scenariuszu, z zawołaniem „RED!!” i „THREAD!!” (C-32) ✅ 2026-12-28
-- [ ] Głosy: nowi aktorzy, wszystkie kwestie, czas co do klatki
+- [x] Głosy: nowi aktorzy, 104 kwestie, czas co do klatki ✅ 2026-12-29
 - [x] Postacie i rekwizyty: dwa kociaki, młody Nine, mali i duzi THE PUDDLES, szopy, kaczorek, szalik, wyrwana kartka ✅ 2026-12-29
 - [x] Miejsca i światło: błotniste boisko, karton, dach stadionu, tunel ✅ 2026-12-29
-- [ ] Muzyka i efekty
-- [ ] Szkic wszystkich scen z napisami i dźwiękiem, wysłany Pawłowi
+- [x] Muzyka i efekty zgrane z obrazem ✅ 2026-12-29
+- [x] Szkic całego odcinka z napisami i dźwiękiem: 4:38, trzy części, wysłany Pawłowi ✅ 2026-12-29
+- [ ] Uwagi Pawła po szkicu
+- [ ] Pełna jakość, okładka, trzy części do wrzucenia
 
 ## Teraz: strzał braci Red Thread w grze ([[Strzał braci Red Thread]], [[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]])
 Przywołuje czarnego kota i obaj strzelają razem. Pewna nagroda za 77 goli ([[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]]).
