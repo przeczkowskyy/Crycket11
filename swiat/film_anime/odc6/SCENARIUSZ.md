@@ -133,7 +133,7 @@ Czarny ogląda się za siebie. Tam nikogo nie ma. Powoli pokazuje łapą na sieb
 W notatniku stoi jedno działanie: **1 + 1 = 11**. Obok widać postrzępiony brzeg: jednej kartki brakuje.
 
 ### 6. `koszulki6` (10 s): jedynka z daszkiem
-Karton z napisem LOST & FOUND, w nim ostatnie dwie granatowe koszulki. Sięgają kociakom do ziemi.
+Karton z napisem LOST & FOUND, w nim ostatnie dwie granatowe koszulki. Są na kociaki za duże: dół sięga do połowy ud, rękawy do łokci.
 > **CZARNY KOCIAK:** „Eleven. …That's you and me.”
 > **RUDY KOCIAK:** „And YOURS?”
 

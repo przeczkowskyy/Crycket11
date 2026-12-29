@@ -119,7 +119,7 @@ A.film(function(f, d, u, x)
 		local pc = CF(nn:gdzie("DlonL", V3(0, -0.1, 0))) * nc.Rotation * KAT(rad(-74 * (1 - wch) + 9 * wch), 0, rad(-6 * wch))
 		PA:ustaw(pc, { otwarty = otw })
 		local hk = CF(nn:gdzie("DlonP", V3(0, -0.1, 0))) * CFrame.lookAlong(Vector3.zero, (-kam.LookVector * V3(1, 0, 1)).Unit).Rotation * KAT(0, rad(8), rad(3 * sin(d * 0.14) + 14 * math.exp(-max(0, d - ZD.parasol - 14) / 9) * sin((d - ZD.parasol - 14) * 0.5)))
-		if d < ZD.parasol + 9 then WI:schowaj() BK:schowaj() else WI:ustaw(hk) BK:wisi(WI:ramiona(), { t = t, kolysze = 0.3, u = 0.70, dl = 1.25 }) end
+		if d < ZD.parasol + 9 then WI:schowaj() BK:schowaj() else WI:ustaw(hk) BK:wisi(WI:ramiona(), { t = t, kolysze = 0.3, u = 0.70 }) end
 		rk:schowaj() ck:schowaj() KU:schowaj() GO:schowaj() W:schowaj() -- bracia są za kamerą
 		CZ.cf, RU.cf = CF(CB), CF(RB)
 		for i, q in KROPLE do -- krople z brzegu parasola, gdy nikt nic nie mówi

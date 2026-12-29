@@ -232,7 +232,7 @@ g019
 ! notes
 30
 == koszulki6 lato6
-| Karton LOST & FOUND: lecą z niego dwie ostatnie granatowe koszulki i spadają kociakom na głowy; sięgają do ziemi
+| Karton LOST & FOUND: lecą z niego dwie ostatnie granatowe koszulki i spadają kociakom na głowy; za duże, sięgają do połowy ud
 ! koszulki
 30
 g020

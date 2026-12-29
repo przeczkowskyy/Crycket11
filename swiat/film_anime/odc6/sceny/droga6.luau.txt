@@ -93,7 +93,7 @@ local function bracia(f, d, wx, slizga, krzyk) -- skok, podanie wślizgiem, kopn
 	local q = A.pelna(SLIZG)
 	if wx > 9 then q = A.miedzy(q, A.pelna({ bio = { 0, -0.62, 0, 4, 0, 0 }, tul = { 4, -10, 0 }, glowa = { 8, -14, 0 }, reP = { 164, 24, 10, 0 }, reL = { -30, 40, 20, 0 }, stP = { 0.52, 0.40, -1.35, 50, 0 }, stL = { -0.62, 0.34, -0.75, 24, 14 }, uszy = { 0.1 }, ogon = { 10, 0 } }), mi((wx - 9) / 7)) end
 	local wo = if wx >= 0 and wx < 26 then A.usta("g033", d) else 0
-	cz:poza(cc, q, { t = d / 30, wiatr = V3(-20 * (1 - j), 4, 0), mina = if wx < 0 then "zeby" elseif wx < 21 and slizga then "krzyk" elseif wx < 9 then "krzyk" else "usmieszek", otwarta = if wx < 0 then nil elseif slizga then max(0.25, wo) else 0.8, brwi = if wx < 12 then "model" else "spokojne", powieki = if wx < 12 then 0.15 else 0, dlKoszulki = 0.8, ziemia = CZ.Y })
+	cz:poza(cc, q, { t = d / 30, wiatr = V3(-20 * (1 - j), 4, 0), mina = if wx < 0 then "zeby" elseif wx < 21 and slizga then "krzyk" elseif wx < 9 then "krzyk" else "usmieszek", otwarta = if wx < 0 then nil elseif slizga then max(0.25, wo) else 0.8, brwi = if wx < 12 then "model" else "spokojne", powieki = if wx < 12 then 0.15 else 0, dlKoszulki = 0.68, ziemia = CZ.Y })
 	return cc
 end
 
