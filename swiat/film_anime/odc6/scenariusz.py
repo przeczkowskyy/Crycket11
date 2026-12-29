@@ -228,7 +228,7 @@ g018
 | Gołąb odchodzi, nie odwraca głowy
 g019
 6
-| W notatniku jedno działanie: 1 + 1 = 11; obok postrzępiony brzeg, jednej kartki brakuje
+| W notatniku jedno działanie: 1 + 1 = 11, nad jedynkami głowy obu braci; obok postrzępiony brzeg, jednej kartki brakuje
 ! notes
 30
 == koszulki6 lato6

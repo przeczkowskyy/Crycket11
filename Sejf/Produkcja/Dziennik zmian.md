@@ -6,6 +6,12 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-29 · Claude Code u Pawła (odcinek 6: głowy braci w notatniku trenera)
+Z polecenia [[Polecenie Pawła – głowy braci w notatniku trenera 29.12.2026]].
+- **„1 + 1 = 11” tłumaczy się samo:** nad każdą jedynką w „11” pojawia się głowa brata, czarna i ruda (0:45 filmu, część 1).
+- **Ta sama kartka wraca na dachu** (3:56, część 3), więc głowy są i tam.
+- Długość filmu, głosy i dźwięk bez zmian. Od nowa złożone: część 1, część 3 i cały film.
+
 ## 2026-12-29 · Claude Code u Pawła (Red Thread: nowy wygląd i słyszalne „THREAD!!”)
 Z polecenia [[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]].
 - **Strzał wygląda od nowa:** świat robi się czarno-biały i kolor ma tylko czerwona nitka, przez cały ekran przechodzą oczy obu braci, z nitki powstaje wielki kot z włóczki, a po golu dwa motki z oczami zawiązują na bramce kokardę ([[Strzał braci Red Thread]]).

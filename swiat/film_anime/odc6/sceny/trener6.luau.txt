@@ -1,7 +1,7 @@
 -- TRENER6 (odc. 6): zza płotu. Pierwszy raz ktoś zauważa tego, który podaje.
 -- 1 kap… kap: sam dziób, z którego spada woda; kamera cofa się przez dziurę w płocie: stoi tam gołąb, nie wiadomo od kiedy, na głowie ślimak; 2 „Take HIM! He scores!”: czarny wypycha brata prosto na nas (KADR 4);
 -- 3 oczami czarnego: gołąb stoi jak kamień i patrzy na rudego, odwraca się tylko ślimak, a przy „PASSED” przesuwają się same oczy; 4 zza ramienia gołębia: czarny ogląda się za siebie (nikogo), pokazuje na siebie, gołąb (i ślimak) kiwa raz, kamera mija go i dojeżdża do czarnego, któremu ktoś pierwszy raz podziękował;
--- 5 z dołu, znad kałuży: „Six.”, potem z góry dwa małe: „WHICH one of us?”; 6 gołąb idzie do nas i nie odwraca się: „…Why would I take HALF?”, a za nim dwa kociaki powoli rozumieją; 7 notatnik: 1 + 1 = 11 i brzeg po wyrwanej kartce.
+-- 5 z dołu, znad kałuży: „Six.”, potem z góry dwa małe: „WHICH one of us?”; 6 gołąb idzie do nas i nie odwraca się: „…Why would I take HALF?”, a za nim dwa kociaki powoli rozumieją; 7 notatnik: 1 + 1 = 11, nad jedynkami głowy braci, i brzeg po wyrwanej kartce.
 -- Czarny zawsze z lewej strony kadru, rudy z prawej. Kociak ma oczy na wysokości 2,15 studa, gołąb 2,6.
 local B = A.b6
 local U = UJECIA
@@ -241,9 +241,12 @@ local function ujecie7(f, d, x)
 	if x == 0 then A.slonceZa(f, kam, -1, 58) end
 	A.widz = kam.Position
 	local pi_ = 0.42 * udzial(N1, N1 + 5, f) + 0.16 * udzial(N1 + 5, N2, f) + 0.42 * udzial(N2, N2 + 5, f)
-	NOT:ustaw(cf, { otwarcie = 86, pisze = pi_, skala = 1 })
+	-- nad każdą jedynką głowa brata: wyskakuje, gdy jedynka gotowa; przy drugiej ołówek podjeżdża do góry i kręci kółko
+	NOT:ustaw(cf, { otwarcie = 86, pisze = pi_, glowy = { sprez(udzial(N1 + 4, N1 + 8, f), 1.4), sprez(udzial(N2 + 6, N2 + 10, f), 1.4) }, skala = 1 })
 	local kr = V3(p7.X + 1.22, NOT:olowek(1).Y, p7.Z + 0.50) -- gołąb stoi nad notatnikiem: kap prosto na stronę
-	OLO:pisze(NOT:olowek(pi_) + V3(0.10, 0.35, 0.16) * gladko(N2 + 6, N2 + 11, f), { od = p7 + V3(2.4, 1.3, 2.0) })
+	local g2, ka = NOT:punkt("glowa2"), 1.5 * (f - N2 - 5)
+	local cz = NOT:olowek(pi_):Lerp(g2 + V3(0.15 + 0.05 * cos(ka), 0.05, 0.02 + 0.07 * sin(ka)), gladko(N2 + 4, N2 + 7, f))
+	OLO:pisze(cz + V3(0.16, 0.35, 0.12) * gladko(N2 + 11, N2 + 15, f), { od = p7 + V3(2.4, 1.3, 2.0) })
 	KRN:ustaw(f, kr + Y * 5.5, { woda = kr.Y })
 	mokre(kr + Y * 0.02, if f < NO + 18 then 0 else 1.15 - 0.15 * gladko(NO + 18, NO + 22, f) - 0.5 * (1 - gladko(NO + 17, NO + 19, f)))
 	return kam, 40

@@ -277,14 +277,18 @@ do
 	local INK = "2B2436"
 
 	-- kot z kilku pociągnięć pędzla, środek głowy w (0, 0), głowa ma promień ok. 0,55
-	local function kotNaKartce(K, p)
+	local CZ = { futro = "4A4360", ucho = "7C7196", pysk = "8F86A8", pasek = "2B2436", oko = "E6F6FF", szparka = true, paski = { { 0, 0.40, 0, 0.24 }, { -0.15, 0.37, -0.13, 0.25 }, { 0.15, 0.37, 0.13, 0.25 } } }
+	local RU = { futro = "F2A540", ucho = "F9CF92", pysk = "FFF0CF", pasek = "CF7A1E", oko = "2B2436", paski = CZ.paski }
+	local function kotNaKartce(K, p) -- bez p: sama głowa
 		local r = rys()
 		for _, q in { { 5, INK, 0.075 }, { 6, K.futro, 0 } } do
 			local l, c, e = q[1], q[2], q[3]
-			r:kreska(l, c, p.ogon, function(s) return 0.16 - 0.03 * s + 2 * e end, { gladko = 5 })
-			for _, n in p.nogi do r:kreska(l, c, n, 0.21 + 2 * e, { gladko = 4 }) end
-			r:kolo(l, c, p.tulow[1], p.tulow[2], 0.30 + e, 0.37 + e, p.tulow[3])
-			for _, n in p.rece do r:kreska(l, c, n, 0.18 + 2 * e, { gladko = 4 }) end
+			if p then
+				r:kreska(l, c, p.ogon, function(s) return 0.16 - 0.03 * s + 2 * e end, { gladko = 5 })
+				for _, n in p.nogi do r:kreska(l, c, n, 0.21 + 2 * e, { gladko = 4 }) end
+				r:kolo(l, c, p.tulow[1], p.tulow[2], 0.30 + e, 0.37 + e, p.tulow[3])
+				for _, n in p.rece do r:kreska(l, c, n, 0.18 + 2 * e, { gladko = 4 }) end
+			end
 			for _, z in { -1, 1 } do
 				r:wiel(l, c, { z * 0.53, 0.04, z * 0.50, 0.70, z * 0.06, 0.38 })
 				if e > 0 then r:kreska(l, c, { { z * 0.53, 0.04 }, { z * 0.50, 0.70 }, { z * 0.06, 0.38 } }, 2 * e) end
@@ -293,7 +297,7 @@ do
 		end
 		for _, z in { -1, 1 } do r:wiel(7, K.ucho, { z * 0.45, 0.24, z * 0.44, 0.56, z * 0.22, 0.38 }) end
 		r:kolo(7, K.pysk, 0, -0.22, 0.30, 0.18, 0, 16)
-		r:kolo(7, K.pysk, p.tulow[1], p.tulow[2] + 0.02, 0.17, 0.22, p.tulow[3])
+		if p then r:kolo(7, K.pysk, p.tulow[1], p.tulow[2] + 0.02, 0.17, 0.22, p.tulow[3]) end
 		for _, q in K.paski do r:kreska(7, K.pasek, { { q[1], q[2] }, { q[3], q[4] } }, 0.055) end
 		for _, z in { -1, 1 } do
 			r:kolo(8, K.oko, z * 0.25, 0.02, 0.095, 0.135)
@@ -365,8 +369,6 @@ do
 		P:pismo(4, INK, "TWO", 0.985, 0.725, 0.215, { gr = 0.036, drga = 0.05, odst = 0.13, szer = 0.74 })
 		P:pismo(4, "5A5064", "IT NEVER BREAKS", 0.25, 0.375, 0.17, { gr = 0.022, drga = 0.05, odst = 0.18, szer = 0.62 })
 		-- koty: czarny podaje, rudy już leci
-		local CZ = { futro = "4A4360", ucho = "7C7196", pysk = "8F86A8", pasek = "2B2436", oko = "E6F6FF", szparka = true, paski = { { 0, 0.40, 0, 0.24 }, { -0.15, 0.37, -0.13, 0.25 }, { 0.15, 0.37, 0.13, 0.25 } } }
-		local RU = { futro = "F2A540", ucho = "F9CF92", pysk = "FFF0CF", pasek = "CF7A1E", oko = "2B2436", paski = CZ.paski }
 		P:wstaw(kotNaKartce(CZ, { ogon = { { -0.2, -0.92 }, { -0.52, -1.02 }, { -0.70, -0.78 }, { -0.62, -0.50 }, { -0.76, -0.30 } }, tulow = { 0.02, -0.76, 6 },
 			nogi = { { { -0.10, -0.98 }, { -0.16, -1.18 }, { -0.12, -1.40 } }, { { 0.14, -0.96 }, { 0.44, -1.10 }, { 0.72, -1.02 } } }, rece = { { { -0.22, -0.62 }, { -0.42, -0.74 }, { -0.50, -0.92 } }, { { 0.22, -0.62 }, { 0.46, -0.66 }, { 0.64, -0.52 } } } }), 0.43, 1.37, 0.31, 4)
 		P:wstaw(kotNaKartce(RU, { ogon = { { -0.2, -0.90 }, { -0.50, -0.96 }, { -0.66, -1.18 }, { -0.90, -1.16 } }, tulow = { 0, -0.76, -8 },
@@ -457,6 +459,7 @@ do
 		local h = NAPIS.h
 		for i, x in { 1.055, 1.245 } do JED[i] = { { x, NAPIS.y + 0.76 * h }, { x + 0.18 * h, NAPIS.y + h }, { x + (0.19 - 0.02 * i) * h, NAPIS.y } } end
 	end
+	local GLOWY = { { 1.045, 1.475, 5 }, { 1.288, 1.485, -5 } } -- nad jedynkami dwaj bracia: czarny i rudy (środek głowy, przechył)
 	local function naLamanej(P, x) -- punkt 0–1 wzdłuż łamanej
 		local d = { 0 }
 		for i = 2, #P do d[i] = d[i - 1] + sqrt((P[i][1] - P[i - 1][1]) ^ 2 + (P[i][2] - P[i - 1][2]) ^ 2) end
@@ -491,6 +494,15 @@ do
 		for _, tyl in { false, true } do naBryle(b, st, function(x, y) return V3(x, y - H6 / 2, 0) end, tyl) end
 		s.strzep = b:gotowe("Strona", dom)[1]
 		s.sb = s.strzep.Size
+		-- dwie małe głowy nad jedynkami: jeden i jeden to bracia
+		s.gl, s.glb = {}, {}
+		for i, K in { CZ, RU } do
+			local g, r = A.bryla(), rys()
+			r:wstaw(kotNaKartce(K), 0, 0, 0.18, GLOWY[i][3])
+			naBryle(g, r, function(x, y, l) return V3(x, y, 0.0016 * l) end)
+			s.gl[i] = g:gotowe("Strona", dom)[1]
+			s.glb[i] = s.gl[i].Size
+		end
 		-- dwie ostatnie kreski: rosną za ołówkiem
 		local em = L.siatka()
 		L.naroza(em, 60)
@@ -548,7 +560,7 @@ do
 		end
 		self.m.Transparency = if x > 0 then 0 else 1
 	end
-	function Not:ustaw(cf, o) -- cf: środek grzbietu, strony patrzą w −Z; o.otwarcie 0 zamknięty – 90 na płask, o.pisze 0–1 (ile dopisane z „11”), o.skala
+	function Not:ustaw(cf, o) -- cf: środek grzbietu, strony patrzą w −Z; o.otwarcie 0 zamknięty – 90 na płask, o.pisze 0–1 (ile dopisane z „11”), o.glowy = { 0–1, 0–1 } (ile narysowanej głowy nad każdą jedynką; bez tego: są, gdy „11” jest całe), o.skala
 		o = o or {}
 		local ot, sk = o.otwarcie or 84, self.sk * (o.skala or 1)
 		local c = cf * KAT(0, pi, 0) -- notatnik z odcinka 1 patrzy w +Z
@@ -557,12 +569,17 @@ do
 		self:_kreski(clamp(o.pisze or 1, 0, 1))
 		self.m.CFrame, self.m.Size = prawa, self.mb * sk
 		self.strzep.CFrame, self.strzep.Size, self.strzep.Transparency = prawa * CF(0.02 * sk, 0, 0.055 * sk) * KAT(0, rad(-(o.strzep or 16)), 0), self.sb * sk, if ot > 8 then 0 else 1
+		for i, m in self.gl do
+			local w = if o.glowy then o.glowy[i] elseif (o.pisze or 1) >= 1 then 1 else 0
+			m.CFrame, m.Size = prawa * CF((0.02 + GLOWY[i][1]) * sk, (GLOWY[i][2] - H6 / 2) * sk, 0.046 * sk), self.glb[i] * max(sk * w, 0.001)
+			m.Transparency = if w > 0.02 and ot > 8 then 0 else 1
+		end
 		if ot <= 8 then self.m.Transparency = 1 self.x = nil end
 		self.prawa, self.lewa, self.s, self.cf = prawa, c * KAT(0, rad(90 - ot), 0), sk, cf
 	end
-	function Not:schowaj() self.n:ustaw(CF(), 0, 0) self.m.Transparency, self.strzep.Transparency, self.x = 1, 1, nil end
+	function Not:schowaj() self.n:ustaw(CF(), 0, 0) for _, m in self.gl do m.Transparency = 1 end self.m.Transparency, self.strzep.Transparency, self.x = 1, 1, nil end
 	function Not:punkt(n) -- "dzialanie", "strzep", "lewa", "prawa" (środki stron), "lewyBrzeg", "prawyBrzeg" (gdzie trzyma się łapą albo skrzydłem)
-		local T = { dzialanie = { 1, 0.80, 0.24 }, strzep = { 1, 0.14, 0 }, prawa = { 1, 0.74, 0 }, lewa = { -1, 0.74, 0 }, prawyBrzeg = { 1, 1.60, -0.3 }, lewyBrzeg = { -1, 1.60, -0.3 } }
+		local T = { dzialanie = { 1, 0.80, 0.24 }, glowa1 = { 1, GLOWY[1][1], GLOWY[1][2] - H6 / 2 }, glowa2 = { 1, GLOWY[2][1], GLOWY[2][2] - H6 / 2 }, strzep = { 1, 0.14, 0 }, prawa = { 1, 0.74, 0 }, lewa = { -1, 0.74, 0 }, prawyBrzeg = { 1, 1.60, -0.3 }, lewyBrzeg = { -1, 1.60, -0.3 } }
 		local q = T[n]
 		return (if q[1] == 1 then self.prawa else self.lewa) * V3(q[1] * q[2] * self.s, q[3] * self.s, 0.05 * self.s)
 	end

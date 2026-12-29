@@ -84,6 +84,7 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Uwagi Pawła po szkicu: cały odcinek zostaje (C-34), koszulki kociaków mają wyglądać jak koszulki ([[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]]) ✅ 2026-12-29
 - [x] Koszulki kociaków: krótsze, z prostym dołem i rękawami do łokci ✅ 2026-12-29
 - [x] Pełna jakość, okładka, trzy części do wrzucenia ✅ 2026-12-29
+- [x] Głowy obu braci nad „11” w notatniku trenera ([[Polecenie Pawła – głowy braci w notatniku trenera 29.12.2026]]) ✅ 2026-12-29
 - [ ] Obejrzenie przez Pawła
 
 ## Teraz: strzał braci Red Thread w grze ([[Strzał braci Red Thread]], [[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]])
