@@ -21,7 +21,7 @@ Od 27.12.2026 gra „Score Anime Goals For Animals” stoi w Creator Hub, na raz
 Dopóki gra była plikiem na dysku, Roblox niczego takiego nie wymagał, dlatego wcześniej działało.
 
 ## Miniatury są w dwóch miejscach
-Creator Dashboard → gra → Configurations → Places → Thumbnails ma dwie osobne listy: **Home Page** (strona główna Roblox) i **Experience Detail Page** (strona gry). Obrazek dodany w jednej nie pokazuje się w drugiej. Druga lista zapisuje się w całości, więc przy zmianie trzeba podać wszystkie miniatury, które mają zostać.
+Creator Dashboard → gra → Configurations → Places → Thumbnails ma dwie osobne listy: **Home Page** (strona główna Roblox) i **Experience Detail Page** (strona gry). Obrazek dodany w jednej nie pokazuje się w drugiej. Druga lista zapisuje się w całości, więc przy zmianie trzeba podać wszystkie miniatury, które mają zostać. Miniatura na stronę gry musi być „Open Use” (każdy twórca może użyć obrazka, nie da się cofnąć), a nasze wgrywają się jako zastrzeżone. Przy nowych trzeba to ustawić po wgraniu albo podać `assetPrivacy: OpenUse` przy wgrywaniu, za zgodą Pawła.
 
 ## Start gry i siatki (pomiary 29.12.2026, Play w Studio na komputerze)
 - Budowa placu i łąki za ekranem ładowania: **6,5 s**, wcześniej 7,7 s. Plac, łąka, niebo i kotki powstają naraz. W czasie gry kotki dalej powstają po jednej części, żeby nie szarpało.
