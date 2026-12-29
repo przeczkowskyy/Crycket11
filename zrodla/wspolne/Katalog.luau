@@ -119,6 +119,7 @@ K.WYZEJ = { trawa = 2, pustynia = 2, candy = 2, ocean = 2.5, wulkan = 2 }
 -- Każda siła tu i w STREFY jest poniżej 2^53 (9Qa): do tej granicy porównanie przy golu jest co do jedności
 -- premium: strzał kupowany wprost za Robux (Oferta.PRZEPUSTKI, pole `skill`), bez losowania i bez `szansa`. Stoi za wszystkimi, ale nie należy do tej kolejności ani do żadnego kompletu. Jego szczescie i sila to najmniej, ile może mieć;
 -- prawdziwe liczby idą za graczem (Wzory.strzal): szczęście jak najlepszy zdobyty strzał, nigdy większe, a siła K.PREMIUM razy większa
+-- gole: strzał za tyle goli (K.NAGRODY), pewny i jeden na gracza, też bez notatnika i bez `szansa`. Liczby idą za graczem tak jak u premium, ale bez żadnej premii: jest dokładnie tak dobry, jak najlepsze strzały z notatników, więc nie zmienia tempa gry
 K.PREMIUM = 1.5
 K.SKILLE = {
 	{ id = "zwykly", nazwa = "Plain Kick", rzadkosc = "common", szczescie = 1, sila = 0, zawsze = true },
@@ -152,6 +153,7 @@ K.SKILLE = {
 	{ id = "geneza", nazwa = "Genesis Paw", rzadkosc = "secret", szansa = 6e11, szczescie = 400, sila = 2.5e14 },
 	{ id = "sen", nazwa = "Infinite Dream", rzadkosc = "secret", szansa = 7e12, szczescie = 470, sila = 2e15 },
 	{ id = "final", nazwa = "Final Chapter", rzadkosc = "secret", szansa = 2e13, szczescie = 560, sila = 9e15 },
+	{ id = "bracia", nazwa = "Red Thread", rzadkosc = "hero", szczescie = 1, sila = 30, gole = 77 },
 	{ id = "midas", nazwa = "Midas Paw", rzadkosc = "premium", szczescie = 1, sila = 30, premium = true },
 }
 -- start: od którego miejsca na drabinie rzadkości zaczyna się wspinaczka przy losowaniu (Wzory.szczebleSkilla); im dalszy notatnik, tym wyżej
@@ -343,5 +345,10 @@ for _, n in { "BUTY", "BRAMKI", "SKILLE", "NOTATNIKI", "STREFY", "PETY", "WARIAN
 	K.wg[n] = w
 end
 for _, p in K.PETY do p.rzadkosc = K.DRABINA[p.klasa + K.wg.STREFY[p.strefa].start - 1] end -- rzadkość zwykłego zwierzaka tego gatunku; z wariantem i wielkością: Wzory.rzadkoscPeta
+-- NAGRODY ZA GOLE: wszystko, co przychodzi na pewno po tylu golach (okno GOAL REWARDS, licznik na placu i na boisku, serwer/Akcje: gol), w kolejności goli: bohaterowie filmu i strzały z polem `gole`.
+-- Lista układa się sama: następna nagroda to jeden wiersz w K.BOHATEROWIE albo w K.SKILLE. Dwie nagrody nie mogą mieć tyle samo goli
+K.NAGRODY = {}
+for _, l in { K.BOHATEROWIE, K.SKILLE } do for _, x in l do if x.gole then table.insert(K.NAGRODY, x) end end end
+table.sort(K.NAGRODY, function(a, b) return a.gole < b.gole end)
 for _, l in { K.SEKRETNE, K.BOHATEROWIE, { K.KLUB } } do for _, p in l do K.wg.PETY[p.id] = p end end -- po id znajduje się ich jak każdego innego; na liście K.PETY ich nie ma, bo tam każdy ma krainę
 return K

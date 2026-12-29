@@ -115,7 +115,7 @@ do
 	l:Destroy()
 	rowne(B.szer("123.4Qa", 4) * 0.9 <= G.okno.Rama.Pieniadze.Napis.Size.X.Offset, true, "portfel w oknie: litery maleją najwyżej o dziesiątą część") rowne(B.szer("+123.4Qa/s", 3) <= 200, true, "zarobek na ekranie") rowne(B.szer("123.4Qa", 4) <= 180, true, "monety na ekranie")
 	-- rzadkości: od MYTHIC w górę obręcz z koroną, piłka w otworze zostaje na miejscu, własny kafelek i rama w obu miarach
-	local WIELKA = { mythic = "M", divine = "D", primal = "Primal", astral = "Astral", ascended = "Ascended", eternal = "Eternal", godly = "Godly", omega = "Omega", secret = "Secret" }
+	local WIELKA = { mythic = "M", divine = "D", primal = "Primal", astral = "Astral", ascended = "Ascended", eternal = "Eternal", godly = "Godly", omega = "Omega", secret = "Secret", hero = "Hero" }
 	local OBRECZ = { common = "Slot1", uncommon = "Slot2", rare = "Slot2", epic = "Slot3", legendary = "Slot3", mythic = "Slot4", divine = "Slot5", premium = if ATLAS.SlotPremium then "SlotPremium" else "Slot5" }
 	for rz, n in WIELKA do
 		local o = OBRECZ[rz] or "Slot" .. n
@@ -602,6 +602,10 @@ end
 -- BOHATEROWIE filmu: INDEX, plecak, karta wyniku, licznik po golu, panel
 do
 --@plik narzedzia/podglad/ekran_bohater_test.luau
+end
+-- GOAL REWARDS: okno z nagrodami za gole
+do
+--@plik narzedzia/podglad/ekran_nagrody_test.luau
 end
 -- MUZYKA: nuta w prawym górnym rogu
 do

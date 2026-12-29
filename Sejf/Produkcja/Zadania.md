@@ -77,8 +77,8 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Paweł: zacząć szkic według scenariusza (C-33) ✅ 2026-12-28
 - [x] Strzał RED THREAD w scenariuszu, z zawołaniem „RED!!” i „THREAD!!” (C-32) ✅ 2026-12-28
 - [ ] Głosy: nowi aktorzy, wszystkie kwestie, czas co do klatki
-- [ ] Postacie: dwa kociaki, młody Nine, mali i duzi THE PUDDLES, szopy, kaczorek, szalik
-- [ ] Miejsca i światło: błotniste boisko, karton, dach stadionu, tunel
+- [x] Postacie i rekwizyty: dwa kociaki, młody Nine, mali i duzi THE PUDDLES, szopy, kaczorek, szalik, wyrwana kartka ✅ 2026-12-29
+- [x] Miejsca i światło: błotniste boisko, karton, dach stadionu, tunel ✅ 2026-12-29
 - [ ] Muzyka i efekty
 - [ ] Szkic wszystkich scen z napisami i dźwiękiem, wysłany Pawłowi
 
@@ -88,11 +88,11 @@ Przywołuje czarnego kota i obaj strzelają razem. Pewna nagroda za 77 goli ([[P
 - [x] Trzy nowe pomysły bez słońca i wyrwana kartka w scenariuszu ([[Polecenie Pawła – kartka z notatnika i inny strzał braci 28.12.2026]]) ✅ 2026-12-28
 - [x] Sposób zdobycia: 77 goli (C-31) ✅ 2026-12-28
 - [x] Paweł wybrał RED THREAD (C-32) ✅ 2026-12-28
-- [ ] Sprawdzić, ile trwa zdobycie 77 goli
+- [x] Sprawdzić, ile trwa zdobycie 77 goli: zwykle ok. 1,6 godziny gry ✅ 2026-12-29
 - [ ] Animacja gola i obrony, czarny kot jako drugi strzelec
 - [ ] Karta, napisy, ikona, baner, scena zdobywania, dźwięk
-- [ ] Nagroda za 77 goli z zapisem i testami
-- [ ] Okno GOAL REWARDS: gracz sprawdza nagrody za gole
+- [x] Nagroda za 77 goli z zapisem i testami ✅ 2026-12-29
+- [x] Okno GOAL REWARDS: gracz sprawdza nagrody za gole ✅ 2026-12-29
 - [ ] Wgranie do Studio i obejrzenie przez Pawła
 
 ## Teraz: film anime, odcinek 5 ([[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]])

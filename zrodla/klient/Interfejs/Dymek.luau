@@ -33,6 +33,7 @@ local MIEJSCA = {
 	dom = { function(h) return h.domO end, "prawo", "prawo", { 0, 0, 0, 0 } },
 	ruletka = { function(h) return h.obrotO end, "gora", "gora", { -10, -10, -10, -10 } },
 	index = { function(h) return h.indexO end, "lewo", "prawo", { 0, 0, 0, 14 } }, -- razem z napisem pod ikoną
+	nagrody = { function(h) return h.nagrodyO end, "dol", "prawo", { -8, -6, -12, 0 }, ciasno = true }, -- licznik następnej nagrody za gole (Bohater.luau): nad nim monety, obok INDEX albo SHOP, więc pierścień go obejmuje; na najmniejszym telefonie (hud.ciasno) bez strzałki, bo pod nim stoi siła
 }
 D.MIEJSCA = MIEJSCA
 local STRZALKA = { gora = { 0.5, 0, 0, -1, 0 }, dol = { 0.5, 1, 0, 1, 180 }, lewo = { 0, 0.5, -1, 0, -90 }, prawo = { 1, 0.5, 1, 0, 90 } } -- skala x, y, kierunek od przycisku, obrót obrazka, który sam celuje w dół
@@ -187,6 +188,7 @@ function D:_pierscien(t)
 	local s = STRZALKA[if para then para[1] elseif self.hud.dotyk then m[2] else m[3]]
 	local ile = if self.mocno then 3 else 2 -- cała wielokrotność rysunku 14 × 12
 	local d = gr + (if m.kolo then 16 else 10) + 12 * ile + 8 * fala
+	self.strz.Visible = not (m.ciasno and self.hud.ciasno)
 	self.strz.Size, self.strz.Rotation = UO(28 * ile, 24 * ile), s[5]
 	self.strz.Position = U2(s[1], s[3] * d, s[2], s[4] * d)
 end

@@ -2,7 +2,7 @@
 -- U góry łączny postęp, pod nim pasek krain (wypełnia się od dołu razem z kompletem, stuknięcie przewija do krainy), po prawej opis krainy albo wskazanego zwierzaka. Nieodkryty to ciemna sylwetka, nieodkryty SECRET złoty „?”, a nieodkryty bohater sylwetka z nazwą i licznikiem goli: ma być widać, kto przyjdzie i kiedy.
 -- Wszystko liczy się z Katalogu i Oferty: nowa kraina sama dostaje rząd i pole na pasku.
 --   n = Index.nowy(gui, f);  n:stan(st, klucze);  n:dopasuj(wysokosc, szerokosc);  n:otworz();  n:zamknij();  n:zaznacz() (pad);  n.otwarte, n.zmiana;  n.ileNowych: odkryte od ostatniego otwarcia (tylko w tej sesji)
---   f: { zmiana() po otwarciu i zamknięciu;  nowosci(ile);  komplet(kraina, ile procent razem) po odkryciu jej ostatniego zwierzaka }
+--   f: { zmiana() po otwarciu i zamknięciu;  nowosci(ile);  komplet(kraina, ile procent razem) po odkryciu jej ostatniego zwierzaka;  nagrody() otwiera okno GOAL REWARDS (przycisk w opisie THE TEAM) }
 -- Każda kraina z kompletem daje na stałe Katalog.KOMPLET% więcej monet: mówi o tym opis krainy, jej nagłówek i licznik w prawym górnym rogu.
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
@@ -275,13 +275,18 @@ function X:_opis()
 		wiersz("Premia", "+" .. Katalog.KOMPLET .. "% PAWS", 5, 191, B.ZIELEN)
 		wiersz("Rada2", "FOREVER!", 3, 220, B.BIEL)
 	elseif bohater then -- kto następny i ile jeszcze
-		wiersz("Rada1", "NEXT: " .. bohater.nazwa:upper(), 3, 162, B.BIEL)
-		wiersz("Nastepny", if brakuje == 0 then "NEXT GOAL!" else goli(brakuje) .. " TO GO", Kafle.pxDo(goli(brakuje) .. " TO GO", Kafle.PANEL - 20), 191, B.ZLOTO)
-		wiersz("Rada2", "HEROES STAY FOREVER!", 3, 220, B.BIEL)
+		wiersz("Rada1", "NEXT: " .. bohater.nazwa:upper(), 3, 164, B.BIEL)
+		wiersz("Nastepny", if brakuje == 0 then "NEXT GOAL!" else goli(brakuje) .. " TO GO", Kafle.pxDo(goli(brakuje) .. " TO GO", Kafle.PANEL - 20), 192, B.ZLOTO)
 	else
 		local rada = if g.klub then (if caly then { "THANK YOU FOR", "JOINING US!" } else { "JOIN OUR GROUP", "FREE IN THE SHOP" }) elseif caly then { "YOU FOUND", "THEM ALL!" } elseif g.kula then { "ONLY FROM THE", "ORB IN THE SHOP" } else { "ANY CAPSULE CAN", "HIDE ONE OF THEM!" }
 		wiersz("Rada1", rada[1], 3, 172, if caly then B.ZIELEN else B.BIEL)
 		wiersz("Rada2", rada[2], 3, 194, if caly then B.ZIELEN else B.BIEL)
+	end
+	if g.druzyna then -- bohaterowie i strzały za gole razem: okno GOAL REWARDS (Nagrody.luau)
+		local b = B.przycisk(info, { Name = "Nagrody", Barwa = "Z", Szer = 66, Tekst = "GOAL REWARDS", Px = 3, Ikona = "IconBall_m", Position = UO(SR, 238), ZIndex = 2 })
+		B.palec(b, 0, 72)
+		B.klik(b, function() self.f.nagrody() end)
+		return
 	end
 	if self.premia > 0 and not self.sumaL.Visible then wiersz("Wskaz", "TOTAL BONUS +" .. self.premia .. "%", 3, 252, B.ZLOTO) else wiersz("Wskaz", "PICK A PET", 3, 252, B.LILA) end
 end

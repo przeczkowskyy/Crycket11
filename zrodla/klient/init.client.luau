@@ -704,7 +704,9 @@ local function poOtwarciu()
 	Kamera.wroc(BC * g.p, g.kat)
 	g.radosc = 1.4
 	local w = g.odp
-	if w.pet.gdzie == "zagroda" then
+	if w.nagroda then -- strzał za gole (Katalog.NAGRODY) przyszedł razem ze zwierzakiem z tej kapsuły
+		hud:krzycz(Katalog.wg.SKILLE[w.nagroda].nazwa:upper() .. " IS YOURS!", Katalog.RZADKOSCI.hero.kolor2, 3)
+	elseif w.pet.gdzie == "zagroda" then
 		hud:krzycz("+" .. skrot(w.pet.dochod) .. " PAWS / SEC", B.ZIELEN, 1.8)
 	elseif w.sprzedany then -- zagroda i plecak pełne: serwer sprzedał najsłabszego, nieraz właśnie tego nowego
 		hud:krzycz((if w.pet.gdzie == "sprzedany" then "BAG FULL! PET SOLD FOR " else "BAG FULL! WEAKEST PET SOLD FOR ") .. skrot(w.sprzedany.monety), B.ZLOTO, 2.6)

@@ -3,7 +3,7 @@ local B, Kafle, ATLAS = Interfejs.B, require(INT.Kafle), require(CR.Atlas)
 local DW, DA = Katalog.wg.PETY.dwojka, Katalog.wg.PETY.dama
 local ILU, OSTATNI = #Katalog.BOHATEROWIE, Katalog.BOHATEROWIE[#Katalog.BOHATEROWIE] -- lista rośnie z odcinkami filmu: „wszyscy” to cała lista, a każdy jej wpis musi się zmieścić
 local UW, OPIS = G.okno.Rama.Uwaga, G.okno.Rama.Info
-local przed = { zagroda = st.zagroda, plecak = st.plecak, miejsca = st.miejsca, monety = st.monety, dochod = st.dochod, odkryte = st.odkryte or false, gole = st.gole or false, najlepszy = st.najlepszy or false }
+local przed = { zagroda = st.zagroda, plecak = st.plecak, miejsca = st.miejsca, monety = st.monety, dochod = st.dochod, odkryte = st.odkryte or false, gole = st.gole or false, najlepszy = st.najlepszy or false, skille = st.skille }
 local function zw(uid, id, d) return { uid = uid, id = id, wariant = "zwykly", rozmiar = Katalog.wg.PETY[id].rozmiar or "normal", dochod = d } end
 local function druzyna(ilu) -- gracz ma już tylu pierwszych z listy
 	local l = {}
@@ -140,26 +140,55 @@ do
 end
 pokaz:kapsula("wynik", { id = "jelen", wariant = "gold", rozmiar = "huge", dochod = 350, szansa = 900 }) rowne(KA.Tablica.Wariant.Text, "HUGE GOLD", "po bohaterze zwykła karta bez zmian") pokaz:dodatek(false) rowne(KA.Tablica.Wariant.Text, "? ? ?", "i swoją tajemnicę ma dalej") pokaz:kapsula("koniec")
 
--- licznik po golu: tylko na boisku i dopiero po scenie, sam znika, nie zostawia śmieci
+-- licznik następnej nagrody za gole (bohater albo strzał). Na boisku: po golu, dopiero po scenie, sam znika, nie zostawia śmieci
 local LI = Interfejs.bohater.o
+local NAG = Katalog.NAGRODY
+local function nagrody(ilu) -- gracz ma już tyle pierwszych nagród z listy: bohaterowie stoją w zagrodzie, strzały są w skillach
+	local l = {}
+	st.skille = table.clone(przed.skille)
+	for i = 1, ilu do local x = NAG[i] if x.bohater then table.insert(l, zw("b" .. i, x.id, 24 * x.razy)) else st.skille[x.id] = 1 end end
+	return l
+end
+local function licznik() return LI.Napis.Text .. " " .. LI.Postep.Ile.Text end
 local function cisza() Interfejs.ekran("boisko") klatki(260) end
 local dwa = { zw("z1", "dwojka", 24) }
 gracz(11, dwa) cisza() rowne(LI.Visible, false, "bez gola nic")
 gracz(12, dwa) for _ = 1, 40 do czas(1 / 60) Interfejs.klatka(T, 1 / 60, true) end rowne(LI.Visible, false, "strzał jeszcze trwa: licznik nie zdradza gola")
 Interfejs.ekran("scena") klatki(200) rowne(LI.Visible, false, "w scenie też nie")
-Interfejs.ekran("boisko") klatki(20) rowne(LI.Visible, true, "po scenie") rowne(LI.Napis.Text .. " " .. LI.Postep.Ile.Text, "NEXT HERO 11/88", "najpierw stary stan") klatki(40) rowne(LI.Postep.Ile.Text, "12/88", "i dolicza ten gol") local x1 = LI.Position klatki(60) rowne(LI.Position, x1, "stoi w miejscu") rowne(LI.UIScale.Scale, 1, "pełna wielkość")
+Interfejs.ekran("boisko") klatki(20) rowne(LI.Visible, true, "po scenie") rowne(licznik(), "NEXT SHOT 11/77", "najpierw stary stan") klatki(40) rowne(LI.Postep.Ile.Text, "12/77", "i dolicza ten gol") rowne(LI.Palec.Visible, false, "na boisku nie łapie palca") local x1 = LI.Position klatki(60) rowne(LI.Position, x1, "stoi w miejscu") rowne(LI.UIScale.Scale, 1, "pełna wielkość")
 klatki(120) rowne(LI.Visible, false, "znika sam") Interfejs.stan(st, st) klatki(60) rowne(LI.Visible, false, "ten sam gol tylko raz")
 gracz(13, dwa) klatki(30) Interfejs.otworz("index") klatki(2) rowne(LI.Visible, false, "okno go chowa") klatki(20) KON.Index.Zamknij.Pressed:Fire() klatki(60) rowne(LI.Visible, false, "i już nie wraca")
-gracz(DA.gole + 9, dwa) klatki(80) rowne(LI.Napis.Text .. " " .. LI.Postep.Ile.Text, "NEXT GOAL! 88/88", "zaległa: przy następnym golu") cisza()
-for i, b in Katalog.BOHATEROWIE do if b.gole > 2 then gracz(b.gole - 2, druzyna(i - 1)) cisza() gracz(b.gole - 1, druzyna(i - 1)) klatki(80) rowne(LI.Napis.Text .. " " .. LI.Postep.Ile.Text, "NEXT GOAL! " .. Kafle.postep(b, b.gole - 1), "za chwilę przyjdzie " .. b.id) cisza() end end
-gracz(OSTATNI.gole + 9, druzyna(ILU)) cisza() gracz(OSTATNI.gole + 10, druzyna(ILU)) klatki(80) rowne(LI.Visible, false, "ma wszystkich: nic") gracz(0, {}) klatki(80) rowne(LI.Visible, false, "wyzerowana gra: nic") gracz(1, {}) klatki(80) rowne(LI.Napis.Text .. " " .. LI.Postep.Ile.Text, "NEXT GOAL! 1/2", "pierwszy gol: do Two brakuje jednego") cisza()
+gracz(DA.gole + 9, dwa) klatki(80) rowne(licznik(), "NEXT GOAL! 77/77", "zaległa: przy następnym golu, w kolejności goli") cisza()
+for i, x in NAG do if x.gole > 2 then
+	local przedtem = nagrody(i - 1)
+	gracz(x.gole - 3, przedtem) cisza() gracz(x.gole - 2, przedtem) klatki(80) rowne(licznik(), (if x.bohater then "NEXT HERO " else "NEXT SHOT ") .. Kafle.postep(x, x.gole - 2), "następna nagroda: " .. x.id) cisza()
+	gracz(x.gole - 1, przedtem) klatki(80) rowne(licznik(), "NEXT GOAL! " .. Kafle.postep(x, x.gole - 1), "za chwilę przyjdzie " .. x.id)
+	rowne(LI.Ikona.ImageColor3 == B.BIEL, not x.bohater, "bohater to sylwetka, strzał widać od razu: " .. x.id) cisza()
+end end
+local komplet = nagrody(#NAG) gracz(OSTATNI.gole + 9, komplet) cisza() gracz(OSTATNI.gole + 10, komplet) klatki(80) rowne(LI.Visible, false, "ma wszystko: nic") Interfejs.ekran("lobby") klatki(30) rowne(LI.Visible, false, "ma wszystko: na placu też nic") Interfejs.ekran("boisko")
+nagrody(0) gracz(0, {}) klatki(80) rowne(LI.Visible, false, "wyzerowana gra: nic") gracz(1, {}) klatki(80) rowne(licznik(), "NEXT GOAL! 1/2", "pierwszy gol: do Two brakuje jednego") cisza()
 local ma = wszystko() for i = 2, 6 do gracz(i, {}) cisza() end rowne(wszystko(), ma, "śmieci po licznikach")
--- układ: na żadnym ekranie nie wchodzi na nic, co widać na boisku, ani na gałkę i skok Robloxa
+-- na placu: stoi na stałe, od razu z prawdziwą liczbą, i jest przyciskiem; znika przed oknem, sceną i w pierwszych krokach samouczka
+gracz(12, dwa) Interfejs.ekran("lobby") klatki(2) rowne(LI.Visible and LI.Palec.Visible, true, "na placu stoi") rowne(licznik(), "NEXT SHOT 12/77", "od razu prawdziwa liczba") klatki(600) rowne(LI.Visible, true, "i nie znika") rowne(LI.UIScale.Scale, 1, "pełna wielkość")
+gracz(13, dwa) klatki(2) rowne(LI.Postep.Ile.Text, "13/77", "liczy się na bieżąco") gracz(13, nagrody(2)) klatki(2) rowne(licznik(), "NEXT HERO 13/88", "następna z listy") nagrody(0) gracz(12, dwa) klatki(2)
+hud:prosto(true) klatki(2) rowne(LI.Visible, false, "pierwsze kroki samouczka: jeszcze nic") hud:prosto(false) klatki(2) rowne(LI.Visible, true, "potem wraca")
+hud.zazn = 1 klatki(2) rowne(LI.Visible, true, "w treningu widać") rowne(LI.Palec.Visible, false, "ale stukanie w trening nie otwiera okna") hud.zazn = nil klatki(2) rowne(LI.Palec.Visible, true, "po treningu znów przycisk")
+Interfejs.ekran("scena") klatki(2) rowne(LI.Visible, false, "w scenie nic") Interfejs.ekran("lobby") klatki(2) rowne(LI.Visible, true, "po scenie wraca")
+for _, dotyk in { true, false } do -- przewodnik pokazuje INDEX: na telefonie jego strzałka staje w miejscu licznika
+	ekran(667, 375, dotyk) hud:przewodnik({ t1 = "COLLECT THEM ALL!", t2 = "OPEN THE INDEX!", swieci = "index" }) klatki(2) rowne(LI.Visible, not dotyk, "obok strzałki do INDEX-u") hud:przewodnik({}) klatki(2) rowne(LI.Visible, true, "bez strzałki wraca")
+	hud:przewodnik({ t1 = "RED THREAD SHOT", t2 = "YOURS AT 77 GOALS!", swieci = "nagrody" }) klatki(2) rowne(LI.Visible and LI:FindFirstChild("Pierscien") ~= nil, true, "przewodnik pokazuje licznik") hud:przewodnik({}) klatki(2)
+end
+ekran(667, 375, true)
+-- układ: na żadnym ekranie nie wchodzi na nic, co widać na boisku i na placu, ani na gałkę i skok Robloxa. 2X LUCK też wtedy stoi
 local pary = 0
-for _, e in { { 667, 375, true }, { 568, 320, true }, { 844, 390, true }, { 1024, 768, true }, { 1366, 1024, true }, { 1366, 768, false }, { 1280, 720, false, true }, { 1024, 600, false }, { 1920, 1080, false } } do
-	ekran(e[1], e[2], e[3], e[4]) Interfejs.ekran("boisko") hud:szczescie(50, 50, 60, 6.39) hud:rada("MORE LUCK = RARER PETS. KEEP RUNNING!") hud:nowosci(12) hud:lepsze(3) cisza()
-	gracz(50, dwa) gracz(51, dwa) hud:nowosci(12) hud:lepsze(3) st.monety, st.dochod = 1.234e17, 1.234e17 Interfejs.stan(st, { monety = true, dochod = true }) klatki(70)
-	local W = e[1] .. "×" .. e[2] .. ": "
+local czasSerwera = workspace.GetServerTimeNow
+workspace.GetServerTimeNow = function() return 0 end
+for _, e in { { 667, 375, true }, { 568, 320, true }, { 844, 390, true }, { 1024, 768, true }, { 1366, 1024, true }, { 1366, 768, false }, { 1280, 720, false, true }, { 1024, 600, false }, { 1920, 1080, false } } do for _, gdzie in { "boisko", "lobby" } do
+	ekran(e[1], e[2], e[3], e[4]) st.premiaDo = 0 Interfejs.ekran("boisko") hud:szczescie(50, 50, 60, 6.39) hud:rada("MORE LUCK = RARER PETS. KEEP RUNNING!") hud:nowosci(12) hud:lepsze(3) cisza()
+	if gdzie == "lobby" then hud:szczescie() Interfejs.ekran("lobby") end
+	gracz(50, dwa) st.premiaDo = 1790 gracz(51, dwa) hud:nowosci(12) hud:lepsze(3) st.monety, st.dochod = 1.234e17, 1.234e17 Interfejs.stan(st, { monety = true, dochod = true }) klatki(70)
+	local W = e[1] .. "×" .. e[2] .. " " .. gdzie .. ": "
+	rowne(G.Hud.Premia.Visible, true, W .. "2X LUCK")
 	rowne(LI.Visible, true, W .. "licznik")
 	local function pole(o) local p, s = o.AbsolutePosition, o.AbsoluteSize return { p.X, p.Y, p.X + s.X, p.Y + s.Y } end
 	local m, inne = pole(LI), {}
@@ -171,7 +200,7 @@ for _, e in { { 667, 375, true }, { 568, 320, true }, { 844, 390, true }, { 1024
 			if o.Text ~= "" then
 				local s = math.min(r[3] - r[1], B.szer(o.Text:gsub("<[^>]+>", ""), 1) * (r[4] - r[2]) / B.WIERSZ)
 				local x = if o.TextXAlignment == "TextXAlignment.Left" then r[1] elseif o.TextXAlignment == "TextXAlignment.Right" then r[3] - s else (r[1] + r[3] - s) / 2
-				table.insert(inne, { x, r[2], x + s, r[4] - 0.2 * (r[4] - r[2]), o.Name })
+				table.insert(inne, { x, r[2] + 0.14 * (r[4] - r[2]), x + s, r[4] - 0.2 * (r[4] - r[2]), if o.Name == "TextLabel" then o.Text else o.Name })
 			end
 		elseif k ~= "Frame" then table.insert(inne, { r[1], r[2], r[3], r[4], o.Name }) end
 		for _, d in o:GetChildren() do if d:IsA("GuiObject") and d.Name ~= "Wypelnienie" and d.Name ~= "Cien" then dodaj(d) end end
@@ -189,9 +218,10 @@ for _, e in { { 667, 375, true }, { 568, 320, true }, { 844, 390, true }, { 1024
 		pary += 1
 		rowne(m[1] < n[3] - 0.5 and n[1] < m[3] - 0.5 and m[2] < n[4] - 0.5 and n[2] < m[4] - 0.5, false, W .. "licznik nachodzi na " .. n[5] .. (" (%.0f %.0f %.0f %.0f; %.0f %.0f %.0f %.0f)"):format(m[1], m[2], m[3], m[4], n[1], n[2], n[3], n[4]))
 	end
-	cisza()
-end
-rowne(pary > 150, true, "sprawdzone pary: " .. pary) print("licznik bohatera: sprawdzone pary", pary) hud:nowosci(0) hud:lepsze(0)
+	st.premiaDo = 0 Interfejs.stan(st, st) cisza()
+end end
+workspace.GetServerTimeNow = czasSerwera
+rowne(pary > 300, true, "sprawdzone pary: " .. pary) print("licznik nagród: sprawdzone pary", pary) hud:nowosci(0) hud:lepsze(0)
 
 -- panel admina: bohater ma jedną postać, przycisk wielkości ustawia licznik tuż przed jego golem, drugiego egzemplarza nie ma
 ekran(667, 375, true) Interfejs.ekran("lobby") gracz(0, {}) klatki(30) KON.Admin.Panel.Pressed:Fire()
@@ -209,6 +239,12 @@ for _ = 1, #Katalog.PETY + #Katalog.SEKRETNE + #Katalog.BOHATEROWIE do
 end
 for _, l in { Katalog.PETY, Katalog.SEKRETNE, Katalog.BOHATEROWIE } do for _, x in l do rowne(ktory[x.id], true, "panel: jest " .. x.id) end end
 gracz(2, dwa) while P.Szansa.Text ~= "2 GOALS! · HERO" do P.petDalej.Activated:Fire() end proba_ = nil P["GIVE PET"].Activated:Fire() rowne(proba_, nil, "drugiego nie ma o co prosić") rowne(A.Uwaga.Text, "YOU ALREADY HAVE THIS HERO", "i widać dlaczego")
+-- strzał za gole: pierwsze GIVE SKILL daje, drugie oddaje i ustawia licznik tuż przed nim, żeby dało się obejrzeć, jak przychodzi
+for _, x in NAG do if not x.bohater then
+	P[x.id].Activated:Fire() st.skille = {} P["GIVE SKILL"].Activated:Fire() rowne(proba_.skill, x.id, "panel daje " .. x.id) rowne(proba_.oddajSkill, nil, "samo dawanie") rowne(B.szer(A.Uwaga.Text, 3) <= 540, true, "uwaga mieści się")
+	st.skille = { [x.id] = 1 } P["GIVE SKILL"].Activated:Fire() rowne(proba_.oddajSkill, x.id, "drugie naciśnięcie oddaje " .. x.id) rowne(proba_.skill, nil, "i nie daje od razu") rowne(proba_.gole, x.gole - 1, "licznik tuż przed golem") rowne(A.Uwaga.Text, x.gole - 1 .. " GOALS SET. SCORE ONE MORE!", "co dalej") rowne(B.szer(A.Uwaga.Text, 3) <= 540, true, "uwaga mieści się")
+end end
+P.zwykly.Activated:Fire()
 KON.Admin.Panel.Pressed:Fire()
 
 for k, w in przed do st[k] = if w == false then nil else w end

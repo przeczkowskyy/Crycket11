@@ -79,9 +79,14 @@ local function strzal(gol, pet, dochod) -- cała scena: odskok, skill, kapsuła 
 	x.tryb, x.ma, x.u, x.pilka = "boisko", false, 0, V3(0, 0.9, -200)
 end
 
-local function druzyna(ilu) st.poznane.index = true for i = 1, ilu do zwierzak(st, Katalog.BOHATEROWIE[i].id, 2) end end -- gracz ma już tylu pierwszych bohaterów z listy
-local NAST -- który z listy jest zapowiadany przy dziesiątym golu
-for i, b in Katalog.BOHATEROWIE do if b.gole > S.gole then NAST = i break end end
+local NAG = Katalog.NAGRODY
+local function nagrody(ilu) -- gracz ma już tyle pierwszych nagród za gole z listy: bohaterów i strzałów
+	st.poznane.index = true
+	for i = 1, ilu do if NAG[i].bohater then zwierzak(st, NAG[i].id, 2) else st.skille[NAG[i].id] = 1 end end
+end
+local function tytul(n) return n.nazwa:upper() .. (if n.bohater then "" else " SHOT") end
+local NAST -- która z listy jest zapowiadana przy dziesiątym golu
+for i, n in NAG do if n.gole > S.gole then NAST = i break end end
 
 ---------------------------------------------------------------- cała droga nowego gracza, na trzech sterowaniach
 for _, e in { { "klawiatura", false, false }, { "telefon", true, false }, { "pad", false, true } } do
@@ -159,17 +164,19 @@ gracz(function() st.monety = 1000 end) czekaj(1) mowi("A NOTEBOOK!", "LEARN A SK
 gracz(function() st.monety = 1000 end) czekaj(1) st.notesy = { "notes1" } krok() rowne(w.t1, nil, "kupił od razu") st.notesy = {} czekaj(5) rowne(w.t1, "A NOTEBOOK!", "nie zdążył przeczytać, więc jeszcze raz")
 gracz(function() st.monety = 999 end) czekaj(5) rowne(w.t1, nil, "jeszcze nie stać") gracz(function() st.monety, st.skille = 5000, { klebek = 1 } end) czekaj(5) rowne(w.t1, nil, "ma już skill") gracz(function() st.monety, x.zajete = 5000, true end) czekaj(9) rowne(w.t1, nil, "na środku stoi coś ważniejszego") x.zajete = false czekaj(1) rowne(w.t1, "A NOTEBOOK!", "zrobiło się spokojnie")
 gracz(function() st.odkryte = { krolik = true, zaba = true } end) czekaj(3) rowne(w.t1, nil, "dwa zwierzaki") st.odkryte.kaczka = true czekaj(1) mowi("COLLECT THEM ALL!", "OPEN THE INDEX!", "trzeci zwierzak") rowne(w.swieci, "index", "INDEX świeci") x.okno = true krok() rowne(w.t1, nil, "otworzył INDEX") x.okno = false czekaj(20) rowne(w.t1, nil, "więc już wie") rowne(table.concat(kronika.wyslij, " "), "index", "zapamiętane mimo krótkiej chwili")
--- następny bohater: ten z listy, którego gracz jeszcze nie ma. Lista rośnie z odcinkami, więc test sprawdza każdego, kto przychodzi po dziesiątym golu
-for i, b in Katalog.BOHATEROWIE do
-	local imie, kiedy = b.nazwa:upper(), "JOINS AT " .. Liczby.skrot(b.gole) .. " GOALS!"
+gracz(function() st.monety, st.skille = 1000, { bracia = 1 } end) czekaj(1) rowne(w.t1, "A NOTEBOOK!", "strzał za gole to jeszcze nie notatnik")
+-- następna nagroda za gole: ta z listy, której gracz jeszcze nie ma, bohater albo strzał. Lista rośnie z odcinkami, więc test sprawdza każdą, która przychodzi po dziesiątym golu
+for i, b in NAG do
+	local imie, kiedy = tytul(b), (if b.bohater then "JOINS AT " else "YOURS AT ") .. Liczby.skrot(b.gole) .. " GOALS!"
 	for _, t in { imie, kiedy } do spr(Interfejs.B.szer(t, D.PX) + 2 * D.PX <= D.DLUGI, "za długi wiersz: " .. t) end
 	if b.gole <= S.gole then continue end
-	gracz(function() st.gole = S.gole - 1 druzyna(i - 1) end) czekaj(3) rowne(w.t1, nil, "dziewięć goli") st.gole = b.gole - 1 czekaj(1) mowi(imie, kiedy, "od dziesiątego gola") rowne(w.swieci, nil, "nie ma czego pokazać") czekaj(20) rowne(table.concat(kronika.wyslij, " "), "bohater", "raz")
-	gracz(function() st.gole = b.gole druzyna(i - 1) end) czekaj(5) rowne(w.t1, nil, "przyjdzie przy najbliższym golu, więc wołać nie trzeba: " .. b.id)
+	gracz(function() st.gole = S.gole - 1 nagrody(i - 1) end) czekaj(3) rowne(w.t1, nil, "dziewięć goli") st.gole = b.gole - 1 czekaj(1) mowi(imie, kiedy, "od dziesiątego gola") rowne(w.swieci, "nagrody", "świeci licznik, który otwiera okno nagród") czekaj(20) rowne(table.concat(kronika.wyslij, " "), "bohater", "raz")
+	gracz(function() st.gole = b.gole - 1 nagrody(i - 1) x.tryb, x.nr = "boisko", 1 end) czekaj(1) mowi(imie, kiedy, "na boisku to samo") rowne(w.swieci, nil, "ale licznika tam nie ma, więc nic nie świeci")
+	gracz(function() st.gole = b.gole nagrody(i - 1) end) czekaj(5) rowne(w.t1, nil, "przyjdzie przy najbliższym golu, więc wołać nie trzeba: " .. b.id)
 end
-gracz(function() st.gole = 1e4 druzyna(#Katalog.BOHATEROWIE) end) czekaj(5) rowne(w.t1, nil, "są już wszyscy")
-gracz(function() st.gole = S.gole druzyna(NAST - 1) end) czekaj(1) rowne(w.t1, Katalog.BOHATEROWIE[NAST].nazwa:upper(), "zapowiedź") druzyna(#Katalog.BOHATEROWIE) krok() rowne(w.t1, nil, "właśnie dołączył ostatni: zdanie znika")
-gracz(function() druzyna(NAST - 1) st.gole, st.monety, st.odkryte, st.poznane = S.gole, 1000, { a = true, b = true, c = true }, {} end) local razem = {} czekaj(60, function() if w.t1 and razem[#razem] ~= w.t1 then table.insert(razem, w.t1) end end) rowne(table.concat(razem, " "), "A NOTEBOOK! COLLECT THEM ALL! " .. Katalog.BOHATEROWIE[NAST].nazwa:upper(), "po kolei, z przerwą") rowne(table.concat(kronika.wyslij, " "), "notatnik index bohater", "trzy zdania")
+gracz(function() st.gole = 1e4 nagrody(#NAG) end) czekaj(5) rowne(w.t1, nil, "są już wszystkie")
+gracz(function() st.gole = S.gole nagrody(NAST - 1) end) czekaj(1) rowne(w.t1, tytul(NAG[NAST]), "zapowiedź") nagrody(#NAG) krok() rowne(w.t1, nil, "właśnie przyszła ostatnia: zdanie znika")
+gracz(function() nagrody(NAST - 1) st.gole, st.monety, st.odkryte, st.poznane = S.gole, 1000, { a = true, b = true, c = true }, {} end) local razem = {} czekaj(60, function() if w.t1 and razem[#razem] ~= w.t1 then table.insert(razem, w.t1) end end) rowne(table.concat(razem, " "), "A NOTEBOOK! COLLECT THEM ALL! " .. tytul(NAG[NAST]), "po kolei, z przerwą") rowne(table.concat(kronika.wyslij, " "), "notatnik index bohater", "trzy zdania")
 -- na boisku: ruletka po stracie i gol do wystukania, w każdej krainie
 gracz(function() x.tryb, x.nr, x.ma = "boisko", 1, true end) czekaj(5) rowne(w.t1, nil, "bez straty nic") x.ma = false s:zdarzenie("strata") czekaj(2) rowne(w.t1, nil, "bez piłki ruletka nie działa") x.ma = true krok() rowne(w.t1, "PRESS Q TO SPIN", "znów z piłką") czekaj(1) x.ma = false krok() rowne(w.t1, nil, "stracił od razu") x.ma = true czekaj(4) rowne(w.t1, "PRESS Q TO SPIN", "za krótko, więc jeszcze raz") czekaj(5) rowne(w.t1, nil, "koniec") x.ma = false s:zdarzenie("strata") czekaj(1) x.ma = true czekaj(9) rowne(w.t1, nil, "raz w życiu")
 gracz(function() x.tryb, x.nr, x.ma, x.u, st.sila = "boisko", 2, true, 0.2, 5000 end) czekaj(4) rowne(w.t1, nil, "za wcześnie na strzał") x.u = 0.4 krok() mowi("ALMOST! SHOOT,", "THEN TAP TAP TAP!", "dalsza kraina") strzal(false) krok() rowne(w.t1, nil, "po strzale") gracz(function() x.tryb, x.nr, x.ma, x.u, st.sila = "boisko", 2, true, 1, 3000 end) czekaj(6) rowne(w.t1, nil, "za słaby nawet na stukanie")

@@ -477,13 +477,13 @@ for _, e in { { 568, 320, true }, { 667, 375, true }, { 844, 390, true }, { 932,
 	for _, g in { "lobby", "boisko" } do
 		Interfejs.ekran("") Interfejs.ekran(g)
 		st.premiaDo = 5000 + T + 1781 Interfejs.stan(st, st)
-		Interfejs.bohater.t = nil
 		klatki(40)
+		rowne(PG.Crycket11.Bohater.Visible, g == "lobby", "licznik nagród na placu")
 		rowne(hud.premiaO.Visible, true, "licznik widać: " .. g) tak(hud.premiaT.Text == "29:41" or hud.premiaT.Text == "29:40", "czas " .. hud.premiaT.Text)
 		local a1, b1, a2, b2 = pole(hud.premiaO)
 		a2 = a1 + (a2 - a1) * 150 / 160
 		tak(a1 >= 0 and b1 >= 0, "licznik na ekranie")
-		for _, o in { hud.monetyO, hud.silaO, hud.plecakO, hud.indexO, ig.guz, if g == "boisko" then hud.domO else ig.guz, hud.slotyO, hud.radaT, PG.Crycket11:FindFirstChild("Bohater") } do
+		for _, o in { hud.monetyO, hud.silaO, hud.plecakO, hud.indexO, ig.guz, if g == "boisko" then hud.domO else ig.guz, hud.slotyO, hud.radaT, if g == "lobby" then PG.Crycket11.Bohater else ig.guz } do -- na boisku licznik nagród stoi tylko po golu: jego miejsce sprawdza ekran_bohater_test
 			local c1, d1, c2, d2 = pole(o)
 			tak(a2 <= c1 + 0.5 or c2 <= a1 + 0.5 or b2 <= d1 + 0.5 or d2 <= b1 + 0.5, ("licznik wchodzi na %s: %d × %d, %s"):format(o.Name, e[1], e[2], g))
 		end

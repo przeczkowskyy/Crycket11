@@ -105,7 +105,7 @@ Cztery postacie z filmów na TikToka są w grze zwierzakami ([[Polecenie Pawła 
 - **Kto ma już więcej goli,** dostaje zaległych po jednym przy następnych golach.
 - **Własna rzadkość HERO** (czerwień szalika i złoto). Stoi poza drabiną z [[Rzadkości]], bo bohatera nie da się wylosować. Zamiast „1 in N” gracz widzi „2 GOALS!”.
 - **Zarobek idzie za rekordem gracza,** tak jak u sekretnych.
-- **Licznik po golu:** dopóki jest na kogo czekać, pod monetami na ok. 3 sekundy staje „NEXT HERO”, sylwetka i „12/88”. Gdy bohater przyjdzie już przy następnym golu: „NEXT GOAL!”.
+- **Licznik nagród za gole:** pod monetami stoi następna nagroda, „NEXT HERO” albo „NEXT SHOT”, obrazek i pasek „12/77”. Na placu stoi na stałe i otwiera okno GOAL REWARDS ([[Ekrany]]), na boisku pokazuje się po golu na ok. 3 sekundy. Gdy nagroda przyjdzie już przy następnym golu: „NEXT GOAL!”. Kto ma wszystkie, nie widzi nic.
 - O ile przyspiesza to grę: [[Ekonomia i balans]].
 - Następny odcinek filmu może dopisać do tej samej listy następnego bohatera.
 

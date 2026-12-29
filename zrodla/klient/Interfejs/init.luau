@@ -1,4 +1,4 @@
--- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Poziom (pasek poziomu), Proba (koło w treningu), Okna (sklepy i plecak), Pety (zwierzaki w plecaku), Index (spis zwierzaków), Kafle (kafelki we wszystkich trzech), Pokaz (szczęście w locie, kapsuła), Bohater (ile goli do następnego bohatera), Dymek (co mówi przewodnik samouczka), Ksiega (notatnik), Admin (panel właściciela), Robux (sklep za Robux), Baza (klocki).
+-- Interfejs całej gry: warstwy, dopasowanie do ekranu, przejścia. Części: Hud (stałe elementy), Poziom (pasek poziomu), Proba (koło w treningu), Okna (sklepy i plecak), Pety (zwierzaki w plecaku), Index (spis zwierzaków), Kafle (kafelki we wszystkich trzech), Pokaz (szczęście w locie, kapsuła), Bohater (ile goli do następnej nagrody), Nagrody (okno GOAL REWARDS), Dymek (co mówi przewodnik samouczka), Ksiega (notatnik), Admin (panel właściciela), Robux (sklep za Robux), Baza (klocki).
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
@@ -15,6 +15,7 @@ local Robux = require(script:WaitForChild("Robux"))
 local Tapy = require(script:WaitForChild("Tapy"))
 local Komplet = require(script:WaitForChild("Komplet"))
 local Bohater = require(script:WaitForChild("Bohater"))
+local Nagrody = require(script:WaitForChild("Nagrody"))
 local US, U2, V2 = UDim2.fromScale, UDim2.new, Vector2.new
 local min = math.min
 local K = Enum.KeyCode
@@ -31,7 +32,7 @@ local przejscie = warstwa("Przejscie", Enum.ScreenInsets.None, 50)
 przejscie.Parent = Players.LocalPlayer:WaitForChild("PlayerGui") -- od razu, bo zasłania też wczytywanie
 
 local hud, pokaz, ksiega = Hud.nowy(gui, swiat), Pokaz.nowy(gui, swiat), Ksiega.nowy(gui)
-local okna, index, admin, robux, komplet, bohater -- admin: tylko gdy serwer pozwala; robux: sklep za Robux
+local okna, index, admin, robux, komplet, bohater, nagrody -- admin: tylko gdy serwer pozwala; robux: sklep za Robux
 I.hud, I.pokaz, I.ksiega = hud, pokaz, ksiega
 hud.cel.Parent = nad
 I.proba = Proba.nowa(gui, swiat, hud) -- koło w treningu
@@ -59,8 +60,8 @@ end
 
 ---------------------------------------------------------------- ekrany
 local ekran = ""
-function I.wOknie() return (okna ~= nil and okna.otwarte ~= nil) or (index ~= nil and index.otwarte) or (admin ~= nil and admin.otwarte) or (robux ~= nil and robux.otwarte) end
-function I.dopieroZamkniete() return okna ~= nil and os.clock() - math.max(okna.zmiana or 0, index.zmiana or 0, robux.zmiana or 0) < 0.2 end -- to samo naciśnięcie nie zamyka okna i nie robi jeszcze czegoś pod nim
+function I.wOknie() return (okna ~= nil and okna.otwarte ~= nil) or (index ~= nil and index.otwarte) or (nagrody ~= nil and nagrody.otwarte) or (admin ~= nil and admin.otwarte) or (robux ~= nil and robux.otwarte) end
+function I.dopieroZamkniete() return okna ~= nil and os.clock() - math.max(okna.zmiana or 0, index.zmiana or 0, nagrody.zmiana or 0, robux.zmiana or 0) < 0.2 end -- to samo naciśnięcie nie zamyka okna i nie robi jeszcze czegoś pod nim
 local function ustaw()
 	local wOknie = I.wOknie()
 	hud:ekran(if wOknie or ekran == "scena" or ekran == "notatnik" then "" else ekran, wOknie)
@@ -68,7 +69,7 @@ local function ustaw()
 	kScena.Enabled = scena.Visible and not bezPomin
 	local galka = not wOknie and (ekran == "lobby" or ekran == "boisko")
 	if GuiService.TouchControlsEnabled ~= galka then GuiService.TouchControlsEnabled = galka end
-	if admin then admin:pokazGuzik((ekran == "lobby" or ekran == "boisko") and okna.otwarte == nil and not index.otwarte and not robux.otwarte) end
+	if admin then admin:pokazGuzik((ekran == "lobby" or ekran == "boisko") and okna.otwarte == nil and not index.otwarte and not nagrody.otwarte and not robux.otwarte) end
 	if robux then robux:pokazGuzik((ekran == "lobby" or ekran == "boisko") and not wOknie and not (hud.prostoB and (hud.st == nil or (hud.st.kule or 0) == 0))) end -- w pierwszych krokach samouczka schowany, chyba że czekają w nim kupione kule
 end
 hud.naProsto = ustaw
@@ -80,11 +81,14 @@ function I.ekran(n) -- "lobby" | "boisko" | "scena" | "notatnik" | ""
 		okna.zmiana = 0
 		okna:zamknij()
 	end
-	if index and n ~= "lobby" and n ~= "boisko" then index:zamknij(true) end
+	if index and n ~= "lobby" and n ~= "boisko" then
+		index:zamknij(true)
+		nagrody:zamknij(true)
+	end
 	ustaw()
 end
-function I.otworz(co, zakl) -- sklep, "plecak" z zakładką albo "index"
-	if co ~= "index" then okna:otworz(co, zakl) elseif not I.wOknie() then index:otworz() end
+function I.otworz(co, zakl) -- sklep, "plecak" z zakładką, "index" albo "nagrody" (GOAL REWARDS)
+	if co ~= "index" and co ~= "nagrody" then okna:otworz(co, zakl) elseif not I.wOknie() then (if co == "index" then index else nagrody):otworz() end
 end
 
 ---------------------------------------------------------------- przejście: pasy ze schodkowym brzegiem zakrywają ekran, a potem odjeżdżają
@@ -149,6 +153,7 @@ local function dopasuj()
 	hud:uloz()
 	okna:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS)
 	index:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS)
+	nagrody:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS)
 	if admin then admin:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS, hud.dotyk) end
 	robux:dopasuj(gui.AbsoluteSize.Y / skalaS, gui.AbsoluteSize.X / skalaS, hud.dotyk, hud.pad)
 	ksiega.przes = 0
@@ -165,6 +170,7 @@ local function sterowanie()
 	ksiega.zalKT.Text = if p == Enum.PreferredInput.Gamepad then "X" else "E"
 	ksiega.zalT.Position = US(if p == Enum.PreferredInput.Touch then 0.5 else 0.56, 0.46)
 	index:zaznacz()
+	nagrody:zaznacz()
 	if p == Enum.PreferredInput.Gamepad then okna:odswiez() robux:_zaznacz() end -- kto bierze pada przy otwartym oknie, musi mieć w nim coś zaznaczonego
 end
 -- f: { akcja(nazwa, …), trzymaj(id notatnika), slot(nr), dzwiek(co, nr) sklepu za Robux, strzal(id) → true, gdy gra pokazuje ten strzał (WATCH w sklepie) albo nil, admin = funkcje panelu admina (Admin.luau) albo nil }
@@ -172,9 +178,13 @@ function I.start(f)
 	okna = Okna.nowe(gui, { akcja = f.akcja, trzymaj = f.trzymaj, dzwiek = f.dzwiek or function() end, otwarto = ustaw, zamknieto = ustaw })
 	komplet = Komplet.nowy(gui, hud, function(i, ile) if f.dzwiek then f.dzwiek("komplet", i, ile) end end)
 	I.komplet = komplet
-	bohater = Bohater.nowy(gui, hud)
-	I.bohater = bohater
-	index = Index.nowy(gui, { zmiana = ustaw, nowosci = function(ile) hud:nowosci(ile) end, komplet = function(kraina, razem) komplet:dodaj(kraina, razem) end })
+	bohater = Bohater.nowy(gui, hud, function() I.otworz("nagrody") end)
+	I.bohater, hud.nagrodyO = bohater, bohater.o
+	nagrody = Nagrody.nowy(gui, { zmiana = ustaw })
+	index = Index.nowy(gui, { zmiana = ustaw, nowosci = function(ile) hud:nowosci(ile) end, komplet = function(kraina, razem) komplet:dodaj(kraina, razem) end, nagrody = function()
+		index:zamknij(true)
+		I.otworz("nagrody")
+	end })
 	hud.naSlot = f.slot
 	if f.admin then
 		f.admin.zmiana = ustaw
@@ -203,12 +213,15 @@ function I.stan(st, klucze)
 	okna:stan(st, klucze)
 	index:stan(st, klucze)
 	bohater:stan(st)
+	nagrody:stan(st)
 	if admin then admin:stan(st) end
 	robux:stan(st, klucze)
 end
 function I.klatka(t, dt, strzela) -- strzela: kotek już odskakuje do strzału, za chwilę zacznie się scena
 	hud:klatka(t, dt)
-	bohater:klatka(dt, ekran == "boisko" and not strzela and not I.wOknie() and not hud.dymek.jest) -- w samouczku o następnym golu mówi sam Two
+	-- licznik następnej nagrody: na placu stoi zawsze oprócz pierwszych kroków samouczka i chwili, w której na telefonie staje tam strzałka do INDEX-u; na boisku milczy, gdy mówi Two (o następnym golu powie on sam)
+	local gdzie = if strzela or I.wOknie() then nil elseif ekran == "boisko" then (if hud.dymek.jest then nil else "boisko") elseif ekran == "lobby" and not hud.prostoB and not (hud.dotyk and hud.dymek.nazwa == "index") then "lobby" else nil
+	bohater:klatka(dt, gdzie)
 	komplet:klatka(dt, (ekran == "lobby" or ekran == "boisko") and not I.wOknie(), not strzela and not hud.krzykT.Visible and not hud.zajete()) -- po scenie kapsuły i po napisie o nowym zwierzaku
 	pokaz:klatka(t)
 	ksiega:klatka(t)

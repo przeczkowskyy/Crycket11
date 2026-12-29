@@ -72,16 +72,17 @@ end
 -- ile szczęścia i siły daje temu graczowi strzał (id albo wpis; bez drugiego argumentu: założony) → szczescie, sila
 -- PREMIUM (pole `premium`, kupiony wprost za Robux) nie ma własnych liczb: ma tyle szczęścia, co najlepszy strzał gracza, i K.PREMIUM razy siłę najmocniejszego, najmniej tyle, ile stoi w katalogu.
 -- Szukanie strzałów w notatnikach nie traci więc sensu (każdy lepszy podnosi też ten kupiony), a kupiony nigdy nie jest gorszy od tego, co gracz już ma. Szczęście i siła liczą się osobno, bo najszczęśliwszy strzał nie zawsze jest najmocniejszy
+-- STRZAŁ ZA GOLE (pole `gole`) liczy się tak samo, ale bez mnożnika. Obydwa patrzą tylko na strzały z notatników, więc nie podbijają siebie nawzajem
 function W.strzal(stan, skill)
 	local k = wpis("SKILLE", skill or stan.skill)
 	if not k then return 1, 0 end
-	if not k.premium then return k.szczescie, k.sila end
+	if not k.premium and not k.gole then return k.szczescie, k.sila end
 	local szczescie, sila = k.szczescie, 0
 	for id, ile in stan.skille or {} do
 		local x = K.wg.SKILLE[id]
-		if x and not x.premium and ile > 0 then szczescie, sila = max(szczescie, x.szczescie), max(sila, x.sila) end
+		if x and not x.premium and not x.gole and ile > 0 then szczescie, sila = max(szczescie, x.szczescie), max(sila, x.sila) end
 	end
-	return szczescie, max(k.sila, floor(K.PREMIUM * sila))
+	return szczescie, max(k.sila, if k.premium then floor(K.PREMIUM * sila) else sila)
 end
 -- siła strzału = siła z treningu × buty × poziom + siła skilla
 function W.silaRazem(stan)
@@ -356,9 +357,20 @@ function W.nastepnyBohater(stan)
 	end
 	return nil
 end
--- kto wychodzi z kapsuły gola, który właśnie padł (stan.gole już go liczy); nil: zwykłe losowanie
-function W.bohater(stan)
-	local x, brakuje = W.nastepnyBohater(stan)
+-- NAGRODY ZA GOLE (K.NAGRODY: bohaterowie i strzały razem, w kolejności goli). x: wpis z tej listy
+function W.maNagrode(stan, x)
+	return if x.bohater then W.maBohatera(stan, x.id) else W.maSkill(stan, x)
+end
+-- pierwsza, której gracz jeszcze nie ma, i ile goli do niej brakuje (0: przyjdzie przy najbliższym golu); nil: ma wszystkie
+function W.nastepnaNagroda(stan)
+	for _, x in K.NAGRODY do
+		if not W.maNagrode(stan, x) then return x, max(0, x.gole - (stan.gole or 0)) end
+	end
+	return nil
+end
+-- co należy się za gola, który właśnie padł (stan.gole już go liczy); nil: nic. Zaległe idą po jednej na gol
+function W.nagroda(stan)
+	local x, brakuje = W.nastepnaNagroda(stan)
 	return if x and brakuje == 0 then x else nil
 end
 function W.naSprzedaz(id) return not (K.wg.PETY[id].bohater or K.wg.PETY[id].klub) end -- bohater i zwierzak klubowy są po jednym i zostają na zawsze
@@ -392,7 +404,7 @@ local function sumaSzans(n)
 	for _, x in n.szanse do s += x end
 	return s
 end
--- N z napisu „1 in N” dla skilla: szansa bazowa, w każdym notatniku ta sama (K.SKILLE.szansa). Zwykły strzał nie wypada, więc go nie ma
+-- N z napisu „1 in N” dla skilla: szansa bazowa, w każdym notatniku ta sama (K.SKILLE.szansa). Zwykły strzał, premium i strzał za gole nie wypadają, więc go nie mają
 function W.szansaSkilla(skill)
 	return wpis("SKILLE", skill).szansa or 1
 end

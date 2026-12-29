@@ -20,7 +20,7 @@ local KOLUMNA = { sklep = -102, index = 100, dom = 196 } -- komputer, lewy brzeg
 local WYZEJ, POD_MONETAMI = 68, 224 -- o ile plecak stoi nad środkiem ekranu (Paweł 28.12.2026: przyciski wyżej) i najwyższe miejsce: SHOP nie wchodzi na monety
 local NISKI = 520 -- na niższym ekranie (telefon) dymek przewodnika nad slotami zasłaniałby łapki kotka i nie mieści się z zielonym przyciskiem
 -- obręcz przycisku strzału według rzadkości skilla; od MYTHIC ma na górze koronę
-local OBRECZE = { common = "Slot1", uncommon = "Slot2", rare = "Slot2", epic = "Slot3", legendary = "Slot3", mythic = "Slot4", divine = "Slot5", primal = "SlotPrimal", astral = "SlotAstral", ascended = "SlotAscended", eternal = "SlotEternal", godly = "SlotGodly", omega = "SlotOmega", secret = "SlotSecret", premium = "SlotPremium" }
+local OBRECZE = { common = "Slot1", uncommon = "Slot2", rare = "Slot2", epic = "Slot3", legendary = "Slot3", mythic = "Slot4", divine = "Slot5", primal = "SlotPrimal", astral = "SlotAstral", ascended = "SlotAscended", eternal = "SlotEternal", godly = "SlotGodly", omega = "SlotOmega", secret = "SlotSecret", premium = "SlotPremium", hero = "SlotHero" }
 for id, n in OBRECZE do if not B.rozmiar(n) then OBRECZE[id] = "Slot5" end end -- której jeszcze nie ma w atlasie, tę zastępuje DIVINE
 local H = {}
 
@@ -50,7 +50,7 @@ function H.nowy(gui, swiat)
 	s.silaT = B.napis(w, { Text = "0", Px = 4, Szer = 180, Do = "Left", Position = UO(68, 39) })
 	s.silaO = w
 	-- darmowe 2X LUCK za grupę (Oferta.GRUPA): pod monetami, dopóki działa
-	local q = B.ramka(dom, { Name = "Premia", Size = UO(160, 44), Visible = false })
+	local q = B.ramka(dom, { Name = "Premia", Size = UO(160, 40), Visible = false })
 	B.obraz(q, "koniczyna_m", { Position = UO(24, 22) })
 	B.napis(q, { Text = Oferta.GRUPA.szczescie .. "X LUCK", Px = 3, Do = "Left", Position = UO(46, 12), TextColor3 = B.ZIELEN })
 	s.premiaT = B.napis(q, { Name = "Czas", Text = "", Px = 3, Szer = 90, Do = "Left", Position = UO(46, 32) })
@@ -214,8 +214,11 @@ function H:uloz()
 	-- monety w lewym górnym rogu, siła w lewym dolnym (Paweł); plecak, INDEX i HOME na komputerze jeden pod drugim w połowie lewego brzegu, a na dotyku obok monet, z dala od gałki
 	local gora = if dotyk and lobby then 40 else 4 -- na telefonie na placu niżej, pod szyldem GOALS
 	self.monetyO.Position = UO(4, gora)
-	-- 2X LUCK: na dotyku pod monetami, a na boisku niżej, bo tuż pod nimi staje po golu napis o następnym bohaterze (Bohater.luau). Na komputerze na prawo od monet, a gdy na wąskim ekranie sięga tam wskaźnik szczęścia, pod nim
-	self.premiaO.Position = if dotyk then UO(4, gora + (if lobby then 62 else 132)) else UO(264, if lobby or self.miejsce >= 1200 then 9 else 26)
+	-- 2X LUCK: na dotyku pod licznikiem następnej nagrody za gole, który stoi tuż pod monetami (Bohater.luau). Na komputerze na prawo od monet, a gdy na wąskim ekranie sięga tam wskaźnik szczęścia, pod nim
+	-- na najmniejszym telefonie na placu siła stoi wyżej, więc obie rzeczy ustawiają się ciaśniej, a przewodnik nie rysuje strzałki pod licznikiem (Dymek.luau)
+	self.ciasno = dotyk and lobby and ek.Y * naPx - galka - 58 < gora + 184
+	self.nagrodyY = if self.ciasno then 58 else 64 -- o ile pod górą monet stoi licznik nagród
+	self.premiaO.Position = if dotyk then UO(4, gora + (if self.ciasno then 124 else 136)) else UO(264, if lobby or self.miejsce >= 1200 then 9 else 26)
 	self.silaO.AnchorPoint, self.silaO.Position = V2(0, 1), U2(0, 4, 1, if dotyk then -galka else -10) -- róg zajmuje gałka Robloxa (na tablecie dwa razy większa), więc na dotyku siła stoi tuż nad nią
 	local y0 = max(POD_MONETAMI, floor(ek.Y * naPx / 2) - WYZEJ) -- komputer: środek plecaka
 	self.kolumna = if dotyk then nil else y0 + KOLUMNA.sklep - 56 -- jak wysoko sięga ta kolumna razem z klawiszem na rogu SHOP
@@ -238,7 +241,7 @@ function H:nowosci(ile) ustawZnaczek(self.indexN, ile) end -- znaczek przy INDEX
 function H:lepsze(ile) ustawZnaczek(self.plecakN, ile) end -- znaczek przy plecaku
 function H:_licznikPremii(st) -- „2X LUCK 29:41”: ile jeszcze działa; wyłącza je serwer, tu tylko schodzi zegar
 	local ile = if (st.premiaDo or 0) > 0 then max(0, math.ceil(st.premiaDo - workspace:GetServerTimeNow())) else 0
-	local widac = ile > 0 and self.dymek.nazwa ~= "index" and not (self.nizej and not self.dotyk) -- kiedy przewodnik pokazuje INDEX, na telefonie stoi w tym miejscu jego strzałka; na komputerze ustępuje pokazowi kompletu (Komplet.luau)
+	local widac = ile > 0 and self.dymek.nazwa ~= "index" and self.dymek.nazwa ~= "nagrody" and not (self.nizej and not self.dotyk) -- kiedy przewodnik pokazuje INDEX albo licznik nagród, na telefonie stoi w tym miejscu jego strzałka; na komputerze ustępuje pokazowi kompletu (Komplet.luau)
 	if widac ~= self.premiaO.Visible then
 		self.premiaO.Visible = widac
 		if widac then B.podskok(self.premiaO, 0.4) end

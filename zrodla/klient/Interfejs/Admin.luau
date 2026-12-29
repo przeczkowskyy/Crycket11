@@ -152,7 +152,12 @@ function A.nowy(gui, f)
 		{ "PLAY SHOT", 44, "O", function() s:_graj({ "strzal", { atak = s.atak, obrona = BRAMKARZE[s.obrona][1], gol = s.gol, pet = if s.gol then s:_pet() else nil } }) end },
 		{ "CAPSULE", 38, "O", function() s:_graj({ "kapsula", s:_pet() }) end },
 		{ "NOTEBOOK", 44, "O", function() s:_graj({ "notatnik", s.atak }) end },
-		{ "GIVE SKILL", 44, "B", function() if s.atak == "zwykly" then s:_powiedz("PLAIN KICK IS ALWAYS YOURS") else s:_proba({ skill = s.atak }) end end },
+		{ "GIVE SKILL", 44, "B", function()
+			local k = Katalog.wg.SKILLE[s.atak]
+			if k.zawsze then return s:_powiedz("PLAIN KICK IS ALWAYS YOURS") end
+			if k.gole and (f.stan().skille[k.id] or 0) > 0 then return s:_proba({ gole = k.gole - 1, oddajSkill = k.id }, k.gole - 1 .. " GOALS SET. SCORE ONE MORE!") end -- strzał za gole jest jeden: drugie naciśnięcie oddaje go i ustawia licznik tuż przed nim, więc następny gol przynosi go od nowa, razem ze sceną
+			s:_proba({ skill = k.id }, if k.gole then "TAP AGAIN TO EARN IT WITH A GOAL" else nil)
+		end },
 		{ "GIVE PET", 38, "B", function()
 			local p = s:_pet()
 			if Katalog.wg.PETY[p.id].bohater and Wzory.maBohatera(f.stan(), p.id) then return s:_powiedz("YOU ALREADY HAVE THIS HERO") end -- jest jeden na gracza

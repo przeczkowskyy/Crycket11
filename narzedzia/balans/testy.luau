@@ -16,8 +16,8 @@ local function koniec()
 	if zle > 0 then error("testy nie przechodzą") end
 end
 local function blisko(a, b, co) spr(math.abs(a - b) <= 1e-9 * math.max(1, math.abs(b)), co, a, b) end
-local LOSOWE = {} -- strzały, które się zdobywa, i zwykłe kopnięcie: od najsłabszego. Strzał premium (kupiony wprost za Robux) stoi poza tą kolejnością i ma własny test
-for _, s in K.SKILLE do if not s.premium then table.insert(LOSOWE, s) end end
+local LOSOWE = {} -- strzały z notatników i zwykłe kopnięcie: od najsłabszego. Strzał premium (kupiony wprost za Robux) i strzał za gole stoją poza tą kolejnością i mają własne testy
+for _, s in K.SKILLE do if not s.premium and not s.gole then table.insert(LOSOWE, s) end end
 
 ---------------------------------------------------------------- losowanie: ile wypadło kontra teoria (do 4,5 odchylenia)
 local function zgodne(ile, p, n, co) -- + 4: przy kilku oczekiwanych sztukach rozkład jest skośny, a sprawdzanych jest ponad dwa tysiące takich rzadkich zestawów
@@ -248,6 +248,47 @@ do
 		st.skille.usuniety = 1 rowne((W.strzal(st)), 1, "strzał, którego nie ma w katalogu, nie psuje liczenia")
 	end
 end
+-- STRZAŁ ZA GOLE (K.SKILLE, pole `gole`): pewna nagroda, więc nie wypada z notatnika. Szczęście i siłę ma dokładnie takie, jak najlepsze strzały gracza z notatników: bez premii i bez wzajemnego podbijania z kupionym
+do
+	local zaGole = {}
+	for _, s in K.SKILLE do if s.gole then table.insert(zaGole, s) end end
+	rowne(#zaGole, 1, "jeden strzał za gole") rowne(zaGole[1], K.wg.SKILLE.bracia, "to Red Thread")
+	for _, p in zaGole do
+		spr(p.rzadkosc == "hero" and p.szansa == nil and not p.zawsze and not p.premium and p.szczescie == 1 and p.sila == 30 and p.gole % 1 == 0, "wpis strzału za gole", p.id)
+		for _, n in K.NOTATNIKI do
+			local padl = n.szanse[p.id] ~= nil or W.najlepszySkill(n) == p.id
+			for i = 0, 999 do padl = padl or W.losujSkill(n, { NextNumber = function() return i / 1000 end }) == p.id end
+			spr(not padl, p.id .. " nie wypada z " .. n.id)
+		end
+		local function liczby(mam, skill)
+			local st = { sila = 1000, poziom = 1, but = false, skill = skill or p.id, skille = { [p.id] = 1 }, przepustki = { midas = true } }
+			for _, id in mam do st.skille[id] = 1 end
+			local sz, si = W.strzal(st)
+			return sz, si, st
+		end
+		local sz, si = liczby({})
+		spr(sz == 1 and si == 30, "sam strzał za gole: jak zwykłe kopnięcie, tylko mocniejszy", sz, si)
+		sz, si = liczby({}, "midas")
+		spr(sz == 1 and si == 30, "kupiony obok samego strzału za gole niczego od niego nie bierze", sz, si)
+		local wszystkie, najSz, najSi = {}, 1, 0
+		for _, s in LOSOWE do
+			if s.zawsze then continue end
+			sz, si = liczby({ s.id })
+			spr(sz == s.szczescie and si == math.max(p.sila, s.sila), "tak dobry jak " .. s.id, sz, si)
+			table.insert(wszystkie, s.id) najSz, najSi = math.max(najSz, s.szczescie), math.max(najSi, s.sila)
+			sz, si = liczby(wszystkie)
+			spr(sz == najSz and si == math.max(p.sila, najSi), "tak dobry jak najlepsze ze wszystkich do " .. s.id, sz, si)
+			sz, si = liczby(wszystkie, "midas")
+			spr(sz == najSz and si == math.max(30, math.floor(K.PREMIUM * najSi)), "kupiony liczy się od strzałów z notatników, a nie od strzału za gole: " .. s.id, sz, si)
+			sz, si = liczby(wszystkie, s.id)
+			spr(sz == s.szczescie and si == s.sila, "innym strzałom niczego nie dodaje: " .. s.id, sz, si)
+		end
+		local _, _, st = liczby({ "smok" })
+		rowne(W.silaRazem(st), 1000 + 20000, "siła kopnięcia ze strzałem za gole") rowne(W.mnoznikSzczescia(st), 10, "szczęście ze strzałem za gole")
+		st.przepustki.szczescie2 = true rowne(W.mnoznikSzczescia(st), 20, "2X LUCK mnoży też strzał za gole")
+		st.skille.smok = 0 rowne((W.strzal(st)), 1, "strzał, którego gracz już nie ma, nie liczy się")
+	end
+end
 -- napis to zawsze szansa bazowa
 for _, p in K.PETY do
 	local z = W.losujZwierzaka(p.strefa, 500, losowe(p.nr))
@@ -415,6 +456,19 @@ do
 		return true
 	end
 	local OSTATNI = K.BOHATEROWIE[#K.BOHATEROWIE]
+	local NICI = K.wg.SKILLE.bracia
+
+	-- jedna lista nagród (K.NAGRODY): bohaterowie i strzały za gole razem, w kolejności goli, każda przy innym golu
+	do
+		local opis = {}
+		for i, x in K.NAGRODY do
+			table.insert(opis, x.gole .. " " .. x.id)
+			spr(i == 1 or x.gole > K.NAGRODY[i - 1].gole, "nagrody rosną z golami, nigdy dwie naraz", x.id)
+			spr((x.bohater and K.wg.PETY[x.id] == x) or (K.wg.SKILLE[x.id] == x and x.rzadkosc == "hero"), "nagroda to bohater albo strzał", x.id)
+		end
+		rowne(table.concat(opis, ", "), "2 dwojka, 77 bracia, 88 dama, 250 jedynka, 999 dziewiatka", "lista nagród za gole")
+		rowne(#K.NAGRODY, #K.BOHATEROWIE + 1, "na liście są wszyscy bohaterowie")
+	end
 
 	-- prawdziwe gole od zera aż za ostatniego bohatera: każdy przychodzi dokładnie przy swoim, a pozostałe dają zwierzaki z krainy
 	do
@@ -424,7 +478,10 @@ do
 		spr(x == DWOJKA and brak == 2, "na początku czeka Two", brak)
 		for i = 1, ILE do
 			local naj, b = g.stan.najlepszy, K.BOHATEROWIE[nr]
-			local p = gol(g)
+			local n, doN = W.nastepnaNagroda(g.stan)
+			local p, w = gol(g)
+			if doN == 1 then spr(if n.bohater then p.id == n.id and w.nagroda == nil else w.nagroda == n.id and K.wg.PETY[p.id].strefa == "trawa", "licznik obiecał nagrodę przy golu " .. i, n.id, p.id, w.nagroda) else rowne(w.nagroda, nil, "gol " .. i .. " bez strzału") end
+			spr((g.stan.skille.bracia == 1) == (i >= NICI.gole) and W.maNagrode(g.stan, NICI) == (i >= NICI.gole), "Red Thread od gola " .. NICI.gole .. ", po golu " .. i)
 			if b and b.gole == i then
 				nr += 1
 				spr(p.id == b.id and p.wariant == "zwykly" and p.rozmiar == b.rozmiar and p.nowy and p.strefa == "trawa" and p.szansa == 1 and p.dochod == b.razy * naj and g.stan.najlepszy == naj, "gol " .. i .. " daje bohatera", p.id, p.dochod, naj)
@@ -447,6 +504,7 @@ do
 		local q = Stan.wczytaj(dane, losowe(3))
 		for _, p in K.BOHATEROWIE do spr(ilu(q, p.id) == 1 and jeden(q, p.id).dochod == p.razy * g.stan.najlepszy and jeden(q, p.id).rozmiar == p.rozmiar, "bohater po wczytaniu", p.id) end
 		spr(W.nastepnyBohater(q.stan) == nil and q.stan.dochod == g.stan.dochod, "po wczytaniu nikt nie czeka")
+		spr(W.nastepnaNagroda(q.stan) == nil and q.stan.skille.bracia == 1, "po wczytaniu żadna nagroda nie czeka, a strzał został")
 	end
 	-- gol wystukany w siłowaniu liczy się tak samo
 	do
@@ -466,9 +524,17 @@ do
 		local x, brak = W.nastepnyBohater(g.stan)
 		spr(x == DWOJKA and brak == 0, "stary gracz: Two przy najbliższym golu") rowne(ilu(g, "dwojka"), 0, "samo wczytanie nic nie daje")
 		akcja(g, "strefa", "trawa")
-		for i, b in K.BOHATEROWIE do
-			local p = gol(g)
-			spr(p.id == b.id and p.nowy, "zaległości po jednym na gol", i, p.id)
+		for i, b in K.NAGRODY do
+			local n, ile = W.nastepnaNagroda(g.stan)
+			spr(n == b and ile == 0, "zaległa nagroda czeka na następny gol", b.id)
+			local p, w = gol(g)
+			if not b.bohater then
+				spr(w.nagroda == b.id and g.stan.skille[b.id] == 1 and K.wg.PETY[p.id].strefa == "trawa", "zaległy strzał razem ze zwykłym zwierzakiem", i, p.id)
+				local gdzie, nr = Stan.gdzie(g, p.uid)
+				Stan.przenies(g, gdzie, nr) -- ten zwierzak nie bierze udziału w dalszej części
+				continue
+			end
+			spr(p.id == b.id and p.nowy and w.nagroda == nil, "zaległości po jednym na gol", i, p.id)
 			spr(p.gdzie == "plecak" and p.dochod == b.razy * W.dochod("smoczek", "gold", "big"), "pełna zagroda: bohater czeka w plecaku", p.id, p.gdzie, p.dochod)
 		end
 		local p = gol(g)
@@ -535,8 +601,11 @@ do
 		local q = gracz()
 		akcja(q, "proba", { gole = 87 }) rowne(q.stan.gole, 87, "panel ustawia gole")
 		akcja(q, "proba", { wymusPet = { "lis", "gold", "normal" } })
-		local a, b, c, d = gol(q), gol(q), gol(q), gol(q)
+		local a, b = gol(q), gol(q)
+		local n, wn = gol(q)
+		local c, d = gol(q), gol(q)
 		spr(a.id == "lis" and b.id == "dwojka" and c.id == "dama" and K.wg.PETY[d.id].strefa == "trawa", "wymuszony ma pierwszeństwo, bohater przychodzi golem później", a.id, b.id, c.id, d.id)
+		spr(wn.nagroda == "bracia" and K.wg.PETY[n.id].strefa == "trawa", "między nimi strzał za gole", n.id, wn.nagroda)
 		akcja(q, "proba", { reset = true, sila = 1e9 })
 		rowne(ilu(q, "dwojka") + q.stan.gole, 0, "po wyzerowaniu gry od nowa") gol(q) rowne(gol(q).id, "dwojka", "i znów przy drugim golu")
 	end
@@ -546,8 +615,92 @@ do
 		local p, gdzie = jeden(g, "dwojka")
 		spr(ilu(g, "dwojka") == 1 and gdzie == "zagroda" and p.wariant == "zwykly" and p.rozmiar == DWOJKA.rozmiar and p.dochod == W.dochod("kaczka") and #g.stan.plecak == 1, "powtórzony bohater w zapisie")
 		akcja(g, "strefa", "trawa")
+		local _, wn = gol(g)
+		rowne(wn.nagroda, "bracia", "strzał za gole nie czeka na drugie miejsce w kolejce")
 		local d = gol(g)
 		spr(d.id == "dama" and not d.nowy and ilu(g, "dama") == 1, "zgubiony bohater wraca", d.id)
+	end
+
+	-- STRZAŁ ZA GOLE (Red Thread): prawdziwa droga jednego gola: zwierzak z kapsuły i strzał naraz, zakładanie, zapis, zaległości, panel
+	do
+		local g = gracz(NICI.gole - 1)
+		for _, b in K.BOHATEROWIE do if b.gole < NICI.gole then Stan.dodajZwierzaka(g, b.id) end end
+		local n, brak = W.nastepnaNagroda(g.stan)
+		spr(n == NICI and brak == 1, "został jeden gol", n and n.id, brak)
+		local ok, x = akcja(g, "zaloz", "skille", "bracia")
+		spr(ok == false and x == "Not owned" and g.stan.skill == "zwykly", "przed nagrodą nie da się go założyć", x)
+		table.clear(g.zmiany)
+		local ile = #g.stan.zagroda + #g.stan.plecak
+		local p, w = gol(g)
+		spr(w.nagroda == "bracia" and g.stan.skille.bracia == 1 and g.zmiany.skille and #g.stan.zagroda + #g.stan.plecak == ile + 1 and K.wg.PETY[p.id].strefa == "trawa", "gol daje i zwierzaka, i strzał", p.id, w.nagroda)
+		spr(g.stan.skill == "zwykly", "sam się nie zakłada: gracz wybiera na karcie")
+		spr(akcja(g, "zaloz", "skille", "bracia") and g.stan.skill == "bracia", "zakłada się jak każdy inny")
+		local n2, brak2 = W.nastepnaNagroda(g.stan)
+		spr(n2 == DAMA and brak2 == DAMA.gole - NICI.gole, "potem czeka Lady Eight", brak2)
+		for _ = 1, 4 do
+			p, w = gol(g)
+			spr(w.nagroda == nil and g.stan.skille.bracia == 1, "drugi raz już nie przychodzi")
+		end
+		local q = Stan.wczytaj(Stan.doZapisu(g), losowe(3))
+		q.proby = true
+		spr(q.stan.skille.bracia == 1 and q.stan.skill == "bracia" and next(q.zmiany) == nil and (W.nastepnaNagroda(q.stan)) == DAMA, "po wczytaniu jest i zostaje założony", q.stan.skill)
+		-- siła strzału idzie za najlepszym z notatników, więc nowy strzał z notatnika od razu wzmacnia też ten
+		akcja(q, "proba", { skill = "smok" }) akcja(q, "zaloz", "skille", "bracia")
+		local sz, si = W.strzal(q.stan)
+		spr(q.stan.skill == "bracia" and sz == 10 and si == 20000, "idzie za najlepszym z notatników", sz, si)
+	end
+	do -- gol wystukany w siłowaniu daje go tak samo
+		local g = gracz(NICI.gole - 1)
+		Stan.dodajZwierzaka(g, "dwojka")
+		Stan.ustaw(g, "sila", K.wg.STREFY.trawa.sila * 0.9)
+		local ok, w = akcja(g, "strzal", 1)
+		spr(ok and not w.gol and w.tap and w.nagroda == nil and g.stan.skille.bracia == nil, "strzał do wystukania nagrody jeszcze nie daje", w)
+		czas += 2
+		local ok2, w2 = Akcje.wykonaj(g, czas, "tap", w.tap.potrzeba)
+		spr(ok2 and w2.gol and w2.nagroda == "bracia" and w2.pet and g.stan.skille.bracia == 1, "wystukany gol też daje strzał", w2)
+	end
+	do -- stary gracz, który ma już bohaterów i 300 goli: strzał przychodzi przy najbliższym golu, sam z siebie nie
+		local stary = { sila = 1e9, gole = 300, zagroda = { { "dwojka", "zwykly", "small" }, { "dama", "zwykly", "huge" }, { "jedynka", "zwykly", "huge" } }, plecak = {}, skille = { smok = 2 }, skill = "smok" }
+		local g = Stan.wczytaj(stary, losowe(4))
+		g.proby = true
+		spr(g.stan.skille.bracia == nil and next(g.zmiany) == nil, "samo wczytanie strzału nie daje")
+		akcja(g, "strefa", "trawa")
+		local p, w = gol(g)
+		spr(w.nagroda == "bracia" and K.wg.PETY[p.id].strefa == "trawa" and g.stan.skill == "smok", "zaległy strzał przy pierwszym golu po powrocie", w.nagroda)
+		local n, brak = W.nastepnaNagroda(g.stan)
+		spr(n == OSTATNI and brak == OSTATNI.gole - 301, "a potem czeka ostatni bohater", brak)
+		-- zepsuty wpis w zapisie nie zabiera nagrody na zawsze: przychodzi jeszcze raz, i tylko raz
+		for _, zle in { "x", 0, -2, 0 / 0, {}, false } do
+			local h = Stan.wczytaj({ sila = 1e9, gole = 90, skille = { bracia = zle }, skill = "bracia", zagroda = { { "dwojka", "zwykly", "small" }, { "dama", "zwykly", "huge" } } }, losowe(4))
+			spr(h.stan.skille.bracia == nil and h.stan.skill == "zwykly", "zepsuty wpis strzału za gole", h.stan.skill)
+			akcja(h, "strefa", "trawa")
+			local _, a = gol(h)
+			local _, b = gol(h)
+			spr(a.nagroda == "bracia" and b.nagroda == nil and h.stan.skille.bracia == 1, "wraca przy następnym golu", a.nagroda, b.nagroda)
+		end
+		rowne(Stan.wczytaj({ gole = 90, skille = { bracia = 5 } }, losowe(4)).stan.skille.bracia ~= nil, true, "wpis z większą liczbą to dalej ten sam strzał")
+	end
+	do -- panel admina: wymuszony zwierzak i strzał za gole mieszczą się w jednym golu, z notatnika nie da się go wymusić, a reset i oddanie zaczynają od nowa
+		local g = gracz(NICI.gole - 1)
+		Stan.dodajZwierzaka(g, "dwojka")
+		akcja(g, "proba", { wymusPet = { "lis", "gold", "normal" }, wymusSkill = "bracia" })
+		rowne(g.wymusSkill, nil, "z notatnika nie da się go wymusić")
+		local p, w = gol(g)
+		spr(p.id == "lis" and p.wariant == "gold" and w.nagroda == "bracia", "wymuszony zwierzak i strzał w jednym golu", p.id, w.nagroda)
+		akcja(g, "zaloz", "skille", "bracia")
+		akcja(g, "proba", { gole = NICI.gole - 1, oddajSkill = "bracia" })
+		spr(g.stan.skille.bracia == nil and g.stan.skill == "zwykly" and g.stan.gole == NICI.gole - 1, "oddany schodzi z kotka i czeka na swój gol", g.stan.skill)
+		p, w = gol(g)
+		rowne(w.nagroda, "bracia", "i przychodzi jeszcze raz")
+		akcja(g, "proba", { skill = "smok" }) akcja(g, "proba", { oddajSkill = "smok" })
+		spr(g.stan.skille.smok == 1, "oddać można tylko strzał za gole")
+		akcja(g, "proba", { skill = "bracia" }) rowne(g.stan.skille.bracia, 1, "panel nie robi drugiego egzemplarza") rowne(g.stan.skill, "bracia", "panel zakłada")
+		akcja(g, "proba", { reset = true, sila = 1e9 })
+		spr(g.stan.skille.bracia == nil and g.stan.skill == "zwykly" and g.stan.gole == 0, "reset zabiera strzał za gole", g.stan.skill)
+		akcja(g, "proba", { wszystko = "skille" }) spr(g.stan.skille.bracia == 1, "WSZYSTKIE SKILLE dają też ten")
+		g.proby = false
+		local ok = akcja(g, "proba", { oddajSkill = "bracia" })
+		spr(ok == false and g.stan.skille.bracia == 1, "zwykły gracz niczego tak nie odda")
 	end
 end
 
@@ -1435,7 +1588,7 @@ do
 	spr(ok, "panel admina: akcje")
 	local ile = 0
 	for _ in h.stan.skille do ile += 1 end
-	spr(h.stan.but == K.BUTY[#K.BUTY].id and h.stan.bramka == K.BRAMKI[#K.BRAMKI].id and ile == #LOSOWE - 1 and h.stan.skille.zwykly == nil, "panel admina: komplet", h.stan.but, h.stan.bramka, ile)
+	spr(h.stan.but == K.BUTY[#K.BUTY].id and h.stan.bramka == K.BRAMKI[#K.BRAMKI].id and ile == #LOSOWE - 1 + #K.NAGRODY - #K.BOHATEROWIE and h.stan.skille.zwykly == nil, "panel admina: komplet", h.stan.but, h.stan.bramka, ile)
 	spr(h.stan.monety == Stan.NAJWIECEJ and h.stan.sila == 0, "panel admina: limit liczb", h.stan.monety, h.stan.sila)
 	spr(Stan.doZapisu(h).admin == nil, "uprawnienie nie trafia do zapisu")
 	local n = nowy(false)
@@ -1646,8 +1799,9 @@ for i = 1, 60000 do
 		for _, x in K.BOHATEROWIE do
 			local ile = 0
 			for _, l in { s.zagroda, s.plecak } do for _, p in l do if p.id == x.id then ile += 1 end end end
-			spr(ile == (if s.gole > x.gole + #K.BOHATEROWIE then 1 else ile) and ile <= 1, "bohater w przypadkowych akcjach: " .. x.id, ile, s.gole)
+			spr(ile == (if s.gole > x.gole + #K.NAGRODY then 1 else ile) and ile <= 1, "bohater w przypadkowych akcjach: " .. x.id, ile, s.gole)
 		end
+		for _, x in K.NAGRODY do if not x.bohater then spr(s.skille[x.id] == (if s.gole > x.gole + #K.NAGRODY then 1 elseif s.gole < x.gole then nil else s.skille[x.id]), "strzał za gole w przypadkowych akcjach: " .. x.id, s.skille[x.id], s.gole) end end
 		spr(dobre and suma * W.razyMonety(s) == s.dochod and s.monety >= 0 and s.monety == math.floor(s.monety) and #s.zagroda <= s.miejsca and s.miejsca >= 5 and s.miejsca <= 20 and #s.plecak <= K.PLECAK and #s.notesy <= K.NOTESY and (not s.but or s.buty[s.but]) and s.bramki[s.bramka], "stan po " .. i)
 	end
 end

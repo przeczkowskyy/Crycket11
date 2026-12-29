@@ -9,6 +9,7 @@ python -B narzedzia/balans/uruchom.py symulacja style    # porównanie stylów g
 python -B narzedzia/balans/uruchom.py symulacja proby    # ile daje trafianie w próby przy bramce
 python -B narzedzia/balans/uruchom.py symulacja sekretne # dokąd niesie strzał SECRET z pierwszego notatnika 7–11
 python -B narzedzia/balans/uruchom.py symulacja bohaterowie [ile_gier] [godziny] [dama=3]   # o ile szybciej idzie gra z bohaterami filmu niż bez nich, przy różnym `razy` Lady Eight; „bez” w każdym innym trybie: gra bez nich
+python -B narzedzia/balans/uruchom.py symulacja nagrody [ile_gier] [godziny]   # po jakim czasie przychodzi każda nagroda za gole (K.NAGRODY) i czy strzał za gole zmienia tempo gry
 python -B narzedzia/balans/uruchom.py symulacja paczki [ile_gier] [minuty=60,480,1440] [po=1000]   # co daje paczka siły albo łapek za Robux kupiona zaraz po wejściu do każdej krainy i ile krain otwiera od razu (granica: jedną); minuty: inne wielkości niż w ofercie; po: inne gry niż zwykle
 Każdy tryb sam bierze tyle gier i godzin, żeby skończyć w około minutę; całość ma limit 110 s.
 """

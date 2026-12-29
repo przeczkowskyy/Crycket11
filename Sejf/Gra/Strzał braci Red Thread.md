@@ -30,7 +30,7 @@ Z poleceń [[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.
 Za 77. gola wiatr przynosi starą, wyrwaną kartkę, tę samą, którą bracia znaleźli w odcinku 6: dwa koty, piłka i czerwona kreska, dół oderwany, napis NEEDS TWO. Kreska schodzi z kartki, przyszywa brakujący dół i zszywa napis RED THREAD. Kto ma już ponad 77 goli, dostaje kartkę przy następnym golu.
 
 ## Nagrody za gole w jednym miejscu
-Okno **GOAL REWARDS**: ile goli ma gracz i wszystkie nagrody po kolei, zdobyte z ptaszkiem, następna z paskiem.
+Zrobione 29.12.2026. Okno **GOAL REWARDS** otwiera licznik pod monetami na placu: ile goli ma gracz i wszystkie nagrody po kolei na czerwonej nitce, zdobyte z ptaszkiem, następna z paskiem ([[Ekrany]]).
 
 | Gole | Nagroda |
 |---|---|
@@ -40,7 +40,7 @@ Okno **GOAL REWARDS**: ile goli ma gracz i wszystkie nagrody po kolei, zdobyte z
 | 250 | Big One |
 | 999 | Nine the Fox |
 
-Red Thread i Lady Eight dzieli tylko 11 goli. Przed wpisaniem do gry trzeba sprawdzić, ile trwa zdobycie 77 goli.
+**Ile to trwa:** 77 goli to zwykle ok. 1,6 godziny gry (symulacja: 71 minut przy małym treningu, 2,4 godziny przy dużym). Tempo gry się nie zmienia, bo strzał jest dokładnie tak dobry, jak najlepszy strzał gracza z notatników. Red Thread i Lady Eight dzieli tylko 11 goli, a między 2 a 77 golami nie ma żadnej nagrody.
 
 ## Pomysły, z których Paweł wybierał
 Midnight Sun (noc i słońce; odpadł, bo strzałów ze słońcem jest już dużo), One Heartbeat (dwa serca), Cardboard Rocket (karton jako rakieta), Unlucky Seven (pech bramkarza), Mudball (kula błota), Pinball Brothers (boisko jak fliper; przez chwilę wybrany, ale to też nazwa prawdziwej firmy).

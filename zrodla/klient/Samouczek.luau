@@ -53,7 +53,7 @@ local function daleko(a, b) return ((a - b) * V3(1, 0, 1)).Magnitude end
 local PUSTE = {}
 local function zna(st, id) return (st.poznane or PUSTE)[id] end -- co gracz już widział, według serwera
 local function maSkill(st)
-	for _, k in Katalog.SKILLE do if not k.zawsze and (st.skille[k.id] or 0) > 0 then return true end end
+	for _, k in Katalog.SKILLE do if not k.zawsze and not k.gole and (st.skille[k.id] or 0) > 0 then return true end end -- strzał za gole przychodzi sam, więc nie znaczy, że gracz umie już otwierać notatniki
 	return false
 end
 local function odkryte(st) -- ile różnych zwierzaków gracz już miał
@@ -65,9 +65,9 @@ local function nastepnaKraina(st) -- pierwsza za łąką, na którą gracz jest 
 	for _, s in Katalog.STREFY do if s ~= PIERWSZA and not Wzory.czyGol(st, s) then return s end end
 	return nil
 end
-local function nastepnyBohater(st) -- na kogo trzeba jeszcze pozbierać gole; kto przyjdzie przy najbliższym golu, tego nie trzeba zapowiadać
-	local b, brakuje = Wzory.nastepnyBohater(st)
-	return if b and brakuje > 0 then b else nil
+local function nastepnaNagroda(st) -- bohater albo strzał, na który trzeba jeszcze pozbierać gole; tej, która przyjdzie przy najbliższym golu, nie trzeba zapowiadać
+	local n, brakuje = Wzory.nastepnaNagroda(st)
+	return if n and brakuje > 0 then n else nil
 end
 
 ---------------------------------------------------------------- który krok
@@ -165,13 +165,15 @@ local POZNE = {
 		juz = function(_, x) return x.ma or x.tryb == "trening" end,
 	},
 	{
-		id = "bohater", -- imię stoi samo w wierszu, żeby zmieściło się każde: lista rośnie z odcinkami filmu
-		kiedy = function(_, x) return not x.ma and x.st.gole >= K.gole and nastepnyBohater(x.st) ~= nil end,
+		id = "bohater", -- następna nagroda za gole. Nazwa stoi sama w wierszu, żeby zmieściła się każda: lista rośnie z odcinkami filmu. Na placu świeci licznik, który po stuknięciu otwiera okno GOAL REWARDS
+		kiedy = function(_, x) return not x.ma and x.st.gole >= K.gole and nastepnaNagroda(x.st) ~= nil end,
 		mowi = function(x, w)
-			local b = nastepnyBohater(x.st)
-			w.t1, w.t2 = b.nazwa:upper(), "JOINS AT " .. skrot(b.gole) .. " GOALS!"
+			local n = nastepnaNagroda(x.st)
+			w.t1 = n.nazwa:upper() .. (if n.bohater then "" else " SHOT")
+			w.t2 = (if n.bohater then "JOINS AT " else "YOURS AT ") .. skrot(n.gole) .. " GOALS!"
+			if x.tryb == "lobby" then w.swieci = "nagrody" end
 		end,
-		juz = function(_, x) return nastepnyBohater(x.st) == nil end,
+		juz = function(_, x) return nastepnaNagroda(x.st) == nil end,
 	},
 }
 S.POZNE = POZNE

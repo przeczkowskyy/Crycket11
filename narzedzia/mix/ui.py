@@ -586,6 +586,13 @@ ZNAKI_JP |= {
     "球": "0000000007e07e07b87f479c7cff981efff81efffe1e07801e03987f63bc7e7bb87e7bb01e63c01e03e01c0bb01c33b81ff3bc7fe39e7de39c70c798607f88000f80000380000000",
 }
 ZNAKI_8 = "黄金肉球"
+# strzał za 77 goli (28.12.2026): 運命赤 do RED THREAD, też Reggae One; 糸 jest wyżej, z pierwszej rundy
+ZNAKI_JP |= {
+    "運": "00000041e01e31fffe39e7fc3fe79c1cfffc187f8c0047bc02fffc3ef7bc7effbc1effb81effb81e7ff81e07981fffc01ffff81fc7001f030e71fffe70fffe207ffe00001c000000",
+    "命": "000000007c0000fe0001ff0003f3e007c0fc0ffe7e1dffbe39f80c6080041c2f0c1cef3c1feffc1cef781cef381cef381cef381cef381fef381fef781ceef8006618000600000000",
+    "赤": "000000003c000fbc000ffff00fff800fbc00003c00003c007fff007ffffe7fff8071e7c011e3a01de3a03dc3b039c3b83b83b83383bc2303bc030390023f80041f80040380000000",
+}
+ZNAKI_10 = "運命赤"
 ZNAKI_5 = "深海魔手旋風螺影猫乱舞画素崩壊超列車鋼鉄巨月落咆哮太陽戦鯨静寂白蓮天地創造"
 ZNAKI_6 = "道化札鏡界迷宮王正午決闘百鬼夜行双昇夢幻無限最終之章"
 
@@ -1678,6 +1685,16 @@ def rama_hero(szer, wys):
     return w
 
 
+SZALIK_BOK = ["......lllll", "....llrrrrr", "...lrrdrrdr", "...lrdrrdrr", "...jjyyyyyy", "...yyygygyg", "...lrdrrdr.", "...lrrdrrd.", "...jjyyyyy.", "...yyygygy.", "...lrdrrdr.", "...lrrdrrd.", "...jyjyjyj.", "...y.y.y.y.", "...g.g.g.g."]  # koniec szalika zwisający z boku obręczy
+
+
+def slot_hero(w):  # obręcz strzału za gole: ta sama miara i otwór co MYTHIC, czerwona, złota korona, a zamiast skrzydeł dwa końce szalika
+    o = slot4(w, HERO["a"], kam=HERO["a"]["M"])
+    o[:, :11], o[:, 48:] = 0, 0
+    t = np.zeros_like(o); r = rys(SZALIK_BOK, HERO["l"])
+    return naloz(poloz(poloz(t, r, 1, 15), r[:, ::-1], t.shape[1] - r.shape[1] - 1, 15), o, 0, 0)
+
+
 # ---------------------------------------------------------------- PREMIUM: strzał Midas Paw (28.12.2026): złoto, maliny i złota łapa z różowymi opuszkami; barwy jak na banerze i ikonie (swiat/midas/ksztalt.py)
 PREM = dict(a=pal((255, 206, 220), (255, 134, 164), (242, 62, 112), (178, 26, 82), (96, 12, 60)), b=ZLOTA,
             l={"j": (255, 246, 184), "g": (255, 204, 56), "c": (226, 144, 22), "d": (150, 80, 10), "b": (255, 124, 160), "r": (222, 36, 92), "w": BI})
@@ -1977,6 +1994,7 @@ def czesci():
     o["Slot6"] = slot4(o["Slot3"], CZARNA, korona_=dict(M=(255, 206, 60), W=(255, 252, 232), C=(196, 116, 12)), kam=(255, 255, 255))
     o.update({"Slot" + n: slot7(o["Slot3"], n) for n in SIODMA})
     o["SlotPremium"] = slot_premium(o["Slot3"])
+    o["SlotHero"] = slot_hero(o["Slot3"])
     return o
 
 
@@ -1986,11 +2004,13 @@ ZAGRODA = {"okno_240x115", "okno_240x150", "plyta_80x80", "plyta_80x115", "plyta
 
 
 def drobny(n):  # znaki nazw i szare zwierzaki piątej i szóstej rundy: piksel rysunku to tylko 2 × 2 w pliku. Mają same szarości, więc kompresja ich nie psuje, a zajmują ćwierć miejsca
-    return runda(n) in (3, 4, 6, 8) and (n[:2] == "zn" or n[-2:] == "_g")
+    return runda(n) in (3, 4, 6, 8, 10) and (n[:2] == "zn" or n[-2:] == "_g")
 
 
 def runda(n):
-    """9: zwierzak klubowy (ikona); 8: Midas Paw (ikona, cztery znaki, kafelek, ramy i obręcz PREMIUM); 7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    """10: Red Thread (ikona, cztery znaki) i obręcz HERO; 9: zwierzak klubowy (ikona); 8: Midas Paw (ikona, cztery znaki, kafelek, ramy i obręcz PREMIUM); 7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    if n.split("_")[0] == "SkillBracia" or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_10 or n == "SlotHero":  # osobna strona, więc wcześniejsze zostają wgrane
+        return 10
     if n in KLUB:  # osobna strona, więc wcześniejsze zostają bez zmian
         return 9
     if n in BOHATEROWIE[2:]:
@@ -2134,7 +2154,7 @@ def zapisz():
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
     miejsca, ile = {}, 0
-    for r in range(10):
+    for r in range(11):
         q = {n: w for n, w in razem_.items() if runda(n) == r}
         m, i = uloz_ciasno(q, ile + 1) if r == 5 else uloz(q, ile + 1, 99 if r == 4 else 6)  # w szóstej rundzie zapełniają się też końce wysokich półek, bo inaczej ostatnia strona byłaby dwa razy większa
         miejsca, ile = {**miejsca, **m}, ile + i

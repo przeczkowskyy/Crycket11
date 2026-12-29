@@ -152,13 +152,19 @@ function A.strefa(g, t, id)
 end
 
 -- gol: licznik i zwierzak z kapsuły dopisane do wyniku strzału `w`; jedna droga dla zwykłego gola i dla wystukanego.
--- Kto dobił do goli bohatera (K.BOHATEROWIE), a jeszcze go nie ma, dostaje jego zamiast losowania, zaległych po jednym na gol
+-- Kto dobił do goli następnej nagrody (K.NAGRODY), a jeszcze jej nie ma, dostaje ją, zaległe po jednej na gol: bohater wychodzi z kapsuły zamiast losowania, a strzał za gole przychodzi obok zwykłego zwierzaka (w.nagroda = id strzału)
 local function gol(g, w)
 	local s = g.stan
 	w.gol = true
 	Stan.ustaw(g, "gole", s.gole + 1)
-	local z = g.wymusPet or W.bohater(s) or W.losujZwierzaka(s.strefa, w.szczescie, g.los, s.najlepszy)
+	local n = W.nagroda(s)
+	local z = g.wymusPet or (if n and n.bohater then n else nil) or W.losujZwierzaka(s.strefa, w.szczescie, g.los, s.najlepszy)
 	g.wymusPet = nil
+	if n and not n.bohater then
+		s.skille[n.id] = 1
+		g.zmiany.skille = true
+		w.nagroda = n.id
+	end
 	local nowy = not s.odkryte[z.id]
 	local p, gdzie, sprzedany = Stan.dodajZwierzaka(g, z.id, z.wariant, z.rozmiar)
 	w.pet = table.clone(p)
@@ -166,7 +172,7 @@ local function gol(g, w)
 	w.sprzedany = sprzedany
 end
 -- nabite: szczęście z biegu (bez skilla) → { gol, sila, wymagana, szczescie = nabite × skill, nabite, pet = { uid, id, wariant, rozmiar, dochod, szansa, nowy, gdzie } | nil, sprzedany | nil,
--- tap = { potrzeba, okno } | nil: brakło mało siły, gola można jeszcze wystukać (A.tap) }
+-- nagroda = id strzału za gole | nil, tap = { potrzeba, okno } | nil: brakło mało siły, gola można jeszcze wystukać (A.tap) }
 function A.strzal(g, t, nabite)
 	local s = g.stan
 	if not liczba(nabite) then return false, ZLE end
@@ -300,8 +306,9 @@ function A.stan(g)
 end
 
 ---------------------------------------------------------------- panel admina i próby: tylko w Studio i dla właściciela gry (g.proby, ustawia Siec.luau)
--- { reset = true, samouczek = true, monety, sila, poziom, gole, miejsca, wszystko = "skille" | "buty" | "bramki", skill = id, notatnik = id, pet = { id, wariant, rozmiar }, ile, wymusPet = { … }, wymusSkill = id, czas = s, tempo = true }
+-- { reset = true, samouczek = true, monety, sila, poziom, gole, miejsca, wszystko = "skille" | "buty" | "bramki", skill = id, oddajSkill = id, notatnik = id, pet = { id, wariant, rozmiar }, ile, wymusPet = { … }, wymusSkill = id, czas = s, tempo = true }
 -- pet: dodaje zwierzaka (ile razy); wymusPet / wymusSkill: następny gol / notatnik da właśnie to; czas: przewija monety i bieg; tempo: zdejmuje przerwy
+-- oddajSkill: strzał za gole wraca na listę nagród, więc jego gol i scenę da się obejrzeć jeszcze raz
 -- samouczek: od nowa, jak u nowego gracza; monety, zwierzaki, rzeczy w szafie, notatniki i skille zostają, zdjęte jest tylko to, co mnoży siłę
 function A.proba(g, t, x)
 	if type(x) ~= "table" then return false, ZLE end
@@ -358,10 +365,16 @@ function A.proba(g, t, x)
 		if skill.premium then
 			Zakupy.ustaw(g, skill.id, true) -- strzał premium to przepustka, a nie wpis w `skille`
 		else
-			g.stan.skille[skill.id] = (g.stan.skille[skill.id] or 0) + 1
+			g.stan.skille[skill.id] = if skill.gole then 1 else (g.stan.skille[skill.id] or 0) + 1
 			g.zmiany.skille = true
 		end
 		Stan.ustaw(g, "skill", skill.id)
+	end
+	local oddaj = wpis("SKILLE", x.oddajSkill)
+	if oddaj and oddaj.gole then
+		g.stan.skille[oddaj.id] = nil
+		g.zmiany.skille = true
+		Stan.pilnujSkilla(g)
 	end
 	if wpis("NOTATNIKI", x.notatnik) then
 		table.insert(g.stan.notesy, x.notatnik)
@@ -375,7 +388,8 @@ function A.proba(g, t, x)
 	local p = zwierzak(x.pet)
 	for _ = 1, if p then min(200, if liczba(x.ile) then x.ile else 1) else 0 do Stan.dodajZwierzaka(g, p.id, p.wariant, p.rozmiar) end
 	g.wymusPet = zwierzak(x.wymusPet) or g.wymusPet
-	if wpis("SKILLE", x.wymusSkill) and not K.wg.SKILLE[x.wymusSkill].premium then g.wymusSkill = x.wymusSkill end
+	local wymus = wpis("SKILLE", x.wymusSkill)
+	if wymus and not wymus.premium and not wymus.gole then g.wymusSkill = wymus.id end -- z notatnika nie wypada ani kupiony, ani ten za gole
 	if liczba(x.czas) and x.czas > 0 then
 		Stan.plyn(g, x.czas)
 		g.bieg.droga += x.czas * W.ladowanie(W.szybkosc(g.stan))

@@ -4,6 +4,7 @@ local K, W = require(RS.Crycket.Katalog), require(RS.Crycket.Wzory)
 local Stan, Akcje = require(SERWER.Stan), require(SERWER.Akcje)
 -- "tempo": kiedy co wypada w jednej grze; "style": porównanie stylów gry; "proby": ile daje trafianie w próby przy bramce; "sekretne": dokąd niesie strzał SECRET z pierwszego notatnika;
 -- "bohaterowie": o ile szybciej idzie gra z bohaterami filmu (K.BOHATEROWIE) niż bez nich, przy różnym `razy` Lady Eight
+-- "nagrody": po jakim czasie przychodzi każda nagroda za gole (K.NAGRODY) w różnych stylach gry i czy strzał za gole (Red Thread) zmienia tempo temu, kto go od razu założy
 -- "paczki": co w każdej krainie daje paczka siły albo łapek za Robux (Oferta.LICZBY), kupiona zaraz po pierwszym golu w tej krainie
 local TYLKO, LICZBY = "tempo", {}
 local RULETKA, BEZ_BOHATEROW, DAMA, MINUTY_PACZEK, PO_ZIARNIE = false, false, nil, nil, 0
@@ -16,9 +17,14 @@ for _, a in ARG do
 	elseif a:match("^po=") then PO_ZIARNIE = tonumber(a:match("^po=(.+)$")) -- w trybie „paczki” inne gry niż zwykle: numery od tego w górę
 	else TYLKO = a end
 end
-local ILE = assert(({ tempo = { 40, 160 }, style = { 15, 12 }, proby = { 12, 30 }, sekretne = { 12, 160 }, bohaterowie = { 240, 10 }, paczki = { 5, 200 } })[TYLKO], "tryb: tempo, style, proby, sekretne, bohaterowie albo paczki") -- ile gier i godzin mieści się w minucie
-local BOHATEROWIE = table.clone(K.BOHATEROWIE)
-if BEZ_BOHATEROW then table.clear(K.BOHATEROWIE) end
+local ILE = assert(({ tempo = { 40, 160 }, style = { 15, 12 }, proby = { 12, 30 }, sekretne = { 12, 160 }, bohaterowie = { 240, 10 }, nagrody = { 40, 20 }, paczki = { 5, 200 } })[TYLKO], "tryb: tempo, style, proby, sekretne, bohaterowie, nagrody albo paczki") -- ile gier i godzin mieści się w minucie
+local BOHATEROWIE, NAGRODY = table.clone(K.BOHATEROWIE), table.clone(K.NAGRODY)
+local function druzyna(ilu) -- gra tylko z tyloma pierwszymi bohaterami z listy; strzały za gole zostają
+	table.clear(K.BOHATEROWIE) table.clear(K.NAGRODY)
+	for i = 1, ilu do K.BOHATEROWIE[i] = BOHATEROWIE[i] end
+	for _, x in NAGRODY do if not x.bohater or table.find(K.BOHATEROWIE, x) then table.insert(K.NAGRODY, x) end end
+end
+if BEZ_BOHATEROW then druzyna(0) end
 local ZIARNA, GODZIN = LICZBY[1] or ILE[1], LICZBY[2] or ILE[2]
 
 ---------------------------------------------------------------- założenia o graczu
@@ -67,7 +73,7 @@ local function mediana(l, q)
 end
 
 -- styl: { trening = jaka część czasu to trening (gdy siła jest potrzebna), ulamek = przy jakiej części szczęścia strzela, buty, zagroda = czy kupuje, strefa = najdalsza,
---         proby = jaką część prób przy bramce trafia (nil: nie klika), dar = { notatnik, skill }: tyle szczęścia ma w pierwszym takim notatniku,
+--         proby = jaką część prób przy bramce trafia (nil: nie klika), dar = { notatnik, skill }: tyle szczęścia ma w pierwszym takim notatniku, nici = czy zakłada strzał za gole, gdy tylko go dostanie, i już z nim zostaje,
 --         wejscie = funkcja wołana po pierwszym golu w każdej krainie (kraina, zdjęcie stanu), stop = funkcja (kiedy, t) → czy już skończyć,
 --         chwila = { funkcja (stan, kraina) → czy to już, funkcja (kraina, zdjęcie stanu) }: raz w każdej krainie, po pierwszym golu }
 -- od: zdjęcie stanu, od którego gra się toczy dalej (tryb „paczki”)
@@ -89,6 +95,12 @@ local function gra(ziarno, styl, koniec, od)
 	local nastWykres = 60 * (math.floor(t / 60) + 1)
 	local przyBramce = {} -- [bramka] = { siła z treningu, poziom } w chwili zakupu
 	local gole, zwykle = {}, {} -- zwykle[kraina][skill]: ile goli z tym skillem i w ilu wypadł common tej krainy
+	local function numer() -- jak dobry strzał z notatnika gracz już ma: założony, a przy strzale za gole najlepszy ze zdobytych, bo to od niego idą liczby
+		if not K.wg.SKILLE[s.skill].gole then return K.wg.SKILLE[s.skill].nr end
+		local naj = 1
+		for id in s.skille do if not K.wg.SKILLE[id].gole then naj = math.max(naj, K.wg.SKILLE[id].nr) end end
+		return naj
+	end
 	-- za ile minut dochodu jest najtańsza rzecz, która coś daje (notatnik: gdy ma choć 3% na lepszy skill)
 	local function najblizej()
 		local naj = math.huge
@@ -98,7 +110,7 @@ local function gra(ziarno, styl, koniec, od)
 			local suma, dobre = 0, 0
 			for id, w in n.szanse do
 				suma += w
-				if K.wg.SKILLE[id].nr > K.wg.SKILLE[s.skill].nr then dobre += w end
+				if K.wg.SKILLE[id].nr > numer() then dobre += w end
 			end
 			if dobre / suma >= 0.03 then naj = math.min(naj, n.cena) end
 		end
@@ -185,6 +197,10 @@ local function gra(ziarno, styl, koniec, od)
 			mija(KAPSULA)
 			raz("gol " .. x.id)
 			raz(w.pet.id)
+			if w.nagroda then
+				raz(w.nagroda)
+				if styl.nici then assert(akcja("zaloz", "skille", w.nagroda)) end
+			end
 			local klasa = if K.wg.PETY[w.pet.id].bohater then 0 else W.klasa(w.pet.id, w.pet.wariant, w.pet.rozmiar) -- bohater jest pewny, więc to nie traf
 			if klasa >= 6 then raz("MYTHIC " .. x.id) end
 			if klasa >= 7 then kiedy.DIVINE = kiedy.DIVINE or t end
@@ -225,7 +241,7 @@ local function gra(ziarno, styl, koniec, od)
 		if styl.buty ~= false then drabina(K.BUTY, "buty", "nr", if s.but then K.wg.BUTY[s.but].nr else 0) end
 		local miejsce = W.cenaMiejsca(s.miejsca)
 		if miejsce and styl.zagroda ~= false and #s.zagroda >= s.miejsca then kandydat("zagroda", { id = "miejsce " .. s.miejsca + 1, cena = miejsce }, miejsce) end
-		local mam = K.wg.SKILLE[s.skill].nr
+		local mam = numer()
 		for _, n in K.NOTATNIKI do
 			local suma, dobre = 0, 0
 			for id, w in n.szanse do
@@ -261,11 +277,12 @@ local function gra(ziarno, styl, koniec, od)
 				if styl.dar and styl.dar[1] == c[2].id and not kiedy.dar then
 					g.wymusSkill, kiedy.dar = styl.dar[2], t
 				end
+				local byl = numer()
 				local _, wynik = akcja("otworzNotatnik", 1)
 				kiedy["skill " .. wynik.skill] = kiedy["skill " .. wynik.skill] or t
-				if K.wg.SKILLE[wynik.skill].nr > K.wg.SKILLE[s.skill].nr then
+				if K.wg.SKILLE[wynik.skill].nr > byl then
 					raz("założony " .. wynik.skill)
-					akcja("zaloz", "skille", wynik.skill)
+					if not K.wg.SKILLE[s.skill].gole then akcja("zaloz", "skille", wynik.skill) end
 				end
 			end
 		end
@@ -375,8 +392,7 @@ if TYLKO == "bohaterowie" then
 	print(string.format("BOHATEROWIE: %d gier po %d h; typowy czas (średnia geometryczna) i o ile procent krócej niż bez bohaterów; „–”: nie wszystkie gry tam doszły", ZIARNA, GODZIN))
 	local baza
 	local function wariant(nazwa, ilu, dama)
-		table.clear(K.BOHATEROWIE)
-		for i = 1, ilu do K.BOHATEROWIE[i] = BOHATEROWIE[i] end
+		druzyna(ilu)
 		if dama then K.wg.PETY.dama.razy = dama end
 		local r = wiele({ trening = 0.4 }, GODZIN * 3600)
 		local ten, w = {}, {}
@@ -413,6 +429,47 @@ if TYLKO == "bohaterowie" then
 		for _, razy in { 2, 3, 4 } do wariant("Two i Lady Eight x" .. razy, 2, razy) end
 	end
 	wariant("cała drużyna z Katalogu: " .. #BOHATEROWIE, #BOHATEROWIE, DAMA_K)
+	return
+end
+
+---------------------------------------------------------------- nagrody za gole: kiedy przychodzą i czy strzał za gole zmienia tempo gry
+if TYLKO == "nagrody" then
+	print(string.format("NAGRODY ZA GOLE: %d gier po %d h; mediana czasu od wejścia do gry (w nawiasie co dziesiąty najszybszy – co dziesiąty najwolniejszy)", ZIARNA, GODZIN))
+	for _, x in { { "typowy: 40% treningu, pełne szczęście", { trening = 0.4 } }, { "mało trenuje: 20%", { trening = 0.2 } }, { "dużo trenuje: 60%", { trening = 0.6 } }, { "strzela przy połowie szczęścia", { trening = 0.4, ulamek = 0.5 } }, { "strzela przy trzeciej części szczęścia", { trening = 0.4, ulamek = 1 / 3 } } } do
+		local r = wiele(x[2], GODZIN * 3600)
+		print("\n" .. x[1])
+		for _, n in K.NAGRODY do
+			local t, ilu = kiedy(r, n.id)
+			print(string.format("  %4d goli  %-16s %s", n.gole, n.nazwa, if ilu == #r then string.format("%s (%s – %s)", godzina(t), godzina(kiedy(r, n.id, 0.1)), godzina(kiedy(r, n.id, 0.9))) else string.format("doszło %d z %d gier", ilu, #r)))
+		end
+		if x[1]:sub(1, 6) == "typowy" then -- jaki strzał ma już gracz, gdy przychodzi strzał za gole
+			local jaki = {}
+			for _, q in r do
+				local naj = "zwykly"
+				for _, k in K.SKILLE do local t = q.kiedy["skill " .. k.id] if t and q.kiedy.bracia and t < q.kiedy.bracia then naj = k.id end end
+				jaki[naj] = (jaki[naj] or 0) + 1
+			end
+			local l = {}
+			for _, k in K.SKILLE do if jaki[k.id] then table.insert(l, string.format("%s %.0f%%", k.nazwa, jaki[k.id] / #r * 100)) end end
+			print("  najlepszy strzał gracza w tej chwili: " .. table.concat(l, ", "))
+		end
+	end
+	print("\nTEMPO: te same gry, gdy gracz zakłada strzał za gole od razu i już z nim zostaje (czas pierwszego gola w krainie, różnica)")
+	for _, tr in { 0.2, 0.4, 0.6 } do
+		local a, b = wiele({ trening = tr }, GODZIN * 3600), wiele({ trening = tr, nici = true }, GODZIN * 3600)
+		local w, takie = {}, 0
+		for i, q in a do
+			local rowno = true
+			for _, x in K.STREFY do rowno = rowno and q.kiedy["gol " .. x.id] == b[i].kiedy["gol " .. x.id] end
+			if rowno then takie += 1 end
+		end
+		for _, x in K.STREFY do
+			local p, ile = kiedy(a, "gol " .. x.id)
+			local q, ile2 = kiedy(b, "gol " .. x.id)
+			if p and q and ile == #a and ile2 == #b then table.insert(w, string.format("%s %s (%+.1f%%)", x.id, godzina(q), (q / p - 1) * 100)) end
+		end
+		print(string.format("trening %2.0f%%: co do sekundy takie same gry: %d z %d; %s", tr * 100, takie, #a, table.concat(w, ", ")))
+	end
 	return
 end
 

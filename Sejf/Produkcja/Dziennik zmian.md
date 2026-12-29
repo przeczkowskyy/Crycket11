@@ -6,6 +6,14 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-29 · Claude Code u Pawła (nagroda za 77 goli i okno GOAL REWARDS)
+Z polecenia [[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]].
+- **Red Thread** jest w grze pewną nagrodą za 77 goli: jeden na gracza, zapisywany na serwerze, tak dobry jak jego najlepszy strzał z notatników. Kto ma już więcej goli, dostanie go przy następnym.
+- **Okno GOAL REWARDS** pokazuje wszystkie nagrody za gole na czerwonej nitce. Otwiera je licznik pod monetami na placu ([[Ekrany]]).
+- 77 goli to zwykle ok. 1,6 godziny gry; tempo gry bez zmian ([[Strzał braci Red Thread]]).
+- **Jeszcze tymczasowe:** ikona to różowy kłębek, a strzał wygląda jak Plain Kick. Własna animacja, ikona, scena zdobywania i dźwięk są w budowie. W Studio jeszcze nie sprawdzone.
+- **Odcinek 6:** gotowa cała obsada i rekwizyty, sceny w pracy ([[Film anime na TikToka]]).
+
 ## 2026-12-28 · Claude Code u Pawła (strzał braci to Red Thread, start budowy i szkicu)
 Z polecenia [[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]].
 - Strzał braci: RED THREAD, czerwona nitka z ich wspólnego szalika. Jeden krzyczy „RED!!”, drugi przy strzale dokłada „THREAD!!”. Scenariusz odcinka 6 i zarys siódemki przepisane pod ten strzał.

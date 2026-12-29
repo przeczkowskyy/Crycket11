@@ -9,6 +9,7 @@ local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
+local Skille = require(Crycket:WaitForChild("Skille"))
 local Liczby = require(Crycket:WaitForChild("Liczby"))
 local UO, US, U2, V2, RGB = UDim2.fromOffset, UDim2.fromScale, UDim2.new, Vector2.new, Color3.fromRGB
 local min, max, floor = math.min, math.max, math.floor
@@ -58,7 +59,10 @@ function Kf.krotko(n) -- na kafelku mieszczą się trzy duże cyfry, bez plusa: 
 	return c .. (if #c == 1 and d ~= "" and d:sub(1, 1) ~= "0" then "." .. d:sub(1, 1) else "") .. l
 end
 
-function Kf.postep(x, gole) -- ile goli z tylu, za ile przychodzi bohater x: „12/88”, a gdy to za szerokie na kafelek, sam procent
+Kf.tlo = daTlo -- kafelek innego okna w barwie rzadkości (rz) albo podanej (barwa)
+function Kf.ikonaNagrody(x) return if x.bohater then x.id else Skille.A[x.id].ikona end -- x: wpis z Katalog.NAGRODY
+function Kf.mocNagrody(x) return if x.bohater then Wzory.napisMocy(x.id):upper() else "AS GOOD AS YOUR BEST" end -- strzał za gole ma liczby najlepszych strzałów gracza (Wzory.strzal)
+function Kf.postep(x, gole) -- ile goli z tylu, za ile przychodzi nagroda x: „12/88”, a gdy to za szerokie na kafelek, sam procent
 	local t = min(gole, x.gole) .. "/" .. x.gole
 	return if B.szer(t, 3) <= 88 then t else floor(100 * min(gole, x.gole) / x.gole) .. "%"
 end
