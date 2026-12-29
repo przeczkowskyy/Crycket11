@@ -6,6 +6,9 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-29 · Claude Code u Pawła (miniatury na stronie gry)
+Paweł zauważył, że miniatura się nie ładuje. Obie były wgrane i przyjęte, ale tylko na stronę główną Roblox; lista na stronie gry była pusta. Dodane obie, najpierw ta z całą grą. Gra dalej jest prywatna ([[Gra na Roblox]]).
+
 ## 2026-12-29 · Claude Code u Pawła (szybszy start i nowe tempo gry)
 Z polecenia [[Polecenie Pawła – optymalizacja i balans gry 29.12.2026]].
 - **Nowe krainy przychodzą częściej** (symulacja, 40 gier): pustynia po 14,5 min zamiast 20,6, candy po 52 min zamiast 2,2 h, ostatnia po 44 h zamiast 68 ([[Ekonomia i balans]]). Zmienione siły bramkarzy i ceny w sklepach. Robuxy, szanse i zarobki zwierzaków bez zmian.

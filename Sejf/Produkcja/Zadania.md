@@ -135,7 +135,7 @@ Tylko Blender i kod, bez Higgsfielda. Pliki: `robocze/promocja/`, jak to powstaj
 - [x] Ikona w dwóch kolorach tła (A niebieska, B fioletowa) ✅ 2026-12-27
 - [x] Miniatura z całą grą i druga ze strzałem Supernova Lion ✅ 2026-12-27
 - [ ] Wybór ikony przez Pawła
-- [ ] Wgranie w Creator Dashboard (Paweł; publikacja gry osobno)
+- [x] Wgranie w Creator Dashboard: ikona i miniatury na stronie głównej (Paweł), miniatury na stronie gry (agent, na prośbę Pawła) ✅ 2026-12-29
 
 ## Teraz: film anime, odcinek 3 ([[Polecenie Pawła – odcinek 3 i bohaterowie filmu w grze 27.12.2026]])
 Mniej scen, dłuższe ujęcia, prawdziwe rozmowy i jedna fabuła od początku do końca.
