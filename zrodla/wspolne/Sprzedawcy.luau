@@ -47,20 +47,25 @@ function M.wzory(kl, oddech)
 		kl.wzor(n, f)
 	end
 end
-function M.nowy(dom, kl, id)
+function M.szykuj(dom, id) -- sam kotek, w tle; zwraca { p = kotek } albo { blad = … }, gdy skończy
 	local st, barwy = KOTY[id], table.clone(DaneKota.barwy)
 	barwy[1], barwy[2], barwy[3], barwy[7], barwy[8], barwy[9] = st.futro, st.pregi, st.jasne, st.ucho, st.stroj, st.dodatki
 	barwy[12], barwy[13], barwy[14] = st.szal[1], st.szal[2], st.brwi
-	local p, blad
+	local w = {}
 	local stara = Postac.SKALA
 	Postac.SKALA = stara * WIEKSZY -- skala jest czytana od razu, na początku budowy, więc zaraz wraca zwykła
 	task.spawn(function()
 		local ok, x = pcall(Postac.nowa, { kosci = DaneKota.kosci, siatki = DaneKota.siatki, barwy = barwy, bez = ZA_LADA }, dom, false)
-		if ok then p = x else blad = x end
+		if ok then w.p = x else w.blad = x end
 	end)
 	Postac.SKALA = stara
-	while not p and not blad do task.wait() end
-	if blad then error(blad, 0) end
+	return w
+end
+function M.nowy(dom, kl, id, w) -- w: wynik M.szykuj, gdy kotek zaczął powstawać wcześniej
+	w = w or M.szykuj(dom, id)
+	while not w.p and not w.blad do task.wait() end
+	if w.blad then error(w.blad, 0) end
+	local st, p = KOTY[id], w.p
 	p.cien.Transparency = 1
 	for _, o in p.oczy do o.lid.Color = Color3.fromHex(st.futro) end
 	-- nakrycie głowy chodzi razem z kotkiem, więc wypada z listy nieruchomych części placu

@@ -208,7 +208,7 @@ do
 		Interfejs.otworz("buty") klatki(3) rowne(gora(), w[2], "góra listy, gdy jest butów " .. w[1]) rowne(GS.SelectedObject._p.Parent.Name, w[3], "pad: pierwsza nowa rzecz")
 		L.CanvasPosition = Vector2.new(0, 84 * sk) st.monety += 1e15 Interfejs.stan(st, { monety = st.monety }) rowne(gora(), 1, "odświeżenie nie przewija") st.monety = mial[3] zamknij()
 	end
-	st.monety = 6e11 Interfejs.stan(st, { monety = st.monety }) Interfejs.otworz("notatniki") rowne(GS.SelectedObject._p.Parent.Name, "notes4", "notatniki: najdroższy, na który stać") zamknij()
+	st.monety = 2e11 Interfejs.stan(st, { monety = st.monety }) Interfejs.otworz("notatniki") rowne(GS.SelectedObject._p.Parent.Name, "notes4", "notatniki: najdroższy, na który stać") zamknij()
 	st.but = Katalog.BUTY[#Katalog.BUTY].id Interfejs.stan(st, { but = true }) Interfejs.otworz("plecak", "buty") rowne(L.CanvasPosition.Y > 0, true, "plecak przewija do założonych butów") rowne(G.okno.Rama.Lista.Zaznaczenie.Visible, true, "zaznaczone") zamknij()
 	st.buty, st.but, st.monety = table.unpack(mial, 1, 3) Interfejs.stan(st, st) ekran(1280, 720, false)
 	-- trzy ostatnie krainy i sekretne strzały: kafle, godła na plansze starcia, złoty „?” przed zdobyciem (nazwa i szansa od początku jawne) i najcenniejszy kafelek w plecaku

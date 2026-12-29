@@ -8,7 +8,7 @@ local Oferta = require(Crycket:WaitForChild("Oferta"))
 local Stan = {}
 local floor, min, max = math.floor, math.min, math.max
 local NAJWIECEJ = 1e22 -- tyle monet można mieć („10Sx”): najdroższy zwierzak (RUBY INFINITE Blossom Dragon) sprzedaje się za 5.4Sx, a najdroższa rzecz w sklepie kosztuje 60Qi. Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
-local NAJWIECEJ_SILY = 1e18 -- tyle siły z treningu. Ostatni bramkarz ma 8Qa, więc wszystko, co porównuje się przy golu, jest poniżej 2^53 (9Qa) i liczy się co do jedności
+local NAJWIECEJ_SILY = 1e18 -- tyle siły z treningu. Ostatni bramkarz ma 7Qa, więc wszystko, co porównuje się przy golu, jest poniżej 2^53 (9Qa) i liczy się co do jedności
 Stan.NAJWIECEJ, Stan.NAJWIECEJ_SILY = NAJWIECEJ, NAJWIECEJ_SILY
 function Stan.teraz() return workspace:GetServerTimeNow() end -- wspólny zegar serwera i klientów; potrzebny tylko darmowemu szczęściu (premiaDo)
 
@@ -215,6 +215,7 @@ function Stan.powieksz(g)
 		if not naj or mocniejszy(p, s.plecak[naj]) then naj = i end
 	end
 	if naj and #s.zagroda < s.miejsca then Stan.przenies(g, "plecak", naj, "zagroda") end
+	policzDochod(g) -- każde miejsce podnosi zarobek całej zagrody (K.ZA_MIEJSCE), także gdy w plecaku nikt nie czekał
 end
 
 ---------------------------------------------------------------- samouczek (K.SAMOUCZEK)

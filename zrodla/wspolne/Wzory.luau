@@ -340,8 +340,9 @@ function W.premia(stan)
 	for _, s in K.STREFY do if W.brakuje(stan, s) == 0 then n += 1 end end
 	return n * K.KOMPLET
 end
+-- do tego K.ZA_MIEJSCE procent za każde miejsce w zagrodzie ponad te na start; W.premia go nie liczy, bo to suma samych kompletów
 function W.razyMonety(stan)
-	return W.razy(stan, "monety2") * (100 + W.premia(stan)) / 100
+	return W.razy(stan, "monety2") * (100 + W.premia(stan) + K.ZA_MIEJSCE * max(0, (stan.miejsca or K.MIEJSCA) - K.MIEJSCA)) / 100
 end
 -- BOHATEROWIE. Czy gracz ma tego bohatera, liczy się z zagrody i plecaka, a nie z odkrytych: sprzedać się go nie da, więc gdyby kiedyś zginął, następny gol odda go sam
 function W.maBohatera(stan, id)

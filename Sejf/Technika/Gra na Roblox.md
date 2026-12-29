@@ -20,6 +20,14 @@ Od 27.12.2026 gra „Score Anime Goals For Animals” stoi w Creator Hub, na raz
 
 Dopóki gra była plikiem na dysku, Roblox niczego takiego nie wymagał, dlatego wcześniej działało.
 
+## Start gry i siatki (pomiary 29.12.2026, Play w Studio na komputerze)
+- Budowa placu i łąki za ekranem ładowania: **6,5 s**, wcześniej 7,7 s. Plac, łąka, niebo i kotki powstają naraz. W czasie gry kotki dalej powstają po jednej części, żeby nie szarpało.
+- Silnik zamienia siatki na części w tempie ok. 40 na sekundę, a na start potrzeba ich ok. 230. Krócej będzie tylko wtedy, gdy przed odsłonięciem ekranu powstanie ich mniej.
+- Siatki nie mają dokładnych kształtów do zderzeń (`CollisionFidelity.Box`), bo gra ich nie używa. Duża powstaje przez to ok. półtora raza szybciej.
+- Zacięcie na ok. 3 s zaraz po wciśnięciu Play robi samo Studio: zostaje także z wyłączonym skryptem gry u gracza albo z wyłączonym serwerem. Do pomiarów trzeba je odjąć.
+- `StartCzas` i `StartKroki` w atrybutach `workspace` mówią, ile trwał start, a podpisy „C11 …” w MicroProfilerze (Ctrl+F6), ile klatki bierze każda część gry. Skrypt gry to 1,3–2,1 ms na klatkę.
+- Prawdziwy telefon: niesprawdzony.
+
 ## Zasoby a gra grupy
 - **Obrazki** z konta Pawła działają w grze grupy (domyślnie są „Open Use”).
 - **Dźwięki** z konta Pawła nie działają („Requester does not have permission”). Te same cztery nagrania są wgrane drugi raz jako własność grupy (`tools/roblox_upload_audio.py wgraj … --grupa`), a `Dzwiek.luau` sam wybiera numery według tego, kto jest właścicielem gry.

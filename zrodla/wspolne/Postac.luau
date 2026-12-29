@@ -28,8 +28,9 @@ function P.nowa(dane, rodzic, szalik) -- dane.bez = { LeftFoot = true, … }: ko
 	dom.Name = "Kotek"
 	local s = setmetatable({ dom = dom, k = P.SKALA, cz = {}, st = {}, oczy = {}, konce = {}, mrug = 2 }, P)
 	for _, d in dane.kosci do s.st[d[1]] = V3(d[3], d[4], d[5]) end
-	for _, d in dane.siatki do
-		if dane.bez and dane.bez[d.kosc] then continue end
+	local lista = {}
+	for _, d in dane.siatki do if not (dane.bez and dane.bez[d.kosc]) then table.insert(lista, d) end end
+	local function czesc(i, d)
 		local em = L.siatka()
 		local r = 0
 		for _, x in d.v do r = max(r, abs(x) / 1000) end
@@ -44,8 +45,26 @@ function P.nowa(dane, rodzic, szalik) -- dane.bez = { LeftFoot = true, … }: ko
 		local m = L.czesc(em, if d.neon then Enum.Material.Neon else Enum.Material.SmoothPlastic, 0)
 		if d.neon then m.Color = Color3.fromRGB(205, 205, 210) end
 		m.Name, m.Size, m.CFrame, m.Parent = "Kotek", m.Size * s.k, POD, dom
-		table.insert(s.cz, { m = m, k = d.kosc, b = m.Size })
+		s.cz[i] = { m = m, k = d.kosc, b = m.Size }
 	end
+	-- za ekranem ładowania części powstają naraz, w czasie gry po jednej (Mieszanka.szybko)
+	local nast, robi, blad = 0, 0, nil
+	local function robotnik()
+		while nast < #lista and not blad do
+			nast += 1
+			local i = nast
+			local ok, e = pcall(czesc, i, lista[i])
+			if not ok then blad = e end
+		end
+		robi -= 1
+	end
+	s.cz = table.create(#lista, false)
+	for _ = 1, if (shared.C11Naraz or 5) > 5 then 6 else 1 do
+		robi += 1
+		task.spawn(robotnik)
+	end
+	while robi > 0 do task.wait() end
+	if blad then error(blad, 0) end
 	for _, x in { -0.43, 0.43 } do
 		table.insert(s.oczy, { x = x, lid = klocek(dom, V3(0.42, 0.5, 0.05), "F28A2E"), a = klocek(dom, V3(0.27, 0.08, 0.04) * s.k, "1B1625"), b = klocek(dom, V3(0.27, 0.08, 0.04) * s.k, "1B1625") })
 	end

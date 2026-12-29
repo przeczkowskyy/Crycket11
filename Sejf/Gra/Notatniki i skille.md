@@ -64,16 +64,16 @@ Pogrubione są najnowsze ([[Polecenie Pawła – dwie krainy i osiem strzałów 
 | Notatnik | Cena | Szanse w procentach |
 |---|---|---|
 | School | 1K | Sonic Fracture 72, Galaxy Yarn 25, Zero Hour 2.7, Nine Lives 0.28, Inkborn Dragon 0.02 |
-| Leather | 500K | Sonic Fracture 20, Galaxy Yarn 45, Zero Hour 31.4, Nine Lives 3.5, Inkborn Dragon 0.1 |
-| Ancient | 250M | Galaxy Yarn 24, Zero Hour 45, Nine Lives 26, Inkborn Dragon 4, Frost Comet 1 |
-| Pearl | 25B | Frost Comet 54, Thunder Pounce 36, Prism Overdrive 9.8, Phoenix Flare 0.2 |
-| Molten | 800B | Thunder Pounce 46, Prism Overdrive 42, Phoenix Flare 11.25, Butterfly Effect 0.75 |
-| Cosmic | 20T | Prism Overdrive 35, Phoenix Flare 57, Supernova Lion 8 |
-| Frozen | 450T | Supernova Lion 34.99, Kraken Crush 40, Typhoon Drill 20, Shadow Swarm 5, SECRET 0.01 |
-| Neon | 7Qa | Typhoon Drill 40, Shadow Swarm 38, Glitch Break 17, Bullet Express 4.99, SECRET 0.01 |
-| Divine | 80Qa | Bullet Express 60, Mecha Meow 28, Moonfall Howl 9, Solar Chariot 2.99, SECRET 0.01 |
-| Haunted | 1.2Qi | Solar Chariot 34.99, Joker's Trick 38, Mirror Maze 20, Royal Checkmate 7, SECRET 0.01 |
-| Dragon | 16Qi | Royal Checkmate 50, High Noon 32, Phantom Parade 14, Twin Dragons 3.99, SECRET 0.01 |
+| Leather | 250K | Sonic Fracture 20, Galaxy Yarn 45, Zero Hour 31.4, Nine Lives 3.5, Inkborn Dragon 0.1 |
+| Ancient | 25M | Galaxy Yarn 24, Zero Hour 45, Nine Lives 26, Inkborn Dragon 4, Frost Comet 1 |
+| Pearl | 10B | Frost Comet 54, Thunder Pounce 36, Prism Overdrive 9.8, Phoenix Flare 0.2 |
+| Molten | 300B | Thunder Pounce 46, Prism Overdrive 42, Phoenix Flare 11.25, Butterfly Effect 0.75 |
+| Cosmic | 4.5T | Prism Overdrive 35, Phoenix Flare 57, Supernova Lion 8 |
+| Frozen | 200T | Supernova Lion 34.99, Kraken Crush 40, Typhoon Drill 20, Shadow Swarm 5, SECRET 0.01 |
+| Neon | 2.2Qa | Typhoon Drill 40, Shadow Swarm 38, Glitch Break 17, Bullet Express 4.99, SECRET 0.01 |
+| Divine | 30Qa | Bullet Express 60, Mecha Meow 28, Moonfall Howl 9, Solar Chariot 2.99, SECRET 0.01 |
+| Haunted | 1Qi | Solar Chariot 34.99, Joker's Trick 38, Mirror Maze 20, Royal Checkmate 7, SECRET 0.01 |
+| Dragon | 14Qi | Royal Checkmate 50, High Noon 32, Phantom Parade 14, Twin Dragons 3.99, SECRET 0.01 |
 
 ## Każdy notatnik otwiera się inaczej
 Od 27.12.2026 ([[Polecenie Pawła – nowe rzadkości i animacje zdobywania 26.12.2026]]). Pomysły to `propozycja` agenta. Otwieranie trwa od 1,6 s w tanich notatnikach do 2,2 s w najdroższych, stukanie w ekran je przyspiesza, a po samej animacji nie da się zgadnąć, co wypadnie.

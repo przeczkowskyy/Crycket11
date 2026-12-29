@@ -31,7 +31,7 @@ W nawiasach: telefon · pad. Ukośnik dzieli dwa wiersze dymka.
 | 6 `druzyna` | ONE MORE GOAL / AND I'M IN!, z nabitym szczęściem znów NOW SHOOT! | strzałka nad piłką, potem przycisk strzału | jedzie do piłki | drugi gol: scena bohatera, która już jest w grze |
 
 - **HOME w kroku 5** stawia kotka i kamerę twarzą do jego zagrody, bo zagrody stoją za plecami.
-- **Koniec:** przy drugim golu Two znika z trawy od razu, bo zaraz wypada z kapsuły. Po scenie przez 6 s stoi następny cel: NEXT: 6000 POWER / FOR DESERT ARENA!
+- **Koniec:** przy drugim golu Two znika z trawy od razu, bo zaraz wypada z kapsuły. Po scenie przez 6 s stoi następny cel: NEXT: 3000 POWER / FOR DESERT ARENA!
 
 ### Gdy gracz stoi w miejscu
 - **Po 8 s** bez postępu pierścień i strzałka robią się większe, a Two podskakuje. Kto stoi, chociaż ma gdzieś pobiec, czyta też, jak się biega: RUN: W A S D KEYS! (DRAG TO RUN! · USE THE LEFT STICK!).

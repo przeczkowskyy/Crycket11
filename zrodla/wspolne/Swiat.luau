@@ -363,8 +363,17 @@ function W.postaw(rodzic, nr) -- niebo; woła je Lobby.nowe i Boisko.nowe (nr: k
 		morze, wieko = tarcza(), tarcza()
 		kopuly = {}
 	end
-	for _, j in { 1, "noc", "papier" } do kopula(j) end
-	if nr then kopula(nr) end
+	local ile, blad = 0, nil -- naraz: każde niebo to jedna duża siatka i czekanie na nie po kolei wydłużało start gry
+	for _, j in { 1, "noc", "papier", nr } do
+		ile += 1
+		task.spawn(function()
+			local ok, e = pcall(kopula, j)
+			if not ok then blad = blad or e end
+			ile -= 1
+		end)
+	end
+	while ile > 0 do task.wait() end
+	if blad then error(blad, 0) end
 end
 
 ---------------------------------------------------------------- co widać: dalekie drobiazgi gasną, a to, co stanęło między kamerą a kotkiem, robi się przezroczyste

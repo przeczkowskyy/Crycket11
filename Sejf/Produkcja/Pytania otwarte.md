@@ -22,7 +22,7 @@ tags: [produkcja]
 - Od 26.12.2026 jest jedenaście krain. Pytanie dotyczy teraz końca Dragon Shrine.
 - Odrodzenie: siła od zera, ale stały mnożnik.
 - Kolejne krainy.
-- (Na razie nic; w symulacji ostatni bramkarz pada po ok. 109 godzinach gry.)
+- (Na razie nic; w symulacji od 29.12.2026 ostatni bramkarz pada w symulacji po ok. 44 godzinach gry, wcześniej po ok. 68.)
 
 **Odpowiedź:**
 

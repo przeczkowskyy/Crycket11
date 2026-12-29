@@ -98,7 +98,7 @@ do
 	pas = 0.5 klatka(0.1) spr(bylo("schowany")) rowne(widac(hud.dymek.o), false, "pod pasami dymka nie ma") g.nr, g.p = 0, START tryb("lobby") pas = 0 klatka(0.1) spr(bylo("widać")) rowne(two.w.t2, "LOOK! FOLLOW ME!", "do zagrody")
 	g.p = ZAGRODA + V3(0, 0, -8) klatka(0.1) spr(bylo("serwer samouczek zagroda", "wskazuje")) st.poznane.zagroda = true klatka(5) rowne(two.w.krok, 6, "szósty krok") bez("macha") spr(bylo("dźwięk traf 6")) rowne(hud.prostoB, false, "przyciski wróciły")
 	-- drugi gol: Two wypada z kapsuły, więc z trawy znika od razu i już nie wraca
-	tryb("boisko", 1) klatka(0.1) tryb("scena") klatka(0.1) table.clear(dziennik) st.gole = 2 zwierzak(st, TWO.id, 4) st.samouczek = 0 klatka(1) spr(bylo("od razu")) rowne(two.p, nil, "nie ma go") tryb("otwieranie") klatka(1) tryb("boisko") klatka(1.2) rowne(two.w.t1, "NEXT: 6000 POWER", "co dalej") rowne(widac(hud.dymek.guz), false, "bez SKIP") klatka(8) rowne(two.w.t1, nil, "koniec") spr(bylo()) rowne(#pingwiny, 1, "jeden pingwin")
+	tryb("boisko", 1) klatka(0.1) tryb("scena") klatka(0.1) table.clear(dziennik) st.gole = 2 zwierzak(st, TWO.id, 4) st.samouczek = 0 klatka(1) spr(bylo("od razu")) rowne(two.p, nil, "nie ma go") tryb("otwieranie") klatka(1) tryb("boisko") klatka(1.2) rowne(two.w.t1, "NEXT: 3000 POWER", "co dalej") rowne(widac(hud.dymek.guz), false, "bez SKIP") klatka(8) rowne(two.w.t1, nil, "koniec") spr(bylo()) rowne(#pingwiny, 1, "jeden pingwin")
 	-- od nowa (panel admina) i SKIP: żegna się, a serwer dostaje to nawet wtedy, gdy dwa razy nie odpowie
 	st.samouczek, st.gole, st.sila, st.zagroda, st.odkryte, st.poznane = 1, 0, 0, {}, {}, {} g.nr, g.p = 0, START tryb("lobby") klatka(0.2) spr(bylo("nowy", "widać")) rowne(#pingwiny, 2, "nowy pingwin") pingwiny[2].gotowy = true klatka(0.2) spr(bylo("macha"))
 	odmow = 2 rowne(KON.Samouczek.Enabled, true, "SKIP działa") KON.Samouczek.Pomin.Pressed:Fire() klatka(0.1) spr(bylo("serwer samouczek pomin", "żegna się")) rowne(widac(hud.dymek.o), false, "dymek znika od razu") rowne(hud.prostoB, false, "wszystkie przyciski") klatka(5) spr(bylo("serwer samouczek pomin", "serwer samouczek pomin")) klatka(5) spr(bylo()) rowne(two.p, nil, "i nie wraca")
@@ -169,7 +169,7 @@ do
 	-- szybszy od samouczka: gol wystukany z 19 siły, zanim Two w ogóle zawołał o strzał; drugi gol, zanim gracz zobaczył zagrodę
 	do
 		local p = wroc(2, URZ[1], 1, true) tryb("scena") klatka(0.1) st.gole, st.samouczek = 1, 5 zwierzak(st, "krolik", 2) klatka(1) g.ma, g.u = false, 0 tryb("boisko") klatka(0.2) rowne(two.w.krok, 5, "od razu piąty krok") rowne(hud.dymek.nr, 5, "i piąta kropka") rowne(p.po, nil, "ten sam pingwin")
-		tryb("scena") klatka(0.1) table.clear(dziennik) st.gole, st.samouczek = 2, 0 zwierzak(st, TWO.id, 2) klatka(0.1) spr(bylo("od razu")) rowne(two.p, nil, "Two jest już w drużynie") tryb("boisko") klatka(1.2) rowne(two.w.t1, "NEXT: 6000 POWER", "i zostaje sam następny cel") rowne(hud.prostoB, false, "z wszystkimi przyciskami")
+		tryb("scena") klatka(0.1) table.clear(dziennik) st.gole, st.samouczek = 2, 0 zwierzak(st, TWO.id, 2) klatka(0.1) spr(bylo("od razu")) rowne(two.p, nil, "Two jest już w drużynie") tryb("boisko") klatka(1.2) rowne(two.w.t1, "NEXT: 3000 POWER", "i zostaje sam następny cel") rowne(hud.prostoB, false, "z wszystkimi przyciskami")
 	end
 	hud:przewodnik({})
 end

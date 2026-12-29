@@ -25,7 +25,7 @@ Podział bramkarzy, mnożniki i liczba obrońców to `propozycja` agenta. Od Paw
 - Pasy leżą jeden za drugim. Można przejść dalej bez pokonania bramkarza; nad przejściem widać nazwę i siłę następnego.
 - Wymagana siła jest przyklejona nad bramkarzem: zielona, gdy gracz da radę, czerwona, gdy nie.
 - Piłka, bramkarz i obrońcy są tylko dla gracza. Kotki innych graczy widać na placu i na pasach.
-- Siła bramkarzy: 25, 6K, 900K, 3.5M, 200M, 25B, 800B, 12T, 200T, 1.8Qa, 8Qa.
+- Siła bramkarzy od 29.12.2026: 25, 3K, 140K, 2.5M, 70M, 4.5B, 300B, 9T, 160T, 1.3Qa, 7Qa. Niższa niż przedtem, żeby nowe krainy przychodziły częściej ([[Ekonomia i balans]]).
 - **Nowe obrony:** Magma Maw to wielka paszcza z zastygłej lawy, która łapie piłkę zębami. Event Horizon to czarna dziura z pierścieniem i księżycami, która wciąga strzał.
 - **Druga trójka:** Avalanche Yeti wstaje z lawiny i zamyka piłkę w wielkich dłoniach. Neon Ronin jednym cięciem świecącej klingi rozpina siatkę z neonów. Golden Gates zatrzaskuje przed piłką złote wrota.
 - **Dwie najnowsze:** Pumpkin Reaper budzi za bramką dyniowego olbrzyma z ogrodową kosą; kosa grzęźnie w murawie, więc olbrzym łapie piłkę zębami. Temple Bellkeeper pcha belkę w olbrzymi dzwon, który spadł z nieba, a pierścienie dźwięku zatrzymują piłkę w powietrzu.

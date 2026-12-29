@@ -7,6 +7,12 @@ tags: [produkcja]
 ## Repo na GitHubie ([[Polecenie Pawła – publiczne repo 28.12.2026]])
 - [x] `main` wysłane do publicznego repo ✅ 2026-12-28
 
+## Teraz: optymalizacja i balans ([[Polecenie Pawła – optymalizacja i balans gry 29.12.2026]])
+- [x] Krótsza budowa świata za ekranem ładowania, lżejsze siatki, pomiar klatek i pamięci ([[Gra na Roblox]]) ✅ 2026-12-29
+- [x] Krainy przychodzą częściej, miejsca w zagrodzie dają +5% zarobku ([[Ekonomia i balans]]) ✅ 2026-12-29
+- [ ] Zagranie przez Pawła od zera do candy i próba na prawdziwym telefonie
+- [ ] Decyzja Pawła: czy mała paczka siły na początku gry nie daje za dużo
+
 ## Teraz: przycisk SHOP i nazwy nad zwierzakami ([[Polecenie Pawła – przycisk SHOP i nazwy nad zwierzakami 28.12.2026]])
 - [x] SHOP nad plecakiem na placu i na boisku, światło na przycisku; na komputerze cała kolumna wyżej ([[Ekrany]]) ✅ 2026-12-28
 - [x] Nazwa nad zarobkiem każdego zwierzaka w zagrodzie, w barwie rzadkości ([[Zwierzaki]]) ✅ 2026-12-28

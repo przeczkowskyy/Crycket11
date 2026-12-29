@@ -1596,11 +1596,12 @@ do
 end
 a("proba", { pet = { "krolik" }, ile = 9 }) a("proba", { pet = { "jelen", "gold", "big" } }) a("proba", { pet = { id = "smoczek" } })
 rowne(#s.zagroda, 10, "zagroda pełna") rowne(#s.plecak, 1, "nadmiar w plecaku")
-rowne(s.dochod, 9 * W.dochod("krolik") + W.dochod("jelen", "gold", "big"), "dochód")
+local zaMiejsca = 1 + K.ZA_MIEJSCE * (s.miejsca - K.MIEJSCA) / 100 -- każde kupione miejsce podnosi zarobek całej zagrody
+blisko(s.dochod, zaMiejsca * (9 * W.dochod("krolik") + W.dochod("jelen", "gold", "big")), "dochód")
 local smok = s.plecak[1].uid
 odmowa("Already in the pen", "zagroda", "wstaw", s.zagroda[1].uid) odmowa("Already in your bag", "zagroda", "zdejmij", smok) odmowa("Not owned", "zagroda", "sprzedaj", 999)
 spr(a("zagroda", "zdejmij", s.zagroda[1].uid) and a("zagroda", "wstaw", smok) and #s.zagroda == 10 and #s.plecak == 1, "zamiana")
-rowne(s.dochod, 8 * W.dochod("krolik") + W.dochod("jelen", "gold", "big") + W.dochod("smoczek"), "dochód po zamianie")
+blisko(s.dochod, zaMiejsca * (8 * W.dochod("krolik") + W.dochod("jelen", "gold", "big") + W.dochod("smoczek")), "dochód po zamianie")
 a("proba", { pet = { "owca" } })
 ok, w = a("zagroda", "najlepsze")
 spr(ok and s.zagroda[1].id == "smoczek" and s.zagroda[2].id == "owca" and s.zagroda[3].id == "jelen" and w.dochod == s.dochod and #s.zagroda == 10 and #s.plecak == 2, "najlepsze")
@@ -1686,7 +1687,7 @@ do
 	local ok, x = b("zagroda", "sprzedaj", st.zagroda[1].uid)
 	spr(ok and x.monety == 5.4e21 and st.monety == 5.4e21, "sprzedaż najdroższego", x.monety)
 	b("proba", { pet = { "ryu", "ruby", "infinite" }, ile = 20 }) b("zagroda", "najlepsze")
-	rowne(st.dochod, 20 * 8e14 * 250 * 450, "dwadzieścia najdroższych")
+	blisko(st.dochod / 1e21, 20 * 8e14 * 250 * 450 / 1e21 * (1 + K.ZA_MIEJSCE * 15 / 100), "dwadzieścia najdroższych")
 	st.monety, h.reszta = 0, 0
 	for _ = 1, 60 do Stan.plyn(h, 1 / 60) end
 	spr(math.abs(st.monety / st.dochod - 1) < 1e-9 and st.monety % 1 == 0, "dochód dolicza się dokładnie", st.monety)
@@ -1717,7 +1718,7 @@ s.monety += 1
 Stan.zmienione(g)
 ok, w = a("zagroda", "powieksz", 99) -- dodatkowy argument (np. cudza liczba miejsc) nic nie znaczy
 spr(ok and w.miejsca == 6 and w.dochod == s.dochod and s.miejsca == 6 and s.monety == 0, "powiększenie", ok, w)
-spr(#s.zagroda == 6 and s.zagroda[6].id == "lis" and #s.plecak == 2 and s.dochod == 5 * W.dochod("krolik") + W.dochod("lis"), "wolne miejsce bierze najlepszy z plecaka")
+spr(#s.zagroda == 6 and s.zagroda[6].id == "lis" and #s.plecak == 2 and math.abs(s.dochod - (1 + K.ZA_MIEJSCE / 100) * (5 * W.dochod("krolik") + W.dochod("lis"))) < 1e-9, "wolne miejsce bierze najlepszy z plecaka")
 local zm = Stan.zmienione(g)
 spr(zm.miejsca == 6 and zm.monety == 0 and #zm.zagroda == 6 and #zm.plecak == 2 and zm.dochod == s.dochod, "zmiany idą do klienta")
 odmowa("Not enough paws", "zagroda", "powieksz")
@@ -1737,6 +1738,20 @@ spr(#s.plecak == 0 and table.concat(uklad, " ") == table.concat(po, " "), "zgodn
 s.monety = W.cenaMiejsca(8)
 ok, w = a("zagroda", "powieksz")
 spr(ok and w.miejsca == 9 and #s.zagroda == 8, "pusty plecak: miejsce czeka")
+do -- premia za miejsce wchodzi w chwili kupna, także gdy nikt nie czeka w plecaku; miejsca na start jej nie dają
+	local h = nowy(false)
+	for _ = 1, 3 do Stan.dodajZwierzaka(h, "lis", "zwykly", "normal") end
+	local d = h.stan.dochod
+	spr(h.stan.miejsca == K.MIEJSCA and #h.stan.plecak == 0 and d == 3 * W.dochod("lis"), "miejsca na start bez premii", d)
+	Stan.zmienione(h)
+	h.stan.monety = W.cenaMiejsca(K.MIEJSCA) + W.cenaMiejsca(K.MIEJSCA + 1)
+	for i = 1, 2 do
+		table.clear(h.tempo)
+		local ok2, w2 = Akcje.wykonaj(h, 10 * i, "zagroda", "powieksz")
+		spr(ok2 and #h.stan.plecak == 0 and w2.dochod == h.stan.dochod and Stan.zmienione(h).dochod == h.stan.dochod, "zarobek z nowym miejscem od razu idzie do gracza", w2)
+		blisko(h.stan.dochod, d * (1 + i * K.ZA_MIEJSCE / 100), "pusty plecak: premia za miejsce od razu")
+	end
+end
 _, gdzie = Stan.dodajZwierzaka(g, "krolik", "zwykly", "small")
 spr(gdzie == "zagroda" and #s.zagroda == 9, "następny zwierzak staje na nowym miejscu")
 s.monety = 1e15
@@ -1747,6 +1762,9 @@ for i = 9, 19 do
 	spr(ok and w.miejsca == i + 1, "miejsce " .. i + 1)
 end
 rowne(s.monety, 1e15 - wydane, "cena każdego miejsca")
+-- premia za miejsca: na start żadna, za każde kupione po tyle samo, razem z kompletami i 2X PAWS
+for i = K.MIEJSCA, K.MIEJSCA_MAKS do blisko(W.razyMonety({ miejsca = i }), 1 + K.ZA_MIEJSCE * (i - K.MIEJSCA) / 100, "premia za miejsca: " .. i) end
+blisko(W.razyMonety({ miejsca = K.MIEJSCA_MAKS, przepustki = { monety2 = true } }), 2 * (1 + K.ZA_MIEJSCE * 15 / 100), "premia za miejsca z 2X PAWS")
 odmowa("Your pen is already max size", "zagroda", "powieksz")
 spr(s.miejsca == 20 and s.monety == 1e15 - wydane, "ponad 20 się nie da i nic nie kosztuje")
 for _ = 1, 15 do Stan.dodajZwierzaka(g, "jez", "zwykly", "normal") end
@@ -1971,7 +1989,7 @@ do
 	local g = Stan.wczytaj(kopia(stary), losowe(1))
 	stary.kule, stary.przepustki, stary.paragony, stary.najlepszy = 0, {}, {}, W.dochod("smoczek", "gold", "huge") -- pola sklepu za Robux dochodzą puste, rekord liczy się ze zwierzaków
 	rowne(tekst(bezSamouczka(g)), tekst(stary), "stary zapis po wczytaniu i zapisaniu")
-	spr(g.stan.dochod == W.dochod("smoczek", "gold", "huge") + W.dochod("sfinks") + W.dochod("krolik", "diamond", "small") and W.czyGol(g.stan, "candy") and not W.czyGol(g.stan, "wulkan"), "stary gracz gra dalej")
+	spr(math.abs(g.stan.dochod / ((1 + K.ZA_MIEJSCE * 12 / 100) * (W.dochod("smoczek", "gold", "huge") + W.dochod("sfinks") + W.dochod("krolik", "diamond", "small"))) - 1) < 1e-12 and W.czyGol(g.stan, "candy") and not W.czyGol(g.stan, "wulkan"), "stary gracz gra dalej")
 end
 -- zapis sprzed lodowca (sześć krain, nawet na dawnym suficie 1e18): nic nie ginie, nic się nie zmienia, a dalej idzie się dopiero po nową siłę
 do
@@ -2012,7 +2030,7 @@ do
 	for _, p in g.stan.zagroda do if p.id == "zacmienie" or p.id == "motyl" then spr(p.dochod == K.wg.PETY[p.id].razy * 9e19 and #L.skrot(p.dochod) <= 7, "najrzadsze sekretne przy najwyższym rekordzie", p.id, p.dochod) end end
 	local d = 0
 	for _, p in g.stan.zagroda do d += p.dochod end
-	spr(math.abs(g.stan.dochod / (2 * d) - 1) < 1e-12 and #L.skrot(g.stan.dochod) <= 7, "dochód zagrody z 2X PAWS", g.stan.dochod)
+	spr(math.abs(g.stan.dochod / (2 * (1 + K.ZA_MIEJSCE * 15 / 100) * d) - 1) < 1e-12 and #L.skrot(g.stan.dochod) <= 7, "dochód zagrody z 2X PAWS", g.stan.dochod)
 	g.stan.monety = 0
 	local ok, w = Akcje.wykonaj(g, 9000, "zagroda", "sprzedaj", g.stan.zagroda[#g.stan.zagroda].uid)
 	spr(ok and w.monety == 5.4e21 and g.stan.monety == 5.4e21 and g.stan.najlepszy == 9e19, "sprzedaż najdroższego z nowej krainy", w.monety)

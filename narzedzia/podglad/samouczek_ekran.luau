@@ -25,7 +25,7 @@ local SYTUACJE = {
 	{ "6 z piłką", 6, function() boisko(0.1) end },
 	{ "6 strzał", 6, function() boisko(1) end },
 	{ "ruletka", 4, function() boisko(0.1) s:zdarzenie("strata") end },
-	{ "tap", 0, function() boisko(0.6) st.sila = 5200 x.nr = 2 end },
+	{ "tap", 0, function() boisko(0.6) st.sila = 2600 x.nr = 2 end },
 	{ "notatnik", 0, function() st.monety = 1200 end },
 	{ "spis", 0, function() st.odkryte = { a = true, b = true, c = true } end },
 	{ "spis na boisku", 0, function() st.odkryte = { a = true, b = true, c = true } boisko(0, false) end },
@@ -35,7 +35,7 @@ local SYTUACJE = {
 	{ "cztery sloty", 0, function() st.odkryte, st.notesy = { a = true, b = true, c = true }, { "notes1", "notes1", "notes1" } end }, -- na małym telefonie nie zmieszczą się obok dymka, więc stoi nad nimi
 	-- licznik darmowego 2X LUCK za grupę stoi pod monetami (Hud: Premia), na placu i na boisku; ustępuje strzałce, która pokazuje INDEX
 	{ "2X LUCK, notatnik", 0, function() st.monety, st.premiaDo = 1200, 1790 end },
-	{ "2X LUCK, tap", 0, function() boisko(0.6) st.sila, st.premiaDo = 5200, 1790 x.nr = 2 end },
+	{ "2X LUCK, tap", 0, function() boisko(0.6) st.sila, st.premiaDo = 2600, 1790 x.nr = 2 end },
 	{ "2X LUCK, spis", 0, function() st.odkryte, st.premiaDo = { a = true, b = true, c = true }, 1790 end },
 	{ "2X LUCK, spis na boisku", 0, function() st.odkryte, st.premiaDo = { a = true, b = true, c = true }, 1790 boisko(0, false) end },
 	{ "2X LUCK, nagroda", 0, function() st.gole = S.gole nagrody(NAST - 1) st.premiaDo = 1790 end },

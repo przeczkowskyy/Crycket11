@@ -12,13 +12,43 @@ Jedyne źródło liczb: `zrodla/wspolne/Katalog.luau`. Tu jest cel i wynik, a ni
 | 60–90 s | pierwszy gol i zwierzak |
 | do 3 min | pierwsze buty i druga bramka |
 | ok. 5 min | pierwszy notatnik |
-| 20–30 min | pokonany bramkarz pustyni |
-| 2–3 h | pokonany bramkarz candy |
-| ok. 10 h | najdroższe rzeczy |
+| 12–16 min | pokonany bramkarz pustyni |
+| 40–55 min | pokonany bramkarz candy |
+| 1,5–2 h | pokonany bramkarz Coral Cove |
+| 38–46 h | pokonany ostatni bramkarz |
+
+Cele od pustyni w dół są nowe (29.12.2026, `propozycja` agenta).
 
 - Zawsze jest coś do kupienia w ciągu 2–4 minut grania.
 - Najlepiej wychodzi się na mieszaniu treningu i boiska. Samo stanie i kopanie nie może wygrywać.
 - Późniejsza strefa zawsze daje więcej niż wcześniejsza.
+
+## Szybsze tempo (29.12.2026, `propozycja` agenta)
+Z polecenia [[Polecenie Pawła – optymalizacja i balans gry 29.12.2026]]. Między pustynią a candy były prawie dwie godziny bez nowej krainy, a dalej przerwy po 4–8 godzin. Zmienione są siły bramkarzy oraz ceny butów, bramek, notatników i miejsc w zagrodzie. Bez zmian: zarobki zwierzaków, skille, szanse i wszystko za Robuxy.
+
+Mediana pierwszego gola w krainie (40 gier, trening 40% czasu, bez stukania):
+
+| Kraina | Przed | Teraz |
+|---|---|---|
+| Trawa | 1,4 min | 1,4 min |
+| Pustynia | 20,6 min | **14,5 min** |
+| Candy | 2,2 h | **52 min** |
+| Coral Cove | 3,2 h | **1,9 h** |
+| Volcano Forge | 7,3 h | **3,7 h** |
+| Cosmic Arena | 15,3 h | **6,5 h** |
+| Aurora Glacier | 22,2 h | **10,8 h** |
+| Neon City | 30,3 h | **16,8 h** |
+| Sky Olympus | 41,6 h | **24 h** |
+| Haunted Hollow | 56,5 h | **33 h** |
+| Dragon Shrine | 68,3 h | **44 h** |
+
+- **Miejsca w zagrodzie wreszcie się opłacają:** każde kupione daje na stałe +5% zarobku całej zagrody (`K.ZA_MIEJSCE`), od razu przy zakupie. Wcześniej prawie nic nie dawały, bo niemal cały zarobek robią rekord i bohaterowie. Kto kupuje miejsca, jest w Neon City po 16,5 h, a kto nie kupuje, po 20 h.
+- **Zakupy:** w pierwszej godzinie średnio co 2 min, w 2.–4. godzinie co 16 min, w 4.–6. co 24 min. Częściej się nie da bez nowych przedmiotów w sklepach.
+- **Paczki siły i monet za Robuxy** niosą na początku dalej niż przedtem: mała paczka siły skraca drogę z trawy na pustynię o ok. 89% zamiast 53%, a z pustyni na candy o ok. 85% zamiast 5% (5 gier, więc orientacyjnie). Największa paczka monet otworzyła dwie krainy naraz 5 razy w 300 grach.
+- **Nagrody za gole** wypadają trochę później: Red Thread po ok. 1,9 h, Lady Eight 2,2 h, Big One 5,8 h.
+- To model, a nie prawdziwi gracze. Nikt jeszcze nie sprawdził na żywo, jak gra się w dalszych krainach w słabszych butach niż dawniej.
+
+Tabele niżej są sprzed tej zmiany i zostają jako historia.
 
 ## Co wyszło w symulacji (25.12.2026, po poprawkach; 100 gier po 24 h)
 | Co | Mediana | Cel |
@@ -121,11 +151,11 @@ Od trzynastej pary butów szybkość rośnie już tylko po trochu (osiemnasta pa
 Monety mają sufit 1e22 (10Sx), siła 1e18, a skróty idą do Sx: K, M, B, T, Qa, Qi, Sx. Na ekranie liczba ma najwyżej 7 znaków.
 
 ## Miejsca w zagrodzie
-Od 5 do 20, po jednym za monety. Miejsca 17–20 kosztują 25B, 180B, 8T i 30T. Szóste wypada ok. 6. minuty, dziesiąte ok. 15. minuty, piętnaste ok. 2 h, dwudzieste ok. 19 h.
+Od 5 do 20, po jednym za monety. Od 29.12.2026 każde kupione daje na stałe +5% zarobku całej zagrody, czyli z kompletem dwudziestu +75%. Miejsca 17–20 kosztują 5B, 100B, 500B i 250T.
 
 ## Słabe miejsca
-- **Po ok. 120 godzinach** wszystko jest kupione i zostają zwierzaki MYTHIC i wyżej oraz sekretne strzały → [[Pytania otwarte]] 3.
-- **Między 6. a 9. godziną** nowa rzecz do kupienia trafia się co ok. 30 minut. To najwolniejsze miejsce gry.
+- **Po ok. 45–50 godzinach** prawie wszystko jest kupione i zostają zwierzaki MYTHIC i wyżej oraz sekretne strzały → [[Pytania otwarte]] 3.
+- **Po 10. godzinie** nowa rzecz do kupienia trafia się co ok. godzinę, po 20. co ok. 2 godziny. Pomogą tylko nowe przedmioty.
 - **Trening leci sam,** więc zostawiona gra nabija siłę.
 - Między trawą a pustynią ceny skaczą ok. 25 razy, bo tak skacze dochód.
 

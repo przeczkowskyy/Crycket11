@@ -348,6 +348,7 @@ function A.proba(g, t, x)
 	if liczba(x.miejsca) then
 		Stan.ustaw(g, "miejsca", math.clamp(math.floor(x.miejsca), K.MIEJSCA, K.MIEJSCA_MAKS))
 		if #g.stan.zagroda > g.stan.miejsca then Stan.najlepsze(g) end -- nadmiar do plecaka
+		Stan.przelicz(g)
 	end
 	if x.wszystko == "skille" then
 		for _, s in K.SKILLE do if not s.zawsze and not s.premium then g.stan.skille[s.id] = g.stan.skille[s.id] or 1 end end

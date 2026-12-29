@@ -804,7 +804,9 @@ local STROJE = { -- pol: pół szerokości szyldu w polach; bok: szyld przesuni�
 function M.nowe(rodzic, okno)
 	local dom = Instance.new("Folder")
 	dom.Name = "Lobby"
-	Swiat.postaw(rodzic)
+	local niebo, kotki = {}, {} -- powstają w tle razem z placem; na końcu budowy na nie czekamy
+	task.spawn(function() niebo.ok, niebo.blad = pcall(Swiat.postaw, rodzic) end)
+	for id in STROJE do kotki[id] = Sprzedawcy.szykuj(dom, id) end
 	local s = setmetatable({ dom = dom, rodzic = rodzic, ruch = {}, koty = {}, tabl = {}, neony = {}, odlacz = {}, czesci = {}, gui = {}, wzory = {}, liczniki = {}, hop = {}, schowek = Instance.new("Folder") }, M)
 	local k = B.klocki(dom, nil, Swiat.lobby, nil, s.wzory)
 	s.kl = k
@@ -1042,13 +1044,15 @@ function M.nowe(rodzic, okno)
 	Mi.oddech()
 	local dodatki = {}
 	for id, cz in s.czesci do
-		local ok, sp = pcall(Sprzedawcy.nowy, dom, k, id)
+		local ok, sp = pcall(Sprzedawcy.nowy, dom, k, id, kotki[id])
 		if not ok then warn("Sprzedawca " .. id .. ": " .. tostring(sp)) continue end -- sklep działa też bez sprzedawcy
 		table.move(sp.czesci, 1, #sp.czesci, #cz + 1, cz) -- przezroczyścieje razem ze sklepem
 		table.insert(s.odlacz, Swiat.dodaj(sp.p.dom))
 		table.insert(dodatki, sp.p.dom)
 		s.koty[id] = sp
 	end
+	while niebo.ok == nil do task.wait() end
+	if not niebo.ok then error(niebo.blad, 0) end
 	table.insert(s.odlacz, Swiat.blok(0, { dom = dom, rodzic = rodzic, lista = lista, dodatki = dodatki, okno = okno == true }))
 	s.jest = true
 	return s

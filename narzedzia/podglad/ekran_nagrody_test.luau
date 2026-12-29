@@ -171,7 +171,7 @@ do
 	--@kawalek zrodla/klient/init.client.luau|local function graKartke()|-- próba przy bramce: klient
 	--@kawalek zrodla/klient/init.client.luau|local function poOtwarciu()|local function pominSkill()
 	local function klatka() -- to samo pytanie co w pętli gry
-	--@kawalek zrodla/klient/init.client.luau|		if g.kartka and not (notes and notes.n) then|		if g.nr == 0 then krokLobby()
+	--@kawalek zrodla/klient/init.client.luau|		if g.kartka and not (notes and notes.n) then|		if g.nr == 0 then zmierz("C11 krokLobby"
 	end
 	local function kapsula(nagroda) otw, g.strefa, g.tryb, notes, log = cisza, {}, "otwieranie", nil, {} g.odp = { nagroda = nagroda, pet = { gdzie = "zagroda", dochod = 24 } } poOtwarciu() end
 	kapsula(nil) klatka() bylo("zwykły gol", "+24 PAWS / SEC") rowne(g.kartka, nil, "zwykły gol bez kartki")

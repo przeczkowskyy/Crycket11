@@ -36,7 +36,7 @@ local function zakup(st) -- na co gracza już stać: pierwszy notatnik, bramka, 
 	if bramka and st.monety >= bramka.cena then return "NEW GOAL: " .. bramka.nazwa:upper() .. " (+" .. skrot(bramka.kop) .. " PER KICK)", Lobby.SKLEPY.bramki.p end
 	if but and st.monety >= but.cena then return "NEW BOOTS: " .. but.nazwa:upper(), Lobby.SKLEPY.buty.p end
 	local z, cena = Lobby.ZAGRODY[st.nrZagrody], Wzory.cenaMiejsca(st.miejsca)
-	if z and cena and #st.zagroda >= st.miejsca and st.monety >= cena then return "YOUR PEN IS FULL! ADD A SLOT AT ITS SIGN", z.ulepsz.p end
+	if z and cena and #st.zagroda >= st.miejsca and st.monety >= cena then return "PEN IS FULL! ADD A SLOT: +" .. Katalog.ZA_MIEJSCE .. "% PAWS", z.ulepsz.p end
 	return nil, nil
 end
 -- → zdanie, cel strzałki w układzie lobby (albo nil)

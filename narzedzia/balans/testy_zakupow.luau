@@ -438,6 +438,9 @@ end
 do
 	local GRACZY = tonumber(ARG[1]) or 60
 	math.randomseed(tonumber(ARG[2]) or 77)
+	-- bramy daleko, żeby siły z paczki nie obcinała granica „jedna paczka, jedna brama” (Wzory.doDrugiejBramy; ma swoje testy niżej): tu liczy się tylko, czy nic nie zginęło i nic nie przyszło dwa razy
+	local sily = {}
+	for i, x in K.STREFY do sily[i] = x.sila if i > 2 then x.sila *= 100 end end
 	local kupione, strat, zakupow, powtorek = 0, 0, 0, 0
 	for gra = 1, GRACZY do
 		sklep.dane, sklep.szansa, sklep.wolno = {}, 0.25, 0.2 + math.random()
@@ -494,6 +497,7 @@ do
 	end
 	print(string.format("przypadkowe awarie: %d graczy, %d zakupów (%d kul), %d dostarczeń paragonów, graczy z inną liczbą kul: %d", GRACZY, zakupow, kupione, powtorek, strat))
 	sklep.szansa, sklep.wolno = 0, 0.2
+	for i, x in K.STREFY do x.sila = sily[i] end
 end
 
 ---------------------------------------------------------------- kraje
@@ -737,8 +741,8 @@ do
 		spr(r.w == G and g(c).kupione.ile >= widac and g(c).sila == 20000 + ile[3], "serwer daje ograniczoną liczbę", g(c).sila, ile[3])
 		spr(W.czyGol(g(c), "candy") and W.szanseZ(g(c), "ocean") == "slaby" and W.silaRazem(g(c)) > 0.74 * K.wg.STREFY.ocean.sila, "następna brama otwarta, druga jeszcze nie, choć już blisko", W.silaRazem(g(c)))
 		-- tuż pod następną bramą, gdzie gola da się już wystukać: dalej tylko ta jedna
-		local h = table.clone(g(c)) h.sila, h.poziom, h.xp, h.but = 4e5, 120, 0, false
-		spr(W.szanseZ(h, "candy") ~= "gol" and W.doDrugiejBramy(h) > 0, "przed bramą", W.silaRazem(h))
+		local h = table.clone(g(c)) h.poziom, h.xp, h.but = 80, 0, false h.sila = math.floor(0.8 * K.wg.STREFY.candy.sila / W.silaPoziomu(h.poziom))
+		spr(W.szanseZ(h, "candy") == "tap" and W.doDrugiejBramy(h) > 0, "przed bramą", W.silaRazem(h))
 		local d = W.paczka(h, "moc3")
 		h.sila += d h.poziom, h.xp = W.awansuj(h.poziom, h.xp, d)
 		spr(W.czyGol(h, "candy") and W.szanseZ(h, "ocean") == "slaby", "sprzed bramy też tylko jedna", W.silaRazem(h))

@@ -24,6 +24,7 @@ local Interfejs = require(script:WaitForChild("Interfejs"))
 local Skille = require(Crycket:WaitForChild("Skille"))
 -- Ekran ładowania (zrodla/pierwsze/Wczytywanie.client.luau) stoi od wejścia do gry; stąd dostaje prawdziwy postęp i znak, że można odsłonić grę
 local function wczytywanie(pole, x) -- "Krok" i "Obrazki": 0–1, "Koniec": true → czy ten ekran jeszcze stoi
+	if pole ~= "Obrazki" then workspace:SetAttribute("StartKroki", (workspace:GetAttribute("StartKroki") or "") .. string.format("%s %s: %.1f  ", pole, tostring(x), os.clock() - START)) end -- do pomiarów
 	local e = Players.LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("Wczytywanie")
 	if e then e:SetAttribute(pole, x) end
 	return e ~= nil
@@ -1259,7 +1260,7 @@ local function krokLobby()
 	elseif sk then
 		hud:zachec(SKLEP[sk])
 	elseif cena then
-		hud:zachec("PEN SLOT " .. st.miejsca + 1, cena)
+		hud:zachec("PEN SLOT " .. st.miejsca + 1 .. ": +" .. Katalog.ZA_MIEJSCE .. "% PAWS", cena)
 	else
 		hud:zachec(nil)
 	end
@@ -1290,7 +1291,7 @@ local function powieksz() -- jeszcze jedno miejsce w zagrodzie
 		if not ok then return hud:krzycz(tostring(w):upper(), B.CZERWIEN) end
 		Dzwiek.kup()
 		g.radosc = 0.9
-		hud:krzycz("YOUR PEN NOW FITS " .. w.miejsca .. " PETS!", B.ZIELEN, 1.6)
+		hud:krzycz(w.miejsca .. " PETS FIT NOW! +" .. Katalog.ZA_MIEJSCE .. "% PAWS!", B.ZIELEN, 1.6)
 	end)
 end
 hud.uzyj:Connect(function()
@@ -1531,9 +1532,18 @@ aura = Aura.nowa(workspace)
 kurz = Ruletka.kurz(workspace)
 Dzwiek.cisza()
 -- Silnik zamienia siatki na części w stałym tempie (ok. 40 na sekundę), więc przed odsłonięciem ekranu powstaje tylko to, co widać ze startu.
+-- Plac, łąka i kotek gracza powstają naraz: osobno każde czekało na siatki poprzedniego i start trwał dłużej.
+local lakaGotowa, lakaBlad = nil, nil
+task.spawn(function() lakaGotowa, lakaBlad = pcall(boiskoPasa, 1) end)
+task.spawn(function()
+	Stan.czekaj()
+	local id = Stan.teraz.skill
+	pcall(kot, "Ataki", if id and Skladanka.jest("Ataki", id) then id else "zwykly") -- nieudany powstanie jeszcze raz niżej
+end)
 lobby = Lobby.nowe(workspace, true)
 wczytywanie("Krok", 0.5)
-boiskoPasa(1)
+while lakaGotowa == nil do task.wait() end
+if not lakaGotowa then error(lakaBlad, 0) end
 wczytywanie("Krok", 0.75)
 st = Stan.czekaj()
 wczytywanie("Krok", 0.85)
@@ -1618,6 +1628,11 @@ task.spawn(robotnik)
 
 ---------------------------------------------------------------- pętla: przed kamerą Robloxa, żeby w lobby krążyła wokół świeżej pozycji kotka
 -- Klatka nie może czekać (budować siatek, pytać serwera): następne ruszają wtedy obok niej i każda robi to samo jeszcze raz. Tak powstawało 80 piłek jednego gracza.
+local function zmierz(nazwa, f, ...) -- podpis w MicroProfilerze (Ctrl+F6): ile z klatki bierze ta część gry
+	debug.profilebegin(nazwa)
+	f(...)
+	debug.profileend()
+end
 local function pilnuj(nazwa, f)
 	local nr, zglosil = 0, false
 	return function(dt)
@@ -1684,7 +1699,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 	end
 	kotwicz()
 	if g.tryb == "scena" then
-		skill(dt)
+		zmierz("C11 skill", skill, dt)
 	else
 		if g.tryb == "zamach" then g.zamach += dt end
 		local lad = workspace:GetAttribute("Ladunek") -- do prób: od razu tyle drogi
@@ -1696,21 +1711,21 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 			workspace:SetAttribute("Obroc", nil)
 			obroc()
 		end
-		krok(dt)
+		zmierz("C11 krok", krok, dt)
 		if g.strefa then kurz:ustaw(g.t, uklad()) end
 		if g.tryb == "otwieranie" then otwieraj(dt) end
 		if g.kartka and not (notes and notes.n) then graKartke() end
-		if g.nr == 0 then krokLobby() end
+		if g.nr == 0 then zmierz("C11 krokLobby", krokLobby) end
 		if g.tryb == "zamach" and g.zamach >= g.trwa then wejdz() end
 	end
-	Kamera.klatka(uklad() * g.p, dt)
-	pozostalePasy(dt)
+	zmierz("C11 kamera", Kamera.klatka, uklad() * g.p, dt)
+	zmierz("C11 pasy", pozostalePasy, dt)
 	local p = g.p + przesuniecie()
-	if g.nr <= 1 then lobby:ustaw(g.t, dt, { gracz = p }) end
-	Swiat.ustaw(p, dt, g.tryb == "zamach" or g.tryb == "scena" or g.tryb == "otwieranie")
-	two.klatka(dt)
+	if g.nr <= 1 then zmierz("C11 lobby", lobby.ustaw, lobby, g.t, dt, { gracz = p }) end
+	zmierz("C11 swiat", Swiat.ustaw, p, dt, g.tryb == "zamach" or g.tryb == "scena" or g.tryb == "otwieranie")
+	zmierz("C11 two", two.klatka, dt)
 	if g.tryb ~= "scena" then swiatlo(p.Z) end
-	inni:ustaw(g.t, dt, if wGrze() then p else nil)
+	zmierz("C11 inni", inni.ustaw, inni, g.t, dt, if wGrze() then p else nil)
 	wyslijPozycje()
 	workspace:SetAttribute("Tryb", g.tryb)
 	workspace:SetAttribute("Ma", g.ma)
@@ -1749,7 +1764,7 @@ RunService:BindToRenderStep("Crycket11Napisy", Enum.RenderPriority.Camera.Value 
 	local w = two.w
 	local mowi = w.t1 ~= nil and (w.krok > 0 or w.strzalka ~= nil) -- strzałka należy teraz do Two: stoi tam, gdzie prowadzi, albo nie ma jej wcale
 	local tam = if w.strzalka then Swiat.lobby() * w.strzalka else nil
-	hud:bramkarze(if swobodnie then sily() else nil)
+	zmierz("C11 bramkarze", hud.bramkarze, hud, if swobodnie then sily() else nil)
 	if g.strefa and (g.tryb == "boisko" or g.tryb == "zamach") then
 		hud:szczescie(g.szcz, g.strefa.maks, Wzory.mnoznikSzczescia(st, skillId()), Wzory.ladowanie(Wzory.szybkosc(st, true)) / Katalog.GRACZ.szybkosc)
 		local ile, sekundy = rul:odnowa()
@@ -1761,5 +1776,5 @@ RunService:BindToRenderStep("Crycket11Napisy", Enum.RenderPriority.Camera.Value 
 	else
 		hud:strzalka(nil)
 	end
-	Interfejs.klatka(t, dt, g.tryb == "zamach")
+	zmierz("C11 interfejs", Interfejs.klatka, t, dt, g.tryb == "zamach")
 end))

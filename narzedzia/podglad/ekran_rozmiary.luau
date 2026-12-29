@@ -29,7 +29,7 @@ for _, e in { { "667", 667, 375, true }, { "844", 844, 390, true }, { "1024", 10
 		stan(st)
 		Interfejs.ekran("lobby")
 		hud:rada(if w[1] == "pusty" then "TAP THE GOAL TO TRAIN YOUR KICK" else "YOUR PEN IS FULL. SELL A PET OR BUY A SLOT!")
-		hud:zachec(if w[1] == "pusty" then "OPEN NOTEBOOK SHOP" else "PEN SLOT 20", if w[1] == "pusty" then nil else 1e12)
+		hud:zachec(if w[1] == "pusty" then "OPEN NOTEBOOK SHOP" else "PEN SLOT 20: +5% PAWS", if w[1] == "pusty" then nil else 1e12)
 		hud:zaznacz(if w[1] == "pusty" then nil else 2)
 		klatki(90)
 		zdjecie(e[1] .. "_plac_" .. w[1])

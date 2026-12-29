@@ -353,7 +353,7 @@ function P:_kup()
 			if self.wZagr[nr] then self:_podskok(self.wZagr[nr].id, 0.3) end
 			B.podskok(self.kup, 0.6)
 			self.f.dzwiek("kupione")
-			self.o:powiedz("Your pen is bigger!", B.ZIELEN)
+			self.o:powiedz("Bigger pen: +" .. Katalog.ZA_MIEJSCE .. "% paws!", B.ZIELEN)
 		end
 		return ok, x
 	end)

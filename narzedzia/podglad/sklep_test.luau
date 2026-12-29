@@ -155,7 +155,7 @@ local GRACZE = {
 	{ sila = 0, dochod = 0, bramka = "bramka01", poziom = 1, przepustki = {} }, { sila = 1240000, dochod = 1450, bramka = "bramka05", poziom = 32, but = "but03", przepustki = {} },
 	{ sila = 4e15, dochod = 8.888e17, bramka = "bramka14", poziom = 180, przepustki = { sila2 = true, monety2 = true } }, { sila = 5, dochod = 3, bramka = "bramka01", poziom = 2, przepustki = {} },
 	-- siłę ogranicza druga brama: trochę, mocno i bardzo mocno (ostatnia bramka od znajomego admina w pustyni)
-	{ sila = 7000, dochod = 700, bramka = "bramka06", poziom = 40, but = "but02", przepustki = {} }, { sila = 300000, dochod = 5e4, bramka = "bramka06", poziom = 90, przepustki = {} }, { sila = 20000, dochod = 700, bramka = "bramka14", poziom = 60, przepustki = {} },
+	{ sila = 7000, dochod = 700, bramka = "bramka06", poziom = 40, but = "but02", przepustki = {} }, { sila = 45000, dochod = 5e4, bramka = "bramka06", poziom = 90, przepustki = {} }, { sila = 20000, dochod = 700, bramka = "bramka14", poziom = 60, przepustki = {} },
 }
 local ograniczonych = {}
 for _, g in GRACZE do
@@ -188,10 +188,10 @@ for _, g in GRACZE do
 		end
 	end
 end
-tak(ograniczonych.moc1 == 3 and ograniczonych.moc2 == 3 and ograniczonych.moc3 == 3, "ograniczone paczki w ogóle sprawdzone")
+tak(ograniczonych.moc1 == 3 and ograniczonych.moc2 == 5 and ograniczonych.moc3 == 5, "ograniczone paczki w ogóle sprawdzone")
 stan(GRACZE[2])
 rowne(packs.karty.moc1.w, nil, "najmniejsza bez wstążki") rowne(packs.karty.moc2.w.Visible, false, "8 × 50 = 400: bez SAVE") rowne(packs.karty.moc3.wT.Text, "SAVE 66%", "24 × 50 = 1200, a kosztuje 400") rowne(packs.karty.lapki2.wT.Text, "SAVE 62%", "150 zamiast 400: w dół") rowne(packs.karty.lapki3.wT.Text, "SAVE 81%", "450 zamiast 2400")
-stan(GRACZE[7]) rowne(packs.karty.moc1.skad[1].Text .. ", " .. packs.karty.moc3.skad[1].Text, "= 1 SECOND, = 8 SECONDS", "bardzo ograniczona: sekundy, a nie dzień") for _, id in { "moc2", "moc3" } do tak(not packs.karty[id].w.Visible or tonumber(packs.karty[id].wT.Text:match("%d+")) <= 3, "ograniczona nie udaje okazji: " .. packs.karty[id].wT.Text) end
+stan(GRACZE[7]) rowne(packs.karty.moc1.skad[1].Text .. ", " .. packs.karty.moc3.skad[1].Text, "= 1 SECOND, = 5 SECONDS", "bardzo ograniczona: sekundy, a nie dzień") for _, id in { "moc2", "moc3" } do tak(not packs.karty[id].w.Visible or tonumber(packs.karty[id].wT.Text:match("%d+")) <= 3, "ograniczona nie udaje okazji: " .. packs.karty[id].wT.Text) end
 stan(GRACZE[4])
 
 -- zakup paczki: okno produktu, liczba z serwera, jeden raz; po zamknięciu sklepu napis na ekranie gry

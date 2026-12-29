@@ -6,6 +6,15 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-29 · Claude Code u Pawła (szybszy start i nowe tempo gry)
+Z polecenia [[Polecenie Pawła – optymalizacja i balans gry 29.12.2026]].
+- **Nowe krainy przychodzą częściej** (symulacja, 40 gier): pustynia po 14,5 min zamiast 20,6, candy po 52 min zamiast 2,2 h, ostatnia po 44 h zamiast 68 ([[Ekonomia i balans]]). Zmienione siły bramkarzy i ceny w sklepach. Robuxy, szanse i zarobki zwierzaków bez zmian.
+- **Miejsce w zagrodzie daje na stałe +5% zarobku**, od razu przy zakupie, i gracz to widzi na przycisku („PEN SLOT 6: +5% PAWS”). W Studio zarobek wzrósł z 135 do 141,75.
+- **Krótszy start:** budowa świata za ekranem ładowania 6,5 s zamiast 7,7 s ([[Gra na Roblox]]).
+- **Zmierzone w Studio:** 60 klatek na sekundę na placu, boisku i w sprawdzonych strzałach; pamięć przy kolejnych strzałach nie rośnie.
+- Gra jest zapisana, nieopublikowana. Testy: 64 z 64 części dobrze.
+- **Niesprawdzone:** prawdziwy telefon i prawdziwi gracze. Mała paczka siły daje na początku gry więcej niż przedtem, to do decyzji Pawła.
+
 ## 2026-12-29 · Claude Code u Pawła (odcinek 6: głowy braci w notatniku trenera)
 Z polecenia [[Polecenie Pawła – głowy braci w notatniku trenera 29.12.2026]].
 - **„1 + 1 = 11” tłumaczy się samo:** nad każdą jedynką w „11” pojawia się głowa brata, czarna i ruda (0:45 filmu, część 1).

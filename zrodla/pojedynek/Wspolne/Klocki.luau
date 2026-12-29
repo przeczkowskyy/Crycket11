@@ -132,9 +132,10 @@ end
 function Klocki.siatka()
 	if shared.C11Klatka and shared.C11Klatka == coroutine.running() then warn(debug.traceback("Siatka powstaje w środku klatki gry")) end
 	local od = os.clock()
-	while not wolne() and os.clock() - od < 4 do task.wait() end
+	local cierpliwosc = if shared.C11Naraz > 5 then 9 else 4 -- na starcie w kolejce stoi plac, łąka i cztery kotki naraz, a zacięcie silnika nie może wpuścić ich ponad limit
+	while not wolne() and os.clock() - od < cierpliwosc do task.wait() end
 	local em = AssetService:CreateEditableMesh()
-	while not em and os.clock() - od < 12 do -- pamięć zwalnia się przy sprzątaniu
+	while not em and os.clock() - od < cierpliwosc + 8 do -- pamięć zwalnia się przy sprzątaniu
 		task.wait(0.1)
 		em = AssetService:CreateEditableMesh()
 	end
@@ -158,6 +159,8 @@ function Klocki.zywa(em)
 	em:Destroy()
 	return kopia
 end
+-- Zderzeń z siatkami gra nie używa (ruch liczą listy kół i prostokątów). Bez tego silnik liczył każdej dokładny kształt: 3000 trójkątów 85 ms zamiast 30 (pomiar w Play 29.12.2026).
+local BEZ_ZDERZEN = { CollisionFidelity = Enum.CollisionFidelity.Box }
 function Klocki.czesc(em, material, przezr, zywa)
 	local zrodlo
 	if zywa then
@@ -178,7 +181,7 @@ function Klocki.czesc(em, material, przezr, zywa)
 		em:Destroy()
 		zrodlo = zawartosc
 	end
-	local m = AssetService:CreateMeshPartAsync(zrodlo)
+	local m = AssetService:CreateMeshPartAsync(zrodlo, BEZ_ZDERZEN)
 	m.Anchored, m.CanCollide, m.CanTouch, m.CanQuery, m.CastShadow = true, false, false, false, false
 	m.Material, m.Transparency = material, przezr
 	m.Color = Color3.new(1, 1, 1)
