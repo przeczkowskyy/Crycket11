@@ -60,7 +60,7 @@ end
 
 ---------------------------------------------------------------- 1b. DWA DUCHY, „ELEVEN. …THAT'S YOU AND ME.”
 local MR1, MC1 = na(0, 0, -10), na(2.04, 0.05, 24)
-local TY, JA = g20.od + 26, g20.od + 38 -- „you”, „me”: te same klatki co dźwięk
+local TY, JA = g20.od + 26, g20.od + 40 -- „you”, „me”: te same klatki co dźwięk
 local LR, LC, ZR, ZC = C1 + 4, C1 + 7, C1 + 10, C1 + 13 -- spada na głowę (rudy, czarny), zsuwa się na miejsce
 local PRZ = V3(0, 0.86, -0.80) -- środek numeru na koszulce, w układzie kociaka
 local CTY, CJA = MR1 * (PRZ + V3(-0.15, 0, 0)), MR1 * (PRZ + V3(0.15, 0, 0))
