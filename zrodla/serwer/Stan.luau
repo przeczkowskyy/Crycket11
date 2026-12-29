@@ -162,6 +162,11 @@ function Stan.zamien(g, i)
 	policzDochod(g)
 	return s.plecak[i]
 end
+local function rekord(g, p) -- nowy rekord; po sprzedaży nie maleje
+	if K.wg.PETY[p.id].razy or p.dochod <= g.stan.najlepszy then return end
+	Stan.ustaw(g, "najlepszy", p.dochod)
+	Stan.przelicz(g)
+end
 -- nowy zwierzak: zagroda, a gdy pełna, plecak; gdy i on pełny, sam sprzedaje się najsłabszy z plecaka, ale nigdy `chroniony`. Bohater i zwierzak klubowy są po jednym: kto go ma, dostaje z powrotem tego samego
 -- → zwierzak, "zagroda" | "plecak" | "sprzedany", { pet, monety } | nil (co się sprzedało)
 function Stan.dodajZwierzaka(g, id, wariant, rozmiar)
@@ -180,10 +185,7 @@ function Stan.dodajZwierzaka(g, id, wariant, rozmiar)
 	table.insert(s[gdzie], p)
 	g.zmiany[gdzie] = true
 	policzDochod(g)
-	if not K.wg.PETY[id].razy and p.dochod > s.najlepszy then -- nowy rekord; po sprzedaży nie maleje
-		Stan.ustaw(g, "najlepszy", p.dochod)
-		Stan.przelicz(g)
-	end
+	rekord(g, p)
 	if #s.plecak <= K.PLECAK then return p, gdzie, nil end
 	local slaby
 	for i, x in s.plecak do
@@ -193,6 +195,59 @@ function Stan.dodajZwierzaka(g, id, wariant, rozmiar)
 	local x = s.plecak[slaby]
 	local ile = Stan.sprzedaj(g, "plecak", slaby)
 	return p, if x == p then "sprzedany" else gdzie, { pet = x, monety = ile }
+end
+-- ŁĄCZENIE: `uid` i drugi taki sam (najpierw z plecaka) znikają, a powstaje jeden lepszy (Wzory.polaczony); staje w zagrodzie, jeśli stał w niej którykolwiek → nowy zwierzak albo nil, gdy nie ma pary
+function Stan.polacz(g, uid)
+	local s = g.stan
+	local gdzie, i = Stan.gdzie(g, uid)
+	local a = gdzie and s[gdzie][i]
+	local co = a and W.polaczony(a)
+	if not co then return nil end
+	local b, gdzieB
+	for _, pole in { "plecak", "zagroda" } do
+		for _, x in s[pole] do
+			if not b and x ~= a and W.takieSame(a, x) then b, gdzieB = x, pole end
+		end
+	end
+	if not b then return nil end
+	local dokad = if gdzie == "zagroda" or gdzieB == "zagroda" then "zagroda" else "plecak"
+	for _, x in { a, b } do
+		local pole, nr = Stan.gdzie(g, x.uid)
+		table.remove(s[pole], nr)
+		g.zmiany[pole] = true
+	end
+	local p = pet(g, a.id, co.wariant, co.rozmiar)
+	table.insert(s[dokad], p)
+	g.zmiany[dokad] = true
+	policzDochod(g)
+	rekord(g, p)
+	return p
+end
+-- wszystkie pary, także te z nowo połączonych → ile połączeń, najlepszy z nowych. Wolne miejsca w zagrodzie zajmują najlepsi z plecaka
+function Stan.polaczWszystkie(g)
+	local n, naj = 0, nil
+	local nowy = true
+	while nowy do -- każde połączenie zabiera jednego zwierzaka, więc to się kończy
+		nowy = nil
+		for _, pole in { "zagroda", "plecak" } do
+			for _, p in table.clone(g.stan[pole]) do
+				local x = Stan.polacz(g, p.uid) -- nil także wtedy, gdy ten przed chwilą zniknął
+				if x then
+					n, nowy = n + 1, x
+					if not naj or mocniejszy(x, naj) then naj = x end
+				end
+			end
+		end
+	end
+	return n, naj
+end
+function Stan.dopelnij(g) -- puste miejsca w zagrodzie
+	local s = g.stan
+	while #s.zagroda < s.miejsca and #s.plecak > 0 do
+		local naj = 1
+		for i, p in s.plecak do if mocniejszy(p, s.plecak[naj]) then naj = i end end
+		Stan.przenies(g, "plecak", naj, "zagroda")
+	end
 end
 -- najwięcej zarabiające do zagrody, reszta do plecaka
 function Stan.najlepsze(g)

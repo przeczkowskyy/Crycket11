@@ -143,4 +143,14 @@ Zwierzaki chodzą po zagrodzie w swojej wielkości, trochę większe niż w kaps
 
 **Nad każdym zwierzakiem stoi jego zarobek z ikoną monety,** na przykład „+540K/s”, bez tła, także w zagrodach innych graczy. Widać go z ok. 66 studów od kamery; gdy dwa napisy zachodzą na siebie, zostaje bliższy. **Nad zarobkiem stoi nazwa zwierzaka** w barwie jego rzadkości ([[Polecenie Pawła – przycisk SHOP i nazwy nad zwierzakami 28.12.2026]]); w tłoku pierwszeństwo ma zarobek, a nazwa znika tam, gdzie weszłaby na inny napis. Moduł: `wspolne/Zwierzaki/Zarobki.luau`.
 
+## Łączenie
+Zamówił Paweł: „1+1 daje lepszego peta” ([[Polecenie Pawła – łączenie zwierzaków 29.12.2026]]). Zasady i wygląd to `propozycja` agenta.
+- **Dwa takie same** (ten sam gatunek, wariant i wielkość) dają jednego w następnym wariancie: zwykły → GOLD → RAINBOW → DIAMOND → EMERALD → RUBY. Dwa RUBY dają jednego o wielkość większego, aż do INFINITE.
+- **Zawsze się opłaca:** nowy zarabia co najmniej tyle co oba razem i zajmuje jedno miejsce zamiast dwóch. Nic nie kosztuje i zawsze się udaje, więc nie ma tu losowania.
+- **Nie łączą się** zwierzaki sekretne, z kuli za Robux, bohaterowie filmu i Captain Corgi, bo mają jedną postać.
+- **W plecaku:** zwierzak z parą ma znaczek 2X. Po wskazaniu go stoi **MERGE GOLD!** w miejscu SELL (sprzedać można go dalej w MULTI SELL). Bez wskazanego zwierzaka stoi **MERGE ALL**, które łączy wszystko, także to, co dopiero powstało.
+- Nowy staje w zagrodzie, jeśli stał w niej którykolwiek z dwóch, a wolne miejsca zajmują najlepsi z plecaka.
+- Liczy się do rekordu gracza jak każdy inny zwierzak.
+- Kod: `Wzory.polaczony`, `Wzory.pary`, `Stan.polacz`, akcja `zagroda polacz`, okno `Pety.luau`.
+
 Inni gracze widzą zagrodę, więc duży i rzadki zwierzak jest powodem do dumy.

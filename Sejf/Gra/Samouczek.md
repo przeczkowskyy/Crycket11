@@ -4,7 +4,7 @@ tags: [gra]
 ---
 # Samouczek
 
-[[Polecenie Pawła – tutorial 27.12.2026]], [[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]]. Przewodnikiem jest **Two the Penguin** z filmów. Prowadzi nowego gracza przez pierwszą rundę, a na końcu sam dołącza do jego drużyny (przy 2. golu, tak jak dotąd: [[Zwierzaki]]).
+[[Polecenie Pawła – tutorial 27.12.2026]], [[Polecenie Pawła – samouczek dalej i odcinek 5 28.12.2026]], [[Polecenie Pawła – co robi skill w samouczku i nowe miniatury 29.12.2026]]. Przewodnikiem jest **Two the Penguin** z filmów. Prowadzi nowego gracza przez pierwszą rundę, a na końcu sam dołącza do jego drużyny (przy 2. golu, tak jak dotąd: [[Zwierzaki]]).
 
 **Stan 28.12.2026:** jest w grze. Agent przeszedł w Studio wszystkie sześć kroków od zera na układzie komputera, razem ze stratą piłki i wskazówką o ruletce: bez błędów. Czeka próba na telefonie i oko Pawła.
 
@@ -56,6 +56,10 @@ W nawiasach: telefon · pad. Ukośnik dzieli dwa wiersze dymka.
 | gracz odzyskał piłkę po pierwszej stracie (`obrona`) | PRESS Q TO SPIN / PAST THEM! (TAP SPIN TO GET · PRESS RB TO SPIN) | ruletka |
 | ma piłkę i trochę szczęścia, a gola da się tylko wystukać (`tap`) | ALMOST! SHOOT, / THEN TAP TAP TAP! | przycisk strzału |
 | stać go na pierwszy notatnik i nie ma jeszcze skilla (`notatnik`) | A NOTEBOOK! / LEARN A SKILL! | strzałka do sklepu |
+| otworzył notatnik i założył skill (`skill`) | X2 LUCK FOR PETS / +150 KICK POWER! (liczby tego skilla) | — |
+| zaraz potem (`popis`) | SCORE A GOAL / TO SEE YOUR SKILL! | strzałka nad piłką |
+| otworzył notatnik, ale wybrał OK i kopie zwykle (`zaloz`) | EQUIP YOUR SKILL / IN THE BACKPACK! | plecak |
+| ma dwa takie same zwierzaki (`polacz`) | TWO THE SAME PETS? / MERGE THEM! | plecak |
 | trzeci odkryty zwierzak (`index`) | COLLECT THEM ALL! / OPEN THE INDEX! | INDEX |
 | dziesiąty gol (`bohater`) | LADY EIGHT / JOINS AT 88 GOALS! | — |
 

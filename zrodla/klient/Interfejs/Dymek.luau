@@ -25,13 +25,14 @@ D.DLUGI, D.PX, D.SZER = DLUGI, 4, SZER
 -- co może świecić: przycisk, z której strony stoi strzałka na dotyku i na komputerze, i o ile pierścień wystaje poza element: { lewo, góra, prawo, dół }; `kolo`: pierścień z kostek zamiast ramki;
 -- `para`: strona i odstępy na telefonie, gdy slot stoi obok dymka (Hud.uloz)
 local MIEJSCA = {
-	trening = { function(h) return h.sloty[1].b end, "lewo", "lewo", { -4, -4, -4, -4 }, para = { "gora", { -8, -8, -8, -8 } } }, -- nad slotem stoi dymek, a na prawo następne sloty
+	trening = { function(h) return h.sloty[1].b end, "lewo", "lewo", { -4, -4, -4, -4 }, para = { "gora", { -11, -8, -8, -8 } } }, -- nad slotem stoi dymek, a na prawo następne sloty
 	sila = { function(h) return h.silaO end, "gora", "gora", { -8, 0, -18, 0 } },
 	monety = { function(h) return h.monetyO end, "dol", "dol", { -8, 0, -30, 0 } },
 	szczescie = { function(h) return h.fartO end, "prawo", "prawo", { 0, 0, 0, 0 } },
 	strzal = { function(h) return h.strzalO end, "gora", "gora", { -8, -8, -8, -8 }, kolo = true }, -- na samej obręczy, bo tuż obok stoi ruletka
 	dom = { function(h) return h.domO end, "prawo", "prawo", { 0, 0, 0, 0 } },
 	ruletka = { function(h) return h.obrotO end, "gora", "gora", { -10, -10, -10, -10 } },
+	plecak = { function(h) return h.plecakO end, "lewo", "prawo", { 0, 0, 0, 0 } },
 	index = { function(h) return h.indexO end, "lewo", "prawo", { 0, 0, 0, 14 } }, -- razem z napisem pod ikoną
 	nagrody = { function(h) return h.nagrodyO end, "dol", "prawo", { -8, -6, -12, 0 }, ciasno = true }, -- licznik następnej nagrody za gole (Bohater.luau): nad nim monety, obok INDEX albo SHOP, więc pierścień go obejmuje; na najmniejszym telefonie (hud.ciasno) bez strzałki, bo pod nim stoi siła
 }

@@ -191,7 +191,7 @@ end
 tak(ograniczonych.moc1 == 3 and ograniczonych.moc2 == 5 and ograniczonych.moc3 == 5, "ograniczone paczki w ogóle sprawdzone")
 stan(GRACZE[2])
 rowne(packs.karty.moc1.w, nil, "najmniejsza bez wstążki") rowne(packs.karty.moc2.w.Visible, false, "8 × 50 = 400: bez SAVE") rowne(packs.karty.moc3.wT.Text, "SAVE 66%", "24 × 50 = 1200, a kosztuje 400") rowne(packs.karty.lapki2.wT.Text, "SAVE 62%", "150 zamiast 400: w dół") rowne(packs.karty.lapki3.wT.Text, "SAVE 81%", "450 zamiast 2400")
-stan(GRACZE[7]) rowne(packs.karty.moc1.skad[1].Text .. ", " .. packs.karty.moc3.skad[1].Text, "= 1 SECOND, = 5 SECONDS", "bardzo ograniczona: sekundy, a nie dzień") for _, id in { "moc2", "moc3" } do tak(not packs.karty[id].w.Visible or tonumber(packs.karty[id].wT.Text:match("%d+")) <= 3, "ograniczona nie udaje okazji: " .. packs.karty[id].wT.Text) end
+stan(GRACZE[7]) rowne(packs.karty.moc1.skad[1].Text .. ", " .. packs.karty.moc3.skad[1].Text, "= 1 SECOND, = 5 SECONDS", "bardzo ograniczona: sekundy, a nie dzień") for _, id in { "moc2", "moc3" } do tak(not packs.karty[id].w.Visible or tonumber(packs.karty[id].wT.Text:match("%d+")) <= 6 --[[ udawane ceny 50, 150, 400 mają trochę inny stosunek niż 39, 119, 329 z Oferty ]], "ograniczona nie udaje okazji: " .. packs.karty[id].wT.Text) end
 stan(GRACZE[4])
 
 -- zakup paczki: okno produktu, liczba z serwera, jeden raz; po zamknięciu sklepu napis na ekranie gry
@@ -242,11 +242,11 @@ stan({ skille = { lod = 1, sen = 1 } }) rowne(goly(strike.pola[1].ile), "x470", 
 rowne(strike.c.Text, ZNAK .. " 500", "cena") rowne(strike.zal.Visible or strike.ma.Visible, false, "bez EQUIP przed zakupem")
 -- promocja na start: widać ją tylko przy cenie niższej od późniejszej, a późniejszą cenę tylko tam, gdzie ją znamy
 rowne(strike.w.Visible or strike.potem.Visible, false, "cena wyższa od późniejszej: bez promocji")
-for _, c in { { 399, "LAUNCH PRICE, 499 LATER" }, { 250, "LAUNCH PRICE" } } do
+for _, c in { { 319, "LAUNCH PRICE, 399 LATER" }, { 250, "LAUNCH PRICE" } } do
 	r.wpisy.midas.cena = c[1] r:_odswiez()
 	rowne(strike.w.Visible and strike.potem.Visible, true, "promocja przy " .. c[1]) rowne(strike.w.Napis.Text, "20% OFF", "procent z naszych cen") rowne(goly(strike.potem), c[2], "podpis przy " .. c[1])
 end
-r.wpisy.midas.cena = 499 r:_odswiez() rowne(strike.w.Visible or strike.potem.Visible, false, "promocja się skończyła") r.wpisy.midas.cena = 500 r:_odswiez()
+r.wpisy.midas.cena = 399 r:_odswiez() rowne(strike.w.Visible or strike.potem.Visible, false, "promocja się skończyła") r.wpisy.midas.cena = 400 r:_odswiez()
 strike.g.Activated:Fire() ruch(2) rowne(ost(), "kule kup midas", "pyta serwer") rowne(okna[#okna], "przepustka 108", "okno przepustki") M.PromptGamePassPurchaseFinished:Fire(JA, 108, true) rowne(strike.ma.Visible, false, "OWNED dopiero od serwera")
 stan({ przepustki = { midas = true } }) r.wpisy.midas.cena = 399 r:_odswiez() rowne(strike.w.Visible or strike.potem.Visible, false, "kto ma strzał, nie widzi promocji") rowne(strike.ma.Visible and strike.zal.Visible and not strike.g.Visible, true, "OWNED i EQUIP") rowne(strike.zalT.Text, "EQUIP", "EQUIP") rowne(r.uwagaT.Text, "MIDAS PAW IS YOURS!", "napis")
 odp = { false, "Try again" } strike.zal.Activated:Fire() ruch(2) rowne(ost(), "zaloz skille midas", "EQUIP idzie do serwera") rowne(strike.zalT.Text, "EQUIP", "odmowa: dalej EQUIP") odp = nil
@@ -326,9 +326,9 @@ game.CreatorType, game.CreatorId, STUDIO = Enum.CreatorType.User, 0, true
 okien = grupa.okna odp = { true, { wynik = "ok" } } otworz("free") rowne(free.t.Text, "JOIN AND CLAIM", "w Studio też") free.g.Activated:Fire() ruch(3) rowne(ost(), "kule grupa", "od razu serwer") rowne(grupa.okna, okien, "bez okna") odp = nil r:zamknij()
 
 -- Studio bez numerów: ceny z oferty i zakup próbny przez serwer
-numery() otworz("orbs") rowne(orbs.pacz.kula10.c.Text, ZNAK .. " 799", "cena proponowana") rowne(orbs.pacz.kula10.wT.Text, "SAVE 19%", "SAVE z oferty") rowne(orbs.pacz.kula5.wT.Text, "SAVE 9%", "SAVE 5")
+numery() otworz("orbs") rowne(orbs.pacz.kula10.c.Text, ZNAK .. " 649", "cena proponowana") rowne(orbs.pacz.kula10.wT.Text, "SAVE 17%", "SAVE z oferty") rowne(orbs.pacz.kula5.wT.Text, "SAVE 11%", "SAVE 5")
 ileOkien = #okna stan({ kule = 37 }) orbs.pacz.kula10.g.Activated:Fire() ruch(2) rowne(ost(), "kule proba kula10", "zakup próbny") rowne(#okna, ileOkien, "bez okna Robloxa") stan({ kule = 47 }) rowne(r.pokaz.ileK, 10, "10 kul") r.pokaz:zamknij()
-r:_przejdz("packs") packs.karty.lapki3.g.Activated:Fire() ruch(2) rowne(ost(), "kule proba lapki3", "próbna paczka") stan({ kupione = { nr = 9, id = "lapki3", ile = 80000 } }) rowne(r.uwagaT.Text, "+80K PAWS!", "próbna doszła") rowne(packs.karty.moc2.wT.Text .. ", " .. packs.karty.moc3.wT.Text .. ", " .. packs.karty.lapki3.wT.Text, "SAVE 61%, SAVE 66%, SAVE 83%", "SAVE paczek z oferty") r:zamknij()
+r:_przejdz("packs") packs.karty.lapki3.g.Activated:Fire() ruch(2) rowne(ost(), "kule proba lapki3", "próbna paczka") stan({ kupione = { nr = 9, id = "lapki3", ile = 80000 } }) rowne(r.uwagaT.Text, "+80K PAWS!", "próbna doszła") rowne(packs.karty.moc2.wT.Text .. ", " .. packs.karty.moc3.wT.Text .. ", " .. packs.karty.lapki3.wT.Text, "SAVE 61%, SAVE 64%, SAVE 82%", "SAVE paczek z oferty") r:zamknij()
 
 -- RUCH: światło jest najwyżej na jednym przycisku naraz, idzie od lewej do prawej, nie wychodzi z przycisku i omija szare; ikony przechylają się do 5°
 local function blaski(s) local l = {} for i, x in s.swiatla do if x.o.Visible then table.insert(l, i) end end return l end

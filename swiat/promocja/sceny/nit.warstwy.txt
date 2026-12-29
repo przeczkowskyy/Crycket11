@@ -1,0 +1,33 @@
+-- MINIATURA „nit”: strzał braci RED THREAD. a: wielki kot z czerwonej włóczki (jedno oko bursztyn, drugie lód); b: rudy (11) i czarny (7); c: nitka z łapy do łapy, owinięta wokół piłki
+local P = A.plakat()
+A.slonce(0, V3(0.45, -0.6, -0.66))
+if WAR == "a" then
+	local B = require(wezel("RS/Pojedynek/Wspolne/Bestia"))
+	local b = B.nowa(folder("bestia", pilka))
+	local p = table.clone(B.POZY.STAJE)
+	for n, v in { k = 6, ks = 0, g = 8, gs = 0, gr = 0, z = 2, u = 4, rp = 86, rl = 86, bp = 62, bl = 62, dp = 30, dl = 30, wp = 0.5, wl = 0.5, l = 1.35, zs = 1, zx = 0, zy = -0.15, b = 14 } do p[n] = v end
+	b:ustaw(CF(P.px(960, 452, 66) - V3(0, 9, 8)) * P.PRZOD, 1, p, "AB", 0.3, { przod = true })
+	P.gdzie("glowa", b.rz.k.Glowa.cf.Position)
+elseif WAR == "b" then
+	local r = A.kotZ("RS/DaneRudy", { "Smiale", "Krzyk" }, { nazwa = "rudy" })
+	P.kot(r, 372, 610, 164, { 6, 22, 9 }, { bio = { 0, 0, 0, 10, 0, 0 }, tul = { 4, -6, 0 }, glowa = { 0, 4, -2 }, reP = { 60, 50, 20 }, reL = { 104, 14, 14 }, stP = { 0.6, 0.7, -0.6, 10, 0 }, stL = { -0.5, 0.9, 0.9, -30, 0 }, uszy = { 0.1 } }, { t = 2, oczy = "otwarte" })
+	local c = A.kotZ("RS/DaneBrata", { "Lod", "Krzyk" }, { nazwa = "czarny" })
+	P.kot(c, 1548, 610, 164, { 6, -22, -9 }, { bio = { 0, 0, 0, 10, 0, 0 }, tul = { 4, 6, 0 }, glowa = { 0, -4, 2 }, reP = { 104, 14, 14 }, reL = { 60, 50, 20 }, stP = { 0.5, 0.9, 0.9, -30, 0 }, stL = { -0.6, 0.7, -0.6, 10, 0 }, uszy = { 0.1 } }, { t = 2, oczy = "otwarte" })
+	P.gdzie("lapaRudego", r:gdzie("LeftHand"))
+	P.gdzie("lapaCzarnego", c:gdzie("RightHand"))
+elseif WAR == "c" then
+	local s, R = 190, 0.68
+	local C = P.px(960, 752, s)
+	local pi_ = A.futbolowka()
+	pi_:przodem(C, R, V3(-2, 3, 8), 10)
+	local lewa, prawa = P.px(655, 800, s), P.px(1265, 800, s)
+	local BA = { "FF2438", "E01830", "FF2438", "C81030" }
+	-- z lewej łapy pod piłkę, zwój wokół niej i do prawej łapy
+	A.nitka(34, BA, 0.17, { gdzie = pilka }):ustaw(function(u) return lewa:Lerp(C + V3(-R * 0.99, -0.10, 0.35), u) + V3(0, -0.42 * sin(pi * u) + 0.05 * sin(u * 14), 0), 1 end)
+	A.nitka(34, BA, 0.17, { gdzie = pilka }):ustaw(function(u) return prawa:Lerp(C + V3(R * 0.99, -0.10, 0.35), u) + V3(0, -0.42 * sin(pi * u) + 0.05 * sin(u * 14), 0), 1 end)
+	do
+		local r, ob = R + 0.06, KAT(rad(18), 0, rad(-14))
+		A.nitka(48, BA, 0.17, { gdzie = pilka }):ustaw(function(u) local f = u * 2 * pi return C + ob * V3(r * cos(f), 0, r * sin(f)), 1 end)
+	end
+end
+P.koniec()

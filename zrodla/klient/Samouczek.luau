@@ -2,6 +2,7 @@
 -- Sama logika: nie rysuje, nie pyta serwera i niczego nie blokuje. Wszystko wynika ze stanu gry i z tego, gdzie jest gracz, więc kto zrobi coś szybciej, straci piłkę, wróci do domu albo wyjdzie w połowie, zawsze widzi właściwy krok.
 --   local s = Samouczek.nowy()
 --   s:zdarzenie(co)   -- "kop" (kopnięcie w treningu) | "traf" (trafiona próba) | "strata" (obrońca zabrał piłkę) | "obrot" (ruletka)
+--   s:zdarzenie("skill", id)   -- strzał zdobyty z notatnika: Two powie, co daje i jak go zobaczyć
 --   s:pomin()         -- SKIP: od razu, bez czekania na serwer
 --   local w = s:klatka(dt, x)   -- co klatkę; w to zawsze ta sama tabela
 --   x: st (stan z serwera), tryb (g.tryb z init.client), nr (pas, 0 = plac), p (kotek), przod (dokąd patrzy kamera, poziomo), ma (piłkę), u (0–1: ile szczęścia nabite), czeka (strzał zamówiony, skill się jeszcze buduje),
@@ -28,13 +29,13 @@ function S.nowy()
 	return setmetatable({ w = { krok = 0 }, krok = 0, naj = 0, stoi = 0, bezruch = 0, stal = 9, przerwa = 0, spokoj = 0, wyslane = {}, gestOd = 0 }, S)
 end
 function S:_odNowa() -- z panelu admina: jak u nowego gracza
-	for _, k in { "pominiety", "kopal", "trafil", "strata", "obrocil", "przy", "widzial", "final", "pozne", "czekaGest", "kotwica", "klucz" } do self[k] = nil end
+	for _, k in { "pominiety", "kopal", "trafil", "strata", "obrocil", "przy", "widzial", "final", "pozne", "czekaGest", "kotwica", "klucz", "nauczyl" } do self[k] = nil end
 	self.krok, self.naj, self.przerwa, self.wyslane = 0, 0, 0, {}
 end
 function S:pomin()
 	self.pominiety = true
 end
-function S:zdarzenie(co)
+function S:zdarzenie(co, id)
 	if co == "kop" then
 		self.kopal = true
 		if self.klucz == "kopie" then self.stoi, self.czekaGest = 0, "skok" end -- kto ma już dość siły i dalej kopie, ten nie wie, że pora biec
@@ -44,6 +45,8 @@ function S:zdarzenie(co)
 		self.strata = true
 	elseif co == "obrot" then
 		self.obrocil = true
+	elseif co == "skill" then
+		self.nauczyl = id
 	end
 end
 
@@ -157,6 +160,33 @@ local POZNE = {
 		kiedy = function(_, x) return x.nr == 0 and #x.st.notesy == 0 and x.st.monety >= Katalog.NOTATNIKI[1].cena and not maSkill(x.st) end,
 		mowi = function(x, w) w.t1, w.t2, w.strzalka = "A NOTEBOOK!", "LEARN A SKILL!", x.sklep + WYSOKO end,
 		juz = function(_, x) return x.nr > 0 or #x.st.notesy > 0 end,
+	},
+	{
+		id = "zaloz", -- na banerze wybrał OK zamiast EQUIP, a zwykłe kopnięcie nic nie daje
+		kiedy = function(s, x) return s.nauczyl ~= nil and x.tryb == "lobby" and x.st.skill == "zwykly" end,
+		mowi = function(_, w) w.t1, w.t2, w.swieci = "EQUIP YOUR SKILL", "IN THE BACKPACK!", "plecak" end,
+		juz = function(_, x) return x.st.skill ~= "zwykly" or x.tryb ~= "lobby" end,
+	},
+	{
+		id = "skill", -- co daje strzał z pierwszego notatnika: baner pokazuje samą nazwę i rzadkość
+		kiedy = function(s, x) return s.nauczyl ~= nil and x.st.skill == s.nauczyl end,
+		mowi = function(x, w)
+			local szczescie, sila = Wzory.strzal(x.st)
+			w.t1, w.t2 = "X" .. tostring(szczescie) .. " LUCK FOR PETS", "+" .. skrot(sila) .. " KICK POWER!"
+		end,
+		juz = function(s, x) return x.st.skill ~= s.nauczyl end,
+	},
+	{
+		id = "popis", -- jak wygląda, pokaże najlepiej sam strzał
+		kiedy = function(s, x) return s.nauczyl ~= nil and x.st.skill == s.nauczyl and not x.ma and x.tryb ~= "trening" and (s.wyslane.skill or zna(x.st, "skill")) end,
+		mowi = function(x, w) w.t1, w.t2, w.strzalka = "SCORE A GOAL", "TO SEE YOUR SKILL!", x.pilka + NISKO end,
+		juz = function(_, x) return x.ma or x.tryb == "trening" end,
+	},
+	{
+		id = "polacz", -- pierwsza para takich samych zwierzaków
+		kiedy = function(_, x) return x.tryb == "lobby" and Wzory.pary(x.st) > 0 end,
+		mowi = function(_, w) w.t1, w.t2, w.swieci = "TWO THE SAME PETS?", "MERGE THEM!", "plecak" end,
+		juz = function(_, x) return x.tryb ~= "lobby" or Wzory.pary(x.st) == 0 end,
 	},
 	{
 		id = "index",
@@ -277,6 +307,7 @@ function S:klatka(dt, x)
 	end
 	local zamach = x.tryb == "zamach"
 	if zamach and not self.zamach and krok > 0 then w.gest = "brawo" end
+	if zamach then self.nauczyl = nil end -- właśnie zobaczy go sam
 	self.zamach = zamach
 	if not gra then
 		local p = self.pozne

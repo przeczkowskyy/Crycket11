@@ -13,6 +13,7 @@ tags: [gra, skille]
   - Najlepsze skille notatnika (od klasy 6) mają osobny pokaz: zapada noc, wschodzi wielki znak w promieniach, siada tabliczka z nazwą rzadkości.
   - Do przycisków, według klasy w tym notatniku: pierwsza 3,5 s, druga 4,2, trzecia 5,1, czwarta 6,2, piąta 7,3, szósta 11,4. Dotknięcie przyspiesza trzy razy, ale nie zamknie strony przed wynikiem.
   - Żarówki mrugają najwyżej trzy razy na sekundę (grają dzieci). Błysku na cały ekran już nie ma.
+  - **Co daje skill:** między OK a EQUIP stoi zawsze szczęście i siła, na przykład „x2 LUCK” i „+150 POWER” ([[Polecenie Pawła – co robi skill w samouczku i nowe miniatury 29.12.2026]]).
   - Skill, który gracz już ma, dostaje plakietkę OWNED. Nowy ma NEW!, a gdy daje więcej szczęścia niż wszystkie dotąd zdobyte, złote **BEST YET!**: nad EQUIP szczęście przeskakuje wtedy ze starego na nowe, na przykład x12 → x15.
 - **Baner skilla:** znaki siadają w jego górnej części, pod nimi pojawia się angielska nazwa, na końcu „1 in N”.
 - **„1 IN N” na karcie** ([[Polecenie Pawła – bonus, karty, INDEX i TAP 27.12.2026]]): im rzadszy skill, tym większa liczba i tym większe litery, od „1 IN 2” (Sonic Fracture) do „1 IN 20T” (Final Chapter). Bez teł pod szczęściem, liczbą i japońskim napisem.

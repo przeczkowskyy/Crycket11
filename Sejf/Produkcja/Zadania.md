@@ -7,6 +7,14 @@ tags: [produkcja]
 ## Repo na GitHubie ([[Polecenie Pawła – publiczne repo 28.12.2026]])
 - [x] `main` wysłane do publicznego repo ✅ 2026-12-28
 
+## Teraz: łączenie zwierzaków, skill w samouczku, miniatury ([[Polecenie Pawła – łączenie zwierzaków 29.12.2026]], [[Polecenie Pawła – co robi skill w samouczku i nowe miniatury 29.12.2026]])
+- [x] Baner notatnika i Two mówią, co daje skill ([[Samouczek]]) ✅ 2026-12-29
+- [x] Dwa takie same zwierzaki łączą się w lepszego: MERGE i MERGE ALL ([[Zwierzaki]]) ✅ 2026-12-29
+- [x] Lekko niższe ceny za Robuxy ([[Sklep za Robux]], C-36) ✅ 2026-12-29
+- [x] Cztery nowe miniatury ✅ 2026-12-29
+- [ ] Dodanie ich na stronę gry (czeka na dostęp Studio do folderu `robocze/promocja`)
+- [ ] Obejrzenie przez Pawła i wgranie wersji dla testerów
+
 ## Teraz: optymalizacja i balans ([[Polecenie Pawła – optymalizacja i balans gry 29.12.2026]])
 - [x] Krótsza budowa świata za ekranem ładowania, lżejsze siatki, pomiar klatek i pamięci ([[Gra na Roblox]]) ✅ 2026-12-29
 - [x] Krainy przychodzą częściej, miejsca w zagrodzie dają +5% zarobku ([[Ekonomia i balans]]) ✅ 2026-12-29

@@ -474,7 +474,7 @@ do
 				elseif k ~= "Frame" then
 					table.insert(l, { r[1], r[2], r[3], r[4], nazwa })
 				end
-				for _, d in o:GetChildren() do if d:IsA("GuiObject") and d.Name ~= "Wypelnienie" and d.Name ~= "Cien" then dodaj(l, d, nazwa) end end
+				for _, d in o:GetChildren() do if d:IsA("GuiObject") and d.Name ~= "Wypelnienie" and d.Name ~= "Blask" and d.Name ~= "Cien" then dodaj(l, d, nazwa) end end
 			end
 			local ja, inne = {}, {}
 			dodaj(ja, X, "Index")

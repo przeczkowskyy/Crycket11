@@ -1,0 +1,22 @@
+-- MINIATURA „smoki”: strzał TWIN DRAGONS pcha piłkę na bramkarza z Dragon Shrine. a: jadeitowy; b: karmazynowy; c: bramkarz; d: piłka
+local P = A.plakat()
+A.slonce(0, V3(0.45, -0.6, -0.66))
+local function smok(li, z)
+	local s = A.smok(li)
+	local S = 84
+	local g = P.px(960 - z * 560, 368, S)
+	local cf = CF(g) * KAT(0, rad(180 + z * (if z > 0 then 62 else 48)), 0) * KAT(rad(6), 0, 0)
+	local sk = 1.12
+	local function q(x, y, gl) return P.px(960 - z * (960 - x), y, gl) end
+	s:ustaw(cf, sk, { cf * V3(0, -0.2, 0.8 * sk), q(230, 410, 74), q(90, 540, 72), q(110, 700, 74), q(260, 860, 78), q(260, 1010, 82), q(80, 1120, 84), q(-100, 1140, 84) }, 0.6, 1.0, function(p) return (p - q(420, 640, 78)).Unit end)
+end
+if WAR == "a" then smok("J", 1) elseif WAR == "b" then smok("K", -1)
+elseif WAR == "c" then
+	local k = A.kotZ("RS/DaneBramkarza/dzwon", {}, { nazwa = "bramkarz" })
+	k.buzia = A.kotek({ nazwa = "wzor", gdzie = folder("schowek2") }).buzia
+	k.buzia.dom.Parent = k.kot.dom
+	P.kot(k, 960, 728, 114, { 0, 0, 0 }, { tul = { -6, 0, 0 }, glowa = { 8, 0, 4 }, reP = { 60, 112, 10 }, reL = { 60, 112, 10 }, stP = { 0.7, 0.29, 0, 0, -20 }, stL = { -0.7, 0.29, 0, 0, 20 }, uszy = { 0.7 } }, { t = 2, oczy = "otwarte", mina = "krzyk" })
+elseif WAR == "d" then
+	A.futbolowka():przodem(P.px(960, 335, 130), 0.98, V3(-2, 3, 8), 10)
+end
+P.koniec()

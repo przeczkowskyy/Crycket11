@@ -189,6 +189,11 @@ function S:przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie 
 			self:_znak(x)
 		end
 	end
+	for _, x in self.kafle do -- „2X”: jest drugi taki sam, więc można połączyć (Pety.luau); para zmienia się bez zmiany samego kafelka
+		local para = x.w ~= nil and x.w.para == true
+		if para and not x.para then x.para = B.napis(x.b, { Name = "Para", Text = "2X", Px = 3, Position = UO(82, 12), TextColor3 = B.ZLOTO, ZIndex = 6 }) end
+		if x.para then x.para.Visible = para end
+	end
 end
 
 ---------------------------------------------------------------- części opisu; info: ramka szeroka na PANEL

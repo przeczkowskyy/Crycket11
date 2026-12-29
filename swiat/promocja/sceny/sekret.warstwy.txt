@@ -1,0 +1,14 @@
+-- MINIATURA „sekret”: mały zwykły królik kontra olbrzymi sekretny zwierzak z kapsuły. a: wieko (za zwierzakiem); b: Void Axolotl; c: dół kapsuły (przed nim); d: kotek w szoku; e: królik
+local P = A.plakat()
+A.slonce(0, V3(0.45, -0.6, -0.66))
+local function kapsula(bez) P.zwierz("kapsula_smocza", 1400, 735, 118, 5.2, { 14, 10, 0 }, { Gora = { 112, 0, 0 } }, { kosc = "Dol", bez = bez }) end
+if WAR == "a" then kapsula({ Dol = true, KrawD = true, Zar = true })
+elseif WAR == "b" then
+	P.zwierz("aksolotl", 1400, 375, 78, 5.0, { 6, 9, -4 }, { Glowa = { 2, 0, 0 }, NogaL1 = { 70, 0, -40 }, NogaP1 = { 70, 0, 40 }, Ogon = { 20, 30, 0 } }, { od = V3(0, 0.3, -0.6) })
+elseif WAR == "c" then kapsula({ Gora = true, KrawG = true, Uszy = true, Skobel = true })
+elseif WAR == "d" then
+	local k = A.kotek({ nazwa = "kotek" })
+	P.kot(k, 345, 500, 212, { 2, 20, 5 }, { tul = { -6, 0, 0 }, glowa = { 4, 2, 4 }, siP = { 1.7, 3.35, -2.0, 1 }, siL = { -1.7, 3.35, -2.0, 1 }, uszy = { 0 } }, { t = 2, wiatr = V3(-46, 14, 10), oczy = "otwarte", mina = "krzyk" })
+elseif WAR == "e" then P.zwierz("krolik", 752, 780, 150, 1.05, { 0, 6, 0 }, {}, {})
+end
+P.koniec()

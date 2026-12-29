@@ -24,7 +24,7 @@ Pięć zakładek: **ORBS** (kula), **STRIKE** (strzał premium), **PACKS** (sił
 - **ROYAL ORB:** kula z jednym z sześciu zwierzaków, których nie ma nigdzie indziej. Paczki: 1, 5 i 10.
 - **Szanse** widać w procentach przed zakupem, razem 100. Szczęście i 2X LUCK ich nie zmieniają. Kula nie losuje wariantu ani wielkości.
 - **Zarobek** to mnożnik najlepszego zwykłego zwierzaka gracza, więc taki zwierzak nie starzeje się i nie psuje początku gry. W sklepie widać gotową liczbę dla tego gracza, a podpis pod logo mówi „THEY GROW WITH YOU”.
-- **Ceny:** 1 kula 99, 5 kul 449, 10 kul 799 Robuxów. Przepustki na zawsze: 2X KICK POWER 299, 2X PAWS 349, 2X LUCK 399, 2X SPEED 199.
+- **Ceny:** 1 kula 79, 5 kul 349, 10 kul 649 Robuxów. Przepustki na zawsze: 2X KICK POWER 249, 2X PAWS 299, 2X LUCK 329, 2X SPEED 149. Obniżone 29.12.2026 ([[Polecenie Pawła – niższe ceny Robux 29.12.2026]], C-36); wcześniej 99, 449, 799 oraz 299, 349, 399, 199.
 - **2X KICK POWER** podwaja też postęp paska poziomu. 2X LUCK ma okno DETAILS z szansami przed i po, bo wymaga tego Roblox.
 - **Kupione kule czekają,** aż gracz je otworzy: po jednej albo do dziesięciu naraz. Bez miejsca w plecaku nie da się ich otworzyć, a zwierzak z kuli sprzedaje się tylko ręcznie, po drugim stuknięciu w SELL.
 - **Przycisk SHOP** stoi nad plecakiem, na placu i na boisku (klawisz B, na padzie strzałka w górę), co kilka sekund przebiega po nim światło ([[Polecenie Pawła – przycisk SHOP i nazwy nad zwierzakami 28.12.2026]]). Otwarte okno zatrzymuje grę, także na boisku. Przycisk pokazuje liczbę nieotwartych kul, a bez kul „!”, dopóki czeka nagroda za grupę i gracz w tej sesji do niej nie zajrzał. W samouczku pojawia się od kroku 6.
@@ -43,8 +43,8 @@ Nad nocny stadion zjeżdża z chmur sala tronowa. Kula to pąk spięty trzema z�
 ## PACKS: siła i łapki
 | Paczka | Ile daje | Najmniej | Robuxy |
 |---|---|---|---|
-| POWER SNACK, MEAL, FEAST | siła z 1 godziny, 8 godzin i 1 dnia ciągłego treningu gracza | 4000, 32K, 96K | 49, 149, 399 |
-| PAW POUCH, CHEST, VAULT | łapki z 1 godziny, 8 godzin i 2 dni zarobku jego zagrody | 10K, 80K, 480K | 49, 149, 399 |
+| POWER SNACK, MEAL, FEAST | siła z 1 godziny, 8 godzin i 1 dnia ciągłego treningu gracza | 4000, 32K, 96K | 39, 119, 329 |
+| PAW POUCH, CHEST, VAULT | łapki z 1 godziny, 8 godzin i 2 dni zarobku jego zagrody | 10K, 80K, 480K | 39, 119, 329 |
 
 - Na karcie stoi gotowa liczba dla tego gracza i zdanie, skąd się bierze, na przykład „= 8 HOURS OF YOUR PEN”. Gracz nigdy nie dostaje mniej, niż widział przed zakupem.
 - **Granica: siła z jednej paczki otwiera od razu najwyżej jedną krainę.** Gdy pełna sięgnęłaby drugiej bramy, gra zmniejsza liczbę na karcie, a zdanie pod nią mówi prawdziwy czas („= 2.9 HOURS OF TRAINING”). Mniejsze paczki maleją wtedy razem z dużą, więc duża nigdy nie jest gorszą okazją.
@@ -61,7 +61,7 @@ Nad nocny stadion zjeżdża z chmur sala tronowa. Kula to pąk spięty trzema z�
 - Za łapki kupuje się notatniki, a one losują strzał, więc dla Robloxa to też płatne losowanie. Dlatego karta notatnika pokazuje przed kupnem szansę każdego strzału, także sekretnego, z nazwą ([[Notatniki i skille]]).
 
 ## STRIKE: Midas Paw
-- Przepustka na zawsze, **399 Robuxów w promocji na start**, potem 499 (C-28). Sklep pokazuje „20% OFF” i „LAUNCH PRICE, 499 LATER”. Promocja musi się naprawdę skończyć, bo inaczej to udawana przecena. Wtedy w `Oferta.luau`: `robux = 499`, bez pola `potem`, i nowa cena w Creator Hub; gdyby ktoś zapomniał o grze, napis znika sam, gdy cena w Creator Hub wróci do 499.
+- Przepustka na zawsze, **319 Robuxów w promocji na start**, potem 399 (C-36). Sklep pokazuje „20% OFF” i „LAUNCH PRICE, 399 LATER”. Promocja musi się naprawdę skończyć, bo inaczej to udawana przecena. Wtedy w `Oferta.luau`: `robux = 399`, bez pola `potem`, i nowa cena w Creator Hub; gdyby ktoś zapomniał o grze, napis znika sam, gdy cena w Creator Hub wróci do 399.
 - **Szczęście** takie jak najlepszy strzał, który gracz zdobył sam, **siła** 1,5 raza większa niż jego najmocniejszy. Rośnie razem z graczem i nie wypada z notatników.
 - Po zakupie strzał trzeba założyć (EQUIP w sklepie albo w plecaku). WATCH pokazuje go przed zakupem i wraca do sklepu.
 - Czego dotknie złota łapa, zamienia się w złoto. Przebieg strzału: [[Notatniki i skille]].

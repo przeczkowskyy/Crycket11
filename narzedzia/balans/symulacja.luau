@@ -8,6 +8,7 @@ local Stan, Akcje = require(SERWER.Stan), require(SERWER.Akcje)
 -- "paczki": co w każdej krainie daje paczka siły albo łapek za Robux (Oferta.LICZBY), kupiona zaraz po pierwszym golu w tej krainie
 local TYLKO, LICZBY = "tempo", {}
 local RULETKA, BEZ_BOHATEROW, DAMA, MINUTY_PACZEK, PO_ZIARNIE = false, false, nil, nil, 0
+local LACZY = true
 for _, a in ARG do
 	if tonumber(a) then table.insert(LICZBY, tonumber(a))
 	elseif a == "ruletka" then RULETKA = true -- gdziekolwiek: w ostatnich krainach gracz jej używa
@@ -15,6 +16,7 @@ for _, a in ARG do
 	elseif a:match("^dama=") then DAMA = tonumber(a:match("^dama=(.+)$")) -- w trybie „bohaterowie” tylko ten jeden wariant zamiast wszystkich
 	elseif a:match("^minuty=") then MINUTY_PACZEK = a:match("^minuty=(.+)$"):split(",") -- w trybie „paczki” inne minuty niż w ofercie, od najmniejszej paczki: minuty=60,360,1440
 	elseif a:match("^po=") then PO_ZIARNIE = tonumber(a:match("^po=(.+)$")) -- w trybie „paczki” inne gry niż zwykle: numery od tego w górę
+	elseif a == "bezlaczenia" then LACZY = false -- gdziekolwiek: gracz nigdy nie łączy zwierzaków
 	else TYLKO = a end
 end
 local ILE = assert(({ tempo = { 40, 160 }, style = { 15, 12 }, proby = { 12, 30 }, sekretne = { 12, 160 }, bohaterowie = { 240, 10 }, nagrody = { 40, 20 }, paczki = { 5, 200 } })[TYLKO], "tryb: tempo, style, proby, sekretne, bohaterowie, nagrody albo paczki") -- ile gier i godzin mieści się w minucie
@@ -212,6 +214,10 @@ local function gra(ziarno, styl, koniec, od)
 			zwykle[x.id][s.skill] = ile
 			ile.gole += 1
 			if K.wg.PETY[w.pet.id].klasa == 1 then ile.common += 1 end
+			if LACZY and W.pary(s) > 0 then
+				assert(akcja("zagroda", "polacz"))
+				mija(2)
+			end
 			if #s.plecak > 0 then
 				akcja("zagroda", "najlepsze") -- plecak jest potem od najlepszego
 				local n = #s.plecak

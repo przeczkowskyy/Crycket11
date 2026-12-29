@@ -15,7 +15,7 @@ Jedyne źródło liczb: `zrodla/wspolne/Katalog.luau`. Tu jest cel i wynik, a ni
 | 12–16 min | pokonany bramkarz pustyni |
 | 40–55 min | pokonany bramkarz candy |
 | 1,5–2 h | pokonany bramkarz Coral Cove |
-| 38–46 h | pokonany ostatni bramkarz |
+| 30–40 h | pokonany ostatni bramkarz (z łączeniem zwierzaków) |
 
 Cele od pustyni w dół są nowe (29.12.2026, `propozycja` agenta).
 
@@ -23,7 +23,26 @@ Cele od pustyni w dół są nowe (29.12.2026, `propozycja` agenta).
 - Najlepiej wychodzi się na mieszaniu treningu i boiska. Samo stanie i kopanie nie może wygrywać.
 - Późniejsza strefa zawsze daje więcej niż wcześniejsza.
 
+## Łączenie zwierzaków a tempo (29.12.2026, `propozycja` agenta)
+[[Polecenie Pawła – łączenie zwierzaków 29.12.2026]], zasady: [[Zwierzaki]]. Symulacja, te same 10 gier po 60 h, raz bez łączenia, raz z łączeniem wszystkiego po każdym golu (mediana):
+
+| Kraina | Bez łączenia | Z łączeniem |
+|---|---|---|
+| Pustynia | 13,6 min | 13,6 min |
+| Candy | 48 min | **46 min** |
+| Coral Cove | 1,8 h | **1,6 h** |
+| Volcano Forge | 3,7 h | **3,1 h** |
+| Cosmic Arena | 6,5 h | **5,3 h** |
+| Aurora Glacier | 11,2 h | **7,9 h** |
+| Neon City | 17,6 h | **12,3 h** |
+| Sky Olympus | 24,7 h | **17 h** |
+| Haunted Hollow | 32,8 h | **23,7 h** |
+| Dragon Shrine | 41 h | **32,6 h** |
+
+Start zostaje taki sam, a później łączenie daje ok. 20–30% krótszą drogę. To celowe: powtórki mają coś dawać. Siły bramkarzy i ceny są bez zmian. Bez łączenia: `symulacja tempo 10 60 bezlaczenia`.
+
 ## Szybsze tempo (29.12.2026, `propozycja` agenta)
+Liczby w tej części są sprzed łączenia zwierzaków.
 Z polecenia [[Polecenie Pawła – optymalizacja i balans gry 29.12.2026]]. Między pustynią a candy były prawie dwie godziny bez nowej krainy, a dalej przerwy po 4–8 godzin. Zmienione są siły bramkarzy oraz ceny butów, bramek, notatników i miejsc w zagrodzie. Bez zmian: zarobki zwierzaków, skille, szanse i wszystko za Robuxy.
 
 Mediana pierwszego gola w krainie (40 gier, trening 40% czasu, bez stukania):

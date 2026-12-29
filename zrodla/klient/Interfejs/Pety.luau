@@ -124,6 +124,7 @@ function P.lepsze(st) -- ile zwierzaków z plecaka weszłoby do zagrody po EQUIP
 	for i = 1, min(st.miejsca, #w) do if w[i][2] == 0 then n += 1 end end
 	return n
 end
+function P.maPare(st) return Wzory.pary(st) > 0 end
 local function cenny(w) -- sprzedawany w grupie dopiero po drugim SELL i nigdy nie zaznacza się sam (te same, których serwer nie sprzeda, gdy plecak jest pełny)
 	local x = Katalog.wg.PETY[w.p.id]
 	return x.kula or x.tajny or Wzory.klasa(w.p.id, w.p.wariant, w.p.rozmiar) >= 7
@@ -141,6 +142,8 @@ function P:odswiez()
 	byl = byl and (byl:IsDescendantOf(self.dom) or byl:IsDescendantOf(self.o.info)) and byl.Name
 	local poz = self.lista.CanvasPosition
 	self.wZagr, self.wPlec = lista(st.zagroda, true), lista(st.plecak, false)
+	self.ilePar, self.para = Wzory.pary(st)
+	for _, l in { self.wZagr, self.wPlec } do for _, w in l do w.para = not self.sprzedaje and self.para[w.id] == true end end
 	local cena = Wzory.cenaMiejsca(st.miejsca)
 	local wys = ceil((st.miejsca + (if cena then 1 else 0)) / W_RZEDZIE) * KY + 2 * BRZEG
 	self.wysZ = wys
@@ -162,8 +165,8 @@ function P:odswiez()
 	self.plT.Position, self.radaT.Position, self.pusto.Position = UO(4, wys + 28), UO(W_RZEDZIE * KX, wys + 30), UO(70, wys + NAGLOWEK + 50)
 	self.plT.Text = "BAG " .. #self.wPlec .. "/" .. Katalog.PLECAK
 	self.plT.TextColor3 = if #self.wPlec >= Katalog.PLECAK then B.ZLOTO else B.BIEL
-	self.radaT.Text = if self.sprzedaje then "TAP PETS TO PICK THEM" elseif puste then "" elseif #self.wPlec == 0 then "ALL PETS ARE IN THE PEN" else "TAP TWICE TO MOVE"
-	self.radaT.TextColor3 = if self.sprzedaje then POMARANCZ else B.LILA
+	self.radaT.Text = if self.sprzedaje then "TAP PETS TO PICK THEM" elseif puste then "" elseif #self.wPlec == 0 then "ALL PETS ARE IN THE PEN" elseif self.ilePar > 0 then "MERGE PETS MARKED 2X" else "TAP TWICE TO MOVE"
+	self.radaT.TextColor3 = if self.sprzedaje then POMARANCZ elseif self.ilePar > 0 then B.ZLOTO else B.LILA
 	self.pusto.Visible = puste
 	self.plec.y0 = wys + NAGLOWEK
 	local cale = self.plec.y0 + max(if puste then 1 else 0, ceil(#self.wPlec / W_RZEDZIE)) * KY + 6
@@ -395,6 +398,78 @@ function P:_sprzedaj(w) -- jeden, z opisu po prawej
 	end)
 end
 
+---------------------------------------------------------------- ŁĄCZENIE: dwa takie same w jednego lepszego (Wzory.polaczony)
+local function lepszyO(p) -- co się w nim zmieni: „GOLD”, a po ostatnim wariancie wielkość
+	local n = Wzory.polaczony(p)
+	return if n.wariant ~= p.wariant then Katalog.wg.WARIANTY[n.wariant].nazwa elseif Katalog.wg.ROZMIARY[n.rozmiar].nazwa ~= "" then Katalog.wg.ROZMIARY[n.rozmiar].nazwa else "BIGGER"
+end
+local SRODEK = V2(480, 216)
+function P:_pokazNowego(p, ile) -- nowy zwierzak na środku okna: błysk, nazwa, zarobek; sam znika i niczego nie blokuje
+	if self.nowyO then self.nowyO:Destroy() end
+	local r = B.ramka(self.o.rama, { Name = "Nowy", Position = UO(SRODEK.X, SRODEK.Y), ZIndex = 14 })
+	self.nowyO = r
+	local tlo = B.ramka(r, { AnchorPoint = V2(0.5, 0.5), Size = UO(420, 250), BackgroundTransparency = 0.05, BackgroundColor3 = B.ATRAMENT })
+	local rz = Katalog.RZADKOSCI[Wzory.rzadkoscPeta(p.id, p.wariant, p.rozmiar)]
+	for _, y in { 0, 1 } do B.ramka(tlo, { AnchorPoint = V2(0, y), Position = US(0, y), Size = U2(1, 0, 0, 6), BackgroundTransparency = 0, BackgroundColor3 = rz.kolor }) end
+	for i = 1, 8 do -- iskry rozlatują się z miejsca zderzenia
+		local a = math.pi / 4 * i
+		local f = B.ramka(r, { AnchorPoint = V2(0.5, 0.5), Position = UO(0, -40), Size = UO(16, 16), BackgroundTransparency = 0, BackgroundColor3 = if i % 2 == 0 then B.ZLOTO else rz.kolor, ZIndex = 2 })
+		TweenService:Create(f, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UO(190 * math.cos(a), -40 + 120 * math.sin(a)), Size = UO(0, 0) }):Play()
+	end
+	local k = B.ramka(r, { Position = UO(0, -46), ZIndex = 3 })
+	Kafle.kafel(k, Kafle.pet(p, false), 0, 0)
+	B.podskok(k, 2)
+	local d = Kafle.dodatek(p)
+	local nazwa = Katalog.wg.PETY[p.id].nazwa:upper()
+	local wiersze = { { if d ~= "" then d .. "!" else "BIGGER!", 5, if p.wariant == "zwykly" then B.ZLOTO else Kafle.WAR[p.wariant]:Lerp(B.BIEL, 0.25) }, { nazwa, 3, B.BIEL }, { naSekunde(p.dochod) .. (if ile > 1 then "  " .. ile .. " MERGES" else ""), 3, B.ZIELEN } }
+	for i, w in wiersze do B.rowny(r, { Name = "Wiersz" .. i, Text = w[1], Px = w[2], Szer = 400, Position = UO(0, 6 + 28 * i), ZIndex = 3, TextColor3 = w[3] }) end
+	task.delay(1.6, function()
+		if self.nowyO == r then self.nowyO = nil end
+		r:Destroy()
+	end)
+end
+function P:_polacz(w) -- w: ta para; nil: wszystkie
+	if os.clock() - self.ruchT < 0.4 then return end
+	self.ruchT = os.clock()
+	local kto = {}
+	if w then
+		local drugi -- z plecaka, tak samo wybiera serwer (Stan.polacz)
+		for _, l in { self.wPlec, self.wZagr } do for _, x in l do if not drugi and x ~= w and Wzory.takieSame(x.p, w.p) then drugi = x end end end
+		if not drugi then return end
+		kto = { w, drugi }
+	else
+		for _, l in { self.wZagr, self.wPlec } do for _, x in l do if self.para[x.id] then table.insert(kto, x) end end end
+	end
+	local loty = {}
+	for _, x in kto do
+		local b = (if x.z then self.zagr else self.plec):kafel(x)
+		if b and b.Visible and #loty < 10 then table.insert(loty, self:_lot(x, self:_srodek(b), SRODEK)) end
+		self.leci[x.id] = true
+	end
+	self:_znaki()
+	self.zagr:zaznacz(nil)
+	self.plec:zaznacz(nil)
+	self.f.dzwiek("pet_polacz", #kto // 2)
+	local do_ = os.clock() + LOT
+	self:_zrob(function()
+		local ok, x = self.f.akcja("zagroda", "polacz", w and w.id)
+		if do_ > os.clock() then task.wait(do_ - os.clock()) end
+		for _, l in loty do l:Destroy() end
+		for _, y in kto do self.leci[y.id] = nil end
+		self:_znaki()
+		self:_zaznacz()
+		if ok and x and x.pet then
+			if w then self.wyb = x.pet.uid else self.wyb = nil end -- wskazany zostaje nowy: gdy i on ma parę, wystarczy stuknąć jeszcze raz
+			if self.dom.Visible then
+				self:_zaznacz()
+				self:_opis()
+				self:_pokazNowego(x.pet, x.ile or 1)
+			end
+		end
+		return ok, x
+	end)
+end
+
 ---------------------------------------------------------------- MULTI SELL
 function P:_guzikWielu()
 	B.dajObraz(self.wiele, if self.sprzedaje then "guzS" else "guzO")
@@ -464,6 +539,13 @@ function P:_opis(podskok)
 	if self.sprzedaje then return self:_opisSprzedazy(info, podskok) end
 	local w = self:_wybrany()
 	if not w then
+		if self.ilePar > 0 then
+			for i, t in { "TWO THE SAME?", "MERGE THEM INTO", "ONE BETTER PET!" } do B.rowny(info, { Name = "Rada" .. i, Text = t, Px = if i == 1 then 4 else 3, Position = UO(SR, if i == 1 then 60 else 74 + 24 * (i - 1)), ZIndex = 2, TextColor3 = if i == 1 then B.ZLOTO else B.BIEL }) end
+			local g = self.o:_guzik({ Name = "Guzik", Tekst = "MERGE ALL", Barwa = "Z" }, SR, 192, nil)
+			B.palec(g, 0, 70)
+			B.klik(g, function() self:_polacz(nil) end)
+			return
+		end
 		B.obraz(info, "lapka", { Position = UO(SR, 96), ZIndex = 2 })
 		for i, t in if #self.wZagr + #self.wPlec == 0 then { "NO PETS YET", "PETS IN THE PEN", "EARN PAWS FOR YOU" } else { "PICK A PET", "TAP IT TWICE", "TO MOVE IT" } do B.rowny(info, { Name = "Rada" .. i, Text = t, Px = if i == 1 then 4 else 3, Position = UO(SR, if i == 1 then 152 else 162 + 24 * (i - 1)), ZIndex = 2, TextColor3 = if i == 1 then B.BIEL else B.LILA }) end
 		return
@@ -492,6 +574,17 @@ function P:_opis(podskok)
 		local y = if #wiersze == 1 then 244 else 238
 		for i, t in wiersze do B.rowny(info, { Name = "Moc" .. i, Text = t, Px = 3, Position = UO(SR, y + 19 * (i - 1)), ZIndex = 2, TextColor3 = B.ZIELEN }) end
 		B.rowny(info, { Name = "Zostaje", Text = "STAYS FOREVER", Px = 3, Position = UO(SR, y + 4 + 19 * #wiersze), ZIndex = 2, TextColor3 = B.LILA })
+		return
+	end
+	if self.para[w.id] then -- ma parę: zamiast SELL łączenie, które zawsze daje więcej; sprzedać można go dalej w MULTI SELL
+		local m = self.o:_guzik({ Name = "Polacz", Barwa = "Z" }, SR, 256, nil)
+		local t = lepszyO(p) .. "!"
+		local px2 = if B.szer("MERGE", 4) + 14 + B.szer(t, 3) <= 236 then 4 else 3
+		local l2 = (264 - B.szer("MERGE", px2) - 14 - B.szer(t, 3)) / 2
+		B.rowny(m, { Name = "Napis", Text = "MERGE", Px = px2, Do = "Left", Position = U2(0, l2, 0.52, 0), ZIndex = 2 })
+		B.rowny(m, { Name = "Co", Text = t, Px = 3, Do = "Left", Position = U2(0, l2 + B.szer("MERGE", px2) + 14, 0.54, 0), ZIndex = 2, TextColor3 = B.ZLOTO })
+		B.palec(m, 0, 70).Position = U2(0.5, 0, 0.5, 7)
+		B.klik(m, function() self:_polacz(w) end)
 		return
 	end
 	local b = self.o:_guzik({ Name = "Sprzedaj", Tekst = "SELL", Barwa = "O" }, SR, 256, nil, Wzory.cenaSprzedazy(p))

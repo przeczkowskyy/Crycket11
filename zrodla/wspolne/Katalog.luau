@@ -330,7 +330,7 @@ K.PASEK = 9 -- miejsca na dole ekranu: 1 bramka, dalej notatniki
 K.SAMOUCZEK = {
 	przewodnik = "dwojka",
 	kroki = { "trening", "sila", "pilka", "strzal", "zagroda", "druzyna" },
-	poznane = { "zagroda", "obrona", "tap", "notatnik", "index", "bohater" },
+	poznane = { "zagroda", "obrona", "tap", "notatnik", "index", "bohater", "skill", "popis", "zaloz", "polacz" },
 	lejek = { "Player Joined", "First Kick", "25 Power", "Got Ball", "First Goal", "Saw Pen", "Two Joined" },
 	stoi = { 8, 20 }, blisko = 14, szczescie = 1 / 3, zdanie = 5, okazy = 3, gole = 10,
 }

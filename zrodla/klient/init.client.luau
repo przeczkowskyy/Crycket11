@@ -374,6 +374,7 @@ end
 local function poBanerze(n, w) -- co się dzieje po naciśnięciu EQUIP albo LATER
 	return function(zaloz)
 		n:zamknij()
+		if not Katalog.wg.SKILLE[w.skill].gole then two.s:zdarzenie("skill", w.skill) end -- za gole przychodzi z własną kartką, a nie z notatnika
 		if not zaloz then return end
 		aura:wybuch(g.t)
 		task.spawn(Stan.akcja, "zaloz", "skille", w.skill)

@@ -1,5 +1,7 @@
 -- Testy zakładki PETS (Interfejs/Pety.luau). Wkleja je ekran_test.luau, gdy zakładka jest otwarta: używa st, dziennik, odp, ost, rowne, zamknij, G, KON, INF oraz PT, POLE, PASEK, DOL.
 local B, Liczby, ATLAS = Interfejs.B, require(CR.Liczby), require(CR.Atlas)
+local pary = Wzory.pary
+Wzory.pary = function() return 0, {} end -- zwierzaki w tych próbach są takie same i różnią się tylko dochodem; łączenie ma własną próbę na końcu
 local LISTA, UW = PT.Lista, G.okno.Rama.Uwaga
 local przedtem = { st.zagroda, st.plecak }
 local function pet(uid, d, id, w, r) return { uid = uid, id = id or "krolik", wariant = w or "zwykly", rozmiar = r or "normal", dochod = d } end
@@ -116,4 +118,17 @@ local ileI = 0 local function policz(o) for _, d in o._dz do ileI += 1 policz(d)
 daj({ 50, 40, 30, 20, 10 }, { 45, 5, 4 }) Interfejs.otworz("plecak", "pety")
 local function obieg() stuk("Kafel1", 2) klatki(60) stuk("Zagr1", 2) klatki(60) PASEK.Wiele.Activated:Fire() stuk("Kafel1") stuk("Kafel3") INF.Sprzedaj.Activated:Fire() klatki(90) st.dochod += 1 Interfejs.stan(st, st) klatki(90) POLE.Powieksz.Activated:Fire() klatki(90) end
 obieg() obieg() ileI = 0 policz(G.okno) local ma = ileI for _ = 1, 5 do obieg() end ileI = 0 policz(G.okno) rowne(ileI, ma, "śmieci po przenoszeniu") print("instancje okna z zakładką PETS:", ma)
+-- ŁĄCZENIE: znaczek 2X, MERGE w miejscu SELL, MERGE ALL bez wskazanego
+Wzory.pary = pary
+Interfejs.otworz("plecak", "buty") zamknij() daj({ pet("a1", 2), pet("a2", 2) }, {}) KON.Lobby.Plecak.Pressed:Fire() rowne(PT.Visible, true, "para do połączenia: od razu zwierzaki") klatki(30)
+daj({ pet("a1", 2), pet("b1", 8, "kaczka") }, { pet("a2", 2), pet("c1", 1, "krolik", "zwykly", "small"), pet("k1", 5, "kapitan") }) klatki(60)
+rowne(ile("Para"), 0, "znaczki są na kafelkach, nie na polu") local zn = 0 for _, x in POLE:GetChildren() do if x:FindFirstChild("Para") and x.Para.Visible and x.Visible then zn += 1 end end rowne(zn, 2, "2X na obu z pary")
+rowne(INF.Rada1.Text .. " " .. INF.Guzik.Napis.Text, "TWO THE SAME? MERGE ALL", "zachęta do łączenia") INF.Guzik.Activated:Fire() rowne(ost(), "zagroda polacz", "MERGE ALL") klatki(60)
+stuk("Zagr2") rowne(INF.Polacz.Napis.Text .. " " .. INF.Polacz.Co.Text, "MERGE GOLD!", "co z tego będzie") rowne(INF:FindFirstChild("Sprzedaj"), nil, "zamiast SELL") INF.Polacz.Activated:Fire() rowne(ost(), "zagroda polacz a1", "MERGE") klatki(60) rowne(G.okno.Rama:FindFirstChild("Leci"), nil, "koniec lotu")
+stuk("Zagr1") rowne(INF:FindFirstChild("Polacz"), nil, "bez pary nie ma MERGE") rowne(INF:FindFirstChild("Sprzedaj") ~= nil, true, "jest SELL")
+for _, k in Katalog.WARIANTY do for _, r in Katalog.ROZMIARY do -- każdy napis mieści się na przycisku
+	daj({ pet("a1", 2, "krolik", k.id, r.id), pet("a2", 2, "krolik", k.id, r.id) }, {}) stuk("Zagr1") local m = INF:FindFirstChild("Polacz") rowne(m ~= nil, not (k.id == "ruby" and r.id == "infinite"), "MERGE: " .. k.id .. " " .. r.id)
+	if m then rowne(m.Co.Position.X.Offset + B.szer(m.Co.Text, 3) <= 258 and m.Napis.Position.X.Offset >= 6, true, "MERGE się mieści: " .. m.Co.Text) end
+end end
+klatki(120)
 st.zagroda, st.plecak, st.miejsca, st.monety = przedtem[1], przedtem[2], 20, 50 Interfejs.stan(st, st) zamknij()

@@ -381,6 +381,33 @@ function W.cenaSprzedazy(pet)
 	return floor((if K.wg.PETY[pet.id].razy then pet.dochod else W.dochod(pet.id, pet.wariant, pet.rozmiar)) * K.SPRZEDAZ)
 end
 
+-- ŁĄCZENIE (Paweł 29.12.2026: „1+1 daje lepszego peta”): dwa takie same (gatunek, wariant i wielkość) dają jednego w następnym wariancie, a dwa w ostatnim jednego o wielkość większego.
+-- → { wariant, rozmiar } albo nil: ten jest już najwyższy albo ma jedną postać (z kuli, sekretny, bohater, klubowy)
+function W.polaczony(pet)
+	if K.wg.PETY[pet.id].razy then return nil end
+	local w, r = K.wg.WARIANTY[pet.wariant].nr, K.wg.ROZMIARY[pet.rozmiar].nr
+	if K.WARIANTY[w + 1] then return { wariant = K.WARIANTY[w + 1].id, rozmiar = pet.rozmiar } end
+	return if K.ROZMIARY[r + 1] then { wariant = pet.wariant, rozmiar = K.ROZMIARY[r + 1].id } else nil
+end
+function W.takieSame(a, b) return a.id == b.id and a.wariant == b.wariant and a.rozmiar == b.rozmiar end
+-- ile połączeń da się zrobić od razu (bez tych, które powstaną dopiero z nowych) i kto ma parę: { [uid] = true }
+function W.pary(stan)
+	local ile, kto, n = {}, {}, 0
+	for _, pole in { "zagroda", "plecak" } do
+		for _, p in stan[pole] do
+			if not W.polaczony(p) then continue end
+			local k = p.id .. " " .. p.wariant .. " " .. p.rozmiar
+			local l = ile[k] or {}
+			ile[k] = l
+			table.insert(l, p.uid)
+			if #l % 2 == 0 then n += 1 end
+			if #l == 2 then kto[l[1]] = true end
+			if #l >= 2 then kto[p.uid] = true end
+		end
+	end
+	return n, kto
+end
+
 -- cały zwierzak po golu: { id, wariant, rozmiar, szansa, dochod, strefa }. najlepszy: rekord gracza, od niego zarabia sekretny
 function W.losujZwierzaka(strefa, szczescie, los, najlepszy)
 	local s = max(1, szczescie)

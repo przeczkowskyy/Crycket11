@@ -232,7 +232,7 @@ function Z.sprzedaj(g, gdzie, i)
 	return true, { monety = Stan.sprzedaj(g, gdzie, i) }
 end
 -- uid: numer zwierzaka, a dla "wiele" lista numerów z plecaka
--- → { dochod }, przy sprzedaży też { monety = ile dostał }, przy wielu { ile = sztuk }, po powiększeniu { miejsca }, przy wstawieniu do pełnej zagrody { zamiast = kto z niej wyszedł }
+-- → { dochod }, przy sprzedaży też { monety = ile dostał }, przy wielu { ile = sztuk }, przy łączeniu { ile = połączeń, pet = najlepszy z nowych }, po powiększeniu { miejsca }, przy wstawieniu do pełnej zagrody { zamiast = kto z niej wyszedł }
 function A.zagroda(g, _, co, uid)
 	local w = {}
 	if co == "najlepsze" then
@@ -249,6 +249,20 @@ function A.zagroda(g, _, co, uid)
 			for _, p in g.stan.plecak do if chce[p.uid] then return false, if K.wg.PETY[p.id].klub then KLUB else BOHATER end end -- zaznaczeni byli sami tacy, których się nie sprzedaje
 			return false, "Not owned"
 		end
+	elseif co == "polacz" then -- uid: jedna para; bez numeru: wszystkie
+		local ile, p = 0, nil
+		if uid == nil then
+			ile, p = Stan.polaczWszystkie(g)
+		elseif liczba(uid) then
+			if not Stan.gdzie(g, uid) then return false, "Not owned" end
+			p = Stan.polacz(g, uid)
+			ile = if p then 1 else 0
+		else
+			return false, ZLE
+		end
+		if not p then return false, "You need two of the same pet" end
+		Stan.dopelnij(g)
+		w.ile, w.pet = ile, p
 	elseif co == "powieksz" then
 		local cena = W.cenaMiejsca(g.stan.miejsca)
 		if not cena then return false, "Your pen is already max size" end

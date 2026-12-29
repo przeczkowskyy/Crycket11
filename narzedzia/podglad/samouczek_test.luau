@@ -48,7 +48,7 @@ local function krok() -- jedna klatka i zasady, które obowiązują zawsze
 			teksty[t] = true
 			local sz = Interfejs.B.szer(t, D.PX) + 2 * D.PX
 			spr(sz <= D.DLUGI, "za długi wiersz: " .. t .. " (" .. sz .. " > " .. D.DLUGI .. ")")
-			spr(t == t:upper(), "wielkie litery: " .. t)
+			local bez = t:gsub("(%d)Q[ai]", "%1") spr(bez == bez:upper(), "wielkie litery: " .. t)
 		end
 	end
 	spr(w.krok >= 0 and w.krok <= #S.kroki and w.krok == math.floor(w.krok), "numer kroku")
@@ -161,6 +161,15 @@ x.przod = V3(1, 0, 0) idz(V3(0, 0, 6), 1) czekaj(1) spr((w.cel - V3(5.5, 0, 0)).
 ---------------------------------------------------------------- zdania „na później”: w swojej chwili, raz w życiu, na tyle długo, żeby dało się przeczytać
 local function gracz(f) od(1) st.samouczek, st.sila, st.gole = 0, 100, 4 st.odkryte = { krolik = true } f() czekaj(3.1) end
 gracz(function() st.monety = 1000 end) czekaj(1) mowi("A NOTEBOOK!", "LEARN A SKILL!", "stać na notatnik") spr(w.strzalka == SKLEP + V3(0, 7, 0), "strzałka do sklepu") rowne(w.pomin, nil, "samo zniknie") czekaj(6) rowne(w.t1, nil, "po pięciu sekundach") rowne(table.concat(kronika.wyslij, " "), "notatnik", "zapamiętane") czekaj(30) rowne(w.t1, nil, "drugi raz już nie")
+-- po pierwszym notatniku: co daje strzał, potem jak go zobaczyć; każde raz
+for _, k in Katalog.SKILLE do
+	if k.zawsze or k.gole or k.premium then continue end
+	gracz(function() st.notesy, st.skille, st.skill = {}, { [k.id] = 1 }, k.id s:zdarzenie("skill", k.id) end) czekaj(1)
+	mowi("X" .. tostring(k.szczescie) .. " LUCK FOR PETS", "+" .. Liczby.skrot(k.sila) .. " KICK POWER!", "co daje " .. k.id) czekaj(8) mowi("SCORE A GOAL", "TO SEE YOUR SKILL!", "jak zobaczyć " .. k.id) spr(w.strzalka == x.pilka + V3(0, 2.4, 0), "strzałka na piłkę") x.ma = true krok() rowne(w.t1, nil, "ma piłkę, więc wie") x.ma = false czekaj(12) rowne(w.t1, nil, "tylko raz") rowne(table.concat(kronika.wyslij, " "), "skill popis", "serwer wie o obu")
+end
+gracz(function() st.skille, st.skill = { klebek = 1 }, "zwykly" s:zdarzenie("skill", "klebek") end) czekaj(1) mowi("EQUIP YOUR SKILL", "IN THE BACKPACK!", "wybrał OK") rowne(w.swieci, "plecak", "świeci plecak") st.skill = "klebek" krok() rowne(w.t1, nil, "założył") czekaj(4) rowne(w.t1, "X" .. tostring(Katalog.wg.SKILLE.klebek.szczescie) .. " LUCK FOR PETS", "założony, więc co daje")
+gracz(function() st.skille, st.skill = { klebek = 1 }, "klebek" end) czekaj(9) rowne(w.t1, nil, "bez otwierania notatnika nic") s:zdarzenie("skill", "klebek") x.tryb = "zamach" krok() x.tryb = "lobby" czekaj(9) rowne(w.t1, nil, "już strzelił, więc widział")
+gracz(function() zwierzak(st, "krolik", 2) zwierzak(st, "krolik", 2) for _, p in st.zagroda do p.wariant, p.rozmiar = "zwykly", "normal" end end) czekaj(1) mowi("TWO THE SAME PETS?", "MERGE THEM!", "pierwsza para") rowne(w.swieci, "plecak", "świeci plecak") table.remove(st.zagroda) krok() rowne(w.t1, nil, "połączył") czekaj(9) rowne(w.t1, nil, "nie ma pary")
 gracz(function() st.monety = 1000 end) czekaj(1) st.notesy = { "notes1" } krok() rowne(w.t1, nil, "kupił od razu") st.notesy = {} czekaj(5) rowne(w.t1, "A NOTEBOOK!", "nie zdążył przeczytać, więc jeszcze raz")
 gracz(function() st.monety = 999 end) czekaj(5) rowne(w.t1, nil, "jeszcze nie stać") gracz(function() st.monety, st.skille = 5000, { klebek = 1 } end) czekaj(5) rowne(w.t1, nil, "ma już skill") gracz(function() st.monety, x.zajete = 5000, true end) czekaj(9) rowne(w.t1, nil, "na środku stoi coś ważniejszego") x.zajete = false czekaj(1) rowne(w.t1, "A NOTEBOOK!", "zrobiło się spokojnie")
 gracz(function() st.odkryte = { krolik = true, zaba = true } end) czekaj(3) rowne(w.t1, nil, "dwa zwierzaki") st.odkryte.kaczka = true czekaj(1) mowi("COLLECT THEM ALL!", "OPEN THE INDEX!", "trzeci zwierzak") rowne(w.swieci, "index", "INDEX świeci") x.okno = true krok() rowne(w.t1, nil, "otworzył INDEX") x.okno = false czekaj(20) rowne(w.t1, nil, "więc już wie") rowne(table.concat(kronika.wyslij, " "), "index", "zapamiętane mimo krótkiej chwili")

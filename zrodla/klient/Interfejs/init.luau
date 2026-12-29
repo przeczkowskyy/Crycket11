@@ -193,7 +193,7 @@ function I.start(f)
 	robux = Robux.nowy(gui, { akcja = f.akcja, zmiana = ustaw, plecak = function() I.otworz("plecak", "pety") end, dzwiek = f.dzwiek, strzal = f.strzal, krzycz = function(tekst, barwa) hud:krzycz(tekst, barwa, 2.4) end })
 	I.robux, hud.sklepO = robux, robux.guz
 	local function jest(g) return function() if not hud.prostoB then g() end end end -- schowany przycisk nie działa też z klawisza
-	hud.plecak:Connect(jest(function() I.otworz("plecak", if hud.plecakN.ile > 0 then "pety" else nil) end)) -- ze znaczkiem od razu tam, gdzie czeka lepszy zwierzak
+	hud.plecak:Connect(jest(function() I.otworz("plecak", if hud.plecakN.ile > 0 or hud.doPolaczenia then "pety" else nil) end)) -- ze znaczkiem od razu tam, gdzie czeka lepszy zwierzak albo para do połączenia
 	hud.plecak2:Connect(jest(function() I.otworz("plecak", "skille") end))
 	for _, x in { hud.index, hud.index2 } do x:Connect(jest(function() I.otworz("index") end)) end
 	skala.Parent = gui
@@ -209,7 +209,10 @@ function I.start(f)
 end
 function I.stan(st, klucze)
 	hud:stan(st)
-	if klucze.zagroda or klucze.plecak or klucze.miejsca then hud:lepsze(Pety.lepsze(st)) end
+	if klucze.zagroda or klucze.plecak or klucze.miejsca then
+		hud:lepsze(Pety.lepsze(st))
+		hud.doPolaczenia = Pety.maPare(st)
+	end
 	okna:stan(st, klucze)
 	index:stan(st, klucze)
 	bohater:stan(st)

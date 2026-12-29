@@ -24,6 +24,7 @@ local Kafle = require(script.Parent:WaitForChild("Kafle"))
 local OBR = require(Crycket:WaitForChild("Grafiki"))
 local Katalog = require(Crycket:WaitForChild("Katalog"))
 local Wzory = require(Crycket:WaitForChild("Wzory"))
+local Liczby = require(Crycket:WaitForChild("Liczby"))
 local Skille = require(Crycket:WaitForChild("Skille"))
 local UO, US, U2, V2, V3, RGB = UDim2.fromOffset, UDim2.fromScale, UDim2.new, Vector2.new, Vector3.new, Color3.fromRGB
 local sin, cos, min, max, exp, floor, pi, rad = math.sin, math.cos, math.min, math.max, math.exp, math.floor, math.pi, math.rad
@@ -300,6 +301,11 @@ function P.nowy(gui)
 	s.zalT = B.ramka(s.zal, { Name = "Tekst", AnchorPoint = V2(0.5, 0.5), Position = US(0.56, 0.46), Size = US(1, 1), ZIndex = 2 }) -- init przesuwa je, gdy znika klawisz
 	B.napis(s.zalT, { Text = "EQUIP", Px = 4, Position = U2(0.5, 0, 0.5, 4) })
 	s.ok = B.przycisk(d, { Name = "Ok", Barwa = "S", Szer = 40, Wys = 17, Tekst = "OK", Px = 4, Position = U2(0.5, -292, 1, -62), ZIndex = 10 })
+	s.daje = B.ramka(d, { Name = "Daje", AnchorPoint = V2(0.5, 0.5), Position = U2(0.5, 0, 1, -62), Size = UO(360, 76), ZIndex = 10, Visible = false }) -- między OK a EQUIP: co skill daje (Paweł 29.12.2026), też bez tła
+	s.dajeW = {}
+	for i, ik in { "koniczyna", "kop" } do
+		s.dajeW[i] = { o = B.obraz(s.daje, ik, { ZIndex = 3 }), t = B.napis(s.daje, { Text = "", Px = 4, Szer = 310, ZIndex = 3 }) }
+	end
 	B.palec(s.zal)
 	B.palec(s.ok)
 	B.akcja(s.k, "Zaloz", { KEY.E, KEY.ButtonX }, s.zal):Connect(function() if s:_moznaWyjsc() then s:koniecNotatnika(true) end end)
@@ -314,7 +320,7 @@ function P:_schowaj() -- wszystko, co się rusza
 	for _, lista in { self.skrawki, self.iskry, self.prom } do for _, f in lista do f.Visible = false end end
 	for _, f in self.fale do f.f.Visible = false end
 	for _, z in self.zarE do z.n.Visible = false end
-	for _, x in { self.szyna, self.zal, self.ok, self.rek, self.obw[1], self.obw[2], self.szcz, self.kor, self.olow, self.pedz } do x.Visible = false end
+	for _, x in { self.szyna, self.zal, self.ok, self.rek, self.daje, self.obw[1], self.obw[2], self.szcz, self.kor, self.olow, self.pedz } do x.Visible = false end
 	for _, r in self.rysy do r.f.Visible = false end
 	for _, k in self.kaw do k.f.Visible = false end
 end
@@ -397,8 +403,16 @@ function P:_przygotuj(w, koniec)
 	self.szT.Text = n.napis
 	n.rek, n.rekDo = if w.nowy then w.rekord else nil, k.szczescie
 	if n.rek then self.rek.Size = UO(82 + B.szer("x" .. tostring(n.rekDo), 6), 64) end -- koniczynka i liczba razem na środku nad EQUIP
+	n.daje = not k.gole and not k.premium -- tamte biorą liczby od najlepszych strzałów gracza, a baner ich nie zna
+	if n.daje then
+		for i, tekst in { "x" .. tostring(k.szczescie) .. " LUCK", "+" .. Liczby.skrot(k.sila) .. " POWER" } do
+			local x, sz, y = self.dajeW[i], B.szer(tekst, 4), 0.5 + (i - 1.5) * 0.5
+			x.t.Text = tekst
+			x.o.Position, x.t.Position = U2(0.5, -sz / 2 - 14, y, 0), U2(0.5, 26, y, 0) -- ikona i napis razem na środku
+		end
+	end
 	n.rekX = RW / 2 - (if n.nr >= 6 then 84 else 140) -- obok tabliczki MYTHIC, która siada na środku tego samego brzegu
-	for _, x in { self.zal, self.ok, self.nowT, self.mamT, self.rekN, self.rek, self.kor, self.enT, self.rzO, self.szT } do x.Visible = false end
+	for _, x in { self.zal, self.ok, self.nowT, self.mamT, self.rekN, self.rek, self.daje, self.kor, self.enT, self.rzO, self.szT } do x.Visible = false end
 end
 -- obrazki i barwy klocków; fala: ABYSS BREAKER, rząd piany i dwa rzędy wody, dopóki nie przetoczy się przez ekran; fin: finisz sekretu, od pełnej liczby
 local BABLE = { RGB(206, 242, 255), RGB(140, 214, 255), RGB(100, 164, 255) }
@@ -1275,6 +1289,7 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 	end
 	wskocz(self.zal, e - o.GUZIKI)
 	wskocz(self.ok, e - o.GUZIKI - 0.06)
+	wskocz(self.daje, if n.daje then e - o.GUZIKI + 0.10 else -1) -- tuż przed przyciskami, żeby było co przeczytać przed wyborem
 	if n.rek then -- szczęście tyka ze starego na nowe: od razu widać, o ile ten skill jest lepszy
 		local q = e - o.GUZIKI - 0.12
 		wskocz(self.rek, q)

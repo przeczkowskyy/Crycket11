@@ -1,0 +1,15 @@
+-- MINIATURA „zagroda”: Two the Penguin na czele wszystkich zwierzaków. a, b, c: rzędy od tyłu; d: Two
+local P = A.plakat()
+A.slonce(0, V3(0.45, -0.6, -0.66))
+local function z(id, x, y, s, sk, w, pr, o) P.zwierz(id, x, y, s, sk, { 0, w or 0, pr or 0 }, {}, o) end
+if WAR == "a" then
+	z("wieloryb", 200, 330, 70, 2.3, 16) z("kirin", 520, 330, 70, 2.1, 10) z("ryu", 1420, 300, 70, 2.1, -10) z("tygrys", 1740, 320, 70, 2.2, -16)
+	z("feniksik", 745, 250, 70, 2.0, 4) z("jednorozec", 1190, 265, 70, 2.1, -4)
+elseif WAR == "b" then
+	z("lis", 110, 620, 95, 1.9, 18) z("smoczek", 440, 580, 95, 1.7, 14) z("kapibara", 1490, 560, 95, 1.6, -14) z("panda", 1810, 620, 95, 1.9, -18)
+elseif WAR == "c" then
+	z("krolik", 300, 800, 120, 1.9, 14, 4) z("kaczka", 1620, 800, 120, 1.9, -14, -4)
+elseif WAR == "d" then
+	P.zwierz("dwojka", 960, 520, 150, 3.5, { 4, 0, 0 }, { SkrzL = { 0, 0, -118 }, SkrzP = { 0, 0, 118 }, Glowa = { 0, 0, 5 } }, { gdzie = postacie, od = V3(0, 0.4, 0) })
+end
+P.koniec()

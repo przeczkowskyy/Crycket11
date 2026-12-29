@@ -27,6 +27,11 @@ local SYTUACJE = {
 	{ "ruletka", 4, function() boisko(0.1) s:zdarzenie("strata") end },
 	{ "tap", 0, function() boisko(0.6) st.sila = 2600 x.nr = 2 end },
 	{ "notatnik", 0, function() st.monety = 1200 end },
+	{ "skill daje", 0, function() st.dochod = 300 st.skille, st.skill = { klebek = 1 }, "klebek" s:zdarzenie("skill", "klebek") end },
+	{ "skill daje, najdłuższy", 0, function() st.dochod = 300 st.skille, st.skill = { sen = 1 }, "sen" s:zdarzenie("skill", "sen") end },
+	{ "skill zobacz", 0, function() st.dochod = 300 st.skille, st.skill, st.poznane.skill = { klebek = 1 }, "klebek", true s:zdarzenie("skill", "klebek") end },
+	{ "skill załóż", 0, function() st.dochod = 300 st.skille, st.skill = { klebek = 1 }, "zwykly" s:zdarzenie("skill", "klebek") end },
+	{ "dwa takie same", 0, function() st.dochod, st.zagroda = 300, { { uid = 1, id = "krolik", wariant = "zwykly", rozmiar = "normal", dochod = 2 }, { uid = 2, id = "krolik", wariant = "zwykly", rozmiar = "normal", dochod = 2 } } end },
 	{ "spis", 0, function() st.odkryte = { a = true, b = true, c = true } end },
 	{ "spis na boisku", 0, function() st.odkryte = { a = true, b = true, c = true } boisko(0, false) end },
 	{ "następny strzał", 0, function() st.gole = S.gole nagrody(NAST - 1) end }, -- Red Thread: na placu świeci licznik następnej nagrody (Bohater.luau)
@@ -55,7 +60,7 @@ local function dodaj(l, o, nazwa, omijaj) -- widoczny element razem z dziećmi; 
 	elseif k ~= "Frame" or o.BackgroundTransparency < 1 then
 		if o.Name ~= "Palec" then table.insert(l, { r[1], r[2], r[3], r[4], nazwa }) end
 	end
-	for _, d in o:GetChildren() do if d:IsA("GuiObject") and d.Name ~= "Wypelnienie" and d.Name ~= "Cien" then dodaj(l, d, nazwa, omijaj) end end
+	for _, d in o:GetChildren() do if d:IsA("GuiObject") and d.Name ~= "Wypelnienie" and d.Name ~= "Blask" and d.Name ~= "Cien" then dodaj(l, d, nazwa, omijaj) end end
 end
 local function nachodza(a, b, luz) return a[1] < b[3] - luz and b[1] < a[3] - luz and a[2] < b[4] - luz and b[2] < a[4] - luz end
 local function naKole(a, o) -- przycisk strzału jest okrągły: rogi jego pola są puste, a na samej obręczy nic nie ma

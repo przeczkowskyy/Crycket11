@@ -1,0 +1,78 @@
+-- PLAKAT: postacie bez świata, ustawiane wprost w pikselach kadru 1920 × 1080 (miniatury nit, sekret, smoki, zagroda). Tło, blask i napisy maluje nowe.py.
+-- P = A.plakat() ; P.px(x, y, s) punkt świata w pikselu (x, y) tam, gdzie 1 stud ma s pikseli ; P.gdzie(nazwa, punkt) ; P.PRZOD twarzą do kamery ; P.koniec() oddaje kamerę
+do
+	local FOV = 30
+	local F = 540 / math.tan(rad(FOV / 2))
+	function A.plakat()
+		local P = { KAM = CF(0, 0, 0), PRZOD = KAT(0, pi, 0), F = F }
+		function P.px(x, y, s) return V3((x - 960) / s, (540 - y) / s, -F / s) end
+		function P.gdzie(n, p) print(("PX %s: x %.0f, y %.0f, 1 stud = %.0f px"):format(n, 960 - p.X / p.Z * F, 540 + p.Y / p.Z * F, -F / p.Z)) end
+		function P.koniec() A.film(function() return P.KAM, FOV end) end
+		-- zwierzak: `kosc` ma wypaść w pikselu (x, y); obrot: { pochylenie, w bok, przechył }
+		function P.zwierz(id, x, y, s, sk, obrot, poza, o)
+			o = o or {}
+			local z = A.lalka(id, { skala = sk, gdzie = o.gdzie or pilka, wariant = o.wariant, nazwa = o.nazwa, bez = o.bez })
+			local R = P.PRZOD * KAT(0, rad(obrot[2] or 0), 0) * KAT(rad(obrot[1] or 0), 0, rad(obrot[3] or 0))
+			z:ustaw(R, poza or {}, o)
+			local g = z:gdzie(o.kosc or "Glowa", o.od)
+			z:ustaw(CF(P.px(x, y, s) - g) * R, poza or {}, o)
+			return z
+		end
+		-- kot: środek twarzy w pikselu (x, y); potem szalik (jeśli jest) układa się na wietrze
+		function P.kot(k, x, y, s, obrot, poza, opis)
+			local R = P.PRZOD * KAT(0, rad(obrot[2] or 0), 0) * KAT(rad(obrot[1] or 0), 0, rad(obrot[3] or 0))
+			k:poza(R, poza, opis)
+			local cf = CF(P.px(x, y, s) - k:gdzie("Head", V3(0, 0.75, -0.8))) * R
+			for i = 1, 50 do opis.t = i / 15 k:poza(cf, poza, opis) end
+			return cf
+		end
+		return P
+	end
+	-- kot z danych strzału: A.kotZ("RS/DaneBrata", { "Lod", "Krzyk" }): model bez zmian, z minami, które ma w tym strzale. Bez luźnego szalika, szalik na barkach to część „Szal”.
+	function A.kotZ(sciezka, miny, o)
+		o = o or {}
+		local d, siatki = require(wezel(sciezka)), {}
+		for _, q in d.siatki do if not q.boisko then table.insert(siatki, q) end end
+		for _, n in miny or {} do for _, q in d.dodatki do if q.cz == n then table.insert(siatki, q) end end end
+		local k = Postac.nowa({ kosci = d.kosci, siatki = siatki, barwy = d.barwy }, o.gdzie or postacie, o.szalik == true)
+		k.dom.Name = o.nazwa or "kot"
+		return setmetatable({ kot = k, futro = d.barwy[1] }, getmetatable(A.wzorKota or A.kotek({ gdzie = folder("schowek", workspace) })))
+	end
+	-- smok z Twin Dragons: S = A.smok("J" | "K", { gdzie }) ; S:ustaw(cf głowy (przodem −Z), skala, punkty ciała od karku, ryk 0–1)
+	local GRUBOSC = { { 0, 0.92 }, { 0.12, 0.98 }, { 0.34, 1.06 }, { 0.62, 0.86 }, { 0.84, 0.58 }, { 1, 0.36 } }
+	function A.smok(li, o)
+		local Mix = require(wezel("RS/Pojedynek/Wspolne/Mix"))
+		local DC = require(wezel("RS/DaneCzlonow"))
+		local dom = folder("smok" .. li, o and o.gdzie or pilka)
+		local s = { glowa = Mix.rzezba(dom, require(wezel(if li == "J" then "RS/DaneJadeitu" else "RS/DaneKarmazynu"))) }
+		local function czlon(kosc, cf, r)
+			local m = Mix.czesc(DC, li .. kosc):Clone()
+			m.Name, m.Transparency, m.Parent = "Smok" .. kosc, 0, dom
+			m.Size, m.CFrame = m.Size * r, cf
+		end
+		function s:ustaw(cf, sk, pk, ryk, grub, grz) -- pk: { V3, … } gładka krzywa (Catmull) od karku; grz(punkt): dokąd patrzy grzbiet
+			self.glowa:ustaw(cf, sk, { Zuchwa = KAT(-0.62 * ryk, 0, 0) })
+			local gest = {}
+			for i = 1, #pk - 1 do
+				local a, b, c, d = pk[max(1, i - 1)], pk[i], pk[i + 1], pk[min(#pk, i + 2)]
+				for j = 0, 59 do
+					local x = j / 60
+					table.insert(gest, (b * 2 + (c - a) * x + (a * 2 - b * 5 + c * 4 - d) * (x * x) + (b * 3 - a - c * 3 + d) * (x * x * x)) / 2)
+				end
+			end
+			local ODS, dl, nr = 1.06 * sk / 1.12, 0, 0
+			local pop, wezly = gest[1], { gest[1] }
+			for _, p in gest do dl += (p - pop).Magnitude pop = p if dl >= ODS then dl -= ODS table.insert(wezly, p) end end
+			local n = #wezly
+			for i = 1, n do
+				local d = wezly[max(1, i - 1)] - wezly[min(n, i + 1)]
+				local g = L.klucze(GRUBOSC, (i - 1) / 40, 2) * (sk / 1.12) * (grub or 1)
+				local gora = if grz then grz(wezly[i]) elseif abs(d.Unit.Y) > 0.9 then -Z else Y
+				local c = CFrame.lookAlong(wezly[i], d, gora)
+				czlon(if i % 2 == 1 then "A" else "B", c, V3(g, g, sk / 1.12 * (if i % 2 == 1 then 1.02 else 0.98)))
+				if i == 6 or i == 15 then for z = -1, 1, 2 do czlon("L", c * CF(z * 1.0 * g, -0.35 * g, 0) * KAT(0.5 + 0.3 * z, 0, z * 0.62), V3(g, g, g)) end end
+			end
+		end
+		return s
+	end
+end

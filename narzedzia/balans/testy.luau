@@ -2202,4 +2202,62 @@ do
 	spr(szer == nil, "zmiana muzyki nie idzie do innych")
 end
 
+-- ŁĄCZENIE: dwa takie same dają jednego lepszego, a wynik jest zawsze wart co najmniej tyle co oba razem
+do
+	for _, x in K.PETY do for _, w in K.WARIANTY do for _, r in K.ROZMIARY do
+		local n = W.polaczony({ id = x.id, wariant = w.id, rozmiar = r.id })
+		if w.id == "ruby" and r.id == "infinite" then rowne(n, nil, "wyżej już się nie da") continue end
+		local stary, nowy2 = W.dochod(x.id, w.id, r.id), W.dochod(x.id, n.wariant, n.rozmiar)
+		spr(nowy2 >= 2 * stary, "łączenie się opłaca", x.id, w.id, r.id, stary, nowy2)
+	end end end
+	for _, l in { K.SEKRETNE, K.BOHATEROWIE, { K.KLUB } } do for _, x in l do rowne(W.polaczony({ id = x.id, wariant = "zwykly", rozmiar = x.rozmiar }), nil, "tego się nie łączy: " .. x.id) end end
+	local function gracz(...) -- { id, wariant, rozmiar } po kolei
+		local g = Stan.nowy(losowe(7))
+		for _, p in { ... } do Stan.dodajZwierzaka(g, p[1], p[2] or "zwykly", p[3] or "normal") end
+		return g
+	end
+	local czas = 1e6
+	local function b(g, ...) czas += 100 return Akcje.wykonaj(g, czas, "zagroda", "polacz", ...) end
+	local g = gracz({ "krolik" }, { "krolik" }, { "krolik", "zwykly", "small" }, { "kaczka" }, { "krolik", "gold" }, { "lis" }, { "krolik" })
+	local s = g.stan
+	rowne((W.pary(s)), 1, "trzy takie same to jedna para")
+	local _, kto = W.pary(s)
+	spr(kto[s.zagroda[1].uid] and kto[s.zagroda[2].uid] and kto[s.plecak[2].uid] and not kto[s.zagroda[3].uid] and not kto[s.zagroda[4].uid] and not kto[s.zagroda[5].uid], "kto ma parę")
+	for _, x in { "1", {}, 0 / 0, math.huge, true, false } do
+		local ok, w = b(g, x)
+		spr(ok == false and w == "Bad request" and #s.zagroda + #s.plecak == 7, "zły numer", x, w)
+	end
+	local ok, w = b(g, 9999) spr(ok == false and w == "Not owned", "cudzy", w)
+	ok, w = b(g, s.zagroda[4].uid) spr(ok == false and w == "You need two of the same pet", "bez pary", w)
+	local przed, u = s.dochod, s.zagroda[1].uid
+	ok, w = b(g, u)
+	spr(ok and w.ile == 1 and w.pet.wariant == "gold" and w.pet.rozmiar == "normal" and w.pet.id == "krolik" and #s.zagroda == 5 and #s.plecak == 1 and Stan.gdzie(g, u) == nil, "jedna para", ok, w)
+	spr(s.dochod >= przed and w.dochod == s.dochod and Stan.gdzie(g, w.pet.uid) == "zagroda", "zagroda zarabia więcej, nowy w niej stoi", przed, s.dochod)
+	ok, w = b(g)
+	spr(ok and w.ile == 1 and w.pet.wariant == "rainbow" and (W.pary(s)) == 0, "dwa złote dają tęczowego", w)
+	spr(s.najlepszy == math.max(W.dochod("krolik", "rainbow"), W.dochod("lis")), "rekord", s.najlepszy)
+	ok, w = b(g) spr(ok == false and w == "You need two of the same pet", "nie ma już czego łączyć", w)
+	-- osiem takich samych: 4 + 2 + 1 połączeń, zostaje jeden
+	local l = {} for i = 1, 8 do l[i] = { "krolik" } end
+	g = gracz(table.unpack(l)) ok, w = b(g)
+	spr(ok and w.ile == 7 and w.pet.wariant == "diamond" and #g.stan.zagroda == 1 and #g.stan.plecak == 0, "łańcuch", w)
+	g = gracz({ "krolik", "ruby" }, { "krolik", "ruby" }) ok, w = b(g)
+	spr(ok and w.pet.wariant == "ruby" and w.pet.rozmiar == "big", "dwa rubinowe rosną", w)
+	-- bohater, klubowy i sekretny zostają, a po zapisie i wczytaniu wszystko jest takie samo
+	g = gracz({ "dwojka" }, { "kapitan" }, { K.SEKRETNE[1].id }, { K.SEKRETNE[1].id }, { "krolik" }, { "krolik" })
+	ok, w = b(g) spr(ok and w.ile == 1 and #g.stan.zagroda + #g.stan.plecak == 5, "tylko zwykłe się łączą", w)
+	local h = Stan.wczytaj(kopia(Stan.doZapisu(g)), losowe(1))
+	spr(h.stan.dochod == g.stan.dochod and #h.stan.zagroda == #g.stan.zagroda, "po zapisie to samo", h.stan.dochod, g.stan.dochod)
+	-- losowe zagrody: łączenie nigdy nie zmniejsza zarobku i nie zostawia par
+	local los = losowe(11)
+	for _ = 1, 300 do
+		g = Stan.nowy(losowe(3))
+		for _ = 1, 40 do Stan.dodajZwierzaka(g, K.PETY[1 + math.floor(los:NextNumber() * 3)].id, K.WARIANTY[1 + math.floor(los:NextNumber() * 3)].id, K.ROZMIARY[1 + math.floor(los:NextNumber() * 3)].id) end
+		Stan.najlepsze(g)
+		local bylo, ilu = g.stan.dochod, #g.stan.zagroda + #g.stan.plecak
+		local ok2, w2 = b(g)
+		spr(ok2 and g.stan.dochod >= bylo and (W.pary(g.stan)) == 0 and #g.stan.zagroda + #g.stan.plecak == ilu - w2.ile and #g.stan.zagroda == math.min(g.stan.miejsca, ilu - w2.ile), "losowa zagroda", bylo, g.stan.dochod)
+	end
+end
+
 koniec()

@@ -53,6 +53,7 @@ Wszystko ma działać na telefonie, klawiaturze i padzie. Sprawdzone po zmianie 
   - **Plecak:** pod zagrodą, od najlepszego. Gdy duża zagroda zasłania go na telefonie, na dole listy czeka pasek „BAG 60/100”, który do niego przewija.
   - **Opis po prawej:** TO PEN, TAKE OUT albo SWAP i od razu, o ile zmieni się dochód. Przy pełnej zagrodzie niebieska obwódka pokazuje najsłabszego, który ustąpi miejsca.
   - **Dwa szybkie stuknięcia** w zwierzaka przenoszą go od razu; kafelek leci na swoje miejsce, a odpowiedź serwera przychodzi w tym czasie.
+  - **Łączenie:** znaczek 2X na zwierzakach z parą, MERGE w miejscu SELL, a bez wskazanego zwierzaka MERGE ALL. Dwa kafelki zlatują się na środek i na 1,6 s staje tam nowy zwierzak z nazwą i zarobkiem ([[Zwierzaki]]). Gdy jest para, plecak otwiera się od razu na zwierzakach.
   - **EQUIP BEST** jest szary, gdy w zagrodzie stoją już najlepsi. Na ekranie gry plecak ma wtedy znaczek z liczbą lepszych, które czekają, i otwiera się od razu na zwierzakach.
   - **MULTI SELL:** stuknięcia zaznaczają (pomarańczowa obwódka i moneta), po prawej widać ile sztuk i ile monet. PICK WEAK zaznacza wszystkich słabszych od najsłabszego w zagrodzie, ale nigdy cennych (klasa 7 i 8, sekretne, z kuli). Cennego w grupie sprzedaje dopiero drugie SELL, a pojedynczego klasy 4 i lepszego też.
 

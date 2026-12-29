@@ -971,7 +971,7 @@ function D.komplet(i, ile) -- odkryta cała kraina (Interfejs/Komplet.luau): ka�
 		nuty(0.5, 0.085, 0, { 1.335, 2, 2.67, 3.36, 4 })
 	end
 end
--- zwierzaki w plecaku (Interfejs/Pety.luau): "wybor" (nr 2: zaznaczony do sprzedaży), "wstaw", "zdejmij", "najlepsze", "sprzedaz" (nr: ile sztuk); głuchy koniec lotu kafelka jest po 0,2 s
+-- zwierzaki w plecaku (Interfejs/Pety.luau): "wybor" (nr 2: zaznaczony do sprzedaży), "wstaw", "zdejmij", "najlepsze", "polacz" (nr: ile par), "sprzedaz" (nr: ile sztuk); głuchy koniec lotu kafelka jest po 0,2 s
 function D.pety(co, nr)
 	if co == "wybor" then
 		zagraj("ton", 0.16, if nr == 2 then 2 else 1.5, 0, 0.06)
@@ -982,6 +982,10 @@ function D.pety(co, nr)
 	elseif co == "zdejmij" then
 		zagraj("swist", 3, 1.3, 0.3, 0.2)
 		nuty(0.28, 0.06, 0.2, { 1.26, 1 })
+	elseif co == "polacz" then -- zlecenie, zderzenie i radosny skok w górę; nr: ile połączeń
+		zagraj("swist", 4, 1.0, 0.3, 0.3)
+		zagraj("kop", 5, 0.9, 0, 0.2, 0.24)
+		nuty(0.6, 0.07, 0.26, if (nr or 1) > 1 then { 1, 1.26, 1.5, 2, 2.52, 3 } else { 1, 1.5, 2, 3 })
 	elseif co == "najlepsze" then
 		zagraj("swist", 4, 1.2, 0.3, 0.3)
 		nuty(0.42, 0.05, 0.05, { 1, 1.26, 1.5, 2, 2.52 })

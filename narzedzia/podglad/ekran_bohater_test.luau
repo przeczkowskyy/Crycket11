@@ -76,7 +76,7 @@ for _, w in { { "Zagr1", "LADY EIGHT", "HERO +72/s 88 GOALS!", "X3 BEST PET" }, 
 	rowne(OPIS.Moc1.Text .. (if OPIS:FindFirstChild("Moc2") then " " .. OPIS.Moc2.Text else "") .. " " .. OPIS.Zostaje.Text, w[4] .. " STAYS FOREVER", "zamiast SELL: moc i dlaczego")
 end
 for _, n in { "Zagr1", "Kafel1" } do for _, x in POLE[n]:GetChildren() do for _, k in { "small_m", "huge_m" } do if ATLAS[k] and x._klasa == "ImageLabel" and x.Visible then rowne(x.ImageRectOffset == Vector2.new(ATLAS[k][2], ATLAS[k][3]) and x.Image == require(CR.Grafiki)[ATLAS[k][1]], false, "bez korony wielkości") end end end end
-stuk("Kafel2") rowne(OPIS:FindFirstChild("Sprzedaj") ~= nil, true, "zwykły zwierzak ma SELL")
+stuk("Kafel2") rowne(OPIS:FindFirstChild("Sprzedaj") ~= nil or OPIS:FindFirstChild("Polacz") ~= nil, true, "zwykły zwierzak ma SELL albo MERGE")
 stuk("Kafel1") stuk("Kafel1") POLE.Kafel1.Activated:Fire() rowne(ost(), "zagroda wstaw p1", "dwa stuknięcia: bohater do zagrody") klatki(60)
 PASEK.Wiele.Activated:Fire() klatki(2)
 stuk("Kafel1") rowne(OPIS.Ile.Text, "NO PETS PICKED", "bohatera nie da się zaznaczyć") rowne(UW.Text, "HEROES STAY WITH YOU FOREVER", "i widać dlaczego")
@@ -203,7 +203,7 @@ for _, e in { { 667, 375, true }, { 568, 320, true }, { 844, 390, true }, { 1024
 				table.insert(inne, { x, r[2] + 0.14 * (r[4] - r[2]), x + s, r[4] - 0.2 * (r[4] - r[2]), if o.Name == "TextLabel" then o.Text else o.Name })
 			end
 		elseif k ~= "Frame" then table.insert(inne, { r[1], r[2], r[3], r[4], o.Name }) end
-		for _, d in o:GetChildren() do if d:IsA("GuiObject") and d.Name ~= "Wypelnienie" and d.Name ~= "Cien" then dodaj(d) end end
+		for _, d in o:GetChildren() do if d:IsA("GuiObject") and d.Name ~= "Wypelnienie" and d.Name ~= "Blask" and d.Name ~= "Cien" then dodaj(d) end end
 	end
 	for _, o in G.Hud:GetChildren() do dodaj(o) end
 	for _, o in { G.SklepGuzik, G.AdminGuzik } do dodaj(o) end

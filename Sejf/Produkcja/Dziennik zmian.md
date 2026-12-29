@@ -6,6 +6,17 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-29 · Claude Code u Pawła (łączenie zwierzaków i co daje skill)
+Z poleceń [[Polecenie Pawła – łączenie zwierzaków 29.12.2026]] i [[Polecenie Pawła – co robi skill w samouczku i nowe miniatury 29.12.2026]].
+- **Dwa takie same zwierzaki łączą się w jednego lepszego** ([[Zwierzaki]]): przycisk MERGE przy zwierzaku i MERGE ALL dla wszystkich naraz, znaczek 2X na kafelkach, błysk i nowy zwierzak na środku okna. Zasady to `propozycja` agenta.
+- **Baner po otwarciu notatnika mówi, co skill daje** („x2 LUCK, +150 POWER”), a Two the Penguin powtarza to na placu i prowadzi do piłki, żeby gracz zobaczył strzał. Kto wybrał OK, dowie się, że skill zakłada się w plecaku ([[Samouczek]]).
+- **Two mówi też o pierwszej parze** takich samych zwierzaków, a plecak otwiera się wtedy od razu na PETS.
+- **Ceny za Robuxy ok. 12–25% niższe** ([[Polecenie Pawła – niższe ceny Robux 29.12.2026]], [[Sklep za Robux]]). Zawartość paczek bez zmian. Produktów na Roblox jeszcze nie ma, więc nic poza grą nie trzeba poprawiać.
+- **Tempo gry** (symulacja, 10 gier): początek prawie bez zmian (candy 46 min zamiast 48), późne krainy szybciej, ostatnia po 33 h zamiast 41 ([[Ekonomia i balans]]).
+- **Sprawdzone w Studio:** otwarcie notatnika, oba zdania Two, połączenie pięciu zwierzaków (zarobek z 22 na 32 na sekundę). Gra jest zapisana (z nowymi cenami: wersja 28), nieopublikowana.
+- **Cztery nowe miniatury** (`robocze/promocja/`, kod w `swiat/promocja/`, tylko Blender i kod): bracia z Red Thread „77 GOALS!”, dwa smoki „SAVE THIS!”, COMMON kontra SECRET i tłum zwierzaków „60+ PETS!”. Jeszcze nie ma ich na stronie gry: Studio nie ma dostępu do folderu `robocze/promocja`, zgodę daje Paweł.
+- **Niesprawdzone:** prawdziwy telefon i prawdziwi gracze.
+
 ## 2026-12-29 · Claude Code u Pawła (miniatury na stronie gry)
 Paweł zauważył, że miniatura się nie ładuje. Obie były wgrane i przyjęte, ale tylko na stronę główną Roblox; lista na stronie gry była pusta. Dodane obie, najpierw ta z całą grą. Gra dalej jest prywatna ([[Gra na Roblox]]).
 
