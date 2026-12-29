@@ -14,7 +14,7 @@ Z poleceń [[Polecenie Pawła – łączenie zwierzaków 29.12.2026]] i [[Polece
 - **Ceny za Robuxy ok. 12–25% niższe** ([[Polecenie Pawła – niższe ceny Robux 29.12.2026]], [[Sklep za Robux]]). Zawartość paczek bez zmian. Produktów na Roblox jeszcze nie ma, więc nic poza grą nie trzeba poprawiać.
 - **Tempo gry** (symulacja, 10 gier): początek prawie bez zmian (candy 46 min zamiast 48), późne krainy szybciej, ostatnia po 33 h zamiast 41 ([[Ekonomia i balans]]).
 - **Sprawdzone w Studio:** otwarcie notatnika, oba zdania Two, połączenie pięciu zwierzaków (zarobek z 22 na 32 na sekundę). Gra jest zapisana (z nowymi cenami: wersja 28), nieopublikowana.
-- **Cztery nowe miniatury** (`robocze/promocja/`, kod w `swiat/promocja/`, tylko Blender i kod): bracia z Red Thread „77 GOALS!”, dwa smoki „SAVE THIS!”, COMMON kontra SECRET i tłum zwierzaków „60+ PETS!”. Wgrane, zatwierdzone przez Roblox i dodane na stronę gry po „cała gra”, przed „sam strzał”. Za zgodą Pawła mają na stałe „Open Use”, bo Roblox tego wymaga ([[Gra na Roblox]]). Na stronę główną Roblox (Home Page) dodaje je Paweł.
+- **Cztery nowe miniatury** (`robocze/promocja/`, kod w `swiat/promocja/`, tylko Blender i kod): bracia z Red Thread „77 GOALS!”, dwa smoki „SAVE THIS!”, COMMON kontra SECRET i tłum zwierzaków „60+ PETS!”. Wgrane, zatwierdzone przez Roblox i dodane na stronę gry po „cała gra”, przed „sam strzał”. Za zgodą Pawła mają na stałe „Open Use”, bo Roblox tego wymaga ([[Gra na Roblox]]). Na stronie głównej Roblox (Home Page) działa pięć naraz, bo tyle wynosi limit: „cała gra” i cztery nowe. „Sam strzał” jest tam wgrany, ale wyłączony.
 - **Niesprawdzone:** prawdziwy telefon i prawdziwi gracze.
 
 ## 2026-12-29 · Claude Code u Pawła (miniatury na stronie gry)

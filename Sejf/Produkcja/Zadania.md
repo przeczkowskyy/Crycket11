@@ -13,7 +13,7 @@ tags: [produkcja]
 - [x] Lekko niższe ceny za Robuxy ([[Sklep za Robux]], C-36) ✅ 2026-12-29
 - [x] Cztery nowe miniatury ✅ 2026-12-29
 - [x] Dodanie ich na stronę gry ✅ 2026-12-29
-- [ ] Dodanie ich na stronę główną Roblox, lista Home Page (Paweł, agent nie ma uprawnień)
+- [x] Dodanie ich na stronę główną Roblox, lista Home Page ✅ 2026-12-29
 - [ ] Obejrzenie przez Pawła i wgranie wersji dla testerów
 
 ## Teraz: optymalizacja i balans ([[Polecenie Pawła – optymalizacja i balans gry 29.12.2026]])
