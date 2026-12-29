@@ -13,7 +13,7 @@ Z polecenia [[Polecenie Pawła – optymalizacja i balans gry 29.12.2026]].
 - **Krótszy start:** budowa świata za ekranem ładowania 6,5 s zamiast 7,7 s ([[Gra na Roblox]]).
 - **Zmierzone w Studio:** 60 klatek na sekundę na placu, boisku i w sprawdzonych strzałach; pamięć przy kolejnych strzałach nie rośnie.
 - Gra jest zapisana, nieopublikowana. Testy: 64 z 64 części dobrze.
-- **Niesprawdzone:** prawdziwy telefon i prawdziwi gracze. Mała paczka siły daje na początku gry więcej niż przedtem, to do decyzji Pawła.
+- **Niesprawdzone:** prawdziwy telefon i prawdziwi gracze. Mała paczka siły daje na początku gry więcej niż przedtem i tak zostaje (C-35).
 
 ## 2026-12-29 · Claude Code u Pawła (odcinek 6: głowy braci w notatniku trenera)
 Z polecenia [[Polecenie Pawła – głowy braci w notatniku trenera 29.12.2026]].

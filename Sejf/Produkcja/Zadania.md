@@ -11,7 +11,7 @@ tags: [produkcja]
 - [x] Krótsza budowa świata za ekranem ładowania, lżejsze siatki, pomiar klatek i pamięci ([[Gra na Roblox]]) ✅ 2026-12-29
 - [x] Krainy przychodzą częściej, miejsca w zagrodzie dają +5% zarobku ([[Ekonomia i balans]]) ✅ 2026-12-29
 - [ ] Zagranie przez Pawła od zera do candy i próba na prawdziwym telefonie
-- [ ] Decyzja Pawła: czy mała paczka siły na początku gry nie daje za dużo
+- [x] Decyzja Pawła: paczki siły zostają bez zmian (C-35) ✅ 2026-12-29
 
 ## Teraz: przycisk SHOP i nazwy nad zwierzakami ([[Polecenie Pawła – przycisk SHOP i nazwy nad zwierzakami 28.12.2026]])
 - [x] SHOP nad plecakiem na placu i na boisku, światło na przycisku; na komputerze cała kolumna wyżej ([[Ekrany]]) ✅ 2026-12-28
