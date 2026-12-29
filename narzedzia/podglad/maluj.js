@@ -54,7 +54,7 @@ const SWIECI = (() => { const w = new Float64Array(1025); let x = 0; const wpis 
 const swieci = v => SWIECI[Math.max(0, Math.min(1024, Math.round(v * 1024)))];
 let F = null;
 const SL = (() => { const v = LAKA ? [0.25, 0.68, 0.68] : [0.25, 0.80, 0.55]; const m = Math.hypot(...v); return v.map(x => x / m) })();
-const AMB = LAKA ? [.65, .65, .65] : [132 / 255 * 1.12, 112 / 255 * 1.12, 146 / 255 * 1.12], DIF = LAKA ? 0.29 : 0.62, NASYC = LAKA ? 1.25 : 1; // laka: góra i +Z ok. 0.85, −Z 0.65, nasycenie +25%
+const AMB = LAKA ? [.65, .65, .65] : (process.env.NASTROJ === 'szary' ? [122, 124, 142] : [132, 112, 146]).map(x => x / 255 * 1.12), DIF = LAKA ? 0.29 : 0.62, NASYC = LAKA ? 1.25 : 1; // laka: góra i +Z ok. 0.85, −Z 0.65, nasycenie +25%
 function rysuj(F) {
   const img = new Float32Array(W * H * 3), zb = new Float32Array(W * H).fill(Infinity);
   const [kx, ky, kz, ...R] = F.kam; const foc = H / 2 / Math.tan(F.fov * Math.PI / 360);

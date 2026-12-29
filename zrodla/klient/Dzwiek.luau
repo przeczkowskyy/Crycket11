@@ -31,7 +31,7 @@ local GRUPA = "rbxassetid://110473530624701"
 local GRUPA2 = "rbxassetid://109624807382570"
 local GRUPA3 = "rbxassetid://119008302442146"
 local GRUPA4 = "rbxassetid://98998341616372"
-local GRUPA5 = "rbxassetid://74443858893204"
+local GRUPA5 = "rbxassetid://121552435551354"
 if game.CreatorType and game.CreatorType == Enum.CreatorType.Group then
 	NAGRANIE, NAGRANIE2, NAGRANIE3, NAGRANIE4, NAGRANIE5 = GRUPA, GRUPA2, GRUPA3, GRUPA4, GRUPA5
 end
@@ -440,6 +440,16 @@ local TORY5 = { -- tor → początek i długość w nagraniu (swiat/strzaly_dzwi
 	rt_scieg = { 178.45, 0.62 },
 	rt_pisze = { 179.47, 1 },
 	rt_kokarda = { 180.87, 0.8 },
+	gl_twierdza = { 182.07, 1.219 },
+	gl_fala = { 183.816, 1.096 },
+	gl_tytan = { 185.312, 1.284 },
+	gl_paszcza = { 186.996, 0.946 },
+	gl_dziura = { 188.342, 1.229 },
+	gl_lawina = { 189.971, 1.389 },
+	gl_ronin = { 191.76, 1.287 },
+	gl_wrota = { 193.447, 1.23 },
+	gl_dynia = { 195.077, 1.466 },
+	gl_dzwon = { 196.943, 1.435 },
 }
 D.TORY, D.TORY2, D.TORY3, D.TORY4, D.TORY5 = TORY, TORY2, TORY3, TORY4, TORY5
 
@@ -466,16 +476,18 @@ local KL, U1, KON, ZDERZENIE, PEK, KR, U2, LAP = 2.45, 3.10, 5.00, 6.12, 10.35, 
 -- `sily`: lista { chwila, ile razy głośniej }, po kolei: od tej chwili kawałek gra tyle razy głośniej albo ciszej
 -- stuk: w chwili `g` wbudowany dźwięk `co` (patrz PULE)
 -- zrodlo pierwszego nagrania: "tory" (domyślnie), "kotki" albo "wbudowane"; drugie, trzecie, czwarte, piate: czy jest to nagranie
--- CISZE: najrzadsze strzały mają chwile, w których milknie wszystko, także tor bramkarza i trybuny, żeby następne uderzenie spadło z ciszy. W czasie sceny, dla wyniku: { od, do, ile zostaje z bramkarza }
+-- CISZE: najrzadsze strzały mają chwile, w których milknie wszystko, także tor bramkarza i trybuny, żeby następne uderzenie spadło z ciszy. W czasie sceny, dla wyniku: { od, do, ile zostaje z bramkarza, (można pominąć) do kiedy tyle z niego zostaje }
 local CISZE = {
 	lew = { Gol = { { 11.02, 11.32, 0.12 } } }, -- przed wybuchem gwiazdy
 	ksiezyc = { Gol = { { 11.38, 11.68, 0.12 } } }, -- przed upadkiem księżyca
 	otchlan = { Gol = { { 10.58, 10.90, 0.12 } } }, -- przed klapnięciem ogona
 	skrzydla = { Obrona = { { 0, 2.40, 0.06 }, { 8.10, 9.46, 0.05 } }, Gol = { { 0, 2.40, 0.06 }, { 8.10, 9.46, 0.05 }, { 10.70, 10.90, 0.10 } } }, -- jedno machnięcie motylka, potem drugie i klaśnięcie
 	lotos = { Obrona = { { 0, 3.20, 0.08 }, { 3.20, 4.90, 0.60 }, { 10.96, 12.75, 0.60 } }, Gol = { { 0, 3.20, 0.08 }, { 3.20, 4.90, 0.60 }, { 10.62, 11.66, 0.04 } } }, -- cisza jest częścią dźwięku
-	bracia = { Obrona = { { 0, 2.42, 0.10 }, { 3.44, 4.02, 0.30 } }, Gol = { { 0, 2.42, 0.10 }, { 3.44, 4.02, 0.30 } } }, -- szary świat milknie: słychać tylko nitkę; „THREAD!!” pada w środku okrzyku bramkarza, więc ten na chwilę cichnie
+	bracia = { Obrona = { { 0, 2.96, 0.10 }, { 2.96, 4.02, 0, 4.84 } }, Gol = { { 0, 2.96, 0.10 }, { 2.96, 4.02, 0, 4.84 } } }, -- szary świat milknie aż do kopnięcia: słychać tylko nitkę i braci. Drugi okrzyk, „THREAD!!”, pada tam, gdzie bramkarze mają swój, więc ich okrzyk rusza później (GLOS_PO)
 	midas = { Gol = { { 11.70, 12.47, 0.12 } } }, -- bramkarz stoi zamieniony w złoty posąg, więc nic nie mówi, a trybuny wstrzymują oddech: wybuchają razem z pstryknięciem
 }
+-- Strzelec krzyczy drugi raz w środku okrzyku bramkarza: ten w swoim torze milczy (CISZE), a jego okrzyk rusza w tej chwili sceny, cały i osobno (kawałki gl_… z piątego nagrania). Czyta to też gra.py.
+local GLOS_PO = { bracia = 4.09 }
 -- Po golu najrzadsze strzały trwają dłużej (FINAL w StylAtaku.luau), a tor bramkarza jest nagrany bez tego. Dlatego jego końcówka (wiadro, głowa tytana) rusza osobno, o tyle później.
 local DOGRYWKA, DOGRYWKA_NAGR = 12.85, 7.752 -- chwila sceny i gdzie leży w nagranym torze; pilnuje tego test_gry.py
 -- Strzał, który zwalnia kawałek siłowania (WOLNO w StylAtaku.luau), ma tor w swoim tempie, ale tor bramkarza jest nagrany w zwykłym. Dlatego milknie on w ciszy strzału (CISZE), a dalszy ciąg rusza później:
@@ -487,7 +499,7 @@ local ZAMIAST = {
 	karty = "dzwiek", lustro = "pryzmat", szachy = "rydwan", poludnie = "zycia", duchy = "cien", smoki = "smok", sen = "geneza", final = "smok",
 	dynia = "paszcza", dzwon = "wrota", midas = "rydwan", bracia = "klebek",
 }
-D.ZAMIAST = ZAMIAST
+D.ZAMIAST, D.GLOS_PO = ZAMIAST, GLOS_PO
 local kotki
 function D.plan(atak, obrona, gol, tempo, zrodlo, drugie, trzecie, czwarte, piate)
 	zrodlo = zrodlo or "tory"
@@ -596,10 +608,11 @@ function D.plan(atak, obrona, gol, tempo, zrodlo, drugie, trzecie, czwarte, piat
 			koniec = gra(c[2])
 			table.insert(cisza, { gra(c[1]), koniec })
 			table.insert(silaB, { gra(c[1]), c[3] })
-			table.insert(silaB, { koniec - 0.05, if gol and c[1] > 10 then 0.75 else 1 }) -- po wielkiej chwili bramkarz zostaje trochę w tle
+			table.insert(silaB, { (if c[4] then gra(c[4]) else koniec) - 0.05, if gol and c[1] > 10 then 0.75 else 1 }) -- po wielkiej chwili bramkarz zostaje trochę w tle
 		end
 		if gol then kawalki[#kawalki].sily = { { koniec - 0.12, 1.25 } } end
 		for i = 1, bram do kawalki[i].sily = silaB end
+		if GLOS_PO[atak] and tor("gl_" .. obrona, gra(GLOS_PO[atak])) and gol then kawalki[#kawalki].sily = { { 0, 1.15 } } end -- po golu strzelec gra głośniej, więc bramkarz też; zwykły nic nie woła i takiego kawałka nie ma
 	end
 	if not maS then -- strzelec bez własnego toru
 		local zaS = podobny(atak, kop - 0.05, if dlugi then tempo.BRAMKA - poslizg + 0.30 else tempo.KONIEC) -- finał dłuższy niż w tamtym torze: dalej grają wbudowane

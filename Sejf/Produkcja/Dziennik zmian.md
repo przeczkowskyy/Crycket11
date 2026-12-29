@@ -6,6 +6,15 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-29 · Claude Code u Pawła (Red Thread: nowy wygląd i słyszalne „THREAD!!”)
+Z polecenia [[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]].
+- **Strzał wygląda od nowa:** świat robi się czarno-biały i kolor ma tylko czerwona nitka, przez cały ekran przechodzą oczy obu braci, z nitki powstaje wielki kot z włóczki, a po golu dwa motki z oczami zawiązują na bramce kokardę ([[Strzał braci Red Thread]]).
+- **„THREAD!!” słychać:** przed słowem wszystko milknie, bracia krzyczą razem, a bramkarz woła swoje dopiero po kopnięciu. Rozpoznawanie mowy słyszy „Thread” w dźwięku przy każdym z 11 bramkarzy i we wszystkich pięciu sprawdzonych nagraniach z gry. W pierwszej wersji nie słyszało go ani razu.
+- **Dla dzieci:** nitka nigdy nie dotyka szyi ani pyszczków, na murawie nie ma czerwonych plam, a błyski mieszczą się w normie (najwyżej 2,5 na sekundę, dozwolone 3).
+- **Wgrane do Roblox:** 11 czarno-białych wersji krain i nowe piąte nagranie dźwięków. Gra jest zapisana, nieopublikowana.
+- **Testy:** 64 z 64 części dobrze. W Studio równe 60 klatek na sekundę.
+- **Niesprawdzone:** nikt nie słuchał tego uchem i nikt nie grał na prawdziwym telefonie. W prawdziwej grze strzał był puszczony z pięcioma z 11 bramkarzy (nagrania z dźwiękiem: `tytan`, `ronin`, `zwykla`), z resztą sprawdzony w podglądzie i na plikach dźwięku.
+
 ## 2026-12-29 · Claude Code u Pawła (odcinek 6: koszulki kociaków i pełna jakość)
 Z polecenia [[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]].
 - **Odcinek 6 gotowy w pełnej jakości:** cały, 4:38, w trzech częściach (C-34), z okładką i propozycją podpisów ([[Film anime na TikToka]]). Na TikToka nic nie poszło, to dopiero za zgodą Pawła.

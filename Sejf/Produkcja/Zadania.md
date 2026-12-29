@@ -95,11 +95,12 @@ Przywołuje czarnego kota i obaj strzelają razem. Pewna nagroda za 77 goli ([[P
 - [x] Sprawdzić, ile trwa zdobycie 77 goli: zwykle ok. 1,6 godziny gry ✅ 2026-12-29
 - [x] Pierwsza wersja animacji gola i obrony, czarny kot jako drugi strzelec, testy ✅ 2026-12-29
 - [x] Karta, napisy, ikona, baner, scena zdobywania ✅ 2026-12-29
-- [ ] „THREAD!!” zawsze wyraźnie słychać, także przy okrzyku bramkarza ([[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]])
-- [ ] Mocniejszy styl, na poziomie najlepszych strzałów (to samo polecenie; robi drugi agent)
+- [x] „THREAD!!” zawsze wyraźnie słychać, także przy okrzyku bramkarza ([[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]]) ✅ 2026-12-29
+- [x] Mocniejszy styl: obraz i dźwięk zrobione od nowa przez drugiego agenta (to samo polecenie) ✅ 2026-12-29
 - [x] Nagroda za 77 goli z zapisem i testami ✅ 2026-12-29
 - [x] Okno GOAL REWARDS: gracz sprawdza nagrody za gole ✅ 2026-12-29
-- [ ] Wgranie do Studio i obejrzenie przez Pawła
+- [x] Wgranie do Studio i próby w Play: gole i obrony z różnymi bramkarzami, z dźwiękiem ✅ 2026-12-29
+- [ ] Oko i ucho Pawła: czy styl pasuje i czy „THREAD!!” dobrze słychać
 
 ## Teraz: film anime, odcinek 5 ([[Polecenie Pawła – film anime, poprawki odcinka 4 i scenariusz odcinka 5 27.12.2026]])
 - [x] Scenariusz: fabuła, dialogi, dziesięć pojedynków, czas co do klatki ([[Film anime na TikToka]]) ✅ 2026-12-27

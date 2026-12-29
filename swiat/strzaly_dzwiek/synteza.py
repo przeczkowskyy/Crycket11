@@ -2312,22 +2312,6 @@ def _kot(dl, wys, usta, sila, szumy=(), rr=None, chrypa=0.2, dech=0.05, jasno=0.
     return x * np.clip(t / 0.003, 0, 1) * np.clip((dl - t) / 0.02, 0, 1)
 
 
-def syn_red():
-    """„RED!!”: rudy kotek woła po kociemu; warknięte R, szerokie E i krótkie, ucięte D"""
-    return _kot(0.37, ((0, 330), (0.06, 390), (0.13, 520), (0.24, 505), (0.32, 380), (0.37, 330)),
-                ((0, 430, 1350, 1950, 4300), (0.06, 440, 1400, 2050, 4300), (0.115, 800, 2350, 3350, 4600), (0.25, 830, 2400, 3400, 4600), (0.305, 420, 2350, 3500, 4600), (0.37, 380, 2300, 3400, 4600)),
-                ((0, 0.0), (0.012, 0.55), (0.07, 0.65), (0.12, 1.0), (0.24, 0.95), (0.285, 0.55), (0.305, 0.08), (0.330, 0.04), (0.338, 0.22), (0.37, 0.0)),
-                szumy=((0.328, 0.352, 4600, 0.16),), rr=(0.0, 0.085, 29), chrypa=0.22, dech=0.05, jasno=0.62, ziarno=1301)
-
-
-def syn_thread():
-    """„THREAD!!”: czarny brat, niżej i mocniej; syczące TH, warknięte R, szerokie E i krótkie D. TH dobrane próbą: przy cichszym i niższym rozpoznawanie mowy słyszało samo „RED”"""
-    return _kot(0.53, ((0, 215), (0.14, 235), (0.23, 322), (0.37, 305), (0.46, 225), (0.53, 200)),
-                ((0, 380, 1450, 2500, 3700), (0.110, 380, 1350, 2100, 3700), (0.145, 390, 1180, 1690, 3600), (0.165, 400, 1220, 1750, 3700), (0.22, 660, 1950, 2800, 3900), (0.38, 690, 2000, 2850, 3900), (0.44, 350, 1950, 2900, 3900), (0.53, 320, 1900, 2850, 3900)),
-                ((0, 0.0), (0.098, 0.0), (0.114, 0.50), (0.18, 0.70), (0.23, 1.0), (0.37, 0.95), (0.415, 0.55), (0.440, 0.08), (0.468, 0.04), (0.478, 0.24), (0.53, 0.0)),
-                szumy=((0.0, 0.12, 8200, 0.60), (0.466, 0.494, 3900, 0.18)), rr=(0.110, 0.195, 27), chrypa=0.32, dech=0.06, jasno=0.55, ziarno=1302)
-
-
 def syn_mia_rudy():
     """rudy: krótkie, wesołe „mia!”"""
     return _kot(0.28, ((0, 480), (0.09, 720), (0.18, 690), (0.28, 520)), ((0, 380, 2700, 3700, 4700), (0.09, 900, 2050, 3500, 4700), (0.18, 880, 1700, 3400, 4700), (0.28, 560, 1300, 3300, 4600)),
@@ -2477,6 +2461,15 @@ def syn_wloczka():
     dl = 0.30
     t = czas(dl)
     return 0.9 * ton(190 + 120 * np.exp(-t / 0.02), t) * np.exp(-t / 0.055) + 0.55 * pasmo(szum(dl, 1337), 350, 1500) * np.exp(-t / 0.045) + 0.18 * pasmo(szum(dl, 1338), 2500, 7000) * np.exp(-t / 0.09) * np.clip(t / 0.02, 0, 1)
+
+
+def syn_wielka_lapa():
+    """krok olbrzyma z włóczki: miękkie, ciężkie „bum”, pod którym sprężynują nitki; bez kliknięcia, bo łapa jest puchata"""
+    dl = 0.42
+    t = czas(dl)
+    x = np.tanh(3.2 * ton(64 + 95 * np.exp(-t / 0.025), t) * np.exp(-t / 0.10)) + 0.75 * pasmo(szum(dl, 1339), 240, 900) * np.exp(-t / 0.045) * np.clip(t / 0.006, 0, 1)
+    x += 0.30 * ton(210 * (1 + 0.10 * np.exp(-t / 0.05) * np.sin(TAU * 16 * t)), t) * np.exp(-t / 0.09)
+    return x * np.clip(t / 0.003, 0, 1) * np.clip((dl - t) / 0.08, 0, 1)
 
 
 # scena starej kartki: papier, igła i nitka, która ożywa

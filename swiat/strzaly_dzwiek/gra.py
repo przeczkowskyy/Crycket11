@@ -13,6 +13,7 @@ kapsuły, notatnika i trybun (pojedyncze.py). Trzecie: skille piątej rundy (gra
 Ten sam tor może leżeć w dwóch nagraniach (`lew`: stary w drugim, poprawiony w czwartym): klient bierze nowszy, gdy go ma. W czwartym i piątym nowe kawałki dokładają się na końcu
 (miejsca z gra4.json, gra5.json), więc to, co już ustawione, się nie przesuwa; tor, który zmienił długość, idzie w pierwszą lukę, w której się mieści, albo na koniec.
 FINAL: niektóre strzały po golu grają dłużej w naturalnym tempie (StylAtaku.luau). Ich tory liczy `zegar(FINAL)`, a tor bramkarza klient przesuwa po napisie o tyle samo.
+GLOS_PO: w Red Thread strzelec krzyczy drugi raz tam, gdzie bramkarze mają swój okrzyk. Tor bramkarza wtedy milczy, a jego okrzyk rusza po kopnięciu jako osobny kawałek gl_<obrona> (piąte nagranie; `gra.py gl` składa wszystkie).
 WOLNO: strzał może zwolnić kawałek siłowania (StylAtaku.luau, Tempo.luau), po golu i po obronie tak samo. Jego tory liczy `zegar(FINAL, WOLNO)`, a tor bramkarza, nagrany w zwykłym
 tempie, klient zatrzymuje w ciszy strzału i puszcza dalej o tyle później (PRZESKOK w Dzwiek.luau).
 
@@ -334,9 +335,38 @@ def skille(ktore=tuple(PLIKI)):
     return tuple({n: f for k in sorted(ktore) for n, f in z[k][i].items()} for i in (0, 1))
 
 
+@functools.cache
+def glos_po():
+    """strzał → chwila SCENY, w której okrzyk bramkarza rusza jako osobny kawałek gl_<obrona> (GLOS_PO w Dzwiek.luau)"""
+    m = re.search(r"(?m)^local GLOS_PO = \{([^}]*)\}", DZWIEK.read_text(encoding="utf-8"))
+    return {a: float(b) for a, b in re.findall(r"(\w+) = ([\d.]+)", m.group(1))}
+
+
+def okrzyk_bramkarza(n):
+    """sam okrzyk z toru bramkarza n, z tą samą obróbką i tak samo głośny; pierwsza sylaba od razu na początku. Między kopnięciem a uderzeniem jest na niego mniej miejsca niż w innych strzałach, więc dłuższe są o kilkanaście procent szybsze"""
+    lista, wielkie, kon, cel = tory()[f"{n}_Gol"]
+    x = miks.suma(14.0, lista, wielkie, przed=0.14, zejscie=0.07)[: int(kon * SR)]
+    glosniej = 10 ** ((cel - miks.glosnosc_calosci(np.concatenate([x, np.zeros((SR, 2))]))) / 20)
+    szybciej = 1.0
+    for _ in range(2):
+        y = miks.suma(14.0, [(t, d, db, {**o, "zwarcie": o.get("zwarcie", 1.0) * szybciej}) for t, d, db, o in lista if o.get("glos")], [])
+        e = miks.obwiednia(y.mean(1), 0.02)
+        i = np.flatnonzero(e > 0.08 * e.max())
+        szybciej = min(1.15, max(1.0, (i[-1] - i[0]) / SR / 1.08))
+        if szybciej == 1.0:
+            break
+    i = np.flatnonzero(e > 0.03 * e.max())
+    y = y[max(0, i[0] - int(0.02 * SR)): i[-1] + int(0.06 * SR)] * glosniej
+    b = int(0.12 * SR)  # pogłos ostatniej sylaby cichnie do zera
+    y[-b:] *= (np.cos(np.linspace(0, np.pi, b)) / 2 + 0.5)[:, None]
+    return miks.wyrownaj(np.concatenate([y, np.zeros((SR, 2))]), 0, SUFIT)[: len(y)]
+
+
 def pliki_toru(n):
     """w których nagraniach leży tor, od najstarszego"""
     import pojedyncze
+    if n.startswith("gl_"):
+        return (5,)
     s = n.rsplit("_", 1)[0]
     w_ = tuple(k for k in PLIKI if n.endswith(("_Gol", "_Obrona")) and any(s in z for z in skille((k,))))
     return w_ or ((1,) if n in KROTKIE else (3,) if n in pojedyncze.TRZECIE else (4,) if n in pojedyncze.CZWARTE else (5,) if n in pojedyncze.PIATE else (2,))
@@ -380,6 +410,9 @@ def tory(ktore=tuple(PLIKI)):
         out[n] = (lista, [], 1.6, None)
     for n in pojedyncze.NAZWY:
         out[n] = (None, [], 0, None)
+    for n, f in skille()[1].items():  # same okrzyki bramkarzy (GLOS_PO)
+        if any(o.get("glos") for *_, o in f(True)):
+            out[f"gl_{n}"] = (None, [], 0, None)
     return {n: v for n, v in out.items() if set(pliki_toru(n)) & set(ktore)}
 
 
@@ -393,12 +426,19 @@ def wav(n, ktory=None):
 
 def tor(n, ktory=None):
     lista, wielkie, kon, cel = tory((ktory or plik(n),))[n]
-    if lista is None:
+    if n.startswith("gl_"):
+        y = okrzyk_bramkarza(n[3:])
+    elif lista is None:
         import pojedyncze
         y = pojedyncze.zloz(n)
     else:
         D = 14.0  # zapas: ogony nie zawijają się na początek
-        x = miks.suma(D, lista, wielkie, pod=(U + 0.12, U + 1.45) if n.split("_")[0] in skille()[0] else None, pod_glosem=POD_GLOSEM, przed=0.14, zejscie=0.07)
+        s = n.split("_")[0]
+        pod = (U + 0.12, U + 1.45) if s in skille()[0] else None  # tu krzyczy bramkarz ze swojego toru
+        if s in glos_po():  # a tu dopiero po kopnięciu; ma mało miejsca przed uderzeniem, więc reszta ustępuje mu bardziej
+            po = zegar(0.0, wolne(s))(glos_po()[s])
+            pod = (po + 0.05, po + 0.85)
+        x = miks.suma(D, lista, wielkie, pod=pod, pod_glosem=0.45 if s in glos_po() else POD_GLOSEM, przed=0.14, zejscie=0.07)
         x = x[: int(kon * SR)]
         b = int(0.35 * SR)
         x[-b:] *= (np.cos(np.linspace(0, np.pi, b)) / 2 + 0.5)[:, None]

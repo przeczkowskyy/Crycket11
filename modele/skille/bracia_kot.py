@@ -5,11 +5,12 @@ python -B modele/skille/bracia_kot.py  → zrodla/pojedynek/Ataki/bracia/DaneKot
 
 siatki: ciało i strój, każda kość to jedna siatka; `boisko = true` (szalik) widzi tylko kotek na boisku (zrodla/wspolne/Postac.luau), w skillu szalik rusza się sam (Strzal.luau).
 dodatki: miny i szalik leżący na barkach, każdy to osobna część `cz` względem stawu głowy albo tułowia; Kot.luau pokazuje najwyżej jedną parę oczu i jedną buzię naraz.
+tusz, obrys: kotek narysowany atramentem (noc w Red Thread). Te same bryły w czerni i bieli (barwy w tej samej kolejności) i biały kontur: bryły powiększone o grubość kreski i wywinięte na lewą stronę.
 Szalik wisi luźno: leży na karku i barkach, a końce zwisają z przodu. Niczego nie owija."""
 import math, os, sys
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [TU, os.path.dirname(TU)]
-from lod_kot import C11, KW, b  # noqa: E402
+from lod_kot import C11, KW, b, bryla, macierz_obrotu  # noqa: E402
 import skrzydla_kot as SK  # noqa: E402
 from skrzydla_kot import Siatka, boki, elipsa, plytka, prostokaty  # noqa: E402
 CEL = os.path.join(C11, "zrodla", "pojedynek", "Ataki", "bracia")
@@ -164,7 +165,7 @@ def smiale(kr):  # szeroko otwarte oczy z modelu i zdecydowane brwi
     return s
 
 
-def lodowe(otw, brew):  # oczy brata: biel, lód, wąska źrenica, blask; z góry ścięte powieką
+def lodowe(otw, brew, kol=("0B0912", "E4F6FF", "8FD4F8", "140F22")):  # oczy brata: kontur, biel, lód, wąska źrenica, blask; z góry ścięte powieką
     s = Siatka()
     for z in (1, -1):
         x = .43 * z
@@ -179,13 +180,41 @@ def lodowe(otw, brew):  # oczy brata: biel, lód, wąska źrenica, blask; z gór
                 if fa * fd < 0:
                     u = fa / (fa - fd); w.append((a[0] + (d[0] - a[0]) * u, a[1] + (d[1] - a[1]) * u))
             if len(w) > 2: s.sciana([(*q, -zz) for q in w], c, (0, 0, -1))
-        elipsa(s, x, .87, .42, .50, .822, "0B0912", .03)
-        tnij(.396, .472, .87, .834, "0B0912"); tnij(.350, .426, .87, .840, "E4F6FF"); tnij(.262, .300, .835, .846, "8FD4F8"); tnij(.100, .300, .855, .852, "140F22")
+        elipsa(s, x, .87, .42, .50, .822, kol[0], .03)
+        tnij(.396, .472, .87, .834, kol[0]); tnij(.350, .426, .87, .840, kol[1]); tnij(.262, .300, .835, .846, kol[2]); tnij(.100, .300, .855, .852, kol[3])
         plytka(s, x + .062, .945 if otw > .1 else .90, .075, .085, .858, "FFFFFF")
         kreska(s, (x + .20 * z, g(x + .20 * z) + .02), (x - .20 * z, g(x - .20 * z) + .02), .07, .864, "0B0912", .03)
         if brew:
             kreska(s, (x + .22 * z, 1.24), (x - .18 * z, 1.11), .10, .800, "0B0912", .04)
     return s
+
+
+# ------------------------------------------------------------------ atrament: barwa → tusz. Oczy i czerwień zostają w swoich barwach.
+BEZ = {"FFF2C8", "FFAE2A", "1A0A04", "E4F6FF", "8FD4F8", "140F22", "0B0912", "DE2A3E", "B01C34", "7A1F36", "FF7C94", "BFE6FF", "FFFFFF"}
+ATRAMENT = {
+    "rudy": {"F28A2E": "E2E4EE", "D9601C": "34353F", "FFD9A6": "FFFFFF", "1B1625": "0A0910", "F4F1EA": "FFFFFF", "F08F8F": "A9ABB8", "E88A78": "5A5B68", "F29AAA": "8A8C9A", "F5879F": "34353F",
+             "ECEEF6": "FFFFFF", "C9CEE2": "9DA0B0", "26326E": "14141C", "7A3410": "0A0910"},
+    "czarny": {"383345": "15151C", "1F1B2A": "3A3B48", "6A637E": "2C2D38", "110E18": "0A0910", "5B4660": "2C2D38", "6E5270": "3A3B48", "9A7F9C": "5A5B68", "120E1A": "8A8C9A",
+               "2C3778": "23242E", "1C2456": "0C0C12", "F4F1FF": "FFFFFF", "0C0A14": "000000"},
+}
+GR = .052  # grubość białej kreski
+
+
+def obrys(czesci, staw):  # jak w final_kot.py: tylko bryły o wyraźnej grubości; płaskie naklejki swojego konturu nie mają
+    w = {}
+    for c in czesci:
+        if min(c["s"]) < .12 or c.get("n", "").startswith(("Prega", "Palec", "Ogon pasek", "Lapa przod", "Cyfra")):
+            continue
+        c = dict(c, f=0, s=tuple(x + 2 * GR for x in c["s"]))
+        if c["k"] == "ostroslup":
+            c["gora"] = tuple(x + 2 * GR for x in c["gora"])
+        R, (v, sc), o = macierz_obrotu(*c["r"]), bryla(c), staw[c["kosc"]]
+        q = [tuple(m * (c["p"][i] - o[i] + sum(R[i][j] * u[j] for j in range(3))) for i, m in enumerate((-1, 1, -1))) for u in v]
+        sr = [sum(u[i] for u in q) / len(q) for i in range(3)]
+        for f in sc:
+            t = [q[i] for i in f]
+            w.setdefault(c["kosc"], Siatka()).sciana(t, "FFFFFF", [sr[i] - sum(u[i] for u in t) / len(t) for i in range(3)])  # przodem do środka
+    return w
 
 
 # ------------------------------------------------------------------ zapis
@@ -200,6 +229,7 @@ def zapisz(plik, kto, przem, futro, dodatki):
         cialo.setdefault(c["kosc"], Siatka()).bryla(c, staw[c["kosc"]])
     for c in ubranie(kto):
         cialo.setdefault(c["kosc"], Siatka()).bryla(c, staw[c["kosc"]])
+    kontur = obrys([c for c in d["czesci"] if c["n"] != "Dekolt"] + [c for c in ubranie(kto) if min(c["s"]) > .2 and c["k"] != "belka"], staw)
     szal, bialy = Siatka(), Siatka()
     for c in szalik((CZERW, BORDO)):
         czlon(szal, c, staw["UpperTorso"])
@@ -218,16 +248,22 @@ def zapisz(plik, kto, przem, futro, dodatki):
         out.append('\t\t{ kosc = "UpperTorso", neon = false, boisko = true, %s },' % szal.zapis())
     out += ["\t},", "\tdodatki = {"]
     for n, k, s in dod:
-        out.append('\t\t{ cz = "%s", kosc = "%s", neon = false, %s },' % (n, k, s.zapis()))
+        out.append('\t\t{ cz = "%s", kosc = "%s", neon = false, %s%s },' % (n, k, "tylkoTusz = true, " if n.startswith("Zar") else "", s.zapis()))
+    out += ["\t},", "\ttusz = { %s }, -- barwy narysowane atramentem" % ", ".join('"%s"' % (k if k in BEZ else ATRAMENT[kto].get(k, k)) for k in SK.KOLORY), "\tobrys = { -- biały kontur"]
+    out += ['\t\t{ kosc = "%s", %s },' % (k, s.zapis()) for k, s in kontur.items()]
     os.makedirs(CEL, exist_ok=True)
     cel = os.path.join(CEL, plik)
     open(cel, "w", encoding="utf-8", newline="\n").write("\n".join(out + ["\t},", "}"]) + "\n")
     print(plik, "siatek %d, trójkątów %d; dodatki: %s; znaków %d" % (len(cialo), sum(len(s.t) for s in cialo.values()), ", ".join("%s %d" % (n, len(s.t)) for n, _, s in dod), os.path.getsize(cel)))
 
 
+BURSZTYN = ("0B0912", "FFF2C8", "FFAE2A", "1A0A04")
+
+
 def main():
     R, C = "F28A2E", FUTRO["F28A2E"]
-    zapisz("DaneKota.luau", "rudy", RUDY, {}, lambda: [("Zacisk", zacisniete(R, TUSZ)), ("Luki", luki(R, TUSZ)), ("Smiale", smiale("7A3410")), ("Krzyk", buzia(KRZYK, .64, .058, "FFD9A6")), ("Smiech", buzia(SMIECH, .60, .058, "FFD9A6"))])
+    zapisz("DaneKota.luau", "rudy", RUDY, {}, lambda: [("Zacisk", zacisniete(R, TUSZ)), ("Luki", luki(R, TUSZ)), ("Smiale", smiale("7A3410")), ("Krzyk", buzia(KRZYK, .64, .058, "FFD9A6")), ("Smiech", buzia(SMIECH, .60, .058, "FFD9A6")),
+        ("Zar", lodowe(.135, True, BURSZTYN)), ("ZarZ", lodowe(.045, True, BURSZTYN))])  # w atramencie rudy ma oczy z bursztynu, tak jak jego kot z nitki
     zapisz("DaneBrata.luau", "czarny", CZARNY, FUTRO, lambda: [("Lod", lodowe(.135, True)), ("Zmruz", lodowe(.035, True)), ("Zacisk", zacisniete(C, "BFE6FF")), ("Luki", luki(C, "BFE6FF")), ("Krzyk", buzia(KRZYK, .64, .058, FUTRO["FFD9A6"])), ("Smiech", buzia(SMIECH, .60, .058, FUTRO["FFD9A6"]))])
 
 

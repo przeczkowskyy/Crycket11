@@ -1409,146 +1409,212 @@
     },
     "C11AMixCandySzary": {
       "created_at": "2026-12-29T00:48:45+00:00",
-      "history": [],
+      "history": [
+        {
+          "roblox_image": "139784202888435",
+          "approved_sha256": "aa2ad236abd23ecc9894eecc7d30b7eb7095674ab27c8592318c39475d2a2c32",
+          "do": "2026-12-29T04:16:16+00:00"
+        }
+      ],
       "category": "texture",
       "status": "in_roblox",
       "processed": "assets/processed/Crycket11/C11AMixCandySzary.png",
       "usage": "Crycket 11, styl MIX: Boisko.luau; zgoda Pawła z 25.12.2026 na grafiki tej gry",
-      "updated_at": "2026-12-29T00:49:15+00:00",
+      "updated_at": "2026-12-29T04:16:41+00:00",
       "approved_by_user": true,
-      "approved_at": "2026-12-29T00:49:15+00:00",
-      "approved_sha256": "aa2ad236abd23ecc9894eecc7d30b7eb7095674ab27c8592318c39475d2a2c32",
-      "roblox_image": "139784202888435"
+      "approved_at": "2026-12-29T04:16:41+00:00",
+      "approved_sha256": "57e00f1132a49cfb0161421ab6890471e5b51d566dd2539a312586261b2f4120",
+      "roblox_image": "140464897542050"
     },
     "C11AMixKosmosSzary": {
       "created_at": "2026-12-29T00:48:45+00:00",
-      "history": [],
+      "history": [
+        {
+          "roblox_image": "98486460766587",
+          "approved_sha256": "30bdcc667f648ab192e849cdbf0cb55ce591eec711cf799216ab20a2835dda26",
+          "do": "2026-12-29T04:16:16+00:00"
+        }
+      ],
       "category": "texture",
       "status": "in_roblox",
       "processed": "assets/processed/Crycket11/C11AMixKosmosSzary.png",
       "usage": "Crycket 11, styl MIX: Boisko.luau; zgoda Pawła z 25.12.2026 na grafiki tej gry",
-      "updated_at": "2026-12-29T00:49:15+00:00",
+      "updated_at": "2026-12-29T04:16:41+00:00",
       "approved_by_user": true,
-      "approved_at": "2026-12-29T00:49:15+00:00",
-      "approved_sha256": "30bdcc667f648ab192e849cdbf0cb55ce591eec711cf799216ab20a2835dda26",
-      "roblox_image": "98486460766587"
+      "approved_at": "2026-12-29T04:16:41+00:00",
+      "approved_sha256": "4d52a3250b828359b7481e84b3897ca9ba0bb7567582cfb171113b6c4d2b189b",
+      "roblox_image": "86684791810358"
     },
     "C11AMixLakaSzary": {
       "created_at": "2026-12-29T00:48:45+00:00",
-      "history": [],
+      "history": [
+        {
+          "roblox_image": "95269631186366",
+          "approved_sha256": "9a1fc2fb957ede550e9ae6d172dbbb2f14b7dc6ec475089908efa6a6a4581f14",
+          "do": "2026-12-29T04:16:16+00:00"
+        }
+      ],
       "category": "texture",
       "status": "in_roblox",
       "processed": "assets/processed/Crycket11/C11AMixLakaSzary.png",
       "usage": "Crycket 11, styl MIX: Boisko.luau; zgoda Pawła z 25.12.2026 na grafiki tej gry",
-      "updated_at": "2026-12-29T00:49:16+00:00",
+      "updated_at": "2026-12-29T04:16:41+00:00",
       "approved_by_user": true,
-      "approved_at": "2026-12-29T00:49:15+00:00",
-      "approved_sha256": "9a1fc2fb957ede550e9ae6d172dbbb2f14b7dc6ec475089908efa6a6a4581f14",
-      "roblox_image": "95269631186366"
+      "approved_at": "2026-12-29T04:16:41+00:00",
+      "approved_sha256": "40aec38886d892c529b53d763c4969ded0dc0d31917ed0c2c17c2ef12009def8",
+      "roblox_image": "101451582196134"
     },
     "C11AMixLodowiecSzary": {
       "created_at": "2026-12-29T00:48:45+00:00",
-      "history": [],
+      "history": [
+        {
+          "roblox_image": "127644875923950",
+          "approved_sha256": "acd79003e65f729eca6aefe1208375d1a8fb2616f904901df3dbfd1f9ce28308",
+          "do": "2026-12-29T04:16:16+00:00"
+        }
+      ],
       "category": "texture",
       "status": "in_roblox",
       "processed": "assets/processed/Crycket11/C11AMixLodowiecSzary.png",
       "usage": "Crycket 11, styl MIX: Boisko.luau; zgoda Pawła z 25.12.2026 na grafiki tej gry",
-      "updated_at": "2026-12-29T00:49:16+00:00",
+      "updated_at": "2026-12-29T04:16:41+00:00",
       "approved_by_user": true,
-      "approved_at": "2026-12-29T00:49:16+00:00",
-      "approved_sha256": "acd79003e65f729eca6aefe1208375d1a8fb2616f904901df3dbfd1f9ce28308",
-      "roblox_image": "127644875923950"
+      "approved_at": "2026-12-29T04:16:41+00:00",
+      "approved_sha256": "bf867319afc0da9132a51f5f1a436e8069f3dbbd078aec4ed3583eb918d11618",
+      "roblox_image": "75230868326354"
     },
     "C11AMixMiastoSzary": {
       "created_at": "2026-12-29T00:48:45+00:00",
-      "history": [],
+      "history": [
+        {
+          "roblox_image": "126488897897728",
+          "approved_sha256": "1e7d66d9a4efc610fa4e6b2092b320d2bd37fe42f80b94fece3b722363ca6fbe",
+          "do": "2026-12-29T04:16:16+00:00"
+        }
+      ],
       "category": "texture",
       "status": "in_roblox",
       "processed": "assets/processed/Crycket11/C11AMixMiastoSzary.png",
       "usage": "Crycket 11, styl MIX: Boisko.luau; zgoda Pawła z 25.12.2026 na grafiki tej gry",
-      "updated_at": "2026-12-29T00:49:16+00:00",
+      "updated_at": "2026-12-29T04:16:41+00:00",
       "approved_by_user": true,
-      "approved_at": "2026-12-29T00:49:16+00:00",
-      "approved_sha256": "1e7d66d9a4efc610fa4e6b2092b320d2bd37fe42f80b94fece3b722363ca6fbe",
-      "roblox_image": "126488897897728"
+      "approved_at": "2026-12-29T04:16:41+00:00",
+      "approved_sha256": "3ff3c8e96e9fd7f00717c969b930d40437806a6fbaf56e112aaf889f1784c7b3",
+      "roblox_image": "105608647077918"
     },
     "C11AMixOceanSzary": {
       "created_at": "2026-12-29T00:48:45+00:00",
-      "history": [],
+      "history": [
+        {
+          "roblox_image": "77108942605379",
+          "approved_sha256": "384a63b684b2f5aa09957f936abc0d3b64c7d648ee3714a94ccc8d8242ef913a",
+          "do": "2026-12-29T04:16:16+00:00"
+        }
+      ],
       "category": "texture",
       "status": "in_roblox",
       "processed": "assets/processed/Crycket11/C11AMixOceanSzary.png",
       "usage": "Crycket 11, styl MIX: Boisko.luau; zgoda Pawła z 25.12.2026 na grafiki tej gry",
-      "updated_at": "2026-12-29T00:49:16+00:00",
+      "updated_at": "2026-12-29T04:16:41+00:00",
       "approved_by_user": true,
-      "approved_at": "2026-12-29T00:49:16+00:00",
-      "approved_sha256": "384a63b684b2f5aa09957f936abc0d3b64c7d648ee3714a94ccc8d8242ef913a",
-      "roblox_image": "77108942605379"
+      "approved_at": "2026-12-29T04:16:41+00:00",
+      "approved_sha256": "2372334e7b2e44c785692603eecab12d15efde685bef4b45e0f87629f941f763",
+      "roblox_image": "101012172753700"
     },
     "C11AMixOlimpSzary": {
       "created_at": "2026-12-29T00:48:45+00:00",
-      "history": [],
+      "history": [
+        {
+          "roblox_image": "114046601070200",
+          "approved_sha256": "199d5c321a30cd443435a1952d61916d1a197224b2b9d8fd2e68f0b99ced3e67",
+          "do": "2026-12-29T04:16:16+00:00"
+        }
+      ],
       "category": "texture",
       "status": "in_roblox",
       "processed": "assets/processed/Crycket11/C11AMixOlimpSzary.png",
       "usage": "Crycket 11, styl MIX: Boisko.luau; zgoda Pawła z 25.12.2026 na grafiki tej gry",
-      "updated_at": "2026-12-29T00:49:17+00:00",
+      "updated_at": "2026-12-29T04:16:41+00:00",
       "approved_by_user": true,
-      "approved_at": "2026-12-29T00:49:17+00:00",
-      "approved_sha256": "199d5c321a30cd443435a1952d61916d1a197224b2b9d8fd2e68f0b99ced3e67",
-      "roblox_image": "114046601070200"
+      "approved_at": "2026-12-29T04:16:41+00:00",
+      "approved_sha256": "d4d86a7cd5f2190300cd85a0856528babcee9077a6df7b76181477bbf5493a34",
+      "roblox_image": "98339299690953"
     },
     "C11AMixPustyniaSzary": {
       "created_at": "2026-12-29T00:48:45+00:00",
-      "history": [],
+      "history": [
+        {
+          "roblox_image": "93246917922038",
+          "approved_sha256": "85ce1a4800730aaeaf933fe55d8f5b6f66af2ec51ef9475ccce16c9062c9c533",
+          "do": "2026-12-29T04:16:16+00:00"
+        }
+      ],
       "category": "texture",
       "status": "in_roblox",
       "processed": "assets/processed/Crycket11/C11AMixPustyniaSzary.png",
       "usage": "Crycket 11, styl MIX: Boisko.luau; zgoda Pawła z 25.12.2026 na grafiki tej gry",
-      "updated_at": "2026-12-29T00:49:17+00:00",
+      "updated_at": "2026-12-29T04:16:42+00:00",
       "approved_by_user": true,
-      "approved_at": "2026-12-29T00:49:17+00:00",
-      "approved_sha256": "85ce1a4800730aaeaf933fe55d8f5b6f66af2ec51ef9475ccce16c9062c9c533",
-      "roblox_image": "93246917922038"
+      "approved_at": "2026-12-29T04:16:41+00:00",
+      "approved_sha256": "dc533f762c51a0a62eb7b976e66a610d533a58868c6d6f7e0a313d620e697b00",
+      "roblox_image": "89032481681545"
     },
     "C11AMixSmoczaSzary": {
       "created_at": "2026-12-29T00:48:45+00:00",
-      "history": [],
+      "history": [
+        {
+          "roblox_image": "83923132230493",
+          "approved_sha256": "dbef28904f4c25c2a39f8c7a548a715e316989d97abe0a370ee2a8c6db382446",
+          "do": "2026-12-29T04:16:16+00:00"
+        }
+      ],
       "category": "texture",
       "status": "in_roblox",
       "processed": "assets/processed/Crycket11/C11AMixSmoczaSzary.png",
       "usage": "Crycket 11, styl MIX: Boisko.luau; zgoda Pawła z 25.12.2026 na grafiki tej gry",
-      "updated_at": "2026-12-29T00:49:17+00:00",
+      "updated_at": "2026-12-29T04:16:42+00:00",
       "approved_by_user": true,
-      "approved_at": "2026-12-29T00:49:17+00:00",
-      "approved_sha256": "dbef28904f4c25c2a39f8c7a548a715e316989d97abe0a370ee2a8c6db382446",
-      "roblox_image": "83923132230493"
+      "approved_at": "2026-12-29T04:16:42+00:00",
+      "approved_sha256": "d68b98fc4dfd9fdae1ae9fa4b27ff802e50f535229f01130e5dfade256f35dcb",
+      "roblox_image": "105667043377707"
     },
     "C11AMixWidmoSzary": {
       "created_at": "2026-12-29T00:48:45+00:00",
-      "history": [],
+      "history": [
+        {
+          "roblox_image": "131141392291320",
+          "approved_sha256": "daf571751004afcbde86928ccc2c52aa96b5d5fe7fe22284509b1222a093382c",
+          "do": "2026-12-29T04:16:16+00:00"
+        }
+      ],
       "category": "texture",
       "status": "in_roblox",
       "processed": "assets/processed/Crycket11/C11AMixWidmoSzary.png",
       "usage": "Crycket 11, styl MIX: Boisko.luau; zgoda Pawła z 25.12.2026 na grafiki tej gry",
-      "updated_at": "2026-12-29T00:49:32+00:00",
+      "updated_at": "2026-12-29T04:16:48+00:00",
       "approved_by_user": true,
-      "approved_at": "2026-12-29T00:49:32+00:00",
-      "approved_sha256": "daf571751004afcbde86928ccc2c52aa96b5d5fe7fe22284509b1222a093382c",
-      "roblox_image": "131141392291320"
+      "approved_at": "2026-12-29T04:16:48+00:00",
+      "approved_sha256": "9997dc5d714290f84d6bfbb35d237a58127bde09cb0b2e04c6cebfce4df03198",
+      "roblox_image": "71047022674805"
     },
     "C11AMixWulkanSzary": {
       "created_at": "2026-12-29T00:48:45+00:00",
-      "history": [],
+      "history": [
+        {
+          "roblox_image": "109389084243271",
+          "approved_sha256": "42042c06b4a69ea85aaeaf12cded87b6926fc2e0b6773aaf9f42e9e81501c57c",
+          "do": "2026-12-29T04:16:16+00:00"
+        }
+      ],
       "category": "texture",
       "status": "in_roblox",
       "processed": "assets/processed/Crycket11/C11AMixWulkanSzary.png",
       "usage": "Crycket 11, styl MIX: Boisko.luau; zgoda Pawła z 25.12.2026 na grafiki tej gry",
-      "updated_at": "2026-12-29T00:49:33+00:00",
+      "updated_at": "2026-12-29T04:16:49+00:00",
       "approved_by_user": true,
-      "approved_at": "2026-12-29T00:49:32+00:00",
-      "approved_sha256": "42042c06b4a69ea85aaeaf12cded87b6926fc2e0b6773aaf9f42e9e81501c57c",
-      "roblox_image": "109389084243271"
+      "approved_at": "2026-12-29T04:16:49+00:00",
+      "approved_sha256": "f26b3e62187280ddf8839ef22067a6cf532044ec8b576f5861d49c61ff99068f",
+      "roblox_image": "94423605847292"
     },
     "C11BanerMixBracia": {
       "created_at": "2026-12-29T00:48:45+00:00",
@@ -1564,5 +1630,5 @@
       "roblox_image": "71374220679311"
     }
   },
-  "updated_at": "2026-12-29T00:49:33+00:00"
+  "updated_at": "2026-12-29T04:16:49+00:00"
 }

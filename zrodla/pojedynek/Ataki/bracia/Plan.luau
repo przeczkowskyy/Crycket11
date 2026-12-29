@@ -1,5 +1,5 @@
 --!native
--- RED THREAD, wspólny plan: chwile sceny i ruch obu braci. Czyta go strzał (Strzal.luau) i kotek (Kot.luau), dlatego własnych kopii tych liczb nikt nie robi.
+-- RED THREAD, wspólny plan: chwile sceny i ruch obu braci. Czyta go strzał (Strzal.luau), kotek (Kot.luau) i zbliżenie oczu (Oczy.luau), dlatego własnych kopii tych liczb nikt nie robi.
 -- Wszystko zależy tylko od t. Ten plik nie może wczytywać Uklad.luau (Uklad wczytuje Kot, a Kot wczytuje Plan).
 --
 -- P.ruch(kto, t) → { m, poza, oczy, buzia, stoi, sc }      kto: "rudy" (gracz) albo "czarny" (brat)
@@ -19,10 +19,13 @@ local P = {
 	OCZY = 1.14, -- w ciemności otwierają się oczy (gra pędzi tu 2,6 raza szybciej, więc do szarpnięcia mija tylko 0,3 s)
 	SZARPIE = 1.98, -- brat ciągnie i wychodzi z ciemności
 	MLOT = 2.04, LADUJE = 2.96, -- kotek leci na szaliku wokół brata
-	PODBIJA = Czas.U1, -- 3,10: naciągnięty szalik podrzuca piłkę
-	KOP = 3.62, -- „THREAD!!”: obaj kopią naraz
-	SPLATA = 3.92, GLOWA = 4.62, -- nitka za piłką splata się w głowę kota
-	OWIJA = 11.34, KOKARDA = 11.66, -- (gol) nitka obiega bramkę i wiąże się w kokardę
+	PODBIJA = Czas.U1, -- 3,10: naciągnięty szalik podrzuca piłkę (pod zbliżeniem oczu)
+	KRESKA = 3.00, OTWIERA = 3.07, MRUZY = 3.24, ZAMYKA = 3.44, ODSLANIA = 3.49, -- zbliżenie oczu (Oczy.luau): czerwona kreska przez ekran, kadr się otwiera, źrenice się zwężają, kadr zamyka się w kreskę, czerń odsłania skok
+	SLOWO = 3.50, -- „THREAD!!”: słowo wbiega razem z nitką, bracia wiszą na tle księżyca
+	KOP = 3.94, PUSZCZA = 4.00, -- obaj kopią naraz; piłka przez mgnienie stoi zgnieciona, potem rusza
+	TNIE = 4.48, -- z kadru przed piłką na bramkę
+	SPLOT = 4.93, -- dwa koty z nici zlewają się w jednego
+	OWIJA = 11.18, KOKARDA = 11.62, -- (gol) nitka obiega bramkę, a dwa motki zawiązują z niej kokardę
 	FINAL_OD = 11.45, PIATKA = 12.50, -- (gol) bracia zeskakują przed bramkę i przybijają piątkę
 }
 P.WYS = { rudy = 0.75 * 1.6, czarny = 0.75 * 1.6 * 1.12 } -- miednica w spoczynku
@@ -61,6 +64,7 @@ poza("PODRZUCA", { tp = -16, gp = 18, pp = 74, pb = 30, pl = 6, pw = 0.45, lp = 
 -- kopnięcie prawą; drugi brat bierze lustro
 poza("ZAMACH_NOGI", { tp = 22, ty = -26, gp = 10, gy = 14, pp = -50, pb = 40, pl = 20, lp = 96, lb = 30, ll = 10, lw = 0.2, pf = -0.46, py = -0.24, px = 0.02, pk = -40, lf = 0.12, ly = -0.50, lk = -30, uc = -18, ow = 24 })
 poza("KOP", { tp = -30, ty = 30, gp = 26, gy = -12, pp = -46, pb = 66, pl = 8, pw = 0.2, lp = 70, lb = 70, ll = 8, lw = 0.3, pf = 0.55, py = 0.06, px = -0.10, pk = 20, lf = -0.26, ly = -0.44, lk = -50, uc = -16, ow = 34 })
+poza("WYBICIE", { tp = 2, gp = 16, pp = -30, pb = 34, pl = 14, lp = 118, lb = 16, ll = 6, lw = 0.3, pf = -0.10, py = -0.40, pk = -30, lf = 0.22, ly = -0.30, lk = 10, uc = -16, ow = 34 }) -- leci w górę, jedna łapa wysoko
 poza("PO_KOPIE", { tp = 14, ty = 10, gp = 8, pp = 60, pb = 30, pl = 20, lp = 40, lb = 40, ll = 20, pf = 0.30, py = -0.40, lf = -0.10, ly = -0.55, uc = 0 })
 poza("PCHA", { tp = -18, ty = 0, gp = 10, pp = 86, pb = -10, pl = 18, pw = 0.4, lp = 86, lb = -10, ll = 18, lw = 0.4, uc = -16 })
 -- finał po golu
@@ -107,19 +111,19 @@ end
 local R = { rudy = {}, czarny = {} }
 R.rudy.POZY = {
 	{ 0.00, "STOI" }, { 0.08, "STOI" }, { 0.36, "ZAMACH", ostro }, { 0.50, "ZAMACH" }, { 0.64, "RZUT", rozped }, { 0.86, "RZUT" }, { 1.02, "TRZYMA" }, { 1.94, "TRZYMA" }, { 2.08, "SZARPNIETY", ostro }, { 2.32, "MLOT" }, { 2.80, "MLOT" },
-	{ 2.98, "NAPINA_L" }, { 3.09, "NAPINA_L" }, { 3.20, "PODRZUCA_L", ostro }, { 3.44, "ZAMACH_NOGI_L" }, { 3.52, "ZAMACH_NOGI_L" }, { 3.62, "KOP_L", rozped }, { 3.86, "KOP_L" }, { 4.16, "PO_KOPIE_L" }, { 4.6, "PCHA" }, { 10.4, "PCHA" },
+	{ 2.98, "NAPINA_L" }, { 3.18, "NAPINA_L" }, { 3.30, "PODRZUCA_L", ostro }, { 3.46, "WYBICIE_L" }, { 3.72, "ZAMACH_NOGI_L" }, { 3.83, "ZAMACH_NOGI_L" }, { P.KOP, "KOP_L", rozped }, { 4.14, "KOP_L" }, { 4.44, "PO_KOPIE_L" }, { 4.7, "PCHA" }, { 10.4, "PCHA" },
 }
 R.czarny.POZY = {
-	{ 0.00, "TRZYMA" }, { 1.90, "TRZYMA" }, { 2.10, "CIAGNIE", ostro }, { 2.26, "KRECI" }, { 2.80, "KRECI" }, { 2.98, "NAPINA" }, { 3.09, "NAPINA" }, { 3.20, "PODRZUCA", ostro }, { 3.44, "ZAMACH_NOGI" }, { 3.52, "ZAMACH_NOGI" }, { 3.62, "KOP", rozped }, { 3.86, "KOP" }, { 4.16, "PO_KOPIE" }, { 4.6, "PCHA" }, { 10.4, "PCHA" },
+	{ 0.00, "TRZYMA" }, { 1.90, "TRZYMA" }, { 2.10, "CIAGNIE", ostro }, { 2.26, "KRECI" }, { 2.80, "KRECI" }, { 2.98, "NAPINA" }, { 3.18, "NAPINA" }, { 3.30, "PODRZUCA", ostro }, { 3.46, "WYBICIE" }, { 3.72, "ZAMACH_NOGI" }, { 3.83, "ZAMACH_NOGI" }, { P.KOP, "KOP", rozped }, { 4.14, "KOP" }, { 4.44, "PO_KOPIE" }, { 4.7, "PCHA" }, { 10.4, "PCHA" },
 }
-R.rudy.OCZY = { { 0, "" }, { 0.08, "Zacisk" }, { 0.84, "" }, { 1.98, "Zacisk" }, { 2.20, "Smiale" }, { 3.52, "Zacisk" }, { 3.95, "Smiale" } }
-R.rudy.BUZIA = { { 0, "" }, { 0.08, "Krzyk" }, { 0.90, "" }, { 1.98, "Krzyk" }, { 2.92, "" }, { 3.52, "Krzyk" }, { 4.0, "" } }
-R.czarny.OCZY = { { 0, "brak" }, { P.OCZY, "Zmruz" }, { P.OCZY + 0.16, "Lod" }, { P.SZARPIE, "Zmruz" }, { 3.52, "Lod" }, { 3.95, "Zmruz" } }
-R.czarny.BUZIA = { { 0, "" }, { 3.50, "Krzyk" }, { 4.0, "" } }
+R.rudy.OCZY = { { 0, "" }, { 0.08, "Zacisk" }, { 0.84, "" }, { 1.98, "Zacisk" }, { 2.20, "Smiale" }, { P.KOP - 0.10, "Zacisk" }, { 4.20, "Smiale" } }
+R.rudy.BUZIA = { { 0, "" }, { 0.08, "Krzyk" }, { 0.90, "" }, { 1.98, "Krzyk" }, { 2.92, "" }, { P.SLOWO, "Krzyk" }, { 4.3, "" } }
+R.czarny.OCZY = { { 0, "brak" }, { P.OCZY, "Zmruz" }, { P.OCZY + 0.16, "Lod" }, { P.SZARPIE, "Zmruz" }, { 3.30, "Lod" }, { P.KOP - 0.10, "Zmruz" } }
+R.czarny.BUZIA = { { 0, "" }, { P.SLOWO, "Krzyk" }, { 4.3, "" } }
 
 ---------------------------------------------------------------- droga miednicy: { czas, x, z, wysokość nad spoczynkiem, obrót w prawo }
 local LEWY, PRAWY = V3(-2.20, 0, 1.45), V3(3.10, 0, 1.45) -- skąd skaczą: czarny z lewej strony piłki, rudy z prawej
-local LEWY2, PRAWY2 = V3(-1.42, 0, 0.92), V3(2.32, 0, 0.92) -- a tu wiszą, kiedy kopią: nogi schodzą się na piłce, głowy odchylają się na boki
+local LEWY2, PRAWY2 = V3(-1.60, 0, 0.92), V3(2.50, 0, 0.92) -- a tu wiszą, kiedy kopią: nogi schodzą się na piłce, głowy odchylają się na boki
 P.LEWY, P.PRAWY = LEWY, PRAWY
 -- MŁOT: kotek na końcu szalika okrąża brata. Kąt od kierunku strzału w prawo, promień i wysokość.
 local function brat(t) return BRAT:Lerp(BRAT2, gladko(2.16, 2.86, t)) end
@@ -136,16 +140,17 @@ function P.mlot(t) -- → miejsce kotka, kąt (stopnie)
 	local r = klucze(PROMIEN, t, 2)
 	return brat(t) + V3(sin(rad(a)) * r, max(0, klucze(WZLOT, t, 2)), -cos(rad(a)) * r), a, u
 end
-local SKOK = { { 3.08, 0 }, { 3.18, 0.10 }, { 3.40, 1.30 }, { 3.62, 1.62 }, { 3.80, 1.45 }, { 4.05, 0.40 }, { 4.16, 0 }, { 5, 0 } }
+P.WYSOKO = 3.70 -- jak wysoko wiszą nad ziemią, gdy kopią
+local SKOK = { { 3.20, 0 }, { 3.28, 0.25 }, { 3.46, 2.30 }, { 3.62, 3.30 }, { 3.80, 3.66 }, { P.KOP, P.WYSOKO }, { 4.02, 3.62 }, { 4.22, 2.40 }, { 4.44, 0 }, { 5, 0 } }
 
 local function stoj(kto, x, z, h, obrot, pochyl, przechyl) return CF(x, P.WYS[kto] + h, z) * KAT(0, rad(-obrot), 0) * KAT(rad(-(pochyl or 0)), 0, rad(przechyl or 0)) end
 local function przyPilce(kto, t) -- od lądowania po młocie: przysiad, skok i kopnięcie; druga wartość: ile stopy trzymają się ziemi
 	local ku = if kto == "rudy" then 1 else -1
 	local a, b = if ku > 0 then PRAWY else LEWY, if ku > 0 then PRAWY2 else LEWY2
-	local p = a:Lerp(b, gladko(3.14, 3.58, t))
-	local kuca = gladko(2.90, 3.02, t) * (1 - gladko(3.09, 3.20, t))
-	local wisi = gladko(3.36, 3.60, t) * (1 - gladko(3.84, 4.12, t))
-	return stoj(kto, p.X, p.Z, klucze(SKOK, t, 2) - 0.33 * kuca, -26 * ku, 0, -20 * ku * wisi), { p.X, p.Z, -26 * ku, 1 - gladko(3.14, 3.22, t) * (1 - gladko(4.06, 4.16, t)) }
+	local p = a:Lerp(b, gladko(3.22, 3.74, t))
+	local kuca = gladko(2.90, 3.02, t) * (1 - gladko(3.18, 3.28, t))
+	local wisi = gladko(3.40, 3.74, t) * (1 - gladko(4.10, 4.40, t))
+	return stoj(kto, p.X, p.Z, klucze(SKOK, t, 2) - 0.33 * kuca, -26 * ku, 0, -20 * ku * wisi), { p.X, p.Z, -26 * ku, 1 - gladko(3.22, 3.28, t) * (1 - gladko(4.36, 4.44, t)) }
 end
 local function przed(kto, t) -- do końca siłowania; obie wersje takie same
 	local s, w = R[kto], {}
@@ -208,17 +213,17 @@ local function poGolu(kto, t)
 		stoi = { x, 0, -ob, gladko(dotyk - 0.02, dotyk + 0.01, t) * (1 - gladko(12.20, 12.26, t) * (1 - gladko(12.60, 12.66, t))) }, sc = true, szal = true,
 	}
 end
--- obrona: nitka zwinęła się w motek; wtacza się z lewej razem z oboma braćmi, staje, a oni klapią po jego bokach, oszołomieni
+-- obrona: kot z nici zwinął się w kłębek; bracia wtaczają się z lewej i klapią po jego bokach, oszołomieni
 local STAJE, MR = 12.00, 1.62 -- kiedy motek staje i jaki ma promień
+P.STAJE, P.MR = STAJE, MR
 local function toczy(t) -- ile studów zostało do końca drogi
 	local x = udzial(P.FINAL_OD, STAJE, t)
 	return 13 * (1 - x) ^ 1.25
 end
-function P.motek(t) -- → miejsce (układ finału), obrót, wielkość 0–1
-	local d = toczy(t)
+function P.motek(t) -- → gdzie staje (układ finału), obrót; skąd się bierze i jak spada, mówi Strzal.luau
 	local e = max(0, t - STAJE)
 	local buja = 0.16 * math.exp(-5 * e) * sin(15 * e) -- staje i jeszcze się buja
-	return V3(d - 0.3 * buja, MR + 0.35 * abs(sin(d * 0.75)) * min(1, d / 4), 0.5), -d / MR + buja, gladko(P.FINAL_OD - 0.05, P.FINAL_OD + 0.1, t)
+	return V3(-0.3 * buja, MR, 0.5), buja
 end
 local function poObronie(kto, t)
 	local ku = if kto == "rudy" then -1 else 1 -- rudy z prawej strony kadru, czarny z lewej

@@ -7,6 +7,8 @@
 2. Dla każdego źródła (pięć nagrań; bez piątego; bez czwartego; dwa pierwsze; samo pierwsze; poprzednie nagranie KOTKI; dźwięki wbudowane) wycinam z pliku OGG to, co zagra klient, i sprawdzam, czy każda chwila sceny
    ma swój dźwięk, czy okrzyki są całe, czy nie ma dziur i ile torów gra naraz. Kończy się kodem 1, gdy coś nie pasuje (np. po zmianie Tempo.luau bez nowego nagrania).
 3. Oba tory muszą być w każdej chwili tam, gdzie scena, także gdy strzał ma dłuższy finał (FINAL) albo zwalnia siłowanie (WOLNO), a tor bramkarza przeskakuje. Taki przeskok ma wypaść w ciszy strzału.
+4. Strzał, w którym strzelec krzyczy drugi raz (GLOS_PO w Dzwiek.luau: Red Thread): bramkarz w swoim torze milczy, a jego okrzyk rusza osobno, po kopnięciu i w całości. Każde słowo strzelca ma być słychać przy każdej obronie:
+   w paśmie mowy (1–5 kHz) co najmniej o SLYCHAC dB głośniej niż wszystko inne naraz, a oba słowa mają leżeć w ciszy, w której milczą też trybuny.
 Pary, które w danym źródle mają ten sam plan (np. dwa strzały bez własnego toru), liczę raz. Chwile, w których najrzadsze strzały celowo milkną, podaje sam plan (CISZE w Dzwiek.luau).
 Skill, którego nagrania w danym źródle nie ma, gra kawałek podobnego toru (ZAMIAST w Dzwiek.luau). Skill, który ma scenę, ale nie ma jeszcze toru, jest tylko wypisany.
 """
@@ -37,6 +39,7 @@ def lista(rodzaj):  # wszystkie skille, które mają scenę
 
 
 ATAKI, OBRONY = lista("Ataki"), lista("Obrony")
+SLYCHAC = 8  # dB
 ODTWARZACZE, ROZRUCH = {1: 5, 2: 6, 3: 6, 4: 6, 5: 8}, 0.16  # w drugim nagraniu jest ich osiem, ale dwa należą do pętli trybun
 TYLKO = [a for a in sys.argv[1:] if not a.endswith(".luau")]
 PRZECIW = {"twierdza", "zwykla", "wrota", "dzwiek", "zwykly", "geneza"}  # ze starszymi nagraniami wystarczy sprawdzić pary z tymi przeciwnikami: zapas nie zależy od reszty
@@ -109,16 +112,37 @@ def nagranie(sciezka):
     return np.frombuffer(b, "<i2").reshape(-1, 2) / 32768
 
 
+def granice(x):
+    """(początek, koniec) głosu w sekundach"""
+    e = miks.obwiednia(x.mean(1), 0.02)
+    i = np.flatnonzero(e > 0.08 * e.max())
+    return i[0] / SR, i[-1] / SR
+
+
 def okrzyki():
-    """tor → (początek, koniec) słów, liczone z samych głosów"""
+    """tor → lista (początek, koniec) okrzyków, liczona z samych głosów. Zwykle jest jeden, także gdy składa się z dwóch słów; w strzałach z GLOS_PO każde słowo to osobny okrzyk"""
     out = {}
-    for n, (zdarzenia, wielkie, kon, _) in gra.tory().items():
+    for n, (zdarzenia, wielkie, _, _) in gra.tory().items():
         gl = [z for z in zdarzenia or [] if z[3].get("glos")]
-        if gl:
-            e = miks.obwiednia(miks.suma(14.0, gl, wielkie).mean(1), 0.02)
-            i = np.flatnonzero(e > 0.08 * e.max())
-            out[n] = (i[0] / SR, i[-1] / SR)
+        for czesc in [[z] for z in sorted(gl, key=lambda z: z[0])] if n.split("_")[0] in gra.glos_po() else [gl] if gl else []:
+            out.setdefault(n, []).append(granice(miks.suma(14.0, czesc, wielkie)))
     return out
+
+
+def same_slowa(n, tor):
+    """sam głos strzelca z jego toru, tak głośny jak w nagraniu `tor` (mono). Miarą jest drugi okrzyk, bo pod nim nic innego nie gra"""
+    lista, wielkie, _, _ = gra.tory()[n]
+    gl = sorted((z for z in lista if z[3].get("glos")), key=lambda z: z[0])
+    x, wzor = miks.suma(14.0, gl, wielkie).mean(1)[: len(tor)], miks.suma(14.0, gl[-1:], wielkie).mean(1)[: len(tor)]
+    return x * (tor.mean(1) @ wzor) / (wzor @ wzor)
+
+
+def slychac(slowo, reszta, a, b):
+    """o ile dB w paśmie mowy słowo jest głośniejsze od reszty, licząc te chwile między a i b, w których naprawdę brzmi"""
+    x, y = (miks.filtr(miks.filtr(q[int((a - 0.05) * SR): int((b + 0.05) * SR)], "highpass", 1000), "lowpass", 5000) for q in (slowo, reszta))
+    e = miks.obwiednia(x, 0.02)
+    brzmi = e > 0.25 * e.max()
+    return float(10 * np.log10((x[brzmi] ** 2).mean() / ((y[brzmi] ** 2).mean() + 1e-12)))
 
 
 def main():
@@ -136,6 +160,15 @@ def main():
         for k, w in gra.CHWILE.items():
             if abs(s["chwile_gry"][k] - w) > 0.02:
                 bledy.append(f"{gra.PLIKI[n][0].name} ma {k} w {s['chwile_gry'][k]:.2f} s, a Tempo.luau w {w:.2f} s: puść gra.py i wgraj nowy plik")
+    for n, (od, dl) in spisy[5]["tory"].items():  # osobne okrzyki bramkarzy, prosto z nagrania
+        if n.startswith("gl_"):
+            glosy[n] = [granice(pliki[5][int(od * SR): int((od + dl) * SR)])]
+    slowa_strzelca = {}
+    for n in glosy:
+        if n.split("_")[0] in gra.glos_po():
+            od, dl = spisy[gra.plik(n)]["tory"][n]
+            slowa_strzelca[n] = same_slowa(n, pliki[gra.plik(n)][int(od * SR): int((od + dl) * SR)])
+    czytelne = []  # (dB, strzał, obrona, wynik, które słowo)
     stale = {}
     for n in ("DOGRYWKA", "PRZESKOK"):
         m = re.search(rf"local {n}, {n}_NAGR = ([\d.]+), ([\d.]+)", dzwiek.read_text(encoding="utf-8"))
@@ -186,6 +219,7 @@ def main():
                 zle(f"tor {n} przeskakuje poza ciszą strzału: {p['atak']} zwalnia (WOLNO), więc potrzebuje w tym miejscu wpisu w CISZE")
         # to, co usłyszy gracz: tory z pliku + chwile stuków
         x = np.zeros((int((p["KONIEC"] + 1) * SR), 2))
+        slowa = []  # (od, do, czyj to okrzyk): wszystkie, które słychać
         for k in p["k"]:
             if k["do_"] - k["od"] < (0.3 if k["plik"] else 0.1):
                 zle(f"kawałek {k['nazwa'] or ''} {k['od']:.2f}–{k['do_']:.2f} za krótki")
@@ -202,19 +236,43 @@ def main():
                 punkty = [(0, 1)] + [q for (od, ile), przed in zip(k["sily"], [1] + [i for _, i in k["sily"]]) for q in ((od, przed), (od + 0.08, ile))]
                 kawalek = kawalek * np.interp(np.arange(len(kawalek)) / SR + k["od"], *zip(*punkty))[:, None]
             x[a: a + len(kawalek)] += kawalek
-            if k["nazwa"] in glosy and k["od"] < 0.01:
-                s1, s2 = glosy[k["nazwa"]]
-                if s1 < 0.16 or k["od"] + s2 > k["do_"]:
+            for s1, s2 in glosy.get(k["nazwa"], []):
+                skad = k["z"] - spisy[k["plik"]]["tory"][k["nazwa"]][0]  # od tej sekundy toru gra ten kawałek
+                if s2 <= skad:  # zaczyna się już po okrzyku
+                    continue
+                s1, s2 = k["od"] + s1 - skad, k["od"] + s2 - skad
+                ile = np.interp(np.arange(s1, s2, 0.02), *zip(*punkty)) if k["sily"] else np.ones(1)
+                if ile.max() < 0.02:  # ściszony do zera: tu krzyczy strzelec
+                    continue
+                if s1 < 0.16 or skad > 0.01 or s2 > k["do_"]:
                     zle(f"okrzyk {k['nazwa']} {s1:.2f}–{s2:.2f} ucięty")
+                if ile.min() < 0.5 * ile.max():
+                    zle(f"okrzyk {k['nazwa']} {s1:.2f}–{s2:.2f} ścisza się w trakcie")
                 if s1 < p["U1"] < s2 - 0.02:
                     zle(f"okrzyk {k['nazwa']} wchodzi na kopnięcie")
-        slowa = sorted(glosy[k["nazwa"]] for k in p["k"] if k["nazwa"] in glosy and k["od"] < 0.01)
-        if len(slowa) == 2 and slowa[0][1] > slowa[1][0]:
+                slowa.append((s1, s2, k["nazwa"].removeprefix("gl_").split("_")[0]))
+        slowa.sort()
+        if any(a[1] > b[0] for a, b in zip(slowa, slowa[1:])):
             zle("okrzyki nachodzą na siebie")
         if not p["szybko"] and tory:
-            chce = (p["atak"] != "zwykly") + (p["obrona"] != "zwykla")
-            if len(slowa) != chce:
-                zle(f"okrzyków {len(slowa)}, powinno być {chce}")
+            chce, wola = {p["atak"], p["obrona"]} - {"zwykly", "zwykla"}, {q[2] for q in slowa}
+            if wola != chce:
+                zle(f"woła {', '.join(sorted(wola)) or 'nikt'}, a powinno {', '.join(sorted(chce)) or 'nikt'}")
+        if tory and p["atak"] in gra.glos_po():
+            tor = next(k for k in p["k"] if k["nazwa"] in slowa_strzelca)
+            slowo = np.zeros(len(x))
+            q = slowa_strzelca[tor["nazwa"]][: len(x)]
+            slowo[: len(q)] = q
+            if tor["sily"]:
+                punkty = [(0, 1)] + [q for (od, ile), przed in zip(tor["sily"], [1] + [i for _, i in tor["sily"]]) for q in ((od, przed), (od + 0.08, ile))]
+                slowo *= np.interp(np.arange(len(x)) / SR, *zip(*punkty))
+            for nr, (a, b, kto_) in enumerate([q for q in slowa if q[2] == p["atak"]], 1):
+                db = slychac(slowo, x.mean(1) - slowo, a, b)
+                czytelne.append((db, p["atak"], p["obrona"], "gol" if p["gol"] else "obrona", nr))
+                if db < SLYCHAC:
+                    zle(f"{nr}. okrzyk {kto_} ({a:.2f}–{b:.2f}) ginie: w paśmie mowy {db:+.1f} dB od reszty, a ma być co najmniej +{SLYCHAC}")
+                if not any(od <= a + 0.05 and b <= do + 0.02 for od, do in p["cisza"]):
+                    zle(f"{nr}. okrzyk {kto_} ({a:.2f}–{b:.2f}) wychodzi poza ciszę, więc wchodzą na niego trybuny")
         y = miks.filtr(x.mean(1), "highpass", 200)
         wynik = {**gra_nowe.WYNIK, **gra_runda5.WYNIK, **gra_runda7.WYNIK}.get(p["obrona"]) if ma[p["obrona"]] and not p["gol"] and not p["szybko"] else None  # ta obrona rozstrzyga wcześniej niż złapaniem piłki
         if wynik:  # to sekunda jego toru, a tor może przeskoczyć
@@ -255,7 +313,11 @@ def main():
         w = sorted((v, k) for k, v in najgorsze.items() if k[0] == n)
         if w:
             print(f"  {n:18} skok głośności od {w[0][0]:+.1f} dB ({w[0][1][1]}/{w[0][1][2]}) do {w[-1][0]:+.1f} dB")
-    print("okrzyki: " + ", ".join(f"{n[:-7]} {a:.2f}–{b:.2f}" for n, (a, b) in glosy.items() if n.endswith("_Obrona")))
+    for n in dict.fromkeys(q[1] for q in czytelne):  # strzał, który krzyczy drugi raz: jak bardzo każde słowo wybija się nad resztę
+        for nr in sorted({q[4] for q in czytelne if q[1] == n}):
+            w = sorted(q for q in czytelne if q[1] == n and q[4] == nr)
+            print(f"  {n}, {nr}. okrzyk: nad resztą w paśmie mowy od {w[0][0]:+.1f} dB ({w[0][2]}, {w[0][3]}) do {w[-1][0]:+.1f} dB, sprawdzone w {len(w)} parach z wynikiem")
+    print("okrzyki: " + ", ".join(f"{n.removesuffix('_Obrona')} " + " i ".join(f"{a:.2f}–{b:.2f}" for a, b in q) for n, q in glosy.items() if n.endswith("_Obrona") or n.startswith("gl_")))
     print("\n".join(bledy) if bledy else "WSZYSTKO DOBRZE")
     sys.exit(bool(bledy))
 

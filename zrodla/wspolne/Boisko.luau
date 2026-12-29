@@ -113,6 +113,10 @@ function B.nowe(rodzic, strefa, okno)
 	local c = Czesci.postaw(s, k, st)
 	st.buduj(c)
 	Czesci.koniec(c)
+	local maBarwe = {} -- światła, które strefa wyjęła z nastrojów: nie gasną w „noc” i „papier”, ale w „szary” tak
+	for _, b in s.barwy do maBarwe[b.p] = true end
+	s.neony = {}
+	for _, p in k.cz do if p.Material == Enum.Material.Neon and not maBarwe[p] then table.insert(s.neony, { p = p, k = p.Color, x = 0, neon = true }) end end
 
 	-- bramka i piłka z miękkim cieniem
 	bramki()
@@ -176,7 +180,7 @@ function B:usun()
 	for _, f in self.odlacz do f() end
 	if wszystkie[self.nr] == self then wszystkie[self.nr] = nil end
 	for _, x in { self.domBramki, self.pilka.m, self.cien, self.dom } do x:Destroy() end -- na czas skilla bramka i piłka stoją poza folderem
-	for _, x in { self.barwy, self.kibice, self.tablice, self.ruch } do table.clear(x) end
+	for _, x in { self.barwy, self.neony, self.kibice, self.tablice, self.ruch } do table.clear(x) end
 	Swiat.sprzataj()
 end
 
@@ -202,33 +206,39 @@ local NASTROJE = {
 		local j = 0.52 + 0.50 * (0.30 * k.R + 0.55 * k.G + 0.15 * k.B)
 		return Color3.new(min(1, 0.96 * j), min(1, 0.87 * j), min(1, 0.70 * j)):Lerp(k, 0.06)
 	end,
-	szary = function(k) -- Red Thread: z całego świata uciekają barwy, czerwona zostaje tylko nitka
-		local j = 0.30 + 0.42 * (0.30 * k.R + 0.55 * k.G + 0.15 * k.B)
-		return Color3.new(0.97 * j, 0.98 * j, 1.05 * j):Lerp(k, 0.05)
+	szary = function(k) -- Red Thread: świat narysowany atramentem, barwę ma tylko czerwona nitka
+		local j = 0.05 + 0.34 * (0.30 * k.R + 0.55 * k.G + 0.15 * k.B) ^ 1.9
+		return Color3.new(0.95 * j, 0.98 * j, 1.10 * j)
 	end,
 }
-local SZARE = { -- obraz atlasu → ten sam w barwach popiołu; pisze narzedzia/mix/szary.py
-	["rbxassetid://136337300542388"] = "rbxassetid://139784202888435", -- candy
-	["rbxassetid://116741433102589"] = "rbxassetid://98486460766587", -- kosmos
-	["rbxassetid://71856001882868"] = "rbxassetid://127644875923950", -- lodowiec
-	["rbxassetid://82262069571033"] = "rbxassetid://126488897897728", -- miasto
-	["rbxassetid://118984526729282"] = "rbxassetid://77108942605379", -- ocean
-	["rbxassetid://132651392243811"] = "rbxassetid://114046601070200", -- olimp
-	["rbxassetid://119483250745649"] = "rbxassetid://93246917922038", -- pustynia
-	["rbxassetid://98910429330861"] = "rbxassetid://83923132230493", -- smocza
-	["rbxassetid://115967376543003"] = "rbxassetid://95269631186366", -- trawa
-	["rbxassetid://107462645947999"] = "rbxassetid://131141392291320", -- widmo
-	["rbxassetid://87763201962224"] = "rbxassetid://109389084243271", -- wulkan
+local SZARE = { -- obraz atlasu → ten sam narysowany atramentem; pisze narzedzia/mix/szary.py
+	["rbxassetid://136337300542388"] = "rbxassetid://140464897542050", -- candy
+	["rbxassetid://116741433102589"] = "rbxassetid://86684791810358", -- kosmos
+	["rbxassetid://71856001882868"] = "rbxassetid://75230868326354", -- lodowiec
+	["rbxassetid://82262069571033"] = "rbxassetid://105608647077918", -- miasto
+	["rbxassetid://118984526729282"] = "rbxassetid://101012172753700", -- ocean
+	["rbxassetid://132651392243811"] = "rbxassetid://98339299690953", -- olimp
+	["rbxassetid://119483250745649"] = "rbxassetid://89032481681545", -- pustynia
+	["rbxassetid://98910429330861"] = "rbxassetid://105667043377707", -- smocza
+	["rbxassetid://115967376543003"] = "rbxassetid://101451582196134", -- trawa
+	["rbxassetid://107462645947999"] = "rbxassetid://71047022674805", -- widmo
+	["rbxassetid://87763201962224"] = "rbxassetid://94423605847292", -- wulkan
 }
 local KARTKI = { papier = Mieszanka.PAPIER, noc = Mieszanka.NOC, szary = SZARE } -- nastrój → obraz atlasu → ten sam obraz w barwach nastroju
 local gotowe = {}
 function B.szykuj(rodzaj) -- przed strzałem (oddaje klatki): szarych obrazków i szarego nieba potrzebuje jeden strzał, więc nie obciążają startu gry
 	if rodzaj ~= "szary" or gotowe[rodzaj] then return end
 	gotowe[rodzaj] = true
-	for _, id in KARTKI[rodzaj] do Mieszanka.pobrany(id) end
 	Swiat.szykujNiebo(rodzaj)
+	local od = os.clock()
+	repeat -- obrazki pobierają się w ułamku sekundy; bez nich pierwszy strzał miałby zwykłą noc
+		local brak = false
+		for _, id in KARTKI[rodzaj] do if not Mieszanka.pobrany(id) then brak = true end end
+		if brak then task.wait(0.1) end
+	until not brak or os.clock() - od > 3
 end
 local BRZEG = 14 -- szerokość brzegu fali barw
+local ZGASZONE = Color3.new(0.05, 0.05, 0.07) -- światła w „szary”: barwę niosą wierzchołki, a Part.Color tylko ją mnoży, więc mogą już tylko zgasnąć
 local DALEKO = 150 -- dalej fala przyspiesza: następne pasy przebarwiają się tuż po niebie
 local function odl(p, q)
 	local d = (p - q).Magnitude
@@ -241,20 +251,25 @@ function B:nastroj(rodzaj, skad, dokad) -- skad, dokad: punkty w świecie, z kt�
 	for nr = self.nr, #LD.Z do
 		local s = wszystkie[nr]
 		if not s or not Swiat.stoi(nr, 1) then continue end
-		table.insert(self.grupy, s.barwy)
-		for _, b in s.barwy do
-			local q = s.lista.gdzie[b.p]
-			if q and not q.jest then -- tej porcji nie ma teraz w świecie
-				b.a = nil
-				continue
+		for _, lista in if rodzaj == "szary" then { s.barwy, s.neony } else { s.barwy } do
+			table.insert(self.grupy, lista)
+			for _, b in lista do
+				local q = s.lista.gdzie[b.p]
+				if q and not q.jest then -- tej porcji nie ma teraz w świecie
+					b.a = nil
+					continue
+				end
+				local p = b.p.Position
+				b.a, b.b = odl(p, skad), odl(p, dokad)
+				b.obraz = b.obraz or (if b.p:IsA("MeshPart") then b.p.TextureID else "")
+				local kartka = KARTKI[rodzaj][b.obraz]
+				if rodzaj == "szary" then
+					if not (kartka and Mieszanka.pobrany(kartka)) then kartka = Mieszanka.NOC[b.obraz] end -- noc jest u gracza od startu
+					if b.p.Name:sub(1, 5) == "linie" then kartka = nil end -- linie boiska zostają białe
+				end
+				b.kartka = if kartka and Mieszanka.pobrany(kartka) then kartka else nil -- niepobrana dałaby siatkę bez obrazka, więc ten kawałek zostaje w zwykłych barwach
+				b.n = if b.neon then ZGASZONE elseif b.obraz == "" then f(b.k) else nil -- część z obrazkiem nie słucha Part.Color: zmienia się cały obrazek
 			end
-			local p = b.p.Position
-			b.a, b.b = odl(p, skad), odl(p, dokad)
-			b.obraz = b.obraz or (if b.p:IsA("MeshPart") then b.p.TextureID else "")
-			local kartka = KARTKI[rodzaj][b.obraz]
-			if rodzaj == "szary" and not (kartka and Mieszanka.pobrany(kartka)) then kartka = Mieszanka.PAPIER[b.obraz] end -- papier jest u gracza od startu
-			b.kartka = if kartka and Mieszanka.pobrany(kartka) then kartka else nil -- niepobrana dałaby siatkę bez obrazka, więc ten kawałek zostaje w zwykłych barwach
-			b.n = if b.obraz == "" then f(b.k) else nil -- część z obrazkiem nie słucha Part.Color: zmienia się cały obrazek
 		end
 	end
 end

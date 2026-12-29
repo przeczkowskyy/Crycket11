@@ -4,7 +4,7 @@
     python -B swiat/strzaly_dzwiek/test_ogona.py [Dzwiek.luau] [5] [4] [3] [2] [1]     # liczby: ile najstarszych nagrań jest wczytanych (domyślnie po kolei wszystkie pięć przypadków)
 
 Wszystkie tory leżą w pięciu plikach, 0,4 s jeden za drugim. Test gra każdą parę strzał + obrona prawdziwym Dzwiek.luau na udawanych odtwarzaczach
-(60 klatek na sekundę, udawany zegar) i co klatkę patrzy, które miejsce pliku słychać. Słychać wolno tylko tory tej pary (a gdy ich nagrania nie ma, podobny skill z ZAMIAST) i trybuny.
+(60 klatek na sekundę, udawany zegar) i co klatkę patrzy, które miejsce pliku słychać. Słychać wolno tylko tory tej pary (a gdy ich nagrania nie ma, podobny skill z ZAMIAST; przy strzale z GLOS_PO także osobny okrzyk jej bramkarza) i trybuny.
 Paweł 25.12.2026: przy Cardboard Titan było słychać okrzyk „Zero Hour”, bo tor Inkborn Dragon po swoim końcu grał dalej.
 Potem to samo bez piątego, bez dwóch, bez trzech i bez czterech nowszych nagrań (tak jest w grze, dopóki nie są wgrane): nie może grać nic z nich ani nic paść.
 Na koniec krótkie dźwięki: każda nazwa z kapsuły, notatnika, TAP, trybun i popisów w zagrodzie coś gra (popisy cudzej zagrody ledwo słychać); otwarcie kapsuły brzmi tak samo dla każdej klasy; pętle trybun grają bez dziur; mrok je ucisza;
@@ -98,6 +98,7 @@ for _, a in ATAKI do for _, o in OBRONY do for _, gol in { false, true } do
 	local wynik = if gol then "_Gol" else "_Obrona"
 	local wolno = { miau = true, miau_br = true }
 	for _, n in { a[1], o[1] } do wolno[(if JEST(n .. wynik) then n else D.ZAMIAST[n] or n) .. wynik] = true end
+	if D.GLOS_PO[a[1]] and JEST(a[1] .. wynik) and JEST("gl_" .. o[1]) then wolno["gl_" .. o[1]] = true end -- okrzyk bramkarza osobno, po kopnięciu
 	local obce, slyszane = {}, {}
 	local function sluchaj(g)
 		for _, x in GRACZE do

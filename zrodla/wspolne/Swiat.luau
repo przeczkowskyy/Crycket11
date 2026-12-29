@@ -255,7 +255,7 @@ end
 local NIEBA = {
 	noc = { { 0, RGB(26, 18, 62) }, { 0.40, RGB(44, 28, 96) }, { 0.5, RGB(112, 52, 146) }, { 0.56, RGB(58, 34, 118) }, { 0.70, RGB(32, 24, 84) }, { 1, RGB(18, 14, 48) } },
 	papier = { { 0, RGB(150, 128, 98) }, { 0.46, RGB(176, 152, 116) }, { 0.5, RGB(204, 180, 142) }, { 0.58, RGB(186, 160, 122) }, { 1, RGB(140, 114, 84) } },
-	szary = { { 0, RGB(86, 88, 100) }, { 0.46, RGB(112, 114, 126) }, { 0.5, RGB(146, 148, 158) }, { 0.58, RGB(118, 120, 132) }, { 1, RGB(72, 74, 88) } }, -- Red Thread; staje dopiero, gdy jest potrzebne (W.szykujNiebo)
+	szary = { { 0, RGB(16, 16, 26) }, { 0.46, RGB(34, 34, 48) }, { 0.5, RGB(66, 68, 88) }, { 0.57, RGB(34, 35, 50) }, { 0.72, RGB(16, 16, 26) }, { 1, RGB(8, 8, 14) } }, -- Red Thread: atramentowa noc; staje dopiero, gdy jest potrzebna (W.szykujNiebo)
 }
 local SWIATLO = {}
 for i, s in Katalog.STREFY do
@@ -323,7 +323,7 @@ function W.niebo(z) -- niebo dla gracza stojącego na z (układ lobby)
 	end
 end
 function W.nastroj(rodzaj, x) -- noc albo papier zastępuje zwykłe niebo (woła Boisko:fala)
-	nocr, nocx = if rodzaj == "szary" and not (kopuly and kopuly.szary) then "papier" else rodzaj, x
+	nocr, nocx = if rodzaj == "szary" and not (kopuly and kopuly.szary) then "noc" else rodzaj, x
 	if gz then W.niebo(gz) end
 end
 function W.slonce(cz) -- części słońca pustyni (stawia je strefa)

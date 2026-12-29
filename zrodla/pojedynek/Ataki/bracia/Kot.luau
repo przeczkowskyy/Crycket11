@@ -2,11 +2,13 @@
 -- Bracia z Red Thread: rudy kotek gracza i jego czarny brat (DaneKota i DaneBrata: modele/skille/bracia_kot.py; model kotka bez zmian, inne są tylko barwy, koszulka i miny).
 -- Kot.nowy(dom, skala) to rudy, Kot.nowy(dom, skala, nil, DaneBrata) to czarny. Co kto robi w chwili t (miejsce, poza, mina), mówi Plan.luau; ten plik tylko ustawia kości.
 -- Budowę, rękę, nogę i portret bierze stąd także Bramkarz.luau. Każda kość to jedna siatka, kolana liczy odwrotna kinematyka.
+-- ATRAMENT: w nocy z tego strzału obaj bracia są narysowani czernią i bielą, z białym konturem i świecącymi oczami (bursztyn i lód). To druga skóra na tych samych kościach (P:atrament).
 local L = require(script.Parent.Klocki)
 local DaneK = require(script.Parent.DaneKota)
 local DaneB = require(script.Parent.DaneBrata)
 local Czas = require(script.Parent.Czas)
 local Plan = require(script.Parent.Plan)
+local Tempo = require(script.Parent.Tempo)
 local gladko, mix, udzial, wyjscie, sprezyscie = L.gladko, L.mix, L.udzial, L.wyjscie, L.sprezyscie
 local V3, CF, KAT, RGB = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB
 local sin, cos, rad, pi, min, max, sqrt, abs = math.sin, math.cos, math.rad, math.pi, math.min, math.max, math.sqrt, math.abs
@@ -37,19 +39,65 @@ local function siatka(d, barwy) -- część w skali 1, bez rodzica
 	if d.neon then m.Color = RGB(205, 205, 210) end
 	return m
 end
-local function zDanych(Dane, d, klucz) -- siatki braci powstają raz: czarny brat jest w golu i w obronie, a jego głowa jeszcze na planszy
-	local g = Dane.gotowe
-	if not g then return siatka(d, Dane.barwy) end
+-- Siatka głównie czeka na silnik, więc trzech robotników piecze je trzy razy szybciej niż jedna pętla (kolejka L.siatka i tak wpuszcza najwyżej pięć naraz).
+function P.naraz(zadania)
+	local nr, czynni, blad = 0, 3, nil
+	for _ = 1, 3 do
+		task.spawn(function()
+			while nr < #zadania and not blad do
+				nr += 1
+				local ok, e = pcall(zadania[nr])
+				if not ok then blad = e end
+			end
+			czynni -= 1
+		end)
+	end
+	while czynni > 0 do task.wait() end
+	if blad then error(blad, 0) end
+end
+local function raz(g, klucz, f, ...) -- g[klucz] powstaje raz, także gdy dwa miejsca proszą o niego naraz
 	while g[klucz] == "budowa" do task.wait() end
 	if not g[klucz] then
 		g[klucz] = "budowa"
-		local ok, m = pcall(siatka, d, Dane.barwy)
-		g[klucz] = if ok then m else nil
-		if not ok then error(m, 0) end
+		local w = table.pack(pcall(f, ...))
+		g[klucz] = if w[1] then w else nil
+		if not w[1] then error(w[2], 0) end
 	end
-	return g[klucz]:Clone()
+	return g[klucz]
+end
+function P.wzor(klucz, f) -- rysunki, których gol i obrona potrzebują tak samo: f() → część, liczba. Zwraca kopię i tę liczbę
+	local w = raz(DaneK.gotowe, "w " .. klucz, f)
+	return w[2]:Clone(), w[3]
+end
+-- ton: Neon nie ma cieni, więc światło jest w barwie: zależy od tego, w którą stronę patrzy ścianka
+local function ton(n) return if n.Y > 0.6 then 1 elseif n.Y < -0.6 then 0.60 elseif abs(n.Z) > abs(n.X) then 0.90 else 0.74 end
+local function narysowana(d, barwy, kontur) -- ta sama kość atramentem; kontur (bryły wywinięte na lewą stronę) siedzi w tej samej siatce
+	local em = L.siatka()
+	local r = 0
+	for _, q in { d, kontur } do for _, x in q.v do r = max(r, abs(x) / 1000) end end
+	L.naroza(em, r + 0.02)
+	local kol = {}
+	for nr, q in { d, kontur } do
+		for i = 1, #q.t, 4 do
+			local p = {}
+			for j = 1, 3 do
+				local x = q.t[i + j - 1]
+				p[j] = V3(q.v[x * 3 - 2], q.v[x * 3 - 1], q.v[x * 3]) / 1000
+			end
+			local tn = if nr == 2 then 1 else ton((p[2] - p[1]):Cross(p[3] - p[1]).Unit)
+			local id = (if nr == 2 then 0 else q.t[i + 3]) * 100 + tn * 50 // 1
+			if not kol[id] then
+				local c = L.E(if nr == 2 then hex("FFFFFF") else hex(barwy[q.t[i + 3]]))
+				kol[id] = em:AddColor(Color3.new(c.R * tn, c.G * tn, c.B * tn), 1)
+			end
+			local c = kol[id]
+			em:SetFaceColors(em:AddTriangle(em:AddVertex(p[1]), em:AddVertex(p[2]), em:AddVertex(p[3])), { c, c, c })
+		end
+	end
+	return L.czesc(em, Enum.Material.Neon, 1)
 end
 -- cz: { m, k = kość, n = nazwa dodatku, b = rozmiar w skali 1 }; dodatki stoją na liście przed ciałem: Klocki.pozy bierze z każdej kości ostatni wpis, a to ma być prawdziwy tułów i głowa
+local W_ATRAMENCIE = { Zacisk = true, Krzyk = true, Lod = true, Zmruz = true } -- te miny widać w nocy, więc mają drugą, narysowaną wersję
 local function bezDolu(k) return not (k:find("Leg") or k:find("Foot") or k:find("Tail")) end
 function P.nowy(dom, skala, wzor, dane, popiersie) -- wzor: gotowy kotek, z którego plansza kopiuje siatki; dane: inny strój (bramkarz, brat); popiersie: bez nóg i ogona
 	local Dane = dane or DaneK
@@ -67,18 +115,52 @@ function P.nowy(dom, skala, wzor, dane, popiersie) -- wzor: gotowy kotek, z któ
 	end
 	if wzor then
 		for _, c in wzor.cz do
-			if not (c.k:find("Leg") or c.k:find("Foot") or s.kto and c.k:find("Tail")) then wpisz(c.m:Clone(), c.k, c.b, c.n) end
+			if not (c.k:find("Leg") or c.k:find("Foot") or s.kto and c.k:find("Tail") or c.n and c.n:sub(1, 3) == "Zar") then wpisz(c.m:Clone(), c.k, c.b, c.n) end
 		end
 	else
+		local rysuj = s.kto and not popiersie -- na planszach bracia zostają w swoich barwach
+		local kontur = {}
+		if rysuj then for _, d in Dane.obrys do kontur[d.kosc] = d end end
+		-- siatki braci powstają raz: czarny brat jest w golu i w obronie, a jego głowa jeszcze na planszy; bramkarz ma swoje, na miejscu
+		local g = Dane.gotowe or {}
+		local function zwykla(d, klucz) raz(g, klucz, siatka, d, Dane.barwy) end
+		local function tusz(d, klucz) raz(g, klucz, narysowana, d, Dane.tusz, if klucz:sub(1, 1) == "s" then kontur[d.kosc] else nil) end
+		local zadania = {}
+		for i, d in Dane.siatki do
+			if d.boisko or popiersie and not bezDolu(d.kosc) then continue end
+			table.insert(zadania, function() zwykla(d, "z" .. i) end)
+			if rysuj then table.insert(zadania, function() tusz(d, "s" .. i) end) end
+		end
 		for i, d in Dane.dodatki or {} do
-			if popiersie and d.cz == "Szal" then continue end
-			local m = zDanych(Dane, d, "d" .. i)
+			if popiersie and d.cz == "Szal" or d.tylkoTusz and not rysuj then continue end
+			if not d.tylkoTusz then table.insert(zadania, function() zwykla(d, "d" .. i) end) end
+			if d.tylkoTusz or rysuj and W_ATRAMENCIE[d.cz] then table.insert(zadania, function() tusz(d, "t" .. i) end) end
+		end
+		P.naraz(zadania)
+		local function kopia(klucz) return if Dane.gotowe then g[klucz][2]:Clone() else g[klucz][2] end
+		for i, d in Dane.dodatki or {} do
+			if popiersie and d.cz == "Szal" or d.tylkoTusz and not rysuj then continue end
+			local m = kopia((if d.tylkoTusz then "t" else "d") .. i)
 			wpisz(m, d.kosc, m.Size, d.cz)
+			if rysuj and W_ATRAMENCIE[d.cz] then
+				local t = kopia("t" .. i)
+				t.Name, t.Size, t.Parent = "KotekTusz", m.Size, dom
+				s.cs[d.cz].t = t
+			end
 		end
 		for i, d in Dane.siatki do
 			if d.boisko or popiersie and not bezDolu(d.kosc) then continue end -- nieruchomy szalik kotka z boiska
-			local m = zDanych(Dane, d, i)
+			local m = kopia("z" .. i)
 			wpisz(m, d.kosc, m.Size)
+		end
+		if rysuj then
+			s.tusz, s.w = {}, { jest = true, at = false } -- w: wspólne dla obu wyników (gol i obrona pokazują tego samego kotka)
+			for i, d in Dane.siatki do
+				if d.boisko then continue end
+				local m = kopia("s" .. i)
+				m.Name, m.Size, m.Parent = "KotekTusz", m.Size * skala, dom
+				table.insert(s.tusz, { m = m, k = d.kosc })
+			end
 		end
 	end
 	if s.kto then
@@ -120,7 +202,35 @@ end
 
 function P:ustaw_miejsce(O, przod, prawo) self.O, self.f, self.r = O, przod, prawo end
 function P.przod(t) return -Plan.ruch("rudy", t).m.Position.Z end -- gdzie stoi: wzdłuż strzału
-function P:_poloz(R) for _, c in self.cz do c.m.CFrame = L.W(R[c.n or c.k] or R[c.k] or R.Head) end end
+local TULOW = { Head = true, UpperTorso = true, LowerTorso = true } -- te kości ruszają się zawsze: czyta je cień (init.luau) i test
+function P:_poloz(R)
+	if not self.tusz then
+		for _, c in self.cz do c.m.CFrame = L.W(R[c.n or c.k] or R[c.k] or R.Head) end
+		return
+	end
+	local w = {}
+	for k, cf in R do w[k] = L.W(cf) end
+	for _, c in self.cz do
+		if c.n then
+			if c.wid then (if self.w.at and c.t then c.t else c.m).CFrame = w[c.k] end
+		elseif not self.w.at or TULOW[c.k] then
+			c.m.CFrame = w[c.k]
+		end
+	end
+	if self.w.at and self.w.jest then for _, c in self.tusz do c.m.CFrame = w[c.k] end end
+end
+function P:_odswiez(c) -- mina: widać jedną z dwóch wersji
+	local a = c.t ~= nil and self.w.at
+	c.m.Transparency = if c.wid and not a then 0 else 1
+	if c.t then c.t.Transparency = if c.wid and a then 0 else 1 end
+end
+function P:pokaz(jest, at) -- cały kotek: czy go widać i czy jest narysowany atramentem
+	local w = self.w
+	if w.jest == jest and w.at == at then return end
+	w.jest, w.at = jest, at
+	for _, c in self.cz do if c.n then self:_odswiez(c) else c.m.Transparency = if jest and not at then 0 else 1 end end
+	for _, c in self.tusz do c.m.Transparency = if jest and at then 0 else 1 end
+end
 function P:_od(a, b) return CF((self.st[b] - self.st[a]) * self.k) end -- staw b względem stawu a, w spoczynku
 function P:_skala(q) -- q: ułamek pełnej wielkości; tylko popiersia na planszy, żeby zmieściły się obie głowy
 	self.k0 = self.k0 or self.k
@@ -170,16 +280,17 @@ function P:_noga(R, n, st)
 end
 
 ---------------------------------------------------------------- miny braci: najwyżej jedna para oczu i jedna buzia; szalik na barkach osobno
-local OCZY, BUZIE = { "Zacisk", "Luki", "Smiale", "Lod", "Zmruz" }, { "Krzyk", "Smiech" }
+local OCZY, BUZIE = { "Zacisk", "Luki", "Smiale", "Lod", "Zmruz", "Zar", "ZarZ" }, { "Krzyk", "Smiech" }
 function P:_widac(n, jest)
 	local c = self.cs[n]
 	if c and c.wid ~= jest then
 		c.wid = jest
-		c.m.Transparency = if jest then 0 else 1
+		self:_odswiez(c)
 	end
 end
 function P:_mina(oczy, buzia, szal)
 	if self.kto == "czarny" and oczy == nil then oczy = "Lod" end
+	if self.w and self.w.at and self.kto == "rudy" and oczy ~= "Zacisk" and oczy ~= "brak" then oczy = if oczy == "Zmruz" then "ZarZ" else "Zar" end
 	for _, n in OCZY do self:_widac(n, n == oczy) end
 	for _, n in BUZIE do self:_widac(n, n == buzia) end
 	self:_widac("Szal", szal == true)
@@ -246,9 +357,10 @@ function P:_portret(gl, w, otw, zmruz)
 	if not jest then return end
 	b:_skala(0.72)
 	local RB = b:_popiersie(gl * CF(mix(0.3, 0.86, x) * k, mix(-0.4, 0.80, x) * k, 0.80 * k) * KAT(rad(-4), rad(-8), rad(13)), te + 0.4, 0, 1.4 * sin(te * 29 + 1), zmruz, true)
-	-- nitka: z łap brata do łap kotka i dalej, poza krawędź planszy
+	-- nitka: z łap brata do łap kotka i dalej, za ramę planszy (tam ciągnie ją kot z nici)
 	local function lapa(Q, n, kk) return Q[n .. "Hand"] * V3(0, -0.12 * kk, -0.12 * kk) end
-	local p = { lapa(RB, "Left", b.k), lapa(R, "Left", self.k), gl * V3(-4.2 * k, -1.5 * k + 0.05 * k * sin(te * 53), -1.0 * k) }
+	local p = { lapa(RB, "Left", b.k), lapa(R, "Left", self.k), gl * V3(-1.5 * k, -1.02 * k + 0.03 * k * sin(te * 53), -1.0 * k) }
+	p[3] = p[2]:Lerp(p[3], 0.30) -- kończy się pod ramą, przy każdej szerokości planszy
 	for i, m in self.nitka do
 		local d = p[i + 1] - p[i]
 		m.Size = V3(0.13 * k, 0.13 * k, d.Magnitude)
@@ -257,8 +369,11 @@ function P:_portret(gl, w, otw, zmruz)
 end
 
 ---------------------------------------------------------------- cały kotek w chwili sceny t
+local INK, BARWY = 0.38, Tempo.DZIEN + 0.33 -- fala nocy minęła kotka i skończyło się przejście z pozy na boisku; fala dnia dochodzi do braci przed bramką
+P.INK, P.BARWY = INK, BARWY
 function P:ustaw(te)
 	local t = te % Czas.D
+	if self.tusz then self:pokaz(self.w.jest, t > INK and t < BARWY) end
 	local w = Plan.ruch(self.kto, t)
 	local s = if w.sc then P.SCENA else nil
 	if s then

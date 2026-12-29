@@ -76,11 +76,11 @@
     },
     {
       "plik": "assets/audio/arkusz/crycket11_pojedynki5.ogg",
-      "sha256": "0432009124f2c1bed9759017caac6c11811e7e98bab198e9c0f5bcb7dfbaf829",
+      "sha256": "7de7f90d8dc2c4a6dea9d5b610336f52ab7f68bc23edbf095b18aa7c91e7bfd2",
       "kto": "Paweł",
-      "kiedy": "2026-12-29 03:07",
-      "dlugosc_s": 182.07,
-      "podstawa": "stała zgoda Pawła z 25.12.2026 na dźwięki tej gry bez pytania (CLAUDE.md); nowa wersja pliku z dźwiękami Red Thread"
+      "kiedy": "2026-12-29 08:12",
+      "dlugosc_s": 198.78,
+      "podstawa": "stała zgoda Pawła z 25.12.2026 na wgrywanie dźwięków tej gry bez pytania; polecenie z 29.12.2026: „popraw strzal nie slychac drugiej czesci”"
     }
   ]
 }

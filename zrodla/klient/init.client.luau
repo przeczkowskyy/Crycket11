@@ -235,6 +235,11 @@ local function zbuduj(kl, atak, ob, gol)
 		task.wait(1)
 		return nil
 	end
+	local szykuje = true
+	task.spawn(function() -- obrazki nastroju pobierają się w czasie budowy, a nie dopiero po niej
+		pcall(Boisko.szykuj, Skille.A[atak].nastroj)
+		szykuje = false
+	end)
 	for proba = 1, 4 do -- brak pamięci na siatki mija po sprzątaniu
 		local ok, x = pcall(Skladanka.zbuduj, atak, ob, gol, Wzory.silaRazem(st), g.strefa and g.strefa.sila or 1, proba == 4)
 		if ok then
@@ -243,7 +248,7 @@ local function zbuduj(kl, atak, ob, gol)
 			x.stan:naBoisku({ G = BC * Dane.START })
 			x.stan:ustaw(0, kamera.CFrame)
 			x.stan:wejdzPoKawalku(workspace)
-			if x.skill.nastroj then Boisko.szykuj(x.skill.nastroj) end
+			while szykuje do task.wait() end
 			return x
 		end
 		warn("Skill " .. kl .. " nie zbudował się, próba " .. proba .. ": " .. tostring(x))
@@ -1357,7 +1362,7 @@ do
 end
 
 ---------------------------------------------------------------- jedna chwila skilla i otwierania
-local NOC, POPIOL = Color3.fromRGB(140, 120, 158), Color3.fromRGB(146, 146, 156)
+local NOC, POPIOL = Color3.fromRGB(140, 120, 158), Color3.fromRGB(122, 124, 142)
 -- „TAP TAP TAP!!!” (Interfejs/Tapy.luau liczy, Starcie.luau rysuje słowa): siłowanie zwalnia na czas okna. Kto stuknie dość razy, tego liczba przebija bramkarza,
 -- serwer potwierdza gola, a za scenę obrony wchodzi w tej samej klatce scena gola. Tuż przed tym obie wyglądają tak samo (test_tap.py).
 local MOC, SLABO, CIERPLIWOSC = 0.80, 0.70, 7 -- sekundy: „POWER UP!”, „SO CLOSE!” i ile czekać na serwer

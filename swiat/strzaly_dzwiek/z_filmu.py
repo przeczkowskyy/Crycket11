@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Dźwięki bohaterów wzięte z filmu (swiat/film_anime): głosy (śmiech Lady Eight, pisk małego, Big One, Nine the Fox, król kotów z Midas Paw) i ich tematy zagrane na prawdziwych instrumentach.
+"""Dźwięki bohaterów wzięte z filmu (swiat/film_anime): głosy (śmiech Lady Eight, pisk małego, Big One, Nine the Fox, król kotów z Midas Paw, bracia z Red Thread) i ich tematy zagrane na prawdziwych instrumentach.
 
     PYTHONUTF8=1 python -B swiat/strzaly_dzwiek/z_filmu.py            # zapisuje oryginaly/film_*.wav
     PYTHONUTF8=1 python -B swiat/strzaly_dzwiek/z_filmu.py pisk       # tylko wybrane
 
-Potrzebuje podejść głosów i nagrań instrumentów, które leżą tylko na tym komputerze (robocze/film_anime, film_anime2, film_anime4, dzwieki_nowe),
+Potrzebuje podejść głosów i nagrań instrumentów, które leżą tylko na tym komputerze (robocze/film_anime, film_anime2, film_anime4, dzwieki_nowe, bracia2),
 dlatego gra.py samo tego nie liczy: gotowe pliki film_*.wav zostają w oryginaly/. Skąd są i na jakiej licencji: oryginaly/film.txt.
 """
 import os
@@ -24,6 +24,7 @@ import glosy as G  # noqa: E402  (odc2/glosy.py: aktor, śpiewanie, barwa postac
 W, SR = G.W, G.R
 NOWE = "../../dzwieki_nowe/glosy/"  # podejścia policzone do gry, tym samym modelem co film
 ODC4 = "../../film_anime4/glosy_podejscia/"
+BRACIA = "../../bracia2/glosy/"  # Red Thread: krzyczy rudy (głos kotka z filmu) i czarny (głos Siódemki); podejścia liczy robocze/bracia2/glosy/nagraj.py
 
 
 def smiech():
@@ -324,9 +325,52 @@ def mi_wzdech():
     return _krol("midw/002", 0.215, 0.545, 0.006, 0.06)
 
 
+# ------------------------------------------------------------------ Red Thread: dwóch braci, dwa słowa. Na ekranie stoi „RED!!” i „THREAD!!”, więc krzyczą po angielsku, z japońskim akcentem
+def _siodemka(x):  # barwa Siódemki z odcinka 6
+    x = sosfilt(butter(2, 60, "high", fs=SR, output="sos"), x)
+    return W.eq(W.scisnij(x / abs(x).max(), 0.2, 2.4), (90, 220, 2), (2000, 5200, 3.5))
+
+
+def _zszyj(kawalki, k=0.005):
+    x, n = kawalki[0], int(k * SR)
+    for y in kawalki[1:]:
+        q = np.linspace(0, 1, n)
+        x = np.concatenate([x[:-n], x[-n:] * np.sqrt(1 - q) + y[:n] * np.sqrt(q), y[n:]])
+    return x
+
+
+def _wspolnie(p, granice, rytm):
+    """okrzyk 「スレェッド！！」 ułożony w podany rytm, żeby dwa głosy krzyczały równo. granice: koniec „s”, koniec „u”, koniec „e”, wybuch „d”, koniec nagrania;
+    rytm: ile sekund ma mieć „th”, „u”, „re”, cisza przed „d” i „d”. Syczenie i ciszę tylko się przycina, samogłoski zmieniają długość bez zmiany barwy"""
+    x, (a, b, c, d, e) = W.wez(BRACIA + p, False), granice
+    G.NAJW[0] = 900
+
+    def glos(od, do, dl, zapas=0.02):
+        f = dl / (do - od)
+        return W.psola(x[int((od - zapas) * SR): int((do + zapas) * SR)], f, 1.0, 1.0, 0.0)[int(zapas * f * SR):][: int(dl * SR)]
+
+    th = x[int((a - rytm[0]) * SR): int(a * SR)]
+    return _zszyj([th * np.clip(np.arange(len(th)) / (0.03 * SR), 0, 1), glos(a, b, rytm[1]), glos(b, c, rytm[2]), x[int((d - rytm[3]) * SR): int(d * SR)], glos(d, e, rytm[4])])
+
+
+def br_red():
+    """„RED!!”: rudy, sam, z całej siły; cisza przed „d” skrócona, żeby słowo zmieściło się przed napięciem nitki"""
+    x = W.wez(BRACIA + "r2/003", False)
+    return W.brzegi(W.charakter("kotek", _zszyj([x[int(0.045 * SR): int(0.300 * SR)], x[int(0.370 * SR): int(0.540 * SR)]])), 0.004, 0.03)
+
+
+def br_thread():
+    """„THREAD!!”: obaj naraz, czarny na wierzchu. Równo 0,48 s: „th” wchodzi jeszcze w czerni, samogłoska z literami, a „d” kończy się przed kopnięciem"""
+    rytm = (0.13, 0.050, 0.115, 0.075, 0.13)
+    a, b = _siodemka(_wspolnie("t6/009", (0.155, 0.203, 0.300, 0.388, 0.540), rytm)), W.charakter("kotek", _wspolnie("k6/002", (0.150, 0.222, 0.330, 0.433, 0.560), rytm))
+    n = min(len(a), len(b))
+    x = a[:n] / np.sqrt((a[:n] ** 2).mean()) + 10 ** (-3 / 20) * b[:n] / np.sqrt((b[:n] ** 2).mean())
+    return W.brzegi(x / abs(x).max(), 0.004, 0.03)
+
+
 NAZWY = dict(smiech=smiech, pisk=pisk, akord=akord, bo_lap=bo_lap, bo_nie=bo_nie, bo_huh=bo_huh, bo_broda=bo_broda, bo_tuli=bo_tuli, bo_szloch=bo_szloch, bo_nos=bo_nos, bo_bum=bo_bum, bo_dom=bo_dom, bo_final=bo_final,
              ni_hm=ni_hm, ni_ogon=ni_ogon, ni_akcent=ni_akcent, ni_dziewiec=ni_dziewiec, ni_final=ni_final,
-             mi_okrzyk=mi_okrzyk, mi_smiech=mi_smiech, mi_nya=mi_nya, mi_au=mi_au, mi_wzdech=mi_wzdech)
+             mi_okrzyk=mi_okrzyk, mi_smiech=mi_smiech, mi_nya=mi_nya, mi_au=mi_au, mi_wzdech=mi_wzdech, br_red=br_red, br_thread=br_thread)
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or NAZWY:

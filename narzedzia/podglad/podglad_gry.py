@@ -97,7 +97,7 @@ def main():
     if b:
         print("BLAD", b[:2500])
     t1 = time.time()
-    print(subprocess.run(["node", os.path.join(P.TU, "maluj.js"), d, out, str(roz[0]), str(roz[1])], capture_output=True, text=True, encoding="utf-8").stdout[-3000:])
+    print(subprocess.run(["node", os.path.join(P.TU, "maluj.js"), d, out, str(roz[0]), str(roz[1])], capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, NASTROJ=op["--nastroj"])).stdout[-3000:])  # światło otoczenia jak w grze (POPIOL w init.client.luau)
     im = []
     for c in czasy:
         f = os.path.join(out, "k%04d.ppm" % round(float(c) * 100))
