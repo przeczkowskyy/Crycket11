@@ -6,9 +6,9 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
-## 2026-12-29 · Claude Code u Pawła (odcinek 6: koszulki kociaków)
+## 2026-12-29 · Claude Code u Pawła (odcinek 6: koszulki kociaków i pełna jakość)
 Z polecenia [[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]].
-- **Cały odcinek zostaje:** 4:38 w trzech częściach (C-34). Rysuje się w pełnej jakości.
+- **Odcinek 6 gotowy w pełnej jakości:** cały, 4:38, w trzech częściach (C-34), z okładką i propozycją podpisów ([[Film anime na TikToka]]). Na TikToka nic nie poszło, to dopiero za zgodą Pawła.
 - **Koszulki kociaków wyglądają jak piłkarskie, nie jak sukienki:** sięgają do połowy ud zamiast do ziemi, mają proste boki i rękawy do łokci, a łapy zawsze widać. Numer nie chowa się pod błotem. Zmiana jest we wszystkich dwunastu scenach z koszulkami i na okładce.
 - Przy okazji zniknęły dwa błędy: koszulka nie naciąga się w skoku aż po stopy, a oko nie wychodzi przez materiał, gdy koszulka leży na głowie.
 

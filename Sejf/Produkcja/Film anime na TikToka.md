@@ -117,13 +117,22 @@ W produkcji od 28.12.2026 za zgodą Pawła ([[Polecenie Pawła – samouczek dal
 - Te same dwa przełączniki co w odcinku 1 i bez dokładania piosenki.
 
 ## Odcinek 6: „The last pass” (最後のパス)
-Szkic gotowy 29.12.2026 (C-33). Paweł zostawił cały odcinek (C-34) i kazał poprawić koszulki kociaków, bo wyglądały jak sukienki ([[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]]); poprawione. Przebieg historii podał Paweł ([[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]]), wcześniej błotniste boisko i trenera ([[Polecenie Pawła – film anime, kotki na błotnistym boisku 28.12.2026]]). Strzał RED THREAD i jego zawołanie też są od Pawła ([[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]]). Pozostałe dialogi i dopiski to `propozycja` agenta. 4 min 38 s w trzech częściach: 1:31, 1:30 i 1:38. Szkic: `robocze/film_anime6/odcinek6_szkic_telefon.mp4`.
+Szkic gotowy 29.12.2026 (C-33). Paweł zostawił cały odcinek (C-34) i kazał poprawić koszulki kociaków, bo wyglądały jak sukienki ([[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]]); poprawione. **Pełna jakość gotowa 29.12.2026**, czeka na obejrzenie. Przebieg historii podał Paweł ([[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]]), wcześniej błotniste boisko i trenera ([[Polecenie Pawła – film anime, kotki na błotnistym boisku 28.12.2026]]). Strzał RED THREAD i jego zawołanie też są od Pawła ([[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]]). Pozostałe dialogi i dopiski to `propozycja` agenta. 4 min 38 s w trzech częściach: 1:31, 1:30 i 1:38. Szkic: `robocze/film_anime6/odcinek6_szkic_telefon.mp4`.
 - **Część 1:** dwa kociaki grają w błocie na bramkę z patyków, gołąb-trener bierze obu, a bracia wymyślają własny strzał **RED THREAD**, którego nitką jest ich wspólny szalik ([[Strzał braci Red Thread]]): „RED!!” … „THREAD!!”, „Jump first. I'll be there.”
 - **Część 2:** finał z młodzikami mistrzów. Czarny skręca łapę i podaje mimo to, rudy strzela, wygrywają. U mistrzów jest jedno miejsce. Czarny każe bratu iść i przegryza szalik, który nosili razem, a z nim ich strzał.
 - **Część 3:** czarny uczy się kopać od nowa i ze starą drużyną THE PUDDLES dochodzi do finału: zero goli, wszystkie podania. Mały dowiaduje się, że miejsce u mistrzów było dla czarnego. „…I just pass.”
 - **Dopiski agenta, do przyjęcia albo wyrzucenia:** oddane miejsce, notatnik z odcinka 1 przysłany przez brata, zdanie „Jump first”.
 - **Pytanie do widzów:** SHOULD TWO TELL HIM?
 - Scenariusz: `swiat/film_anime/odc6/SCENARIUSZ.md`. Odrzucona pierwsza wersja: `SCENARIUSZ_wersja1.md` obok.
+
+**Wrzucenie (dopiero za zgodą Pawła):** po odcinku 5, w trzech częściach, po jednej dziennie. Tekst to `propozycja` agenta.
+- **Pliki:** `robocze/film_anime6/film_anime6_cz1_tiktok.mp4` (1:32), `film_anime6_cz2_tiktok.mp4` (1:31) i `film_anime6_cz3_tiktok.mp4` (1:38), okładka `okladka.jpg` obok. Cały odcinek w jednym kawałku: `film_anime6.mp4` (495 MB, tylko do archiwum).
+- **Podpis części 1:** `two kittens. one scarf. one shot 🧣 (part 1)`
+- **Podpis części 2:** `the champions had room for one 💔 (part 2)`
+- **Podpis części 3:** `he never scored again. he just passed 🥲 (part 3)`
+- **Hasztagi:** `#roblox #anime #cat #animation #scoreanimegoalsforanimals`
+- **Przypięty komentarz (część 3):** `should two tell him? 👇`
+- Te same dwa przełączniki co w odcinku 1 i bez dokładania piosenki.
 
 ## Odcinek 7: mecz braci
 Na razie zarys na końcu scenariusza szóstki, `propozycja` agenta. Na końcu połówki szalika się zszywają i bracia robią RED THREAD jeszcze raz, z odwróconymi rolami. Najlepiej wypuścić razem z grą, bo ostatni kadr zaprasza widza do drużyny.

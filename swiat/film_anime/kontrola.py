@@ -91,8 +91,9 @@ if SC.N > 60 * SC.KL: KOPIE["wyslij"] = (29e6, (26, 23), ["-c:a", "aac", "-b:a",
 
 def kopia(p, ktora):
     wy, (granica, proby, audio, ka) = p[:-4] + "_%s.mp4" % ktora, KOPIE[ktora]
+    dl = float(polecenie("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p).stdout)  # długość tego pliku: część odcinka jest krótsza niż cały film, więc dostaje więcej miejsca na sekundę
     for mb in proby:  # drugi raz tylko, gdy pierwszy wyszedł za duży
-        kb = int(mb * 8000 / (SC.N / SC.KL)) - ka; maly = ["-vf", "scale=720:1280:flags=lanczos"] if ktora != "tiktok" and SC.N > 60 * SC.KL else []  # film dłuższy niż minuta: na telefon mniejszy kadr zamiast kaszy
+        kb = min(16000, int(mb * 8000 / dl) - ka); maly = ["-vf", "scale=720:1280:flags=lanczos"] if ktora != "tiktok" and dl > 60 else []  # film dłuższy niż minuta: na telefon mniejszy kadr zamiast kaszy
         r = polecenie("ffmpeg", "-y", "-v", "error", "-i", p, *maly, "-c:v", "libx264", "-preset", "slow", "-b:v", "%dk" % kb, "-maxrate", "%dk" % (kb * 1.4), "-bufsize", "%dk" % (kb * 2), "-pix_fmt", "yuv420p",
                       "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", *audio, "-movflags", "+faststart", wy)
         if r.returncode: sys.exit(r.stderr.decode("utf-8", "replace")[:800])
