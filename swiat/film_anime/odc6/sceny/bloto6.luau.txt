@@ -1,0 +1,341 @@
+-- BLOTO6 (odc. 6): dwa brązowe kociaki kontra pięć szopów. Pierwszy obraz przeszłości.
+-- 1 płatek śniegu z dachu dotyka wody i w to samo miejsce spada piłka: chlup prosto w obiektyw; 2a zza pleców kociaków pięć olbrzymów (błoto spływa ze szkła); 2b z przodu, nad kociakami wielki pysk szopa: kich (rudy), otrząśnięcie (czarny);
+-- 3 kamera leci za piłką między nogami dwóch szopów, z prawej wjeżdża na brzuchu rudy, kopie i wyskakuje z kaloszy; 4a bramka siada za ich plecami; 4b bracia stawiają ją, słupek za słupkiem: „AGAIN!!”;
+-- 5a z góry, w przeskokach: gol, siada, stoi, gol, siada, a szopów leży coraz więcej; 5b „…Always.”: bracia leżą obok siebie w kałuży pełnej nieba, między nimi szalik, jeden szop klaszcze.
+-- Czarny zawsze z lewej strony kadru, rudy z prawej.
+local B = A.b6
+local U = UJECIA
+local g12, g13, g14 = GLOS.g012, GLOS.g013, GLOS.g014
+local S = A.bloto6({ pora = "lato6" })
+local W = S.WODA
+local rudy, czarny = B.kociak("rudy", { bloto = 1, kalosze = true }), B.kociak("czarny", { bloto = 1 })
+local SZ = A.szalik6({ dl = 3.4 })
+local pil, RP = A.pilka(), B.RP
+local SZOP = {}
+for i = 1, 5 do SZOP[i] = B.szop(i) end
+local SZEF = SZOP[1] -- naderwane ucho, źdźbło w zębach; 2 kapelusz od deszczu, 3 największy, 4 kwiatek, 5 gogle
+local KAL = B.kalosze()
+local para, miekko = B.para, B.miekko
+local TYLEM = KAT(0, pi, 0)
+local function kula(p, obr) pil:ustaw(CF(p) * KAT(rad(-(obr or 0)), 0, 0), RP) end
+local function bezSzopow(...) local w = {} for _, i in { ... } do w[i] = true end for i, s in SZOP do if not w[i] then s:schowaj() end end end
+
+---------------------------------------------------------------- 1. PŁATEK I PIŁKA
+local P1 = V3(0.5, W, 2.7)
+local C1 = V3(0.5, 1.05, 7.3) -- płatek z dachu spada w dół pola (x 540, y 1100)
+local CH1 = A.chlup6(2, P1, { sila = 1.35, na = C1, ile = 46, jezyki = 11 })
+A.obiektyw6(11, { co = "bloto", ile = 46, do_ = U[2] + 20, ziarno = 3 })
+A.krag6(0, P1, 0.35)
+local PLA = A.platek6({ r = 0.2 })
+local function ujecie1(f, d, x)
+	bezSzopow()
+	local kam = CFrame.lookAt(C1, V3(0.5, 0.22, 2.7)) -- pyszczki w y 300–420
+	if f < 2 then PLA:ustaw(CF(P1 + Y * (0.06 - 0.02 * f)) * KAT(rad(-80), 0, rad(12 + 4 * f)), 0) else PLA:ustaw(CF(0, -30, 0), 1) end
+	CH1:ustaw(f)
+	-- piłka wpada dokładnie w płatek, znika pod wodą i wyskakuje prosto w nas
+	local w = udzial(4, 12, f)
+	local p = if f < 2 then P1 + Y * (3.4 - 1.7 * f) elseif f < 4 then P1 - Y * 0.7 else (P1 - Y * 0.4):Lerp(C1 + V3(0.02, -0.12, -0.42), w ^ 1.15) + Y * (1.0 * 4 * w * (1 - w))
+	kula(if f <= 12 then p else V3(0, -20, 0), 40 * f)
+	-- a za nią dwa małe brązowe kształty: już lecą po piłkę
+	for i, q in { { czarny, -1.15, -7.6, 0 }, { rudy, 2.15, -8.0, 0.5 } } do
+		local s = clamp((d - 1) * 0.11 + q[4], 0, 3)
+		q[1]:graj(S:na(q[2], q[3] + s, 180 + (if i == 1 then -6 else 6)) * CF(0, 0.5 * abs(sin(s * 2.2 + i)), 0), f, { reP = { 140, 46, 10, 0 }, reL = { 140, 46, 10, 0 } }, { idzie = s * 1.4, bloto = 1, kalosze = true, patrz = { { 0, P1 + Y * 1.5 } }, mina = "krzyk", cicho = true })
+	end
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position })
+	return A.trzes(kam, f, { { 2, 0.05, 4 }, { 12, 0.16, 4 } }), 50
+end
+
+---------------------------------------------------------------- 2a. ZZA PLECÓW: dwa grzbiety i pięciu olbrzymów
+local PRZ1, PRZ2 = A.przerwa("g012")
+local C2 = para(PRZ2 - 4, U[2])
+local LUK = { { 0.15, -2.6, 180 }, { -2.15, -4.2, 162 }, { 2.55, -4.3, 198 }, { 3.85, -1.3, 214 }, { -3.55, -1.4, 146 } }
+local K2a = { S:na(-1.22, 1.35, 4), S:na(1.34, 1.1, -5) }
+local function dlonie(x, y, z) return { rP = { x, y, z, 1, -0.4, 0.2 }, rL = { -x, y, z, -1, -0.4, 0.2 } } end
+local function ujecie2a(f, d, x)
+	kula(V3(0, -20, 0))
+	local kam = CFrame.lookAt(V3(0.1, 1.15, 12.5 - 0.018 * x), V3(0.1, 0.78, 0))
+	A.widz = kam.Position
+	CH1:ustaw(-99)
+	local nd = gladko(U[2] - 4, U[2] + 12, d) -- szef pochyla się nad nimi
+	for i, q in LUK do
+		local sz = i == 1
+		local smiech = if i == 2 or i == 3 then gladko(U[2] + 18, U[2] + 26, d) else 0
+		local tr = smiech * abs(sin(d * 0.75 + i))
+		SZOP[i]:graj(S:na(q[1], q[2], q[3]), f, if sz then B.szopPochyla(nd) else B.szopStoi(i, d, tr), { cicho = not sz, patrz = if sz then { { 0, function() return V3(0, 1.7, 1.6) end } } else { { 0, V3(0.4 * (i - 3), 1.7, 1.6) }, { U[2] + 14 + 2 * i, SZEF, "wolno" } }, mina = if smiech > 0.4 then "usmiech" else nil })
+	end
+	czarny:graj(K2a[1], f, {}, { bloto = 1, patrz = { { 0, SZEF, "odrazu" }, { C2 - 12, rudy } }, reakcje = { { U[2] + 2, "uszy", 0.5 } } })
+	rudy:graj(K2a[2], f, {}, { bloto = 1, kalosze = true, patrz = { { 0, SZEF, "odrazu" }, { C2 - 9, czarny } } })
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position })
+	return kam, 52
+end
+
+---------------------------------------------------------------- 2b. PYSK W PYSZCZKI: kto jest kim
+local KI, OT = ZD.kich, ZD.otrzas
+local T2 = CF(0, 0, 0) -- kamera patrzy w +Z, więc lewa strona kadru to +X
+local KC2, KR2 = S:na(1.62, 0.45, -8), S:na(-0.78, 0.25, 14)
+local C2B = CFrame.lookAt(V3(0.2, 1.5, -10.4), V3(0.2, 0.61, 0.3))
+local BLK = A.bryzg({ f0 = KI, ile = 54, p = KR2 * V3(0, 1.5, -0.4), r = 0.75, v = V3(-1.4, 4.2, -2.6), roz = 5.4, g = 26, bok = { 0.06, 0.30 }, barwy = B.BLOTO, ziemia = W, zycie = { 12, 26 }, ziarno = 5, gdzie = pilka })
+local BLO = {}
+for i = 0, 5 do BLO[i + 1] = A.bryzg({ f0 = OT - 2 + 2 * i, ile = 20, p = KC2 * V3(0, 1.4, 0), r = 0.7, v = V3((if i % 2 == 0 then 1 else -1) * 3.6, 2.4, -1.6), roz = 4.2, g = 22, bok = { 0.05, 0.24 }, barwy = B.BLOTO, ziemia = W, zycie = { 10, 22 }, ziarno = 20 + i, gdzie = pilka }) end
+A.obiektyw6(KI + 3, { co = "bloto", ile = 9, do_ = U[3] - 4, ziarno = 8, sila = 0.7 })
+local TW = B.plamy(SZEF, 9)
+local SZ2 = CF(-2.45, S:ziemia(-2.45, 1.2), 1.2) * KAT(0, rad(-78), 0) -- przodem do +X, czyli w lewą stronę kadru
+local function ujecie2b(f, d, x)
+	local kam = C2B * CF(0, 0, -0.35 * gladko(C2, KI, f))
+	if f == C2 then A.slonceZa(f, kam, -1, 32) end
+	A.widz = kam.Position
+	bezSzopow(1, 2, 3)
+	-- szop: przysuwa nos coraz bliżej, na „five” rozkłada łapy, dostaje błotem i zamiera
+	local bl = gladko(C2, g12.do_, d)
+	local dost = bije(d, KI + 2, 5)
+	local cof = gladko(KI + 1, KI + 4, d)
+	SZEF:graj(SZ2 * CF(0, 0, -0.35 * bl + 0.45 * cof), f, B.szopZaglada(bl, cof), { patrz = { { 0, rudy, "odrazu" }, { OT + 6, czarny } }, mina = if d >= KI + 2 then "szok" else nil, zgniot = { 1 + 0.05 * dost, 1 - 0.07 * dost } })
+	TW:ustaw(d >= KI + 4, udzial(KI + 6, U[3], f))
+	SZOP[2]:graj(S:na(4.2, 5.0, 24), f, B.szopStoi(2, d, 0), { patrz = { { 0, czarny } }, cicho = true })
+	SZOP[3]:graj(S:na(1.0, 7.0, 6), f, B.szopStoi(3, d, 0), { patrz = { { 0, rudy } }, cicho = true })
+	-- rudy: kręci mu się w nosie, bo szop ma wąsy
+	local wd = gladko(KI - 12, KI - 2, d) * (1 - gladko(KI - 1, KI + 1, d))
+	local ki = wyjscie(udzial(KI - 1, KI + 2, d), 2) * (1 - gladko(KI + 6, KI + 14, d))
+	rudy:graj(KR2, f, { bio = { 0, 0.02 * wd - 0.16 * ki, 0.10 * wd - 0.16 * ki, 7 * wd - 17 * ki, 0, 0 }, glowa = { 13 * wd - 26 * ki, 0, 5 * wd }, uszy = { 0.8 * ki }, reP = { -8 - 34 * ki, 12 + 22 * ki, 22, 0 }, reL = { -8 - 34 * ki, 12 + 22 * ki, 22, 0 }, ogon = { 40 * ki, 0 } }, {
+		bloto = 1 - 0.82 * gladko(KI, KI + 3, f), kalosze = true, patrz = { { 0, SZEF, "odrazu" }, { KI + 8, "widz" }, { OT - 2, czarny }, { OT + 14, SZEF } }, profil = 50,
+		mina = if d >= KI - 2 and d < KI + 5 then "krzyk" elseif d >= KI - 10 and d < KI then "miau" else nil, oczy = if wd > 0.35 or ki > 0.25 then "zamkniete" else nil, cicho = true,
+	})
+	-- czarny: patrzy na brata, a potem otrząsa się jak pies: raz w lewo, raz w prawo, coraz słabiej
+	local tr = gladko(OT - 4, OT, d) * (1 - gladko(OT + 8, OT + 14, d))
+	local zn = if (d // 2) % 2 == 0 then 1 else -1
+	czarny:graj(KC2, f, { bio = { 0, -0.14 * tr, 0, -10 * tr, 26 * zn * tr, 7 * zn * tr }, tul = { 0, 14 * zn * tr, 0 }, glowa = { 0, -30 * zn * tr, 10 * zn * tr }, uszy = { 0.5 * tr }, reP = { 10, 12 + 26 * tr, 22, 0 }, reL = { 10, 12 + 26 * tr, 22, 0 }, ogon = { 20 * tr, 40 * zn * tr } }, {
+		bloto = 1 - 0.82 * gladko(OT, OT + 9, f), patrz = { { 0, SZEF, "odrazu" }, { KI + 2, rudy, "szybko" }, { OT + 12, rudy } }, profil = 50, oczy = if tr > 0.3 then "zamkniete" else nil, cicho = true,
+	})
+	BLK:ustaw(f)
+	for _, b in BLO do b:ustaw(f) end
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position })
+	return A.trzes(kam, f, { { KI, 0.10, 4 } }), 48
+end
+
+---------------------------------------------------------------- 3. ZA PIŁKĄ, między nogami szopów
+local PO, GO = ZD.podanieA, ZD.GOLA
+local KC3 = S:na(-1.05, 6.9, 180)
+local BUT = S:na(0.92, -5.3, 8) -- tu zostają kalosze
+local function drogaPilki(f) -- z = 7,6 → −5,6: szybko między nogami, potem zwalnia w błocie
+	local s = udzial(PO, GO, f)
+	return V3(-0.30 + 0.62 * miekko(s), W + RP * 0.72 + 0.16 * abs(sin(s * 11)) * (1 - s), 7.6 - 13.2 * (1 - (1 - s) ^ 1.9))
+end
+local TUN = { S:na(-0.06, 5.2, 180), S:na(0.16, 2.9, 180) }
+local FL = {} -- fala spod brzucha rudego
+for i = 0, 6 do FL[i + 1] = { f0 = PO + 11 + 3 * i } end
+local function rudyJedzie(f) -- na brzuchu, łukiem z prawej, do kaloszy
+	local s = wyjscie(udzial(PO + 8, GO - 6, f), 1.3)
+	local a, b, c = V3(8.6, 0, -1.2), V3(3.8, 0, -4.8), BUT.Position
+	local p = a:Lerp(b, s):Lerp(b:Lerp(c, s), s)
+	local k = (b - a):Lerp(c - b, s)
+	return CFrame.lookAlong(V3(p.X, max(S:ziemia(p.X, p.Z), W - 0.06), p.Z), V3(k.X, 0, k.Z)), s
+end
+for i, q in FL do
+	local cf = rudyJedzie(q.f0)
+	q.b = A.bryzg({ f0 = q.f0, ile = 16, p = cf * V3(0, 0.15, -1.0), r = 0.45, v = cf.LookVector * 3.4 + V3(0, 5.2, 0), roz = 4.6, g = 24, bok = { 0.05, 0.22 }, barwy = B.BLOTO, ziemia = W, zycie = { 9, 18 }, ziarno = 40 + i, gdzie = pilka })
+end
+local CHK = A.chlup6(GO - 4, BUT * V3(0, 0.05, 0), { sila = 0.9, jezyki = 8 })
+local CHP = A.chlup6(PO, V3(-0.30, W, 7.4), { sila = 0.6, jezyki = 7, ile = 18 })
+local KOPA = { -- poza rudego od chwili, w której wstaje z brzucha
+	{ GO - 7, B.POZY.slizg }, { GO - 6, { bio = { 0, -0.50, 0, -34, 0, 0 }, tul = { -8, 0, 0 }, glowa = { 26, 0, 0 }, reP = { -50, 40, 20, 0 }, reL = { -50, 40, 20, 0 }, uszy = { 0.6 } }, 2 },
+	{ GO - 3, { bio = { 0, 0, 0, 24, 0, 0 }, tul = { 10, -18, 0 }, glowa = { -8, 0, 0 }, reP = { -30, 80, 20, 0 }, reL = { 60, 90, 20, 0 }, stP = { 0.45, 0.95, 1.7, -60, 0 }, stL = { -0.45, 0.5, -0.4, 10, 0 }, uszy = { 0.4 }, ogon = { 30, 0 } }, 2, "szybko" },
+	{ GO - 1, { bio = { 0, 0, 0, 34, 0, 0 }, tul = { -6, 22, 0 }, glowa = { -14, 0, 0 }, reP = { 40, 100, 20, 0 }, reL = { -40, 100, 20, 0 }, stP = { 0.35, 1.55, -2.0, 34, 0 }, stL = { -0.45, 0.45, 0.3, -20, 0 }, uszy = { 0.7 }, ogon = { 40, 0 } }, 2, "szybko" },
+	{ GO + 7, B.POZY.slizg, 6 },
+}
+A.pozyKota(KOPA)
+local function ujecie3(f, d, x)
+	if x == 0 then S:slonce(f, "lato6") TW:ustaw(false) for _, b in { BLK, unpack(BLO) } do b:ustaw(-1) end end
+	local bp = if f < GO then drogaPilki(f) else (function()
+		local t = (f - GO) / 6
+		local a, c = drogaPilki(GO), V3(0.5, 1.75, -15)
+		if t <= 1 then return a:Lerp(c, t) + Y * (0.7 * 4 * t * (1 - t)) end
+		local w = (f - GO - 6) / 9 -- odbija się od płotu
+		return V3(0.5 + 0.9 * w, max(0.62, 1.75 - 1.2 * w), mix(-19.9, -17.6, wyjscie(clamp(w, 0, 1), 2)))
+	end)()
+	kula(bp, 70 * (f - PO))
+	-- kamera pędzi za piłką między nogami, zerka w prawo na nadjeżdżającego rudego i zostaje przy kaloszach
+	local kz = 14.6 - 12.6 * (1 - (1 - udzial(PO + 3, PO + 24, f)) ^ 2)
+	local kp = V3(mix(-0.12, 0.20, gladko(PO + 2, PO + 14, f)), mix(1.15, 0.74, gladko(PO + 2, PO + 12, f)), kz)
+	local pat = drogaPilki(min(f + 3, GO))
+	local zerk = gladko(PO + 15, PO + 22, f) * (1 - gladko(GO - 11, GO - 3, f))
+	local cel = V3(mix(0.05, 0.62, gladko(PO + 16, GO, f)), mix(0.95, 0.90, gladko(PO, GO, f)), kz - 6):Lerp((rudyJedzie(f)).Position + Y * 0.8, 0.5 * zerk)
+	local kam = CFrame.lookAt(kp, cel) * KAT(0, 0, rad(-5 * zerk))
+	A.widz = kam.Position
+	-- czarny: stoi tyłem do bramki, patrzy na nas i podaje piętą
+	local za = wyjscie(udzial(PO - 1, PO + 2, d), 2) * (1 - gladko(PO + 8, PO + 14, d))
+	czarny:graj(KC3, f, { bio = { 0, -0.04 * za, 0, -9 * za, 10 * za, 0 }, stL = { -0.62, 0.29 + 0.5 * za, 1.25 * za, -30 * za, 0 }, reP = { 20 * za - 8, 12 + 40 * za, 22, 0 }, reL = { -8 - 20 * za, 12 + 40 * za, 22, 0 } }, { bloto = 0.18, patrz = { { 0, "widz", "odrazu" } }, mina = "usmieszek", cicho = true })
+	-- dwa tunele z nóg: patrzą między własne nogi, a piłki już nie ma
+	for i = 1, 5 do if i > 3 or i < 2 then SZOP[i]:schowaj() end end
+	for i = 1, 2 do
+		if kz < TUN[i].Position.Z + 0.2 then SZOP[4 - i]:schowaj() continue end
+		local kiedy = PO + (if i == 1 then 5 else 11)
+		SZOP[4 - i]:graj(TUN[i], f, B.szopTunel(gladko(kiedy - 5, kiedy, d)), { patrz = { { 0, function() return bp end, "odrazu" } }, mina = "szok", cicho = true })
+	end
+	-- rudy
+	local cf, s = rudyJedzie(f)
+	local lot = udzial(GO - 3, GO + 9, f)
+	if f >= GO - 6 then
+		cf = BUT * CF(0, 0, -0.1)
+		if f >= GO - 3 then cf = BUT * CF(-0.35 * lot, 5.4 * lot * (1 - lot), -0.6 - 5.2 * lot) end
+		if f > GO + 9 then cf = BUT * CF(-0.35, -0.05, -5.8 - 1.6 * wyjscie(udzial(GO + 9, GO + 18, f), 2)) end
+	end
+	local boso = f >= GO - 3
+	rudy:graj(cf, f, if f < GO - 7 then A.dodaj(B.POZY.slizg, { glowa = { 0, 0, 8 * sin(d * 0.9) } }) else A.os(KOPA, d), { bloto = 0.25, kalosze = not boso, patrz = { { 0, function() return bp end, "odrazu" } }, mina = if boso then "krzyk" else "usmieszek", cicho = true, wiatr = V3(0, 0, 30) })
+	KAL:ustaw(if boso then BUT * CF(0, 0, 0) else nil, { drga = bije(f, GO - 3, 7) * sin((f - GO) * 1.5) })
+	SZ:wolny(A.kark6(rudy.g), { dl = 1.9, t = d / KL, wiatr = -cf.LookVector * 26 + Y * 5, kam = kam.Position })
+	for _, q in FL do q.b:ustaw(f) end
+	CHK:ustaw(f) CHP:ustaw(f)
+	S:ustaw(f, { A = { pada = 0, skrzyp = if f >= GO + 6 then 0.8 * bije(f, GO + 6, 6) * sin((f - GO) * 1.3) else 0 } })
+	return A.trzes(kam, f, { { PO, 0.06, 3 }, { GO, 0.22, 5 } }), 58
+end
+
+---------------------------------------------------------------- 4a. BRAMKA SIADA za ich plecami
+local PA = ZD.padaA
+local LEZY = PA + 14
+local C4 = para(LEZY + 2, U[4])
+local CH4 = A.chlup6(LEZY, V3(0, 0.05, -17.6), { sila = 1.5, jezyki = 13, ile = 44 })
+local function ujecie4a(f, d, x)
+	if x == 0 then for _, q in FL do q.b:ustaw(-1) end CHK:ustaw(-99) CHP:ustaw(-99) end
+	bezSzopow()
+	local kam = CFrame.lookAt(V3(0, 0.95, -1.7), V3(0, 0.98, -15))
+	A.widz = kam.Position
+	local pada, skrzyp = S.padnij((f - PA) * 1.55)
+	S:ustaw(f, { A = { pada = pada, skrzyp = skrzyp } })
+	CH4:ustaw(f)
+	kula(V3(1.5, 0.62, -17.2), 20)
+	-- piątka i radość do nas; za plecami skrzypi: uszy w górę, same oczy uciekają w bok i w tył
+	local pio = gladko(PA - 3, PA, d) * (1 - gladko(PA + 5, PA + 9, d))
+	local slyszy = gladko(PA + 5, PA + 8, d)
+	local pod = 0.30 * bije(d, LEZY, 3)
+	czarny:graj(S:na(-1.28, -12.3, 196) * CF(0, pod, 0), f, { reL = { mix(-8, 160, pio), 16, 12, 0 }, uszy = { 0.35 * bije(d, LEZY, 5) } }, { bloto = 0.18, patrz = { { 0, "widz", "odrazu" }, { PA + 5, V3(0, 3.4, -15), "szybko" } }, profil = 62, mina = "usmieszek", cicho = true, niemruga = true })
+	rudy:graj(S:na(1.28, -12.3, 164) * CF(0, 0.34 * hop(d, PA - 3, PA + 5) + pod, 0), f, { reP = { mix(-8, 160, pio), 16, 12, 0 }, reL = { mix(-8, 150, pio), 34, 12, 0 }, uszy = { 0.35 * bije(d, LEZY, 5) } }, { bloto = 0.25, kalosze = false, patrz = { { 0, "widz", "odrazu" }, { PA + 5, V3(0, 3.4, -15), "szybko" } }, profil = 62, mina = if slyszy < 0.5 then "krzyk" else nil, cicho = true, niemruga = true })
+	KAL:ustaw(BUT)
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position })
+	return A.trzes(kam, f, { { LEZY, 0.16, 5 } }), 48
+end
+
+---------------------------------------------------------------- 4b. STAWIAJĄ JĄ RAZEM: słupek, słupek
+local ST1, ST2 = PA + 22, PA + 27 -- tu słychać: lewy stoi, prawy stoi
+local function trzymaj(rola, slup, pada, zn, f, poza, o) -- idzie pod słupkiem i pcha go w górę jak drabinę
+	local h = mix(0.52, 0.93, miekko(clamp((pada - 0.18) / 0.6, 0, 1)))
+	local p = S.A:slupek(slup, h)
+	local cf = CF(p.X + 0.12 * zn, S:ziemia(p.X, p.Z - 0.9), p.Z - 0.92) * TYLEM
+	poza = table.clone(poza or {})
+	local nis = clamp((1.9 - p.Y) / 1.7, 0, 1)
+	poza.bio = { 0, -0.75 * nis, 0, -34 * nis, 0, 0 }
+	poza.glowa = { 22 * nis, 0, 0 }
+	for i, n in { "siP", "siL" } do local v = rola.g:pkt6(cf, p + V3((if i == 1 then -1 else 1) * 0.16, (if i == 1 then 0.16 else -0.16), -0.10)) poza[n] = { v.X, v.Y, v.Z, 1 } end
+	rola:graj(cf, f, poza, o)
+	return cf
+end
+local function ujecie4b(f, d, x)
+	local kr = gladko(g13.od - 7, g13.od + 3, f)
+	local w = f - C4
+	local q = clamp(w / (ST2 - C4), 0, 1)
+	local pada, skrzyp = 1 - (0.50 * miekko(q / 0.45) + 0.50 * miekko((q - 0.5) / 0.5)), 0
+	if f >= ST2 then skrzyp = 0.8 * sin((f - ST2) * 0.9) * math.exp(-(f - ST2) / 7) end
+	local razem = V3(mix(0.2, 0.6, miekko(q)), 1.75, mix(-18.2, -15.6, miekko(q))) -- środek między braćmi
+	local kam = CFrame.lookAt(V3(7.0, 1.7, -5.6):Lerp(V3(5.9, 1.85, -8.3), kr), razem:Lerp(V3(1.15, 2.05, -15.0), kr)) * CF(0, 0, -0.5 * gladko(g13.od, g13.do_, f))
+	if f == C4 then A.slonceZa(f, kam, 1, 34) end
+	A.widz = kam.Position
+	CH4:ustaw(if f < LEZY + 9 then f else -99)
+	kula(V3(-0.9, 0.62, -13.4), 20)
+	S:ustaw(f, { A = { pada = pada, skrzyp = skrzyp } })
+	-- czarny skończył pierwszy, otrzepuje łapy i patrzy na brata; rudy odwraca się do nas z obiema łapami w górze
+	local puscC, puscR = gladko(ST1 + 4, ST1 + 9, d), gladko(ST2 + 3, ST2 + 8, d)
+	if d < ST1 + 4 then trzymaj(czarny, "L", pada, -1, f, {}, { bloto = 0.18, patrz = { { 0, rudy } }, cicho = true })
+	else
+		local pac = abs(sin((d - ST1) * 0.55)) * (1 - gladko(ST1 + 16, ST1 + 22, d))
+		czarny:graj(CF(-3.1, S:ziemia(-3.1, -15.6), -15.6) * KAT(0, rad(180 - 40 * puscC), 0), f, { siP = { 0.18 + 0.25 * pac, 1.75, -1.25, puscC * (1 - gladko(ST1 + 16, ST1 + 22, d)) }, siL = { -0.18 - 0.25 * pac, 1.75, -1.25, puscC * (1 - gladko(ST1 + 16, ST1 + 22, d)) } }, { bloto = 0.18, patrz = { { 0, rudy } }, profil = 60, mina = "usmieszek", cicho = true })
+	end
+	if d < ST2 + 3 then trzymaj(rudy, "P", pada, 1, f, {}, { bloto = 0.25, kalosze = false, patrz = { { 0, czarny } }, cicho = true })
+	else
+		kr = gladko(g13.od - 6, g13.od + 2, d)
+		local sk = hop(d, g13.od, g13.od + 11) + 0.6 * hop(d, g13.od + 12, g13.od + 21)
+		rudy:graj(CF(mix(3.1, 2.75, kr), S:ziemia(3, -15) + 0.62 * sk, mix(-15.7, -13.7, kr)) * KAT(0, rad(180 + 46 * kr), 0), f, { bio = { 0, 0, 0, 4 * kr, 0, 0 }, reP = { mix(-8, 158, kr), mix(12, 34, kr), 12, 0 }, reL = { mix(-8, 158, kr), mix(12, 34, kr), 12, 0 }, stP = { 0.48, 0.29 + 0.2 * sk, 0.5 * sk, -30 * sk, 0 }, stL = { -0.48, 0.29 + 0.2 * sk, 0.5 * sk, -30 * sk, 0 } }, { bloto = 0.25, kalosze = false, patrz = { { 0, czarny }, { g13.od - 5, "widz", "szybko" }, { g13.do_ - 6, czarny } }, profil = 60, niemruga = d < g13.do_ - 8 })
+	end
+	KAL:ustaw(nil)
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position })
+	return A.trzes(kam, f, { { ST1, 0.05, 3 }, { ST2, 0.07, 3 } }), 56
+end
+
+---------------------------------------------------------------- 5a. Z GÓRY: gol, siada, gol, siada
+local GB, GC = ZD.GOLB, ZD.GOLC
+local C5 = { para(GB + 15, U[5]), para(GC - 7, U[5]), para(GC + 21, U[5]) } -- stawiają; druga akcja; kałuża
+local RK, CK = V3(1.35, 0, -11.6), V3(-1.55, 0, -11.0)
+local LEZA = { { -5.3, -13.0, 192 }, { 5.3, -13.4, 168 }, { -4.4, -6.2, 290 }, { 4.6, -6.6, 72 }, { 0.1, -3.9, 8 } } -- gdzie który szop leży i dokąd wskazuje głową
+local CH5 = { A.chlup6(GB + 13, V3(0, 0.05, -17.6), { sila = 1.3, jezyki = 12 }), A.chlup6(GC + 13, V3(0, 0.05, -17.6), { sila = 1.3, jezyki = 12 }) }
+local function strzal5(f, d, G) -- podanie w lewej łapie, kopnięcie w chwili G, lot do bramki
+	local s = udzial(G - 9, G, f)
+	local bp = if f < G then (CK + V3(0.6, RP, -0.2)):Lerp(RK + V3(-0.35, RP + 0.2, -0.75), s) else (RK + V3(-0.35, RP + 0.2, -0.75)):Lerp(V3(0.3, 1.7, -15), min(1, (f - G) / 4))
+	if f > G + 4 then bp = V3(0.3 + 0.10 * (f - G - 4), 0.6, mix(-19.8, -18.2, clamp((f - G - 4) / 12, 0, 1))) end
+	kula(bp, 60 * (f - G))
+	local ko = wyjscie(udzial(G - 2, G + 1, d), 2) * (1 - gladko(G + 6, G + 13, d))
+	local rad_ = gladko(G + 4, G + 8, d)
+	rudy:graj(S:na(RK.X, RK.Z, 0) * CF(0, 0.5 * hop(d, G - 3, G + 7), 0), f, { bio = { 0, 0, 0, 20 * ko, 0, 0 }, stP = { 0.4, 0.29 + 1.0 * ko, -1.9 * ko, 24 * ko, 0 }, reP = { mix(-8, 155, rad_), mix(12, 36, rad_) + 50 * ko, 14, 0 }, reL = { mix(-8, 155, rad_), mix(12, 36, rad_) + 50 * ko, 14, 0 } }, { bloto = 0.3, kalosze = false, patrz = { { 0, function() return bp end } }, cicho = true })
+	local po = wyjscie(udzial(G - 10, G - 7, d), 2) * (1 - gladko(G - 3, G + 3, d))
+	czarny:graj(S:na(CK.X, CK.Z, -70), f, { bio = { 0, 0, 0, 8 * po, 0, 0 }, stP = { 0.4, 0.29 + 0.4 * po, -1.3 * po, 14 * po, 0 }, reP = { -8, 12 + 30 * po, 22, 0 }, reL = { -8, 12 + 30 * po, 22, 0 } }, { bloto = 0.2, patrz = { { 0, rudy } }, cicho = true })
+end
+local function ujecie5a(f, d, x)
+	if x == 0 then CH4:ustaw(-99) end
+	local kam = CFrame.lookAt(V3(0, 24.5, -12.2), V3(0, 0, -12.5), -Z)
+	if x == 0 then A.slonce(f, V3(-0.45, -1.0, -0.35)) end
+	A.widz = kam.Position
+	local drugi = f >= C5[2]
+	local G = if drugi then GC else GB
+	if f >= C5[1] and f < C5[2] then
+		-- oba słupki naraz
+		local pada = 1 - miekko((f - C5[1] - 1) / (GB + 24 - C5[1] - 1))
+		S:ustaw(f, { A = { pada = pada, skrzyp = 0 } })
+		trzymaj(czarny, "L", pada, -1, f, {}, { bloto = 0.2, cicho = true, patrz = { { 0, rudy } } })
+		trzymaj(rudy, "P", pada, 1, f, {}, { bloto = 0.3, kalosze = false, cicho = true, patrz = { { 0, czarny } } })
+		kula(V3(-0.6, 0.62, -12.0), 0)
+	else
+		strzal5(f, d, G)
+		local pada, skrzyp = S.padnij((f - G) * 1.65)
+		S:ustaw(f, { A = { pada = pada, skrzyp = skrzyp } })
+	end
+	CH5[1]:ustaw(if drugi then -99 else f) CH5[2]:ustaw(f)
+	local ile = if drugi then 5 elseif f >= C5[1] then 4 else 2
+	for i, q in LEZA do
+		if i <= ile then SZOP[i]:graj(S:na(q[1], q[2], q[3]), f, B.szopLezy(i, d, 0), { mina = if i % 2 == 0 then "zamkniete" else "szok", cicho = true })
+		else SZOP[i]:graj(S:na(q[1], q[2] + 1.5, if q[1] < 0 then -30 else 30), f, B.szopStoi(i, d, 0), { cicho = true, patrz = { { 0, function() return RK + Y * 1.5 end } } }) end
+	end
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position })
+	return A.trzes(kam, f, { { GB + 13, 0.16, 4 }, { GC + 13, 0.16, 4 } }), 50
+end
+
+---------------------------------------------------------------- 5b. „…ALWAYS.”: dwaj bracia w kałuży pełnej nieba
+local _, ZAW = A.przerwa("g014")
+local function ujecie5b(f, d, x)
+	local e = gladko(C5[3], N, f)
+	local kam = CFrame.lookAt(V3(0, 14.6 - 1.4 * e, 0.95), V3(0, 0, 0.75), -Z)
+	A.widz = kam.Position
+	kula(V3(3.4, W + RP * 0.7, 3.4), 0)
+	S:ustaw(f, { A = { pada = 1, skrzyp = 0 } })
+	local sm = 0.05 * abs(sin(d * 0.55)) * (1 - gladko(ZAW, ZAW + 16, d)) -- brzuchy trzęsą się ze śmiechu, potem cisza
+	local ob = gladko(ZAW - 2, ZAW + 8, d)
+	local function lezy(rola, cf, zn, o)
+		local p = A.dodaj(B.POZY.lezy, { bio = { 0, sm, 0, 0, 0, 0 }, glowa = { 0, -44 * zn * ob, 0 } })
+		rola:graj(cf, f, p, o)
+	end
+	lezy(czarny, CF(-1.62, W - 0.10, 1.3) * KAT(0, rad(180 - 5), 0), -1, { bloto = 0.2, oczy = if ob < 0.3 then "smiech" else nil, powieki = nil, mina = "usmieszek", cicho = true })
+	lezy(rudy, CF(1.55, W - 0.10, 1.1) * KAT(0, rad(180 + 7), 0), 1, { bloto = 0.3, kalosze = false, oczy = if ob < 0.4 then "smiech" else nil, mina = if ob < 0.4 then "krzyk" else "usmieszek", cicho = true })
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position, ziemia = W + 0.06 })
+	bezSzopow(3, 4)
+	local brawa, razem = B.szopLezy(4, d, 0), 1 - gladko(GC + 35, GC + 43, d) -- leży bokiem u góry kadru, uśmiechnięty: olbrzymom też się podoba; trzy klaśnięcia tam, gdzie je słychać (GOLC + 22, + 28, + 34), potem łapy na brzuch
+	local otw = 40 * razem * abs(sin((d - GC - 22) * pi / 6))
+	brawa.RekaL, brawa.RekaP = { mix(34, 74, razem), 0, 34 - otw }, { mix(34, 74, razem), 0, otw - 34 }
+	SZOP[4]:graj(S:na(1.7, -3.85, 86), f, brawa, { mina = "usmiech", cicho = true })
+	SZOP[3]:graj(S:na(-1.2, 6.6, 82), f, B.szopLezy(3, d, 0), { mina = "zamkniete", cicho = true })
+	return kam, 46
+end
+
+A.film(function(f, d, u, x)
+	if u == 1 then S:ustaw(f) return ujecie1(f, d, x)
+	elseif u == 2 then S:ustaw(f) if f < C2 then return ujecie2a(f, d, x) end return ujecie2b(f, d, x)
+	elseif u == 3 then return ujecie3(f, d, x)
+	elseif u == 4 then if f < C4 then return ujecie4a(f, d, x) end return ujecie4b(f, d, x)
+	elseif f < C5[3] then return ujecie5a(f, d, x) end
+	return ujecie5b(f, d, x)
+end)

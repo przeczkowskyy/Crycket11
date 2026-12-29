@@ -1,0 +1,341 @@
+-- podanie6 (autor C): ostatnie podanie. Wszystko, co się liczy, dzieje się między chorą łapą czarnego a zamkniętymi oczami rudego.
+local C6 = A.C6
+local mi, wy, obr, stopa, dlon = C6.mi, C6.wy, C6.obr, C6.stopa, C6.dlon
+local T, PO, ST, G = ZD.TRZASK, ZD.PODANIE, ZD.STRZAL21, ZD.GOL21
+local S = A.bloto6({ pora = "burza6" })
+local WODA = S.WODA
+local STARE = { 0, 36, 66, 108, 148, 190, 236, 266, 318, 332, 362, 430, 477, 535 } -- w tych klatkach zaczynały się ujęcia, gdy pisałem ruch; F i D w ujęciach to tamten zegar, więc plan może przesuwać całe ujęcia
+local U = UJECIA
+local TC = C6.czas(T, 14, ST, 0.045) -- świat hamuje po trzasku, rusza przy kopnięciu rudego
+local ru = A.kociak6("rudy", { koszulka = 11, bloto = 0.45 })
+local cz = A.kociak6("czarny", { koszulka = 7, bloto = 0.6 })
+local GRY = C6.grymas(cz) -- zaciśnięte zęby (ból i decyzja, nie uśmiech) i jedno mocno zamknięte oko
+local rR, rC = A.rola(ru, "rudy"), A.rola(cz, "czarny")
+local sz, ni = A.szalik6({ dl = 9 }), A.nitka6()
+local pil, RP = A.pilka(), 0.58
+local kok = A.kokarda6({ typ = "bramka", w = 6.9, h = 4.3, g = 0.9 })
+local kacz, mar = C6.kaczorek(), A.marchewka6()
+local KOL = A.klocek(V3(0.22, 2.6, 0.22), "8A6A43", { nazwa = "Kolek" }) -- kołek przy płocie: jego trzyma się kaczorek, kiedy porywa go wiatr
+local rK = A.rola(kacz, "kaczorek")
+local sli, pio = A.slimak6(), A.pioro6()
+local M1, M2, M3 = C6.mlodzik(1), C6.mlodzik(2), C6.mlodzik(3)
+local mam, trz, osm, gol = C6.mamut(), C6.trzyglowy(), C6.osmiornica(), C6.golab()
+local rG, rM, rT, rO = A.rola(gol, "golab"), A.rola(mam), A.rola(trz), A.rola(osm)
+local PRECZ = CF(0, -400, 0)
+local function precz(...) for _, g in { ... } do g:ustaw(PRECZ, {}, { niewidoczna = true }) end end
+local function na(x, z, y) return V3(x, S:ziemia(x, z) + (y or 0), z) end
+
+---------------------------------------------------------------- miejsca
+local RZ, RH = na(3.0, -3.5), V3(3.0, 7.9, -3.9) -- skąd skacze rudy i gdzie wisi
+local LE = na(-2.9, 5.2) -- tu leży czarny
+local DZ = V3(-2.5, WODA, 6.7) -- dziura pod błotem
+local PI = V3(-0.7, WODA + 0.40, 4.0) -- piłka stoi w kałuży, krok od niego
+local KD = V3(0.34, 0, -0.94) -- dokąd kopie czarny
+local K8 = obr(na(PI.X - KD.X * 1.42 - 0.28, PI.Z - KD.Z * 1.42), -20) -- czarny przy podaniu
+local BRA = V3(0, 1.9, -15)
+
+local function lapa(k, ktora) return k:gdzie(ktora or "RightHand", V3(0, -0.2, 0)) end
+local DL = 0.74 -- koszulka w akcji: podkasana, żeby było widać łapy
+local function C(c, p, o) o.dlKoszulki = o.dlKoszulki or DL cz:poza(c, p, o) end
+local function R(c, p, o) o.dlKoszulki = o.dlKoszulki or DL ru:poza(c, p, o) end
+
+---------------------------------------------------------------- rudy w górze: czas prawie stoi
+local WISI = A.pelna(C6.WISI)
+local function rudyWisi(f, d, a, dod, prz)
+	local t = TC[d] / 30
+	local p = A.dodaj(WISI, { bio = { 0, 0, 0, 1.5 * sin(d * 0.05), 0, 2 * sin(d * 0.037) }, glowa = { 1.5 * sin(d * 0.045), 0, 1.5 * sin(d * 0.06) } }, 1)
+	if dod then p = dod(p) end
+	local c = obr(RH + (prz or V3()) + Y * 0.35 * mi((d - ZD.zwalnia) / 210), a or 150)
+	R(c, p, { t = t, wiatr = V3(-16, 6, 6), oczy = "zamkniete", mina = "usmieszek", ziemia = false })
+	return c
+end
+-- od łapy czarnego do łapy rudego: x 0 = szalik, 1 = nitka
+local function wiez(a, b, x, t, kam, fov, drga)
+	if x < 0.999 then sz:miedzy(b, a, { t = t, kam = kam, nitka = x, dl = (a - b).Magnitude * 1.02, zwisA = 0.5 * (1 - x), zwisB = 0.5 * (1 - x) }) ni:schowaj()
+	else
+		sz:schowaj()
+		ni:ustaw({ a, a:Lerp(b, 0.33) - Y * 0.55, a:Lerp(b, 0.67) - Y * 0.45, b }, { kam = kam, fov = fov, t = t, drga = drga or 0 })
+	end
+end
+-- droga podania: od piłki do prawej łapy rudego
+local function drogaP(b)
+	local a = PI
+	return function(x) return a:Lerp(b, x) - Y * (1.15 * 4 * x * (1 - x)) * (1 - 0.35 * x) + X * 0.35 * sin(pi * x) end
+end
+
+---------------------------------------------------------------- pozy
+local SKOK = A.pozyKota({ { 0, C6.KUCA, 0 }, { 40, C6.WYBIJA, 5, "szybko" }, { 47, C6.WISI, 12, "miekko" } })
+local ZAM9 = A.pelna({ bio = { 0, 0.05, 0, -10, 24, 8 }, tul = { -4, -30, 0 }, glowa = { 6, 14, 0 }, reP = { -30, 70, 24, 0 }, reL = { 84, 60, 20, 0 }, stP = { 0.66, 1.45, 1.75, -60, 0 }, stL = { -0.42, 0.05, -0.55, 6, 0 }, uszy = { 0.4 }, ogon = { 30, 10 } })
+local TRA9 = A.pelna({ bio = { 0, 0.05, 0, 6, -10, -6 }, tul = { 4, 16, 0 }, glowa = { 0, -6, 0 }, reP = { 50, 74, 22, 0 }, reL = { -34, 64, 24, 0 }, stP = { -0.10, 1.10, -2.05, 22, 0 }, stL = { -0.42, 0.25, 0.60, -30, 0 }, uszy = { 0.8 }, ogon = { 22, -8 } })
+local MIJ9 = A.pelna({ bio = { 0, 0.12, 0, 14, -26, -8 }, tul = { 6, 26, 0 }, glowa = { 2, -12, 0 }, reP = { 80, 66, 18, 0 }, reL = { -46, 62, 20, 0 }, stP = { -0.45, 2.30, -1.75, 48, 0 }, stL = { -0.42, 0.35, 0.80, -36, 0 }, uszy = { 0.3 }, ogon = { 26, -14 } })
+
+local SP = na(5.4, -6.6) -- sterta po golu
+local function sterta(f, d, od, kto) -- wszyscy patrzą na strzelca
+	local g = kto:gdzie("Head", V3(0, 0.4, 0))
+	rT:graj(obr(SP + V3(-0.1, 0, 0.95), 172), f, { bio = { 0, od, 0, 6, 0, 0 }, GlowaL = { 16, -14 + 4 * sin(d * 0.4), 0 }, GlowaP = { 16, 14 + 4 * sin(d * 0.4), 0 }, Glowa = { 18, 0, 0 } }, { mina = "usmiech", cicho = true })
+	rM:graj(obr(SP + V3(-1.55, 0, -0.95), 158), f, { bio = { 0, od, 0, 0, 0, -5 }, Glowa = { 14, -8, 0 } }, { mina = "usmiech", traba = 0.8 + 0.2 * sin(d * 0.5), uszy = 0.7, cicho = true })
+	osm:ustaw(obr(SP + V3(1.75, 0.35, -0.35), 202, 8), { bio = { 0, od, 0, 0, 0, 0 } }, { mina = "usmiech", obejmij = 0.7, kalosze = true, bloto = 0.4 })
+	return g
+end
+
+local plusk = {
+	A.chlup6(U[2] + 4, V3(RZ.X, WODA, RZ.Z), { sila = 0.9 }), A.chlup6(U[3] + 6, V3(-2.4, WODA, 13.0), { sila = 0.6 }), A.chlup6(U[3] + 25, V3(-3.4, WODA, 8.3), { sila = 0.9 }),
+	A.chlup6(T - 2, DZ, { sila = 0.26 }), A.chlup6(G + 17, V3(0, 0, -18.6), { sila = 1.6 }), A.chlup6(U[11] + 25, V3(17.7, WODA, -2.0), { sila = 0.85, na = V3(22, 0.8, -2.2) }),
+}
+local bryzgi = {
+	A.bryzg({ f0 = ST + 3, ile = 70, p = V3(2.6, 9.0, -5.0), r = 0.5, v = V3(0, 2, 0), roz = 15, g = 30, opor = 0.12, bok = { 0.05, 0.16 }, barwy = { "DDEBFA", "FFFFFF", "A9C6E4" }, zycie = { 9, 18 }, nazwa = "BC_Kropla" }),
+	A.bryzg({ f0 = PO + 10, ile = 34, p = PI, r = 0.3, v = V3(1.2, 3.5, -4), roz = 5, g = 6, opor = 0.5, bok = { 0.05, 0.17 }, barwy = { "8A5632", "A06C44", "6B4128" }, zycie = { 40, 60 }, nazwa = "BC_Kropla" }),
+}
+
+local plPod = A.chlup6(PO + 10, V3(PI.X, WODA, PI.Z), { sila = 1.0, kier = V3(0.3, 0, -0.8) }) -- chlupnięcie przy podaniu, w zwolnionym czasie: ono i zatrzymanie dają ciężar
+A.film(function(f, d, u, x)
+	local t, tw = d / 30, TC[d] / 30
+	local F, D = f - U[u] + STARE[u], d - U[u] + STARE[u]
+	local szaro = if f < ZD.zwalnia then 0 elseif f < ST + 3 then mi((f - ZD.zwalnia) / 16) else 1 - mi((f - ST - 3) / 6)
+	A.szarosc6(szaro)
+	A.deszcz6(if u == 13 then 0.75 else 1, { wiatr = V3(-1.3, -2.0, 0.3), t = TC[f] })
+	for _, c in plusk do c:ustaw(f) end
+	plPod:ustaw(PO + 10 + (f - PO - 10) * 0.55)
+	GRY.zeby, GRY.oko = false, false
+	KOL.Transparency = if u == 1 then 0 else 1
+	for _, b in bryzgi do b:ustaw(f) end
+	local pada, skrzyp = S.padnij(f, G - 5)
+	S:ustaw(f, { okno = 1, A = { pada = pada, skrzyp = if u == 1 then 0.9 * sin(f * 0.55) + 0.3 * sin(f * 1.7) else skrzyp }, B = { pada = 0, skrzyp = if u >= 13 then 0.12 * sin(f * 0.4) else 0.4 * sin(f * 0.5) } })
+	local kam, fov
+	-- domyślnie nikogo nie ma w kadrze; ujęcie stawia swoich
+	if u ~= 1 and u ~= 11 then precz(kacz) mar:schowaj() end
+	if u ~= 3 then precz(M1, M2) end
+	if u ~= 10 then precz(M3) end
+	if u ~= 12 and u ~= 14 then precz(mam, trz, osm) end
+	if u ~= 14 then precz(gol) end
+	if u ~= 10 then kok:schowaj() end
+	if u == 1 or u >= 11 then if u ~= 13 then sz:schowaj() end ni:schowaj() pil:ustaw(PRECZ, RP) end
+	if u ~= 14 then sli:schowaj() pio:schowaj() end
+	if u == 1 or u == 10 or u == 11 then cz:schowaj() end
+	if u == 1 or u == 3 or u == 7 or u == 10 or u == 11 or u == 13 then ru:schowaj() end
+
+	if u == 1 then ---------------------------------------------------------------- burza; kaczorek jak flaga
+		local P1 = S:naPlocie(1, 7.3)
+		KOL.CFrame = CF(P1 * V3(0, 0.05, -0.16)) * KAT(0, 0, rad(4 + 2 * sin(f * 0.55)))
+		A.flaga6(rK, KOL.CFrame * V3(-0.06, 1.12, -0.10), V3(-1, 0.10, 0.12), f, { sila = 1, reka = "P", twarz = V3(-0.35, 0.05, 1), o = { mina = "krzyk", niemruga = true } })
+		mar:schowaj()
+		kam, fov = A.kam({ { 0, V3(-0.55, 2.95, -12.2), V3(4.1, 4.4, -23.6), 35, -3 }, { 35, V3(-0.75, 3.0, -12.7), V3(4.1, 4.4, -23.6), 33, 2 } }, f)
+		kam = A.trzes(kam, f, { { 0, 0.05, 60 } })
+
+	elseif u == 2 then ---------------------------------------------------------------- KADR 5: skok z zamkniętymi oczami
+		local h = 4.8 * wy((F - 40) / 18, 2.3) + 0.02 * max(0, F - 52)
+		local c = obr(RZ + Y * h, 168)
+		local ob = max(0.25, mi((D - 35) / 4)) -- oczy zamykają się jeszcze na ziemi
+		if f < GLOS.g047.do_ then R(c, A.os(SKOK, F), { t = t, wiatr = V3(-10, -34, 12), oczy = "zamkniete", powieki = ob, mina = "krzyk", otwarta = max(0.15, A.usta("g047", d)), ziemia = RZ.Y })
+		else R(c, A.os(SKOK, F), { t = t, wiatr = V3(-10, -34, 12), oczy = "zamkniete", mina = "usmieszek", ziemia = RZ.Y }) end
+		kam, fov = C6.kadr(c * V3(0, 1.35, 0), { { 36, { px = 690, py = 650, s = 238, fov = 52, obr = -14, poch = 4, prz = -3 } }, { 40, { py = 665 } }, { 46, { px = 700, py = 560, s = 214, poch = 22 } }, { 52, { px = 705, py = 520, s = 206, poch = 31, prz = 3 } }, { 66, { py = 510, s = 196, poch = 33 } } }, F)
+		-- łapa brata w lewym dolnym rogu trzyma drugi koniec
+		local E = A.wkadrze5(kam, fov, 215, 1290, 3.0)
+		local cc = CF(A.wkadrze5(kam, fov, -1000, 1500, 2.6) * V3(1, 0, 1)) * KAT(0, rad(-30), 0)
+		C(cc + Y * (E.Y - 1.1), { siL = dlon(cz, cc + Y * (E.Y - 1.1), E), siP = dlon(cz, cc + Y * (E.Y - 1.1), E) }, { t = t, ziemia = false })
+		local r = lapa(ru)
+		sz:miedzy(r, E, { t = t, kam = kam, wiatr = V3(-16, 0, 4), dl = (r - E).Magnitude * mix(1.35, 1.04, mi((F - 40) / 12)), zwisA = 0.5, zwisB = 0.3, rolkaB = 4.5 * (1 - mi((F - 40) / 14)) })
+		ni:schowaj()
+		pil:ustaw(PRECZ, RP)
+
+	elseif u == 3 then ---------------------------------------------------------------- mija jednego, mija drugiego, trzask
+		local q = (F - 66) / 34
+		local z = mix(13.4, 7.35, min(1, q))
+		local hopy = 1.65 * hop(F, 64, 79)
+		local obrot = 360 * mi((F - 83) / 11)
+		local bok = 0.95 * hop(F, 82, 96)
+		local cp = V3(-2.6 + bok, S:ziemia(-2.6 + bok, z) + hopy, z)
+		local cc = obr(cp, -30 + obrot, 8 * hop(F, 82, 96))
+		local gora, wys = { 150, 30, 14, 0.15 }, { 1.0, 5.1, -0.1, 1 }
+		if F < 94 then
+			local p = C6.BIEG((F - 66) / 10, { reP = gora })
+			p.glowa = { p.glowa[1] - 4, p.glowa[2] - 34, 0 }
+			if hopy > 0.05 then p = A.miedzy(p, A.pelna({ bio = { 0, 0.1, 0, -10, 0, 0 }, tul = { -6, 0, 0 }, glowa = { 12, -34, 0 }, reP = gora, reL = { 60, 50, 30, 0 }, stP = { 0.42, 0.75, -0.95, 20, 0 }, stL = { -0.42, 0.80, 0.85, -50, 0 }, uszy = { 0.8 }, ogon = { 30, 0 } }), min(1, hopy)) end
+			p.siP = wys
+			C(cc, p, { t = t, wiatr = V3(-6, 4, 40), mina = "zeby", powieki = 0.2, brwi = "model", ziemia = S:ziemia(-2.6, z) })
+			-- pierwszy: wślizg pod nim; drugi: rzuca się w puste miejsce
+			local z1 = 12.1 + (F - 66) * 0.16
+			M1:ustaw(obr(V3(-2.5, S:ziemia(-2.5, z1) + 0.15, z1), 180, 0, -14), { bio = { 0, 0, 0, 38, 0, 0 }, Glowa = { -26, 0, 0 }, NogaL1 = { 60, 0, 0 }, NogaP1 = { 60, 0, 0 }, RekaL1 = { 150, 0, -20 }, RekaP1 = { 150, 0, 20 } }, { zgniot = { 1.05, 0.9 }, mina = "zaciecie", bloto = 0.6 })
+			local q2 = mi((F - 80) / 12)
+			M2:ustaw(obr(V3(-3.1, S:ziemia(-3.1, 8.6) + 0.9 * hop(F, 79, 92), mix(7.0, 9.4, q2)), 170, 0, -80 * q2), { Glowa = { 40 * q2, 0, 0 }, NogaL1 = { -30 * q2, 0, 0 }, NogaP1 = { 30 * q2, 0, 0 }, RekaL1 = { 150 * q2, 0, -20 }, RekaP1 = { 150 * q2, 0, 20 } }, { mina = "szok", bloto = 0.6 })
+			local pp = cp + V3(0.25, 0, 0) + obr(V3(), -10).LookVector * 0.95
+			pil:ustaw(CF(pp.X, S:ziemia(pp.X, pp.Z) + RP + hopy * 0.8 + 0.15 * abs(sin(F * 0.5)), pp.Z) * KAT(-F * 0.35, 0, 0), RP)
+			kam, fov = C6.kadr(V3(-2.6, 1.3 + 0.5 * hopy, z - 0.4), { { 66, { px = 450, py = 800, s = 215, fov = 60, obr = 100, poch = -4, prz = -2 } }, { 80, { s = 205, obr = 106, prz = 3 } }, { 93, { s = 235, obr = 92, px = 500, prz = -3 } } }, F)
+			local a, b = lapa(cz), RH + V3(-0.6, 0.6, 0.4)
+			sz:miedzy(b, a, { t = t, kam = kam, wiatr = V3(-14, 0, 4), dl = (a - b).Magnitude * 1.03, zwisB = 0.5 })
+		else -- zbliżenie: łapa znika w błocie
+			precz(M1, M2)
+			local gl = 0.36 * mi((F - 97) / 3) -- jak głęboko
+			local up = clamp((TC[f] - TC[T]) / 26, 0, 1) -- pada do przodu, już w zwolnionym czasie
+			local idz = udzial(93, 98, F)
+			local pp = V3(-2.91, S:ziemia(-2.91, 7.5), mix(8.35, 7.38, idz) - 0.35 * up)
+			local cf = obr(pp - Y * (0.08 * mi((F - 97) / 3) + 0.12 * up), -12, 0, -20 * up)
+			local st = V3(DZ.X, mix(0.85, WODA + 0.12 - gl, udzial(94, 98, F)), mix(7.5, DZ.Z, idz))
+			local p = A.pelna({ bio = { 0, 0.12 - 0.20 * up, 0, -12 - 20 * up, 0, -6 * up }, tul = { -8, 0, 0 }, glowa = { 14, -30, 0 }, reP = { 150, 30, 14, 0 }, reL = { 70 + 60 * up, 40, 20, 0 }, uszy = { 0.9 } })
+			p.siP = { 1.0, 5.1 - 0.8 * up, -0.1, 1 }
+			p.stP = stopa(cz, cf, st, mix(26, -6, udzial(94, 98, F)), 0)
+			p.stL = stopa(cz, cf, V3(-3.25, 0.32 + 0.3 * up, 8.25 - 0.4 * up), -46)
+			C(cf, p, { t = tw, wiatr = V3(-6, 4, 30), mina = "zeby", powieki = 0.2, ziemia = pp.Y, dlKoszulki = 0.40 })
+			pil:ustaw(CF(PI.X - 0.6 * (1 - mi((F - 94) / 12)), PI.Y, mix(5.6, PI.Z, mi((F - 92) / 12))) * KAT(-F * 0.2, 0, 0), RP)
+			kam, fov = C6.kadr(DZ, { { 94, { px = 600, py = 1050, s = 500, fov = 50, obr = 98, poch = -9, prz = 0 } }, { 100, { s = 540 } }, { 108, { s = 556 } } }, F)
+			kam = A.trzes(kam, f, { { T, 0.06, 3 } })
+			local a, b = lapa(cz), RH + V3(-0.6, 0.6, 0.4)
+			sz:miedzy(b, a, { t = tw, kam = kam, dl = (a - b).Magnitude * 1.03, zwisB = 0.4 })
+		end
+		ni:schowaj()
+
+	elseif u == 4 then ---------------------------------------------------------------- cisza: on na dole, brat w górze
+		rudyWisi(f, d)
+		local q = mi((D - 114) / 22)
+		local cc = obr(LE, -66)
+		local p = A.miedzy(A.pelna(C6.LEZY), A.pelna({ bio = { 0, -0.78, 0, -66, 0, 8 }, tul = { 10, 0, 0 }, glowa = { 62, -8, 0 }, reP = { 120, 34, 16, 0 }, reL = { 96, 40, 40, 0 }, stP = { 0.56, 0.32, 1.70, -72, 0 }, stL = { -0.48, 0.34, 1.45, -60, 0 }, uszy = { 0.5 }, ogon = { -8, 18 } }), q)
+		p.siP = dlon(cz, cc, LE + V3(0.10, 0.42, 0.85))
+		C(cc, p, { t = tw, mina = "kreska", powieki = mix(0.7, 0.05, q), oczy = "przymkniete" })
+		pil:ustaw(CF(PI) * KAT(0.4, 0.6, 0), RP)
+		kam, fov = C6.kadr(LE + Y * 0.5, { { 108, { px = 270, py = 1190, s = 212, fov = 60, obr = -12, poch = 6 } }, { 148, { s = 218 } } }, F, "rowno")
+		wiez(lapa(cz), lapa(ru), mi((F - 110) / 22), tw, kam, fov)
+
+	elseif u == 5 then ---------------------------------------------------------------- oczami czarnego: brat czeka
+		local c = rudyWisi(f, d)
+		cz:schowaj()
+		pil:ustaw(PRECZ, RP)
+		kam, fov = C6.kadr(c * V3(0, 1.45, 0), { { 148, { px = 610, py = 740, s = 206, fov = 34, obr = -33, poch = 36, prz = -4 } }, { 190, { s = 256, py = 720, prz = -1 } } }, F, "rowno")
+		local a, b = A.wkadrze5(kam, fov, -260, 1840, 9.5), lapa(ru) -- z lewego dołu, spod nas
+		sz:schowaj()
+		ni:ustaw({ a, a:Lerp(b, 0.5) - Y * 0.25, b }, { kam = kam, fov = fov, t = tw })
+
+	elseif u == 6 then ---------------------------------------------------------------- na łapę, na brata, na łapę
+		rudyWisi(f, d, 158, nil, V3(-0.2, -1.35, 0))
+		local cc = obr(LE + V3(0.1, 0, 0.3), 207)
+		local br = mi((D - 204) / 7) * (1 - mi((D - 220) / 5)) -- 1: patrzy na brata
+		local bol = max(1 - abs(D - 198) / 3, 0) -- jedno mrugnięcie
+		local p = A.pelna(C6.SIEDZI)
+		p = A.dodaj(p, { bio = { 0, 0, 0, 2 * (1 - br), 0, 0 }, tul = { 2 * (1 - br) + 8 * br, 8 * br, 0 }, glowa = { -13 * (1 - br) + 27 * br - 3 * bol, 6 * (1 - br) + 20 * br, 5 * (1 - br) + 6 * br }, uszy = { 0.4 * bol }, stP = { 0, 0, -0.03 * bol } }, 1)
+		C(cc, p, { t = D / 60, mina = "kreska", oczy = "otwarte", powieki = 0.22 * (1 - br) + 0.25 * bol, spojrzenie = if br > 0.5 then "w_lewo" else "w_dol", dlKoszulki = 0.6 })
+		pil:ustaw(CF(PI) * KAT(0.4, 0.6, 0), RP)
+		kam, fov = C6.kadr(LE + V3(0.1, 1.1, 0.3), { { 190, { px = 320, py = 1010, s = 262, fov = 62, obr = -13, poch = 10 } }, { 236, { s = 270 } } }, F, "rowno")
+		wiez(lapa(cz, "LeftHand"), lapa(ru), 1, tw, kam, fov, 0.02)
+
+	elseif u == 7 then ---------------------------------------------------------------- zęby, oczy jak lód
+		local cc = obr(LE + V3(0.1, 0, 0.3), 196)
+		local us = A.usta("g048", d)
+		local q = mi((D - 236) / 5)
+		local p = A.pelna({ bio = { 0, -0.45, 0, -10, 0, 0 }, tul = { -6, 0, 0 }, glowa = { mix(-18, 6, q) - 2 * us, mix(8, -16, q), 3 }, reP = { -20, 26, 14, 0 }, reL = { -20, 30, 14, 0 }, stP = { 0.52, 0.36, -1.0, 30, 0 }, stL = { -0.72, 0.34, -0.5, 14, 20 }, uszy = { 0.75 } })
+		GRY.zeby = if us > 0.5 then 2 elseif us > 0.2 then 1 else 0
+		cz:poza(cc, p, { t = D / 60, usta = "ciche", brwi = "smutne", oczy = "przymkniete", powieki = 0.28 })
+		pil:ustaw(PRECZ, RP)
+		kam, fov = C6.kadr(cz:gdzie("Head", V3(0, 0.75, 0)), { { 236, { px = 500, py = 660, s = 400, fov = 30, obr = -8, poch = -4, prz = 3 } }, { 268, { s = 476 } } }, F, "rowno")
+		wiez(LE + V3(-1.6, 0.9, 0.2), RH, 1, tw, kam, fov, 0.02)
+
+	elseif u == 8 then ---------------------------------------------------------------- podanie: piłka jak koralik
+		local K, W = 276, 279
+		-- rudy: pod koniec bierze zamach, dalej z zamkniętymi oczami
+		local za = mi((D - 300) / 12)
+		rudyWisi(f, d, mix(150, 186, za), function(p) return A.miedzy(p, ZAM9, za) end)
+		local cel = RH + V3(-0.35, 0.95, 0.75)
+		local dr = drogaP(cel)
+		local x1 = clamp((F - W) / (ST - 1 - W), 0, 1) ^ 1.18
+		-- czarny
+		local ZM, TF, MJ = A.pelna(C6.ZAMACH), A.pelna(C6.TRAFIA), A.pelna(C6.MIJA)
+		ZM.glowa, TF.glowa, MJ.glowa = { 12, -32, 0 }, { 4, -46, 0 }, { 30, -40, 0 } -- zaraz po kopnięciu patrzy w górę, na brata
+		ZM.stP = { 0.60, 1.62, 2.00, -70, 0 }
+		TF.stP = stopa(cz, K8, PI - KD * 0.62 + V3(0, 0.02, 0), 8)
+		local p = A.os({ { 0, A.pelna({ bio = { 0, -0.12, 0, -10, 0, 0 }, tul = { -8, 0, 0 }, glowa = { 14, -52, 0 }, stP = { 0.5, 0.75, 0.2, -30, 0 }, uszy = { 0.7 } }), 0 }, { 266, ZM, 6, "miekko" }, { 274, TF, 2, "rowno" }, { W, MJ, 9, "szybko" } }, F)
+		-- zęby zaciśnięte kącikami w dół; w klatce kontaktu mocno zamyka jedno oko: tyle widać z bólu; uśmiech (mały, zamknięty) dopiero, gdy piłka jedzie
+		local jedzie = F >= W + 7
+		GRY.zeby, GRY.oko = if jedzie then false else 0, F >= K - 1 and F <= W + 1
+		C(K8 * CF(0, -0.10 * mi((F - 288) / 20), 0), p, { t = tw, mina = if jedzie then "usmieszek" else nil, usta = if jedzie then nil else "ciche", brwi = if jedzie then "spokojne" else "smutne", oczy = "przymkniete", powieki = if F >= K - 1 and F <= W + 1 then 0.35 else 0.12, spojrzenie = if F > W + 1 then "w_gore" else nil, dlKoszulki = 0.42 })
+		local B = dr(x1)
+		kam, fov = C6.kadr(B, { { 266, { px = 735, py = 1020, s = 250, fov = 56, obr = 78, poch = -1, prz = -3 } }, { 279, { s = 268 } }, { 287, { px = 590, py = 985, s = 196, fov = 64, obr = 58, poch = -11, prz = 0 } }, { 295, { px = 470, py = 970, s = 152, fov = 64, obr = 42, poch = -4 } }, { 306, { px = 445, py = 980, s = 150, fov = 62, obr = 30, poch = 13 } }, { 317, { px = 455, py = 960, s = 168, obr = 14, poch = 20, prz = 2 } } }, F)
+		ni:ustaw(dr, { kam = kam, fov = fov, t = tw, drga = 0.10 * bije(F, K, 7) })
+		sz:schowaj()
+		if F >= K and F < K + 2 then C6.zgniec(pil, B, KD, RP, 1) else ni:koralik(pil, x1, RP) end
+
+	elseif u == 9 then ---------------------------------------------------------------- prosto pod łapę; wraca dźwięk i barwy
+		local wx = f - ST
+		local cr = obr(RH + V3(0, 0.35 - 0.012 * max(0, wx - 3) ^ 2, 0), -14)
+		local p = A.os({ { 0, TRA9, 0 }, { ST + 3, MIJ9, 5, "szybko" } }, f)
+		R(cr, p, { t = t, wiatr = V3(-26, 14, 10), oczy = if wx < 6 then "zamkniete" else "otwarte", mina = if wx < 5 then "usmieszek" else "miau", ziemia = false, dlKoszulki = 0.55 })
+		local P0 = ru:gdzie("RightFoot", V3(0, 0, -0.45))
+		if wx >= 3 then P0 = RH + V3(0.15, 1.2, -1.6) end
+		local kier = (BRA - P0).Unit
+		local B = P0 + kier * (0.45 + (if wx < 3 then 0 else (wx - 2) * 1.35))
+		C(K8 * CF(0, -0.1, 0.4), { bio = { 0, -0.62, 0, -30, 0, 10 }, tul = { 10, 0, 0 }, glowa = { 44, -10, 0 }, stP = { 0.5, 0.4, 1.2, -40, 0 }, stL = { -0.5, 0.29, 0.3, 0, 0 } }, { t = t })
+		if wx < 2 then C6.zgniec(pil, B, kier, RP, 1) else pil:ustaw(CF(B) * KAT(f, f * 0.7, 0), RP) end
+		kam, fov = C6.kadr(RH + V3(0, 1.5, -0.6), { { ST, { px = 765, py = 590, s = 146, fov = 56, obr = 114, poch = -23, prz = 3 } }, { ST + 3, { s = 154 } }, { U[10], { s = 134, prz = -2 } } }, f)
+		kam = A.trzes(kam, f, { { ST + 3, 0.16, 4 } })
+		local dr = drogaP(P0)
+		ni:ustaw(function(q) return if q < 0.7 then dr(q / 0.7) else P0:Lerp(B, (q - 0.7) / 0.3) end, { kam = kam, fov = fov, t = t, drga = 0.16 * bije(f, ST + 3, 8), blask = 1 })
+		sz:schowaj()
+
+	elseif u == 10 then ---------------------------------------------------------------- GOL: nitka, kokarda, bramka pada
+		local wx = f - G
+		local kx = A.os({ { 0, { v = { 0 } }, 0 }, { G, { v = { 0.55 } }, 6, "rowno" }, { G + 6, { v = { 0.8 } }, 4, "szybko" }, { G + 10, { v = { 1 } }, 4, "szybko" } }, f).v[1]
+		kok:ustaw(CF(0, 0, -15) * KAT(0, pi, 0) * KAT(rad(90) * pada, 0, 0), kx, { t = t })
+		M3:ustaw(obr(V3(mix(-0.4, -4.3, wy((f - G + 5) / 14, 1.6)), S:ziemia(-1, -13.4) + 0.4 + 1.1 * hop(f, G - 6, G + 9), -13.4), 180, 78 * mi((f - G + 5) / 6)), { NogaL1 = { 30, 0, 0 }, NogaP1 = { -30, 0, 0 }, RekaL1 = { 150, 0, -10 }, RekaP1 = { 160, 0, 10 } }, { mina = if f < G + 10 then "szok" else "smutna", bloto = 0.6 })
+		local B = V3(0.6, 2.2, -15.4):Lerp(V3(-0.4, 0.7, -18.8), min(1, wx / 6))
+		pil:ustaw(CF(B) * KAT(f, 0, 0), RP)
+		kam, fov = A.kam({ { G, V3(0.5, 0.75, 0.6), V3(0.35, 2.05, -15), 54, -3 }, { G + 12, V3(0.45, 0.75, 1.2), V3(0.3, 1.9, -15), 54, 0 }, { U[11], V3(0.4, 0.75, 1.7), V3(0.3, 1.6, -15), 54, 1 } }, f)
+		kam = A.trzes(kam, f, { { G, 0.12, 4 }, { G + 17, 0.16, 5 } })
+		local R0 = RH + V3(0.2, 1.0 - 0.10 * wx, -1.2)
+		local przy = S.A:poprzeczka(0.72)
+		if wx < 16 then ni:ustaw({ R0, R0:Lerp(przy, 0.5) - Y * 0.5, przy }, { kam = kam, fov = fov, t = t, od = mi((wx - 6) / 10), drga = 0.12 * bije(f, G, 6) }) else ni:schowaj() end
+		sz:schowaj()
+
+	elseif u == 11 then ---------------------------------------------------------------- kaczorek wpada w kałużę i mówi dalej: widać go zza płotu, od strony kałuży gołębia
+		local P1 = S:naPlocie(2, 16.1) * KAT(0, pi, 0) -- przodem do nas, plecami do boiska
+		local SK, WP, WY = 376, 387, 391 -- zjeżdża, wpada (klatka przed drugim zdaniem), wynurza się
+		local DO = V3(17.7, WODA, -2.0)
+		local ob = P1.Rotation
+		local ma = { marchewka = "P", mina = "krzyk", niemruga = true }
+		if F < SK then -- podskakuje z radości na krawędzi
+			local sk = abs(sin((F - 362) * 0.42)) * 0.42
+			rK:graj(P1 * CF(0, sk, 0) * KAT(0, rad(8 * sin(F * 0.4)), rad(5 * sin(F * 0.8))), f, { SkrzL1 = { 0, 0, -70 - 40 * abs(sin(F * 0.42)) }, NogaL1 = { -20 * min(1, sk * 4), 0, 0 }, NogaP1 = { 20 * min(1, sk * 4), 0, 0 } }, ma)
+		elseif F < WP then
+			local q = (F - SK) / (WP - SK)
+			local p = P1.Position:Lerp(DO, q) + Y * (0.9 * 4 * q * (1 - q))
+			ma.mina = "panika"
+			rK:graj(CF(p) * ob * KAT(rad(-160 * mi(q * 1.1)), 0, 0), f, { SkrzL1 = { 0, 0, -100 + 40 * sin(F * 1.8) }, NogaL1 = { 30 * sin(F * 1.4), 0, 0 }, NogaP1 = { -30 * sin(F * 1.4), 0, 0 } }, ma)
+		elseif F < WY then precz(kacz)
+		else -- wynurza się cały brązowy i mówi dalej, jakby nic się nie stało
+			local q = sprez((F - WY) / 7, 2)
+			ma.bloto = 1
+			rK:graj(CF(DO + Y * mix(-1.6, -0.42, q)) * ob * KAT(0, 0, rad(4 * sin(F * 0.5))), f, { SkrzL1 = { 0, 0, -40 - 20 * sin(F * 0.3) } }, ma)
+		end
+		if F < WP or F >= WY then mar:ustaw(kacz:marchewka6("P")) else mar:schowaj() end
+		local pw = P1.Position
+		kam, fov = A.kam({ { 362, V3(21.9, 3.1, -2.4), pw + V3(0, 0.45, 0.1), 40, 3 }, { 375, V3(21.8, 2.9, -2.4), pw + V3(0, 0.30, 0.1), 40, 0 }, { 388, V3(22.0, 0.72, -2.2), DO + V3(0, 0.72, 0), 40, 0 }, { 430, V3(21.6, 0.7, -2.2), DO + V3(0, 0.66, 0), 40, 1 } }, F)
+		kam = A.trzes(kam, F, { { WP, 0.10, 4 } })
+
+	elseif u == 12 then ---------------------------------------------------------------- sterta, rudy na szczycie
+		local od = 0.05 * sin(d * 0.5)
+		local cr = obr(SP + V3(0.1, 2.95 + od, 0.0), 176)
+		rR:graj(cr, f, { bio = { 0, -0.35, 0, -8, 0, 0 }, reP = { 120, 46, 12, 0 }, reL = { 150, 34, 12, 0 }, stP = { 0.62, 0.30, -0.9, 20, 0 }, stL = { -0.62, 0.30, -0.8, 20, 0 } }, { patrz = { { U[12], V3(-4, 0.6, 13), "odrazu" } }, wiatr = V3(-16, 4, 4), ziemia = SP.Y + 2.8, dlKoszulki = 0.9 })
+		sterta(f, d, od, ru)
+		kam, fov = A.kam({ { U[12], V3(8.0, 1.0, 4.4), SP + V3(-0.25, 2.85, 0), 48, -2 }, { U[13], V3(7.8, 1.0, 3.8), SP + V3(-0.25, 2.9, 0), 47, 0 } }, f)
+
+	else ---------------------------------------------------------------- czarny przy słupku; potem gołąb
+		local sl = S.B:slupek("L", 0.0)
+		local cc = obr(na(sl.X + 0.55, sl.Z - 0.35), -6)
+		local p = { bio = { -0.10, -0.06, 0, -4, 0, 10 }, tul = { -4, -4, 4 }, glowa = { 6, -6, 6 }, reP = { 34, 34, 34, 0 }, stP = { 0.46, 1.05, -0.62, 20, 0 }, stL = { -0.20, 0.29, 0.05, 0, 0 }, uszy = { 0.25 }, ogon = { -6, -14 } }
+		p.siL = dlon(cz, cc, S.B:slupek("L", 0.36) + V3(0.05, 0, -0.2))
+		local q0 = { patrz = { { U[13], SP + V3(0, 4, 0), "odrazu" } }, wiatr = V3(-10, 2, 2), cicho = u == 13, bloto = 0.8, dlKoszulki = 0.62 }
+		rC:graj(cc, f, p, q0)
+		if u == 13 then
+			sz:wolny(lapa(cz), { t = t, dl = 5.2, wiatr = V3(-26, 7, 5), ziemia = cc.Y + 0.1 })
+			kam, fov = C6.kadr(cc * V3(0, 1.55, 0), { { U[13], { px = 350, py = 730, s = 226, fov = 56, obr = 152, poch = -3, prz = 0 } }, { U[14], { s = 240 } } }, f, "rowno")
+		else
+			local od = 0.06 * sin(d * 0.6)
+			R(obr(SP + V3(0.1, 2.95 + od, 0), 20), { reP = { 150, 34, 12, 0 }, reL = { 150, 34, 12, 0 }, bio = { 0, -0.3, 0, 0, 0, 0 } }, { t = t, ziemia = false })
+			sterta(f, d, od, ru)
+			local q = (f - U[14]) / (N - U[14])
+			local gz, gx = mix(-3.4, 8.6, q), mix(5.4, 4.6, q)
+			local cg = obr(V3(gx, S:ziemia(gx, gz), gz), 178)
+			rG:graj(cg, f, A.biegGolebia6({}, { f = f, idzie = gz + 3.4, sila = 1, dl = 2.2 }), { niemruga = true, mina = "szok", patrz = { { U[14], cz:gdzie("Head"), "odrazu" } } })
+			sli:naGlowie(gol, { t = t, na = cz:gdzie("Head"), ile = 1 })
+			kam, fov = C6.kadr(cc * V3(0, 1.4, 0), { { U[14], { px = 225, py = 905, s = 250, fov = 40, obr = 3, poch = -4 } }, { N, { s = 258 } } }, f, "rowno")
+			pio:spada((f - U[14] - 4) / 30, V3(6.5, S:ziemia(5.4, -3.4) + 4.6, -2.6), { kam = kam.Position, ziemia = 0, szeroko = 0.5, wiatr = V3(0.3, 0, 0) })
+		end
+	end
+	return kam, fov
+end)

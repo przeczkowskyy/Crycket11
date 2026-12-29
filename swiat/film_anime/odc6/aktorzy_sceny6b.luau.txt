@@ -1,0 +1,293 @@
+-- SCENY B „Kociaki w błocie” (odcinek 6): bloto6, trener6, polnoc6, koszulki6, kartka6, karton6. Prowadzi autor B; gra_scen.py dokleja ten plik sam (wszystko siedzi w A.b6).
+-- Pozy B.POZY.* są w miarach dorosłego kota (przód −Z), działają na A.kotek, A.siodemka5/6 i A.kociak6: slizg (na brzuchu), lezy (na plecach), siad, przysiad, lot (skok z zamkniętymi oczami), zamach, kop.
+do
+	local B = {}
+	A.b6 = B
+	local function miekko(x) x = clamp(x, 0, 1) return x * x * (3 - 2 * x) end
+	B.miekko = miekko
+	function B.para(f, od) return od + (f - od) // 2 * 2 end -- cięcie w środku ujęcia tylko na pełnym rysunku
+	function B.dodaj(p, q) local w = table.clone(p) for n, v in q do w[n] = v end return w end
+
+	---------------------------------------------------------------- KOCIAK: A.kociak6 z obsady, a dopóki go nie ma, dorosły kot pomniejszony od stóp
+	local function zastepca(kto, o)
+		local sk = o.skala or 0.6
+		local g = if kto == "czarny" then A.siodemka5({ nazwa = "kociak_czarny" }) else A.kotek({ nazwa = "kociak_rudy", szalik = false })
+		local cz, U = {}, {}
+		for _, m in g.kot.dom:GetDescendants() do if m:IsA("BasePart") then table.insert(cz, m) U[m] = m.Size end end
+		local pop = CF()
+		for _, n in { "ustaw", "poza" } do
+			local stare = g[n]
+			g[n] = function(self, cf, p, q)
+				for _, m in cz do m.Size = U[m] end
+				stare(self, cf, p, q)
+				for _, m in cz do
+					U[m] = m.Size
+					local r = cf:ToObjectSpace(m.CFrame)
+					m.CFrame, m.Size = cf * CF(r.Position * sk) * r.Rotation, U[m] * sk
+				end
+				pop = cf
+			end
+		end
+		function g:gdzie(kosc, v) local p = (self.kot.R[kosc] or self.kot.R.Head) * ((v or Vector3.zero) * self.kot.k) return pop * (pop:PointToObjectSpace(p) * sk) end
+		function g:wielkosc6() return sk end
+		function g:pkt6(cf, v) return cf:PointToObjectSpace(v) / sk end
+		return g
+	end
+	function B.kociak(kto, o)
+		o = o or {}
+		local g = if A.kociak6 then A.kociak6(kto, o) else zastepca(kto, o)
+		return A.rola(g, kto, { ziarno = if kto == "rudy" then 4 else 11 })
+	end
+
+	---------------------------------------------------------------- POZY
+	B.POZY = {
+		slizg = { bio = { 0, -0.62, 0, -82, 0, 0 }, tul = { 10, 0, 0 }, glowa = { 60, 0, 0 }, siP = { 0.75, 0.40, -2.6, 1 }, siL = { -0.75, 0.40, -2.6, 1 }, stP = { 0.42, 0.45, 1.9, -70, 0 }, stL = { -0.42, 0.45, 1.9, -70, 0 }, ogon = { 30, 0 }, uszy = { 0.5 } },
+		lezy = { bio = { 0, -0.70, 0, 84, 0, 0 }, tul = { 4, 0, 0 }, glowa = { -8, 0, 0 }, reP = { 40, 74, 20, 0 }, reL = { 40, 74, 20, 0 }, stP = { 0.75, 0.55, -1.75, 70, -14 }, stL = { -0.75, 0.55, -1.75, 70, 14 }, ogon = { -20, 10 } },
+		siad = { bio = { 0, -0.80, 0.1, 8, 0, 0 }, tul = { -10, 0, 0 }, stP = { 0.52, 0.34, -1.35, 58, -8 }, stL = { -0.52, 0.34, -1.35, 58, 8 }, reP = { 26, 10, 34, 0 }, reL = { 26, 10, 34, 0 }, ogon = { -34, 0 } },
+		przysiad = { bio = { 0, -0.42, 0.05, -14, 0, 0 }, tul = { -8, 0, 0 }, glowa = { 16, 0, 0 }, reP = { -46, 26, 20, 0 }, reL = { -46, 26, 20, 0 }, uszy = { 0.4 }, ogon = { 22, 0 } },
+		lot = { bio = { 0, 0, 0, 26, 0, 0 }, tul = { 16, 0, 0 }, glowa = { 12, 0, 0 }, reP = { 30, 100, 12, 0 }, reL = { 30, 100, 12, 0 }, stP = { 0.50, 0.95, 1.55, -62, 0 }, stL = { -0.50, 0.75, -0.75, 20, 0 }, ogon = { 24, 16 }, uszy = { 0.25 } },
+	}
+
+	---------------------------------------------------------------- SZOP: A.szop6 z obsady, a dopóki go nie ma, klocki (te same nazwy kości co u zwierzaków z gry)
+	-- s = B.szop(nr) → rola; s:graj(cf, f, poza, o), miny: zwykla, szok, zamkniete, usmiech. Gotowe pozy: B.szopStoi(nr, d, śmiech), B.szopPochyla(x), B.szopZaglada(x, cofa), B.szopTunel(schyla, prostuje), B.szopLezy(nr, d, klaszcze), B.szopKlaszcze(d)
+	B.BLOTO = { "7A4B2A", "6B4128", "8A5833", "5E3A22" }
+	local SK = { 1.0, 0.93, 1.16, 1.02, 0.96 }
+	local function zastepcaSzop(nr)
+		local SZ, JA, CI, CZ = "8E93A8", "E7E4EE", "4A4A5E", "1E1B28"
+		local sz = { -- kość, rodzic, staw, kawałki { rozmiar, środek, barwa, neon }
+			{ "Tulow", "", V3(0, 2.05, 0), { { V3(2.25, 1.95, 1.5), V3(0, 0.80, 0), SZ }, { V3(1.5, 1.45, 0.12), V3(0, 0.70, -0.75), JA } } },
+			{ "Glowa", "Tulow", V3(0, 1.78, -0.1), { { V3(2.55, 1.45, 1.8), V3(0, 0.72, -0.1), SZ }, { V3(1.15, 0.62, 0.55), V3(0, 0.34, -1.18), JA }, { V3(0.40, 0.24, 0.18), V3(0, 0.62, -1.46), CZ },
+				{ V3(0.98, 0.56, 0.08), V3(0.70, 0.86, -1.01), CI }, { V3(0.98, 0.56, 0.08), V3(-0.70, 0.86, -1.01), CI }, { V3(0.9, 0.17, 0.09), V3(0.70, 1.24, -1.01), JA }, { V3(0.9, 0.17, 0.09), V3(-0.70, 1.24, -1.01), JA } } },
+			{ "UchoL", "Glowa", V3(-0.95, 1.42, 0), { { V3(0.62, 0.55, 0.34), V3(0, 0.22, 0), CI }, { V3(0.32, 0.3, 0.06), V3(0, 0.20, -0.18), JA } } },
+			{ "UchoP", "Glowa", V3(0.95, 1.42, 0), { { V3(0.62, 0.55, 0.34), V3(0, 0.22, 0), CI }, { V3(0.32, 0.3, 0.06), V3(0, 0.20, -0.18), JA } } },
+			{ "Szczeka", "Glowa", V3(0, 0.08, -0.75), { { V3(0.95, 0.16, 0.85), V3(0, -0.06, -0.40), JA }, { V3(0.80, 0.05, 0.7), V3(0, 0.05, -0.36), "7A2E44" } } },
+			{ "Mina_zwykla", "Glowa", V3(0, 0.86, -1.06), { { V3(0.34, 0.36, 0.05), V3(0.62, 0, 0), "FFFFFF" }, { V3(0.34, 0.36, 0.05), V3(-0.62, 0, 0), "FFFFFF" }, { V3(0.18, 0.24, 0.05), V3(0.60, -0.02, -0.03), CZ }, { V3(0.18, 0.24, 0.05), V3(-0.60, -0.02, -0.03), CZ } } },
+			{ "Mina_szok", "Glowa", V3(0, 0.90, -1.06), { { V3(0.56, 0.60, 0.05), V3(0.62, 0, 0), "FFFFFF" }, { V3(0.56, 0.60, 0.05), V3(-0.62, 0, 0), "FFFFFF" }, { V3(0.13, 0.15, 0.05), V3(0.60, 0, -0.03), CZ }, { V3(0.13, 0.15, 0.05), V3(-0.60, 0, -0.03), CZ } } },
+			{ "Mina_zamkniete", "Glowa", V3(0, 0.84, -1.06), { { V3(0.52, 0.10, 0.05), V3(0.62, 0, 0), JA }, { V3(0.52, 0.10, 0.05), V3(-0.62, 0, 0), JA } } },
+			{ "Mina_usmiech", "Glowa", V3(0, 0.88, -1.06), { { V3(0.30, 0.10, 0.05), V3(0.75, 0, 0), JA, 34 }, { V3(0.30, 0.10, 0.05), V3(0.50, 0, 0), JA, -34 }, { V3(0.30, 0.10, 0.05), V3(-0.75, 0, 0), JA, -34 }, { V3(0.30, 0.10, 0.05), V3(-0.50, 0, 0), JA, 34 } } },
+			{ "RekaL", "Tulow", V3(-1.18, 1.45, 0), { { V3(0.60, 1.45, 0.68), V3(-0.05, -0.66, 0), SZ }, { V3(0.66, 0.46, 0.74), V3(-0.05, -1.58, 0), CI } } },
+			{ "RekaP", "Tulow", V3(1.18, 1.45, 0), { { V3(0.60, 1.45, 0.68), V3(0.05, -0.66, 0), SZ }, { V3(0.66, 0.46, 0.74), V3(0.05, -1.58, 0), CI } } },
+			{ "NogaL", "", V3(-0.62, 2.10, 0), { { V3(0.80, 1.75, 0.86), V3(0, -0.85, 0), SZ }, { V3(0.86, 0.42, 1.28), V3(0, -1.89, -0.18), CI } } },
+			{ "NogaP", "", V3(0.62, 2.10, 0), { { V3(0.80, 1.75, 0.86), V3(0, -0.85, 0), SZ }, { V3(0.86, 0.42, 1.28), V3(0, -1.89, -0.18), CI } } },
+			{ "Ogon", "Tulow", V3(0, 0.1, 0.72), { { V3(0.85, 0.85, 0.62), V3(0, 0.05, 0.30), SZ }, { V3(0.92, 0.92, 0.50), V3(0, 0.12, 0.86), CI }, { V3(0.92, 0.92, 0.50), V3(0, 0.20, 1.36), SZ }, { V3(0.80, 0.80, 0.50), V3(0, 0.28, 1.86), CI } } },
+		}
+		local g = { k = SK[nr] or 1, kosci = {}, jest = {}, W = {}, S = {}, z = { st = {} }, cz = {}, nazwa = "szop" .. nr }
+		local dom = folder("szop6_" .. nr, postacie)
+		for _, q in sz do
+			table.insert(g.kosci, { n = q[1], r = q[2] })
+			g.jest[q[1]], g.z.st[q[1]] = true, q[3]
+			for _, c in q[4] do table.insert(g.cz, { n = q[1], s = c[1], p = CF(c[2]) * KAT(0, 0, rad(c[4] or 0)), m = A.klocek(c[1], c[3], { gdzie = dom, nazwa = q[1] }) }) end
+		end
+		function g:ustaw(cf, p, o)
+			p, o = p or {}, o or {}
+			local b, zg, k = p.bio or {}, o.zgniot or { 1, 1 }, self.k
+			local mina = "Mina_" .. (o.mina or "zwykla")
+			if not self.jest[mina] then mina = "Mina_zwykla" end
+			local mrug = o.mrug or 0
+			if mrug > 0.6 then mina = "Mina_zamkniete" end
+			local korzen = CF(b[1] or 0, b[2] or 0, b[3] or 0) * KAT(rad(b[4] or 0), rad(b[5] or 0), rad(b[6] or 0))
+			for _, q in self.kosci do
+				local c = p[q.n]
+				local m = (if q.r == "" then korzen else self.W[q.r]) * CF(self.z.st[q.n])
+				if c then m = m * CF(c[4] or 0, c[5] or 0, c[6] or 0) * KAT(rad(c[1] or 0), rad(c[2] or 0), rad(c[3] or 0)) end
+				self.W[q.n], self.S[q.n] = m, 1
+			end
+			for _, c in self.cz do
+				local w = self.W[c.n] * c.p
+				local q = w.Position
+				c.m.CFrame, c.m.Size = cf * CF(q.X * zg[1] * k, q.Y * zg[2] * k, q.Z * zg[1] * k) * w.Rotation, c.s * k
+				c.m.Transparency = if string.sub(c.n, 1, 5) == "Mina_" and c.n ~= mina then 1 else 0
+			end
+			self.cf = cf
+		end
+		function g:gdzie(n, v) return self.cf * ((self.W[n] * (v or Vector3.zero)) * self.k) end
+		function g:kosc(n) return self.cf * CF(self.W[n].Position * self.k) * self.W[n].Rotation end
+		return g
+	end
+	if not A.ROLE.szop then
+		A.rola6("szop", "mama", { refleks = 6, gy = 62, gp = { -52, 40 }, swob = 40, maks = 24, otw = -30, oddech = 96, czub = 1.5 })
+		A.ROLE.szop.kwestie = { "g012" }
+	end
+	function B.szop(nr)
+		local g = if A.szop6 then A.szop6(nr) else zastepcaSzop(nr)
+		return A.rola(g, "szop", { ziarno = 5 * nr + 2 })
+	end
+	function B.szopStoi(nr, d, sm) -- pięć sposobów stania; sm 0–1: trzęsie się ze śmiechu
+		sm = sm or 0
+		local w = 1.5 * sin(d * 0.05 + nr * 1.7)
+		local p = ({
+			{ RekaL = { 34, 0, 34 }, RekaP = { 34, 0, -34 }, Tulow = { 4, 0, w } }, -- łapy na brzuchu
+			{ RekaL = { 8, 0, -26 }, RekaP = { 8, 0, 26 }, Tulow = { 6, 0, w } }, -- wypięta pierś
+			{ RekaL = { -10, 0, -12 }, RekaP = { -10, 0, 12 }, Tulow = { 2, 0, w } },
+			{ RekaL = { 4, 0, -20 }, RekaP = { 62, 0, -18 }, Tulow = { 0, 0, 5 + w } }, -- drapie się po brzuchu
+			{ RekaL = { 40, 0, 38 }, RekaP = { 40, 0, -38 }, Tulow = { 5, 0, -4 + w } },
+		})[nr]
+		p.NogaL, p.NogaP = { 0, 0, -8 }, { 0, 0, 8 }
+		p.bio = { 0, 0.05 * sm, 0, 3 * sm, 0, 0 }
+		p.Glowa = { 10 * sm, 0, 0 }
+		p.Szczeka = { -26 * sm, 0, 0 }
+		return p
+	end
+	function B.szopPochyla(x) -- pochyla się nad kimś małym, łapy na kolanach
+		return { bio = { 0, -0.05 * x, 0.35 * x, 0, 0, 0 }, Tulow = { -34 * x, 0, 0 }, Glowa = { 14 * x, 0, 0 }, RekaL = { 44 * x, 0, -10 }, RekaP = { 44 * x, 0, 10 }, NogaL = { 0, 0, -11 }, NogaP = { 0, 0, 11 }, Ogon = { 18 * x, 0, 0 } }
+	end
+	function B.szopZaglada(x, cofa) -- pysk tuż nad kociakiem; cofa 0–1: prostuje się, łapy w bok
+		cofa = cofa or 0
+		local s = mix(0.55, 1, x) * (1 - 0.45 * cofa)
+		return { bio = { 0, 0, 0.7 * s, 0, 0, 0 }, Tulow = { -52 * s, 0, 0 }, Glowa = { 30 * s, 0, 0 }, RekaL = { 58 * s - 20 * cofa, 0, -10 - 46 * cofa }, RekaP = { 58 * s - 20 * cofa, 0, 10 + 46 * cofa }, NogaL = { 0, 0, -11 }, NogaP = { 0, 0, 11 }, Ogon = { 30 * s, 0, 0 }, UchoL = { -26 * cofa, 0, 0 }, UchoP = { -26 * cofa, 0, 0 } }
+	end
+	function B.szopTunel(x) -- nogi szeroko, piłka przelatuje pod spodem; x 0–1: patrzy w dół między nogi, łapy same idą w górę
+		return { bio = { 0, -0.10, 0, 0, 0, 0 }, Tulow = { -4 - 13 * x, 0, 0 }, Glowa = { -34 * x, 0, 0 }, RekaL = { -10, 0, -30 - 62 * x }, RekaP = { -10, 0, 30 + 62 * x }, NogaL = { 0, 0, -21 }, NogaP = { 0, 0, 21 }, Ogon = { 20 * x, 0, 0 } }
+	end
+	function B.szopKlaszcze(d) -- łapy razem co 8 klatek (słychać w klatkach d % 8 == 0)
+		local k = abs(sin(d * pi / 8))
+		return k, { 74, 0, 34 - 40 * k }, { 74, 0, -34 + 40 * k }
+	end
+	function B.szopLezy(nr, d, kl) -- na plecach (środek brzucha w cf, głowa w stronę +Z), każdy inaczej; kl = 1: klaszcze na leżąco
+		local r = ({ 8, -10, 4, 14, -6 })[nr]
+		local oddech = 0.03 * sin(d * 0.12 + nr * 2)
+		local p = { bio = { 0, 0.62 + oddech, -2.7, 90, r, 0 }, Tulow = { 0, 0, 0 }, Glowa = { 0, 0, ({ 10, -14, 0, 18, -8 })[nr] }, RekaL = { 0, 0, ({ -78, -40, -96, -60, -110 })[nr] }, RekaP = { 0, 0, ({ 60, 88, 96, 34, 70 })[nr] }, NogaL = { 0, 0, -24 }, NogaP = { 0, 0, ({ 14, 26, 24, 34, 18 })[nr] }, Ogon = { -50, 0, 0 } }
+		if kl and kl > 0 then local _, a, b = B.szopKlaszcze(d) p.RekaL, p.RekaP, p.Szczeka = a, b, { -16, 0, 0 } end
+		return p
+	end
+	-- plamy błota na pysku: P = B.plamy(szop, ile, ziarno); P:ustaw(widać, spływa 0–1)
+	function B.plamy(s, ile, zi)
+		local P = {}
+		for i = 1, ile do P[i] = { x = mix(-1.0, 1.0, los(i + (zi or 0), 1)), y = mix(0.25, 1.25, los(i + (zi or 0), 2)), r = mix(0.12, 0.34, los(i + (zi or 0), 3)), v = mix(0.2, 0.9, los(i + (zi or 0), 4)), m = A.klocek(V3(1, 1, 1), B.BLOTO[1 + i % 3], { nazwa = "Plama", gdzie = postacie, przezr = 1 }) } end
+		function P:ustaw(wid, x)
+			for _, q in P do
+				if type(q) ~= "table" then continue end
+				q.m.Transparency = if wid then 0 else 1
+				if wid then
+					local dol = q.v * (x or 0)
+					local z = if abs(q.x) < 0.55 and q.y - dol < 0.65 then -1.50 else -1.09
+					local k = s.g.k or 1
+					q.m.Size = V3(q.r, q.r * (1 + 1.2 * dol), 0.12) * k
+					q.m.CFrame = CF(s.g:gdzie("Glowa", V3(q.x, q.y - dol, z))) * s.g:kosc("Glowa").Rotation
+				end
+			end
+		end
+		return P
+	end
+
+	---------------------------------------------------------------- RZECZY: piłka w skali kociaka, puste kalosze rudego
+	B.RP = 0.50
+	function B.kalosze(nr, o) -- para pustych kaloszy: K:ustaw(CFrame na ziemi albo nil, { drga })
+		nr = nr or 1
+		o = o or {}
+		local K, but = {}, {}
+		for i = 1, 2 do
+			if A.kalosz6 then but[i] = A.kalosz6(nr, { nazwa = (o.nazwa or "kalosze_b") .. nr .. "_" .. i })
+			else
+				local b, barwa = A.bryla(), if nr == 1 then "2FA88F" else "F4C430"
+				b:skrzynia(V3(0, 0.12, -0.12), V3(0.50, 0.24, 0.86), barwa, barwa) b:skrzynia(V3(0, 0.45, 0.08), V3(0.46, 0.60, 0.46), "173B36", barwa)
+				local m = b:gotowe("Kalosz", folder((o.nazwa or "kalosze_b") .. nr .. "_" .. i, postacie))
+				but[i] = { ustaw = function(_, cf, q) for _, c in m do c.Transparency, c.CFrame = 0, cf * KAT(0, 0, rad(q.przechyl or 0)) end end, schowaj = function() for _, c in m do c.Transparency = 1 end end }
+			end
+		end
+		function K:ustaw(cf, q)
+			q = q or {}
+			for i, b in but do
+				if not cf then b:schowaj() continue end
+				local zn = if i == 1 then 1 else -1
+				local dr = q.drga or 0
+				b:ustaw(cf * CF(0.30 * zn, 0, 0.06 * zn) * KAT(rad(10 * dr * zn), rad(-9 * zn), 0), { przechyl = 11 * dr * zn })
+			end
+		end
+		K:ustaw(nil)
+		return K
+	end
+
+	---------------------------------------------------------------- ŚLIMAK na głowie gołębia (A.slimak6, a dopóki go nie ma, zastępca) i KROPLE z dzioba
+	-- s = B.slimak(); s:ustaw(cf, { glowa = stopnie w lewo }): cf pod spodem, −Z przód
+	function B.slimak(o)
+		o = o or {}
+		local dom = folder("rzecz6_slimak_b", postacie)
+		local C, G = {}, {}
+		local function daj(t, roz, p, barwa, kula) table.insert(t, { CF(p), A.klocek(roz, barwa, { kula = kula, gdzie = dom, nazwa = "Slimak" }) }) end
+		daj(C, V3(0.20, 0.12, 0.62), V3(0, 0.06, 0), "E9CE86") daj(C, V3(0.46, 0.46, 0.46), V3(0, 0.30, 0.06), "B8703C", true) daj(C, V3(0.50, 0.28, 0.28), V3(0, 0.33, 0.04), "E3A862", true) daj(C, V3(0.54, 0.12, 0.12), V3(0, 0.34, 0.03), "8A4E28", true)
+		daj(G, V3(0.19, 0.20, 0.20), V3(0, 0.05, -0.08), "F3DC9C", true)
+		for _, z in { -1, 1 } do daj(G, V3(0.04, 0.20, 0.04), V3(0.055 * z, 0.19, -0.10), "E9CE86") daj(G, V3(0.085, 0.085, 0.085), V3(0.055 * z, 0.30, -0.10), "2B2436", true) end
+		local s = {}
+		function s:ustaw(cf, q)
+			q = q or {}
+			for _, c in C do c[2].Transparency, c[2].CFrame = 0, cf * c[1] end
+			local g = cf * CF(0, 0.12, -0.28) * KAT(0, rad(q.glowa or 0), 0)
+			for _, c in G do c[2].Transparency, c[2].CFrame = 0, g * c[1] end
+		end
+		function s:schowaj() for _, t in { C, G } do for _, c in t do c[2].Transparency = 1 end end end
+		return s
+	end
+	function B.golab() return if A.golab6 then A.golab6({ kurtka = "granat" }) else A.lalka("golab") end -- w przeszłości czerwień należy tylko do braci, więc kurtka ma być granatowa
+	-- K = B.krople({ klatki uderzenia }, funkcja → czubek dzioba, V3 gdzie uderza albo funkcja(k) → V3, { kolko = false }); K:ustaw(f): 5 klatek rośnie na dziobie, 9 spada, w klatce uderzenia trafia
+	function B.krople(ks, czubek, cel, o)
+		o = o or {}
+		local dom = folder("krople_b" .. #fx:GetChildren(), fx)
+		local K = { p = {}, r = {} }
+		for i, k in ks do
+			if typeof(cel) == "Vector3" and o.kolko ~= false then A.krag6(k, cel, 0.5) end
+			K.p[i] = { k = k, m = A.klocek(V3(0.1, 0.1, 0.1), "BFE2FF", { kula = true, gdzie = dom, nazwa = "Kropla", przezr = 1 }) }
+		end
+		for i = 1, 4 do K.r[i] = A.klocek(V3(0.05, 0.05, 0.05), "BFE2FF", { kula = true, gdzie = dom, nazwa = "Kropla", przezr = 1 }) end
+		function K:ustaw(f)
+			for _, m in self.r do m.Transparency = 1 end
+			for _, q in self.p do
+				local w = f - q.k
+				if w < -14 or w >= 8 then q.m.Transparency = 1 continue end
+				local c = if type(cel) == "function" then cel(q.k) else cel
+				if w < 0 then
+					local a = if q.skad and w > -9 then q.skad else czubek()
+					q.skad = a
+					local x = (w + 9) / 9
+					local r = 0.10 * (o.skala or 1) * min(1, (w + 15) / 5)
+					q.m.Transparency = 0
+					if x <= 0 then q.m.Size, q.m.CFrame = V3(r * 0.9, r * 1.25, r * 0.9), CF(a - Y * r * 0.55)
+					else q.m.Size, q.m.CFrame = V3(r * (1 - 0.25 * x), r * (1.2 + 1.3 * x), r * (1 - 0.25 * x)), CF(V3(mix(a.X, c.X, x), mix(a.Y - r * 0.5, c.Y, x * x), mix(a.Z, c.Z, x))) end
+				else
+					q.m.Transparency = 1
+					for i, m in self.r do
+						local a, t = 2 * pi * (i + 0.3 * q.k) / #self.r, (w + 0.6) / KL
+						local y = (3.4 + 0.8 * (i % 2)) * t - 17 * t * t
+						if y < -0.02 then continue end
+						m.Transparency, m.Size, m.CFrame = 0, V3(1, 1.3, 1) * 0.075 * (o.skala or 1), CF(c + V3(cos(a) * 1.5 * t, y, sin(a) * 1.5 * t))
+					end
+				end
+			end
+		end
+		return K
+	end
+
+	---------------------------------------------------------------- KAMERA Z PIKSELI za ruchomym punktem: jak A.kam5, ale punkt p podaje scena co klatkę; { px, py, s, fov, obr, poch, prz } jak w A.kadr5
+	function B.kadr(p, kl, f, jak)
+		for i = 2, #kl do for n, v in kl[i - 1][2] do if kl[i][2][n] == nil then kl[i][2][n] = v end end end
+		local a, b = kl[1], kl[1]
+		for i, k in kl do if f >= k[1] then a, b = k, kl[i + 1] or k end end
+		local x = if b[1] > a[1] then clamp((f - a[1]) / (b[1] - a[1]), 0, 1) else 0
+		x = if jak == "rowno" then x elseif jak == "wyhamuj" then wyjscie(x, 3) else x * x * (3 - 2 * x)
+		local q = { p = p }
+		for n, v in a[2] do local w = b[2][n] q[n] = if n == "s" then v * (w / v) ^ x else mix(v, w, x) end
+		return A.kadr5(q)
+	end
+	-- KADR 5, skok z zamkniętymi oczami (podanie6 = polnoc6 = nikt6): te same liczby co w podanie6 (KADRY.md, wiersz 5). w: 0 kuca, 4 wybicie, 11 wisi.
+	-- cf, poza = B.skok5(w, V3 skąd skacze na ziemi, skala wysokości)   kam, fov = B.kam5(w, cf)   oczy zamyka od w = −1 do 3 (B.oczy5(w) = powieki)
+	B.KUCA = { bio = { 0, -0.60, 0.05, -20, 0, 0 }, tul = { -14, 0, 0 }, glowa = { 26, 0, 0 }, reP = { -52, 24, 18, 0 }, reL = { -52, 24, 18, 0 }, stP = { 0.56, 0.29, 0, 0, 0 }, stL = { -0.56, 0.29, 0.1, 0, 0 }, uszy = { 0.6 }, ogon = { -10, 0 } }
+	B.WYBIJA = { bio = { 0, 0.30, 0, 6, 0, 0 }, tul = { 6, 0, 0 }, glowa = { 10, 0, 0 }, reP = { 150, 28, 6, 0 }, reL = { 164, 20, 6, 0 }, stP = { 0.34, -0.30, 0.20, -50, 0 }, stL = { -0.34, -0.40, 0.30, -58, 0 }, uszy = { 0.8 }, ogon = { -24, 0 } }
+	B.WISI = { bio = { 0, 0.05, 0, 8, 0, -4 }, tul = { 5, 0, 0 }, glowa = { -2, 0, 7 }, reP = { 66, 74, 14, 0 }, reL = { 74, 82, 10, 0 }, stP = { 0.60, 0.72, 0.80, -50, 0 }, stL = { -0.44, 0.36, -0.20, -18, 0 }, uszy = { 0.1 }, ogon = { 26, 16 } }
+	local SKOK5
+	function B.skok5(w, m, wys)
+		SKOK5 = SKOK5 or A.pozyKota({ { 0, B.KUCA, 0 }, { 4, B.WYBIJA, 5, "szybko" }, { 11, B.WISI, 12, "miekko" } })
+		local h = (wys or 1) * (4.8 * wyjscie(clamp((w - 4) / 18, 0, 1), 2.3) + 0.02 * max(0, w - 16))
+		return CF(m + Y * h) * KAT(0, rad(168), 0), A.os(SKOK5, w)
+	end
+	function B.kam5(w, cf)
+		return B.kadr(cf * V3(0, 1.35, 0), { { 0, { px = 690, py = 650, s = 238, fov = 52, obr = -14, poch = 4, prz = -3 } }, { 4, { py = 665 } }, { 10, { px = 700, py = 560, s = 214, poch = 22 } }, { 16, { px = 705, py = 520, s = 206, poch = 31, prz = 3 } }, { 30, { py = 510, s = 196, poch = 33 } }, { 56, { py = 505, s = 186, poch = 34 } } }, w)
+	end
+	function B.oczy5(w) return max(0.25, miekko((w + 1) / 4)) end
+
+	---------------------------------------------------------------- SZOP NA PŁOCIE: siedzi, nogi zwisają; k 0–1: łapy razem (B.klaps(f, { klatki klaśnięć }) → k)
+	function B.szopSiedzi(nr, d, k)
+		local w = 1.6 * sin(d * 0.06 + nr * 1.9)
+		return { bio = { 0, -1.40, 0, 0, 0, 0 }, NogaL = { 84, 0, -8 + 3 * sin(d * 0.09 + nr) }, NogaP = { 84, 0, 8 - 3 * sin(d * 0.11 + nr) }, Tulow = { -4 * (k or 0), 0, w }, RekaL = { 74, 0, 34 - 40 * (k or 0) }, RekaP = { 74, 0, -34 + 40 * (k or 0) }, Glowa = { 6 * (k or 0), 0, -w }, Szczeka = { -10 * (k or 0), 0, 0 } }
+	end
+	function B.klaps(f, ks) local x = 0 for _, k in ks do x = max(x, 1 - min(1, abs(f - k) / 2.5)) end return x end
+end

@@ -1,0 +1,198 @@
+-- KOSZULKI6 (odc. 6): jedynka z daszkiem.
+-- 1 pudło LOST & FOUND: gołąb bez mrugnięcia okiem wyrzuca dwie ostatnie granatowe koszulki; spadają kociakom na głowy i sięgają do ziemi; „Eleven. …That's you and me.”: czarny dotyka jednej jedynki, potem drugiej;
+-- 2 „And YOURS?”: rudy obraca się w za dużej koszulce, plącze się i pokazuje na numer brata; czarny patrzy na swoją siódemkę i nie wie; 3 (KADR 2) pierwsze krople; rudy kuli się, a czarny bez słowa, patrząc przed siebie, wyciąga łapę nad jego głową;
+-- 4 zza pleców i z góry: przed nimi cień, kreska, z której wysuwa się daszek: „Seven.”; potem z przodu: „…A one with a roof.”, pod łapą nie pada.
+-- Czarny z lewej strony kadru, rudy z prawej (tylko w ujęciu zza pleców, tak jak w sekret6, strony są zamienione). Cień: A.echo6.cien7, dlatego w ujęciu 4 grają drugie lalki bez własnych cieni.
+local B = A.b6
+local U = UJECIA
+local g20, g21, g22 = GLOS.g020, GLOS.g021, GLOS.g022
+local S = A.bloto6({ pora = "lato6", zguby = true })
+local W = S.WODA
+local miekko, para = B.miekko, B.para
+local rudy, czarny = B.kociak("rudy", { bloto = 0.3 }), B.kociak("czarny", { bloto = 0.3 })
+local gol = A.rola(B.golab(), "golab", { ziarno = 9 })
+local SL = A.slimak6()
+local SZ = A.szalik6({ dl = 3.2 })
+local K11, K7 = A.koszulka6({ numer = 11, nazwa = "luzna11" }), A.koszulka6({ numer = 7, nazwa = "luzna7", ziarno = 2 })
+local rudy4, czarny4, SZ4 = A.echo6.bezCienia(function()
+	return B.kociak("rudy", { nazwa = "rudy_c", koszulka = 11, bloto = 0.3 }), B.kociak("czarny", { nazwa = "czarny_c", koszulka = 7, bloto = 0.3 }), A.szalik6({ dl = 3.2, nazwa = "_c" })
+end)
+local C7 = A.echo6.cien7()
+
+-- miejsce z A.USTAW6.koszulki6: przed pudłem, za nimi tylny płot. Układ M: stopy rudego; −Z tam, dokąd obaj patrzą (z przodu: +X to lewa strona kadru, czyli czarny)
+local Q = 180
+local M = CF(9.15, S:ziemia(9.15, -15.9), -15.9) * KAT(0, rad(Q), 0)
+local function na(x, z, a) local p = M * V3(x, 0, z) return CF(p.X, S:ziemia(p.X, p.Z), p.Z) * KAT(0, rad(Q + (a or 0)), 0) end
+local function oczyNa(C, obn) return C * V3(0, 2.72 - (obn or 0), -0.5) end -- stały punkt twarzy (rola liczy oczy na tej wysokości)
+local function deszcz(f) A.deszcz6(if f < U[3] + 14 then 0 else 0.10 + 0.34 * gladko(U[3] + 14, U[4] + 20, f) * (1 - 0.6 * bije(f, ZD.cien7 + 3, 14)), { t = f / KL }) end
+
+---------------------------------------------------------------- 1a. LOST & FOUND
+local C1 = para(12, 0) -- cięcie w środku ujęcia 1
+local BX = S:na(8.3, -18.3, 180)
+do -- pismo z klocków nie zna „&” (rysuje „?”), więc w tym miejscu jest naklejka
+	local dom = folder("znak_i", tlo)
+	local N0 = BX * CF(-0.90, 1.40, -1.13) * KAT(0, 0, rad(-6))
+	A.klocek(V3(0.46, 0.56, 0.03), "F3E6C8", { gdzie = dom, nazwa = "Naklejka" }).CFrame = N0
+	for w, linia in { ".XX..", "X..X.", "X.X..", ".X...", "X.X.X", "X..X.", ".XX.X" } do
+		for a, b in linia:gmatch("()X+()") do
+			A.klocek(V3((b - a) * 0.06, 0.06, 0.04), "6E4A2A", { gdzie = dom, nazwa = "Znak" }).CFrame = N0 * CF((3.5 - (a + b) / 2) * 0.06, (4 - w) * 0.06, -0.025)
+		end
+	end
+end
+local PG = CF((BX * V3(0, 0, 1.55)) * V3(1, 0, 1) + Y * S:ziemia(8.3, -19.8)) * BX.Rotation
+local function ujecie1a(f, d, x)
+	S:ustaw(f)
+	if x == 0 then S:zguby(BX) rudy:schowaj() czarny:schowaj() SZ:schowaj() rudy4:schowaj() czarny4:schowaj() SZ4:schowaj() C7:schowaj() end
+	local kam, fov = B.kadr(BX * V3(0, 1.5, -1.0), { { 0, { px = 500, py = 780, s = 282, fov = 40, obr = 0, poch = -5, prz = 0 } }, { C1, { s = 298 } } }, f)
+	if x == 0 then A.slonceZa(f, kam, 1, 36) end
+	A.widz = kam.Position
+	-- gołąb: skrzydła nurkują w pudle i wyrzucają obie naraz; twarz ani drgnie
+	local w = wyjscie(clamp((f - 1) / 6, 0, 1), 2.2)
+	gol:graj(PG, f, { bio = { 0, 0.10 * bije(f, 3, 6), 0, 0, 0, 0 }, SkrzL1 = { mix(58, 156, w), 0, mix(8, -34, w) }, SkrzL2 = { mix(24, 6, w), 0, 0 }, SkrzP1 = { mix(58, 156, w), 0, mix(-8, 34, w) }, SkrzP2 = { mix(24, 6, w), 0, 0 } }, { patrz = { { 0, "widz", "odrazu" } }, cicho = true, niemruga = true })
+	SL:naGlowie(gol.g, { t = f / KL, na = kam.Position, ile = 1 })
+	for i, k in { K11, K7 } do
+		local s = if i == 1 then -1 else 1 -- 11 leci w prawą stronę kadru, 7 w lewą
+		local q = clamp((f - 1) / 9, 0, 1)
+		k:leci(BX * CF(s * mix(0.62, 2.5, q ^ 0.8), 1.7 + 5.2 * q ^ 0.75, -0.5 - 1.2 * q) * KAT(rad(-14), rad(s * 30 * q), rad(-s * (10 + 40 * q))), { t = f / KL })
+	end
+	return A.trzes(kam, f, { { 2, 0.05, 4 } }), fov
+end
+
+---------------------------------------------------------------- 1b. DWA DUCHY, „ELEVEN. …THAT'S YOU AND ME.”
+local MR1, MC1 = na(0, 0, -10), na(2.04, 0.05, 24)
+local TY, JA = g20.od + 26, g20.od + 38 -- „you”, „me”: te same klatki co dźwięk
+local LR, LC, ZR, ZC = C1 + 4, C1 + 7, C1 + 10, C1 + 13 -- spada na głowę (rudy, czarny), zsuwa się na miejsce
+local PRZ = V3(0, 0.86, -0.80) -- środek numeru na koszulce, w układzie kociaka
+local CTY, CJA = MR1 * (PRZ + V3(-0.15, 0, 0)), MR1 * (PRZ + V3(0.15, 0, 0))
+local BL1 = A.bryzg({ f0 = TY, ile = 9, p = CTY, r = 0.10, v = V3(0, 0.8, -1.2), roz = 2.6, g = 0, opor = 2, bok = { 0.05, 0.09 }, barwy = { "FFFFFF", "FFF3B8" }, zycie = { 5, 9 }, ziarno = 4, nazwa = "BC_Kropla" })
+local BL2 = A.bryzg({ f0 = JA, ile = 9, p = CJA, r = 0.10, v = V3(0, 0.8, -1.2), roz = 2.6, g = 0, opor = 2, bok = { 0.05, 0.09 }, barwy = { "FFFFFF", "FFF3B8" }, zycie = { 5, 9 }, ziarno = 7, nazwa = "BC_Kropla" })
+local function wklada(f, L, Z) return if f < L + 2 then mix(-0.7, 0, (f - L + 1) / 2) else gladko(Z, Z + 5, f) end
+local function spada(k, kot, f, L) -- luźna koszulka: prosto z góry na głowę
+	if f >= L then k:schowaj() return end
+	local q = clamp((f - L + 6) / 6, 0, 1)
+	k:leci(kot.g:nadGlowa6(-0.7) * CF(0, 3.4 * (1 - q ^ 1.6), 0) * KAT(rad(10 * (1 - q)), rad(70 * (1 - q)), rad(20 * (1 - q))), { t = f / KL })
+end
+local function duch(f, d, L, Z) -- nic nie widzi: łapy macają powietrze
+	local w = gladko(L, L + 3, d) * (1 - gladko(Z + 1, Z + 5, d))
+	return { bio = { 0, -0.16 * bije(f, L, 5) - 0.06 * bije(f, Z + 4, 4), 0, 3 * w * sin(d * 0.8), 0, 5 * w * sin(d * 0.55 + L) }, reP = { mix(-8, 72 + 18 * sin(d * 0.9), w), mix(12, 24, w), 14, 0 }, reL = { mix(-8, 72 - 18 * sin(d * 0.9), w), mix(12, 24, w), 14, 0 }, uszy = { 0.35 * w } }
+end
+local function ujecie1b(f, d, x)
+	S:ustaw(f)
+	if f == C1 then gol:schowaj() SL:schowaj() end
+	local kam, fov = B.kadr(M * V3(1.02, 2.15, -0.5), { { C1, { px = 500, py = 610, s = 222, fov = 40, obr = Q + 180, poch = -3, prz = 0 } }, { g20.od, { s = 230 } }, { U[2], { s = 246, py = 605 } } }, f)
+	if f == C1 then A.slonceZa(f, kam, 1, 34) end
+	A.widz = kam.Position
+	local gora = M * V3(0.9, 8, -3.0)
+	-- czarny: czyta z koszulki brata; na „you” łapa na jednej jedynce, na „me” na drugiej
+	local si = gladko(TY - 9, TY - 2, f) * (1 - gladko(JA + 8, JA + 14, f))
+	local cel = CTY:Lerp(CJA, gladko(TY + 5, JA - 2, f)) + MR1:VectorToWorldSpace(V3(0.06, -0.42, -0.30 + 0.20 * bije(f, TY, 5) + 0.20 * bije(f, JA, 5)))
+	local pc = duch(f, d, LC, ZC)
+	pc.siL = czarny.g:pkt6(MC1, cel, si)
+	pc.bio = { pc.bio[1], pc.bio[2], pc.bio[3], pc.bio[4] - 4 * si, 0, pc.bio[6] + 3 * si }
+	czarny:graj(MC1, f, pc, { koszulka = if f >= LC then 7 else false, wklada = if f >= LC then wklada(f, LC, ZC) else nil, ziemia = MC1.Y, profil = 42,
+		patrz = { { 0, gora, "odrazu" }, { LC + 1, "widz", "odrazu" }, { ZC + 4, MC1 * V3(0, 0.7, -2.4), "szybko" }, { g20.od - 5, M * V3(0.7, 1.55, -5), "szybko" }, { g20.od - 1, MR1 * V3(0, 0.9, -0.9), "oczy" }, { JA + 6, oczyNa(MR1), "szybko" } } })
+	-- rudy: patrzy, dokąd sięga koszulka, potem na swoje dwie jedynki; na „me” podnosi głowę i już wie
+	local ra = gladko(JA + 2, JA + 9, d)
+	local pr = duch(f, d, LR, ZR)
+	pr.bio = { 0, pr.bio[2] + 0.26 * abs(sin((d - JA) * 0.36)) * ra, 0.10 * bije(f, TY, 5) + 0.10 * bije(f, JA, 5), pr.bio[4] + 4 * bije(f, TY, 5) + 4 * bije(f, JA, 5), 0, pr.bio[6] }
+	pr.ogon = { 20 * ra, 24 * sin(d * 0.6) * ra }
+	rudy:graj(MR1, f, pr, { koszulka = if f >= LR then 11 else false, wklada = if f >= LR then wklada(f, LR, ZR) else nil, ziemia = MR1.Y, profil = 42, cicho = true, mina = if ra > 0.5 then "miau" else nil,
+		patrz = { { 0, gora, "odrazu" }, { LR + 1, "widz", "odrazu" }, { ZR + 5, MR1 * V3(0, 0.5, -2.4), "szybko" }, { g20.od + 2, oczyNa(MC1), "szybko" }, { TY - 6, MR1 * V3(0.1, 1.25, -3.4), "szybko" }, { TY - 3, MR1 * V3(0, 0.8, -0.95), "oczy" }, { JA + 3, oczyNa(MC1), "szybko" } } })
+	spada(K11, rudy, f, LR) spada(K7, czarny, f, LC)
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position, ziemia = MR1.Y + 0.05 })
+	BL1:ustaw(f) BL2:ustaw(f)
+	return kam, fov
+end
+local function ujecie1(f, d, x) if f < C1 then return ujecie1a(f, d, x) end return ujecie1b(f, d, x) end
+
+---------------------------------------------------------------- 2. „AND YOURS?”
+local MR2, MC2 = na(0, 0, 0), na(2.08, 0.0, 16)
+local OBR = U[2] + 11 -- koniec obrotu
+local function ujecie2(f, d, x)
+	S:ustaw(f)
+	if x == 0 then BL1:ustaw(-99) BL2:ustaw(-99) K11:schowaj() K7:schowaj() end
+	local kam, fov = B.kadr(M * V3(1.04, 2.0, 0), { { U[2], { px = 490, py = 640, s = 230, fov = 42, obr = Q + 194, poch = -4, prz = 0 } }, { U[3], { s = 248 } } }, f)
+	if x == 0 then A.slonceZa(f, kam, 1, 34) end
+	A.widz = kam.Position
+	-- rudy: piruet, koszulka unosi się jak dzwon, na końcu prawie się przewraca, i od razu pokazuje na brata
+	local e = miekko(udzial(U[2], OBR, f))
+	local chw = bije(d, OBR, 10) * sin((d - OBR) * 0.7)
+	local pok = gladko(OBR - 1, OBR + 5, f) * (1 - gladko(g21.do_ + 1, g21.do_ + 7, f))
+	local kr = 1 - gladko(OBR - 2, OBR + 3, f)
+	local cel = MC2 * (PRZ + V3(-0.12, -0.34, -0.42 + 0.14 * abs(sin((d - OBR) * 0.5))))
+	rudy:graj(MR2 * CF(0, 0.20 * abs(sin(f * 0.55)) * kr, 0) * KAT(0, rad(-24 - 360 * (1 - e)), 0), f, {
+		bio = { 0, 0, 0, -5 * pok, 0, 9 * chw }, reP = { 10, mix(12, 84, kr), 10, 0 }, reL = { 10, mix(12, 84, kr), 10, 0 }, siP = rudy.g:pkt6(MR2 * KAT(0, rad(-24), 0), cel, pok), uszy = { 0.3 * kr }, ogon = { 26, 18 * sin(d * 0.5) },
+	}, { koszulka = 11, dlKoszulki = 1.37 - 0.35 * kr, wiatr = V3(0, 26 * kr, 0), ziemia = MR2.Y, profil = if f < OBR then nil else 46, patrz = if f < OBR then nil else { { 0, M * V3(1.9, 1.7, -4.5), "odrazu" }, { OBR + 1, MC2 * V3(0, 0.9, -0.9), "oczy" }, { g21.od + 18, oczyNa(MC2), "szybko" } } })
+	-- czarny: patrzy na swój numer, szuka w głowie, nie znajduje
+	local my = gladko(g21.do_ - 6, g21.do_ + 2, d)
+	czarny:graj(MC2, f, { bio = { 0, -0.05 * my, 0, 0, 0, 0 }, reP = { -8, 12, 14, 0 }, uszy = { 0.35 * my }, ogon = { 4, 10 * sin(d * 0.15) } }, { koszulka = 7, ziemia = MC2.Y, profil = 42, cicho = true,
+		patrz = { { 0, oczyNa(MR2), "odrazu" }, { g21.od + 13, MC2 * V3(0, 1.2, -3.0), "szybko" }, { g21.od + 15, MC2 * V3(0, 0.8, -0.95), "oczy" }, { g21.do_ + 1, M * V3(2.6, 2.3, -6), "wolno" } } })
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position, ziemia = MR2.Y + 0.05 })
+	return kam, fov
+end
+
+---------------------------------------------------------------- 3. ŁAPA NAD GŁOWĄ (KADR 2: to samo robi Siódemka w sekret6)
+local MR3, MC3 = na(0, 0.10, -6), na(1.76, -0.92, 6)
+local KUL = { bio = { 0, -1.38, 0.10, -6, 0, 0 }, tul = { -6, 0, 0 }, glowa = { 4, 0, 0 }, reP = { -14, 16, 40, 0 }, reL = { -14, 16, 40, 0 }, uszy = { 0.95 }, ogon = { -10, 0 } }
+local KU, LAP = U[3] + 12, U[3] + 19 -- kuli się; łapa rusza
+local NAD = MR3 * V3(-0.06, 2.12, -0.98) -- czubek głowy skulonego rudego
+local function daszek(f, od, k, cf) return A.echo6.daszek(f, od, { cf = cf, nad = k.g:wirt6(cf, NAD), zapas = 0.62, reka = "L", baza = { uszy = { 0.1 } } }) end
+local KR = {}
+for i, q in { { 0, MR3 * V3(-0.05, 2.05, -0.95) }, { 7, MR3 * V3(0.10, 2.92, -0.1) }, { 12, MC3 * V3(0.05, 2.90, -0.4) }, { 16, MR3 * V3(-0.35, 2.25, 0.05) }, { 19, M * V3(0.8, 0.05, -1.6) }, { 21, M * V3(-1.1, 0.05, -1.2) }, { 23, M * V3(2.4, 0.05, -1.4) } } do
+	KR[i] = B.krople({ U[3] + q[1] }, function() return q[2] + V3(0.10, 3.6, 0) end, function() return q[2] end, { skala = 1.5 })
+end
+local function ujecie3(f, d, x)
+	S:ustaw(f)
+	local kam, fov = B.kadr(M * V3(0.90, 1.6, -0.4), { { U[3], { px = 500, py = 730, s = 246, fov = 46, obr = Q + 180, poch = -6, prz = 0 } } }, f)
+	if x == 0 then A.slonceZa(f, kam, 1, 34) end
+	A.widz = kam.Position
+	local k0, k2 = U[3], U[3] + 7
+	local ku = gladko(KU, KU + 5, d)
+	local p = A.miedzy(A.pelna({ bio = { 0, -0.10 * bije(f, k0, 5) - 0.10 * bije(f, k2, 5), 0, 0, 0, 0 }, glowa = { -10 * bije(f, k0, 4), 0, 0 }, uszy = { 0.2 + 0.5 * bije(f, k2, 8) } }), A.pelna(KUL), ku)
+	rudy:graj(MR3, f, p, { koszulka = 11, ziemia = MR3.Y, profil = 44, cicho = true, niemruga = true, powieki = max(clamp(1.4 - abs(f - k0 - 1) / 2, 0, 1), clamp(1.4 - abs(f - k2 - 1) / 2, 0, 1), 0.9 * ku * (1 - gladko(LAP + 2, LAP + 5, d))),
+		patrz = { { 0, M * V3(0.4, 2.4, -6), "odrazu" }, { k0 + 2, M * V3(-0.2, 9, -3), "szybko" }, { KU + 1, M * V3(0, 1.2, -4), "szybko" }, { LAP + 3, NAD + V3(0.3, 1.4, -1.6), "szybko" } } })
+	local pc = daszek(f, LAP, czarny, MC3)
+	czarny:graj(MC3, f, pc, { koszulka = 7, ziemia = MC3.Y, profil = 44, cicho = true, patrz = { { 0, M * V3(1.6, 2.5, -6), "odrazu" }, { U[3] + 5, M * V3(1.8, 6.5, -4), "wolno" }, { LAP - 5, M * V3(1.4, 2.7, -7) } } }) -- ani razu na łapę
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position, ziemia = MR3.Y + 0.05 })
+	for _, k in KR do k:ustaw(f) end
+	return kam, fov
+end
+
+---------------------------------------------------------------- 4a. CIEŃ: „SEVEN.”  4b. „…A ONE WITH A ROOF.”
+local P22, Z22 = A.przerwa("g022")
+local C4 = para(Z22 - 3, U[4])
+local SW = V3(0.18, 1.0, 1.05) -- światło zza kamery (w układzie M)
+local function ujecie4a(f, d, x)
+	S:ustaw(f)
+	if x == 0 then rudy:schowaj() czarny:schowaj() SZ:schowaj() for _, k in KR do k:ustaw(-99) end end
+	local kam = CFrame.lookAt(M * V3(0.90, 15.5, 0.2), M * V3(0.90, 0, -0.5)) -- prawie pionowo: z niższej kamery wielka głowa czarnego chowa całą kreskę
+	local L = M:VectorToWorldSpace(SW).Unit
+	if x == 0 then A.slonce(f, -L) end
+	A.widz = kam.Position
+	rudy4:graj(MR3, f, B.dodaj(KUL, { glowa = { 4, 0, 10 * gladko(ZD.cien7 + 5, ZD.cien7 + 11, d) } }), { ziemia = MR3.Y, cicho = true, patrz = { { 0, M * V3(0, 0, -3), "odrazu" } } })
+	czarny4:graj(MC3, f, (daszek(f, U[4] - 20, czarny4, MC3)), { ziemia = MC3.Y, patrz = { { 0, M * V3(0.4, 0, -4), "odrazu" }, { g22.od - 4, oczyNa(MR3, 0.4), "szybko" } } })
+	SZ4:karki(rudy4.g, czarny4.g, { t = d / KL, kam = kam.Position, ziemia = MR3.Y + 0.05 })
+	C7:ustaw(M * CF(1.25, 0, 0), L, { dl = 4.9, od = 1.0, gr = 0.80, daszek = gladko(ZD.cien7, ZD.cien7 + 5, f) })
+	return kam, 44.4
+end
+local function ujecie4b(f, d, x)
+	S:ustaw(f)
+	local kam, fov = B.kadr(M * V3(0.90, 1.85, -0.4), { { C4, { px = 500, py = 660, s = 250, fov = 40, obr = Q + 180, poch = -3, prz = 0 } }, { N, { s = 264 } } }, f)
+	if f == C4 then A.slonceZa(f, kam, 1, 34) rudy4:schowaj() czarny4:schowaj() SZ4:schowaj() C7:schowaj() end
+	A.widz = kam.Position
+	local pc = daszek(f, C4 - 30, czarny, MC3)
+	local kon = gladko(g22.do_ + 1, g22.do_ + 7, d)
+	czarny:graj(MC3, f, pc, { koszulka = 7, ziemia = MC3.Y, profil = 46, mina = if kon > 0.5 then "usmieszek" else nil, patrz = { { 0, M * V3(1.4, 2.7, -7), "odrazu" }, { Z22 + 1, oczyNa(MR3, 0.4), "szybko" }, { g22.do_ + 3, M * V3(1.4, 2.8, -7) } } })
+	-- rudy: z cienia na łapę, z łapy na brata; uszy same wstają pod daszkiem
+	local ra = gladko(Z22 + 10, Z22 + 18, d)
+	rudy:graj(MR3, f, B.dodaj(KUL, { bio = { 0, -1.38 + 0.10 * ra + 0.05 * abs(sin(d * 0.35)) * kon, 0.10, -6, 0, 0 }, uszy = { 0.95 - 0.55 * ra }, ogon = { 6, 20 * sin(d * 0.5) * ra } }), { koszulka = 11, ziemia = MR3.Y, profil = 46, cicho = true, mina = if ra > 0.6 then "miau" else nil,
+		patrz = { { 0, M * V3(0, 0.6, -5), "odrazu" }, { Z22 + 2, NAD + V3(-0.3, 1.4, -1.8), "szybko" }, { Z22 + 13, M * V3(0.1, 2.9, -5), "szybko" }, { Z22 + 17, oczyNa(MC3), "oczy" } } })
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position, ziemia = MR3.Y + 0.05 })
+	return kam, fov
+end
+local function ujecie4(f, d, x) if f < C4 then return ujecie4a(f, d, x) end return ujecie4b(f, d, x) end
+
+A.film(function(f, d, u, x)
+	deszcz(f)
+	return ({ ujecie1, ujecie2, ujecie3, ujecie4 })[u](f, d, x)
+end)

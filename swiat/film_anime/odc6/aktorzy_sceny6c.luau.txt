@@ -1,0 +1,118 @@
+-- BIBLIOTEKA SCEN C odcinka 6 („Finał w burzy”: droga6, mecz6, podanie6). Prowadzi autor C; gra_scen.py dokleja ten plik sam. Same funkcje: dopóki scena czegoś nie zawoła, nic się nie buduje.
+-- Obsada: C6.mamut(), C6.trzyglowy(), C6.osmiornica() (mali), C6.kaczorek(), C6.nine(o), C6.mlodzik(nr), C6.szop(nr), C6.golab() (granatowa kurtka): postacie z aktorzy_obsada6 jednym krótkim wywołaniem.
+-- C6.czas(f0, f1, o) → TC[f]: czas, który zwalnia (deszcz, szalik) między f0 a f1; C6.trzymaj(g, cf, poza, o, kość, V3, cel): stawia lalkę tak, żeby punkt kości wypadł w celu (kaczorek trzyma się płotu);
+-- C6.BIEG(faza, o), C6.KUCA, C6.WYBIJA, C6.WISI, C6.ZAMACH, C6.TRAFIA, C6.MIJA: pozy kociaka w akcji (miary dorosłego kotka, jak w całej serii).
+A.C6 = {}
+do
+	local C6 = A.C6
+	local function mi(x) x = clamp(x, 0, 1) return x * x * (3 - 2 * x) end
+	C6.mi = mi
+	function C6.wy(x, p) return wyjscie(clamp(x, 0, 1), p or 3) end -- szybko i hamuje, poza 0–1 stoi
+
+	---------------------------------------------------------------- obsada
+	local function maly(o) o = o or {} o.wiek = "maly" return o end
+	function C6.mamut(o) return A.mamut6(maly(o)) end
+	function C6.trzyglowy(o) return A.trzyglowy6(maly(o)) end
+	function C6.osmiornica(o) return A.osmiornica6(maly(o)) end
+	function C6.kaczorek(o) return A.blotne6(A.kaczorek6(o or {})) end
+	function C6.nine(o) return A.mlodyNine6(o or {}) end
+	function C6.mlodzik(nr, o) return A.mlodzik6(nr, o or {}) end
+	function C6.szop(nr, o) return A.szop6(nr, o or {}) end
+	function C6.golab(o) o = o or {} o.kurtka = "granat" return A.golab6(o) end -- w przeszłości granatowa kurtka: czerwony jest tylko szalik
+
+	---------------------------------------------------------------- czas, który zwalnia
+	function C6.czas(f0, ile, f1, dno) -- TC[f] = klatki „świata”: do f0 zwykłe, potem przez `ile` klatek hamują do `dno`, od f1 znowu zwykłe
+		local TC, s = {}, 0
+		for f = 0, N + 2 do
+			TC[f] = s
+			s += if f < f0 or f >= f1 then 1 else max(dno or 0.04, 1 - (f - f0) / ile)
+		end
+		return TC
+	end
+	function C6.trzymaj(g, cf, p, o, kosc, v, cel)
+		g:ustaw(cf, p, o)
+		cf = cf + (cel - g:gdzie(kosc, v))
+		g:ustaw(cf, p, o)
+		return cf
+	end
+
+	---------------------------------------------------------------- pozy kociaka
+	C6.KUCA = { bio = { 0, -0.60, 0.05, -20, 0, 0 }, tul = { -14, 0, 0 }, glowa = { 26, 0, 0 }, reP = { -52, 24, 18, 0 }, reL = { -52, 24, 18, 0 }, stP = { 0.56, 0.29, 0, 0, 0 }, stL = { -0.56, 0.29, 0.1, 0, 0 }, uszy = { 0.6 }, ogon = { -10, 0 } }
+	C6.WYBIJA = { bio = { 0, 0.30, 0, 6, 0, 0 }, tul = { 6, 0, 0 }, glowa = { 10, 0, 0 }, reP = { 150, 28, 6, 0 }, reL = { 164, 20, 6, 0 }, stP = { 0.34, -0.30, 0.20, -50, 0 }, stL = { -0.34, -0.40, 0.30, -58, 0 }, uszy = { 0.8 }, ogon = { -24, 0 } }
+	C6.WISI = { bio = { 0, 0.05, 0, 8, 0, -4 }, tul = { 5, 0, 0 }, glowa = { -2, 0, 7 }, reP = { 66, 74, 14, 0 }, reL = { 74, 82, 10, 0 }, stP = { 0.60, 0.72, 0.80, -50, 0 }, stL = { -0.44, 0.36, -0.20, -18, 0 }, uszy = { 0.1 }, ogon = { 26, 16 } }
+	C6.ZAMACH = { bio = { 0, -0.02, 0, -14, 14, 5 }, tul = { -8, -26, 0 }, glowa = { 14, 18, 0 }, reP = { -46, 48, 30, 0 }, reL = { 76, 52, 28, 0 }, stP = { 0.54, 1.70, 1.95, -66, 0 }, stL = { -0.38, 0.29, -0.15, 0, 0 }, uszy = { 0.5 }, ogon = { 30, 12 } }
+	C6.TRAFIA = { bio = { 0, 0.02, 0, 2, -8, -3 }, tul = { 2, 12, 0 }, glowa = { 2, -4, 0 }, reP = { 44, 52, 28, 0 }, reL = { -36, 50, 30, 0 }, stP = { 0.62, 0.72, -1.72, 14, 0 }, stL = { -0.38, 0.29, -0.15, 0, 0 }, uszy = { 0.8 }, ogon = { 20, -8 } }
+	C6.MIJA = { bio = { 0, 0.06, 0, 8, -14, -5 }, tul = { 4, 20, 0 }, glowa = { 0, -10, 0 }, reP = { 58, 54, 26, 0 }, reL = { -40, 52, 30, 0 }, stP = { 0.95, 1.65, -2.05, 34, 0 }, stL = { -0.38, 0.29, -0.15, 0, 0 }, uszy = { 0.4 }, ogon = { 24, -12 } }
+	-- bieg: faza w obiegach (1 = dwa kroki); o.pochyl, o.reP (łapa z szalikiem trzymana wysoko)
+	function C6.BIEG(faza, o)
+		o = o or {}
+		local a = faza * 2 * pi
+		local function stopa(q) return { 0, 0.29 + 0.95 * max(0, -sin(q)), -1.10 * cos(q), -34 * max(0, -sin(q)) + 12 * max(0, cos(q)), 0 } end
+		local p, l = stopa(a), stopa(a + pi)
+		p[1], l[1] = 0.40, -0.40
+		return {
+			bio = { 0, 0.12 * abs(sin(a)) - 0.06, 0, -(o.pochyl or 16), 9 * cos(a), 0 }, tul = { -8, -14 * cos(a), 0 }, glowa = { 16 + 3 * sin(2 * a), 5 * cos(a), 0 },
+			reP = o.reP or { -56 * cos(a), 20, 70, 0 }, reL = o.reL or { 56 * cos(a), 20, 70, 0 }, stP = p, stL = l, uszy = { o.uszy or 0.7 }, ogon = { 18, 14 * sin(a) },
+		}
+	end
+	C6.LEZY = { bio = { 0, -0.80, 0, -78, 0, 14 }, tul = { 4, 0, 0 }, glowa = { 46, 0, 6 }, reP = { 128, 34, 30, 0 }, reL = { 150, 22, 12, 0 }, stP = { 0.52, 0.34, 1.75, -72, 0 }, stL = { -0.48, 0.34, 1.60, -60, 0 }, uszy = { 0.8 }, ogon = { -8, 18 } }
+	C6.SIEDZI = { bio = { 0, -0.62, 0.10, -6, 0, 0 }, tul = { -8, 0, 0 }, glowa = { 0, 0, 0 }, reP = { -34, 26, 8, 0 }, reL = { -34, 30, 8, 0 }, stP = { 0.52, 0.36, -1.55, 52, 0 }, stL = { -0.72, 0.34, -0.75, 24, 20 }, uszy = { 0.5 }, ogon = { -4, 24 } }
+end
+do
+	local C6 = A.C6
+	---------------------------------------------------------------- kamera z pikseli za ruchomym punktem: jak A.kam5, ale p podaje scena co klatkę (kociak w locie, piłka na nitce)
+	function C6.kadr(p, kl, f, jak)
+		for i = 2, #kl do for n, v in kl[i - 1][2] do if kl[i][2][n] == nil then kl[i][2][n] = v end end end
+		local a, b = kl[1], kl[1]
+		for i, k in kl do if f >= k[1] then a, b = k, kl[i + 1] or k end end
+		local x = if b[1] > a[1] then clamp((f - a[1]) / (b[1] - a[1]), 0, 1) else 0
+		x = if jak == "rowno" then x elseif jak == "wyhamuj" then C6.wy(x, 3) else x * x * (3 - 2 * x)
+		local q = { p = p }
+		for n, v in a[2] do if n ~= "p" then local w = b[2][n] q[n] = if n == "s" then v * (w / v) ^ x else mix(v, w, x) end end
+		return A.kadr5(q)
+	end
+	function C6.obr(p, a, przechyl, pochyl) return CF(p) * KAT(0, rad(a or 0), 0) * KAT(rad(pochyl or 0), 0, rad(przechyl or 0)) end -- a: 0 przodem do −Z, 180 do +Z, 90 do −X, −90 do +X
+	local function uklad(k, cf, p) return cf:PointToObjectSpace(p) / (k.skala6 or 1) end
+	function C6.stopa(k, cf, p, palce, skret) local q = uklad(k, cf, p) return { q.X, q.Y, q.Z, palce or 0, skret or 0 } end -- stopa kociaka w punkcie świata → stP, stL
+	function C6.dlon(k, cf, p, w) local q = uklad(k, cf, p) return { q.X, q.Y, q.Z, w or 1 } end -- łapa kociaka sięga do punktu świata → siP, siL
+	---------------------------------------------------------------- GRYMAS: zaciśnięte zęby z kącikami w dół i mocno zamknięte prawe oko; nakładki na głowę kociaka, bo zwykła mina „zeby” ma kąciki w górze
+	-- W = C6.grymas(k) raz, przed A.film; co klatkę PRZED pozą: W.zeby = false | 0 | 1 | 2 (jak bardzo rozchylone), W.oko = true | false. Do pozy wtedy: usta = "ciche", bez mina; brwi = "smutne". Działa przy tym poziomie błota, z którym kociak powstał.
+	function C6.grymas(k)
+		local c = k:_stan(k.bloto)
+		local W = { zeby = false, oko = false }
+		local function czesc(nazwa, rysuj, kiedy)
+			local b = A.bryla()
+			rysuj(function(x1, d1, g1, x2, d2, g2, z, h) b:czw(V3(x2, d2, z), V3(x1, d1, z), V3(x1, g1, z), V3(x2, g2, z), h) end) -- x1 < x2; dół i góra na obu brzegach
+			for _, m in b:gotowe(nazwa, c.kot.dom) do m.Transparency = 1 A.pom6.dodajNak(c, m, "Head", kiedy) end
+		end
+		for st = 0, 2 do
+			local g = ({ 0.016, 0.045, 0.095 })[st + 1]
+			czesc("OkoGrymas", function(q)
+				local function sr(u) return 0.430 - g * 0.5 - 0.085 * u * u end
+				local function wys(u) return (0.080 + g * 0.5) * sqrt(max(0, 1 - abs(u) ^ 5)) end
+				for i = -8, 7 do
+					local a, b = i / 8, (i + 1) / 8
+					q(0.296 * a, sr(a) - wys(a) - 0.026, sr(a) + wys(a) + 0.026, 0.296 * b, sr(b) - wys(b) - 0.026, sr(b) + wys(b) + 0.026, -0.8125, "1B1625")
+					q(0.270 * a, sr(a) - wys(a), sr(a) + wys(a), 0.270 * b, sr(b) - wys(b), sr(b) + wys(b), -0.8145, "F4F1EA")
+					q(0.270 * a, sr(a) - g * 0.5, sr(a) + g * 0.5, 0.270 * b, sr(b) - g * 0.5, sr(b) + g * 0.5, -0.8165, "1B1625")
+				end
+				for _, u in { -0.74, -0.45, -0.15, 0.15, 0.45, 0.74 } do q(0.270 * u - 0.006, sr(u) - wys(u), sr(u) + wys(u), 0.270 * u + 0.006, sr(u) - wys(u), sr(u) + wys(u), -0.8165, "4A4358") end
+			end, function() return W.zeby == st end)
+		end
+		czesc("Kotek", function(q) q(0.225, 0.615, 1.10, 0.645, 0.615, 1.10, -0.868, c.futro) end, function() return W.oko end)
+		czesc("OkoGrymas", function(q)
+			for _, zn in { -1, 1 } do -- „>”: czubkiem do nosa
+				local n = 0.030
+				q(0.285, 0.865 - n, 0.865 + n, 0.600, 0.865 + zn * 0.125 - n * 0.7, 0.865 + zn * 0.125 + n * 0.7, -0.872, "D8DCF2")
+			end
+		end, function() return W.oko end)
+		c.swiezy = true
+		return W
+	end
+	function C6.zgniec(pil, p, kier, r, x) -- piłka spłaszczona wzdłuż uderzenia (x = 1: 1,3 raza; więcej wygląda jak beczka), najwyżej dwie klatki
+		local c = pil.cz[1]
+		c.m.Transparency = 0
+		c.m.CFrame = CFrame.lookAlong(p, kier)
+		c.m.Size = c.b * (r / pil.r) * V3(1 + 0.085 * x, 1 + 0.085 * x, 1 - 0.165 * x)
+	end
+end

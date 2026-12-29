@@ -1,0 +1,440 @@
+-- mecz6 (autor C): THE PUDDLES przeciw mistrzom. Dywan, ślizg na brzuchu, trzech Nine'ów i trzy piłki, osiem kaloszy, rudy na szaliku nad głowami, kokarda. I jedno spojrzenie nie na tego, co wszyscy.
+local C6 = A.C6
+local mi, wy, obr, dlon = C6.mi, C6.wy, C6.obr, C6.dlon
+local U, SL, TR, GO, MY, ML, ST, G = UJECIA, ZD.slizg, ZD.TRZECH, ZD.GOL01, ZD.MLYN, ZD.mlot, ZD.STRZAL11, ZD.GOL11
+local S = A.USTAW6.mecz6()
+local WODA = S.WODA
+local ru = A.kociak6("rudy", { koszulka = 11, bloto = 0.45 })
+local cz = A.kociak6("czarny", { koszulka = 7, bloto = 0.6 })
+local rR, rC = A.rola(ru, "rudy"), A.rola(cz, "czarny")
+local NN = { C6.nine(), C6.nine({ nazwa = "nine_2" }), C6.nine({ nazwa = "nine_3" }) }
+local rN = A.rola(NN[1], "mlody_nine")
+local M, rM = {}, {}
+for i = 1, 4 do M[i] = C6.mlodzik(i) rM[i] = A.rola(M[i]) end
+local mam, trz, osm, gol, kacz = C6.mamut(), C6.trzyglowy(), C6.osmiornica(), C6.golab(), C6.kaczorek()
+local rMa, rT, rO, rG, rK = A.rola(mam), A.rola(trz), A.rola(osm), A.rola(gol, "golab"), A.rola(kacz, "kaczorek")
+local mar, sli = A.marchewka6(), A.slimak6()
+local sz, ni = A.szalik6({ dl = 9 }), A.nitka6()
+local PIL, RP = { A.pilka(), A.pilka(), A.pilka() }, 0.58
+local kok = A.kokarda6({ typ = "bramka", w = 6.9, h = 4.3, g = 0.9 })
+
+---------------------------------------------------------------- kto jest w kadrze: czego ujęcie nie postawi, tego nie ma
+local PRECZ = CF(0, -400, 0)
+local LALKI = { NN[1], NN[2], NN[3], M[1], M[2], M[3], M[4], mam, trz, osm, gol, kacz }
+local jest = {}
+local function L(g, cf, p, o) jest[g] = true g:ustaw(cf, p or {}, o or {}) end
+local function Gr(r, cf, f, p, o) jest[r.g] = true r:graj(cf, f, p or {}, o or {}) end
+local function K(k, cf, p, o) jest[k] = true k:poza(cf, p, o) end
+local function Pi(i, cf, r) jest[PIL[i]] = true PIL[i]:ustaw(cf, r or RP) end
+local function R_(x, ...) jest[x] = true return x end -- szalik, nitka, kokarda: R_(ni):ustaw(…)
+local function sprzataj()
+	for _, g in LALKI do if not jest[g] then g:ustaw(PRECZ, {}, { niewidoczna = true }) end end
+	for _, k in { cz, ru } do if not jest[k] then k:schowaj() end end
+	for _, p in PIL do if not jest[p] then p:ustaw(PRECZ, RP) end end
+	for _, x in { sz, ni, kok, mar, sli } do if not jest[x] then x:schowaj() end end
+end
+local function na(x, z, y) return V3(x, S:ziemia(x, z) + (y or 0), z) end
+local function lapa(k, ktora) return k:gdzie(ktora or "RightHand", V3(0, -0.2, 0)) end
+
+---------------------------------------------------------------- pozy małych z nogami z dwóch części
+local BRZUCH = { bio = { 0, -0.55, 0, -84, 0, 0 }, Glowa = { 56, 0, 0 }, RekaL1 = { 160, 0, -8 }, RekaP1 = { 160, 0, 8 }, NogaL1 = { -8, 0, -10 }, NogaP1 = { -8, 0, 10 } }
+local PLACEK = { bio = { 0, -0.55, 0, -86, 0, 0 }, Glowa = { 22, 0, 0 }, RekaL1 = { 130, 0, -50 }, RekaP1 = { 130, 0, 50 }, NogaL1 = { -6, 0, -20 }, NogaP1 = { -6, 0, 20 } }
+local NKOP = { -- kopnięcie małego: zamach, trafienie, za piłką
+	{ bio = { 0, 0, 0, -8, -16, 0 }, NogaP1 = { -58, 0, 6 }, NogaP2 = { -60, 0, 0 }, RekaP1 = { -40, 0, 24 }, RekaL1 = { 64, 0, -24 } },
+	{ bio = { 0, 0.04, 0, 6, 10, 0 }, NogaP1 = { 62, 0, 0 }, NogaP2 = { 0, 0, 0 }, RekaP1 = { 40, 0, 30 }, RekaL1 = { -40, 0, -30 } },
+	{ bio = { 0, 0.08, 0, 14, 18, 0 }, NogaP1 = { 98, 0, 0 }, NogaP2 = { 0, 0, 0 }, RekaP1 = { 60, 0, 40 }, RekaL1 = { -50, 0, -40 } },
+}
+local function kopie(wx, stoi) return A.os({ { -99, stoi or {}, 0 }, { -4, NKOP[1], 3, "szybko" }, { -1, NKOP[2], 1, "rowno" }, { 1, NKOP[3], 4, "szybko" }, { 7, stoi or {}, 6 } }, wx) end
+-- pozy kociaków, te same co w droga6: bracia zawsze strzelają tak samo
+local SLIZG = { bio = { 0, -0.78, 0, 24, 0, 8 }, tul = { 4, -10, 0 }, glowa = { 6, -16, 0 }, reP = { 120, 40, 10, 0 }, reL = { -46, 54, 20, 0 }, stP = { 0.50, 0.62, -1.95, 40, 0 }, stL = { -0.52, 0.34, -0.85, 46, 14 }, uszy = { 0.8 }, ogon = { 16, 10 } }
+local BOK = { bio = { 0, 0.05, 0, -2, 6, 26 }, tul = { 0, 6, 8 }, glowa = { 2, -4, -18 }, reP = { 30, 70, 20, 0 }, reL = { 60, 92, 14, 0 }, stP = { 2.00, 1.50, -0.45, 12, -58 }, stL = { -0.38, 0.12, 0.30, -34, 0 }, uszy = { 0.8 }, ogon = { 22, 18 } }
+local BOKM = { bio = { 0, 0.10, 0, 4, 20, 40 }, tul = { 0, 16, 10 }, glowa = { 4, -14, -24 }, reP = { 10, 84, 16, 0 }, reL = { 90, 96, 12, 0 }, stP = { 1.55, 2.45, -0.75, 34, -50 }, stL = { -0.38, 0.20, 0.45, -40, 0 }, uszy = { 0.3 }, ogon = { 28, 22 } }
+local FRUNIE = { bio = { 0, 0, 0, -74, 0, 0 }, tul = { 6, 0, 0 }, glowa = { 52, 0, 0 }, reP = { 172, 16, 8, 0 }, reL = { 96, 84, 10, 0 }, stP = { 0.40, 1.42, 1.85, -78, 0 }, stL = { -0.40, 1.24, 1.70, -66, 0 }, uszy = { 0.9 }, ogon = { -20, 10 } }
+local MLOT = { bio = { 0, -0.22, 0.10, 16, 0, 0 }, tul = { 8, 0, 0 }, glowa = { 6, 0, 0 }, reP = { 96, 12, 4, 0 }, reL = { 96, 12, 4, 0 }, stP = { 0.62, 0.29, -0.40, 0, 0 }, stL = { -0.62, 0.29, 0.10, 0, 0 }, uszy = { 0.7 }, ogon = { 14, 0 } }
+
+---------------------------------------------------------------- strzał: ten sam obraz co w droga6, tylko bramka jest dalej
+local KA = CFrame.lookAt(V3(6.2, 1.6, 5.6), V3(0.54, 0.43, -7.1))
+local CZ, RS, WYS, AR = na(2.30, -1.33), na(3.05, -5.42), 1.35, 192
+local function cfR(wx) return obr(RS + Y * (WYS + 0.02 * max(0, wx)), AR - 6) end
+ru:poza(cfR(0), A.pelna(BOK), { ziemia = false })
+local FC = ru:gdzie("RightFoot", V3(0, 0, -0.35))
+local CEL = V3(0.1, 1.55, -15)
+local KIER = (V3(-0.6, 1.9, -11) - FC).Unit
+FC += KIER * 0.40
+ru:schowaj()
+local function BT(q) return V3(mix(FC.X, CEL.X, q) - 1.05 * sin(2 * pi * q) * (1 - 0.3 * q), mix(FC.Y, CEL.Y, q) + 0.75 * sin(pi * q), mix(FC.Z, CEL.Z, q)) end -- piłka mija jednego, drugiego, trzeciego
+
+---------------------------------------------------------------- młot: rudy krąży wokół brata; koło w tych klatkach, w których świszczy
+local OS, RM = V3(0, 0, -1), 3.9
+local function kat(f) return 34 + 360 * (1 - (1 - clamp((f - ML) / 30, 0, 1)) ^ (1 / 1.35)) / 0.2567 end -- stopnie od +Z w stronę +X; 34 = najbliżej kamery
+local function naKole(a, y, r) return OS + V3(sin(rad(a)) * (r or RM), y, cos(rad(a)) * (r or RM)) end
+
+---------------------------------------------------------------- sterta po golu, jak w podanie6
+local SP = na(1.59, -7.4)
+local function sterta(f, d, od)
+	Gr(rT, obr(SP + V3(-0.1, 0, 0.95), 176), f, { bio = { 0, od, 0, 6, 0, 0 }, GlowaL = { 16, -14 + 4 * sin(d * 0.4), 0 }, GlowaP = { 16, 14 + 4 * sin(d * 0.4), 0 }, Glowa = { 18, 0, 0 } }, { mina = "usmiech", cicho = true, bloto = 0.9 })
+	Gr(rMa, obr(SP + V3(-1.55, 0, -0.95), 164), f, { bio = { 0, od, 0, 0, 0, -5 }, Glowa = { 14, -8, 0 } }, { mina = "usmiech", traba = 0.8 + 0.2 * sin(d * 0.5), uszy = 0.7, cicho = true, bloto = 0.9 })
+	L(osm, obr(SP + V3(1.75, 0.35, -0.35), 196, 8), { bio = { 0, od, 0, 0, 0, 0 } }, { mina = "usmiech", obejmij = 0.7, kalosze = true, bloto = 0.7 })
+end
+
+---------------------------------------------------------------- błoto i dym
+local BL = { "8A5632", "A06C44", "6B4128" }
+local KAMB = V3(0.3, 3.4, 21.2) -- kamera za naszą bramką
+local plusk = {
+	A.chlup6(U[3] - 6, V3(0.35, WODA, -4.9), { sila = 0.25 }), A.chlup6(SL + 5, V3(0, WODA, -4.4), { sila = 1.1, kier = V3(0, 0, 1) }), A.chlup6(SL + 10, V3(0.1, WODA, -0.4), { sila = 0.8, kier = V3(0, 0, 1) }), A.chlup6(SL + 17, V3(0, WODA, 2.6), { sila = 0.6, kier = V3(0, 0, 1) }),
+	A.chlup6(GO, V3(-0.35, WODA, 15.7), { sila = 1.25, na = KAMB }),
+	A.chlup6(MY + 4, V3(-2.6, WODA, 1.2), { sila = 0.9 }), A.chlup6(MY + 13, V3(-1.2, WODA, -1.2), { sila = 0.9 }), A.chlup6(MY + 21, V3(1.2, WODA, 0.6), { sila = 1.0 }), A.chlup6(MY + 31, V3(3.0, WODA, 0.2), { sila = 1.0 }),
+	A.chlup6(U[8] + 3, V3(2.0, WODA, 0.2), { sila = 0.9 }),
+	A.chlup6(ML + 5, V3(3.7, WODA, -0.9), { sila = 0.8 }), A.chlup6(ML + 11, V3(-3.2, WODA, 1.0), { sila = 0.9 }), A.chlup6(ML + 17, V3(-3.8, WODA, -2.4), { sila = 0.8 }), A.chlup6(ML + 23, V3(-1.0, WODA, -4.4), { sila = 0.8 }),
+	A.chlup6(G + 17, V3(0, 0, -18.6), { sila = 1.4 }), A.chlup6(G + 24, V3(-2.42, 0.02, -12.0), { sila = 0.7 }), A.chlup6(G + 28, V3(1.05, 0.02, -11.9), { sila = 0.7 }),
+}
+local bryzgi = {}
+local function B(o) table.insert(bryzgi, A.bryzg(o)) end
+for i = 0, 7 do -- fala po obu stronach ślizgu
+	local z = mix(-4.7, 2.6, wy((2 * i) / 20, 1.9))
+	B({ f0 = SL + 4 + 2 * i, ile = 12, p = V3(0, WODA + 0.1, z + 0.6), r = 0.7, v = V3(0, 5.5, 3), roz = 7, g = 30, bok = { 0.07, 0.24 }, barwy = BL, zycie = { 8, 14 }, ziarno = 3 + i, nazwa = "BC_Kropla" })
+end
+for i, x in { -1.95, 1.95, 0 } do B({ f0 = TR + 1.5 * (i - 1), ile = 16, p = V3(x, 1.2, 1.5), r = 1.0, v = V3(0, 2.5, 0), roz = 6, g = -3, opor = 0.6, bok = { 0.16, 0.46 }, barwy = { "FFFFFF", "F6EEE0", "E9D8BE" }, zycie = { 4, 8 }, ziarno = 20 + i, nazwa = "BC_Dym" }) end
+for i = 0, 12 do -- osiem kaloszy: błoto na wszystkich
+	local x = mix(-4.6, 4.4, i / 12)
+	B({ f0 = MY + 2 + 3.1 * i, ile = 13, p = V3(x, 0.9, 1.2), r = 1.1, v = V3(0, 5, 0), roz = 13, g = 34, bok = { 0.07, 0.26 }, barwy = BL, zycie = { 10, 18 }, ziarno = 40 + i, nazwa = "BC_Kropla" })
+end
+B({ f0 = ST + 2, ile = 30, p = FC, r = 0.3, v = V3(-4, 2, -4), roz = 9, g = 26, bok = { 0.05, 0.16 }, barwy = { "8A5632", "A06C44", "FFE9B0" }, zycie = { 7, 13 }, nazwa = "BC_Kropla" })
+A.obiektyw6(GO + 1, { co = "bloto", ile = 24, do_ = U[6] - 1 })
+
+A.film(function(f, d, u, x)
+	local t = d / 30
+	local kam, fov
+	jest = {}
+	for _, c in plusk do c:ustaw(f) end
+	for _, b in bryzgi do b:ustaw(f) end
+	local pada, skrzyp = 0, 0
+	if u == 11 then pada, skrzyp = S.padnij(f, G - 5) end
+	S:ustaw(f, { trybuny = 3, doping = if (u == 5 and f >= GO) or u == 6 then 0.25 elseif u == 4 or u >= 8 then 1 else 0.6, dywan = if u == 1 then mix(0.42, 1, clamp(f / 27, 0, 1)) elseif u <= 6 then 1 else 0, A = { pada = pada, skrzyp = skrzyp }, B = { pada = 0, skrzyp = 0 } })
+	local ciemno = A.os({ { 0, { v = { 0.10 } }, 0 }, { TR, { v = { 0.24 } }, 60 }, { MY, { v = { 0.36 } }, 50 }, { ML, { v = { 0.48 } }, 60 }, { U[12] + 6, { v = { 0.92 } }, 50 } }, f).v[1]
+	local BLY = U[12] + 30 -- błysk; grzmot
+	if f == BLY or f == BLY + 1 then ciemno = 0.15 elseif f == BLY + 2 then ciemno = 0.5 end
+	A.swiatlo(f, ("lato6>burza6:%.2f"):format(ciemno))
+	A.deszcz6(if u == 12 then 0.55 * mi((f - BLY - 2) / 14) else 0, { wiatr = V3(-0.9, -2.0, 0.2), t = f })
+
+	if u == 1 then ---------------------------------------------------------------- dywan przed łapami
+		local xd = mix(0.42, 1, clamp(f / 27, 0, 1))
+		local z0 = -14.2 + 7.4 * 0.42 - 1.15
+		local z = min(-7.75, -14.2 + 7.4 * xd - 1.15)
+		local id = if f < 28 then 3 + z - z0 else nil
+		local st = mi((f - 26) / 4)
+		local p = { Klatka = { 5, 0, 0 }, Glowa = { 10 - 4 * st, 0, 0 }, RekaP1 = { 20, 0, 46 }, RekaP2 = { 40, 0, 0 }, RekaL1 = { 20, 0, -46 }, RekaL2 = { 40, 0, 0 } }
+		A.ogony6(p, { f = f, otwarcie = 0.2 + 0.8 * wy((f - 30) / 5, 2) })
+		Gr(rN, obr(V3(0, 0.17, z), 180), f, p, { idzie = id, mina = "powazna", cicho = true, bloto = 0, patrz = { { 0, "przod", "odrazu" }, { 28, "dol", "szybko" } } })
+		for i, r in rM do
+			local w = bije(f, 27 + (i + 1) // 2, 7)
+			Gr(r, obr(V3(({ -1.15, 1.15, -1.3, 1.3 })[i], 0.17, z - ({ 2.3, 2.3, 4.8, 4.8 })[i]), 180), f, { Klatka = { 4 - 14 * w, 0, 0 }, Glowa = { 8 + 10 * w, 0, 0 } }, { idzie = if id then id + 0.6 * i else nil, cicho = true, bloto = 0 })
+		end
+		kam, fov = A.kam({ { 0, V3(0.4, 1.45, 5.8), V3(0, 2.1, -9), 52 }, { 31, V3(0.35, 1.25, 1.7), V3(0, 2.0, -9), 50 }, { U[2], V3(0.35, 1.25, 1.5), V3(0, 2.0, -9), 50 } }, f)
+		kam = A.trzes(kam, f, { { 27, 0.05, 4 } })
+
+	elseif u == 2 then ---------------------------------------------------------------- łapka nad błotem
+		local g = GLOS.g039
+		local dr = (1 - mi((f - g.do_ + 4) / 5))
+		local p = { bio = { 0, 0, 0, 3, 0, 3 }, Klatka = { 4, 0, 0 }, Glowa = { 0, 0, 0 }, NogaP1 = { (62 + 7 * sin((f - U[2]) * 0.45)) * dr + 14 * (1 - dr), 0, 6 }, NogaP2 = { -56 * dr, 0, 0 }, StopaP = { -10 * dr, 0, 0 }, RekaP1 = { 26, 0, 66 }, RekaP2 = { 30, 0, 0 }, RekaL1 = { 26, 0, -66 }, RekaL2 = { 30, 0, 0 } }
+		A.ogony6(p, { f = f, otwarcie = 1 })
+		local PN = V3(0, 0.17, -7.35)
+		kam, fov = C6.kadr(PN, { { U[2], { px = 610, py = 1265, s = 286, fov = 40, obr = 10, poch = 2 } }, { U[3], { s = 304 } } }, f, "rowno")
+		A.widz = kam.Position
+		Gr(rN, obr(PN, 180), f, p, { mina = "fuj", bloto = 0, patrz = { { U[2], "dol", "odrazu" }, { g.od + 14, "widz" }, { g.do_ - 12, "dol", "szybko" } } })
+		for i, r in rM do Gr(r, obr(V3(({ -1.75, 1.6, -1.2, 1.3 })[i], 0.12, ({ -10.2, -10.6, -13.0, -13.2 })[i]), 180, ({ 6, -6, 9, -9 })[i]), f, { Glowa = { 0, 0, ({ 8, -8, 10, -10 })[i] } }, { cicho = true, bloto = 0, patrz = { { U[2], V3(0.2, 0, -5.5), "odrazu" } } }) end
+
+	elseif u == 3 then ---------------------------------------------------------------- krok, ślizg przez pół boiska, i wstaje, jakby tak miało być
+		local w = f - SL
+		local z = if w < 4 then -6.5 + 0.45 * w else mix(-4.7, 2.6, wy((w - 4) / 20, 1.9))
+		local STOI = { bio = { 0, 0, 0, 4, 0, 0 }, Klatka = { 6, 0, 0 }, Glowa = { 14, 0, 0 }, RekaP1 = { 10, 0, 44 }, RekaP2 = { 70, 0, -50 }, RekaL1 = { 10, 0, -44 }, RekaL2 = { 70, 0, 50 } }
+		local p = A.os({
+			{ 0, { NogaP1 = { 46, 0, 4 }, NogaP2 = { -16, 0, 0 }, RekaP1 = { 26, 0, 66 }, RekaL1 = { 26, 0, -66 } }, 0 }, { 0, { bio = { 0, -0.10, 0, -12, 0, 0 }, NogaP1 = { 30, 0, 4 }, NogaL1 = { -24, 0, 0 }, RekaP1 = { 40, 0, 80 }, RekaL1 = { 40, 0, -80 } }, 2, "rowno" },
+			{ 2, { bio = { 0, 0.10, 0, -56, 0, 6 }, Glowa = { 40, 0, 0 }, NogaP1 = { -10, 0, 8 }, NogaL1 = { -44, 0, -8 }, RekaP1 = { 170, 0, 30 }, RekaL1 = { 170, 0, -30 } }, 2, "rowno" }, { 4, BRZUCH, 2, "szybko" },
+			{ 26, { bio = { 0, -0.30, 0, -30, 0, 0 }, Glowa = { 20, 0, 0 }, NogaP1 = { 60, 0, 6 }, NogaP2 = { -90, 0, 0 }, RekaP1 = { 40, 0, 20 }, RekaL1 = { 40, 0, -20 } }, 4 }, { 30, STOI, 6, "sprez" },
+		}, w)
+		A.ogony6(p, { f = f, otwarcie = if w < 26 then 0.35 else 0.35 + 0.65 * wy((w - 31) / 5, 2) })
+		local yy = mix(WODA - 0.02, S:ziemia(0, z), mi((w - 26) / 5))
+		if w < 2 then yy = S:ziemia(0, z) + 0.12 end
+		kam, fov = A.kam({ { SL, V3(0.9, 1.0, 9.2), V3(-0.1, 1.5, -4), 50, 0 }, { SL + 24, V3(0.9, 0.95, 9.4), V3(-0.05, 1.55, -4), 50, 0 }, { U[4], V3(0.85, 1.0, 9.0), V3(-0.05, 1.7, -4), 50, 0 } }, f)
+		kam = A.trzes(kam, f, { { SL + 5, 0.14, 5 } })
+		A.widz = kam.Position
+		Gr(rN, obr(V3(0.05 * sin(w * 0.9) * (if w > 4 and w < 24 then 1 else 0), yy, z), 180), f, p, { mina = if w < 4 then "zdziwiona" elseif w < 26 then "fuj" else "powazna", niemruga = true, cicho = true, korona = if w >= 7 then "oczy" else "krzywo", bloto = mi((w - 5) / 9), patrz = { { SL, "przod", "odrazu" } } })
+		local kl = if w >= 31 then abs(sin((w - 31) * 0.9)) else 0 -- drużyna klaszcze: tak miało być
+		for i, r in rM do
+			local s = mi((w - 6 - i) / 4)
+			local q = { Klatka = { 2 - 10 * s * (1 - mi((w - 30) / 4)), 0, 0 }, Glowa = { 6 * s, 0, 0 } }
+			if w >= 30 then q.RekaP1, q.RekaL1 = { 70, 0, -4 - 22 * kl }, { 70, 0, 4 + 22 * kl } else q.RekaP1, q.RekaL1 = { 128 * s, 0, 34 * s }, { 128 * s, 0, -34 * s } end
+			Gr(r, obr(V3(({ -1.9, 1.75, -3.6, 3.5 })[i], S:ziemia(({ -1.9, 1.75, -3.6, 3.5 })[i], -8.6) + 0.02, ({ -8.4, -8.8, -9.8, -10.2 })[i]), 180), f, q, { cicho = true, bloto = 0, mina = if w < 5 then "zwykla" elseif w < 32 then "szok" else "zamkniete", patrz = { { SL, rN, "odrazu" } } })
+		end
+
+	elseif u == 4 then ---------------------------------------------------------------- kaczorek i marchewka
+		local g = GLOS.g040
+		local P1 = S:naPlocie(1, 7.3)
+		local c1 = mi((f - g.od - 26) / 5) -- „CHAMPIONS”: skrzydło w górę
+		local sk = 0.34 * abs(sin((f - g.od) * 0.36)) * (0.4 + 0.6 * c1) * (1 - mi((f - g.do_) / 5))
+		local p = { bio = { 0, 0, 0, 5 * c1, -14 * (1 - c1) + 10 * c1, 4 * sin(f * 0.36) }, Glowa = { 6 + 16 * c1, -12 * (1 - c1) + 8 * c1, 0 }, SkrzL1 = { 20 * (1 - c1), 0, -78 - 62 * c1 + 10 * sin(f * 0.9) }, NogaL1 = { -14 * min(1, sk * 4), 0, 0 }, NogaP1 = { 14 * min(1, sk * 4), 0, 0 } }
+		kam, fov = C6.kadr(P1.Position, { { U[4], { px = 540, py = 1080, s = 402, fov = 56, obr = 11, poch = 4, prz = -2 } }, { g.od + 26, { s = 414 } }, { g.od + 31, { px = 540, py = 1105, s = 448, prz = 2 } }, { U[5], { s = 460 } } }, f)
+		A.widz = kam.Position
+		Gr(rK, P1 * CF(0, sk, 0), f, p, { marchewka = "P", mina = "krzyk", bloto = 0, niemruga = true, patrz = { { U[4], "widz", "odrazu" } } })
+		jest[mar] = true mar:ustaw(kacz:marchewka6("P"))
+		kam = A.trzes(kam, f, { { g.od, 0.03, 5 }, { g.od + 27, 0.05, 6 } })
+
+	elseif u == 5 then ---------------------------------------------------------------- trzy ogony, trzech Nine'ów, trzy piłki
+		local w = f - TR
+		kam, fov = A.kam({ { TR, V3(0.35, 2.0, 13.4), V3(0, 1.75, 2), 50, 0 }, { TR + 5, V3(0.35, 1.95, 12.9), V3(0, 1.75, 2), 50, 0 }, { TR + 12, KAMB, V3(0.05, 1.9, 3), 52, 0 }, { TR + 16, KAMB, V3(0.05, 1.9, 3), 52, 0 }, { GO, KAMB, V3(0.05, 1.2, 15.7), 52, 0 }, { U[6], KAMB + V3(0, -0.1, -0.2), V3(0.05, 1.25, 15.4), 52, 0 } }, f)
+		kam = A.trzes(kam, f, { { TR + 5, 0.08, 5 }, { GO, 0.16, 5 } })
+		A.widz = kam.Position
+		local KO = { TR + 6, TR + 5, TR + 7 }
+		for i = 1, 3 do
+			local od = ({ 0, 1, 2 })[i]
+			if i == 1 or w >= od then
+				local wx = f - KO[i]
+				local ukl = mi((f - GO - 2) / 6) -- ukłon, wszyscy trzej naraz
+				local p = kopie(wx, { bio = { 0, 0, 0, -26 * ukl, 0, 0 }, Glowa = { 6 - 20 * ukl, 0, 0 }, RekaP1 = { 60 * ukl, 0, 40 - 60 * ukl }, RekaL1 = { -20 * ukl, 0, -40 } })
+				A.ogony6(p, { f = f + 9 * i, otwarcie = 1 })
+				local xx = ({ 0, -1.95, 1.95 })[i] * (if i == 1 then 1 else wy((w - od + 1) / 3, 2))
+				local cf = obr(na(xx, 2.2, if i == 1 then 0 else 0.7 * hop(f, TR + od, TR + od + 4)), 180)
+				local o = { ogony = if i == 1 then (if w < 1 then 3 elseif w < 2 then 2 else 1) else 1, korona = "krzywo", bloto = 0.5, mina = if f >= GO then "zamkniete" else "usmiech", cicho = true, f = f + 9 * i }
+				if i == 1 then Gr(rN, cf, f, p, o) else L(NN[i], cf, p, o) end
+			end
+		end
+		-- mamut łapie trąbą, ośmiorniczka macką; potem oboje oglądają się za trzecią
+		local ob = mi((f - TR - 19) / 7)
+		local la = mi((f - TR - 5) / 4)
+		Gr(rMa, obr(na(-1.75, 10.6), mix(-28, -152, ob)), f, { Klatka = { 4 * la, 0, 0 }, Glowa = { 10 * la - 8 * ob, 0, 0 } }, { cicho = true, bloto = 0.35, traba = 0.75 * la * (1 - 0.6 * ob), lapie = la, uszy = 0.8 * la, mina = if f < TR + 9 then "zaciecie" elseif f < GO - 3 then "usmiech" else "szok" })
+		local om = mi((f - TR - 8) / 5)
+		local po = A.lapmacka6({}, om, 2)
+		Gr(rO, obr(na(2.65, 9.8), mix(24, 150, mi((f - TR - 20) / 7))), f, po, { cicho = true, kalosze = true, bloto = 0.35, mina = if f < TR + 13 then "zaciecie" elseif f < GO - 2 then "usmiech" else "szok" })
+		-- szczeniak nadbiega, skacze we trzy pyszczki i nic
+		if w >= 8 then
+			local q = clamp((w - 8) / 8, 0, 1)
+			local sk = 1.25 * hop(f, TR + 13, TR + 21)
+			local gr = mi((w - 12) / 3) * (1 - mi((w - 21) / 3))
+			local ps = { bio = { 0, 0, 0, 6 * gr, 0, 0 }, Glowa = { 34 * gr, 0, 0 }, GlowaL = { 30 * gr, 10 * gr, 0 }, GlowaP = { 30 * gr, -10 * gr, 0 }, RekaL1 = { 168 * gr, 0, -14 * gr }, RekaP1 = { 168 * gr, 0, 14 * gr }, NogaL1 = { -30 * gr, 0, 0 }, NogaP1 = { 20 * gr, 0, 0 } }
+			if w > 21 then A.siada6(rT, ps, mi((w - 21) / 4)) end
+			Gr(rT, obr(na(mix(-4.4, 0.25, q), 12.3, sk), if w < 21 then mix(-86, -8, mi((w - 11) / 4)) else mix(-8, 176, mi((w - 21) / 6))), f, ps, { cicho = true, bloto = 0.35, idzie = if w < 14 then 5 * q else nil, mina = "szok" })
+		end
+		-- piłki
+		local function od(i) return na(({ 0, -1.95, 1.95 })[i], 3.2, RP * 0.85) end
+		local q2 = clamp((f - TR - 5) / 4, 0, 1)
+		local P2 = mam:wTrabie6(RP)
+		Pi(2, CF(if q2 < 1 then od(2):Lerp(P2, q2) + Y * 0.8 * 4 * q2 * (1 - q2) else P2) * KAT(if q2 < 1 then f else 0, 0.4, 0))
+		local q3 = clamp((f - TR - 6.4) / 6.6, 0, 1)
+		local P3 = osm:naMacce6(2, RP)
+		Pi(3, CF(if q3 < 1 then od(3):Lerp(P3, q3) + Y * 1.5 * 4 * q3 * (1 - q3) else P3) * KAT(if q3 < 1 then f else 0, 0, 0.5))
+		local TOP = V3(0.25, 5.0, 12.3)
+		local qa, qb = clamp((f - TR - 5.7) / 11.3, 0, 1), clamp((f - TR - 17) / (GO - TR - 17), 0, 1)
+		local a = od(1)
+		local P1 = if qb <= 0 then V3(mix(a.X, TOP.X, qa), mix(a.Y, TOP.Y, sin(qa * pi / 2)), mix(a.Z, TOP.Z, qa)) else V3(mix(TOP.X, -0.35, qb), mix(TOP.Y, WODA + 0.3, qb * qb), mix(TOP.Z, 15.7, qb))
+		if f > GO then P1 = V3(-0.35, WODA + 0.22 + 0.05 * sin(f * 0.6), 15.7) end
+		Pi(1, CF(P1) * KAT(if f <= GO then f * 0.6 else 0.3, 0.2, 0))
+
+	elseif u == 6 then ---------------------------------------------------------------- „Three minus two.” „…Is one.”
+		local g1, g2 = GLOS.g041, GLOS.g042
+		local P = V3(4.53, 2.05, 13.85)
+		local jd = mi((f - g2.od + 8) / 14) -- kamera schodzi z gołębia na smutnych
+		fov = 46
+		kam = CFrame.lookAt(P, P + V3(4.19, 0, -9.08)) * KAT(rad(0.6), rad(mix(-2.5, 4.2, jd)), 0) * CF(0, 0, -0.5 * (f - U[6]) / (U[7] - U[6]))
+		A.widz = kam.Position
+		local dwa = g1.od + 20 -- „minus two”
+		local tr = mi((f - U[6]) / 5) * (1 - mi((f - dwa - 2) / 4))
+		local jed = mi((f - dwa - 2) / 4) * (1 - mi((f - g2.od - 4) / 8))
+		local opa = mi((f - g2.od - 2) / 9) -- dwie złapane piłki trzymali wysoko; teraz opadają
+		Gr(rG, obr(na(10.81, 3.53), 122), f, { Klatka = { 2, 0, 0 }, Glowa = { 4, 0, 0 }, SkrzP1 = { 10 + 92 * tr + 60 * jed, 0, 14 + 20 * tr + 8 * jed }, SkrzP2 = { 20 * tr + 30 * jed, 0, 0 }, SkrzL1 = { 8, 0, -14 } }, { patrz = { { U[6], rT, "odrazu" }, { dwa - 3, rMa }, { dwa + 6, rO }, { g2.od + 4, rT, "wolno" } }, profil = 52, wiatr = V3(-4, 1, 2) })
+		R_(sli):naGlowie(gol, { t = t, na = trz:gdzie("Glowa"), ile = 1 })
+		local wst = mi((f - g2.od + 4) / 6) * (1 - mi((f - g2.do_ - 4) / 8)) -- podnoszą głowy, żeby powiedzieć
+		Gr(rT, obr(na(8.61, 2.30), 204), f, { bio = { 0, -0.04, 0, -4, 0, 0 }, Glowa = { -16 + 14 * wst, 0, 0 }, GlowaL = { -18 + 12 * wst, 8, -6 }, GlowaP = { -14 + 10 * wst, -8, 6 }, RekaL1 = { 10, 0, -4 }, RekaP1 = { 10, 0, 4 } }, { mina = "smutna", bloto = 0.4, profil = 40, patrz = { { U[6], rG, "odrazu" }, { dwa - 1, rMa }, { dwa + 7, rO }, { g2.od - 4, rG, "wolno" }, { g2.do_ + 3, "dol", "wolno" } } })
+		Gr(rMa, obr(na(7.59, -0.14), 200), f, { Klatka = { -5, 0, 0 }, Glowa = { -6 + 6 * wst, 0, 0 } }, { mina = "smutna", lapie = 1, traba = 0.9 - 0.75 * opa, uszy = 0, bloto = 0.4, profil = 40, patrz = { { U[6], rG, "odrazu" }, { dwa, "dol" }, { g2.od, rG, "wolno" } } })
+		Gr(rO, obr(na(10.48, 0.96), 196), f, A.macka6({}, 2, 82 - 50 * opa, 0, 40 - 10 * opa, 1.6), { mina = "smutna", kalosze = true, bloto = 0.4, patrz = { { U[6], rG, "odrazu" }, { dwa + 6, "dol" }, { g2.od, rG, "wolno" } } })
+		Pi(2, CF(mam:wTrabie6(RP)) * KAT(0, 0.4, 0))
+		Pi(3, CF(osm:naMacce6(2, RP)) * KAT(0, 0, 0.5))
+
+	elseif u == 7 then ---------------------------------------------------------------- kontratak: trzy głowy, trzy pomysły; osiem kaloszy; wszyscy brązowi
+		local w = f - MY
+		local KK = { MY + 7, MY + 16, MY + 25 }
+		kam, fov = A.kam({ { MY, V3(0.4, 1.7, 13.6), V3(0.25, 1.95, 0), 52, 0 }, { U[8], V3(0.1, 1.6, 12.8), V3(0.05, 1.95, 0), 52, 0 } }, f)
+		kam = A.trzes(kam, f, { { KK[1], 0.06, 4 }, { KK[2], 0.12, 4 }, { KK[3], 0.06, 4 }, { MY + 43, 0.05, 4 } })
+		A.widz = kam.Position
+		local PT = na(1.25, 4.3)
+		local yaw = A.os({ { 0, { v = { 150 } }, 0 }, { 0, { v = { 128 } }, 4 }, { 10, { v = { 180 } }, 4 }, { 19, { v = { 232 } }, 4 }, { 29, { v = { 184 } }, 7 } }, w).v[1]
+		local wx = if w < 11 then f - KK[1] elseif w < 20 then f - KK[2] else f - KK[3]
+		local ps = kopie(wx, {})
+		local zaw = mi((w - 31) / 5) -- siada, w głowach się kręci
+		if zaw > 0 then A.siada6(rT, ps, zaw) end
+		ps.Glowa = { 8 + 5 * zaw * sin(f * 0.5), 8 * zaw * cos(f * 0.5), 0 }
+		ps.GlowaL = { 4 + 8 * zaw * sin(f * 0.5 + 2), 30 * (1 - zaw) + 10 * zaw * cos(f * 0.5 + 2), 0 }
+		ps.GlowaP = { 4 + 8 * zaw * sin(f * 0.5 + 4), -30 * (1 - zaw) + 10 * zaw * cos(f * 0.5 + 4), 0 }
+		Gr(rT, obr(PT, yaw), f, ps, { cicho = true, bloto = mix(0.4, 0.9, mi((w - 18) / 10)), mina = if zaw > 0.5 then "zamkniete" else "zaciecie", minaP = if w < 11 then "usmiech" else nil, minaL = if w >= 20 and w < 30 then "usmiech" else nil })
+		-- ośmiorniczka w ośmiu kaloszach: karuzela przez całą kałużę
+		local ox = mix(-4.6, 4.8, clamp(w / 44, 0, 1))
+		L(osm, CF(V3(ox, WODA + 0.10 + 0.14 * abs(sin(f * 1.01)), 1.2)) * KAT(0, rad(-22 * f), 0) * KAT(0, 0, rad(5 * sin(f * 0.8))), {}, { mlynek = 1, kalosze = true, bloto = mix(0.4, 0.75, w / 40), mina = "usmiech" })
+		-- mistrzowie: biali, a kiedy przejedzie obok, brązowi i nie do odróżnienia
+		local function brud(xx) return mix(0.25, 1, mi((ox - xx + 1.2) / 1.6)) end
+		local PM = { na(-0.35, -1.5), na(-3.3, -2.8), na(0.9, -4.8), na(3.5, -2.4) }
+		local PO = MY + 37 -- pierwszy mistrz podaje… przeciwnikowi
+		for i, r in rM do
+			local b = brud(PM[i].X)
+			local s = mi((ox - PM[i].X + 2.6) / 1.6) * (1 - mi((ox - PM[i].X - 1.2) / 2)) -- zasłania się
+			local p, o = { bio = { 0, 0, 0, -6 * s, 0, 0 }, Klatka = { 8 * s, 0, 0 }, RekaP1 = { 140 * s, 0, 30 * s }, RekaL1 = { 140 * s, 0, -30 * s } }, { cicho = true, bloto = b, mina = if b < 0.9 then "szok" else "zwykla", patrz = { { MY, rO, "odrazu" } } }
+			if i == 1 and w > 14 then
+				local ks = f - PO
+				if ks > -8 then p = kopie(ks, {}) end
+				o.patrz = { { MY, rO, "odrazu" }, { MY + 21, "lewo", "szybko" }, { MY + 27, "prawo", "szybko" }, { MY + 32, rC, "szybko" }, { PO + 6, rC, "szybko" } }
+				o.mina = if f < PO + 7 then "zwykla" else "szok"
+			end
+			Gr(r, obr(PM[i], if i == 1 then 178 + 14 * mi((w - 30) / 4) else 180), f, p, o)
+		end
+		Gr(rN, obr(na(-1.6, -5.6), 180), f, { bio = { 0, 0, 0, 0, 0, 0 }, RekaP1 = { 20, 0, 60 }, RekaL1 = { 20, 0, -60 } }, { cicho = true, mina = "fuj", korona = if w < 16 then "krzywo" else "oczy", bloto = mix(0.5, 1, mi((ox + 1.4) / 1.4)) })
+		-- piłka 1: w lewo, prosto w brzuch pierwszego mistrza; 2: w nas; 3: w prawo, w świat
+		local S0 = PT + V3(-0.35, 0.45, 1.05)
+		local a1 = PM[1] + V3(0.05, 1.0, 1.05)
+		local q1 = clamp((f - KK[1]) / 6, 0, 1)
+		local czS = V3(-0.95, WODA + 0.42, 5.95) -- pod łapą czarnego
+		if f < KK[1] + 1 then Pi(1, CF(S0))
+		elseif q1 < 1 then local m_ = V3(-3.6, 1.5, 3.2) Pi(1, CF(S0:Lerp(m_, q1):Lerp(m_:Lerp(a1, q1), q1)) * KAT(f, f * 0.4, 0)) -- odbija się od słupka niewidocznego z lewej i wraca do mistrza
+		elseif f < PO - 6 then Pi(1, CF(a1 - Y * 0.6 * mi((f - KK[1] - 6) / 3)) * KAT(0.3, 0, 0))
+		elseif f < PO then Pi(1, CF(PM[1] + V3(0.25, 0.42, 1.05)))
+		else local q = clamp((f - PO) / 6, 0, 1) Pi(1, CF((PM[1] + V3(0.25, 0.42, 1.05)):Lerp(czS, q) + Y * 0.9 * 4 * q * (1 - q)) * KAT(q * 7, 0, 0)) end
+		local q = f - KK[2]
+		Pi(2, CF(if q < 0 then PT + V3(0.5, 0.42, 1.5) else (PT + V3(0, 0.6, 1.3)) + V3(-0.05, 0.40, 1.55) * q) * KAT(f * 0.5, f * 0.3, 0)) -- tuż obok kamery, z prawej (przez kamerę robiła się plama na całą klatkę)
+		q = f - KK[3]
+		Pi(3, CF(if q < 0 then PT + V3(1.35, 0.42, 0.9) else (PT + V3(0.7, 0.6, 0.6)) + V3(1.2, 0.30, 0.15) * q) * KAT(0, 0, -f * 0.6))
+		-- czarny wjeżdża z lewej i przyjmuje podanie od mistrza
+		if w >= 33 then
+			local j = wy((w - 33) / 8, 2)
+			local cc = obr(na(mix(-4.6, -1.22, j), 5.0), 200)
+			local st = mi((f - PO - 3) / 4)
+			local p2 = { bio = { 0, -0.10, 0, -4, 0, 0 }, glowa = { -6, -10, 4 }, reP = { 40, 50, 20, 0 }, reL = { 40, 50, 20, 0 }, stP = { 0.5, 0.29 + 0.95 * st, -0.5 - 0.55 * st, 16 * st, 0 } }
+			jest[cz] = true
+			rC:graj(cc, f, p2, { cicho = true, patrz = { { MY, rM[1], "odrazu" }, { PO + 5, "dol", "szybko" }, { PO + 9, "widz", "szybko" } }, profil = 40, t = t, dlKoszulki = 0.75, wiatr = V3(-10 * (1 - j), 2, 0), ziemia = cc.Y })
+		end
+
+	elseif u == 8 then ---------------------------------------------------------------- „RED!!”
+		local w = f - U[8]
+		local h = 3.7 * wy((w - 3) / 13, 2.3) + 0.02 * max(0, w - 3)
+		local p = A.os({ { 0, A.pelna(C6.KUCA), 0 }, { 3, A.pelna(C6.WYBIJA), 4, "szybko" }, { 9, A.pelna(C6.WISI), 9 } }, w)
+		local ot = A.usta("g043", d)
+		kam, fov = A.kam({ { U[8], V3(-0.1, 1.05, 11.2), V3(0.35, 1.9, 0), 54, -2 }, { U[8] + 12, V3(-0.15, 0.95, 11.0), V3(0.40, 3.2, 0), 54, 1 }, { U[9], V3(-0.15, 0.95, 10.6), V3(0.45, 3.3, 0), 54, 2 } }, f)
+		local cr = obr(na(1.50 + 0.022 * w, 0.2, h), 172)
+		K(ru, cr, p, { t = t, wiatr = V3(-6, -16, 8), oczy = "zamkniete", mina = if f < GLOS.g043.do_ then "krzyk" else "usmieszek", otwarta = if f < GLOS.g043.do_ then max(0.15, ot) else nil, ziemia = if h > 0.3 then false else cr.Y, dlKoszulki = 0.74 })
+		local cc = obr(na(-1.12, 1.7), 214)
+		local pc = A.pelna({ bio = { 0, -0.24, 0, -6, 0, 0 }, tul = { 4, 0, 0 }, glowa = { 16 * mi(w / 6), -8, 0 }, reP = { 84, 24, 10, 0 }, reL = { 84, 24, 10, 0 }, stP = { 0.62, 0.29, -0.5, 0, 0 }, stL = { -0.62, 0.29, 0.3, 0, 0 }, uszy = { 0.4 }, ogon = { 10, 10 } })
+		K(cz, cc, pc, { t = t, mina = "usmieszek", brwi = "model", ziemia = cc.Y, dlKoszulki = 0.8 })
+		local la, lb = lapa(cz), lapa(ru)
+		R_(sz):miedzy(lb, la, { t = t, kam = kam, dl = (la - lb).Magnitude * mix(1.35, 1.03, mi((w - 3) / 9)), zwisA = 0.5, zwisB = 0.5, rolkaB = 3 * (1 - mi((w - 2) / 11)) })
+		Pi(1, CF(cc * V3(0.75, 0.42, -1.5)))
+		Gr(rN, obr(na(0.35, -3.8), 180), f, { RekaP1 = { 20, 0, 50 }, RekaL1 = { 20, 0, -50 } }, { cicho = true, korona = "oczy", bloto = 1, mina = "fuj" })
+		for i, r in rM do Gr(r, obr(({ na(-2.9, -4.2), na(3.2, -5.4), na(-0.9, -7.0), na(1.9, -7.6) })[i], 180), f, { Klatka = { 4, 0, 0 } }, { cicho = true, bloto = 1, mina = "szok", patrz = { { U[8], rR, "odrazu" } } }) end
+
+	elseif u == 9 then ---------------------------------------------------------------- na szaliku nad głowami mistrzów
+		local a = kat(f)
+		local pr = naKole(a, 3.15 + 0.35 * sin(rad(a * 0.5)))
+		local T_ = V3(cos(rad(a)), 0, -sin(rad(a)))
+		local cr = CFrame.lookAlong(pr, T_) * KAT(0, 0, rad(24)) * CF(0, -1.2, 0)
+		kam, fov = A.kam({ { ML, V3(10.0, 5.0, 13.4), V3(-0.1, 2.6, -1.2), 56, -3 }, { U[10], V3(9.1, 4.3, 12.3), V3(0, 2.7, -1.1), 56, 4 } }, f, "rowno")
+		K(ru, cr, A.pelna(FRUNIE), { t = t, wiatr = -T_ * 46, oczy = "zamkniete", mina = "miau", otwarta = 0.9, ziemia = false, dlKoszulki = 0.6 })
+		local cc = obr(na(OS.X, OS.Z), a + 180)
+		local pc = A.pelna(MLOT)
+		pc.stP = { 0.62, 0.29 + 0.5 * max(0, sin(f * 1.6)), -0.40, 0, 0 }
+		K(cz, cc, pc, { t = t, mina = "krzyk", otwarta = 0.55, brwi = "model", ziemia = cc.Y, dlKoszulki = 0.7 })
+		local la, lb = lapa(cz):Lerp(lapa(cz, "LeftHand"), 0.5), lapa(ru, "LeftHand")
+		R_(sz):miedzy(lb, la, { t = t, kam = kam, dl = (la - lb).Magnitude * 1.01, zwisA = 0.2, zwisB = 0.6 })
+		-- pod koniec za rudym zostaje na powietrzu czerwony krąg
+		local sm = mi((f - ML - 13) / 14)
+		if sm > 0.05 then R_(ni):ustaw(function(q) local b = a - 16 - (1 - q) * 250 * sm return naKole(b, 3.35 + 0.35 * sin(rad(b * 0.5)), RM + 0.25) end, { kam = kam, fov = fov, t = t, blask = 0.8 * sm }) end
+		local PM = { { na(3.75, -1.7), 5, 252 }, { na(-3.3, 0.9), 11, 118 }, { na(-3.7, -2.6), 17, 70 }, { na(-0.9, -4.9), 23, 20 } } -- gdzie, kiedy pada, dokąd przodem
+		for i, r in rM do
+			local q = PM[i]
+			local b = math.deg(math.atan2(q[1].X - OS.X, q[1].Z - OS.Z)) -- pod jakim kątem stoi
+			local blisko = max(0, 1 - abs((a + 40 - b + 180) % 360 - 180) / 110)
+			local pd = (f - ML - q[2]) / 4
+			local p = A.kuca6(r, {}, min(1, 0.25 + 1.2 * blisko), { rece = 1 })
+			if pd > -0.5 then p = A.miedzy(p, PLACEK, clamp(pd + 0.5, 0, 1) ^ 1.6) end
+			Gr(r, obr(q[1], q[3]), f, p, { cicho = true, bloto = 1, mina = if pd > 0.5 then "zamkniete" else "szok", niemruga = true, patrz = if pd < 0 then { { ML, rR, "odrazu" } } else nil })
+		end
+		Gr(rN, obr(na(2.3, -6.8), 200), f, { RekaP1 = { 60 + 20 * sin(f * 0.5), 0, 40 }, RekaL1 = { 60 - 20 * sin(f * 0.5), 0, -40 }, Glowa = { 6, 14 * sin(f * 0.3), 0 } }, { cicho = true, korona = "oczy", bloto = 1, mina = "fuj" })
+
+	elseif u == 10 and f < ST + 8 then ---------------------------------------------------------------- „THREAD!!”: ten sam kadr co w droga6
+		local wx = f - ST
+		kam, fov = KA * CF(0, 0, -0.5 * mi((wx + 2) / 12)), 50
+		kam = A.trzes(kam, f, { { ST, 0.07, 3 } })
+		local p = A.os({ { 0, A.pelna(BOK), 0 }, { 2, A.pelna(BOKM), 5, "szybko" } }, wx)
+		K(ru, cfR(if wx < 3 then 0 else wx - 2), p, { t = t, oczy = if wx < 5 then "zamkniete" else "otwarte", mina = if wx < 5 then "usmieszek" else "miau", ziemia = false, dlKoszulki = 0.72 })
+		local cc = obr(CZ, -97)
+		K(cz, cc, A.pelna(SLIZG), { t = t, mina = "krzyk", otwarta = max(0.3, A.usta("g044", d)), brwi = "model", powieki = 0.15, dlKoszulki = 0.8, ziemia = CZ.Y })
+		local q = clamp((f - ST - 2) / (G - ST - 2), 0, 1)
+		local Q = if wx < 2 then FC else BT(q)
+		if wx < 2 then jest[PIL[1]] = true C6.zgniec(PIL[1], FC, KIER, RP, 1) else Pi(1, CF(Q) * KAT(f, f * 0.7, 0)) end
+		local PZ = CZ + V3(1.15, 0.50, -0.25)
+		local function dr1(s) return PZ:Lerp(FC, s) - Y * (0.5 * 4 * s * (1 - s)) end
+		R_(ni):ustaw(if wx < 2.5 then dr1 else function(s) return if s < 0.5 then dr1(s * 2) else BT(q * (s * 2 - 1)) end, { kam = kam, fov = fov, t = t, drga = 0.16 * bije(f, ST + 2, 8), blask = 1 })
+		for i, r in rM do Gr(r, obr(({ na(-1.0, -8.2), na(0.9, -11.6), na(0.1, -14.3), na(-2.6, -10.6) })[i], ({ 200, 170, 180, 200 })[i]), f, A.kuca6(r, {}, 0.35), { cicho = true, bloto = 1, mina = "szok", patrz = { { ST, PIL[1].cz[1].m.Position, "odrazu" } } }) end
+
+	elseif u == 10 then ---------------------------------------------------------------- za piłką, między mistrzami
+		local q = clamp((f - ST - 2) / (G - ST - 2), 0, 1)
+		local Q = BT(q)
+		kam, fov = CFrame.lookAt(V3(0.30 + 0.40 * Q.X, 1.70 + 0.2 * q, Q.Z + 7.2 - 1.6 * q), V3(0.10 + 0.45 * Q.X, 1.55, Q.Z - 3)) * KAT(0, 0, rad(-5 * sin(2 * pi * q))), 54
+		Pi(1, CF(Q) * KAT(-f * 0.9, f * 0.2, 0))
+		local SK = A.wkadrze5(kam, fov, 1320, 1680, 3.2)
+		R_(ni):ustaw(function(s) return BT(max(0, q - 0.40 * (1 - s))):Lerp(SK, (1 - s) ^ 1.7) end, { kam = kam, fov = fov, t = t, blask = 1, drga = 0.05, gr = 0.045 })
+		-- rzucają się jeden po drugim i mijają o włos
+		for i, m in { { 1, 0.36, -1 }, { 4, 0.58, 1 }, { 2, 0.80, -1 } } do
+			local r, mq, zn = rM[m[1]], m[2], m[3]
+			local s = clamp((q - mq + 0.17) / 0.34, 0, 1)
+			local C0 = BT(mq)
+			local xx = C0.X + zn * mix(4.2, -3.2, s)
+			local yy = max(0, 0.5 + 1.15 * 4 * s * (1 - s) - 0.5 * s)
+			local cf = CF(V3(xx, S:ziemia(xx, C0.Z) + yy, C0.Z - 0.55)) * KAT(0, rad(90 * zn), 0)
+			Gr(r, cf, f, { bio = { 0, 0, 0, -78 * mi(s * 4), 0, 0 }, Glowa = { 40, zn * -20, 0 }, RekaL1 = { 168, 0, -8 }, RekaP1 = { 168, 0, 8 }, NogaL1 = { -10 + 16 * sin(f), 0, -6 }, NogaP1 = { -10 - 16 * sin(f), 0, 6 } }, { cicho = true, bloto = 1, mina = "szok", niemruga = true })
+		end
+		local uc = mi((q - 0.50) / 0.22) -- bramkarz woli zejść z drogi
+		Gr(rM[3], obr(na(mix(-0.35, 2.75, uc), -14.2, 0.7 * 4 * uc * (1 - uc)), 180), f, A.kuca6(rM[3], { RekaP1 = { 40, 0, 60 }, RekaL1 = { 40, 0, -60 } }, 0.3), { cicho = true, bloto = 1, mina = "szok", niemruga = true, patrz = { { ST, Q, "odrazu" } } })
+		kam = A.trzes(kam, f, { { ST + 8, 0.05, 30 } })
+
+	elseif u == 11 then ---------------------------------------------------------------- kokarda i bramka z patyków
+		local wx = f - G
+		local kx = A.os({ { 0, { v = { 0 } }, 0 }, { G, { v = { 0.55 } }, 6, "rowno" }, { G + 6, { v = { 0.8 } }, 4, "szybko" }, { G + 10, { v = { 1 } }, 4, "szybko" } }, f).v[1]
+		R_(kok):ustaw(CF(0, 0, -15) * KAT(0, pi, 0) * KAT(rad(90) * pada, 0, 0), kx, { t = t })
+		kam, fov = A.kam({ { G, V3(-2.7, 0.8, -3.0), V3(-0.1, 2.1, -15), 52, 3 }, { G + 12, V3(-2.9, 0.75, -2.6), V3(-0.1, 1.9, -15), 52, 0 }, { U[12], V3(-2.9, 0.75, -2.2), V3(-0.1, 1.6, -15), 52, -1 } }, f)
+		kam = A.trzes(kam, f, { { G, 0.12, 4 }, { G + 17, 0.16, 5 } })
+		A.widz = kam.Position
+		local B0 = CEL:Lerp(V3(0.6, 0.6, -18.8), min(1, wx / 6))
+		Pi(1, CF(B0) * KAT(-f, 0, 0))
+		local R0 = V3(3.4, 2.6, -3.4)
+		local przy = S.A:poprzeczka(0.62)
+		if wx < 16 then R_(ni):ustaw({ R0, R0:Lerp(przy, 0.5) - Y * 0.4, przy }, { kam = kam, fov = fov, t = t, od = mi((wx - 6) / 10), drga = 0.12 * bije(f, G, 6) }) end
+		-- bramkarz stoi, dopóki za plecami nie runie mu bramka; wtedy siada. Reszta pada z wrażenia
+		local sb = mi((f - G - 18) / 3)
+		local pb = A.siada6(rM[3], { Glowa = { 10 * bije(f, G + 17, 8), 0, 0 }, RekaP1 = { 30, 0, 50 * (1 - sb) }, RekaL1 = { 30, 0, -50 * (1 - sb) } }, sb)
+		Gr(rM[3], obr(na(2.85, -13.4, 0.35 * hop(f, G + 17, G + 21)), 160), f, pb, { cicho = true, bloto = 1, mina = "szok", niemruga = f < G + 20 })
+		for i, q in { { 1, G + 24, -2.42, -11.7, 158 }, { 2, G + 28, 1.05, -11.55, 196 } } do
+			local pd = clamp((f - q[2] + 3) / 4, 0, 1) ^ 1.6
+			local WZN = { bio = { 0, -0.62, 0, 84, 0, 0 }, Glowa = { -8, 0, 0 }, RekaL1 = { 90, 0, -80 }, RekaP1 = { 90, 0, 80 }, NogaL1 = { 10, 0, -16 }, NogaP1 = { 10, 0, 16 } }
+			Gr(rM[q[1]], obr(na(q[3], q[4]), q[5]), f, A.miedzy(A.kuca6(rM[q[1]], { Glowa = { 14, 0, 0 } }, 0.85, { rece = 1 }), WZN, pd), { cicho = true, bloto = 1, mina = if pd > 0.5 then "zamkniete" else "szok", niemruga = true })
+		end
+
+	else ---------------------------------------------------------------- wszyscy patrzą na rudego; on nie
+		local g = GLOS.g045
+		local od = 0.06 * sin(d * 0.6)
+		local w = f - U[12]
+		kam, fov = A.kam({ { U[12], V3(-1.2, 1.7, 12.4), V3(0.75, 2.05, 0), 46, 0 }, { N, V3(-1.1, 1.75, 11.7), V3(0.70, 2.15, 0), 44, 0 } }, f, "rowno")
+		kam = A.trzes(kam, f, { { BLY, 0.05, 6 } })
+		A.widz = kam.Position
+		sterta(f, d, od)
+		K(ru, obr(SP + V3(0.1, 2.95 + od, 0), 184), { reP = { 150, 34, 12, 0 }, reL = { 150, 34, 12, 0 }, bio = { 0, -0.3, 0, 0, 0, 0 }, stP = { 0.62, 0.30, -0.9, 20, 0 }, stL = { -0.62, 0.30, -0.8, 20, 0 } }, { t = t, mina = "miau", ziemia = false, dlKoszulki = 0.85 })
+		-- czarny stoi sam i cieszy się z daleka
+		local cc = obr(na(-0.82, -2.3), 186)
+		jest[cz] = true
+		rC:graj(cc, f, { bio = { 0, 0, 0, 0, 0, 0 }, reP = { 30, 40, 30, 0 } }, { cicho = true, patrz = { { U[12], ru:gdzie("Head"), "odrazu" }, { BLY + 5, V3(-20, 40, 60), "szybko" }, { BLY + 26, ru:gdzie("Head"), "wolno" } }, profil = 50, mina = if f < BLY then "usmieszek" else nil, wiatr = V3(-8, 1, 3), t = t, dlKoszulki = 0.95, ziemia = cc.Y })
+		R_(sz):wolny(lapa(cz), { t = t, dl = 5.0, wiatr = V3(-20, 5, 5), ziemia = cc.Y + 0.1 })
+		-- młody Nine: brązowy; zsuwa koronę z oczu i patrzy gdzie indziej niż wszyscy
+		local lap = mi((w - 1) / 5) * (1 - mi((w - 15) / 8))
+		local kor = if w < 9 then "oczy" else "krzywo"
+		local PN = na(1.46, 3.72)
+		local wsk = mi((f - g.od - 24) / 10) -- na „BLACK” powoli wyciąga łapę w jego stronę
+		Gr(rN, obr(PN, 180 - 22), f, { Klatka = { 3, 0, 0 }, Glowa = { 6 * lap, 0, 0 }, RekaL1 = { 150 * lap + 14 * (1 - lap), 0, -10 }, RekaL2 = { 30 * lap, 0, 20 * lap }, RekaP1 = { 14 + 62 * wsk, 0, 24 + 10 * wsk } }, { korona = kor, bloto = 1, mina = if w < 9 then "zamkniete" else "powazna", profil = 42, patrz = { { U[12], "przod", "odrazu" }, { U[12] + 13, rC, "wolno" } } })
+	end
+	sprzataj()
+	return kam, fov
+end)

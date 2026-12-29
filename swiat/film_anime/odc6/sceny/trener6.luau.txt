@@ -1,0 +1,254 @@
+-- TRENER6 (odc. 6): zza płotu. Pierwszy raz ktoś zauważa tego, który podaje.
+-- 1 kap… kap: sam dziób, z którego spada woda; kamera cofa się przez dziurę w płocie: stoi tam gołąb, nie wiadomo od kiedy, na głowie ślimak; 2 „Take HIM! He scores!”: czarny wypycha brata prosto na nas (KADR 4);
+-- 3 oczami czarnego: gołąb stoi jak kamień i patrzy na rudego, odwraca się tylko ślimak, a przy „PASSED” przesuwają się same oczy; 4 zza ramienia gołębia: czarny ogląda się za siebie (nikogo), pokazuje na siebie, gołąb (i ślimak) kiwa raz, kamera mija go i dojeżdża do czarnego, któremu ktoś pierwszy raz podziękował;
+-- 5 z dołu, znad kałuży: „Six.”, potem z góry dwa małe: „WHICH one of us?”; 6 gołąb idzie do nas i nie odwraca się: „…Why would I take HALF?”, a za nim dwa kociaki powoli rozumieją; 7 notatnik: 1 + 1 = 11 i brzeg po wyrwanej kartce.
+-- Czarny zawsze z lewej strony kadru, rudy z prawej. Kociak ma oczy na wysokości 2,15 studa, gołąb 2,6.
+local B = A.b6
+local U = UJECIA
+local g15, g16, g17, g18, g19 = GLOS.g015, GLOS.g016, GLOS.g017, GLOS.g018, GLOS.g019
+local S = A.bloto6({ pora = "lato6" })
+local W = S.WODA
+local rudy, czarny = B.kociak("rudy", { bloto = 0.3 }), B.kociak("czarny", { bloto = 0.25, kalosze = true })
+local gol = A.rola(B.golab(), "golab", { ziarno = 9 })
+local SZ = A.szalik6({ dl = 3.4 })
+local SL = A.slimak6()
+local NOT, OLO = A.notatnik6(), A.olowek6()
+local SZOP = {}
+for i = 1, 5 do SZOP[i] = B.szop(i) end
+local KAL = B.kalosze()
+local pil = A.pilka()
+local miekko, para = B.miekko, B.para
+local C5 = para(g18.od - 5, U[5]) -- cięcie w środku ujęcia 5
+
+-- gołąb stoi w swojej kałuży, przodem do dziury w płocie
+local PG = S:na(18.6, -1.35, 90)
+local OCZY = PG * V3(0, 2.75, -0.5)
+local DZIOB = V3(0, -0.22, -0.17) -- czubek dzioba w kości Dziob (zmierzone na siatce)
+local NOTU = { SkrzL1 = { 22, 0, -10 }, SkrzL2 = { 62, 0, 26 }, SkrzP1 = { 20, 0, 8 }, SkrzP2 = { 66, 0, -34 } } -- pisze w notatniku, nisko: twarz zostaje odsłonięta
+local NISKO = { SkrzL1 = { 12, 0, -10 }, SkrzL2 = { 16, 0, 0 }, SkrzP1 = { 6, 0, 8 }, SkrzP2 = { 30, 0, -10 } } -- notatnik wisi przy boku
+local function dziob() return gol.g:gdzie("Dziob", DZIOB) end
+local function przyBoku(cf, otw, prawe)
+	local a = gol.g:gdzie(if prawe then "SkrzP2" else "SkrzL2", V3(0, -0.62, 0))
+	NOT:ustaw(CF(a) * cf.Rotation * KAT(0, rad(90), 0) * KAT(rad(-14), 0, rad(90)) * CF(0.30, 0, 0), { otwarcie = otw or 26, skala = 0.62, pisze = 0 })
+	OLO:schowaj()
+end
+local function notes(cf, x) -- notatnik na lewym skrzydle, ołówek w prawym
+	local a, b = gol.g:gdzie("SkrzL2", V3(0, -0.62, 0)), gol.g:gdzie("SkrzP2", V3(0, -0.62, 0))
+	NOT:ustaw(CFrame.lookAt(a + cf.LookVector * 0.12 - Y * 0.05, OCZY + cf.LookVector * 0.1), { otwarcie = 76, pisze = 0, skala = 0.62 }) -- strony patrzą na niego
+	OLO:pisze(NOT:olowek(x or 0.2), { od = b, skala = 0.8 })
+end
+local function bezGolebia() gol:schowaj() SL:schowaj() NOT:schowaj() OLO:schowaj() end
+local function golab(cf, f, p, o) -- poza i ślimak na głowie (o.slimak: na kogo patrzy; obraca się tylko ślimak)
+	gol:graj(cf, f, p, o)
+	local q = o.slimak or {}
+	q.t = f / KL
+	SL:naGlowie(gol.g, q)
+end
+-- krople: spadają z dzioba, w chwili „kap” trafiają w wodę; te same klatki co dźwięk (chwile.py): najpierw co 12, potem co 24, w ujęciu 4 cisza
+local KR = {
+	A.kapie6({ nazwa = "1", co = 12, pierwsza = ZD.kap, ostatnia = U[2] - 1 }),
+	A.kapie6({ nazwa = "3", co = 24, pierwsza = U[3] + 6, ostatnia = U[4] - 1 }),
+	A.kapie6({ nazwa = "5", co = 24, pierwsza = U[5] + 6, ostatnia = C5 - 1 }),
+}
+local function kapie(nr, f) for i, k in KR do if i == nr then k:ustaw(f, dziob(), { woda = W }) else k:schowaj() end end end
+local KRN = A.kapie6({ nazwa = "7", co = 24, pierwsza = ZD.notes + 18, ostatnia = ZD.notes + 18, sila = 0.01 }) -- ostatnie „kap” spada na kartkę
+KRN:schowaj()
+local MOKRE = {}
+for i, q in { { 0, 0, 0.21 }, { 0.20, 0.10, 0.07 }, { -0.19, 0.12, 0.06 }, { 0.06, -0.23, 0.05 }, { -0.11, -0.19, 0.035 } } do MOKRE[i] = { q, A.klocek(V3(1, 1, 1), "B9CCE4", { gdzie = fx, kula = true, nazwa = "BC_Mokre" }) } end
+local function mokre(p, x) for _, m in MOKRE do local q, r = m[1], m[1][3] * x m[2].Size = V3(max(0.01, 2 * r), 0.02, max(0.01, 2 * r)) m[2].CFrame = CF(p + V3(q[1] * x, 0, q[2] * x)) m[2].Transparency = if x > 0 then 0 else 1 end end
+mokre(V3(0, -30, 0), 0)
+local KAP6, PO6 = {}, {} -- w ujęciu 6 gołąb idzie: kropla spada tam, gdzie był dziób
+for k = U[5] + 6, U[7] - 1, 24 do if k >= U[6] then table.insert(KAP6, k) end end
+local KR6 = B.krople(KAP6, dziob, function(k) return PO6[k] or V3(0, -20, 0) end)
+
+local function lezaSzopy(f) -- na boisku widać to, co zostało po meczu
+	for i, q in { { -4.2, -9.0, 40 }, { 3.6, -8.2, 200 }, { -5.2, 2.2, 120 }, { 5.0, 4.6, 260 }, { 0.6, 6.6, 20 } } do SZOP[i]:graj(S:na(q[1], q[2], q[3]), f, B.szopLezy(i, f, 0), { mina = "zamkniete", cicho = true }) end
+	KAL:ustaw(S:na(0.92, -5.3, 8))
+	pil:ustaw(CF(-2.0, 0.42, -3.4), B.RP)
+end
+local function bezSzopow() for _, s in SZOP do s:schowaj() end end
+
+---------------------------------------------------------------- 1. KAP: dziób, dziura w płocie, gołąb
+gol:graj(PG, 0, NOTU, { patrz = { { 0, V3(10, 2.4, -1.35), "odrazu" } } })
+local CZUBEK = dziob()
+local function ujecie1(f, d, x)
+	if x == 0 then bezSzopow() end
+	S:ustaw(f)
+	local e = miekko(udzial(8, 38, f))
+	local kam = CFrame.lookAt((CZUBEK + V3(-1.25, 0.02, 0.20)):Lerp(V3(3.6, 3.35, -1.3), e ^ 1.7), (CZUBEK - Y * 0.12):Lerp(V3(18.6, 1.95, -1.3), e))
+	if x == 0 then A.slonceZa(f, kam, 1, 30) end
+	A.widz = kam.Position
+	golab(PG, f, NOTU, { patrz = { { 0, V3(10, 2.4, -1.35), "odrazu" } }, cicho = true, slimak = { na = V3(11.6, 2.4, 0.1), ile = gladko(30, 40, f) }, niemruga = true })
+	notes(PG, 0.2 + 0.1 * abs(sin(d * 0.5)))
+	-- dwie głowy wyrastają w dole kadru: usłyszeli
+	local w = sprez(udzial(24, 33, d), 1.3)
+	czarny:graj(S:na(11.6, -2.65, -90) * CF(0, -1.9 + 1.9 * w, 0), f, {}, { patrz = { { 0, gol, "odrazu" } }, cicho = true, reakcje = { { 24, "uszy", 0.6 } } })
+	rudy:graj(S:na(11.7, 0.10, -90) * CF(0, -1.9 + 1.9 * sprez(udzial(28, 37, d), 1.3), 0), f, {}, { patrz = { { 0, gol, "odrazu" } }, cicho = true })
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position })
+	kapie(1, f)
+	return kam, 40
+end
+
+---------------------------------------------------------------- 2. „TAKE HIM! HE SCORES!” (KADR 4: te same liczby bierze prawda6)
+local P15, Z15 = A.przerwa("g015")
+local PCH = g15.od + 9 -- pchnięcie na „HIM”
+local MC2, MR2 = S:na(15.75, -0.05, -90), S:na(15.75, -2.45, -90)
+local function ujecie2(f, d, x)
+	S:ustaw(f)
+	bezGolebia() kapie(0, f)
+	lezaSzopy(f)
+	local e = gladko(PCH, PCH + 6, f)
+	local kam = CFrame.lookAt(V3(26.4 - 0.5 * gladko(U[2], U[3], f), 2.2, -2.2), V3(15.6, 1.45, -1.5))
+	if x == 0 then A.slonceZa(f, kam, 1, 30) end
+	A.widz = kam.Position
+	local cel = function() return OCZY end
+	-- czarny: łapy na piersi, potem pcha brata prosto na nas; na „He scores!” pokazuje go obiema łapami
+	local p = A.echo6.wypycha(f, PCH, 5)
+	local wsk = gladko(Z15 - 2, Z15 + 5, d)
+	p = A.miedzy(p, A.pelna({ bio = { 0.05, 0, -0.05, 4, -6, 0 }, tul = { 4, -16, 0 }, siP = { -0.30, 2.05, -1.95, 1 }, siL = { -1.75, 1.75, -1.75, 1 }, uszy = { 0.1 }, ogon = { 26, 10 } }), wsk)
+	czarny:graj(MC2 * CF(-0.10 * e, 0, -0.55 * e), f, p, { patrz = { { 0, cel, "odrazu" }, { PCH - 3, rudy, "szybko" }, { PCH + 9, cel }, { Z15 + 1, rudy, "szybko" }, { g15.do_ - 8, cel } }, profil = 50 })
+	-- rudy: wypada do przodu i w prawo kadru, łapy w wiatrak, łapie równowagę i robi minę strzelca
+	local wy = wyjscie(udzial(PCH, PCH + 8, d), 2.4)
+	local wia = gladko(PCH, PCH + 2, d) * (1 - gladko(PCH + 9, PCH + 14, d))
+	local duma = gladko(Z15 - 4, Z15 + 6, d)
+	rudy:graj(MR2 * CF(-0.30 * wy, 0.16 * bije(d, PCH, 5), -1.45 * wy), f, {
+		bio = { 0, 0, 0, -13 * wia + 7 * duma, 0, 4 * wia * sin(d * 1.1) }, tul = { 6 * duma, 0, 0 }, glowa = { 8 * wia + 4 * duma, 0, 0 },
+		reP = { mix(-8, 20, duma) + 70 * wia * sin(d * 1.3), 12 + 78 * wia + 26 * duma, 22 + 40 * duma, 0 }, reL = { mix(-8, 20, duma) - 70 * wia * sin(d * 1.3), 12 + 78 * wia + 26 * duma, 22 + 40 * duma, 0 }, uszy = { 0.5 * wia }, ogon = { 40 * wia + 24 * duma, 0 },
+	}, { patrz = { { 0, cel, "odrazu" }, { PCH + 10, czarny, "szybko" }, { Z15 - 4, cel, "szybko" } }, profil = 40, mina = if duma > 0.5 then "zeby" elseif wia > 0.4 then "krzyk" else nil, cicho = true, niemruga = wia > 0.2 })
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position })
+	return kam, 46
+end
+
+---------------------------------------------------------------- 3. OCZAMI CZARNEGO: „I know. …I saw who PASSED.”
+local _, Z16 = A.przerwa("g016")
+local AK16 = A.akcenty("g016")
+local PAS = AK16[#AK16] or g16.do_ - 12 -- „PASSED”
+local function ujecie3(f, d, x)
+	S:ustaw(f)
+	if x == 0 then rudy:schowaj() czarny:schowaj() SZ:schowaj() bezSzopow() end
+	local kam = CFrame.lookAt(V3(15.55, 2.1, -0.75), V3(18.4, 2.53, -1.35)) * CF(0, 0, -0.12 * gladko(Z16, PAS + 4, f)) -- tuż przed płotem, żeby belka nie zasłoniła ślimaka; szeroko, bo jego oczy muszą się zmieścić
+	if x == 0 then A.slonceZa(f, kam, -1, 32) end
+	A.widz = kam.Position
+	-- gołąb: ani drgnie; patrzy na rudego, przy „PASSED” przesuwają się same oczy. Najpierw wydaje go ślimak
+	golab(PG, f, NOTU, { patrz = { { 0, V3(15.6, 2.2, -3.4), "odrazu" }, { PAS - 5, "widz", "oczy" } }, slimak = { na = V3(15.6, 2.4, -4.6):Lerp(kam.Position, gladko(Z16 - 8, Z16 + 8, f)), ile = 1 }, niemruga = true })
+	notes(PG, 0.25)
+	kapie(2, f)
+	return kam, 74
+end
+
+---------------------------------------------------------------- 4. „…JA?”: zza ramienia gołębia, potem kamera mija go i dojeżdża do czarnego
+local JA, KIW = ZD.ja, ZD.kiwa
+local MC4, MR4, PG4 = S:na(15.9, -0.12, -90), S:na(15.9, -1.87, -90), S:na(18.9, -2.0, 90)
+local function ujecie4(f, d, x)
+	S:ustaw(f)
+	kapie(0, f)
+	lezaSzopy(f)
+	local n = gladko(KIW + 2, U[5] - 3, f)
+	local kam = CFrame.lookAt(V3(26.0, 3.9, -0.975), V3(15.9, 1.85, -0.975)):Lerp(CFrame.lookAt(V3(23.3, 2.5, 0.05), V3(15.9, 1.50, -0.42)), n)
+	if x == 0 then A.slonceZa(f, kam, 1, 30) end
+	A.widz = kam.Position
+	local ki = gladko(KIW - 2, KIW + 2, d) * (1 - gladko(KIW + 4, KIW + 9, d))
+	golab(PG4, f, B.dodaj(NISKO, { Glowa = { -26 * ki, 0, 0, 0, -0.10 * ki, -0.08 * ki } }), { patrz = { { 0, czarny, "odrazu" } }, cicho = true, slimak = { na = czarny.g:gdzie("Head"), ile = 1, kiwaWprzod = -10 * ki }, niemruga = true })
+	przyBoku(PG4, 6, true)
+	-- czarny: ogląda się za siebie (nikogo nie ma), wraca wzrokiem, bardzo powoli łapa na pierś; po kiwnięciu uszy w górę i cisza
+	local ob = gladko(JA + 1, JA + 6, d) * (1 - gladko(JA + 12, JA + 17, d))
+	local la = gladko(JA + 16, KIW - 2, d)
+	local po = gladko(KIW + 3, KIW + 10, d)
+	czarny:graj(MC4 * KAT(0, rad(-88 * ob), 0), f, { tul = { 0, -34 * ob, 0 }, bio = { 0, -0.04 * la + 0.06 * po, 0, 2 * po, 0, 0 }, siP = { 0.18, 1.62, -1.02, la }, uszy = { 0.35 * ob }, ogon = { 6 + 20 * po, 14 * ob } }, {
+		patrz = { { 0, gol, "odrazu" }, { JA - 1, V3(10, 1.9, 3.5), "szybko" }, { JA + 11, gol, "szybko" } }, profil = 40, cicho = true, niemruga = true, mina = if po > 0.6 then "usmieszek" else nil,
+	})
+	-- rudy: wypięty, zadowolony, w ogóle nie zauważa, co się dzieje obok
+	rudy:graj(MR4, f, { bio = { 0, 0, 0, 7, 0, 0 }, tul = { 6, 0, 0 }, reP = { 20, 38, 62, 0 }, reL = { 20, 38, 62, 0 }, ogon = { 24, 12 * sin(d * 0.25) } }, { patrz = { { 0, gol, "odrazu" } }, profil = 40, mina = "zeby", cicho = true })
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position })
+	return kam, 36
+end
+
+---------------------------------------------------------------- 5a. ZNAD WODY: „Training. Tomorrow. Six.”  5b. z góry: „WHICH one of us?”
+local function ujecie5a(f, d, x)
+	S:ustaw(f)
+	if x == 0 then bezSzopow() rudy:schowaj() czarny:schowaj() SZ:schowaj() end
+	local kam = CFrame.lookAt(V3(14.75 + 0.004 * x, 0.34, -0.55), V3(18.6, 2.34, -1.35))
+	if x == 0 then A.slonceZa(f, kam, -1, 30) end
+	A.widz = kam.Position
+	local za = gladko(g17.do_ - 7, g17.do_ - 3, d) -- na „Six.” zatrzaskuje notatnik
+	golab(PG, f, B.dodaj(NISKO, { bio = { 0, -0.05 * bije(d, g17.do_ - 4, 5), 0, 0, 0, 0 } }), { patrz = { { 0, V3(15.4, 1.9, -2.6), "odrazu" }, { g17.od + 14, V3(15.4, 1.9, 0.1), "szybko" } }, slimak = { patrzy = 30 * sin(f * 0.05) }, niemruga = true })
+	przyBoku(PG, mix(52, 4, za))
+	kapie(3, f)
+	return kam, 52
+end
+local MC5, MR5 = S:na(15.9, -0.25, -90), S:na(15.9, -2.15, -90)
+local function ujecie5b(f, d, x)
+	S:ustaw(f)
+	bezGolebia() kapie(0, f)
+	lezaSzopy(f)
+	local kam = CFrame.lookAt(V3(21.8, 6.05, -1.2), V3(15.9, 1.75, -1.2))
+	if f == C5 then A.slonceZa(f, kam, 1, 38) end
+	A.widz = kam.Position
+	local cel = function() return V3(20.4, 4.7, -1.2) end -- zadzierają głowy do gołębia
+	-- rudy podskakuje i pokazuje: ja? on? ja?
+	local mo = gladko(g18.od - 5, g18.od, d) * (1 - gladko(g18.do_ + 2, g18.do_ + 8, d))
+	local kto = 0.5 - 0.5 * cos((d - g18.od) * 0.44)
+	rudy:graj(MR5 * CF(0, 0.34 * abs(sin((d - g18.od) * 0.34)) * mo, 0), f, { bio = { 0, 0, 0, 0, -8 * kto * mo, 0 }, siP = { mix(0.10, 1.75, kto), 1.85, mix(-1.0, -1.15, kto), mo }, ogon = { 20 * mo, 20 * sin(d * 0.5) * mo } }, { patrz = { { 0, cel, "odrazu" }, { g18.od + 4, czarny, "szybko" }, { g18.od + 12, cel, "szybko" } }, profil = 48 })
+	czarny:graj(MC5, f, { siP = { 0.18, 1.62, -1.02, 1 - gladko(g18.od + 6, g18.od + 14, d) } }, { patrz = { { 0, cel, "odrazu" }, { g18.od + 2, rudy }, { g18.do_ - 4, cel, "szybko" } }, profil = 50, cicho = true, mina = "usmieszek" })
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position })
+	return kam, 54
+end
+local function ujecie5(f, d, x) if f < C5 then return ujecie5a(f, d, x) end return ujecie5b(f, d, x) end
+
+---------------------------------------------------------------- 6. NIE ODWRACA SIĘ: „…WHY WOULD I TAKE HALF?”
+local HALF = g19.do_ - 14 -- wtedy gołąb wychodzi z kadru, a do braci dochodzi, co powiedział
+local function ujecie6(f, d, x)
+	S:ustaw(f)
+	if x == 0 then OLO:schowaj() kapie(0, f) end
+	lezaSzopy(f)
+	local za = gladko(U[6] + 5, U[6] + 22, f) * (1 - gladko(HALF - 7, HALF + 5, f)) -- kamera podnosi się za jego twarzą, a gdy wyjdzie, wraca do braci
+	local kam = CFrame.lookAt(V3(26.6, 2.1 + 0.55 * za, -2.2), V3(15.5, 1.50 + 1.75 * za, -1.4))
+	if x == 0 then A.slonceZa(f, kam, 1, 30) end
+	A.widz = kam.Position
+	-- idzie prosto na nas i skręca tuż przed kamerą w prawą stronę kadru, ani razu nie patrząc za siebie
+	local s = udzial(U[6] + 2, HALF + 5, f)
+	local xg = mix(18.6, 27.6, s ^ 1.5) -- rusza powoli, bo jeszcze mówi
+	local zg = -1.35 - 3.2 * miekko((xg - 22.2) / 5.2)
+	local krok = d * 0.40 * min(1, s * 12)
+	golab(CF(xg, max(S:ziemia(xg, zg), -0.4), zg) * KAT(0, rad(-90 - 16 * miekko((xg - 22.2) / 3)), 0), f, {
+		bio = { 0, 0.07 * abs(sin(krok)), 0, 0, 0, 2.2 * sin(krok) }, NogaL1 = { 26 * sin(krok) }, NogaL2 = { -20 * max(0, -cos(krok)) }, NogaP1 = { -26 * sin(krok) }, NogaP2 = { -20 * max(0, cos(krok)) }, Glowa = { 0, 0, 0, 0, 0, -0.10 * sin(krok * 2) },
+		SkrzL1 = { 14, 0, -10 }, SkrzL2 = { 64, 0, 12 }, SkrzP1 = { -6, 0, 6 },
+	}, { patrz = { { 0, function() return V3(40, 3.0, -1.25) end, "odrazu" } }, slimak = { na = MC2 * V3(-1.2, 2.2, 0), ile = gladko(U[6] - 2, U[6] + 9, f) }, niemruga = true }) -- ogląda się tylko ślimak
+	local a = gol.g:gdzie("SkrzL2", V3(0, -0.45, -0.1))
+	NOT:ustaw(CFrame.lookAt(a, a + X + Y * 0.3), { otwarcie = 4, skala = 0.62 })
+	-- za nim: patrzą po sobie, do obu dochodzi naraz, skok sobie na szyje
+	local ro = gladko(HALF - 1, HALF + 5, d)
+	local sk = hop(d, HALF + 5, HALF + 14) + 0.7 * hop(d, HALF + 15, HALF + 23)
+	local bl = 0.42 * gladko(HALF + 3, HALF + 9, d)
+	local o = { reP = { mix(-8, 120, ro), mix(12, 40, ro), 14, 0 }, reL = { mix(-8, 120, ro), mix(12, 40, ro), 14, 0 }, uszy = { 0 } }
+	czarny:graj(MC2 * CF(-bl * 0.4, 0.55 * sk, 0) * KAT(0, rad(20 * ro), 0), f, o, { patrz = { { 0, gol, "odrazu" }, { HALF - 6, rudy, "szybko" }, { HALF + 10, "widz" } }, profil = 64, mina = if ro > 0.5 then "krzyk" else nil, cicho = true })
+	rudy:graj(MR2 * CF(bl, 0.62 * sk, 0) * KAT(0, rad(-20 * ro), 0), f, o, { patrz = { { 0, gol, "odrazu" }, { HALF - 8, czarny, "szybko" }, { HALF + 10, "widz" } }, profil = 64, mina = if ro > 0.4 then "krzyk" else nil, cicho = true })
+	SZ:karki(rudy.g, czarny.g, { t = d / KL, kam = kam.Position })
+	for _, k in KAP6 do if not PO6[k] and f >= k - 10 then local c = dziob() PO6[k] = V3(c.X + 0.9, S:ziemia(c.X + 0.9, c.Z), c.Z) end end
+	KR6:ustaw(f)
+	return kam, 40
+end
+
+---------------------------------------------------------------- 7. NOTATNIK: 1 + 1 = 11
+local NO = ZD.notes
+local N1, N2 = NO + 3, NO + 9 -- dwie kreski
+local function ujecie7(f, d, x)
+	if x == 0 then rudy:schowaj() czarny:schowaj() SZ:schowaj() bezSzopow() gol:schowaj() SL:schowaj() KAL:ustaw(nil) KR6:ustaw(-99) end
+	S:ustaw(f)
+	local p7 = S:na(18.3, -1.4, 0).Position + Y * 1.9
+	local cf = CF(p7) * KAT(0, pi + rad(3), 0) * KAT(rad(90), 0, 0) -- strony patrzą w górę, góra strony w stronę −Z, prawa strona w +X
+	local kam = CFrame.lookAt(p7 + V3(0.82, 4.42 - 0.24 * gladko(U[7], N, f), 0.21), p7 + V3(0.82, 0, 0.20), -Z)
+	if x == 0 then A.slonceZa(f, kam, -1, 58) end
+	A.widz = kam.Position
+	local pi_ = 0.42 * udzial(N1, N1 + 5, f) + 0.16 * udzial(N1 + 5, N2, f) + 0.42 * udzial(N2, N2 + 5, f)
+	NOT:ustaw(cf, { otwarcie = 86, pisze = pi_, skala = 1 })
+	local kr = V3(p7.X + 1.22, NOT:olowek(1).Y, p7.Z + 0.50) -- gołąb stoi nad notatnikiem: kap prosto na stronę
+	OLO:pisze(NOT:olowek(pi_) + V3(0.10, 0.35, 0.16) * gladko(N2 + 6, N2 + 11, f), { od = p7 + V3(2.4, 1.3, 2.0) })
+	KRN:ustaw(f, kr + Y * 5.5, { woda = kr.Y })
+	mokre(kr + Y * 0.02, if f < NO + 18 then 0 else 1.15 - 0.15 * gladko(NO + 18, NO + 22, f) - 0.5 * (1 - gladko(NO + 17, NO + 19, f)))
+	return kam, 40
+end
+
+A.film(function(f, d, u, x)
+	return ({ ujecie1, ujecie2, ujecie3, ujecie4, ujecie5, ujecie6, ujecie7 })[u](f, d, x)
+end)
