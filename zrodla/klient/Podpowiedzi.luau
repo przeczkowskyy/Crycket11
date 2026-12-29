@@ -67,6 +67,7 @@ function P.lobby(st, tryb, notatnik, dotyk, pad)
 	if tap then return tap, tam end
 	if cel and cel.nr == 1 then return if dotyk then "TAP THE GOAL BELOW TO TRAIN" elseif pad then "PRESS Y TO TRAIN YOUR KICK" else "PRESS 1 TO TRAIN YOUR KICK", nil end
 	if lepszyWPlecaku(st) then return "BETTER PET IN YOUR BAG! OPEN IT > EQUIP BEST", nil end
+	if Wzory.pary(st) > 0 then return "TWO THE SAME PETS! OPEN YOUR BAG > MERGE ALL", nil end
 	local zagr = Lobby.ZAGRODY[st.nrZagrody]
 	if zagr and not P.bylWZagrodzie and #st.zagroda > 0 and #st.zagroda < st.miejsca then return "YOUR PETS LIVE IN YOUR PEN. GO AND SEE!", zagr.wejscie end -- zagrody stoją za plecami gracza
 	if maSkill(st) and (st.skill or "zwykly") == "zwykly" then return "YOUR SKILL IS IN YOUR BAG. EQUIP IT!", nil end

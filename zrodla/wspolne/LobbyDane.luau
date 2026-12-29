@@ -95,6 +95,8 @@ for _, z in D.ZAGRODY do
 		prost(z.cf * CF(x * s, 0, 0), 1.2, z.gl + 1)
 		prost(z.cf * CF(x * (s + D.WEJSCIE / 2) / 2, 0, -g), s - D.WEJSCIE / 2, 1.2)
 	end
+	prost(z.cf * CF(0, 0, -g), D.WEJSCIE, 1.2)
+	z.kolFurtki = D.KOLIZJE[#D.KOLIZJE] -- furtka w wejściu: do swojej zagrody właściciel wchodzi, bo Lobby:moje ustawia jej kolFurtki.nie = true
 	for _, o in D.OZDOBY do prost(z.cf * CF(o.x, 0, g - 2.8), o.sz, 3.6) end
 	prost(z.licznik, 9, 1.2)
 	z.kolLicznika = D.KOLIZJE[#D.KOLIZJE] -- wolna zagroda nie ma tabliczki: Lobby ustawia wtedy kolLicznika.nie = true

@@ -6,6 +6,20 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-30 · Claude Code u Pawła (sześciu graczy, osobne boiska, furtki)
+Z polecenia [[Polecenie Pawła – sześciu graczy i osobne boiska 29.12.2026]] (C-38).
+- **Limit graczy na serwerze: 6 zamiast 50** (ustawienie strony gry na Roblox). Przy 50 siódmy gracz nie dostawał zagrody.
+- **Na boisku każdy jest sam:** gracze widzą się tylko na placu. Cudze zagrody i zwierzaki też widać tylko tam.
+- **Furtki** zamykają wejścia do cudzych i wolnych zagród ([[Lobby i sklepy]]).
+- **Sprawdzone w Play** z pięcioma udawanymi graczami: na boisku zero cudzych kotków i zagród, po powrocie są wszyscy; furtka zatrzymuje, własna wpuszcza. MERGE ALL z paska, alert i animacja łączenia też sprawdzone w Play. Plik gry zapisany.
+- **Niesprawdzone:** dwóch prawdziwych graczy na jednym serwerze, telefon.
+
+## 2026-12-29 · Claude Code u Pawła (MERGE ALL na stałe i alert)
+Z polecenia [[Polecenie Pawła – MERGE ALL i alert o łączeniu 29.12.2026]].
+- **MERGE ALL stoi zawsze na pasku zakładki PETS.** Przedtem znikał po wskazaniu zwierzaka. Napis „IN PEN” skrócony do „PEN”, żeby zmieściły się trzy przyciski ([[Zwierzaki]]).
+- **Alert:** „MERGE!” przy plecaku, dopóki jest para, i raz „YOU CAN MERGE PETS!” na środku.
+- **Niesprawdzone:** prawdziwy telefon. Do Studio wgrane dzień później, razem z furtkami.
+
 ## 2026-12-29 · Claude Code u Pawła (materiały, plecak w samouczku, powtórki, sklep podłączony)
 - **Najpierw bieg, potem strzał** ([[Polecenie Pawła – najpierw bieg, potem strzał 29.12.2026]]): stanie z piłką i klikanie E nie daje już goli ani zwierzaków. Pilnuje tego serwer ([[Szczęście i strzał]]).
 - **Pięć materiałów po RUBY:** AMETHYST, OPAL, OBSIDIAN, PLASMA, STELLAR ([[Polecenie Pawła – pięć materiałów po RUBY 29.12.2026]], [[Zwierzaki]]). Tempo pierwszych krain w symulacji bez zmian. SECRET wypada przez nie o ok. 20% częściej niż przedtem, na przykład na Dragon Shrine raz na 29 tys. goli zamiast raz na 35 tys.

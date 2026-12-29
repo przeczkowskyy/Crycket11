@@ -1,5 +1,5 @@
 -- Zwierzaki w plecaku: zakładka PETS okna z Okna.luau. U góry miejsca w zagrodzie: kupione to trawa, ostatni kafelek to następne do kupienia. Pod nimi zwierzaki poza zagrodą.
--- Nad listą na stałe: ile stoi w zagrodzie, ile razem zarabiają na sekundę, EQUIP BEST i MULTI SELL. Po prawej opis wskazanego zwierzaka albo sprzedaż kilku naraz.
+-- Nad listą na stałe: ile stoi w zagrodzie, ile razem zarabiają na sekundę, MERGE ALL, EQUIP BEST i MULTI SELL. Po prawej opis wskazanego zwierzaka albo sprzedaż kilku naraz.
 -- Dwa szybkie stuknięcia przenoszą zwierzaka od razu; gdy zagroda jest pełna, miejsca ustępuje najsłabszy. Rozstrzyga serwer (Akcje.zagroda), a tu kafelek leci na swoje miejsce, zanim przyjdzie odpowiedź.
 --   p = Pety.nowe(okno, f);  p:dopasuj(wysokość treści okna);  p:pokaz();  p:odswiez();  p:schowaj();  Pety.lepsze(st) → ile zwierzaków z plecaka zmieni EQUIP BEST
 -- f: { akcja(nazwa, …) → ok, wynik, dzwiek(co, nr) }
@@ -20,6 +20,7 @@ local P = {}
 P.__index = P
 local LEWY, GORA, LISTA, PASEK = 48, 96, 536, 64 -- lewy górny róg i szerokość lewej części, miejsce na pasek nad listą
 local W_RZEDZIE, SK = 6, 0.84 -- kafelków obok siebie i ich wielkość; w innych zakładkach stoi pięć pełnych
+local LICZBY = 146 -- tyle miejsca mają liczby na pasku, zanim zaczną się trzy przyciski
 local BRZEG, NAGLOWEK = 8, 54 -- trawa dookoła miejsc; wysokość napisu nad plecakiem
 local KX, KY, SR = Kafle.X, Kafle.Y, Kafle.PANEL / 2
 local LOT = 0.22 -- tyle sekund leci kafelek
@@ -39,9 +40,9 @@ function P.nowe(o, f)
 	local pas = B.obraz(dom, "plyta", { Name = "Pasek", AnchorPoint = V2(0, 0), Position = UO(LEWY, GORA), Size = UO(LISTA, 60), ZIndex = 2 })
 	s.dom, s.pas = dom, pas
 	s.lacz = Laczenie.nowe(o.rama, { dzwiek = f.dzwiek, cel = function(p) return s:_miejsceW(p.uid) end, koniec = function(nowy) s:_poLaczeniu(nowy) end })
-	B.obraz(pas, "plotek", { Position = UO(38, 30), ZIndex = 2 })
-	s.ileT = B.rowny(pas, { Name = "Zagroda", Text = "", Px = 3, Szer = 206, Do = "Left", Position = UO(76, 18), ZIndex = 2 })
-	s.dochodT = B.rowny(pas, { Name = "Dochod", Text = "", Px = 4, Szer = 206, Do = "Left", Position = UO(76, 41), ZIndex = 2, TextColor3 = B.ZIELEN })
+	s.ileT = B.rowny(pas, { Name = "Zagroda", Text = "", Px = 3, Szer = LICZBY, Do = "Left", Position = UO(14, 18), ZIndex = 2 })
+	s.dochodT = B.rowny(pas, { Name = "Dochod", Text = "", Px = 4, Szer = LICZBY, Do = "Left", Position = UO(14, 41), ZIndex = 2, TextColor3 = B.ZIELEN })
+	s.wszystkie = przycisk2(pas, "Wszystkie", "S", 222, "MERGE", "ALL", function() s:_laczWszystkie() end)
 	s.naj = przycisk2(pas, "Najlepsze", "G", 346, "EQUIP", "BEST", function() s:_najlepsze() end)
 	s.wiele = przycisk2(pas, "Wiele", "O", 470, "MULTI", "SELL", function() s:_tryb(not s.sprzedaje) end)
 
@@ -127,7 +128,7 @@ function P.lepsze(st) -- ile zwierzaków z plecaka weszłoby do zagrody po EQUIP
 	for i = 1, min(st.miejsca, #w) do if w[i][2] == 0 then n += 1 end end
 	return n
 end
-function P.maPare(st) return Wzory.pary(st) > 0 end
+function P.ilePar(st) return (Wzory.pary(st)) end
 local function cenny(w) -- sprzedawany w grupie dopiero po drugim SELL i nigdy nie zaznacza się sam (te same, których serwer nie sprzeda, gdy plecak jest pełny)
 	local x = Katalog.wg.PETY[w.p.id]
 	return x.kula or x.tajny or Wzory.klasa(w.p.id, w.p.wariant, w.p.rozmiar) >= 7
@@ -183,7 +184,8 @@ function P:odswiez()
 	self.lepszych = P.lepsze(st)
 	B.dajObraz(self.naj, if self.lepszych > 0 then "guzG" else "guzS") -- szary: w zagrodzie stoją już najlepsze
 	if not self.sprzedaje then B.dajObraz(self.wiele, if #self.wPlec > 0 then "guzO" else "guzS") end
-	self.ileT.Text = "IN PEN " .. #self.wZagr .. "/" .. st.miejsca
+	B.dajObraz(self.wszystkie, if self.ilePar > 0 then "guzG" else "guzS") -- szary: nie ma dwóch takich samych
+	self.ileT.Text = "PEN " .. #self.wZagr .. "/" .. st.miejsca
 	self.ileT.TextColor3 = if #self.wZagr < st.miejsca then B.BIEL else B.ZLOTO
 	if not self.lacz.trwa then self:_licz(st.dochod) end -- po łączeniu dochód rośnie dopiero, gdy nowy stanie na miejscu
 	self:_zaznacz()
@@ -222,7 +224,7 @@ function P:_licz(cel)
 	self.dochod = cel
 	local function pokaz(x)
 		local t = naSekunde(x)
-		self.dochodT.TextSize = 10.24 * 8 / 9 * (if B.szer(t, 4) <= 206 then 4 else 3)
+		self.dochodT.TextSize = 10.24 * 8 / 9 * (if B.szer(t, 4) <= LICZBY then 4 else 3)
 		B.pisz(self.dochodT, t)
 	end
 	local nr = (self.liczNr or 0) + 1
@@ -232,8 +234,8 @@ function P:_licz(cel)
 	end
 	self.liczNr, self.liczy = nr, true
 	B.podskok(self.dochodT, if cel > od then 1.3 else 0.85)
-	local r = B.rowny(self.pas, { Name = "Roznica", Text = (if cel > od then "+" else "-") .. skrot(abs(cel - od)), Px = 3, Do = "Left", Position = UO(186, 20), ZIndex = 5, TextColor3 = if cel > od then B.ZIELEN else B.CZERWIEN })
-	TweenService:Create(r, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UO(186, -14) }):Play()
+	local r = B.rowny(self.pas, { Name = "Roznica", Text = (if cel > od then "+" else "-") .. skrot(abs(cel - od)), Px = 3, Do = "Left", Position = UO(92, 20), ZIndex = 5, TextColor3 = if cel > od then B.ZIELEN else B.CZERWIEN })
+	TweenService:Create(r, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UO(92, -14) }):Play()
 	task.delay(0.9, function() r:Destroy() end)
 	task.spawn(function()
 		for i = 1, 12 do
@@ -477,6 +479,12 @@ function P:_polacz(w) -- w: ta para; nil: wszystkie. Widowisko rusza od razu (La
 		if not caly then error(ok, 0) end
 		return ok, x
 	end)
+end
+function P:_laczWszystkie() -- MERGE ALL z paska: jest tam zawsze, także przy wskazanym zwierzaku i w czasie MULTI SELL
+	if self.lacz.trwa then return self.lacz:szybciej() end
+	if self.ilePar == 0 then return self.o:powiedz("You need two of the same pet", B.ZLOTO) end
+	if self.sprzedaje then self:_tryb(false) end
+	self:_polacz(nil)
 end
 function P:_poLaczeniu(nowy) -- widowisko się skończyło (także przerwane): kafelki wracają, a dochód dolicza się na oczach
 	local pary, znane = self.lacza or {}, self.znane or {}

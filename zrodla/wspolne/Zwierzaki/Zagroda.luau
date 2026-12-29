@@ -2,7 +2,7 @@
 --!optimize 2
 -- Zagroda w lobby: do 20 zwierzaków różnej wielkości (na start 5) chodzi w podskokach, zatrzymuje się, rozgląda i czasem podskakuje z radości.
 -- Wielkości w zagrodzie są w Katalogu (ROZMIARY, wZagrodzie). Gdy zwierzaków jest mało, trzymają się przodu zagrody, blisko gracza; im więcej miejsca zajmują, tym dalej w głąb chodzą.
---   local g = Zagroda.nowa(rodzic, LobbyDane.ZAGRODY[nr])   g:pety({ { uid, id, wariant, rozmiar, dochod }, … })   g:ustaw(t, dt)   g:usun()
+--   local g = Zagroda.nowa(rodzic, LobbyDane.ZAGRODY[nr])   g:pety({ { uid, id, wariant, rozmiar, dochod }, … })   g:ustaw(t, dt)   g:schowaj()   g:usun()
 -- Przy małej liczbie najczęściej stają w pasie, który widać z placu między słupami bramy. Przy tylnym płotku stoją miska, piłka i legowisko: tam nie wchodzą.
 -- Zwierzaki to koła na płaskiej ziemi: odpychają się od siebie i nie dotykają płotka. Olbrzymy trzymają się dalej od wejścia: widać je z placu nad resztą, a wejście zostaje wolne.
 -- Od TITANIC zwierzak jest szerszy od zagrody: liczy się wtedy tylko to, co ma nisko (NISKO). Łapami stoi w środku, bokiem sięga najwyżej do połowy pasa między zagrodami, a głowa, uszy i ogon wystają górą nad płotek.
@@ -312,6 +312,11 @@ function G:_odslon(p, q, c, dt)
 	end
 end
 function G.bezNapisow() Zarobki.schowaj() end -- czysty kadr na czas skilla, kapsuły i notatnika; wracają przy następnym `ustaw`
+function G:schowaj() -- zwierzaki znikają ze świata; wracają przy następnym `ustaw`
+	if self.schowana or #self.p == 0 then return end
+	self.schowana, self.dom.Parent = true, nil
+	if self.sek then Sekrety.schowaj(self) end
+end
 function G:ustaw(t, dt)
 	Zarobki.klatka(t) -- raz na klatkę dla wszystkich zagród
 	if #self.p == 0 then return end
@@ -321,11 +326,7 @@ function G:ustaw(t, dt)
 	local d = od.Magnitude
 	local plac = self.Swiat.bloki[0]
 	if d > CHOWA or (self.schowana and d > WRACA) or (plac and plac.stoi < 3) then
-		if not self.schowana then
-			self.schowana, self.dom.Parent = true, nil
-			if self.sek then Sekrety.schowaj(self) end
-		end
-		return
+		return self:schowaj()
 	elseif self.schowana then
 		self.schowana, self.dom.Parent = nil, self.rodzic
 	end

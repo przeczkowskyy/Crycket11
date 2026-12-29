@@ -209,8 +209,8 @@ Gdy w oknie gra Paweł, `okno.py` kończy się **kodem 4** i niczego nie rusza. 
 
 ## Jak stoi świat
 - **Wszystko rysuje klient.** Serwer trzyma stan gracza i liczy wyniki.
-- **Lobby** jest wspólne: `LobbyDane.CF`, daleko od boiska. Widać innych graczy i ich zagrody.
-- **Trzy pasy z boiskami** stoją za placem jeden za drugim (`Swiat.luau`, `LobbyDane.Z`) i wszystkie są naraz w pamięci. Kotki innych graczy widać, ale piłkę, bramkarza i obrońców każdy ma swoich.
+- **Lobby** jest wspólne: `LobbyDane.CF`, daleko od boiska. Widać innych graczy i ich zagrody; do cudzej nie wpuszcza furtka (`Lobby:moje`).
+- **Trzy pasy z boiskami** stoją za placem jeden za drugim (`Swiat.luau`, `LobbyDane.Z`) i wszystkie są naraz w pamięci. Innych graczy na nich nie widać (`Inni.luau`, [[Polecenie Pawła – sześciu graczy i osobne boiska 29.12.2026]]), a piłkę, bramkarza i obrońców każdy ma swoich.
 - **Skill gra zawsze w tym samym miejscu świata.** Gdy gracz bierze piłkę na innym pasie, przesuwa się cały świat, a na ekranie nic się nie zmienia.
 - Układ boiska: bramka przy z = −33, tył boiska z = `TYL` (+58), gracz startuje przy z = 50. Układ lobby: opisuje go `LobbyDane`.
 - Kamera wszędzie krąży wokół kotka tak, jak obróci ją gracz (`klient/Kamera.luau`). Skill, kapsuła i notatnik przejmują ją na chwilę: `Kamera.scena()`, potem `Kamera.wroc` albo `Kamera.postaw`.

@@ -14,8 +14,12 @@ tags: [produkcja]
 - [x] Powtórki skilli dają +1, sklep za Robux podłączony ([[Polecenie Pawła – powtórki skilli i sklep Robux 29.12.2026]]) ✅ 2026-12-29
 - [x] Strzał dopiero po biegu z piłką ([[Polecenie Pawła – najpierw bieg, potem strzał 29.12.2026]]) ✅ 2026-12-29
 - [x] Red Thread z licznikiem 0/77 w zakładce SKILLS ([[Polecenie Pawła – strzał za gole w zakładce SKILLS 29.12.2026]]) ✅ 2026-12-29
+- [x] MERGE ALL zawsze na pasku PETS i alert o parach ([[Polecenie Pawła – MERGE ALL i alert o łączeniu 29.12.2026]]) ✅ 2026-12-29
+- [x] Wgranie MERGE ALL i alertu do Studio ✅ 2026-12-30
+- [x] Sześciu graczy na serwerze, osobne boiska, furtki w cudzych zagrodach ([[Polecenie Pawła – sześciu graczy i osobne boiska 29.12.2026]]) ✅ 2026-12-30
 - [x] Wgranie do Studio i samouczek w Play do zakładki SKILLS w plecaku ✅ 2026-12-29
-- [ ] W Play: założenie skilla, zagroda, łączenie zwierzaków, ramki nowych materiałów; potem zapis pliku gry
+- [x] W Play: założenie skilla, zagroda, łączenie zwierzaków; zapis pliku gry ✅ 2026-12-30
+- [ ] Obejrzenie w Play ramek pięciu nowych materiałów i strzału w kapsule z nimi
 - [ ] Obejrzenie przez Pawła i wgranie wersji dla testerów
 - [ ] Przed wypuszczeniem gry: płatne losowanie w ankiecie o wieku (Paweł)
 

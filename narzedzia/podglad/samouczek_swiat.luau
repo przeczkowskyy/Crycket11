@@ -14,7 +14,7 @@ local tlo = nowy("Folder")
 tlo.Parent = workspace
 local lobby = RSW("Lobby").nowe(tlo)
 local boisko = RSW("Boisko").nowe(tlo, "trawa")
-lobby:mojaZagroda(NRZ)
+lobby:mojaZagroda(NRZ) lobby:moje(NRZ)
 lobby:tabliczka(NRZ, "PLAYER")
 local zag = Zag.nowa(tlo, LD.ZAGRODY[NRZ])
 local dk = require(wezel("RS/DaneKota"))

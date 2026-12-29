@@ -68,7 +68,7 @@ function I.rada(w)
 	local r = w.rada
 	okna:rada(r and r[1])
 	local cel = r and r[2]
-	hud.wOknieO, hud.wOknieS = if not cel then nil elseif cel == "zamknij" then okna.zam elseif cel == "najlepsze" then okna.pety.naj else okna.zakladki[cel], if cel == "zamknij" or cel == "najlepsze" then "lewo" else "dol"
+	hud.wOknieO, hud.wOknieS = if not cel then nil elseif cel == "zamknij" then okna.zam elseif cel == "najlepsze" then okna.pety.naj else okna.zakladki[cel], if cel == "zamknij" then "lewo" else "dol"
 	if hud.wOknieO then w.swieci = "okno" end
 end
 function I.dopieroZamkniete() return okna ~= nil and os.clock() - math.max(okna.zmiana or 0, index.zmiana or 0, nagrody.zmiana or 0, robux.zmiana or 0) < 0.2 end -- to samo naciśnięcie nie zamyka okna i nie robi jeszcze czegoś pod nim
@@ -205,7 +205,7 @@ function I.start(f)
 	I.robux, hud.sklepO = robux, robux.guz
 	local function jest(g) return function() if not hud.prostoB then g() end end end -- schowany przycisk nie działa też z klawisza
 	hud.plecak:Connect(jest(function() I.otworz("plecak", if hud.plecakN.ile > 0 or hud.doPolaczenia then "pety" else nil) end)) -- ze znaczkiem od razu tam, gdzie czeka lepszy zwierzak albo para do połączenia
-	hud.plecak2:Connect(jest(function() I.otworz("plecak", "skille") end))
+	hud.plecak2:Connect(jest(function() I.otworz("plecak", if hud.doPolaczenia then "pety" else "skille") end))
 	for _, x in { hud.index, hud.index2 } do x:Connect(jest(function() I.otworz("index") end)) end
 	skala.Parent = gui
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(dopasuj)
@@ -218,11 +218,14 @@ function I.start(f)
 	dopasuj()
 	ustaw()
 end
+local doKrzyku = false -- pojawiła się para do połączenia, a gracz jeszcze tego nie usłyszał
 function I.stan(st, klucze)
 	hud:stan(st)
 	if klucze.zagroda or klucze.plecak or klucze.miejsca then
 		hud:lepsze(Pety.lepsze(st))
-		hud.doPolaczenia = Pety.maPare(st)
+		local ile = Pety.ilePar(st)
+		if ile == 0 then doKrzyku = false elseif not hud.doPolaczenia then doKrzyku = true end
+		hud:laczenie(ile)
 	end
 	okna:stan(st, klucze)
 	index:stan(st, klucze)
@@ -237,6 +240,12 @@ function I.klatka(t, dt, strzela) -- strzela: kotek już odskakuje do strzału, 
 	local gdzie = if strzela or I.wOknie() then nil elseif ekran == "boisko" then (if hud.dymek.jest then nil else "boisko") elseif ekran == "lobby" and not hud.prostoB and not (hud.dotyk and hud.dymek.nazwa == "index") then "lobby" else nil
 	bohater:klatka(dt, gdzie)
 	komplet:klatka(dt, (ekran == "lobby" or ekran == "boisko") and not I.wOknie(), not strzela and not hud.krzykT.Visible and not hud.zajete()) -- po scenie kapsuły i po napisie o nowym zwierzaku
+	if doKrzyku and I.torba() == "pety" then
+		doKrzyku = false -- już na nie patrzy
+	elseif doKrzyku and (ekran == "lobby" or ekran == "boisko") and not (strzela or I.wOknie() or hud.prostoB or hud.dymek.jest or hud.krzykT.Visible or hud.zajete()) then
+		doKrzyku = false
+		hud:krzycz("YOU CAN MERGE PETS!", B.ZLOTO, 1.8)
+	end
 	pokaz:klatka(t)
 	ksiega:klatka(t)
 	robux:klatka(t)

@@ -1,5 +1,5 @@
--- Inni gracze na placu i na pasach: ich kotki w strojach i butach (z piłką, gdy ją prowadzą albo trenują), tabliczki z nazwami oraz sześć zagród ze zwierzakami (także nasza).
--- Obrońców i skilli innych graczy nie widać: na boisku każdy ma swoją piłkę.
+-- Inni gracze na placu: ich kotki w strojach i butach (z piłką, gdy trenują), tabliczki z nazwami oraz sześć zagród ze zwierzakami (także nasza).
+-- Na boiskach każdy jest sam (Paweł 29.12.2026): kto wszedł na pas, znika z oczu tym na placu i nie widzi nikogo ani cudzych zwierzaków.
 local Players = game:GetService("Players")
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local LobbyDane = require(Crycket:WaitForChild("LobbyDane"))
@@ -99,10 +99,14 @@ function N:wpis(id, w)
 end
 function N:ustaw(t, dt, ja) -- ja: nasz kotek w układzie lobby; nil w czasie skilla
 	local C = Swiat.lobby()
-	if ja then for _, z in self.zagrody do z.m:ustaw(t, dt) end elseif self.Zagroda then self.Zagroda.bezNapisow() end
+	local plac = ja ~= nil and Swiat.gdzie(ja) == 0
+	if ja then
+		local w = self.wpisy[self.ja]
+		for nr, z in self.zagrody do if plac or w and w.zagroda == nr then z.m:ustaw(t, dt) else z.m:schowaj() end end
+	elseif self.Zagroda then self.Zagroda.bezNapisow() end
 	for id, k in self.koty do
 		local m = Stan.poz[id]
-		local jest = ja ~= nil and m ~= nil and k.post ~= nil and (m[1] - ja).Magnitude < DALEKO and Swiat.stoi(Swiat.gdzie(m[1]), 1) -- na schowanym pasie wisiałby w powietrzu
+		local jest = plac and m ~= nil and k.post ~= nil and Swiat.gdzie(m[1]) == 0 and (m[1] - ja).Magnitude < DALEKO and Swiat.stoi(0, 1) -- na schowanym placu wisiałby w powietrzu
 		local dom = if jest then self.rodzic else nil
 		if k.post and k.post.dom.Parent ~= dom then
 			k.post.dom.Parent = dom

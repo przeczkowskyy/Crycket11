@@ -16,7 +16,7 @@ tags: [produkcja]
 - Wspólna: weselej, ale trzeba przebudować skille.
 - (Od 25.12 pośrodku: kotki innych widać na pasach, ale piłkę, bramkarza i obrońców każdy ma swoich.)
 
-**Odpowiedź:**
+**Odpowiedź:** prywatna, gracze widzą się tylko na placu (Paweł, 29.12.2026, C-38 w [[Rejestr decyzji]]).
 
 ### 3. Co ma robić siła po pokonaniu ostatniego bramkarza?
 - Od 26.12.2026 jest jedenaście krain. Pytanie dotyczy teraz końca Dragon Shrine.

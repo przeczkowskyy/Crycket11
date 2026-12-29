@@ -8,6 +8,7 @@ Najnowsze na górze. `zdecydował` wpisuje się tylko wtedy, gdy człowiek napra
 
 | Nr | Decyzja | Status |
 |---|---|---|
+| C-38 | Najwyżej sześciu graczy na serwerze, tyle ile zagród; gracze widzą się tylko na placu, a do cudzej zagrody nie da się wejść ([[Polecenie Pawła – sześciu graczy i osobne boiska 29.12.2026]], [[Lobby i sklepy]]) | zdecydował: Paweł 2026-12-29 |
 | C-37 | Sklep za Robux podłączony: 9 produktów i 5 przepustek założonych na Roblox po cenach z C-36 ([[Polecenie Pawła – powtórki skilli i sklep Robux 29.12.2026]], [[Sklep za Robux]]) | zdecydował: Paweł 2026-12-29 |
 | C-36 | Ceny za Robuxy lekko w dół ([[Polecenie Pawła – niższe ceny Robux 29.12.2026]]). Dokładne liczby to `propozycja` agenta, ok. 12–25% mniej ([[Sklep za Robux]]); zmienia ceny z C-28, zawartość paczek (C-35) zostaje | zdecydował: Paweł 2026-12-29 |
 | C-35 | Paczki siły za Robuxy zostają bez zmian, choć przy nowym tempie gry mała paczka niesie na początku dalej niż przedtem ([[Polecenie Pawła – optymalizacja i balans gry 29.12.2026]]) | zdecydował: Paweł 2026-12-29 |

@@ -60,6 +60,7 @@ function H.nowy(gui, swiat)
 	s.plecakO = e
 	B.palec(e, 76, 76)
 	s.plecakN = znaczek(e, UO(16, 4)) -- tyle zwierzaków z plecaka zarabiałoby więcej niż te w zagrodzie
+	s.laczT = B.napis(e, { Name = "Polacz", Text = "MERGE!", Px = 3, Do = "Left", ZIndex = 7, TextColor3 = B.ZLOTO, Visible = false }) -- są dwa takie same zwierzaki; miejsce daje uloz
 	s.plecak = B.akcja(s.kLobby, "Plecak", { K.Tab, K.ButtonSelect }, e)
 	-- spis zwierzaków: na placu i na boisku ten sam przycisk; na padzie strzałka w dół (w górę to sklep)
 	local x = B.guzik(dom, "index", { Name = "Index" })
@@ -239,6 +240,7 @@ end
 function H:muzyka(gra) self.nutaO:stan(gra) end -- nuta zwykła albo przekreślona
 function H:nowosci(ile) ustawZnaczek(self.indexN, ile) end -- znaczek przy INDEX
 function H:lepsze(ile) ustawZnaczek(self.plecakN, ile) end -- znaczek przy plecaku
+function H:laczenie(ile) self.doPolaczenia = ile > 0 end -- ile par zwierzaków czeka na MERGE
 function H:_licznikPremii(st) -- „2X LUCK 29:41”: ile jeszcze działa; wyłącza je serwer, tu tylko schodzi zegar
 	local ile = if (st.premiaDo or 0) > 0 then max(0, math.ceil(st.premiaDo - workspace:GetServerTimeNow())) else 0
 	local widac = ile > 0 and self.dymek.nazwa ~= "index" and self.dymek.nazwa ~= "nagrody" and not (self.nizej and not self.dotyk) -- kiedy przewodnik pokazuje INDEX albo licznik nagród, na telefonie stoi w tym miejscu jego strzałka; na komputerze ustępuje pokazowi kompletu (Komplet.luau)
@@ -509,6 +511,12 @@ function H:klatka(t, dt)
 			B.pisz(self.silaT, b)
 		end
 		self:_licznikPremii(st)
+		self.laczT.Visible = self.doPolaczenia == true and self.dymek.nazwa ~= "plecak" -- przy pierścieniu samouczka stoi tam jego strzałka
+		if self.laczT.Visible then -- na telefonie na dole plecaka, na komputerze obok niego; co chwilę podskakuje
+			local y = -8 * max(0, sin(t * 6)) * (if t % 3 < 1.05 then 1 else 0)
+			self.laczT.AnchorPoint = V2(if self.dotyk then 0.5 else 0, 0.5)
+			self.laczT.Position = if self.dotyk then U2(0.5, 0, 1, y - 6) else U2(1, 8, 0.5, y)
+		end
 		self.dymek:klatka(t)
 		if self.wskaz and self.slotyO.Visible and t - (self.wskazOd or 0) > 1.4 then -- slot, o którym mówi rada, podskakuje
 			self.wskazOd = t

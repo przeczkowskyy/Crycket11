@@ -22,7 +22,7 @@ local function wys() return LISTA.AbsoluteSize.X / LISTA.Size.X.Offset * 0.84 en
 
 -- pasek nad listą, miejsca w zagrodzie, następne do kupienia, plecak pod spodem
 daj({ 50, 40, 30 }, { 45, 10, 20 }) klatki(90)
-rowne(PASEK.Zagroda.Text, "IN PEN 3/5", "ile w zagrodzie") rowne(PASEK.Dochod.Text, "+120/s", "łączny dochód") rowne(PASEK:FindFirstChild("Roznica"), nil, "różnica odleciała")
+rowne(PASEK.Zagroda.Text, "PEN 3/5", "ile w zagrodzie") rowne(PASEK.Dochod.Text, "+120/s", "łączny dochód") rowne(PASEK:FindFirstChild("Roznica"), nil, "różnica odleciała")
 rowne(ile("Miejsce"), 5, "tyle miejsc, ile kupionych") rowne(ile("Zagr"), 3, "zwierzaki w zagrodzie") rowne(ile("Kafel"), 3, "zwierzaki w plecaku")
 rowne(POLE.Zagr2.Position, POLE.Miejsce2.Position, "zwierzak stoi na swoim miejscu") rowne(POLE.Powieksz.Visible, true, "następne miejsce") rowne(POLE.Powieksz.Cena.Text, "250", "cena miejsca")
 rowne(POLE.Plecak.Text, "BAG 3/" .. Katalog.PLECAK, "ile w plecaku") rowne(POLE.Kafel1.Position.Y.Offset - 48 > POLE.Trawa.Size.Y.Offset, true, "plecak pod zagrodą") rowne(INF.Rada1.Text, "PICK A PET", "zachęta bez wyboru")
@@ -37,7 +37,7 @@ stuk("Kafel2", 2) rowne(ost(), "zagroda wstaw p3", "dwa stuknięcia: do zagrody"
 stuk("Zagr2") stuk("Zagr2") rowne(#dziennik, bylo, "dwa wolne stuknięcia tylko wskazują") rowne(INF.Guzik.Napis.Text .. " " .. INF.Guzik.Zmiana.Text, "TAKE OUT -40", "wyjęcie") klatki(30) INF.Guzik.Activated:Fire() rowne(ost(), "zagroda zdejmij z2", "TAKE OUT")
 klatki(60) st.przepustki = { monety2 = true } Interfejs.stan(st, st) if Wzory.razy(st, "monety2") == 2 then stuk("Kafel1") rowne(INF.Guzik.Zmiana.Text, "+90", "z podwójnymi monetami") end st.przepustki = {} Interfejs.stan(st, st)
 -- pełna zagroda: zamiana z najsłabszym, który ma obwódkę
-klatki(60) daj({ 50, 40, 30, 20, 10 }, { 45, 5 }) klatki(60) rowne(PASEK.Zagroda.Text, "IN PEN 5/5", "pełna")
+klatki(60) daj({ 50, 40, 30, 20, 10 }, { 45, 5 }) klatki(60) rowne(PASEK.Zagroda.Text, "PEN 5/5", "pełna")
 stuk("Kafel1") rowne(INF.Guzik.Napis.Text .. " " .. INF.Guzik.Zmiana.Text, "SWAP +35", "zamiana") rowne(POLE.Zamiana.Visible, true, "kto ustąpi") rowne(POLE.Zamiana.Position, POLE.Zagr5.Position, "ustępuje najsłabszy") klatki(30)
 INF.Guzik.Activated:Fire() rowne(ost(), "zagroda wstaw p1", "SWAP") rowne(POLE.Zagr5.Visible or POLE.Kafel1.Visible, false, "oba lecą") klatki(30) rowne(POLE.Zagr5.Visible and POLE.Kafel1.Visible, true, "oba na miejscu")
 stuk("Kafel2") rowne(INF.Guzik.Napis.Text .. " " .. INF.Guzik.Zmiana.Text, "SWAP -5", "zamiana na gorszego") stuk("Zagr1") rowne(POLE.Zamiana.Visible, false, "wskazany z zagrody: nikt nie ustępuje")
@@ -50,7 +50,7 @@ daj({ 50, 40, 30, 20, 10 }, { 10, 5 }) klatki(60) rowne(obraz(PASEK.Najlepsze, "
 daj({ 50 }, { 10, 5, 4 }) rowne(G.Hud.Plecak.Ile.Napis.Text, "3", "wolne miejsca też się liczą")
 -- kupno miejsca
 klatki(60) daj({ 50, 40, 30, 20, 10 }, { 45 }, 5, 300) klatki(60) POLE.Powieksz.Activated:Fire() rowne(ost(), "zagroda powieksz", "następne miejsce") klatki(60)
-daj({ 50, 40, 30, 20, 10 }, { 45 }, 6, 50) rowne(PASEK.Zagroda.Text, "IN PEN 5/6", "po ulepszeniu") rowne(ile("Miejsce"), 6, "szóste miejsce") rowne(POLE.Powieksz.Position, UDim2.fromOffset(POLE.Miejsce1.Position.X.Offset, POLE.Miejsce1.Position.Y.Offset + 96), "siódme w drugim rzędzie") bylo = #dziennik
+daj({ 50, 40, 30, 20, 10 }, { 45 }, 6, 50) rowne(PASEK.Zagroda.Text, "PEN 5/6", "po ulepszeniu") rowne(ile("Miejsce"), 6, "szóste miejsce") rowne(POLE.Powieksz.Position, UDim2.fromOffset(POLE.Miejsce1.Position.X.Offset, POLE.Miejsce1.Position.Y.Offset + 96), "siódme w drugim rzędzie") bylo = #dziennik
 POLE.Powieksz.Activated:Fire() rowne(#dziennik, bylo, "za mało monet") rowne(UW.Text, "YOU NEED 700 MORE PAWS", "ile brakuje") klatki(60)
 for m = 5, 20 do -- każda wielkość zagrody: miejsca w rzędach po sześć, nic na siebie nie wchodzi i nie wystaje
 	daj({ 50 }, { 45, 30, 20 }, m, 1e18)
@@ -85,7 +85,7 @@ PASEK.Wiele.Activated:Fire() stuk("Kafel1") rowne(UW.Text, "CLUB PETS STAY WITH 
 daj({}, {}) klatki(60) rowne(POLE.PustoIkona.Visible, true, "zachęta do gola") rowne(INF.Rada1.Text, "NO PETS YET", "opis bez zwierzaków") PASEK.Najlepsze.Activated:Fire() rowne(UW.Text, "SCORE A GOAL TO WIN A PET!", "EQUIP BEST bez zwierzaków") rowne(ile("Zagr") + ile("Kafel"), 0, "bez kafelków")
 -- największe liczby mieszczą się na pasku
 for _, d in { 0, 999, 1.234e6, 1.234e17, 9.999e20 } do st.dochod = d Interfejs.stan(st, { dochod = true }) klatki(60) rowne(B.szer(PASEK.Dochod.Text:gsub("<[^>]+>", ""), PASEK.Dochod.TextSize / 10.24 * 9 / 8) <= 206, true, "dochód na pasku: " .. PASEK.Dochod.Text) end
-rowne(B.szer("IN PEN 20/20", 3) <= 206, true, "napis zagrody") rowne(B.szer("BAG 100/100", 4) + B.szer("ALL PETS ARE IN THE PEN", 3) <= 620, true, "nagłówek plecaka") rowne(B.szer("BAG 100/100", 4) + B.szer("TAP PETS TO PICK THEM", 3) <= 620, true, "nagłówek w czasie sprzedaży")
+rowne(B.szer("PEN 20/20", 3) <= 206, true, "napis zagrody") rowne(B.szer("BAG 100/100", 4) + B.szer("ALL PETS ARE IN THE PEN", 3) <= 620, true, "nagłówek plecaka") rowne(B.szer("BAG 100/100", 4) + B.szer("TAP PETS TO PICK THEM", 3) <= 620, true, "nagłówek w czasie sprzedaży")
 -- przewijanie: przy pełnym plecaku w kadrze stoją zawsze właściwe zwierzaki, a kafelków jest tylko kilka rzędów
 local setka = {} for i = 1, 100 do setka[i] = 1000 - i end
 daj({ 50, 40 }, setka)
@@ -120,6 +120,19 @@ local function obieg() stuk("Kafel1", 2) klatki(60) stuk("Zagr1", 2) klatki(60) 
 obieg() obieg() ileI = 0 policz(G.okno) local ma = ileI for _ = 1, 5 do obieg() end ileI = 0 policz(G.okno) rowne(ileI, ma, "śmieci po przenoszeniu") print("instancje okna z zakładką PETS:", ma)
 -- ŁĄCZENIE: znaczek 2X, MERGE w miejscu SELL, MERGE ALL bez wskazanego
 Wzory.pary = pary
+do -- stały MERGE ALL na pasku i alert na ekranie
+	local LT, KR = G.Hud.Plecak.Polacz, Interfejs.hud.krzykT
+	daj({ pet("a1", 2), pet("b1", 8, "kaczka") }, {}) klatki(60) rowne(obraz(PASEK.Wszystkie, "guzS_30x14"), true, "bez pary: szary") local n = #dziennik
+	PASEK.Wszystkie.Activated:Fire() rowne(#dziennik, n, "nie ma czego łączyć") rowne(UW.Text, "YOU NEED TWO OF THE SAME PET", "dlaczego nic się nie dzieje")
+	zamknij() klatki(200) rowne(LT.Visible, false, "bez pary: bez alertu") rowne(KR.Visible, false, "i bez okrzyku")
+	daj({ pet("a1", 2), pet("b1", 8, "kaczka") }, { pet("a2", 2) }) klatki(3) rowne(LT.Visible, true, "alert przy plecaku") rowne(KR.Visible and KR.Text, "YOU CAN MERGE PETS!", "okrzyk") Interfejs.hud:krzycz("", nil, 0) klatki(10)
+	daj({ pet("a1", 2), pet("b1", 8, "kaczka") }, { pet("a2", 2), pet("b2", 8, "kaczka") }) klatki(3) rowne(KR.Visible and KR.Text == "YOU CAN MERGE PETS!", false, "druga para już bez okrzyku")
+	KON.Lobby.Plecak.Pressed:Fire() rowne(PT.Visible, true, "alert prowadzi do zwierzaków") klatki(60) rowne(obraz(PASEK.Wszystkie, "guzG_30x14"), true, "para: zielony")
+	stuk("Zagr1") rowne(PASEK.Wszystkie.Visible, true, "zostaje przy wskazanym") klatki(30) PASEK.Wszystkie.Activated:Fire() rowne(ost(), "zagroda polacz", "MERGE ALL z paska") klatki(90)
+	PASEK.Wiele.Activated:Fire() klatki(30) PASEK.Wszystkie.Activated:Fire() rowne(PASEK.Wiele.Slowo1.Text, "MULTI", "MERGE ALL wychodzi ze sprzedaży") rowne(ost(), "zagroda polacz", "i łączy") klatki(120)
+	for _, x in { PASEK.Wszystkie, PASEK.Najlepsze, PASEK.Wiele } do rowne(x.Position.X.Offset + 60 <= 536 and x.Position.X.Offset - 60 >= 14 + PASEK.Zagroda.Size.X.Offset, true, "przyciski mieszczą się obok liczb: " .. x.Name) end
+	rowne(B.szer("PEN 20/20", 3) <= PASEK.Zagroda.Size.X.Offset, true, "największa zagroda się mieści")
+end
 Interfejs.otworz("plecak", "buty") zamknij() daj({ pet("a1", 2), pet("a2", 2) }, {}) KON.Lobby.Plecak.Pressed:Fire() rowne(PT.Visible, true, "para do połączenia: od razu zwierzaki") klatki(30)
 daj({ pet("a1", 2), pet("b1", 8, "kaczka") }, { pet("a2", 2), pet("c1", 1, "krolik", "zwykly", "small"), pet("k1", 5, "kapitan") }) klatki(60)
 rowne(ile("Para"), 0, "znaczki są na kafelkach, nie na polu") local zn = 0 for _, x in POLE:GetChildren() do if x:FindFirstChild("Para") and x.Para.Visible and x.Visible then zn += 1 end end rowne(zn, 2, "2X na obu z pary")

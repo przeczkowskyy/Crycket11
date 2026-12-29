@@ -5,6 +5,7 @@
 --   local s = Lobby.nowe(workspace, okno)      -- oddaje klatki w czasie budowy; samo jeździ ze światem (Swiat.kotwicz). okno = true (tak buduje gra): gotowy plac czeka poza światem i stoi w nim tylko, gdy gracz jest blisko (Swiat.ustaw)
 --   s:ustaw(t, dt, { gracz = Vector3 })        -- gracz w układzie lobby; woła się zawsze, daleko od placu sam nic nie robi
 --   s:mojaZagroda(nr)                          -- świecący krąg ulepszania przed zagrodą gracza (nil: brak)
+--   s:moje(nr)  -- zagroda gracza: tylko do niej da się wejść, w pozostałych stoi furtka
 --   s:licznik(nr, { ile, miejsca, cena, stac, klawisz, moja })  -- tabliczka „PETS 7/12” obok bramy; bez `miejsca` sama liczba (cudza zagroda), u właściciela także przycisk +1 z ceną; nil chowa ją razem z kolizją
 --   s:pokaz(tak), s:tabliczka(nr, tekst), s:usun()
 -- Siatka: pole 2 study = 8 pikseli, płytka 0.75 studa = 3 piksele. Ziemia jest płaska i spokojna, prawdziwe wypustki stoją tam, gdzie widać je z boku albo na tle nieba.
@@ -572,6 +573,11 @@ local function zagroda(z, i) -- w studach co do joty z LobbyDane: płot kończy 
 	z:klocek(S.biel, x - 0.75, 1, q + 0.25, 1.5, 2, 1.5, true):klocek(S.biel, x - 0.5, 0, q + 0.5, 1, 4, 1, true)
 	for _, w in { { V3(0, 1.5, -1.5), V3(1, 1, 0.3) }, { V3(0, 3, 0), V3(1, 0.3, 1) }, { V3(-1.5, 1.5, 0), V3(0.3, 1, 1) }, { V3(1.5, 1.5, 0), V3(0.3, 1, 1) } } do z:pret(S.grafit, V3(O.pilka.x, 0, dl - 2.6) + w[1], w[2]) end
 end
+local function furtka(z, i) -- zamyka wejście do cudzej i wolnej zagrody: białe sztachety i dwie listwy w barwie płotu, w jego grubości
+	local kol, we = S["z" .. i], D.WEJSCIE / 2
+	for e = 0, 4 do z:klocek(S.biel, (-we + 0.5 + 2 * e) / P, 0, 0, 0.5, 4, 0.5, true) end
+	for _, y in { 1, 3 } do z:pret(kol, V3(0, (y + 0.5) * W, 0.5), V3(2 * we, 0.8 * W, 0.6)) end
+end
 local POL_SZYLDU = D.WEJSCIE / 2 + 4 -- pół szerokości szyldu: 2 study poza słupy
 local UCHO_L = { "KK.....", "KKK....", "KPKK...", "KPPKK..", "KPPPKK.", "KPPPPKK" } -- kocie ucho z lewej strony szyldu (dla patrzącego)
 local ODZNAKA = { -- łapka na żywszym tle; dolny rząd zachodzi na ramę szyldu
@@ -807,7 +813,7 @@ function M.nowe(rodzic, okno)
 	local niebo, kotki = {}, {} -- powstają w tle razem z placem; na końcu budowy na nie czekamy
 	task.spawn(function() niebo.ok, niebo.blad = pcall(Swiat.postaw, rodzic) end)
 	for id in STROJE do kotki[id] = Sprzedawcy.szykuj(dom, id) end
-	local s = setmetatable({ dom = dom, rodzic = rodzic, ruch = {}, koty = {}, tabl = {}, neony = {}, odlacz = {}, czesci = {}, gui = {}, wzory = {}, liczniki = {}, hop = {}, schowek = Instance.new("Folder") }, M)
+	local s = setmetatable({ dom = dom, rodzic = rodzic, ruch = {}, koty = {}, tabl = {}, neony = {}, odlacz = {}, czesci = {}, gui = {}, wzory = {}, liczniki = {}, furtki = {}, hop = {}, schowek = Instance.new("Folder") }, M)
 	local k = B.klocki(dom, nil, Swiat.lobby, nil, s.wzory)
 	s.kl = k
 	local lista = { cz = k.cz, cf = k.cf, uklad = Swiat.lobby }
@@ -898,6 +904,7 @@ function M.nowe(rodzic, okno)
 	wz("pilka", function(z) pilka(z, 2.35) end, PLASKO)
 	for i = 1, #D.ZAGRODY do
 		wz("zagroda" .. i, function(z) zagroda(z, i) end, { cien = { 0.88, 1, 2.5 } })
+		wz("furtka" .. i, function(z) furtka(z, i) end, { cien = { 0.9, 1, 2 }, dno = true })
 		wz("brama" .. i, function(z) brama(z, i) end, { cien = { 1, 1, 1 }, dno = true })
 		wz("licznik" .. i, function(z) licznik(z, i) end, { cien = { 0.9, 1, 2 }, dno = true })
 	end
@@ -977,6 +984,8 @@ function M.nowe(rodzic, okno)
 	for i, z in D.ZAGRODY do
 		local przod = z.cf * CF(0, 0, -z.gl / 2)
 		daj("zagroda" .. i, przod)
+		s.furtki[i] = daj("furtka" .. i, przod).cz
+		for _, p in s.furtki[i] do p.Parent = s.schowek end -- poza porcjami okna świata, jak tabliczka; stawia je M:moje
 		przod *= CF(0, 0, -1) -- brama stoi w osi płotu, więc słupy nie wystają do środka zagrody
 		local cz = daj("brama" .. i, przod).cz
 		local t = k.b(V3(NAPIS.X, NAPIS.Y, 0.8 * P), ATRAMENT, przod * CF(0, 13 * W, P / 2), nil, nil, 1) -- niewidoczna, niesie tylko napis
@@ -1146,6 +1155,14 @@ function M:_krokHopsa(nr, h, dt)
 		q.p.CFrame = C * CF(p.X, max(p.Y, m / 2), p.Z) * KAT(q.o * h.t, q.o * h.t * 0.7, 0)
 	end
 	if u >= 1 and (#h.k == 0 or h.t > 1.1) then self:_koniecHopsa(nr) end
+end
+function M:moje(nr) -- numer zagrody gracza: jego wejście jest otwarte, a pozostałe zamyka furtka (każdy ma u siebie swoją otwartą)
+	if self.otwarta == nr then return end
+	self.otwarta = nr
+	for i, z in D.ZAGRODY do
+		z.kolFurtki.nie = i == nr
+		for _, p in self.furtki[i] do p.Parent = if i == nr then self.schowek else self.dom end
+	end
 end
 function M:mojaZagroda(nr) -- krąg widzi tylko właściciel, bo lobby rysuje każdy u siebie
 	local z = nr and D.ZAGRODY[nr]

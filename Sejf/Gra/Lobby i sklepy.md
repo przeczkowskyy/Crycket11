@@ -13,6 +13,11 @@ Wspólne dla graczy na serwerze. Cały świat to jeden korytarz między ścianam
 
 **Tabliczka przed zagrodą** ([[Polecenie Pawła – większe pety, ruletka, tajny strzał 26.12.2026]]): „PETS 7/12”, a u właściciela pod spodem „E +1” z ceną następnego miejsca. E, X na padzie albo dotyk w kręgu obok kupuje miejsce, a tabliczka podskakuje i strzela kostkami. Przy 20/20 pisze MAX. Tabliczki innych graczy pokazują samo „ile na ile”.
 
+**Gracze na serwerze** ([[Polecenie Pawła – sześciu graczy i osobne boiska 29.12.2026]]):
+- Najwyżej **sześciu**, tyle ile zagród. Limit ustawia się na stronie gry (`serverSize`, przedtem 50), a w kodzie to `K.GRACZE`. Nowa liczba zagród wymaga zmiany w obu miejscach.
+- **Widzą się tylko na placu:** kotki, nazwy, zagrody i zwierzaki. Kto wszedł na boisko, znika innym z oczu i sam nie widzi nikogo.
+- **Do cudzej ani wolnej zagrody nie da się wejść:** w bramie stoi furtka. Własna jest otwarta, każdy widzi to po swojemu. Miejsca w zagrodzie kupuje tylko właściciel.
+
 Sklep za Robux nie stoi na placu, otwiera go przycisk SHOP na ekranie → [[Sklep za Robux]]
 
 | Sklep | Co daje | Karta |

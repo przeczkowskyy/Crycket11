@@ -24,7 +24,7 @@ Podział bramkarzy, mnożniki i liczba obrońców to `propozycja` agenta. Od Paw
 - **Boiska od 26.12.2026 są większe** ([[Polecenie Pawła – pasek exp i większe boiska 26.12.2026]]): 64 × 107 studów zamiast 52 × 91, bramka 16 zamiast 12,4. Wymiary: `BoiskoDane.luau`.
 - Pasy leżą jeden za drugim. Można przejść dalej bez pokonania bramkarza; nad przejściem widać nazwę i siłę następnego.
 - Wymagana siła jest przyklejona nad bramkarzem: zielona, gdy gracz da radę, czerwona, gdy nie.
-- Piłka, bramkarz i obrońcy są tylko dla gracza. Kotki innych graczy widać na placu i na pasach.
+- Piłka, bramkarz i obrońcy są tylko dla gracza. Na boisku gracz jest sam: innych graczy widać tylko na placu ([[Polecenie Pawła – sześciu graczy i osobne boiska 29.12.2026]]).
 - Siła bramkarzy od 29.12.2026: 25, 3K, 140K, 2.5M, 70M, 4.5B, 300B, 9T, 160T, 1.3Qa, 7Qa. Niższa niż przedtem, żeby nowe krainy przychodziły częściej ([[Ekonomia i balans]]).
 - **Nowe obrony:** Magma Maw to wielka paszcza z zastygłej lawy, która łapie piłkę zębami. Event Horizon to czarna dziura z pierścieniem i księżycami, która wciąga strzał.
 - **Druga trójka:** Avalanche Yeti wstaje z lawiny i zamyka piłkę w wielkich dłoniach. Neon Ronin jednym cięciem świecącej klingi rozpina siatkę z neonów. Golden Gates zatrzaskuje przed piłką złote wrota.

@@ -1235,7 +1235,7 @@ end
 ---------------------------------------------------------------- plac: sklepy, zagroda, rady
 local radyOd, celStrzalki = 0, nil
 local wyslano = 0
-local function wyslijPozycje() -- inni gracze widzą kotka na placu i na pasach
+local function wyslijPozycje() -- inni gracze widzą kotka na placu; tego z boiska chowa u nich Inni.luau
 	if g.t - wyslano < 0.1 then return end
 	wyslano = g.t
 	local co = if g.tryb == "trening" then 1 elseif g.tr > 0.5 then 2 elseif g.tryb == "zamach" or g.tryb == "scena" then 4 elseif g.ma then 3 else 0
@@ -1248,6 +1248,7 @@ local function mojaZagroda() -- przed swoją zagrodą: następne miejsce i jego 
 end
 local function odswiezTabliczke() -- nasza tabliczka „PETS 7/12” i krąg E obok niej; krąg znika, gdy zagroda jest już największa
 	local nr, cena = st.nrZagrody, Wzory.cenaMiejsca(st.miejsca)
+	lobby:moje(nr)
 	if not LobbyDane.ZAGRODY[nr] then return end
 	lobby:licznik(nr, { ile = #st.zagroda, miejsca = st.miejsca, cena = cena, stac = cena ~= nil and st.monety >= cena, klawisz = if hud.dotyk then nil elseif hud.pad then "X" else "E", moja = true })
 	local krag = if cena then nr else 0

@@ -111,6 +111,7 @@ if TRYB == "drogi" then -- każda droga istnieje, niczego nie dotyka i nie jest 
 	dodaj(od, "notatniki", LD.SKLEPY.notatniki.p)
 	for i, z in LD.ZAGRODY do
 		dodaj(od, "w zagrodzie " .. i, z.cf.Position + V3(9, 0, 6))
+		od[#od].zagroda = i
 		dodaj(do_, "zagroda " .. i, z.wejscie)
 		dodaj(do_, "krąg " .. i, z.ulepsz.p)
 	end
@@ -120,7 +121,18 @@ if TRYB == "drogi" then -- każda droga istnieje, niczego nie dotyka i nie jest 
 	dodaj(do_, "bramka", BRAMKA + V3(5, 0, 22))
 	dodaj(do_, "start", LD.START)
 	local w, najdl, t0, liczone, wolno = {}, 0, os.clock(), 0, 0
-	for _, a in od do for _, b in do_ do
+	local function otworz(nr) -- furtka jest otwarta tylko w zagrodzie gracza
+		for i, z in LD.ZAGRODY do z.kolFurtki.nie = i == nr end
+		Przewodnik.zapomnij()
+	end
+	for i, z in LD.ZAGRODY do -- do swojej wchodzi się i wychodzi, do cudzej nie
+		otworz(i)
+		sprawdz(Przewodnik.trasa(LD.START, z.cf.Position + V3(9, 0, 6), w), "nie ma drogi do swojej zagrody " .. i)
+		otworz(i % 6 + 1)
+		sprawdz(not Przewodnik.trasa(LD.START, z.cf.Position + V3(9, 0, 6), w), "da się wejść do cudzej zagrody " .. i)
+	end
+	otworz(3)
+	for _, a in od do if a.zagroda then otworz(a.zagroda) end for _, b in do_ do
 		local t1 = os.clock()
 		local jest = Przewodnik.trasa(a.p, b.p, w)
 		wolno = max(wolno, os.clock() - t1)
@@ -488,7 +500,7 @@ tlo.Parent = workspace
 local lobby = RSW("Lobby").nowe(tlo)
 local boisko = RSW("Boisko").nowe(tlo, "trawa")
 local NRZ = 4
-lobby:mojaZagroda(NRZ)
+lobby:mojaZagroda(NRZ) lobby:moje(NRZ)
 lobby:tabliczka(NRZ, "PLAYER")
 lobby:licznik(NRZ, { ile = 1, miejsca = 5, cena = 500, stac = false, klawisz = "E", moja = true })
 for i = 1, 6 do if i ~= NRZ then LD.ZAGRODY[i].kolLicznika.nie = true end end

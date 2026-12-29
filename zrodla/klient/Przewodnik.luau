@@ -141,6 +141,7 @@ local function trasa(a, b, w) -- wpisuje do w kolejne punkty najkrótszej drogi 
 	return true
 end
 P.trasa = trasa -- dla prób
+function P.zapomnij() table.clear(znane) end -- dla prób, które zmieniają otwartą furtkę; w grze staje ona na swoim miejscu, zanim ktokolwiek szuka drogi
 local function odswiez(d, od, cel) -- d: { pkt }: droga, po której ktoś już idzie; liczy ją od nowa tylko wtedy, gdy stara przestała pasować
 	local w = d.pkt
 	if w[1] and (w[#w] - cel).Magnitude < 3 and czysto(od, w[1], PRZEJDZIE) then

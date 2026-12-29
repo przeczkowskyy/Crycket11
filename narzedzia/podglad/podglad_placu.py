@@ -86,7 +86,7 @@ if %s then
 	local bo = require({ _mod = "Boisko" }).nowe(swiat, "trawa")
 	bo:ustaw(1, 0)
 end
-s:mojaZagroda(3)
+s:mojaZagroda(3) s:moje(3)
 s:tabliczka(3, "PLAYER")
 s:licznik(3, { ile = 7, miejsca = 12, cena = 5e5, stac = true, klawisz = "E", moja = true })
 s:ustaw(1, 1 / 60, { gracz = D.START })
