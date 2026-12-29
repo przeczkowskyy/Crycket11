@@ -19,10 +19,11 @@ Każdy strzał ma działać z każdą obroną i z obydwoma wynikami. `Skladanka.
 - `NapisyAtaku.luau` — gotowe, nie ruszać.
 - Własne siatki w plikach o niepowtarzalnych nazwach (np. `SiatkiStrzalu.luau`, `DaneSmoka.luau`).
 - Duża rzecz przy bramce staje po stronie, którą zostawia obrona: pyta o `StylObrony.odjazd` (zegar Zero Hour: poniżej 0,5 po prawej, inaczej po lewej).
-- Skill nie ma własnego świata: gra na boisku. Nastrój boiska na czas skilla (`noc` albo `papier`) wybiera pole `nastroj` w `Skille.luau`.
+- Skill nie ma własnego świata: gra na boisku. Nastrój boiska na czas skilla (`noc`, `papier` albo `szary`) wybiera pole `nastroj` w `Skille.luau`. `szary` (na razie tylko `bracia`) bierze wyblakłe atlasy krain z `narzedzia/mix/szary.py`: po każdej zmianie atlasu krainy trzeba je zrobić i wgrać od nowa.
 - Opcjonalnie `Strzal.NITKI = true`: Cardboard Titan zostawia wtedy resztki włóczki.
 - Opcjonalnie (na razie tylko `otchlan`): `Strzal.miejsce(G, kier)` woła się raz, gdy strzał dostaje miejsce na boisku; `Strzal.ujecie(t, kamera, piłka, pół)` może poprawić kamerę na swoją chwilę; `StylAtaku.FINAL` to liczba sekund sceny, o które po golu dłużej trwa naturalne tempo, zanim gra przejdzie do kapsuły (dzień wraca wtedy na `Tempo.DZIEN`).
 - Opcjonalnie (na razie tylko `skrzydla`): `StylAtaku.WOLNO` to własne tempo kawałka siłowania (klucze jak w `Tempo.luau`, najwcześniej od 7,50 s sceny), a `StylAtaku.SILY` to własny przebieg liczb na planszach, osobno dla gola i obrony. Strzał z `WOLNO` potrzebuje też wpisu w `CISZE` w `Dzwiek.luau`, bo w tym miejscu przeskakuje tor bramkarza; pilnuje tego `swiat/strzaly_dzwiek/test_gry.py`.
+- Opcjonalnie (na razie tylko `bracia`): `StylAtaku.DZIEN` to chwila sceny, od której po golu wracają zwykłe barwy (bez tego 12,9 + `FINAL`), a `Strzal.CIECIA` to lista chwil, w których `Strzal.ujecie` przeskakuje kamerą; `tor_test.py` nie liczy ich jako skoku, ale piłka na boisku musi wtedy lecieć płynnie.
 
 ## Folder obrony
 - `Obrona.luau` — te same metody co strzał; funkcje modułu `pilka(t, bramkarz)` (od `SM` do `WRACA`, tylko obrona), `lapy(t)`, `nadgarstki(t)`, `tulow(t)`, tabela `BRYLA` (wymiary bryły, wokół której strzał może coś owinąć), `WSTRZASY`.

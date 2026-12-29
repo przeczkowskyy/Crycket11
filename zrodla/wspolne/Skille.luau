@@ -1,5 +1,5 @@
 -- Wygląd strzałów i obron: barwy pasów i aury, ikona, japońska nazwa. Liczby (siła, szczęście, rzadkość) są w Katalog.luau.
--- `id` to nazwa folderu w Pojedynek/Ataki i Pojedynek/Obrony. nastroj "papier": świat blaknie do papieru, "dzien": zostaje dzień; bez wpisu zapada noc.
+-- `id` to nazwa folderu w Pojedynek/Ataki i Pojedynek/Obrony. nastroj "papier": świat blaknie do papieru, "szary": świat traci barwy (widać tylko strzał), "dzien": zostaje dzień; bez wpisu zapada noc.
 local RGB = Color3.fromRGB
 local S = {
 	ATAKI = {
@@ -34,7 +34,7 @@ local S = {
 		{ id = "geneza", jp = "天地創造", ikona = "SkillGeneza", a = RGB(255, 212, 96), b = RGB(150, 80, 240), ciemny = RGB(10, 6, 22), swiatlo = RGB(255, 232, 170) },
 		{ id = "sen", jp = "夢幻無限", ikona = "SkillSen", a = RGB(214, 190, 255), b = RGB(74, 84, 216), ciemny = RGB(14, 12, 48), swiatlo = RGB(236, 226, 255) },
 		{ id = "final", jp = "最終之章", ikona = "SkillFinal", nastroj = "dzien", a = RGB(255, 252, 244), b = RGB(224, 36, 48), ciemny = RGB(12, 10, 14), swiatlo = RGB(255, 248, 236) },
-		{ id = "bracia", jp = "運命赤糸", ikona = "SkillKlebek", a = RGB(255, 66, 78), b = RGB(48, 58, 128), nastroj = "papier", ciemny = RGB(18, 18, 44), swiatlo = RGB(255, 214, 206) },
+		{ id = "bracia", jp = "運命赤糸", ikona = "SkillBracia", a = RGB(255, 66, 78), b = RGB(48, 58, 128), nastroj = "szary", ciemny = RGB(18, 18, 44), swiatlo = RGB(255, 214, 206) },
 		{ id = "midas", jp = "黄金肉球", ikona = "SkillMidas", a = RGB(255, 206, 64), b = RGB(214, 44, 84), ciemny = RGB(70, 10, 40), swiatlo = RGB(255, 230, 150) },
 	},
 	OBRONY = { { id = "zwykla" }, { id = "twierdza" }, { id = "fala" }, { id = "tytan" }, { id = "paszcza" }, { id = "dziura" }, { id = "lawina" }, { id = "ronin" }, { id = "wrota" }, { id = "dynia" }, { id = "dzwon" } },

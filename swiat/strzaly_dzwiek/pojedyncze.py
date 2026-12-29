@@ -2,7 +2,7 @@
 """Krótkie dźwięki kapsuły, notatnika i trybun. Składa je gra.py: `gra.py drugie awans5 mythic`, `gra.py divine trabi`.
 ZDARZENIA i pętle leżą w drugim nagraniu (crycket11_pojedynki2.ogg), TRZECIE w trzecim: klasy DIVINE i SECRET, rozpad zwykłego wyniku w notatniku i popisy zwierzaków.
 CZWARTE w czwartym (crycket11_pojedynki4.ogg): sceny SECRET w notatniku (nb_), TAP TAP TAP (tap_), gesty zwierzaków dwóch ostatnich krain (g_) i bohaterowie filmu (dw_ Two the Penguin, da_ Lady Eight). `gra.py g` składa wszystkie gesty.
-PIATE w piątym (crycket11_pojedynki5.ogg): dalsi bohaterowie filmu (bo_ Big One, ni_ Nine the Fox) i otwieranie kul za Robux (kk_, Royal Orb).
+PIATE w piątym (crycket11_pojedynki5.ogg): dalsi bohaterowie filmu (bo_ Big One, ni_ Nine the Fox), otwieranie kul za Robux (kk_, Royal Orb) i stara kartka, czyli nagroda za 77 goli (rt_, Red Thread).
 
 Każdy wpis: (sekundy, najgłośniejsze 100 ms w dB, zdarzenia). Głośność w grze ustawia dopiero Dzwiek.luau (tabela CHWILE), tu wszystko jest nagrane zdrowo, bez przesteru.
 Rzadkości mają jedną figurę „da-da-DAA” coraz wyżej: II, IV i V stopień, MYTHIC ma chór, wielki dzwon i wybuch gwiazdy naraz.
@@ -500,8 +500,24 @@ PIATE.update({
 })
 
 
+# ---------------------------------------------------------------- RED THREAD (rt_…): scena starej kartki, pewna nagroda za 77 goli. Chwile: zrodla/klient/Kartka.luau, nazwy w grze: kartka_… i nitka_… w Dzwiek.luau.
+# Od cięcia zza ramienia aż do kokardy wszystko jest w C-dur: czerwona kreska ożywa, pięć ściegów idzie w górę (C D E G A robi klient), litery biegną dalej, a węzeł zamyka akord.
+PIATE.update({
+    "rt_wiatr": (1.32, -18, [w(0.0, "syn_kartka_wiatr", 0, od=0.0, rowno=True, wejscie=0.002, wyjscie=0.01)]),
+    "rt_plask": (0.50, -13, [w(0.002, "syn_kartka_plask", 0, od=0.0, cieplo=0.3, gora=0.3, wejscie=0.0005, wyjscie=0.05), w(0.002, "macka_plask", -7, do=0.2, tempo=1.6, wyjscie=0.08)]),
+    "rt_odkleja": (0.46, -18, [w(0.0, "syn_kartka_odkleja", 0, od=0.0, rowno=True, wejscie=0.002, wyjscie=0.03)]),
+    "rt_prostuje": (0.44, -16, [w(0.0, "syn_kartka_prostuje", 0, od=0.0, rowno=True, wejscie=0.0005, wyjscie=0.05), w(0.125, "tusz_papier", -8, dol=300, do=0.25, tempo=1.3, wyjscie=0.1)]),
+    "rt_zyje": (1.00, -17, [w(0.0, "syn_nitka_zyje", 0, od=0.0, rowno=True, sala=0.06, wejscie=0.0005, wyjscie=0.2)]),
+    "rt_smig": (0.55, -15, [w(0.0, "syn_nitka_smig", 0, od=0.0, rowno=True, wejscie=0.0005, wyjscie=0.05)]),
+    "rt_dol": (0.95, -15, [w(0.0, "syn_kartka_dol", 0, od=0.0, rowno=True, gora=0.2, wejscie=0.0005, wyjscie=0.1)]),
+    "rt_scieg": (0.62, -15, [w(0.0, "syn_scieg", 0, od=0.0, rowno=True, sala=0.05, wejscie=0.0005, wyjscie=0.15)]),
+    "rt_pisze": (1.00, -14, [w(0.0, "syn_pisze", 0, od=0.0, rowno=True, sala=0.06, wejscie=0.0005, wyjscie=0.2)]),
+    "rt_kokarda": (0.80, -12, [w(0.0, "syn_kokarda", 0, od=0.0, rowno=True, gora=0.2, sala=0.06, wejscie=0.0005, wyjscie=0.15), w(0.192, "syn_ting", -7, od=0.0, do=0.45, tempo=1.0, wejscie=0.0003, wyjscie=0.2)]),  # węzeł w sekundzie 0,17
+})
+
+
 UDERZENIA = ("naj_smoki_", "naj_szachy_", "naj_rydwan_", "naj_pociag_", "naj_skrzydla_olbrzym", "naj_skrzydla_klask", "da_bach", "da_klask", "bo_laduje", "bo_lap", "bo_bum", "ni_bach", "kk_staje", "kk_kwiat", "kk_tron", "kk_duza", "kk_gest_panda", "kk_gest_gryf")
-DO_KONCA = ("mrok", "peka", "wdech", "swit", "wstecz", "zbiera", "a_cofa", "a_slizg", "naj_skrzydla_zamach", "bo_leci", "bo_szczypie", "ni_gora", "kk_sala", "kk_cisza")  # narastają albo mają się urwać, więc bez wyciszania na końcu
+DO_KONCA = ("mrok", "peka", "wdech", "swit", "wstecz", "zbiera", "a_cofa", "a_slizg", "naj_skrzydla_zamach", "bo_leci", "bo_szczypie", "ni_gora", "kk_sala", "kk_cisza", "rt_wiatr")  # narastają albo mają się urwać, więc bez wyciszania na końcu
 NAZWY = [*ZDARZENIA, *PETLE, *TRZECIE, *CZWARTE, *PIATE]
 
 

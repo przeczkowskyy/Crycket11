@@ -59,6 +59,8 @@ Pogrubione są najnowsze ([[Polecenie Pawła – dwie krainy i osiem strzałów 
 
 **Strzał premium Midas Paw** 「黄金の肉球」 ([[Polecenie Pawła – sklep, grupa i strzał premium 28.12.2026]], nazwa, przebieg i liczby to `propozycja` agenta) stoi poza tą drabiną: kupuje się go wprost w [[Sklep za Robux|sklepie]], nie wypada z notatników i nie liczy się do żadnego kompletu. Ma szczęście najlepszego strzału, który gracz zdobył sam, i 1,5 raza siłę jego najmocniejszego (najmniej 30), więc rośnie razem z nim, a szukanie strzałów dalej ma sens. Co widać: czego dotknie złota łapa, zamienia się w złoto. Kotek król zakłada złotą rękawicę i przybija nią piłkę, po murawie biegnie krąg złotych źdźbeł, a piłka odciska na niebie ogromną łapę, która spada na bramkę jak pieczęć. Gol: siatka i bramkarz zastygają w złocie, kotek zaciska łapę i wszystko pęka w deszcz monet. Obrona: złoto opada jak stłuczona skorupa, a korona zjeżdża kotkowi na oczy.
 
+**Strzał braci Red Thread** 「運命赤糸」 też stoi poza drabiną: to pewna nagroda za **77 goli** (HERO, „77 GOALS!”), nie wypada z notatników i nie liczy się do żadnego kompletu. Siłę i szczęście ma takie, jak najlepszy strzał, który gracz zdobył sam. Co widać: „RED!!”, świat szarzeje i zostaje w nim tylko czerwona nitka, z ciemności wychodzi czarny brat, „THREAD!!” i kopią razem, a nitka splata się w ogromną kocią głowę. Gol: bramka w kokardzie i kolory wracają. Całość: [[Strzał braci Red Thread]].
+
 | Notatnik | Cena | Szanse w procentach |
 |---|---|---|
 | School | 1K | Sonic Fracture 72, Galaxy Yarn 25, Zero Hour 2.7, Nine Lives 0.28, Inkborn Dragon 0.02 |

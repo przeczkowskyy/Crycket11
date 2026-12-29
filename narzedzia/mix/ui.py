@@ -684,8 +684,9 @@ SKILLE |= {"Skill" + n: (A28, nr) for n, nr in {"Karty": 1, "Lustro": 2, "Szachy
 # Ikona zbudowana z klocków w Blenderze (swiat/ikona_skrzydla/ikona.py), bez generatora obrazów: na arkuszu są osobno obraz na okrągły przycisk (54 × 42), mini ikona (13 × 13) i kafel, każda w swojej siatce
 A33 = "mix33_skille"
 A35 = "mix35_midas"  # Midas Paw (swiat/midas/ikona.py); korona kafla sięga górnego brzegu arkusza, więc kafel ma tu numer 1
-Z_BLENDERA = {"SkillSkrzydla": ((A33, 1), (A33, 2)), "SkillMidas": ((A35, 2), (A35, 3))}
-SKILLE |= {"SkillSkrzydla": (A33, 3), "SkillMidas": (A35, 1)}
+A37 = "mix37_bracia"  # Red Thread (swiat/bracia/ikona.py)
+Z_BLENDERA = {"SkillSkrzydla": ((A33, 1), (A33, 2)), "SkillMidas": ((A35, 2), (A35, 3)), "SkillBracia": ((A37, 1), (A37, 2))}
+SKILLE |= {"SkillSkrzydla": (A33, 3), "SkillMidas": (A35, 1), "SkillBracia": (A37, 3)}
 SEKRETNE = ("SkillOtchlan", "SkillLotos", "SkillGeneza", "SkillSen", "SkillFinal", "SkillSekret")
 KAFLE_OBRON = {"ObronaLawina": (A20, 12), "ObronaRonin": (A20, 13), "ObronaWrota": (A20, 14), "KrainaLodowiec": (A20, 15), "KrainaMiasto": (A20, 16), "KrainaOlimp": (A20, 17),
                "ObronaDynia": (A28, 9), "ObronaDzwon": (A28, 10), "KrainaWidmo": (A28, 11), "KrainaSmocza": (A28, 12)}
@@ -1208,7 +1209,7 @@ OKRAGLE = {"SkillZwykly": (1, .64, .46, .74), "SkillDzwiek": (1, .50, .50, .90),
            "SkillKraken": (2, .50, .50, .94), "SkillWir": (3, .50, .50, .94), "SkillCien": (3, .50, .49, .94), "SkillPixel": (3, .49, .50, .94), "SkillPociag": (3, .52, .50, .92), "SkillMech": (3, .50, .50, .92),
            "SkillKsiezyc": (3, .50, .50, .94), "SkillRydwan": (3, .53, .50, .94), "SkillOtchlan": (3, .50, .49, .94), "SkillLotos": (3, .50, .52, .92), "SkillGeneza": (3, .50, .50, .94),
            "SkillKarty": (2, .50, .50, .94), "SkillLustro": (3, .54, .50, .94), "SkillSzachy": (3, .50, .50, .94), "SkillPoludnie": (3, .50, .60, .94), "SkillDuchy": (3, .50, .50, .92),
-           "SkillSmoki": (3, .50, .50, .94), "SkillSen": (3, .47, .49, .92), "SkillFinal": (3, .52, .50, .92), "SkillSkrzydla": (3, .50, .50, 1), "SkillMidas": (3, .50, .50, 1)}  # lew: Slot4 ma ten sam otwór co Slot3
+           "SkillSmoki": (3, .50, .50, .94), "SkillSen": (3, .47, .49, .92), "SkillFinal": (3, .52, .50, .92), "SkillSkrzydla": (3, .50, .50, 1), "SkillMidas": (3, .50, .50, 1), "SkillBracia": (3, .50, .50, 1)}  # lew: Slot4 ma ten sam otwór co Slot3
 
 
 def otwor(w):  # wnętrze obręczy (bez gwiazdek) w połówkach jej pikseli: pole 54 × 42, środek w poziomie ten sam, w pionie 4 jednostki niżej
@@ -2147,6 +2148,7 @@ def banery():
 
     Image.fromarray(arkusz("mix34_baner")[..., :3]).resize((1024, 289), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMixSkrzydla.png"))  # cały z kodu i Blendera: swiat/baner_motyl/baner.py
     Image.fromarray(arkusz("mix36_baner_midas")[..., :3]).resize((1024, 289), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMixMidas.png"))  # też: swiat/midas/baner.py
+    Image.fromarray(arkusz("mix38_baner_bracia")[..., :3]).resize((1024, 289), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMixBracia.png"))  # też: swiat/bracia/baner.py
 
 
 def zapisz():
@@ -2197,7 +2199,7 @@ def zapisz():
     lin = ["-- Obrazy interfejsu (rejestr: assets/manifest.json). Co gdzie leży w UIMix: Atlas.luau; oba pliki pisze narzedzia/mix/ui.py.", "return {"]
     for n in ["UIMix%d" % (i + 1) for i in range(ile)]:
         lin.append('\t%s = "%s",' % (n, adres("C11" + n)))
-    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew"), *((n.lower(), n) for n in ("Kraken", "Wir", "Cien", "Pixel", "Pociag", "Mech", "Ksiezyc", "Rydwan", "Otchlan", "Lotos", "Geneza", "Karty", "Lustro", "Szachy", "Poludnie", "Duchy", "Smoki", "Sen", "Final", "Skrzydla", "Midas"))):
+    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew"), *((n.lower(), n) for n in ("Kraken", "Wir", "Cien", "Pixel", "Pociag", "Mech", "Ksiezyc", "Rydwan", "Otchlan", "Lotos", "Geneza", "Karty", "Lustro", "Szachy", "Poludnie", "Duchy", "Smoki", "Sen", "Final", "Skrzydla", "Midas", "Bracia"))):
         lin.append('\tbaner_%s = "%s", -- baner skilla w notatniku' % (b, adres("C11BanerMix" + n)))
     lin.append("}\n")
     open(p, "w", encoding="utf-8", newline="\n").write("\n".join(lin))

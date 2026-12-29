@@ -52,6 +52,7 @@ local Dzwiek = require(script:WaitForChild("Dzwiek"))
 local Muzyka = require(script:WaitForChild("Muzyka"))
 local Rzeczy = require(script:WaitForChild("Rzeczy"))
 local Notatnik = require(script:WaitForChild("Notatnik"))
+local Kartka = require(script:WaitForChild("Kartka"))
 local Trening = require(script:WaitForChild("Trening"))
 local Inni = require(script:WaitForChild("Inni"))
 local Podpowiedzi = require(script:WaitForChild("Podpowiedzi"))
@@ -141,7 +142,7 @@ local pola = {} -- [nr] = { nr, strefa, boisko, obroncy, kot = bramkarz, bx, bv,
 local boisko, obroncy, bramkarz -- te z pasa, na którym jest kotek
 local kotek, para -- para: skill, który właśnie gra
 local buty = Rzeczy.buty()
-local notes -- notatnik kotka: { m = model, id, n = scena czytania (Notatnik.luau) albo nil, gdy niesie go pod pachą }
+local notes -- notatnik kotka: { m = model, id, n = scena czytania (Notatnik.luau) albo nil, gdy niesie go pod pachą }; także kartka Red Thread (Kartka.luau), zawsze ze sceną
 local otw -- otwieranie kapsuły
 local two = { s = require(script:WaitForChild("Samouczek")).nowy(), w = { krok = 0 } } -- samouczek: s = logika, w = co teraz mówi Two the Penguin, p = on sam na placu; pokazuje to two.klatka (niżej)
 local doping, dopingu = Kibice.nowy(), nil -- co robią trybuny na pasie gracza (Kibice.luau); dopingu: boisko, na którym teraz trwa
@@ -242,6 +243,7 @@ local function zbuduj(kl, atak, ob, gol)
 			x.stan:naBoisku({ G = BC * Dane.START })
 			x.stan:ustaw(0, kamera.CFrame)
 			x.stan:wejdzPoKawalku(workspace)
+			if x.skill.nastroj then Boisko.szykuj(x.skill.nastroj) end
 			return x
 		end
 		warn("Skill " .. kl .. " nie zbudował się, próba " .. proba .. ": " .. tostring(x))
@@ -291,7 +293,12 @@ local function robotnik()
 		end
 		local kl, atak, ob, gol = klucz()
 		if kl and gotowa and gotowa.klucz == kl and not gotowa.drugi and (gotowa.bezDrugiego or 0) < 3 and (shared.C11Naraz or 5) <= 5 and tapTeraz() then dobuduj(gotowa) end
-		if not kl or (gotowa and gotowa.klucz == kl) then continue end
+		if not kl or (gotowa and gotowa.klucz == kl) then
+			local x, brakuje = nil, 0
+			if st then x, brakuje = Wzory.nastepnaNagroda(st) end
+			if x and x.id == Kartka.skill and brakuje <= 3 then Kartka.przygotuj() end -- strzał za gole już blisko: kartka ma być gotowa, zanim padnie gol
+			continue
+		end
 		if gotowa then
 			table.insert(zbedne, gotowa)
 			gotowa = nil
@@ -354,7 +361,20 @@ local function slot(i)
 	end
 end
 -- otwarcie notatnika: kotek czyta go jak książkę, kamera staje za nim; serwer losuje, znaki siadają na banerze skilla
-local function wolneNaKsiazke(p) return (Swiat.wypchnij(p, 0.8) - p).Magnitude < 0.05 end
+local function wolneNaKsiazke(p)
+	p += przesuniecie()
+	return (Swiat.wypchnij(p, 0.8) - p).Magnitude < 0.05
+end
+local function poBanerze(n, w) -- co się dzieje po naciśnięciu EQUIP albo LATER
+	return function(zaloz)
+		n:zamknij()
+		if not zaloz then return end
+		aura:wybuch(g.t)
+		task.spawn(Stan.akcja, "zaloz", "skille", w.skill)
+		hud:krzycz(Katalog.wg.SKILLE[w.skill].nazwa:upper() .. " EQUIPPED!", Katalog.RZADKOSCI[w.rzadkosc].kolor)
+		if g.kartka then g.kartka.zalozony = true end
+	end
+end
 local function otworzNotes()
 	local nr = notes and table.find(st.notesy, notes.id)
 	if not nr or g.tryb ~= "lobby" then return end
@@ -378,21 +398,42 @@ local function otworzNotes()
 		if not ok then return bezWyniku(tostring(w)) end
 		czekaNaSerwer = false
 		n:wynik(w)
-		ksiega:wynik(w, function(zaloz)
-			n:zamknij()
-			if zaloz then
-				aura:wybuch(g.t)
-				task.spawn(Stan.akcja, "zaloz", "skille", w.skill)
-				hud:krzycz(Katalog.wg.SKILLE[w.skill].nazwa:upper() .. " EQUIPPED!", Katalog.RZADKOSCI[w.rzadkosc].kolor)
-			end
-		end)
+		ksiega:wynik(w, poBanerze(n, w))
 	end)
 end
-local function poNotatniku() -- książka zniknęła z łapek
-	g.tryb, g.tr = "lobby", 0
+-- Red Thread (nagroda za gole, Katalog.NAGRODY) nie ma notatnika: po kapsule tego gola wiatr przynosi kartkę, a kotek ogląda ją tam, gdzie stoi (Kartka.luau). Serwer dał strzał razem z golem, więc na nic tu nie czekamy.
+-- g.kartka = { skill, od = kiedy przyszła, potem = co zrobić, gdy kotek znów biega | nil }; sama rusza, gdy siatki są gotowe, a gracz nie ma otwartego okna
+local function graKartke()
+	local k = g.kartka
+	if g.tryb ~= "boisko" and g.tryb ~= "lobby" or pas > 0 or Interfejs.wOknie() then return end
+	if not Kartka.gotowa() then
+		if g.t - k.od < 20 then return end
+		g.kartka = nil -- siatki nie powstały: sam napis
+		return hud:krzycz(Katalog.wg.SKILLE[k.skill].nazwa:upper() .. " IS YOURS!", Katalog.RZADKOSCI.hero.kolor2, 3)
+	end
 	schowajNotes()
-	Interfejs.ekran("lobby")
-	Kamera.wroc(Swiat.lobby() * g.p, g.kat)
+	if g.strefa then obroncy:pokaz(false) end
+	hud:krzycz("", nil, 0)
+	-- na boisku tyłem do bramki, w której przed chwilą padł gol: przed kotkiem jest wtedy najwięcej miejsca, a za nim w kadrze stoi ona
+	g.tryb, g.v, g.radosc, g.katN = "notatnik", ZERO, 0, Notatnik.kierunek(g.p, if not g.strefa then g.kat elseif g.p.Z < 40 then pi else 0, wolneNaKsiazke)
+	Interfejs.ekran("notatnik")
+	Kamera.scena()
+	local n = Kartka.graj({ m = Kartka.nowa(workspace) })
+	notes = { m = n.m, id = k.skill, n = n }
+	ksiega:otworz(n)
+	local w = { skill = k.skill, rzadkosc = Katalog.wg.SKILLE[k.skill].rzadkosc, gole = Katalog.wg.SKILLE[k.skill].gole, nowy = true, szansa = 1 }
+	n:wynik(w)
+	ksiega:wynik(w, poBanerze(n, w))
+end
+local function poNotatniku() -- książka albo kartka zniknęła z łapek
+	local k = g.kartka
+	g.kartka = nil
+	g.tryb, g.tr, g.poScenie = if g.strefa then "boisko" else "lobby", 0, g.t
+	schowajNotes()
+	if g.strefa then obroncy:pokaz(true) end
+	Interfejs.ekran(g.tryb)
+	Kamera.wroc(uklad() * g.p, g.kat)
+	if k and k.potem then task.delay(if k.zalozony then 1.6 else 0, function() if g.tryb == "boisko" or g.tryb == "lobby" then k.potem() end end) end -- „EQUIPPED!” ma czas wybrzmieć
 end
 -- próba przy bramce: klient pokazuje trafienie od razu, a serwer je przyjmuje i sam liczy podwójne kopnięcia
 Interfejs.proba.naKolo = function() Dzwiek.proba("kolo") end
@@ -704,15 +745,21 @@ local function poOtwarciu()
 	Kamera.wroc(BC * g.p, g.kat)
 	g.radosc = 1.4
 	local w = g.odp
-	if w.nagroda then -- strzał za gole (Katalog.NAGRODY) przyszedł razem ze zwierzakiem z tej kapsuły
-		hud:krzycz(Katalog.wg.SKILLE[w.nagroda].nazwa:upper() .. " IS YOURS!", Katalog.RZADKOSCI.hero.kolor2, 3)
-	elseif w.pet.gdzie == "zagroda" then
-		hud:krzycz("+" .. skrot(w.pet.dochod) .. " PAWS / SEC", B.ZIELEN, 1.8)
-	elseif w.sprzedany then -- zagroda i plecak pełne: serwer sprzedał najsłabszego, nieraz właśnie tego nowego
-		hud:krzycz((if w.pet.gdzie == "sprzedany" then "BAG FULL! PET SOLD FOR " else "BAG FULL! WEAKEST PET SOLD FOR ") .. skrot(w.sprzedany.monety), B.ZLOTO, 2.6)
-	elseif w.pet.gdzie == "plecak" then
-		hud:krzycz("PEN IS FULL. PET IN YOUR BAG!", B.ZLOTO, 3)
+	local function oZwierzaku()
+		if w.pet.gdzie == "zagroda" then
+			hud:krzycz("+" .. skrot(w.pet.dochod) .. " PAWS / SEC", B.ZIELEN, 1.8)
+		elseif w.sprzedany then -- zagroda i plecak pełne: serwer sprzedał najsłabszego, nieraz właśnie tego nowego
+			hud:krzycz((if w.pet.gdzie == "sprzedany" then "BAG FULL! PET SOLD FOR " else "BAG FULL! WEAKEST PET SOLD FOR ") .. skrot(w.sprzedany.monety), B.ZLOTO, 2.6)
+		elseif w.pet.gdzie == "plecak" then
+			hud:krzycz("PEN IS FULL. PET IN YOUR BAG!", B.ZLOTO, 3)
+		end
 	end
+	if not w.nagroda then return oZwierzaku() end
+	-- strzał za gole (Katalog.NAGRODY) przyszedł razem ze zwierzakiem z tej kapsuły
+	if w.nagroda ~= Kartka.skill then return hud:krzycz(Katalog.wg.SKILLE[w.nagroda].nazwa:upper() .. " IS YOURS!", Katalog.RZADKOSCI.hero.kolor2, 3) end
+	g.kartka = { skill = w.nagroda, od = g.t, potem = oZwierzaku }
+	task.spawn(Kartka.przygotuj) -- zwykle gotowa już przed golem (robotnik)
+	graKartke()
 end
 local function pominSkill() -- gdy już wolno: skill ruszył, a serwer odpowiedział
 	if czasSceny <= 0.6 or pas > 0 or not g.odp or g.odp.blad then return end
@@ -801,6 +848,12 @@ function Pokazy.kapsula(p)
 end
 function Pokazy.notatnik(skill) -- ten naprawdę losuje: serwer dokłada notatnik, a wypada z niego wybrany skill
 	if not wolnyDoPokazu() then return false, "WAIT A SECOND, THE WORLD IS STILL LOADING" end
+	if skill == Kartka.skill then -- strzał za gole: kartka przylatuje tam, gdzie kotek stoi; sam pokaz, bez serwera
+		stopTrening()
+		g.kartka = { skill = skill, od = g.t }
+		task.spawn(Kartka.przygotuj)
+		return true
+	end
 	local id
 	for _, n in Katalog.NOTATNIKI do if not id and n.szanse[skill] then id = n.id end end
 	if not id then return false, "NO NOTEBOOK HAS THIS SKILL" end
@@ -1140,7 +1193,7 @@ local function krok(dt)
 		trybuny(dt, g.pp)
 	elseif g.tryb == "pasy" then
 		aura:schowaj()
-	elseif not wLobby then
+	elseif not wLobby and g.tryb ~= "notatnik" then
 		local u = (g.szcz - 1) / max(0.01, g.strefa.maks - 1)
 		local poz = 0
 		for i, p in PROGI do if u >= p - 1e-3 then poz = i end end
@@ -1160,6 +1213,7 @@ local function krok(dt)
 	else
 		local e = t - (g.wybuch or -9)
 		if e < 1.2 then aura:ustaw(t, C * g.p, 0, 0, BARWY[3], 1, kamera.CFrame) elseif g.tryb ~= "pasy" then aura:schowaj() end
+		if not wLobby then trybuny(dt, g.p) end -- kartka przyszła na boisku: trybuny patrzą na kotka
 	end
 end
 
@@ -1303,7 +1357,7 @@ do
 end
 
 ---------------------------------------------------------------- jedna chwila skilla i otwierania
-local NOC = Color3.fromRGB(140, 120, 158)
+local NOC, POPIOL = Color3.fromRGB(140, 120, 158), Color3.fromRGB(146, 146, 156)
 -- „TAP TAP TAP!!!” (Interfejs/Tapy.luau liczy, Starcie.luau rysuje słowa): siłowanie zwalnia na czas okna. Kto stuknie dość razy, tego liczba przebija bramkarza,
 -- serwer potwierdza gola, a za scenę obrony wchodzi w tej samej klatce scena gola. Tuż przed tym obie wyglądają tak samo (test_tap.py).
 local MOC, SLABO, CIERPLIWOSC = 0.80, 0.70, 7 -- sekundy: „POWER UP!”, „SO CLOSE!” i ile czekać na serwer
@@ -1417,7 +1471,7 @@ local function skill(dt)
 	if para.skill.nastroj ~= "dzien" then
 		local noc = boisko:fala(300 * math.clamp((s - 0.05) / 1.1, 0, 1) ^ 2, 300 * math.clamp((s - T.DZIEN) / 1.3, 0, 1) ^ 2)
 		if noc then
-			local k = otoczenie:Lerp(NOC, noc)
+			local k = otoczenie:Lerp(if para.skill.nastroj == "szary" then POPIOL else NOC, noc)
 			Lighting.Ambient, Lighting.OutdoorAmbient = k, k
 		end
 	end
@@ -1640,6 +1694,7 @@ RunService:BindToRenderStep("Crycket11", Enum.RenderPriority.Camera.Value - 1, p
 		krok(dt)
 		if g.strefa then kurz:ustaw(g.t, uklad()) end
 		if g.tryb == "otwieranie" then otwieraj(dt) end
+		if g.kartka and not (notes and notes.n) then graKartke() end
 		if g.nr == 0 then krokLobby() end
 		if g.tryb == "zamach" and g.zamach >= g.trwa then wejdz() end
 	end

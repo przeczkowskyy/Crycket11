@@ -61,14 +61,6 @@
       "podstawa": "stała zgoda z CLAUDE.md, 25.12.2026"
     },
     {
-      "plik": "assets/audio/arkusz/crycket11_pojedynki5.ogg",
-      "sha256": "124d7158aa5ac811b7ec108a7572bac5ea707de7f85f1665fc726b23564a951c",
-      "kto": "Paweł",
-      "kiedy": "2026-12-28 20:03",
-      "dlugosc_s": 151.74,
-      "podstawa": "stała zgoda z CLAUDE.md, 25.12.2026"
-    },
-    {
       "plik": "assets/audio/muzyka/crycket11_plac.ogg",
       "sha256": "88f3e0e9cea85674cbcb28729a05d870f6f69c60fde0a13fe7b4428222bf5b64",
       "kto": "Paweł",
@@ -81,6 +73,14 @@
       "kto": "Paweł",
       "kiedy": "2026-12-28 20:39",
       "dlugosc_s": 103.32
+    },
+    {
+      "plik": "assets/audio/arkusz/crycket11_pojedynki5.ogg",
+      "sha256": "0432009124f2c1bed9759017caac6c11811e7e98bab198e9c0f5bcb7dfbaf829",
+      "kto": "Paweł",
+      "kiedy": "2026-12-29 03:07",
+      "dlugosc_s": 182.07,
+      "podstawa": "stała zgoda Pawła z 25.12.2026 na dźwięki tej gry bez pytania (CLAUDE.md); nowa wersja pliku z dźwiękami Red Thread"
     }
   ]
 }

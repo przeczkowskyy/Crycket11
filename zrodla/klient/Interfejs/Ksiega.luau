@@ -13,6 +13,7 @@
 --               Znaki robią miejsce godłu i siadają na prawdziwym banerze; na końcu nazwa, tabliczka SECRET i liczba.
 --   REKORD (w.rekord): nowy skill ma większe szczęście niż każdy dotąd zdobyty: zamiast NEW! stoi złote BEST YET!, a nad EQUIP szczęście przeskakuje ze starego na nowe.
 --   Powtórka: ten sam finał, a zamiast NEW! stoi niebieskie OWNED z ptaszkiem (gra liczy kolejną sztukę, skill jest ten sam). EQUIP działa jak zawsze.
+--   RED THREAD (w.gole: strzał za gole, scena klient/Kartka.luau): zamiast nazw szczebli na dole od początku stoi powód nagrody (sc.tablica, „77 GOALS!”), a na banerze zamiast „1 IN N” rosną gole
 -- Książkę, kotka, godło i kamerę prowadzi klient/Notatnik.luau; stamtąd jest też czas (sc.e) i wszystkie chwile (sc.os), więc nic się nie rozjeżdża.
 -- Nic nie rozbłyska na cały ekran, a rzecz znika, bo maleje.
 --   ksiega:otworz(sc)          od razu po otwarciu: akt pierwszy; ksiega:wynik(w, koniec) po sc:wynik(w); koniec(zakładamy?); ksiega:porzuc() gdy serwer odmówił
@@ -70,7 +71,7 @@ local KAW_X, KAW_Y = 6, 2 -- na tyle klocków rozpada się baner
 -- barwa lewego brzegu gotowych banerów (assets/processed/Crycket11/C11BanerMix*.png), więc tła i obrazka nie widać jako dwóch części
 local TLO = { dzwiek = RGB(41, 13, 78), klebek = RGB(43, 15, 82), czas = RGB(5, 58, 78), zycia = RGB(76, 1, 27), smok = RGB(249, 235, 217), lod = RGB(15, 27, 84), grom = RGB(37, 17, 83), pryzmat = RGB(31, 24, 92), feniks = RGB(71, 2, 37), skrzydla = RGB(7, 42, 43), lew = RGB(29, 12, 60),
 	kraken = RGB(9, 18, 78), wir = RGB(2, 50, 71), cien = RGB(34, 15, 82), pixel = RGB(66, 2, 53), pociag = RGB(75, 1, 38), mech = RGB(88, 24, 9), ksiezyc = RGB(6, 18, 66), rydwan = RGB(60, 1, 27), otchlan = RGB(6, 17, 64), lotos = RGB(0, 0, 0), geneza = RGB(7, 6, 4),
-	karty = RGB(17, 27, 90), lustro = RGB(32, 20, 86), szachy = RGB(47, 12, 71), poludnie = RGB(84, 26, 16), duchy = RGB(30, 23, 65), smoki = RGB(70, 6, 44), sen = RGB(28, 21, 77), final = RGB(28, 21, 67) } -- sen i final: gładkie pole wewnątrz złotej ramki
+	karty = RGB(17, 27, 90), lustro = RGB(32, 20, 86), szachy = RGB(47, 12, 71), poludnie = RGB(84, 26, 16), duchy = RGB(30, 23, 65), smoki = RGB(70, 6, 44), sen = RGB(28, 21, 77), final = RGB(28, 21, 67), bracia = RGB(32, 32, 47) } -- sen i final: gładkie pole wewnątrz złotej ramki
 local ODGLOSY = { "budzi", "skok", "lapie", "otwiera" } -- chwile z Notatnik.POCZATEK
 local ZNAK = 104 -- znak nazwy z atlasu, razem z obrysem
 local ZNAKI_X, ZNAKI_CO, ZNAKI_Y = -342, 92, -42
@@ -93,6 +94,7 @@ local SWIATLA = { -- żarówki i literki na oślep w notatnikach z własnym char
 	notes10 = { RGB(168, 236, 40), RGB(150, 78, 232), RGB(212, 255, 120), RGB(150, 78, 232), RGB(168, 236, 40) },
 	notes11 = { RGB(232, 44, 66), RGB(255, 200, 72), RGB(38, 200, 146), RGB(255, 178, 208), RGB(255, 200, 72) },
 	notes9 = { RGB(255, 206, 96), RGB(255, 250, 238), RGB(120, 190, 255), RGB(255, 250, 238), RGB(236, 170, 50) },
+	kartka = { RGB(232, 40, 56), RGB(255, 236, 214), RGB(150, 22, 40), RGB(255, 236, 214), RGB(255, 104, 112) },
 }
 local TUSZ = RGB(18, 16, 22)
 local ZLOTA = { RGB(255, 214, 74), RGB(255, 178, 32), RGB(255, 240, 170) }
@@ -391,7 +393,7 @@ function P:_przygotuj(w, koniec)
 	self.enT.TextColor3, self.enT.UIStroke.Color = if jasna then B.ATRAMENT else B.BIEL, if jasna then tlo else obrys
 	self.szT.UIStroke.Color = obrys
 	self.obrG.Enabled = w.skill == "final"
-	n.napis = Wzory.napisSzansy(w.szansa):upper()
+	n.napis = if w.gole then w.gole .. " GOALS!" else Wzory.napisSzansy(w.szansa):upper()
 	self.szT.Text = n.napis
 	n.rek, n.rekDo = if w.nowy then w.rekord else nil, k.szczescie
 	if n.rek then self.rek.Size = UO(82 + B.szer("x" .. tostring(n.rekDo), 6), 64) end -- koniczynka i liczba razem na środku nad EQUIP
@@ -833,17 +835,19 @@ function P:_brzegi(sc, e, W, H)
 	self.szyna.Visible = e > start
 
 	-- tabliczka: nazwa szczebla wskakuje razem ze światłem, każda następna większa; w ciszy zjeżdża z ekranu, a gdy złoto pęka, wraca i trzęsie się
-	self.szcz.Visible = stop > 0 and sc.cisza < 0.95
-	if stop == 0 then return end
+	local tab = sc.tablica -- strzał za gole: stoi od początku aktu i podskakuje przy każdym szczeblu
+	local q = if stop > 0 then e - o.SZCZEBLE[stop] elseif tab and o then e - o.AKT - 0.15 else -1
+	self.szcz.Visible = q > 0 and sc.cisza < 0.95
+	if q <= 0 then return end
+	if tab then stop = max(stop, 3) end
 	if self.szczNr ~= stop then
 		self.szczNr = stop
 		local rz = sc:szczebel(stop)
-		self.szczT.Text = rz.nazwa
+		self.szczT.Text = tab or rz.nazwa
 		B.barwaRz(self.szczT, rz, 0.25)
 		B.dajObraz(self.szczR, if stop >= 6 then Kafle.rama(rz.id, "124x24") elseif stop == 5 then Kafle.rama(rz.id, "100x18") elseif stop > 2 then "tablK_100x18" else "tablK_76x18", true)
 		self.szczB.Size = self.szczR.Size + UO(-24, -28) -- ramki od piątego szczebla są puste w środku
 	end
-	local q = e - o.SZCZEBLE[stop]
 	local drga = max(wah, if peka then min(1, 3 * (e - o.PEKA)) else 0)
 	self.szczS.Scale = (0.80 + 0.05 * stop) * (1 + (0.22 + 0.05 * stop) * exp(-8 * q) * cos(15 * q))
 	self.szcz.Position = U2(0.5, floor(4 * drga * sin(43 * e) + 0.5), 1, floor(-72 - 5 * drga + 170 * sc.cisza ^ 2 + 0.5))
@@ -1247,7 +1251,7 @@ function P:_aktDrugi(sc, n, t, e, sk, ab, poz)
 		if tk ~= n.tk then
 			n.tk = tk
 			local x = tk / ticki
-			self.szT.Text = if tk >= ticki then n.napis else Wzory.napisSzansy(math.clamp(floor(N ^ (0.12 + 0.88 * x) * (0.90 + 0.10 * los(tk, 3)) + 0.5), 1, max(1, floor(N) - 1))):upper() -- mniej niż 2 to „1 IN ?”
+			self.szT.Text = if tk >= ticki then n.napis elseif n.w.gole then max(1, floor(n.w.gole * x)) .. " GOALS" else Wzory.napisSzansy(math.clamp(floor(N ^ (0.12 + 0.88 * x) * (0.90 + 0.10 * los(tk, 3)) + 0.5), 1, max(1, floor(N) - 1))):upper() -- mniej niż 2 to „1 IN ?”
 			if tk < ticki then
 				n.tkOd = e
 				self:_graj("liczba", x)
@@ -1373,7 +1377,7 @@ function P:klatka(t)
 		local sw = sc:swieci() -- zmieniło się światło: nuta dokładnie w tej chwili; na ostatniej kartce gra już „staje”
 		if self.swieci < sw then
 			self.swieci = sw
-			if sw ~= sc.ost then self.dzwiek("barwa", sc:nrKartki(sw), if sc:stopien() > 0 then 0 else sw) end
+			if sw ~= sc.ost then self.dzwiek(sc.nuta or "barwa", sc:nrKartki(sw), if sc.nuta or sc:stopien() == 0 then sw else 0) end -- sc.nuta: scena ma własny dźwięk każdego kroku (Kartka)
 		end
 		if o and e >= o.WYBUCH - 0.26 and not self.odgl.wciaga then
 			self.odgl.wciaga = true

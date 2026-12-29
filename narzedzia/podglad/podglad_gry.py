@@ -1,5 +1,5 @@
 """Podgląd skilla NA BOISKU poza Studio: boisko, gracz w dowolnym miejscu, wąskie plansze i kamera gry. Bez poświaty i świateł.
-python -B narzedzia/podglad/podglad_gry.py <atak> <obrona> <Gol|Obrona> <folder poza repo> <x,z gracza> czasy... [--roz SZERxWYS] [--kol n] [--nastroj noc|papier] [--strefa trawa|pustynia|candy|ocean|wulkan|kosmos]
+python -B narzedzia/podglad/podglad_gry.py <atak> <obrona> <Gol|Obrona> <folder poza repo> <x,z gracza> czasy... [--roz SZERxWYS] [--kol n] [--nastroj noc|papier|szary] [--strefa trawa|pustynia|candy|ocean|wulkan|kosmos]
 Wypisuje też, ile trójkątów i ruchomych części ma w tej chwili skill z obroną (SKILL …, a w nawiasie grupa trójkąty/ruchome).
 x,z: miejsce gracza w układzie boiska (0,-33 to bramka, 0,34 to przeciwny koniec)."""
 import os, re, subprocess, sys, time
@@ -21,6 +21,7 @@ do -- w grze niebo jedzie za graczem (Swiat.ustaw), tu trzeba je postawić nad t
 end
 b:oddaj(true)
 local G = Dane.CF * Vector3.new(%(x)s, 0, %(z)s)
+if Boisko.szykuj then Boisko.szykuj("%(nastroj)s") end
 b:nastroj("%(nastroj)s", G, (Dane.CF * Dane.BRAMKA).Position)
 local a = Atak.nowy(swiat)
 a:naBoisku({ G = G })

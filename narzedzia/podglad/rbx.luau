@@ -63,7 +63,11 @@ function CFrame.new(x, y, z, a, b, c, d, e, f, g, h, i)
 		return cf(x.X, x.Y, x.Z, 1, 0, 0, 0, 1, 0, 0, 0, 1)
 	end
 	if a == nil then return cf(x, y, z, 1, 0, 0, 0, 1, 0, 0, 0, 1) end
-	assert(i ~= nil, "CFrame z 7 liczb nieobsługiwany")
+	if i == nil then -- 7 liczb: miejsce i kwaternion (qX, qY, qZ, qW), jak w Robloxie
+		local n = math.sqrt(a * a + b * b + c * c + d * d)
+		a, b, c, d = a / n, b / n, c / n, d / n
+		return cf(x, y, z, 1 - 2 * (b * b + c * c), 2 * (a * b - c * d), 2 * (a * c + b * d), 2 * (a * b + c * d), 1 - 2 * (a * a + c * c), 2 * (b * c - a * d), 2 * (a * c - b * d), 2 * (b * c + a * d), 1 - 2 * (a * a + b * b))
+	end
 	return cf(x, y, z, a, b, c, d, e, f, g, h, i)
 end
 CFrame.identity = CFrame.new()

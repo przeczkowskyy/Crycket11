@@ -145,6 +145,62 @@ ekran(1280, 720, false) Interfejs.ekran("lobby") gracz(12, 1)
 local function razem() for i = 1, #NAG do Interfejs.otworz("nagrody") klatki(20) R.Tor["Nagroda" .. i].Activated:Fire() zamknij() end return wszystko() end
 razem() local ma = razem() rowne(razem(), ma, "śmieci po oknie nagród")
 
+-- Red Thread przychodzi po kapsule tego gola jako stara kartka: prawdziwe wiersze z init.client.luau na udawanej scenie (samą scenę sprawdza podglad_notatnik.py)
+do
+	local log, okno, gotowe, szykuje = {}, false, false, 0
+	local function mowi(...) table.insert(log, table.concat({ ... }, " ")) end
+	local function bylo(kiedy, ...) rowne(table.concat(log, " > "), table.concat({ ... }, " > "), "kartka, " .. kiedy) log = {} end
+	local cisza = setmetatable({}, { __index = function() return function() end end })
+	local g, pas, ZERO, pi, notes, scena, wybor = { p = Vector3.new(0, 0, 10), kat = 1, nr = 1, t = 0, tryb = "boisko" }, 0, Vector3.zero, math.pi, nil, nil, nil
+	local BC, skrot, L, Stan = CFrame.identity, Liczby.skrot, { pozy = function() end }, { akcja = function(...) mowi(...) end }
+	local kotek, bramkarz, zanik, otw, pola, boisko = {}, {}, nil, nil, { {} }, { pilka = { m = {} }, cien = {}, dom = {} }
+	local pokaz, aura, Kamera, workspace = cisza, cisza, cisza, cisza
+	local hud = { krzycz = function(_, s) if s ~= "" then mowi(s) end end }
+	local obroncy = { pokaz = function(_, jest) mowi(if jest then "obrońcy" else "bez obrońców") end }
+	local Interfejs = { wOknie = function() return okno end, ekran = function(e) mowi("ekran", e) end }
+	local Notatnik = { kierunek = function(_, kat) return kat end }
+	local ksiega = { otworz = function(_, n) scena = n end, wynik = function(_, w, f) mowi(w.skill, w.rzadkosc, w.gole, w.szansa, tostring(w.nowy)) wybor = f end }
+	local Kartka = { skill = "bracia", gotowa = function() return gotowe end, przygotuj = function() szykuje += 1 end, nowa = function() return {} end, graj = function(o) return { m = o.m, wynik = function() end, zamknij = function() mowi("zamyka") end } end }
+	local function pokazKotka() end
+	local function przebierz() end
+	local function poStrzale() g.tryb = "boisko" end
+	local function uklad() return BC end
+	local function wolneNaKsiazke() return true end
+	local function schowajNotes() notes = nil end
+	--@kawalek zrodla/klient/init.client.luau|local function poBanerze(|local function otworzNotes()
+	--@kawalek zrodla/klient/init.client.luau|local function graKartke()|-- próba przy bramce: klient
+	--@kawalek zrodla/klient/init.client.luau|local function poOtwarciu()|local function pominSkill()
+	local function klatka() -- to samo pytanie co w pętli gry
+	--@kawalek zrodla/klient/init.client.luau|		if g.kartka and not (notes and notes.n) then|		if g.nr == 0 then krokLobby()
+	end
+	local function kapsula(nagroda) otw, g.strefa, g.tryb, notes, log = cisza, {}, "otwieranie", nil, {} g.odp = { nagroda = nagroda, pet = { gdzie = "zagroda", dochod = 24 } } poOtwarciu() end
+	kapsula(nil) klatka() bylo("zwykły gol", "+24 PAWS / SEC") rowne(g.kartka, nil, "zwykły gol bez kartki")
+	-- siatki jeszcze niegotowe, potem otwarte okno: kartka czeka; gra bez przerwy
+	kapsula("bracia") klatka() bylo("niegotowa") rowne(szykuje, 1, "szykuje się od razu")
+	gotowe, okno = true, true klatka() bylo("otwarte okno")
+	okno = false klatka() bylo("przylatuje", "bez obrońców", "ekran notatnik", "bracia hero 77 1 true") rowne(g.tryb, "notatnik", "kotek czyta") rowne(notes.n == scena, true, "ta sama scena w książce")
+	klatka() bylo("gra raz")
+	wybor(true) bylo("EQUIP", "zamyka", "zaloz skille bracia", "RED THREAD EQUIPPED!")
+	poNotatniku() bylo("koniec na boisku", "obrońcy", "ekran boisko") rowne(g.tryb, "boisko", "kotek znów biega") rowne(g.kartka, nil, "kartka odeszła")
+	klatki(60) bylo("„EQUIPPED!” wybrzmiewa") klatki(60) bylo("potem zwierzak", "+24 PAWS / SEC") klatka() bylo("nie wraca")
+	-- LATER: strzał zostaje w torbie, o zwierzaku słychać od razu
+	kapsula("bracia") log = {} wybor(false) poNotatniku() klatki(2) bylo("LATER", "zamyka", "obrońcy", "ekran boisko", "+24 PAWS / SEC")
+	-- siatki nie powstały: po 20 sekundach sam napis, a gra idzie dalej
+	gotowe = false kapsula("bracia") g.t += 19 klatka() bylo("czeka") g.t += 2 klatka() bylo("bez kartki", "RED THREAD IS YOURS!") rowne(g.kartka, nil, "już nie czeka") rowne(g.tryb, "boisko", "gra idzie dalej")
+	-- na placu (przycisk NOTEBOOK w panelu admina): bez obrońców do chowania i bez zwierzaka
+	gotowe, g.strefa, g.tryb, g.kartka, notes = true, nil, "lobby", { skill = "bracia", od = g.t }, nil
+	klatka() wybor(false) poNotatniku() klatki(2) bylo("na placu", "ekran notatnik", "bracia hero 77 1 true", "zamyka", "ekran lobby") rowne(g.tryb, "lobby", "wraca na plac")
+	-- zapas: siatki kartki budują się na trzy gole przed nagrodą, wcześniej nie
+	for _, x in { { 1, 0, 0 }, { 73, 1, 0 }, { 74, 1, 1 }, { 76, 1, 1 }, { 80, 1, 1 }, { 80, 2, 0 } } do
+		local kl, gotowa = nil, nil
+		gracz(x[1], x[2]) szykuje = 0
+		for _ = 1, 1 do
+	--@kawalek zrodla/klient/init.client.luau|		if not kl or (gotowa and gotowa.klucz == kl) then|		if gotowa then
+		end
+		rowne(szykuje, x[3], ("kartka w zapasie: %d goli, nagród %d"):format(x[1], x[2]))
+	end
+end
+
 for k, w in przed do st[k] = if w == false then nil else w end
 Interfejs.stan(st, st) ekran(1280, 720, false) Interfejs.ekran("lobby") klatki(60)
 print("okno GOAL REWARDS: dobrze")

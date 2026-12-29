@@ -255,6 +255,7 @@ end
 local NIEBA = {
 	noc = { { 0, RGB(26, 18, 62) }, { 0.40, RGB(44, 28, 96) }, { 0.5, RGB(112, 52, 146) }, { 0.56, RGB(58, 34, 118) }, { 0.70, RGB(32, 24, 84) }, { 1, RGB(18, 14, 48) } },
 	papier = { { 0, RGB(150, 128, 98) }, { 0.46, RGB(176, 152, 116) }, { 0.5, RGB(204, 180, 142) }, { 0.58, RGB(186, 160, 122) }, { 1, RGB(140, 114, 84) } },
+	szary = { { 0, RGB(86, 88, 100) }, { 0.46, RGB(112, 114, 126) }, { 0.5, RGB(146, 148, 158) }, { 0.58, RGB(118, 120, 132) }, { 1, RGB(72, 74, 88) } }, -- Red Thread; staje dopiero, gdy jest potrzebne (W.szykujNiebo)
 }
 local SWIATLO = {}
 for i, s in Katalog.STREFY do
@@ -312,7 +313,7 @@ function W.niebo(z) -- niebo dla gracza stojącego na z (układ lobby)
 		local m = kopuly[j]
 		if m then m.Transparency = 1 - (1 - (if j == i then x elseif j == i + 1 and x > 0 then 0 else 1)) * (1 - nocx) end
 	end
-	for _, n in { "noc", "papier" } do if kopuly[n] then kopuly[n].Transparency = if n == nocr and nocx > 0 then 0 else 1 end end
+	for _, n in { "noc", "papier", "szary" } do if kopuly[n] then kopuly[n].Transparency = if n == nocr and nocx > 0 then 0 else 1 end end
 	local d, g = dymy[i]:Lerp(dymy[min(ILE, i + 1)], x), gory[i]:Lerp(gory[min(ILE, i + 1)], x)
 	if nocr then d, g = d:Lerp(dymy[nocr], nocx), g:Lerp(gory[nocr], nocx) end
 	morze.Color, wieko.Color = d, g
@@ -322,7 +323,7 @@ function W.niebo(z) -- niebo dla gracza stojącego na z (układ lobby)
 	end
 end
 function W.nastroj(rodzaj, x) -- noc albo papier zastępuje zwykłe niebo (woła Boisko:fala)
-	nocr, nocx = rodzaj, x
+	nocr, nocx = if rodzaj == "szary" and not (kopuly and kopuly.szary) then "papier" else rodzaj, x
 	if gz then W.niebo(gz) end
 end
 function W.slonce(cz) -- części słońca pustyni (stawia je strefa)
@@ -348,6 +349,7 @@ local function kopula(j) -- oddaje klatki
 	kopuly[j], gz = m, nil
 	W.niebo(W.p.Z)
 end
+function W.szykujNiebo(rodzaj) if kopuly then kopula(rodzaj) end end -- oddaje klatki
 function W.postaw(rodzic, nr) -- niebo; woła je Lobby.nowe i Boisko.nowe (nr: którego pasa)
 	if not W.dom then
 		W.dom = Instance.new("Folder")

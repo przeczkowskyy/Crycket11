@@ -4,7 +4,7 @@
 --   Boisko.nowe(workspace, "trawa", { zmiana = f(cały) })   -- tak buduje gra: gotowy pas czeka poza światem, pokazuje i chowa go Swiat.ustaw; zmiana: właśnie stanął cały albo schodzi
 --   s:czynne(tak)                               -- piłka gracza i żywa siatka bramki; naraz tylko na jednym pasie
 --   s:ustaw(t, doping)                          -- publiczność i ruchome ozdoby; doping: stan z Kibice.nowy() na pasie gracza albo liczba 0–1 (prosty ruch: pasy obok, podglądy)
---   s:ustawPilke(p, obr), s:oddaj(tak), s:nastroj(rodzaj, skad, dokad), s:fala(r1, r2)
+--   s:ustawPilke(p, obr), s:oddaj(tak), s:nastroj(rodzaj, skad, dokad), s:fala(r1, r2); Boisko.szykuj(rodzaj) wcześniej: obrazki i niebo nastroju, którego gra nie trzyma od startu
 --   s:pokaz(tak): chowa pas, s:usun(): zwalnia wszystko
 --
 -- JAK ZROBIĆ STREFĘ Z KLOCKÓW (wzór: Strefy/trawa.luau + narzedzia/mix/laka.py). Ziemię, murawę, linie, płot, trybuny z kotami, ściany, łuki, ścieżki i szyldy
@@ -202,8 +202,32 @@ local NASTROJE = {
 		local j = 0.52 + 0.50 * (0.30 * k.R + 0.55 * k.G + 0.15 * k.B)
 		return Color3.new(min(1, 0.96 * j), min(1, 0.87 * j), min(1, 0.70 * j)):Lerp(k, 0.06)
 	end,
+	szary = function(k) -- Red Thread: z całego świata uciekają barwy, czerwona zostaje tylko nitka
+		local j = 0.30 + 0.42 * (0.30 * k.R + 0.55 * k.G + 0.15 * k.B)
+		return Color3.new(0.97 * j, 0.98 * j, 1.05 * j):Lerp(k, 0.05)
+	end,
 }
-local KARTKI = { papier = Mieszanka.PAPIER, noc = Mieszanka.NOC } -- nastrój → obraz atlasu → ten sam obraz w barwach nastroju
+local SZARE = { -- obraz atlasu → ten sam w barwach popiołu; pisze narzedzia/mix/szary.py
+	["rbxassetid://136337300542388"] = "rbxassetid://139784202888435", -- candy
+	["rbxassetid://116741433102589"] = "rbxassetid://98486460766587", -- kosmos
+	["rbxassetid://71856001882868"] = "rbxassetid://127644875923950", -- lodowiec
+	["rbxassetid://82262069571033"] = "rbxassetid://126488897897728", -- miasto
+	["rbxassetid://118984526729282"] = "rbxassetid://77108942605379", -- ocean
+	["rbxassetid://132651392243811"] = "rbxassetid://114046601070200", -- olimp
+	["rbxassetid://119483250745649"] = "rbxassetid://93246917922038", -- pustynia
+	["rbxassetid://98910429330861"] = "rbxassetid://83923132230493", -- smocza
+	["rbxassetid://115967376543003"] = "rbxassetid://95269631186366", -- trawa
+	["rbxassetid://107462645947999"] = "rbxassetid://131141392291320", -- widmo
+	["rbxassetid://87763201962224"] = "rbxassetid://109389084243271", -- wulkan
+}
+local KARTKI = { papier = Mieszanka.PAPIER, noc = Mieszanka.NOC, szary = SZARE } -- nastrój → obraz atlasu → ten sam obraz w barwach nastroju
+local gotowe = {}
+function B.szykuj(rodzaj) -- przed strzałem (oddaje klatki): szarych obrazków i szarego nieba potrzebuje jeden strzał, więc nie obciążają startu gry
+	if rodzaj ~= "szary" or gotowe[rodzaj] then return end
+	gotowe[rodzaj] = true
+	for _, id in KARTKI[rodzaj] do Mieszanka.pobrany(id) end
+	Swiat.szykujNiebo(rodzaj)
+end
 local BRZEG = 14 -- szerokość brzegu fali barw
 local DALEKO = 150 -- dalej fala przyspiesza: następne pasy przebarwiają się tuż po niebie
 local function odl(p, q)
@@ -228,7 +252,8 @@ function B:nastroj(rodzaj, skad, dokad) -- skad, dokad: punkty w świecie, z kt�
 			b.a, b.b = odl(p, skad), odl(p, dokad)
 			b.obraz = b.obraz or (if b.p:IsA("MeshPart") then b.p.TextureID else "")
 			local kartka = KARTKI[rodzaj][b.obraz]
-			b.kartka = if kartka and Mieszanka.pobrany(kartka) then kartka else nil -- niepobrana dałaby szarą siatkę, więc ten kawałek zostaje w zwykłych barwach
+			if rodzaj == "szary" and not (kartka and Mieszanka.pobrany(kartka)) then kartka = Mieszanka.PAPIER[b.obraz] end -- papier jest u gracza od startu
+			b.kartka = if kartka and Mieszanka.pobrany(kartka) then kartka else nil -- niepobrana dałaby siatkę bez obrazka, więc ten kawałek zostaje w zwykłych barwach
 			b.n = if b.obraz == "" then f(b.k) else nil -- część z obrazkiem nie słucha Part.Color: zmienia się cały obrazek
 		end
 	end

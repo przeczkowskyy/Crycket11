@@ -31,7 +31,7 @@ local GRUPA = "rbxassetid://110473530624701"
 local GRUPA2 = "rbxassetid://109624807382570"
 local GRUPA3 = "rbxassetid://119008302442146"
 local GRUPA4 = "rbxassetid://98998341616372"
-local GRUPA5 = "rbxassetid://130475322387874"
+local GRUPA5 = "rbxassetid://74443858893204"
 if game.CreatorType and game.CreatorType == Enum.CreatorType.Group then
 	NAGRANIE, NAGRANIE2, NAGRANIE3, NAGRANIE4, NAGRANIE5 = GRUPA, GRUPA2, GRUPA3, GRUPA4, GRUPA5
 end
@@ -428,6 +428,18 @@ local TORY5 = { -- tor → początek i długość w nagraniu (swiat/strzaly_dzwi
 	kk_grupa = { 130.44, 2.05 },
 	midas_Obrona = { 132.89, 8.8 },
 	midas_Gol = { 142.09, 9.25 },
+	bracia_Obrona = { 151.74, 8.8 },
+	bracia_Gol = { 160.94, 9.09 },
+	rt_wiatr = { 170.43, 1.32 },
+	rt_plask = { 172.15, 0.5 },
+	rt_odkleja = { 173.05, 0.46 },
+	rt_prostuje = { 173.91, 0.44 },
+	rt_zyje = { 174.75, 1 },
+	rt_smig = { 176.15, 0.55 },
+	rt_dol = { 177.1, 0.95 },
+	rt_scieg = { 178.45, 0.62 },
+	rt_pisze = { 179.47, 1 },
+	rt_kokarda = { 180.87, 0.8 },
 }
 D.TORY, D.TORY2, D.TORY3, D.TORY4, D.TORY5 = TORY, TORY2, TORY3, TORY4, TORY5
 
@@ -461,6 +473,7 @@ local CISZE = {
 	otchlan = { Gol = { { 10.58, 10.90, 0.12 } } }, -- przed klapnięciem ogona
 	skrzydla = { Obrona = { { 0, 2.40, 0.06 }, { 8.10, 9.46, 0.05 } }, Gol = { { 0, 2.40, 0.06 }, { 8.10, 9.46, 0.05 }, { 10.70, 10.90, 0.10 } } }, -- jedno machnięcie motylka, potem drugie i klaśnięcie
 	lotos = { Obrona = { { 0, 3.20, 0.08 }, { 3.20, 4.90, 0.60 }, { 10.96, 12.75, 0.60 } }, Gol = { { 0, 3.20, 0.08 }, { 3.20, 4.90, 0.60 }, { 10.62, 11.66, 0.04 } } }, -- cisza jest częścią dźwięku
+	bracia = { Obrona = { { 0, 2.42, 0.10 }, { 3.44, 4.02, 0.30 } }, Gol = { { 0, 2.42, 0.10 }, { 3.44, 4.02, 0.30 } } }, -- szary świat milknie: słychać tylko nitkę; „THREAD!!” pada w środku okrzyku bramkarza, więc ten na chwilę cichnie
 	midas = { Gol = { { 11.70, 12.47, 0.12 } } }, -- bramkarz stoi zamieniony w złoty posąg, więc nic nie mówi, a trybuny wstrzymują oddech: wybuchają razem z pstryknięciem
 }
 -- Po golu najrzadsze strzały trwają dłużej (FINAL w StylAtaku.luau), a tor bramkarza jest nagrany bez tego. Dlatego jego końcówka (wiadro, głowa tytana) rusza osobno, o tyle później.
@@ -472,7 +485,7 @@ local BEZ_CISZY = { 8.30, 9.35 } -- (scena) tu przeskakuje, gdy taki strzał nie
 -- Skill, którego nagrania jeszcze nie ma: gra podobny, dopiero od kopnięcia (bramkarz od uderzenia), więc bez cudzego okrzyku
 local ZAMIAST = {
 	karty = "dzwiek", lustro = "pryzmat", szachy = "rydwan", poludnie = "zycia", duchy = "cien", smoki = "smok", sen = "geneza", final = "smok",
-	dynia = "paszcza", dzwon = "wrota", midas = "rydwan",
+	dynia = "paszcza", dzwon = "wrota", midas = "rydwan", bracia = "klebek",
 }
 D.ZAMIAST = ZAMIAST
 local kotki
@@ -1537,6 +1550,17 @@ local OTWARCIA = {
 	wacha = { "o_niuch", 0.60, 1, sam = true, { "o_niuch", 0.60, 1.12, 0, nil, 0.15 }, { "swist", 0.6, 1.6, 0.5, 0.07 }, { "krok", 0.4, 2.6, 0, 0.04, 0.15 } },
 	platki = { "g_platki", 0.55, 1.15, sam = true, { "ton", 0.10, 3.8, 0, 0.12 }, { "ton", 0.10, 3.38, 0, 0.12, 0.09 }, { "ton", 0.10, 2.85, 0, 0.12, 0.18 }, { "ton", 0.10, 2.25, 0, 0.16, 0.30 } },
 	uznaje = { "o_uznaje", 0.65, 1, sam = true, { "ton", 0.16, 1.9, 0, 0.12 }, { "ton", 0.16, 2.39, 0, 0.18, 0.08 } },
+	-- stara kartka, nagroda za 77 goli (Kartka.luau): wiatr przynosi ją prosto w pyszczek, a czerwona kreska z rysunku ożywa, przyciąga oderwaną połowę i zszywa ją z górną
+	kartka_wiatr = { "rt_wiatr", 0.60, 1, sam = true, { "swist", 0.5, 0.8, 0.5, 0.50 }, { "krok", 0.5, 2.2, 0, 0.05, 0.45 }, { "krok", 0.6, 2.4, 0.6, 0.05, 0.62 }, { "krok", 0.7, 2.2, 1.2, 0.05, 0.77 }, { "krok", 0.8, 2.4, 0, 0.05, 0.90 }, { "krok", 0.9, 2.2, 0.6, 0.05, 1.02 }, { "krok", 1.0, 2.4, 1.2, 0.05, 1.13 } },
+	kartka_plask = { "rt_plask", 0.75, 1, sam = true, { "kop", 2.2, 1.9, 0, 0.08 }, { "krok", 1.4, 1.5, 0, 0.09 } },
+	kartka_odkleja = { "rt_odkleja", 0.60, 1, sam = true, { "skok", 0.3, 1.6, 0, 0.10 }, { "krok", 0.9, 2.4, 0, 0.05, 0.26 } },
+	kartka_prostuje = { "rt_prostuje", 0.60, 1, sam = true, { "krok", 0.9, 1.9, 0, 0.06 }, { "krok", 1.2, 1.6, 0.6, 0.08, 0.12 } },
+	nitka_zyje = { "rt_zyje", 0.65, 1, sam = true, { "ton", 0.08, 1.68, 0, 0.08 }, { "ton", 0.09, 2.0, 0, 0.07, 0.30 }, { "ton", 0.10, 2.24, 0, 0.07, 0.38 }, { "ton", 0.11, 2.52, 0, 0.07, 0.46 }, { "ton", 0.12, 3.0, 0, 0.10, 0.54 } },
+	nitka_smig = { "rt_smig", 0.70, 1, sam = true, { "swist", 1.6, 2.2, 0.5, 0.26 } },
+	kartka_dol = { "rt_dol", 0.75, 1, sam = true, { "ton", 0.12, 0.84, 0, 0.10 }, { "swist", 0.9, 1.2, 0.4, 0.40, 0.10 }, { "krok", 1.2, 1.5, 0, 0.08, 0.58 } },
+	nitka_scieg = { "rt_scieg", 0.75, 1, sam = true, wyzej = { 1, 1.1225, 1.2599, 1.4983, 1.6818 }, { "krok", 0.8, 2.6, 0, 0.04 }, { "ton", 0.16, 1.0, 0, 0.14, 0.03 } }, -- pięć ściegów: C D E G A
+	nitka_pisze = { "rt_pisze", 0.80, 1, sam = true, { "ton", 0.08, 1.0, 0, 0.05 }, { "ton", 0.09, 1.26, 0, 0.05, 0.12 }, { "ton", 0.10, 1.5, 0, 0.05, 0.24 }, { "ton", 0.11, 2.0, 0, 0.05, 0.35 }, { "ton", 0.12, 2.52, 0, 0.10, 0.47 } },
+	nitka_kokarda = { "rt_kokarda", 0.85, 1, sam = true, { "swist", 0.7, 2.6, 0.5, 0.07 }, { "swist", 0.8, 3.0, 0.5, 0.07, 0.085 }, { "ton", 0.18, 1.5, 0, 0.12, 0.17 }, { "ton", 0.20, 2.0, 0, 0.30, 0.19 } }, -- dwa ucha i węzeł
 }
 -- Własne sceny najlepszych skilli (klient/NotatnikNajlepsze): od zatrzymania bębna do godła, chwile podają ich moduły. Zapis jak w OTWARCIA; `gasi`: figura awansu milknie, bo zaczyna się scena;
 -- `ucina`: w tej chwili milknie wszystko inne. `miejsce`: fanfara MYTHIC cichnie do tylu razy, żeby było słychać ten dźwięk. Chwile „W+0” (wybuch, peka, supernowa) grają razem z fanfarą klasy, więc są o połowę ciszej.

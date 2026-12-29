@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Film MP4 ze skilla na boisku w tempie gry (Tempo.luau), poza Studio: klatki z podglad_gry.py liczone w 4 kawałkach czasu naraz. Bez dźwięku, poświaty i świateł.
-python -B narzedzia/podglad/film_skilla.py <atak> <obrona> <Gol|Obrona> <folder roboczy poza repo> <x,z gracza> <film.mp4> [--roz 1920x1080] [--film 1280x720] [--kl 30] [--strefa trawa]"""
+"""Film MP4 ze skilla na boisku w tempie gry (Tempo.luau), poza Studio: klatki z podglad_gry.py liczone w kilku kawałkach czasu naraz (--procesy, domyślnie 4). Bez dźwięku, poświaty i świateł.
+python -B narzedzia/podglad/film_skilla.py <atak> <obrona> <Gol|Obrona> <folder roboczy poza repo> <x,z gracza> <film.mp4> [--roz 1920x1080] [--film 1280x720] [--kl 30] [--strefa trawa] [--nastroj noc] [--procesy 4]"""
 import concurrent.futures as cf, glob, os, re, shutil, subprocess, sys
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU)
@@ -21,7 +21,7 @@ def czasy(atak, obrona, kon, fol, kl):  # chwile sceny dla kolejnych klatek film
 
 
 def main():
-    a, op = sys.argv[1:], {"--roz": "1920x1080", "--film": "1280x720", "--kl": "30", "--strefa": "trawa"}
+    a, op = sys.argv[1:], {"--roz": "1920x1080", "--film": "1280x720", "--kl": "30", "--strefa": "trawa", "--nastroj": "noc", "--procesy": "4"}
     for k in op:
         if k in a:
             i = a.index(k); op[k] = a[i + 1]; del a[i:i + 2]
@@ -37,7 +37,7 @@ def main():
         d = os.path.join(fol, "k%02d" % i)
         shutil.rmtree(d, ignore_errors=True)
         # podglad_gry.py nazywa klatki po setnych sekundy: osobne foldery i osobny proces na kawałek
-        kod = "import sys, os; sys.path.insert(0, %r); import podglad_gry as G; os.remove = lambda f: None; sys.argv = ['x'] + %r; G.main()" % (TU, [atak, obrona, kon, d, xz, *cz, "--roz", op["--roz"], "--kol", "7", "--strefa", op["--strefa"]])
+        kod = "import sys, os; sys.path.insert(0, %r); import podglad_gry as G; os.remove = lambda f: None; sys.argv = ['x'] + %r; G.main()" % (TU, [atak, obrona, kon, d, xz, *cz, "--roz", op["--roz"], "--kol", "7", "--strefa", op["--strefa"], "--nastroj", op["--nastroj"]])
         r = subprocess.run([sys.executable, "-B", "-c", kod], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONUTF8="1"), creationflags=NISKI)
         w = sorted(glob.glob(os.path.join(d, "k*.ppm")))
         zle = [x for x in (r.stdout + r.stderr).splitlines() if x.startswith(("BLAD", "UWAGA", "Traceback")) or "zabrak" in x.lower()]
@@ -45,7 +45,7 @@ def main():
         if len(w) != len(cz):
             print("BLAD: kawałek %d ma %d klatek zamiast %d" % (i + 1, len(w), len(cz)), flush=True)
         return w
-    with cf.ThreadPoolExecutor(4) as ex:
+    with cf.ThreadPoolExecutor(int(op["--procesy"])) as ex:
         kl_ = [x for w in ex.map(licz, enumerate(kaw)) for x in w]
     if len(kl_) != len(t):
         sys.exit("brak klatek: jest %d, ma być %d" % (len(kl_), len(t)))

@@ -19,7 +19,7 @@ BANERY = {"baner_dzwiek": "BanerMixDzwiek", "baner_klebek": "BanerMixKlebek", "b
           "baner_lod": "BanerMixLod", "baner_grom": "BanerMixGrom", "baner_pryzmat": "BanerMixPryzmat", "baner_feniks": "BanerMixFeniks", "baner_lew": "BanerMixLew", "baner_skrzydla": "BanerMixSkrzydla",
           "baner_kraken": "BanerMixKraken", "baner_wir": "BanerMixWir", "baner_cien": "BanerMixCien", "baner_pixel": "BanerMixPixel", "baner_pociag": "BanerMixPociag", "baner_mech": "BanerMixMech",
           "baner_ksiezyc": "BanerMixKsiezyc", "baner_rydwan": "BanerMixRydwan", "baner_otchlan": "BanerMixOtchlan", "baner_lotos": "BanerMixLotos", "baner_geneza": "BanerMixGeneza",
-          "baner_karty": "BanerMixKarty", "baner_lustro": "BanerMixLustro", "baner_szachy": "BanerMixSzachy", "baner_poludnie": "BanerMixPoludnie", "baner_duchy": "BanerMixDuchy", "baner_smoki": "BanerMixSmoki", "baner_sen": "BanerMixSen", "baner_final": "BanerMixFinal"}
+          "baner_karty": "BanerMixKarty", "baner_lustro": "BanerMixLustro", "baner_szachy": "BanerMixSzachy", "baner_poludnie": "BanerMixPoludnie", "baner_duchy": "BanerMixDuchy", "baner_smoki": "BanerMixSmoki", "baner_sen": "BanerMixSen", "baner_final": "BanerMixFinal", "baner_bracia": "BanerMixBracia"}
 BANERY = {k: v for k, v in BANERY.items() if os.path.exists(os.path.join(GRAF, "C11%s.png" % v))}  # czego jeszcze nie narysowano, tego nie ma też w Grafiki
 
 
@@ -213,7 +213,10 @@ if "%(but)s" ~= "" then
 	buty:pokaz(swiat)
 end
 CK += v3(0, buty.wys, 0)
-local m = Rzeczy.notatnik("%(notes)s", swiat)
+local KARTKA = "%(notes)s" == "kartka" -- RED THREAD: zamiast notatnika stara, wyrwana kartka (klient/Kartka.luau)
+local Scena = if KARTKA then require({ _mod = "Kartka" }) else Notatnik
+Scena.przygotuj("%(notes)s")
+local m = if KARTKA then Scena.nowa(swiat) else Rzeczy.notatnik("%(notes)s", swiat)
 local gui = nowy("ScreenGui")
 local ks = Ksiega.nowy(gui)
 ks.skala = function() return skala end
@@ -223,7 +226,7 @@ ks.dom._p.AbsoluteSize, ks.dom._p.AbsolutePosition = Vector2.new(SZER, WYS - PAS
 ks.dom._p.Size = UDim2.fromScale(1, 1)
 print(("ZBUDOWANE, siatek %%d, trojkatow %%d"):format(LICZ.siatki, LICZ.trojkaty))
 local czasy = { %(czasy)s }
-local W = { skill = "%(skill)s", rzadkosc = if "%(rzadkosc)s" ~= "" then "%(rzadkosc)s" else Katalog.wg.SKILLE["%(skill)s"].rzadkosc, szansa = %(szansa)s, nowy = %(nowy)s, rekord = %(rekord)s }
+local W = { skill = "%(skill)s", rzadkosc = if "%(rzadkosc)s" ~= "" then "%(rzadkosc)s" else Katalog.wg.SKILLE["%(skill)s"].rzadkosc, szansa = %(szansa)s, nowy = %(nowy)s, rekord = %(rekord)s, gole = if KARTKA then Katalog.wg.SKILLE["%(skill)s"].gole else nil }
 local RUCH, ODP, ZAM, DOTYK = %(ruch)s, %(odp)s, %(zamknij)s, %(dotyk)s
 local TERAZ, NAJ, NAJT, BYLO = 0, 0, 0, {}
 ks.dzwiek = function(co, klasa, i) print(("DZWIEK|%%.3f|%%s|%%s|%%s"):format(TERAZ, co, tostring(klasa), tostring(i))) end
@@ -269,13 +272,12 @@ for k = 0, 9000 do
 	if nr > #czasy then break end
 	if t < 0 then
 		CurrentCamera.CFrame, CurrentCamera.FieldOfView = LOB, 55
-		kot:ustaw(CK, { t = t + 20, dt = DT, bieg = RUCH, faza = t * 17, niesie = 1, ped = CK.LookVector * 17 * RUCH })
+		kot:ustaw(CK, { t = t + 20, dt = DT, bieg = RUCH, faza = t * 17, niesie = if KARTKA then 0 else 1, ped = CK.LookVector * 17 * RUCH })
 		m:niesiony(kot.R)
 	else
 		TERAZ = t
 		if not n then
-			Notatnik.przygotuj("%(notes)s")
-			n = Notatnik.graj({ m = m })
+			n = Scena.graj({ m = m })
 			PRZES = -n.e
 			ks:otworz(n)
 		end
@@ -335,7 +337,7 @@ def sklej(o):
     w = lambda *a: os.path.join(Z, *a)
     pl = {"Klocki": w("pojedynek", "Wspolne", "Klocki.luau"), "Cegielki": w("pojedynek", "Wspolne", "Cegielki.luau"), "Modele": w("wspolne", "Modele", "init.luau"), "DaneKota": w("pojedynek", "Ataki", o["stroj"], "DaneKota.luau"),
           "Baza": w("klient", "Interfejs", "Baza.luau"), "Kafle": w("klient", "Interfejs", "Kafle.luau"), "Ksiega": w("klient", "Interfejs", "Ksiega.luau"), "Notatnik": w("klient", "Notatnik.luau"), "NotatnikEfekty": w("klient", "NotatnikEfekty.luau"), "Godla": w("pojedynek", "Wspolne", "Godla.luau"), "Rzeczy": w("klient", "Rzeczy.luau"),
-          o["notes"]: w("wspolne", "Modele", "Notatniki", o["notes"] + ".luau")}
+          **({"Kartka": w("klient", "Kartka.luau"), "KartkaDane": w("klient", "KartkaDane.luau")} if o["notes"] == "kartka" else {o["notes"]: w("wspolne", "Modele", "Notatniki", o["notes"] + ".luau")})}
     for n in ("Postac", "Katalog", "Oferta", "Wzory", "Skille", "Liczby", "Atlas"):
         pl[n] = w("wspolne", n + ".luau")
     if o["but"]:
@@ -409,7 +411,8 @@ def rob(folder, notes, stroj, skill, czasy, **op):
 KLASY = [("notes1", "dzwiek", 1), ("notes1", "klebek", 2), ("notes2", "czas", 3), ("notes4", "grom", 4), ("notes1", "smok", 5), ("notes5", "skrzydla", 6), ("notes4", "feniks", 6),
          ("notes7", "otchlan", 8), ("notes8", "lotos", 8), ("notes9", "geneza", 8), ("notes7", "kraken", 4), ("notes8", "pixel", 5), ("notes9", "ksiezyc", 5),
          ("notes10", "karty", 4), ("notes10", "lustro", 5), ("notes10", "szachy", 6), ("notes10", "sen", 8), ("notes11", "poludnie", 4), ("notes11", "duchy", 5), ("notes11", "smoki", 7), ("notes11", "final", 8),
-         ("notes2", "smok", 5), ("notes3", "lod", 5), ("notes6", "lew", 5), ("notes7", "cien", 6), ("notes8", "pociag", 6), ("notes9", "rydwan", 6)]  # nowe wiersze tylko na końcu: numery są w poleceniach
+         ("notes2", "smok", 5), ("notes3", "lod", 5), ("notes6", "lew", 5), ("notes7", "cien", 6), ("notes8", "pociag", 6), ("notes9", "rydwan", 6),
+         ("kartka", "bracia", 6)]  # RED THREAD za 77 goli: scena z wyrwaną kartką; nowe wiersze tylko na końcu: numery są w poleceniach
 CHWILE = ["STAJE-0.12", "WYBUCH-0.12", "WYBUCH+0.08", "GODLO+0.06", "BANER-0.10", "SIADA-0.15", "PELNA+0.15", "T:GUZIKI+0.6"]  # T: ekran telefonu 667 × 375
 
 
@@ -534,7 +537,7 @@ def proba(folder, nr, **op):  # → (wiersz, lista błędów)
     if os_["nr"] != kl:
         zle.append("klasa %d, ma być %d" % (os_["nr"], kl))
     ma = {q[1] for q in dzw}
-    ch = {"cisza", "godlo"} | ({"ziemia"} if kl > 1 else set()) | ({"waha"} if kl > 2 else set()) | ({"peka", "korona"} if kl in (6, 7) else set()) | ({"korona"} | set(SEKRET) if kl == 8 else set())
+    ch = {"cisza", "godlo"} | ({"ziemia"} if kl > 1 else set()) | ({"waha"} if kl > 2 and notes != "kartka" else set()) | ({"korona"} | ({"peka"} if notes != "kartka" else set()) if kl in (6, 7) else set()) | ({"korona"} | set(SEKRET) if kl == 8 else set())
     if ma & NOWE != ch:
         zle.append("dźwięki: jest %s, ma być %s" % (sorted(ma & NOWE), sorted(ch)))
     if kl == 8:

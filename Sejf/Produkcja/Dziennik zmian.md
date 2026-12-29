@@ -6,6 +6,12 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-29 · Claude Code u Pawła (Red Thread: pierwsza wersja w kodzie gry)
+Z polecenia [[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]].
+- **Red Thread ma własną animację** gola i obrony z każdym z 11 bramkarzy, kartę, ikonę, baner, scenę zdobywania ze starą kartką i dźwięki ([[Strzał braci Red Thread]]). Testy: 64 z 64 części dobrze.
+- **To jeszcze nie jest gotowy strzał.** Paweł obejrzał film: „THREAD!!” ginie pod okrzykiem bramkarza, a całość jest stylowo słabsza od innych strzałów. Poprawia to drugi agent ([[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]]).
+- **Niesprawdzone:** w Studio strzał nie był jeszcze puszczony.
+
 ## 2026-12-29 · Claude Code u Pawła (szkic odcinka 6 gotowy)
 Z polecenia [[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]].
 - **Cały odcinek 6 w szkicu:** 4 min 38 s w trzech częściach (1:31, 1:30, 1:38), z głosami, muzyką, efektami, napisami i okładką. Czeka na uwagi Pawła ([[Film anime na TikToka]]).

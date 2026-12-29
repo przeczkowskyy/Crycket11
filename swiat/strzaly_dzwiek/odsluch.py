@@ -209,6 +209,8 @@ def main():
     if "--nowe" in sys.argv or not CHWILE.exists():
         odczytaj_chwile(a if CHWILE.exists() else [])
     sceny = {**json.loads(CHWILE.read_text(encoding="utf-8")), "boisko": boisko(), **male(), **kule()}
+    if a and not any(x in n for n in sceny for x in a):  # literówka w nazwie nie może wyglądać jak zdany test
+        sys.exit(f"żadna scena nie ma w nazwie: {', '.join(a)}; są: {', '.join(sceny)}")
     pliki, zle = {**wbudowane(), TO.DRUGIE: gra_nagranie(gra.PLIKI[2][0]), TO.TRZECIE: gra_nagranie(gra.PLIKI[3][0]), TO.CZWARTE: gra_nagranie(gra.PLIKI[4][0]), TO.PIATE: gra_nagranie(gra.PLIKI[5][0])}, 0
     numer = re.search(r'(?m)^local NAGRANIE = "([^"]*)"', (TO.ZR / "klient" / "Dzwiek.luau").read_text(encoding="utf-8")).group(1)
     pliki[numer] = gra_nagranie(gra.PLIKI[1][0])

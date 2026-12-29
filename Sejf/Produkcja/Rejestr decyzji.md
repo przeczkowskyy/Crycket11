@@ -8,6 +8,7 @@ Najnowsze na górze. `zdecydował` wpisuje się tylko wtedy, gdy człowiek napra
 
 | Nr | Decyzja | Status |
 |---|---|---|
+| C-34 | Odcinek 6 zostaje cały: 4 min 38 s w trzech częściach, bez skracania ([[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]]) | zdecydował: Paweł 2026-12-29 |
 | C-33 | Odcinek 6 „The last pass” idzie do szkicu według obecnego scenariusza ([[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]]) | zdecydował: Paweł 2026-12-28 |
 | C-32 | Strzał braci to **RED THREAD**: jeden na początku krzyczy „RED!!”, a drugi przy samym strzale dokłada „THREAD!!” ([[Polecenie Pawła – budowa strzału braci i szkic odcinka 6 28.12.2026]]). Chwilę wcześniej Paweł wybrał Pinball Brothers i sam to zmienił. Przebieg strzału to `propozycja` agenta ([[Strzał braci Red Thread]]) | zdecydował: Paweł 2026-12-28 |
 | C-31 | Strzał braci jest pewną nagrodą za 77 goli ([[Polecenie Pawła – 77 goli i więcej pomysłów na strzał braci 28.12.2026]]) | zdecydował: Paweł 2026-12-28 |

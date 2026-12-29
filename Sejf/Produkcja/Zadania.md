@@ -81,7 +81,8 @@ Two the Penguin prowadzi nowego gracza przez pierwszą rundę.
 - [x] Miejsca i światło: błotniste boisko, karton, dach stadionu, tunel ✅ 2026-12-29
 - [x] Muzyka i efekty zgrane z obrazem ✅ 2026-12-29
 - [x] Szkic całego odcinka z napisami i dźwiękiem: 4:38, trzy części, wysłany Pawłowi ✅ 2026-12-29
-- [ ] Uwagi Pawła po szkicu
+- [x] Uwagi Pawła po szkicu: cały odcinek zostaje (C-34), koszulki kociaków mają wyglądać jak koszulki ([[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]]) ✅ 2026-12-29
+- [x] Koszulki kociaków: krótsze, z prostym dołem i rękawami do łokci ✅ 2026-12-29
 - [ ] Pełna jakość, okładka, trzy części do wrzucenia
 
 ## Teraz: strzał braci Red Thread w grze ([[Strzał braci Red Thread]], [[Polecenie Pawła – braterski strzał i nowa historia braci 28.12.2026]])
@@ -91,8 +92,10 @@ Przywołuje czarnego kota i obaj strzelają razem. Pewna nagroda za 77 goli ([[P
 - [x] Sposób zdobycia: 77 goli (C-31) ✅ 2026-12-28
 - [x] Paweł wybrał RED THREAD (C-32) ✅ 2026-12-28
 - [x] Sprawdzić, ile trwa zdobycie 77 goli: zwykle ok. 1,6 godziny gry ✅ 2026-12-29
-- [ ] Animacja gola i obrony, czarny kot jako drugi strzelec
-- [ ] Karta, napisy, ikona, baner, scena zdobywania, dźwięk
+- [x] Pierwsza wersja animacji gola i obrony, czarny kot jako drugi strzelec, testy ✅ 2026-12-29
+- [x] Karta, napisy, ikona, baner, scena zdobywania ✅ 2026-12-29
+- [ ] „THREAD!!” zawsze wyraźnie słychać, także przy okrzyku bramkarza ([[Polecenie Pawła – koszulki kotków i mocniejszy Red Thread 29.12.2026]])
+- [ ] Mocniejszy styl, na poziomie najlepszych strzałów (to samo polecenie; robi drugi agent)
 - [x] Nagroda za 77 goli z zapisem i testami ✅ 2026-12-29
 - [x] Okno GOAL REWARDS: gracz sprawdza nagrody za gole ✅ 2026-12-29
 - [ ] Wgranie do Studio i obejrzenie przez Pawła

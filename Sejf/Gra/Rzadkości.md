@@ -15,6 +15,7 @@ COMMON → UNCOMMON → RARE → EPIC → LEGENDARY → MYTHIC → DIVINE → **
 
 ## Poza drabiną: HERO
 Bohaterowie filmu (Two the Penguin, Lady Eight) mają własną rzadkość **HERO**: czerwień szalika i złoto, czerwony kafelek z gwiazdkami i czerwono-złota tabliczka. Nie da się ich wylosować, przychodzą za liczbę goli, więc zamiast „1 IN N” gracz widzi „2 GOALS!” (`propozycja` agenta, szczegóły: [[Zwierzaki]]).
+Tak samo HERO jest strzał braci: „77 GOALS!” ([[Strzał braci Red Thread]]).
 
 ## Jak wyglądają
 ![[rzadkosci.png]]
