@@ -31,6 +31,16 @@ Creator Dashboard → gra → Configurations → Places → Thumbnails ma dwie o
 - `StartCzas` i `StartKroki` w atrybutach `workspace` mówią, ile trwał start, a podpisy „C11 …” w MicroProfilerze (Ctrl+F6), ile klatki bierze każda część gry. Skrypt gry to 1,3–2,1 ms na klatkę.
 - Prawdziwy telefon: niesprawdzony.
 
+## Płynność w czasie gry (pomiary 30.12.2026, Play w Studio na komputerze)
+- **Lobby:** 60 klatek na sekundę, najdłuższa klatka 31 ms, 278 tys. trójkątów, 302 wywołania rysowania.
+- **Sceny strzałów i obrony (17, w tym cztery nowe):** 60 klatek, żadnej klatki powyżej 50 ms, najwyżej 208 tys. trójkątów. Nowe strzały nie są cięższe od starych. Po ponad 10 scenach pamięć wróciła do poziomu sprzed prób, więc nie widać wycieku.
+- **Bieganie po boisku, gdy nic się nie buduje:** najdłuższa klatka 18–20 ms.
+- **Znane szarpnięcie:** gdy po zmianie skilla albo krainy nowy strzał szykuje się w tle (4–6 s), trafia się zwykle jedna do trzech klatek po 50–140 ms, raz 226 ms. Tak samo przy starych i nowych strzałach.
+- **Co już wiadomo:** w pięciu przebiegach z pięciu najdłuższa klatka wypadła wtedy, gdy spadała pamięć skryptów, czyli przy sprzątaniu po poprzednim strzale. Nie wiadomo jeszcze, co dokładnie trwa tak długo.
+- **Trzy próby, które nie pomogły i są cofnięte:** wspólny limit czasu na klatkę dla rysunków; oddawanie siatek silnikowi po jednej (budowa wydłużyła się do 14–18 s); kasowanie starych części po kilka na klatkę. Następny krok to MicroProfiler (Ctrl+F6) na tej jednej klatce.
+- **Pamięć komputera:** jedno okno Studio z grą zajmuje 5,6 GB w Edit i 6,8 GB w Play. Przy dwóch oknach w Play i innych programach komputerowi zabrakło pamięci, oba okna padły, a system wstał na nowo. Do pomiarów zostawiać jedno okno.
+- **Niezmierzone:** wszystkie krainy po kolei, pełna zagroda z pełnym plecakiem, prawdziwy telefon.
+
 ## Zasoby a gra grupy
 - **Obrazki** z konta Pawła działają w grze grupy (domyślnie są „Open Use”).
 - **Dźwięki** z konta Pawła nie działają („Requester does not have permission”). Te same cztery nagrania są wgrane drugi raz jako własność grupy (`tools/roblox_upload_audio.py wgraj … --grupa`), a `Dzwiek.luau` sam wybiera numery według tego, kto jest właścicielem gry.

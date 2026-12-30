@@ -52,6 +52,10 @@ tags: [produkcja]
 - [ ] Obejrzenie przez Pawła
 
 ## Teraz: optymalizacja i balans ([[Polecenie Pawła – optymalizacja i balans gry 29.12.2026]])
+- [x] Testy płynności: lobby, 17 scen, bieganie, pamięć ([[Polecenie Pawła – testy optymalizacji gry 30.12.2026]]) ✅ 2026-12-30
+- [ ] Szarpnięcie przy szykowaniu strzału w tle: znaleźć w MicroProfilerze, co trwa w tej klatce ([[Gra na Roblox]])
+- [ ] Zmierzyć wszystkie krainy oraz pełną zagrodę z pełnym plecakiem, najlepiej na prawdziwym telefonie
+
 - [x] Krótsza budowa świata za ekranem ładowania, lżejsze siatki, pomiar klatek i pamięci ([[Gra na Roblox]]) ✅ 2026-12-29
 - [x] Krainy przychodzą częściej, miejsca w zagrodzie dają +5% zarobku ([[Ekonomia i balans]]) ✅ 2026-12-29
 - [ ] Zagranie przez Pawła od zera do candy i próba na prawdziwym telefonie

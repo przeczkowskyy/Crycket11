@@ -6,6 +6,11 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-30 · Claude Code u Pawła (testy płynności)
+- **Zmierzone** ([[Polecenie Pawła – testy optymalizacji gry 30.12.2026]], [[Gra na Roblox]]): lobby i 17 scen strzałów trzymają 60 klatek na sekundę, bez wycieku pamięci. Nowe strzały nie są cięższe od starych.
+- **Zostało:** krótkie szarpnięcie (zwykle 50–140 ms) przy szykowaniu nowego strzału w tle. Trzy poprawki nie pomogły, więc są cofnięte; kod gry się nie zmienił.
+- **Gra zapisana na Roblox jako wersja 45**, taka sama jak w repo. Niesprawdzone: wszystkie krainy, pełna zagroda i plecak, prawdziwy telefon.
+
 ## 2026-12-30 · Claude Code u Pawła (cztery nowe strzały)
 - **Pufferfish Panic (Pearl), Magma Hammer (Molten), UFO Invasion i Saturn Slingshot (Cosmic)** ([[Polecenie Pawła – trzy nowe strzały do Cosmic i Molten 30.12.2026]], [[Polecenie Pawła – piąty strzał do Pearl Notebook 30.12.2026]], [[Notatniki i skille]]): od teraz Pearl, Molten i Cosmic mają po pięć strzałów. Każdy ma własną animację gola i obrony, strój kotka, ikonę, baner, japoński napis, okrzyk i dźwięki.
 - **Liczby:** Cosmic ma SKILL LUCK x3M (było x2.4M), Thunder Pounce to teraz „1 IN 14K” (było 12K), szanse w trzech notatnikach przeliczone. Tempo gry bez zmian: ostatni bramkarz po ok. 32,3 h (było 32,0).
