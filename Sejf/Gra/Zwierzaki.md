@@ -122,8 +122,12 @@ Cztery postacie z filmów na TikToka są w grze zwierzakami ([[Polecenie Pawła 
 
 ## Index
 Okno PET INDEX pokazuje wszystkie zwierzaki do zdobycia ([[Polecenie Pawła – index zwierzaków 26.12.2026]]). Od 26.12.2026 ma własny przycisk przy plecaku, klawisz X ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Wygląd i zasady to `propozycja` agenta.
+- **Karty z banerami** ([[Polecenie Pawła – banery i spisy w PET INDEX 30.12.2026]]): każda kraina to karta z widokiem swojego boiska. Karty stykają się na całą szerokość listy, więc tła okna nie widać ([[Polecenie Pawła – karty bez tła i spis strzałów 30.12.2026]]).
+- **Pięć zakładek** zamiast kwadracików krain: TEAM, WORLDS, SPECIAL, SIZES, MATERIALS. Kolejne dotknięcie tej samej przechodzi do następnej karty.
+- **SIZES i MATERIALS:** wszystkie wielkości i materiały, każdy z mnożnikiem, szansą i przykładem, ile zarabia z nim Winger Fox. Mnożniki wielkości i materiału się mnożą: HUGE x5 + GOLD x3 = x15.
+- Zielony przycisk SKILLS przełącza okno na spis strzałów ([[Notatniki i skille]]).
 - Na samej górze THE TEAM, czyli bohaterowie filmu: nieodkryty to sylwetka, ale z nazwą, „SCORE 88 GOALS” i paskiem 12/88, żeby było widać, kto przyjdzie i kiedy.
-- Każda kraina to rząd z licznikiem, na przykład „MEADOW PITCH 2/4”; komplet robi się złoty. Potem sekretne („ANY CAPSULE”), kula ROYAL ORB, a na samym końcu CLUB PET: Captain Corgi, prezent za dołączenie do grupy („JOIN OUR GROUP”, „FREE IN THE SHOP”).
+- Każda kraina to rząd z licznikiem, na przykład „MEADOW PITCH 2/4”; komplet robi się złoty. Potem sekretne („ANY CAPSULE”), kula ROYAL ORB i CLUB PET: Captain Corgi, prezent za dołączenie do grupy („JOIN OUR GROUP”, „FREE IN THE SHOP”).
 - Nieodkryty zwierzak to ciemna sylwetka, a nieodkryty SECRET to złoty „?”. Szansę widać zawsze.
 - Po kliknięciu: nazwa, rzadkość, zarobek, szansa i gdzie go szukać. Nieodkryty sekretny nazywa się „???”.
 - Szansa i zarobek są dla zwykłego zwierzaka bez wariantu, bez szczęścia.

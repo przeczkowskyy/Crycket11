@@ -22,6 +22,7 @@ tags: [gra, skille]
 - **Powtórki się łączą** ([[Polecenie Pawła – powtórki skilli i sklep Robux 29.12.2026]]): ten sam skill jeszcze raz to +1 do niego. Każdy plus daje 3% więcej szczęścia i 5% więcej siły tego skilla, najwyżej +10, czyli +30% i +50%. Liczą się też powtórki sprzed tej zmiany. Liczby to `propozycja`: `K.POWTORKI`. Plus widać na kafelku i w opisie w plecaku.
 - **Strzał za gole czeka w zakładce SKILLS** ([[Polecenie Pawła – strzał za gole w zakładce SKILLS 29.12.2026]]): dopóki gracz go nie ma, za jego skillami stoi przygaszony Red Thread z licznikiem 0/77, który rośnie z każdym golem.
 - **Poza tym plecak pokazuje tylko zdobyte skille** i Plain Kick. Czego jeszcze można szukać, widać w sklepie z notatnikami, z dokładnymi szansami.
+- **SKILL INDEX** ([[Polecenie Pawła – karty bez tła i spis strzałów 30.12.2026]]; układ to `propozycja` agenta): spis strzałów w tym samym oknie co PET INDEX, przycisk SKILLS, na padzie Y. Karta na każdy notatnik z prawdziwymi szansami, SKILL LUCK i ceną; na końcu SPECIAL SKILLS: Red Thread i Midas Paw. Niezdobyty strzał jest przygaszony, sekretny to złoty „?”. Strzał z kilku notatników liczy się raz (31 razem), Plain Kick i Midas Paw się nie liczą. Za komplet nie ma bonusu.
 - Zakłada się jeden skill naraz.
 
 | Skill | Rzadkość | Szczęście | Siła | Co widać |

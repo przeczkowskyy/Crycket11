@@ -1,5 +1,6 @@
 -- scena: bohaterowie filmu (Katalog.BOHATEROWIE) we wszystkich oknach, telefon i komputer: INDEX z grupą THE TEAM, plecak i zagroda, karta wyniku gola, licznik do następnego po golu, panel admina
 -- PYTHONUTF8=1 python -B narzedzia/podglad/podglad_ekranu.py narzedzia/podglad/ekran_bohaterowie.luau <folder poza repo>
+local function idz(R, nr) local t, ile = R.Lista["Naglowek" .. nr].Text:gsub("^%d+%. ", "") for _ = 1, 12 do R.Krainy["Zakl_" .. (if ile > 0 then "worlds" elseif nr == 0 then "team" else "special")].Activated:Fire() if R.Info.Nazwa.Text == t then return end end error("nie ma karty " .. t) end -- karta o tym numerze (0: THE TEAM), zakładką tak jak gracz
 local ATLAS = require(CR.Atlas)
 for id, zastepca in { dwojka = "pingwin", dama = "pajak" } do -- ikon jeszcze nie ma w atlasie: na podglądzie stoi podobne zwierzę
 	if not ATLAS[id] then ATLAS[id] = ATLAS[zastepca] print("podgląd bez prawdziwej ikony:", id) end
@@ -37,7 +38,7 @@ for _, e in { { "tel", 667, 375, true }, { "pc", 1280, 720, false } } do
 		klatki(30)
 		Interfejs.otworz("index")
 		local R = G.Index.Rama
-		R.Krainy.Kraina0.Activated:Fire()
+		idz(R, 0)
 		klatki(40)
 		foto(nazwa)
 		for i, k in kto do

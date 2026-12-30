@@ -6,6 +6,11 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-30 · Claude Code u Pawła (PET INDEX z banerami i SKILL INDEX)
+- **PET INDEX** ([[Polecenie Pawła – banery i spisy w PET INDEX 30.12.2026]], [[Zwierzaki]]): karta z banerem na każdą krainę, pięć zakładek zamiast szesnastu kwadracików, spisy wielkości i materiałów z mnożnikami.
+- **Karty bez fioletowego tła i SKILL INDEX** ([[Polecenie Pawła – karty bez tła i spis strzałów 30.12.2026]], [[Notatniki i skille]]): karty stykają się na całą szerokość; przycisk SKILLS otwiera spis strzałów, karta na każdy notatnik z jego szansami. Znaczek przy INDEX liczy teraz także nowe strzały.
+- **Sprawdzone:** 64 części prób dobrze; oba spisy obejrzane w Play na komputerze i w podglądzie telefonu. Gra zapisana na Roblox jako wersja 36, dla testerów jeszcze nie opublikowana. Niesprawdzone: prawdziwy telefon i pad.
+
 ## 2026-12-30 · Claude Code u Pawła (nowe rzadkości zwierzaków)
 - **IMMORTAL, SUPREME i LIMITLESS** ([[Polecenie Pawła – nowe rzadkości zamiast SECRET 30.12.2026]], [[Rzadkości]]): najrzadsze wydania zwykłych zwierzaków nie nazywają się już SECRET. Własne kafelki, ramy, barwy orbu i napisy; szanse i zarobki bez zmian.
 - **Sprawdzone:** 64 części prób dobrze. W Play: awans na LIMITLESS w kapsule, kafelki w plecaku i zagroda z ULTIMATE i INFINITE. Gra zapisana na Roblox jako wersja 35, dla testerów jeszcze nie opublikowana.

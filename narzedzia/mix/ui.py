@@ -2318,6 +2318,7 @@ def zapisz():
         lin.append('\t%s = "%s",' % (n, adres("C11" + n)))
     for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew"), *((n.lower(), n) for n in ("Kraken", "Wir", "Cien", "Pixel", "Pociag", "Mech", "Ksiezyc", "Rydwan", "Otchlan", "Lotos", "Geneza", "Karty", "Lustro", "Szachy", "Poludnie", "Duchy", "Smoki", "Sen", "Final", "Skrzydla", "Midas", "Bracia"))):
         lin.append('\tbaner_%s = "%s", -- baner skilla w notatniku' % (b, adres("C11BanerMix" + n)))
+    lin.append('\tindex_banery = "%s", -- banery PET INDEX (narzedzia/mix/ui_index.py)' % adres("C11Index"))
     lin.append("}\n")
     open(p, "w", encoding="utf-8", newline="\n").write("\n".join(lin))
     p = os.path.join(C11, "zrodla", "pierwsze", "Wczytywanie.client.luau")  # ten skrypt nie może czekać na Grafiki, więc adresy ma u siebie

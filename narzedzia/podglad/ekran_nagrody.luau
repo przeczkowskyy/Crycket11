@@ -1,5 +1,6 @@
 -- scena: nagrody za gole (Katalog.NAGRODY): licznik następnej nagrody na placu i na boisku, okno GOAL REWARDS na początku gry, w środku, z zaległą i z kompletem, wejście z INDEX-u
 -- PYTHONUTF8=1 python -B narzedzia/podglad/podglad_ekranu.py narzedzia/podglad/ekran_nagrody.luau <folder poza repo> [--plansza 3]
+local function idz(R, nr) local t, ile = R.Lista["Naglowek" .. nr].Text:gsub("^%d+%. ", "") for _ = 1, 12 do R.Krainy["Zakl_" .. (if ile > 0 then "worlds" elseif nr == 0 then "team" else "special")].Activated:Fire() if R.Info.Nazwa.Text == t then return end end error("nie ma karty " .. t) end -- karta o tym numerze (0: THE TEAM), zakładką tak jak gracz
 workspace.GetServerTimeNow = function() return 0 end
 local st = { monety = 48200, sila = 1240, poziom = 7, xp = 22, xpMax = 40, buty = { but01 = true }, but = "but01", bramki = { bramka01 = true, bramka02 = true }, bramka = "bramka02", notesy = { "notes1" }, skille = { dzwiek = 2 }, skill = "dzwiek",
 	odkryte = {}, zagroda = {}, plecak = {}, miejsca = 5, nrZagrody = 1, dochod = 0, gole = 0, najlepszy = 0 }
@@ -62,7 +63,7 @@ for _, e in { { "tel", 667, 375, true }, { "pc", 1280, 720, false } } do
 	klatki(30)
 	gracz(12, 1)
 	Interfejs.otworz("index")
-	G.Index.Rama.Krainy.Kraina0.Activated:Fire()
+	idz(G.Index.Rama, 0)
 	klatki(40)
 	foto("index")
 	KON.Index.Zamknij.Pressed:Fire()

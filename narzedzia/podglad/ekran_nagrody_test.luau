@@ -1,4 +1,5 @@
 -- Testy okna GOAL REWARDS (Interfejs/Nagrody.luau). Wkleja je ekran_test.luau: używa st, rowne, licz/wszystko, G, KON, GS, hud, INT, CR.
+local function idz(R, nr) local t, ile = R.Lista["Naglowek" .. nr].Text:gsub("^%d+%. ", "") for _ = 1, 12 do R.Krainy["Zakl_" .. (if ile > 0 then "worlds" elseif nr == 0 then "team" else "special")].Activated:Fire() if R.Info.Nazwa.Text == t then return end end error("nie ma karty " .. t) end -- karta o tym numerze (0: THE TEAM), zakładką tak jak gracz
 local B, Kafle, Liczby = Interfejs.B, require(INT.Kafle), require(CR.Liczby)
 local NAG = Katalog.NAGRODY
 local przed = { zagroda = st.zagroda, plecak = st.plecak, dochod = st.dochod, odkryte = st.odkryte or false, gole = st.gole or false, skille = st.skille }
@@ -51,7 +52,7 @@ end
 otworz() KON.Nagrody.Zamknij.Pressed:Fire() rowne(G.Nagrody.Visible, true, "to samo naciśnięcie nie otwiera i nie zamyka") zamknij()
 otworz() Interfejs.ekran("scena") rowne(G.Nagrody.Visible, false, "scena zamyka okno od razu") Interfejs.ekran("lobby") klatki(20)
 -- z INDEX-u: przycisk w opisie THE TEAM
-Interfejs.otworz("index") klatki(3) G.Index.Rama.Krainy.Kraina0.Activated:Fire() klatki(3)
+Interfejs.otworz("index") klatki(3) idz(G.Index.Rama, 0) klatki(3)
 do
 	local info, g = G.Index.Rama.Info, G.Index.Rama.Info.Nagrody
 	local a, b = pole(info), pole(g)
@@ -60,7 +61,7 @@ do
 	g.Activated:Fire() klatki(3)
 	rowne(G.Index.Visible, false, "INDEX się zamyka") rowne(G.Nagrody.Visible, true, "otwiera się okno nagród") zamknij()
 end
-klatki(20) Interfejs.otworz("index") klatki(3) G.Index.Rama.Krainy.Kraina1.Activated:Fire() klatki(3) rowne(G.Index.Rama.Info:FindFirstChild("Nagrody"), nil, "przy krainie nie ma tego przycisku") klatki(20) KON.Index.Zamknij.Pressed:Fire() klatki(20)
+klatki(20) Interfejs.otworz("index") klatki(3) idz(G.Index.Rama, 1) klatki(3) rowne(G.Index.Rama.Info:FindFirstChild("Nagrody"), nil, "przy krainie nie ma tego przycisku") klatki(20) KON.Index.Zamknij.Pressed:Fire() klatki(20)
 
 -- treść: na każdym etapie widać, co zdobyte, co następne i ile brakuje; kto ma wszystko, nie ma już licznika, ale okno działa
 local function stan(gole, ilu) -- → tor

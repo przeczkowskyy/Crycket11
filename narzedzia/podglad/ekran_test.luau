@@ -369,9 +369,15 @@ end
 do
 	local Oferta, B = require(CR.Oferta), Interfejs.B
 	local X = G.Hud.Index
+	local function idz(R, nr) local t, ile = R.Lista["Naglowek" .. nr].Text:gsub("^%d+%. ", "") for _ = 1, 12 do R.Krainy["Zakl_" .. (if ile > 0 then "worlds" elseif nr == 0 then "team" else "special")].Activated:Fire() if R.Info.Nazwa.Text == t then return end end error("nie ma karty " .. t) end -- karta o tym numerze (0: THE TEAM), zakładką tak jak gracz
+	local function zakladka(R) -- która świeci
+		local a, w = require(CR.Atlas).zakl, {}
+		for _, z in { "team", "worlds", "special", "sizes", "materials" } do if R.Krainy["Zakl_" .. z].ImageRectOffset == Vector2.new(a[2], a[3]) then table.insert(w, z) end end
+		return table.concat(w, " ")
+	end
 	local function sygnal(n) KON[n].Index.Pressed:Fire() end
 	local function zamknijI() klatki(20) KON.Index.Zamknij.Pressed:Fire() klatki(20) end
-	local function naKadr(l, r) l.CanvasPosition = Vector2.new(0, r * 124 * l.AbsoluteSize.X / l.Size.X.Offset) end
+	local function naKadr(l, r) l.CanvasPosition = Vector2.new(0, l["Karta" .. r].Position.Y.Offset * l.AbsoluteSize.X / l.Size.X.Offset) end -- r: numer karty
 	-- plecak ma pięć zakładek i żadnego śladu po spisie
 	klatki(20) Interfejs.otworz("plecak", "skille") rowne(G.okno.Rama:FindFirstChild("Zakl_index"), nil, "plecak bez zakładki INDEX")
 	for _, z in { "skille", "notesy", "buty", "bramki", "pety" } do rowne(G.okno.Rama["Zakl_" .. z].Visible, true, "zakładka " .. z) end
@@ -385,6 +391,7 @@ do
 	-- znaczek: to, co gracz ma od początku, nie jest nowe; odkrycie dolicza się, otwarcie okna gasi, wyzerowanie gry też
 	ekran(667, 375, true) Interfejs.ekran("lobby") klatki(30)
 	rowne(X.Visible, true, "przycisk na placu") rowne(hud.indexK.Visible, false, "na dotyku bez klawisza")
+	Interfejs.otworz("index") klatki(20) KON.Index.Zamknij.Pressed:Fire() klatki(20) -- strzały zdobyte w próbach wyżej są już obejrzane
 	st.odkryte, st.losoweZakaz = {}, false Interfejs.stan(st, st) rowne(X.Ile.Visible, false, "na początku bez znaczka")
 	st.odkryte = { krolik = true, kaczka = true } Interfejs.stan(st, { odkryte = true }) rowne(X.Ile.Visible, true, "znaczek po odkryciu") rowne(X.Ile.Napis.Text, "2", "dwa nowe")
 	Interfejs.stan(st, { monety = true }) rowne(X.Ile.Napis.Text, "2", "monety nic nie zmieniają")
@@ -396,19 +403,19 @@ do
 	local L, INF = R.Lista, R.Info
 	rowne(G.Index.Visible, true, "okno otwarte") rowne(G.Hud.Visible, false, "ekran schowany") rowne(Interfejs.wOknie(), true, "gra stoi") rowne(KON.Lobby.Enabled, false, "klawisze placu wyłączone") rowne(G.AdminGuzik.Visible, false, "bez przycisku ADMIN") rowne(G.SklepGuzik.Visible, false, "bez przycisku sklepu")
 	KON.Index.Zamknij.Pressed:Fire() rowne(G.Index.Visible, true, "to samo naciśnięcie nie zamyka")
-	rowne(X.Ile.Visible, false, "otwarcie gasi znaczek") rowne(R.Krainy.Kraina1.Nowe.Visible, true, "NEW przy krainie") rowne(L.Kafel6.Nowy.Visible, true, "NEW na zwierzaku")
+	rowne(X.Ile.Visible, false, "otwarcie gasi znaczek") rowne(R.Krainy.Zakl_worlds.Nowe.Visible and R.Krainy.Zakl_special.Nowe.Visible and not R.Krainy.Zakl_team.Nowe.Visible, true, "NEW na zakładkach") rowne(L.Kafel6.Nowy.Visible, true, "NEW na zwierzaku")
 	local razem, widziane, ile = #Katalog.PETY + #Katalog.SEKRETNE + #Katalog.BOHATEROWIE, {}, 0
-	rowne(R.Razem.Napis.Text, "5/" .. razem, "index: ile odkrytych") rowne(L.NaglowekIle1.Text, "4/4", "index: komplet łąki") rowne(R.Krainy.Kraina1.Pelne.Size.Y.Offset, 40, "pełne pole krainy")
+	rowne(R.Razem.Napis.Text, "5/" .. razem, "index: ile odkrytych") rowne(L.NaglowekIle1.Text, "4/4", "index: komplet łąki")
 	local grup = #Katalog.STREFY + 2 -- numer kuli; za nią stoi już tylko CLUB PET
 	local klub = grup + 1
-	rowne(L["Naglowek" .. klub].Text, "CLUB PET", "index: prezent za grupę na samym końcu") rowne(L["NaglowekIle" .. klub].Text, "0/1", "index: jedna karta") rowne(L:FindFirstChild("Naglowek" .. klub + 1), nil, "index: dalej nic") rowne(R.Krainy["Kraina" .. klub].Prezent.Visible, true, "pole z prezentem") rowne(R.Krainy["Kraina" .. grup].Prezent.Visible, false, "kula bez prezentu")
+	rowne(L["Naglowek" .. klub].Text, "CLUB PET", "index: prezent za grupę na samym końcu") rowne(L["NaglowekIle" .. klub].Text, "0/1", "index: jedna karta") rowne(L["Naglowek" .. klub + 1].Text .. " " .. L["Naglowek" .. klub + 2].Text, "SIZES MATERIALS", "index: za nim dwa spisy") rowne(L:FindFirstChild("Naglowek" .. klub + 3), nil, "index: dalej nic")
 	rowne(L["Naglowek" .. grup].Text, "ROYAL ORB", "index: kula") rowne(L["Naglowek" .. grup - 1].Text, "SECRET PETS", "index: sekretne") rowne(L.Naglowek0.Text, "THE TEAM", "index: bohaterowie na początku")
 	-- przejście do krainy: jej nazwa u góry listy, wybrane pole, opis krainy; także po ręcznym przewinięciu
 	for i = klub, 0, -1 do
-		R.Krainy["Kraina" .. i].Activated:Fire()
+		idz(R, i)
 		local nazwa = if Katalog.STREFY[i] then Katalog.STREFY[i].nazwa elseif i == klub then "CLUB PET" elseif i == grup then "ROYAL ORB" elseif i == 0 then "THE TEAM" else "SECRET PETS"
-		rowne(INF.Nazwa.Text, nazwa, "opis krainy " .. i) rowne(R.Krainy.Wybrana.Position, R.Krainy["Kraina" .. i].Position, "wybrane pole " .. i)
-		rowne(math.abs(L["Naglowek" .. i].AbsolutePosition.Y - L.AbsolutePosition.Y) < 12, true, "nagłówek u góry: " .. nazwa)
+		rowne(INF.Nazwa.Text, nazwa, "opis krainy " .. i) rowne(zakladka(R), if i == 0 then "team" elseif Katalog.STREFY[i] then "worlds" else "special", "świeci jedna zakładka " .. i)
+		rowne(math.abs(L["Baner" .. i].AbsolutePosition.Y - L.AbsolutePosition.Y) < 4, true, "baner u góry: " .. nazwa)
 		rowne(B.szer(nazwa, 4) <= 300, true, "nazwa krainy w opisie: " .. nazwa) rowne(B.szer(L["Naglowek" .. i].Text, 4) <= 420, true, "nazwa krainy w liście: " .. nazwa)
 	end
 	naKadr(L, 4) rowne(INF.Nazwa.Text, Katalog.STREFY[4].nazwa, "przewinięcie palcem zmienia krainę")
@@ -422,21 +429,24 @@ do
 		for _, x in R:GetChildren() do if x:FindFirstChild("Tytul") then t = x end end
 		rowne(t.AbsolutePosition.X + t.AbsoluteSize.X <= a.AbsolutePosition.X, true, "suma za tytułem")
 		for i, s in Katalog.STREFY do
-			R.Krainy["Kraina" .. i].Activated:Fire()
+			idz(R, i)
 			local ile = 0 for _, p in Katalog.PETY do if p.strefa == s.id then ile += 1 end end
 			rowne(INF.Rada1.Text, if i == 1 then "YOU FOUND THEM ALL!" else "FIND ALL " .. ile .. " TO GET", "opis premii " .. i) rowne(INF.Premia.Text, proc .. " PAWS", "premia w opisie " .. i) rowne(INF.Rada2.Text, "FOREVER!", "na zawsze " .. i)
 			rowne(B.szer(INF.Rada1.Text, 3) <= 312, true, "opis premii mieści się")
-			rowne(6 + B.szer(L["Naglowek" .. i].Text, 4) + 12 <= L["NaglowekPremia" .. i].Position.X.Offset - B.szer(proc, 4), true, "nazwa krainy nie wchodzi na premię: " .. s.nazwa)
+			rowne(10 + B.szer(L["Naglowek" .. i].Text, 4) + 12 <= L["NaglowekPremia" .. i].Position.X.Offset - B.szer(proc, 4), true, "nazwa krainy nie wchodzi na premię: " .. s.nazwa)
 		end
-		for i = grup - 1, klub do R.Krainy["Kraina" .. i].Activated:Fire() rowne(INF:FindFirstChild("Premia"), nil, "sekretne, kula i prezent za grupę nic nie obiecują") end
+		for i = grup - 1, klub do idz(R, i) rowne(INF:FindFirstChild("Premia"), nil, "sekretne, kula i prezent za grupę nic nie obiecują") end
 		rowne(INF.Rada1.Text, "JOIN OUR GROUP", "prezent za grupę: jak go dostać") rowne(INF.Rada2.Text, "FREE IN THE SHOP", "prezent za grupę: gdzie i za ile")
-		R.Krainy.Kraina4.Activated:Fire()
+		idz(R, 4)
 	end
 	-- wszystkie zwierzaki
-	for r = 0, klub + 3 do
+	for r = 0, klub do
 		naKadr(L, r)
+		local karta = L["Karta" .. r]
+		local y0 = karta.Position.Y.Offset
 		for _, x in L:GetChildren() do
-			if x.Name:sub(1, 5) ~= "Kafel" or not x.Visible or math.floor(x.Position.Y.Offset / 124) ~= r then continue end
+			if x.Name:sub(1, 5) ~= "Kafel" or not x.Visible or x.Position.Y.Offset < y0 or x.Position.Y.Offset > y0 + karta.Size.Y.Offset then continue end
+			rowne(x.Position.Y.Offset - 46 >= L["Podpis" .. r].Position.Y.Offset + L["Podpis" .. r].Size.Y.Offset and x.Position.Y.Offset + 46 <= y0 + karta.Size.Y.Offset, true, "kafelek w swojej karcie")
 			x.Activated:Fire()
 			rowne(L.Zaznaczenie.Position, x.Position, "ramka na wskazanym")
 			local nazwa = INF.Nazwa.Text
@@ -447,17 +457,70 @@ do
 			for _, d in x:GetChildren() do for _, t in d:GetChildren() do if t._klasa == "TextLabel" and d.Name ~= "Ile" then rowne(B.szer(t.Text, 3) <= 94, true, "index: liczba " .. t.Text) end end end
 		end
 	end
+	-- karty stykają się i mają szerokość całej listy, więc tła okna nie widać; kafelki trzymają się z dala od następnego banera, a każda karta ma inny baner
+	do
+		local bylo = {}
+		for i = 0, klub + 2 do
+			local k, b = L["Karta" .. i], L["Baner" .. i]
+			if i > 0 then local w = L["Karta" .. i - 1] rowne(k.Position.Y.Offset, w.Position.Y.Offset + w.Size.Y.Offset, "karty się stykają " .. i) end rowne(k.Size.X.Offset .. " " .. b.Size.X.Offset, L.Size.X.Offset .. " " .. L.Size.X.Offset, "karta na całą szerokość " .. i)
+			local r = tostring(b.ImageRectOffset) rowne(bylo[r], nil, "własny baner " .. i) bylo[r] = true rowne(b.Image, require(CR.Grafiki).index_banery, "obraz banera")
+		end
+	end
+	-- spisy wielkości i materiałów: każda pozycja oprócz zwykłej, mnożnik z Katalogu na kafelku i w opisie
+	for n, lista in { Katalog.ROZMIARY, Katalog.WARIANTY } do
+		local r, znalezione = klub + n, {}
+		klatki(2) R.Krainy.Zakl_team.Activated:Fire() naKadr(L, r) klatki(2)
+		rowne(INF.Nazwa.Text, if n == 1 then "SIZES" else "MATERIALS", "opis spisu") rowne(zakladka(R), if n == 1 then "sizes" else "materials", "zakładka spisu") R.Krainy["Zakl_" .. zakladka(R)].Activated:Fire() rowne(INF.Nazwa.Text, if n == 1 then "SIZES" else "MATERIALS", "zakładka prowadzi do spisu")
+		for _, t in INF:GetChildren() do rowne(B.szer(t.Text or "", 3) <= 312, true, "spis: napis " .. tostring(t.Text)) end
+		local y0 = L["Karta" .. r].Position.Y.Offset
+		for _, x in L:GetChildren() do
+			if x.Name:sub(1, 5) ~= "Kafel" or not x.Visible or x.Position.Y.Offset < y0 or x.Position.Y.Offset > y0 + L["Karta" .. r].Size.Y.Offset then continue end
+			x.Activated:Fire()
+			znalezione[INF.Nazwa.Text] = INF.Stan.Text
+			rowne(B.szer(INF.Gdzie.Text, 3) <= 312 and B.szer(INF.Stan.Text, 3) <= 312, true, "spis: opis mieści się: " .. INF.Gdzie.Text)
+		end
+		for _, x in lista do rowne(znalezione[x.nazwa], if x.mnoznik == 1 then nil elseif x.mnoznik < 1 then "HALF OF NORMAL" else require(CR.Liczby).skrot(x.mnoznik) .. " TIMES MORE!", "spis: " .. x.id) end
+	end
 	rowne(ile, razem + #Oferta.PETY + 1, "index: wszystkie zwierzaki") rowne(widziane["CAPTAIN CORGI"], "FREE IN THE SHOP", "index: zwierzak klubowy ma nazwę, choć gracz go nie ma")
 	for _, p in Katalog.PETY do rowne(widziane[p.nazwa:upper()], Katalog.wg.STREFY[p.strefa].nazwa, "index: kraina " .. p.id) end
 	rowne(widziane["VOID AXOLOTL"], "ANY CAPSULE", "index: odkryty sekretny") rowne(widziane["ECLIPSE DRAGON"], nil, "index: nieodkryty sekretny bez nazwy") rowne(widziane["MIDNIGHT KITSUNE"], "ROYAL ORB", "index: z kuli")
+	-- SKILL INDEX: karta na każdy notatnik, na kafelkach te same szanse, którymi losuje serwer; ten sam strzał liczy się raz, a PLAIN KICK i strzał ze sklepu wcale
+	do
+		local mial, gole = st.skille, st.gole
+		st.skille, st.gole = { dzwiek = 3, klebek = 1 }, 12 Interfejs.stan(st, { skille = true })
+		R.Krainy.Do_skills.Activated:Fire() klatki(3)
+		rowne(R.Tablica.Tytul.Text, "SKILL INDEX", "tytuł spisu strzałów")
+		local bez = 0 for _, k in Katalog.SKILLE do if k.zawsze or k.premium then bez += 1 end end
+		rowne(R.Razem.Napis.Text, "2/" .. #Katalog.SKILLE - bez, "strzały: ile zdobytych") rowne(R.Premia.Visible, false, "strzały nie dają premii za komplet")
+		local ilu, opisane = #Katalog.NOTATNIKI, {}
+		for i, n in Katalog.NOTATNIKI do
+			R.Krainy.Zakl_extra.Activated:Fire() naKadr(L, i - 1) rowne(L["Naglowek" .. i - 1].Text, i .. ". " .. n.nazwa:upper(), "karta notatnika") rowne(INF.Nazwa.Text, n.nazwa:upper(), "opis notatnika")
+			rowne(INF.Szczescie.Text, "SKILL LUCK x" .. require(CR.Liczby).skrot(n.szczescie), "szczęście notatnika")
+			local k, jest = L["Karta" .. i - 1], {}
+			for _, x in L:GetChildren() do
+				if x.Name:sub(1, 5) ~= "Kafel" or not x.Visible or x.Position.Y.Offset < k.Position.Y.Offset or x.Position.Y.Offset > k.Position.Y.Offset + k.Size.Y.Offset then continue end
+				x.Activated:Fire() jest[INF.Skad.Text] = true opisane[INF.Nazwa.Text] = INF.Stan.Text
+				rowne(INF.Gdzie.Text, n.nazwa:upper(), "skąd strzał") rowne(B.szer(INF.Skad.Text, 3) <= 312 and B.szer(INF.Stan.Text, 4) <= 312, true, "opis strzału mieści się")
+			end
+			for id, p in n.szanse do rowne(jest[tostring(p) .. "% CHANCE FROM"], true, "szansa " .. id .. " z " .. n.id) end
+		end
+		rowne(opisane["SONIC FRACTURE"] .. " " .. opisane["GALAXY YARN"] .. " " .. opisane["ZERO HOUR"], "FOUND! +2 FOUND! NOT FOUND YET", "stan strzałów")
+		naKadr(L, ilu) rowne(L["Naglowek" .. ilu].Text .. " " .. L["NaglowekIle" .. ilu].Text .. " " .. zakladka(R), "SPECIAL SKILLS 0/2 ", "strzały spoza notatników") rowne(L:FindFirstChild("Naglowek" .. ilu + 1) and L["Naglowek" .. ilu + 1].Visible or false, false, "dalej nic")
+		for i = 0, ilu do rowne(L["Baner" .. i].ImageRectOffset.Y >= 190, true, "baner notatnika " .. i) if i > 0 then local w = L["Karta" .. i - 1] rowne(L["Karta" .. i].Position.Y.Offset, w.Position.Y.Offset + w.Size.Y.Offset, "karty strzałów się stykają") end end
+		for _, z in { "n1", "n2", "n3", "n4", "extra" } do R.Krainy["Zakl_" .. z].Activated:Fire() rowne(R.Krainy["Zakl_" .. z].Visible and not R.Krainy.Zakl_team.Visible, true, "zakładki notatników") for _, t in R.Krainy["Zakl_" .. z]:GetChildren() do if t._klasa == "TextLabel" then rowne(B.szer(t.Text, 3) <= 140, true, "napis na zakładce: " .. t.Text) end end end
+		st.skille.czas = 1 Interfejs.stan(st, { skille = true }) rowne(R.Krainy.Zakl_n1.Nowe.Visible and not R.Krainy.Zakl_n3.Nowe.Visible, true, "NEW przy notatniku") 
+		R.Krainy.Do_pets.Activated:Fire() klatki(3) rowne(R.Tablica.Tytul.Text, "PET INDEX", "powrót do zwierzaków") rowne(R.Krainy.Do_skills.Nowe.Visible, true, "NEW czeka w drugim spisie")
+		KON.Index.Zmien.Pressed:Fire() rowne(R.Tablica.Tytul.Text, "SKILL INDEX", "Y na padzie") KON.Index.Zmien.Pressed:Fire() klatki(3)
+		st.skille, st.gole = mial, gole Interfejs.stan(st, { skille = true })
+	end
 	-- odkrycie przy otwartym oknie, zakaz losowań: rząd i pole kuli znikają, po powrocie wracają
 	st.odkryte.jez = true Interfejs.stan(st, { odkryte = true }) rowne(L.NaglowekIle2.Text, "1/4", "index: odświeża się po odkryciu") rowne(X.Ile.Visible, false, "oglądane na bieżąco nie zapala znaczka")
-	R.Krainy["Kraina" .. grup].Activated:Fire()
-	st.losoweZakaz = true Interfejs.stan(st, {}) rowne(L["Naglowek" .. klub].Visible or R.Krainy["Kraina" .. klub].Visible, false, "index: bez kuli, gdzie losowania są zakazane") rowne(L["Naglowek" .. grup].Text, "CLUB PET", "prezent zostaje, bo nic nie losuje") rowne(R.Krainy["Kraina" .. grup].Prezent.Visible and not R.Krainy["Kraina" .. grup].Kula.Visible, true, "na miejscu kuli prezent") rowne(R.Krainy.Wybrana.Position, R.Krainy["Kraina" .. grup].Position, "wybrana ostatnia, która została") rowne(R.Razem.Napis.Text, "6/" .. razem, "komplet bez kuli ten sam")
+	idz(R, grup)
+	st.losoweZakaz = true Interfejs.stan(st, {}) rowne(L["Naglowek" .. klub + 2].Visible or L["Baner" .. klub + 2].Visible, false, "index: bez kuli, gdzie losowania są zakazane") rowne(L["Naglowek" .. grup].Text, "CLUB PET", "prezent zostaje, bo nic nie losuje") rowne(zakladka(R), "special", "zakładka zostaje") rowne(R.Razem.Napis.Text, "6/" .. razem, "komplet bez kuli ten sam")
 	for _, x in L:GetChildren() do if x.Name:sub(1, 5) == "Kafel" and x.Visible then x.Activated:Fire() rowne(INF.Gdzie.Text ~= "ROYAL ORB", true, "żadnego zwierzaka z kuli") end end
-	st.losoweZakaz = false Interfejs.stan(st, {}) rowne(L["Naglowek" .. klub].Visible and R.Krainy["Kraina" .. klub].Visible and R.Krainy["Kraina" .. grup].Kula.Visible, true, "kula wraca")
+	st.losoweZakaz = false Interfejs.stan(st, {}) rowne(L["Naglowek" .. klub + 2].Visible and L["Naglowek" .. grup].Text == "ROYAL ORB", true, "kula wraca")
 	-- prezent za grupę odebrany: NEW od razu, podziękowanie w opisie, a suma kompletu bez zmian
-	st.odkryte.kapitan = true Interfejs.stan(st, { odkryte = true }) R.Krainy["Kraina" .. klub].Activated:Fire() rowne(L["NaglowekIle" .. klub].Text, "1/1", "prezent odkryty") rowne(INF.Rada1.Text .. " " .. INF.Rada2.Text, "THANK YOU FOR JOINING US!", "podziękowanie") rowne(R.Razem.Napis.Text, "6/" .. razem, "prezent nie liczy się do kompletu")
+	st.odkryte.kapitan = true Interfejs.stan(st, { odkryte = true }) idz(R, klub) rowne(L["NaglowekIle" .. klub].Text, "1/1", "prezent odkryty") rowne(INF.Rada1.Text .. " " .. INF.Rada2.Text, "THANK YOU FOR JOINING US!", "podziękowanie") rowne(R.Razem.Napis.Text, "6/" .. razem, "prezent nie liczy się do kompletu")
 	do local o for _, x in L:GetChildren() do if x.Name:sub(1, 5) == "Kafel" and x.Visible then x.Activated:Fire() if INF.Nazwa.Text == "CAPTAIN CORGI" then o = INF.Stan.Text .. "/" .. INF.Gdzie.Text end end end rowne(o, "FOUND!/JOINING US!", "opis prezentu, który gracz ma") end
 	st.odkryte.kapitan = nil Interfejs.stan(st, { odkryte = true })
 	zamknijI() rowne(G.Index.Visible, false, "zamknięte") rowne(G.Hud.Visible, true, "ekran wraca") rowne(KON.Index.Enabled, false, "klawisze okna wyłączone")
@@ -473,9 +536,9 @@ do
 	ekran(1280, 720, false, true) klatki(5) rowne(hud.indexK.Visible and hud.indexS.Visible and not hud.indexKT.Visible, true, "na padzie strzałka zamiast I")
 	sygnal("Lobby") rowne(R.PadLB.Visible, true, "podpowiedź bumperów") rowne(R.Premia.Visible, false, "na padzie suma nie wchodzi na bumpery") rowne(INF.Wskaz.Text, "TOTAL BONUS +" .. Katalog.KOMPLET .. "%", "na padzie sumę mówi opis") KON.Index.Dalej.Pressed:Fire() KON.Index.Dalej.Pressed:Fire() rowne(INF.Nazwa.Text, Katalog.STREFY[10].nazwa, "dwie krainy dalej")
 	local z = GS.SelectedObject rowne(z:IsDescendantOf(L) and z.Visible, true, "zaznaczony kafelek") z.SelectionGained:Fire() rowne(INF.Nazwa.Text, Katalog.STREFY[10].nazwa, "po skoku zostaje opis krainy") z.SelectionGained:Fire() rowne(INF:FindFirstChild("Stan") ~= nil, true, "opis idzie za padem")
-	for _ = 0, klub do KON.Index.Wstecz.Pressed:Fire() end rowne(INF.Nazwa.Text, Katalog.STREFY[10].nazwa, "bumper chodzi w kółko") zamknijI() rowne(GS.SelectedObject, nil, "pad: po zamknięciu")
+	for _ = 0, klub + 2 do KON.Index.Wstecz.Pressed:Fire() end rowne(INF.Nazwa.Text, Katalog.STREFY[10].nazwa, "bumper chodzi w kółko") zamknijI() rowne(GS.SelectedObject, nil, "pad: po zamknięciu")
 	-- otwieranie w kółko i zakazy na przemian nie zostawiają śmieci; kafelków jest najwyżej 25, ile by nie było zwierzaków
-	local function obieg() for _, c in { "Lobby", "Boisko" } do Interfejs.ekran(c:lower()) klatki(20) sygnal(c) for i = 0, klub do R.Krainy["Kraina" .. i].Activated:Fire() end L.Kafel1.Activated:Fire() R.Krainy.Kraina1.Activated:Fire() zamknijI() end Interfejs.ekran("lobby") klatki(60) end
+	local function obieg() for _, c in { "Lobby", "Boisko" } do Interfejs.ekran(c:lower()) klatki(20) sygnal(c) for i = 0, klub do idz(R, i) end L.Kafel1.Activated:Fire() idz(R, 1) zamknijI() end Interfejs.ekran("lobby") klatki(60) end
 	obieg() local a = wszystko() for _ = 1, 8 do obieg() end rowne(wszystko(), a, "śmieci po otwieraniu INDEX-u")
 	local n = 0 for _, x in L:GetChildren() do if x.Name:sub(1, 5) == "Kafel" then n += 1 end end rowne(n <= 25, true, "żywych kafelków: " .. n) ileInst = 0 licz(G.Index) print("instancje okna INDEX:", ileInst)
 	-- układ: przycisk (z polem na palec, podpisem, klawiszem i znaczkiem) nie wchodzi na nic, co widać razem z nim, ani na gałkę i skok Robloxa; okno i pola krain mieszczą się na ekranie
@@ -539,7 +602,7 @@ do
 		end
 		sygnal("Boisko") klatki(2)
 		local r = R.AbsolutePosition rowne(r.X >= 0 and r.X + R.AbsoluteSize.X <= e[1] and r.Y >= -58 and r.Y + R.AbsoluteSize.Y <= e[2] - 57, true, e[1] .. ": okno na ekranie")
-		local bylo for i = 0, klub do local p = R.Krainy["Kraina" .. i].Palec local x = p.AbsolutePosition.X rowne(p.AbsoluteSize.X >= (if e[1] < 600 then 32 else 37) and p.AbsoluteSize.Y >= (if e[1] < 600 then 37 else 43), true, e[1] .. ": pole krainy na palec " .. p.AbsoluteSize.X .. " × " .. p.AbsoluteSize.Y) rowne(not bylo or x >= bylo - 1, true, "pola krain obok siebie") bylo = x + p.AbsoluteSize.X end
+		local bylo for _, n in { "Zakl_team", "Zakl_worlds", "Zakl_special", "Zakl_sizes", "Zakl_materials", "Do_skills" } do local p = R.Krainy[n].Palec local x = p.AbsolutePosition.X rowne(p.AbsoluteSize.X >= (if e[1] < 600 then 32 else 37) and p.AbsoluteSize.Y >= (if e[1] < 600 then 37 else 43), true, e[1] .. ": pole krainy na palec " .. p.AbsoluteSize.X .. " × " .. p.AbsoluteSize.Y) rowne(not bylo or x >= bylo - 1, true, "pola krain obok siebie") bylo = x + p.AbsoluteSize.X end
 		zamknijI()
 	end
 	st.monety, st.dochod, st.odkryte = mialM, mialD, nil Interfejs.stan(st, st) ekran(1280, 720, false) Interfejs.ekran("lobby")

@@ -22,6 +22,8 @@ tags: [produkcja]
 - [x] Trzy wielkości po INFINITE: BEYOND, ABSOLUTE, ULTIMATE ([[Polecenie Pawła – trzy wielkości po INFINITE 30.12.2026]]) ✅ 2026-12-30
 - [x] Kocia łapka w treningu daje ×4 ([[Polecenie Pawła – kocia łapka x4 w treningu 30.12.2026]]) ✅ 2026-12-30
 - [x] Nowe rzadkości najrzadszych zwykłych zwierzaków: IMMORTAL, SUPREME, LIMITLESS ([[Polecenie Pawła – nowe rzadkości zamiast SECRET 30.12.2026]]) ✅ 2026-12-30
+- [x] PET INDEX: banery krain, zakładki zamiast kwadracików, spisy wielkości i materiałów ([[Polecenie Pawła – banery i spisy w PET INDEX 30.12.2026]]) ✅ 2026-12-30
+- [x] Karty bez fioletowego tła i SKILL INDEX, spis strzałów według notatników ([[Polecenie Pawła – karty bez tła i spis strzałów 30.12.2026]]) ✅ 2026-12-30
 - [ ] Obejrzenie w Play ramek pięciu nowych materiałów i strzału w kapsule z nimi
 - [ ] Obejrzenie przez Pawła i wgranie wersji dla testerów
 - [ ] Przed wypuszczeniem gry: płatne losowanie w ankiecie o wieku (Paweł)

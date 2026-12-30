@@ -91,7 +91,9 @@ function Kf.siatka(lista, klik, naPad, o)
 	s.zazn = B.obraz(s.pole, "kafelO", { Name = "Zaznaczenie", ZIndex = 0, Visible = false }) -- jasna ramka wystająca spod kafelka
 	return s
 end
+-- s.rzedy: { [rząd od 0] = góra kafelków }, gdy rzędy nie stoją równo (PET INDEX), a s.x0 przesuwa je wtedy w prawo; bez tego co `krok`
 function S:pozycja(nr) -- środek kafelka
+	if self.rzedy then return UO(KAF_X * ((nr - 1) % self.w + 0.5) + 2 + (self.x0 or 0), self.rzedy[(nr - 1) // self.w] + KAF_Y / 2) end
 	return UO(KAF_X * ((nr - 1) % self.w + 0.5) + 2, self.y0 + self.krok * ((nr - 1) // self.w) + self.nad + KAF_Y / 2 + 2)
 end
 function S:zaznacz(nr)
@@ -153,6 +155,11 @@ end
 function S:znaki() for _, x in self.kafle do self:_znak(x) end end
 function S:przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie z pada nie ucieka
 	local r0 = max(0, floor((self:kadr() - self.y0) / self.krok) - 1)
+	if self.rzedy then
+		local gora = self:kadr() - KAF_Y
+		r0 = 0
+		while self.rzedy[r0 + 1] and self.rzedy[r0] < gora do r0 += 1 end
+	end
 	for r = r0, r0 + self.rzedow - 1 do
 		for q = 1, self.w do
 			local i = r * self.w + q

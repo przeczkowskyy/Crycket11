@@ -1,4 +1,5 @@
 -- Testy bohaterów filmu (Katalog.BOHATEROWIE) na ekranie. Wkleja je ekran_test.luau na końcu: używa st, dziennik, ost, rowne, zamknij, wszystko, G, KON, PT, POLE, PASEK, hud, pokaz, proba_.
+local function idz(R, nr) local t, ile = R.Lista["Naglowek" .. nr].Text:gsub("^%d+%. ", "") for _ = 1, 12 do R.Krainy["Zakl_" .. (if ile > 0 then "worlds" elseif nr == 0 then "team" else "special")].Activated:Fire() if R.Info.Nazwa.Text == t then return end end error("nie ma karty " .. t) end -- karta o tym numerze (0: THE TEAM), zakładką tak jak gracz
 local B, Kafle, ATLAS = Interfejs.B, require(INT.Kafle), require(CR.Atlas)
 local DW, DA = Katalog.wg.PETY.dwojka, Katalog.wg.PETY.dama
 local ILU, OSTATNI = #Katalog.BOHATEROWIE, Katalog.BOHATEROWIE[#Katalog.BOHATEROWIE] -- lista rośnie z odcinkami filmu: „wszyscy” to cała lista, a każdy jej wpis musi się zmieścić
@@ -35,7 +36,7 @@ ekran(667, 375, true) Interfejs.ekran("lobby") klatki(30)
 local function index(gole, zagroda, sprawdz)
 	gracz(gole, zagroda) klatki(20) Interfejs.otworz("index") klatki(3)
 	local R = G.Index.Rama
-	R.Krainy.Kraina0.Activated:Fire() klatki(3)
+	idz(R, 0) klatki(3)
 	mieszcza(R.Info, "THE TEAM, goli " .. gole)
 	sprawdz(R, R.Lista, R.Info)
 	klatki(20) KON.Index.Zamknij.Pressed:Fire() klatki(20)
@@ -43,7 +44,6 @@ end
 local function wskaz(L, INF, nr) L["Kafel" .. nr].Activated:Fire() mieszcza(INF, INF.Nazwa.Text) return INF end
 index(0, {}, function(R, L, INF)
 	rowne(L.NaglowekIle0.Text .. " " .. INF.Nazwa.Text .. " " .. INF.Ile.Text, ("0/%d THE TEAM 0/%d"):format(ILU, ILU), "na początku nikogo") rowne(INF.Rada1.Text .. " " .. INF.Nastepny.Text, "NEXT: TWO THE PENGUIN 2 GOALS TO GO", "kto pierwszy")
-	rowne(R.Krainy.Kraina0.Pilka.Visible, true, "pole z piłką") rowne(R.Krainy.Kraina0.Nr.Visible or R.Krainy.Kraina0.Kula.Visible, false, "pole bez numeru i kuli") for i = 1, #Katalog.STREFY do rowne(R.Krainy["Kraina" .. i].Pilka.Visible, false, "piłka tylko przy THE TEAM") rowne(R.Krainy["Kraina" .. i].Nr.Text, tostring(i), "numer krainy") end
 	wskaz(L, INF, 1) rowne(INF.Nazwa.Text .. " " .. INF.Gdzie.Text .. " " .. INF.Licznik.Text .. " " .. INF.Stan.Text, "TWO THE PENGUIN SCORE 2 GOALS 0/2 2 GOALS TO GO", "nieodkryty: nazwa i licznik")
 	for i, b in Katalog.BOHATEROWIE do rowne(wskaz(L, INF, i).Licznik.Text, "0/" .. b.gole, "licznik w opisie: " .. b.id) end
 end)
