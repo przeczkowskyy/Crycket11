@@ -31,7 +31,7 @@ local GRUPA = "rbxassetid://110473530624701"
 local GRUPA2 = "rbxassetid://109624807382570"
 local GRUPA3 = "rbxassetid://119008302442146"
 local GRUPA4 = "rbxassetid://98998341616372"
-local GRUPA5 = "rbxassetid://121552435551354"
+local GRUPA5 = "rbxassetid://132743993569584"
 if game.CreatorType and game.CreatorType == Enum.CreatorType.Group then
 	NAGRANIE, NAGRANIE2, NAGRANIE3, NAGRANIE4, NAGRANIE5 = GRUPA, GRUPA2, GRUPA3, GRUPA4, GRUPA5
 end
@@ -450,6 +450,14 @@ local TORY5 = { -- tor → początek i długość w nagraniu (swiat/strzaly_dzwi
 	gl_wrota = { 193.447, 1.23 },
 	gl_dynia = { 195.077, 1.466 },
 	gl_dzwon = { 196.943, 1.435 },
+	mlot_Obrona = { 198.778, 9.02 },
+	mlot_Gol = { 208.198, 9.48 },
+	ufo_Obrona = { 218.078, 9.45 },
+	ufo_Gol = { 227.928, 10.21 },
+	rozdymka_Obrona = { 238.538, 9.8 },
+	planety_Obrona = { 248.738, 9.3 },
+	rozdymka_Gol = { 258.438, 10.3 },
+	planety_Gol = { 269.138, 10.1 },
 }
 D.TORY, D.TORY2, D.TORY3, D.TORY4, D.TORY5 = TORY, TORY2, TORY3, TORY4, TORY5
 
@@ -476,7 +484,7 @@ local KL, U1, KON, ZDERZENIE, PEK, KR, U2, LAP = 2.45, 3.10, 5.00, 6.12, 10.35, 
 -- `sily`: lista { chwila, ile razy głośniej }, po kolei: od tej chwili kawałek gra tyle razy głośniej albo ciszej
 -- stuk: w chwili `g` wbudowany dźwięk `co` (patrz PULE)
 -- zrodlo pierwszego nagrania: "tory" (domyślnie), "kotki" albo "wbudowane"; drugie, trzecie, czwarte, piate: czy jest to nagranie
--- CISZE: najrzadsze strzały mają chwile, w których milknie wszystko, także tor bramkarza i trybuny, żeby następne uderzenie spadło z ciszy. W czasie sceny, dla wyniku: { od, do, ile zostaje z bramkarza, (można pominąć) do kiedy tyle z niego zostaje }
+-- CISZE: najrzadsze strzały mają chwile, w których milknie wszystko, także tor bramkarza i trybuny, żeby następne uderzenie spadło z ciszy. W czasie sceny, dla wyniku: { od, do, ile zostaje z bramkarza, (można pominąć) do kiedy tyle z niego zostaje }; w ciszy strzału, który zwalnia siłowanie, przeskakuje też tor bramkarza (PRZESKOK)
 local CISZE = {
 	lew = { Gol = { { 11.02, 11.32, 0.12 } } }, -- przed wybuchem gwiazdy
 	ksiezyc = { Gol = { { 11.38, 11.68, 0.12 } } }, -- przed upadkiem księżyca
@@ -484,6 +492,10 @@ local CISZE = {
 	skrzydla = { Obrona = { { 0, 2.40, 0.06 }, { 8.10, 9.46, 0.05 } }, Gol = { { 0, 2.40, 0.06 }, { 8.10, 9.46, 0.05 }, { 10.70, 10.90, 0.10 } } }, -- jedno machnięcie motylka, potem drugie i klaśnięcie
 	lotos = { Obrona = { { 0, 3.20, 0.08 }, { 3.20, 4.90, 0.60 }, { 10.96, 12.75, 0.60 } }, Gol = { { 0, 3.20, 0.08 }, { 3.20, 4.90, 0.60 }, { 10.62, 11.66, 0.04 } } }, -- cisza jest częścią dźwięku
 	bracia = { Obrona = { { 0, 2.96, 0.10 }, { 2.96, 4.02, 0, 4.84 } }, Gol = { { 0, 2.96, 0.10 }, { 2.96, 4.02, 0, 4.84 } } }, -- szary świat milknie aż do kopnięcia: słychać tylko nitkę i braci. Drugi okrzyk, „THREAD!!”, pada tam, gdzie bramkarze mają swój, więc ich okrzyk rusza później (GLOS_PO)
+	mlot = { Obrona = { { 0, 3.06, 0.08 }, { 4.76, 4.98, 0.15 }, { 7.95, 8.72, 0.30 }, { 10.62, 10.90, 0.04 } }, Gol = { { 0, 3.06, 0.08 }, { 4.76, 4.98, 0.15 }, { 7.95, 8.72, 0.30 }, { 10.62, 10.90, 0.04 } } }, -- kling „MAGMA” KLANG „HAMMER!!”, zamach olbrzyma, głuche „klop”, cień młota
+	ufo = { Obrona = { { 0, 3.06, 0.08 }, { 7.80, 9.30, 0.05 }, { 10.50, 10.92, 0.10 } }, Gol = { { 0, 3.06, 0.08 }, { 7.80, 9.30, 0.05 }, { 10.50, 10.92, 0.10 } } }, -- „UFO INVASION!!”; bez prądu: puk … BONK; potem wydęte policzki i „plop”
+	rozdymka = { Obrona = { { 0, 3.06, 0.08 }, { 7.90, 9.74, 0.10 }, { 10.64, 10.90, 0.08 } }, Gol = { { 0, 3.06, 0.08 }, { 7.90, 9.74, 0.10 }, { 10.64, 10.90, 0.08 } } }, -- „PUFFERFISH PANIC!!”; z ryby ucieka powietrze, a kotek dmucha w rurkę; cisza i „hik!”
+	planety = { Obrona = { { 0, 3.06, 0.08 }, { 8.30, 8.94, 0.08 }, { 10.50, 10.92, 0.04 } }, Gol = { { 0, 3.06, 0.08 }, { 8.30, 8.94, 0.08 }, { 10.50, 10.92, 0.04 } } }, -- „SATURN SLINGSHOT!!”; rząd planet prawie się rozsypał; cztery buzie patrzą na widza
 	midas = { Gol = { { 11.70, 12.47, 0.12 } } }, -- bramkarz stoi zamieniony w złoty posąg, więc nic nie mówi, a trybuny wstrzymują oddech: wybuchają razem z pstryknięciem
 }
 -- Strzelec krzyczy drugi raz w środku okrzyku bramkarza: ten w swoim torze milczy (CISZE), a jego okrzyk rusza w tej chwili sceny, cały i osobno (kawałki gl_… z piątego nagrania). Czyta to też gra.py.
@@ -492,12 +504,15 @@ local GLOS_PO = { bracia = 4.09 }
 local DOGRYWKA, DOGRYWKA_NAGR = 12.85, 7.752 -- chwila sceny i gdzie leży w nagranym torze; pilnuje tego test_gry.py
 -- Strzał, który zwalnia kawałek siłowania (WOLNO w StylAtaku.luau), ma tor w swoim tempie, ale tor bramkarza jest nagrany w zwykłym. Dlatego milknie on w ciszy strzału (CISZE), a dalszy ciąg rusza później:
 -- o tyle, o ile spóźnia się PRZESKOK, czyli chwila, w której scena idzie już znowu zwykłym tempem.
-local PRZESKOK, PRZESKOK_NAGR = 10.92, 6.169 -- chwila sceny i gdzie leży w nagranym torze; pilnuje tego test_gry.py
-local BEZ_CISZY = { 8.30, 9.35 } -- (scena) tu przeskakuje, gdy taki strzał nie ma swojej ciszy
+-- Strzał może zwolnić dwa razy: w środku siłowania i jeszcze raz tuż przed końcem (UFO Invasion). Między nimi pęka plansza (PEKA), a jej trzask jest w torze bramkarza, więc wtedy tor przeskakuje dwa razy, za każdym razem w innej ciszy.
+local PEKA, PEKA_NAGR = 10.35, 5.632 -- chwila sceny i gdzie leży w nagranym torze; pilnuje tego test_gry.py
+local PRZESKOK, PRZESKOK_NAGR = 10.92, 6.169 -- tak samo
+local BEZ_CISZY = { { 8.30, 9.35 }, { 10.62, 10.90 } } -- (scena) tu przeskakuje przed pęknięciem planszy i po nim, gdy taki strzał nie ma swojej ciszy
 -- Skill, którego nagrania jeszcze nie ma: gra podobny, dopiero od kopnięcia (bramkarz od uderzenia), więc bez cudzego okrzyku
 local ZAMIAST = {
 	karty = "dzwiek", lustro = "pryzmat", szachy = "rydwan", poludnie = "zycia", duchy = "cien", smoki = "smok", sen = "geneza", final = "smok",
 	dynia = "paszcza", dzwon = "wrota", midas = "rydwan", bracia = "klebek",
+	mlot = "mech", ufo = "pixel", rozdymka = "klebek", planety = "ksiezyc",
 }
 D.ZAMIAST, D.GLOS_PO = ZAMIAST, GLOS_PO
 local kotki
@@ -582,13 +597,19 @@ function D.plan(atak, obrona, gol, tempo, zrodlo, drugie, trzecie, czwarte, piat
 	local ciche = CISZE[atak] and CISZE[atak][if gol then "Gol" else "Obrona"]
 	local poslizg = gra(PRZESKOK) - PRZESKOK_NAGR -- o tyle później niż w nagraniu dzieje się wszystko po zwolnionym kawałku
 	if poslizg < 0.03 then poslizg = 0 end
-	local function przeskocz() -- ostatni kawałek jest nagrany w zwykłym tempie
-		if poslizg == 0 then return end
-		local k, c = kawalki[#kawalki], BEZ_CISZY
-		for _, x in ciche or {} do if x[1] >= 7.5 and x[2] < PEK then c = x end end
-		local od = math.max(gra(c[2]) - 0.15, gra(7.5) + poslizg) -- przed końcem ciszy, ale nie od miejsca, w którym dopiero zderzają się plansze
-		table.insert(kawalki, { od = od, do_ = math.min(k.do_ + poslizg, tempo.KONIEC), z = k.z - k.od + od - poslizg, nazwa = k.nazwa, plik = k.plik, wej = 0.05, wyj = k.wyj })
-		k.do_, k.wyj = math.min(gra(c[1]) + 0.10, gra(PEK) - poslizg - 0.20), 0.10 -- dalej w nagraniu pęka już plansza
+	local przedPeka = gra(PEKA) - PEKA_NAGR -- z tego tyle już przy pęknięciu planszy; reszta przybywa po nim
+	if przedPeka < 0.03 then przedPeka = 0 elseif poslizg - przedPeka < 0.03 then przedPeka = poslizg end
+	local function przeskocz() -- ostatni kawałek jest nagrany w zwykłym tempie: rusza w ciszy strzału o tyle później, o ile spóźnia się scena
+		for nr, razem in { przedPeka, poslizg } do
+			local ile = razem - (if nr == 2 then przedPeka else 0)
+			if ile == 0 then continue end
+			local k, c = kawalki[#kawalki], BEZ_CISZY[nr]
+			for _, x in ciche or {} do if x[1] >= (if nr == 1 then 7.5 else PEKA) and x[2] <= (if nr == 1 then PEKA else PRZESKOK) then c = x end end
+			local od = math.max(gra(c[2]) - 0.15, gra(7.5) + razem) -- przed końcem ciszy, ale nie od miejsca, w którym dopiero zderzają się plansze
+			table.insert(kawalki, { od = od, do_ = math.min(k.do_ + ile, tempo.KONIEC), z = k.z - k.od + od - ile, nazwa = k.nazwa, plik = k.plik, wej = 0.05, wyj = k.wyj })
+			k.do_, k.wyj = gra(c[1]) + (if nr == 1 then 0.10 else 0.05), 0.10 -- ta druga cisza jest krótka: odtwarzacz musi zdążyć się zwolnić, zanim ruszy następny kawałek
+			if nr == 1 then k.do_ = math.min(k.do_, PEKA_NAGR - 0.20) end -- dalej w nagraniu pęka już plansza
+		end
 	end
 	local zaB = not tor(obrona .. wynik, 0) and podobny(obrona, reka - 0.06, tempo.KONIEC)
 	if maB or zaB then przeskocz() end

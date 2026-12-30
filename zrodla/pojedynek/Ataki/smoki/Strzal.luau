@@ -161,7 +161,8 @@ local function widac(x, jest)
 end
 local function poloz(x, cf, r)
 	widac(x, true)
-	if (x.r - r).Magnitude > 0.006 then
+	r = Vector3.new(math.round(r.X * 160) / 160, math.round(r.Y * 160) / 160, math.round(r.Z * 160) / 160) -- co 0,006: rozmiar zależy tylko od chwili sceny, a nie od tego, co było przedtem (drugi gol wygląda jak pierwszy)
+	if x.r ~= r then
 		x.r = r
 		x.m.Size = x.b * r
 	end

@@ -8,6 +8,7 @@ Najnowsze na górze. `zdecydował` wpisuje się tylko wtedy, gdy człowiek napra
 
 | Nr | Decyzja | Status |
 |---|---|---|
+| C-39 | Cztery nowe strzały wchodzą do gry: Pufferfish Panic, Magma Hammer, UFO Invasion, Saturn Slingshot ([[Polecenie Pawła – trzy nowe strzały do Cosmic i Molten 30.12.2026]], [[Polecenie Pawła – piąty strzał do Pearl Notebook 30.12.2026]]). Paweł zobaczył je w Studio z dźwiękiem: „nie nagrywaj scen jest okej wszystko”. Szanse i SKILL LUCK w [[Notatniki i skille]] to `propozycja` agenta | zdecydował: Paweł 2026-12-30 |
 | C-38 | Najwyżej sześciu graczy na serwerze, tyle ile zagród; gracze widzą się tylko na placu, a do cudzej zagrody nie da się wejść ([[Polecenie Pawła – sześciu graczy i osobne boiska 29.12.2026]], [[Lobby i sklepy]]) | zdecydował: Paweł 2026-12-29 |
 | C-37 | Sklep za Robux podłączony: 9 produktów i 5 przepustek założonych na Roblox po cenach z C-36 ([[Polecenie Pawła – powtórki skilli i sklep Robux 29.12.2026]], [[Sklep za Robux]]) | zdecydował: Paweł 2026-12-29 |
 | C-36 | Ceny za Robuxy lekko w dół ([[Polecenie Pawła – niższe ceny Robux 29.12.2026]]). Dokładne liczby to `propozycja` agenta, ok. 12–25% mniej ([[Sklep za Robux]]); zmienia ceny z C-28, zawartość paczek (C-35) zostaje | zdecydował: Paweł 2026-12-29 |

@@ -6,6 +6,13 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-30 · Claude Code u Pawła (cztery nowe strzały)
+- **Pufferfish Panic (Pearl), Magma Hammer (Molten), UFO Invasion i Saturn Slingshot (Cosmic)** ([[Polecenie Pawła – trzy nowe strzały do Cosmic i Molten 30.12.2026]], [[Polecenie Pawła – piąty strzał do Pearl Notebook 30.12.2026]], [[Notatniki i skille]]): od teraz Pearl, Molten i Cosmic mają po pięć strzałów. Każdy ma własną animację gola i obrony, strój kotka, ikonę, baner, japoński napis, okrzyk i dźwięki.
+- **Liczby:** Cosmic ma SKILL LUCK x3M (było x2.4M), Thunder Pounce to teraz „1 IN 14K” (było 12K), szanse w trzech notatnikach przeliczone. Tempo gry bez zmian: ostatni bramkarz po ok. 32,3 h (było 32,0).
+- **Dźwięk:** piąte nagranie wgrane od nowa. Strzał, który zwalnia dwa razy (UFO Invasion, Saturn Slingshot), ma trzask planszy we właściwej chwili; wcześniej grałby 0,17 s za późno.
+- **Poprawione po testach:** pierścień Saturna mógł zniknąć na jedną klatkę, gdy zaczyna się rozciągać; Twin Dragons z obroną Avalanche: drugi gol tą samą parą wygląda teraz dokładnie jak pierwszy (stary błąd, różnica niewidoczna).
+- **Sprawdzone:** wszystkie części prób dobrze, części dotknięte poprawkami powtórzone. Wszystkie cztery strzały zagrane w Play z dźwiękiem, gol i obrona. Paweł: „nie nagrywaj scen jest okej wszystko”. Niesprawdzone: prawdziwy telefon.
+
 ## 2026-12-30 · Claude Code u Pawła (PET INDEX z banerami i SKILL INDEX)
 - **PET INDEX** ([[Polecenie Pawła – banery i spisy w PET INDEX 30.12.2026]], [[Zwierzaki]]): karta z banerem na każdą krainę, pięć zakładek zamiast szesnastu kwadracików, spisy wielkości i materiałów z mnożnikami.
 - **Karty bez fioletowego tła i SKILL INDEX** ([[Polecenie Pawła – karty bez tła i spis strzałów 30.12.2026]], [[Notatniki i skille]]): karty stykają się na całą szerokość; przycisk SKILLS otwiera spis strzałów, karta na każdy notatnik z jego szansami. Znaczek przy INDEX liczy teraz także nowe strzały.

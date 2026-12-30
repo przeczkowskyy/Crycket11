@@ -107,9 +107,22 @@ def plany(dzwiek):
     return [json.loads(x) for x in r.stdout.splitlines()]
 
 
+class Nagranie:
+    """całe nagranie w pamięci jako 16 bitów (pięć naraz to ok. 350 MB zamiast 1,4 GB); na ułamki zamienia się dopiero wycięty kawałek"""
+
+    def __init__(self, x):
+        self.x = x
+
+    def __len__(self):
+        return len(self.x)
+
+    def __getitem__(self, ile):
+        return self.x[ile] / 32768
+
+
 def nagranie(sciezka):
     b = subprocess.run(["ffmpeg", "-v", "error", "-i", str(sciezka), "-f", "s16le", "-ar", str(SR), "-ac", "2", "-"], capture_output=True, check=True).stdout
-    return np.frombuffer(b, "<i2").reshape(-1, 2) / 32768
+    return Nagranie(np.frombuffer(b, "<i2").reshape(-1, 2))
 
 
 def granice(x):
@@ -170,7 +183,7 @@ def main():
             slowa_strzelca[n] = same_slowa(n, pliki[gra.plik(n)][int(od * SR): int((od + dl) * SR)])
     czytelne = []  # (dB, strzał, obrona, wynik, które słowo)
     stale = {}
-    for n in ("DOGRYWKA", "PRZESKOK"):
+    for n in ("DOGRYWKA", "PEKA", "PRZESKOK"):
         m = re.search(rf"local {n}, {n}_NAGR = ([\d.]+), ([\d.]+)", dzwiek.read_text(encoding="utf-8"))
         stale[n] = gra.g(float(m.group(1)))
         if abs(stale[n] - float(m.group(2))) > 0.01:
@@ -215,8 +228,11 @@ def main():
                 ma_byc = stale[k] if k in stale else spisy[plik].get("chwile_wolno", {}).get(n, spisy[plik]["chwile_gry"])[k]  # strzał z WOLNO jest nagrany swoim zegarem
                 if abs(sek - ma_byc) > 0.02:
                     zle(f"scena ma {k} w {w:.2f} s, a tor {n} jest wtedy w {sek:.2f} s zamiast {ma_byc:.2f} s: puść gra.py i wgraj nowy plik")
-            if n == p["obrona"] and p["PRZESKOK"] > stale["PRZESKOK"] + 0.03 and p["atak"] != "zwykly" and max([czesci[0][4](czesci[0][1])] + [x[4](x[0]) for x in czesci[1:2]]) > 0.1:
-                zle(f"tor {n} przeskakuje poza ciszą strzału: {p['atak']} zwalnia (WOLNO), więc potrzebuje w tym miejscu wpisu w CISZE")
+            if n == p["obrona"] and p["PRZESKOK"] > stale["PRZESKOK"] + 0.03 and p["atak"] != "zwykly":
+                skoki = [(a, b) for a, b in zip(czesci, czesci[1:]) if b[0] < p["PRZESKOK"]]  # zwykle jeden; dwa, gdy scena zwalnia i przed pęknięciem planszy, i po nim
+                for a, b in skoki or [(czesci[0], czesci[0])]:
+                    if max(a[4](a[1]), b[4](b[0])) > 0.1:
+                        zle(f"tor {n} przeskakuje w {a[1]:.2f}–{b[0]:.2f} s poza ciszą strzału: {p['atak']} zwalnia (WOLNO), więc potrzebuje w tym miejscu wpisu w CISZE")
         # to, co usłyszy gracz: tory z pliku + chwile stuków
         x = np.zeros((int((p["KONIEC"] + 1) * SR), 2))
         slowa = []  # (od, do, czyj to okrzyk): wszystkie, które słychać

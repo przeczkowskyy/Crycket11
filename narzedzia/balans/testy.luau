@@ -1020,7 +1020,7 @@ do
 		if s.rzadkosc == "omega" then omegi += 1 end
 	end
 	rowne(omegi, 1, "jeden strzał OMEGA") rowne(poprzedni, 13, "najlepszy zwykły to OMEGA")
-	-- losowanie z notatnika: lepszy skill wspina się dłużej, wszystkie zaczynają od tej samej nazwy, a ostatni krok to rzadkość skilla
+	-- losowanie z notatnika: lepszy skill wspina się dłużej (dwa tej samej rzadkości mogą tyle samo), wszystkie zaczynają od tej samej nazwy, a ostatni krok to rzadkość skilla
 	for i, n in K.NOTATNIKI do
 		spr(i == 1 or n.start >= K.NOTATNIKI[i - 1].start, n.id .. ": początek nie niższy niż w poprzednim")
 		local byla, naj, pierwsza = 0, nil, nil
@@ -1032,7 +1032,7 @@ do
 				continue
 			end
 			spr(#l == kl and kl >= 1 and kl <= 7 and l[kl] == s.rzadkosc, n.id .. " " .. s.id .. ": ostatni szczebel to rzadkość skilla", kl, #l)
-			spr(kl > byla or (n.id == "notes3" and s.id == "lod" and kl == byla), n.id .. " " .. s.id .. ": lepszy wspina się dłużej", kl, byla)
+			spr(kl > byla or (kl == byla and naj ~= nil and K.wg.SKILLE[naj].rzadkosc == s.rzadkosc), n.id .. " " .. s.id .. ": lepszy wspina się dłużej", kl, byla)
 			for j = 2, #l do spr(K.RZADKOSCI[l[j]].nr > K.RZADKOSCI[l[j - 1]].nr, n.id .. " " .. s.id .. ": nazwy rosną", l[j - 1], l[j]) end
 			if kl > 1 then
 				pierwsza = pierwsza or l[1]
@@ -1981,7 +1981,7 @@ do
 			if ok then wszystkie[w.skill] = true end
 		end
 	end
-	for _, id in { "grom", "pryzmat", "feniks", "kraken", "wir", "cien", "pixel", "pociag", "mech", "karty", "lustro", "szachy", "poludnie", "duchy" } do spr(wszystkie[id], "wypada " .. id) end
+	for _, id in { "grom", "rozdymka", "pryzmat", "mlot", "ufo", "feniks", "planety", "kraken", "wir", "cien", "pixel", "pociag", "mech", "karty", "lustro", "szachy", "poludnie", "duchy" } do spr(wszystkie[id], "wypada " .. id) end
 	-- strzały SECRET: wymuszone jak z panelu, reszta drogi prawdziwa; losowanie też umie je dać (ostatnie 0,01% notatnika)
 	for n, id in { notes7 = "otchlan", notes8 = "lotos", notes9 = "geneza", notes10 = "sen", notes11 = "final" } do
 		g.wymusSkill = id

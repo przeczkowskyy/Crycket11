@@ -22,7 +22,7 @@ tags: [gra, skille]
 - **Powtórki się łączą** ([[Polecenie Pawła – powtórki skilli i sklep Robux 29.12.2026]]): ten sam skill jeszcze raz to +1 do niego. Każdy plus daje 3% więcej szczęścia i 5% więcej siły tego skilla, najwyżej +10, czyli +30% i +50%. Liczą się też powtórki sprzed tej zmiany. Liczby to `propozycja`: `K.POWTORKI`. Plus widać na kafelku i w opisie w plecaku.
 - **Strzał za gole czeka w zakładce SKILLS** ([[Polecenie Pawła – strzał za gole w zakładce SKILLS 29.12.2026]]): dopóki gracz go nie ma, za jego skillami stoi przygaszony Red Thread z licznikiem 0/77, który rośnie z każdym golem.
 - **Poza tym plecak pokazuje tylko zdobyte skille** i Plain Kick. Czego jeszcze można szukać, widać w sklepie z notatnikami, z dokładnymi szansami.
-- **SKILL INDEX** ([[Polecenie Pawła – karty bez tła i spis strzałów 30.12.2026]]; układ to `propozycja` agenta): spis strzałów w tym samym oknie co PET INDEX, przycisk SKILLS, na padzie Y. Karta na każdy notatnik z prawdziwymi szansami, SKILL LUCK i ceną; na końcu SPECIAL SKILLS: Red Thread i Midas Paw. Niezdobyty strzał jest przygaszony, sekretny to złoty „?”. Strzał z kilku notatników liczy się raz (31 razem), Plain Kick i Midas Paw się nie liczą. Za komplet nie ma bonusu.
+- **SKILL INDEX** ([[Polecenie Pawła – karty bez tła i spis strzałów 30.12.2026]]; układ to `propozycja` agenta): spis strzałów w tym samym oknie co PET INDEX, przycisk SKILLS, na padzie Y. Karta na każdy notatnik z prawdziwymi szansami, SKILL LUCK i ceną; na końcu SPECIAL SKILLS: Red Thread i Midas Paw. Niezdobyty strzał jest przygaszony, sekretny to złoty „?”. Strzał z kilku notatników liczy się raz (35 razem), Plain Kick i Midas Paw się nie liczą. Za komplet nie ma bonusu.
 - Zakłada się jeden skill naraz.
 
 | Skill | Rzadkość | Szczęście | Siła | Co widać |
@@ -35,8 +35,12 @@ tags: [gra, skille]
 | Inkborn Dragon | LEGENDARY | ×10 | 20K | smok z tuszu |
 | Frost Comet | LEGENDARY | ×12 | 200K | piłka zamarza w kometę, lodowa droga i korona kolców |
 | Thunder Pounce | MYTHIC | ×15 | 1M | tygrys z burzy skacze na bramkę i tnie pazurami |
+| **Pufferfish Panic** | MYTHIC | ×17 | 2.5M | boisko zmienia się w lagunę, a mała obrażona rozdymka puchnie, aż zatka bramkę jak korek |
 | Prism Overdrive | MYTHIC | ×20 | 5M | kryształ rozszczepia światło, lustra, po golu tęcza nad bramką |
+| **Magma Hammer** | MYTHIC | ×23 | 20M | kotek-kowal kuje piłkę, a z lawy wyrasta ogromny młot i wbija ją w bramkę |
+| **UFO Invasion** | DIVINE | ×26 | 45M | spodki zielonych kotków porywają piłkę, a statek-matka wypluwa ją do bramki; po obronie mandat „TICKET” |
 | Phoenix Flare | DIVINE | ×30 | 100M | feniks wstaje z popiołu i niesie piłkę w szponach |
+| **Saturn Slingshot** | PRIMAL | ×38 | 400M | pierścień Saturna działa jak proca, a planety w jednym rzędzie wbijają piłkę do bramki |
 | Butterfly Effect | PRIMAL | ×45 | 500M | maleńki motylek macha raz, a z tego rodzi się olbrzym, którego skrzydła są pyskiem kota ([[Polecenie Pawła – strzał Butterfly Effect 27.12.2026]]) |
 | Supernova Lion | PRIMAL | ×60 | 2B | lew z gwiazdy łapie piłkę w paszczę i szarżuje z nią prosto na widza, po golu supernowa |
 | Kraken Crush | PRIMAL | ×66 | 6B | macki podają sobie piłkę, nad bramką wynurza się kraken |
@@ -47,19 +51,19 @@ tags: [gra, skille]
 | Mecha Meow | ASCENDED | ×115 | 1.5T | z części składa się wielki robot i kopie |
 | Moonfall Howl | ASCENDED | ×135 | 5T | kotek wyje, za bramką wisi ogromny księżyc, a po golu spada za siatkę |
 | Solar Chariot | ETERNAL | ×160 | 20T | rydwan z ognistymi końmi, w bramce wschodzi słońce |
-| **Joker's Trick** | ETERNAL | ×175 | 35T | wirujące karty układają w powietrzu krętą drogę, za bramką śmieje się koci joker |
-| **Mirror Maze** | ETERNAL | ×190 | 60T | piłka wpada w jedno lustro, wypada z następnego i leci zygzakiem |
-| **Royal Checkmate** | GODLY | ×205 | 100T | boisko zmienia się w szachownicę, złoty koń niesie piłkę skokami |
-| **High Noon** | GODLY | ×225 | 200T | boisko staje się zakurzoną ulicą z westernu, piłka leci jak rozżarzona kometa |
-| **Phantom Parade** | GODLY | ×245 | 400T | wesołe duszki niosą piłkę na złotym palankinie, a ogromny duch połyka bramkę |
-| **Twin Dragons** | OMEGA | ×270 | 800T | dwa smoki, jadeitowy i karmazynowy, oplatają lot piłki |
+| Joker's Trick | ETERNAL | ×175 | 35T | wirujące karty układają w powietrzu krętą drogę, za bramką śmieje się koci joker |
+| Mirror Maze | ETERNAL | ×190 | 60T | piłka wpada w jedno lustro, wypada z następnego i leci zygzakiem |
+| Royal Checkmate | GODLY | ×205 | 100T | boisko zmienia się w szachownicę, złoty koń niesie piłkę skokami |
+| High Noon | GODLY | ×225 | 200T | boisko staje się zakurzoną ulicą z westernu, piłka leci jak rozżarzona kometa |
+| Phantom Parade | GODLY | ×245 | 400T | wesołe duszki niosą piłkę na złotym palankinie, a ogromny duch połyka bramkę |
+| Twin Dragons | OMEGA | ×270 | 800T | dwa smoki, jadeitowy i karmazynowy, oplatają lot piłki |
 | Abyss Breaker | SECRET | ×300 | 50T | koci wieloryb z głębiny pod murawą |
 | Silent Lotus | SECRET | ×340 | 100T | cisza, czarna woda, a potem ogromny lotos |
 | Genesis Paw | SECRET | ×400 | 250T | złota łapa kosmicznego kota trąca piłkę, rodzi się galaktyka |
-| **Infinite Dream** | SECRET | ×470 | 2Qa | kotek śni: murawa zwija się w rurę, a piłka spada przez krainy do kolosalnego śpiącego kota |
-| **Final Chapter** | SECRET | ×560 | 9Qa | świat zmienia się w czarno-białą mangę, kolorowa jest tylko piłka; gol rozrywa kartkę |
+| Infinite Dream | SECRET | ×470 | 2Qa | kotek śni: murawa zwija się w rurę, a piłka spada przez krainy do kolosalnego śpiącego kota |
+| Final Chapter | SECRET | ×560 | 9Qa | świat zmienia się w czarno-białą mangę, kolorowa jest tylko piłka; gol rozrywa kartkę |
 
-Pogrubione są najnowsze ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Pomysły, nazwy i liczby to `propozycja` agenta. Rzadkości idą teraz jedną drabiną przez wszystkie notatniki → [[Rzadkości]]: lepsza nazwa to zawsze lepszy strzał.
+Pogrubione są najnowsze ([[Polecenie Pawła – trzy nowe strzały do Cosmic i Molten 30.12.2026]], [[Polecenie Pawła – piąty strzał do Pearl Notebook 30.12.2026]]): od nich każdy notatnik ma pięć strzałów. Osiem wcześniejszych, od Joker's Trick do Final Chapter, przyszło z krainami HAUNTED HOLLOW i DRAGON SHRINE ([[Polecenie Pawła – dwie krainy i osiem strzałów 26.12.2026]]). Pomysły, nazwy i liczby to `propozycja` agenta. Rzadkości idą teraz jedną drabiną przez wszystkie notatniki → [[Rzadkości]]: lepsza nazwa to zawsze lepszy strzał.
 
 **Strzał premium Midas Paw** 「黄金の肉球」 ([[Polecenie Pawła – sklep, grupa i strzał premium 28.12.2026]], nazwa, przebieg i liczby to `propozycja` agenta) stoi poza tą drabiną: kupuje się go wprost w [[Sklep za Robux|sklepie]], nie wypada z notatników i nie liczy się do żadnego kompletu. Ma szczęście najlepszego strzału, który gracz zdobył sam, i 1,5 raza siłę jego najmocniejszego (najmniej 30), więc rośnie razem z nim, a szukanie strzałów dalej ma sens. Co widać: czego dotknie złota łapa, zamienia się w złoto. Kotek król zakłada złotą rękawicę i przybija nią piłkę, po murawie biegnie krąg złotych źdźbeł, a piłka odciska na niebie ogromną łapę, która spada na bramkę jak pieczęć. Gol: siatka i bramkarz zastygają w złocie, kotek zaciska łapę i wszystko pęka w deszcz monet. Obrona: złoto opada jak stłuczona skorupa, a korona zjeżdża kotkowi na oczy.
 
@@ -70,9 +74,9 @@ Pogrubione są najnowsze ([[Polecenie Pawła – dwie krainy i osiem strzałów 
 | School | 1K | Sonic Fracture 72, Galaxy Yarn 25, Zero Hour 2.7, Nine Lives 0.28, Inkborn Dragon 0.02 |
 | Leather | 250K | Sonic Fracture 20, Galaxy Yarn 45, Zero Hour 31.4, Nine Lives 3.5, Inkborn Dragon 0.1 |
 | Ancient | 25M | Galaxy Yarn 24, Zero Hour 45, Nine Lives 26, Inkborn Dragon 4, Frost Comet 1 |
-| Pearl | 10B | Frost Comet 54, Thunder Pounce 36, Prism Overdrive 9.8, Phoenix Flare 0.2 |
-| Molten | 300B | Thunder Pounce 46, Prism Overdrive 42, Phoenix Flare 11.25, Butterfly Effect 0.75 |
-| Cosmic | 4.5T | Prism Overdrive 35, Phoenix Flare 57, Supernova Lion 8 |
+| Pearl | 10B | Frost Comet 50, Thunder Pounce 29, Pufferfish Panic 12.5, Prism Overdrive 8.3, Phoenix Flare 0.2 |
+| Molten | 300B | Thunder Pounce 40, Prism Overdrive 36, Magma Hammer 12, Phoenix Flare 11.25, Butterfly Effect 0.75 |
+| Cosmic | 4.5T | Prism Overdrive 20, UFO Invasion 24, Phoenix Flare 32, Saturn Slingshot 14, Supernova Lion 10 |
 | Frozen | 200T | Supernova Lion 34.99, Kraken Crush 40, Typhoon Drill 20, Shadow Swarm 5, SECRET 0.01 |
 | Neon | 2.2Qa | Typhoon Drill 40, Shadow Swarm 38, Glitch Break 17, Bullet Express 4.99, SECRET 0.01 |
 | Divine | 30Qa | Bullet Express 60, Mecha Meow 28, Moonfall Howl 9, Solar Chariot 2.99, SECRET 0.01 |
@@ -129,7 +133,7 @@ Kolory szary, niebieski i różowy są z przykładu Pawła. W grze epicki jest f
 ![[gra_notatnik_kapsula.jpg]]
 - **Notatnik:** zeszyt, iskry i snopy światła są z kostek, znaki z pikseli, żarówki kwadratowe: 40 dookoła ekranu i 32 na ramie banera.
 - **Strzały i obrony** są całe z kostek. Kotki, czas scen i dźwięki zostały bez zmian.
-- **Nastrój boiska na czas strzału:** noc (Sonic Fracture, Galaxy Yarn, Zero Hour, Nine Lives i wszystkie nowe strzały), papier (Inkborn Dragon), zwykły dzień (Plain Kick).
+- **Nastrój boiska na czas strzału:** noc (Sonic Fracture, Galaxy Yarn, Zero Hour, Nine Lives i wszystkie nowe strzały), papier (Inkborn Dragon), zwykły dzień (Plain Kick), słoneczna laguna (Pufferfish Panic).
 
 ![[gra_skille.jpg]]
 

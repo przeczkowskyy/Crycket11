@@ -15,7 +15,7 @@ BANERY = STREFY + ["druzyna", "sekret", "kula", "klub", "wielkosci", "materialy"
 # notatniki: barwa jak w Interfejs/Index.luau (BARWY_N), dalej skille, które z nich wypadają
 NOTESY = {
     1: ((30, 104, 226), "Dzwiek Klebek Czas Zycia Smok"), 2: ((190, 60, 120), "Dzwiek Klebek Czas Zycia Smok"), 3: ((214, 148, 24), "Klebek Czas Zycia Smok Lod"),
-    4: ((30, 176, 186), "Lod Grom Pryzmat Feniks"), 5: ((226, 100, 30), "Grom Pryzmat Feniks Skrzydla"), 6: ((44, 74, 170), "Pryzmat Feniks Lew"), 7: ((70, 176, 236), "Lew Kraken Wir Cien Sekret"),
+    4: ((30, 176, 186), "Lod Grom Rozdymka Pryzmat Feniks"), 5: ((226, 100, 30), "Grom Pryzmat Mlot Feniks Skrzydla"), 6: ((44, 74, 170), "Pryzmat Ufo Feniks Planety Lew"), 7: ((70, 176, 236), "Lew Kraken Wir Cien Sekret"),
     8: ((230, 50, 146), "Wir Cien Pixel Pociag Sekret"), 9: ((196, 172, 104), "Pociag Mech Ksiezyc Rydwan Sekret"), 10: ((84, 150, 58), "Rydwan Karty Lustro Szachy Sekret"), 11: ((196, 30, 50), "Szachy Poludnie Duchy Smoki Sekret"),
 }
 ATR = (24, 14, 52)

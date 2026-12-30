@@ -7,6 +7,14 @@ tags: [produkcja]
 ## Repo na GitHubie ([[Polecenie Pawła – publiczne repo 28.12.2026]])
 - [x] `main` wysłane do publicznego repo ✅ 2026-12-28
 
+## Teraz: cztery nowe strzały, po pięć w każdym notatniku ([[Polecenie Pawła – trzy nowe strzały do Cosmic i Molten 30.12.2026]], [[Polecenie Pawła – piąty strzał do Pearl Notebook 30.12.2026]])
+- [x] Animacje Pufferfish Panic, Magma Hammer, UFO Invasion i Saturn Slingshot: gol, obrona, każdy bramkarz ✅ 2026-12-30
+- [x] Szanse w notatnikach i siła w `Katalog.luau`, próba balansu ([[Notatniki i skille]]) ✅ 2026-12-30
+- [x] Ikony, banery i ekrany: plecak, sklep, SKILL INDEX ✅ 2026-12-30
+- [x] Dźwięki i okrzyki ✅ 2026-12-30
+- [x] Wgranie do Studio, próba w Play z dźwiękiem, zaakceptowane przez Pawła ✅ 2026-12-30
+- [ ] Publikacja przez Pawła (czeka, aż wszystkie cztery będą gotowe)
+
 ## Teraz: materiały, plecak w samouczku, powtórki skilli, bieg przed strzałem (29.12.2026)
 - [x] Pięć materiałów po RUBY ([[Polecenie Pawła – pięć materiałów po RUBY 29.12.2026]]) ✅ 2026-12-29
 - [x] Samouczek pokazuje plecak i zagrodę ([[Polecenie Pawła – ekwipunek i zagroda w samouczku 29.12.2026]]) ✅ 2026-12-29

@@ -368,9 +368,102 @@ def br_thread():
     return W.brzegi(x / abs(x).max(), 0.004, 0.03)
 
 
+# ------------------------------------------------------------------ cztery strzały z 30.12.2026: ten sam strzelec, za każdym razem w innym humorze (podejścia liczy robocze/strzaly3/dzwiek/glosy/nagraj.py)
+STRZALY3 = "../../strzaly3/dzwiek/glosy/"
+
+
+def _strzelec(x, obecnosc=4.0):
+    """wyrównane sylaby i trochę więcej spółgłosek, żeby słowa było słychać z głośnika telefonu"""
+    x = sosfilt(butter(2, 100, "high", fs=SR, output="sos"), x)
+    return W.eq(W.scisnij(x / abs(x).max(), 0.2, 2.6), (2200, 5500, obecnosc))
+
+
+def _postac(x, ton=1.0, gardlo=1.0, chrypa=0.0, drzy=0.0, ile=6.0):
+    """charakter bez zmiany tempa: ton (wyżej, niżej), gardło (mniejsza, większa głowa), chrypa, drżenie głosu ile razy na sekundę"""
+    G.NAJW[0] = 1000
+    dl = len(x) / SR
+    return W.psola(x, 1.0, (lambda u: ton * (1 + drzy * np.sin(2 * np.pi * ile * dl * u))) if drzy else ton, gardlo, chrypa)[: len(x)]
+
+
+def _slowa(x, *odcinki, odstep=0.02):
+    """okrzyk rozcięty na słowa: odcinki (od, do) w sekundach podejścia, między nimi odstep ciszy, żeby gra_runda11.py mogła je położyć w różnych chwilach"""
+    wyn = []
+    for a, b in odcinki:
+        wyn += [W.brzegi(x[int(a * SR): int(b * SR)], 0.004, 0.012), np.zeros(int(odstep * SR))]
+    return np.concatenate(wyn)
+
+
+def mh_okrzyk():
+    """Magma Hammer, kowal o szerokiej piersi: „MAGMA” (0–0,40 s) i „HAMMER!!” (0,42–0,89 s); między słowami spada KLANG"""
+    return _slowa(_strzelec(_postac(W.wez(STRZALY3 + "mhb/008", False), 0.90, 0.93, 0.05)), (0.185, 0.585), (0.565, 1.035))
+
+
+def _sceny(plik, od, do, ton=0.94, gardlo=0.95, wyjscie=0.03):
+    """głos kowala bez słów: ten sam charakter, co w okrzyku, tylko trochę lżejszy"""
+    x = _postac(W.wez(STRZALY3 + plik, False), ton, gardlo)[int(od * SR): int(do * SR)]
+    x = sosfilt(butter(2, 140, "high", fs=SR, output="sos"), x)
+    return W.brzegi(x / abs(x).max(), 0.003, wyjscie)
+
+
+def mh_smiech():
+    """„he-heh!”: kowal zadowolony z siebie, dwie sylaby w 0,27 s (zaraz potem spada młot)"""
+    return _sceny("mxh/004", 0.205, 0.485)
+
+
+def mh_ulga():
+    """„fuu…”: westchnienie ulgi, gdy młot przestaje drżeć"""
+    return _sceny("mxf/002", 0.205, 0.56, 1.0, 1.0, 0.08)
+
+
+def mh_mjau():
+    """„MJAAAu!”: główka młotka spadła na łapę; ton leci w górę i wraca, jak w kreskówce"""
+    return _sceny("mxa/004", 0.215, 0.63, 1.0, 0.97, 0.04)
+
+
+def uf_okrzyk():
+    """UFO Invasion, kosmita-amator: „U-F-O” (0–0,53 s) i „INVASION!!” (0,55–1,22 s); głos lekko faluje, a pod spodem idzie cichutki „blaszany” głos przybysza"""
+    x = _postac(W.wez(STRZALY3 + "ufb/007", False), 1.06, 1.05, 0.0, 0.035, 7.0)
+    t = np.arange(len(x)) / SR
+    y = sosfilt(butter(2, (500, 4500), "band", fs=SR, output="sos"), x * np.sin(2 * np.pi * 57 * t))
+    return _slowa(_strzelec(x + 0.35 * y), (0.19, 0.72), (0.77, 1.44))
+
+
+def pl_okrzyk():
+    """Saturn Slingshot, zachwycony astronom: „SATURN” (0–0,54 s) i „SLINGSHOT!!” (0,56–1,26 s)"""
+    return _slowa(_strzelec(_postac(W.wez(STRZALY3 + "slb/008", False), 1.0, 1.0)), (0.20, 0.735), (0.725, 1.45))
+
+
+def ry_okrzyk():
+    """Pufferfish Panic, spanikowany nurek: „PUFFERFISH” (0–0,56 s) i „PANIC!!” (0,58–1,13 s); głos wyżej i drży"""
+    return _slowa(_strzelec(_postac(W.wez(STRZALY3 + "pfb/003", False), 1.10, 1.05, 0.0, 0.03, 9.0)), (0.21, 0.77), (0.82, 1.37))
+
+
+def _glos(plik, od, do, ton=1.0, gardlo=1.0, wyjscie=0.03, statek=0.0, tnij=140, chrypa=0.0):
+    """głos w scenie bez słów; statek: ile blaszanego falowania (głos olbrzyma z maszyny)"""
+    x = _postac(W.wez(STRZALY3 + plik, False), ton, gardlo, chrypa)[int(od * SR): int(do * SR)]
+    if statek:
+        t = np.arange(len(x)) / SR
+        x = x * (1 + 0.25 * np.sin(2 * np.pi * 13 * t)) + statek * sosfilt(butter(2, (250, 3500), "band", fs=SR, output="sos"), x * np.sin(2 * np.pi * 61 * t))
+    x = sosfilt(butter(2, tnij, "high", fs=SR, output="sos"), x)
+    return W.brzegi(x / abs(x).max(), 0.003, wyjscie)
+
+
+# UFO Invasion: kotek, statek-matka (ten sam głos niżej, z falowaniem) i mały kosmita. Pufferfish Panic: ryba. Saturn Slingshot: wielki Saturn, małe planety
+SCENY = {
+    "uf_wola": ("uxm/004", 0.10, 0.71), "uf_mru": ("uxn/002", 0.11, 0.37), "uf_wzdech": ("uxw/004", 0.205, 0.62, 1.0, 1.0, 0.08), "uf_mjau": ("uxn/001", 0.11, 0.30),
+    "uf_ciagnie": ("uxi/001", 0.205, 0.61, 0.60, 0.70, 0.02, 0.35, 90), "uf_wdech": ("uxh/002", 0.21, 0.50, 0.8, 0.75, 0.01), "uf_ptu": ("uxp/003", 0.06, 0.22, 0.75, 0.80, 0.02, 0.2),
+    "uf_ble": ("uxb/004", 0.09, 0.57, 0.62, 0.75, 0.04, 0.35, 90), "uf_hik": ("uxk/003", 0.02, 0.46, 0.62, 0.72, 0.02, 0.3, 90), "uf_nuci": ("uxf/002", 0.085, 1.04, 0.60, 0.72, 0.05, 0.3, 90),
+    "uf_hmm": ("uxq/003", 0.0, 0.26, 1.35, 1.25), "uf_papa": ("uxy/002", 0.0, 0.70, 1.30, 1.25),
+    "ry_mwep": ("rxm/002", 0.03, 0.42, 2.0, 1.35), "ry_hmf": ("rxh/002", 0.09, 0.37, 1.8, 1.35), "ry_burczy": ("rxg/001", 0.02, 0.66, 1.9, 1.35), "ry_mmm": ("rxn/002", 0.02, 0.70, 1.9, 1.30, 0.08),
+    "ry_hik": ("uxk/001", 0.0, 0.27, 1.35, 1.20), "ry_hihi": ("rxi/002", 0.205, 0.50), "ry_wdech": ("uxh/002", 0.21, 0.52, 1.0, 1.0, 0.01), "ry_miaaa": ("uxm/003", 0.05, 0.86),
+    "pl_chrapie": ("pxs/002", 0.205, 0.89, 0.80, 0.72, 0.06, 0.0, 70), "pl_mrr": ("pxq/001", 0.11, 0.61, 0.62, 0.70, 0.04, 0.0, 70), "pl_kreci": ("pxd/002", 0.205, 1.04, 0.55, 0.68, 0.06, 0.0, 70),
+    "pl_hura": ("pxw/004", 0.05, 0.68, 1.7, 1.30), "pl_juhu": ("pxy/003", 0.05, 0.84), "pl_mruk": ("rxn/002", 0.24, 0.72, 1.4, 1.0, 0.10), "pl_wysilek": ("uxi/001", 0.205, 0.61, 0.55, 0.66, 0.02, 0.0, 70),
+}
 NAZWY = dict(smiech=smiech, pisk=pisk, akord=akord, bo_lap=bo_lap, bo_nie=bo_nie, bo_huh=bo_huh, bo_broda=bo_broda, bo_tuli=bo_tuli, bo_szloch=bo_szloch, bo_nos=bo_nos, bo_bum=bo_bum, bo_dom=bo_dom, bo_final=bo_final,
              ni_hm=ni_hm, ni_ogon=ni_ogon, ni_akcent=ni_akcent, ni_dziewiec=ni_dziewiec, ni_final=ni_final,
-             mi_okrzyk=mi_okrzyk, mi_smiech=mi_smiech, mi_nya=mi_nya, mi_au=mi_au, mi_wzdech=mi_wzdech, br_red=br_red, br_thread=br_thread)
+             mi_okrzyk=mi_okrzyk, mi_smiech=mi_smiech, mi_nya=mi_nya, mi_au=mi_au, mi_wzdech=mi_wzdech, br_red=br_red, br_thread=br_thread,
+             mh_okrzyk=mh_okrzyk, mh_smiech=mh_smiech, mh_ulga=mh_ulga, mh_mjau=mh_mjau, uf_okrzyk=uf_okrzyk, pl_okrzyk=pl_okrzyk, ry_okrzyk=ry_okrzyk)
+NAZWY.update({n: (lambda o=o: _glos(*o)) for n, o in SCENY.items()})
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or NAZWY:

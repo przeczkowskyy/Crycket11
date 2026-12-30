@@ -6,7 +6,7 @@ Błąd to wyjątek w kodzie, za mało kostek w puli albo barwa ustawiona na czę
 import concurrent.futures as cf, itertools, os, subprocess, sys
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.stdout.reconfigure(encoding="utf-8")
-ATAKI, OBRONY = ("klebek", "smok", "zycia", "dzwiek", "czas", "zwykly", "lod", "grom", "pryzmat", "feniks", "skrzydla", "midas", "lew", "otchlan", "kraken", "wir", "cien", "pixel", "pociag", "mech", "ksiezyc", "rydwan", "lotos", "geneza", "karty", "lustro", "szachy", "poludnie", "duchy", "smoki", "sen", "final", "bracia"), ("zwykla", "tytan", "twierdza", "fala", "paszcza", "dziura", "lawina", "ronin", "wrota", "dynia", "dzwon")
+ATAKI, OBRONY = ("klebek", "smok", "zycia", "dzwiek", "czas", "zwykly", "lod", "grom", "pryzmat", "feniks", "skrzydla", "rozdymka", "mlot", "ufo", "planety", "midas", "lew", "otchlan", "kraken", "wir", "cien", "pixel", "pociag", "mech", "ksiezyc", "rydwan", "lotos", "geneza", "karty", "lustro", "szachy", "poludnie", "duchy", "smoki", "sen", "final", "bracia"), ("zwykla", "tytan", "twierdza", "fala", "paszcza", "dziura", "lawina", "ronin", "wrota", "dynia", "dzwon")
 MIEJSCA, STREFY = ("0,28", "16,4", "-7,13", "20,-6"), ("trawa", "pustynia", "candy", "ocean", "wulkan", "kosmos", "lodowiec", "miasto", "olimp", "widmo", "smocza")
 CZASY = "1.6 2.6 3.4 4.6 5.4 7 9 10.3 10.9 11.4 12.2 13.6 15".split()
 

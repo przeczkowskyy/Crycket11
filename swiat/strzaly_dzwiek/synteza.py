@@ -2577,6 +2577,861 @@ def syn_pisze():
     return x
 
 
+# ------------------------------------------------------------------ czternasta runda (piąte nagranie): strzał MAGMA HAMMER. Jeden dźwięk w dwóch rozmiarach: „kling” małego młotka zwolniony cztery razy to uderzenie olbrzyma
+KOWADLO = ((1.0, 1.0, 1.0), (1.004, 0.5, 0.9), (1.47, 0.75, 0.85), (2.09, 0.90, 0.75), (2.56, 0.45, 0.55), (3.39, 0.60, 0.42), (4.08, 0.40, 0.32), (5.31, 0.35, 0.22), (6.72, 0.22, 0.15))  # nieharmoniczne, jak w kawale żelaza, a nie w dzwonie
+
+
+def _kling(f, dl, z, twardo=1.0):
+    return dzwonek(f, dl, [(k, g, z * m) for k, g, m in KOWADLO], a=0.0003) + twardo * (1.3 * trzask(dl, 6500, 0.0016, 1500, 0.55) + 0.8 * trzask(dl, 2600, 0.003, 1501, 0.5))
+
+
+def syn_kling():
+    """mały młotek o kowadło: krótkie, suche, jasne „kling” (C7). Zwolnione cztery razy (tempo 0.25) to cios olbrzyma: dlatego pod spodem jest krótkie „tok” żelaza, które robi się wtedy łupnięciem"""
+    dl = 0.42
+    t = czas(dl)
+    x = _kling(2093, dl, 0.062)
+    x += 1.5 * ton(560 + 420 * np.exp(-t / 0.004), t) * np.exp(-t / 0.014)
+    return x * zanik(dl, 0.12)
+
+
+def syn_iskry_kuzni():
+    """garść iskier spod młotka: strzelają w bok i syczą coraz rzadziej (0,3 s)"""
+    dl = 0.46
+    x, r, t = np.zeros(int(dl * SR)), np.random.default_rng(1510), czas(dl)
+    for i in range(44):
+        s = 0.006 + r.exponential(0.085)
+        if s < dl - 0.05:
+            poloz(x, trzask(0.03, r.uniform(4500, 11000), r.uniform(0.0008, 0.003), 1511 + i, 0.35), s, r.uniform(0.25, 1.0) * np.exp(-s / 0.16))
+    return x + 0.10 * pasmo(szum(dl, 1560), 5500, 13000) * np.exp(-t / 0.07)
+
+
+def syn_zgrzyt_skaly():
+    """kowadło wysuwa się spod murawy: kamień trze o kamień skokami i staje z ciężkim „tup” w sekundzie 0,115"""
+    dl, s = 0.50, 0.115
+    x, t = np.zeros(int(dl * SR)), czas(s)
+    u = t / s
+    skoki = 0.25 + 0.75 * (np.sin(TAU * 46 * t * (1 - 0.3 * u)) > 0.1)
+    poloz(x, rowny(pasmo(szum(s, 1565), 420, 2600)) * dol(skoki, 400) * (0.45 + 0.55 * u) * np.clip(t / 0.008, 0, 1), 0.0, 0.55)
+    y = czas(dl - s)
+    poloz(x, 1.5 * ton(105 + 120 * np.exp(-y / 0.012), y) * np.exp(-y / 0.06) + 0.9 * ton(330, y) * np.exp(-y / 0.03) + 0.9 * pasmo(szum(dl - s, 1566), 300, 2200) * np.exp(-y / 0.014) + 0.30 * _kling(1046, dl - s, 0.05, 0.4), s)
+    for i, (a, g) in enumerate(((0.07, 0.35), (0.12, 0.25), (0.19, 0.18), (0.24, 0.10))):
+        poloz(x, trzask(0.05, 1500 + 420 * i, 0.006, 1567 + i, 0.4), s + a, g)
+    return x * zanik(dl, 0.12)
+
+
+def syn_bulgot():
+    """lawa w pęknięciach: gęste, leniwe „blup… blub-blup”; pętli nie ma, 4 sekundy wystarczą na całą scenę"""
+    dl = 4.0
+    r, x, t = np.random.default_rng(1575), np.zeros(int((dl + 0.5) * SR)), czas(dl)
+    s = 0.02
+    while s < dl - 0.1:
+        f, d = r.uniform(150, 420), r.uniform(0.030, 0.060)
+        y = czas(5 * d)
+        ban = np.sin(TAU * np.cumsum(f * (1 + 1.5 * (1 - np.exp(-y / d)))) / SR) * np.exp(-y / d) * np.clip(y / 0.004, 0, 1)
+        poloz(x, ban + 0.5 * np.tanh(3 * ban) + 0.35 * trzask(5 * d, 1300, 0.004, 1576 + int(1000 * s), 0.5), s, r.uniform(0.35, 1.0))
+        s += r.exponential(0.085) + 0.018
+    return x[: len(t)] + 0.16 * rowny(pasmo(szum(dl, 1577), 130, 520)) * (0.7 + 0.3 * np.sin(TAU * 1.7 * t))
+
+
+def syn_fuum():
+    """lawa bucha: miękkie zassanie i szerokie, ciepłe „fuuum”, które gaśnie w bulgot; najgłośniej w 0,07 s"""
+    dl = 1.10
+    t = czas(dl)
+    g = np.clip(t / 0.07, 0, 1) ** 1.3 * np.exp(-np.clip(t - 0.07, 0, 9) / 0.24)
+    f = 210 * 2 ** (1.9 * np.clip(t / 0.09, 0, 1) - 1.5 * np.clip((t - 0.09) / 0.8, 0, 1))
+    x = 2.0 * przesuwny(szum(dl, 1580), f, 1.1) + 0.9 * przesuwny(szum(dl, 1581), 3.0 * f, 1.3) + 0.25 * pasmo(szum(dl, 1582), 3000, 8000) * g
+    drzy = 1 + 0.35 * np.clip(dol(np.random.default_rng(1583).standard_normal(len(t)), 28) * 45, -1, 1) * np.clip(t / 0.1, 0, 1)  # płomień trzepocze
+    x = x * drzy + 0.9 * np.tanh(3 * ton(78 + 60 * np.exp(-t / 0.05), t) * np.exp(-t / 0.20)) + 0.4 * ton(236, t) * np.exp(-t / 0.10)
+    return x * g * zanik(dl, 0.3)
+
+
+def syn_spod_ziemi():
+    """coś wielkiego pcha się spod ziemi: dudnienie, które rośnie, a w nim pękające kamienie; urywa się na szczycie (0,54 s)"""
+    dl = 0.54
+    t = czas(dl)
+    u = t / dl
+    trzes = 0.55 + 0.45 * np.abs(np.sin(TAU * (9 + 7 * u) * t))
+    x = (1.2 * np.tanh(2.5 * ton(58 + 30 * u, t)) + 0.8 * np.tanh(2 * ton(2.02 * (58 + 30 * u), t)) + 0.55 * ton(5.1 * (58 + 30 * u), t) + 1.5 * rowny(pasmo(szum(dl, 1590), 180, 1100))) * trzes
+    x *= 0.12 + 0.88 * u ** 1.8
+    r = np.random.default_rng(1591)
+    for i in range(16):
+        poloz(x, trzask(0.05, r.uniform(700, 2400), r.uniform(0.004, 0.010), 1592 + i, 0.45), dl * (i / 16) ** 0.6 * 0.96, r.uniform(0.4, 1.2) * (0.3 + 0.7 * i / 16))
+    return x * np.clip(t / 0.02, 0, 1)
+
+
+def syn_whum():
+    """olbrzymi młot śmiga w powietrzu: ciężkie, niskie „whuum”, szczyt w 0,20 s"""
+    dl = 0.60
+    t = czas(dl)
+    g = np.exp(-((t - 0.20) / 0.085) ** 2) * (t < 0.20) + np.exp(-np.clip(t - 0.20, 0, 9) / 0.10) * (t >= 0.20)
+    f = 170 * 2 ** (1.7 * np.exp(-((t - 0.20) / 0.12) ** 2))
+    x = 2.2 * przesuwny(szum(dl, 1610), f, 1.6) + 1.0 * przesuwny(szum(dl, 1611), 2.9 * f, 1.8) + 0.8 * ton(0.62 * f, t) + 0.35 * ton(1.24 * f, t)
+    return x * g * np.clip(t / 0.02, 0, 1) * zanik(dl, 0.15)
+
+
+def syn_drewno():
+    """trzonek gruby jak pień skrzypi, gdy młot się odchyla: coraz wolniejsze „krrr-ik” (0,30 s)"""
+    dl = 0.36
+    x, s, i = np.zeros(int((dl + 0.1) * SR)), 0.0, 0
+    while s < 0.30:
+        u = s / 0.30
+        poloz(x, dzwonek(330 * 2 ** (0.55 * u), 0.05, ((1, 1, 0.010), (2.3, 0.8, 0.007), (4.1, 0.55, 0.004), (6.6, 0.3, 0.002)), a=0.0005), s, 0.35 + 0.65 * np.sin(np.pi * u) ** 0.7)
+        s += 1 / (95 * (1 - 0.62 * u))
+        i += 1
+    return x[: int(dl * SR)]
+
+
+def syn_klop():
+    """zimny młot uderza bez siły: głuche, puste „klop”, jak w garnek z gliny, i obłoczek pyłu; ton zjeżdża w dół, więc jest śmieszne"""
+    dl = 0.40
+    t = czas(dl)
+    f = 296 * 2 ** (-0.42 * np.clip(t / 0.09, 0, 1)) * (1 + 0.30 * np.exp(-t / 0.006))
+    x = 1.2 * ton(f, t) * np.exp(-t / 0.045) + 0.75 * ton(2.42 * f, t) * np.exp(-t / 0.022) + 0.35 * ton(4.1 * f, t) * np.exp(-t / 0.010) + 0.8 * trzask(dl, 1100, 0.006, 1620, 0.6)
+    pyl = 0.10 * pasmo(szum(dl, 1621), 1200, 4200) * np.clip((t - 0.03) / 0.05, 0, 1) * np.exp(-np.clip(t - 0.06, 0, 9) / 0.09)
+    return (x + pyl) * zanik(dl, 0.1)
+
+
+def syn_syk_pary():
+    """rozgrzane żelazo gaśnie: szerokie „psssz”, które opada, z drobnymi trzaskami (0,8 s)"""
+    dl = 0.95
+    t = czas(dl)
+    x = przesuwny(szum(dl, 1630), 6200 * 2 ** (-1.0 * t / dl), 1.0) + 0.5 * pasmo(szum(dl, 1631), 1500, 3800) * np.exp(-t / 0.12)
+    x = x * np.clip(t / 0.012, 0, 1) * np.exp(-t / 0.24) * (0.8 + 0.2 * np.sin(TAU * 31 * t))
+    r = np.random.default_rng(1632)
+    for i in range(18):
+        poloz(x, trzask(0.02, r.uniform(2500, 8000), 0.0016, 1633 + i, 0.3), r.exponential(0.22) % (dl - 0.03), r.uniform(0.2, 0.7))
+    return x * zanik(dl, 0.25)
+
+
+def syn_bazalt():
+    """słup bazaltu wyskakuje z ziemi: „tok” dwóch kamieni i krótkie szurnięcie; niższe i wyższe przez tempo"""
+    dl = 0.24
+    t = czas(dl)
+    x = dzwonek(372, dl, ((1, 1.0, 0.030), (1.83, 0.8, 0.020), (3.1, 0.55, 0.012), (5.2, 0.35, 0.006)), a=0.0005) + 0.9 * trzask(dl, 1700, 0.005, 1660, 0.6) + 0.8 * ton(120 + 90 * np.exp(-t / 0.01), t) * np.exp(-t / 0.035)
+    return x + 0.25 * pasmo(szum(dl, 1661), 500, 2400) * np.exp(-t / 0.05) * np.clip(t / 0.01, 0, 1)
+
+
+def syn_kamyki():
+    """deszcz kamyków po wybuchu lawy: stukają o murawę i o bramkę, coraz rzadziej (1,5 s)"""
+    dl = 1.70
+    r, x = np.random.default_rng(1670), np.zeros(int(dl * SR))
+    for i in range(46):
+        s = 0.05 + 1.30 * (i / 45) ** 1.25 + r.uniform(-0.02, 0.02)
+        f = 520 * (1750 / 520) ** r.random()
+        y = dzwonek(f, 0.08, ((1, 1, 0.012), (1.9, 0.6, 0.008), (3.3, 0.35, 0.004)), a=0.0005) + 0.6 * trzask(0.08, 2200, 0.003, 1671 + i, 0.6)
+        poloz(x, y, max(0, s), r.uniform(0.3, 1.0) * (1 - 0.70 * i / 45))
+    return x
+
+
+def _drga(dl, f, ile, glebia, z):
+    """żelazo dzwoni i drży: te same składowe co „kling”, ale ich głośność i wysokość falują; ile: (na początku, na końcu) razy na sekundę"""
+    t = czas(dl)
+    fala = TAU * np.cumsum(np.interp(t, (0, 0.75 * dl), ile)) / SR
+    x = np.zeros(len(t))
+    for i, (k, g, m) in enumerate(KOWADLO[:7]):
+        f_ = f * k * (1 + glebia * np.sin(fala - 0.5) * np.exp(-t / (0.8 * dl)))
+        x += g * ton(f_, t) * np.exp(-t / (z * (0.5 + 0.5 * m))) * (0.45 + 0.55 * np.cos(fala - 0.35 * i)) ** 1.0
+    return x * np.clip(t / 0.0008, 0, 1) * zanik(dl, 0.3)
+
+
+def syn_boioing():
+    """olbrzymi młot odbija się od obrony i cały drży: „boiooioioioing”, najpierw szeroko i wolno, potem coraz szybciej i ciszej"""
+    dl = 1.25
+    t = czas(dl)
+    x = _drga(dl, 392, (7.5, 21), 0.085, 0.50) + 0.45 * _drga(dl, 196, (7.5, 21), 0.085, 0.42)
+    return x + 0.8 * trzask(dl, 2400, 0.004, 1690, 0.6) + 0.8 * ton(98 + 90 * np.exp(-t / 0.02), t) * np.exp(-t / 0.07)
+
+
+def syn_oioi():
+    """to samo drganie przechodzi na kotka: malutkie „oioioioi”, które urywa się razem z nim (0,63 s)"""
+    dl = 0.63
+    t = czas(dl)
+    return _drga(dl, 1174, (15, 19), 0.075, 1.2) * np.clip(t / 0.01, 0, 1) * np.clip((dl - t) / 0.015, 0, 1)
+
+
+def syn_zeby():
+    """zęby dzwonią o siebie: suche, szybkie „tk-tk-tk” jak drewniane klocki, 21 razy na sekundę (0,63 s)"""
+    dl = 0.63
+    x, r = np.zeros(int((dl + 0.06) * SR)), np.random.default_rng(1700)
+    for i in range(13):
+        f = (1480, 1290)[i % 2] * r.uniform(0.97, 1.03)
+        poloz(x, dzwonek(f, 0.05, ((1, 1, 0.0065), (2.76, 0.6, 0.003), (4.9, 0.3, 0.0015)), a=0.0003) + 0.4 * trzask(0.05, 4200, 0.0015, 1701 + i, 0.5), i / 21, r.uniform(0.8, 1.0))
+    return x[: int(dl * SR)]
+
+
+def syn_tonk():
+    """główka młotka spada na łapę: krótkie, okrągłe „tonk!”, żelazo stłumione futrem"""
+    dl = 0.34
+    t = czas(dl)
+    return _kling(698, dl, 0.045, 0.5) * np.exp(-t / 0.05) + 1.3 * ton(233 + 150 * np.exp(-t / 0.008), t) * np.exp(-t / 0.045)
+
+
+def syn_dmucha():
+    """zdmuchuje dymek z młotka: krótkie, zadowolone „fff”"""
+    dl = 0.30
+    t = czas(dl)
+    u = t / dl
+    return (przesuwny(szum(dl, 1720), 1500 * 2 ** (0.9 * u), 1.4) + 0.5 * pasmo(szum(dl, 1721), 3500, 9000)) * np.clip(t / 0.03, 0, 1) * np.clip(1.15 - u, 0, 1) ** 1.6
+
+
+def syn_spada_mlot():
+    """daleko nad boiskiem spada młot: cieniutki gwizd coraz wyżej i coraz bliżej (0,40 s); poza nim jest cisza"""
+    dl = 0.40
+    t = czas(dl)
+    u = t / dl
+    f = 620 * 2 ** (1.35 * u ** 1.5)
+    return (ton(f * (1 + 0.006 * np.sin(TAU * 13 * t)), t) + 0.5 * rowny(przesuwny(szum(dl, 1730), f, 5.0))) * (0.06 + 0.94 * u ** 2.2) * np.clip(t / 0.03, 0, 1) * np.clip((dl - t) / 0.012, 0, 1)
+
+
+# ------------------------------------------------------------------ piętnasta runda: UFO INVASION. Zabawkowy syntezator w blaszanym pudełku i statek, który jest zwierzakiem
+def _pudelko(f, t, wyp=0.30):
+    """zabawkowy syntezator: prostokąt zamknięty w małym pudełku, z miękkim środkiem; słychać go z telefonu"""
+    z = pasmo(kwadrat(f, t, wyp), 380, 5200)
+    return 0.8 * z + 0.9 * ton(f, t) + 0.25 * ton(2 * f, t)
+
+
+def syn_pim():
+    """znak rozpoznawczy UFO: jedna nuta „pim” (E5), która podskakuje na swoje miejsce; „pam” i „pum” robi tempo, każda o kwartę wyżej"""
+    dl = 0.24
+    t = czas(dl)
+    f = 659.3 * (1 - 0.42 * np.exp(-t / 0.011)) * (1 + 0.014 * np.sin(TAU * 11 * t) * np.clip(t / 0.06, 0, 1))
+    return (_pudelko(f, t) * np.exp(-t / 0.085) + 0.5 * trzask(dl, 2400, 0.003, 1800, 0.6)) * np.clip(t / 0.002, 0, 1) * zanik(dl, 0.08)
+
+
+def syn_uiui():
+    """zielony promień: „wziuuum” i falujące „uiuiui” (1,6 s); fala idzie raz głębiej, raz płycej, jak zabawka na baterie"""
+    dl = 1.60
+    t = czas(dl)
+    fala = np.sin(TAU * 7.4 * t)
+    f = 430 * 2 ** (0.38 * fala - 1.6 * np.exp(-t / 0.05)) * (1 + 0.10 * t)
+    x = 0.7 * _pudelko(f, t, 0.4) + 0.5 * pasmo(pila(f / 2, t), 250, 1500) + 0.25 * przesuwny(szum(dl, 1801), 4 * f, 4.0)
+    return x * (0.75 + 0.25 * fala) * np.clip(t / 0.03, 0, 1) * zanik(dl, 0.15)
+
+
+def syn_leci_gwiazda():
+    """gwiazda spada prosto na nas: gwizd w dół, coraz głośniejszy (0,26 s), na końcu pisk opon spodka: „ijIIIK” (do 0,40 s)"""
+    dl, s = 0.42, 0.24
+    x, t = np.zeros(int(dl * SR)), czas(s)
+    u = t / s
+    f = 2500 * 2 ** (-1.35 * u)
+    poloz(x, (ton(f, t) + 0.5 * przesuwny(szum(s, 1802), f, 5.0)) * (0.10 + 0.90 * u ** 1.6) * np.clip(t / 0.01, 0, 1) * zanik(s, 0.02), 0.0, 0.6)
+    y = czas(dl - s)
+    g = 1180 * (1 - 0.13 * y / (dl - s)) * (1 + 0.05 * dol(szum(dl - s, 1803), 90) * 6)
+    z = pasmo(pila(g, y) + 0.7 * pila(1.49 * g, y, 0.3), 900, 6500)
+    poloz(x, z / abs(z).max() * (0.7 + 0.3 * np.sin(TAU * 58 * y)) * np.exp(-y / 0.075) * np.clip(y / 0.004, 0, 1), s, 1.0)
+    return x * zanik(dl, 0.05)
+
+
+def syn_lol():
+    """spodek kołysze się po hamowaniu: dwa blaszane „łoł, łoł” (0,34 s)"""
+    dl = 0.36
+    t = czas(dl)
+    f = 300 * 2 ** (0.55 * np.sin(TAU * 6.2 * t) * np.exp(-t / 0.25))
+    return pasmo(0.6 * pila(f, t) + ton(f, t) + 0.5 * ton(2.76 * f, t), 200, 3000) * np.exp(-t / 0.16) * np.clip(t / 0.01, 0, 1) * zanik(dl, 0.08)
+
+
+def syn_talerz():
+    """olbrzymi talerz przesuwa się nad głową: buczenie, które rośnie i kołysze się o pół tonu; składowe do 900 Hz, żeby telefon też je miał (1,2 s)"""
+    dl = 1.20
+    t = czas(dl)
+    f = 58 * 2 ** (0.10 * np.sin(TAU * 1.3 * t))
+    x = pila(f, t) + pila(1.006 * f, t, 0.3) + 0.8 * pila(1.5 * f, t, 0.6)
+    x = np.tanh(1.6 * dol(x, 260)) + 0.9 * przesuwny(x, 420 + 330 * np.sin(TAU * 2.6 * t), 2.5)
+    return x * np.clip(t / 0.35, 0, 1) ** 1.2 * zanik(dl, 0.4)
+
+
+def syn_tunk():
+    """rząd lampek się zapala: „tunk”, przekaźnik i krótki ton pod nim; każdy następny wyżej przez tempo"""
+    dl = 0.16
+    t = czas(dl)
+    x = ton(196 + 60 * np.exp(-t / 0.01), t) * np.exp(-t / 0.045) + 0.35 * pasmo(kwadrat(392, t, 0.3), 400, 3000) * np.exp(-t / 0.05)
+    return (x + 1.1 * trzask(dl, 1500, 0.004, 1805) + 0.6 * trzask(dl, 3800, 0.0015, 1806)) * np.clip(t / 0.0008, 0, 1) * zanik(dl, 0.05)
+
+
+def syn_matka_mrau():
+    """statek-matka zadowolony z siebie: „mrrRAAu” gardłem wielkim jak dom, z cichym blaszanym echem w środku (0,62 s)"""
+    dl = 0.62
+    x = _kot(dl, ((0, 118), (0.16, 150), (0.30, 215), (0.44, 200), (dl, 120)), ((0, 260, 900, 1900, 2700), (0.16, 300, 1200, 1950, 2700), (0.32, 640, 1300, 2050, 2800), (0.46, 560, 950, 1950, 2700), (dl, 300, 700, 1800, 2600)),
+             ((0, 0.0), (0.03, 0.55), (0.18, 0.7), (0.32, 1.0), (0.46, 0.75), (dl, 0.0)), rr=(0.0, 0.20, 26), chrypa=0.22, dech=0.05, jasno=0.55, ziarno=1810)
+    t = czas(dl)
+    return x + 0.35 * pasmo(x * np.sin(TAU * 63 * t), 300, 3200)
+
+
+def syn_promien():
+    """promień trafia w obronę: „bziuUUM” w dół, sprężyste i okrągłe, bez lasera (0,6 s)"""
+    dl = 0.60
+    t = czas(dl)
+    f = 95 + 620 * np.exp(-t / 0.055)
+    x = 0.8 * _pudelko(f, t, 0.45) + 1.2 * np.tanh(2 * ton(f / 2 + 20, t)) + 0.7 * pasmo(szum(dl, 1811), 500, 2600) * np.exp(-t / 0.02)
+    return x * (1 + 0.35 * np.sin(TAU * 17 * t) * np.clip(t / 0.08, 0, 1)) * np.exp(-t / 0.17) * np.clip(t / 0.001, 0, 1) * zanik(dl, 0.2)
+
+
+def syn_guma_ciagnie():
+    """promień ciągnie jak gruba lina z gumy: skrzyp, który napina się w górę i puszcza na końcu (0,22 s)"""
+    dl = 0.22
+    t = czas(dl)
+    u = t / dl
+    f = 210 * 2 ** (1.0 * u ** 1.5)
+    z = pasmo(pila(f, t) + 0.6 * pila(1.01 * f, t, 0.4), 350, 2600) * np.clip(dol(szum(dl, 1812), 50) * 12 + 0.65, 0.1, 1)
+    return (z + 0.6 * ton(f, t)) * (0.2 + 0.8 * u ** 1.3) * np.clip(t / 0.01, 0, 1) * np.clip((dl - t) / 0.006, 0, 1)
+
+
+def syn_prad_siada():
+    """odkurzacz wyjęty z gniazdka: silnik i światła zjeżdżają w dół, terkocą i stają (0,46 s)"""
+    dl = 0.46
+    t = czas(dl)
+    u = t / dl
+    f = 330 * 2 ** (-3.6 * u ** 0.85)
+    x = _pudelko(f, t, 0.45) + 0.9 * pasmo(pila(1.5 * f, t), 120, 2400) + 0.7 * przesuwny(szum(dl, 1813), 9 * f + 60, 1.6)
+    return x * (1 - 0.55 * u ** 1.5) * np.clip(t / 0.004, 0, 1) * zanik(dl, 0.07)
+
+
+def syn_prad_wraca():
+    """i z powrotem do gniazdka: „wuuuUUU” w górę, na końcu jasno (0,36 s)"""
+    dl = 0.36
+    t = czas(dl)
+    u = t / dl
+    f = 62 * 2 ** (3.3 * u ** 0.8)
+    x = _pudelko(f, t, 0.45) + 0.9 * pasmo(pila(1.5 * f, t), 150, 3500) + 0.5 * przesuwny(szum(dl, 1814), 8 * f, 1.6)
+    return x * (0.25 + 0.75 * u) * np.clip(t / 0.01, 0, 1) * zanik(dl, 0.05)
+
+
+def syn_tip():
+    """jeden kroczek małego kosmity po blasze: „tip”"""
+    dl = 0.07
+    t = czas(dl)
+    return (dzwonek(1320, dl, ((1, 1, 0.010), (2.4, 0.5, 0.006), (3.9, 0.3, 0.004)), a=0.0005) + 0.5 * ton(520, t) * np.exp(-t / 0.008) + 0.4 * trzask(dl, 3000, 0.002, 1815)) * zanik(dl, 0.02)
+
+
+GARNEK = ((1, 1.0, 1.0), (1.51, 0.75, 0.8), (2.08, 0.55, 0.7), (2.74, 0.60, 0.55), (3.62, 0.40, 0.42), (4.70, 0.30, 0.30), (6.1, 0.18, 0.2))
+
+
+def syn_puk():
+    """grzeczne puknięcie kluczem w wielki pusty garnek: malutkie „puk”"""
+    dl = 0.18
+    return (dzwonek(436, dl, [(k, g / k, 0.030 * m) for k, g, m in GARNEK], a=0.0008) + 0.5 * trzask(dl, 1500, 0.003, 1816)) * zanik(dl, 0.06)
+
+
+def syn_bonk_garnek():
+    """BONK!!: ten sam garnek z całej siły. Ton na chwilę się wygina („bo-ONNng”), a cały statek podskakuje na gumie (1,1 s)"""
+    dl = 1.10
+    t = czas(dl)
+    gnie = 1 + 0.16 * np.exp(-t / 0.05) + 0.045 * np.sin(TAU * 9.5 * t) * np.exp(-t / 0.35)
+    x = sum(g * ton(218 * k * gnie, t) * np.exp(-t / (0.40 * m)) for k, g, m in GARNEK)
+    x += 0.5 * sum(g * ton(436 * k * gnie, t) * np.exp(-t / (0.16 * m)) for k, g, m in GARNEK[:5])
+    x = np.tanh(1.1 * x) + 1.3 * ton(120 + 260 * np.exp(-t / 0.010), t) * np.exp(-t / 0.055)
+    x += 1.2 * trzask(dl, 2300, 0.004, 1817, 0.7) + 0.9 * trzask(dl, 900, 0.012, 1818, 0.6)
+    return x * np.clip(t / 0.0005, 0, 1) * zanik(dl, 0.35)
+
+
+def syn_policzki():
+    """nadyma policzki: naciągnięta guma skrzypi coraz wyżej i coraz rzadziej puszcza, w środku zatkane „mmmm” (0,50 s)"""
+    dl = 0.50
+    t = czas(dl)
+    u = t / dl
+    f = 250 * 2 ** (1.25 * u ** 1.4) * (1 + 0.03 * np.sin(TAU * (8 + 14 * u) * t))
+    mm = dol(pila(f / 2, t), 700, 3) + 0.5 * ton(f, t)
+    z = pasmo(pila(2 * f, t) + 0.6 * pila(2.02 * f, t, 0.4), 700, 3600) * np.clip(dol(szum(dl, 1820), 34) * 13 + 0.45, 0.04, 1)
+    return (0.8 * mm + 0.8 * z / abs(z).max()) * (0.25 + 0.75 * u) * np.clip(t / 0.03, 0, 1) * np.clip((dl - t) / 0.008, 0, 1)
+
+
+def syn_plop():
+    """jedno suche „plop!”: kluska wpada do ust, usta się zamykają"""
+    dl = 0.14
+    t = czas(dl)
+    f = 340 * 2 ** (2.1 * np.clip(t / 0.034, 0, 1) ** 1.6)
+    x = ton(f, t) * np.exp(-np.clip(t - 0.030, 0, 9) / 0.013) + 0.3 * ton(2 * f, t) * np.exp(-np.clip(t - 0.030, 0, 9) / 0.008)
+    return (np.tanh(1.4 * x) + 0.7 * trzask(dl, 1300, 0.004, 1821, 0.6)) * np.clip(t / 0.0015, 0, 1) * zanik(dl, 0.04)
+
+
+def syn_ptui():
+    """PTUI!: „p”, „t” i wielkie „uuUII” wypluwane przez dzióbek, za nim strumień powietrza (0,42 s; „p” w sekundzie 0)"""
+    dl = 0.42
+    x, t = np.zeros(int(dl * SR)), czas(0.26)
+    poloz(x, 1.2 * trzask(0.10, 700, 0.010, 1822, 0.7) + ton(150 + 200 * np.exp(-czas(0.10) / 0.01), czas(0.10)) * np.exp(-czas(0.10) / 0.03), 0.0, 1.0)
+    poloz(x, trzask(0.06, 4600, 0.008, 1823, 0.6), 0.030, 1.0)
+    u = t / 0.26
+    y = _kot(0.26, ((0, 210), (0.05, 330), (0.13, 520), (0.26, 380)), ((0, 330, 800, 2100, 3000), (0.05, 340, 1000, 2200, 3100), (0.12, 330, 2100, 2900, 3700), (0.26, 320, 2200, 2900, 3700)),
+             ((0, 0.0), (0.012, 1.0), (0.12, 0.9), (0.20, 0.5), (0.26, 0.0)), chrypa=0.15, dech=0.12, jasno=0.55, ziarno=1824)
+    poloz(x, y / abs(y).max(), 0.042, 1.3)
+    s = czas(dl)
+    f = 900 + 3400 * np.exp(-s / 0.07)
+    return x + 0.8 * przesuwny(szum(dl, 1825), f, 1.2) * np.clip(s / 0.004, 0, 1) * np.exp(-s / 0.09) * zanik(dl, 0.1)
+
+
+def syn_ptu():
+    """mała pestka po dużej: „ptu”"""
+    dl = 0.10
+    t = czas(dl)
+    f = 420 * 2 ** (1.0 * np.clip(t / 0.03, 0, 1))
+    return (1.1 * trzask(dl, 1500, 0.004, 1826, 0.8) + (ton(f, t) + 0.5 * ton(2 * f, t)) * np.exp(-t / 0.022) + 0.5 * przesuwny(szum(dl, 1827), 3 * f, 1.5) * np.exp(-t / 0.018)) * np.clip(t / 0.0008, 0, 1) * zanik(dl, 0.03)
+
+
+def syn_kaczka():
+    """gumowa kaczka: „kwi-kwa!” z piszczałki (0,22 s)"""
+    dl = 0.22
+    t = czas(dl)
+    f = np.interp(t, (0, 0.03, 0.09, 0.115, 0.15, dl), (820, 1330, 1250, 760, 1010, 700)) * (1 + 0.03 * np.sin(TAU * 41 * t))
+    z = pasmo(kwadrat(f, t, 0.22), 900, 6000) + 0.5 * pasmo(pila(f, t), 700, 2200) + 0.3 * przesuwny(szum(dl, 1828), 2 * f, 2.0)
+    g = np.interp(t, (0, 0.012, 0.09, 0.108, 0.125, 0.18, dl), (0, 1, 0.9, 0.15, 0.95, 0.7, 0))
+    return z * g
+
+
+def syn_plaska():
+    """ryba plaska o trawę: mokre „plask”"""
+    dl = 0.16
+    t = czas(dl)
+    x = 1.3 * pasmo(szum(dl, 1829), 500, 3400) * np.exp(-t / 0.014) + 0.8 * ton(180 + 160 * np.exp(-t / 0.012), t) * np.exp(-t / 0.030) + 0.5 * pasmo(szum(dl, 1830), 2500, 8000) * np.exp(-np.clip(t - 0.02, 0, 9) / 0.02) * (t > 0.018)
+    return (x + 0.35 * babelki(dl, 90, 1831, 700, 2400)) * np.clip(t / 0.001, 0, 1) * zanik(dl, 0.05)
+
+
+def syn_glug():
+    """karton mleka: „glug-glug” (0,24 s)"""
+    x = np.zeros(int(0.26 * SR))
+    for s, f, g in ((0.0, 260, 1.0), (0.105, 330, 0.8)):
+        t = czas(0.12)
+        y = f * (1 + 0.9 * (1 - np.exp(-t / 0.03)))
+        poloz(x, np.tanh(1.6 * (ton(y, t) + 0.35 * ton(2 * y, t))) * np.exp(-t / 0.035) * np.clip(t / 0.004, 0, 1) + 0.25 * trzask(0.12, 1100, 0.005, 1832), s, g)
+    return x
+
+
+def syn_zboze():
+    """zboże kładzie się dookoła: suche „szszsz”, które obiega bramkę jednym kołem (0,5 s)"""
+    dl = 0.50
+    t = czas(dl)
+    u = t / dl
+    f = 1900 + 1500 * np.sin(TAU * 1.0 * u - 1.2)
+    x = przesuwny(szum(dl, 1833), f, 0.9) * (0.55 + 0.45 * np.abs(np.sin(TAU * 15 * t))) + 0.5 * pasmo(ziarna(0.9 * np.sin(np.pi * u), 1834), 1500, 8000)
+    return x * np.sin(np.pi * np.clip(u, 0, 1)) ** 0.7
+
+
+def syn_puf_trawa():
+    """poduszka łapki odciska się w zbożu: miękkie „puf”"""
+    return _puf(2) * zanik(0.12, 0.04)
+
+
+def syn_boing():
+    """kulka na czułku: „boi-oi-oing” jak drumla, ton buja się wokół A4 i gaśnie (0,46 s)"""
+    dl = 0.46
+    t = czas(dl)
+    f = 330 * 2 ** (0.62 * np.cos(TAU * 10.5 * t) * np.exp(-t / 0.13))
+    z = pila(110, t) * 0.5 + pila(f, t)
+    return (przesuwny(z, 2.4 * f, 3.0) + 0.7 * ton(f, t)) * np.exp(-t / 0.13) * np.clip(t / 0.002, 0, 1) * zanik(dl, 0.12)
+
+
+def syn_boing_dol():
+    """czułki opadają ze smutku: „booooiiinnn…” w dół (0,60 s)"""
+    dl = 0.60
+    t = czas(dl)
+    u = t / dl
+    f = 520 * 2 ** (-1.7 * u ** 0.8 + 0.22 * np.sin(TAU * 9 * t * (1 - 0.35 * u)) * (1 - 0.6 * u))
+    return (przesuwny(pila(f, t) + 0.4 * pila(f / 2, t), 2.6 * f, 3.0) + 0.8 * ton(f, t)) * (1 - 0.7 * u) * np.clip(t / 0.004, 0, 1) * zanik(dl, 0.15)
+
+
+def syn_taniec():
+    """kosmiczny bit na cztery ruchy (co 0,34 s, razem 1,36 s i ogon): gumowy bas na każdym, klaps co drugi, na górze „pim-pam-pum” i odpowiedź w dół"""
+    takt, dl = 0.34, 1.75
+    x = np.zeros(int(dl * SR))
+    nuta = lambda n, d, z, wyp=0.3: _pudelko(midi(n) * (1 - 0.30 * np.exp(-czas(d) / 0.010)), czas(d), wyp) * np.exp(-czas(d) / z) * np.clip(czas(d) / 0.002, 0, 1) * zanik(d, 0.04)
+    for i, n in enumerate((45, 45, 50, 52)):
+        s = i * takt
+        t = czas(0.20)
+        f = midi(n) * (1 + 0.9 * np.exp(-t / 0.018))
+        bas = np.tanh(2.2 * (ton(f, t) + 0.5 * ton(2 * f, t) + 0.3 * ton(3 * f, t))) * np.exp(-t / 0.075) * np.clip(t / 0.002, 0, 1)
+        poloz(x, bas * zanik(0.20, 0.04), s, 1.0)
+        poloz(x, bas * zanik(0.20, 0.04), s + 0.75 * takt, 0.40)
+        poloz(x, 1.1 * ton(70 + 160 * np.exp(-czas(0.15) / 0.012), czas(0.15)) * np.exp(-czas(0.15) / 0.05), s, 0.9)
+        if i % 2:
+            poloz(x, pasmo(szum(0.12, 1840 + i), 900, 5200) * np.exp(-czas(0.12) / 0.022), s, 0.8)
+        poloz(x, trzask(0.05, 8000, 0.008, 1850 + i, 0.4), s + takt / 2, 0.35)
+    for s, n, g in ((0, 76, 1), (0.25, 81, 1), (0.5, 86, 1), (1.0, 85, 0.7), (1.25, 81, 0.7), (2.0, 76, 1), (2.25, 81, 1), (2.5, 86, 1), (3.0, 88, 1.1), (3.5, 81, 0.6)):
+        poloz(x, nuta(n, 0.20, 0.060), s * takt, 0.62 * g)
+    return x
+
+
+def syn_gumka():
+    """promień pęka jak gumka recepturka: „pstryk!” i krótkie „dziąąng” (0,30 s)"""
+    dl = 0.30
+    t = czas(dl)
+    f = 260 * 2 ** (1.3 * np.exp(-t / 0.035)) * (1 + 0.05 * np.sin(TAU * 24 * t) * np.exp(-t / 0.1))
+    return (1.5 * trzask(dl, 3000, 0.0028, 1860, 0.8) + 0.9 * trzask(dl, 1100, 0.007, 1861, 0.6) + (pasmo(pila(f, t), 300, 4000) + 0.5 * ton(f, t)) * np.exp(-t / 0.065)) * np.clip(t / 0.0006, 0, 1) * zanik(dl, 0.1)
+
+
+def syn_talerzyki():
+    """dwa spodki stukają się jak talerzyki w zmywarce: „brzdęk-dęk” (0,42 s)"""
+    x = np.zeros(int(0.44 * SR))
+    for i, (s, f, g) in enumerate(((0.0, 1250, 1.0), (0.004, 1540, 0.9), (0.075, 1310, 0.45), (0.125, 1600, 0.25))):
+        d = 0.44 - s
+        poloz(x, dzwonek(f, d, ((1, 1, 0.075), (2.15, 0.7, 0.05), (3.42, 0.5, 0.03), (5.1, 0.3, 0.015)), a=0.0004) + 0.8 * trzask(d, 3800, 0.0022, 1862 + i, 0.6) + 0.5 * dzwonek(0.38 * f, d, ((1, 1, 0.020),)), s, g)
+    return x * zanik(0.44, 0.15)
+
+
+def syn_spodek():
+    """spodek ląduje i kręci się jak moneta na stole: „łu… łu.. łu.łułułu”, coraz szybciej, i staje (0,62 s)"""
+    dl = 0.62
+    t = czas(dl)
+    u = np.clip(t / 0.56, 0, 1)
+    ile = 7 + 34 * u ** 2.6
+    fala = 0.5 + 0.5 * np.cos(TAU * np.cumsum(ile) / SR)
+    f = 330 * 2 ** (0.9 * u)
+    x = dzwonek(1, dl, ((1, 0, 1),)) + ton(f, t) + 0.6 * ton(2.71 * f, t) + 0.35 * ton(4.9 * f, t) + 0.35 * przesuwny(szum(dl, 1866), 6 * f, 1.5)
+    x *= (0.12 + 0.88 * fala ** 2) * (1 - 0.45 * u) * np.clip((0.575 - t) / 0.012, 0, 1)
+    poloz(x, 1.4 * trzask(0.10, 900, 0.010, 1867) + ton(170, czas(0.10)) * np.exp(-czas(0.10) / 0.02), 0.0, 0.9)
+    return x * np.clip(t / 0.001, 0, 1)
+
+
+def syn_perforacja():
+    """kartka wyrwana z bloczka: „trrrryt” (0,15 s)"""
+    dl = 0.16
+    x = np.zeros(int(dl * SR))
+    for i in range(15):
+        poloz(x, trzask(0.02, 2400 + 160 * i, 0.0026, 1870 + i, 0.6), 0.005 + 0.0086 * i, 0.5 + 0.035 * i)
+    t = czas(dl)
+    return x + 0.35 * pasmo(szum(dl, 1890), 2500, 9000) * (t / dl) * zanik(dl, 0.02)
+
+
+def syn_pieczatka():
+    """urzędowa pieczątka: „ka-BUM”: sprężyna i drewniany klocek z całej siły w stół (0,34 s)"""
+    dl = 0.34
+    t = czas(dl)
+    x = 1.2 * np.tanh(2.2 * ton(92 + 170 * np.exp(-t / 0.013), t)) * np.exp(-t / 0.075) + dzwonek(330, dl, ((1, 0.9, 0.035), (2.6, 0.6, 0.016), (4.4, 0.4, 0.008))) + 1.1 * trzask(dl, 1400, 0.007, 1891, 0.7) + 0.5 * trzask(dl, 4200, 0.0018, 1892)
+    poloz(x, 0.5 * trzask(0.10, 2600, 0.004, 1893, 0.5) + 0.3 * dzwonek(890, 0.10, ((1, 1, 0.02),)), 0.10, 0.6)
+    return x * np.clip(t / 0.0006, 0, 1) * zanik(dl, 0.1)
+
+
+# ------------------------------------------------------------------ szesnasta runda: PUFFERFISH PANIC. Jeden „instrument”, balon: „fup” przy pompowaniu, skrzyp gumy i pisk powietrza z dzióbka. Im większa ryba, tym niższy ten sam dźwięk
+def _szum(n, ziarno):
+    return np.random.default_rng(ziarno).standard_normal(n)
+
+
+def _dziobek(f, t, ziarno, drzy=0.02, trzepot=47):
+    """powietrze ucieka przez ściśnięty dzióbek balona: cienkie gumowe wargi piszczą, a między nimi świszcze"""
+    r = dol(_szum(len(t), ziarno), 55)
+    g = f * (1 + drzy * r / (abs(r).max() + 1e-9))
+    z = pasmo(pila(g, t) + 0.7 * kwadrat(1.004 * g, t, 0.25), 900, 9000)
+    s = przesuwny(_szum(len(t), ziarno + 1), np.clip(1.9 * g, 300, 11000), 2.2)
+    return 0.75 * rowny(z) * (0.80 + 0.20 * np.sin(TAU * trzepot * t)) + 0.65 * ton(g, t) + 0.35 * rowny(s)
+
+
+def syn_fup():
+    """PUF! ryba robi się większa: krótkie, miękkie „fup” z gumowym odbiciem; następne, coraz niższe, robi tempo"""
+    dl = 0.30
+    t = czas(dl)
+    u = np.clip(t / 0.055, 0, 1)
+    f = 300 * 2 ** (0.62 * u ** 0.8) * (1 + 0.075 * np.sin(TAU * 19 * t) * np.exp(-t / 0.08))
+    wdmuch = przesuwny(szum(dl, 1900), 620 * 2 ** (1.5 * u), 0.9) * np.clip(t / 0.008, 0, 1) * np.exp(-np.clip(t - 0.040, 0, 9) / 0.020)
+    guma = (ton(f, t) + 0.5 * ton(2 * f, t) + 0.25 * ton(3.02 * f, t)) * np.clip(t / 0.006, 0, 1) * np.exp(-np.clip(t - 0.045, 0, 9) / 0.055)
+    return (rowny(wdmuch) + 0.95 * guma + 0.5 * trzask(dl, 1300, 0.004, 1901, 0.6)) * zanik(dl, 0.1)
+
+
+def syn_puuuf():
+    """największe PUF: ryba rośnie na cały kadr. Nie wybuch: miękki, bardzo szeroki wdmuch, gruby ton naciągniętej gumy i dół, który się rozlewa (1,1 s)"""
+    dl = 1.10
+    t = czas(dl)
+    u = np.clip(t / 0.13, 0, 1)
+    f = 74 * 2 ** (0.85 * u ** 0.7) * (1 + 0.05 * np.sin(TAU * 7 * t) * np.exp(-t / 0.35))
+    g = np.clip(t / 0.004, 0, 1) * np.exp(-np.clip(t - 0.10, 0, 9) / 0.23)
+    guma = np.tanh(2.0 * (ton(f, t) + 0.6 * ton(2 * f, t) + 0.35 * ton(3 * f, t))) + 0.50 * ton(4.02 * f, t) + 0.25 * ton(6.1 * f, t)  # same okrągłe tony: brzęczący dół brzmiałby jak prychnięcie
+    wdmuch = przesuwny(szum(dl, 1903), 260 * 2 ** (2.0 * u - 1.3 * np.clip((t - 0.13) / 0.8, 0, 1)), 0.8) + 0.45 * przesuwny(szum(dl, 1904), 1500 * 2 ** (0.8 * u), 1.0) * np.exp(-t / 0.16)
+    return (1.1 * guma + 1.5 * rowny(wdmuch) + 0.9 * trzask(dl, 900, 0.010, 1905, 0.7) + 0.9 * ton(52 + 95 * np.exp(-t / 0.03), t)) * g * zanik(dl, 0.4)
+
+
+def syn_plazowa():
+    """piłka plażowa odbija się od wody: puste, gumowe „boing”, w środku dzwoni powietrze (0,36 s)"""
+    dl = 0.36
+    t = czas(dl)
+    f = 176 * (1 + 0.55 * np.exp(-t / 0.014)) * (1 + 0.05 * np.sin(TAU * 23 * t) * np.exp(-t / 0.07))
+    x = ton(f, t) * np.exp(-t / 0.075) + 0.7 * ton(1.59 * f, t) * np.exp(-t / 0.050) + 0.5 * ton(2.65 * f, t) * np.exp(-t / 0.032) + 0.30 * ton(5.3 * f, t) * np.exp(-t / 0.045)
+    return (np.tanh(1.5 * x) + 0.9 * trzask(dl, 1500, 0.005, 1906, 0.6)) * np.clip(t / 0.0008, 0, 1) * zanik(dl, 0.1)
+
+
+def syn_chlap():
+    """płytka woda rozpryskuje się na boki: jasne „chlast”, a potem wracają krople (0,75 s); większe przez tempo"""
+    dl = 0.75
+    t = czas(dl)
+    a = pasmo(szum(dl, 1908), 700, 5200) * np.clip(t / 0.004, 0, 1) * np.exp(-t / 0.045) + 0.7 * przesuwny(szum(dl, 1909), 3600 * 2 ** (-1.2 * t / dl), 1.0) * np.clip(t / 0.03, 0, 1) * np.exp(-t / 0.13)
+    return (rowny(a) + 0.55 * rowny(babelki(dl, 95, 1910, 600, 3200)) * np.clip(t / 0.06, 0, 1) * np.exp(-t / 0.28) + 0.6 * ton(150 + 170 * np.exp(-t / 0.012), t) * np.exp(-t / 0.035)) * zanik(dl, 0.25)
+
+
+def syn_laguna():
+    """ciepła, płytka laguna: woda leniwie chlupie i mieni się w słońcu (4 s); samo tło, bez fal i bez głębi"""
+    dl = 4.0
+    t = czas(dl)
+    fala = 0.5 + 0.35 * np.sin(TAU * 0.55 * t) + 0.15 * np.sin(TAU * 1.27 * t + 1)
+    return (0.55 * rowny(pasmo(szum(dl, 1912), 500, 2600)) * fala ** 1.6 + 0.9 * rowny(babelki(dl, 13, 1913, 420, 1900))) * np.clip(t / 0.25, 0, 1) * zanik(dl, 0.5)
+
+
+def syn_plum():
+    """piłka tonie w kałuży: jedno okrągłe „plum” i dwie krople (0,34 s)"""
+    dl = 0.34
+    x, t = np.zeros(int(dl * SR)), czas(0.20)
+    f = 235 * 2 ** (1.25 * np.clip(t / 0.075, 0, 1) ** 1.5)
+    poloz(x, (np.tanh(1.7 * ton(f, t)) + 0.25 * ton(2 * f, t)) * np.exp(-np.clip(t - 0.045, 0, 9) / 0.030) * np.clip(t / 0.003, 0, 1) + 0.35 * trzask(0.20, 1500, 0.005, 1915, 0.6), 0.0)
+    for s, f0, g in ((0.115, 900, 0.22), (0.185, 1250, 0.14)):
+        y = czas(0.06)
+        poloz(x, ton(f0 * (1 + 0.8 * y / 0.03), y) * np.exp(-y / 0.012) * np.clip(y / 0.001, 0, 1), s, g)
+    return x
+
+
+def syn_skrzyp_balonu():
+    """ściśnięty balon: guma trze o gumę, trzy piskliwe „skrzyp”, każdy dłuższy i wyżej (0,44 s)"""
+    x = np.zeros(int(0.46 * SR))
+    for i, (s, d, f0) in enumerate(((0.0, 0.085, 520), (0.115, 0.105, 600), (0.250, 0.190, 690))):
+        t = czas(d)
+        u = t / d
+        f = f0 * 2 ** (0.55 * u ** 1.3) * (1 + 0.02 * np.sin(TAU * 61 * t))
+        z = pasmo(pila(f, t) + 0.7 * pila(2.01 * f, t, 0.3), 700, 6000) * np.clip(dol(_szum(len(t), 1917 + i), 70) * 9 + 0.75, 0.15, 1)
+        poloz(x, (rowny(z) + 0.4 * ton(f, t)) * np.sin(np.pi * np.clip(u, 0, 1)) ** 0.5, s, 0.75 + 0.12 * i)
+    return x
+
+
+def syn_kolce():
+    """wyskakują kolce: suchy drewniany grzechot, dziesięć patyczków jeden po drugim, coraz wyżej (0,10 s)"""
+    x = np.zeros(int(0.17 * SR))
+    for i in range(10):
+        poloz(x, dzwonek(820 * 1.085 ** i, 0.06, ((1, 1, 0.009), (2.7, 0.6, 0.005), (4.6, 0.3, 0.002)), a=0.0004) + 0.45 * trzask(0.06, 3400, 0.002, 1920 + i, 0.5), 0.0098 * i, 0.55 + 0.05 * i)
+    return x
+
+
+def syn_ucieka():
+    """dzióbek nie wytrzymuje: „piiiiiiuuu”, cienki pisk zjeżdża w dół i słabnie razem z rybą (0,36 s)"""
+    dl = 0.36
+    t = czas(dl)
+    u = t / dl
+    return _dziobek(2150 * 2 ** (-1.75 * u ** 1.25) * (1 + 0.045 * np.sin(TAU * 13 * t)), t, 1931) * (1 - 0.78 * u ** 1.3) * np.clip(t / 0.006, 0, 1) * zanik(dl, 0.03)
+
+
+def syn_pip():
+    """zostało z niej tyle: malutkie, smutne „pip”"""
+    dl = 0.10
+    t = czas(dl)
+    return _dziobek(1500 * 2 ** (-0.45 * t / dl), t, 1934, 0.0) * np.clip(t / 0.004, 0, 1) * np.exp(-t / 0.035) * zanik(dl, 0.03)
+
+
+def syn_rurka():
+    """kotek dmucha w rurkę: „fuuu” w plastikowej rurze (0,16 s); każde następne wyżej, bo coraz bardziej się stara"""
+    dl = 0.16
+    t = czas(dl)
+    u = t / dl
+    s = szum(dl, 1937)
+    f = 470 * 2 ** (0.35 * u)
+    x = 1.6 * rowny(przesuwny(s, f, 7)) + 0.9 * rowny(przesuwny(s, 3 * f, 9)) + 0.6 * rowny(przesuwny(s, 5 * f, 9)) + 0.35 * pasmo(s, 2500, 8000)
+    return x * np.clip(t / 0.02, 0, 1) * np.clip((dl - t) / 0.03, 0, 1) * (0.6 + 0.4 * u)
+
+
+def syn_petla_balonu():
+    """bramkarz tyka ją pazurkiem i balon ucieka w pętlę po niebie: pisk w górę, na szczycie najwyżej, potem coraz niżej, dalej i ciszej (0,68 s)"""
+    dl = 0.68
+    t = czas(dl)
+    u = t / dl
+    f = 760 * 2 ** (1.75 * np.sin(np.pi * u ** 0.85) ** 0.9 - 0.35 * u) * (1 + 0.03 * np.sin(TAU * (11 + 12 * u) * t))
+    return _dziobek(f, t, 1940, 0.03, 38) * (1 - 0.72 * u ** 1.4) * np.clip(t / 0.003, 0, 1) * zanik(dl, 0.06)
+
+
+def _lata(strona):
+    """puszczony balon lata po stadionie (0,74 s): trzy zakręty, pisk faluje razem z lotem i robi się coraz cieńszy, z lewej na prawą i z powrotem"""
+    dl = 0.74
+    t = czas(dl)
+    u = t / dl
+    kat = TAU * (0.15 + 2.4 * u + 0.9 * u ** 2)
+    f = 980 * 2 ** (0.62 * np.sin(kat) + 0.75 * u) * (1 + 0.035 * np.sin(TAU * 17 * t))
+    x = _dziobek(f, t, 1945, 0.05, 33) + 0.30 * pasmo(szum(dl, 1948), 600, 3000) * (0.5 + 0.5 * np.sin(kat)) ** 2
+    pan = 0.85 * np.cos(kat)
+    return x * (1 - 0.45 * u) * np.sqrt((1 - pan if strona == "l" else 1 + pan) / 2) * np.clip(t / 0.004, 0, 1) * zanik(dl, 0.02)
+
+
+def syn_lata_l():
+    return _lata("l")
+
+
+def syn_lata_p():
+    return _lata("p")
+
+
+def syn_fump():
+    """FUMP: wielki korek wciska się w butelkę: krótki pisk gumy, głuche uderzenie i powietrze zatkane w środku (0,60 s)"""
+    dl = 0.60
+    t = czas(dl)
+    x = 1.3 * np.tanh(2.2 * ton(78 + 150 * np.exp(-t / 0.018), t)) * np.exp(-t / 0.13) + 0.9 * ton(236 * (1 - 0.18 * np.exp(-t / 0.05)), t) * np.exp(-t / 0.090) + 0.55 * ton(472, t) * np.exp(-t / 0.050)
+    x += 1.0 * trzask(dl, 800, 0.012, 1950, 0.7) + 0.7 * przesuwny(szum(dl, 1951), 1800 * 2 ** (-2.2 * np.clip(t / 0.12, 0, 1)), 1.0) * np.exp(-t / 0.05)
+    y = czas(0.10)
+    poloz(x, pasmo(pila(640 * 2 ** (0.8 * y / 0.10), y), 600, 5000) * np.sin(np.pi * y / 0.10), 0.035, 0.45)
+    return x * np.clip(t / 0.0008, 0, 1) * zanik(dl, 0.2)
+
+
+def syn_psik():
+    """rybka pluje wodą: cieniutkie „psssik” w górę (0,12 s)"""
+    dl = 0.13
+    t = czas(dl)
+    u = t / dl
+    return (przesuwny(szum(dl, 1955), 3000 * 2 ** (0.7 * u), 1.6) + 0.35 * ton(1900 * 2 ** (0.6 * u), t) + 0.5 * trzask(dl, 1500, 0.004, 1956)) * np.clip(t / 0.003, 0, 1) * (1 - 0.6 * u) * zanik(dl, 0.03)
+
+
+# ------------------------------------------------------------------ siedemnasta runda: SATURN SLINGSHOT. Dwa instrumenty: guma procy i kołyska Newtona z drewnianych kul. Mars Fis5, Neptun H4, Jowisz G4, Saturn D4; w górę: atak, w dół: obrona
+def syn_kula():
+    """planeta stuka o planetę: suche „tok” twardej drewnianej kuli z krótką, czystą nutą (H4); inne planety robi tempo"""
+    dl = 0.42
+    t = czas(dl)
+    f = 493.9
+    x = dzwonek(f, dl, ((1, 1.0, 0.085), (2.01, 0.35, 0.050), (2.76, 0.45, 0.024), (5.40, 0.28, 0.009)), a=0.0005)
+    return (x + 0.9 * trzask(dl, 1900, 0.0030, 1960, 0.6) + 0.55 * trzask(dl, 5200, 0.0012, 1961, 0.4) + 0.7 * ton(0.5 * f * (1 + 0.5 * np.exp(-t / 0.006)), t) * np.exp(-t / 0.022)) * zanik(dl, 0.12)
+
+
+def syn_wielki_tuk():
+    """cały rząd planet składa się w jedno uderzenie: cztery kule naraz, sucho i twardo, bez wybuchu; bas przychodzi dopiero po nim (0,55 s)"""
+    dl = 0.55
+    t = czas(dl)
+    x = sum(g * dzwonek(f, dl, ((1, 1.0, 0.075), (2.01, 0.4, 0.045), (2.76, 0.6, 0.022), (5.40, 0.4, 0.008)), a=0.0003) for f, g in ((146.8, 1.1), (196.0, 1.0), (293.7, 1.0), (392.0, 0.9), (493.9, 0.8), (740.0, 0.7)))
+    return (np.tanh(0.8 * x) + 1.5 * trzask(dl, 1500, 0.0040, 1963, 0.7) + 0.9 * trzask(dl, 4800, 0.0015, 1964, 0.5) + 1.1 * ton(110 + 210 * np.exp(-t / 0.006), t) * np.exp(-t / 0.045)) * zanik(dl, 0.2)
+
+
+def syn_krok_gumy():
+    """krok do tyłu z pierścieniem w łapach: gruba guma stęka i napina się (0,15 s); przy każdym kroku o ton wyżej"""
+    dl = 0.15
+    t = czas(dl)
+    u = t / dl
+    f = 128 * 2 ** (0.45 * u ** 1.2)
+    z = pasmo(pila(f, t) + 0.6 * kwadrat(1.007 * f, t, 0.3), 260, 2400) * np.clip(dol(_szum(len(t), 1966), 48) * 11 + 0.6, 0.08, 1)
+    return (1.2 * rowny(z) + 0.7 * ton(2 * f, t)) * np.sin(np.pi * np.clip(u, 0, 1)) ** 0.55
+
+
+def syn_napina_gume():
+    """długie naciąganie procy: skrzyp rośnie, przyspiesza i urywa się w pół oddechu (0,40 s)"""
+    dl = 0.40
+    t = czas(dl)
+    u = t / dl
+    f = 112 * 2 ** (1.35 * u ** 1.25)
+    zab = 0.5 + 0.5 * np.sign(np.sin(TAU * np.cumsum(26 + 54 * u) / SR))
+    z = pasmo(pila(f, t) + 0.6 * pila(1.5 * f, t, 0.4), 260, 3200) * (0.45 + 0.55 * dol(zab, 500))
+    return (1.2 * rowny(z) + 0.55 * ton(2 * f, t)) * (0.25 + 0.75 * u) * np.clip(t / 0.02, 0, 1) * np.clip((dl - t) / 0.006, 0, 1)
+
+
+def syn_twang():
+    """guma puszcza: strzał i „TWAAaaang”, szeroka struna trzepocze coraz wężej i coraz szybciej (0,75 s)"""
+    dl = 0.75
+    t = czas(dl)
+    buja = np.sin(TAU * np.cumsum(17 + 16 * t) / SR) * np.exp(-t / 0.20)
+    f = 147 * 2 ** (0.9 * np.exp(-t / 0.018)) * (1 + 0.11 * buja)
+    z = pila(f, t) + 0.6 * kwadrat(2.003 * f, t, 0.35)
+    x = rowny(przesuwny(z, 1150 * 2 ** (0.9 * buja - 0.9 * t / dl), 1.4)) + 0.75 * np.tanh(1.6 * ton(f, t)) + 0.4 * ton(3 * f, t) * np.exp(-t / 0.09)
+    return (x * np.exp(-t / 0.21) + 1.5 * trzask(dl, 2600, 0.0030, 1970, 0.8) + 1.0 * trzask(dl, 900, 0.009, 1971, 0.6)) * np.clip(t / 0.0005, 0, 1) * zanik(dl, 0.25)
+
+
+def syn_drzy_guma():
+    """naciągnięta guma ledwo drży: ciche, szybkie „drrrr” (0,45 s)"""
+    dl = 0.45
+    t = czas(dl)
+    return (pasmo(pila(262, t), 400, 3000) + 0.6 * ton(262, t)) * (0.5 + 0.5 * np.sin(TAU * 27 * t)) ** 2 * np.clip(t / 0.03, 0, 1) * zanik(dl, 0.1)
+
+
+def syn_wschod():
+    """zza boiska wschodzi olbrzymi Saturn: dudnienie rośnie i siada głuchym „bum” w sekundzie 0,27 (0,62 s)"""
+    dl, s = 0.62, 0.27
+    x, t = np.zeros(int(dl * SR)), czas(s)
+    u = t / s
+    poloz(x, (np.tanh(2 * ton(62 + 44 * u, t)) + 0.7 * ton(2.5 * (62 + 44 * u), t) + 0.9 * rowny(pasmo(szum(s, 1974), 150, 800))) * (0.08 + 0.92 * u ** 1.7), 0.0, 0.7)
+    y = czas(dl - s)
+    poloz(x, 1.3 * np.tanh(2.0 * ton(84 + 90 * np.exp(-y / 0.016), y)) * np.exp(-y / 0.095) + 0.6 * ton(294, y) * np.exp(-y / 0.05) + 0.7 * trzask(dl - s, 700, 0.010, 1975, 0.6), s)
+    return x * np.clip(czas(dl) / 0.02, 0, 1) * zanik(dl, 0.15)
+
+
+def syn_wziu():
+    """piłka okrąża planetę: „wziuuu” po łuku, najbliżej w 0,13 s (0,34 s)"""
+    dl = 0.34
+    t = czas(dl)
+    f = 620 * 2 ** (0.75 * np.exp(-((t - 0.10) / 0.09) ** 2) - 0.9 * np.clip((t - 0.13) / 0.2, 0, 1))
+    g = np.exp(-((t - 0.13) / 0.075) ** 2)
+    return (1.3 * rowny(przesuwny(szum(dl, 1977), 2.1 * f, 2.6)) + 0.8 * ton(f, t) + 0.3 * ton(2 * f, t)) * g
+
+
+def syn_jek_gumy():
+    """rząd się wygina: guma jęczy coraz wyżej i coraz żałośniej (0,46 s)"""
+    dl = 0.46
+    t = czas(dl)
+    u = t / dl
+    f = 175 * 2 ** (1.05 * u) * (1 + 0.035 * np.sin(TAU * 6.5 * t) * u)
+    return (rowny(przesuwny(pila(f, t) + 0.5 * pila(2 * f, t, 0.2), 900 * 2 ** (0.9 * u), 1.8)) + 0.6 * ton(f, t) + 0.4 * ton(2 * f, t)) * (0.35 + 0.65 * u) * np.clip(t / 0.03, 0, 1) * zanik(dl, 0.03)
+
+
+def syn_proba():
+    """Saturn próbuje się podnieść: guma skrzypi w górę, staje w pół nuty … i opada (0,40 s)"""
+    dl = 0.40
+    t = czas(dl)
+    f = 150 * 2 ** np.interp(t, (0, 0.20, 0.26, dl), (0, 1.0, 1.03, 0.1)) * (1 + 0.02 * np.sin(TAU * 21 * t))
+    g = np.interp(t, (0, 0.02, 0.20, 0.27, 0.36, dl), (0, 0.6, 1.0, 0.75, 0.35, 0))
+    z = pasmo(pila(f, t) + 0.5 * pila(1.5 * f, t, 0.3), 300, 2800) * np.clip(dol(_szum(len(t), 1980), 45) * 10 + 0.65, 0.15, 1)
+    return (1.2 * rowny(z) + 0.6 * ton(2 * f, t)) * g
+
+
+def syn_flup():
+    """pierścień z gumy obejmuje rząd albo zsuwa się na oczy: „flup!” (0,20 s)"""
+    dl = 0.20
+    t = czas(dl)
+    f = 215 * 2 ** (0.9 * np.exp(-t / 0.02)) * (1 + 0.09 * np.sin(TAU * 26 * t) * np.exp(-t / 0.06))
+    return (np.tanh(1.5 * (ton(f, t) + 0.5 * ton(2 * f, t))) * np.exp(-t / 0.045) + 0.8 * trzask(dl, 1100, 0.007, 1983, 0.7) + 0.35 * pasmo(szum(dl, 1984), 700, 3500) * np.exp(-t / 0.018)) * np.clip(t / 0.001, 0, 1) * zanik(dl, 0.06)
+
+
+def syn_hula():
+    """pierścień kręci się na bramce jak hula-hop: miękkie „wuum… wuum… wuum”, co 0,46 s (2,3 s)"""
+    dl = 2.30
+    t = czas(dl)
+    k = 0.5 + 0.5 * np.sin(TAU * t / 0.46 - 0.9)
+    f = 118 * 2 ** (0.55 * k)
+    x = 0.9 * ton(f, t) + 0.6 * ton(2 * f, t) + 0.45 * pasmo(pila(f, t), 250, 1800) + 0.9 * rowny(przesuwny(szum(dl, 1986), 5 * f, 1.8))
+    return x * (0.10 + 0.90 * k ** 2) * np.clip(t / 0.04, 0, 1) * (1 - 0.35 * t / dl) * zanik(dl, 0.3)
+
+
+def syn_gwizdze_dol():
+    """planety spadają z nieba nad bramkę: trzy gwizdy w dół, jeden za drugim, coraz bliżej (0,36 s)"""
+    x = np.zeros(int(0.37 * SR))
+    for i, (s, d, f0) in enumerate(((0.0, 0.25, 1850), (0.05, 0.25, 1480), (0.10, 0.26, 1100))):
+        t = czas(d)
+        u = t / d
+        f = f0 * 2 ** (-1.3 * u)
+        poloz(x, (ton(f, t) + 0.4 * rowny(przesuwny(szum(d, 1988 + i), f, 5))) * (0.15 + 0.85 * u) * np.clip(t / 0.01, 0, 1) * zanik(d, 0.015), s, 0.7 + 0.15 * i)
+    return x
+
+
+def syn_spada_gwiazdka():
+    """jedna spadająca gwiazda: szklane „ting”, które zjeżdża o pół tonu i gaśnie (Fis6); niższe przez tempo"""
+    dl = 0.60
+    t = czas(dl)
+    f = 1480 * (1 + 0.06 * np.exp(-t / 0.05))
+    return (ton(f, t) * np.exp(-t / 0.14) + 0.45 * ton(2.76 * f, t) * np.exp(-t / 0.05) + 0.25 * ton(4.07 * f, t) * np.exp(-t / 0.03) + 0.12 * pasmo(szum(dl, 1992), 5000, 12000) * np.exp(-t / 0.05)) * np.clip(t / 0.001, 0, 1) * zanik(dl, 0.2)
+
+
+def syn_toczy_sie():
+    """mały Mars toczy się po trawie: drewniane „turrr-tur-tur”, coraz wolniej (0,42 s)"""
+    dl = 0.42
+    x, s, i = np.zeros(int((dl + 0.1) * SR)), 0.0, 0
+    while s < dl - 0.05:
+        u = s / dl
+        poloz(x, dzwonek(330 * (1.0, 1.12, 0.94)[i % 3], 0.07, ((1, 1, 0.014), (2.5, 0.5, 0.007), (4.4, 0.3, 0.003)), a=0.0008) + 0.35 * trzask(0.07, 1400, 0.004, 1994 + i % 7, 0.6), s, 0.9 - 0.35 * u)
+        s += 0.020 + 0.045 * u ** 1.4
+        i += 1
+    t = czas(dl + 0.1)
+    return (x + 0.18 * pasmo(szum(dl + 0.1, 2003), 250, 1200)[: len(x)] * np.clip(1 - t[: len(x)] / dl, 0, 1))[: int(dl * SR)] * zanik(dl, 0.05)
+
+
+def syn_boink():
+    """impuls wraca i trafia Saturna w nos: „bo-INK!”, wielki pusty bęben z gumą (0,36 s)"""
+    dl = 0.36
+    t = czas(dl)
+    f = 205 * 2 ** (1.15 * np.clip(t / 0.05, 0, 1) ** 1.5) * (1 + 0.06 * np.sin(TAU * 15 * t) * np.exp(-t / 0.12))
+    x = ton(f, t) + 0.6 * ton(2.3 * f, t) * np.exp(-t / 0.05) + 0.35 * pasmo(pila(f, t), 500, 3500)
+    return (np.tanh(1.4 * x) * np.exp(-t / 0.085) + 1.0 * trzask(dl, 1300, 0.005, 2005, 0.7)) * np.clip(t / 0.0008, 0, 1) * zanik(dl, 0.1)
+
+
+def syn_cwierk():
+    """mała planeta krąży nad głową i ćwierka: „twi-twit” (0,12 s)"""
+    dl = 0.13
+    x = np.zeros(int(dl * SR))
+    for s, f0, g in ((0.0, 2100, 0.8), (0.065, 2500, 1.0)):
+        t = czas(0.055)
+        poloz(x, ton(f0 * 2 ** (0.45 * np.sin(np.pi * t / 0.055)), t) * np.sin(np.pi * t / 0.055), s, g)
+    return x
+
+
 WSZYSTKIE = {n: f for n, f in list(globals().items()) if n.startswith("syn_")}
 
 

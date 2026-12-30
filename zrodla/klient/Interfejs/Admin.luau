@@ -17,7 +17,7 @@ local A = {}
 A.__index = A
 local SZER, WYS = 240, 108 -- okno w pikselach rysunku, tak jak plecak
 local X0 = 104 -- lewy brzeg przycisków; na lewo od niego stoi ikona rzędu
-local XN = 352 -- tuż za zakładkami: uwaga, a pod nią nazwa strzału; w tym samym wierszu z prawej stoi szansa, więc miejsca jest akurat na najdłuższe (pilnuje tego ekran_test)
+local XN = 348 -- tuż za zakładkami: uwaga, a pod nią nazwa strzału; w tym samym wierszu z prawej stoi szansa, więc miejsca jest akurat na najdłuższe (pilnuje tego ekran_test)
 local PETY = table.clone(Katalog.PETY) -- na końcu sekretne i bohaterowie, więc z pierwszego zwierzaka do bohaterów jest jedno albo dwa „<”
 for _, l in { Katalog.SEKRETNE, Katalog.BOHATEROWIE } do for _, p in l do table.insert(PETY, p) end end
 local BRAMKARZE = {} -- w kolejności krain, więc nowa kraina sama tu dochodzi

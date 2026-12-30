@@ -47,6 +47,10 @@ SKILLE = {  # id: (folder, znaki, czytanie angielskiej nazwy, słowo 1, słowo 2
     "skrzydla": ("Ataki", "胡蝶乱舞", "バタフライ・エフェクト", "BUTTERFLY", "EFFECT"),  # motyle w dzikim tańcu
     "midas": ("Ataki", "黄金肉球", "マイダス・ポー", "MIDAS", "PAW"),  # złota opuszka; na banerze w pełnym zapisie: 黄金の肉球
     "bracia": ("Ataki", "運命赤糸", "レッド・スレッド", "RED", "THREAD"),  # czerwona nitka przeznaczenia
+    "rozdymka": ("Ataki", "巨大河豚", "パファーフィッシュ・パニック", "PUFFERFISH", "PANIC"),  # olbrzymia rozdymka
+    "mlot": ("Ataki", "溶岩鉄槌", "マグマ・ハンマー", "MAGMA", "HAMMER"),  # żelazny młot z lawy
+    "ufo": ("Ataki", "円盤襲来", "ユーフォー・インベージョン", "UFO", "INVASION"),  # nadlatują spodki
+    "planety": ("Ataki", "惑星直列", "サターン・スリングショット", "SATURN", "SLINGSHOT"),  # planety ustawione w rzędzie
     "dynia": ("Obrony", "南瓜死神", "パンプキン・リーパー", "PUMPKIN", "REAPER"),
     "dzwon": ("Obrony", "梵鐘守護", "テンプル・ベルキーパー", "TEMPLE", "BELLKEEPER"),
 }

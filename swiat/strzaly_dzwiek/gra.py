@@ -9,13 +9,13 @@
 Jest pięć nagrań, bo cztery pierwsze mają już numery w Roblox. Pierwsze: pięć strzałów i cztery obrony z tego pliku. Drugie: skille z gra_nowe.py oraz krótkie dźwięki
 kapsuły, notatnika i trybun (pojedyncze.py). Trzecie: skille piątej rundy (gra_runda5.py), klasy DIVINE i SECRET, popisy zwierzaków. Czwarte: skille siódmej rundy
 (gra_runda7.py), sceny SECRET w notatniku, TAP TAP TAP i popisy dwóch ostatnich krain, a na końcu Butterfly Effect (gra_runda8.py) i bohaterowie filmu (pojedyncze.py, dw_ i da_). Piąte: dalsi bohaterowie filmu
-(pojedyncze.py, bo_ i ni_), otwieranie kul za Robux (kk_), strzał premium Midas Paw (gra_runda9.py) oraz nagroda za 77 goli: strzał Red Thread (gra_runda10.py) i scena starej kartki (rt_). Para może mieszać nagrania.
+(pojedyncze.py, bo_ i ni_), otwieranie kul za Robux (kk_), strzał premium Midas Paw (gra_runda9.py) oraz nagroda za 77 goli: strzał Red Thread (gra_runda10.py) i scena starej kartki (rt_), a na końcu cztery strzały z 30.12.2026 (gra_runda11.py). Para może mieszać nagrania.
 Ten sam tor może leżeć w dwóch nagraniach (`lew`: stary w drugim, poprawiony w czwartym): klient bierze nowszy, gdy go ma. W czwartym i piątym nowe kawałki dokładają się na końcu
 (miejsca z gra4.json, gra5.json), więc to, co już ustawione, się nie przesuwa; tor, który zmienił długość, idzie w pierwszą lukę, w której się mieści, albo na koniec.
 FINAL: niektóre strzały po golu grają dłużej w naturalnym tempie (StylAtaku.luau). Ich tory liczy `zegar(FINAL)`, a tor bramkarza klient przesuwa po napisie o tyle samo.
 GLOS_PO: w Red Thread strzelec krzyczy drugi raz tam, gdzie bramkarze mają swój okrzyk. Tor bramkarza wtedy milczy, a jego okrzyk rusza po kopnięciu jako osobny kawałek gl_<obrona> (piąte nagranie; `gra.py gl` składa wszystkie).
 WOLNO: strzał może zwolnić kawałek siłowania (StylAtaku.luau, Tempo.luau), po golu i po obronie tak samo. Jego tory liczy `zegar(FINAL, WOLNO)`, a tor bramkarza, nagrany w zwykłym
-tempie, klient zatrzymuje w ciszy strzału i puszcza dalej o tyle później (PRZESKOK w Dzwiek.luau).
+tempie, klient zatrzymuje w ciszy strzału i puszcza dalej o tyle później (PRZESKOK w Dzwiek.luau). Gdy strzał zwalnia i przed pęknięciem planszy, i po nim (`ufo`, `planety`), tor bramkarza przeskakuje dwa razy.
 
 Dlaczego tak: gra skraca scenę (Tempo.luau), a przewijanie odtwarzacza w Roblox to 0,07–0,12 s ciszy. Gdy klient sam kleił
 scenę z kawałków jednego nagrania, słowa rwały się co pół sekundy. Teraz każda para to dwa tory puszczone raz od początku do końca.
@@ -331,7 +331,8 @@ def skille(ktore=tuple(PLIKI)):
     import gra_runda8 as O
     import gra_runda9 as M
     import gra_runda10 as T
-    z = {1: (STRZELCY, BRAMKARZE), 2: (N.STRZELCY, N.BRAMKARZE), 3: (R.STRZELCY, R.BRAMKARZE), 4: ({**S.STRZELCY, **O.STRZELCY}, {**S.BRAMKARZE, **O.BRAMKARZE}), 5: ({**M.STRZELCY, **T.STRZELCY}, {**M.BRAMKARZE, **T.BRAMKARZE})}
+    import gra_runda11 as X
+    z = {1: (STRZELCY, BRAMKARZE), 2: (N.STRZELCY, N.BRAMKARZE), 3: (R.STRZELCY, R.BRAMKARZE), 4: ({**S.STRZELCY, **O.STRZELCY}, {**S.BRAMKARZE, **O.BRAMKARZE}), 5: ({**M.STRZELCY, **T.STRZELCY, **X.STRZELCY}, {**M.BRAMKARZE, **T.BRAMKARZE, **X.BRAMKARZE})}
     return tuple({n: f for k in sorted(ktore) for n, f in z[k][i].items()} for i in (0, 1))
 
 
@@ -385,10 +386,11 @@ def tory(ktore=tuple(PLIKI)):
     import gra_runda8 as O
     import gra_runda9 as M
     import gra_runda10 as T
+    import gra_runda11 as X
     import pojedyncze
     strzelcy, bramkarze = skille(ktore)
-    czwarte, wl4 = {**S.STRZELCY, **O.STRZELCY, **M.STRZELCY, **T.STRZELCY}, {**S.WIELKIE, **O.WIELKIE, **M.WIELKIE, **T.WIELKIE}  # skille z czwartego i piątego nagrania
-    cele, final = {**R.CEL, **S.CEL, **O.CEL, **M.CEL, **T.CEL}, {**R.FINAL, **S.FINAL, **O.FINAL, **M.FINAL, **T.FINAL}
+    czwarte, wl4 = {**S.STRZELCY, **O.STRZELCY, **M.STRZELCY, **T.STRZELCY, **X.STRZELCY}, {**S.WIELKIE, **O.WIELKIE, **M.WIELKIE, **T.WIELKIE, **X.WIELKIE}  # skille z czwartego i piątego nagrania
+    cele, final = {**R.CEL, **S.CEL, **O.CEL, **M.CEL, **T.CEL, **X.CEL}, {**R.FINAL, **S.FINAL, **O.FINAL, **M.FINAL, **T.FINAL, **X.FINAL}
     out = {}
     for wynik, gol in (("Obrona", False), ("Gol", True)):
         def uderzenia(c):  # przed napisem łagodniej: gol ma wybrzmieć
@@ -396,13 +398,13 @@ def tory(ktore=tuple(PLIKI)):
         wielkie = uderzenia(g)
         kon = 8.75 if not gol else 8.45
         for n, f in strzelcy.items():
-            glosniej = {**PRZED_STRZALEM, **N.PRZED_STRZALEM, **R.PRZED_STRZALEM, **S.PRZED_STRZALEM, **O.PRZED_STRZALEM, **M.PRZED_STRZALEM, **T.PRZED_STRZALEM}.get(n, 4)
+            glosniej = {**PRZED_STRZALEM, **N.PRZED_STRZALEM, **R.PRZED_STRZALEM, **S.PRZED_STRZALEM, **O.PRZED_STRZALEM, **M.PRZED_STRZALEM, **T.PRZED_STRZALEM, **X.PRZED_STRZALEM}.get(n, 4)
             lista = [(t, d, db + (glosniej if t < U - 0.1 or o.get("koniec") and t <= U else 0) * (not o.get("glos")), o) for t, d, db, o in f(gol)]
             nowy = f is czwarte.get(n)  # tor z czwartego albo piątego nagrania, a nie jego starsza wersja
             wl = [x if isinstance(x, tuple) else (x, 0.12) for x in N.WIELKIE.get(n, []) + (wl4 if nowy else R.WIELKIE).get(n, lambda _: [])(gol)] if n in {**R.STRZELCY, **czwarte} else N.WIELKIE.get(n, [])
             c = zegar(final.get(n, 0.0) if gol else 0.0, wolne(n))
             dluzej = c(KONIEC_SCENY) - g(KONIEC_SCENY)
-            konczy = kon if gol else {**N.KONIEC_OBRONY, **R.KONIEC_OBRONY, **({**S.KONIEC_OBRONY, **O.KONIEC_OBRONY, **M.KONIEC_OBRONY, **T.KONIEC_OBRONY} if nowy else {})}.get(n, 6.10)
+            konczy = kon if gol else {**N.KONIEC_OBRONY, **R.KONIEC_OBRONY, **({**S.KONIEC_OBRONY, **O.KONIEC_OBRONY, **M.KONIEC_OBRONY, **T.KONIEC_OBRONY, **X.KONIEC_OBRONY} if nowy else {})}.get(n, 6.10)
             out[f"{n}_{wynik}"] = (lista, sorted(uderzenia(c) + wl), round(konczy + dluzej, 2), cele.get(f"{n}_{wynik}", -19.0))
         for n, f in bramkarze.items():
             out[f"{n}_{wynik}"] = (f(gol), sorted(wielkie + wl4.get(n, lambda _: [])(gol)), kon, cele.get(f"{n}_{wynik}", -19.0))
@@ -460,9 +462,12 @@ def para(a, o, wynik):
     """Suma dwóch torów tak, jak gra je klient."""
     x, y = czytaj(f"{a}_{wynik}"), czytaj(f"{o}_{wynik}")
     if wolne(a):  # ten strzał zwalnia siłowanie: tor bramkarza milknie, a dalszy ciąg rusza tam, gdzie scena (`przeskocz` w Dzwiek.luau)
-        c = zegar(0.0, wolne(a))
-        i, j, ile = (round(t * SR) for t in (c(8.30), c(9.35), c(10.92) - g(10.92)))
-        y = np.concatenate([y[:i], np.zeros((j - i, 2)), y[j - ile:]])
+        c, juz = zegar(0.0, wolne(a)), 0.0
+        for od, do, t in ((8.30, 9.35, 10.35), (10.62, 10.90, 10.92)):  # raz przed pęknięciem planszy, a gdy scena zwalnia jeszcze po nim, drugi raz
+            ile = c(t) - g(t) - juz
+            if ile >= 0.03:
+                i, j = round(c(od) * SR), round(c(do) * SR)
+                y, juz = np.concatenate([y[:i], np.zeros((j - i, 2)), y[j - round(ile * SR):]]), juz + ile
     z = np.zeros((max(len(x), len(y)), 2))
     z[: len(x)] += x
     z[: len(y)] += y

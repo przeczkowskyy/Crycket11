@@ -76,11 +76,11 @@
     },
     {
       "plik": "assets/audio/arkusz/crycket11_pojedynki5.ogg",
-      "sha256": "7de7f90d8dc2c4a6dea9d5b610336f52ab7f68bc23edbf095b18aa7c91e7bfd2",
+      "sha256": "d96aa5b3519e2612df5531e73dd3e4df071d6ece1ae711b4065307dbbef7e278",
       "kto": "Paweł",
-      "kiedy": "2026-12-29 08:12",
-      "dlugosc_s": 198.78,
-      "podstawa": "stała zgoda Pawła z 25.12.2026 na wgrywanie dźwięków tej gry bez pytania; polecenie z 29.12.2026: „popraw strzal nie slychac drugiej czesci”"
+      "kiedy": "2026-12-30 11:40",
+      "dlugosc_s": 279.64,
+      "podstawa": "stała zgoda Pawła z 25.12.2026 w CLAUDE.md (dźwięki potrzebne tej grze bez pytania); wpis zrobił agent"
     }
   ]
 }

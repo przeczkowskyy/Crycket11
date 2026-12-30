@@ -23,7 +23,7 @@ return {
 	UIMix21 = "rbxassetid://138756870865314",
 	UIMix22 = "rbxassetid://79540593328473",
 	UIMix23 = "rbxassetid://80620629652569",
-	index_banery = "rbxassetid://136149466877988", -- banery PET INDEX (narzedzia/mix/ui_index.py)
+	UIMix24 = "rbxassetid://129841064568465",
 	baner_czas = "rbxassetid://79714314964939", -- baner skilla w notatniku
 	baner_dzwiek = "rbxassetid://105891609939095", -- baner skilla w notatniku
 	baner_klebek = "rbxassetid://138310858653829", -- baner skilla w notatniku
@@ -56,4 +56,9 @@ return {
 	baner_skrzydla = "rbxassetid://114862919757263", -- baner skilla w notatniku
 	baner_midas = "rbxassetid://131543746383677", -- baner skilla w notatniku
 	baner_bracia = "rbxassetid://71374220679311", -- baner skilla w notatniku
+	baner_rozdymka = "rbxassetid://90156842584496", -- baner skilla w notatniku
+	baner_mlot = "rbxassetid://99180006554279", -- baner skilla w notatniku
+	baner_ufo = "rbxassetid://122037448003830", -- baner skilla w notatniku
+	baner_planety = "rbxassetid://139009674732106", -- baner skilla w notatniku
+	index_banery = "rbxassetid://102374811056472", -- banery PET INDEX (narzedzia/mix/ui_index.py)
 }

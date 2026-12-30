@@ -593,6 +593,21 @@ ZNAKI_JP |= {
     "赤": "000000003c000fbc000ffff00fff800fbc00003c00003c007fff007ffffe7fff8071e7c011e3a01de3a03dc3b039c3b83b83b83383bc2303bc030390023f80041f80040380000000",
 }
 ZNAKI_10 = "運命赤"
+# cztery strzały do notatników 4–6 (30.12.2026): 巨大河豚 do PUFFERFISH PANIC, 溶岩鉄槌 do MAGMA HAMMER, 円盤襲来 do UFO INVASION, 惑星直列 do SATURN SLINGSHOT, też Reggae One; 巨, 河, 鉄, 星 i 列 są wyżej
+ZNAKI_JP |= {
+    "大": "000000003e00003e00003c00003c00003c00703c007ffff07ffffc7ffc007c780000fc0000f60001e30001c3800381e00700f00600f80c007e08003c18003c300018200008000000",
+    "豚": "00000030dc003bdff83fdff83bdf803bc7c03bcf083fdd8e3ff1ce3fc3ec3bcff039dff839fcf83fe2fc3fc7fe398ff7399ef639b8e431e0e06380e0678fe04381e0008060000000",
+    "溶": "0000002007803de78e1fe7fe1dfffe09e03c01f81c703efc3e3c7c3c703e1ce71c089f88023fe004787e0ce03e0df1fe1cfffe3cf0783cf07878fff838fff8187c78007078000000",
+    "岩": "0000001c3c381e3c3c1c1c3c1fbc3c1ffff81ff8381800380000003fff003ffffe3fe00007e0000780180f03f81ffff83ffff867807807807807f87807fff807fc78078070000000",
+    "槌": "0000001e40f01e78601e3fdc7f3bfc7f93bc7e439c4f7bdc0f3bfc2fb3d87f8f8c7ebffc7efffc6e3f9c4e3b9c4e3bfc4e3bfc0e3b1c0e3c020e77fe0ee3fe0e61fe0e207c000000",
+    "円": "0000003c003c3c1ffc3ffffc3c3ffc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3fbc3c3ffe3c3ffffc3fe03c3c003c3c003c3c003c3c003c3c003c3800fc3803fc38007c180008000000",
+    "盤": "0000000387003bf7f43ff7fc38f67c3a747e3a70207ffff87f7ffc7f7ef03771e027f1fc26733e40340c5e07fc1ffff81efff81ee7781ee7381ee7387fff787ffffe7ff000000000",
+    "襲": "0000003f8fb83fe7380ce7fc3fc73c7fe7fc7077983ff7f81ef7081ff7f81ff7f21e77161df7fe1cf7fe183c003ffffc3fffa03fe63c07e3e03dc1f01ffe7c1fe03c0e0018000000",
+    "来": "000000003c00183c003ffe003ffffc3ffc00083ce00f3cf007bde0073d80223f003ffc003ffffc3ffc00003c0003bf0003fdc007fdf00fbcfc1e3878183838303830003800000000",
+    "惑": "000000001e40001e703fff703ffff83fff001c3f201ff7f81cf7f01ee3e21fe3c61803fc1ff6fc7f88783c003831d80007ce200fceb01bc8b83bc1bc3bff9c1bffd003ffc0000000",
+    "直": "000000403c007ffe007ffffe7ffc0001dc783ddff83dfff03dc0703dfe703dfff03dc0703df8703dfff03de0703dc0703dfff03dfe703dc0603c07fc1ffffc1c0ffc1c000c000000",
+}
+ZNAKI_14 = "大豚溶岩槌円盤襲来惑直"
 ZNAKI_5 = "深海魔手旋風螺影猫乱舞画素崩壊超列車鋼鉄巨月落咆哮太陽戦鯨静寂白蓮天地創造"
 ZNAKI_6 = "道化札鏡界迷宮王正午決闘百鬼夜行双昇夢幻無限最終之章"
 
@@ -685,8 +700,14 @@ SKILLE |= {"Skill" + n: (A28, nr) for n, nr in {"Karty": 1, "Lustro": 2, "Szachy
 A33 = "mix33_skille"
 A35 = "mix35_midas"  # Midas Paw (swiat/midas/ikona.py); korona kafla sięga górnego brzegu arkusza, więc kafel ma tu numer 1
 A37 = "mix37_bracia"  # Red Thread (swiat/bracia/ikona.py)
-Z_BLENDERA = {"SkillSkrzydla": ((A33, 1), (A33, 2)), "SkillMidas": ((A35, 2), (A35, 3)), "SkillBracia": ((A37, 1), (A37, 2))}
-SKILLE |= {"SkillSkrzydla": (A33, 3), "SkillMidas": (A35, 1), "SkillBracia": (A37, 3)}
+A39 = "mix39_rozdymka"  # Pufferfish Panic (swiat/rozdymka/ikona.py); płetwa kafla sięga górnego brzegu arkusza, więc kafel ma tu numer 1
+A41 = "mix41_mlot"  # Magma Hammer (swiat/mlot/ikona.py)
+A43 = "mix43_ufo"  # UFO Invasion (swiat/ufo/ikona.py); czułki kafla sięgają górnego brzegu arkusza, więc kafel ma tu numer 1
+A45 = "mix45_planety"  # Saturn Slingshot (swiat/planety/ikona.py)
+Z_BLENDERA = {"SkillSkrzydla": ((A33, 1), (A33, 2)), "SkillMidas": ((A35, 2), (A35, 3)), "SkillBracia": ((A37, 1), (A37, 2)),
+              "SkillRozdymka": ((A39, 2), (A39, 3)), "SkillMlot": ((A41, 1), (A41, 2)), "SkillUfo": ((A43, 2), (A43, 3)), "SkillPlanety": ((A45, 1), (A45, 2))}
+SKILLE |= {"SkillSkrzydla": (A33, 3), "SkillMidas": (A35, 1), "SkillBracia": (A37, 3), "SkillRozdymka": (A39, 1), "SkillMlot": (A41, 3), "SkillUfo": (A43, 1), "SkillPlanety": (A45, 3)}
+NOWE_14 = ("SkillRozdymka", "SkillMlot", "SkillUfo", "SkillPlanety")
 SEKRETNE = ("SkillOtchlan", "SkillLotos", "SkillGeneza", "SkillSen", "SkillFinal", "SkillSekret")
 KAFLE_OBRON = {"ObronaLawina": (A20, 12), "ObronaRonin": (A20, 13), "ObronaWrota": (A20, 14), "KrainaLodowiec": (A20, 15), "KrainaMiasto": (A20, 16), "KrainaOlimp": (A20, 17),
                "ObronaDynia": (A28, 9), "ObronaDzwon": (A28, 10), "KrainaWidmo": (A28, 11), "KrainaSmocza": (A28, 12)}
@@ -1209,7 +1230,8 @@ OKRAGLE = {"SkillZwykly": (1, .64, .46, .74), "SkillDzwiek": (1, .50, .50, .90),
            "SkillKraken": (2, .50, .50, .94), "SkillWir": (3, .50, .50, .94), "SkillCien": (3, .50, .49, .94), "SkillPixel": (3, .49, .50, .94), "SkillPociag": (3, .52, .50, .92), "SkillMech": (3, .50, .50, .92),
            "SkillKsiezyc": (3, .50, .50, .94), "SkillRydwan": (3, .53, .50, .94), "SkillOtchlan": (3, .50, .49, .94), "SkillLotos": (3, .50, .52, .92), "SkillGeneza": (3, .50, .50, .94),
            "SkillKarty": (2, .50, .50, .94), "SkillLustro": (3, .54, .50, .94), "SkillSzachy": (3, .50, .50, .94), "SkillPoludnie": (3, .50, .60, .94), "SkillDuchy": (3, .50, .50, .92),
-           "SkillSmoki": (3, .50, .50, .94), "SkillSen": (3, .47, .49, .92), "SkillFinal": (3, .52, .50, .92), "SkillSkrzydla": (3, .50, .50, 1), "SkillMidas": (3, .50, .50, 1), "SkillBracia": (3, .50, .50, 1)}  # lew: Slot4 ma ten sam otwór co Slot3
+           "SkillSmoki": (3, .50, .50, .94), "SkillSen": (3, .47, .49, .92), "SkillFinal": (3, .52, .50, .92), "SkillSkrzydla": (3, .50, .50, 1), "SkillMidas": (3, .50, .50, 1), "SkillBracia": (3, .50, .50, 1),
+           **{n: (3, .50, .50, 1) for n in NOWE_14}}  # lew: Slot4 ma ten sam otwór co Slot3
 
 
 def otwor(w):  # wnętrze obręczy (bez gwiazdek) w połówkach jej pikseli: pole 54 × 42, środek w poziomie ten sam, w pionie 4 jednostki niżej
@@ -2116,11 +2138,13 @@ ZAGRODA = {"okno_240x115", "okno_240x150", "plyta_80x80", "plyta_80x115", "plyta
 
 
 def drobny(n):  # znaki nazw i szare zwierzaki piątej i szóstej rundy: piksel rysunku to tylko 2 × 2 w pliku. Mają same szarości, więc kompresja ich nie psuje, a zajmują ćwierć miejsca
-    return runda(n) in (3, 4, 6, 8, 10) and (n[:2] == "zn" or n[-2:] == "_g")
+    return runda(n) in (3, 4, 6, 8, 10, 14) and (n[:2] == "zn" or n[-2:] == "_g")
 
 
 def runda(n):
-    """13: kafelki i ramy rzadkości nad drabiną; 12: korony wielkości po INFINITE; 11: ramki materiałów po RUBY; 10: Red Thread (ikona, cztery znaki) i obręcz HERO; 9: zwierzak klubowy (ikona); 8: Midas Paw (ikona, cztery znaki, kafelek, ramy i obręcz PREMIUM); 7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    """14: cztery strzały do notatników 4–6 (ikony i jedenaście znaków); 13: kafelki i ramy rzadkości nad drabiną; 12: korony wielkości po INFINITE; 11: ramki materiałów po RUBY; 10: Red Thread (ikona, cztery znaki) i obręcz HERO; 9: zwierzak klubowy (ikona); 8: Midas Paw (ikona, cztery znaki, kafelek, ramy i obręcz PREMIUM); 7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    if n.split("_")[0] in NOWE_14 or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_14:  # osobna strona, więc wcześniejsze zostają wgrane
+        return 14
     if re.match(r"(kafel|tabl)(%s)(_|$)" % "|".join(NAD), n):  # osobna strona, więc wcześniejsze zostają wgrane
         return 13
     if n in KORONY_12:
@@ -2266,6 +2290,8 @@ def banery():
     Image.fromarray(arkusz("mix34_baner")[..., :3]).resize((1024, 289), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMixSkrzydla.png"))  # cały z kodu i Blendera: swiat/baner_motyl/baner.py
     Image.fromarray(arkusz("mix36_baner_midas")[..., :3]).resize((1024, 289), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMixMidas.png"))  # też: swiat/midas/baner.py
     Image.fromarray(arkusz("mix38_baner_bracia")[..., :3]).resize((1024, 289), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMixBracia.png"))  # też: swiat/bracia/baner.py
+    for nr, n in ((40, "Rozdymka"), (42, "Mlot"), (44, "Ufo"), (46, "Planety")):  # też: swiat/{rozdymka,mlot,ufo,planety}/baner.py
+        Image.fromarray(arkusz("mix%d_baner_%s" % (nr, n.lower()))[..., :3]).resize((1024, 289), Image.LANCZOS).save(os.path.join(OUT, "C11BanerMix%s.png" % n))
 
 
 def zapisz():
@@ -2273,7 +2299,7 @@ def zapisz():
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
     miejsca, ile = {}, 0
-    for r in range(14):
+    for r in range(15):
         q = {n: w for n, w in razem_.items() if runda(n) == r}
         m, i = uloz_ciasno(q, ile + 1) if r == 5 else uloz(q, ile + 1, 99 if r == 4 else 6)  # w szóstej rundzie zapełniają się też końce wysokich półek, bo inaczej ostatnia strona byłaby dwa razy większa
         miejsca, ile = {**miejsca, **m}, ile + i
@@ -2316,7 +2342,7 @@ def zapisz():
     lin = ["-- Obrazy interfejsu (rejestr: assets/manifest.json). Co gdzie leży w UIMix: Atlas.luau; oba pliki pisze narzedzia/mix/ui.py.", "return {"]
     for n in ["UIMix%d" % (i + 1) for i in range(ile)]:
         lin.append('\t%s = "%s",' % (n, adres("C11" + n)))
-    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew"), *((n.lower(), n) for n in ("Kraken", "Wir", "Cien", "Pixel", "Pociag", "Mech", "Ksiezyc", "Rydwan", "Otchlan", "Lotos", "Geneza", "Karty", "Lustro", "Szachy", "Poludnie", "Duchy", "Smoki", "Sen", "Final", "Skrzydla", "Midas", "Bracia"))):
+    for b, n in (("czas", "Czas"), ("dzwiek", "Dzwiek"), ("klebek", "Klebek"), ("smok", "Smok"), ("zycia", "Zycia"), ("lod", "Lod"), ("grom", "Grom"), ("pryzmat", "Pryzmat"), ("feniks", "Feniks"), ("lew", "Lew"), *((n.lower(), n) for n in ("Kraken", "Wir", "Cien", "Pixel", "Pociag", "Mech", "Ksiezyc", "Rydwan", "Otchlan", "Lotos", "Geneza", "Karty", "Lustro", "Szachy", "Poludnie", "Duchy", "Smoki", "Sen", "Final", "Skrzydla", "Midas", "Bracia", "Rozdymka", "Mlot", "Ufo", "Planety"))):
         lin.append('\tbaner_%s = "%s", -- baner skilla w notatniku' % (b, adres("C11BanerMix" + n)))
     lin.append('\tindex_banery = "%s", -- banery PET INDEX (narzedzia/mix/ui_index.py)' % adres("C11Index"))
     lin.append("}\n")

@@ -2,7 +2,7 @@
 python -B narzedzia/podglad/podglad_notatnik.py <folder poza repo> <notes1…notes11> <strój> <skill> czasy... [--roz SZERxWYS] [--kol n] [--kat stopnie] [--szansa n] [--odp s] [--but id] [--kamera x,y,z,x,y,z] [--ruch 0-1] [--zamknij s] [--dotyk s] [--rzadkosc id] [--stary] [--bez-ui] [--migot]
 czasy mogą być zakresem od:do:co, np. 0:5.1:0.3. --odp: po ilu sekundach odpowiada serwer. --dotyk: kiedy gracz dotyka ekranu, żeby przyspieszyć. --stary: skill już był, bez NEW!. --kamera: własny kadr w układzie kotka (skąd, na co).
 --migot: zamiast planszy liczy, jaka część ekranu błyska częściej niż 3 razy na sekundę (czasy co 0.03 i --roz 240x140). Druga liczba (NARAZ) jest według normy: ile razy na sekundę błyska naraz co najmniej ćwierć ekranu; dozwolone 3.
-python -B narzedzia/podglad/podglad_notatnik.py --klasy <folder> [1,2,…,27] [chwile...]: plansza zbiorcza, wiersze z listy KLASY (1–6 klasy, 7 Phoenix Flare, 8–10 trzy SECRET, 11–13 notes7–notes9, 14–17 notes10 z Infinite Dream na końcu, 18–21 notes11 z Final Chapter na końcu, 22–27 najrzadszy zwykły skill z notes2, 3, 6, 7, 8 i 9), chwile w kolumnach (np. WYBUCH+0.1, S5+0.2, 1.5; z T: na przedzie ekran telefonu 667 × 375).
+python -B narzedzia/podglad/podglad_notatnik.py --klasy <folder> [1,2,…,32] [chwile...]: plansza zbiorcza, wiersze z listy KLASY (1–6 klasy, 7 Phoenix Flare, 8–10 trzy SECRET, 11–13 notes7–notes9, 14–17 notes10 z Infinite Dream na końcu, 18–21 notes11 z Final Chapter na końcu, 22–27 najrzadszy zwykły skill z notes2, 3, 6, 7, 8 i 9, 28 Red Thread, 29–32 rozdymka, mlot, ufo i planety), chwile w kolumnach (np. WYBUCH+0.1, S5+0.2, 1.5; z T: na przedzie ekran telefonu 667 × 375).
 python -B narzedzia/podglad/podglad_notatnik.py --test [--czesc 1/3]: bez rysowania wszystkie wiersze KLASY, zwykle, z dotykiem i powtórka z późną odpowiedzią serwera: błędy, czas do przycisków, dźwięki, ile rusza się naraz (ok. 2 min).\nSECRET ma dwa komplety chwil: zwykły wynik przed rozpadem ma w nazwach Z_ (Z_PELNA), prawdziwy bez niczego (ROZPAD, PYTAJ, ZNAK_OD, WYBUCH…).
 Wypisuje chwile sceny (os), chwile dźwięków (DZWIEK) i ile elementów ekranu ruszało się naraz.
 Czas ujemny: chwila przed otwarciem, notatnik pod pachą (z --ruch kotek biegnie). Potrzebny node i program luau (narzedzia/bin)."""
@@ -19,7 +19,8 @@ BANERY = {"baner_dzwiek": "BanerMixDzwiek", "baner_klebek": "BanerMixKlebek", "b
           "baner_lod": "BanerMixLod", "baner_grom": "BanerMixGrom", "baner_pryzmat": "BanerMixPryzmat", "baner_feniks": "BanerMixFeniks", "baner_lew": "BanerMixLew", "baner_skrzydla": "BanerMixSkrzydla",
           "baner_kraken": "BanerMixKraken", "baner_wir": "BanerMixWir", "baner_cien": "BanerMixCien", "baner_pixel": "BanerMixPixel", "baner_pociag": "BanerMixPociag", "baner_mech": "BanerMixMech",
           "baner_ksiezyc": "BanerMixKsiezyc", "baner_rydwan": "BanerMixRydwan", "baner_otchlan": "BanerMixOtchlan", "baner_lotos": "BanerMixLotos", "baner_geneza": "BanerMixGeneza",
-          "baner_karty": "BanerMixKarty", "baner_lustro": "BanerMixLustro", "baner_szachy": "BanerMixSzachy", "baner_poludnie": "BanerMixPoludnie", "baner_duchy": "BanerMixDuchy", "baner_smoki": "BanerMixSmoki", "baner_sen": "BanerMixSen", "baner_final": "BanerMixFinal", "baner_bracia": "BanerMixBracia"}
+          "baner_karty": "BanerMixKarty", "baner_lustro": "BanerMixLustro", "baner_szachy": "BanerMixSzachy", "baner_poludnie": "BanerMixPoludnie", "baner_duchy": "BanerMixDuchy", "baner_smoki": "BanerMixSmoki", "baner_sen": "BanerMixSen", "baner_final": "BanerMixFinal", "baner_bracia": "BanerMixBracia",
+          "baner_rozdymka": "BanerMixRozdymka", "baner_mlot": "BanerMixMlot", "baner_ufo": "BanerMixUfo", "baner_planety": "BanerMixPlanety"}
 BANERY = {k: v for k, v in BANERY.items() if os.path.exists(os.path.join(GRAF, "C11%s.png" % v))}  # czego jeszcze nie narysowano, tego nie ma też w Grafiki
 
 
@@ -412,7 +413,8 @@ KLASY = [("notes1", "dzwiek", 1), ("notes1", "klebek", 2), ("notes2", "czas", 3)
          ("notes7", "otchlan", 8), ("notes8", "lotos", 8), ("notes9", "geneza", 8), ("notes7", "kraken", 4), ("notes8", "pixel", 5), ("notes9", "ksiezyc", 5),
          ("notes10", "karty", 4), ("notes10", "lustro", 5), ("notes10", "szachy", 6), ("notes10", "sen", 8), ("notes11", "poludnie", 4), ("notes11", "duchy", 5), ("notes11", "smoki", 7), ("notes11", "final", 8),
          ("notes2", "smok", 5), ("notes3", "lod", 5), ("notes6", "lew", 5), ("notes7", "cien", 6), ("notes8", "pociag", 6), ("notes9", "rydwan", 6),
-         ("kartka", "bracia", 6)]  # RED THREAD za 77 goli: scena z wyrwaną kartką; nowe wiersze tylko na końcu: numery są w poleceniach
+         ("kartka", "bracia", 6),  # RED THREAD za 77 goli: scena z wyrwaną kartką; nowe wiersze tylko na końcu: numery są w poleceniach
+         ("notes4", "rozdymka", 5), ("notes5", "mlot", 4), ("notes6", "ufo", 4), ("notes6", "planety", 5)]
 CHWILE = ["STAJE-0.12", "WYBUCH-0.12", "WYBUCH+0.08", "GODLO+0.06", "BANER-0.10", "SIADA-0.15", "PELNA+0.15", "T:GUZIKI+0.6"]  # T: ekran telefonu 667 × 375
 
 

@@ -159,7 +159,7 @@ do
 	local S = G.Hud.Strzal
 	local function srodek() return S.Size.Y.Offset / 2 - hud.strzalI.Position.Y.Offset end -- od dołu przycisku do środka obrazu
 	local mialS, mialK = st.skill, st.skille
-	local PRYZMAT = Katalog.wg.SKILLE.pryzmat.nr -- najmocniejszy MYTHIC
+	local PRYZMAT = Katalog.wg.SKILLE.pryzmat.nr -- MYTHIC; plecak ma tu strzały do niego włącznie, od najmocniejszego
 	st.skille = {} for _, k in Katalog.SKILLE do if k.nr <= PRYZMAT then st.skille[k.id] = 1 end end
 	st.skill = "smok" Interfejs.stan(st, { skill = true }) local y = srodek() rowne(obraz(S, "Slot4"), false, "legendarny bez korony")
 	st.skill = "grom" Interfejs.stan(st, { skill = true }) rowne(obraz(S, "Slot4"), true, "MYTHIC z koroną") rowne(srodek(), y, "otwór obręczy w tym samym miejscu")
@@ -172,7 +172,7 @@ do
 	for _, id in Katalog.DRABINA do rowne(bylyRz[id], true, "jest skill " .. id) end
 	st.skill = "pryzmat" Interfejs.stan(st, { skill = true })
 	klatki(20) Interfejs.otworz("plecak", "skille") rowne(kafli(), PRYZMAT + 1, "wszystkie skille do pryzmatu i strzał za gole") rowne(INF.Nazwa.Text .. " " .. INF.Dodatek.Text, "PRISM OVERDRIVE MYTHIC", "najmocniejszy pierwszy")
-	rowne(L.Kafel1.ImageRectOffset, kafelek("mythic"), "kafelek MYTHIC") rowne(L.Kafel3.ImageRectOffset, kafelek("legendary"), "zwykły kafelek")
+	rowne(L.Kafel1.ImageRectOffset, kafelek("mythic"), "kafelek MYTHIC") rowne(L["Kafel" .. PRYZMAT - Katalog.wg.SKILLE.lod.nr + 1].ImageRectOffset, kafelek("legendary"), "kafelek LEGENDARY")
 	st.skill, st.skille = mialS, mialK Interfejs.stan(st, { skill = true, skille = true }) rowne(L.Kafel1.ImageRectOffset, kafelek("common"), "kafelek wraca do zwykłego") zamknij()
 	pokaz:kapsula("wynik", { id = "tygrys", wariant = "zwykly", rozmiar = "normal", dochod = 1.5e10, szansa = Wzory.szansa("tygrys", "zwykly", "normal") })
 	rowne(G.Szansa.Tablica.ImageRectOffset, rama(Wzory.rzadkoscPeta("tygrys", "zwykly", "normal"), "100x18"), "rama tygrysa") rowne(G.Szansa.Tablica.Rama.ImageRectOffset, G.Szansa.Tablica.ImageRectOffset, "ta sama rama nad tłem") klatki(10)
