@@ -12,26 +12,27 @@ local function spr(tak, co) if not tak then error(co, 2) end end
 
 local od, kopy = nil, 0
 local srodek, pilka = Vector3.new(0, 2.6, 0), Vector3.new(1.5, 0.9, -1.2)
-local serwer = { od = 0, podw = 0, przyjete = 0, odmowy = 0 } -- zasada z serwer/Akcje.luau
+local serwer = { od = 0, podw = 0, razy = 2, przyjete = 0, odmowy = 0 } -- zasada z serwer/Akcje.luau
 local zlote, wszystkie, bezZlota, odstepy = 0, 0, 0, {}
-proba.naTraf = function()
+proba.naTraf = function(_, lapka)
 	if serwer.od < Q.co[1] then
 		serwer.odmowy += 1
 		return proba:odmowa()
 	end
 	table.insert(odstepy, serwer.od)
 	serwer.od, serwer.podw, serwer.przyjete = 0, Q.podwojne, serwer.przyjete + 1
+	serwer.razy = if lapka then 4 else 2
 end
 local function klatka(dt)
 	czas(dt or 1 / 60)
 	if od and T >= od + START + kopy * OKRES + KOP then
 		kopy += 1
 		local razy = proba:kop(od + START + kopy * OKRES + KOP)
-		rowne(razy, if serwer.podw > 0 then 2 else 1, "klient i serwer liczą tak samo")
+		rowne(razy, if serwer.podw > 0 then serwer.razy else 1, "klient i serwer liczą tak samo")
 		serwer.od += 1
 		serwer.podw = math.max(0, serwer.podw - 1)
 		wszystkie += 1
-		if razy == 2 then zlote += 1 else bezZlota += 1 end
+		if razy >= 2 then zlote += 1 else bezZlota += 1 end
 	end
 	proba:gdzie(srodek, pilka, 0.9)
 	Interfejs.klatka(T, 1 / 60)
@@ -66,12 +67,12 @@ trening()
 rowne(KON.Proba.Enabled, false, "klawisze próby śpią, dopóki koła nie widać")
 local k = kolo()
 spr(kopy >= 2 and kopy < Q.co[1], "pierwsze koło wyskakuje po dwóch albo trzech kopnięciach")
-spr(k.latwa and proba.podpis.Visible and proba.podpis.Text == "TAP ON GOLD = x2", "pierwsza próba łatwa, z podpisem: " .. proba.podpis.Text)
+spr(k.latwa and proba.podpis.Visible and proba.podpis.Text == "TAP ON PAW = x4", "pierwsza próba łatwa, z podpisem: " .. proba.podpis.Text)
 spr(k.b - k.a > 0.35 and k.czas > 1.8, "pierwsza próba: większe pole i wolniej")
 rowne(KON.Proba.Enabled, true, "klawisze próby działają przy kole")
 mysz() rowne(k.wynik, nil, "klik w chwili, gdy koło wyskakuje, nic nie znaczy") rowne(k.wczesnie, nil, "ani podpowiedzi")
 ---------------------------------------------------------------- mysz
-poCzasie(0.4) mysz() spr(k.wynik == nil and k.wczesnie == T, "nowicjusz za wcześnie: podpowiedź, nie pudło") klatka() rowne(proba.podpis.Text, "WAIT FOR GOLD!", "podpowiedź")
+poCzasie(0.4) mysz() spr(k.wynik == nil and k.wczesnie == T, "nowicjusz za wcześnie: podpowiedź, nie pudło") klatka() rowne(proba.podpis.Text, "WAIT FOR PAW!", "podpowiedź")
 wPolu(k)
 mysz(true) rowne(k.wynik, nil, "klik w przycisk HUD to nie próba")
 mysz(false, UT.MouseButton2) rowne(k.wynik, nil, "prawy przycisk obraca kamerę")
@@ -79,7 +80,7 @@ mysz(false, UT.MouseMovement) rowne(k.wynik, nil, "ruch myszy")
 klatka() rowne(proba.podpis.Text, "NOW!", "teraz")
 rowne(kopy, Q.co[1], "klik pada po czwartym kopnięciu") mysz() rowne(k.wynik, "traf", "klik w polu") rowne(proba.podw, Q.podwojne, "złote kopnięcia") rowne(proba.seria, 1, "seria")
 mysz() rowne(proba.seria, 1, "drugi klik w to samo koło nic nie daje") rowne(KON.Proba.Enabled, false, "klawisze od razu wolne")
-klatka() spr(proba.przySile.o.Visible and proba.brawo.Visible, "znaczki ×2 i napis")
+klatka() spr(proba.przySile.o.Visible and proba.brawo.Visible, "znaczki i napis") rowne(proba.brawo.Text, "PERFECT! x4", "w łapkę") rowne(proba.przySile.n.Text, "x4", "znaczek przy sile")
 ---------------------------------------------------------------- klawisz i pad
 k = kolo() wPolu(k) KON.Proba.Traf.Pressed:Fire() rowne(k.wynik, "traf", "spacja, E albo przycisk pada") rowne(proba.seria, 2, "seria 2") klatka() rowne(proba.ciag.Text, "2 IN A ROW!", "napis serii")
 KON.Proba.Traf.Pressed:Fire() rowne(proba.seria, 2, "klawisz po kole")
@@ -101,6 +102,10 @@ k = kolo() proba.wprawa = 1 wPolu(k) w = palec(560, 150) przesun(w, 590, 150) pu
 k = kolo() wPolu(k) w = naKole(-0.95, 0.2, true) pusc(w) rowne(k.wynik, "traf", "brzeg koła na polu gałki też łapie palec")
 k = kolo() doChwili(function() return proba:teraz() >= 0.98 end) w = palec(560, 150) poCzasie(0.15) rowne(k.wynik, nil, "koło czeka na wynik stuknięcia") poCzasie(0.3) rowne(k.wynik, "brak", "ale nie dłużej niż chwilę") pusc(w)
 proba.wprawa = 1
+---------------------------------------------------------------- łapka ×4, reszta złota ×2
+k = kolo() doChwili(function() return proba:teraz() >= k.a + 0.01 end) mysz() rowne(k.wynik, "traf", "brzeg złota") rowne(proba.razy, 2, "brzeg złota to ×2") klatka() rowne(proba.brawo.Text, "GREAT! x2", "napis przy ×2") rowne(proba.przySile.n.Text, "x2", "znaczek ×2")
+k = kolo() wPolu(k) klatka() spr(k.naLapce and proba.lapka.Size ~= proba.lapkaW, "łapka rośnie, gdy piłka jest na niej") mysz() rowne(proba.razy, 4, "łapka to ×4")
+k = kolo() rowne(proba.lapka.Size, proba.lapkaW, "nowa łapka ma zwykłą wielkość") doChwili(function() return proba:teraz() >= k.b - 0.02 end) mysz() rowne(proba.razy, 2, "za łapką znów ×2")
 ---------------------------------------------------------------- pudło niczego nie zabiera
 k = kolo() poCzasie(0.3) przed = proba.podw mysz() rowne(k.wynik, "pudlo", "za wcześnie") rowne(proba.podw, przed, "pudło nie zabiera złotych") rowne(proba.seria, 0, "seria po pudle")
 poCzasie(0.2) spr(proba.o.Visible and proba.podpis.Visible and proba.podpis.Text == "TOO EARLY!" and hud.zajete(), "pudło widać: " .. proba.podpis.Text) poCzasie(0.3) spr(not proba.o.Visible and proba.podpis.Visible, "koło już zwinięte, napis jeszcze jest") poCzasie(0.3) spr(not proba.podpis.Visible and not hud.zajete(), "napis zgasł")

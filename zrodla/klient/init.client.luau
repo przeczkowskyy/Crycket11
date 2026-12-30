@@ -445,11 +445,11 @@ end
 -- próba przy bramce: klient pokazuje trafienie od razu, a serwer je przyjmuje i sam liczy podwójne kopnięcia
 Interfejs.proba.naKolo = function() Dzwiek.proba("kolo") end
 Interfejs.proba.naPudlo = function() Dzwiek.proba("pudlo") end
-Interfejs.proba.naTraf = function(seria)
-	Dzwiek.proba("traf", seria)
+Interfejs.proba.naTraf = function(seria, lapka)
+	Dzwiek.proba(if lapka then "lapka" else "traf", seria)
 	trening:blysk()
 	two.s:zdarzenie("traf")
-	task.spawn(function() if not Stan.akcja("traf") then Interfejs.proba:odmowa() end end)
+	task.spawn(function() if not Stan.akcja("traf", lapka) then Interfejs.proba:odmowa() end end)
 end
 local function sklepObok() -- "buty" | "bramki" | "notatniki" | nil
 	for id, s in LobbyDane.SKLEPY do if ((g.p - s.p) * PLASKO).Magnitude < s.r + 1 then return id end end

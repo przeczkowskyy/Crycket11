@@ -384,7 +384,7 @@ function R:_budujSzczegoly()
 	for i, z in { { "", 40, "Left" }, { "", 560, "Right" }, { "", 896, "Right" } } do
 		o.kol[i] = B.rowny(d, { Name = "Kolumna" .. i, Text = z[1], Px = 3, Szer = 300, Do = z[3], Position = UO(z[2], 114), TextColor3 = B.LILA })
 	end
-	local ile = #Katalog.ROZMIARY -- wierszy tyle, żeby zmieściła się każda lista w całości: szanse muszą być podane wszystkie
+	local ile = max(#Katalog.ROZMIARY, #Katalog.WARIANTY) -- wierszy tyle, żeby zmieściła się każda lista w całości: szanse muszą być podane wszystkie
 	for _, x in Katalog.STREFY do ile = max(ile, #Wzory.szanseStrefy(x.id, 1)) end
 	local krok = min(26, floor(224 / ile))
 	for i = 1, ile do

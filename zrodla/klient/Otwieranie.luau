@@ -16,7 +16,7 @@
 -- myśli „jeszcze!”, a scena nigdy nie udaje, że mogło być lepiej. Orb jest dla każdej wielkości taki sam: wielkość odsłania dopiero wspinaczka zwierzaka.
 -- WIELKOŚCI PO KOLEI: każdy zwierzak ląduje najpierw jako zwykły. Każda większa wielkość z Katalog.ROZMIARY to osobny szczebel (SZCZEBLE): nabranie (przysiada i drży,
 -- kostki lecą do niego), wybicie, w powietrzu rośnie szarpnięciami i coraz ciężej ląduje z napisem. Nabranie jest tylko przed szczeblem, który naprawdę przyjdzie:
--- na ostatnim zwierzak zaczyna się cieszyć. Od HUGE pęka ziemia i stają dęba płyty (od COLOSSAL duże), GALACTIC przynosi noc i gwiazdy, INFINITE robi z nich znak nieskończoności.
+-- na ostatnim zwierzak zaczyna się cieszyć. Od HUGE pęka ziemia i stają dęba płyty (od COLOSSAL duże), GALACTIC przynosi noc i gwiazdy, INFINITE robi z nich znak nieskończoności, a BEYOND, ABSOLUTE i ULTIMATE jeden, dwa i trzy pierścienie.
 -- SMALL nadyma się jak balon i z „pyk” maleje.
 -- SEKRETNE (Katalog.SEKRETNE): kapsuła jest z krainy, w której padł gol (pole strefa wyniku), a scena aż do awansu na SECRET niczym się nie różni. Potem za orbem otwiera się
 -- kocie oko w barwie zwierzaka, taśma pokazuje same „1 IN ?”, a po HUGE zamiast popisu idzie AKT (POPIS: caly = true, ok. 4,7 s): konfetti i brawa czekają na jego szczyt.
@@ -1133,7 +1133,7 @@ local KLASY = {
 	{ odst = 1.12, stoi = 0.75, ile = 14, dl = 1.40, zaw = 0.70, nap = 0.60, wyn = 3.00 },
 	{ odst = 1.32, stoi = 0.80, ile = 14, dl = 1.30, zaw = 0.70, nap = 0.60, wyn = 3.20 },
 }
--- Szczeble wielkości po kolei: BIG, HUGE, COLOSSAL, TITANIC, GALACTIC, INFINITE. zaw: nabranie, czyli „czy będzie jeszcze większy?”, lot: wybicie i spadanie,
+-- Szczeble wielkości po kolei: BIG, HUGE, COLOSSAL, TITANIC, GALACTIC, INFINITE, BEYOND, ABSOLUTE, ULTIMATE. zaw: nabranie, czyli „czy będzie jeszcze większy?”, lot: wybicie i spadanie,
 -- stoi: zatrzymanie klatki po uderzeniu, potem: ile stoi, zanim nabierze na następny; ciesz: najkrócej od ostatniego uderzenia do zniknięcia; skoki: w ilu szarpnięciach rośnie
 local SZCZEBLE = {
 	{ zaw = 0.30, lot = 0.42, stoi = 0.05, potem = 0.26, ciesz = 1.05, skoki = 1 },
@@ -1142,8 +1142,12 @@ local SZCZEBLE = {
 	{ zaw = 0.66, lot = 0.66, stoi = 0.11, potem = 0.38, ciesz = 1.35, skoki = 2 },
 	{ zaw = 0.72, lot = 0.72, stoi = 0.12, potem = 0.40, ciesz = 1.45, skoki = 3 },
 	{ zaw = 1.00, lot = 0.85, stoi = 0.14, potem = 0.40, ciesz = 1.60, skoki = 4 },
+	{ zaw = 0.90, lot = 0.80, stoi = 0.12, potem = 0.38, ciesz = 1.65, skoki = 3 },
+	{ zaw = 0.95, lot = 0.82, stoi = 0.12, potem = 0.38, ciesz = 1.75, skoki = 3 },
+	{ zaw = 1.10, lot = 0.90, stoi = 0.15, potem = 0.40, ciesz = 1.90, skoki = 4 },
 }
-local TEMPO = { 1, 1, 1, 0.77, 0.65, 0.59 } -- przy długiej wspinaczce szczeble przed ostatnim idą szybciej
+local LOT = 0.59 -- lot nie przyspiesza bardziej, bo zwierzak nie zdążyłby urosnąć przed spadaniem
+local TEMPO = { 1, 1, 1, 0.77, 0.65, 0.59, 0.54, 0.50, 0.46 } -- przy długiej wspinaczce szczeble przed ostatnim idą szybciej
 local OKO, OKO_OD = 1.30, 0.60 -- zapowiedź tylko dla sekretnych, już po awansie na SECRET: za orbem otwiera się kocie oko; ile trwa i ile po awansie rusza
 local SPADA = 0.15 -- ostatnia część lotu: spadanie
 local NADYMA, PYKA = 0.42, 0.60 -- SMALL: jak długo się nadyma i jak długo potem skacze
@@ -1234,9 +1238,9 @@ local function osCzasu(s, w)
 		local k0, q = K0, if kl <= 3 then 0.88 else 1 -- pospolite sceny są krótkie, więc i szczeble mają szybsze
 		for nr, r in lista do
 			local x, f = SZCZEBLE[min(nr, #SZCZEBLE)], q * (if nr < #lista then TEMPO[min(#lista, #TEMPO)] else 1)
-			local g = po + x.zaw * f
-			table.insert(s.wzrost, { id = r.id, nr = nr, z = po, g = g, u = g + x.lot * f, k0 = k0, k = r.skala, stoi = x.stoi, skoki = x.skoki, ciesz = x.ciesz * q, bok = Vector3.zero })
-			k0, po = r.skala, g + (x.lot + x.potem) * f + x.stoi
+			local g, l = po + x.zaw * f, x.lot * max(f, q * LOT)
+			table.insert(s.wzrost, { id = r.id, nr = nr, z = po, g = g, u = g + l, k0 = k0, k = r.skala, stoi = x.stoi, skoki = x.skoki, ciesz = x.ciesz * q, bok = Vector3.zero })
+			k0, po = r.skala, g + l + x.potem * f + x.stoi
 		end
 		local ost2 = s.wzrost[#s.wzrost]
 		s.UD = ost2.u
@@ -1365,7 +1369,7 @@ local function miejsce(s, k) -- większy stoi trochę w prawo i dalej, żeby nie
 end
 -- Jaką część ekranu (−1…1 w pionie) zajmuje zwierzak danej wielkości: { skala, ile }. Gdyby kamera cofała się dokładnie tyle, ile on rośnie, wzrostu nie byłoby widać; dlatego
 -- każdy szczebel wypełnia kadr bardziej, kamera stoi przy olbrzymach nisko nad ziemią i patrzy w górę, a bramka i bramkarz robią się malutcy.
-local WYPELNIA = { { 1.25, 0.84 }, { 2.1, 0.96 }, { 3.3, 1.08 }, { 4.8, 1.14 }, { 6.2, 1.16 }, { 7.5, 1.17 }, { 9.2, 1.17 } }
+local WYPELNIA = { { 1.25, 0.84 }, { 2.1, 0.96 }, { 3.3, 1.08 }, { 4.8, 1.14 }, { 6.2, 1.16 }, { 7.5, 1.17 }, { 9.2, 1.17 }, { 10.4, 1.11 }, { 11.7, 1.08 }, { 12.8, 0.93 } }
 local KON_BOISKA = 66 -- z tyłu (układ bramki) kamera nie wychodzi za linię boiska (74) ani w płotek; gdy olbrzymowi to nie starcza, dostaje szerszy kąt
 local MALEJE = 1.22 -- ile razy bramkarz maleje na ekranie z każdym szczeblem
 local GORA_KADRU = 0.25 -- wyżej są napisy
@@ -1380,7 +1384,7 @@ local function kadrZwierzaka(s, k) -- cały zwierzak w wielkości k pod napisami
 	local cias, duzy = CIASNO[s.wynik.id] or { 0, 0 }, clamp((k - 2.1) / 2.7, 0, 1)
 	local wyst = clamp((k - K0) / 1.5, 0, 1)
 	local ile = klucze(WYPELNIA, k, 2) - cias[1] * wyst
-	local gora = min(GORA_KADRU - cias[2] * wyst, 0.5 * ile - 0.21)
+	local gora = min(GORA_KADRU - cias[2] * wyst - 0.06 * clamp((k - 9.2) / 1.2, 0, 1), 0.5 * ile - 0.21)
 	local skos = math.atan(gora * tg)
 	local dal, pat = 0, 0
 	local wBok = s.R * (0.085 + 0.045 * duzy) -- przy olbrzymie więcej miejsca z prawej: tam stoi bramkarz
@@ -1393,7 +1397,7 @@ local function kadrZwierzaka(s, k) -- cały zwierzak w wielkości k pod napisami
 		if gora - dol > ile or 1.15 * rk / ((dal - 0.4 * rk) * tg * 16 / 9) > 0.74 then a = dal else b = dal end
 	end
 	if dal > dalej then -- z najdalszego miejsca, a kąt taki, żeby zwierzak zajął tyle samo ekranu
-		dal, a, b = dalej, tg, 1.2
+		dal, a, b = dalej, tg, 1.32
 		for _ = 1, 16 do
 			tg = 0.5 * (a + b)
 			pat = math.atan((wys - h) / (dal - 0.45 * rk)) - math.atan(gora * tg)
@@ -2000,7 +2004,7 @@ local function skala(s, t) -- wielkość zwierzaka po odsłonięciu
 			local t0 = od + krok * (i - 1)
 			if t > t0 then k = mix(k, mix(w.k0, w.k, i / w.skoki), sprezyscie(min(1, (t - t0) / min(0.19, krok)))) end
 		end
-		if w.nr >= 5 then k *= 1 - 0.07 * (w.nr - 4) * gladko(w.z, w.g - 0.04, t) * (1 - gladko(w.g, w.g + 0.08, t)) end -- przed największymi najpierw się kuli
+		if w.nr >= 5 then k *= 1 - 0.07 * min(w.nr - 4, 3) * gladko(w.z, w.g - 0.04, t) * (1 - gladko(w.g, w.g + 0.08, t)) end -- przed największymi najpierw się kuli
 	end
 	return k
 end
@@ -2094,7 +2098,9 @@ function O:_ruch(t)
 			elseif n == 3 then w.prz += 0.10 * sin(TAU * v) * (1 - gladko(tf - 0.08, tf, t)) -- COLOSSAL: twarzą do widza, pęcznieje i kiwa się, potem spada jak kowadło
 			elseif n == 4 then w.poch = 0.30 * sin(pi * min(1, v)) -- TITANIC: najwyżej ze wszystkich, zadziera nos i wali w ziemię
 			elseif n == 5 then w.obr, w.prz = TAU * obrot, 0.22 * sin(TAU * v) * (1 - gladko(tf - 0.08, tf, t)) -- GALACTIC: kołysze się jak bez ciężaru
-			else w.obr = 4 * TAU * obrot end -- INFINITE: wir
+			elseif n == 7 then w.poch, w.srodek = -2 * TAU * obrot, true -- BEYOND: podwójne salto
+			elseif n == 8 then w.obr, w.prz = -3 * TAU * obrot, 0.26 * sin(TAU * v) * (1 - gladko(tf - 0.08, tf, t)) -- ABSOLUTE: wir w drugą stronę, kołysząc się
+			else w.obr = 4 * TAU * obrot end -- INFINITE i ULTIMATE: wir
 			w.rad = 1
 		elseif t >= x.u then
 			w.g = drgania(max(1e-4, t - x.u - x.stoi), min(0.50, 0.38 + 0.04 * n), max(6, 9.5 - n), max(10, 19 - 2 * n))
@@ -2452,7 +2458,7 @@ function O:kamera()
 	if s.W1 and s.moc >= 4 then uderz(s.W1, 0.04 * min(s.moc - 3, 3) * s.kk ^ 0.5) end -- od EMERALD w górę: kryształy wychodzą z ziemi
 	if s.PZ and s.klasa >= 3 then uderz(s.PZ + s.PD, 0.03) end
 	for _, w in s.wzrost do
-		uderz(w.u, 0.04 + 0.085 * w.k, max(6, 9 - w.nr))
+		uderz(w.u, 0.04 + 0.085 * min(w.k, 9.2), max(6, 9 - w.nr))
 		local e = t - w.u
 		if e > 0 then p += (p - c).Unit * (0.034 * min(w.k, 5) * dal * (exp(-4.5 * e) - exp(-24 * e))) end -- uderzenie odpycha kamerę
 		if not cicho then naj += min(6, 1.0 + 1.1 * w.nr) * gladko(w.z, w.g, t) * (1 - gladko(w.g, w.g + 0.22, t)) end -- przy nabieraniu powolny najazd

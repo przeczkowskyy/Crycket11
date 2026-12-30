@@ -146,7 +146,7 @@ local MIENI = { -- od MYTHIC wzwyż tło mieni się skokami, a rama ma co drugi 
 	hero = { RGB(168, 18, 38), RGB(168, 18, 38), RGB(188, 26, 44), RGB(212, 42, 56), RGB(188, 26, 44) }, -- czerwień szalika; bez złota, bo złoty jest na niej wiersz z mocą
 }
 -- wielkość jako wielki napis na szczeblu wspinaczki: barwa po numerze szczebla (0: SMALL), ostatnia mieni się tęczą; napis z każdym szczeblem trochę większy
-local WIELKOSCI = { [0] = RGB(170, 226, 255), RGB(255, 244, 214), RGB(255, 222, 110), RGB(255, 160, 62), RGB(255, 104, 72), RGB(186, 148, 255), RGB(255, 255, 255) }
+local WIELKOSCI = { [0] = RGB(170, 226, 255), RGB(255, 244, 214), RGB(255, 222, 110), RGB(255, 160, 62), RGB(255, 104, 72), RGB(186, 148, 255), RGB(255, 255, 255), RGB(255, 92, 176), RGB(84, 240, 214), RGB(255, 214, 52) }
 local TECZA = { RGB(255, 110, 160), RGB(255, 170, 70), RGB(255, 226, 90), RGB(110, 230, 130), RGB(100, 190, 255), RGB(190, 140, 255) }
 local WAR2 = { emerald = RGB(70, 232, 130), ruby = RGB(255, 84, 110) } -- gdyby okna ich jeszcze nie znały
 local function barwaWar(w) return Okna.WAR[w] or WAR2[w] or B.BIEL end
@@ -209,8 +209,8 @@ function P:_szczebel(dane)
 	local p, r = self.kapPet, Katalog.wg.ROZMIARY[dane.id]
 	if not p or not r or Katalog.wg.PETY[p.id].bohater then return end -- bohater ma jedną wielkość
 	local nr = dane.nr
-	self.tecza, self.kapOds = nr == 6, false -- cały podpis dopisze dopiero `dodatek`
-	self:_naglowek(r.nazwa .. "!", WIELKOSCI[math.min(nr, 6)], 0.94 + 0.05 * math.min(nr, 6), if nr == 0 then 0.35 else 1.5 + 0.13 * math.min(nr, 6))
+	self.tecza, self.kapOds = nr == 6 or nr == 9, false -- cały podpis dopisze dopiero `dodatek`
+	self:_naglowek(r.nazwa .. "!", WIELKOSCI[math.min(nr, #WIELKOSCI)], 0.94 + 0.05 * math.min(nr, 6), if nr == 0 then 0.35 else 1.5 + 0.13 * math.min(nr, 6))
 	self.kapWar.Text, self.kapWar.TextColor3 = r.nazwa, B.BIEL
 	self:_zarobek(zarobekW(p, dane.id))
 	B.podskok(self.kapTab, 0.7)

@@ -45,9 +45,10 @@ local BLISKO = 13
 local CHOWA, WRACA = 256, 241 -- dalej zwierzak ma kilka pikseli
 
 local ROZM = Katalog.wg.ROZMIARY
+local NAJW = Katalog.ROZMIARY[#Katalog.ROZMIARY].wZagrodzie
 local function nisko(id) return NISKO[id] or 1.45 * Zwierzaki.dane(id).r end
-local function wielkosc(rozmiar, id) -- najszersze gatunki od TITANIC rosną wolniej, żeby INFINITE stał łapami w zagrodzie; kolejność wielkości zostaje
-	local k, od, do_ = (ROZM[rozmiar or "normal"] or ROZM.normal).wZagrodzie, ROZM.colossal.wZagrodzie, ROZM.infinite.wZagrodzie
+local function wielkosc(rozmiar, id) -- najszersze gatunki od TITANIC rosną wolniej, żeby największy stał łapami w zagrodzie; kolejność wielkości zostaje
+	local k, od, do_ = (ROZM[rozmiar or "normal"] or ROZM.normal).wZagrodzie, ROZM.colossal.wZagrodzie, NAJW
 	if k <= od then return k end
 	local naj = SZER / 2 + WYSTAJE
 	return od + (k - od) * clamp((naj / nisko(id) - od) / (do_ - od), 0.1, 1)

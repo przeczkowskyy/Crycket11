@@ -624,4 +624,7 @@ return {
 	titanic_m = { "UIMix8", 128, 964, 56, 40, 0.5 },
 	galactic_m = { "UIMix8", 64, 964, 60, 40, 0.5 },
 	infinite_m = { "UIMix8", 0, 964, 60, 44, 0.5 },
+	beyond_m = { "UIMix22", 128, 0, 60, 44, 0.5 },
+	absolute_m = { "UIMix22", 64, 0, 60, 48, 0.5 },
+	ultimate_m = { "UIMix22", 0, 0, 60, 52, 0.5 },
 }

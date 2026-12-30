@@ -298,6 +298,10 @@ K.ROZMIARY = { -- skala: w kapsule; wZagrodzie: chodzi po placu trochę większy
 	{ id = "titanic", nazwa = "TITANIC", szansa = 6000, mnoznik = 45, skala = 6.2, wZagrodzie = 7.6 },
 	{ id = "galactic", nazwa = "GALACTIC", szansa = 50000, mnoznik = 140, skala = 7.5, wZagrodzie = 9.2 },
 	{ id = "infinite", nazwa = "INFINITE", szansa = 400000, mnoznik = 450, skala = 9.2, wZagrodzie = 11 },
+	-- trzy następne (Paweł 30.12.2026). Prawie nie wypadają z kapsuły: dochodzi się do nich łączeniem, a każda jest warta ok. 3 razy tyle co poprzednia
+	{ id = "beyond", nazwa = "BEYOND", szansa = 1e8, mnoznik = 1400, skala = 10.4, wZagrodzie = 12.4 },
+	{ id = "absolute", nazwa = "ABSOLUTE", szansa = 1e9, mnoznik = 4000, skala = 11.7, wZagrodzie = 14 },
+	{ id = "ultimate", nazwa = "ULTIMATE", szansa = 1e10, mnoznik = 12000, skala = 12.8, wZagrodzie = 15.8 },
 }
 
 K.GRACZ = { szybkosc = 17 } -- studów na sekundę bez butów
@@ -305,10 +309,10 @@ K.GRACZ = { szybkosc = 17 } -- studów na sekundę bez butów
 -- (obrońca zapowiada wślizg przez 0,45 s i jeszcze chwilę jedzie, więc wciśnięta razem ze znakiem kończy się za wcześnie); odnowienie: od startu do następnej; poUniku: tyle, gdy ktoś się na nią nabrał; premia: część drogi strefy za unik
 K.RULETKA = { trwa = 0.55, szybkosc = 1.15, skret = 3, chroni = { 0.03, 0.46 }, odnowienie = 3, poUniku = 2.2, premia = 0.05 }
 K.TRENING = { odstep = 0.9 } -- sekundy między kopnięciami
--- próba przy bramce („skill check”): co = ile kopnięć pada między jednym klikiem a następnym; po trafieniu `podwojne` kolejnych kopnięć daje `razy` tyle siły i postępu poziomu
+-- próba przy bramce („skill check”): trafienie w kocią łapkę na środku złotego pola (lapka: jaka część koła) daje razyLapka zamiast razy (Paweł 30.12.2026). co = ile kopnięć pada między jednym klikiem a następnym; po trafieniu `podwojne` kolejnych kopnięć daje `razy` tyle siły i postępu poziomu
 -- (tyle, ile trwa najdłuższa przerwa, więc kto trafia zawsze, ma ×2 bez dziur); czas = sekundy na obieg koła; pole = jaką część koła zajmuje złote pole, luz = o ile dalej klik się jeszcze liczy;
 -- latwa = pierwsza próba, po `ile` trafieniach robi się zwykła
-K.TRENING.proba = { co = { 4, 6 }, podwojne = 6, razy = 2, czas = 1.1, pole = 0.24, luz = 0.025, latwa = { ile = 2, czas = 1.9, pole = 0.36 } }
+K.TRENING.proba = { co = { 4, 6 }, podwojne = 6, razy = 2, razyLapka = 4, czas = 1.1, pole = 0.24, lapka = 0.08, luz = 0.025, latwa = { ile = 2, czas = 1.9, pole = 0.36, lapka = 0.12 } }
 -- Pasek poziomu rośnie o tyle, ile siły daje kopnięcie (Wzory.xpZaKopniecie), więc lepsza bramka = szybszy pasek. Długość paska: xp × (1 + (poziom − 1) / rozped) ^ stromo:
 -- tuż po kupnie bramki poziom trwa kilka–kilkanaście kopnięć (dalej w grze ok. 20), a zanim gracz uzbiera na następną, już kilkadziesiąt.
 -- sila: dodatek do siły rośnie z pierwiastkiem z tego samego nawiasu, bo poziomów są setki: 50. daje +17%, 200. +45%, 1000. +120%. maks: tego poziomu nie da się wytrenować

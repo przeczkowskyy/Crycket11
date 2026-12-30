@@ -939,11 +939,12 @@ end
 -- próba przy bramce: "kolo" (pojawia się), "traf" (z każdym kolejnym trafieniem z rzędu wyżej), "zlote" (podwójne kopnięcie), "pudlo"
 local STOPNIE = { 0, 2, 4, 7, 9 } -- półtony, które w każdej kolejności brzmią zgodnie
 function D.proba(co, seria)
-	if co == "traf" then
+	if co == "traf" or co == "lapka" then -- lapka: środek pola, więc na końcu jeszcze trzy dzwonki wyżej
 		local n = math.clamp(seria or 1, 1, 9) - 1
 		local w = 2 ^ ((STOPNIE[n % 5 + 1] + 12 * (n // 5)) / 12)
 		zagraj("kop", 5, 1.7)
 		for i, x in { 1, 1.26, 1.5, 2 } do zagraj("ton", 0.34 + 0.06 * i, w * x, 0, nil, 0.055 * (i - 1)) end
+		if co == "lapka" then for i, x in { 3, 4, 6 } do zagraj("ton", 0.22, x, 0, nil, 0.20 + 0.06 * i) end end
 	elseif co == "kolo" then
 		zagraj("ton", 0.24, 1, 0, 0.1)
 		zagraj("ton", 0.24, 1.5, 0, 0.12, 0.09)
@@ -1362,7 +1363,7 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 	end
 	local n = math.floor(tonumber(ile) or 1)
 	local klasa, nr = math.clamp(n, 1, 6), math.clamp(n, 1, 3)
-	local szcz = math.clamp(n, 1, 6) -- szczebel wielkości 1–6; dla 4–6 te same nagrania grają niżej albo wyżej, z dodatkami
+	local szcz, ponad = math.clamp(n, 1, 6), math.clamp(n - 6, 0, 3) -- ponad: BEYOND 1, ABSOLUTE 2, ULTIMATE 3, grają jak INFINITE z dodatkami. szcz: szczebel wielkości 1–6; dla 4–6 te same nagrania grają niżej albo wyżej, z dodatkami
 	if co == "drga" then -- trzy szarpnięcia, każde mocniejsze i wyższe
 		local s = SZARPNIECIE[nr]
 		zagraj("krok", s[1], s[2], 0, 0.12, za)
@@ -1436,6 +1437,7 @@ function D.kapsula(co, ile, u, za) -- ile: klasa, numer szarpnięcia albo wielko
 		if szcz == 4 then for i = 1, 3 do zagraj("krok", 2.2 - 0.4 * i, 0.55, 0.6 * i, 0.14, za + 0.07 * i) end -- TITANIC: pęka ziemia
 		elseif szcz == 5 then nuty(0.15, 0.06, za + 0.25, { 4, 5.04, 6, 8 }) -- GALACTIC: gwiazdy
 		elseif szcz == 6 then krotki("mythic", 0.68, 1.12, za + 0.05) end -- INFINITE: największy finał kapsuły
+		for i = 1, ponad do nuty(0.13, 0.05, za + 0.30 + 0.16 * i, { 4 * 1.12 ^ i, 5.04 * 1.12 ^ i, 6 * 1.12 ^ i }) end -- za każdą wielkość ponad INFINITE jedna figura dzwonków wyżej
 	elseif co == "wariant" then -- fala koloru; ile: 1 gold, 2 rainbow, 3 diamond, 4 emerald, 5 ruby, 6–10 amethyst … stellar
 		local moc = math.clamp(n, 1, 5)
 		if not krotki("wariant", 0.52 + 0.03 * moc, 0.94 + 0.03 * moc, za) then nuty(0.24, 0.045, za, { 1.5, 2, 2.52, 3, 4, 5.04 }) end

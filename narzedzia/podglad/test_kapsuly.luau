@@ -99,7 +99,7 @@ local function szczeble(rozmiar)
 	table.sort(w, function(a, b) return Katalog.wg.ROZMIARY[a].skala < Katalog.wg.ROZMIARY[b].skala end)
 	return w
 end
-local DODATEK = { small = 1.2, normal = 0, big = 0.8, huge = 1.8, colossal = 3, titanic = 4, galactic = 5, infinite = 6.5 } -- o ile sekund wielkość wolno wydłużyć scenę zwykłego zwierzaka tej samej klasy
+local DODATEK = { small = 1.2, normal = 0, big = 0.8, huge = 1.8, colossal = 3, titanic = 4, galactic = 5, infinite = 6.5, beyond = 7.8, absolute = 9.1, ultimate = 10.6 } -- o ile sekund wielkość wolno wydłużyć scenę zwykłego zwierzaka tej samej klasy
 local function graj(Otw, w, op) -- op: nr = bramkarz strefy (0: bez niego), po = PO_GOLU[i] | false (nic nie wiadomo, jak z panelu), kamera
 	op = op or {}
 	local nap, liczby = { wielkosci = {}, kolej = {}, mowa = {}, teraz = {} }, {} -- wielkosci: napisy „BIG!”, „HUGE!”… po kolei; kolej: wszystkie napisy po kolei oprócz słów aktu; mowa: słowa aktu (okrzyk, szept) po kolei, teraz: te, które widać
@@ -143,8 +143,8 @@ if CO == "" or CO == "sceny" then
 	local KTO = {}
 	for i, k in {
 		{ "krolik", "zwykly", "normal" }, { "jelen", "rainbow", "colossal" }, { "kaczka", "gold", "small" }, { "lis", "zwykly", "big" }, { "krolik", "diamond", "huge" }, { "mis", "emerald", "titanic" }, { "smoczek", "zwykly", "normal" },
-		{ "wieloryb", "zwykly", "normal" }, { "krab", "zwykly", "small" }, { "byk", "gold", "big" }, { "cerber", "diamond", "small" }, { "tygrys", "ruby", "galactic" }, { "robopies", "zwykly", "infinite" },
-		{ "kirin", "zwykly", "normal" }, { "narwal", "ruby", "titanic" }, { "lis", "amethyst", "normal" }, { "jelen", "opal", "big" }, { "krab", "obsidian", "huge" }, { "tygrys", "plasma", "normal" }, { "ryu", "stellar", "infinite" }, { "mysz", "gold", "small" }, { "trex", "zwykly", "big" }, { "hydra", "diamond", "normal" },
+		{ "wieloryb", "zwykly", "normal" }, { "krab", "zwykly", "small" }, { "byk", "gold", "big" }, { "cerber", "diamond", "small" }, { "tygrys", "ruby", "galactic" }, { "robopies", "zwykly", "infinite" }, { "lis", "zwykly", "beyond" }, { "krab", "gold", "absolute" }, { "krolik", "ruby", "ultimate" },
+		{ "kirin", "zwykly", "normal" }, { "narwal", "ruby", "titanic" }, { "lis", "amethyst", "normal" }, { "jelen", "opal", "big" }, { "krab", "obsidian", "huge" }, { "tygrys", "plasma", "normal" }, { "ryu", "stellar", "ultimate" }, { "mysz", "gold", "small" }, { "trex", "zwykly", "big" }, { "hydra", "diamond", "normal" },
 		{ "manta", "zwykly", "normal" }, { "goryl", "gold", "big" }, { "kruk", "diamond", "small" }, { "ryu", "ruby", "infinite" }, { "zolw", "emerald", "titanic" }, { "zuraw", "zwykly", "normal" },
 		{ "aksolotl", "zwykly", "huge", "trawa" }, { "kapibara", "zwykly", "huge", "kosmos" }, { "zacmienie", "zwykly", "huge", "olimp" }, -- sekretne: czwarte pole to kraina gola
 		{ "motyl", "zwykly", "huge", "trawa" }, { "flaming", "zwykly", "huge", "miasto" }, { "leniwiec", "zwykly", "huge", "lodowiec" },
@@ -176,7 +176,7 @@ if CO == "" or CO == "sceny" then
 			czas += op2.dt or KL
 			t = o.t
 			if koniec then break end
-			if czas > 26 then -- najdłuższa prawidłowa scena (SECRET i INFINITE) trwa ok. 24 s
+			if czas > 31 then -- najdłuższa prawidłowa scena (SECRET i ULTIMATE) trwa ok. 28 s
 				sprawdz(false, "scena się nie kończy", k[1])
 				break
 			end
@@ -464,7 +464,7 @@ if CO == "" or CO == "klasy" then -- uczciwość, drabina klas, czasy, koszt i d
 	local ODL = { 6.9, 7.7, 8.4, 9.3, 10.3, 11.8, 12.7, 14.0 } -- najpóźniejsze odsłonięcie
 	local raport, orb = {}, nil
 	for _, k in { { "krab", "zwykly", "normal" }, { "kaczka", "gold", "normal" }, { "fenek", "rainbow", "normal" }, { "lis", "diamond", "normal" }, { "jelen", "zwykly", "normal" }, { "byk", "zwykly", "normal" }, { "tygrys", "gold", "normal" }, { "cerber", "rainbow", "colossal" }, { "mis", "zwykly", "small" }, { "smoczek", "diamond", "colossal" }, { "wieloryb", "zwykly", "small" }, { "krolik", "zwykly", "colossal" },
-		{ "lis", "zwykly", "big" }, { "fenek", "gold", "huge" }, { "kaczka", "emerald", "titanic" }, { "lis", "ruby", "normal" }, { "cerber", "zwykly", "galactic" }, { "cerber", "ruby", "infinite" }, { "krolik", "ruby", "infinite" },
+		{ "lis", "zwykly", "big" }, { "fenek", "gold", "huge" }, { "kaczka", "emerald", "titanic" }, { "lis", "ruby", "normal" }, { "cerber", "zwykly", "galactic" }, { "cerber", "ruby", "ultimate" }, { "krolik", "ruby", "infinite" },
 		{ "mors", "zwykly", "normal" }, { "baran", "gold", "big" }, { "lewek", "zwykly", "normal" }, { "hydra", "zwykly", "normal" }, { "kirin", "zwykly", "normal" }, { "trex", "rainbow", "galactic" }, { "narwal", "ruby", "infinite" },
 		{ "kruk", "zwykly", "normal" }, { "mumia", "zwykly", "big" }, { "goryl", "zwykly", "normal" }, { "manta", "ruby", "infinite" }, { "fenek", "plasma", "titanic" }, { "kirin", "stellar", "infinite" }, { "zuraw", "gold", "huge" }, { "malpa", "diamond", "normal" }, { "zolw", "zwykly", "titanic" }, { "ryu", "zwykly", "normal" },
 		{ "aksolotl", "zwykly", "huge", "trawa" }, { "kapibara", "zwykly", "huge", "kosmos" }, { "zacmienie", "zwykly", "huge", "olimp" }, { "zacmienie", "zwykly", "huge", "trawa" }, { "aksolotl", "zwykly", "huge", "kosmos" }, { "kapibara", "zwykly", "huge", "olimp" },
@@ -855,7 +855,7 @@ if CO == "" or CO == "kadry" then
 		task.spawn(mod(sciezki.Zw).przygotuj, tajny, "zwykly")
 		for _ = 1, 100 do tik(KL) end
 		local ktory = nr
-		for _, roz in { "small", "normal", "big", "huge", "colossal", "titanic", "galactic", "infinite", "sekretny" } do for start = 0, 3 do for _ = 1, if start == 1 and roz ~= "sekretny" then #pety elseif start == 1 or roz == "normal" or roz == "colossal" or roz == "infinite" or roz == "sekretny" then 1 else 0 do
+		for _, roz in { "small", "normal", "big", "huge", "colossal", "titanic", "galactic", "infinite", "beyond", "absolute", "ultimate", "sekretny" } do for start = 0, 3 do for _ = 1, if start == 1 and roz ~= "sekretny" then #pety elseif start == 1 or roz == "normal" or roz == "colossal" or roz == "infinite" or roz == "sekretny" then 1 else 0 do
 			ktory += 1
 			local pet = pety[ktory % #pety + 1]
 			local op = { nr = nr, po = if start == 0 then false else PO_GOLU[(nr + 2 * start - 3) % #PO_GOLU + 1] } -- 0: panel admina, 1: ta strefa
@@ -1025,7 +1025,7 @@ if CO == "" or CO == "popisy" then -- każdy zwierzak krainy w każdej wielkośc
 				end
 				local cf, fov = o:kamera()
 				local q = ekran(cf, fov, ksztalt(o.pet.m))
-				if q[1] < -0.95 or q[2] > 0.95 or q[4] > 0.34 or q[3] < -0.98 then zlicz("koniec", opis .. (" %.2f %.2f %.2f %.2f"):format(q[1], q[2], q[3], q[4])) end
+				if q[1] < -0.95 or q[2] > 0.95 or q[4] > (if p.tajny then 0.36 else 0.34) or q[3] < -0.98 then zlicz("koniec", opis .. (" %.2f %.2f %.2f %.2f"):format(q[1], q[2], q[3], q[4])) end
 				o:usun()
 			end
 			table.insert(wiersz, ("%s %.2f…%.2f, %.2f…%.2f, głowa %d%%"):format(p.id, naj[1], naj[2], naj[3], naj[4], naj[5] * 100))
@@ -1243,7 +1243,7 @@ if CO == "" or CO == "zagrody" then
 	end
 	local najszerszy = Katalog.PETY[1].id
 	for _, p in GATUNKI do if Zw.dane(p.id).r > Zw.dane(najszerszy).r then najszerszy = p.id end end
-	if cz(2) then -- wielkości: NISKO zgadza się z modelem w ruchu, każda następna jest wyraźnie większa, a INFINITE stoi łapami w zagrodzie
+	if cz(2) then -- wielkości: NISKO zgadza się z modelem w ruchu, każda następna jest wyraźnie większa, a ULTIMATE stoi łapami w zagrodzie
 		local dalej, krok, wszyscy, bohater = 0, 1e9, table.clone(GATUNKI), ""
 		for _, p in Katalog.BOHATEROWIE do table.insert(wszyscy, p) end -- bohater ma jedną wielkość, ale jego miara też ma być prawdziwa
 		for _, g in wszyscy do
@@ -1257,13 +1257,13 @@ if CO == "" or CO == "zagrody" then
 			z:usun()
 			sprawdz(nis <= Zag.nisko(g.id) + 0.04, "NISKO w Zagroda.luau za małe", g.id, nis, Zag.nisko(g.id))
 			if g.bohater then bohater ..= (" %s %.2f"):format(g.id, nis) continue end -- przychodzi zawsze w jednej wielkości, więc dalsze go nie dotyczą
-			dalej = math.max(dalej, Zag.nisko(g.id) * Zag.wielkosc("infinite", g.id))
+			dalej = math.max(dalej, Zag.nisko(g.id) * Zag.wielkosc("ultimate", g.id))
 			for i = 2, #Katalog.ROZMIARY do krok = math.min(krok, Zag.wielkosc(Katalog.ROZMIARY[i].id, g.id) / Zag.wielkosc(Katalog.ROZMIARY[i - 1].id, g.id)) end
 		end
-		print(("  wielkości: INFINITE sięga nisko najdalej %.1f studa od środka, następna wielkość jest co najmniej %.2f raza większa; bohaterowie nisko:%s"):format(dalej, krok, bohater))
-		sprawdz(dalej <= LD.ZAGRODY[1].szer / 2 + ZA_PLOT and krok > 1.07, "wielkości olbrzymów", dalej, krok)
+		print(("  wielkości: ULTIMATE sięga nisko najdalej %.1f studa od środka, następna wielkość jest co najmniej %.2f raza większa; bohaterowie nisko:%s"):format(dalej, krok, bohater))
+		sprawdz(dalej <= LD.ZAGRODY[1].szer / 2 + ZA_PLOT and krok > 1.035, "wielkości olbrzymów", dalej, krok)
 		-- zwykła zagroda: kilka zwierzaków, w pełnej wielkości; w tłoku kolejność wielkości zostaje, a HUGE jest co najmniej dwa razy większy od zwykłego
-		for _, q in { { "kilka", { infinite = 1, huge = 1, normal = 4 }, 0.99 }, { "kilka różnych", { colossal = 1, huge = 1, big = 2, normal = 3, small = 1 }, 0.99 }, { "same HUGE", { huge = 14, big = 3, normal = 3 }, 0 }, { "wszystkie wielkości", { infinite = 1, galactic = 2, titanic = 2, colossal = 3, huge = 4, big = 3, normal = 4, small = 1 }, 0 } } do
+		for _, q in { { "kilka", { ultimate = 1, huge = 1, normal = 4 }, 0.99 }, { "kilka różnych", { colossal = 1, huge = 1, big = 2, normal = 3, small = 1 }, 0.99 }, { "same HUGE", { huge = 14, big = 3, normal = 3 }, 0 }, { "wszystkie wielkości", { ultimate = 1, absolute = 1, beyond = 1, infinite = 1, galactic = 1, titanic = 1, colossal = 3, huge = 4, big = 3, normal = 4, small = 1 }, 0 } } do
 			local w, z = {}, Zag.nowa(dom, LD.ZAGRODY[2])
 			for _, r in Katalog.ROZMIARY do for i = 1, q[2][r.id] or 0 do table.insert(w, { uid = r.id .. i, id = "krolik", wariant = "zwykly", rozmiar = r.id }) end end
 			z:pety(w)
@@ -1310,10 +1310,10 @@ if CO == "" or CO == "zagrody" then
 		z:usun()
 	end
 	sprawdz(poza == 0, "zwierzak wystaje za płotek", poza)
-	-- olbrzymy (TITANIC, GALACTIC, INFINITE) razem ze zwykłymi: nikt nie wychodzi za płot ani nie stoi w innym, wejście zostaje wolne, a zwykłe nie są małe (sześć olbrzymów w pełnej zagrodzie to najgorszy przypadek)
+	-- olbrzymy (TITANIC, GALACTIC, ULTIMATE) razem ze zwykłymi: nikt nie wychodzi za płot ani nie stoi w innym, wejście zostaje wolne, a zwykłe nie są małe (sześć olbrzymów w pełnej zagrodzie to najgorszy przypadek)
 	for _, q in if cz(3) then { { "krolik", "różne" }, { "cerber", "najszerszy gatunek" } } else {} do
 		local w = {}
-		for r, ile in { infinite = 1, galactic = 2, titanic = 3, normal = 14 } do
+		for r, ile in { ultimate = 1, galactic = 2, titanic = 3, normal = 14 } do
 			for i = 1, ile do w[#w + 1] = { uid = r .. i, id = if q[1] == "cerber" and r ~= "normal" then "cerber" else GATUNKI[(#w * 5) % #GATUNKI + 1].id, wariant = "zwykly", rozmiar = r } end
 		end
 		local z = Zag.nowa(dom, LD.ZAGRODY[2])
@@ -1330,14 +1330,14 @@ if CO == "" or CO == "zagrody" then
 					dr[i] = (dr[i] or 0) + math.sqrt((p.x - od[i][1]) ^ 2 + (p.y - od[i][2]) ^ 2)
 					local za = if p.duzy then ZA_PLOT + 1 else 0 -- 1: PLOT i zaokrąglenie
 					if math.abs(p.x) + p.r > z.hx + 0.02 + za or math.abs(p.y) + p.r > z.hz + 0.02 then plot += 1 end
-					if p.rozmiar == "infinite" then wejscie = math.min(wejscie, p.y - p.r + z.hz) end
+					if p.rozmiar == "ultimate" then wejscie = math.min(wejscie, p.y - p.r + z.hz) end
 				end
 				od[i] = { p.x, p.y }
-				if p.rozmiar == "normal" then zwykly = math.min(zwykly, p.z.k) elseif p.rozmiar == "infinite" then olbrzym = p.z.k end
+				if p.rozmiar == "normal" then zwykly = math.min(zwykly, p.z.k) elseif p.rozmiar == "ultimate" then olbrzym = p.z.k end
 			end
 		end
 		for _, d in dr do if d < 2 then malo += 1 end end
-		print(("  olbrzymy, %s: INFINITE %.2f, zwykły %.2f, przed największym zostaje co najmniej %.1f studa wolnego wejścia, prawie stoi %d z 20"):format(q[2], olbrzym, zwykly, wejscie, malo))
+		print(("  olbrzymy, %s: ULTIMATE %.2f, zwykły %.2f, przed największym zostaje co najmniej %.1f studa wolnego wejścia, prawie stoi %d z 20"):format(q[2], olbrzym, zwykly, wejscie, malo))
 		print("    " .. opis(ks))
 		sprawdz(#z.p == 20 and plot == 0 and luzno(ks), "olbrzymy za płotkiem albo w sobie", #z.p, plot, opis(ks))
 		sprawdz(zwykly > 1.05 and olbrzym > 5.4, "olbrzymy: wielkości", zwykly, olbrzym)

@@ -1782,6 +1782,11 @@ KORONY = {  # TITANIC: lodowy błękit z czapką, GALACTIC: fiolet z gwiazdami n
     "galactic_m": (["w.....w.....w", "z..w.zzz.w..z", "zz.z.zzz.z.zz", "zzzzzzkzzzzzz", "zwzzzkkkzzzwz", "zzzzzzkzzzzzz", "zzzwzzzzzwzzz", "ddddddddddddd"], [(178, 92, 255)], (92, 240, 255), (92, 28, 176)),
     "infinite_m": (["......w......", ".....www.....", "z.....w.....z", "zz...zzz...zz", "zzz.zzzzz.zzz", "zzzzzzzzzzzzz", "zwzzwzzzwzzwz", "zzzzzzzzzzzzz", "ddddddddddddd"], None, BIEL, (206, 124, 10)),
 }
+KORONY_12 = {  # BEYOND: różowa z rozwidlonymi ostrzami, ABSOLUTE: turkusowa z wysokim kryształem i skrzydełkami, ULTIMATE: złota, najwyższa, z tęczowymi kamieniami i trzema gwiazdami
+    "beyond_m": (["w.....w.....w", "z.z..zwz..z.z", "z.z.zzzzz.z.z", "zzz.zzkzz.zzz", "zzzzzkwkzzzzz", "zzzzzzkzzzzzz", "zwzkzzzzzkzwz", "zzzzzzzzzzzzz", "ddddddddddddd"], [(255, 92, 176)], (255, 222, 84), (176, 28, 108)),
+    "absolute_m": (["......w......", "......k......", ".....kwk.....", "w...zkkkz...w", "zz..zzkzz..zz", "zzz.zzzzz.zzz", "zwzzzzkzzzzwz", "zzzzzkkkzzzzz", "zzzzzzzzzzzzz", "ddddddddddddd"], [(46, 214, 190)], (206, 255, 250), (12, 116, 124)),
+    "ultimate_m": (["......w......", ".w...www...w.", "www...w...www", ".w...zzz...w.", "zz..zzzzz..zz", "zzz.zzkzz.zzz", "zzzzzkwkzzzzz", "zkzzzzkzzzzkz", "zzwzzzzzzzwzz", "zzzzzzzzzzzzz", "ddddddddddddd"], [(255, 206, 40), (255, 232, 110), (255, 206, 40), (255, 232, 110), (255, 206, 40)], (240, 60, 96), (206, 96, 10)),
+}
 
 
 def wariant(barwa):  # ramka na kafelku 25 × 23; barwa(x, y) → jasny, środek, cień
@@ -1886,7 +1891,7 @@ def ikony(obrecze):
     o["strzalka"], o["strzalka2"] = strzalka(), strzalka2()
     o["index"] = album()
     o["big_m"], o["huge_m"], o["colossal_m"] = korona((226, 146, 84), (150, 78, 40), (150, 78, 40)), korona((226, 230, 246), (146, 150, 186), (92, 176, 240)), korona((255, 214, 52), (206, 124, 10), (240, 60, 96))
-    for n, (ks, b, kam, d) in KORONY.items():
+    for n, (ks, b, kam, d) in {**KORONY, **KORONY_12}.items():
         o[n] = korona2(ks, b or TECZA, kam, d)
     return o
 
@@ -2036,7 +2041,9 @@ def drobny(n):  # znaki nazw i szare zwierzaki piątej i szóstej rundy: piksel 
 
 
 def runda(n):
-    """11: ramki materiałów po RUBY; 10: Red Thread (ikona, cztery znaki) i obręcz HERO; 9: zwierzak klubowy (ikona); 8: Midas Paw (ikona, cztery znaki, kafelek, ramy i obręcz PREMIUM); 7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    """12: korony wielkości po INFINITE; 11: ramki materiałów po RUBY; 10: Red Thread (ikona, cztery znaki) i obręcz HERO; 9: zwierzak klubowy (ikona); 8: Midas Paw (ikona, cztery znaki, kafelek, ramy i obręcz PREMIUM); 7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    if n in KORONY_12:
+        return 12
     if n[:4] == "war_" and n[4:] in MATERIALY:  # osobna strona, więc wcześniejsze zostają wgrane
         return 11
     if n.split("_")[0] == "SkillBracia" or n[:2] == "zn" and chr(int(n[2:], 16)) in ZNAKI_10 or n == "SlotHero":  # osobna strona, więc wcześniejsze zostają wgrane
@@ -2185,7 +2192,7 @@ def zapisz():
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
     miejsca, ile = {}, 0
-    for r in range(12):
+    for r in range(13):
         q = {n: w for n, w in razem_.items() if runda(n) == r}
         m, i = uloz_ciasno(q, ile + 1) if r == 5 else uloz(q, ile + 1, 99 if r == 4 else 6)  # w szóstej rundzie zapełniają się też końce wysokich półek, bo inaczej ostatnia strona byłaby dwa razy większa
         miejsca, ile = {**miejsca, **m}, ile + i
@@ -2267,7 +2274,7 @@ def plansza(rzeczy, folder):
     nazwy = list(rzeczy)
     strona([n for n in nazwy[:od] if not n.startswith("guz")], "czesci.jpg", 4)
     strona([n for n in nazwy[:od] if n.startswith("guz")], "guziki.jpg", 3)
-    strona([n for n in nazwy[od:] if n in IKONY or n.split("_")[0] in IKONY or n[:3] in ("kop", "str", "big", "hug", "col", "ind") or n in KORONY], "ikony.jpg", 5)
+    strona([n for n in nazwy[od:] if n in IKONY or n.split("_")[0] in IKONY or n[:3] in ("kop", "str", "big", "hug", "col", "ind") or n in KORONY or n in KORONY_12], "ikony.jpg", 5)
     strona([n for n in nazwy[od:] if n in ZWIERZ or n[:-2] in ZWIERZ or n in KROL + TAJNE + BOHATEROWIE + KLUB or n[:3] == "but" or n[:6] == "bramka" and n[6:7].isdigit()], "rzeczy.jpg", 5)
     strona([n for n in nazwy[od:] if n[:5] == "Skill"], "skille.jpg", 5)
 

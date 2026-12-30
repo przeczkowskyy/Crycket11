@@ -6,7 +6,7 @@
 -- pierścień kostek dookoła zwierzaka i deszcz konfetti w jego barwach. DIVINE (7) dokłada świt: dwie kolumny światła i białe skrzydła, SECRET (8) zaćmienie: czarną
 -- tarczę w złotej obręczy za orbem i zwierzakiem.
 -- WIELKOŚCI (Otwieranie, SZCZEBLE) mają własne rzeczy, tym więcej, im wyższy szczebel: kostki do nabierania i odrzut, grudy ziemi, od HUGE połamana ziemia (od COLOSSAL więcej, od TITANIC cały wieniec płyt),
--- od GALACTIC gwiazdy na niebie, a przy INFINITE te same gwiazdy układają się w znak nieskończoności.
+-- od GALACTIC gwiazdy na niebie, a przy INFINITE te same gwiazdy układają się w znak nieskończoności; BEYOND, ABSOLUTE i ULTIMATE: w jeden, dwa i trzy pierścienie.
 -- SEKRETNE: kocie oko po awansie na SECRET (oko) i sześć aktów w tabeli POPISY (aksolotl, kapibara, zacmienie, flaming, leniwiec, motyl): oprócz kostek mają własne siatki (siatki, ruch w `g`); trzy nowsze budują je z WZORY_AKTU, dopiero gdy ten zwierzak naprawdę wypadł.
 -- BOHATEROWIE FILMU (dwojka, dama, jedynka, dziewiatka): scena ma klasę 1, więc nic z drabiny się nie świeci; wszystko robią ich akty w POPISY.
 -- UCZCIWOŚĆ: każdy efekt bierze moc z klasy, na której orb stoi TERAZ (c.k), a nie z wyniku. Dopóki orb się wspina, nic nie zdradza, dokąd dojdzie.
@@ -2728,7 +2728,7 @@ local function ziemia(s, c)
 		m.CFrame = CFrame.lookAlong(p + d * (0.5 * dl), d)
 	end
 end
--- GALACTIC: gwiazdy wschodzą na całym niebie; INFINITE: wpadają w zwierzaka, a po uderzeniu krążą za nim po znaku nieskończoności
+-- GALACTIC: gwiazdy wschodzą na całym niebie; INFINITE: wpadają w zwierzaka, a po uderzeniu krążą za nim po znaku nieskończoności. Każda następna wielkość rozplata znak na pierścienie za zwierzakiem
 local function gwiazdy(s, c)
 	if #s.gwiazdy == 0 then return end
 	local w5, w6, t = s.wzrost[5], s.wzrost[6], c.t
@@ -2756,6 +2756,16 @@ local function gwiazdy(s, c)
 				local x = cos(g) / m2
 				p = (c.sr):Lerp(c.sr + Y * (0.21 * c.wys + 0.92 * A * sin(g) * x) - s.F * (0.95 * c.rk * (1 - x * x)) + s.R * (A * x), q)
 				b = 0.145 * A * (0.86 + 0.14 * sin(g * 2 + 3 * c.zg)) * min(1, q * 2)
+				for ile = 1, #s.wzrost - 6 do -- BEYOND jeden pierścień, ABSOLUTE dwa na krzyż, ULTIMATE trzy
+					local w = s.wzrost[6 + ile]
+					local x2 = wyjscie(clamp((t - w.u - 0.006 * i) / 0.55, 0, 1), 3)
+					if x2 <= 0 then break end
+					local nr = i % ile
+					local g2 = TAU * (i // ile) / (GWIAZD // ile) + (if nr % 2 == 0 then 0.9 else -0.9) * (t - w.u)
+					local A, r = 0.80 + 0.30 * nr, c.wys -- owale jeden w drugim, każdy kręci się w inną stronę; szersze od tarczy SECRET i trochę za środkiem zwierzaka, więc nie zasłaniają pyszczka
+					p = p:Lerp(c.sr + s.R * (max(1.9 * c.rk, 1.05 * r) * A * cos(g2)) + Y * (0.60 * r * (0.62 + 0.19 * nr) * sin(g2)) - s.F * (0.25 * c.rk), x2)
+					b *= mix(1, 0.62 + 0.10 * ile, x2)
+				end
 				barwa(m, TECZA[(i + floor(c.zg * 5)) % 6 + 1])
 			end
 		end

@@ -223,7 +223,7 @@ function S:_mowi(x, w)
 			return "slaby"
 		elseif x.tryb == "trening" then
 			pasek(w, Wzory.silaRazem(st), PIERWSZA.sila)
-			if x.kolo and not self.trafil then w.t1 = "HIT THE GOLD!" else w.t1, w.swieci = "KICK UP TO " .. skrot(PIERWSZA.sila) .. " POWER!", "sila" end
+			if x.kolo and not self.trafil then w.t1 = "HIT THE PAW!" else w.t1, w.swieci = "KICK UP TO " .. skrot(PIERWSZA.sila) .. " POWER!", "sila" end
 			return "kopie"
 		end
 		local co = jak(x, "TAP THE GOAL!", "PRESS Y AND KICK!", "PRESS 1 AND KICK!")

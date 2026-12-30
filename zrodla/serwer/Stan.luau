@@ -7,7 +7,7 @@ local W = require(Crycket:WaitForChild("Wzory"))
 local Oferta = require(Crycket:WaitForChild("Oferta"))
 local Stan = {}
 local floor, min, max = math.floor, math.min, math.max
-local NAJWIECEJ = 1e24 -- tyle monet można mieć („1Sp”): najdroższy zwierzak (STELLAR INFINITE Blossom Dragon) sprzedaje się za 540Sx, a najdroższa rzecz w sklepie kosztuje 60Qi. Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
+local NAJWIECEJ = 1e27 -- tyle monet można mieć („1Oc”): najdroższy zwierzak (STELLAR ULTIMATE Blossom Dragon) sprzedaje się za 14.4Sp, a najdroższa rzecz w sklepie kosztuje 60Qi. Od ok. 9e15 liczba gubi końcowe jedności, ale przy cenach i dochodach z tej wysokości to mniej niż grosz: doliczanie i odejmowanie dalej działa
 local NAJWIECEJ_SILY = 1e18 -- tyle siły z treningu. Ostatni bramkarz ma 7Qa, więc wszystko, co porównuje się przy golu, jest poniżej 2^53 (9Qa) i liczy się co do jedności
 Stan.NAJWIECEJ, Stan.NAJWIECEJ_SILY = NAJWIECEJ, NAJWIECEJ_SILY
 function Stan.teraz() return workspace:GetServerTimeNow() end -- wspólny zegar serwera i klientów; potrzebny tylko darmowemu szczęściu (premiaDo)
@@ -72,7 +72,7 @@ function Stan.trening(g)
 	local s = g.stan
 	local razy = 1
 	if s.podwojne > 0 then -- po trafionej próbie (Akcje.luau: traf)
-		razy = K.TRENING.proba.razy
+		razy = s.podwojneRazy
 		Stan.ustaw(g, "podwojne", s.podwojne - 1)
 	end
 	Stan.dodajSile(g, razy * W.zaKopniecie(s), W.xpZaKopniecie(s, razy))
@@ -308,6 +308,7 @@ function Stan.nowy(los)
 			kupione = false, -- ostatnia paczka siły albo łapek, która właśnie doszła: { nr, id, ile }, żeby ekran mógł to powiedzieć; nie trafia do zapisu
 			grupa = false, premiaDo = 0, -- nagroda za grupę: czy już odebrana; do której chwili (Stan.teraz) działa darmowe 2X LUCK, 0: nie działa. Do zapisu idą pozostałe sekundy, więc wyjście z gry zatrzymuje licznik
 			podwojne = 0, -- ile następnych kopnięć liczy się podwójnie; nie trafia do zapisu
+			podwojneRazy = K.TRENING.proba.razy, -- a po trafieniu w łapkę poczwórnie
 			samouczek = 1, poznane = {}, -- krok samouczka (0: skończony albo pominięty) i to, co gracz już widział: { [id] = true } z K.SAMOUCZEK.poznane
 			muzyka = true, -- czy gracz chce muzyki w tle; gra ją klient (Muzyka.luau), a serwer tylko pamięta wybór
 		},

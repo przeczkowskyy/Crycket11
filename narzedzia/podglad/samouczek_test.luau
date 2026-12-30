@@ -121,7 +121,7 @@ for _, e in { { "klawiatura", false, false }, { "telefon", true, false }, { "pad
 	for i = 1, 24 do
 		czekaj(0.9) s:zdarzenie("kop") st.sila = i krok()
 		rowne(w.gest, "skok", N .. "podskakuje przy kopnięciu") rowne(w.ile, i .. "/25", N .. "pasek rośnie") spr(math.abs(w.pasek - i / 25) < 1e-9, N .. "ile paska") rowne(w.mocno, false, N .. "kopie, więc nic nie trzeba powiększać")
-		if i == 6 then x.kolo = true krok() mowi("HIT THE GOLD!", nil, N .. "pierwsza próba") rowne(w.swieci, nil, N .. "złote pole świeci samo") czekaj(1) s:zdarzenie("traf") krok() rowne(w.gest, "brawo", N .. "cieszy się z trafienia") rowne(w.t1, "KICK UP TO 25 POWER!", N .. "już umie") x.kolo = false end
+		if i == 6 then x.kolo = true krok() mowi("HIT THE PAW!", nil, N .. "pierwsza próba") rowne(w.swieci, nil, N .. "złote pole świeci samo") czekaj(1) s:zdarzenie("traf") krok() rowne(w.gest, "brawo", N .. "cieszy się z trafienia") rowne(w.t1, "KICK UP TO 25 POWER!", N .. "już umie") x.kolo = false end
 		if i == 12 then x.kolo = true krok() rowne(w.t1, "KICK UP TO 25 POWER!", N .. "druga próba już bez podpowiedzi") x.kolo = false end
 	end
 	s:zdarzenie("kop") st.sila, st.samouczek = 25, 3 krok() mowi("STRONG ENOUGH!", "FOLLOW ME!", N .. "dość siły") rowne(w.krok, 3, N .. "trzeci krok") spr(w.strzalka == x.pilka + V3(0, 2.4, 0), N .. "strzałka tuż nad piłką, pod siłą bramkarza") rowne(w.jak, "prowadz", N .. "Two prowadzi") rowne(w.cel, x.pilka, N .. "do piłki")

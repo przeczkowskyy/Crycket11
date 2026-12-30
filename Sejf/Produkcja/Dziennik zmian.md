@@ -6,6 +6,12 @@ tags: [produkcja, dziennik]
 
 Najnowsze na górze: data, kto, co się zmieniło.
 
+## 2026-12-30 · Claude Code u Pawła (trzy wielkości, łapka ×4)
+- **BEYOND, ABSOLUTE i ULTIMATE** po INFINITE ([[Polecenie Pawła – trzy wielkości po INFINITE 30.12.2026]], [[Zwierzaki]]): własne korony, nazwy, ruch i pierścienie w kapsule. Sufit monet podniesiony do 1Oc.
+- **Trening: kocia łapka daje ×4**, reszta złotego pola ×2 ([[Polecenie Pawła – kocia łapka x4 w treningu 30.12.2026]], [[Trening i siła]]). Na telefonie napis nad kołem nie wchodzi już pod przycisk SHOP.
+- **Naprawione:** lista szans w sklepie za Robux miała 8 wierszy, więc brakowało na niej trzech z jedenastu materiałów.
+- **Sprawdzone:** 64 części prób dobrze. W Play: scena BEYOND, korony w plecaku i trafienie w łapkę na żywym serwerze (×4 na 6 s). Gra zapisana na Roblox jako wersja 33, dla testerów jeszcze nie opublikowana. Do obejrzenia zostaje własna zagroda z największymi zwierzakami.
+
 ## 2026-12-30 · Claude Code u Pawła (sześciu graczy, osobne boiska, furtki)
 Z polecenia [[Polecenie Pawła – sześciu graczy i osobne boiska 29.12.2026]] (C-38).
 - **Limit graczy na serwerze: 6 zamiast 50** (ustawienie strony gry na Roblox). Przy 50 siódmy gracz nie dostawał zagrody.

@@ -108,15 +108,17 @@ function A.zaloz(g, t, co, id)
 	return true, { id = id }
 end
 
--- trafiona próba przy bramce (u klienta Interfejs/Proba.luau). Klient mówi tylko „trafiłem”: ile kopnięć jest za to podwójnych, liczy serwer (Stan.trening),
--- a następne trafienie przyjmie dopiero po tylu kopnięciach, ile trwa najkrótsza przerwa między próbami. Trafienia się nie sumują: oszust ma najwyżej ×2, jak ten, kto trafia zawsze
-function A.traf(g)
+-- trafiona próba przy bramce (u klienta Interfejs/Proba.luau). Klient mówi tylko „trafiłem” i czy w łapkę (true): ile kopnięć jest za to podwójnych, liczy serwer (Stan.trening),
+-- a następne trafienie przyjmie dopiero po tylu kopnięciach, ile trwa najkrótsza przerwa między próbami. Trafienia się nie sumują: oszust ma najwyżej ×4, jak ten, kto trafia zawsze w łapkę
+function A.traf(g, _, lapka)
 	local proba = K.TRENING.proba
 	if g.stan.strefa then return false, "Train in the lobby" end
 	if g.odTrafu < proba.co[1] then return false, "Too fast" end
 	g.odTrafu = 0
+	local razy = if lapka == true then proba.razyLapka else proba.razy
 	Stan.ustaw(g, "podwojne", proba.podwojne)
-	return true, { podwojne = proba.podwojne }
+	Stan.ustaw(g, "podwojneRazy", razy)
+	return true, { podwojne = proba.podwojne, razy = razy }
 end
 
 -- nr: miejsce na liście `notesy` → { skill, rzadkosc, szansa, nowy, rekord }

@@ -657,11 +657,11 @@ do
 		rowne(W.zaKopniecie(d.stan), 2 * W.zaKopniecie(c.stan), "2X KICK POWER z ostatnią bramką")
 		local naj
 		for _, p in K.PETY do if p.strefa == x.id and (not naj or p.dochod > naj.dochod) then naj = p end end
-		Stan.dodajZwierzaka(d, naj.id, "stellar", "infinite")
+		Stan.dodajZwierzaka(d, naj.id, "stellar", "ultimate")
 		local kit = Stan.dodajZwierzaka(d, "kitsune", "zwykly", "normal")
 		local suma = 0
 		for _, p in d.stan.zagroda do suma += p.dochod end
-		spr(kit.dochod == 10 * W.dochod(naj.id, "stellar", "infinite") and d.stan.dochod == 2 * suma and #require(RS.Crycket.Liczby).skrot(d.stan.dochod) <= 7, "Royal Orb i 2X PAWS w krainie " .. x.id, kit.dochod, d.stan.dochod)
+		spr(kit.dochod == 10 * W.dochod(naj.id, "stellar", "ultimate") and d.stan.dochod == 2 * suma and #require(RS.Crycket.Liczby).skrot(d.stan.dochod) <= 7, "Royal Orb i 2X PAWS w krainie " .. x.id, kit.dochod, d.stan.dochod)
 		local s = W.skutekSzczescia(c.stan, x.id)
 		spr(s.pety[4].po > s.pety[4].przed, "karta 2X LUCK w krainie " .. x.id)
 	end
@@ -800,7 +800,7 @@ do
 		rowne(dwie, 0, "jedna paczka nie otwiera dwóch bram") rowne(drozsza, 0, "większa paczka nigdy nie jest gorszą okazją") rowne(czasZly, 0, "zdanie pod liczbą mówi prawdziwy czas") rowne(luzna, 0, "ograniczenie nie jest mocniejsze, niż trzeba") spr(ograniczonych > 300, "ograniczenie w ogóle sprawdzone", ograniczonych)
 	end
 	-- sufit: gdy paczka nic by już nie dała, nie sprzedajemy jej
-	daj(b, { monety = 1e24, sila = 1e18 })
+	daj(b, { monety = 1e27, sila = 1e18 })
 	for _, id in { "lapki1", "moc1" } do local ok, w = wolaj(b, "kule", "kup", id) biegnij(1) spr(ok == false and w == "You can't hold any more", "pełno: " .. id, w) end
 	s.padl = true
 

@@ -26,7 +26,7 @@ W nawiasach: telefon · pad. Ukośnik dzieli dwa wiersze dymka.
 | Krok | Two mówi | Co świeci | Co robi Two | Zaliczone, gdy |
 |---|---|---|---|---|
 | 1 `trening` | HI! I'M TWO! / PRESS 1 AND KICK! (TAP THE GOAL! · PRESS Y AND KICK!) | slot treningu | stoi przed kotkiem z lewej strony, macha | gracz zaczyna trening (serwer: pierwsze kopnięcie) |
-| 2 `sila` | KICK UP TO 25 POWER! z paskiem 0–25; przy pierwszym kole próby HIT THE GOLD! | licznik siły | podskakuje przy każdym kopnięciu, cieszy się z trafienia | siła wystarcza na pierwszego bramkarza |
+| 2 `sila` | KICK UP TO 25 POWER! z paskiem 0–25; przy pierwszym kole próby HIT THE PAW! | licznik siły | podskakuje przy każdym kopnięciu, cieszy się z trafienia | siła wystarcza na pierwszego bramkarza |
 | 3 `pilka` | STRONG ENOUGH! / FOLLOW ME!, na boisku GET THE BALL! / RUN INTO IT! | strzałka tuż nad piłką | jedzie na brzuchu przodem do piłki; gdy gracz zostaje w tyle, staje i macha | gracz ma piłkę |
 | 4 `strzal` | RUN! / LUCK = RARER PETS!, od jednej trzeciej wskaźnika NOW SHOOT! / PRESS E! (TAP SHOOT! · PRESS X!), po naciśnięciu GET READY... | wskaźnik szczęścia, potem przycisk strzału | jedzie z boku, a gdy pora na strzał, wyskakuje | pierwszy gol i zwierzak |
 | 5 `zagroda` | PETS MAKE PAWS! / PRESS H TO SEE! (TAP HOME TO SEE! · PRESS B TO SEE!), na placu LOOK! FOLLOW ME!, przy zagrodzie przez 4 s +2 PAWS / SEC! / GET MORE PETS! | HOME, potem strzałka nad zagrodą, potem licznik monet | prowadzi do zagrody i pokazuje do środka | gracz stał przy swojej zagrodzie |

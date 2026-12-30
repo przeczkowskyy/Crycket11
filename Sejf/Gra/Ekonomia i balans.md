@@ -170,7 +170,7 @@ Na candy bez butów obrońcy prawie nigdy nie dają dobiec do pełna.
 Od trzynastej pary butów szybkość rośnie już tylko po trochu (osiemnasta para +110%, od dwudziestej czwartej do ostatniej, dwudziestej ósmej, +116%, czyli 36,7 studa na sekundę), za to mocniej rośnie siła. Szybszy kotek byłby na boisku nie do opanowania.
 
 ## Limity liczb
-Monety mają sufit 1e24 (1Sp), siła 1e18, a skróty idą do Sp: K, M, B, T, Qa, Qi, Sx, Sp. Sufit podniosły materiały po RUBY: najdroższy zwierzak gry, STELLAR INFINITE Blossom Dragon, zarabia 9Sx na sekundę. Na ekranie liczba ma najwyżej 7 znaków.
+Monety mają sufit 1e27 (1Oc), siła 1e18, a skróty idą do Oc: K, M, B, T, Qa, Qi, Sx, Sp, Oc. Sufit podniosły wielkości po INFINITE: najdroższy zwierzak gry, STELLAR ULTIMATE Blossom Dragon, zarabia 240Sx na sekundę. Na ekranie liczba ma najwyżej 7 znaków.
 
 ## Miejsca w zagrodzie
 Od 5 do 20, po jednym za monety. Od 29.12.2026 każde kupione daje na stałe +5% zarobku całej zagrody, czyli z kompletem dwudziestu +75%. Miejsca 17–20 kosztują 5B, 100B, 500B i 250T.

@@ -75,7 +75,7 @@ local function mediana(l, q)
 end
 
 -- styl: { trening = jaka część czasu to trening (gdy siła jest potrzebna), ulamek = przy jakiej części szczęścia strzela, buty, zagroda = czy kupuje, strefa = najdalsza,
---         proby = jaką część prób przy bramce trafia (nil: nie klika), dar = { notatnik, skill }: tyle szczęścia ma w pierwszym takim notatniku, nici = czy zakłada strzał za gole, gdy tylko go dostanie, i już z nim zostaje,
+--         proby = jaką część prób przy bramce trafia (nil: nie klika), lapka = jaka część trafień jest w kocią łapkę (×4), dar = { notatnik, skill }: tyle szczęścia ma w pierwszym takim notatniku, nici = czy zakłada strzał za gole, gdy tylko go dostanie, i już z nim zostaje,
 --         wejscie = funkcja wołana po pierwszym golu w każdej krainie (kraina, zdjęcie stanu), stop = funkcja (kiedy, t) → czy już skończyć,
 --         chwila = { funkcja (stan, kraina) → czy to już, funkcja (kraina, zdjęcie stanu) }: raz w każdej krainie, po pierwszym golu }
 -- od: zdjęcie stanu, od którego gra się toczy dalej (tryb „paczki”)
@@ -155,7 +155,7 @@ local function gra(ziarno, styl, koniec, od)
 					trafSuma += styl.proby
 					if trafSuma >= 1 then
 						trafSuma -= 1
-						assert(akcja("traf"), "serwer odmówił uczciwemu trafieniu")
+						assert(akcja("traf", styl.lapka ~= nil and los:NextNumber() < styl.lapka), "serwer odmówił uczciwemu trafieniu")
 					end
 					za = co[1] + math.floor(los:NextNumber() * (co[2] - co[1] + 1))
 				end
@@ -341,8 +341,8 @@ if TYLKO == "proby" then
 	print(string.format("PRÓBY PRZY BRAMCE: %d gier po %d h (mediany)\n%-30s %-12s %-12s %-12s %-12s %-12s siła po 10 min / 30 min / 1 h / 2 h", ZIARNA, GODZIN, "", "gol pustynia", "gol candy", "gol ocean", "gol wulkan", "gol kosmos"))
 	for _, tr in { 0.4, 0.6 } do
 		local baza
-		for _, x in { { "nie klika", nil }, { "trafia co drugą", 0.5 }, { "trafia zawsze", 1 } } do
-			local r = wiele({ trening = tr, proby = x[2] }, GODZIN * 3600)
+		for _, x in { { "nie klika", nil }, { "trafia co drugą", 0.5 }, { "trafia zawsze", 1 }, { "co drugą w łapkę", 1, 0.5 }, { "zawsze w łapkę", 1, 1 } } do
+			local r = wiele({ trening = tr, proby = x[2], lapka = x[3] }, GODZIN * 3600)
 			local w, czasy = {}, {}
 			for i, co in { "gol pustynia", "gol candy", "gol ocean", "gol wulkan", "gol kosmos" } do
 				czasy[i] = kiedy(r, co)

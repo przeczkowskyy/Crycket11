@@ -1,10 +1,10 @@
--- Próba przy bramce („skill check” w treningu): po kole wokół kotka i jego piłki toczy się druga piłka. Klik, gdy jest na złotym polu, to „PERFECT! ×2”
--- i następne kopnięcia liczą się podwójnie. Pudło („TOO EARLY!”, „TOO LATE!”) i brak kliku niczego nie zabierają. Złote pole kończy się tuż przed kopnięciem, więc zaraz po trafieniu
+-- Próba przy bramce („skill check” w treningu): po kole wokół kotka i jego piłki toczy się druga piłka. Klik, gdy jest na złotym polu, to „GREAT! ×2”, a na kociej łapce w środku pola „PERFECT! ×4”
+-- i następne kopnięcia liczą się tyle razy. Pudło („TOO EARLY!”, „TOO LATE!”) i brak kliku niczego nie zabierają. Złote pole kończy się tuż przed kopnięciem, więc zaraz po trafieniu
 -- pada pierwsze złote kopnięcie, a trafiać można okiem albo w rytm zamachu. Pierwsze próby są wolniejsze, z większym polem i podpisem.
 -- Tu jest wejście, rysunek i liczenie kopnięć do pokazania; ile naprawdę jest podwójnych, liczy serwer tą samą zasadą (Akcje.luau, Stan.luau). Liczby: Katalog.TRENING.proba.
 --   s:start(nast), s:stop() początek i koniec treningu;  s:zeruj() zejście z placu;  s:kop(nast) → razy, pierwsze po trafieniu?; nast: chwila następnego kopnięcia
 --   s:gdzie(srodek, pilka, r) miejsca w świecie i promień piłki, co klatkę;  s:klatka(t, wolno) rysuje;  s:odmowa() serwer nie przyjął trafienia
---   s.naTraf(seria), s.naKolo(), s.naPudlo() podpina init.client
+--   s.naTraf(seria, czy w łapkę), s.naKolo(), s.naPudlo() podpina init.client
 local UserInputService = game:GetService("UserInputService")
 local Crycket = game:GetService("ReplicatedStorage"):WaitForChild("Crycket")
 local B = require(script.Parent:WaitForChild("Baza"))
@@ -33,12 +33,12 @@ local function sprezyna(x) return if x >= 1 then 1 else 1 - exp(-6 * x) * cos(9 
 ---------------------------------------------------------------- budowa: wszystko raz, potem tylko zmienia miejsce
 local function znaczek(rodzic, nazwa) -- „×2”, które ubywa jak bateria: ile podwójnych kopnięć zostało
 	local p = B.pasek(rodzic, { Name = nazwa, Szer = 72, Barwa = "Z", Visible = false, ZIndex = 5 })
-	B.napis(p.dom, { Text = "x" .. Q.razy, Px = 4, Position = US(0.5, 0.52), ZIndex = 3 })
-	return { o = p.dom, p = p, sk = B.nowy("UIScale", {}, p.dom) }
+	local n = B.napis(p.dom, { Text = "x" .. Q.razy, Px = 4, Position = US(0.5, 0.52), ZIndex = 3 })
+	return { n = n, o = p.dom, p = p, sk = B.nowy("UIScale", {}, p.dom) }
 end
 
 function P.nowa(gui, swiat, hud)
-	local s = setmetatable({ gui = gui, swiat = swiat, hud = hud, t = 0, wolno = true, gra = false, nast = 0, cel = 0, podw = 0, seria = 0, wprawa = 0, puls = -9 }, P)
+	local s = setmetatable({ gui = gui, swiat = swiat, hud = hud, t = 0, wolno = true, gra = false, nast = 0, cel = 0, podw = 0, razy = Q.razy, seria = 0, wprawa = 0, puls = -9 }, P)
 	local o = B.ramka(swiat, { Name = "Proba", AnchorPoint = V2(0.5, 0.5), Size = UO(BOK, BOK), Visible = false, ZIndex = 0 }) -- pod cyferkami „+8”
 	s.o, s.sk = o, B.nowy("UIScale", {}, o)
 	s.klocki, s.cien, s.fala, s.slad = {}, {}, {}, {} -- cien: ciemny obrys, wspólny dla całego pierścienia
@@ -48,13 +48,14 @@ function P.nowa(gui, swiat, hud)
 	end
 	for i = 1, 20 do s.fala[i] = B.ramka(o, { Name = "Fala", AnchorPoint = V2(0.5, 0.5), Size = UO(12, 12), BackgroundColor3 = JASNE, ZIndex = 1 }) end
 	s.lapka = B.obraz(o, "lapka_m", { Name = "Lapka", ZIndex = 6 })
+	s.lapkaW = UO(60, 52) -- tak szeroka jak miejsce, które daje ×4 (Q.lapka)
 	for i = 1, 5 do
 		s.slad[i] = B.ramka(o, { Name = "Slad", AnchorPoint = V2(0.5, 0.5), Size = UO(24 - 4 * i, 24 - 4 * i), BackgroundTransparency = 0.1 + 0.13 * i, BackgroundColor3 = B.BIEL, ZIndex = 7 })
 	end
 	s.pil = B.obraz(o, "IconBall", { Name = "Pilka", ZIndex = 8 })
 	-- napisy stoją obok koła, a nie w nim, żeby nie malały razem z nim
 	s.podpis = B.napis(swiat, { Name = "ProbaPodpis", Text = "", Px = 4, Visible = false, ZIndex = 6 })
-	s.brawo = B.napis(swiat, { Name = "ProbaBrawo", Text = "PERFECT! x" .. Q.razy, Px = 6, TextColor3 = B.ZLOTO, Visible = false, ZIndex = 7 })
+	s.brawo = B.napis(swiat, { Name = "ProbaBrawo", Text = "", Px = 6, TextColor3 = B.ZLOTO, Visible = false, ZIndex = 7 })
 	s.ciag = B.napis(swiat, { Name = "ProbaSeria", Text = "", Px = 3, Visible = false, ZIndex = 7 })
 	s.przySile = znaczek(hud.silaO, "Razy")
 
@@ -121,7 +122,7 @@ function P:kop(nast) -- padło kopnięcie → ile razy się liczy, czy to pierws
 	if self.podw <= 0 then return 1, false end
 	self.podw -= 1
 	self.puls = self.t
-	return Q.razy, self.podw == Q.podwojne - 1
+	return self.razy, self.podw == Q.podwojne - 1
 end
 function P:_zaplanuj() -- następne koło: tak, żeby złote pole skończyło się tuż przed kopnięciem w chwili `cel`
 	local l = 1 - self.wprawa -- 1 = pierwsza próba, 0 = zwykła
@@ -129,7 +130,7 @@ function P:_zaplanuj() -- następne koło: tak, żeby złote pole skończyło si
 	local srodek = OD + (DO - OD) * math.random()
 	local od = self.cel - PRZED - WEJSCIE - (srodek + pole / 2) * czas
 	while od < self.t + 0.05 do od += OKRES end -- nie zdążyło (np. okno było otwarte): przy najbliższym kopnięciu
-	self.k = { od = od, czas = czas, a = srodek - pole / 2, b = srodek + pole / 2, latwa = l > 0 }
+	self.k = { od = od, czas = czas, a = srodek - pole / 2, b = srodek + pole / 2, l = (Q.lapka + (Q.latwa.lapka - Q.lapka) * l) / 2, latwa = l > 0 }
 end
 function P:czeka() -- koło kręci się i czeka na klik
 	local k = self.k
@@ -143,6 +144,7 @@ function P:teraz() -- gdzie jest piłka na kole (0–1)
 	local k = self.k
 	return if k then math.clamp((self.t - k.od - WEJSCIE) / k.czas, 0, 1) else 0
 end
+local function wLapce(k, u) return math.abs(u - (k.a + k.b) / 2) <= k.l end
 function P:klik(u)
 	self.palec = nil
 	if not self:czeka() then return end
@@ -153,6 +155,7 @@ function P:klik(u)
 	end
 	local tak = u >= k.a - Q.luz and u <= k.b + 2 * Q.luz -- późny klik ma większy zapas: obraz i dotyk docierają z opóźnieniem
 	k.u = if tak then math.clamp(u, k.a, k.b) else u
+	k.lapka = tak and (wLapce(k, u) or wLapce(k, u - Q.luz)) -- ten sam zapas na opóźnienie co na końcu pola
 	self:koniec(if tak then "traf" else "pudlo")
 end
 function P:koniec(wynik)
@@ -162,8 +165,11 @@ function P:koniec(wynik)
 	self:_nastepna(math.random(Q.co[1], Q.co[2]))
 	if wynik == "traf" then
 		self.podw, self.seria, self.wprawa = Q.podwojne, self.seria + 1, min(1, self.wprawa + 1 / Q.latwa.ile)
+		self.razy = if k.lapka then Q.razyLapka else Q.razy
 		self.puls, self.brawoOd = self.t, self.t
-		if self.naTraf then self.naTraf(self.seria) end
+		self.brawo.Text = (if k.lapka then "PERFECT! x" else "GREAT! x") .. self.razy
+		self.przySile.n.Text = "x" .. self.razy
+		if self.naTraf then self.naTraf(self.seria, k.lapka) end
 	else
 		self.seria, self.wprawa = 0, max(0, self.wprawa - 0.25) -- komu nie idzie, temu koło trochę zwalnia
 		if wynik == "pudlo" then
@@ -250,6 +256,7 @@ function P:_pokazKolo(k)
 	self.kon.Enabled, self.o.Visible = true, true
 	self:_fala(1)
 	self.pil.Size, self.pil.ImageTransparency = PILKA, 0
+	self.lapka.Size = self.lapkaW
 	self:_rozdaj(k)
 	self:_uloz(0, 0, 0)
 	self.podpis.Visible, self.napisP, self.pudloOd = k.latwa, podpis(), nil
@@ -318,18 +325,32 @@ function P:_kolo(t, sk)
 			self:_barwa(if wPolu then JASNE else ZLOTO)
 			self:_uloz(if wPolu then B.U else 0, 0, 0)
 		end
+		local naLapce = wLapce(k, u)
+		if naLapce ~= k.naLapce then -- łapka rośnie, gdy piłka jest dokładnie na niej
+			k.naLapce = naLapce
+			self.lapka.Size = if naLapce then self.lapkaW + UO(15, 13) else self.lapkaW
+		end
 		self.sk.Scale = skala * max(0.05, sprezyna(e / WEJSCIE * 0.7))
 		if k.latwa then
 			local za = k.wczesnie and t - k.wczesnie < 0.7
-			self.podpis.Text = if wPolu then "NOW!" elseif za then "WAIT FOR GOLD!" else self.napisP .. " ON GOLD = x" .. Q.razy
+			self.podpis.Text = if wPolu then "NOW!" elseif za then "WAIT FOR PAW!" else self.napisP .. " ON PAW = x" .. Q.razyLapka
 			self.podpis.TextColor3 = if wPolu then B.ZLOTO else B.BIEL
 		end
 	end
 	if not k.wynik and k.latwa then self:_podpis(if k.wPolu then 5 else 4, sk) end
 end
+function P:_obokSklepu(n, y) -- na telefonie nad kołem, z lewej, stoi przycisk SHOP: napis, który by pod niego wszedł, przesuwa się w prawo
+	local g, x, pol = self.hud.sklepO, self.x, n.Size.X.Offset / 2
+	if g and g.Visible then
+		local rog, a, w = self.swiat.AbsolutePosition, g.AbsolutePosition, g.AbsoluteSize
+		local gora = y + rog.Y
+		if gora > a.Y - 14 and gora < a.Y + w.Y + 14 and x + rog.X > a.X + w.X / 2 then x = max(x, a.X + w.X - rog.X + 6 + pol) end
+	end
+	return UO(x, y)
+end
 function P:_podpis(px, sk) -- px: piksel litery w jednostkach interfejsu
 	B.pismo(self.podpis, max(px * 0.55, px * sk))
-	self.podpis.Position = UO(self.x, self.y - self.d / 2 - 24 * sk)
+	self.podpis.Position = self:_obokSklepu(self.podpis, self.y - self.d / 2 - 24 * sk)
 end
 function P:_pudlo(t, sk) -- „TOO EARLY!” nad kołem: spokojna podpowiedź, bez czerwieni
 	local q = t - self.pudloOd
@@ -342,7 +363,7 @@ function P:_pudlo(t, sk) -- „TOO EARLY!” nad kołem: spokojna podpowiedź, b
 	local przez = max(0, (q - NAPIS + 0.2) / 0.2)
 	self.podpis.TextTransparency, self.podpis.UIStroke.Transparency = przez, przez
 end
-function P:_brawo(t, sk) -- „PERFECT! ×2” nad kołem; przy serii wyżej jeszcze jedna linijka
+function P:_brawo(t, sk) -- „GREAT! ×2” albo „PERFECT! ×4” nad kołem; przy serii wyżej jeszcze jedna linijka
 	local q = t - self.brawoOd
 	local widac = q < 0.95
 	self.brawo.Visible, self.ciag.Visible = widac, widac and self.seria >= 2
@@ -354,12 +375,12 @@ function P:_brawo(t, sk) -- „PERFECT! ×2” nad kołem; przy serii wyżej jes
 	local y = self.y - self.d / 2 - 26 * sk - 10 * sk * min(1, q / 0.95)
 	local przez = max(0, (q - 0.7) / 0.25)
 	B.pismo(self.brawo, px * (1 + 0.35 * exp(-10 * q)) * max(0.1, sprezyna(q / 0.18)))
-	self.brawo.Position = UO(self.x, y)
+	self.brawo.Position = self:_obokSklepu(self.brawo, y)
 	self.brawo.TextTransparency, self.brawo.UIStroke.Transparency = przez, przez
 	if self.ciag.Visible then
 		self.ciag.Text = self.seria .. " IN A ROW!"
 		B.pismo(self.ciag, 3 * max(0.6, sk))
-		self.ciag.Position = UO(self.x, y - 8 * px)
+		self.ciag.Position = self:_obokSklepu(self.ciag, y - 8 * px)
 		self.ciag.TextTransparency, self.ciag.UIStroke.Transparency = przez, przez
 	end
 end
