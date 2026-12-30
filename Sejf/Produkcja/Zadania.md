@@ -21,6 +21,7 @@ tags: [produkcja]
 - [x] W Play: założenie skilla, zagroda, łączenie zwierzaków; zapis pliku gry ✅ 2026-12-30
 - [x] Trzy wielkości po INFINITE: BEYOND, ABSOLUTE, ULTIMATE ([[Polecenie Pawła – trzy wielkości po INFINITE 30.12.2026]]) ✅ 2026-12-30
 - [x] Kocia łapka w treningu daje ×4 ([[Polecenie Pawła – kocia łapka x4 w treningu 30.12.2026]]) ✅ 2026-12-30
+- [x] Nowe rzadkości najrzadszych zwykłych zwierzaków: IMMORTAL, SUPREME, LIMITLESS ([[Polecenie Pawła – nowe rzadkości zamiast SECRET 30.12.2026]]) ✅ 2026-12-30
 - [ ] Obejrzenie w Play ramek pięciu nowych materiałów i strzału w kapsule z nimi
 - [ ] Obejrzenie przez Pawła i wgranie wersji dla testerów
 - [ ] Przed wypuszczeniem gry: płatne losowanie w ankiecie o wieku (Paweł)

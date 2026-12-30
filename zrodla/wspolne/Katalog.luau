@@ -88,6 +88,10 @@ K.RZADKOSCI = {
 	godly = { nazwa = "GODLY", kolor = RGB(255, 214, 70), kolor2 = RGB(255, 255, 235) },
 	omega = { nazwa = "OMEGA", kolor = RGB(255, 52, 52), kolor2 = RGB(255, 170, 40) },
 	secret = { nazwa = "SECRET", kolor = RGB(255, 244, 214) }, -- w grze czerń ze złotem i bielą; `kolor` to jasna barwa do napisów
+	-- nad drabiną: najrzadsze wydania zwykłych zwierzaków (klasa 8). SECRET zostaje dla prawdziwych sekretnych (Paweł 30.12.2026); od: ile razy rzadszy od progu klasy 8 swojej krainy
+	immortal = { nazwa = "IMMORTAL", kolor = RGB(64, 232, 136), kolor2 = RGB(255, 214, 70), od = 1 },
+	supreme = { nazwa = "SUPREME", kolor = RGB(255, 84, 168), kolor2 = RGB(96, 236, 255), od = 10 },
+	limitless = { nazwa = "LIMITLESS", kolor = RGB(255, 250, 255), kolor2 = RGB(255, 136, 226), od = 100 },
 	hero = { nazwa = "HERO", kolor = RGB(232, 40, 56), kolor2 = RGB(255, 208, 72) }, -- bohaterowie filmu (K.BOHATEROWIE): czerwień szalika i złoto. Nie stoi na drabinie, bo to nie traf szczęścia, tylko nagroda za gole
 	club = { nazwa = "CLUB", kolor = RGB(150, 84, 255), kolor2 = RGB(255, 208, 64) }, -- zwierzak klubowy (K.KLUB): fiolet i złoto jak jego koszulka, baner i karta w sklepie. Poza drabiną, bo to prezent za dołączenie do grupy
 	premium = { nazwa = "PREMIUM", kolor = RGB(255, 206, 64), kolor2 = RGB(255, 92, 122) }, -- strzał kupowany wprost w sklepie za Robux (K.SKILLE, pole `premium`): złoto i róż opuszek łapy. Też poza drabiną: nigdy nie wypada z losowania
@@ -99,6 +103,11 @@ end
 K.RZADKOSCI.hero.id, K.RZADKOSCI.hero.nr, K.RZADKOSCI.hero.moc = "hero", #K.DRABINA + 1, 8 -- numer za drabiną, a widowisko jak przy SECRET
 K.RZADKOSCI.club.id, K.RZADKOSCI.club.nr, K.RZADKOSCI.club.moc = "club", #K.DRABINA + 2, 5
 K.RZADKOSCI.premium.id, K.RZADKOSCI.premium.nr, K.RZADKOSCI.premium.moc = "premium", #K.DRABINA + 3, 8
+K.NAD = { "immortal", "supreme", "limitless" } -- od najczęstszej; żaden strzał ani notatnik ich nie ma
+for i, id in K.NAD do
+	local r = K.RZADKOSCI[id]
+	r.id, r.nr, r.moc = id, #K.DRABINA + 3 + i, 8
+end
 -- KLASA zwierzaka (pole `klasa`, Wzory.klasa) to szczebel 1–8 w jego własnej krainie: 1 najzwyklejszy, 2, 4, 5, 6 kolejne gatunki, 3, 7 i 8 tylko lepszy wariant albo wielkość. Od klasy zależy długość i rozmach otwierania kapsuły,
 -- a nazwa i barwa rzadkości to klasa przesunięta o `start` krainy (Wzory.rzadkosc). Szanse i zarobki od nazwy nie zależą.
 -- Klasy 3 żaden zwierzak nie ma z rodzaju: dostaje ją ten, kto jest co najmniej K.RARE razy rzadszy od zwykłego zwierzaka klasy 2 swojej krainy

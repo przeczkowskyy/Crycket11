@@ -23,8 +23,9 @@ local E = {}
 
 -- barwa rzadkości: odcienie z Katalog.RZADKOSCI, ale nasycone, bo dzienne światło i poświata je rozjaśniają. Części z Neonu dostają ją przez S.E. ORB2: od PRIMAL w górę druga barwa, którą świeci co druga, trzecia kostka
 E.ORB = { common = RGB(166, 172, 190), uncommon = RGB(36, 190, 78), rare = RGB(28, 126, 255), epic = RGB(180, 66, 250), legendary = RGB(255, 178, 16), mythic = RGB(255, 40, 96), divine = RGB(70, 232, 214),
-	primal = RGB(255, 112, 20), astral = RGB(250, 78, 220), ascended = RGB(120, 210, 255), eternal = RGB(74, 84, 255), godly = RGB(255, 196, 30), omega = RGB(255, 26, 30), secret = RGB(255, 204, 84), hero = RGB(236, 36, 54) }
-E.ORB2 = { primal = RGB(92, 206, 40), astral = RGB(112, 72, 255), ascended = RGB(236, 250, 255), eternal = RGB(70, 255, 196), godly = RGB(255, 252, 226), omega = RGB(255, 158, 20), hero = RGB(255, 200, 56) }
+	primal = RGB(255, 112, 20), astral = RGB(250, 78, 220), ascended = RGB(120, 210, 255), eternal = RGB(74, 84, 255), godly = RGB(255, 196, 30), omega = RGB(255, 26, 30), secret = RGB(255, 204, 84), hero = RGB(236, 36, 54),
+	immortal = RGB(20, 214, 110), supreme = RGB(255, 34, 140), limitless = RGB(255, 246, 255) }
+E.ORB2 = { primal = RGB(92, 206, 40), astral = RGB(112, 72, 255), ascended = RGB(236, 250, 255), eternal = RGB(70, 255, 196), godly = RGB(255, 252, 226), omega = RGB(255, 158, 20), hero = RGB(255, 200, 56), immortal = RGB(255, 206, 50), supreme = RGB(60, 226, 255), limitless = RGB(255, 120, 224) }
 E.NIC = RGB(226, 232, 246) -- światło przed otwarciem: dla każdej klasy takie samo
 -- luna: poświata; ogon: krycie śladu; slup: z ilu klocków, bok: ich wielkość; prom: promienie; isk: iskry; konf: konfetti; orbi: kostki krążące dookoła orbu;
 -- kost, wys: fala kostek na ziemi (ile, jak wysoko); fale: kręgi na ziemi; lampa, noc (przygaszenie krainy), blysk: światło
@@ -248,12 +249,13 @@ end
 function E.barwy(k, rz)
 	local kl, kl2 = E.ORB[rz], E.ORB2[rz]
 	local sw = if rz == "legendary" then RGB(255, 222, 84) else kl -- słup i promienie: pomarańcz na tle błękitnego nieba robi się różowy
-	if k == 8 then -- SECRET: czarny orb ze złotem; srodek: światło spod pękającej skorupy, bl: błysk
+	if rz == "secret" then -- czarny orb ze złotem; srodek: światło spod pękającej skorupy, bl: błysk
 		local cz, z_ = RGB(22, 16, 32), S.E(kl)
 		return { kl = kl, jasny = kl:Lerp(BIEL, 0.45), neon = z_, neonJ = cz, sw = z_, swJ = RGB(40, 28, 54), srodek = S.E(RGB(255, 190, 50)), bl = S.E(RGB(255, 232, 160)), kula = cz, lapka = z_, blik = S.E(RGB(255, 232, 160)) }
 	end
 	local szary = rz == "common" -- zwykły jest matowy, każda inna rzadkość świeci
-	return { srodek = S.E(kl:Lerp(BIEL, if k == 7 then 0.75 else 0.45)), bl = S.E(sw:Lerp(BIEL, 0.40)), kl = kl, jasny = kl2 or kl:Lerp(BIEL, 0.45), neon = S.E(kl), neonJ = S.E(kl2 or kl:Lerp(BIEL, 0.45)), sw = S.E(sw), swJ = S.E(kl2 or sw:Lerp(BIEL, 0.40)),
+	return { srodek = S.E(if k == 8 then RGB(255, 190, 50) else kl:Lerp(BIEL, if k == 7 then 0.75 else 0.45)), -- klasa 8: to samo światło co przed SECRET, żeby do awansu nie było wiadomo, co wyjdzie
+		 bl = S.E(sw:Lerp(BIEL, 0.40)), kl = kl, jasny = kl2 or kl:Lerp(BIEL, 0.45), neon = S.E(kl), neonJ = S.E(kl2 or kl:Lerp(BIEL, 0.45)), sw = S.E(sw), swJ = S.E(kl2 or sw:Lerp(BIEL, 0.40)),
 		kula = if szary then kl else S.E(kl), lapka = if szary then kl:Lerp(BIEL, 0.27) else S.E(kl2 or kl:Lerp(BIEL, 0.45)), blik = if szary then kl:Lerp(BIEL, 0.53) else S.E(kl:Lerp(BIEL, 0.88)) }
 end
 

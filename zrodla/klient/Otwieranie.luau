@@ -1654,7 +1654,7 @@ function O.graj(a)
 	s.rO, s.nrW = ORB, 0
 	s.nic = S.E(E.NIC)
 	s.KOL = {} -- barwy klas, przez które orb przejdzie; każda klasa ma w tej krainie swoją rzadkość
-	for k = 1, s.klasa do s.KOL[k] = E.barwy(k, if s.boh then "hero" else Wzory.rzadkosc(s.strefa, k)) end
+	for k = 1, s.klasa do s.KOL[k] = E.barwy(k, if s.boh then "hero" elseif k == 8 then Wzory.rzadkoscPeta(w.id, w.wariant, w.rozmiar) else Wzory.rzadkosc(s.strefa, k)) end
 	s.pylN = S.E(E.PYL[s.strefa] or E.PYL.trawa)
 	s.losowe = {} -- legenda i mythic migają wśród sylwetek tylko wtedy, gdy orb na to pozwala: przy słabszym na pewno ich nie ma
 	for _, p in Katalog.PETY do

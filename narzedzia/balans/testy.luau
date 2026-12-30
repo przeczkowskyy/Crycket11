@@ -973,7 +973,7 @@ do
 	rowne(#K.DRABINA, 14, "czternaście rzadkości") rowne(K.DRABINA[1], "common", "COMMON na dole") rowne(K.DRABINA[14], "secret", "SECRET na szczycie")
 	local ile, nazwy = 0, {}
 	for id, r in K.RZADKOSCI do
-		if id == "hero" or id == "club" or id == "premium" then continue end -- nie stoją na drabinie; mają własne testy
+		if id == "hero" or id == "club" or id == "premium" or table.find(K.NAD, id) then continue end -- nie stoją na drabinie; mają własne testy
 		ile += 1
 		spr(K.DRABINA[r.nr] == id and r.id == id and r.moc == (if id == "secret" then 8 else math.min(7, r.nr)) and not nazwy[r.nazwa] and (r.kolor2 ~= nil) == (r.nr >= 8 and r.nr <= 13), "wpis rzadkości " .. id)
 		nazwy[r.nazwa] = true
@@ -989,7 +989,28 @@ do
 	for _, p in K.PETY do rowne(p.rzadkosc, W.rzadkosc(p.strefa, p.klasa), "rzadkość gatunku " .. p.id) rowne(W.rzadkoscPeta(p.id), p.rzadkosc, "zwykły " .. p.id) end
 	for _, p in K.SEKRETNE do rowne(W.rzadkoscPeta(p.id, "zwykly", p.rozmiar), "secret", "sekretny " .. p.id) end
 	for _, p in require(RS.Crycket.Oferta).PETY do rowne(W.rzadkoscPeta(p.id), p.rzadkosc, "z kuli " .. p.id) end
-	rowne(W.rzadkoscPeta("krolik", "ruby", "infinite"), "secret", "najrzadszy królik")
+	-- nad drabiną: najrzadsze wydania zwykłych; SECRET mają tylko sekretne
+	for i, id in K.NAD do
+		local r = K.RZADKOSCI[id]
+		spr(r.id == id and r.moc == 8 and r.nr > K.RZADKOSCI.premium.nr and not table.find(K.DRABINA, id) and r.kolor2 and not nazwy[r.nazwa] and (if i == 1 then r.od == 1 else r.od > K.RZADKOSCI[K.NAD[i - 1]].od), "wpis nad drabiną " .. id)
+		nazwy[r.nazwa] = true
+	end
+	for _, s in K.STREFY do -- w każdej krainie wypadają wszystkie trzy, a rzadszy zwierzak nigdy nie ma niższej
+		local lista, ileNad = {}, {}
+		for _, p in K.PETY do if p.strefa == s.id then for _, w in K.WARIANTY do for _, r in K.ROZMIARY do
+			table.insert(lista, { n = W.szansa(p.id, w.id, r.id), rz = W.rzadkoscPeta(p.id, w.id, r.id), kl = W.klasa(p.id, w.id, r.id) })
+		end end end end
+		table.sort(lista, function(a, b) return a.n < b.n end)
+		local dotad = 0
+		for _, x in lista do
+			local m = table.find(K.NAD, x.rz) or 0
+			spr(x.rz ~= "secret" and (m > 0) == (x.kl == 8) and m >= dotad, s.id .. ": najrzadsze wydanie bez nazwy SECRET", x.rz, x.n)
+			dotad = m
+			ileNad[x.rz] = (ileNad[x.rz] or 0) + 1
+		end
+		for _, id in K.NAD do spr((ileNad[id] or 0) >= 20, s.id .. ": jest " .. id, ileNad[id]) end
+	end
+	rowne(W.rzadkoscPeta("krolik", "ruby", "infinite"), "supreme", "RUBY INFINITE królik") rowne(W.rzadkoscPeta("lis", "zwykly", "beyond"), "immortal", "BEYOND lis") rowne(W.rzadkoscPeta("lis", "zwykly", "ultimate"), "limitless", "największy zwykły lis") rowne(W.rzadkoscPeta("lis", "stellar", "ultimate"), "limitless", "najrzadszy lis")
 	-- strzały: mocniejszy nigdy nie ma niższej rzadkości, a OMEGA jest jedna i należy do najlepszego zwykłego
 	local poprzedni, omegi = 1, 0
 	for _, s in LOSOWE do

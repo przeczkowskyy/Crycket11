@@ -24,7 +24,7 @@ local SKORA = { gold = RGB(255, 204, 64), diamond = RGB(150, 226, 255), emerald 
 local SPRZEDAZ = RGB(255, 132, 44)
 local SR = PANEL / 2
 -- od MYTHIC w górę każda rzadkość ma własny rysunek kafelka: MYTHIC paski, DIVINE promienie, SECRET czarny ze złotą ramką…; reszta to biały kafelek w jej barwie
-local KAFLE = { mythic = "kafelM", divine = "kafelD", primal = "kafelPrimal", astral = "kafelAstral", ascended = "kafelAscended", eternal = "kafelEternal", godly = "kafelGodly", omega = "kafelOmega", secret = "kafelSecret", hero = "kafelHero", premium = "kafelPremium" }
+local KAFLE = { mythic = "kafelM", divine = "kafelD", primal = "kafelPrimal", astral = "kafelAstral", ascended = "kafelAscended", eternal = "kafelEternal", godly = "kafelGodly", omega = "kafelOmega", secret = "kafelSecret", immortal = "kafelImmortal", supreme = "kafelSupreme", limitless = "kafelLimitless", hero = "kafelHero", premium = "kafelPremium" }
 for id, n in KAFLE do if not B.rozmiar(n) then KAFLE[id] = nil end end -- którego nie ma jeszcze w atlasie, ten zastępuje biały kafelek w dwóch barwach
 local function daTlo(x, w) -- x: obrazek kafelka
 	local n = KAFLE[w.rz]
@@ -32,6 +32,7 @@ local function daTlo(x, w) -- x: obrazek kafelka
 	if n or not w.rz then B.jednaBarwa(x, if n then B.BIEL else w.barwa) else B.barwaRz(x, Katalog.RZADKOSCI[w.rz]) end
 end
 local BLYSK = { { 14, 10, 0 }, { 90, 34, 0.7 }, { 10, 48, 1.4 }, { 74, 8, 2.1 } } -- iskry na kafelku SECRET: środek i chwila, w której zapala się pierwszy raz; nad liczbą, bo obok niej wyglądały jak plus
+local CENNE = { secret = true, limitless = true } -- kafelki, na których coś się błyszczy
 local function skarb(k) -- SECRET ma być najcenniejszy w plecaku: jasna smuga przejeżdża za obrazkiem, a na brzegach kolejno zapalają się iskry → pole, które można schować
 	local s = B.ramka(k, { Name = "Skarb", Position = UO(8, 8), Size = UO(84, 72), ClipsDescendants = true, ZIndex = 2 })
 	local smuga = B.ramka(s, { Name = "Smuga", BackgroundTransparency = 0.55, BackgroundColor3 = B.ZLOTO, Position = UO(-28, 0), Size = U2(0, 16, 1, 0) })
@@ -51,7 +52,7 @@ local function skarb(k) -- SECRET ma być najcenniejszy w plecaku: jasna smuga p
 	return s, iskry
 end
 -- ozdobna rama napisu: MYTHIC i lepsze mają własną, reszta złotą; miara: "100x18" albo "124x24"
-local RAMY = { mythic = "tablM", divine = "tablD", primal = "tablPrimal", astral = "tablAstral", ascended = "tablAscended", eternal = "tablEternal", godly = "tablGodly", omega = "tablOmega", secret = "tablSecret", hero = "tablHero", premium = "tablPremium" }
+local RAMY = { mythic = "tablM", divine = "tablD", primal = "tablPrimal", astral = "tablAstral", ascended = "tablAscended", eternal = "tablEternal", godly = "tablGodly", omega = "tablOmega", secret = "tablSecret", immortal = "tablImmortal", supreme = "tablSupreme", limitless = "tablLimitless", hero = "tablHero", premium = "tablPremium" }
 function Kf.rama(rz, miara)
 	local n = (RAMY[rz] or "tablR") .. "_" .. miara
 	return if B.rozmiar(n) then n else "tablR_" .. miara
@@ -179,7 +180,7 @@ function S:przewin() -- i-ta rzecz ma zawsze ten sam kafelek, więc zaznaczenie 
 			B.pisz(x.st, w.stat)
 			x.pas.Position, x.pas.Size = UO(50, if w.war then 77 else 82), UO(max(if w.war then 68 else 84, min(92, B.szer(w.stat, 3) + 6)), 21) -- „1.6Qa” jest szersze niż ramka wariantu
 			x.znak.Visible, x.ik.Visible = w.tajny == true, not w.tajny
-			local cenny = w.rz == "secret" and not w.tajny
+			local cenny = CENNE[w.rz] == true and not w.tajny
 			if cenny and not x.skarb then x.skarb, x.iskry = skarb(x.b) end
 			if w.rz == "secret" and not w.statB then x.st.TextColor3 = B.ZLOTO end
 			if x.skarb then x.skarb.Visible, x.iskry.Visible = cenny, cenny end
@@ -223,7 +224,7 @@ function Kf.kafel(info, w, x, y) -- rzecz na kafelku w barwie jej rzadkości
 	local k = B.obraz(info, "kafel", { Position = UO(x, y), ZIndex = 2 })
 	daTlo(k, w)
 	if w.tajny then return B.rowny(k, { Name = "Znak", Text = "?", Px = 8, Grube = true, Position = UO(52, 46), TextColor3 = B.ZLOTO, ZIndex = 3 }) end
-	if w.rz == "secret" then skarb(k) end
+	if CENNE[w.rz] then skarb(k) end
 	if w.war then B.obraz(k, w.war, { Position = UO(50, 46), ZIndex = 2 }) end
 	B.obraz(k, w.ikona, { Position = UO(50, 44), ZIndex = 3, ImageColor3 = w.odcien or B.BIEL })
 	return nil

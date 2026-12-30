@@ -128,7 +128,7 @@ end
 
 ---------------------------------------------------------------- kapsuła
 -- ta sama rzadkość co orb: wpis z Katalog.RZADKOSCI dla liczby N w strefie, z której jest kapsuła, i dla gotowego zwierzaka
-local function rzSzansy(strefa, n) return Katalog.RZADKOSCI[Wzory.rzadkosc(strefa, Wzory.klasaSzansy(strefa, n))] end
+local function rzSzansy(strefa, n) return Katalog.RZADKOSCI[Wzory.rzadkosc(strefa, Wzory.klasaSzansy(strefa, n), n)] end
 local function rzPeta(p) return Katalog.RZADKOSCI[Wzory.rzadkoscPeta(p.id, p.wariant, p.rozmiar)] end
 local function szansaPeta(p) return Wzory.napisPeta(p.id, p.wariant, p.rozmiar):upper() .. (if Katalog.wg.PETY[p.id].tajny then " CHANCE" else "") end
 -- tło tablicy z nazwą zwierzaka: ta sama rzadkość co orb i liczba, tylko ciemniejsza, żeby biała nazwa była czytelna (samo przyciemnienie złota dawało błoto)
@@ -143,6 +143,9 @@ local MIENI = { -- od MYTHIC wzwyż tło mieni się skokami, a rama ma co drugi 
 	godly = { RGB(204, 134, 8), RGB(204, 134, 8), RGB(224, 160, 26), RGB(240, 186, 62), RGB(224, 160, 26) },
 	omega = { RGB(178, 14, 22), RGB(178, 14, 22), RGB(204, 48, 16), RGB(226, 96, 12), RGB(204, 48, 16) },
 	secret = { RGB(24, 16, 36), RGB(24, 16, 36), RGB(62, 42, 30), RGB(116, 80, 26), RGB(62, 42, 30) }, -- po czerni przebiega złoto
+	immortal = { RGB(10, 122, 78), RGB(10, 122, 78), RGB(74, 128, 40), RGB(170, 124, 14), RGB(74, 128, 40) },
+	supreme = { RGB(196, 20, 118), RGB(196, 20, 118), RGB(124, 50, 170), RGB(20, 122, 196), RGB(124, 50, 170) },
+	limitless = { RGB(206, 44, 84), RGB(206, 104, 14), RGB(158, 126, 8), RGB(36, 142, 58), RGB(24, 116, 196), RGB(128, 58, 204) }, -- cała tęcza
 	hero = { RGB(168, 18, 38), RGB(168, 18, 38), RGB(188, 26, 44), RGB(212, 42, 56), RGB(188, 26, 44) }, -- czerwień szalika; bez złota, bo złoty jest na niej wiersz z mocą
 }
 -- wielkość jako wielki napis na szczeblu wspinaczki: barwa po numerze szczebla (0: SMALL), ostatnia mieni się tęczą; napis z każdym szczeblem trochę większy
@@ -177,11 +180,11 @@ end
 -- wywołuje Otwieranie: "tasma" { szansa } przy każdej sylwetce, "licznik" { szansa } gdy liczba przewija się do następnej, "wynik" pet, "koniec",
 -- "rozmiar" { id, nr } na szczeblu wielkości, "wariant" pet po fali koloru, "szansa" pet, gdy wraca liczba, "bohater" pet: samo wielkie „HERO!”, zanim wyjdzie (potem "wynik" z „88 GOALS!”, jego mocą i nazwą);
 -- strefa zwierzaka jest potrzebna przy taśmie, wynik ma ją w swoim id
-function P:awans(klasa, strefa) -- orb wskoczył na wyższą klasę: nazwa jej rzadkości w tej krainie wielkimi literami; nil (świat gaśnie przed klasą 6) chowa napis
+function P:awans(klasa, strefa, pet) -- pet: wynik, z niego nazwa ósmej klasy (SECRET albo jedna z Katalog.NAD); orb wskoczył na wyższą klasę: nazwa jej rzadkości w tej krainie wielkimi literami; nil (świat gaśnie przed klasą 6) chowa napis
 	self.kapO.Visible = klasa ~= nil
 	if not klasa then return end
 	self.kapTab.Visible, self.kapD.Visible, self.kapW.Visible = false, false, false
-	local rz = Katalog.RZADKOSCI[Wzory.rzadkosc(strefa, klasa)]
+	local rz = if klasa >= 8 and pet then rzPeta(pet) else Katalog.RZADKOSCI[Wzory.rzadkosc(strefa, klasa)]
 	self.kapT.Text = rz.nazwa .. "!"
 	B.barwaRz(self.kapT, rz)
 	self.kapPuls = nil

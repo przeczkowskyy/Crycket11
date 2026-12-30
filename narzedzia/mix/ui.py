@@ -1654,6 +1654,82 @@ GWIAZDKA = ["..j..", "jjyyy", ".jyy.", ".y.g."]
 KONIEC_SZALIKA = ["...lllllll.", ".llrrrrrrrl", "lrrdrrdrrdr", "lrdrrddddd.", "lrrrdd.....", "jjyyy......", "yyygg......", "lrrrd......", "rrdrr......", "r.r.d......"]
 
 
+# Rzadkości nad drabiną (Katalog.NAD): najrzadsze wydania zwykłych zwierzaków. Tylko kafelek i rama napisu, bo strzałów w nich nie ma, więc i obręczy.
+NAD = {
+    "Immortal": dict(a=pal((206, 255, 214), (120, 244, 160), (44, 206, 118), (14, 138, 92), (6, 78, 66)), b=ZLOTA,
+                     kaf=pal((255, 246, 170), (255, 214, 70), (44, 206, 118), (14, 138, 92), (6, 78, 66)),
+                     l={"w": BI, "j": (255, 240, 140), "g": (255, 200, 48), "d": (206, 126, 16), "z": (16, 120, 84)}),
+    "Supreme": dict(a=pal((255, 206, 236), (255, 120, 196), (255, 48, 146), (186, 14, 116), (104, 6, 84)), b=pal((232, 255, 255), (160, 246, 255), (84, 232, 255), (28, 156, 222), (14, 88, 160)),
+                    kaf=pal((214, 252, 255), (84, 232, 255), (255, 48, 146), (150, 12, 116), (84, 6, 84)),
+                    l={"w": BI, "c": (170, 250, 255), "b": (60, 214, 255), "d": (24, 120, 206), "o": (84, 6, 84)}),
+    "Limitless": dict(a=pal(BI, (255, 252, 255), (246, 240, 255), (206, 192, 238), (140, 120, 196)), b=pal(BI, (255, 252, 255), (246, 240, 255), (206, 192, 238), (140, 120, 196)),
+                      kaf=pal(BI, BI, (246, 240, 255), (206, 192, 238), (140, 120, 196)),
+                      l={"w": BI, "h": (255, 250, 214), "s": (210, 196, 240)}),
+}
+TECZA7 = ((255, 84, 112), (255, 156, 52), (255, 222, 66), (92, 220, 104), (64, 196, 255), (96, 116, 255), (196, 98, 255), (255, 98, 204))
+WZORY_NAD = {  # po prawej stoi odbicie
+    "Immortal": [(1, 1, [".jjjgggd", "jwggddd.", "jggd....", "jgd.jgd.", "ggd.gdd.", "gd......", "gd......", "d......."]), (1, 15, ["gd......", "gd..j...", "ggdjgd..", "jggdd...", "jwgggggd"])],
+    "Supreme": [(1, 1, ["....wcb.", "...wcb..", "..wcb...", ".wccccb.", "wccccbd.", "...cbd..", "..cbd...", ".wbd....", ".bd.....", "wd......", "d......."])],
+    "Limitless": [],
+}
+ROGI_NAD = {  # jak ROGI7
+    "Immortal": (13, 0, 1, [".jjjjggggd..", "jwgggddddgd.", "jgd.....dgd.", "jgd.jgd.ddd.", "ggd.gdd.....", "ggd.........", "gdd........."]),
+    "Supreme": (12, 0, 1, ["......wcb.", ".....wcb..", "....wcb...", "...wccccb.", "..wccccbd.", "....ccbd..", "...ccbd...", "..wcbd....", ".wcbd.....", "wcd......."]),
+    "Limitless": (10, 0, 1, ["...w...", "...w...", "..whw..", "wwhhhww", "..whw..", "...w...", "...w..."]),
+}
+
+
+def tlo_nad(n, x, y):  # barwa wnętrza kafelka; x, y od jego środka
+    r = max(abs(x) - 1, abs(y))
+    if n == "Immortal":  # szmaragdowe fale rozchodzą się od środka, coraz ciemniejsze
+        e = np.hypot(x * 0.95, y)
+        b = np.array(prog(e, (3, 5, 7, 9), ((236, 255, 226), (176, 250, 180), (104, 230, 146), (40, 184, 112), (18, 132, 92))))
+        return np.clip(b * (1.1 if int(e * 1.0) % 2 else 1), 0, 255)
+    if n == "Supreme":  # ukośne pasy różu i fioletu, w środku biały żar
+        if abs(x) + abs(y) < 5:
+            return (255, 240, 250) if abs(x) + abs(y) < 3 else (255, 196, 232)
+        return ((255, 112, 188), (255, 70, 164), (226, 32, 140), (182, 16, 124))[(x + y) % 8 // 2 if r > 5 else (x + y) % 8 // 4]
+    k = int(np.floor((np.arctan2(y + 0.01, x + 0.01) / (2 * np.pi) + 1) * 16)) % 16  # LIMITLESS: tęczowe promienie, co drugi jaśniejszy
+    b = np.array(TECZA7[k // 2])
+    return b + (255 - b) * min(1, prog(r, (2.5, 4.5, 6.5, 8.5), (1, 0.72, 0.44, 0.2, 0.04)) + 0.16 * (k % 2))
+
+
+def kafel_nad(n):
+    d = NAD[n]
+    w = kafel(d["kaf"], 25, 23)
+    if n == "Limitless":  # brzeg też jest tęczą, idzie dookoła
+        for y, x in zip(*np.where(korpus(w))):
+            if not (1 < x < 23 and 1 < y < 20):
+                b = np.array(TECZA7[(x + y) // 3 % 8])
+                w[y, x, :3] = b * 0.72 if y >= 20 else b + (255 - b) * (0.45 if y < 2 else 0.15)
+    for y, x in zip(*np.where(korpus(w))):
+        if 1 < x < 23 and 1 < y < 20:
+            w[y, x, :3] = tlo_nad(n, x - 12, y - 11)
+    for x, y, ks in WZORY_NAD[n]:
+        na_korpus(w, rys(ks, d["l"]), x, y)
+    if n == "Limitless":
+        krzyzyki(w, ((4, 4), (20, 6), (5, 14), (19, 16)), (255, 250, 214))
+    return w
+
+
+def rama_nad(n, szer, wys):
+    d, sr = NAD[n], szer // 2
+    a, b = d["a"], d["b"]
+    w = tablica_m(szer, wys, dict(a, J=a["M"]), dict(b, J=b["M"]))
+    if n == "Limitless":  # każdy klocek ramy w następnej barwie tęczy
+        m = korpus(w)
+        for y, x in zip(*np.where(m)):
+            w[y, x, :3] = w[y, x, :3] * (np.array(TECZA7[x * 16 // szer % 8]) / 255 * 0.92 + 0.08)
+    bok, _, y, ks = ROGI_NAD[n]
+    ile = (szer - 16) // 11 + 1
+    for i in range(ile):  # wypustki pod ozdobą znikają całe
+        x = 6 + (szer - 12 - (ile - 1) * 11 - 4) // 2 + i * 11
+        if x < bok or x + 4 > szer - bok:
+            w[:2, x - 1:x + 5], w[2, x - 1:x + 5] = 0, (*N, 255)
+    r = rys(ks, d["l"])
+    return poloz(poloz(w, r, 1, y), r[:, ::-1], szer - 1 - r.shape[1], y)
+
+
 def kafel_hero():
     w = kafel(HERO["kaf"], 25, 23)
     w[3:20, 23, :3], w[21, 3:22, :3] = (232, 156, 26), (178, 100, 10)
@@ -1967,6 +2043,8 @@ def czesci():
             o["tabl%s_%dx%d" % (q, s, h)] = tablica_m(s, h, p)
         for n in SIODMA:
             o["tabl%s_%dx%d" % (n, s, h)] = rama7(n, s, h)
+        for n in NAD:
+            o["tabl%s_%dx%d" % (n, s, h)] = rama_nad(n, s, h)
         o["tablHero_%dx%d" % (s, h)] = rama_hero(s, h)
         o["tablPremium_%dx%d" % (s, h)] = rama_premium(s, h)
     o["licznik_44x12"] = pasek(ra, 44, 12)
@@ -1977,6 +2055,7 @@ def czesci():
     jasny = dict(W=(255, 255, 255), J=(240, 240, 240), M=(216, 216, 216), C=(156, 156, 156), D=(138, 138, 138))
     o["kafel"], o["kafelM"], o["kafelD"], o["kafelS"] = kafel(jasny, 25, 23), kafel_m(), kafel_d(), kafel_s()
     o.update({"kafel" + n: kafel7(n) for n in SIODMA})
+    o.update({"kafel" + n: kafel_nad(n) for n in NAD})
     o["kafelHero"], o["kafelPremium"] = kafel_hero(), kafel_premium()
     ring = np.zeros((27, 29, 4), np.uint8)  # zaznaczenie: jasna ramka wystająca spod kafelka 25 × 23
     ring[1:-1], ring[:, 1:-1] = N + (255,), N + (255,)
@@ -2041,7 +2120,9 @@ def drobny(n):  # znaki nazw i szare zwierzaki piątej i szóstej rundy: piksel 
 
 
 def runda(n):
-    """12: korony wielkości po INFINITE; 11: ramki materiałów po RUBY; 10: Red Thread (ikona, cztery znaki) i obręcz HERO; 9: zwierzak klubowy (ikona); 8: Midas Paw (ikona, cztery znaki, kafelek, ramy i obręcz PREMIUM); 7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    """13: kafelki i ramy rzadkości nad drabiną; 12: korony wielkości po INFINITE; 11: ramki materiałów po RUBY; 10: Red Thread (ikona, cztery znaki) i obręcz HERO; 9: zwierzak klubowy (ikona); 8: Midas Paw (ikona, cztery znaki, kafelek, ramy i obręcz PREMIUM); 7: goryl i Nine (ikony), żeby numer szóstej rundy działał, dopóki nowa strona nie jest wgrana; 6: Butterfly Effect (ikona z Blendera i dwa znaki) i bohaterowie filmu (ikony, kafelek i ramy HERO); 5: kafelki, ramy i obręcze od PRIMAL do OMEGA i nowe dla SECRET, trzy najrzadsze zwierzaki sekretne, plecak z zagrodą; 0: pierwsze atlasy, 1: duży update, 3: trzy ostatnie krainy i jedenaście strzałów, 4: zwierzaki sekretne i cała szósta runda (HAUNTED HOLLOW, DRAGON SHRINE, osiem strzałów, PET INDEX), 2: EMERALD, RUBY, DIVINE, SECRET, trzy największe korony szare zwierzaki do barwienia i zwierzaki z kuli. Każda runda ma własne strony, więc dawne się nie zmieniają i nie trzeba ich wgrywać drugi raz."""
+    if re.match(r"(kafel|tabl)(%s)(_|$)" % "|".join(NAD), n):  # osobna strona, więc wcześniejsze zostają wgrane
+        return 13
     if n in KORONY_12:
         return 12
     if n[:4] == "war_" and n[4:] in MATERIALY:  # osobna strona, więc wcześniejsze zostają wgrane
@@ -2192,7 +2273,7 @@ def zapisz():
     ik = ikony([cz["Slot%d" % i] for i in (1, 2, 3)])
     razem_ = {**cz, **ik}
     miejsca, ile = {}, 0
-    for r in range(13):
+    for r in range(14):
         q = {n: w for n, w in razem_.items() if runda(n) == r}
         m, i = uloz_ciasno(q, ile + 1) if r == 5 else uloz(q, ile + 1, 99 if r == 4 else 6)  # w szóstej rundzie zapełniają się też końce wysokich półek, bo inaczej ostatnia strona byłaby dwa razy większa
         miejsca, ile = {**miejsca, **m}, ile + i

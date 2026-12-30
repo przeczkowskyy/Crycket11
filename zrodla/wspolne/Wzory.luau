@@ -315,13 +315,18 @@ function W.klasa(id, wariant, rozmiar)
 	if not p.strefa then return K.RZADKOSCI[p.rzadkosc].moc end -- sekretne, bohaterowie i te z kuli nie mają krainy ani N
 	return W.klasaSzansy(p.strefa, W.szansa(id, wariant, rozmiar))
 end
--- RZADKOŚĆ (id z K.RZADKOSCI), czyli nazwa i barwa: klasa przesunięta o początek krainy. Ta sama klasa 4 to na łące EPIC, a w DRAGON SHRINE ASCENDED; klasa 8 wszędzie nazywa się SECRET
-function W.rzadkosc(strefa, klasa)
-	return if klasa >= 8 then "secret" else K.DRABINA[klasa + wpis("STREFY", strefa).start - 1]
+-- RZADKOŚĆ (id z K.RZADKOSCI), czyli nazwa i barwa: klasa przesunięta o początek krainy. Ta sama klasa 4 to na łące EPIC, a w DRAGON SHRINE ASCENDED.
+-- Klasa 8: z liczbą N (zwykły zwierzak) jedna z K.NAD, tym wyższa, im rzadszy; bez N to SECRET, czyli sekretny zwierzak
+function W.rzadkosc(strefa, klasa, n)
+	if klasa < 8 then return K.DRABINA[klasa + wpis("STREFY", strefa).start - 1] end
+	if not n then return "secret" end
+	local razy, w = n / progi[wpis("STREFY", strefa).id][8], K.NAD[1]
+	for _, id in K.NAD do if razy >= K.RZADKOSCI[id].od then w = id end end
+	return w
 end
 function W.rzadkoscPeta(id, wariant, rozmiar)
 	local p = K.wg.PETY[id]
-	return if p.strefa then W.rzadkosc(p.strefa, W.klasa(id, wariant, rozmiar)) else p.rzadkosc
+	return if p.strefa then W.rzadkosc(p.strefa, W.klasa(id, wariant, rozmiar), W.szansa(id, wariant, rozmiar)) else p.rzadkosc
 end
 -- z której krainy jest kapsuła: sekretny i bohater nie mają swojej, więc niesie ją wynik gola (pet.strefa)
 function W.kraina(pet)

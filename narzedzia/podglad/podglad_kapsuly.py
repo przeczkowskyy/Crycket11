@@ -126,7 +126,7 @@ for _, w in { %(kto)s } do
 	local szept = ""
 	local function barwa(k) -- napis ma barwę rzadkości, którą ten szczebel ma w tej krainie; okrzyk bohatera (-1) jest złoty
 		if k == -1 then return "#ffd23c" end
-		local b = if k > 0 then Katalog.RZADKOSCI[if dp.bohater then dp.rzadkosc else Wzory.rzadkosc(Wzory.kraina(wyn), k)].kolor else Color3.new(1, 1, 1)
+		local b = if k > 0 then Katalog.RZADKOSCI[if dp.bohater then dp.rzadkosc else Wzory.rzadkosc(Wzory.kraina(wyn), k, if dp.tajny then nil else wyn.szansa)].kolor else Color3.new(1, 1, 1)
 		return ("#%%02x%%02x%%02x"):format(math.round(255 * b.R), math.round(255 * b.G), math.round(255 * b.B))
 	end
 	local rzad = if w[2] ~= "zwykly" or w[3] ~= "normal" then "? ? ? " .. string.upper(w[1]) else string.upper(w[1])

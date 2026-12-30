@@ -1527,7 +1527,7 @@ local function otwieraj(dt)
 		local cisza = if otw.szybko then not (PUENTA[d[2]] or otw.boh and d[1] >= otw.PUE) else otw.szybkoP and d[1] < ch.ladowanie -- po przyspieszeniu wszystkie naraz zlałyby się w jeden trzask; bohater po SKIP dogrywa koniec swojego motywu
 		if cisza then continue end
 		Dzwiek.kapsula(d[2], d[3] or g.klasa)
-		if d[2] == "awans" or d[2] == "mrok" then pokaz:awans(d[3], otw.strefa)
+		if d[2] == "awans" or d[2] == "mrok" then pokaz:awans(d[3], otw.strefa, otw.wynik)
 		elseif d[2] == "otwarcie" and not otw.boh and Katalog.wg.STREFY[otw.strefa].start > 1 then pokaz:awans(1, otw.strefa) end -- na łące orb zaczyna od szarego COMMON i nie ma czym się chwalić; w dalszych krainach już pierwsza nazwa jest nagrodą. Bohater nie wspina się po rzadkościach: dostaje własne HERO!
 	end
 	if ch then pokaz:dodatek(jest >= ch.dodatek) end -- wielkości i wariantu napis nie zdradza przed sceną

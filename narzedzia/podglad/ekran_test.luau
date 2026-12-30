@@ -139,6 +139,8 @@ do
 	rowne(B.szer("123.4Qa", 4) * 0.9 <= G.okno.Rama.Pieniadze.Napis.Size.X.Offset, true, "portfel w oknie: litery maleją najwyżej o dziesiątą część") rowne(B.szer("+123.4Qa/s", 3) <= 200, true, "zarobek na ekranie") rowne(B.szer("123.4Qa", 4) <= 180, true, "monety na ekranie")
 	-- rzadkości: od MYTHIC w górę obręcz z koroną, piłka w otworze zostaje na miejscu, własny kafelek i rama w obu miarach
 	local WIELKA = { mythic = "M", divine = "D", primal = "Primal", astral = "Astral", ascended = "Ascended", eternal = "Eternal", godly = "Godly", omega = "Omega", secret = "Secret", hero = "Hero" }
+	local NAD = { immortal = "Immortal", supreme = "Supreme", limitless = "Limitless" } -- mają tylko zwierzaki, więc bez obręczy
+	for _, id in Katalog.NAD do for _, x in { "kafel" .. NAD[id], "tabl" .. NAD[id] .. "_100x18", "tabl" .. NAD[id] .. "_124x24" } do jest(x) end end
 	local OBRECZ = { common = "Slot1", uncommon = "Slot2", rare = "Slot2", epic = "Slot3", legendary = "Slot3", mythic = "Slot4", divine = "Slot5", premium = if ATLAS.SlotPremium then "SlotPremium" else "Slot5" }
 	for rz, n in WIELKA do
 		local o = OBRECZ[rz] or "Slot" .. n
@@ -149,8 +151,8 @@ do
 	for n, wz in { miejsce = "kafel", miejsceP = "kafel", kafelB = "kafelO" } do jest(n) for i = 4, 6 do rowne(ATLAS[n][i], ATLAS[wz][i], n .. " w mierze " .. wz) end end
 	for _, n in { "okno_240x115", "okno_240x150", "plyta_80x80", "plyta_80x115", "plyta_134x15", "guzO_30x14" } do jest(n) end
 	local function wycinek(n) return Vector2.new(ATLAS[n][2], ATLAS[n][3]), require(CR.Grafiki)[ATLAS[n][1]] end
-	local function kafelek(rz) return (wycinek("kafel" .. (WIELKA[rz] or ""))) end
-	local function rama(rz, miara) return (wycinek("tabl" .. (WIELKA[rz] or "R") .. "_" .. miara)) end
+	local function kafelek(rz) return (wycinek("kafel" .. (WIELKA[rz] or NAD[rz] or ""))) end
+	local function rama(rz, miara) return (wycinek("tabl" .. (WIELKA[rz] or NAD[rz] or "R") .. "_" .. miara)) end
 	rowne(#Katalog.DRABINA, 14, "stopni rzadkości")
 	for nr, id in Katalog.DRABINA do rowne(Katalog.RZADKOSCI[id].nr, nr, "miejsce " .. id .. " na drabinie") end
 	local function obraz(n, nazwa) local o, z = wycinek(nazwa) return n.ImageRectOffset == o and n.Image == z end
@@ -217,7 +219,7 @@ do
 			end
 			zamknij()
 		end
-		for _, rz in Katalog.DRABINA do rowne(tla[rz], true, "wypróbowana rzadkość " .. rz) end
+		for _, l in { Katalog.DRABINA, Katalog.NAD } do for _, rz in l do rowne(tla[rz], true, "wypróbowana rzadkość " .. rz) end end
 		Katalog.wg.PETY.panda = stary
 		st.zagroda, st.plecak, st.miejsca, st.monety = mialZ, mialP, mialM, mialT Interfejs.stan(st, st)
 	end
